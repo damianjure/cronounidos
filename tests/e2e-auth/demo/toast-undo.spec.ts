@@ -1,6 +1,9 @@
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
-import { focusMove } from "../../helpers/mobile-editor";
+import {
+  focusMove,
+  openFirstActivityEditor,
+} from "../../helpers/mobile-editor";
 test.beforeEach(async ({ page }) => {
   await demoGoto(page, "/demo/editor");
   await expect(
@@ -11,18 +14,30 @@ const rows = (page: import("@playwright/test").Page) =>
   page.locator(".editor-timeline .editor-block");
 test("guardar muestra un aviso temporal, no un bloque fijo", async ({
   page,
-}) => {
-  await page
-    .getByRole("button", { name: "Guardar ahora", exact: true })
-    .click();
+}, info) => {
+  const mobile = info.project.name.startsWith("mobile");
+  // «Guardar ahora» is disabled until something changes, so each save follows
+  // an edit: the first activity's duration, saved from the detail (desktop) or
+  // from the «Editar actividad» sheet (mobile).
+  async function changeAndSave(minutes: number) {
+    await openFirstActivityEditor(page, mobile);
+    await page
+      .getByLabel("Duración (minutos)", { exact: true })
+      .fill(String(minutes));
+    await page
+      .getByRole("button", {
+        name: mobile ? "Guardar actividad" : "Guardar ahora",
+        exact: true,
+      })
+      .click();
+  }
+  await changeAndSave(15);
   const toast = page.locator("[data-sonner-toast]").filter({
     hasText: "Cambio simulado. No se guardaron datos reales.",
   });
   await expect(toast).toBeVisible();
   await expect(page.locator("p.notice[role=status]")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Guardar ahora", exact: true })
-    .click();
+  await changeAndSave(20);
   await expect(toast).toHaveCount(1);
 });
 test("mover ofrece deshacer y restaura el orden guardado", async ({ page }) => {
@@ -52,7 +67,8 @@ test("eliminar actividad no pregunta: avisa y permite deshacer", async ({
   });
   await expect(rows(page)).toHaveCount(4);
   await page.locator(".block-select").first().click();
-  await page.getByRole("button", { name: "Más acciones de actividad" }).click();
+  // A <summary> has no button role: open the menu by its label.
+  await page.locator('summary[aria-label="Más acciones de actividad"]').click();
   await page
     .getByRole("button", { name: "Eliminar Prueba de sonido", exact: true })
     .click();

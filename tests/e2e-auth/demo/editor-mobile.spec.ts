@@ -1,5 +1,6 @@
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
+import { openFirstActivityEditor } from "../../helpers/mobile-editor";
 import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
   await demoGoto(page, "/demo/editor");
@@ -21,7 +22,8 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
     "Dom 18/10 · 10:00–11:05 · 65 min",
   );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
-  for (const name of ["Guardar ahora", "Simular publicación"])
+  // Nothing to save yet: the save button reads «Guardado ✓».
+  for (const name of ["Guardado ✓", "Simular publicación"])
     await expect(bar.getByRole("button", { name, exact: true })).toBeInViewport(
       { ratio: 1 },
     );
@@ -99,9 +101,13 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     "Layout específico mobile.",
   );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
-  await page.locator(".editor-block .block-select").first().click();
-  await page.getByLabel("Duración (minutos)", { exact: true }).fill("12");
-  await page.keyboard.press("Escape");
+  // Fields are edited in a sheet that saves by itself, so the draft is left
+  // unsaved by removing the first (empty) activity from it.
+  await openFirstActivityEditor(page, true);
+  await page.locator('summary[aria-label="Más acciones de actividad"]').click();
+  await page
+    .getByRole("button", { name: "Eliminar Prueba de sonido", exact: true })
+    .click();
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "Cambios sin guardar",
   );
@@ -132,9 +138,10 @@ test("desktop conserva barra superior y resumen", async ({ page }, info) => {
   await expect(
     page.getByRole("region", { name: "Acciones del cronograma" }),
   ).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Guardar ahora", exact: true }),
-  ).toBeVisible();
+  // «Guardar ahora» only matters while there is something to save.
+  const save = page.getByRole("button", { name: "Guardado ✓", exact: true });
+  await expect(save).toBeVisible();
+  await expect(save).toBeDisabled();
 });
 test("editor mobile sin violaciones axe en claro y oscuro", async ({
   page,

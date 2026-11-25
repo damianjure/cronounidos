@@ -1,11 +1,37 @@
 import { expect, type Page } from "@playwright/test";
 export async function focusMove(page: Page, name: string) {
   const button = page.getByRole("button", { name, exact: true });
-  // «Subir/Bajar» live in the block's move menu: open it first.
-  const menu = page.locator("details.block-move-menu", { has: button });
+  // «Subir/Bajar» live in the block's move menu: open it first. While the menu
+  // is closed its buttons are not in the accessibility tree, so the menu is
+  // found by the buttons' aria-label, not by role.
+  const menu = page.locator("details.block-move-menu", {
+    has: page.locator(`button[aria-label=${JSON.stringify(name)}]`),
+  });
   await menu.locator("summary").focus();
   await menu.evaluate((el) => el.setAttribute("open", ""));
   await button.click();
+}
+/**
+ * Opens the place where the first activity's fields are edited: the side
+ * detail on desktop (selecting the block is enough), the «Editar actividad»
+ * sheet on mobile (the row opens a read-only sheet first).
+ */
+export async function openFirstActivityEditor(page: Page, mobile: boolean) {
+  const select = page.locator(".editor-block .block-select").first();
+  if (!mobile) return select.click();
+  const sheet = page.getByRole("dialog", {
+    name: "Editar actividad",
+    exact: true,
+  });
+  if (await sheet.isVisible()) return;
+  const edit = page.getByRole("button", {
+    name: "Editar actividad",
+    exact: true,
+  });
+  // After a save the read-only sheet comes back asynchronously.
+  await edit.waitFor({ state: "visible", timeout: 2000 }).catch(() => {});
+  if (!(await edit.isVisible())) await select.click();
+  await edit.click();
 }
 export async function openMobileEdit(page: Page) {
   if (!(await page.getByLabel("Notas privadas", { exact: true }).isVisible())) {
