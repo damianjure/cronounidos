@@ -1165,3 +1165,13 @@ Aprobado por el propietario con la maqueta de Crono y de la reunión. Solo prese
 - **Contadores arriba en Crono:** «N próximas · N te tocan»; tocarlos filtra.
 - **Botón «+» redondo** en el encabezado de Crono para quien coordina, junto al ícono de «Ajustes de reuniones».
 - **No se toma:** foto de portada por reunión (peso y carga) ni barra de abajo flotante con etiqueta solo en la activa (empeora la lectura con letra grande).
+
+## Paleta «Tinta y celeste» — 25/11/2026
+
+Decidido por el propietario entre siete direcciones (la actual, B y D–G): **G, «Tinta y celeste»**. **Reemplaza la identidad Everforest / carbón del 03/11/2026**, que se veía demasiado sobria. Contraste medido (WCAG): texto 14,3:1 claro y 15,4:1 oscuro; acento 6,1:1 y 7,6:1; estados entre 5,4:1 y 9,8:1; bordes de control ≥ 3,5:1.
+- **Claro:** fondo `#f4f5f7`, superficie `#ffffff`, texto `#1c2430`, secundario `#4a5565`, control `#7b8494`, acento `#1d4ed8` (texto blanco).
+- **Oscuro:** fondo `#0f141b`, superficie `#18202b`, texto `#e6ebf2`, secundario `#a3adbb`, control `#6b7687`, acento `#6cb6ff` (texto `#0b1220`).
+- **Estados:** urgente ámbar `#7a4a00` sobre `#fdebc9` / `#f6c665` sobre `#4a3a14`; confirmado `#1f7a3a` / `#7ddc9a`; error `#b42318` / `#ff9b94`. El ámbar solo para lo urgente.
+- **Vivo pasa a violeta** («Ahora / En vivo»): `#6d28d9` claro, `#c4a5ff` oscuro (7,1:1 y 8:1), porque el acento ahora es azul. Migra `--live-now-*` / `--live-next-*`.
+- Se consolidan los duplicados: un solo rojo (`--danger`, `--status-red`, `--sync-offline`) y un solo verde (`--status-green`, `--sync-online`); las rayas de cobertura pasan a alias.
+- Se aplica en `src/app/tokens.css` y su espejo `src/lib/design-tokens.ts` (tema del navegador y manifiesto), con `tests/design-tokens.test.ts`. Aún no está en el código.
