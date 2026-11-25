@@ -559,7 +559,7 @@ export default async function Dashboard({
             label: `${count} feedback sin responder`,
             action: "Responder",
             description: "Responder feedback",
-            href: "/feedback",
+            href: "/respuestas?tab=feedback",
           },
         ]
       : []),

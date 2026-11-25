@@ -189,7 +189,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
         { timeout: 30000, intervals: [500, 1000, 2000] },
       )
       .toBeGreaterThan(0);
-    await own.goto("/feedback");
+    await own.goto("/respuestas?tab=feedback");
     const card = own.getByRole("region", {
       name: `Feedback de ${metadata.title}`,
       exact: true,
@@ -281,8 +281,9 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     expect(notices.data).toHaveLength(1);
     expect(notices.data![0].user_id).toBe(userId);
     expect(JSON.stringify(notices.data)).not.toContain(comment);
-    const ownResponse = await context.request.get("/feedback");
-    expect(await ownResponse.text()).not.toContain(comment);
+    // The author can read her own answer through the canonical Feedback tab.
+    const ownResponse = await context.request.get("/respuestas?tab=feedback");
+    expect(await ownResponse.text()).toContain(comment);
     const denied = await context.request.get(
       `/feedback/admin?meeting=${m.meetingId}`,
     );

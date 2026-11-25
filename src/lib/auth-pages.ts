@@ -16,6 +16,12 @@ export async function resumeMemberLink() {
 }
 
 export async function requireDemoSession() {
+  const localUrl = /^http:\/\/127\.0\.0\.1:54321\/?$/;
+  const localE2E =
+    process.env.CRONO_ENABLE_TEST_DEMOS === "1" &&
+    localUrl.test(process.env.E2E_SUPABASE_URL ?? "") &&
+    localUrl.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+  if (process.env.NODE_ENV === "production" && !localE2E) notFound();
   const access = await accessContext();
   if (access.state === "anonymous" || access.state === "unconfigured")
     notFound();

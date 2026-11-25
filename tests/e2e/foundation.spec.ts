@@ -39,7 +39,7 @@ test("agenda pública y navegación sin desbordes", async ({
   expect(errors).toEqual([]);
 });
 test("tema persiste y tiene las tres opciones", async ({ page }) => {
-  await page.goto("/configuracion");
+  await page.goto("/cuenta");
   const select = page.getByLabel("Tema", { exact: true });
   await select.selectOption("dark");
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -58,7 +58,7 @@ test("vista Mobile de previsualización solo desktop", async ({
   await expect(
     page.getByRole("banner").getByRole("button", { name: /Vista/ }),
   ).toHaveCount(0);
-  await page.goto("/configuracion");
+  await page.goto("/cuenta");
   const switcher = page.getByRole("button", { name: "Vista Desktop" });
   if (isMobile) {
     await expect(switcher).toHaveCount(0);
@@ -98,7 +98,7 @@ test("tablet táctil no ofrece selector desktop", async ({ page }) => {
     };
   });
   await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/configuracion");
+  await page.goto("/cuenta");
   await expect(page.getByRole("button", { name: /Vista/ })).toHaveCount(0);
 });
 test("manifiesto, íconos, service worker y offline sin datos privados", async ({

@@ -66,7 +66,6 @@ vi.mock("@/components/invitation-history", () => ({
 
 import {
   fichaPath,
-  legacyAdminView,
   personasTabs,
   resolvePersonasView,
   safeReturn,
@@ -75,9 +74,6 @@ import { PersonasTabs } from "@/components/personas/personas-tabs";
 import { PorAprobar } from "@/components/personas/por-aprobar";
 import { Invitaciones } from "@/components/personas/invitaciones";
 import { loadPorAprobar } from "@/lib/por-aprobar";
-import Admin from "../src/app/(interno)/administracion/page";
-import AdminPeople from "../src/app/(interno)/administracion/personas/page";
-import AdminMemberCard from "../src/app/(interno)/administracion/personas/[userId]/page";
 import Ficha from "../src/app/(interno)/personas/[id]/page";
 
 const uid = (n: number) =>
@@ -160,103 +156,22 @@ describe("read permissions do not change", () => {
   });
 });
 
-describe("old routes", () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-    m.inbox = { rows: [], error: null };
-  });
-  const asAdmin = (isAdmin: boolean, profile: unknown = null) =>
-    m.access.mockResolvedValue({
-      state: "approved",
-      orgId: "org",
-      user: { id: uid(1) },
-      client: {
-        rpc: async () => ({ data: isAdmin, error: null }),
-        from: () => {
-          const c: Record<string, unknown> = {};
-          c.select = c.eq = () => c;
-          c.maybeSingle = async () => ({ data: profile, error: null });
-          return c;
-        },
-      },
-    });
-  const go = async (p: Promise<unknown>) =>
-    p.then(
-      () => "no redirect",
-      (e: Error) => e.message,
-    );
-  it("/administracion goes to «Por aprobar» and carries the notice", async () => {
-    asAdmin(true);
-    expect(await go(Admin({ searchParams: Promise.resolve({}) }))).toBe(
-      "REDIRECT /personas?view=por-aprobar",
-    );
-    expect(
-      await go(
-        Admin({
-          searchParams: Promise.resolve({ ok: "aprobado", error: "x" }),
-        }),
-      ),
-    ).toBe("REDIRECT /personas?view=por-aprobar&error=x&ok=aprobado");
-  });
-  it("«?vista=» maps to the tab that holds it", () => {
-    expect(legacyAdminView("solicitudes")).toBe("por-aprobar");
-    expect(legacyAdminView("invitar")).toBe("invitaciones");
-    expect(legacyAdminView("cuentas")).toBe("personas");
-    expect(legacyAdminView("otra")).toBe("por-aprobar");
-  });
-  it("/administracion/personas goes to the people list", async () => {
-    asAdmin(true);
-    expect(
-      await go(
-        AdminPeople({ searchParams: Promise.resolve({ ok: "eliminada" }) }),
-      ),
-    ).toBe("REDIRECT /personas?view=personas&ok=eliminada");
-  });
-  it("whoever is not Admin still gets the 404 on the old addresses", async () => {
-    asAdmin(false);
-    expect(await go(Admin({ searchParams: Promise.resolve({}) }))).toBe("404");
-    expect(await go(AdminPeople({ searchParams: Promise.resolve({}) }))).toBe(
-      "404",
-    );
-    expect(
-      await go(
-        AdminMemberCard({
-          params: Promise.resolve({ userId: uid(2) }),
-          searchParams: Promise.resolve({}),
-        }),
-      ),
-    ).toBe("404");
-  });
-  it("the old ficha opens the ficha of the linked person, or the account when unlinked", async () => {
-    asAdmin(true, { person_id: uid(9) });
-    expect(
-      await go(
-        AdminMemberCard({
-          params: Promise.resolve({ userId: uid(2) }),
-          searchParams: Promise.resolve({ ok: "ficha" }),
-        }),
-      ),
-    ).toBe(`REDIRECT /personas/${uid(9)}?ok=ficha`);
-    asAdmin(true, null);
-    expect(
-      await go(
-        AdminMemberCard({
-          params: Promise.resolve({ userId: uid(2) }),
-          searchParams: Promise.resolve({}),
-        }),
-      ),
-    ).toBe(`REDIRECT /personas/${uid(2)}?cuenta=1`);
+describe("canonical person and account paths", () => {
+  it("opens a linked person or an unlinked account directly", () => {
+    expect(fichaPath(uid(9), uid(2))).toBe(`/personas/${uid(9)}`);
     expect(fichaPath(null, uid(2))).toBe(`/personas/${uid(2)}?cuenta=1`);
   });
   it("accounts actions only go back to the ficha or «Por aprobar», never to a free address", () => {
-    expect(safeReturn(`/personas/${uid(3)}`, "/administracion")).toBe(
+    const fallback = "/personas?view=por-aprobar";
+    expect(safeReturn(`/personas/${uid(3)}`, fallback)).toBe(
       `/personas/${uid(3)}`,
     );
-    expect(safeReturn("/personas?view=por-aprobar", "/x")).toBe(
-      "/personas?view=por-aprobar",
+    expect(safeReturn(`/personas/${uid(3)}?cuenta=1`, fallback)).toBe(
+      `/personas/${uid(3)}?cuenta=1`,
     );
+    expect(safeReturn(fallback, "/x")).toBe(fallback);
     for (const bad of ["https://evil.test", "//evil.test", "/otra", null])
-      expect(safeReturn(bad, "/administracion")).toBe("/administracion");
+      expect(safeReturn(bad, fallback)).toBe(fallback);
   });
 });
 

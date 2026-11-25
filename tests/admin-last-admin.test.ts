@@ -44,10 +44,11 @@ const fakeClient = (rows: Record<string, unknown[]>, target: unknown) => {
   };
   return { client: { from }, calls };
 };
-const revoke = async () => {
+const revoke = async (ret?: string) => {
   const form = new FormData();
   form.set("orgId", org);
   form.set("grantId", grantId);
+  if (ret !== undefined) form.set("ret", ret);
   await revokePermission(form).catch(() => undefined);
 };
 beforeEach(() => {
@@ -88,7 +89,9 @@ it("refuses to revoke the last administration grant", async () => {
   m.admin.mockResolvedValue(client);
   await revoke();
   expect(calls.deleted).toBe(0);
-  expect(m.redirect).toHaveBeenCalledWith("/administracion?error=ultimo-admin");
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/personas?view=por-aprobar&error=ultimo-admin",
+  );
 });
 
 it("revokes an administration grant when another approved administrator remains", async () => {
@@ -103,7 +106,9 @@ it("revokes an administration grant when another approved administrator remains"
   m.admin.mockResolvedValue(client);
   await revoke();
   expect(calls.deleted).toBe(1);
-  expect(m.redirect).toHaveBeenCalledWith("/administracion?ok=revocado");
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/personas?view=por-aprobar&ok=revocado",
+  );
 });
 
 it("does not look at administrators when the grant is another permission", async () => {
@@ -112,7 +117,9 @@ it("does not look at administrators when the grant is another permission", async
   m.admin.mockResolvedValue(client);
   await revoke();
   expect(calls.deleted).toBe(1);
-  expect(m.redirect).toHaveBeenCalledWith("/administracion?ok=revocado");
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/personas?view=por-aprobar&ok=revocado",
+  );
 });
 
 it("fails closed when the grant cannot be read", async () => {
@@ -120,7 +127,9 @@ it("fails closed when the grant cannot be read", async () => {
   m.admin.mockResolvedValue(client);
   await revoke();
   expect(calls.deleted).toBe(0);
-  expect(m.redirect).toHaveBeenCalledWith("/administracion?error=revocar");
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/personas?view=por-aprobar&error=revocar",
+  );
 });
 
 it("no revoca un permiso derivado de un cargo de equipo (ADM-3)", async () => {
@@ -132,7 +141,35 @@ it("no revoca un permiso derivado de un cargo de equipo (ADM-3)", async () => {
   m.admin.mockResolvedValue(client);
   await revoke();
   expect(calls.deleted).toBe(0);
-  expect(m.redirect).toHaveBeenCalledWith("/administracion?error=derivado");
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/personas?view=por-aprobar&error=derivado",
+  );
+});
+it.each([`/personas/${me}`, `/personas/${me}?cuenta=1`])(
+  "preserves an authorized ficha return path %s and its success flag",
+  async (ret) => {
+    const target = grant(grantId, me, "plan");
+    const { client, calls } = fakeClient(
+      { permission_grants: [target] },
+      target,
+    );
+    m.admin.mockResolvedValue(client);
+    await revoke(ret);
+    expect(calls.deleted).toBe(1);
+    expect(m.admin).toHaveBeenCalledWith(org);
+    expect(m.redirect).toHaveBeenCalledWith(
+      `${ret}${ret.includes("?") ? "&" : "?"}ok=revocado`,
+    );
+  },
+);
+it("rejects an external return path and uses the canonical fallback", async () => {
+  const { client, calls } = fakeClient({}, null);
+  m.admin.mockResolvedValue(client);
+  await revoke("https://example.invalid");
+  expect(calls.deleted).toBe(0);
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/personas?view=por-aprobar&error=revocar",
+  );
 });
 it("un permiso manual sigue pudiéndose revocar", async () => {
   const target = { ...grant(grantId, me, "plan"), source: null };

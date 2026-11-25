@@ -103,7 +103,7 @@ commit;`);
     expect(permission).toMatchObject({ data: false, error: null });
 
     await login(page, email, password);
-    await page.goto("/administracion");
+    await page.goto("/administracion/reportes");
     // Desde el 04/11/2026 toda página sin permiso responde el mismo 404
     // (no revela que la ruta existe): ver docs/STATUS.md, slice 2.
     await expect(

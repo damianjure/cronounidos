@@ -64,7 +64,7 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
   const body = JSON.parse(options!.body as string);
   expect(body.headers.idempotencyKey).toBe(job.requestId);
   expect(body.to).toEqual([{ email: job.recipient }]);
-  expect(body.textContent).toContain(`${job.origin}/feedback`);
+  expect(body.textContent).toContain(`${job.origin}/respuestas?tab=feedback`);
   // E20: mentioned Responsables or teams can read it too; the promise must say so.
   expect(body.textContent).toContain("solo si mencionás");
   expect(body.textContent).not.toContain("solo pueden consultarlas");
@@ -256,7 +256,7 @@ it("feedback incluye /crono y bloquea reintentos congelados de otro origen", asy
   await sendFeedbackEmail({ ...job, origin }, env.BREVO_API_KEY, fetcher);
   expect(
     JSON.parse(fetcher.mock.calls[0][1]!.body as string).textContent,
-  ).toContain(`${origin}/feedback`);
+  ).toContain(`${origin}/respuestas?tab=feedback`);
   fetcher.mockClear();
   const rpc = vi
     .fn()

@@ -12,7 +12,7 @@ for (const [preference, system, dark] of [
     context,
   }, info) => {
     await page.emulateMedia({ colorScheme: system });
-    await page.goto(`${prefix}/configuracion`);
+    await page.goto(`${prefix}/cuenta`);
     await page.getByLabel("Tema", { exact: true }).selectOption(preference);
     const background = await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor,

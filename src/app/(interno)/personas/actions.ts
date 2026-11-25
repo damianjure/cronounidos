@@ -36,7 +36,6 @@ function done(
 ): never {
   revalidatePath("/personas");
   revalidatePath("/cronograma");
-  revalidatePath("/administracion");
   redirect(
     `/personas?ok=1${view === "equipos" ? `&view=equipos${teamId ? `&team=${teamId}` : ""}${section === "roles" ? "&section=roles" : ""}` : "&view=personas"}`,
   );
@@ -143,7 +142,6 @@ export async function saveDirectoryItem(
   }
   revalidatePath("/personas");
   revalidatePath("/cronograma");
-  revalidatePath("/administracion");
   return { ok: true, message: "Directorio actualizado." };
 }
 

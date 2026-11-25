@@ -32,7 +32,44 @@ it("offers sign in and the public agenda after sign out", () => {
   expect(html).toMatch(/button-outline[^>]*>Volver a la agenda/);
 });
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.stubEnv("NODE_ENV", "test");
+  vi.stubEnv("CRONO_ENABLE_TEST_DEMOS", "");
+  vi.stubEnv("E2E_SUPABASE_URL", "");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+});
+it("hides demos in production even for signed-in users", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  m.access.mockResolvedValue({ state: "approved" });
+  await expect(requireDemoSession()).rejects.toThrow("404");
+});
+it("allows authenticated demos in the explicit E2E environment", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("CRONO_ENABLE_TEST_DEMOS", "1");
+  vi.stubEnv("E2E_SUPABASE_URL", "http://127.0.0.1:54321");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+  m.access.mockResolvedValue({ state: "approved" });
+  await expect(requireDemoSession()).resolves.toBeUndefined();
+});
+it.each(["anonymous", "unconfigured"])(
+  "keeps E2E demos closed without a session (%s)",
+  async (state) => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("CRONO_ENABLE_TEST_DEMOS", "1");
+    vi.stubEnv("E2E_SUPABASE_URL", "http://127.0.0.1:54321/");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321/");
+    m.access.mockResolvedValue({ state });
+    await expect(requireDemoSession()).rejects.toThrow("404");
+  },
+);
+it("does not enable demos against a remote E2E backend", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("CRONO_ENABLE_TEST_DEMOS", "1");
+  vi.stubEnv("E2E_SUPABASE_URL", "https://example.com");
+  m.access.mockResolvedValue({ state: "approved" });
+  await expect(requireDemoSession()).rejects.toThrow("404");
+});
 it.each(["anonymous", "unconfigured"])("blocks demos for %s", async (state) => {
   m.access.mockResolvedValue({ state });
   await expect(requireDemoSession()).rejects.toThrow("404");

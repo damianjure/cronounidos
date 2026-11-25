@@ -1,6 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), person: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  person: vi.fn(),
+  rpc: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -17,7 +21,7 @@ vi.mock("@/components/availability/add-days-form", () => ({
   AddDaysForm: () => null,
 }));
 import Availability from "../src/app/(interno)/disponibilidad/page";
-import Feedback from "../src/app/(interno)/feedback/page";
+import { submitFeedback } from "../src/app/(interno)/feedback/actions";
 
 const me = "20000000-0000-4000-8000-000000000001";
 const other = "20000000-0000-4000-8000-000000000002";
@@ -31,6 +35,7 @@ const target = async (run: () => Promise<unknown>) => {
 };
 beforeEach(() => {
   vi.resetAllMocks();
+  m.rpc.mockResolvedValue({ data: [], error: null });
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -43,22 +48,49 @@ beforeEach(() => {
           }),
         }),
       }),
-      rpc: async () => ({ data: [], error: null }),
+      rpc: m.rpc,
     },
   });
 });
 
-it("/feedback lands on the Feedback tab, keeping the notice", async () => {
-  expect(
-    await target(() =>
-      Feedback({ searchParams: Promise.resolve({ ok: "1" }) }),
-    ),
-  ).toContain("/respuestas?tab=feedback&ok=1");
-  expect(
-    await target(() =>
-      Feedback({ searchParams: Promise.resolve({ error: "datos" }) }),
-    ),
-  ).toContain("/respuestas?tab=feedback&error=datos");
+const feedbackForm = () => {
+  const form = new FormData();
+  form.set("requestId", me);
+  form.set("category", "all_good");
+  form.set("comment", "Comentario ficticio");
+  return form;
+};
+it("feedback validation returns directly to the tab with its error, without writing", async () => {
+  expect(await target(() => submitFeedback(new FormData()))).toContain(
+    "/respuestas?tab=feedback&error=datos",
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.access).not.toHaveBeenCalled();
+});
+it("feedback persistence failure keeps the error on the canonical tab", async () => {
+  m.rpc.mockResolvedValue({ error: true });
+  expect(await target(() => submitFeedback(feedbackForm()))).toContain(
+    "/respuestas?tab=feedback&error=guardar",
+  );
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+});
+it("feedback success keeps its notice and existing submission payload", async () => {
+  expect(await target(() => submitFeedback(feedbackForm()))).toContain(
+    "/respuestas?tab=feedback&ok=1",
+  );
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+  expect(m.rpc).toHaveBeenCalledWith("submit_meeting_feedback", {
+    p_request: me,
+    p_category: "all_good",
+    p_comment: "Comentario ficticio",
+  });
+});
+it("feedback still requires an approved account", async () => {
+  m.access.mockResolvedValue({ state: "pending" });
+  expect(await target(() => submitFeedback(feedbackForm()))).toContain(
+    "/ingresar",
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
 });
 it("/disponibilidad lands on the Disponibilidad tab, keeping notice and form key", async () => {
   expect(

@@ -209,7 +209,10 @@ export function PersonCreateForm({
               Ver persona guardada
             </Link>
             {canAdmin && state.requestId && (
-              <Link className="button button-outline" href="/administracion">
+              <Link
+                className="button button-outline"
+                href="/personas?view=por-aprobar"
+              >
                 Revisar o recuperar acceso
               </Link>
             )}

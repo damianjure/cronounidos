@@ -150,7 +150,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     await expect(
       page.getByRole("button", { name: "Guardar contacto", exact: true }),
     ).toHaveCount(0);
-    await page.goto("/administracion");
+    await page.goto("/administracion/reportes");
     // Desde el 04/11/2026 toda página sin permiso responde el mismo 404.
     await expect(
       page.getByRole("heading", { name: "No encontramos esta página" }),

@@ -9,7 +9,7 @@ export async function submitFeedback(form: FormData) {
     category: form.get("category"),
     comment: form.get("comment"),
   });
-  if (!parsed.success) redirect("/feedback?error=datos");
+  if (!parsed.success) redirect("/respuestas?tab=feedback&error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const mentions = mentionsFromForm(form);
@@ -19,10 +19,10 @@ export async function submitFeedback(form: FormData) {
     p_comment: parsed.data.comment,
     ...(mentions.length ? { p_mentions: mentions } : {}),
   });
-  if (error) redirect("/feedback?error=guardar");
-  for (const path of ["/feedback", "/feedback/admin", "/inicio"])
+  if (error) redirect("/respuestas?tab=feedback&error=guardar");
+  for (const path of ["/respuestas", "/feedback/admin", "/inicio"])
     revalidatePath(path);
-  redirect("/feedback?ok=1");
+  redirect("/respuestas?tab=feedback&ok=1");
 }
 
 export async function submitFeedbackInline(
@@ -62,7 +62,7 @@ export async function submitFeedbackInline(
       message:
         "No se pudo confirmar el envío. Tu borrador sigue acá. Revisá la conexión y reintentá.",
     };
-  for (const path of ["/feedback", "/feedback/admin", "/inicio"])
+  for (const path of ["/respuestas", "/feedback/admin", "/inicio"])
     revalidatePath(path);
   return { ok: true, message: "Respuesta enviada." };
 }

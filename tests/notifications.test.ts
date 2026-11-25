@@ -464,7 +464,9 @@ describe("notice kinds emitted by the database", () => {
     expect(noticeLink("meeting_observation", "m1")?.href).toBe(
       "/cronograma/m1/observacion",
     );
-    expect(noticeLink("feedback_mention", "m1")?.href).toBe("/feedback");
+    expect(noticeLink("feedback_mention", "m1")?.href).toBe(
+      "/respuestas?tab=feedback",
+    );
     expect(noticeLink("material_new", "m1")?.href).toBe("/material/m1");
     expect(noticeLink("lyrics_updated", "m1")).toBeNull();
   });

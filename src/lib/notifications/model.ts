@@ -532,7 +532,7 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
         label: "Ver observaciones",
       };
     case "feedback_mention":
-      return { href: "/feedback", label: "Ver feedback" };
+      return { href: "/respuestas?tab=feedback", label: "Ver feedback" };
     default:
       return null;
   }

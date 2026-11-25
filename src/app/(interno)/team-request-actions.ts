@@ -34,7 +34,7 @@ export async function resolveTeamRequest(
   } catch {
     return { error: "No se pudo resolver la solicitud. Volvé a intentar." };
   }
-  revalidatePath("/administracion");
+  revalidatePath("/personas");
   revalidatePath("/mi-area/equipo");
   // Stay in the current inbox: no caller-controlled return URL or redirect.
   return {

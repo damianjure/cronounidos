@@ -88,7 +88,7 @@ test("axe: pantallas nuevas de V2 sin violaciones, en claro y oscuro", async ({
     "/cronograma",
     `/cronograma/${id}/ver`,
     `/cronograma/${id}/resumen`,
-    "/administracion/personas",
+    "/personas?view=personas",
     "/calendario",
     "/cobertura",
     "/unirse",
