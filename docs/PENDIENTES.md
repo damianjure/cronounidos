@@ -368,12 +368,35 @@ Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14
 10. [ ] **Persona en uso** (M9): «Eliminar» da un error genérico; decir dónde se usa.
 11. [ ] **Avisos breves (toasts) en toda la aplicación** (pedido del propietario): que cada acción con efecto confirme con un toast tras el éxito. Une los ítems sueltos: disponibilidad (guardar días), «Quitar del equipo», borrar canción, hora de recordatorios (y explicar que `@` en feedback requiere el selector), feedback. El toast no debe tapar diálogos (hoy tapa el de publicar).
 12. [ ] **Biblioteca de canciones** (pedido del propietario): sugerencias al escribir el título e indicadores de enlaces (YouTube y Spotify como acceso directo) y de letra («Letra cargada» con vínculo o «Letra no cargada» con la acción de cargarla ahí). Base: URLs de Spotify y YouTube por canción (DECISIONS.md, biblioteca).
-13. [ ] **Hacer las cinco tareas de UX con personas** (E11 parte b; hoja en [pasada-android-E11-tareas.md](informes/pasada-android-E11-tareas.md)). Primero T2 y T3; el resto se difiere.
+13. [ ] **Hacer las cinco tareas de UX con personas** (E11 parte b; hoja en [pasada-android-E11-tareas.md](informes/pasada-android-E11-tareas.md)). Primero T2 y T3; el resto se difiere. Protocolo para personas reales (5 tareas, hipótesis y regla de decisión): [producto/PRUEBA-USABILIDAD-5-TAREAS.md](producto/PRUEBA-USABILIDAD-5-TAREAS.md), preparado el 24/11/2026.
 14. [ ] **Segunda pasada corta**: TalkBack, letra grande y rotación reales, aceptación de invitación, feedback tras 10 min, instalación y sin red en iOS (`https` local), vista escenario del vivo.
 
 ### Para decidir (producto)
 - [ ] **Confirmaciones: tras «No disponible», enlazar el reemplazo** desde la misma tarjeta. *(Aclarado 15/11/2026, plan §G: el flujo existe en `/puestos` «Reemplazar»; no hay nada que decidir, es una tarea de T7 (D9).)*
 - [x] **2 Responsables por equipo:** decidido el 15/11/2026 (D1): **hasta 4 por equipo**. Ver DECISIONS.
+
+- [ ] **Inicio: tu asignación antes que el equipo** (decidido el 25/11/2026, ver DECISIONS). En `ahoraKind` (`src/lib/home-groups.ts`) la asignación propia por responder va antes que `teamStaffing`; primero un test que falle en `tests/home-groups.test.ts`. **Pedidos en «Ahora»** (decidido el 25/11/2026, ver DECISIONS): los pedidos sin responder que la persona puede responder suman en «Te piden una respuesta», con enlace al pedido; solo los que ya puede leer (`rls-reviewer` y test de visibilidad). Reemplaza la idea de un estado «Pastor» propio. Del mismo análisis, sin decidir todavía: «No puedo» como hoja en Inicio con «Proponer reemplazo». Recortar lo de abajo de «Ahora» queda en baja prioridad: esas secciones ya van plegadas. Origen: crítica frente a Tecnoiglesia (`referencias/tecnoiglesia/IDEA.md`).
+
+- [ ] **Crear una reunión en 3 preguntas y lista de pasos** (decidido el 25/11/2026, ver DECISIONS). Reemplaza el formulario de `new-meeting-form.tsx`; cubre «pedir fecha al duplicar» del ítem 9. Primero verificar si la reunión guarda los equipos que participan.
+
+- [ ] **Ficha de canción en 3 tramos** (decidido el 25/11/2026, ver DECISIONS): ficha con lo que existe, acordes por canción con transponer, pegar letra con acordes. Se suma al ítem 12 (biblioteca de canciones). Incluye la biblioteca «Recursos» en «Más» (Canciones, Materiales, Contenidos) y Música y Material dentro de la reunión según el equipo; reemplaza la entrada «Música» (decidido el 25/11/2026).
+
+- [ ] **Renombrar «Programa» a «Coordinación»** («Coordinador de reunión»), solo nombre (decidido el 25/11/2026).
+- [ ] **Suscripción a Google Calendar con enlace privado** (decidido el 25/11/2026): reemplaza la descarga `.ics`; token por persona, revocable; `rls-reviewer`. Incluye «Calendario de la iglesia» (reuniones publicadas, enlace de la organización).
+
+- [ ] **Bloque «Te toca» en la reunión y resumen del equipo en Puestos** (decididos el 25/11/2026, ver DECISIONS). Un solo componente de asignación para Inicio y la reunión.
+
+- [ ] **Formaciones del Responsable y «Equipo listo»** (decidido el 25/11/2026, ver DECISIONS): consultar a una formación (nunca asignar directo) y estado por equipo en Puestos.
+
+- [ ] **Descripción del rol al elegirlo** (decidido el 25/11/2026, ver DECISIONS): frase corta y «Ver todo lo que puede», derivada de los permisos.
+
+- [ ] **QR para sumar en persona** (decidido el 25/11/2026, ver DECISIONS): vale mientras la pantalla está abierta, un uso, roles solo por debajo del propio; `rls-reviewer`.
+
+- [ ] **«Mi servicio»** (decidido el 25/11/2026, ver DECISIONS): una pantalla con fechas, disponibilidad y funciones; la disponibilidad personal se mueve adentro.
+
+- [ ] **Ensayos unificados con la reunión** (decidido el 25/11/2026, ver DECISIONS): se borran las 3 pantallas de `ensayos`; editor en modo simple para el Responsable; `rls-reviewer`.
+
+- [ ] **Borrar rutas que solo redirigen** (`/administracion`, `/administracion/personas`, `/administracion/personas/[userId]`, `/configuracion`, `/cambiar-clave`) y apuntar las referencias a `/personas` y `/cuenta`. Origen: DECISIONS 25/11/2026.
 
 ### Menores y diferibles
 - [ ] **Historial y diagnóstico** (E8): traducir la jerga («p95», «ms»; los códigos `control_handover*` del historial ya están hechos); mostrar «Instalar app» solo si se puede instalar.

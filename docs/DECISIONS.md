@@ -1013,3 +1013,145 @@ El propietario probó «Subir/Bajar» dentro del «⋯» del detalle de la activ
 ## Disponibilidad: consultar por función y «Días que puedo» — 24/11/2026
 Pedido por el propietario. **Consultar por función (opción B):** al consultar disponibilidad, el formulario del responsable muestra a cada persona con un selector de función ya marcado en su función principal; puede elegir otra de las que esa persona tiene en el equipo. La función pedida se guarda en la consulta (`availability_requests.role_id`, opcional), la persona la lee en Avisos → Disponibilidad como «como <función>», el tablero del responsable muestra «Consultada como …», y al decir «puedo» se asigna al puesto de esa función; sin función guardada rige lo de siempre (la principal). Una consulta sin responder se puede volver a pedir con otra función. **«Días que puedo» (opción A):** la persona marca por su cuenta los días que puede servir, sin que nadie le haya preguntado; el responsable los ve en «Se ofrecieron» con su función principal. Un día sin marcar es «sin informar», nunca «no puede»; las ausencias cargadas siguen ganando (esos días no aparecen en «Se ofrecieron»). Marcar un día no asigna a nadie. Migraciones `20261214090000_availability_function.sql` y `20261214100000_offered_days.sql` (aditivas; sin aplicar a producción hasta el OK del propietario).
 
+
+## Inicio: tu asignación antes que completar el equipo — 25/11/2026
+Decidido por el propietario. En la zona «Ahora» de Inicio (`ahoraKind` en `src/lib/home-groups.ts`), lo que le piden **a la persona** va antes que lo que **gestiona**: si alguien es Responsable de un equipo y además tiene una asignación por responder en la próxima reunión, «Ahora» muestra primero su asignación (con «Confirmar» en un toque) y después «Completar puestos». Motivo: si el Responsable no confirma lo suyo, su propio equipo queda incompleto. El orden en vivo y las invitaciones pendientes no cambian. Aún no está en el código.
+
+## Inicio: los pedidos sin responder cuentan en «Te piden una respuesta» — 25/11/2026
+Decidido por el propietario. Hoy Inicio no muestra pedidos: solo llegan por la campana y por «Notas y pedidos» en «Más». Los pedidos sin responder dirigidos a la persona (o a un área donde puede responderlos, según las reglas vigentes de pedidos) se suman al conteo de «Te piden una respuesta» en «Ahora», con enlace directo al pedido. Para el Pastor cubre su tarea más concreta (por ejemplo, los versículos que le pide Multimedia) sin un estado propio: si no tiene pedidos, «Ahora» le muestra la próxima reunión. No se amplía quién puede leer un pedido: Inicio muestra solo los que la persona ya puede leer hoy; el cambio pasa por `rls-reviewer` y lleva test de visibilidad. Aún no está en el código.
+
+## Crear una reunión en 3 preguntas — 25/11/2026
+Decidido por el propietario tras compararlo con el asistente de Tecnoiglesia. «Nueva reunión» deja de ser un formulario largo con cuatro selectores de partida (Tipo, Plantilla, Reunión habitual, Serie) y pasa a tres preguntas, una por pantalla y con progreso:
+1. **«¿Desde dónde arrancás?»** con cuatro tarjetas para tocar: «Copiar la anterior», «Reunión habitual», «Plantilla» y «En blanco», cada una con una línea que explica qué copia. «Reunión habitual» y «Plantilla» abren debajo la lista para elegir; las reuniones habituales se listan todas, con nombre, días y hora (por ejemplo «Culto dominical · dom 10:00»).
+2. **«¿Cuándo?»**: fecha y hora. Si se eligió una reunión habitual, viene completo con su próximo día y su hora; solo se confirma.
+3. **«¿Qué equipos participan?»**: marcados de antemano según el punto de partida.
+Dentro de la reunión, una lista de pasos fija arriba: Programa · Puestos · Publicar, cada uno con su estado. No se copian la imagen de portada ni las notas del asistente de Tecnoiglesia. Falta verificar si una reunión hoy guarda qué equipos participan; si no, la pregunta 3 necesita migración aditiva y `rls-reviewer`. Aún no está en el código; requiere registrar el diseño en `DESIGN.md` al construirlo.
+
+## Canciones: ficha por canción en 3 tramos — 25/11/2026
+Decidido por el propietario tras compararlo con Tecnoiglesia. Cada canción tiene su ficha, con la misma distribución que la de Tecnoiglesia pero con los tokens de Crono: arriba título y artista; chips de tono, BPM y etiqueta; «Agregar a una reunión»; pestañas Letra · Acordes · Video · Historial. Se construye en tres tramos:
+1. **Ficha con lo que ya existe:** letra (con su revisión), YouTube y Spotify, BPM, e historial de reuniones donde se usó (sale del repertorio).
+2. **Acordes por canción con transponer:** los acordes se guardan una vez en la canción, con acordes entre corchetes dentro de la letra y separados por secciones (Intro, Verso, Coro). Cada reunión elige solo el tono. Migración aditiva, `rls-reviewer` (hoy los acordes son solo de Música) y tests del transpositor.
+3. **Pegar letra con acordes** y separarlos solos: solo si Música lo pide.
+No se hace: catálogo público («Explorar»), por derechos de letras y acordes; playlists, porque el repertorio por reunión ya cumple ese papel; ver acordes como números o grados. Aún no está en el código; el diseño se registra en `DESIGN.md` al construirlo.
+
+## Una sola entrada «Música» en el menú — 25/11/2026
+Decidido por el propietario. «Canciones» (`/canciones`, grupo «Biblioteca») y «Música por reunión» (`/repertorio`) se unen en una sola entrada **«Música»** con dos pestañas: **Canciones** (la biblioteca y desde ahí cada ficha) y **Por reunión** (el repertorio de cada reunión, como hoy). La pestaña «Historial» de la ficha enlaza al repertorio de cada reunión. Como no hay uso real, no se mantienen las direcciones viejas: se elige una dirección limpia y se actualizan todos los enlaces internos. «Contenidos» queda donde está. Aún no está en el código; se registra en `DESIGN.md` al construirlo.
+
+## Simplificar sin cuidar compatibilidad mientras no haya uso real — 25/11/2026
+Dicho por el propietario: la app no tiene uso ni datos reales; todo es prueba. Vale para toda la app, no solo para las decisiones del 25/11: al construir o al tocar cualquier parte se puede achicar tablas, columnas, rutas, enlaces y código si eso deja el diseño más simple y limpio, sin redirecciones ni capas de compatibilidad para lo viejo. Límites que siguen: las migraciones ya versionadas no se editan (se agrega una nueva, que puede quitar o renombrar); todo cambio de datos o permisos pasa por `rls-reviewer` y tests; aplicar una migración que borra al Supabase real sigue pidiendo el OK del propietario. Cuando haya uso real, esta regla se revisa.
+
+## «Programa» pasa a llamarse «Coordinación» — 25/11/2026
+Decidido por el propietario. Solo cambia el nombre, no los permisos: el área Programa se llama **«Coordinación»** y su Responsable se muestra como **«Coordinador de reunión»**. El Integrante del área sigue editando y enviando a revisión sin publicar. Sin tablas nuevas; por la regla de simplificar, el renombre se hace completo (textos, claves y nombres en el código) sin capas de compatibilidad.
+
+## Suscripción a Google Calendar con enlace privado — 25/11/2026
+Pedido por el propietario, tomando como referencia Tecnoiglesia (captura `calnot/08_calendario_vista.png`). Hoy `api/calendario/mis-asignaciones` solo **descarga** un `.ics` con la sesión iniciada: es una foto fija y Google Calendar no puede suscribirse, porque no tiene la sesión. Se cambia por **«Mi calendario»**: un enlace privado por persona, con un token secreto, que el calendario del teléfono consulta solo y se mantiene al día. Botones **«Añadir a Google Calendar»** y **«Añadir a Outlook u otro»**, y «Regenerar enlace» con confirmación (el enlace viejo deja de funcionar). Las asignaciones sin responder aparecen como tentativas. El token es una credencial: se guarda como hash, se puede revocar y pasa por `rls-reviewer`. Se suma también **«Calendario de la iglesia»**: un enlace de la organización con todas las reuniones **publicadas**, para compartir con el equipo, con los mismos botones y «Regenerar enlace». Ambos se gestionan en una pantalla «Calendario» como la de Tecnoiglesia (dos tarjetas: Mi calendario y Calendario de la iglesia). Quién puede regenerar el de la iglesia: Admin y Coordinador de reunión. No se copian las fallas de Tecnoiglesia: enlace largo truncado a la vista y «Regenerar» sin confirmar. Aún no está en el código.
+- **Reemplaza (resuelto el 25/11/2026):** la regla del 05/11 (L589) de que Solo ve y Consulta ven solo las reuniones donde participan, **solo para el «Calendario de la iglesia»**. El enlace muestra las reuniones publicadas (lo mismo que la agenda pública): sin borradores, sin ensayos privados y sin nombres de personas.
+
+## Bloque «Te toca» en la reunión y resumen del equipo en Puestos — 25/11/2026
+Decididos por el propietario, tomando como referencia Tecnoiglesia (`servicios/02_detalle_top.png` y `05_equipo.png`).
+- **Bloque «Te toca»:** si la persona está asignada, lo primero al abrir la reunión es su puesto, fecha y hora con **«Confirmar»** y **«No puedo»**. «Confirmar» responde ahí mismo y deja «Confirmaste ✓» con «Cambiar»; «No puedo» abre una hoja con el motivo y «Proponer reemplazo». Si no está asignada, el bloque no aparece. Es el mismo componente que la asignación de «Ahora» en Inicio.
+- **Resumen en Puestos:** arriba, tres números (Confirman · Pendientes · No pueden) y «N puestos sin asignar» si los hay. Tocar un número filtra la lista. Cada número lleva un test que lo compara con los datos reales.
+Aún no está en el código.
+
+## Formaciones del Responsable y «Equipo listo» — 25/11/2026
+Decidido por el propietario, en lugar del «Usar un grupo» de Tecnoiglesia: en esta iglesia los grupos varían cada vez y los arma el Responsable consultando disponibilidad. Hoy, cuando alguien dice «puedo», queda asignado en el puesto de esa función, y esa es la misma asignación que ve el Coordinador en Puestos: no se copia nada entre los dos.
+- **Formaciones (opcionales):** en «Mi equipo», el Responsable puede guardar formaciones con nombre y personas con su función (por ejemplo «Banda completa»). Al preparar una reunión puede **«Consultar a esta formación»**: a cada persona le llega la consulta de disponibilidad con su función marcada, y quien dice «puedo» queda asignado. **Nunca asigna directo**, siempre consulta primero. Sin formación, se consulta persona por persona como hoy.
+- **«Equipo listo»:** el Responsable marca su equipo como listo para una reunión y al Coordinador le llega un aviso. En Puestos, arriba del resumen, cada equipo muestra «Listo», «Armando · n de m» o «Sin empezar». Si alguien se baja después, vuelve solo a «Armando».
+Reusa la consulta de disponibilidad y la asignación existentes (no hay un segundo camino para asignar). Necesita migraciones nuevas (formaciones y estado por equipo y reunión) y `rls-reviewer`. Aún no está en el código.
+
+## Descripción del rol al elegirlo — 25/11/2026
+Decidido por el propietario, tomando como referencia Tecnoiglesia (`invitar/04_qr_coordinador.png`). Donde se elige un nivel o rol (invitar, «Mi equipo», ficha de la persona) se muestra una frase corta y, debajo, «Ver todo lo que puede» que despliega la lista completa. Frases:
+- **Integrante:** «Recibe sus asignaciones, las confirma y marca su disponibilidad».
+- **Responsable:** «Arma su equipo: consulta disponibilidad, asigna puestos y suma o quita integrantes».
+- **Integrante de Coordinación:** «Edita el borrador de la reunión y lo envía a revisión».
+- **Coordinador de reunión:** «Arma y publica las reuniones y conduce el vivo». Su lista completa incluye: aprobar o devolver lo enviado a revisión, iniciar y cerrar el vivo, proponer tareas a otros equipos, nombrar Integrantes en cualquier equipo, nombrar o retirar Responsables e invitar Responsables y Pastor en los equipos sin Responsable que gestiona Coordinación (`ROLES-V2.md` L21 y L45, ya construido), y ver cumpleaños, notas y contactos de todos.
+- **Administración:** «Todo lo anterior, más cuentas, permisos y nombrar Responsables en cualquier equipo». Es un rol aparte de los niveles por equipo, como hoy.
+La lista completa sale de la misma fuente que el resumen «Puede ver / publicar / conducir» de la ficha (`src/lib/area-roles.ts`), no de textos escritos a mano: si cambia un permiso, cambia la descripción. No se copia el enlace o QR que deja entrar con un rol a quien lo abra. Aún no está en el código.
+
+## QR para sumar a alguien en persona — 25/11/2026
+Decidido por el propietario, tomando como referencia Tecnoiglesia (`invitar/03_qr.png`). Junto al «Enlace para Integrantes» se agrega **«Mostrar QR»**: el mismo enlace de un uso dibujado como código, para que la persona que está enfrente lo escanee, cree su cuenta y entre con el rol ya puesto.
+- **Vencimiento:** el QR vale mientras la pantalla de invitación está abierta. Al cerrarla se anula, y al volver a abrirla se genera uno nuevo. Como el cierre de una página en el celular no siempre se puede detectar, además vence solo a los pocos minutos (tope corto, a definir al construirlo, del orden de 10 minutos) y sirve para una sola persona. El enlace que se copia para mandar por mensaje sigue con su vencimiento de 30 días.
+- **Quién genera y con qué rol:** cada uno solo para roles por debajo del suyo. Un **Responsable** genera QR de **Integrante** de su equipo. **Administración** puede generarlo para **Integrante**, **Responsable de equipo** y **Coordinador de reunión**; nunca para Administración. Es un cambio de permisos: lo revisa `rls-reviewer`, con tests de que nadie genera un rol igual o mayor al propio.
+No se copia de Tecnoiglesia el enlace sin vencimiento corto ni el rol alto para cualquiera que lo abra. Falta verificar si la cuenta que entra por enlace queda aprobada o espera a Administración. Aún no está en el código.
+- **Reemplaza (resuelto el 25/11/2026):** la regla del 14/11 (L652, «nunca Responsable ni Administración») **solo para el QR que genera Administración**: únicamente Administración entrega roles altos (Responsable, Coordinador), siempre por debajo del propio. El resto (Responsable, Coordinador) y el enlace que se copia siguen dando solo Integrante. Pasa por `rls-reviewer`.
+
+## «Mi servicio»: todo lo de la persona en una pantalla — 25/11/2026
+Decidido por el propietario, tomando como referencia el «Perfil de servicio» de Tecnoiglesia (`mas/12_perfil_servicio.png`). Una pantalla **«Mi servicio»** con: nombre y equipos (★ en la función principal); **«Te falta»** solo si hay algo pendiente (por ejemplo, disponibilidad del mes próximo sin marcar); tres números (veces este año, última fecha, próxima fecha); y pestañas **Mis fechas** (próximas y pasadas), **Disponibilidad** (la pantalla actual, movida adentro) y **Funciones** (equipos y qué hace en cada uno). La disponibilidad personal deja de ser una pantalla aparte y «Mi equipo» queda para gestionar el equipo (Responsables). No hay datos nuevos. No se copia que la persona se sume sola a un área: la suma el Responsable, como hoy. Aún no está en el código.
+
+## «Recursos» en «Más» y contenido según el equipo en la reunión — 25/11/2026
+Decidido por el propietario. **Reemplaza «Una sola entrada «Música» en el menú»** de hoy: la música le importa a un equipo, no a todos, y se van a sumar otros materiales (Canva, archivos, enlaces).
+- **En la reunión:** junto a Programa aparecen **Música** y **Material** solo si alguno de los equipos de la persona tiene algo ahí. Quien está en varios equipos (por ejemplo Música y Multimedia) ve las dos pestañas, primero la de su función principal. Desde «Te toca» y la tarjeta de Inicio se llega en un toque («Ver la música», «Ver el material»).
+- **Biblioteca general «Recursos»** en «Más», con pestañas **Canciones** (con la ficha de canción), **Materiales** y **Contenidos reutilizables** (solo para quien coordina). Junta lo que hoy está en `canciones`, `repertorio`, `material` y `contenidos`.
+- **Barra de abajo** solo con lo que usa todo el rol: Integrante «Inicio · Avisos · Mi servicio · Más»; Responsable «Inicio · Avisos · Equipo · Más»; Coordinador «Inicio · Avisos · Crono · Más»; Pastor «Inicio · Avisos · Pedidos · Más». En día de reunión «En vivo» sigue reemplazando a la tercera para quien opera.
+- **Reemplaza (resuelto el 25/11/2026):** el Calendario en la barra del Integrante (L860) y su etiqueta corta «Fechas» (L1007). Sus fechas quedan en «Mi servicio → Mis fechas»; Calendario pasa a «Más».
+Aún no está en el código.
+
+## Ensayos unificados con la reunión — 25/11/2026
+Decidido por el propietario. En la base un ensayo ya es una reunión con `owner_team_id` (decisión del 11/11); se elimina su interfaz aparte (`ensayos`, `ensayos/nuevo`, `ensayos/[id]`):
+- **Crear:** en «Nueva reunión», el Responsable ve la tarjeta **«Ensayo de mi equipo»** (mismas 3 preguntas).
+- **Ver:** se abre en la pantalla de la reunión con la etiqueta «Ensayo · <equipo>» y aparece en Crono y en el calendario de quien puede verlo.
+- **Invitar a otro equipo:** sección dentro de «Personas» de la reunión; mismas reglas (invita el Responsable del equipo dueño o Administración, responde el Responsable del invitado).
+- **Programa:** el mismo editor, en un modo simple para el Responsable; desaparece la lista aparte.
+- **Privacidad sin cambios:** el ensayo es del equipo; el Coordinador no lo ve salvo invitado o asignado; Administración sí.
+El Responsable editando las reuniones de su equipo es un cambio de permisos: `rls-reviewer` y tests de que no edita reuniones de otros. Aún no está en el código.
+
+## `/confirmaciones` se junta con «Personas» de la reunión — 25/11/2026
+Decidido por el propietario. `/confirmaciones` no duplica «Avisos → Confirmar» (esa es de la persona asignada): es el tablero de quien arma el equipo. Con el resumen de Puestos (decidido hoy) queda como un segundo lugar para «¿quién viene?». Se borra: el reemplazo propuesto («Te proponen un reemplazo ahora») y las notas del encargado se mudan a «Personas» de la reunión, y los enlaces que hoy apuntan ahí (Puestos «Ver respuestas», Personas, vivo, avisos, pestaña Confirmar) pasan a «Personas». Va en la misma tanda que el resumen de Puestos. Sin datos ni permisos nuevos; test de que cada Responsable sigue viendo solo su equipo. Aún no está en el código.
+
+## Se saca «Próxima» del menú — 25/11/2026
+Decidido por el propietario. La entrada «Próxima» de «Más» (Coordinador y Administración, días sin reunión) repite lo que hacen la tarjeta de «Ahora» en Inicio y Crono. Se borra la entrada y el cálculo de la próxima reunión en `nav-context.ts` (una lectura menos por página); «En vivo» del día de reunión no cambia. Aún no está en el código.
+
+## Las pantallas `demo/*` se ocultan en producción — 25/11/2026
+Decidido por el propietario. `demo/editor`, `demo/cronograma` y `demo/sistema` usan datos inventados y hoy las ve cualquier cuenta con sesión, incluso pendiente. No se borran porque 9 pruebas E2E del editor dependen de `demo/editor`. `requireDemoSession` responde «no existe» fuera de desarrollo y pruebas, y se saca el enlace desde `setup-notice.tsx`. Aún no está en el código.
+
+## Se saca el rol viejo «Producción» — 25/11/2026
+Decidido por el propietario. La ficha de acceso (`access-block.tsx`) todavía ofrece «Producción» como rol especial y no hace nada desde el 03/11. Se saca del selector (queda solo Administración) y de los tipos del código (`area-roles.ts`, `welcome.ts`, `nav.ts`, `nav-context.ts`). Una migración nueva borra las filas `special_roles` con `production` y las tablas `private.legacy_access_backup_*` y `private.legacy_access_unmapped`; se adapta `tests/integration/legacy-access-migration.test.ts`. El valor `production` del tipo en la base queda: sacarlo obliga a recrear el tipo y todo lo que lo usa. Pasa por `rls-reviewer`; aplicarlo al Supabase real pide el OK del propietario. Aún no está en el código.
+
+## Personas de la reunión y participación (25/11/2026)
+
+- **Personas** de la reunión junta `personas`, `puestos`, `participantes` y `/confirmaciones` en una pantalla: resumen (Confirman · Pendientes · No pueden) y estado por equipo, puestos por equipo, y al final participantes que no son equipos. El panel de botones se borra.
+- **Participación en Cierre** ya estaba aprobado con el wireframe de la reunión por momento (ver «Aprobado con el wireframe» más arriba); se confirma y se suman las observaciones.
+- **Quién carga la participación:** Admin, todos los equipos; el Responsable, su equipo; el **Coordinador**, los equipos sin Responsable (los que ya gestiona Coordinación), los participantes que no son equipos (L117: ya los cargaba Producción, hoy Coordinación) y los invitados de un día (`block_guests`).
+- **Participantes** sigue con su permiso actual: `is_production` ya responde por Admin y el Responsable de Programa (Coordinación), ver DECISIONS L117 y L585 y DATABASE.md. No necesita migración; al borrar el rol viejo «Producción» solo cambia el nombre del predicado si se quiere.
+- Pendiente de verificar antes de construir: quién ve el resumen (`meeting_summary`).
+
+## Cierre en una sola pantalla (25/11/2026)
+
+- **Cierre** junta la pantalla `cierre`, `resumen` y `participacion` (completa lo aprobado en «Aprobado con el wireframe»): recap, Necesitan atención, estado por equipo (puestos, tareas, participación), participantes e invitados, vivo y observaciones. La ruta `resumen` se borra.
+- **El Responsable ve el resumen de su equipo:** su recap, lo que necesita atención, puestos, tareas y la participación de su equipo. Hoy `meeting_summary` exige `plan` o `administer`; abrirlo por equipo necesita migración nueva, filtro por equipo en la base y revisión con `rls-reviewer`.
+- Admin y Coordinador siguen viendo todo.
+
+## Menú: «Calendario» para todos (25/11/2026)
+
+- La pantalla Cobertura con pestañas ya estaba decidida (16/11) y construida (`coverage-tabs.tsx`). Cambia solo el nombre en el menú: **«Calendario» para todos**, abre en la pestaña Calendario; Cobertura y Personas siguen como pestañas para quien tiene permiso. Reemplaza «su menú dice "Cobertura"» de la sección del 18/11. Ahí vive también la suscripción a Google Calendar. Sin cambio de permisos.
+
+## Catálogos como «Ajustes de reuniones» (25/11/2026)
+
+- `/cronograma/catalogos` (tipos de reunión, bases y series, plantillas de bloques, tipos de bloque) **no se junta con Contenidos**: es cómo se arma una reunión, no lo que se reusa. Pasa a **«Ajustes de reuniones»**, con un ícono dentro de Crono junto a «Nueva reunión». Solo Admin y Coordinador (`can_edit_meetings`), sin cambio de permisos.
+- Contenidos y Material siguen lo decidido hoy en «Recursos» (pestaña Contenidos en Recursos; Música y Material dentro de la reunión según equipo).
+
+## Rutas que solo redirigen se borran (25/11/2026)
+
+- El directorio único («Personas y equipos», 16/11) y la «Cuenta» única ya están construidos. Se **borran** las rutas que solo redirigen: `/administracion`, `/administracion/personas`, `/administracion/personas/[userId]`, `/configuracion` y `/cambiar-clave`; las referencias en código y tests apuntan directo a `/personas` y `/cuenta`. Sin migración ni cambio de permisos; un enlace viejo da 404 (no hay uso real).
+
+## Nombres: campana y rol (25/11/2026)
+
+- Se construye lo ya decidido: la campana (`notice-inbox`) se llama **«Notificaciones»** (20/11); `/respuestas` sigue siendo «Avisos».
+- **Solo el rol** «Programa» pasa a **«Coordinación» / «Coordinador de reunión»**. La pestaña «Programa» de la reunión (los bloques en orden) **no cambia**. Se cambia archivo por archivo, nunca con buscar y reemplazar.
+
+## «No tenés acceso» en vez de 404 (25/11/2026)
+
+- **No existe** (id inválido, borrado, o de **otra iglesia**): sigue el 404, para no revelar que existe.
+- **Existe en tu iglesia y no tenés permiso:** «No tenés acceso a esto» con botón a Inicio. Un solo componente para la app (reusar `AccessDenied` del vivo).
+- **Falla al cargar:** «No se pudo cargar» con «Reintentar»; nunca 404 (hoy `loadMeetingNav` da 404 ante cualquier error).
+- Sin cambios en la base (el error «Forbidden» ya es distinto). Se aplica pantalla por pantalla al tocar cada una (unos 35 archivos con `notFound()`), con tests.
+
+## Menú desde una tabla por rol (25/11/2026)
+
+- `navigationFor` (`src/lib/nav.ts`) pasa de banderas cruzadas a una **tabla rol → barra y «Más»** con las barras decididas hoy (Integrante: Mi servicio; Responsable: Equipo; Coordinador y Admin: Crono; Admin suma «Administración» en «Más»). Se mantiene lo que ya hacía (17/11): con varios roles, la barra del rol más alto (Admin y Coordinador > Responsable > Integrante) y en «Más» la suma sin repetir. «Próxima» sale.
+- **Pastor** se combina con cualquier rol (`src/lib/area-roles.ts:76`): **solo Pastor** → barra Inicio · Avisos · Pedidos · Más; **Pastor con otro rol** → la barra de ese rol, y los pedidos en «Notas y pedidos» y en «Ahora».
+- El menú sigue sin conceder nada: cada página y función de la base decide quién entra.
+
+## Feedback de la reunión en Cierre (25/11/2026)
+
+- El feedback de cada reunión pasa a ser una sección de **Cierre visible solo para Administración** (como hoy: L196, L813). Se borran `/feedback/admin` y `/feedback` (esta solo redirige a Avisos → Feedback, donde cada persona sigue contestando). Sin cambio de permisos ni migración.
