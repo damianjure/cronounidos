@@ -1,7 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const rpc = vi.fn();
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/account-provisioning", () => ({ provisionAccount: vi.fn() }));
 vi.mock("@/lib/directory-invitation", () => ({
   sendDirectoryInvitation: vi.fn(),
 }));
