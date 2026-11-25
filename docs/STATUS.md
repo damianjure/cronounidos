@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### E2E sin sesión al día — 25/11/2026 (rama `codex/reordenar-app`, sin push)
+Los specs de `tests/e2e` esperaban textos viejos («Falta conectar Supabase»; ahora «Falta configurar el servicio» y «El servicio no está disponible por ahora. Avisá a Admin.») y visitaban `/cuenta`, que sin sesión redirige a `/ingresar`. Los que necesitan sesión pasaron a `tests/e2e-auth` (`device-settings`, `navigation-settings`, `offline-theme`; el tema, la vista Mobile y «Instalar app» viven en la hoja «Este dispositivo»). `tests/helpers/demo-login.ts` usaba el ingreso de un paso. Verificado en un worktree limpio sin `.env.local`: `tests/e2e` 22/22 (desktop+mobile) y los tres specs movidos 26/26 en la suite autenticada local. Sin cambios en `src/`. Con el helper corregido, `tests/e2e-auth/demo/*` (solo desktop) da 23 verdes, 10 rojos y 5 omitidos; esos 10 siguen viejos por otros motivos y quedan fuera de este cambio.
+
 ### Ingreso local de un clic — 25/11/2026 (rama `codex/reordenar-app`, sin push)
 `/demo/entrar` crea o reutiliza un miembro aprobado ficticio (`local-dev@cronounidos.invalid`) en el Supabase local y deja una sesión real, así que RLS y permisos funcionan. Solo responde si `CRONO_LOCAL_LOGIN=1`, `NEXT_PUBLIC_SUPABASE_URL` es exactamente `http://127.0.0.1:54321` y no hay `VERCEL`/`VERCEL_ENV`; si no, 404. Necesita `SUPABASE_SECRET_KEY` del stack local. No cambia `proxy.ts` ni `auth.ts`. Verificado con tests (guarda y 404) y contra el stack local (sesión `authenticated`, membresía `approved`).
 

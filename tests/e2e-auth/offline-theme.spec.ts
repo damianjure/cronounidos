@@ -1,5 +1,6 @@
 import { test, expect } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
+import { demoGoto } from "../helpers/demo-login";
 const prefix = process.env.E2E_OFFLINE_PREFIX || "";
 for (const [preference, system, dark] of [
   ["dark", "light", true],
@@ -12,8 +13,13 @@ for (const [preference, system, dark] of [
     context,
   }, info) => {
     await page.emulateMedia({ colorScheme: system });
-    await page.goto(`${prefix}/cuenta`);
-    await page.getByLabel("Tema", { exact: true }).selectOption(preference);
+    // The theme selector lives in «Mi cuenta» (sheet «Este dispositivo»), which needs a session.
+    await demoGoto(page, `${prefix}/cuenta`);
+    await page.getByRole("button", { name: /Este dispositivo/ }).click();
+    await page
+      .getByRole("dialog")
+      .getByLabel("Tema", { exact: true })
+      .selectOption(preference);
     const background = await page.evaluate(
       () => getComputedStyle(document.body).backgroundColor,
     );

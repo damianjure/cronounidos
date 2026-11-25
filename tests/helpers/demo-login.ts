@@ -40,8 +40,10 @@ async function signIn(page: Page) {
 update public.profiles set approved_at=now() where user_id='${userId}';`);
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
+  // The login is in two steps: the e-mail first, then the password.
+  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
-    .getByRole("textbox", { name: "Contraseña" })
+    .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
