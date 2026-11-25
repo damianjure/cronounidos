@@ -398,6 +398,8 @@ Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14
 
 - [ ] **Borrar rutas que solo redirigen** (`/administracion`, `/administracion/personas`, `/administracion/personas/[userId]`, `/configuracion`, `/cambiar-clave`) y apuntar las referencias a `/personas` y `/cuenta`. Origen: DECISIONS 25/11/2026.
 
+- [ ] **Construir Crono reordenada** según [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md): 8 etapas con las decisiones del 25/11/2026 (limpieza, paleta, menú, reunión, Crono, persona, equipo, recursos). Origen: DECISIONS 25/11/2026.
+
 ### Menores y diferibles
 - [ ] **Historial y diagnóstico** (E8): traducir la jerga («p95», «ms»; los códigos `control_handover*` del historial ya están hechos); mostrar «Instalar app» solo si se puede instalar.
 - [ ] **Accesibilidad** (E10): objetivos táctiles <24 px en cronograma apaisado; nombre accesible de la campana de avisos; reloj del vivo que deja un «·» suelto en Safari.
