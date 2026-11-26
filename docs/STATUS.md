@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 3.5 🔒 (Responsable ve el resumen de su equipo) — 26/11/2026 (rama `codex/reordenar-app`, sin push)
+Migración nueva `20261216090000_meeting_summary_team_scope.sql` (e5a3d72): `meeting_summary` devuelve al Responsable de un equipo solo las filas de su equipo (puestos, tareas y atención; con `scope:'team'` y `teamIds`), de reuniones publicadas de su iglesia y que pasen `rehearsal_ok`; Admin y quien planifica reciben el mismo JSON que antes. **No aplicada al Supabase real**, solo a la base local (PGlite): aplicarla necesita el OK del propietario, respaldo y corregir la versión registrada. Verificado: pruebas de RLS propias 9/9, `npm run test:rls` 1578 pasan y 1 falla (`offer-dedupe`, inestable también sin esta migración: 1 fallo en 12 corridas del `HEAD` anterior), revisión nativa (riesgo y confiabilidad) aprobada con 2 avisos. Pendiente: que 3.4 consuma `scope`/`teamIds`; la pantalla de resumen actual exige `recipients` y otras claves que el Responsable no recibe.
+
 ### Crono reordenada, etapas 3.3 y 3.2 (íconos, «Te toca», caras) — 26/11/2026 (rama `codex/reordenar-app`, sin push)
 Pestañas Programa y Personas con ícono; «Te toca» arriba de la reunión (mismo `AssignmentCard` de Inicio, solo la asignación propia pendiente); caras con punto de estado por equipo en Personas, con 59 líneas de CSS al final de `globals.css`. Sin cambios de permisos, RLS ni migraciones (b61774b). Verificado por pasos el 26/11/2026: lint, tipos, formato, build y **suite completa en verde (4531 pasan, 0 fallan)**; los 4 fallos de `assignment-card` eran el borde de fecha UTC y desaparecieron pasada la medianoche local. No verificado: pantalla real (375 px, oscuro, letra grande), E2E, `test:rls`; la respuesta desde «Te toca» está probada hasta el formulario.
 
