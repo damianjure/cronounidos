@@ -161,7 +161,7 @@ const ROLE_TEXT: Record<
     ],
   },
   admin: {
-    name: "Administración",
+    name: "Admin",
     summary:
       "Todo lo anterior, más cuentas, permisos y nombrar Responsables en cualquier equipo",
     extras: [
