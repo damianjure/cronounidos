@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 1.1 · Tinta y celeste (rama `codex/reordenar-app`)
+Paleta clara y oscura, espejo de tema y alias de estado actualizados. Vitest: RED con 15 fallos esperados; GREEN con 139 pruebas en 7 archivos, incluidos contraste y tema offline. Sin check de Next ni revisión humana en pantalla. Los bloques «Ahora» aún no usan `--live-now-*`: queda para el dueño de `globals.css`.
+
 ### E2E sin sesión al día — 25/11/2026 (rama `codex/reordenar-app`, sin push)
 Los specs de `tests/e2e` esperaban textos viejos («Falta conectar Supabase»; ahora «Falta configurar el servicio» y «El servicio no está disponible por ahora. Avisá a Admin.») y visitaban `/cuenta`, que sin sesión redirige a `/ingresar`. Los que necesitan sesión pasaron a `tests/e2e-auth` (`device-settings`, `navigation-settings`, `offline-theme`; el tema, la vista Mobile y «Instalar app» viven en la hoja «Este dispositivo»). `tests/helpers/demo-login.ts` usaba el ingreso de un paso. Verificado en un worktree limpio sin `.env.local`: `tests/e2e` 22/22 (desktop+mobile) y los tres specs movidos 26/26 en la suite autenticada local. Sin cambios en `src/`. Con el helper corregido, `tests/e2e-auth/demo/*` (solo desktop) da 23 verdes, 10 rojos y 5 omitidos; esos 10 siguen viejos por otros motivos y quedan fuera de este cambio.
 

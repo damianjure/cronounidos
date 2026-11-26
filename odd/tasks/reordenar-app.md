@@ -11,7 +11,8 @@ Cada etapa se cierra con verificación y autorización antes de iniciar la sigui
 ## Tasks
 - [x] T1 (S1) Reglas de propietario, ruta inline, commit exclusivo: 6b9d7d6.
 - [~] T2 (S2-S4) Etapa 0 del plan: 0.3 en 3de01e0 (preparada, sin aplicar; ~505 líneas, casi todas pruebas), 0.1+0.2 en 17146a5, docs en el commit siguiente. Cierre pendiente de revisión nativa de 0.3, E2E y OK del propietario para la etapa 1.
-- [ ] T3 (S2-S4) Etapa 1 del plan, después de aprobación, commit: pendiente.
+- [ ] T3a (S2-S4) Etapa 1, tarea 1.1 paleta «Tinta y celeste» (tokens, contraste), commit propio: en curso.
+- [ ] T3b (S2-S4) Etapa 1, tarea 1.2 «No tenés acceso» / «No se pudo cargar» + `loadMeetingNav`, commit propio, después de T3a: pendiente.
 - [ ] T4 (S2-S4) Etapa 2 del plan, después de aprobación, commit: pendiente.
 - [ ] T5 (S2-S4) Etapas 3, 5, 6, 4 y 7 según dependencias y aprobación por etapa, commits: pendiente.
 
@@ -35,3 +36,5 @@ Paso 0, antes de tocar código: agregá a AGENTS.md una sección «Reglas de tra
 8. En el celular abrí http://127.0.0.1:3000, no localhost: localhost tiene cookies viejas que rompen el login.
 
 Después seguí el plan etapa por etapa, en el orden que indica: 0 → 1 → 2, después 3, 5 y 6; 4 y 7 van después de 3. Los pasos marcados con 🔒 tocan datos o permisos: necesitan tests de RLS y el OK del propietario. Al cerrar cada etapa: actualizá docs/STATUS.md y docs/PENDIENTES.md, corré `npm run check` y preguntá antes de seguir con la próxima.
+
+L8: El propietario aprobó la etapa 1 («si arranca»), tras cerrar los E2E sin sesión (4ec1a08) y los demo (7cd6be5). Las tareas 1.1 y 1.2 van de a una (regla 5: tareas pesadas no en paralelo).

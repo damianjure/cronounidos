@@ -1,17 +1,17 @@
 ---
 name: Crono Unidos
-description: Sistema de diseño único de Crono Unidos: identidad Everforest / carbón, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
+description: Sistema de diseño único de Crono Unidos: identidad Tinta y celeste, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
 ---
 
 # Sistema de diseño: Crono Unidos
 
-Este es el único documento de diseño, UI y UX visual del proyecto. Todo documento que hable de diseño enlaza aquí; las propuestas, auditorías y cierres anteriores se conservan como historial (ver «Documentos relacionados»). Actualizado el 16/11/2026.
+Este es el único documento de diseño, UI y UX visual del proyecto. Todo documento que hable de diseño enlaza aquí; las propuestas, auditorías y cierres anteriores se conservan como historial (ver «Documentos relacionados»).
 
 ## Estado y fuentes de verdad
 
-**Identidad vigente (decisión del propietario, 03/11/2026): Everforest / carbón.** Reemplaza al azul PDF (30/10/2026) y al petróleo/celeste. Claro: crema cálida con acento verde musgo. Oscuro: carbón con acento celeste. Conserva de A61–A65 de [Unificación Códex](docs/UNIFICACION-CODEX.md) el lateral unificado con el fondo (sin barra azul) y la dirección oscura carbón. Referencia visual: `design/paleta-everforest/wireframe.html` y `opciones.html` (alternativas evaluadas).
+**Identidad vigente (decisión del propietario, 25/11/2026): Tinta y celeste.** Reemplaza Everforest / carbón. Claro: superficies neutras y acento azul. Oscuro: superficies tinta y acento celeste. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md#paleta-tinta-y-celeste--25112026).
 
-**Estado de implementación:** `src/app/tokens.css` sirve esta paleta desde el 03/11/2026. Quedan sin migrar, a propósito, el azul del modo en vivo (`--live-now-*`, `--live-next-*`) y `--doc-blue` del papel; ver [STATUS](docs/STATUS.md).
+**Estado de implementación:** `src/app/tokens.css` ya sirve los valores nuevos y define los tokens violetas del vivo. Los bloques «Ahora» todavía consumen `--emphasis-*`; sus estilos y la revisión en pantalla quedan pendientes.
 
 | Qué | Dónde |
 |---|---|
@@ -31,35 +31,33 @@ Este es el único documento de diseño, UI y UX visual del proyecto. Todo docume
 
 ## Tokens por función
 
-Los nombres ya son por función y se conservan. Los valores son los de `tokens.css` (03/11/2026); los tonos salen de las capturas de referencia (Everforest claro y diff oscuro).
+Los nombres de los tokens se conservan para que sigan resolviendo los consumidores existentes.
 
 | Función | Token | Claro | Oscuro |
 |---|---|---|---|
-| Fondo | `--bg` | `#f2eee0` | `#272b30` |
-| Superficie | `--panel` | `#fdf8ea` | `#31363c` |
-| Texto principal | `--text` | `#4f5b62` | `#d5dae0` |
-| Texto secundario | `--muted` | `#5a6861` | `#b0b7bf` |
-| Borde | `--line` | `#dcd9c3` | `#4a5056` |
-| Control (borde de campos) | `--control` | `#727d84` | `#858c94` |
-| Acento | `--accent` | `#447328` (verde musgo) | `#7cc4ea` (celeste) |
-| Botón primario | `--primary-bg` | `var(--accent)`, texto crema | `#7cc4ea`, texto `#1d2227` |
-| Selección suave | `--wash` | `#e6ebc8` | `#364651` |
-| Lateral | `--sidebar` | `#f2eee0` (= fondo) | `#272b30` (= fondo) |
-| Éxito | `--status-green` | `#3d6a26` | `#a3d9ad` |
-| Advertencia | `--status-yellow` (cobertura: texto/fondo) | `#8a5300` | `#f2cc4b` sobre `#4d4220` |
-| Error | `--danger`, `--status-red` | `#b23c40` | `#e7a3a8` |
+| Fondo | `--bg` | `#f4f5f7` | `#0f141b` |
+| Superficie | `--panel` | `#ffffff` | `#18202b` |
+| Texto principal | `--text` | `#1c2430` | `#e6ebf2` |
+| Texto secundario | `--muted` | `#4a5565` | `#a3adbb` |
+| Borde decorativo | `--line` | `#dee0e4` | `#2d3642` |
+| Borde de control | `--control` | `#7b8494` | `#6b7687` |
+| Acento | `--accent` | `#1d4ed8` | `#6cb6ff` |
+| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#ffffff` / `#1d4ed8` | `#0b1220` / `#6cb6ff` |
+| Selección suave | `--wash` | `#f1f4fd` | `#1d2938` |
+| Lateral | `--sidebar` | Alias de `--bg` | Alias de `--bg` |
+| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1f7a3a` / `#f2f7f3` | `#7ddc9a` / `#1e2b32` |
+| Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4a3a14` |
+| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#b42318` / `#f9eded` | `#ff9b94` / `#2a2a33` |
+| Sin datos | `--status-gray` | `#4a5565` | `#a3adbb` |
+| «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#ffffff` / `#ede5fa` | `#c4a5ff` / `#0b1220` / `#21243b` |
+| «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#ede5fa` / `#6d28d9` / `#6d28d9` | `#373851` / `#c4a5ff` / `#c4a5ff` |
+| «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#1c2430` / `#ffffff` | `#e6ebf2` / `#0b1220` |
 
-Notas de la migración:
-
-- **Lateral sin barra azul:** comparte el fondo de la página y lo separa una línea `--line` (`border-right` en `globals.css`). Los tokens `--on-sidebar*`, `--sidebar-*`, `--brand-mark-*`, `--intro-link-*` y `--status-dot` son pares `light-dark()` que siguen el tema.
-- **Amarillo en oscuro:** `#f2cc4b` sobre `#4d4220` (opción C, «mostaza claro»). El `#e5b07f` sobre `#4d4132` anterior se leía marrón.
-- **Contraste:** `--muted` claro se ajustó de `#6b7a73` a `#5f6d66` y el 2026-11-04 a `#5a6861`; `--accent` claro de `#4a7a2e` a `#447328`. Ambos llegan a 4.5:1 como texto sobre `--bg`, `--panel`, `--wash` y los fondos de estado en vivo (auditoría de escritorio 2026-11-03, hallazgo A2). El texto del logo ya no usa opacidad. En oscuro `--muted` pasó de `#9aa0a7` a `#b0b7bf` (era 3.7:1 sobre `--wash`). La píldora usa `--status-green` sobre `--wash`. `tests/contrast-tokens.test.ts` verifica estos pares.
-- **Sin migrar:** `--live-now-*`/`--live-next-*` (azul/petróleo del modo en vivo) y `--doc-blue` (papel). El azul del modo en vivo es un marcador semántico («Ahora»); decidir si pasa a la paleta nueva.
-- **Duplicados por consolidar:** `--danger`, `--status-red` y `--sync-offline` son tres rojos para el mismo significado. `--status-green` y `--sync-online` son dos verdes. `--coverage-stripe-gray/red/green` repiten `--status-*` y pueden ser alias.
+- **Derivación del vivo:** mezclas sRGB redondeadas a 8 bits. El secundario de «Ahora» usa 88 % del texto sobre su fondo. «Sigue» usa 12 % (claro) o 18 % (oscuro) del violeta sobre `--panel`. La entrada «En vivo» usa `--live-nav`, alias del mismo violeta.
+- **Estados y lateral:** `--danger` y `--sync-offline` son alias de `--status-red`; `--sync-online`, de `--status-green`. Las rayas `--coverage-stripe-*` y los primeros planos de los chips reutilizan los `--status-*` correspondientes. El lateral no tiene una barra de otro color y conserva la separación con `--line`.
+- **Contraste:** `tests/design-tokens.test.ts` verifica los pares claros y oscuros (texto ≥ 4,5:1, bordes de control e indicadores ≥ 3:1). Las pruebas calculan contraste de tokens; no reemplazan el recorrido con foco y contenido real en ambos temas.
 
 **Regla de estado:** el acento de marca no sustituye verde, amarillo, rojo ni gris semánticos. Listo/confirmado, pendiente/advertencia, error/crítico y sin datos llevan texto además de color. La cobertura se calcula por puestos requeridos y críticos, no por personas únicas ni por tareas completadas.
-
-Antes de implementar, comprobar contraste de texto, controles y foco en cada combinación real; las imágenes aprobadas no pasaron una auditoría de accesibilidad. La dirección oscura (A63) usa fondo unificado lateral/contenido, paneles carbón diferenciados y acento celeste (antes azul); referencia: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png`. Son valores de intención, no igualdad píxel a píxel con la imagen. Los estados semánticos conservan etiquetas y significado: no se convierten al azul.
 
 ## Pantalla sin conexión — 04/11/2026
 
@@ -71,7 +69,7 @@ En `/canciones` cada canción muestra «Con letra» o «Sin letra» (aviso con t
 
 ## Menú por rol — 17/11/2026
 
-Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **y Colabora** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» se dibuja en rojo (ícono y texto) con el token nuevo `--live-nav` (claro `#b3281d`, oscuro `#ff8a80`), también cuando es la página actual.
+Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **y Colabora** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» usa `--live-nav` para ícono y texto, también cuando es la página actual. Ese token pasó de rojo a violeta en Tinta y celeste.
 
 ## Vocabulario vigente — 18/11/2026
 
@@ -85,7 +83,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 ## Dirección H aplicada — 12/11/2026
 
-Editorial, crema y musgo, una sola tarjeta oscura de énfasis por pantalla. Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#3d5a28`/`#fdf8ea`/`#d9e3c8`/`#fdf8ea`/`#2f4f1c`; oscuro `#3b5342`/`#eef3ea`/`#c9d8cc`/`#7cc4ea`/`#1d2227`). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Reemplazan a `--live-now-*`. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
+Editorial, crema y musgo, una sola tarjeta oscura de énfasis por pantalla. Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#3d5a28`/`#fdf8ea`/`#d9e3c8`/`#fdf8ea`/`#2f4f1c`; oscuro `#3b5342`/`#eef3ea`/`#c9d8cc`/`#7cc4ea`/`#1d2227`). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Los bloques «Ahora» que aún los usan pasarán a los nuevos `--live-now-*` cuando se actualice `globals.css`; los tokens de énfasis de Inicio se conservan. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
 
 ## UI en el celular, Fase 0 y 1 — 24/11/2026
 
@@ -338,7 +336,7 @@ Mantener controles táctiles, foco visible, navegación de teclado y alternativa
 - Registrar entorno y evidencia al verificar: maqueta, aplicación local, E2E y producción no son lo mismo.
 
 ### Evitar
-- No usar azul (petróleo, PDF o cualquier otro) como lateral ni como identidad, ni el acento de marca para todos los estados.
+- No usar una barra lateral azul separada del fondo ni usar el acento de marca para todos los estados.
 - No convertir una barra de estado en el elemento dominante de todas las páginas.
 - No mostrar «Más» en escritorio por copiar el menú móvil cuando cabe todo.
 - No dar botones de gestión a Colabora por tener espacio en el layout.
@@ -433,6 +431,6 @@ Aprobada por el propietario (ver `docs/DECISIONS.md`, «Disposición tomada de T
 - *Reunión › Preparar:* pestañas con ícono (Programa · Personas · Música · Material); «Te toca» arriba; bloque «Equipo» con avatares, chip «N por confirmar» y leyenda de estados.
 - *No se toma:* foto de portada; barra de abajo flotante sin etiquetas.
 
-## Paleta «Tinta y celeste» — aprobada el 25/11/2026, sin aplicar
+## Paleta «Tinta y celeste» — aprobada el 25/11/2026
 
-Reemplaza a Everforest / carbón como identidad. Valores, contraste medido y vivo en violeta: `docs/DECISIONS.md`, «Paleta "Tinta y celeste"». Hasta que se aplique en `src/app/tokens.css`, la tabla «Tokens por función» de arriba describe lo que sirve la app hoy.
+Los valores y las derivaciones están en «Tokens por función». Pendiente de la etapa 1: conectar «Ahora» a `--live-now-*` en `src/app/globals.css`, sin cambiar `--emphasis-*` de Inicio, y revisar el contraste en pantalla en ambos temas.

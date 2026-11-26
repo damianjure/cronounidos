@@ -21,10 +21,49 @@ function files(dir: string, ext: RegExp): string[] {
 const code = (text: string) =>
   text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const tokens = readFileSync(TOKENS, "utf8");
-function token(name: string, scope: ":root" | ".dark") {
+type Scope = ":root" | ".dark";
+const block = (scope: Scope) => {
   const start = tokens.indexOf(scope === ":root" ? ":root," : ".dark {");
-  const block = tokens.slice(start, tokens.indexOf("}", start));
-  return block.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1].trim();
+  return tokens.slice(start, tokens.indexOf("}", start));
+};
+function token(name: string, scope: Scope) {
+  return block(scope)
+    .match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]
+    .trim();
+}
+
+function color(name: string, scope: Scope, seen: string[] = []): string {
+  const value = token(name, scope) ?? token(name, ":root");
+  const alias = value?.match(/^var\(--([\w-]+)\)$/);
+  if (alias && !seen.includes(name))
+    return color(alias[1], scope, [...seen, name]);
+  if (!value || !/^#[\da-f]{6}$/i.test(value))
+    throw new Error(`${scope} --${name}: expected a hex color, got ${value}`);
+  return value;
+}
+
+const rgb = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+function mix(fg: string, bg: string, fraction: number) {
+  const base = rgb(bg);
+  return `#${rgb(fg)
+    .map((c, i) =>
+      Math.round(c * fraction + base[i] * (1 - fraction))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+function luminance(hex: string) {
+  const [r, g, b] = rgb(hex).map((channel) => {
+    const c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(fg: string, bg: string) {
+  const [hi, lo] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 describe("design tokens", () => {
@@ -69,11 +108,128 @@ describe("design tokens", () => {
   });
 });
 
+const palettes = {
+  light: {
+    scope: ":root",
+    nextViolet: 0.12,
+    colors: {
+      bg: "#f4f5f7",
+      panel: "#ffffff",
+      text: "#1c2430",
+      muted: "#4a5565",
+      control: "#7b8494",
+      accent: "#1d4ed8",
+      "primary-text": "#ffffff",
+      "status-yellow": "#7a4a00",
+      "coverage-yellow-bg": "#fdebc9",
+      "status-red": "#b42318",
+      "status-green": "#1f7a3a",
+      "live-now-bg": "#6d28d9",
+    },
+  },
+  dark: {
+    scope: ".dark",
+    nextViolet: 0.18,
+    colors: {
+      bg: "#0f141b",
+      panel: "#18202b",
+      text: "#e6ebf2",
+      muted: "#a3adbb",
+      control: "#6b7687",
+      accent: "#6cb6ff",
+      "primary-text": "#0b1220",
+      "status-yellow": "#f6c665",
+      "coverage-yellow-bg": "#4a3a14",
+      "status-red": "#ff9b94",
+      "status-green": "#7ddc9a",
+      "live-now-bg": "#c4a5ff",
+    },
+  },
+} as const;
+
+describe.each(Object.entries(palettes))("Tinta y celeste: %s", (_, palette) => {
+  const { scope, colors, nextViolet } = palette;
+  const get = (name: string) => color(name, scope);
+
+  it("serves the approved palette and the derived live colors", () => {
+    for (const [name, expected] of Object.entries(colors))
+      expect(get(name), `--${name}`).toBe(expected);
+    const violet = colors["live-now-bg"];
+    const onViolet = colors["primary-text"];
+    for (const name of ["live-next-line", "live-next-tag", "live-nav"])
+      expect(get(name), `--${name}`).toBe(violet);
+    for (const name of ["live-now-fg", "live-tag-text"])
+      expect(get(name), `--${name}`).toBe(onViolet);
+    expect(get("live-now-muted")).toBe(mix(onViolet, violet, 0.88));
+    expect(get("live-next-bg")).toBe(mix(violet, colors.panel, nextViolet));
+  });
+
+  it("keeps existing status names as aliases of one color per state", () => {
+    for (const [alias, target] of Object.entries({
+      danger: "status-red",
+      "sync-offline": "status-red",
+      "sync-online": "status-green",
+      "coverage-stripe-red": "status-red",
+      "coverage-stripe-yellow": "status-yellow",
+      "coverage-stripe-green": "status-green",
+      "coverage-stripe-gray": "status-gray",
+      "coverage-red-fg": "status-red",
+      "coverage-yellow-fg": "status-yellow",
+      "coverage-green-fg": "status-green",
+    })) {
+      expect(token(alias, scope) ?? token(alias, ":root")).toBe(
+        `var(--${target})`,
+      );
+      expect(get(alias)).toBe(get(target));
+    }
+  });
+
+  it("preserves the separate emphasis colors consumed by Inicio", () => {
+    const expected =
+      scope === ":root"
+        ? ["#3d5a28", "#fdf8ea", "#d9e3c8"]
+        : ["#3b5342", "#eef3ea", "#c9d8cc"];
+    expect(["emphasis-bg", "emphasis-fg", "emphasis-muted"].map(get)).toEqual(
+      expected,
+    );
+  });
+
+  it.each([
+    ["text", "bg"],
+    ["text", "panel"],
+    ["muted", "bg"],
+    ["muted", "panel"],
+    ["accent", "bg"],
+    ["accent", "panel"],
+    ["primary-text", "primary-bg"],
+    ["coverage-red-fg", "coverage-red-bg"],
+    ["coverage-yellow-fg", "coverage-yellow-bg"],
+    ["coverage-green-fg", "coverage-green-bg"],
+    ["live-now-fg", "live-now-bg"],
+    ["live-now-muted", "live-now-bg"],
+    ["text", "live-next-bg"],
+    ["muted", "live-next-bg"],
+    ["live-tag-text", "live-next-tag"],
+    ["live-nav", "bg"],
+    ["live-nav", "wash"],
+  ])("--%s text on --%s reaches WCAG AA (4.5:1)", (fg, bg) => {
+    expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ["control", "bg"],
+    ["control", "panel"],
+    ["control", "wash"],
+    ["live-next-line", "panel"],
+    ["live-next-line", "live-next-bg"],
+    ["live-next-tag", "panel"],
+    ["live-next-tag", "live-next-bg"],
+  ])("--%s UI on --%s reaches WCAG AA (3:1)", (fg, bg) => {
+    expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(3);
+  });
+});
+
 const css = readFileSync("src/app/globals.css", "utf8");
-const block = (selector: ":root" | ".dark") => {
-  const start = tokens.indexOf(selector === ":root" ? ":root," : ".dark {");
-  return tokens.slice(start, tokens.indexOf("}", start));
-};
 it("defines spacing, text and status tokens for light and dark themes", () => {
   for (const token of [
     "--space-1",
