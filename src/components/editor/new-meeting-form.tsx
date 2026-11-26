@@ -9,12 +9,36 @@ import {
 } from "@/app/(interno)/cronograma/actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
+
+/**
+ * Los pasos que sigue la reunión que se crea (flujo del 25/11/2026, decidido):
+ * Programa · Personas · Publicar. Acá todavía no hay estado que mostrar: la
+ * reunión no existe hasta que se crea.
+ */
+const MEETING_STEPS = ["Programa", "Personas", "Publicar"] as const;
+export const MEETING_STEPS_LABEL = MEETING_STEPS.join(" · ");
+
+/**
+ * Pregunta 3: la selección múltiple de equipos. Elegir suma al final y sacar
+ * conserva el orden del resto; el mismo equipo no se repite.
+ */
+export function toggleTeam(
+  selected: string[],
+  id: string,
+  on: boolean,
+): string[] {
+  if (!on) return selected.filter((value) => value !== id);
+  return selected.includes(id) ? selected : [...selected, id];
+}
+
 export function NewMeetingForm({
   types,
   series,
   templates,
   defaultDate,
   bases = [],
+  teams = [],
+  teamsFailed = false,
 }: {
   defaultDate?: string;
   types: CatalogItem[];
@@ -26,6 +50,8 @@ export function NewMeetingForm({
     weekdays: number[];
     startLocalTime: string;
   }[];
+  teams?: { id: string; name: string }[];
+  teamsFailed?: boolean;
 }) {
   const [state, action, pending] = useActionState(createMeeting, {
     message: "",
@@ -46,6 +72,7 @@ export function NewMeetingForm({
     !!base &&
     !!values.date &&
     !base.weekdays.includes(new Date(`${values.date}T12:00:00Z`).getUTCDay());
+  const [teamIds, setTeamIds] = useState<string[]>([]);
   // Answers asked from the base for the chosen date: only when complete and
   // authorized; a failed load says so and offers to retry.
   const [answers, setAnswers] = useState<
@@ -85,8 +112,129 @@ export function NewMeetingForm({
   return (
     <section className="panel auth-form">
       <h1>Nueva reunión</h1>
+      {/* La reunión se arma en tres preguntas: de dónde sale, cuándo es y qué
+          equipos participan. Lo demás sigue disponible, pero no es la pregunta. */}
+      <p className="meta-line muted">
+        Después de crearla: {MEETING_STEPS_LABEL}
+      </p>
       <form action={action} ref={formRef}>
         <RequiredLegend />
+        <fieldset className="field">
+          <legend>1 · ¿Desde dónde?</legend>
+          {bases.length > 0 ? (
+            <>
+              <select
+                aria-label="Reunión habitual"
+                name="baseId"
+                {...input("baseId")}
+              >
+                <option value="">Sin reunión habitual</option>
+                {bases.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} · {b.startLocalTime}
+                  </option>
+                ))}
+              </select>
+              {fieldError("baseId")}
+              {base && outsidePattern && (
+                <small role="status">
+                  La fecha no coincide con los días de esta reunión habitual.
+                  Podés continuar tras revisarla.
+                </small>
+              )}
+              {base && values.date && answers.state === "ready" && (
+                <small role="status">
+                  Se vincularán {answers.total} respuestas ({answers.can}{" "}
+                  disponibles, {answers.pending} sin responder).
+                </small>
+              )}
+              {base && values.date && answers.state === "none" && (
+                <small role="status">No hay respuestas para esa fecha.</small>
+              )}
+              {base && values.date && answers.state === "failed" && (
+                <small role="alert">
+                  No se pudieron cargar las respuestas.{" "}
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => setReload((n) => n + 1)}
+                  >
+                    Reintentar
+                  </button>
+                </small>
+              )}
+              {!base && (
+                <small>
+                  Una reunión habitual trae su horario y sus respuestas.
+                </small>
+              )}
+            </>
+          ) : (
+            <small>No hay reuniones habituales cargadas.</small>
+          )}
+        </fieldset>
+        <fieldset className="field">
+          <legend>2 · ¿Cuándo?</legend>
+          <label className="field">
+            <RequiredLabel>Fecha</RequiredLabel>
+            <input
+              type="date"
+              aria-label="Fecha"
+              name="date"
+              {...input("date")}
+              required
+            />
+            {fieldError("date")}
+          </label>
+          <label className="field">
+            <RequiredLabel>Hora de inicio</RequiredLabel>
+            <input
+              type="time"
+              aria-label="Hora de inicio"
+              name="startLocalTime"
+              {...input("startLocalTime")}
+              required
+            />
+            {fieldError("startLocalTime")}
+          </label>
+        </fieldset>
+        <fieldset className="field">
+          <legend>3 · ¿Qué equipos participan?</legend>
+          {teamsFailed && (
+            <small role="alert">
+              No se pudieron cargar los equipos. Recargá la página para
+              elegirlos antes de crear la reunión.
+            </small>
+          )}
+          {teams.length > 0 && (
+            <ul className="detail-list">
+              {teams.map((team) => (
+                <li key={team.id}>
+                  <label className="member-choice">
+                    <input
+                      type="checkbox"
+                      name="teamIds"
+                      value={team.id}
+                      checked={teamIds.includes(team.id)}
+                      disabled={pending}
+                      {...attrs("teamIds")}
+                      onChange={(e) =>
+                        setTeamIds((ids) =>
+                          toggleTeam(ids, team.id, e.target.checked),
+                        )
+                      }
+                    />
+                    <span>{team.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!teamsFailed && teams.length === 0 && (
+            <small>Todavía no hay equipos activos.</small>
+          )}
+          {fieldError("teamIds")}
+        </fieldset>
         {/* A selector with only «Sin …» says nothing: it appears when there is
             something to choose (V2 E13 · S6). */}
         {[
@@ -118,51 +266,6 @@ export function NewMeetingForm({
             elegí «Guardar como plantilla» en el editor.{" "}
             <Link href="/cronograma/catalogos">Ver los catálogos</Link>
           </p>
-        )}
-        {bases.length > 0 && (
-          <label className="field">
-            Reunión habitual (opcional)
-            <select
-              aria-label="Reunión habitual"
-              name="baseId"
-              {...input("baseId")}
-            >
-              <option value="">Sin reunión habitual</option>
-              {bases.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name} · {b.startLocalTime}
-                </option>
-              ))}
-            </select>
-            {fieldError("baseId")}
-            {base && outsidePattern && (
-              <small role="status">
-                La fecha no coincide con los días de esta reunión habitual.
-                Podés continuar tras revisarla.
-              </small>
-            )}
-            {base && values.date && answers.state === "ready" && (
-              <small role="status">
-                Se vincularán {answers.total} respuestas ({answers.can}{" "}
-                disponibles, {answers.pending} sin responder).
-              </small>
-            )}
-            {base && values.date && answers.state === "none" && (
-              <small role="status">No hay respuestas para esa fecha.</small>
-            )}
-            {base && values.date && answers.state === "failed" && (
-              <small role="alert">
-                No se pudieron cargar las respuestas.{" "}
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => setReload((n) => n + 1)}
-                >
-                  Reintentar
-                </button>
-              </small>
-            )}
-          </label>
         )}
         {values.templateId && (
           <fieldset className="field">
@@ -219,28 +322,6 @@ export function NewMeetingForm({
             ))}
           </datalist>
           {fieldError("seriesName")}
-        </label>
-        <label className="field">
-          <RequiredLabel>Fecha</RequiredLabel>
-          <input
-            type="date"
-            aria-label="Fecha"
-            name="date"
-            {...input("date")}
-            required
-          />
-          {fieldError("date")}
-        </label>
-        <label className="field">
-          <RequiredLabel>Hora de inicio</RequiredLabel>
-          <input
-            type="time"
-            aria-label="Hora de inicio"
-            name="startLocalTime"
-            {...input("startLocalTime")}
-            required
-          />
-          {fieldError("startLocalTime")}
         </label>
         {state.fieldErrors?.pastDue && (
           <fieldset className="field">
