@@ -252,7 +252,7 @@ it("Tipos de actividad: compact rows with their field count, the version inside,
 it("Reuniones (the default tab): one row per template with its summary, one open at a time, delete in a ⋯ menu", async () => {
   m.editor.mockResolvedValue(typesAndTemplates);
   const html = await text(Catalogos({ searchParams: Promise.resolve({}) }));
-  expect(html).toContain("<h1>Plantillas</h1>");
+  expect(html).toContain("<h1>Ajustes de reuniones</h1>");
   expect(html.match(/<details name="catalog-item"/g)).toHaveLength(2);
   expect(html).toContain("2 actividades · 1 h 15 min");
   expect(html).toContain("Sin actividades");

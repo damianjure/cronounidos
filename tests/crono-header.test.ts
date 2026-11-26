@@ -1,0 +1,464 @@
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+// Etapa 4.2 · encabezado de Crono: «+» redondo, «Ajustes de reuniones»,
+// contadores tocables, «Mis reuniones · Todas · Ensayos» y caras en la tarjeta.
+// Sin pantalla real: el HTML se mide a mano, con una base falsa.
+const m = vi.hoisted(() => ({ access: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/app/(interno)/cronograma/actions", () => ({
+  cancelMeeting: vi.fn(),
+  readMeetingState: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+import Schedule from "../src/app/(interno)/cronograma/page";
+import {
+  faceSummary,
+  proximasLabel,
+  scopeFrom,
+  tocanLabel,
+  withScope,
+} from "../src/lib/cronograma-header";
+
+const A = "11111111-1111-4111-8111-111111111111";
+const B = "22222222-2222-4222-8222-222222222222";
+const C = "33333333-3333-4333-8333-333333333333";
+const P1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const P2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const P3 = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+
+type Row = {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+  version: number;
+  draft_revision_id: string | null;
+  published_revision_id: string | null;
+};
+const row = (over: Partial<Row> = {}): Row => ({
+  id: A,
+  title: "Reunión general",
+  date: "2026-11-29",
+  status: "published",
+  version: 1,
+  draft_revision_id: "d",
+  published_revision_id: "p",
+  ...over,
+});
+
+type World = {
+  canEdit: boolean;
+  rows: Row[];
+  mine?: string[] | "error";
+  ensayos?: string[];
+  total?: number;
+  mineTotal?: number;
+  confirmations?: Record<
+    string,
+    { personId: string; name: string; status: string }[] | "error"
+  >;
+};
+type Call = {
+  table: string;
+  head: boolean;
+  ops: [string, unknown[]][];
+};
+
+function confirmationPayload(
+  id: string,
+  people: { personId: string; name: string; status: string }[],
+) {
+  return {
+    meetingId: id,
+    title: "x",
+    date: "2026-11-29",
+    assignments: people.map((p, index) => ({
+      id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+      status: p.status,
+      respondedAt: null,
+      personId: p.personId,
+      personName: p.name,
+      teamName: "Música",
+      roleName: "Voz",
+      activity: "Puesto de la reunión",
+      history: [],
+    })),
+  };
+}
+
+function setup(world: World) {
+  const calls: Call[] = [];
+  const rpcCalls: string[] = [];
+  const idsIn = (call: Call) =>
+    call.ops.find(
+      ([name, args]) => name === "in" && args[0] === "id",
+    )?.[1][1] as string[] | undefined;
+  const from = (table: string) => {
+    const call: Call = { table, head: false, ops: [] };
+    const builder: Record<string, unknown> = {};
+    for (const method of [
+      "select",
+      "eq",
+      "or",
+      "gte",
+      "in",
+      "ilike",
+      "order",
+      "not",
+      "is",
+      "limit",
+    ])
+      builder[method] = (...args: unknown[]) => {
+        call.ops.push([method, args]);
+        if (method === "select" && (args[1] as { head?: boolean })?.head)
+          call.head = true;
+        return builder;
+      };
+    builder.range = () => {
+      calls.push(call);
+      const ids = idsIn(call);
+      return Promise.resolve({
+        data: ids ? world.rows.filter((r) => ids.includes(r.id)) : world.rows,
+        error: null,
+      });
+    };
+    builder.then = (
+      resolve: (value: unknown) => unknown,
+      reject: (reason: unknown) => unknown,
+    ) => {
+      calls.push(call);
+      const result = call.head
+        ? { count: idsIn(call) ? world.mineTotal : world.total, error: null }
+        : table === "meetings"
+          ? { data: (world.ensayos ?? []).map((id) => ({ id })), error: null }
+          : { data: [], error: null };
+      return Promise.resolve(result).then(resolve, reject);
+    };
+    return builder;
+  };
+  const rpc = (name: string, args?: { p_meeting?: string }) => {
+    rpcCalls.push(name);
+    if (name === "can_edit_meetings")
+      return Promise.resolve({ data: world.canEdit, error: null });
+    if (name === "team_note_editor_teams")
+      return Promise.resolve({ data: [], error: null });
+    if (name === "my_assignment_calendar")
+      return Promise.resolve(
+        world.mine === "error"
+          ? { data: null, error: { message: "boom" } }
+          : {
+              data: (world.mine ?? []).map((meeting_id) => ({ meeting_id })),
+              error: null,
+            },
+      );
+    if (name === "get_meeting_confirmations") {
+      const found = world.confirmations?.[args?.p_meeting ?? ""];
+      if (!found || found === "error")
+        return Promise.resolve({ data: null, error: { message: "Forbidden" } });
+      return Promise.resolve({
+        data: confirmationPayload(args!.p_meeting!, found),
+        error: null,
+      });
+    }
+    return Promise.resolve({ data: null, error: null });
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc, from },
+  });
+  return { calls, rpcCalls };
+}
+async function render(params: Record<string, string> = {}) {
+  return renderToStaticMarkup(
+    await Schedule({ searchParams: Promise.resolve(params) }),
+  );
+}
+const heading = (html: string) =>
+  html.match(/<div class="page-heading">[\s\S]*?<\/div><\/div>/)?.[0] ?? "";
+// The opening tag of the link to `href`, whatever order its attributes come in.
+const anchor = (html: string, href: string) =>
+  html.match(new RegExp(`<a [^>]*href="${href}"[^>]*>`))?.[0] ?? "";
+const pills = (html: string) =>
+  html.match(/<nav class="folder-pills"[\s\S]*?<\/nav>/)?.[0] ?? "";
+const counters = (html: string) =>
+  html.match(/<nav class="crono-counters"[\s\S]*?<\/nav>/)?.[0] ?? "";
+
+beforeEach(() => {
+  vi.resetAllMocks();
+});
+
+describe("encabezado de quien coordina", () => {
+  it("«+» redondo a Nueva reunión y «Ajustes de reuniones» como ícono; el «⋯» conserva Contenidos", async () => {
+    setup({ canEdit: true, rows: [row()] });
+    const html = await render();
+    const bar = heading(html);
+    const plus = anchor(bar, "/cronograma/nueva");
+    expect(plus).toContain("icon-button-round");
+    expect(plus).toContain('aria-label="Nueva reunión"');
+    const settings = anchor(bar, "/cronograma/catalogos");
+    expect(settings).toContain('aria-label="Ajustes de reuniones"');
+    expect(html).not.toContain("+ Nueva reunión");
+    expect(html).not.toContain("Tipos y plantillas");
+    const menu =
+      bar.match(/<details class="overflow-menu"[\s\S]*?<\/details>/)?.[0] ?? "";
+    expect(menu).toContain('href="/cronograma/contenidos"');
+    expect(menu).toContain("Contenidos");
+    expect(menu).not.toContain("catalogos");
+    expect(html).toContain("Preparar no cambia lo que ya está publicado");
+  });
+
+  it("quien no coordina no ve «+», «Ajustes» ni Contenidos (la base sigue decidiendo)", async () => {
+    setup({ canEdit: false, rows: [row()] });
+    const html = await render();
+    expect(html).not.toContain("/cronograma/nueva");
+    expect(html).not.toContain("/cronograma/catalogos");
+    expect(html).not.toContain("Ajustes de reuniones");
+    expect(html).not.toContain("Nueva reunión");
+    expect(html).not.toContain("/cronograma/contenidos");
+    // Contadores y filtros sí: usan lo que la persona ya puede leer.
+    expect(pills(html)).toContain("Mis reuniones");
+  });
+
+  it("el nombre visible de la pantalla de catálogos pasa a «Ajustes de reuniones» sin mover la ruta", () => {
+    const source = readFileSync(
+      "src/app/(interno)/cronograma/catalogos/page.tsx",
+      "utf8",
+    );
+    expect(source).toContain(
+      'export const metadata = { title: "Ajustes de reuniones" }',
+    );
+  });
+});
+
+describe("contadores tocables", () => {
+  it("«N próximas · N te tocan» son enlaces que filtran", async () => {
+    setup({
+      canEdit: true,
+      rows: [row()],
+      mine: [A, B],
+      total: 5,
+      mineTotal: 2,
+    });
+    const html = await render();
+    const bar = counters(html);
+    expect(bar).toMatch(
+      /<a[^>]*href="\/cronograma\?view=upcoming"[^>]*>[\s\S]*5 próximas/,
+    );
+    expect(bar).toMatch(
+      /<a[^>]*href="\/cronograma\?view=upcoming&amp;scope=mine"[^>]*>[\s\S]*2 te tocan/,
+    );
+  });
+
+  it("singular en uno y sin número cuando la lectura no responde (nunca un 0 inventado)", async () => {
+    setup({ canEdit: true, rows: [row()], mine: [A], total: 1, mineTotal: 1 });
+    const one = counters(await render());
+    expect(one).toContain("1 próxima");
+    expect(one).toContain("1 te toca");
+    setup({ canEdit: true, rows: [row()], mine: [A] });
+    const unknown = counters(await render());
+    expect(unknown).not.toMatch(/\d+ próxima/);
+    expect(unknown).not.toMatch(/\d+ te toca/);
+  });
+
+  it("el historial no ofrece «te tocan» (no hay lectura de asignaciones pasadas)", async () => {
+    setup({ canEdit: true, rows: [row({ status: "finished" })], total: 4 });
+    const html = await render({ view: "history" });
+    expect(html).not.toContain("te toca");
+    expect(pills(html)).not.toContain("Mis reuniones");
+    expect(pills(html)).toContain("Todas");
+    expect(pills(html)).toContain("Ensayos");
+  });
+});
+
+describe("píldoras Mis reuniones · Todas · Ensayos", () => {
+  it("en ese orden, «Todas» marcada por defecto y la lista sin filtro de ids", async () => {
+    const { calls } = setup({ canEdit: true, rows: [row()], mine: [A] });
+    const html = await render();
+    const bar = pills(html);
+    expect(bar.indexOf("Mis reuniones")).toBeLessThan(bar.indexOf("Todas"));
+    expect(bar.indexOf("Todas")).toBeLessThan(bar.indexOf("Ensayos"));
+    expect(bar).toMatch(
+      /aria-current="page"[^>]*href="\/cronograma\?view=upcoming"[^>]*>Todas|href="\/cronograma\?view=upcoming"[^>]*aria-current="page"[^>]*>Todas/,
+    );
+    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
+    expect(list.ops.some(([n, a]) => n === "in" && a[0] === "id")).toBe(false);
+    expect(calls.some((c) => c.table === "meetings")).toBe(false);
+  });
+
+  it("«Mis reuniones» filtra por las reuniones de my_assignment_calendar", async () => {
+    const { calls } = setup({
+      canEdit: false,
+      rows: [row(), row({ id: B, title: "Otra" })],
+      mine: [B],
+    });
+    const html = await render({ scope: "mine" });
+    expect(html).toContain("Otra");
+    expect(html).not.toContain("Reunión general");
+    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
+    expect(list.ops).toContainEqual(["in", ["id", [B]]]);
+    expect(pills(html)).toMatch(
+      /aria-current="page"[^>]*>Mis reuniones|>Mis reuniones/,
+    );
+  });
+
+  it("sin reuniones propias: estado vacío y no se consulta la lista", async () => {
+    const { calls } = setup({ canEdit: false, rows: [row()], mine: [] });
+    const html = await render({ scope: "mine" });
+    expect(html).not.toContain("Reunión general");
+    expect(html).toContain("No tenés reuniones asignadas");
+    expect(calls.some((c) => c.table === "meeting_list" && !c.head)).toBe(
+      false,
+    );
+  });
+
+  it("si no se pueden leer las asignaciones propias, falla en voz alta en vez de decir «ninguna»", async () => {
+    setup({ canEdit: false, rows: [row()], mine: "error" });
+    await expect(render({ scope: "mine" })).rejects.toThrow();
+  });
+
+  it("«Ensayos» lee las reuniones de equipo con las reglas de la persona y filtra por ellas", async () => {
+    const { calls } = setup({
+      canEdit: true,
+      rows: [row(), row({ id: C, title: "Ensayo de Música" })],
+      ensayos: [C],
+    });
+    const html = await render({ scope: "ensayos" });
+    expect(html).toContain("Ensayo de Música");
+    expect(html).not.toContain("Reunión general");
+    const owned = calls.find((c) => c.table === "meetings")!;
+    expect(owned.ops).toContainEqual(["not", ["owner_team_id", "is", null]]);
+    // Un programa paralelo nunca se cuenta como ensayo.
+    expect(owned.ops).toContainEqual(["is", ["parent_meeting_id", null]]);
+    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
+    expect(list.ops).toContainEqual(["in", ["id", [C]]]);
+  });
+
+  it("sin ensayos visibles: mensaje propio", async () => {
+    setup({ canEdit: true, rows: [row()], ensayos: [] });
+    const html = await render({ scope: "ensayos" });
+    expect(html).toContain("No hay ensayos");
+    expect(html).not.toContain("Reunión general");
+  });
+
+  it("el período, la paginación y la búsqueda conservan la píldora elegida", async () => {
+    setup({ canEdit: true, rows: [row()], mine: [A], ensayos: [A] });
+    const mine = await render({ scope: "mine" });
+    expect(mine).toContain('<input type="hidden" name="scope" value="mine"/>');
+    // El historial no tiene «Mis reuniones»: ese enlace vuelve a «Todas».
+    expect(mine).toContain('href="/cronograma?view=history"');
+    const ensayos = await render({ scope: "ensayos" });
+    expect(ensayos).toContain(
+      'href="/cronograma?view=history&amp;scope=ensayos"',
+    );
+    expect(ensayos).toContain(
+      '<input type="hidden" name="scope" value="ensayos"/>',
+    );
+  });
+});
+
+describe("caras en la tarjeta", () => {
+  const people = [
+    { personId: P1, name: "Ana Pérez", status: "confirmed" },
+    { personId: P2, name: "Beto Ruiz", status: "pending" },
+    { personId: P3, name: "Cora Gil", status: "unavailable" },
+  ];
+  it("quien coordina ve avatares con su respuesta dicha en texto y el chip n/m", async () => {
+    const { rpcCalls } = setup({
+      canEdit: true,
+      rows: [row()],
+      confirmations: { [A]: people },
+    });
+    const html = await render();
+    expect(rpcCalls).toContain("get_meeting_confirmations");
+    expect(html).toContain("Ana Pérez · Confirmado");
+    expect(html).toContain("Beto Ruiz · Pendiente");
+    expect(html).toContain("Cora Gil · No puede");
+    expect(html).toMatch(
+      /1\/3<span class="visually-hidden"> confirmados<\/span>/,
+    );
+    // Leyenda una sola vez, encima de la lista.
+    expect(html.match(/Qué significa cada punto/g)).toHaveLength(1);
+    // Lo que falta responder va primero.
+    expect(html.indexOf("Beto Ruiz")).toBeLessThan(html.indexOf("Ana Pérez"));
+  });
+
+  it("quien no coordina no ve caras y no se lee el detalle de nadie", async () => {
+    const { rpcCalls } = setup({
+      canEdit: false,
+      rows: [row()],
+      confirmations: { [A]: people },
+    });
+    const html = await render();
+    expect(rpcCalls).not.toContain("get_meeting_confirmations");
+    expect(html).not.toContain("Ana Pérez");
+    expect(html).not.toContain("Qué significa cada punto");
+  });
+
+  it("una lectura que falla deja la tarjeta sin caras (no «0/0») y el resto intacto", async () => {
+    setup({
+      canEdit: true,
+      rows: [row(), row({ id: B, title: "Segunda" })],
+      confirmations: { [A]: "error", [B]: people },
+    });
+    const html = await render();
+    expect(html).toContain("Reunión general");
+    expect(html).toContain("Segunda");
+    expect(html).not.toContain("0/0");
+    expect(html.match(/class="faces"/g)).toHaveLength(1);
+  });
+
+  it("no hay caras en el historial ni en reuniones canceladas", async () => {
+    const { rpcCalls } = setup({
+      canEdit: true,
+      rows: [row({ status: "cancelled" })],
+      confirmations: { [A]: people },
+    });
+    const html = await render({ view: "history" });
+    expect(rpcCalls).not.toContain("get_meeting_confirmations");
+    expect(html).not.toContain("Ana Pérez");
+  });
+});
+
+describe("piezas puras", () => {
+  it("scopeFrom: por defecto «all»; «mine» solo en próximas", () => {
+    expect(scopeFrom({}, "upcoming")).toBe("all");
+    expect(scopeFrom({ scope: "mine" }, "upcoming")).toBe("mine");
+    expect(scopeFrom({ scope: "mine" }, "history")).toBe("all");
+    expect(scopeFrom({ scope: "ensayos" }, "history")).toBe("ensayos");
+    expect(scopeFrom({ scope: "x" }, "upcoming")).toBe("all");
+    expect(scopeFrom({ scope: ["mine"] }, "upcoming")).toBe("all");
+  });
+  it("withScope: agrega el parámetro solo si no es «all»", () => {
+    expect(withScope("/cronograma?view=upcoming", "all")).toBe(
+      "/cronograma?view=upcoming",
+    );
+    expect(withScope("/cronograma?view=upcoming", "mine")).toBe(
+      "/cronograma?view=upcoming&scope=mine",
+    );
+  });
+  it("etiquetas de los contadores con singular y plural", () => {
+    expect(proximasLabel(1)).toBe("1 próxima");
+    expect(proximasLabel(3)).toBe("3 próximas");
+    expect(proximasLabel(0)).toBe("0 próximas");
+    expect(tocanLabel(1)).toBe("1 te toca");
+    expect(tocanLabel(2)).toBe("2 te tocan");
+  });
+  it("faceSummary: una cara por persona con su peor respuesta, lo pendiente primero; vacío es null", () => {
+    expect(faceSummary([])).toBeNull();
+    const rows = [
+      { personId: P1, personName: "Ana", status: "confirmed" as const },
+      { personId: P1, personName: "Ana", status: "pending" as const },
+      { personId: P2, personName: "Beto", status: "confirmed" as const },
+      { personId: P3, personName: "Cora", status: "unavailable" as const },
+    ];
+    const summary = faceSummary(rows)!;
+    expect(summary.total).toBe(3);
+    expect(summary.confirmed).toBe(1);
+    expect(summary.people.map((p) => p.name)).toEqual(["Ana", "Cora", "Beto"]);
+  });
+});

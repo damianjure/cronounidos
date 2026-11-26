@@ -87,19 +87,21 @@ beforeEach(() => {
   });
 });
 
-it("editor: «+ Nueva reunión» va primero y lo secundario queda en el «⋯» de la barra", async () => {
+it("editor: el «+» redondo y «Ajustes de reuniones» van en el encabezado y Contenidos queda en el «⋯»", async () => {
   setup(true, [row()]);
   const html = await render();
   const [bar] = menus(html);
-  expect(html).toContain("+ Nueva reunión");
-  expect(html.indexOf("+ Nueva reunión")).toBeLessThan(html.indexOf(bar));
-  expect(bar).toContain("Tipos y plantillas");
-  expect(bar).toContain('href="/cronograma/catalogos"');
+  expect(html).toContain('aria-label="Nueva reunión"');
+  expect(html).toContain("Ajustes de reuniones");
+  expect(html).toContain('href="/cronograma/catalogos"');
+  expect(html.indexOf('aria-label="Nueva reunión"')).toBeLessThan(
+    html.indexOf(bar),
+  );
   expect(bar).toContain("Contenidos");
   expect(bar).toContain('href="/cronograma/contenidos"');
   expect(html).toContain("Preparar no cambia lo que ya está publicado");
-  // Fuera del menú no queda ningún enlace suelto a esas dos pantallas.
-  expect(html.replace(bar, "")).not.toContain("Tipos y plantillas");
+  // Fuera del menú no queda ningún enlace suelto a Contenidos.
+  expect(html.replace(bar, "")).not.toContain("Contenidos");
 });
 
 it("quien no edita no ve la bajada de preparación ni los accesos de edición", async () => {
