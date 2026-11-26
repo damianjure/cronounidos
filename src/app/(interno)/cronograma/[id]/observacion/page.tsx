@@ -56,8 +56,8 @@ export default async function Observation({
       <h1>Enviar una observación</h1>
       <MeetingNav id={id} moment="envivo" />
       <p className="muted">
-        Llega a Programa y Admin. No hay respuesta y no cambia el borrador. No
-        es el feedback posterior a la reunión ni un mensaje.
+        Llega a Coordinación y Admin. No hay respuesta y no cambia el borrador.
+        No es el feedback posterior a la reunión ni un mensaje.
       </p>
       {query.ok && (
         <p className="notice" role="status">

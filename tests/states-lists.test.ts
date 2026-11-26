@@ -31,10 +31,10 @@ for (const [file, titles] of screens)
 it("separates songs not found from an empty catalog", () => {
   const source = read("src/app/(interno)/canciones/page.tsx");
   expect(source).toContain(
-    "Probá con otra búsqueda o pedí a Programa que la agregue.",
+    "Probá con otra búsqueda o pedí a Coordinación que la agregue.",
   );
   expect(source).toContain(
-    "Cuando Programa cargue la primera, la vas a ver acá.",
+    "Cuando Coordinación cargue la primera, la vas a ver acá.",
   );
 });
 it("explains why a repertoire cannot receive songs when it is read-only", () => {

@@ -528,8 +528,8 @@ export default async function Positions({
         ) : (
           <p>
             Los reemplazos de actividades se guardan en el borrador. La persona
-            publicada y su respuesta se conservan hasta que Programa publique
-            los cambios.
+            publicada y su respuesta se conservan hasta que el Coordinador de
+            reunión publique los cambios.
           </p>
         )}
         <ul className="member-list">
@@ -588,7 +588,7 @@ export default async function Positions({
                     <Field
                       id={`motivo-${a.id}`}
                       label="Motivo, si la persona marcó que no está disponible ese día"
-                      hint="Queda registrado para Programa. Entre 3 y 300 caracteres."
+                      hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
                     >
                       {(attrs) => (
                         <input
@@ -844,7 +844,7 @@ export default async function Positions({
                           <Field
                             id={`motivo-${p.id}`}
                             label="Motivo, si la persona marcó que no está disponible ese día"
-                            hint="Queda registrado para Programa. Entre 3 y 300 caracteres."
+                            hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
                           >
                             {(attrs) => (
                               <input

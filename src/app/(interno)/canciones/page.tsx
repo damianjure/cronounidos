@@ -128,8 +128,8 @@ export default async function Songs({
         {flash}
         {addPanel}
         <p className="notice">
-          La biblioteca es para Programa, Admin y responsables de equipo. Las
-          canciones de tus actividades se ven desde su cronograma.
+          La biblioteca es para Coordinación, Admin y responsables de equipo.
+          Las canciones de tus actividades se ven desde su cronograma.
         </p>
       </>
     );
@@ -413,7 +413,7 @@ export default async function Songs({
             hint={
               canWrite
                 ? undefined
-                : "Probá con otra búsqueda o pedí a Programa que la agregue."
+                : "Probá con otra búsqueda o pedí a Coordinación que la agregue."
             }
             action={
               canWrite ? (
@@ -442,7 +442,7 @@ export default async function Songs({
         ) : (
           <EmptyState
             title="Todavía no hay canciones"
-            hint="Cuando Programa cargue la primera, la vas a ver acá."
+            hint="Cuando Coordinación cargue la primera, la vas a ver acá."
           />
         ))}
     </>

@@ -56,9 +56,23 @@ it("only the Responsable de Programa sees the option; a team Responsable, an Int
 it("offers Pastor, Integrante of any active team and Responsable of every team except Programa", () => {
   expect(accessOptions(teams).map((o) => o.label)).toEqual([
     "Pastor",
-    "Integrante de Programa",
+    "Integrante de Coordinación",
     "Integrante de Música",
     "Responsable de Música",
+  ]);
+});
+
+it("uses the area key, not the stored name, without changing option values", () => {
+  expect(
+    accessOptions([
+      { ...teams[0], name: "Nombre guardado" },
+      { ...teams[1], name: "Programa", area_key: null },
+    ]),
+  ).toEqual([
+    { value: "pastor", label: "Pastor" },
+    { value: `collaborator:${P}`, label: "Integrante de Coordinación" },
+    { value: `collaborator:${M}`, label: "Integrante de Programa" },
+    { value: `responsible:${M}`, label: "Responsable de Programa" },
   ]);
 });
 

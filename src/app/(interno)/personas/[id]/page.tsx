@@ -18,7 +18,7 @@ import { addTeamMember, removeTeamMember } from "../actions";
 export const metadata = { title: "Ficha de persona" };
 
 const REMOVE_FROM_TEAM_NOTE =
-  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Programa. Conserva su cuenta y sus otros equipos.";
+  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 // One ficha per person, with three blocks: Contacto, Equipos y rol, Acceso.
 // An account that is not linked to a person yet opens by its user id

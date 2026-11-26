@@ -43,7 +43,7 @@ const messages: Record<string, string> = {
   responsable:
     "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
   "propuesta-retirada": "Propuesta retirada. El equipo sigue como estaba.",
-  autorizado: "Autorización de Programa actualizada.",
+  autorizado: "Autorización de Coordinación actualizada.",
 };
 
 export const metadata = { title: "Equipo" };
@@ -201,7 +201,9 @@ export default async function AreaTeam({
     <>
       <div className="page-heading">
         <div>
-          <h1>Equipo · {area.name}</h1>
+          <h1>
+            Equipo · {area.areaKey === "program" ? "Coordinación" : area.name}
+          </h1>
           <p className="muted">
             {t.canManageMembers
               ? "Podés sumar, cambiar o quitar personas que ya tienen cuenta y decidir qué puede hacer cada Integrante."
@@ -240,7 +242,7 @@ export default async function AreaTeam({
                   className="area-team-link"
                   aria-current={x.teamId === area.teamId ? "page" : undefined}
                 >
-                  {x.name}
+                  {x.areaKey === "program" ? "Coordinación" : x.name}
                   <ChevronRight size={18} aria-hidden="true" />
                 </Link>
               </li>
@@ -252,7 +254,7 @@ export default async function AreaTeam({
       <CrossTeamRequest people={roster} teams={otherTeams} />
       <TeamInvitations
         team={area.teamId}
-        teamName={area.name}
+        teamName={area.areaKey === "program" ? "Coordinación" : area.name}
         roster={roster}
         invitations={invitations}
         links={links}
@@ -267,7 +269,13 @@ export default async function AreaTeam({
           {t.members.map((m) => (
             <li key={m.userId}>
               <strong>{m.name}</strong>{" "}
-              <span className="pill">{levelLabel(m.level)}</span>
+              <span className="pill">
+                {area.areaKey === "program"
+                  ? m.level === "responsible"
+                    ? "Coordinador de reunión"
+                    : "Integrante de Coordinación"
+                  : levelLabel(m.level)}
+              </span>
               {m.level === "collaborator" && (
                 <form action={saveMemberFaculties}>
                   <input type="hidden" name="team" value={area.teamId} />
@@ -417,10 +425,10 @@ export default async function AreaTeam({
       )}
       {ctx?.admin && !t.isProgramTeam && (
         <section className="panel" aria-labelledby="authorize-title">
-          <h2 id="authorize-title">Gestión de Programa</h2>
+          <h2 id="authorize-title">Gestión de Coordinación</h2>
           <p className="muted">
-            Si este equipo no tiene Responsable, Programa puede gestionar sus
-            facultades y nombrarle uno.
+            Si este equipo no tiene Responsable, Coordinación puede gestionar
+            sus facultades y nombrarle uno.
           </p>
           <form action={authorizeProgramTeam}>
             <input type="hidden" name="team" value={area.teamId} />
@@ -430,7 +438,7 @@ export default async function AreaTeam({
                 name="enabled"
                 defaultChecked={area.programManaged}
               />{" "}
-              Programa gestiona este equipo
+              Coordinación gestiona este equipo
             </label>
             <SubmitButton variant="outline">Guardar</SubmitButton>
           </form>

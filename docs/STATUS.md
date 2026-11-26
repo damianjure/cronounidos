@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 2.2 · Nombres (rama `codex/reordenar-app`)
+La campana y `/avisos` dicen «Notificaciones»; el área y sus roles visibles pasan a «Coordinación», «Coordinador de reunión» e «Integrante de Coordinación», sin cambiar permisos, rutas ni la pestaña «Programa». Vitest focalizado: 18 fallos esperados en RED, 223 pruebas en GREEN. Suite completa: 4431 pasan, 8 omitidas y los 4 fallos conocidos de `assignment-card` por el límite UTC. Tipos, ESLint (un aviso previo) y Prettier verificados. No se corrieron build ni E2E ni se vio en pantalla real. Las menciones de Feedback quedan para otra tarea.
+
 ### Crono reordenada, etapa 2.1 · Menú por rol (rama `codex/reordenar-app`)
 Tabla única para la barra y «Más»; «Calendario» para todos, sin «Próxima» y sin cambios de permisos. Vitest: RED con 16 fallos esperados; GREEN con 68 pruebas focalizadas. Suite completa: 4425 pasan, 8 omitidas y solo los 4 fallos conocidos de `assignment-card` por el límite UTC. Tipos, ESLint y Prettier en verde. No se ejecutaron el E2E autenticado ni el build, y no se vio en pantalla real. La etapa 2 sigue abierta (falta 2.2).
 

@@ -108,6 +108,9 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   await expect(bell).toBeVisible();
   await bell.click();
   await expect(page).toHaveURL(/\/avisos$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Notificaciones" }),
+  ).toBeVisible();
   const item = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Operador avisos ${suffix}`,
   });

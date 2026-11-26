@@ -32,9 +32,9 @@ export function ContactForm({
     >
       <input type="hidden" name="personId" value={personId} />
       <p className="muted">
-        Opcional. Estos datos no crean una cuenta ni envían correos. Admin y
-        Programa pueden editarlos; responsables solo pueden consultar los de su
-        equipo.
+        Opcional. Estos datos no crean una cuenta ni envían correos. Admin y el
+        Coordinador de reunión pueden editarlos; responsables solo pueden
+        consultar los de su equipo.
       </p>
       <div className="field">
         <label htmlFor={`${id}-email`}>Correo de contacto</label>

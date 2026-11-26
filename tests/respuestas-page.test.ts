@@ -219,7 +219,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
   expect(
     html.match(
-      /Si no podés, tu puesto queda libre y Programa busca a otra persona\./g,
+      /Si no podés, tu puesto queda libre y Coordinación busca a otra persona\./g,
     ),
   ).toHaveLength(1);
   expect(html).not.toContain("¿Qué pasa si digo que no puedo?");

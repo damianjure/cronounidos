@@ -11,7 +11,7 @@ import { z } from "zod";
 import { reviewSchema, type MeetingReview } from "./review";
 export class EditorPermissionDeniedError extends Error {
   readonly reason =
-    "Crear y editar reuniones es para Admin y el equipo de Programa.";
+    "Crear y editar reuniones es para Admin y el equipo de Coordinación.";
 
   constructor() {
     super(

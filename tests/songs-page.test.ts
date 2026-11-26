@@ -203,7 +203,14 @@ it("shows the library to a Música collaborator who may write but lacks org-wide
   mount({ songs: [song(3, "Canción de Música")], read: false, write: true });
   const html = await render();
   expect(html).toContain("Canción de Música");
-  expect(html).not.toContain("La biblioteca es para Programa");
+  expect(html).not.toContain("La biblioteca es para Coordinación");
+});
+
+it("names Coordinación when the library is unavailable", async () => {
+  mount({ read: false, write: false });
+  expect(await render()).toContain(
+    "La biblioteca es para Coordinación, Admin y responsables de equipo.",
+  );
 });
 
 // V2 E13 · D5.

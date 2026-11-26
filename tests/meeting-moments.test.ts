@@ -295,7 +295,7 @@ it("En vivo: Ahora, Sigue, abrir la consola y enviar la observación", async () 
   expect(html).toContain(`href="/en-vivo/${id}"`);
   expect(html).toContain("Enviar una observación");
   expect(html).toContain(`href="/cronograma/${id}/observacion"`);
-  expect(html).toContain("la ven Programa y Admin");
+  expect(html).toContain("la ven Coordinación y Admin");
 });
 
 it("En vivo: quien edita envía una observación y también puede leer las recibidas; borrador avisa", async () => {

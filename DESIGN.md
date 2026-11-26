@@ -83,9 +83,20 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 - **«Equipo», nunca «área»:** «Mi equipo», «Equipos listos 1 de 2», «Quitar del equipo», «Responsable del equipo». Lo vigila `tests/vocabulario.test.ts`.
 - **«Admin» es el rol** («Hablá con Admin», «Admin revisa tu cuenta»); «Administración» queda solo como título de la sección. No se escribe «administrador».
-- **«Programa» es el sector que arma la reunión**; «Planificación» no es un rol ni una sección («queda registrado para Programa»). **«Producción» tampoco es un rol** (desde el 03/11/2026 es Programa): «Tu puesto queda libre y Programa busca a otra persona», «Te avisamos cuando Programa lo resuelva», «Sin cuenta: confirma Programa». Decidido el 18/11/2026; lo vigila `tests/vocabulario.test.ts`.
+- **«Planificación» no es un rol ni una sección; «Producción» no es un rol.**
 - **«Reunión» para el evento; «Cronograma» es la pantalla** («Buscala en Cronograma»). «Encuentro» no se usa.
 - **Errores:** en impersonal y con una sola fórmula, «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.» Sin «Supabase», «Auth», «membresía», «migraciones», «instancias» ni nombres de variables; si algo es del servicio, «Avisá a Admin».
+
+**Nombres vigentes desde la etapa 2.2** ([decisión del 25/11/2026](docs/DECISIONS.md#nombres-campana-y-rol-25112026)), sin cambios de permisos:
+
+| Qué se nombra | Texto visible |
+| --- | --- |
+| El equipo que arma la reunión | Coordinación («queda registrado para Coordinación») |
+| Responsable de ese equipo | Coordinador de reunión |
+| Integrante de ese equipo | Integrante de Coordinación |
+| Pestaña de la reunión con los bloques en orden | Programa (no cambia) |
+| Campana y bandeja `/avisos` | Notificaciones |
+| Pantalla `/respuestas` | Avisos (no cambia) |
 
 ## Dirección H aplicada — 12/11/2026
 

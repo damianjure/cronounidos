@@ -204,7 +204,7 @@ it("hides start and close from an operator who cannot lead, with a clear note", 
   const blocked = ready(false);
   expect(blocked).not.toContain("Iniciar reunión");
   expect(blocked).toContain(
-    "Solo el Responsable de Programa o Admin puede iniciar",
+    "Solo el Coordinador de reunión o Admin puede iniciar",
   );
   const running = (lead: boolean) =>
     renderToStaticMarkup(
@@ -282,7 +282,7 @@ it("tells a reader who cannot close who does, in the title and outside folded pa
   }));
   const html = renderToStaticMarkup(h(LiveConsole, { initial: done }));
   expect(html).toContain(
-    "Actividades finalizadas. Falta que Programa o Admin cierre la reunión",
+    "Actividades finalizadas. Falta que el Coordinador de reunión o Admin cierre la reunión",
   );
   expect(html).toContain('data-testid="live-all-done-note"');
 });

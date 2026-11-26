@@ -23,7 +23,7 @@ import {
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { argentinaDate } from "@/lib/schedule-list";
 const okMessages: Record<string, string> = {
-  agregado: "Días guardados. Programa los verá al asignar.",
+  agregado: "Días guardados. Coordinación los verá al asignar.",
   ofrecidos: "Listo. Quienes planifican verán que podés esos días.",
   quitado: "Días quitados.",
   vinculado: "Cuenta vinculada a tu persona.",

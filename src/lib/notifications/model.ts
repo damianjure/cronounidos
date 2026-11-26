@@ -311,7 +311,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "swap_rejected":
       return {
-        title: "Programa rechazó tu pedido de cambio",
+        title: "Coordinación rechazó tu pedido de cambio",
         detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
       };
     case "live_message":

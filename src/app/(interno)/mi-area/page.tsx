@@ -106,13 +106,14 @@ export default async function MyArea({
   // Their own teams come first, so the page opens where they work and not on
   // whichever team sorts first.
   const ownIds = new Set(mine.map((x) => x.teamId));
-  const areas =
+  const areas = (
     mine.length && !privileged
       ? mine.map((x) => ({ id: x.teamId, name: x.name }))
       : [
           ...teams.filter((t) => ownIds.has(t.id)),
           ...teams.filter((t) => !ownIds.has(t.id)),
-        ].map((t) => ({ id: t.id, name: t.name as string }));
+        ].map((t) => ({ id: t.id, name: t.name as string }))
+  ).map((t) => (t.id === programTeamId ? { ...t, name: "Coordinación" } : t));
   if (areas.length === 0)
     return (
       <section className="panel">
@@ -176,7 +177,7 @@ export default async function MyArea({
           {privileged && (
             <p className="muted">
               Ves todos los equipos porque sos{" "}
-              {ctx?.admin ? "Admin" : "Responsable de Programa"}.{" "}
+              {ctx?.admin ? "Admin" : "Coordinador de reunión"}.{" "}
               {ownIds.has(area.id)
                 ? "Abrimos tu equipo; podés cambiar de equipo abajo."
                 : params.area
@@ -440,7 +441,7 @@ async function Preparation({
                 >
                   {task.done
                     ? task.doneByProduction
-                      ? "Listo · Programa"
+                      ? "Listo · Coordinación"
                       : "Lista"
                     : task.overdue
                       ? "Vencida"
@@ -564,7 +565,7 @@ async function Preparation({
                     {task.done
                       ? "Reabrir"
                       : production && !canManage
-                        ? "Marcar Listo · Programa"
+                        ? "Marcar Listo · Coordinación"
                         : "Marcar lista"}
                   </SubmitButton>
                 </form>
@@ -684,7 +685,7 @@ async function Preparation({
       </section>
       {(proposals.length > 0 || canPropose) && (
         <section className="panel" aria-labelledby="proposals-title">
-          <h2 id="proposals-title">Propuestas de Programa</h2>
+          <h2 id="proposals-title">Propuestas de Coordinación</h2>
           {proposals.length === 0 && (
             <p className="muted">No hay propuestas en espera.</p>
           )}

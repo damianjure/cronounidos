@@ -72,7 +72,7 @@ export default async function EnVivo({
             Enviar una observación
           </Link>
           <p className="muted reunion-hint">
-            La observación queda registrada con la hora y la ven Programa y
+            La observación queda registrada con la hora y la ven Coordinación y
             Admin.
           </p>
         </>

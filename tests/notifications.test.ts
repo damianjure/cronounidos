@@ -188,7 +188,7 @@ it("swap notices name who asked, who would cover, and the outcome", () => {
   });
   expect(isPlannerNotice("planner_swap_request")).toBe(true);
   expect(noticeText(notice("swap_rejected")).title).toBe(
-    "Programa rechazó tu pedido de cambio",
+    "Coordinación rechazó tu pedido de cambio",
   );
   expect(canRespond("swap_rejected")).toBe(false);
 });

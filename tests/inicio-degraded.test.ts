@@ -239,6 +239,7 @@ it("Programa ve hasta tres asuntos de la próxima reunión por prioridad, y si f
   );
   const failed = await render();
   expect(failed).toContain("No pudimos leer los asuntos de la próxima reunión");
+  expect(failed).toContain(">Coordinación</");
   expect(failed).not.toContain("Consola · Sonido");
 });
 

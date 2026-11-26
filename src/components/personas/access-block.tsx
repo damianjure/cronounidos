@@ -243,7 +243,7 @@ export async function AccessBlock({
           <p className="muted">
             Sus asignaciones futuras se conservan para revisión pero no cuentan
             como confirmadas mientras dure la suspensión; se avisa a los
-            Responsables y a Programa. No borra la cuenta ni la persona.
+            Responsables y a Coordinación. No borra la cuenta ni la persona.
           </p>
         </form>
       )}

@@ -428,7 +428,7 @@ export function PersonCreateForm({
                 />
                 <p id={`${id}-note-count`} className="muted">
                   {values.note.length}/{NOTE_MAX} caracteres. Solo la ven Admin,
-                  Programa y el Responsable del equipo.
+                  el Coordinador de reunión y el Responsable del equipo.
                 </p>
                 {error("note")}
               </div>

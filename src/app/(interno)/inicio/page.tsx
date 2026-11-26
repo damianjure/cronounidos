@@ -409,7 +409,7 @@ export default async function Dashboard({
     ...(summaryFailed && nextMeeting
       ? [
           {
-            tag: "Programa",
+            tag: "Coordinación",
             label: "No pudimos leer los asuntos de la próxima reunión",
             action: "Reintentar",
             description: "Reintentar leer los asuntos de la próxima reunión",
