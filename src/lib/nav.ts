@@ -20,7 +20,7 @@ const destinations = {
   enVivo: { href: "/en-vivo", label: "En vivo" },
   calendario: { href: "/calendario", label: "Calendario" },
   equipo: { href: "/mi-area/equipo", label: "Equipo" },
-  miArea: { href: "/mi-area", label: "Mi servicio" },
+  miArea: { href: "/mi-servicio", label: "Mi servicio" },
   repertorio: { href: "/repertorio", label: "Música por reunión" },
   notas: { href: "/notas", label: "Notas" },
   pedidos: { href: "/pedidos", label: "Pedidos" },

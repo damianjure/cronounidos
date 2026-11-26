@@ -101,6 +101,20 @@ it("shows Calendario and the displaced work link in Más on a meeting day, witho
   expect(html).not.toContain(">Próxima<");
 });
 
+it("links to Mi servicio in Más without replacing the Responsable's Equipo", async () => {
+  m.context.mockResolvedValue({
+    admin: false,
+    special: null,
+    programLevel: null,
+    areas: [{ teamId: "t", name: "Sonido", level: "responsible" }],
+  });
+  const html = await render();
+  expect(html).toContain('href="/mi-servicio"');
+  expect(html).toContain(">Mi servicio<");
+  expect(html).not.toContain('href="/mi-area"');
+  expect(html).not.toContain('href="/mi-area/equipo"');
+});
+
 it("offers each role only its own destinations; the menu never widens access", async () => {
   m.context.mockResolvedValue({
     admin: false,

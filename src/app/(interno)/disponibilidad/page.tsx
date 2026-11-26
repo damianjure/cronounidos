@@ -8,9 +8,8 @@ import {
 
 export const metadata = { title: "Disponibilidad" };
 
-// Your own availability lives in «Respuestas»; links from notices, emails and
-// WhatsApp keep working by landing there. Managing another person's days
-// (?persona=) stays on this route.
+// Personal forms still return here through the existing actions. Forward their
+// result to Mi servicio; managing another person's days stays on this route.
 export default async function Availability({
   searchParams,
 }: {
@@ -31,7 +30,7 @@ export default async function Availability({
     const forwarded = new URLSearchParams({ tab: "disponibilidad" });
     for (const key of ["ok", "error", "t"] as const)
       if (query[key]) forwarded.set(key, query[key]);
-    redirect(`/respuestas?${forwarded}`);
+    redirect(`/mi-servicio?${forwarded}`);
   }
   return <AvailabilityView access={access} query={query} />;
 }

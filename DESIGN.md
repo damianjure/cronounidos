@@ -75,7 +75,7 @@ Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de ab
 
 Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Avisos · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
 
-«Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-area` hasta la etapa 5; «Equipo» abre `/mi-area/equipo`. Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
+«Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area/equipo`. Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
 
 ## Vocabulario vigente — 18/11/2026
 
@@ -459,3 +459,7 @@ Los valores y las derivaciones están en «Tokens por función». Pendiente de l
 ## Inicio — etapa 5.1 (25/11/2026)
 
 Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden una respuesta» reúne las invitaciones y los pedidos pendientes que la persona puede responder; cada pedido enlaza a su fila en «Me piden» (`/pedidos?ver=me-piden#pedido-<id>`). Para el Responsable, su asignación pendiente de esa reunión va antes de «Completar puestos», que vuelve cuando ya no ocupa «Ahora». El Pastor sin pedidos ve la próxima reunión visible. Se conservan los tokens `--emphasis-*` de Inicio. Orden derivado: el propietario debe confirmarlo.
+
+## Mi servicio — etapa 5.2 (25/11/2026)
+
+`/mi-servicio`: nombre y equipos (★ en la función principal), «Te falta» solo si hay una consulta de disponibilidad sin responder, tres números (veces este año, última fecha, próxima fecha) y las pestañas Mis fechas · Disponibilidad · Funciones. Los números cuentan asignaciones confirmadas ya pasadas; no son un registro de asistencia. La disponibilidad personal vive acá; las consultas siguen en Avisos. Reutiliza `account-cover`, `admin-tabs`, `coverage-stats`, `member-list` y las pastillas de estado: sin colores, tokens ni clases nuevas. Derivado: el propietario debe confirmarlo.

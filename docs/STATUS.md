@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 5.2 (Mi servicio) — 25/11/2026 (rama `codex/reordenar-app`, sin push)
+Nueva `/mi-servicio` con Mis fechas, Disponibilidad y Funciones; la barra «Mi servicio» apunta ahí. Los controles personales de disponibilidad salieron de Avisos (siguen las consultas). `/disponibilidad` redirige su vista propia y conserva la gestión de otra persona y `/disponibilidad/equipo`. Sin cambios de permisos, RLS ni migraciones. Verificado: Vitest focalizado 112/112, `tsc`, eslint y prettier en verde; la consulta de historial (embeds y FK) se probó contra el PostgREST local con la clave de servicio, no con un usuario real. No verificado: E2E (`availability`, `recorrido-roles`, editados sin correr), pantalla real. Derivado, a confirmar: el historial cuenta asignaciones confirmadas, no asistencia.
+
 ### Crono reordenada, etapa 5.1 (Inicio) — 25/11/2026 (rama `codex/reordenar-app`, sin push)
 La asignación propia pendiente se muestra antes de «Completar puestos»; «Te piden una respuesta» incluye enlaces directos a los pedidos que la persona puede responder (ancla `pedido-<id>` en `/pedidos`). `inicio/page.tsx` pasó de 1284 a 1012 líneas, con las tarjetas en `src/components/inicio/`. Sin cambios de permisos, RLS ni migraciones. Verificado: Vitest focalizado 58/58 (Inicio, nav), `tsc` sin errores, eslint y prettier limpios. Pendientes: build y suite completa al cierre de la etapa, E2E y revisión en pantalla real; el orden de «Ahora» es derivado y lo confirma el propietario.
 

@@ -1,4 +1,4 @@
-import { StatusPill } from "@/components/status-pill";
+import { ErrorState } from "@/components/error-state";
 import { FlashToast } from "@/components/flash-toast";
 import { AddDaysForm } from "@/components/availability/add-days-form";
 import { AvailabilityCalendar } from "@/components/availability/availability-calendar";
@@ -18,9 +18,8 @@ import {
   removeUnavailability,
   offerDays,
   removeOfferedDay,
-  respondAvailability,
 } from "@/app/(interno)/disponibilidad/actions";
-import { dateLabel, timeLabel } from "@/lib/date-label";
+import { dateLabel } from "@/lib/date-label";
 import { argentinaDate } from "@/lib/schedule-list";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Coordinación los verá al asignar.",
@@ -50,17 +49,6 @@ const errorMessages: Record<string, string> = {
     "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta.",
   noconsultada: "Esa fecha ya no está en tus consultas.",
 };
-const requestRows = z.array(
-  z.object({
-    team_id: z.uuid(),
-    team_name: z.string(),
-    date: z.string(),
-    answer: z.enum(["can", "cannot", "pending"]),
-    auto_absence: z.boolean(),
-    responded_at: z.string().nullable(),
-    role_name: z.string().nullish(),
-  }),
-);
 const rows = z.array(
   z.object({
     id: z.uuid(),
@@ -93,11 +81,7 @@ type ApprovedAccess = Extract<
   { state: "approved" }
 >;
 
-/**
- * Availability content, shared by «Respuestas» (embedded: its own heading and
- * tab bar frame it) and the legacy /disponibilidad route (managing the days of
- * another person, ?persona=).
- */
+/** The day controls in Mi servicio, also used to manage someone else's days. */
 export async function AvailabilityView({
   access,
   query,
@@ -112,6 +96,7 @@ export async function AvailabilityView({
     .select("person_id,display_name")
     .eq("user_id", access.user.id)
     .maybeSingle();
+  if (embedded && own.error) return <ErrorState title="No se pudo cargar" />;
   const requested = z.uuid().safeParse(query.persona);
   let ownPerson = own.data?.person_id as string | null | undefined;
   if (!ownPerson && !requested.success) {
@@ -254,8 +239,10 @@ export async function AvailabilityView({
       .maybeSingle(),
   ]);
   const days = rows.safeParse(listed.data);
-  if (listed.error || !days.success)
+  if (listed.error || !days.success) {
+    if (embedded) return <ErrorState title="No se pudo cargar" />;
     throw new Error("No se pudo cargar la disponibilidad.");
+  }
   const offeredRead = await access.client.rpc("list_offered_days", {
     p_person: personId,
   });
@@ -268,20 +255,6 @@ export async function AvailabilityView({
     ? await access.client.rpc("list_askable_teams", { p_org: access.orgId })
     : null;
   const canAsk = Array.isArray(askable?.data) && askable.data.length > 0;
-  const asked = mine
-    ? await access.client.rpc("list_my_availability_requests")
-    : null;
-  const requests = asked ? requestRows.safeParse(asked.data) : null;
-  const requestsFailed = !!asked && (!!asked.error || !requests?.success);
-  const pendingCount = (requests?.data ?? []).filter(
-    (r) => r.answer === "pending" && !r.auto_absence,
-  ).length;
-  const pendingRows = (requests?.data ?? []).filter(
-    (r) => r.answer === "pending" && !r.auto_absence,
-  );
-  const answeredRows = (requests?.data ?? []).filter(
-    (r) => r.answer !== "pending" || r.auto_absence,
-  );
   const name = person.data
     ? `${person.data.first_name} ${person.data.last_name}`
     : null;
@@ -329,107 +302,6 @@ export async function AvailabilityView({
             Consultar disponibilidad de mi equipo
           </Link>
         </p>
-      )}
-      {mine && (requestsFailed || !!requests?.data?.length) && (
-        <section className="panel" aria-labelledby="asked-title">
-          <h2 id="asked-title">¿Podés servir en estas fechas?</h2>
-          {!requestsFailed && (
-            <p>
-              <StatusPill
-                tone={pendingCount > 0 ? "warn" : "ok"}
-                icon={pendingCount > 0 ? "clock" : "check"}
-              >
-                {pendingCount > 0
-                  ? `${pendingCount} por responder`
-                  : "Todo respondido"}
-              </StatusPill>
-            </p>
-          )}
-          {requestsFailed ? (
-            <p className="notice error" role="alert">
-              No se pudieron cargar tus consultas. Volvé a intentar.
-            </p>
-          ) : (
-            <>
-              {pendingRows.length > 0 && (
-                <ul className="member-list">
-                  {pendingRows.map((r) => (
-                    <li
-                      key={`${r.team_id}-${r.date}`}
-                      className="home-assignment"
-                    >
-                      <div>
-                        <strong>{dateLabel(r.date)}</strong>
-                        <p className="muted">
-                          {r.team_name}
-                          {r.role_name ? ` · como ${r.role_name}` : ""}
-                        </p>
-                      </div>
-                      <form action={respondAvailability}>
-                        <input type="hidden" name="teamId" value={r.team_id} />
-                        <input type="hidden" name="date" value={r.date} />
-                        <SubmitButton
-                          name="response"
-                          value="can"
-                          variant="outline"
-                          pendingText="Guardando…"
-                        >
-                          Disponible
-                        </SubmitButton>{" "}
-                        <SubmitButton
-                          name="response"
-                          value="cannot"
-                          variant="outline"
-                          pendingText="Guardando…"
-                        >
-                          No disponible
-                        </SubmitButton>
-                      </form>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {answeredRows.length > 0 && (
-                <>
-                  <h3>Ya enviadas</h3>
-                  <ul className="member-list">
-                    {answeredRows.map((r) => (
-                      <li
-                        key={`${r.team_id}-${r.date}`}
-                        className="home-assignment"
-                      >
-                        <div>
-                          <strong>{dateLabel(r.date)}</strong>
-                          <p className="muted">
-                            {r.team_name}
-                            {r.role_name ? ` · como ${r.role_name}` : ""}
-                            {r.auto_absence
-                              ? " · Por tu ausencia cargada"
-                              : r.responded_at
-                                ? ` · Respuesta guardada · ${timeLabel(
-                                    r.responded_at,
-                                    "America/Argentina/Buenos_Aires",
-                                  )}`
-                                : ""}
-                          </p>
-                        </div>
-                        {r.answer === "can" && !r.auto_absence ? (
-                          <StatusPill tone="ok" icon="check">
-                            Disponible
-                          </StatusPill>
-                        ) : (
-                          <StatusPill tone="bad" icon="alert">
-                            No disponible
-                          </StatusPill>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </>
-          )}
-        </section>
       )}
       <section aria-labelledby="offer-days-title">
         <h2 id="offer-days-title">Días que puedo servir</h2>

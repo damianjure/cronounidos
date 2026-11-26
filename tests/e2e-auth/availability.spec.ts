@@ -61,10 +61,15 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const day = "2029-12-16";
 
   await login(page, email);
-  // Own availability lives in the «Disponibilidad» tab of «Avisos».
-  await page.goto("/respuestas?tab=disponibilidad");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avisos");
-  // The calendar is first; a range of dates is the folded secondary form.
+  await page.goto("/mi-servicio");
+  await page
+    .getByRole("navigation", { name: "Mi servicio" })
+    .getByRole("link", { name: "Disponibilidad" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Mi servicio",
+  );
+  // A range of dates is the folded secondary form under the calendar.
   await page.getByText("Bloquear un rango de fechas").click();
   const range = page.locator("details.avail-range");
   await range.getByLabel("Desde").fill(day);
@@ -179,6 +184,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   }
 
   await page.goto("/disponibilidad");
+  await expect(page).toHaveURL(/\/mi-servicio\?tab=disponibilidad$/);
   await page
     .getByRole("button", {
       name: "Quitar 16 de diciembre de 2029",

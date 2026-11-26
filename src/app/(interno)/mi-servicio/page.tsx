@@ -1,0 +1,148 @@
+import Link from "next/link";
+import { ErrorState } from "@/components/error-state";
+import { ServiceDates } from "@/components/mi-servicio/dates";
+import {
+  ServiceFunctions,
+  ServiceTeamSummary,
+} from "@/components/mi-servicio/teams";
+import {
+  AvailabilityView,
+  type AvailabilityQuery,
+} from "@/components/respuestas/availability-view";
+import { requireAccess } from "@/lib/auth";
+import { dateLabel } from "@/lib/date-label";
+import { loadServiceDates, loadServiceTeams } from "@/lib/mi-servicio";
+import { loadDisponibilidadPending } from "@/lib/respuestas";
+import { argentinaDate } from "@/lib/schedule-list";
+
+export const metadata = { title: "Mi servicio" };
+
+const tabs = [
+  { key: "fechas", href: "/mi-servicio", label: "Mis fechas" },
+  {
+    key: "disponibilidad",
+    href: "/mi-servicio?tab=disponibilidad",
+    label: "Disponibilidad",
+  },
+  { key: "funciones", href: "/mi-servicio?tab=funciones", label: "Funciones" },
+];
+const queriesHref = "/respuestas?tab=disponibilidad";
+
+export default async function MiServicio({
+  searchParams,
+}: {
+  searchParams: Promise<Omit<AvailabilityQuery, "persona"> & { tab?: string }>;
+}) {
+  const access = await requireAccess();
+  if (access.state !== "approved") return null;
+  const { client, orgId, user } = access;
+  const { tab, ok, error, t } = await searchParams;
+  const active = tabs.find(({ key }) => key === tab) ?? tabs[0];
+  const profile = await client
+    .from("profiles")
+    .select("person_id,first_name,last_name,display_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (profile.error) return <ErrorState title="No se pudo cargar" page />;
+  const data = profile.data;
+  const personId = data?.person_id ?? null;
+  const name =
+    [data?.first_name, data?.last_name].filter(Boolean).join(" ") ||
+    data?.display_name;
+  const [dates, roles, pending] = await Promise.all([
+    loadServiceDates(client, orgId, personId, argentinaDate()),
+    loadServiceTeams(client, personId),
+    loadDisponibilidadPending(client),
+  ]);
+
+  return (
+    <>
+      <div className="page-heading">
+        <h1>Mi servicio</h1>
+      </div>
+      <section className="account-cover" aria-label="Tu perfil de servicio">
+        <div className="account-cover-text">
+          {name && <strong>{name}</strong>}
+          <ServiceTeamSummary teams={roles.teams} />
+        </div>
+      </section>
+      {!!pending && (
+        <section className="panel" aria-labelledby="service-pending-title">
+          <h2 id="service-pending-title">Te falta</h2>
+          <Link href={queriesHref}>
+            {pending === 1
+              ? "1 consulta de disponibilidad por responder"
+              : `${pending} consultas de disponibilidad por responder`}
+          </Link>
+        </section>
+      )}
+      {dates ? (
+        <section className="panel" aria-label="Resumen de tus fechas">
+          <dl className="coverage-stats">
+            <div>
+              <dt>Veces este año</dt>
+              <dd>{dates.thisYear}</dd>
+            </div>
+            <div>
+              <dt>Última fecha</dt>
+              <dd>{dates.past[0] ? dateLabel(dates.past[0].date) : "—"}</dd>
+            </div>
+            <div>
+              <dt>Próxima fecha</dt>
+              <dd>
+                {dates.upcoming[0] ? dateLabel(dates.upcoming[0].date) : "—"}
+              </dd>
+            </div>
+          </dl>
+          <p className="muted">
+            Asignaciones confirmadas para las fechas pasadas; no es un registro
+            de asistencia.
+          </p>
+        </section>
+      ) : (
+        <ErrorState title="No se pudo cargar" />
+      )}
+      <nav className="admin-tabs" aria-label="Mi servicio">
+        {tabs.map(({ key, href, label }) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={key === active.key ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {active.key === "fechas" && dates && (
+        <>
+          <ServiceDates
+            title="Próximas"
+            dates={dates.upcoming}
+            empty="No tenés fechas próximas"
+          />
+          <ServiceDates
+            title="Pasadas"
+            dates={dates.past}
+            empty="No tenés fechas pasadas confirmadas"
+          />
+        </>
+      )}
+      {active.key === "disponibilidad" && (
+        <>
+          <p className="page-action">
+            <Link className="button button-outline" href={queriesHref}>
+              Ver consultas en Avisos
+            </Link>
+          </p>
+          <AvailabilityView access={access} query={{ ok, error, t }} embedded />
+        </>
+      )}
+      {active.key === "funciones" &&
+        (roles.failed ? (
+          <ErrorState title="No se pudo cargar" />
+        ) : (
+          <ServiceFunctions teams={roles.teams} />
+        ))}
+    </>
+  );
+}

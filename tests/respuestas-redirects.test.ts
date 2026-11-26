@@ -99,7 +99,7 @@ it("/disponibilidad lands on the Disponibilidad tab, keeping notice and form key
         searchParams: Promise.resolve({ ok: "agregado", t: "123" }),
       }),
     ),
-  ).toContain("/respuestas?tab=disponibilidad&ok=agregado&t=123");
+  ).toContain("/mi-servicio?tab=disponibilidad&ok=agregado&t=123");
 });
 it("/disponibilidad?persona=<own person> (where adding and removing days return) lands there too", async () => {
   expect(
@@ -108,7 +108,17 @@ it("/disponibilidad?persona=<own person> (where adding and removing days return)
         searchParams: Promise.resolve({ persona: me, ok: "quitado" }),
       }),
     ),
-  ).toContain("/respuestas?tab=disponibilidad&ok=quitado");
+  ).toContain("/mi-servicio?tab=disponibilidad&ok=quitado");
+});
+it("the availability redirect preserves errors but does not forward an invalid person", async () => {
+  expect(
+    await target(() =>
+      Availability({
+        searchParams: Promise.resolve({ persona: "invalid", error: "permiso" }),
+      }),
+    ),
+  ).toContain("/mi-servicio?tab=disponibilidad&error=permiso");
+  expect(m.rpc).not.toHaveBeenCalled();
 });
 it("/disponibilidad?persona=<someone else> keeps managing that person's days", async () => {
   expect(

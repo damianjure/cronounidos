@@ -37,7 +37,7 @@ const area = (level: "responsible" | "collaborator") => ({
 const inicio = ["Inicio", "/inicio", "house"];
 const avisos = ["Avisos", "/respuestas", "user-check"];
 const mas = ["Más", "/mas", "ellipsis-vertical"];
-const servicio = ["Mi servicio", "/mi-area", "clipboard-list"];
+const servicio = ["Mi servicio", "/mi-servicio", "clipboard-list"];
 const equipo = ["Equipo", "/mi-area/equipo", "clipboard-list"];
 const crono = ["Crono", "/cronograma", "layout-list"];
 const pedidos = ["Pedidos", "/pedidos", "sticky-note"];
