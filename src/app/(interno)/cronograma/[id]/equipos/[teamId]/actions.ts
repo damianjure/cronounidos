@@ -6,6 +6,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { safeUrl } from "@/lib/editor/model";
+import { returnsToPersonas } from "@/lib/staffing/return-to";
+
+// The team page, or «Personas» when the form came from there (the destination
+// is built from the validated ids, never from the form).
+async function teamPage(form: FormData, meeting: string, team: string) {
+  return (await returnsToPersonas(form, meeting))
+    ? `/cronograma/${meeting}/personas`
+    : `/cronograma/${meeting}/equipos/${team}`;
+}
 
 export async function editTeamResponsible(form: FormData) {
   const parsed = z
@@ -31,7 +40,7 @@ export async function editTeamResponsible(form: FormData) {
     });
   if (!parsed.success) redirect("/cronograma?error=datos");
   const value = parsed.data;
-  const path = `/cronograma/${value.meetingId}/equipos/${value.teamId}`;
+  const path = await teamPage(form, value.meetingId, value.teamId);
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/pendiente");
   // Optional reason to add someone who marked the meeting day as unavailable.
@@ -75,12 +84,13 @@ type TeamBlockIds = {
 // Tail shared by the team-block actions: access, one RPC, conflict/generic
 // error mapping, revalidation and the success redirect.
 async function callTeamBlockRpc(
+  form: FormData,
   rpc: string,
   ids: TeamBlockIds,
   args: Record<string, unknown>,
   ok: string,
 ): Promise<never> {
-  const path = `/cronograma/${ids.meeting}/equipos/${ids.team}`;
+  const path = await teamPage(form, ids.meeting, ids.team);
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/pendiente");
   const { error } = await a.client.rpc(rpc, {
@@ -118,6 +128,7 @@ export async function saveTeamNotes(form: FormData) {
   )
     redirect("/cronograma?error=datos");
   return callTeamBlockRpc(
+    form,
     "save_team_block_notes",
     {
       meeting: meeting.data,
@@ -169,6 +180,7 @@ export async function saveTeamFields(form: FormData) {
   )
     redirect("/cronograma?error=datos");
   return callTeamBlockRpc(
+    form,
     "save_team_block_fields",
     {
       meeting: meeting.data,
@@ -204,6 +216,7 @@ export async function addTeamLink(form: FormData) {
   )
     redirect("/cronograma?error=datos");
   return callTeamBlockRpc(
+    form,
     "add_team_block_url",
     {
       meeting: meeting.data,
@@ -238,6 +251,7 @@ export async function removeTeamLink(form: FormData) {
   )
     redirect("/cronograma?error=datos");
   return callTeamBlockRpc(
+    form,
     "remove_team_block_resource",
     {
       meeting: meeting.data,

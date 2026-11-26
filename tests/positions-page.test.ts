@@ -252,6 +252,7 @@ it("keeps concurrency guards and acknowledgment in the server-provided assignmen
     searchParams: Promise.resolve({}),
   });
   let slot: ReactNode;
+  // Function components of the page are expanded so the walk reaches the cards.
   function visit(node: ReactNode) {
     if (Array.isArray(node)) {
       node.forEach(visit);
@@ -259,7 +260,12 @@ it("keeps concurrency guards and acknowledgment in the server-provided assignmen
     }
     if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
       return;
-    if (node.type === PositionActions) slot = node.props.assign;
+    if (node.type === PositionActions) {
+      slot = node.props.assign;
+      return;
+    }
+    if (typeof node.type === "function")
+      visit((node.type as (props: unknown) => ReactNode)(node.props));
     visit(node.props.children);
   }
   visit(tree);

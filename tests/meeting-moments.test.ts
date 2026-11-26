@@ -27,6 +27,7 @@ vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
 vi.mock("@/lib/meeting-nav", async (original) => ({
   ...(await original<typeof import("@/lib/meeting-nav")>()),
   loadMeetingNav: m.nav,
+  loadPersonasNav: m.nav,
 }));
 import {
   canSendObservation,
@@ -162,26 +163,94 @@ it("la observación la envía cualquiera, también quien edita (y no en una reun
   expect(canSendObservation({ ...base, status: "cancelled" })).toBe(false);
 });
 
-it("Personas muestra solo las secciones que cada rol alcanza", async () => {
+const OLD_ROUTES = [
+  /\/cronograma\/[^"]+\/puestos/,
+  /\/cronograma\/[^"]+\/participantes/,
+  /\/cronograma\/[^"]+\/equipos\//,
+  /\/confirmaciones/,
+];
+const answers =
+  (over: Record<string, unknown> = {}) =>
+  (name: string) => {
+    if (name in over) return Promise.resolve(over[name]);
+    const empty = { data: [], error: null };
+    if (name === "get_meeting_staffing")
+      return Promise.resolve({
+        error: null,
+        data: {
+          meetingId: id,
+          title: "Culto del domingo",
+          version: 1,
+          closed: false,
+          teams: [
+            {
+              id,
+              name: "Cámara",
+              configure: false,
+              roles: [],
+              people: [],
+              positions: [],
+            },
+          ],
+        },
+      });
+    if (name === "get_team_block_notes")
+      return Promise.resolve({
+        error: null,
+        data: { meetingId: id, version: 1, title: "x", blocks: [] },
+      });
+    return Promise.resolve(
+      name === "has_permission" ? { data: false, error: null } : empty,
+    );
+  };
+const table = () => {
+  const chain: Record<string, unknown> = new Proxy(
+    {},
+    {
+      get: (_t, key: string) =>
+        key === "maybeSingle"
+          ? () => Promise.resolve({ data: { name: "Sonido" }, error: null })
+          : key === "then"
+            ? (done: (v: unknown) => unknown) =>
+                Promise.resolve({ data: [], error: null }).then(done)
+            : () => chain,
+    },
+  );
+  return chain;
+};
+
+it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cuatro pantallas viejas", async () => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "user" },
+    client: { rpc: m.groups, from: table },
+  });
   m.nav.mockResolvedValue(loaded({ ...base, teams: [{ id, name: "Sonido" }] }));
-  m.groups.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.groups.mockImplementation(
+    answers({
+      list_meeting_groups: { data: null, error: { message: "Forbidden" } },
+    }),
+  );
   let html = renderToStaticMarkup(
     await Personas({ params: Promise.resolve({ id }) }),
   );
   expect(html).toContain("Contenido por equipo");
-  expect(html).toContain(`/cronograma/${id}/equipos/${id}`);
-  expect(html).not.toContain("Puestos");
+  expect(html).toContain("Sonido");
+  expect(html).not.toContain("Puestos por equipo");
   expect(html).not.toContain("Participantes");
+  for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
 
   m.nav.mockResolvedValue(loaded(planner));
-  m.groups.mockResolvedValue({ data: [], error: null });
+  m.groups.mockImplementation(answers());
   html = renderToStaticMarkup(
     await Personas({ params: Promise.resolve({ id }) }),
   );
-  expect(html).toContain(`href="/cronograma/${id}/puestos"`);
-  expect(html).toContain(`href="/confirmaciones?meeting=${id}"`);
-  expect(html).toContain("Ver respuestas");
-  expect(html).toContain(`href="/cronograma/${id}/participantes"`);
+  expect(html).toContain("Puestos por equipo");
+  expect(html).toContain("Participantes");
+  expect(html).toContain('name="back" value="personas"');
+  for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
+  expect(html).not.toContain("Ver respuestas");
   expect(html).not.toContain("Confirmaciones<");
 
   m.nav.mockResolvedValue(loaded(base));

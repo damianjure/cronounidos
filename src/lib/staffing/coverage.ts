@@ -97,6 +97,20 @@ export function coverageProgress(rows: MatrixRow[]) {
   };
 }
 
+// The colour always comes with these words.
+export const coverageStateLabel = (
+  c: ReturnType<typeof coverageProgress>,
+): string =>
+  c.color === "gray"
+    ? "Sin puestos requeridos"
+    : c.color === "red"
+      ? "Cobertura baja"
+      : c.color === "green"
+        ? "Cobertura completa"
+        : c.criticalMissing
+          ? "Falta confirmar un puesto crítico"
+          : "Cobertura parcial";
+
 // U5: participants and groups count as ONE required row each (a group is a
 // single position however many people it has); never critical, and no names.
 export const participantCoverageRows = z.array(

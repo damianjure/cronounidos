@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { coverageProgress, type MatrixRow } from "./coverage";
 import type { staffing } from "./model";
 
 type Staffing = z.infer<typeof staffing>;
@@ -83,4 +84,63 @@ export function positionRows(view: Staffing) {
           : null,
       })),
     }));
+}
+
+export type TallyKey = "confirmed" | "pending" | "unavailable" | "vacant";
+export const TALLY_LABEL: Record<TallyKey, string> = {
+  confirmed: "Confirman",
+  pending: "Pendientes",
+  unavailable: "No pueden",
+  vacant: "Sin asignar",
+};
+type Position = Staffing["teams"][number]["positions"][number];
+
+/** The one bucket a post falls in; «Aún no lo sé» is still pending. */
+export function positionState(position: Position): TallyKey {
+  const status = position.assignment?.status;
+  if (!status) return "vacant";
+  if (status === "unsure") return "pending";
+  return status;
+}
+
+/** Only the four known filters; anything else in the URL means «all». */
+export function parseTally(value: string | undefined): TallyKey | null {
+  return value && Object.hasOwn(TALLY_LABEL, value)
+    ? (value as TallyKey)
+    : null;
+}
+
+/**
+ * Confirman · Pendientes · No pueden and the posts nobody holds, counted over
+ * every post of the meeting (optional ones too) so that tapping a number lists
+ * exactly that many posts.
+ */
+export function positionTally(view: Staffing): Record<TallyKey, number> {
+  const tally = { confirmed: 0, pending: 0, unavailable: 0, vacant: 0 };
+  for (const team of view.teams)
+    for (const position of team.positions) tally[positionState(position)] += 1;
+  return tally;
+}
+
+/**
+ * Coverage of each team (the same rule as the coverage bar). It says how many
+ * required posts are confirmed; it does not say the team is «ready».
+ */
+export function teamCoverage(view: Staffing, meetingId: string) {
+  return view.teams
+    .filter((team) => team.positions.length > 0)
+    .map((team) => {
+      const progress = coverageProgress(
+        team.positions.map((position): MatrixRow => ({
+          meetingId,
+          teamId: team.id,
+          teamName: team.name,
+          roleId: position.id,
+          roleName: position.role,
+          priority: position.priority,
+          status: position.assignment?.status ?? null,
+        })),
+      );
+      return { id: team.id, name: team.name, ...progress };
+    });
 }

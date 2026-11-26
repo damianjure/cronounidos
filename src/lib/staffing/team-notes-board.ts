@@ -1,0 +1,84 @@
+import { z } from "zod";
+import { teamResponsiblesSchema } from "@/components/editor/team-responsibles";
+import { fieldDefinition } from "@/lib/editor/model";
+import type { ApprovedAccess } from "./board";
+
+export const teamNotesSnapshot = z.object({
+  meetingId: z.uuid(),
+  version: z.number().int().positive(),
+  title: z.string(),
+  blocks: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      notes: z.string(),
+      fieldSchema: z.array(fieldDefinition),
+      customFields: z.record(
+        z.string(),
+        z.union([z.string(), z.number(), z.boolean(), z.null()]),
+      ),
+      resources: z.array(
+        z.object({
+          id: z.uuid(),
+          title: z.string(),
+          url: z.string().nullable(),
+        }),
+      ),
+    }),
+  ),
+});
+
+/**
+ * One team's content in a meeting: notes, fields, links and, for who may assign
+ * and read people, the responsibles. Null when the scoped read does not answer
+ * for this team (the same «no encontrada» the team page gave); a failed read
+ * of anything else throws.
+ */
+export async function loadTeamNotes(
+  access: ApprovedAccess,
+  id: string,
+  teamId: string,
+) {
+  const { data, error } = await access.client.rpc("get_team_block_notes", {
+    p_meeting: id,
+    p_team: teamId,
+  });
+  const parsed = teamNotesSnapshot.safeParse(data);
+  if (error || !parsed.success) return null;
+  const snapshot = parsed.data;
+  // The scoped RPC authorizes this team before we read its display name.
+  const team = await access.client
+    .from("teams")
+    .select("name")
+    .eq("id", teamId)
+    .maybeSingle();
+  if (team.error) throw new Error("No se pudo consultar el nombre del equipo.");
+  if (!team.data) return null;
+  const permissions = await Promise.all(
+    ["assign", "read_people"].map((permission) =>
+      access.client.rpc("has_permission", {
+        p_org: access.orgId,
+        p_permission: permission,
+        p_team: teamId,
+      }),
+    ),
+  );
+  if (permissions.some((result) => result.error))
+    throw new Error("No se pudieron verificar los permisos de asignación.");
+  let responsibles = null;
+  if (permissions.every((result) => result.data)) {
+    const result = await access.client.rpc("get_team_block_responsibles", {
+      p_meeting: id,
+      p_team: teamId,
+    });
+    if (result.error)
+      throw new Error("No se pudieron cargar las asignaciones del equipo.");
+    responsibles = teamResponsiblesSchema.parse(result.data);
+    if (responsibles.version !== snapshot.version)
+      throw new Error(
+        "La reunión cambió mientras se cargaba. Volvé a abrirla.",
+      );
+  }
+  return { snapshot, teamName: team.data.name as string, responsibles };
+}
+export type TeamNotes = NonNullable<Awaited<ReturnType<typeof loadTeamNotes>>>;

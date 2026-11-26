@@ -1,57 +1,142 @@
-import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { BackField } from "@/components/meeting/personas-back";
+import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
+import { PersonasParticipants } from "@/components/meeting/personas-participants";
+import { PersonasSummary } from "@/components/meeting/personas-summary";
+import { PersonasTeamNotes } from "@/components/meeting/personas-team-notes";
+import { PositionsLeaders } from "@/components/meeting/positions-leaders";
+import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
+import { PositionsReplacements } from "@/components/meeting/positions-replacements";
+import { PositionsTeam } from "@/components/meeting/positions-team";
+import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
+import { compactDate } from "@/lib/editor/presentation";
 import { withLoadPermission } from "@/lib/load-outcome";
-import { hasPersonas, loadMeetingNav } from "@/lib/meeting-nav";
-import { staffing } from "@/lib/staffing/model";
+import {
+  hasPersonasScreen,
+  loadConfirmationScope,
+  loadPersonasNav,
+} from "@/lib/meeting-nav";
+import { loadPositionsBoard } from "@/lib/staffing/board";
+import { loadParticipantsBoard } from "@/lib/staffing/participants-board";
+import {
+  personasError,
+  personasSuccess,
+} from "@/lib/staffing/personas-messages";
 import {
   criticalOpen,
-  positionRows,
+  parseTally,
+  positionTally,
   positionsSummary,
+  teamCoverage,
+  type TallyKey,
 } from "@/lib/staffing/positions-summary";
-import { Avatar } from "@/components/avatar";
-import { initials } from "@/lib/avatar";
-import { ChipPill, StatusPill } from "@/components/status-pill";
-import { answerChip } from "@/lib/status-chip";
-import { compactDate } from "@/lib/editor/presentation";
-import { Button } from "@/components/ui/button";
+import { loadReplacementProposals } from "@/lib/staffing/proposals";
+import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
+import { z } from "zod";
+import { retryAvailabilityLink } from "../puestos/actions";
+
 export const metadata = { title: "Personas de la reunión" };
 
-// Preparar · Personas: a door to each existing screen. Every row appears only
-// when the screen behind it would answer; those screens keep their own guards.
+// A section that cannot be read says so; it never reads as «no access» and it
+// does not take the other sections down with it.
+type Attempt<T> = { value: T } | { failed: true };
+async function attempt<T>(read: () => Promise<T>): Promise<Attempt<T>> {
+  try {
+    return { value: await read() };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { failed: true };
+  }
+}
+const valueOf = <T,>(result: Attempt<T> | null): T | null =>
+  result && "value" in result ? result.value : null;
+
+type Query = {
+  error?: string;
+  ok?: string;
+  disp?: string;
+  guardada?: string;
+  estado?: string;
+  ver?: string;
+};
+
+// Preparar · Personas: the whole staffing of one meeting in one screen.
+// Resumen and state by team, posts by team (assign and replace in the same
+// row), answers, the content of each team and the participants. Every section
+// keeps the guard of the screen it came from; one that does not answer for this
+// person is simply not drawn.
 export default async function Personas({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<Query>;
 }) {
   const { id } = await params;
-  const outcome = withLoadPermission(await loadMeetingNav(id), hasPersonas);
+  const query: Query = (await searchParams) ?? {};
+  const outcome = withLoadPermission(
+    await loadPersonasNav(id),
+    hasPersonasScreen,
+  );
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  // The same check the participants page makes before it shows anything.
-  const groups = await access.client.rpc("list_meeting_groups", {
-    p_org: access.orgId,
-  });
-  const canParticipants = !groups.error;
-  // «5 de 7 confirmados»: the same meeting's staffing the Puestos screen reads,
-  // asked only for whoever sees that door. A failed read leaves the fixed text.
-  let summary: ReturnType<typeof positionsSummary> = null;
-  let critical = 0;
-  let positionGroups: ReturnType<typeof positionRows> = [];
-  if (nav.canStaff) {
-    const read = await access.client.rpc("get_meeting_staffing", {
-      p_meeting: id,
-    });
-    const parsed = read.error ? null : staffing.safeParse(read.data);
-    if (parsed?.success) {
-      summary = positionsSummary(parsed.data);
-      critical = criticalOpen(parsed.data);
-      positionGroups = positionRows(parsed.data);
-    }
-  }
+  const back = "personas" as const;
+  const day = nav.day ?? undefined;
+  const [boardRead, participantsRead, teamReads, confirmationsRead, proposals] =
+    await Promise.all([
+      nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
+      attempt(() =>
+        loadParticipantsBoard(access, id, async () => ({
+          revisionId: nav.revisionId,
+        })),
+      ),
+      Promise.all(
+        nav.teams.map(async (team) => ({
+          team,
+          read: await attempt(() => loadTeamNotes(access, id, team.id)),
+        })),
+      ),
+      nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
+      nav.canConfirm ? loadReplacementProposals(access) : [],
+    ]);
+  const board = valueOf(boardRead);
+  const participants = valueOf(participantsRead);
+  const confirmations = valueOf(confirmationsRead);
+  const teamContent = teamReads.map(({ team, read }) => ({
+    team,
+    notes: valueOf(read),
+  }));
+  const failed = [
+    boardRead && "failed" in boardRead && "los puestos",
+    "failed" in participantsRead && "los participantes",
+    confirmationsRead && "failed" in confirmationsRead && "las respuestas",
+    ...teamReads.map(
+      ({ team, read }) => "failed" in read && `el contenido de ${team.name}`,
+    ),
+  ].filter((name): name is string => typeof name === "string");
+  const selected = parseTally(query.estado);
+  const showAll = query.ver === "todos";
+  const savedPerson =
+    query.ok && z.uuid().safeParse(query.guardada).success
+      ? query.guardada
+      : undefined;
+  const base = `/cronograma/${id}/personas`;
+  const href = (estado: TallyKey | null, ver = showAll) => {
+    const params = new URLSearchParams();
+    if (estado) params.set("estado", estado);
+    if (ver) params.set("ver", "todos");
+    const text = params.toString();
+    return `${base}${text ? `?${text}` : ""}`;
+  };
+  const error = personasError(query.error);
+  const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
+  const tally = board ? positionTally(board.view) : null;
+  const unlinked = board?.unlinkedAvailability ?? 0;
   return (
     <>
       <div className="page-heading">
@@ -63,130 +148,123 @@ export default async function Personas({
         </div>
       </div>
       <MeetingNav id={id} moment="preparar" sub="personas" />
-      {nav.canStaff && summary && (
-        <section className="people-summary" aria-label="Resumen de puestos">
-          <div>
-            <strong>{summary.headline}</strong>
-            {summary.missing && <small>{summary.missing}</small>}
-          </div>
-          {critical > 0 && (
-            <StatusPill tone="bad" icon="alert">
-              {critical === 1 ? "1 crítico" : `${critical} críticos`}
-            </StatusPill>
-          )}
-        </section>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
       )}
-      {nav.canStaff && positionGroups.length > 0 && (
-        <section aria-labelledby="reunion-puestos">
-          <h2 id="reunion-puestos" className="reunion-kicker">
+      {failed.length > 0 && (
+        <p role="alert" className="error">
+          No se pudo cargar {failed.join(", ")}. Probá de nuevo en un rato.
+        </p>
+      )}
+      {success && <p role="status">{success}</p>}
+      {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
+      {board && tally && (
+        <>
+          <PersonasSummary
+            summary={positionsSummary(board.view)}
+            critical={criticalOpen(board.view)}
+            tally={tally}
+            selected={selected}
+            hrefs={{
+              confirmed: href(selected === "confirmed" ? null : "confirmed"),
+              pending: href(selected === "pending" ? null : "pending"),
+              unavailable: href(
+                selected === "unavailable" ? null : "unavailable",
+              ),
+              vacant: href(selected === "vacant" ? null : "vacant"),
+            }}
+            teams={teamCoverage(board.view, id)}
+          />
+          <details className="page-help">
+            <summary>Cómo se actualizan los puestos y su cobertura</summary>
+            <p>
+              Los puestos y su cobertura son operativos: se actualizan
+              inmediatamente. No modifican las actividades publicadas. Cada
+              reemplazo comienza pendiente y conserva el historial anterior.
+            </p>
+          </details>
+          {unlinked > 0 && !board.view.closed && (
+            <div className="notice" role="status">
+              <p>
+                Hay {unlinked} respuesta{unlinked === 1 ? "" : "s"} de
+                disponibilidad de este día sin cargar en la reunión. Podés
+                seguir trabajando; al publicar se te va a advertir.
+              </p>
+              <form action={retryAvailabilityLink}>
+                <input name="meetingId" type="hidden" value={id} />
+                <BackField back={back} />
+                <SubmitButton>Reintentar carga</SubmitButton>
+              </form>
+            </div>
+          )}
+          {board.view.closed && (
+            <p className="notice">
+              <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
+              asignaciones finales; ya no admiten cambios.
+            </p>
+          )}
+          <h2 id="puestos" className="reunion-kicker">
             Puestos por equipo
           </h2>
-          <ul className="tap-list people-list">
-            {positionGroups.flatMap((group) =>
-              group.rows.map((row) => (
-                <li key={row.id} className="people-row">
-                  <Avatar
-                    initials={
-                      row.person ? initials("", "", row.person.name) : "?"
-                    }
-                  />
-                  <span className="tap-row-text">
-                    <strong>{row.person ? row.person.name : row.role}</strong>
-                    <small>{row.detail}</small>
-                  </span>
-                  {row.person ? (
-                    <ChipPill chip={answerChip(row.person.status)} />
-                  ) : (
-                    <Link
-                      className="button button-outline people-assign"
-                      href={`/cronograma/${id}/puestos`}
-                      aria-label={`Asignar ${row.role}`}
-                    >
-                      Asignar
-                    </Link>
-                  )}
-                </li>
-              )),
-            )}
-          </ul>
-          <Button asChild variant="outline" className="people-add">
-            <Link href={`/cronograma/${id}/puestos`}>+ Asignar persona</Link>
-          </Button>
-        </section>
+          {board.view.teams.map((team) => (
+            <PositionsTeam
+              key={team.id}
+              id={id}
+              board={board}
+              teamId={team.id}
+              back={back}
+              only={selected}
+            />
+          ))}
+          <PositionsReplacements id={id} board={board} back={back} />
+          <PositionsOverlaps id={id} board={board} back={back} />
+          <PositionsLeaders id={id} board={board} back={back} />
+        </>
       )}
-      {nav.canStaff && (
-        <section className="reunion-section" aria-label="Más sobre puestos">
-          <Link className="reunion-row" href={`/cronograma/${id}/puestos`}>
-            <span>
-              Cobertura de puestos
-              <small>Quién cubre cada puesto, reemplazos y solapamientos</small>
-            </span>
-            <span className="reunion-go" aria-hidden="true">
-              ›
-            </span>
-          </Link>
-          <Link className="reunion-row" href={`/confirmaciones?meeting=${id}`}>
-            <span>
-              Ver respuestas
-              <small>Confirmaciones de cada persona</small>
-            </span>
-            <span className="reunion-go" aria-hidden="true">
-              ›
-            </span>
-          </Link>
-        </section>
+      {confirmations?.snapshot && confirmations.manages && (
+        <PersonasConfirmations
+          id={id}
+          snapshot={confirmations.snapshot}
+          proposals={proposals}
+          showAll={showAll}
+          savedPerson={savedPerson}
+          hrefs={{
+            pending: `${href(selected, false)}#respuestas`,
+            all: `${href(selected, true)}#respuestas`,
+          }}
+        />
       )}
-      {canParticipants && (
-        <section
-          className="reunion-section"
-          aria-labelledby="reunion-participantes"
-        >
-          <h2 id="reunion-participantes" className="reunion-kicker">
-            Participantes
-          </h2>
-          <Link
-            className="reunion-row"
-            href={`/cronograma/${id}/participantes`}
-          >
-            <span>
-              Participantes
-              <small>Quién participa en cada actividad</small>
-            </span>
-            <span className="reunion-go" aria-hidden="true">
-              ›
-            </span>
-          </Link>
-        </section>
-      )}
-      {nav.teams.length > 0 && (
-        <section className="reunion-section" aria-labelledby="reunion-equipos">
+      {teamContent.some((entry) => entry.notes) && (
+        <section aria-labelledby="reunion-equipos">
           <h2 id="reunion-equipos" className="reunion-kicker">
             Contenido por equipo
           </h2>
-          {nav.teams.map((team) => (
-            <Link
-              key={team.id}
-              className="reunion-row"
-              href={`/cronograma/${id}/equipos/${team.id}`}
-            >
-              <span>{team.name}</span>
-              <span className="reunion-go" aria-hidden="true">
-                ›
-              </span>
-            </Link>
-          ))}
+          {teamContent.map(
+            ({ team, notes }) =>
+              notes && (
+                <PersonasTeamNotes
+                  key={team.id}
+                  id={id}
+                  teamId={team.id}
+                  notes={notes}
+                  heading={team.name}
+                  level={3}
+                  availabilityException={query.error === "disponibilidad"}
+                  back={back}
+                />
+              ),
+          )}
         </section>
       )}
-      {nav.canStaff && (
-        <details className="page-help">
-          <summary>Cómo funcionan los reemplazos</summary>
-          <p>
-            Si alguien no puede seguir, el puesto queda sin cubrir hasta que una
-            persona concreta acepta. Una propuesta por vez; si la persona no
-            tiene cuenta, registrá el reemplazo a mano. Los cambios son
-            operativos: no modifican las actividades publicadas.
-          </p>
-        </details>
+      {participants && (
+        <section aria-labelledby="reunion-participantes">
+          <h2 id="reunion-participantes" className="reunion-kicker">
+            Participantes
+          </h2>
+          <PersonasParticipants id={id} board={participants} back={back} />
+        </section>
       )}
     </>
   );
