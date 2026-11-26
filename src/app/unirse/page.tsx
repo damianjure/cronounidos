@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { accessContext } from "@/lib/auth";
 import { LINK_COOKIE, isLinkToken, linkJoinMessage } from "@/lib/invitations";
+import { joinRoleLabel } from "@/lib/qr-invitation";
 import { SubmitButton } from "@/components/submit-button";
 import { serverClient } from "@/lib/supabase/server";
 import { dismissLink, joinTeam, rememberLink } from "./actions";
@@ -78,6 +79,8 @@ export default async function Join({
     state?: string;
     team?: string;
     org?: string;
+    level?: string;
+    areaKey?: string | null;
   } | null;
   const state = peek.error ? "error" : (link?.state ?? "invalid");
   return (
@@ -92,8 +95,12 @@ export default async function Join({
         <>
           <p>
             Te invitaron a unirte al equipo <strong>{link?.team}</strong>
-            {link?.org ? ` de ${link.org}` : ""} como Integrante. Este enlace
-            sirve una sola vez.
+            {link?.org ? ` de ${link.org}` : ""} como{" "}
+            {joinRoleLabel(link?.level, {
+              name: link?.team ?? "",
+              areaKey: link?.areaKey ?? null,
+            })}
+            . Este enlace sirve una sola vez.
           </p>
           <form action={joinTeam}>
             <input type="hidden" name="token" value={token} />
