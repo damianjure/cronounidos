@@ -110,6 +110,7 @@ export function MeetingEditor({
   initialReview = null,
   tabs,
   userId = null,
+  simple = false,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -126,6 +127,12 @@ export function MeetingEditor({
   userId?: string | null;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
+  /**
+   * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»):
+   * «el mismo editor, en un modo simple para el Responsable». Solo actividades
+   * y minutos; sin catálogo, personas, canciones ni revisiones.
+   */
+  simple?: boolean;
 }) {
   const mobile = useMobileLayout();
   // People created from the editor join the catalog without a reload.
@@ -456,6 +463,16 @@ export function MeetingEditor({
     }));
     setMessage("");
   };
+  // Modo simple (plan 4.3): edita una actividad concreta sin seleccionarla.
+  function editBlock(key: string, patch: Partial<EditorBlock>) {
+    setSnapshot((s) => ({
+      ...s,
+      blocks: s.blocks.map((b) =>
+        b.clientKey === key ? { ...b, ...patch } : b,
+      ),
+    }));
+    setMessage("");
+  }
   // Lead voice per song, set from the open row without selecting the block.
   const setSongLead = (
     key: string,
@@ -908,6 +925,143 @@ export function MeetingEditor({
       </fieldset>
     </details>
   );
+  // Plan 4.3: el Responsable edita el ensayo de su equipo con este mismo editor,
+  // en modo simple (actividades y minutos). Las guardas del servidor son las
+  // mismas: versión, reunión abierta y `can_edit_rehearsal`.
+  if (simple)
+    return (
+      <>
+        {tabs}
+        <div className="page-heading editor-heading">
+          <div>
+            <h1>{snapshot.metadata.title}</h1>
+            <div className="editor-mobile-state">
+              <span className="editor-mobile-schedule">
+                {headingSummary.schedule}
+              </span>
+            </div>
+            <p className="editor-publication-note" role="note">
+              Modo simple: actividades y minutos del ensayo.
+            </p>
+          </div>
+          <div className="editor-toolbar">
+            <span
+              className="editor-save-state"
+              aria-live="polite"
+              data-dirty={dirty || undefined}
+            >
+              {saveState.chip.label}
+            </span>
+            <Button
+              disabled={saveState.saveDisabled}
+              variant={dirty ? "default" : "outline"}
+              onClick={() => void persist(snapshot)}
+            >
+              Guardar
+            </Button>
+            <Button
+              disabled={publish.disabled}
+              variant={saveState.publishPrimary ? "default" : "outline"}
+              onClick={() => void requestPublish()}
+            >
+              Publicar
+            </Button>
+          </div>
+        </div>
+        {backup.offered && (
+          <div className="notice" role="status">
+            <p>Recuperamos cambios sin guardar de tu última sesión.</p>
+            <div className="meeting-row-actions">
+              <Button onClick={backup.restore}>Restaurar</Button>
+              <Button variant="outline" onClick={backup.discard}>
+                Descartar
+              </Button>
+            </div>
+          </div>
+        )}
+        {error && (
+          <p className="notice error" role="alert">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p className="notice" role="status">
+            {message}
+          </p>
+        )}
+        {metadataPanel}
+        <section className="panel timeline-panel">
+          <div className="section-title">
+            <h2>Actividades</h2>
+          </div>
+          <ol className="editor-timeline">
+            {snapshot.blocks.map((block, index) => (
+              <li key={block.clientKey} className="meeting-row">
+                <label className="field">
+                  Actividad
+                  <input
+                    value={block.name}
+                    maxLength={200}
+                    disabled={busy}
+                    aria-label={`Actividad ${index + 1}`}
+                    onChange={(e) =>
+                      editBlock(block.clientKey, { name: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  Minutos
+                  <input
+                    type="number"
+                    min={1}
+                    max={600}
+                    disabled={busy}
+                    value={Math.round(block.durationSeconds / 60)}
+                    aria-label={`Minutos de ${block.name || `la actividad ${index + 1}`}`}
+                    onChange={(e) =>
+                      editBlock(block.clientKey, {
+                        durationSeconds:
+                          Math.min(
+                            600,
+                            Math.max(1, Number(e.target.value) || 1),
+                          ) * 60,
+                      })
+                    }
+                  />
+                </label>
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => removeWithUndo(block.clientKey)}
+                >
+                  Quitar
+                </Button>
+              </li>
+            ))}
+          </ol>
+          {!snapshot.blocks.length && (
+            <p className="empty muted">
+              Agregá la primera actividad del ensayo.
+            </p>
+          )}
+          <Button
+            type="button"
+            disabled={busy}
+            variant="outline"
+            onClick={() =>
+              addBlock({
+                ...emptyBlock("Nueva actividad"),
+                durationSeconds: 30 * 60,
+                visibility: "internal",
+              })
+            }
+          >
+            <Plus size={18} /> Agregar actividad
+          </Button>
+        </section>
+        {confirmDialog}
+      </>
+    );
   return (
     <>
       {mobile ? (

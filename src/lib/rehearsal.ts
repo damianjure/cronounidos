@@ -1,4 +1,72 @@
 // V2 · etapa 5: textos y cálculos de los ensayos de equipo (sin acceso a datos).
+
+/**
+ * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): un
+ * ensayo se ve como cualquier reunión, con la etiqueta del equipo que lo posee.
+ */
+export function rehearsalLabel(teamName: string): string {
+  return `Ensayo · ${teamName}`;
+}
+/** El nombre que propone el alta: el mismo que la etiqueta, en palabras. */
+export function rehearsalTitle(teamName: string): string {
+  return `Ensayo de ${teamName}`;
+}
+/**
+ * Respuestas de las acciones del ensayo dentro de la reunión («Personas»). Solo
+ * se muestra lo que la app produce: la URL lleva un código, nunca texto libre
+ * (misma regla que CONF-9 en la pantalla vieja).
+ */
+export const REHEARSAL_PAGE_MESSAGES: Record<
+  string,
+  { ok: boolean; text: string }
+> = {
+  invitacion: { ok: true, text: "Invitación enviada." },
+  cancelada: { ok: true, text: "Invitación cancelada." },
+  retirada: { ok: true, text: "Equipo retirado." },
+  confirmar: {
+    ok: false,
+    text: "Confirmá el retiro para continuar.",
+  },
+  permiso: {
+    ok: false,
+    text: "No tenés permiso para hacer esto con este ensayo.",
+  },
+  repetida: { ok: false, text: "Ese equipo ya tiene una invitación vigente." },
+  respondida: { ok: false, text: "La invitación ya fue respondida." },
+  pendiente: {
+    ok: false,
+    text: "Solo se puede cancelar una invitación sin respuesta.",
+  },
+  soloaceptada: {
+    ok: false,
+    text: "Solo se puede retirar a un equipo que ya aceptó.",
+  },
+  envivo: {
+    ok: false,
+    text: "No se puede retirar a un equipo mientras el ensayo está en vivo.",
+  },
+  cerrado: { ok: false, text: "El ensayo ya terminó o fue cancelado." },
+  error: { ok: false, text: "No se pudo completar la acción." },
+};
+export function rehearsalPageMessage(code: string | null | undefined) {
+  return code ? (REHEARSAL_PAGE_MESSAGES[code] ?? null) : null;
+}
+/** Error de la base → código estable para la pantalla. */
+const REHEARSAL_ERROR_CODES: Record<string, string> = {
+  Forbidden: "permiso",
+  "Already invited": "repetida",
+  "Not pending": "respondida",
+  "Only pending": "pendiente",
+  "Only accepted": "soloaceptada",
+  "Meeting is live": "envivo",
+  "Meeting closed": "cerrado",
+};
+export function rehearsalErrorCode(message: string | null | undefined): string {
+  const hit = Object.keys(REHEARSAL_ERROR_CODES).find((key) =>
+    (message ?? "").includes(key),
+  );
+  return hit ? REHEARSAL_ERROR_CODES[hit] : "error";
+}
 export const INVITATION_LABEL: Record<string, string> = {
   pending: "Invitación enviada",
   accepted: "Aceptó",

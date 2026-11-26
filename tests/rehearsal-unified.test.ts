@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import {
+  rehearsalErrorCode,
+  rehearsalLabel,
+  rehearsalPageMessage,
+  rehearsalTitle,
+} from "../src/lib/rehearsal";
+
+// Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): «se abre
+// en la pantalla de la reunión con la etiqueta «Ensayo · <equipo>»».
+describe("la etiqueta del ensayo en la reunión", () => {
+  it("nombra el ensayo y el equipo que lo posee", () => {
+    expect(rehearsalLabel("Luces")).toBe("Ensayo · Luces");
+    expect(rehearsalTitle("Luces")).toBe("Ensayo de Luces");
+  });
+});
+
+describe("los mensajes de la sección de invitaciones", () => {
+  it("solo muestra los códigos que la app produce", () => {
+    expect(rehearsalPageMessage("invitacion")).toEqual({
+      ok: true,
+      text: "Invitación enviada.",
+    });
+    expect(rehearsalPageMessage("retirada")).toEqual({
+      ok: true,
+      text: "Equipo retirado.",
+    });
+    expect(rehearsalPageMessage("cancelada")?.ok).toBe(true);
+  });
+
+  it("un código inventado en la URL no se muestra", () => {
+    expect(rehearsalPageMessage("texto-a-mano")).toBeNull();
+    expect(rehearsalPageMessage("")).toBeNull();
+    expect(rehearsalPageMessage(undefined)).toBeNull();
+  });
+
+  it("los errores de la base tienen código y texto propios", () => {
+    expect(rehearsalErrorCode("Forbidden")).toBe("permiso");
+    expect(rehearsalErrorCode("PostgrestError: Already invited")).toBe(
+      "repetida",
+    );
+    expect(rehearsalErrorCode("Not pending")).toBe("respondida");
+    expect(rehearsalErrorCode("Only accepted")).toBe("soloaceptada");
+    expect(rehearsalErrorCode("Meeting closed")).toBe("cerrado");
+    expect(rehearsalErrorCode("algo raro")).toBe("error");
+    expect(rehearsalErrorCode(null)).toBe("error");
+    for (const code of [
+      "permiso",
+      "repetida",
+      "respondida",
+      "pendiente",
+      "soloaceptada",
+      "envivo",
+      "cerrado",
+      "error",
+    ]) {
+      expect(rehearsalPageMessage(code)?.ok).toBe(false);
+    }
+  });
+});

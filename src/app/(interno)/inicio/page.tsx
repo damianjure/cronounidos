@@ -62,7 +62,7 @@ import {
   isWaiting,
   topActionRows,
 } from "@/lib/confirmations/model";
-import { respondInvitation } from "../ensayos/actions";
+import { respondRehearsalInvitation } from "@/lib/rehearsal-actions";
 import { requestsIn } from "@/lib/entre-equipos";
 import { requestList } from "@/lib/music/repertoire";
 import {
@@ -650,7 +650,7 @@ export default async function Dashboard({
                 Si aceptás, {i.team_name} verá este ensayo y podrás asignar
                 personas.
               </p>
-              <form action={respondInvitation} className="inline-form">
+              <form action={respondRehearsalInvitation} className="inline-form">
                 <input
                   type="hidden"
                   name="invitation"

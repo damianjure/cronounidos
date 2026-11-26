@@ -81,8 +81,6 @@ test("axe: pantallas nuevas de V2 sin violaciones, en claro y oscuro", async ({
     "/mi-area",
     "/mi-area/equipo",
     "/notas",
-    "/ensayos",
-    "/ensayos/nuevo",
     "/disponibilidad",
     "/disponibilidad/equipo",
     "/cronograma",

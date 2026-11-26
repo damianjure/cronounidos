@@ -1,4 +1,5 @@
 import { unstable_rethrow } from "next/navigation";
+import { EnsayoInvitations } from "@/components/editor/ensayo-invitations";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { BackField } from "@/components/meeting/personas-back";
@@ -21,6 +22,10 @@ import {
 } from "@/lib/meeting-nav";
 import { loadPositionsBoard } from "@/lib/staffing/board";
 import { loadParticipantsBoard } from "@/lib/staffing/participants-board";
+import {
+  loadRehearsalInfo,
+  loadRehearsalInvitations,
+} from "@/lib/rehearsal-meeting";
 import {
   personasError,
   personasSuccess,
@@ -61,6 +66,8 @@ type Query = {
   guardada?: string;
   estado?: string;
   ver?: string;
+  /** Plan 4.3: resultado de invitar, cancelar o retirar un equipo del ensayo. */
+  ensayo?: string;
 };
 
 // Preparar · Personas: the whole staffing of one meeting in one screen.
@@ -77,9 +84,16 @@ export default async function Personas({
 }) {
   const { id } = await params;
   const query: Query = (await searchParams) ?? {};
+  // Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): la
+  // invitación de equipos de un ensayo es una sección de «Personas», así que la
+  // pantalla se abre también para el Responsable del equipo dueño.
+  // Una lectura fallida del ensayo no se disfraza de «no es un ensayo», pero
+  // tampoco tumba la pantalla: el resto de «Personas» sigue su curso.
+  const rehearsal = await loadRehearsalInfo(id).catch(() => null);
+  const navRead = await loadPersonasNav(id);
   const outcome = withLoadPermission(
-    await loadPersonasNav(id),
-    hasPersonasScreen,
+    navRead,
+    (value) => hasPersonasScreen(value) || Boolean(rehearsal?.manages),
   );
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
@@ -87,26 +101,34 @@ export default async function Personas({
   if (access.state !== "approved") return null;
   const back = "personas" as const;
   const day = nav.day ?? undefined;
-  const [boardRead, participantsRead, teamReads, confirmationsRead, proposals] =
-    await Promise.all([
-      nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
-      attempt(() =>
-        loadParticipantsBoard(access, id, async () => ({
-          revisionId: nav.revisionId,
-        })),
-      ),
-      Promise.all(
-        nav.teams.map(async (team) => ({
-          team,
-          read: await attempt(() => loadTeamNotes(access, id, team.id)),
-        })),
-      ),
-      nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
-      nav.canConfirm ? loadReplacementProposals(access) : [],
-    ]);
+  const [
+    boardRead,
+    participantsRead,
+    teamReads,
+    confirmationsRead,
+    proposals,
+    rehearsalInvitesRead,
+  ] = await Promise.all([
+    nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
+    attempt(() =>
+      loadParticipantsBoard(access, id, async () => ({
+        revisionId: nav.revisionId,
+      })),
+    ),
+    Promise.all(
+      nav.teams.map(async (team) => ({
+        team,
+        read: await attempt(() => loadTeamNotes(access, id, team.id)),
+      })),
+    ),
+    nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
+    nav.canConfirm ? loadReplacementProposals(access) : [],
+    rehearsal ? attempt(() => loadRehearsalInvitations(id)) : null,
+  ]);
   const board = valueOf(boardRead);
   const participants = valueOf(participantsRead);
   const confirmations = valueOf(confirmationsRead);
+  const rehearsalInvites = valueOf(rehearsalInvitesRead);
   const teamContent = teamReads.map(({ team, read }) => ({
     team,
     notes: valueOf(read),
@@ -115,6 +137,9 @@ export default async function Personas({
     boardRead && "failed" in boardRead && "los puestos",
     "failed" in participantsRead && "los participantes",
     confirmationsRead && "failed" in confirmationsRead && "las respuestas",
+    rehearsalInvitesRead &&
+      "failed" in rehearsalInvitesRead &&
+      "las invitaciones del ensayo",
     ...teamReads.map(
       ({ team, read }) => "failed" in read && `el contenido de ${team.name}`,
     ),
@@ -148,6 +173,17 @@ export default async function Personas({
         </div>
       </div>
       <MeetingNav id={id} moment="preparar" sub="personas" />
+      {rehearsal && rehearsalInvites && (
+        <EnsayoInvitations
+          meetingId={id}
+          ownerTeamName={rehearsalInvites.ownerTeamName}
+          invitations={rehearsalInvites.invitations}
+          teams={rehearsalInvites.teams}
+          manages={rehearsal.manages}
+          closed={rehearsal.closed}
+          result={query.ensayo}
+        />
+      )}
       {error && (
         <p role="alert" className="error">
           {error}

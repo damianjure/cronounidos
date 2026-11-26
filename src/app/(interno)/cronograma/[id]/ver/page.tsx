@@ -11,6 +11,7 @@ import {
 } from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export const metadata = { title: "Vista del cronograma" };
 const taskRow = z.object({
@@ -83,6 +84,10 @@ export default async function Consultation({
   const meetingNotes = parsedNotes.success
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
     : [];
+  // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
+  // lleva la etiqueta «Ensayo · <equipo>». El Responsable del equipo lo edita
+  // desde acá (modo simple); el resto lo ve como agenda publicada.
+  const rehearsal = await loadRehearsalInfo(id).catch(() => null);
   const state =
     agenda.status === "cancelled"
       ? "Cancelada"
@@ -100,6 +105,7 @@ export default async function Consultation({
       <div className="page-heading">
         <div>
           <h1>{agenda.title}</h1>
+          {rehearsal && <p className="rehearsal-private">{rehearsal.label}</p>}
           <p className="muted">
             {agenda.date.split("-").reverse().join("/")} · {state} · Modo
             consulta
@@ -109,6 +115,11 @@ export default async function Consultation({
           {agenda.canEdit && (
             <Link className="button button-primary" href={`/cronograma/${id}`}>
               Editar cronograma
+            </Link>
+          )}
+          {!agenda.canEdit && rehearsal?.manages && !rehearsal.closed && (
+            <Link className="button button-primary" href={`/cronograma/${id}`}>
+              Editar el ensayo
             </Link>
           )}
           <details className="consult-share">
