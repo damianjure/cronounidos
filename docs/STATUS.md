@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 1 (base visual y accesos) — cerrada en código 25/11/2026 (rama `codex/reordenar-app`, sin push)
+**1.1** paleta «Tinta y celeste» (aec7392) y **1.2** estados «No tenés acceso» / «No se pudo cargar» en Personas, En vivo y Cierre (21004f9, revisión nativa aprobada). Verificado el 25/11/2026 por pasos: lint, tipos, formato y build en verde; pruebas 4435 pasan y **4 fallan** (`tests/integration/assignment-card.test.ts`, recordatorios «Aún no lo sé»): fallan igual sin estos cambios, solo después de las 21:00 locales, por `current_date` UTC contra la fecha local de la iglesia. No se corrió `test:rls` (la etapa no toca datos ni permisos) ni los E2E de las tareas 1.1 y 1.2. **No verificado:** nada se vio en pantalla real; el código HTTP de `notFound()` bajo streaming; el reintento en navegador. **Queda para la revisión visual del propietario:** el cableado de «Ahora» y «Sigue» en `globals.css` (hasta entonces «Ahora» no se ve violeta) y la paleta en claro y oscuro. Detalle en [PENDIENTES.md](PENDIENTES.md).
+
 ### Crono reordenada, etapa 1.2 · Estados de carga de la reunión (rama `codex/reordenar-app`)
 Personas, En vivo y Cierre distinguen reunión no visible de la iglesia actual, falta de permiso para la pantalla y falla de `loadMeetingNav`. Sin cambios de permisos, RLS ni estilos. Vitest: RED con 18 fallos; focalizado GREEN (46/46); suite completa: 4435 pasan, 8 omitidas y los 4 fallos conocidos de `assignment-card`. ESLint y Prettier en los archivos tocados, en verde. Tipos y build pendientes; sin verificar el status HTTP bajo streaming ni ver la UI en una pantalla real.
 
