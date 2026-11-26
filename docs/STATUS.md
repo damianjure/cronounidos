@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 4.1 🔒 (almacenamiento de los equipos de la reunión) — 26/11/2026 (rama `codex/reordenar-app`, sin push)
+Migración nueva `20261216120000_meeting_teams.sql` (9fe591f): tabla `public.meeting_teams(org_id, meeting_id, team_id)` de solo lectura con la misma audiencia que la reunión (hereda borradores privados, ensayos y programas paralelos) y RPC `set_meeting_teams(p_meeting, p_version, p_teams)` para Administración y quien puede editar reuniones; relleno idempotente desde los puestos existentes. Aditiva: no cambia `create_editor_meeting` ni los puestos. **No aplicada al Supabase real.** Verificado: 29 pruebas nuevas, 22 archivos de regresión en verde, `npm run test:rls` completo en verde (150 archivos, 1629 pruebas), revisión nativa (riesgo y confiabilidad) aprobada con 4 avisos. Falta: la pantalla de las 3 preguntas, que debe llamar a `set_meeting_teams` al crear.
+
 ### Crono reordenada, etapa 4.2 (encabezado de Crono) — 26/11/2026 (rama `codex/reordenar-app`, sin push)
 Encabezado con «+» redondo y «Ajustes de reuniones», contadores «N próximas · N te tocan», píldoras «Mis reuniones · Todas · Ensayos» y caras en la tarjeta (72cd44e); 38 líneas de CSS al final de `globals.css`. La pantalla de catálogos se titula «Ajustes de reuniones» (la ruta no cambia). Sin cambios de permisos, RLS ni migraciones. Verificado por pasos el 26/11/2026: lint, tipos, formato, build y suite completa en verde (4594 pasan, 0 fallan). No verificado: pantalla real, E2E; las caras cuestan una consulta por tarjeta (`get_meeting_confirmations`, hasta 25 por página) y solo se probaron con mocks. **4.1 (Nueva reunión en 3 preguntas) frenada en su punto de control:** la reunión no guarda qué equipos participan; la pregunta 3 necesita una migración aditiva 🔒 (`meeting_teams` + RPC), con el OK del propietario ya dado.
 
