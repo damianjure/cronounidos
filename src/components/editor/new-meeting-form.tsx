@@ -7,8 +7,10 @@ import {
   baseAnswerSummary,
   createMeeting,
 } from "@/app/(interno)/cronograma/actions";
+import { createTeamRehearsal } from "@/lib/rehearsal-actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
+import { rehearsalTitle } from "@/lib/rehearsal";
 
 /**
  * Los pasos que sigue la reunión que se crea (flujo del 25/11/2026, decidido):
@@ -405,6 +407,170 @@ export function NewMeetingForm({
         )}
         <Button disabled={pending}>
           {pending ? "Creando…" : "Crear borrador"}
+        </Button>
+      </form>
+    </section>
+  );
+}
+
+/**
+ * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
+ * Responsable ve la tarjeta «Ensayo de mi equipo» con las **mismas tres
+ * preguntas** del alta. El ensayo es una reunión con `owner_team_id` (11/11) y
+ * los equipos elegidos en la pregunta 3 reciben la invitación de «Personas».
+ */
+export function NewRehearsalForm({
+  teams,
+  defaultDate,
+}: {
+  teams: { id: string; name: string }[];
+  defaultDate?: string;
+}) {
+  const [state, action, pending] = useActionState(createTeamRehearsal, {
+    message: "",
+  });
+  const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
+  const [teamId, setTeamId] = useState(teams[0]?.id ?? "");
+  const ownerName = teams.find((t) => t.id === teamId)?.name ?? "mi equipo";
+  const [title, setTitle] = useState(rehearsalTitle(ownerName));
+  const [invitees, setInvitees] = useState<string[]>([]);
+  const [date, setDate] = useState(defaultDate ?? "");
+  const [time, setTime] = useState("20:00");
+  // El nombre propuesto sigue al equipo mientras nadie lo escriba a mano.
+  function chooseTeam(id: string) {
+    const previous = rehearsalTitle(ownerName);
+    const nextName = teams.find((t) => t.id === id)?.name ?? "mi equipo";
+    setTeamId(id);
+    if (title === previous) setTitle(rehearsalTitle(nextName));
+    setInvitees((ids) => ids.filter((value) => value !== id));
+  }
+  return (
+    <section className="panel auth-form" aria-labelledby="ensayo-title">
+      <h2 id="ensayo-title">Ensayo de mi equipo</h2>
+      <p className="meta-line muted">
+        Es privado: lo ve tu equipo y los equipos que acepten tu invitación.
+        Después lo editás en la reunión, en modo simple.
+      </p>
+      <form action={action} ref={formRef}>
+        <RequiredLegend />
+        <fieldset className="field">
+          <legend>1 · ¿Desde dónde?</legend>
+          {teams.length > 1 ? (
+            <label className="field">
+              Equipo
+              <select
+                aria-label="Equipo"
+                name="teamId"
+                value={teamId}
+                disabled={pending}
+                {...attrs("teamId")}
+                onChange={(e) => chooseTeam(e.target.value)}
+              >
+                {teams.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name}
+                  </option>
+                ))}
+              </select>
+              {fieldError("teamId")}
+            </label>
+          ) : (
+            <input type="hidden" name="teamId" value={teamId} />
+          )}
+          <small>
+            Un ensayo no sale de una reunión habitual: es de {ownerName} y no
+            aparece en la agenda pública.
+          </small>
+        </fieldset>
+        <fieldset className="field">
+          <legend>2 · ¿Cuándo?</legend>
+          <label className="field">
+            <RequiredLabel>Fecha</RequiredLabel>
+            <input
+              type="date"
+              {...attrs("date")}
+              name="date"
+              aria-label="Fecha"
+              aria-describedby="rehearsal-date-hint"
+              value={date}
+              disabled={pending}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
+            <span id="rehearsal-date-hint" className="muted">
+              Formato día/mes/año. Tocá el campo para elegirlo en el calendario.
+            </span>
+            {fieldError("date")}
+          </label>
+          <label className="field">
+            <RequiredLabel>Hora de inicio</RequiredLabel>
+            <input
+              type="time"
+              name="startLocalTime"
+              aria-label="Hora de inicio"
+              value={time}
+              disabled={pending}
+              {...attrs("startLocalTime")}
+              onChange={(e) => setTime(e.target.value)}
+              required
+            />
+            {fieldError("startLocalTime")}
+          </label>
+        </fieldset>
+        <fieldset className="field">
+          <legend>3 · ¿Qué equipos participan?</legend>
+          <ul className="detail-list">
+            {teams
+              .filter((team) => team.id !== teamId)
+              .map((team) => (
+                <li key={team.id}>
+                  <label className="member-choice">
+                    <input
+                      type="checkbox"
+                      name="inviteTeamIds"
+                      value={team.id}
+                      checked={invitees.includes(team.id)}
+                      disabled={pending}
+                      {...attrs("inviteTeamIds")}
+                      onChange={(e) =>
+                        setInvitees((ids) =>
+                          toggleTeam(ids, team.id, e.target.checked),
+                        )
+                      }
+                    />
+                    <span>{team.name}</span>
+                  </label>
+                </li>
+              ))}
+          </ul>
+          <small>
+            Los equipos elegidos reciben una invitación: su Responsable la
+            acepta o la rechaza desde Inicio.
+          </small>
+          {fieldError("inviteTeamIds")}
+        </fieldset>
+        <label className="field">
+          <RequiredLabel>Nombre</RequiredLabel>
+          <input
+            aria-label="Nombre"
+            name="title"
+            value={title}
+            disabled={pending}
+            {...attrs("title")}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            maxLength={200}
+          />
+          {fieldError("title")}
+        </label>
+        <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
+        {state.message && (
+          <p className="form-message error" role="alert" tabIndex={-1}>
+            {state.message}
+          </p>
+        )}
+        <Button disabled={pending}>
+          {pending ? "Creando…" : "Crear ensayo"}
         </Button>
       </form>
     </section>
