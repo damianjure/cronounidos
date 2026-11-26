@@ -95,15 +95,18 @@ const render = async () => {
   return new Response(prelude).text();
 };
 const nav = (canStaff: boolean) => ({
-  title: "Culto ficticio",
-  date: "2099-11-22",
-  status: "draft",
-  published: false,
-  canPlan: true,
-  canEdit: true,
-  canShare: false,
-  canStaff,
-  teams: [],
+  kind: "loaded",
+  data: {
+    title: "Culto ficticio",
+    date: "2099-11-22",
+    status: "draft",
+    published: false,
+    canPlan: true,
+    canEdit: true,
+    canShare: false,
+    canStaff,
+    teams: [],
+  },
 });
 beforeEach(() => {
   m.rpc.mockReset();

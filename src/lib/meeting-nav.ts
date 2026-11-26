@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { loadOutcome } from "@/lib/load-outcome";
 
 // «Reunión por momento»: what the meeting header needs to decide which moments
 // and shortcuts to draw. It only reads; every page and every RPC behind a link
@@ -22,6 +23,7 @@ export type MeetingNav = {
 };
 
 const row = z.object({
+  org_id: z.uuid(),
   title: z.string(),
   date: z.string().nullable(),
   status: z.string(),
@@ -29,43 +31,46 @@ const row = z.object({
 });
 const teams = z.array(z.object({ id: z.uuid(), name: z.string() }));
 
-export const loadMeetingNav = cache(
-  async (id: string): Promise<MeetingNav | null> => {
-    try {
-      const a = await requireAccess();
-      if (a.state !== "approved") return null;
-      const [meeting, plan, share, staff, editable] = await Promise.all([
-        a.client
-          .from("meeting_list")
-          .select("title,date,status,published_revision_id")
-          .eq("id", id)
-          .maybeSingle(),
-        a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-        a.client.rpc("can_share_program", { p_org: a.orgId }),
-        a.client.rpc("can_staff_meeting", { p_meeting: id }),
-        a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
-      ]);
-      const parsed = row.safeParse(meeting.data);
-      if (meeting.error || !parsed.success) return null;
-      const editableTeams = teams.safeParse(editable.data ?? []);
-      const canPlan = plan.data === true;
-      return {
-        title: parsed.data.title,
-        date: parsed.data.date ?? "",
-        status: parsed.data.status,
-        published: parsed.data.published_revision_id !== null,
-        canPlan,
-        canEdit:
-          canPlan && !["finished", "cancelled"].includes(parsed.data.status),
-        canShare: share.data === true,
-        canStaff: staff.data === true,
-        teams: editableTeams.success ? editableTeams.data : [],
-      };
-    } catch {
-      // The header is a convenience: the page below answers for itself.
-      return null;
+export const loadMeetingNav = cache((id: string) =>
+  loadOutcome<MeetingNav>(async () => {
+    if (!z.uuid().safeParse(id).success) return null;
+    const a = await requireAccess();
+    if (a.state !== "approved") throw new Error("Meeting access unavailable");
+    const meeting = await a.client
+      .from("meeting_list")
+      .select("org_id,title,date,status,published_revision_id")
+      .eq("id", id)
+      .eq("org_id", a.orgId)
+      .maybeSingle();
+    if (meeting.error) throw meeting.error;
+    if (meeting.data === null) return null;
+    const parsed = row.parse(meeting.data);
+    if (parsed.org_id !== a.orgId) return null;
+
+    // Do not infer membership or existence from permissions RPCs.
+    const [plan, share, staff, editable] = await Promise.all([
+      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+      a.client.rpc("can_share_program", { p_org: a.orgId }),
+      a.client.rpc("can_staff_meeting", { p_meeting: id }),
+      a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
+    ]);
+    for (const result of [plan, share, staff, editable]) {
+      if (result.error) throw result.error;
     }
-  },
+    const boolean = z.boolean();
+    const canPlan = boolean.parse(plan.data);
+    return {
+      title: parsed.title,
+      date: parsed.date ?? "",
+      status: parsed.status,
+      published: parsed.published_revision_id !== null,
+      canPlan,
+      canEdit: canPlan && !["finished", "cancelled"].includes(parsed.status),
+      canShare: boolean.parse(share.data),
+      canStaff: boolean.parse(staff.data),
+      teams: teams.parse(editable.data),
+    };
+  }),
 );
 
 export type Moment = "preparar" | "envivo" | "cierre";

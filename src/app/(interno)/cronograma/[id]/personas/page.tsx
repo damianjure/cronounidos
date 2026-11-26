@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { z } from "zod";
+import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { requireAccess } from "@/lib/auth";
+import { withLoadPermission } from "@/lib/load-outcome";
 import { hasPersonas, loadMeetingNav } from "@/lib/meeting-nav";
 import { staffing } from "@/lib/staffing/model";
 import {
@@ -26,11 +26,11 @@ export default async function Personas({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) notFound();
+  const outcome = withLoadPermission(await loadMeetingNav(id), hasPersonas);
+  if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
+  const nav = outcome.data;
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const nav = await loadMeetingNav(id);
-  if (!nav || !hasPersonas(nav)) notFound();
   // The same check the participants page makes before it shows anything.
   const groups = await access.client.rpc("list_meeting_groups", {
     p_org: access.orgId,

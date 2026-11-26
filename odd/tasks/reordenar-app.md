@@ -11,8 +11,8 @@ Cada etapa se cierra con verificación y autorización antes de iniciar la sigui
 ## Tasks
 - [x] T1 (S1) Reglas de propietario, ruta inline, commit exclusivo: 6b9d7d6.
 - [~] T2 (S2-S4) Etapa 0 del plan: 0.3 en 3de01e0 (preparada, sin aplicar; ~505 líneas, casi todas pruebas), 0.1+0.2 en 17146a5, docs en el commit siguiente. Cierre pendiente de revisión nativa de 0.3, E2E y OK del propietario para la etapa 1.
-- [ ] T3a (S2-S4) Etapa 1, tarea 1.1 paleta «Tinta y celeste» (tokens, contraste), commit propio: en curso.
-- [ ] T3b (S2-S4) Etapa 1, tarea 1.2 «No tenés acceso» / «No se pudo cargar» + `loadMeetingNav`, commit propio, después de T3a: pendiente.
+- [x] T3a (S2-S4) Etapa 1, tarea 1.1 paleta «Tinta y celeste» (tokens, contraste), commit aec7392. Lint, tipos, formato, build y tests OK salvo 4 fallos ajenos de assignment-card (fallan igual en HEAD sin la paleta). Pendiente: cableado de «Ahora»/«Sigue» en globals.css al cierre de la etapa y revisión visual del propietario.
+- [x] T3b (S2-S4) Etapa 1, tarea 1.2 «No tenés acceso» / «No se pudo cargar» + `loadMeetingNav` en Personas, En vivo y Cierre, commit propio (hash en L9). tsc y build OK; suite completa solo con los 4 fallos ajenos de assignment-card. Sin verificar: status HTTP bajo streaming y reintento en navegador.
 - [ ] T4 (S2-S4) Etapa 2 del plan, después de aprobación, commit: pendiente.
 - [ ] T5 (S2-S4) Etapas 3, 5, 6, 4 y 7 según dependencias y aprobación por etapa, commits: pendiente.
 

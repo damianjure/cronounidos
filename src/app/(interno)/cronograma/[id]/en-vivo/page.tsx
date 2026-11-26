@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { z } from "zod";
+import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { readLive } from "@/app/(interno)/en-vivo/[id]/actions";
 import { integranteView } from "@/lib/live/now-next";
 import { loadBlockSongTitles, loadMyLiveBlocks } from "@/lib/live/mine";
 import { LiveFollow } from "@/components/live/live-follow";
+import { withLoadPermission } from "@/lib/load-outcome";
 import {
   canSendObservation,
   loadMeetingNav,
@@ -22,9 +22,11 @@ export default async function EnVivo({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) notFound();
-  const nav = await loadMeetingNav(id);
-  if (!nav || !visibleMoments(nav).includes("envivo")) notFound();
+  const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
+    visibleMoments(nav).includes("envivo"),
+  );
+  if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
+  const nav = outcome.data;
   const live = nav.published ? await readLive(id) : null;
   const snapshot = live?.ok ? live.snapshot : null;
   const view = snapshot

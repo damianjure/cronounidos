@@ -69,11 +69,12 @@ const nav = {
   canStaff: false,
   teams: [],
 };
+const loaded = (data: typeof nav) => ({ kind: "loaded", data });
 const page = async () =>
   renderToStaticMarkup(await Cierre({ params: Promise.resolve({ id }) }));
 beforeEach(() => {
   vi.resetAllMocks();
-  m.nav.mockResolvedValue(nav);
+  m.nav.mockResolvedValue(loaded(nav));
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -126,7 +127,9 @@ it("keeps only the links when the live state cannot be read", async () => {
 });
 
 it("does not draw a recap before the meeting is finished", async () => {
-  m.nav.mockResolvedValue({ ...nav, status: "published", canPlan: true });
+  m.nav.mockResolvedValue(
+    loaded({ ...nav, status: "published", canPlan: true }),
+  );
   const html = await page();
   expect(html).not.toContain("duración real");
   expect(m.rpc).not.toHaveBeenCalled();

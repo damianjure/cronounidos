@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 1.2 · Estados de carga de la reunión (rama `codex/reordenar-app`)
+Personas, En vivo y Cierre distinguen reunión no visible de la iglesia actual, falta de permiso para la pantalla y falla de `loadMeetingNav`. Sin cambios de permisos, RLS ni estilos. Vitest: RED con 18 fallos; focalizado GREEN (46/46); suite completa: 4435 pasan, 8 omitidas y los 4 fallos conocidos de `assignment-card`. ESLint y Prettier en los archivos tocados, en verde. Tipos y build pendientes; sin verificar el status HTTP bajo streaming ni ver la UI en una pantalla real.
+
 ### Crono reordenada, etapa 1.1 · Tinta y celeste (rama `codex/reordenar-app`)
 Paleta clara y oscura, espejo de tema y alias de estado actualizados. Vitest: RED con 15 fallos esperados; GREEN con 139 pruebas en 7 archivos, incluidos contraste y tema offline. Sin check de Next ni revisión humana en pantalla. Los bloques «Ahora» aún no usan `--live-now-*`: queda para el dueño de `globals.css`.
 

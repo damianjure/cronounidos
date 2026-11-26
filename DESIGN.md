@@ -302,6 +302,10 @@ Aprobada con [wireframe-reunion-por-momento](docs/informes/wireframe-reunion-por
 - **En vivo** muestra «Ahora» y «Sigue», «Abrir en vivo» y, para quien no edita el programa, «Enviar una observación»; quien planifica ve «Ver observaciones recibidas». La consola en vivo vuelve con «Reunión».
 - **Cierre** reúne Resumen (quien planifica) y Participación (al terminar). «Confirmaciones» ya no está en la reunión: en Puestos se llama «Ver respuestas».
 - Los momentos se ven según lo que cada rol ya veía: En vivo si está publicada (o quien planifica), Cierre para quien planifica o al terminar.
+### Estados de carga de la reunión (etapa 1.2)
+
+En Personas, En vivo y Cierre, una carga fallida de la navegación muestra «No se pudo cargar» con «Reintentar», que vuelve a consultar la ruta actual. Si la reunión está visible en la iglesia actual pero falta permiso para esa pantalla, se usa «No tenés acceso a esto» con «Volver a Inicio». Si no hay una reunión visible de esa iglesia, se mantiene «No encontramos esta reunión», sin distinguir si pertenece a otra iglesia. El encabezado compartido puede mostrar su propio error de carga sin cambiar los permisos ni reemplazar la página. Se reutilizan `ErrorState` y `AccessDenied`, sin clases ni tokens nuevos.
+
 ### Cuenta suspendida y copia local del editor (19/11/2026)
 
 Aprobado por el propietario el 19/11/2026. Sin colores nuevos: solo clases y tokens existentes.

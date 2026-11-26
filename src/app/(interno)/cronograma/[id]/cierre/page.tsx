@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { z } from "zod";
+import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { MeetingRecap } from "@/components/meeting/meeting-recap";
 import { requireAccess } from "@/lib/auth";
 import { liveSnapshot } from "@/lib/live/model";
 import { meetingRecap, recapHeading } from "@/lib/live/recap";
+import { withLoadPermission } from "@/lib/load-outcome";
 import { loadMeetingNav, visibleMoments } from "@/lib/meeting-nav";
 import { noteList } from "@/lib/team-notes";
 export const metadata = { title: "Cierre de la reunión" };
@@ -18,9 +18,11 @@ export default async function Cierre({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) notFound();
-  const nav = await loadMeetingNav(id);
-  if (!nav || !visibleMoments(nav).includes("cierre")) notFound();
+  const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
+    visibleMoments(nav).includes("cierre"),
+  );
+  if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
+  const nav = outcome.data;
   const recap = nav.status === "finished" ? await readRecap(id) : null;
   return (
     <>

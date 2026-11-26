@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { renderLoadProblem } from "@/components/load-state";
 import { dateLabel } from "@/lib/date-label";
 import {
   canShareProgram,
@@ -87,7 +88,7 @@ export function MeetingMoments({
   );
 }
 
-/** Server wrapper: loads the facts and draws nothing if they cannot be read. */
+/** Server wrapper: reports technical failures without deciding page access. */
 export async function MeetingNav({
   id,
   moment,
@@ -97,7 +98,10 @@ export async function MeetingNav({
   moment: Moment;
   sub?: Sub;
 }) {
-  const nav = await loadMeetingNav(id);
-  if (!nav) return null;
-  return <MeetingMoments id={id} nav={nav} moment={moment} sub={sub} />;
+  const outcome = await loadMeetingNav(id);
+  if (outcome.kind === "failure") return renderLoadProblem(outcome, false);
+  if (outcome.kind !== "loaded") return null;
+  return (
+    <MeetingMoments id={id} nav={outcome.data} moment={moment} sub={sub} />
+  );
 }
