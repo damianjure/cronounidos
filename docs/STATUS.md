@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 4.2 (encabezado de Crono) — 26/11/2026 (rama `codex/reordenar-app`, sin push)
+Encabezado con «+» redondo y «Ajustes de reuniones», contadores «N próximas · N te tocan», píldoras «Mis reuniones · Todas · Ensayos» y caras en la tarjeta (72cd44e); 38 líneas de CSS al final de `globals.css`. La pantalla de catálogos se titula «Ajustes de reuniones» (la ruta no cambia). Sin cambios de permisos, RLS ni migraciones. Verificado por pasos el 26/11/2026: lint, tipos, formato, build y suite completa en verde (4594 pasan, 0 fallan). No verificado: pantalla real, E2E; las caras cuestan una consulta por tarjeta (`get_meeting_confirmations`, hasta 25 por página) y solo se probaron con mocks. **4.1 (Nueva reunión en 3 preguntas) frenada en su punto de control:** la reunión no guarda qué equipos participan; la pregunta 3 necesita una migración aditiva 🔒 (`meeting_teams` + RPC), con el OK del propietario ya dado.
+
 ### Crono reordenada, etapa 3.4 (Cierre en una pantalla) — 26/11/2026 (rama `codex/reordenar-app`, sin push)
 Cierre (`cronograma/[id]/cierre`) reúne recap, atención, por equipo, participantes e invitados, vivo, observaciones recibidas y feedback (solo Admin); consume `meeting_summary` por equipo (3.5) y los RPC de asistencia (3.6). Las rutas `resumen`, `participacion`, `observacion` y `feedback/admin` **siguen vivas** (Cierre ya no las enlaza; su borrado se decide aparte). Sin cambios de permisos, RLS ni migraciones. Verificado por pasos el 26/11/2026: lint, tipos, formato y build en verde; suite completa en verde (4573 pasan, 0 fallan). **No desplegar este Cierre antes de aplicar al Supabase real las migraciones 3.5 y 3.6** (contra el real fallaría o se vería vacío). No verificado: pantalla real, E2E, `test:rls` (no se tocó la base).
 
