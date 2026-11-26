@@ -68,7 +68,10 @@ const labels = (html: string, aria: string) => {
     new RegExp(`<nav[^>]*aria-label="${aria}"[^>]*>(.*?)</nav>`),
   );
   return nav
-    ? [...nav[1].matchAll(/<a [^>]*>([^<]+)</g)].map((x) => x[1])
+    ? [...nav[1].matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((x) =>
+        // The tabs of Preparar start with a decorative icon: the name is the text.
+        x[1].replace(/<[^>]*>/g, ""),
+      )
     : null;
 };
 const draw = (
@@ -139,7 +142,7 @@ it("Preparar tiene Programa y Personas; los otros momentos no", () => {
   const html = draw(planner, "preparar", "programa");
   expect(labels(html, "Preparar")).toEqual(["Programa", "Personas"]);
   expect(html).toMatch(
-    /aria-current="page" href="\/cronograma\/[^"]+">Programa/,
+    /aria-current="page" href="\/cronograma\/[^"]+">(<svg[^>]*>.*?<\/svg>)?Programa/,
   );
   expect(draw(planner, "cierre")).not.toContain('aria-label="Preparar"');
   // Sin nada que mostrar en Personas, la pestaña no aparece.

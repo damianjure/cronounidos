@@ -12,7 +12,7 @@ import { timeLabel } from "@/lib/date-label";
 import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
 
-type InlineAnswer = {
+export type InlineAnswer = {
   personId: string;
   expected: ReturnType<typeof expectedRows>;
 };
@@ -28,18 +28,25 @@ function CalendarDownload() {
   );
 }
 
+/**
+ * «Te toca»: the person's own pending assignment with its answer. Inicio draws
+ * it in «Ahora» and the meeting draws it at the top; `volver` is where the
+ * answer returns to (a value `respondAssignments` knows; Inicio by default).
+ */
 export function AssignmentCard({
   assignment,
   inline,
   showCalendar,
+  volver = "inicio",
 }: {
   assignment: ParticipationMeeting;
   inline: InlineAnswer | null;
   showCalendar: boolean;
+  volver?: "inicio" | "respuestas";
 }) {
   const hidden = inline && (
     <>
-      <input type="hidden" name="volver" value="inicio" />
+      <input type="hidden" name="volver" value={volver} />
       <input type="hidden" name="meetingId" value={assignment.id} />
       <input type="hidden" name="personId" value={inline.personId} />
       <input

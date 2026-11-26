@@ -18,6 +18,7 @@ import {
   staffPosition,
 } from "@/app/(interno)/cronograma/[id]/puestos/actions";
 import { BackField, type Back } from "./personas-back";
+import { TeamFaces } from "./team-faces";
 
 const labels = confirmationLabels;
 const priorityLabels = {
@@ -56,6 +57,9 @@ export function PositionsTeam({
   return (
     <section className="panel" id={`equipo-${team.id}`} style={style}>
       <h2>{team.name}</h2>
+      {/* The faces belong to the unified Personas screen; the old Puestos route
+          (which does not pass `back`) is on its way out and stays as it was. */}
+      {back === "personas" && <TeamFaces positions={team.positions} />}
       {lead && (
         <div aria-label={`Responsable de participación de ${team.name}`}>
           {lead.chosen ? (
