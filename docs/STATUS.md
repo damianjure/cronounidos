@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 2 (menú y nombres) — cerrada en código 25/11/2026 (rama `codex/reordenar-app`, sin push)
+**2.1** menú por rol desde una tabla (e577d14) y **2.2** nombres «Notificaciones» y «Coordinación» / «Coordinador de reunión» (0c2969d ). Verificado por pasos: lint, tipos, formato y build en verde; pruebas 4431 pasan y **4 fallan** (`tests/integration/assignment-card.test.ts`, las mismas de la etapa 1: borde de fecha UTC después de las 21:00 locales, fallan igual sin estos cambios). No se corrió `test:rls` (no se tocó datos ni permisos) ni los E2E. **No verificado:** nada se vio en pantalla real. Las formas derivadas y lo que quedó fuera (menciones de Feedback, «Avisos y recordatorios») están en [PENDIENTES.md](PENDIENTES.md).
+
 ### Crono reordenada, etapa 2.2 · Nombres (rama `codex/reordenar-app`)
 La campana y `/avisos` dicen «Notificaciones»; el área y sus roles visibles pasan a «Coordinación», «Coordinador de reunión» e «Integrante de Coordinación», sin cambiar permisos, rutas ni la pestaña «Programa». Vitest focalizado: 18 fallos esperados en RED, 223 pruebas en GREEN. Suite completa: 4431 pasan, 8 omitidas y los 4 fallos conocidos de `assignment-card` por el límite UTC. Tipos, ESLint (un aviso previo) y Prettier verificados. No se corrieron build ni E2E ni se vio en pantalla real. Las menciones de Feedback quedan para otra tarea.
 
