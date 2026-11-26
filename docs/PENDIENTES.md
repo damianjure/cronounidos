@@ -886,3 +886,18 @@ Todo esto está ordenado en [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md).
 ## De la pasada de knip (25/11/2026)
 
 - [ ] **Decidir sobre código sin uso que dejó knip** (origen: [knip-2026-11-25](informes/knip-2026-11-25.md)). (a) `src/lib/account-provisioning.ts` y `adminInput`: sin uso en la app, solo tests que los simulan (ver el pendiente de `provisionUser`). (b) Kit shadcn sin uso: `CardHeader`, `CardFooter`, `CardAction`, `CardDescription`, `badgeVariants`, `CalendarDayButton`, `SkeletonLines`: ¿se poda? (c) Al terminar cada etapa del plan, correr `npm run knip` y borrar lo que quedó sin uso (los 16 «lo reescribe el plan» del informe).
+
+---
+
+## Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
+
+Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 6.1 🔒 y la decisión «Formaciones del Responsable y «Equipo listo»» (25/11/2026). Lo hecho está en [STATUS.md](STATUS.md).
+
+- [x] **Etapa 6.1 implementada y verificada por el padre** (27/11/2026, commits 782ed33 + 9c9853f + 4917d4e; check exit 0, suite 4764, test:rls 1700). Restan de esta etapa:
+- [ ] **Aplicar al Supabase real las tres migraciones nuevas** (hoy locales, **ninguna aplicada**): `20261216150000_team_formations.sql`, `20261216160000_team_ready_notice_kind.sql` y `20261216170000_team_ready.sql`. Necesitan el «sí» puntual del propietario, respaldo y corregir la versión registrada en `supabase_migrations.schema_migrations`. Sin ellas, las pestañas Formaciones y Disponibilidad y la tira «Equipo listo» de Puestos se ven vacías o fallan, y el aviso `team_ready` no existe.
+- [ ] **Revisión nativa de la migración y del cambio de permisos** (riesgo alto, `rls-reviewer`): quién puede guardar formaciones (solo el Responsable del equipo), quién puede consultarlas y quién puede leer el estado de cada equipo en Puestos.
+- [ ] **Ver en pantalla real** (celular a 390 px y escritorio, claro y oscuro): las tres pestañas de «Equipo», la formación con varias personas con su función, «Consultar a esta formación» con fechas, y la tira «Equipo listo» arriba del resumen de Puestos. Nada de esto se vio en un navegador.
+- [ ] **E2E:** `tests/e2e-auth/v2-axe.spec.ts` visita `/disponibilidad/equipo`, que ahora redirige a `/mi-area/equipo?tab=disponibilidad`; al correr los E2E hay que confirmar que el escaneo no cambió y que el tablero sigue cargando para Administración.
+- [ ] **Decisión del propietario, si corresponde:** hoy **solo el Responsable del equipo** marca «Equipo listo» y guarda formaciones (Administración lee que no puede). Si Administración o Coordinación también deben poder marcar, es un cambio de permisos aparte.
+- [ ] **«Armando · n de m» cuenta solo los puestos requeridos** (los opcionales no entran), igual que la cobertura. Si el propietario quiere otro total (por ejemplo, contar los opcionales), se ajusta `private.team_ready_state`.
+- [ ] **Retirar la redirección de `/disponibilidad/equipo`** cuando ya no la enlace nadie: hoy la usan la tarjeta «Consultar disponibilidad de mi equipo» de Disponibilidad personal y las acciones de consulta, que vuelven a esa dirección con su `ok`/`error`.
