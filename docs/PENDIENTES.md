@@ -395,7 +395,10 @@ Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14
 
 - [ ] **«Mi servicio»** (decidido el 25/11/2026, ver DECISIONS): una pantalla con fechas, disponibilidad y funciones; la disponibilidad personal se mueve adentro.
 
-- [ ] **Ensayos unificados con la reunión** (decidido el 25/11/2026, ver DECISIONS): se borran las 3 pantallas de `ensayos`; editor en modo simple para el Responsable; `rls-reviewer`.
+- [x] **Ensayos unificados con la reunión** (decidido el 25/11/2026, ver DECISIONS; verificado por el padre el 26/11: check 0 errores, suite 4675, test:rls 1640, con el fallo ajeno e inestable offer-dedupe): se borraron las 3 pantallas de `ensayos`; tarjeta «Ensayo de mi equipo» en Nueva reunión, etiqueta «Ensayo · <equipo>» en la reunión, invitaciones en «Personas» y editor en modo simple para el Responsable. *Hecho el 26/11/2026 (etapa 4.3, rama `codex/reordenar-app`) con la migración `20261216130000_responsable_edita_ensayo` preparada en local y sin aplicar. Quedan abiertos:*
+  - [ ] Revisión con `rls-reviewer` de `20261216130000_responsable_edita_ensayo` (permiso nuevo: el Responsable edita/publica el ensayo de su equipo) y `npm run test:rls` completo; no está aplicada a ninguna base.
+  - [ ] Probar en pantalla: alta del ensayo desde Nueva reunión, modo simple, invitaciones en Personas e Inicio; falta a mano y E2E.
+  - [ ] Enlaces viejos a `/ensayos*` (correos ya enviados, marcadores, `respond_rehearsal_invitation` desde Inicio ya no apunta ahí) dan 404: aceptado en la decisión, sin redirección.
 
 - [x] **Borrar rutas que solo redirigen** (`/administracion`, `/administracion/personas`, `/administracion/personas/[userId]`, `/configuracion`, `/cambiar-clave`, `/feedback`) y apuntar las referencias a `/personas`, `/cuenta` y Avisos → Feedback. Origen: DECISIONS 25/11/2026. *Hecho el 25/11/2026 (etapa 0.1, rama `codex/reordenar-app`); falta correr los E2E de Cuenta, Personas y Feedback.*
 
