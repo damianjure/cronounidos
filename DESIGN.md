@@ -463,3 +463,7 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 ## Mi servicio — etapa 5.2 (25/11/2026)
 
 `/mi-servicio`: nombre y equipos (★ en la función principal), «Te falta» solo si hay una consulta de disponibilidad sin responder, tres números (veces este año, última fecha, próxima fecha) y las pestañas Mis fechas · Disponibilidad · Funciones. Los números cuentan asignaciones confirmadas ya pasadas; no son un registro de asistencia. La disponibilidad personal vive acá; las consultas siguen en Avisos. Reutiliza `account-cover`, `admin-tabs`, `coverage-stats`, `member-list` y las pastillas de estado: sin colores, tokens ni clases nuevas. Derivado: el propietario debe confirmarlo.
+
+## Descripción del rol al elegirlo — etapa 6.2 (25/11/2026)
+
+Debajo de cada selector de rol (nivel por equipo y «Rol especial» en la ficha de la persona; nivel y «Rol especial» en el alta) aparece, al elegirlo, el nombre del rol, su frase y un desplegable «Ver todo lo que puede» con la lista completa. Es texto `muted`; el desplegable usa `.personas-advanced`. El texto sale de `describeRole` (`src/lib/area-roles.ts`), no está escrito en la pantalla. En el área Coordinación se titula «Integrante de Coordinación» / «Coordinador de reunión». Pastor no tiene descripción (no hay frase decidida). Derivado: el propietario debe confirmar la tabla de facultades por rol.

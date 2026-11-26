@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { permissionLabel } from "@/lib/permission-labels";
 
 export const areaLevels = ["responsible", "collaborator"] as const;
 // «consulta» is the legacy name of Pastor: it is no longer stored as a special
@@ -57,6 +58,152 @@ export function accessSummary(
     conduct: has("operate_live"),
     // Collaborators stay until removed; temporary passes are frozen (DECISIONS 27/10).
     until: "Sin vencimiento",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// «Descripción del rol al elegirlo» (DECISIONS 25/11/2026). One entry per role a
+// control can offer. What each role can see, publish and conduct comes from the
+// grants below through accessSummary, the same function the ficha uses for
+// «Puede ver / publicar / conducir», so the two cannot disagree. The grants
+// mirror what the database gives the role by default (tests/role-description
+// compares them with the migrations).
+// ---------------------------------------------------------------------------
+
+/** A role as the person choosing it understands it: a level in a team, or a special role. */
+export type RoleKey =
+  "member" | "program_member" | "responsible" | "coordinator" | "admin";
+
+/** «Integrante de Coordinación» and «Coordinador de reunión» are the levels of the program area. */
+export const levelRoleKey = (
+  level: AreaLevel,
+  areaKey?: string | null,
+): RoleKey =>
+  areaKey === "program"
+    ? level === "responsible"
+      ? "coordinator"
+      : "program_member"
+    : level === "responsible"
+      ? "responsible"
+      : "member";
+
+/** Only Admin has a description; Pastor («consulta») is a separate access without one. */
+export const specialRoleKey = (role: SpecialRole | null): RoleKey | null =>
+  role === "admin" ? "admin" : null;
+
+// Team-scoped grants of a team Responsable use this id and name in accessSummary.
+const OWN_TEAM = { id: "own", name: "su equipo" };
+const ORG = null;
+const grant = (permission: string, team_id: string | null = ORG): Grant => ({
+  permission,
+  team_id,
+});
+
+const ROLE_GRANTS: Record<RoleKey, Grant[]> = {
+  // Nothing by default: the Responsable may switch individual facultades on.
+  member: [],
+  // Fixed plan and edit_schedule; read_people and read_content start on.
+  program_member: ["plan", "edit_schedule", "read_people", "read_content"].map(
+    (p) => grant(p),
+  ),
+  responsible: [
+    "assign",
+    "edit_roles",
+    "confirm",
+    "read_people",
+    "read_content",
+  ].map((p) => grant(p, OWN_TEAM.id)),
+  coordinator: [
+    "plan",
+    "assign",
+    "edit_roles",
+    "confirm",
+    "read_people",
+    "read_content",
+    "operate_live",
+    "publish",
+  ].map((p) => grant(p)),
+  admin: [grant("administer")],
+};
+export const roleGrants = (key: RoleKey): Grant[] =>
+  ROLE_GRANTS[key].map((g) => ({ ...g }));
+
+const ROLE_TEXT: Record<
+  RoleKey,
+  { name: string; summary: string; extras: string[] }
+> = {
+  member: {
+    name: levelNames.collaborator,
+    summary: "Recibe sus asignaciones, las confirma y marca su disponibilidad",
+    extras: ["Solo las facultades que su Responsable le active"],
+  },
+  program_member: {
+    name: "Integrante de Coordinación",
+    summary: "Edita el borrador de la reunión y lo envía a revisión",
+    extras: [],
+  },
+  responsible: {
+    name: levelNames.responsible,
+    summary:
+      "Arma su equipo: consulta disponibilidad, asigna puestos y suma o quita integrantes",
+    extras: [],
+  },
+  coordinator: {
+    name: "Coordinador de reunión",
+    summary: "Arma y publica las reuniones y conduce el vivo",
+    extras: [
+      "Aprobar o devolver lo enviado a revisión",
+      "Iniciar y cerrar el vivo",
+      "Proponer tareas a otros equipos",
+      "Nombrar Integrantes en cualquier equipo",
+      "Nombrar o retirar Responsables e invitar Responsables y Pastor en los equipos sin Responsable que gestiona Coordinación",
+      "Ver cumpleaños, notas y contactos de todos",
+    ],
+  },
+  admin: {
+    name: "Administración",
+    summary:
+      "Todo lo anterior, más cuentas, permisos y nombrar Responsables en cualquier equipo",
+    extras: [
+      "Gestionar cuentas y permisos",
+      "Nombrar Responsables en cualquier equipo",
+    ],
+  },
+};
+
+export type RoleDescription = {
+  key: RoleKey;
+  name: string;
+  /** The one-line phrase shown next to the selector. */
+  summary: string;
+  view: string[];
+  publish: boolean;
+  conduct: boolean;
+  /** «Ver todo lo que puede»: the whole list, one item per line. */
+  full: string[];
+};
+
+export function describeRole(key: RoleKey): RoleDescription {
+  const { name, summary, extras } = ROLE_TEXT[key];
+  const { view, publish, conduct } = accessSummary(roleGrants(key), [OWN_TEAM]);
+  const scope = (g: Grant) =>
+    g.team_id === null ? "en toda la organización" : "en su equipo";
+  return {
+    key,
+    name,
+    summary,
+    view,
+    publish,
+    conduct,
+    full: [
+      `Puede ver: ${view.join(", ")}`,
+      `Puede publicar: ${publish ? "Sí" : "No"}`,
+      `Puede conducir: ${conduct ? "Sí" : "No"}`,
+      ...ROLE_GRANTS[key].map(
+        (g) => `${permissionLabel(g.permission)} (${scope(g)})`,
+      ),
+      ...extras,
+    ],
   };
 }
 

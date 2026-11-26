@@ -2,12 +2,15 @@ import { SubmitButton } from "@/components/submit-button";
 import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
 import {
   accessSummary,
+  describeRole,
+  levelRoleKey,
   selectableLevels,
   levelChoiceLabel,
   assignableSpecialRoles,
   specialRoleLabel,
   type SpecialRole,
 } from "@/lib/area-roles";
+import { RoleSelect } from "./role-select";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import {
@@ -62,7 +65,7 @@ export async function AccessBlock({
       // must travel with the form (see archivedRoles).
       client
         .from("teams")
-        .select("id,name,active")
+        .select("id,name,active,area_key")
         .eq("org_id", orgId)
         .order("name"),
       client
@@ -177,17 +180,17 @@ export async function AccessBlock({
         <ul className="member-list">
           {activeTeams.map((t) => (
             <li key={t.id}>
-              <label className="field">
-                {t.name}
-                <select name={`area:${t.id}`} defaultValue={levelOf(t.id)}>
-                  <option value="">Sin rol en este equipo</option>
-                  {selectableLevels().map((l) => (
-                    <option key={l} value={l}>
-                      {levelChoiceLabel(l)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <RoleSelect
+                name={`area:${t.id}`}
+                label={t.name}
+                emptyLabel="Sin rol en este equipo"
+                defaultValue={levelOf(t.id)}
+                options={selectableLevels().map((l) => ({
+                  value: l,
+                  label: levelChoiceLabel(l),
+                  description: describeRole(levelRoleKey(l, t.area_key)),
+                }))}
+              />
             </li>
           ))}
         </ul>
@@ -211,17 +214,17 @@ export async function AccessBlock({
             value={t.level}
           />
         ))}
-        <label className="field">
-          Rol especial
-          <select name="special" defaultValue={currentSpecial ?? ""}>
-            <option value="">{specialRoleLabel(null)}</option>
-            {assignableSpecialRoles.map((r) => (
-              <option key={r} value={r}>
-                {specialRoleLabel(r)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <RoleSelect
+          name="special"
+          label="Rol especial"
+          emptyLabel={specialRoleLabel(null)}
+          defaultValue={currentSpecial ?? ""}
+          options={assignableSpecialRoles.map((r) => ({
+            value: r,
+            label: specialRoleLabel(r),
+            description: describeRole("admin"),
+          }))}
+        />
         <label className="check-row">
           <input
             type="checkbox"

@@ -14,7 +14,13 @@ it("fields in .field-group get the same visible control border as .field", () =>
 
 it("the person's file wraps its selects in .field and its checkboxes in .check-row so both are aligned controls", () => {
   const src = readFileSync("src/components/personas/access-block.tsx", "utf8");
-  expect(src.match(/<label className="field">/g)).toHaveLength(3);
+  // Two of the three selects moved into RoleSelect (stage 6.2), same wrapper.
+  expect(src.match(/<label className="field">/g)).toHaveLength(1);
+  const roleSelect = readFileSync(
+    "src/components/personas/role-select.tsx",
+    "utf8",
+  );
+  expect(roleSelect.match(/<label className="field">/g)).toHaveLength(1);
   // «Pastor» y la confirmación de «Eliminar cuenta»: la caja junto a su texto.
   expect(src.match(/<label className="check-row">/g)).toHaveLength(2);
   expect(src).not.toMatch(/<label>\s*(Vincular|Rol especial|\{t\.name\})/);
