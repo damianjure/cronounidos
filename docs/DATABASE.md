@@ -187,7 +187,11 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `20261216100000_participation_coordinator_scope.sql` conserva el alcance previo de Administración y de cada Responsable. Agrega a `list_participation(p_meeting, p_team)` y `set_participation(p_meeting, p_team, p_person, p_state, p_note)` una vía para el Responsable de Coordinación, no para el Integrante ni para un permiso `plan` suelto. Solo aplica a reuniones publicadas o finalizadas de su iglesia que pasen `rehearsal_ok`, sin límite retroactivo; no abre borradores inéditos ni canceladas. El equipo debe estar activo, gestionado por Coordinación (`program_runs_team`) y tener puestos o bloques del programa congelado o publicado. Un cargo de Responsable habilitado bloquea, aunque la cuenta no esté vinculada a una persona; no bloquea un cargo retirado, una cuenta no habilitada o una persona vinculada archivada. El nuevo alcance usa el mismo registro por persona/equipo, validación, historial, atribución y efectos de feedback. No abre el acceso directo a tablas.
 
-El tramo de asistencia de participantes sin equipo y de invitados de un día queda pendiente: la confirmación de `block_participants` y la definición publicada de `block_guests` no son registros de asistencia y no se modifican.
+### Asistencia de participantes e invitados de un día en Cierre (plan 3.6)
+
+`20261216110000_non_team_participation.sql` agrega `list_non_team_participation(p_meeting)` y `set_non_team_participation(p_meeting, p_kind, p_attendee, p_state, p_note)` para Administración y el Responsable de Coordinación. Comparten la guarda de reunión con el tramo de equipos: misma iglesia, `rehearsal_ok`, reunión publicada o finalizada. Si existe revisión congelada del vivo, manda esa; si no, manda la publicada. Las inscripciones se resuelven por `client_key` y los invitados por el bloque físico; no se modifica ninguno de esos orígenes ni sus confirmaciones.
+
+`private.non_team_participation_events` tiene RLS y no admite acceso directo de clientes. El último evento de cada inscripción o invitado es la corrección vigente; los anteriores se conservan si se retira el origen, que ya no aparece en el RPC. Sin corrección, una inscripción confirmada cuenta como `worked`; los demás casos como `unconfirmed`. Solo una corrección sobre una persona identificada afecta al feedback: se reutiliza el efecto del registro de equipos, considerando las correcciones vigentes de ambos orígenes. Los grupos y los invitados no crean destinatarios.
 
 ### Diagnóstico del piloto (28/10/2026)
 
