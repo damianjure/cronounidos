@@ -379,6 +379,29 @@ export async function createMeeting(
       };
     }
   }
+  // Plan 4.1: qué equipos participan. Se valida antes de crear nada, para que
+  // un equipo inválido no deje una reunión a medias; el RPC los guarda después
+  // del alta, con la versión que devuelve.
+  const teams: string[] = [];
+  for (const raw of form.getAll("teamIds")) {
+    const team = z.uuid().safeParse(raw);
+    if (!team.success)
+      return {
+        message: "Revisá los campos indicados.",
+        fieldErrors: { teamIds: "Elegí equipos válidos." },
+      };
+    if (!teams.includes(team.data)) teams.push(team.data);
+  }
+  // Una serie crea hasta 12 reuniones y el alta devuelve solo sus ids: no hay
+  // versión por reunión, así que se avisa en vez de perder la elección.
+  if (teams.length && until)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: {
+        teamIds:
+          "Los equipos se guardan en una sola reunión. Quitá «Repetir cada semana» o no elijas equipos.",
+      },
+    };
   if (until) {
     let dates: string[];
     try {
@@ -456,6 +479,20 @@ export async function createMeeting(
     });
     if (copied.error)
       redirect(`/cronograma/${snapshot.meetingId}?creada=1&plantilla=tareas`);
+  }
+  // Los equipos van después de la plantilla: `copy_template_area_prep` solo
+  // acepta la versión 1 y esta llamada es la que sube la versión.
+  if (teams.length) {
+    const saved = await a.client.rpc("set_meeting_teams", {
+      p_meeting: snapshot.meetingId,
+      p_version: snapshot.version,
+      p_teams: teams,
+    });
+    if (saved.error)
+      return {
+        message:
+          "La reunión se creó, pero no se pudieron guardar los equipos. Buscala en Cronograma antes de crear otra.",
+      };
   }
   redirect(`/cronograma/${snapshot.meetingId}?creada=1`);
 }
