@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapas 3.3 y 3.2 (íconos, «Te toca», caras) — 26/11/2026 (rama `codex/reordenar-app`, sin push)
+Pestañas Programa y Personas con ícono; «Te toca» arriba de la reunión (mismo `AssignmentCard` de Inicio, solo la asignación propia pendiente); caras con punto de estado por equipo en Personas, con 59 líneas de CSS al final de `globals.css`. Sin cambios de permisos, RLS ni migraciones (b61774b). Verificado por pasos el 26/11/2026: lint, tipos, formato, build y **suite completa en verde (4531 pasan, 0 fallan)**; los 4 fallos de `assignment-card` eran el borde de fecha UTC y desaparecieron pasada la medianoche local. No verificado: pantalla real (375 px, oscuro, letra grande), E2E, `test:rls`; la respuesta desde «Te toca» está probada hasta el formulario.
+
 ### Crono reordenada, etapa 3.1 (Personas en una pantalla) — 25/11/2026 (rama `codex/reordenar-app`, sin push)
 Personas reúne resumen, estado por equipo, puestos por equipo (asignar y reemplazar en la fila), respuestas, contenido por equipo y participantes. `loadPersonasNav` lee la reunión por id dentro de la iglesia (entran los programas paralelos) y la puerta de confirmaciones usa `get_meeting_confirmations`; sin cambios de RLS ni migraciones. `puestos/page.tsx` pasó de 905 a ~115 líneas. Las rutas viejas (`puestos`, `participantes`, `equipos/[teamId]`, `/confirmaciones`) **siguen existiendo**: quedan referencias en `avisos`, `en-vivo`, `inicio`, `notice-inbox`, `confirm-tab`, `live-console` y tests/E2E. Verificado por pasos: lint, tipos, formato y build en verde; 4508 pruebas pasan y 4 fallan (las mismas de `assignment-card`). No verificado: pantalla real, E2E, `test:rls`. Pendiente: «Todo cargado / Falta 1 canción» y «Equipo listo» (6.1).
 
