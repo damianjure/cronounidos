@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 5.1 (Inicio) — 25/11/2026 (rama `codex/reordenar-app`, sin push)
+La asignación propia pendiente se muestra antes de «Completar puestos»; «Te piden una respuesta» incluye enlaces directos a los pedidos que la persona puede responder (ancla `pedido-<id>` en `/pedidos`). `inicio/page.tsx` pasó de 1284 a 1012 líneas, con las tarjetas en `src/components/inicio/`. Sin cambios de permisos, RLS ni migraciones. Verificado: Vitest focalizado 58/58 (Inicio, nav), `tsc` sin errores, eslint y prettier limpios. Pendientes: build y suite completa al cierre de la etapa, E2E y revisión en pantalla real; el orden de «Ahora» es derivado y lo confirma el propietario.
+
 ### Crono reordenada, etapa 2 (menú y nombres) — cerrada en código 25/11/2026 (rama `codex/reordenar-app`, sin push)
 **2.1** menú por rol desde una tabla (e577d14) y **2.2** nombres «Notificaciones» y «Coordinación» / «Coordinador de reunión» (0c2969d ). Verificado por pasos: lint, tipos, formato y build en verde; pruebas 4431 pasan y **4 fallan** (`tests/integration/assignment-card.test.ts`, las mismas de la etapa 1: borde de fecha UTC después de las 21:00 locales, fallan igual sin estos cambios). No se corrió `test:rls` (no se tocó datos ni permisos) ni los E2E. **No verificado:** nada se vio en pantalla real. Las formas derivadas y lo que quedó fuera (menciones de Feedback, «Avisos y recordatorios») están en [PENDIENTES.md](PENDIENTES.md).
 

@@ -27,31 +27,31 @@ export type AhoraKind =
 
 /**
  * The one card of «Ahora»: the first that applies, in this order — meeting in
- * progress, something that asks for an answer (invitation, proposal, rehearsal
- * invitation), the team's staffing (Responsable), the assignment to confirm, the account's first entry, the
- * meeting being prepared, then «Estás al día». `null` when nothing is urgent
- * but «Para vos» has pendientes (never «Estás al día» above a pending list).
+ * progress, something that asks for an answer (invitations, proposals and
+ * pending requests), the person's assignment to confirm, the team's staffing,
+ * the account's first entry, the next meeting, then «Estás al día». Never
+ * «Estás al día» above a pending list or when a required read failed.
  */
 export function ahoraKind(input: {
   live: boolean;
-  /** Invitations + Responsable proposals + rehearsal invitations waiting. */
+  /** Invitations, Responsable proposals, rehearsal invitations and requests to answer. */
   responses: number;
   showsAssignment: boolean;
   /** A team Responsable with the team's staffing for the next meeting. */
   teamStaffing?: boolean;
   welcome: boolean;
-  /** Next meeting with its card, for whoever edits or follows area progress. */
+  /** Next meeting for those who edit, follow area progress or serve as Pastor. */
   preparing: boolean;
   canEdit: boolean;
   permissionsFailed: boolean;
   forYouTotal: number;
-  /** Assignments or upcoming meetings could not be read: never «al día». */
+  /** Assignments, upcoming meetings or requests could not be read: never «al día». */
   readFailed: boolean;
 }): AhoraKind | null {
   if (input.live) return "live";
   if (input.responses > 0) return "respond";
-  if (input.teamStaffing) return "team";
   if (input.showsAssignment) return "participation";
+  if (input.teamStaffing) return "team";
   if (input.welcome) return "welcome";
   if (input.preparing) return "preparing";
   if (input.permissionsFailed) return "permissions-failed";

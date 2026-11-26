@@ -111,7 +111,7 @@ export default async function Requests({
       </nav>
       <ul className="request-cards">
         {inbox.map((r) => (
-          <li className="request-item" key={r.id}>
+          <li className="request-item" key={r.id} id={`pedido-${r.id}`}>
             <div className="request-item-head">
               <DateTile date={r.date} kind="weekday" />
               <span className="request-item-text">

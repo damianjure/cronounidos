@@ -455,3 +455,7 @@ Aprobada por el propietario (ver `docs/DECISIONS.md`, «Disposición tomada de T
 ## Paleta «Tinta y celeste» — aprobada el 25/11/2026
 
 Los valores y las derivaciones están en «Tokens por función». Pendiente de la etapa 1: conectar «Ahora» a `--live-now-*` en `src/app/globals.css`, sin cambiar `--emphasis-*` de Inicio, y revisar el contraste en pantalla en ambos temas.
+
+## Inicio — etapa 5.1 (25/11/2026)
+
+Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden una respuesta» reúne las invitaciones y los pedidos pendientes que la persona puede responder; cada pedido enlaza a su fila en «Me piden» (`/pedidos?ver=me-piden#pedido-<id>`). Para el Responsable, su asignación pendiente de esa reunión va antes de «Completar puestos», que vuelve cuando ya no ocupa «Ahora». El Pastor sin pedidos ve la próxima reunión visible. Se conservan los tokens `--emphasis-*` de Inicio. Orden derivado: el propietario debe confirmarlo.

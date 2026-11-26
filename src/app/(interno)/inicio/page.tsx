@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   CalendarCheck,
   CalendarDays,
-  ChevronRight,
   ClipboardList,
   ListChecks,
   MessageSquare,
@@ -19,12 +18,11 @@ import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
 import { matrixRows } from "@/lib/staffing/coverage";
-import { missingLine, teamStaffing } from "@/lib/home-team";
+import { teamStaffing } from "@/lib/home-team";
 import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
-import { dateLabel, timeLabel } from "@/lib/date-label";
-import { argentinaDate, titleHasDate } from "@/lib/schedule-list";
-import { listFilters } from "@/lib/schedule-list";
+import { dateLabel } from "@/lib/date-label";
+import { argentinaDate, listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
@@ -42,19 +40,31 @@ import {
   showWelcome,
   welcome,
 } from "@/lib/welcome";
-import { acknowledgeWelcome, dismissFirstSteps } from "./actions";
-import { respondAssignments } from "../confirmaciones/actions";
-import { DeclineForm } from "@/components/confirmations/decline-form";
+import { acknowledgeWelcome } from "./actions";
+import {
+  AssignmentCard,
+  AssignmentDates,
+} from "@/components/inicio/assignment-card";
+import {
+  NextMeetingCard,
+  TeamStaffingCard,
+} from "@/components/inicio/meeting-cards";
+import { ResponseCard } from "@/components/inicio/response-card";
+import {
+  FirstStepsFold,
+  MyTasksFold,
+  SetupSteps,
+  TeamsFold,
+} from "@/components/inicio/after-folds";
 import {
   confirmationSnapshot,
   expectedRows,
   isWaiting,
   topActionRows,
-  type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { respondInvitation } from "../ensayos/actions";
-import { InvitationOffers } from "@/components/invitation-offers";
-import { ResponsibleProposals } from "@/components/responsible-proposals";
+import { requestsIn } from "@/lib/entre-equipos";
+import { requestList } from "@/lib/music/repertoire";
 import {
   offerList,
   offerResultMessage,
@@ -68,13 +78,7 @@ import {
   areaTeamSchema,
   myOpenTasksSchema,
 } from "@/lib/area-prep";
-import {
-  areaChip,
-  areasReady,
-  firstName,
-  meetingPill,
-  nextPendingArea,
-} from "@/lib/home-admin";
+import { areasReady, firstName, nextPendingArea } from "@/lib/home-admin";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -188,6 +192,7 @@ export default async function Dashboard({
     rehearsalRaw,
     offersRaw,
     proposalRowsRead,
+    requestsRead,
   ] = await Promise.all([
     avatarUrls(access.client, [profile.data?.avatar_path]),
     loadNavContext(access.client, access.orgId, access.user.id),
@@ -222,6 +227,11 @@ export default async function Dashboard({
       .select("id,team_id,proposed_by")
       .eq("user_id", access.user.id)
       .eq("status", "pending"),
+    showingAll
+      ? null
+      : Promise.resolve()
+          .then(() => access.client.rpc("list_requests"))
+          .catch(() => null),
   ]);
   const greetingPhoto = greetingPhotos.get(profile.data?.avatar_path ?? "");
   // Producción / Admin: how each area is preparing the next meeting, apart from
@@ -326,12 +336,12 @@ export default async function Dashboard({
       : [];
   // Finished steps collapse into a count; only what is left is listed.
   const setup = steps.filter((step) => !step.done);
-  const zone = "America/Argentina/Buenos_Aires";
-  const assignments = own.success
+  const ownMeetings = own.success
     ? participationMeetings(own.data, today, (startsAt) =>
         argentinaDate(new Date(startsAt)),
-      ).slice(0, 3)
+      )
     : [];
+  const assignments = ownMeetings.slice(0, 3);
   const areas = seesAreas && overview?.success ? overview.data : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
   const { ready: readyAreas, total: totalAreas } = areasReady(areas);
@@ -339,23 +349,28 @@ export default async function Dashboard({
   const responsibleArea = !!roles?.areas.some((a) => a.level === "responsible");
   // What needs the person now; each line has one action that goes where it
   // gets done.
-  // A person who cannot edit already gets "Respondé tus asignaciones" as
-  // their next step, and one who can edit sees «Tus asignaciones» open right
-  // below, so the same count is repeated as a to-do row only when permissions
-  // could not be read and neither of those appears.
-  const nextStepAsksToRespond = !canEdit && !permissionsFailed;
-  // That step then shows the first assignment itself, so every assignment
-  // appears once: the first in the step, the rest under «Otras asignaciones».
-  const stepShowsAssignment =
-    nextStepAsksToRespond && !!assignments[0]?.pending;
+  // Don't let a later assignment displace the staffing card for this meeting.
+  // Otherwise keep offering non-editors their first pending assignment.
+  const stepAssignment = permissionsFailed
+    ? undefined
+    : staffing
+      ? ownMeetings.find(
+          (meeting) => meeting.pending && meeting.id === nextMeeting?.id,
+        )
+      : !canEdit && assignments[0]?.pending
+        ? assignments[0]
+        : undefined;
   // Answer from here when the person's own rows can be read; otherwise the
   // links to Confirmaciones remain (never a form without the rows it answers).
-  let inline: { personId: string; expected: unknown[] } | null = null;
+  let inline: {
+    personId: string;
+    expected: ReturnType<typeof expectedRows>;
+  } | null = null;
   const ownPersonId = profile.data?.person_id;
-  if (stepShowsAssignment && ownPersonId) {
+  if (stepAssignment && ownPersonId) {
     try {
       const response = await access.client.rpc("get_meeting_confirmations", {
-        p_meeting: assignments[0].id,
+        p_meeting: stepAssignment.id,
       });
       const parsed = confirmationSnapshot.safeParse(
         response.error ? null : response.data,
@@ -370,7 +385,7 @@ export default async function Dashboard({
         if (own.length > 0)
           inline = {
             personId: ownPersonId,
-            expected: expectedRows(own as ConfirmationRow[]),
+            expected: expectedRows(own),
           };
       }
     } catch {
@@ -380,7 +395,9 @@ export default async function Dashboard({
   // The same meeting is not repeated as the big next-meeting card, unless that
   // card carries the area progress this person works from.
   const nextIsAssigned =
-    !!nextMeeting && assignments.some((a) => a.id === nextMeeting.id);
+    !!nextMeeting &&
+    (stepAssignment?.id === nextMeeting.id ||
+      assignments.some((a) => a.id === nextMeeting.id));
   // V2 · etapa 7: quien planifica ve qué falta en la próxima reunión. Sin
   // permiso no hay asuntos; cualquier otro fallo se dice, nunca parece «al día».
   const summaryDenied = !!summary?.error?.message.includes("Forbidden");
@@ -522,12 +539,25 @@ export default async function Dashboard({
             .eq("user_id", access.user.id)
         ).data ?? [])
       : [];
-  const respondCount =
+  const invitationCount =
     proposals.length +
     (offers.success ? offers.data.length : 0) +
     (rehearsalInvites.success ? rehearsalInvites.data.length : 0);
+  const requestsFailed = !showingAll && (!requestsRead || !!requestsRead.error);
+  // Same authenticated list and «Me piden» filter as Pedidos: only the caller's
+  // visible pending rows that the RPC says they can answer.
+  const parsedRequests = requestList.safeParse(requestsRead?.data);
+  const pendingRequests =
+    !requestsFailed && parsedRequests.success
+      ? requestsIn(parsedRequests.data, "me-piden")
+      : [];
   const welcomeCard = showWelcome(firstEntry) ? firstEntry : null;
-  const preparing = !!nextMeeting && !!nextCard && (canEdit || totalAreas > 0);
+  const preparing =
+    !!nextMeeting &&
+    !!nextCard &&
+    (canEdit ||
+      totalAreas > 0 ||
+      (roles?.special === "consulta" && !upcomingFailed));
   // «Para vos»: the «Para atender» asuntos plus what waits for an answer from
   // this person (assignments, tasks) and the unanswered feedback. Everything
   // also stays under «Después»; here only the first three show.
@@ -566,24 +596,24 @@ export default async function Dashboard({
   ];
   const ahora = ahoraKind({
     live: !!nextCard?.live,
-    responses: respondCount,
-    showsAssignment: stepShowsAssignment,
+    responses: invitationCount + pendingRequests.length,
+    showsAssignment: !!stepAssignment,
     welcome: !!welcomeCard,
     preparing,
     canEdit,
     permissionsFailed,
     forYouTotal: forYouAll.length,
     teamStaffing: !!staffing && !seesAreas,
-    readFailed: assignmentsFailed || upcomingFailed,
+    readFailed: assignmentsFailed || upcomingFailed || requestsFailed,
   });
   // The assignment that «Ahora» already shows is not repeated below it.
+  const shownAssignment =
+    ahora === "participation" ? stepAssignment : undefined;
+  const shownAssignmentHref = shownAssignment
+    ? `/respuestas?tab=confirmar&meeting=${shownAssignment.id}`
+    : null;
   const forYouList = forYou(
-    ahora === "participation"
-      ? forYouAll.filter(
-          (e) =>
-            e.href !== `/respuestas?tab=confirmar&meeting=${assignments[0].id}`,
-        )
-      : forYouAll,
+    forYouAll.filter((entry) => entry.href !== shownAssignmentHref),
   );
   const nextInAhora = ahora === "live" || ahora === "preparing";
   // The next meeting joins the folded list when «Ahora» is not showing it.
@@ -592,99 +622,13 @@ export default async function Dashboard({
     : ahora === "participation" && nextIsAssigned
       ? following
       : (upcoming.data ?? []);
-  const shownInAhora = ahora === "participation";
-  const listedAssignments = shownInAhora ? assignments.slice(1) : assignments;
+  const listedAssignments = shownAssignment
+    ? assignments.filter((meeting) => meeting.id !== shownAssignment.id)
+    : assignments;
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = setup.length > 0 && !welcomeCard;
   const showAreas = seesAreas && !!nextMeeting;
   const showAfter = !quiet || showSetup || showAreas || myTasks.length > 0;
-  const nextMeetingCard =
-    nextMeeting && nextCard ? (
-      <section
-        className={
-          firstPending && totalAreas > 0 && !nextCard.live
-            ? "home-next home-next-focus"
-            : "home-next"
-        }
-        aria-labelledby="next-meeting-title"
-      >
-        <p className="home-next-kicker">{nextCard.kicker}</p>
-        <p>
-          <StatusPill
-            tone={
-              nextCard.live || nextMeeting.status !== "draft" ? "ok" : "neutral"
-            }
-            icon={
-              nextCard.live || nextMeeting.status !== "draft" ? "check" : "edit"
-            }
-          >
-            {meetingPill({ status: nextMeeting.status, live: nextCard.live })}
-          </StatusPill>
-        </p>
-        <div className="home-card-head">
-          <DateTile date={nextMeeting.date} kind="weekday" />
-          <h3 id="next-meeting-title">
-            <Link
-              href={
-                nextCard.live && canEdit
-                  ? `/en-vivo/${nextMeeting.id}`
-                  : canEdit
-                    ? `/cronograma/${nextMeeting.id}`
-                    : `/cronograma/${nextMeeting.id}/ver`
-              }
-            >
-              {nextMeeting.title}
-            </Link>
-          </h3>
-        </div>
-        {/* The tile shows the day; the full date is read once, not drawn twice. */}
-        <time className="visually-hidden" dateTime={nextMeeting.date}>
-          {dateLabel(nextMeeting.date)}
-        </time>
-        {nextCard.live && canEdit && (
-          <Link className="live-bar" href={`/en-vivo/${nextMeeting.id}`}>
-            <span className="live-bar-pulse" aria-hidden="true" />
-            <span>
-              <strong>En vivo · {nextMeeting.title}</strong>
-              <small>Abrir en vivo</small>
-            </span>
-            <ChevronRight size={18} aria-hidden="true" />
-          </Link>
-        )}
-        {totalAreas > 0 && (
-          <>
-            <p className="home-next-areas">
-              <span>
-                Equipos listos {readyAreas} de {totalAreas}
-              </span>
-              {readyAreas === 0 && <span>Sin empezar</span>}
-            </p>
-            <div
-              className="home-progress"
-              role="progressbar"
-              aria-label="Equipos listos"
-              aria-valuemin={0}
-              aria-valuemax={totalAreas}
-              aria-valuenow={readyAreas}
-            >
-              <span style={{ width: `${(readyAreas / totalAreas) * 100}%` }} />
-            </div>
-            {firstPending && (
-              <Link
-                className={
-                  firstPending && !nextCard.live
-                    ? "button button-primary"
-                    : "button button-outline"
-                }
-                href={`/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`}
-              >
-                Completar equipos pendientes
-              </Link>
-            )}
-          </>
-        )}
-      </section>
-    ) : null;
   const rehearsalBlock =
     rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
       <section
@@ -808,150 +752,40 @@ export default async function Dashboard({
           <h2 id="ahora-title" className="inicio-group-title">
             Ahora
           </h2>
-          {(ahora === "live" || ahora === "preparing") && nextMeetingCard}
+          {nextInAhora && nextMeeting && nextCard && (
+            <NextMeetingCard
+              meeting={nextMeeting}
+              card={nextCard}
+              canEdit={canEdit}
+              readyAreas={readyAreas}
+              totalAreas={totalAreas}
+              firstPendingTeamId={firstPending?.teamId}
+            />
+          )}
           {ahora === "respond" && (
-            <div className="home-next inicio-respond">
-              <p className="home-next-kicker">Te piden una respuesta</p>
-              <h3>
-                {respondCount}{" "}
-                {respondCount === 1 ? "invitación" : "invitaciones"}
-              </h3>
-              <ResponsibleProposals proposals={proposals} />
-              {offers.success ? (
-                <InvitationOffers
-                  offers={offers.data}
-                  accepted={heldTeams.length}
-                />
-              ) : null}
+            <ResponseCard
+              invitationCount={invitationCount}
+              proposals={proposals}
+              offers={offers.success ? offers.data : null}
+              accepted={heldTeams.length}
+              requests={pendingRequests}
+            >
               {rehearsalBlock}
-            </div>
+            </ResponseCard>
+          )}
+          {shownAssignment && (
+            <AssignmentCard
+              assignment={shownAssignment}
+              inline={inline}
+              showCalendar={!assignmentsFailed}
+            />
           )}
           {ahora === "team" && staffing && nextMeeting && (
-            <section
-              className="home-next home-next-focus"
-              aria-labelledby="team-card-title"
-            >
-              <div className="home-card-head">
-                <DateTile date={nextMeeting.date} kind="weekday" />
-                <h3 id="team-card-title">{nextMeeting.title}</h3>
-                <span className="st" data-tone="warn">
-                  {staffing.confirmed} de {staffing.total}
-                </span>
-              </div>
-              <div
-                className="home-progress"
-                role="progressbar"
-                aria-label="Puestos confirmados"
-                aria-valuemin={0}
-                aria-valuemax={staffing.total}
-                aria-valuenow={staffing.confirmed}
-              >
-                <span
-                  style={{
-                    width: `${(staffing.confirmed / staffing.total) * 100}%`,
-                  }}
-                />
-              </div>
-              <p>{missingLine(staffing.missing)}</p>
-              {staffing.missing.length > 0 && firstResponsible && (
-                <Link
-                  className="button button-primary"
-                  href={`/mi-area?area=${firstResponsible.teamId}&meeting=${nextMeeting.id}`}
-                >
-                  Completar puestos
-                </Link>
-              )}
-            </section>
-          )}
-          {ahora === "participation" && (
-            <div className="panel home-step" aria-labelledby="next-step-title">
-              <div className="home-card-head">
-                <DateTile date={assignments[0].date} kind="weekday" />
-                <div>
-                  <h3 id="next-step-title">{assignments[0].title}</h3>
-                  <p className="muted">
-                    <time dateTime={assignments[0].startsAt}>
-                      {timeLabel(assignments[0].startsAt, zone)}
-                    </time>
-                    {assignments[0].post && ` · Te toca ${assignments[0].post}`}
-                  </p>
-                </div>
-              </div>
-              {inline ? (
-                <div className="home-step-actions">
-                  <form action={respondAssignments}>
-                    <input type="hidden" name="volver" value="inicio" />
-                    <input
-                      type="hidden"
-                      name="meetingId"
-                      value={assignments[0].id}
-                    />
-                    <input
-                      type="hidden"
-                      name="personId"
-                      value={inline.personId}
-                    />
-                    <input
-                      type="hidden"
-                      name="expected"
-                      value={JSON.stringify(inline.expected)}
-                    />
-                    <SubmitButton name="status" value="confirmed">
-                      Confirmar
-                    </SubmitButton>
-                  </form>
-                  <DeclineForm
-                    hidden={
-                      <>
-                        <input type="hidden" name="volver" value="inicio" />
-                        <input
-                          type="hidden"
-                          name="meetingId"
-                          value={assignments[0].id}
-                        />
-                        <input
-                          type="hidden"
-                          name="personId"
-                          value={inline.personId}
-                        />
-                        <input
-                          type="hidden"
-                          name="expected"
-                          value={JSON.stringify(inline.expected)}
-                        />
-                      </>
-                    }
-                  />
-                </div>
-              ) : (
-                <div className="home-step-actions">
-                  <Button asChild>
-                    <Link
-                      href={`/respuestas?tab=confirmar&meeting=${assignments[0].id}`}
-                      aria-label={`Responder asignaciones de ${assignments[0].title}`}
-                    >
-                      Ver y confirmar
-                    </Link>
-                  </Button>
-                  <Link
-                    className="button button-outline"
-                    href={`/respuestas?tab=confirmar&meeting=${assignments[0].id}`}
-                  >
-                    Ver y avisar que no puedo
-                  </Link>
-                </div>
-              )}
-              {!assignmentsFailed && (
-                <p>
-                  <a
-                    href={appPath("/api/calendario/mis-asignaciones")}
-                    download
-                  >
-                    Agregar a mi calendario
-                  </a>
-                </p>
-              )}
-            </div>
+            <TeamStaffingCard
+              meeting={nextMeeting}
+              staffing={staffing}
+              teamId={firstResponsible?.teamId}
+            />
           )}
           {ahora === "welcome" && welcomeCard && (
             <div className="panel home-step" aria-labelledby="welcome-title">
@@ -975,16 +809,7 @@ export default async function Dashboard({
               {setup.length > 0 && (
                 <>
                   <p className="muted">Primeros pasos</p>
-                  <ol className="setup-steps">
-                    {setup.map((step) => (
-                      <li key={step.label}>
-                        <Link href={step.href}>
-                          {step.label}
-                          <ChevronRight size={18} aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
+                  <SetupSteps steps={setup} />
                 </>
               )}
               <form action={acknowledgeWelcome}>
@@ -1022,6 +847,15 @@ export default async function Dashboard({
           )}
         </section>
       )}
+      {requestsFailed && (
+        <section className="panel empty" role="alert">
+          <h2>No se pudo cargar</h2>
+          <p className="muted">No pudimos cargar tus pedidos.</p>
+          <form action={appPath("/inicio")} method="get">
+            <Button type="submit">Reintentar</Button>
+          </form>
+        </section>
+      )}
       {forYouList.total > 0 && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
           <h2 id="para-vos-title" className="inicio-group-title">
@@ -1042,35 +876,11 @@ export default async function Dashboard({
           No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
         </p>
       )}
-      {listedAssignments.length > 0 && !showingAll && (
-        <section className="inicio-group" aria-labelledby="fechas-title">
-          <h2 id="fechas-title" className="inicio-group-title">
-            Tus próximas fechas
-          </h2>
-          <TapList>
-            {listedAssignments.map((meeting) => (
-              <TapRow
-                key={meeting.id}
-                href={
-                  meeting.status === "confirmed"
-                    ? `/cronograma/${meeting.id}/ver`
-                    : `/respuestas?tab=confirmar&meeting=${meeting.id}`
-                }
-                lead={<DateTile date={meeting.date} kind="weekday" />}
-                title={meeting.post ?? meeting.title}
-                detail={meeting.post ? meeting.title : undefined}
-                trail={<ChipPill chip={answerChip(meeting.status)} />}
-              />
-            ))}
-          </TapList>
-          {!assignmentsFailed && !shownInAhora && (
-            <p className="list-action">
-              <a href={appPath("/api/calendario/mis-asignaciones")} download>
-                Agregar a mi calendario
-              </a>
-            </p>
-          )}
-        </section>
+      {listedAssignments.length > 0 && (
+        <AssignmentDates
+          assignments={listedAssignments}
+          showCalendar={!assignmentsFailed && !shownAssignment}
+        />
       )}
       {showAfter && (
         <section className="inicio-group" aria-labelledby="despues-title">
@@ -1126,97 +936,16 @@ export default async function Dashboard({
             </section>
           )}
           {showSetup && (
-            <details className="panel home-setup">
-              <summary>
-                <span>
-                  Primeros pasos{" "}
-                  <span className="muted">
-                    · {steps.length - setup.length} de {steps.length} listos
-                  </span>
-                </span>
-              </summary>
-              <ol className="setup-steps">
-                {setup.map((step) => (
-                  <li key={step.label}>
-                    <Link href={step.href}>
-                      {step.label}
-                      <ChevronRight size={18} aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-              {personal && (
-                <form action={dismissFirstSteps}>
-                  <SubmitButton variant="ghost">Ocultar</SubmitButton>
-                </form>
-              )}
-            </details>
+            <FirstStepsFold
+              steps={setup}
+              total={steps.length}
+              personal={personal}
+            />
           )}
           {showAreas && (
-            <section
-              className="panel home-fold home-flat home-areas"
-              aria-labelledby="areas-title"
-            >
-              <details open={!overview?.success || undefined}>
-                <summary>
-                  <h3 id="areas-title">Equipos</h3>
-                </summary>
-                {overview?.success ? (
-                  <ul className="home-chips">
-                    {overview.data.map((area) => (
-                      <li key={area.teamId} className="pill">
-                        {areaChip(area)}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="muted" role="status">
-                    No pudimos cargar el estado de los equipos. Probá de nuevo
-                    en un rato.
-                  </p>
-                )}
-              </details>
-            </section>
+            <TeamsFold areas={overview?.success ? overview.data : null} />
           )}
-          {myTasks.length > 0 && (
-            <section
-              className="panel home-fold home-flat"
-              aria-labelledby="my-tasks-title"
-            >
-              <details>
-                <summary>
-                  <h3 id="my-tasks-title">Tus tareas · {myTasks.length}</h3>
-                </summary>
-                <ul className="member-list">
-                  {myTasks.map((t) => (
-                    <li key={t.taskId}>
-                      <strong>{t.title}</strong>{" "}
-                      <span className="pill">
-                        {t.required ? "Necesaria" : "Opcional"}
-                      </span>{" "}
-                      {t.overdue && (
-                        <span className="pill" data-tone="alert">
-                          Vencida
-                        </span>
-                      )}
-                      <p className="muted">
-                        {t.teamName} · {t.meetingTitle}
-                        {t.dueDate
-                          ? ` · fecha límite ${dateLabel(t.dueDate)}`
-                          : ""}
-                      </p>
-                      <Link
-                        className="link-action"
-                        href={`/mi-area?area=${t.teamId}&meeting=${t.meetingId}`}
-                      >
-                        Ver la tarea
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </section>
-          )}
+          {myTasks.length > 0 && <MyTasksFold myTasks={myTasks} />}
         </section>
       )}
       {responsibleArea && (

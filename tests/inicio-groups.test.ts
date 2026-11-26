@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   upcoming: [] as unknown[],
   notifications: 0,
   name: "Ana Pérez" as string | null,
+  person: null as string | null,
   live: null as string | null,
 }));
 vi.mock("server-only", () => ({}));
@@ -45,7 +46,6 @@ const upcoming = [
   },
 ];
 const admin = { admin: true, special: null, areas: [] };
-const A1 = "99999999-9999-4999-8999-999999999991";
 const ROW = (n: number, title: string, date: string) => ({
   assignment_id: `99999999-9999-4999-8999-99999999990${n}`,
   meeting_id: `99999999-9999-4999-8999-99999999991${n}`,
@@ -65,6 +65,7 @@ beforeEach(() => {
   m.upcoming = upcoming;
   m.notifications = 0;
   m.name = "Ana Pérez";
+  m.person = null;
   m.live = null;
   for (const key of Object.keys(extra)) delete extra[key];
   m.roles.mockResolvedValue(admin);
@@ -115,7 +116,10 @@ beforeEach(() => {
               eq: () => ({
                 maybeSingle: () =>
                   Promise.resolve({
-                    data: m.name === null ? null : { display_name: m.name },
+                    data:
+                      m.name === null
+                        ? null
+                        : { display_name: m.name, person_id: m.person },
                     error: null,
                   }),
               }),
@@ -202,6 +206,72 @@ it("Ahora · answer: invitations, proposals and rehearsal invites are one card w
   // The meeting being prepared gives way: one card in «Ahora».
   expect(ahora).not.toContain("Completar equipos pendientes");
   expect(html).not.toContain("Estás al día");
+});
+
+it("Ahora · Responsable confirma lo suyo antes de completar los puestos de esa reunión", async () => {
+  m.person = T2;
+  m.upcoming = [{ ...upcoming[0], status: "published" }, upcoming[1]];
+  m.roles.mockResolvedValue({
+    admin: false,
+    special: null,
+    areas: [{ teamId: T1, name: "Música", level: "responsible" }],
+  });
+  extra.has_permission = false;
+  extra.can_edit_meetings = false;
+  const own = {
+    ...ROW(1, upcoming[0].title, upcoming[0].date),
+    meeting_id: M1,
+  };
+  const later = ROW(2, "Otro encuentro", "2099-11-25");
+  extra.my_assignment_calendar = [later, own];
+  extra.coverage_matrix = [
+    {
+      meetingId: M1,
+      teamId: T1,
+      teamName: "Música",
+      roleId: T2,
+      roleName: "Guitarra",
+      priority: "required",
+      status: "pending",
+    },
+  ];
+  extra.get_meeting_confirmations = {
+    meetingId: M1,
+    title: upcoming[0].title,
+    date: upcoming[0].date,
+    assignments: [
+      {
+        id: own.assignment_id,
+        status: "pending",
+        respondedAt: null,
+        personId: T2,
+        personName: "Ana Pérez",
+        teamName: "Música",
+        roleName: "Guitarra",
+        activity: "Puesto de la reunión",
+        history: [],
+      },
+    ],
+  };
+  const html = await render();
+  const ahora = section(html, "Ahora", "Para vos");
+  expect(ahora).toContain(`<h3 id="next-step-title">${upcoming[0].title}</h3>`);
+  expect(ahora).toContain(">Confirmar<");
+  expect(ahora).toContain('name="volver" value="inicio"');
+  expect(ahora).toContain(`name="meetingId" value="${M1}"`);
+  expect(ahora).toContain(own.assignment_id);
+  expect(ahora).not.toContain("Completar puestos");
+  expect(section(html, "Tus próximas fechas", "Después")).toContain(
+    "Otro encuentro",
+  );
+  expect(section(html, "Para vos", "Tus próximas fechas")).not.toContain(M1);
+
+  // After answering this meeting, another later assignment doesn't hide the team.
+  extra.my_assignment_calendar = [{ ...own, status: "confirmed" }, later];
+  const team = section(await render(), "Ahora", "Para vos");
+  expect(team).toContain("Completar puestos");
+  expect(team).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
+  expect(team).not.toContain("next-step-title");
 });
 
 it("Ahora · preparing: the meeting with its progress, the pending areas and no «Para atender»", async () => {
