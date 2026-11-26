@@ -4,7 +4,7 @@ import { weeklyDates } from "@/lib/editor/series";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
-import { editorContext } from "@/lib/editor/server";
+import { editorContext, meetingEditorContext } from "@/lib/editor/server";
 import { safeUrl } from "@/lib/editor/model";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { cancelErrorMessage } from "@/lib/editor/cancel-message";
@@ -42,6 +42,22 @@ async function editorAccess() {
     };
   }
 }
+// Plan 4.3: el Responsable del equipo dueño edita su ensayo con el mismo editor
+// (`can_edit_rehearsal`); el resto de las reuniones sigue pidiendo el permiso de
+// siempre. Misma forma de respuesta para no cambiar el cliente.
+async function meetingEditorAccess(meetingId: string) {
+  try {
+    return { ok: true as const, access: await meetingEditorContext(meetingId) };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Volvé a ingresar para editar.",
+    };
+  }
+}
 // Returns errors instead of throwing: production builds replace messages
 // thrown from Server Actions with a generic React error.
 export async function saveMeeting(
@@ -57,7 +73,7 @@ export async function saveMeeting(
       message: "Los datos de la reunión no son válidos. Recargá la página.",
     };
   const snapshot = parsedInput.data;
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(snapshot.meetingId);
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc(
     publish ? "publish_editor_snapshot" : "save_editor_snapshot",
@@ -85,7 +101,7 @@ export async function readEditorSnapshot(
 ): Promise<EditorResult> {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(id.data);
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc(
     "get_editor_snapshot",
@@ -107,7 +123,7 @@ export async function loadPublishPreview(
 > {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(id.data);
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc("meeting_summary", {
     p_meeting: id.data,
@@ -135,7 +151,7 @@ export async function loadPublishedBlocks(meetingId: string): Promise<
 > {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(id.data);
   if (!editor.ok) return editor;
   const client = editor.access.client;
   const meeting = await client

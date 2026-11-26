@@ -240,6 +240,23 @@ export const defaultCopyOptions: CopyOptions = {
   resources: true,
 };
 export type CatalogItem = { id: string; name: string; description?: string };
+/**
+ * Plan 4.3: el modo simple del ensayo no elige canciones, personas ni
+ * plantillas, así que no lee el catálogo de la iglesia (que pide permiso de
+ * planificación completa). Mismo tipo, sin filas.
+ */
+export const emptyCatalog: Catalog = {
+  teams: [],
+  people: [],
+  roles: [],
+  blockTypes: [],
+  songs: [],
+  announcements: [],
+  messages: [],
+  resources: [],
+  meetingTypes: [],
+  series: [],
+};
 export type Catalog = {
   teams: CatalogItem[];
   people: CatalogItem[];
