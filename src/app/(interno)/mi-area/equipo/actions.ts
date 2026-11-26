@@ -1,0 +1,173 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { isConfirmed } from "@/lib/confirmed";
+import { collectDates, requestForm } from "@/lib/availability/dates";
+import {
+  MAX_FORMATION_MEMBERS,
+  formationMembers,
+  formationName,
+  loadFormationCandidates,
+} from "@/lib/formations";
+
+/**
+ * Plan 6.1 (DECISIONS 25/11/2026): «Formaciones» y «Equipo listo» de «Mi
+ * equipo». Consultar a una formación manda la consulta de disponibilidad de
+ * siempre: no hay un segundo camino para asignar, y nada asigna directo.
+ */
+const back = (
+  team: unknown,
+  tab: "personas" | "formaciones" | "disponibilidad",
+  key: "ok" | "error",
+  code: string,
+) => {
+  const id = z.uuid().safeParse(team);
+  return `/mi-area/equipo?${id.success ? `area=${id.data}&` : ""}tab=${tab}&${key}=${code}`;
+};
+
+/** Un error de la base, traducido al mensaje que la pantalla sabe mostrar. */
+function formationError(message: string) {
+  if (message.includes("Formation exists")) return "formacion-existe";
+  if (message.includes("Invalid formation")) return "formacion-invalida";
+  if (message.includes("Forbidden")) return "permiso";
+  return "guardar";
+}
+
+function refresh(team: string) {
+  revalidatePath("/mi-area/equipo");
+  revalidatePath(`/mi-area/equipo?area=${team}`);
+  revalidatePath("/mi-area");
+}
+
+export async function saveFormation(form: FormData) {
+  const team = z.uuid().safeParse(form.get("team"));
+  if (!team.success)
+    return redirect(back(null, "formaciones", "error", "guardar"));
+  const rawFormation = form.get("formation");
+  const formation = rawFormation ? z.uuid().safeParse(rawFormation) : null;
+  if (formation && !formation.success)
+    return redirect(back(team.data, "formaciones", "error", "guardar"));
+  const name = formationName.safeParse(form.get("name"));
+  if (!name.success)
+    return redirect(
+      back(team.data, "formaciones", "error", "formacion-nombre"),
+    );
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  // Las personas y sus funciones se leen acá, del equipo: el formulario no
+  // decide quiénes son ni qué función tienen.
+  const candidates = await loadFormationCandidates(access, team.data);
+  const members = formationMembers(candidates, (field) => form.get(field));
+  if (members.length > MAX_FORMATION_MEMBERS)
+    return redirect(
+      back(team.data, "formaciones", "error", "formacion-grande"),
+    );
+  const { error } = await access.client.rpc("save_team_formation", {
+    p_team: team.data,
+    p_formation: formation?.success ? formation.data : null,
+    p_name: name.data,
+    p_members: members,
+  });
+  if (error)
+    return redirect(
+      back(team.data, "formaciones", "error", formationError(error.message)),
+    );
+  refresh(team.data);
+  return redirect(back(team.data, "formaciones", "ok", "formacion"));
+}
+
+export async function deleteFormation(form: FormData) {
+  const team = z.uuid().safeParse(form.get("team"));
+  const formation = z.uuid().safeParse(form.get("formation"));
+  if (!team.success || !formation.success || !isConfirmed(form))
+    return redirect(
+      back(team.success ? team.data : null, "formaciones", "error", "guardar"),
+    );
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("delete_team_formation", {
+    p_formation: formation.data,
+  });
+  if (error)
+    return redirect(
+      back(team.data, "formaciones", "error", formationError(error.message)),
+    );
+  refresh(team.data);
+  return redirect(back(team.data, "formaciones", "ok", "formacion-quitada"));
+}
+
+/** «Consultar a esta formación»: la consulta de disponibilidad, con su función. */
+export async function consultFormation(form: FormData) {
+  const teamId = String(form.get("teamId") ?? "");
+  const parsed = requestForm.safeParse({ teamId, dates: collectDates(form) });
+  const formation = z.uuid().safeParse(form.get("formation"));
+  if (!parsed.success || !formation.success)
+    return redirect(back(teamId, "disponibilidad", "error", "formacion"));
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc(
+    "request_availability_from_formation",
+    {
+      p_team: parsed.data.teamId,
+      p_formation: formation.data,
+      p_dates: parsed.data.dates,
+    },
+  );
+  if (error) {
+    const message = error.message;
+    return redirect(
+      back(
+        teamId,
+        "disponibilidad",
+        "error",
+        message.includes("Invalid dates")
+          ? "fechas"
+          : message.includes("Empty formation")
+            ? "vacia"
+            : message.includes("Forbidden")
+              ? "permiso"
+              : "guardar",
+      ),
+    );
+  }
+  revalidatePath("/mi-area/equipo");
+  revalidatePath("/disponibilidad");
+  return redirect(back(teamId, "disponibilidad", "ok", "consultada"));
+}
+
+/** «Equipo listo»: el Responsable marca su equipo; el aviso va al Coordinador. */
+export async function markTeamReady(form: FormData) {
+  const team = z.uuid().safeParse(form.get("team"));
+  const meeting = z.uuid().safeParse(form.get("meeting"));
+  if (!team.success || !meeting.success)
+    return redirect(
+      back(team.success ? team.data : null, "personas", "error", "guardar"),
+    );
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("mark_team_ready", {
+    p_meeting: meeting.data,
+    p_team: team.data,
+  });
+  if (error) {
+    const message = error.message;
+    return redirect(
+      back(
+        team.data,
+        "personas",
+        "error",
+        message.includes("Meeting closed")
+          ? "cerrada"
+          : message.includes("Forbidden")
+            ? "permiso"
+            : "guardar",
+      ),
+    );
+  }
+  refresh(team.data);
+  revalidatePath(`/cronograma/${meeting.data}/personas`);
+  revalidatePath(`/cronograma/${meeting.data}/puestos`);
+  return redirect(back(team.data, "personas", "ok", "listo"));
+}

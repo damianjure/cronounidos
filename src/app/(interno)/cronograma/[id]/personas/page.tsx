@@ -11,6 +11,7 @@ import { PositionsLeaders } from "@/components/meeting/positions-leaders";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsReplacements } from "@/components/meeting/positions-replacements";
 import { PositionsTeam } from "@/components/meeting/positions-team";
+import { TeamReadyStrip } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
 import { compactDate } from "@/lib/editor/presentation";
@@ -40,6 +41,7 @@ import {
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
 import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
+import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
 import { retryAvailabilityLink } from "../puestos/actions";
 
@@ -108,6 +110,7 @@ export default async function Personas({
     confirmationsRead,
     proposals,
     rehearsalInvitesRead,
+    readyRead,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
     attempt(() =>
@@ -124,11 +127,15 @@ export default async function Personas({
     nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
     nav.canConfirm ? loadReplacementProposals(access) : [],
     rehearsal ? attempt(() => loadRehearsalInvitations(id)) : null,
+    // Plan 6.1: «Equipo listo» arriba del resumen. Es un complemento: si falla,
+    // el resto de la pantalla sigue igual.
+    nav.canStaff ? attempt(() => loadTeamReady(access, id)) : null,
   ]);
   const board = valueOf(boardRead);
   const participants = valueOf(participantsRead);
   const confirmations = valueOf(confirmationsRead);
   const rehearsalInvites = valueOf(rehearsalInvitesRead);
+  const ready = valueOf(readyRead) ?? [];
   const teamContent = teamReads.map(({ team, read }) => ({
     team,
     notes: valueOf(read),
@@ -198,6 +205,7 @@ export default async function Personas({
       {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
       {board && tally && (
         <>
+          <TeamReadyStrip rows={ready} />
           <PersonasSummary
             summary={positionsSummary(board.view)}
             critical={criticalOpen(board.view)}

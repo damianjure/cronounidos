@@ -59,6 +59,8 @@ export const noticeKind = z.enum([
   "meeting_observation",
   "lyrics_updated",
   "lyrics_review_pending",
+  // Plan 6.1: el Responsable marcó su equipo listo para la reunión.
+  "team_ready",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -468,6 +470,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: "Te mencionaron en un pedido de feedback",
         detail: meeting,
       };
+    case "team_ready":
+      return {
+        title: `${p.team ?? "Un equipo"} está listo`,
+        detail: [title, when(p.date, p.time)].filter(Boolean).join(" · "),
+      };
     case "meeting_observation":
       return {
         title: "Hay observaciones nuevas sobre una reunión",
@@ -533,6 +540,11 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
       };
     case "feedback_mention":
       return { href: "/respuestas?tab=feedback", label: "Ver feedback" };
+    case "team_ready":
+      return {
+        href: `/cronograma/${meetingId}/personas`,
+        label: "Ver los puestos",
+      };
     default:
       return null;
   }

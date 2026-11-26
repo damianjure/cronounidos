@@ -34,7 +34,7 @@ describe("«hoy» is the Buenos Aires day, not the UTC day (acta L1564)", () => 
   // helper instead of slicing the UTC ISO string.
   const pages = [
     "src/components/respuestas/availability-view.tsx",
-    "src/app/(interno)/disponibilidad/equipo/page.tsx",
+    "src/components/team/team-availability.tsx", // plan 6.1: pestaña de Equipo
     "src/app/(interno)/pedidos/page.tsx",
     "src/app/(interno)/repertorio/page.tsx",
     "src/app/(interno)/notas/page.tsx",
