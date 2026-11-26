@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { areaLevels, specialRoles } from "./area-roles";
-import { isProducer, type NavAccess, type NavContext } from "./nav";
+import type { NavAccess, NavContext } from "./nav";
 
 export function navAccessFor(
   hasSession: boolean,
@@ -56,6 +56,7 @@ export function toNavContext(
     // Pastor is its own access (pastor_access); the nav still names it «consulta».
     special: global === "admin" ? "admin" : pastor ? "consulta" : null,
     programLevel: program?.level ?? null,
+    ...(program ? { programTeamId: program.team_id } : {}),
     areas: a.data.map((row) => ({
       teamId: row.team_id,
       name: row.teams?.name ?? "Equipo",
@@ -81,39 +82,16 @@ const localDate = (timeZone: string, now: Date) => {
   }
 };
 
-/**
- * Pure so it can be tested. «Today» is read in each meeting's own timezone.
- * Only published meetings can be followed live, and anyone may follow today's
- * (the console enforces its own read rules). On other days the Programa Responsable and Admin get
- * the next draft or published meeting.
- */
-export function meetingFocus(
-  rows: unknown,
-  producer: boolean,
-  now = new Date(),
-): Pick<NavContext, "live" | "next"> {
+/** Anyone may follow a visible published meeting today, in its own timezone. */
+function liveMeeting(rows: unknown, now: Date): NavContext["live"] {
   const parsed = meetingRows.safeParse(rows);
-  if (!parsed.success) return { live: null, next: null };
-  const meetings = parsed.data
-    .map((m) => ({ ...m, today: localDate(m.timezone ?? orgZone, now) }))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const today = meetings.find(
-    (m) => m.status === "published" && m.date === m.today,
+  if (!parsed.success) return null;
+  const today = parsed.data.find(
+    (m) =>
+      m.status === "published" &&
+      m.date === localDate(m.timezone ?? orgZone, now),
   );
-  const upcoming = producer
-    ? meetings.find(
-        (m) =>
-          m.date >= m.today &&
-          (m.status === "published" || m.status === "draft"),
-      )
-    : undefined;
-  return {
-    live: today ? { meetingId: today.id } : null,
-    next:
-      !today && upcoming
-        ? { meetingId: upcoming.id, published: upcoming.status === "published" }
-        : null,
-  };
+  return today ? { meetingId: today.id } : null;
 }
 
 /**
@@ -173,21 +151,21 @@ export async function loadNavContext(
     (pastor.data?.length ?? 0) > 0,
   );
   if (!context) return null;
-  const producer = isProducer(context);
-  // A lookup failure only hides En vivo / Próxima; the rest of the menu stays.
-  const since = new Date(Date.now() - 2 * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
+  // A lookup failure only hides En vivo; the rest of the menu stays.
+  const now = new Date();
+  // A meeting's local date can be one day either side of the UTC date.
+  const utcDate = (offset: number) =>
+    new Date(now.getTime() + offset * 86_400_000).toISOString().slice(0, 10);
   const meetingsQuery = client
     .from("meeting_list")
     .select("id,date,status,timezone")
-    .gte("date", since)
-    .in("status", ["draft", "published"])
+    .in("date", [utcDate(-1), utcDate(0), utcDate(1)])
+    .eq("status", "published")
     .order("date")
     .limit(20);
   const meetings = await (org
     ? meetingsQuery.eq("org_id", org)
     : meetingsQuery);
   if (meetings.error) return context;
-  return { ...context, ...meetingFocus(meetings.data, producer) };
+  return { ...context, live: liveMeeting(meetings.data, now) };
 }

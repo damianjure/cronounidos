@@ -83,6 +83,24 @@ it("names the repertoire list «Música por reunión» and groups it with Reunio
   expect(music).toBeGreaterThan(reuniones);
   expect(music).toBeLessThan(biblioteca);
 });
+it("shows Calendario and the displaced work link in Más on a meeting day, without Próxima", async () => {
+  m.context.mockResolvedValue({
+    admin: true,
+    special: "admin",
+    programLevel: null,
+    areas: [],
+    live: { meetingId: "live" },
+    next: { meetingId: "upcoming", published: false },
+  });
+  const html = await render();
+  expect(html).toContain('href="/calendario"');
+  expect(html).toContain(">Calendario<");
+  expect(html).toContain('href="/cronograma"');
+  expect(html).not.toContain('href="/en-vivo/live"');
+  expect(html).not.toContain('href="/cronograma/upcoming"');
+  expect(html).not.toContain(">Próxima<");
+});
+
 it("offers each role only its own destinations; the menu never widens access", async () => {
   m.context.mockResolvedValue({
     admin: false,

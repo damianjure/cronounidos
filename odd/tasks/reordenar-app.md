@@ -13,7 +13,8 @@ Cada etapa se cierra con verificación y autorización antes de iniciar la sigui
 - [~] T2 (S2-S4) Etapa 0 del plan: 0.3 en 3de01e0 (preparada, sin aplicar; ~505 líneas, casi todas pruebas), 0.1+0.2 en 17146a5, docs en el commit siguiente. Cierre pendiente de revisión nativa de 0.3, E2E y OK del propietario para la etapa 1.
 - [x] T3a (S2-S4) Etapa 1, tarea 1.1 paleta «Tinta y celeste» (tokens, contraste), commit aec7392. Lint, tipos, formato, build y tests OK salvo 4 fallos ajenos de assignment-card (fallan igual en HEAD sin la paleta). Pendiente: cableado de «Ahora»/«Sigue» en globals.css al cierre de la etapa y revisión visual del propietario.
 - [x] T3b (S2-S4) Etapa 1, tarea 1.2 «No tenés acceso» / «No se pudo cargar» + `loadMeetingNav` en Personas, En vivo y Cierre, commit propio (hash en L9). tsc y build OK; suite completa solo con los 4 fallos ajenos de assignment-card. Sin verificar: status HTTP bajo streaming y reintento en navegador.
-- [ ] T4 (S2-S4) Etapa 2 del plan, después de aprobación, commit: pendiente.
+- [x] T4a (S2-S4) Etapa 2, tarea 2.1 menú por rol desde una tabla (`nav.ts`, `nav-context.ts`, `entre-equipos.ts`), commit propio (hash en L11). Pruebas, tipos, lint y build OK; suite completa solo con los 4 fallos ajenos de assignment-card. Sin verificar: pantalla real y `recorrido-roles.spec.ts` (actualizado, no corrido).
+- [ ] T4b (S2-S4) Etapa 2, tarea 2.2 nombres: campana «Notificaciones» y «Programa» → «Coordinación» archivo por archivo, después de T4a: pendiente.
 - [ ] T5 (S2-S4) Etapas 3, 5, 6, 4 y 7 según dependencias y aprobación por etapa, commits: pendiente.
 
 ## Log
@@ -39,3 +40,5 @@ Después seguí el plan etapa por etapa, en el orden que indica: 0 → 1 → 2, 
 
 L8: El propietario aprobó la etapa 1 («si arranca»), tras cerrar los E2E sin sesión (4ec1a08) y los demo (7cd6be5). Las tareas 1.1 y 1.2 van de a una (regla 5: tareas pesadas no en paralelo).
 L9: Etapa 1 en código: 1.1 aec7392 (paleta), 1.2 21004f9 (accesos y errores). Revisión nativa de 1.2 (riesgo, confiabilidad): APROBADA, lineage review-a3bc8dc79f4d262d, tres avisos informativos: (a) cuenta no aprobada (hoy solo «sin configurar») ahora muestra «No se pudo cargar»; (b) `meeting_list` expone `org_id` (verificado en la base local); (c) lectura estricta de RPC: `team_note_editor_teams` es set-returning (vacío = `[]`, no null). Los 4 fallos de assignment-card ocurren después de las 21:00 locales: la prueba usa `current_date` UTC y la función la fecha local de la iglesia; no vienen de esta rama. Quedan: cableado de «Ahora»/«Sigue» en globals.css, PENDIENTES, cierre.
+L10: El propietario cerró la etapa 1 en código (aec7392, 21004f9; el cableado de «Ahora»/«Sigue» en globals.css queda para su revisión visual) y aprobó la etapa 2 («si»). 2.1 y 2.2 van de a una.
+L11: 2.1 hecha. Derivaciones que el propietario debe confirmar: íconos reutilizados (ClipboardList, LayoutList, StickyNote); Integrante de Coordinación con barra de Integrante y Crono en «Más»; cuenta aprobada sin rol conserva Crono; «En vivo» conserva su audiencia y reemplaza solo la tercera entrada; recursos sin cambios hasta 7.1.

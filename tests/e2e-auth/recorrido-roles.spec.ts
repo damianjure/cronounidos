@@ -5,8 +5,8 @@ import { randomUUID } from "node:crypto";
 import { localPostgresEnvironment } from "../../scripts/lib/local-postgres.mjs";
 
 // Smoke tour per role (recorrido del 18/11/2026): the person signs in, the menu
-// shows exactly what their role should (docs/informes/wireframe-menu.html and
-// src/lib/nav.ts), and every entry opens a real screen: no 404, no empty page,
+// shows exactly what their role should (docs/flujos/app-reordenada-2026-11-25.md
+// and src/lib/nav.ts), and every entry opens a real screen: no 404, no empty page,
 // no technical wording and, on the phone, no sideways scroll.
 
 const adminEmail = "e2e-admin@cronounidos.invalid";
@@ -17,6 +17,7 @@ type RoleCase = {
   key: string;
   team: "music" | "program" | null;
   level: Level | null;
+  workHref: string;
   /** Menu entries (by destination) the role must see, bottom bar plus «Más». */
   menu: string[];
 };
@@ -26,6 +27,7 @@ const roles: RoleCase[] = [
     key: "integrante",
     team: "music",
     level: "collaborator",
+    workHref: "/mi-area",
     menu: [
       "/inicio",
       "/respuestas",
@@ -42,12 +44,14 @@ const roles: RoleCase[] = [
     key: "responsable",
     team: "music",
     level: "responsible",
+    workHref: "/mi-area/equipo",
     menu: [
       "/inicio",
       "/respuestas",
       "/cronograma",
       "/mi-area",
-      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
+      "/mi-area/equipo",
+      "/calendario",
       "/repertorio",
       "/notas",
       "/canciones",
@@ -60,12 +64,13 @@ const roles: RoleCase[] = [
     key: "programa",
     team: "program",
     level: "responsible",
+    workHref: "/cronograma",
     menu: [
       "/inicio",
       "/respuestas",
       "/cronograma",
       "/mi-area",
-      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
+      "/calendario",
       "/repertorio",
       "/notas",
       "/canciones",
@@ -79,11 +84,12 @@ const roles: RoleCase[] = [
     key: "admin",
     team: null,
     level: null,
+    workHref: "/cronograma",
     menu: [
       "/inicio",
       "/respuestas",
       "/cronograma",
-      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
+      "/calendario",
       "/repertorio",
       "/notas",
       "/canciones",
@@ -219,6 +225,16 @@ for (const role of roles) {
     const { email } = await createAccount(role);
     await login(page, email, process.env.E2E_TEST_PASSWORD!);
 
+    if (testInfo.project.name.startsWith("mobile")) {
+      const links = page
+        .getByRole("navigation", { name: "Navegación móvil" })
+        .getByRole("link");
+      const expected = ["/inicio", "/respuestas", role.workHref, "/mas"];
+      await expect(links).toHaveCount(expected.length);
+      for (const [index, href] of expected.entries()) {
+        await expect(links.nth(index)).toHaveAttribute("href", href);
+      }
+    }
     const menu = await visibleMenu(page);
     expect(menu).toEqual([...role.menu].sort());
 

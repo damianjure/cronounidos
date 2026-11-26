@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Crono reordenada, etapa 2.1 · Menú por rol (rama `codex/reordenar-app`)
+Tabla única para la barra y «Más»; «Calendario» para todos, sin «Próxima» y sin cambios de permisos. Vitest: RED con 16 fallos esperados; GREEN con 68 pruebas focalizadas. Suite completa: 4425 pasan, 8 omitidas y solo los 4 fallos conocidos de `assignment-card` por el límite UTC. Tipos, ESLint y Prettier en verde. No se ejecutaron el E2E autenticado ni el build, y no se vio en pantalla real. La etapa 2 sigue abierta (falta 2.2).
+
 ### Crono reordenada, etapa 1 (base visual y accesos) — cerrada en código 25/11/2026 (rama `codex/reordenar-app`, sin push)
 **1.1** paleta «Tinta y celeste» (aec7392) y **1.2** estados «No tenés acceso» / «No se pudo cargar» en Personas, En vivo y Cierre (21004f9, revisión nativa aprobada). Verificado el 25/11/2026 por pasos: lint, tipos, formato y build en verde; pruebas 4435 pasan y **4 fallan** (`tests/integration/assignment-card.test.ts`, recordatorios «Aún no lo sé»): fallan igual sin estos cambios, solo después de las 21:00 locales, por `current_date` UTC contra la fecha local de la iglesia. No se corrió `test:rls` (la etapa no toca datos ni permisos) ni los E2E de las tareas 1.1 y 1.2. **No verificado:** nada se vio en pantalla real; el código HTTP de `notFound()` bajo streaming; el reintento en navegador. **Queda para la revisión visual del propietario:** el cableado de «Ahora» y «Sigue» en `globals.css` (hasta entonces «Ahora» no se ve violeta) y la paleta en claro y oscuro. Detalle en [PENDIENTES.md](PENDIENTES.md).
 
