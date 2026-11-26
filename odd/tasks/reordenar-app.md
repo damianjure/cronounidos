@@ -46,3 +46,4 @@ L12: Etapa 2 cerrada en código (e577d14 menú, 0c2969d nombres). Quedan fuera p
 L13: Etapas 3, 5 y 6 «en paralelo»: el runtime rechaza escritores simultáneos en este repo (rutas bajo `(interno)`); van de a una. 5.1 hecha. En cola: 5.2, 6.2, 3.1 (opción A aprobada: meeting-nav.ts, su test y meeting-moments.test.ts). Las tareas 🔒 no se lanzan sin OK del propietario.
 L14: 5.2 hecha (Mi servicio, `/mi-servicio`). Historial = asignaciones confirmadas pasadas (derivado). En cola: 6.2 y 3.1.
 L15: 6.2 hecha en la ficha y el alta (tabla de facultades por rol en area-roles.ts). Quedan: invitaciones, «Colabora», cotejo con la RLS. En cola: 3.1 (opción A aprobada).
+L16: 3.1 construida (Personas en una pantalla), sin borrar las rutas viejas. Check por pasos: lint, tipos, formato y build OK; 4508 pruebas pasan, 4 ajenas fallan. Falta revisión nativa. 3.5, 3.6, 3.4, 4, 5.3, 6.1, 6.3 y 7 siguen pendientes; las 🔒 necesitan OK del propietario.
