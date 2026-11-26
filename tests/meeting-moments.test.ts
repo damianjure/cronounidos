@@ -265,33 +265,15 @@ it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cu
   expect(html).not.toContain(base.title);
 });
 
-it("Cierre: Resumen para quien planifica, Participación al terminar; sin permiso, acceso denegado", async () => {
-  m.nav.mockResolvedValue(loaded(planner));
-  let html = renderToStaticMarkup(
-    await Cierre({ params: Promise.resolve({ id }) }),
-  );
-  expect(html).toContain(`href="/cronograma/${id}/resumen"`);
-  expect(html).not.toContain("/participacion");
-  m.nav.mockResolvedValue(
-    loaded({ ...planner, canEdit: false, status: "finished" }),
-  );
-  html = renderToStaticMarkup(
-    await Cierre({ params: Promise.resolve({ id }) }),
-  );
-  expect(html).toContain(`href="/cronograma/${id}/participacion"`);
-  m.nav.mockResolvedValue(loaded({ ...base, status: "finished" }));
-  html = renderToStaticMarkup(
-    await Cierre({ params: Promise.resolve({ id }) }),
-  );
-  expect(html).not.toContain("/resumen");
-  expect(html).toContain("/participacion");
+it("Cierre conserva el acceso denegado dentro de la iglesia sin cargar secciones", async () => {
   m.nav.mockResolvedValue(loaded(base));
-  html = renderToStaticMarkup(
+  const html = renderToStaticMarkup(
     await Cierre({ params: Promise.resolve({ id }) }),
   );
   expect(html).toContain("No tenés acceso a esto");
   expect(html).toContain('href="/inicio"');
   expect(html).not.toContain(base.title);
+  expect(m.groups).not.toHaveBeenCalled();
 });
 
 const meetingPages = [
