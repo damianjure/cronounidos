@@ -391,7 +391,10 @@ Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14
 
 - [ ] **Descripción del rol al elegirlo** (decidido el 25/11/2026, ver DECISIONS): frase corta y «Ver todo lo que puede», derivada de los permisos.
 
-- [ ] **QR para sumar en persona** (decidido el 25/11/2026, ver DECISIONS): vale mientras la pantalla está abierta, un uso, roles solo por debajo del propio; `rls-reviewer`.
+- [ ] **QR para sumar en persona** (decidido el 25/11/2026, ver DECISIONS): vale mientras la pantalla está abierta, un uso, roles solo por debajo del propio; `rls-reviewer`. *Servidor y componente hechos el 27/11/2026 (etapa 6.3, rama `codex/reordenar-app`; ver STATUS): migración `20261216180000_qr_invitation` **preparada, sin aplicar** (`level`/`purpose` en `member_invite_links`, `create_qr_link` con tope de 10 minutos, `close_qr_link`, `qr_invite_options`, canje con el nivel del código), `src/lib/qr-code.ts` (codificador propio), `src/lib/qr-invitation.ts` y `src/components/invitaciones/qr-invitation.tsx`; 65 pruebas nuevas y 229 de regresión en verde (segunda ronda del padre incluida). Quedan abiertos:*
+  - [x] Montado «Mostrar QR» en `src/components/team-invitations.tsx` (bloque `canLink`, junto al «Enlace para Integrantes») y `/unirse` dice el rol del código (`joinRoleLabel` con `level`/`areaKey` de `peek_member_link`); commits 15fb1c3 + 93e9c3f + acab5d0, verificado por el padre el 27/11 (check exit 0, suite 4823, test:rls 1723; el padre restituyó el catch `offer_pending` de F1-18 que la reescritura de `redeem_member_link` había perdido).
+  - [ ] Revisión con `rls-reviewer` de `20261216180000_qr_invitation` (permisos nuevos: Administración entrega Responsable y Coordinador de reunión por QR) y `npm run test:rls` completo; sin aplicar a ninguna base.
+  - [ ] Probar en pantalla y con un teléfono real: abrir el QR, escanearlo, crear la cuenta, aceptar la oferta en Inicio y ver el rol puesto; después, que el mismo código no sirva de nuevo ni al cerrar la pantalla. Falta a mano y E2E.
 
 - [ ] **«Mi servicio»** (decidido el 25/11/2026, ver DECISIONS): una pantalla con fechas, disponibilidad y funciones; la disponibilidad personal se mueve adentro.
 
