@@ -131,11 +131,17 @@ Al terminar el recorrido, responder por escrito:
 
 ## Hallazgos
 
-_(completar durante el recorrido)_
+_(vos contás lo que ves; yo lo registro acá, con sus palabras)_
 
 ```
 H# | Rol/pantalla | Qué pasó | Gravedad | Idea de simplificación
 ```
+
+### Registro de hallazgos
+
+_Copiloto (27/11/2026): registro yo, digita el propietario. No se toca código durante la revisión._
+_Origen de la guía y la división de roles: el propietario (L1)._
+
 
 ---
 
