@@ -28,15 +28,21 @@ S11. **Nada se ensancha.** Los acordes siguen privados de Música (`song_private
 
 ## Tasks
 
-- [ ] T1 (S2, S9) Migraciones previas: valor de enum `alabanza_habilitada` en su archivo; `block_types.kind` con CHECK e índice único parcial por iglesia en su archivo. Commit propio.
-- [ ] T2 (S3) Varias voces por canción en la base, sin romper la lectura de una sola: tabla o columnas nuevas aditivas, con las pruebas de RLS de siempre. Commit propio.
-- [ ] T3 (S8, S7) `create_worship_draft_program`: función estrecha, idempotente, con bloqueo, rechazos y forma fija. Pruebas de RLS (cerrada a quien no es de Música, dos creaciones simultáneas, rechazo de día publicado/en vivo/ensayo). Commit propio.
-- [ ] T4 (S9, S10) `get_worship_view` (lectura acotada) y la tarjeta cerrada del programa con su listado, más «Sigue» leyendo de ahí en reuniones nuevas. Commit propio.
-- [ ] T5 (S4) Flujo de carga en Música: equipo del día y quién lidera, orden, voces, nota automática no bloqueante de letras y enlaces faltantes. Commit propio.
-- [ ] T6 (S6) Aviso «alabanza habilitada» al compartir, con los destinatarios decididos y Multimedia sin el aviso general. Commit propio.
-- [ ] T7 (S7) Oferta de retomar el borrador en la pantalla de nueva reunión, sin duplicar. Commit propio.
-- [ ] T8 (todas) Docs: `DESIGN.md` con la tarjeta y el flujo, `STATUS.md`, `PENDIENTES.md`, este tracker. Commit propio.
+- [x] T1 (S2, S9) Migraciones previas: valor de enum `alabanza_habilitada` en su archivo; `block_types.kind` con CHECK e índice único parcial por iglesia en su archivo. Commit propio.
+- [x] T2 (S3) Varias voces por canción en la base, sin romper la lectura de una sola: tabla o columnas nuevas aditivas, con las pruebas de RLS de siempre. Commit propio.
+- [x] T3 (S8, S7) `create_worship_draft_program`: función estrecha, idempotente, con bloqueo, rechazos y forma fija. Pruebas de RLS (cerrada a quien no es de Música, dos creaciones simultáneas, rechazo de día publicado/en vivo/ensayo). Commit propio.
+- [x] T4 (S9, S10) `get_worship_view` (lectura acotada) y la tarjeta cerrada del programa con su listado, más «Sigue» leyendo de ahí en reuniones nuevas. Commit propio.
+- [x] T5 (S4) Flujo de carga en Música: equipo del día y quién lidera, orden, voces, nota automática no bloqueante de letras y enlaces faltantes. Commit propio.
+- [x] T6 (S6) Aviso «alabanza habilitada» al compartir, con los destinatarios decididos y Multimedia sin el aviso general. Commit propio.
+- [x] T7 (S7) Oferta de retomar el borrador en la pantalla de nueva reunión, sin duplicar. Commit propio.
+- [x] T8 (todas) Docs: `DESIGN.md` con la tarjeta y el flujo, `STATUS.md`, `PENDIENTES.md`, este tracker. Commit propio.
 
 ## Log
 
 L1: «Que armes ahora lo de alabanza, pero bueno, que use se da opus como orquestador y por esta vez y después sigas con el profile que está hoy por hoy de NaN». Rama `codex/alabanza` creada desde `codex/reordenar-app` (que queda intacta con las 78 commits del reordenamiento). El orquestador cambió a `nan/deepseek-v4-flash` por cuota del bridge durante el arranque.
+
+L2: Todo T1–T7 implementado y verificado en el padre el 27/11/2026. Commits: `b708f0e` (aviso y tipo de bloque), `feb2c45` (una a tres voces), `5ce3578` (borrador de Música), `c14fd6e` (lectura acotada, tarjeta y «Sigue»), `324fd48` (aviso `alabanza_habilitada`), `2c1ab7a` (ofrecer retomar el borrador), `81c8e69` (carga en Música), `565bd61` (el líder que marca Música es el de la tarjeta), `49f01cb` (lint, audiencia de ensayos y «Admin»).
+L3: Verificación del padre: `npm run check` (build aislado `.next-check-alab`) con 5079 pruebas en verde y **un solo fallo ajeno** (`assignment-notice-extras` F2-14, hora-dependiente, ya confirmado fallando en `origin/main` limpio); `npm run test:rls` 161 archivos y 1821 pruebas con el mismo fallo ajeno; `tsc --noEmit` limpio.
+L4: Dos defectos reales encontrados y corregidos al verificar, que las pruebas del worker no atrapaban: (a) `setState` síncrono dentro de un efecto en `use-worship-songs.ts` (error de lint, ahora el resultado se guarda con la clave del bloque y no se resetea en el efecto); (b) la guarda de la casa `team-rehearsals-visibility` exigía la política restrictiva de audiencia de ensayos en `meeting_song_leads`, que faltaba, y el vocabulario visible decía «Administración» donde va «Admin».
+L5: Hueco cerrado por el padre: el líder que Música marca se guarda en `meeting_worship_team`, pero `get_worship_view` leía el responsable de la actividad del programa; la tarjeta mostraba otro nombre. Ahora pri­mero el líder marcado (visible para la audiencia de la reunión, igual que antes el responsable de la actividad) y, si no hay marca, el de la actividad. Las voces siguen viajando como id.
+L6: Decisiones técnicas tomadas al construir: equipo del día y líder en tabla propia (`meeting_worship_team`) y no en `assignments`/`block_participants`, porque esas exigen el permiso del editor completo y reconciliarlas daría a un Integrante de Música poder de más; la aclaración de salida vive en `meeting_worship_note`; las voces en `meeting_song_leads` (aditiva, `block_songs.lead_person_id` intacta); «Letras» se resuelve por nombre normalizado en `public.roles` (no hay clave estable).

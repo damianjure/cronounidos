@@ -6,6 +6,20 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Alabanza: la arma Música y el programa solo la muestra — 27/11/2026 (rama `codex/alabanza`, sin push)
+Pedido del propietario del 27/11/2026, con sus decisiones en ronda de preguntas y una revisión de permisos independiente previa (ver `PENDIENTES.md`). Tracker: `odd/tasks/alabanza.md`. Wireframe elegido: `design/wireframes/alabanza/01-lista-en-la-tarjeta.html` (variante A).
+
+- **Fuente única (S1):** las canciones de la Alabanza se cargan en el repertorio de Música. El programa solo lleva la actividad. Las reuniones viejas conservan lo que tienen en `block_songs` y se siguen leyendo igual.
+- **Tipo propio (S2):** la actividad se reconoce por `block_types.kind = 'worship'` (único por iglesia), nunca por el título ni por `meeting_blocks.kind` —el editor lo reescribe en cada guardado y la haría desaparecer—. Título visible editable, por defecto «Alabanza».
+- **Voces (S3):** de una a tres por canción en `meeting_song_leads`, aditivo; `block_songs.lead_person_id` sigue intacta. Las voces viajan como id y el nombre se resuelve con la política de personas de siempre.
+- **Carga en Música (S4):** equipo del día y quién lidera (`meeting_worship_team`, opcional, con aviso de dejarlo para después), canciones en orden (el de siempre), voces por canción, y un panel «Antes de salir» **siempre visible** con la falta de letra resaltada y el editor de letras ahí mismo, la falta de enlace YouTube/Spotify como línea secundaria y una aclaración libre (`meeting_worship_note`). Nunca bloquea.
+- **El OK (S5):** sigue siendo el «Compartir» que ya existe (`repertoire_shared`). Antes del OK el programa no muestra la lista.
+- **Aviso (S6):** al compartir sale `alabanza_habilitada` a los Responsables de Multimedia siempre, más la persona asignada ese día a la función «Letras». Multimedia recibe **solo** ese aviso, no el general de «repertorio compartido». Idempotente.
+- **Borrador cuando no hay programa (S7):** `create_worship_draft_program` (estrecha: solo Música, un bloque Alabanza, sin canciones ni asignaciones, rechaza días publicados/en vivo y ensayos, con bloqueo por iglesia y fecha) crea el borrador, y «Nueva reunión» **ofrece retomarlo** para que no queden dos. Coordinación lo retoma con el editor que ya tiene.
+- **Lectura acotada (S9, S10):** `get_worship_view` devuelve posición, título, si tiene letra (sin el texto), enlaces y voces como id **nunca letra, artista, acordes ni nombres resueltos**, salvo el responsable del día. La tarjeta cerrada muestra el listado siempre visible con marcas solo cuando falta algo; «Sigue» la usa en las reuniones nuevas.
+- **Verificado el 27/11:** `npm run check` (build aislado) **5079 pruebas en verde** con un solo fallo ajeno (`assignment-notice-extras` F2-14, hora-dependiente, confirmado en `origin/main` limpio); `npm run test:rls` 161 archivos, 1821 pruebas, mismo fallo ajeno; `tsc --noEmit` limpio. **No verificado:** las migraciones contra el Supabase real, la revisión nativa, y ninguna de estas pantallas se vio en un navegador.
+- **Migraciones nuevas, todas locales y sin aplicar:** `20261216200000_notice_kind_alabanza`, `20261216210000_block_type_worship`, `20261216220000_song_lead_voices`, `20261216230000_worship_draft_program`, `20261216240000_worship_view`, `20261216250000_worship_shared_notice`, `20261216260000_worship_day_team`.
+
 ### Crono reordenada, etapa 7.4 🔒 (ficha de canción, tramo 2: acordes con transponer) — 27/11/2026 (rama `codex/reordenar-app`, sin push)
 Decisión aplicada, tramo 2 de «Canciones: ficha por canción en 3 tramos» (25/11/2026): «los acordes se guardan una vez en la canción, con acordes entre corchetes dentro de la letra y separados por secciones (Intro, Verso, Coro). Cada reunión elige solo el tono. Migración aditiva, `rls-reviewer` (hoy los acordes son solo de Música) y tests del transpositor.» Se respetó el «No se hace»: ni catálogo público («Explorar»), ni playlists, ni acordes por números o grados, y el **tramo 3** (pegar letra con acordes) sigue fuera.
 

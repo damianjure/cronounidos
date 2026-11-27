@@ -932,7 +932,9 @@ Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 7.1, 7.2 y 7.3, y la deci
 
 ---
 
-## Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026)
+## Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
+
+> Construido en la rama `codex/alabanza` (9 commits, ver `odd/tasks/alabanza.md` y `STATUS.md`). Las migraciones son locales y **no están aplicadas** a ninguna base. Lo que sigue abajo es el registro de la decisión y lo que quedó abierto.
 
 Origen: pedido del propietario del 27/11/2026, mirando la app en local. **Sin decidir ni construir**: queda anotado para diseñarlo antes de tocar código. Toca el editor del programa, el repertorio de Música y lo que ven Multimedia y En vivo.
 
@@ -994,3 +996,16 @@ Además encontró:
 - **Diez pruebas de permisos** tienen que existir antes de publicarlo: la función cerrada a quien no es de Música (incluida Coordinación y anónimo), dos creaciones simultáneas, rechazo de días con programa publicado o en vivo, forma exacta del borrador, anónimo sin acceso, adopción por Coordinación, lectura vieja y nueva conviviendo, la lectura nueva sin letra ni acordes ni nombres, destinatarios del aviso, y que sigan pasando las pruebas de repertorio compartido, acordes, propagación de letras y editor.
 
 **Relación con otros pendientes.** Resolvería «**Agregar a una reunión**» de la ficha de canción (sigue sin construirse porque `addSong` necesita reunión y bloque) y se cruza con «la pestaña Música solo aparece si la reunión ya tiene canciones» (etapa 7.2). Los acordes siguen privados de Música: este pedido no los amplía.
+
+### Lo que queda abierto después de construirlo (27/11/2026)
+
+- [ ] **Ver en pantalla real** (celular 127.0.0.1:3000 y escritorio, claro y oscuro): la pantalla de carga de Música con el equipo del día, las voces y el panel «Antes de salir»; la tarjeta cerrada del programa con el listado; «Sigue» en En vivo con las voces; el aviso a Multimedia; la oferta de retomar el borrador. **Nada de esto se vio en un navegador.**
+- [ ] **E2E** de la carga desde Música y de la oferta del borrador.
+- [ ] **Aplicar las 7 migraciones nuevas** al Supabase real junto con las 15 anteriores, con el SÍ puntual, el respaldo y la corrección de versión registrada. Sin ellas, la pantalla de carga de Música y la tarjeta fallan.
+- [ ] **Revisión nativa** de las migraciones nuevas (tocan permisos: `create_worship_draft_program`, `get_worship_view`, `meeting_song_leads`, `meeting_worship_team`) y de la cadena de avisos.
+- [ ] **Título del borrador:** hoy es el nombre del tipo de reunión cuando se conoce («Reunión dominical») y «Reunión de <día>» si no («Reunión de domingo»). El propietario puede querer el día siempre.
+- [ ] **Hora del borrador:** se crea a las 10:00 de Buenos Aires; Coordinación la ajusta al retomarlo. Confirmar si conviene otra.
+- [ ] **«Letras» sin clave estable:** se resuelve por nombre normalizado en `public.roles`. Un renombre dejaría el aviso mudo; el camino barato es una columna de clave en `roles`.
+- [ ] **Todo Multimedia o solo sus Responsables:** hoy el aviso nuevo va a los Responsables y a «Letras»; un Integrante de Multimedia que no está en «Letras» sigue recibiendo el general de «repertorio compartido». Si el propietario quiere que todo Multimedia deje el general, es una línea.
+- [ ] **Guardar una letra desde el panel de salida** redirige a `/canciones?ok=letra`, la pantalla vieja que ya es redirección a Recursos: conviene que vuelva al repertorio.
+- [ ] **El líder marcado por Música** ya es el que muestra la tarjeta; falta decidirlo también como responsable de la actividad del programa para el resto de la app (hoy son dos datos distintos).

@@ -497,3 +497,14 @@ La ficha de cada canción (Recursos · Canciones) lleva arriba los chips **Tono 
 **Privacidad:** los acordes siguen siendo de Música (Responsable, Colabora) y Administración; quien no escribe música ve «Los acordes son de Música.» y ningún formulario, y su portada no muestra el chip de tono. Multimedia, Sonido Stream y la copia compartida del repertorio siguen sin acordes ni tono escrito.
 
 **Sin clases ni tokens nuevos:** se reutilizan `.enlaces-tabs`, `.song-flags`, `.pill`, `.notice` y el `pre` del repertorio; ningún color literal. Derivado a confirmar por el propietario: el formato de secciones con `#`, la regla del acorde sin corchetes y el aviso en vez del transporte cuando falta un tono.
+
+## Alabanza: la tarjeta en el programa y la carga en Música — 27/11/2026 (rama `codex/alabanza`)
+
+Radio de acción: la actividad de alabanza dentro del programa y la pantalla de carga del equipo de Música. Wireframe de referencia: `design/wireframes/alabanza/01-lista-en-la-tarjeta.html` (el propietario eligió la variante A).
+
+- **Tarjeta de la actividad (cerrada):** título («Alabanza y adoración», editable), «Responsable: …» con el nombre que Música marcó para ese día, y **el listado de canciones siempre visible**. Cada línea es el título y lleva una marca **solo si falta algo**: chip destacado «Sin letra» y marca suave «sin voz». Las canciones completas quedan limpias. El pie conserva «N canciones · M sin voz principal» y abre el detalle.
+- **Detalle (al tocarla):** responsable del día, equipo, y por canción: título, voces con su nombre corto, si tiene letra y los enlaces de YouTube y Spotify. Es donde se administran las voces: hasta tres por canción, con «+ voz» y el tope visible.
+- **Pantalla de carga en Música**, en este orden: 1) «Equipo del día» (quiénes van a estar y quién lidera; opcional, con un aviso que deja hacerlo después, y sin campos obligatorios); 2) las canciones en el orden de siempre; 3) las voces de cada canción; 4) un panel «Antes de salir» **siempre visible** con la falta de letra destacada y el editor de letras ahí mismo, la falta de enlace como línea secundaria y opcional, y una aclaración libre. La salida es un enlace normal: nunca bloquea.
+- **En vivo:** la tarjeta «Sigue» muestra la canción y su voz de la misma forma que hoy: nombre corto («Carla D.»), «Voz asignada» cuando hay alguien que quien mira no puede nombrar, y «Sin voz» cuando no hay ninguna.
+- **Cómo NO se hace:** no se reconoce la actividad por el título; no se usa `meeting_blocks.kind` (el editor lo reescribe en cada guardado); no se muestra la letra ni los acordes en la tarjeta ni en «Sigue»; no se carga la alabanza desde el programa.
+
