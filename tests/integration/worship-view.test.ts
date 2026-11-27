@@ -266,6 +266,21 @@ describe("reuniones nuevas y viejas", () => {
     expect(r.shared).toEqual({ shared: false, version: null, sharedAt: null });
   });
 
+  it("el líder que Música marca en el equipo del día es el responsable de la tarjeta (S4, S10)", async () => {
+    // S10: el nombre que se ve cerrado junto al título lo marca Música al elegir
+    // el equipo del día, no el responsable de la actividad del programa.
+    const marked = id(331);
+    await w.db.exec(
+      `insert into public.meeting_worship_team(org_id,meeting_id,person_id,position,leads)
+       values('${org}','${emptyMeeting}','${marked}',0,true)`,
+    );
+    const r = await view(U.musicResp, emptyMeeting);
+    expect(r.leaderName).toBe("Tomás Benítez");
+    await w.db.exec(
+      `delete from public.meeting_worship_team where meeting_id='${emptyMeeting}'`,
+    );
+  });
+
   it("antes del OK la lista es un borrador y el programa no la ve (S5)", async () => {
     const r = await view(U.musicResp, draftMeeting);
     expect(r.songs).toEqual([]);

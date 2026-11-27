@@ -85,7 +85,22 @@ begin
   end if;
 
   -- El responsable del día: el nombre sí va resuelto (fue pedido).
-  if block.id is not null then
+  -- Primero el líder que Música marca al elegir el equipo del día (S4/S10): es
+  -- el que el propietario pidió ver en la tarjeta, y desde la pantalla de carga
+  -- vive en meeting_worship_team.
+  -- Quién lo ve: la audiencia de la reunión que ya pasó la puerta de arriba
+  -- (miembro + rehearsal_ok), el mismo alcance que tenía el responsable de la
+  -- actividad en la primera versión de esta función. Las voces de cada canción
+  -- NO van con nombre: esas viajan como id y el nombre lo resuelve el cliente
+  -- con la política de personas de siempre (S3).
+  select nullif(pg_catalog.concat_ws(' ', p.first_name, p.last_name), '') into leader_name
+  from public.meeting_worship_team w
+  join public.people p on p.org_id = w.org_id and p.id = w.person_id
+  where w.org_id = m.org_id and w.meeting_id = m.id and w.leads
+  limit 1;
+
+  -- Sin marca de Música, el responsable de la actividad como hasta ahora.
+  if leader_name is null and block.id is not null then
     select nullif(pg_catalog.concat_ws(' ', p.first_name, p.last_name), '') into leader_name
     from public.assignments a
     join public.people p on p.org_id = m.org_id and p.id = a.person_id
