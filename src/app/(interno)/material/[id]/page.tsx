@@ -13,6 +13,7 @@ import {
 } from "@/lib/music/repertoire";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { addLink, addNote, markLyricsReviewed, markPrepared } from "./actions";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 
 const okText: Record<string, string> = {
   preparado: "Bloque marcado como preparado.",
@@ -65,6 +66,7 @@ export default async function Material({
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
+      <MeetingNav id={id} moment="preparar" sub="material" />
       <div className="page-heading">
         <div>
           <h1>Material de Multimedia</h1>
@@ -73,7 +75,7 @@ export default async function Material({
             preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
           </p>
         </div>
-        <Link href="/repertorio">Volver</Link>
+        <Link href="/recursos?tab=materiales">← Materiales</Link>
       </div>
       {query.ok && okText[query.ok] && (
         <p className="notice" role="status">

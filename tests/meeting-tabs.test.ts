@@ -10,6 +10,7 @@ import {
   PREPARAR_ICONS,
 } from "@/components/meeting/meeting-nav";
 import { navIcons } from "@/components/nav-icons";
+import { Library, ListMusic } from "lucide-react";
 import type { MeetingNav } from "@/lib/meeting-nav";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -54,11 +55,12 @@ it("cada pestaña de Preparar lleva un ícono decorativo y conserva su nombre", 
   expect(tabs[1].inner).toContain("lucide-users");
 });
 
-it("los íconos son los que la app ya usa para esos destinos; Música y Material quedan listos para 7.2", () => {
+it("los íconos son los que la app ya usa para esos destinos; Música y Material tienen el suyo", () => {
   expect(PREPARAR_ICONS.programa).toBe(navIcons.cronograma);
   expect(PREPARAR_ICONS.personas).toBe(navIcons.personas);
-  expect(PREPARAR_ICONS.musica).toBe(navIcons.repertorio);
-  expect(PREPARAR_ICONS.material).toBe(navIcons.contenidos);
+  // 7.2: Música y Material se dibujan con los íconos de lista de música y de biblioteca.
+  expect(PREPARAR_ICONS.musica).toBe(ListMusic);
+  expect(PREPARAR_ICONS.material).toBe(Library);
 });
 
 it("la pestaña actual sigue marcada y cada una conserva su destino", () => {

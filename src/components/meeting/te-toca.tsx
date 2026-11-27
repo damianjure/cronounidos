@@ -14,6 +14,7 @@ import {
   type ParticipationMeeting,
 } from "@/lib/home-participation";
 import { loadConfirmationScope } from "@/lib/meeting-nav";
+import { contenidoLinks, type ContenidoTab } from "@/lib/meeting-nav";
 import { argentinaDate } from "@/lib/schedule-list";
 import { z } from "zod";
 
@@ -72,7 +73,14 @@ export async function loadTeToca(id: string): Promise<TeToca> {
 }
 
 /** «Te toca» at the top of the meeting: the same card as «Ahora» in Inicio. */
-export function TeTocaCard({ read }: { read: TeToca }) {
+export function TeTocaCard({
+  read,
+  contents = [],
+}: {
+  read: TeToca;
+  /** Música and Material of this meeting, in order (`loadMeetingContents`). */
+  contents?: ContenidoTab[];
+}) {
   if (read.kind === "none") return null;
   if (read.kind === "failed")
     return (
@@ -86,6 +94,7 @@ export function TeTocaCard({ read }: { read: TeToca }) {
       inline={read.inline}
       showCalendar={false}
       volver="respuestas"
+      links={contenidoLinks(read.assignment.id, contents)}
     />
   );
 }

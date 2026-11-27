@@ -235,3 +235,127 @@ it("PRESERVE · Inicio: la tarjeta de «Ahora» sigue volviendo a Inicio por def
   expect(html).toContain('name="volver" value="inicio"');
   expect(html).toContain("Te toca Guitarra · Música");
 });
+
+// DECISIONS 25/11/2026: «Desde «Te toca» y la tarjeta de Inicio se llega en un
+// toque («Ver la música», «Ver el material»).»
+const MUSIC_TEAM = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const MEDIA_TEAM = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const withTeams = (
+  teams: { team_id: string; area_key: string; primary: boolean }[],
+) =>
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: org,
+    user: { id: "user" },
+    client: {
+      from: (table: string) => {
+        if (table !== "area_roles") {
+          const chain: Record<string, unknown> = {
+            maybeSingle: () =>
+              table === "profiles" ? m.person() : Promise.resolve(ok(meeting)),
+          };
+          chain.select = () => chain;
+          chain.eq = () => chain;
+          return chain;
+        }
+        return {
+          select: () => ({
+            eq: () => ({
+              eq: () =>
+                Promise.resolve(
+                  ok(
+                    teams.map((t) => ({
+                      team_id: t.team_id,
+                      teams: { area_key: t.area_key },
+                    })),
+                  ),
+                ),
+            }),
+          }),
+        };
+      },
+      rpc: m.rpc,
+    },
+  });
+const functions = (rows: { team_id: string; is_primary: boolean }[]) => {
+  answers.my_team_functions = ok(rows);
+};
+
+it("«Te toca» lleva a la música en un toque cuando el equipo de Música tiene canciones", async () => {
+  functions([{ team_id: MUSIC_TEAM, is_primary: true }]);
+  answers.repertoire_song_counts = ok([{ meeting_id: id, songs: 2 }]);
+  withTeams([{ team_id: MUSIC_TEAM, area_key: "music", primary: true }]);
+  const html = await draw();
+  expect(html).toContain("Ver la música");
+  expect(html).toContain(`href="/repertorio/${id}"`);
+  // Sin equipo de Multimedia no se ofrece el material, y el repertorio no se lee.
+  expect(html).not.toContain("Ver el material");
+  expect(called("get_material")).toBe(0);
+});
+
+it("«Te toca» ofrece el material cuando el equipo de Multimedia recibió algo", async () => {
+  functions([{ team_id: MEDIA_TEAM, is_primary: true }]);
+  answers.get_material = ok({
+    locked: false,
+    blocks: [
+      {
+        blockKey: "99999999-9999-4999-8999-999999999999",
+        name: "Alabanza",
+        state: "new",
+        contentVersion: "0".repeat(32),
+        preparedAt: null,
+        songs: [{ songId: id, title: "Canción", lyrics: null }],
+        notes: [],
+      },
+    ],
+  });
+  withTeams([{ team_id: MEDIA_TEAM, area_key: "multimedia", primary: true }]);
+  const html = await draw();
+  expect(html).toContain("Ver el material");
+  expect(html).toContain(`href="/material/${id}"`);
+  expect(html).not.toContain("Ver la música");
+  expect(called("repertoire_song_counts")).toBe(0);
+});
+
+it("con los dos equipos, primero la pestaña de la función principal", async () => {
+  functions([
+    { team_id: MUSIC_TEAM, is_primary: false },
+    { team_id: MEDIA_TEAM, is_primary: true },
+  ]);
+  answers.repertoire_song_counts = ok([{ meeting_id: id, songs: 1 }]);
+  answers.get_material = ok({
+    locked: false,
+    blocks: [
+      {
+        blockKey: "99999999-9999-4999-8999-999999999999",
+        name: "Alabanza",
+        state: "new",
+        contentVersion: "0".repeat(32),
+        preparedAt: null,
+        songs: [],
+        notes: [
+          { id: id, title: "Especial", lyrics: "Letra", byProduction: false },
+        ],
+      },
+    ],
+  });
+  withTeams([
+    { team_id: MUSIC_TEAM, area_key: "music", primary: false },
+    { team_id: MEDIA_TEAM, area_key: "multimedia", primary: true },
+  ]);
+  const html = await draw();
+  const material = html.indexOf("Ver el material");
+  const musi = html.indexOf("Ver la música");
+  expect(material).toBeGreaterThan(-1);
+  expect(musi).toBeGreaterThan(-1);
+  expect(material).toBeLessThan(musi);
+  // Y las pestañas de la reunión respetan el mismo orden.
+  const sub = html.match(
+    /<nav[^>]*aria-label="Preparar"[^>]*>(.*?)<\/nav>/,
+  )?.[1];
+  const labels = [...(sub ?? "").matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((x) =>
+    x[1].replace(/<[^>]*>/g, ""),
+  );
+  // Sin permiso de Personas en esta reunión, la fila es Programa + el contenido.
+  expect(labels).toEqual(["Programa", "Material", "Música"]);
+});

@@ -25,6 +25,7 @@ import {
 import { EmptyState } from "@/components/empty-state";
 import { appPath } from "@/lib/app-path";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 
 const okText: Record<string, string> = {
   quitada: "Canción quitada.",
@@ -157,22 +158,26 @@ export default async function RepertoirePage({
 
   if (data.scope === "music")
     return (
-      <MusicScreen
-        id={id}
-        data={data}
-        q={(query.q ?? "").slice(0, 200)}
-        links={linkRows}
-        meetingLine={meetingLine}
-        message={message}
-        retry={retry}
-        a={a}
-      />
+      <>
+        <MeetingNav id={id} moment="preparar" sub="musica" />
+        <MusicScreen
+          id={id}
+          data={data}
+          q={(query.q ?? "").slice(0, 200)}
+          links={linkRows}
+          meetingLine={meetingLine}
+          message={message}
+          retry={retry}
+          a={a}
+        />
+      </>
     );
 
   const items =
     data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
   return (
     <>
+      <MeetingNav id={id} moment="preparar" sub="musica" />
       <div className="page-heading">
         <div>
           <h1>Repertorio</h1>
@@ -193,8 +198,8 @@ export default async function RepertoirePage({
                   : "Música todavía no compartió el repertorio."}
           </p>
         </div>
-        <Link className="button button-outline" href="/repertorio">
-          ← Reuniones
+        <Link className="button button-outline" href="/recursos?tab=materiales">
+          ← Materiales
         </Link>
       </div>
       {message}
@@ -325,8 +330,8 @@ async function MusicScreen({
                 : "Todavía no lo compartiste con los otros equipos."}
           </p>
         </div>
-        <Link className="button button-outline" href="/repertorio">
-          ← Reuniones
+        <Link className="button button-outline" href="/recursos?tab=materiales">
+          ← Materiales
         </Link>
       </div>
       {message}

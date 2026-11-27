@@ -38,11 +38,14 @@ export function AssignmentCard({
   inline,
   showCalendar,
   volver = "inicio",
+  links = [],
 }: {
   assignment: ParticipationMeeting;
   inline: InlineAnswer | null;
   showCalendar: boolean;
   volver?: "inicio" | "respuestas";
+  /** «Ver la música», «Ver el material»: one touch to what the person's team has here. */
+  links?: { key: string; href: string; label: string }[];
 }) {
   const hidden = inline && (
     <>
@@ -100,6 +103,19 @@ export function AssignmentCard({
           </>
         )}
       </div>
+      {links.length > 0 && (
+        <p className="editor-toolbar">
+          {links.map((link) => (
+            <Link
+              key={link.key}
+              className="button button-outline"
+              href={link.href}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </p>
+      )}
       {showCalendar && (
         <p>
           <CalendarDownload />

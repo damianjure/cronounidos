@@ -72,6 +72,7 @@ import {
   responsibleResultMessage,
 } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
+import { contenidoLinks, loadMeetingContents } from "@/lib/meeting-nav";
 import { isProducer } from "@/lib/nav";
 import {
   areaOverviewSchema,
@@ -609,6 +610,11 @@ export default async function Dashboard({
   // The assignment that «Ahora» already shows is not repeated below it.
   const shownAssignment =
     ahora === "participation" ? stepAssignment : undefined;
+  // «Desde la tarjeta de Inicio se llega en un toque» a la música y al material
+  // del equipo de la persona en esa reunión (DECISIONS 25/11/2026).
+  const assignmentContents = shownAssignment
+    ? (await loadMeetingContents(shownAssignment.id)).tabs
+    : [];
   const shownAssignmentHref = shownAssignment
     ? `/respuestas?tab=confirmar&meeting=${shownAssignment.id}`
     : null;
@@ -778,6 +784,7 @@ export default async function Dashboard({
               assignment={shownAssignment}
               inline={inline}
               showCalendar={!assignmentsFailed}
+              links={contenidoLinks(shownAssignment.id, assignmentContents)}
             />
           )}
           {ahora === "team" && staffing && nextMeeting && (
