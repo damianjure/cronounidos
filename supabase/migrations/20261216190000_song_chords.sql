@@ -101,7 +101,7 @@ language plpgsql stable security definer set search_path = '' as $$
 declare m public.meetings; sh public.repertoire_shared; rep public.meeting_repertoire; draft jsonb;
   mm_team uuid; music_team uuid; sound_team uuid; stream_team uuid;
 begin
-  select * into m from public.meetings where id = p_meeting;
+  select * into m from public.meetings where id = p_meeting and private.rehearsal_ok(p_meeting);
   if m.id is null or not private.is_member(m.org_id) then raise exception 'Forbidden'; end if;
   select * into sh from public.repertoire_shared where meeting_id = m.id;
   select * into rep from public.meeting_repertoire where meeting_id = m.id;
@@ -113,14 +113,14 @@ begin
       'blocks', coalesce((select jsonb_agg(jsonb_build_object('blockKey', b.client_key, 'name', b.name) order by b.sort_order)
         from public.meeting_blocks b where b.revision_id = (select r.id from public.meeting_revisions r where r.meeting_id = m.id order by r.revision desc limit 1)), '[]'::jsonb),
       'sharedVersion', sh.version, 'sharedAt', sh.shared_at,
-      'items', coalesce((select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', s.lyrics,
+      'items', coalesce((select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', private.item_lyrics(m.id, i.song_id, s.lyrics),
           'blockKey', i.block_key, 'position', i.position, 'key', i.musical_key, 'chords', case when private.is_music_writer(m.org_id) then p.chords end, 'chordsKey', case when private.is_music_writer(m.org_id) then p.chords_key end, 'notes', case when private.is_music_writer(m.org_id) then p.notes end) order by i.position)
         from public.repertoire_items i join public.songs s on s.org_id = i.org_id and s.id = i.song_id
         left join public.song_private p on p.song_id = i.song_id where i.meeting_id = m.id), '[]'::jsonb));
   end if;
   if private.area_level(m.org_id, sound_team) is not null then
     return jsonb_build_object('scope', 'sound', 'playlist', rep.playlist_url, 'items', coalesce((
-      select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', s.lyrics,
+      select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', private.item_lyrics(m.id, i.song_id, s.lyrics),
         'blockKey', i.block_key, 'position', i.position, 'key', i.musical_key, 'chords', p.chords, 'chordsKey', p.chords_key,
         'spotifyUrl', s.spotify_url, 'youtubeUrl', s.youtube_url) order by i.position)
       from public.repertoire_items i join public.songs s on s.org_id = i.org_id and s.id = i.song_id
@@ -128,7 +128,7 @@ begin
   end if;
   if private.area_level(m.org_id, stream_team) is not null then
     return jsonb_build_object('scope', 'sound_stream', 'playlist', rep.playlist_url, 'items', coalesce((
-      select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', s.lyrics,
+      select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', private.item_lyrics(m.id, i.song_id, s.lyrics),
         'blockKey', i.block_key, 'position', i.position, 'key', i.musical_key,
         'spotifyUrl', s.spotify_url, 'youtubeUrl', s.youtube_url) order by i.position)
       from public.repertoire_items i join public.songs s on s.org_id = i.org_id and s.id = i.song_id

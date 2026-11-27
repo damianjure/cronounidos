@@ -427,3 +427,33 @@ describe("el enlace copiable no cambió", () => {
     });
   });
 });
+
+describe("F1-18 en el canje: una oferta pendiente no escribe nada", () => {
+  it("responde offer_pending sin crear persona, sin tocar membresías y sin consumir el enlace", async () => {
+    // Revisión previa a aplicar (27/11): el chequeo quedaba después de crear la
+    // persona, así que cada intento dejaba una fila huérfana en `people`.
+    const person = id(9023);
+    await newAccount(23);
+    const ref = await createLink(U.musicResp, t.music);
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Nueva','Persona 23');
+       insert into public.invitation_team_offers(org_id,link_id,person_id,user_id,team_id,level,expires_at,created_by)
+       values('${org}','${ref.id}','${person}','${newcomer(23)}','${t.music}','collaborator',now()+interval '30 days','${id(U.musicResp)}');`,
+    );
+    const count = async () =>
+      (
+        await w.db.query<{ p: number; m: number }>(
+          `select (select count(*) from public.people where org_id='${org}')::int p,
+                  (select count(*) from public.memberships where org_id='${org}')::int m`,
+        )
+      ).rows[0];
+    const before = await count();
+    const link = await createLink(U.musicResp, t.music);
+    expect(await redeem(23, link.token)).toEqual({
+      joined: false,
+      reason: "offer_pending",
+    });
+    expect(await count()).toEqual(before);
+    expect((await row(link.id)).redeemed).toBe(false);
+  });
+});

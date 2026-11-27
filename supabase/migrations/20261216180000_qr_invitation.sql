@@ -170,6 +170,15 @@ begin
     return jsonb_build_object('joined', false, 'reason', 'already_member');
   end if;
 
+  -- F1-18 / 20261212090000: con una oferta pendiente del mismo equipo y nivel
+  -- el enlace no se consume y no se escribe nada (ni persona ni membresía): el
+  -- chequeo va antes de resolver o crear la persona, como en el original.
+  if exists(select 1 from public.invitation_team_offers
+            where user_id = auth.uid() and org_id = l.org_id and team_id = l.team_id
+              and level = l.level and status = 'pending' and expires_at > now()) then
+    return jsonb_build_object('joined', false, 'reason', 'offer_pending');
+  end if;
+
   v_person := prof.person_id;
   if v_person is null then
     select array_agg(pc.person_id) into v_matches
@@ -206,14 +215,6 @@ begin
     values (l.org_id, v_first, coalesce(nullif(btrim(prof.last_name), ''), '(sin apellido)'))
     returning id into v_person;
   end if;
-  -- F1-18 / 20261212090000: una oferta pendiente del mismo equipo y nivel no
-  -- bloquea ni consume: dos ofertas iguales para una misma rompen el dedupe.
-  if exists(select 1 from public.invitation_team_offers
-            where user_id = auth.uid() and org_id = l.org_id and team_id = l.team_id
-              and level = l.level and status = 'pending' and expires_at > now()) then
-    return jsonb_build_object('joined', false, 'reason', 'offer_pending');
-  end if;
-
   -- E16: the link links the identity, approves the account (the inviter vouched
   -- for it, nothing it already has changes) and leaves an OFFER for the team;
   -- team access and the roster entry are given when the person accepts it.
