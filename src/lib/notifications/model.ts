@@ -61,6 +61,8 @@ export const noticeKind = z.enum([
   "lyrics_review_pending",
   // Plan 6.1: el Responsable marcó su equipo listo para la reunión.
   "team_ready",
+  // Alabanza (S6): Música dio el OK de la alabanza; lo recibe Multimedia.
+  "alabanza_habilitada",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -105,6 +107,9 @@ const noticePayload = z.object({
   removed: z.array(z.string()).optional(),
   changed: z.array(z.string()).optional(),
   playlistChanged: z.boolean().optional(),
+  // «Alabanza habilitada»: cuántas canciones hay y cuántas no tienen letra.
+  songsCount: z.number().optional(),
+  lyricsMissing: z.number().optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -338,6 +343,22 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .join(" · "),
       };
     }
+    // Alabanza (S6): Música habilitó la alabanza; Multimedia la recibe primero.
+    // Solo conteos: la letra y los acordes nunca viajan en el aviso.
+    case "alabanza_habilitada": {
+      const songs = p.songsCount ?? 0;
+      const missing = p.lyricsMissing ?? 0;
+      return {
+        title: "Música habilitó la alabanza",
+        detail: [
+          meeting,
+          `${songs} ${songs === 1 ? "canción" : "canciones"}`,
+          missing > 0 ? `${missing} sin letra` : "todas con letra",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
     case "area_reset":
       return {
         title: `${p.team ?? "Tu equipo"} volvió a Pendiente por un cambio de repertorio`,
@@ -523,6 +544,7 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
   if (!meetingId) return null;
   switch (kind) {
     case "repertoire_shared":
+    case "alabanza_habilitada":
     case "area_reset":
       return { href: `/repertorio/${meetingId}`, label: "Ver repertorio" };
     case "material_new":

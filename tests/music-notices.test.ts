@@ -69,6 +69,25 @@ describe("avisos de repertorio, material y pedidos", () => {
     expect(t.title).toBe("Música compartió el repertorio");
     expect(t.detail).toContain("Uno, Dos");
   });
+  it("«alabanza habilitada» dice cuántas canciones hay y cuántas no tienen letra", () => {
+    const many = noticeText(
+      parse("alabanza_habilitada", { songsCount: 9, lyricsMissing: 2 }),
+    );
+    expect(many.title).toBe("Música habilitó la alabanza");
+    expect(many.detail).toContain("9 canciones");
+    expect(many.detail).toContain("2 sin letra");
+    expect(many.detail).toContain("1 de noviembre de 2026");
+    const one = noticeText(
+      parse("alabanza_habilitada", { songsCount: 1, lyricsMissing: 0 }),
+    );
+    expect(one.detail).toContain("1 canción");
+    expect(one.detail).toContain("todas con letra");
+    // Lleva al repertorio: lo que Multimedia ya lee, sin letra en el aviso.
+    expect(noticeLink("alabanza_habilitada", base.meeting_id)).toEqual({
+      href: `/repertorio/${base.meeting_id}`,
+      label: "Ver repertorio",
+    });
+  });
   it("material nuevo o modificado para Multimedia", () => {
     expect(
       noticeText(
