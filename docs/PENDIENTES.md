@@ -929,3 +929,33 @@ Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 7.1, 7.2 y 7.3, y la deci
 - [ ] **Material en la reunión:** «tiene algo ahí» cuenta los bloques con canción o nota (`material_notes`) y **no** los enlaces de Canva/Drive (`list_block_links`), que no se leen en el encabezado para no sumar otra consulta por reunión. Si el propietario quiere que un bloque con solo enlaces cuente como material, hace falta leer también `list_block_links`.
 - [ ] **Saltos de dirección al guardar:** las acciones de Contenidos y de la biblioteca siguen redirigiendo a sus direcciones viejas (`/cronograma/contenidos?…`, `/canciones?…`) y la redirección las lleva a la pestaña; se ven dos saltos en el servidor, ningún cambio para la persona. Si molesta, se cambian los `redirect` de `cronograma/contenidos/actions.ts`, `upload.ts` y `canciones/actions.ts` a `/recursos?tab=…` (hay pruebas que fijan esas redirecciones).
 - [ ] **`npm run knip`:** `canciones/lyrics-form.tsx` sigue en la carpeta de la pantalla vieja (la usa `components/songs/songs-library.tsx`); valorar mudarlo a `src/components/songs/` cuando se ordene el resto.
+
+---
+
+## Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026)
+
+Origen: pedido del propietario del 27/11/2026, mirando la app en local. **Sin decidir ni construir**: queda anotado para diseñarlo antes de tocar código. Toca el editor del programa, el repertorio de Música y lo que ven Multimedia y En vivo.
+
+**El problema.** Cargar canciones y alabanzas tendría que ser más simple, y lo que carga cada equipo tendría que cruzarse solo. Hoy se pueden cargar en dos lugares y no encontré que se crucen: en el bloque del programa (`block_songs`, con orden y voz principal; migración `20261213090000`) y en el repertorio de Música de cada reunión (`repertoire_items`, con posición, tono y `block_key` del bloque; migración `20261030110100`). Quien arma el programa y quien arma la música pueden cargar lo mismo dos veces, o cosas distintas.
+
+**Cómo lo pidió el propietario** (ordenado, sin agregar nada):
+
+- [ ] **Quien arma el programa pone solo «Alabanza» (o «Adoración») y nada más.** No carga canciones en esa actividad.
+- [ ] **Los responsables de alabanza cargan las canciones en Música, primero y principal**: en orden, para el día y el tipo de reunión. El propietario no estaba seguro de si debía ser un módulo aparte o cargarse dentro del programa; su inclinación es que **para este módulo en particular se cargue en Música**.
+- [ ] **El cronograma lo muestra solo, sin volver a cargarlo.** Si Música ya cargó, en el programa aparece la actividad «Alabanza» y las canciones cuelgan de ella como subgrupo.
+- [ ] **Vista de un vistazo (cerrada):** solo el título «Alabanza» o «Adoración» y **el responsable de alabanza de ese día**.
+- [ ] **Al tocarla se despliega:** todas las canciones, cada una con su enlace, como una playlist. Ahí se ve si cada canción **tiene letra**, para que Multimedia la trabaje y para que Música también la vea.
+- [ ] **Dentro del desplegable, el solista y la banda**, «como ya lo habíamos puesto» (la voz principal por canción del 24/11).
+
+**Lo que hay que decidir antes de construir** (no lo resolví por mi cuenta):
+
+- [ ] **Fuente única.** Si Música carga en `repertoire_items`, ¿qué pasa con las canciones que ya están en `block_songs` del programa: se migran, se ocultan o se siguen cargando ahí? La voz principal hoy vive en `block_songs`: ¿pasa al repertorio de Música? «Sigue» en En vivo lee hoy de `block_songs`.
+- [ ] **Cómo se marca una actividad como «Alabanza».** No encontré un tipo de actividad propio en `src/lib/editor/model.ts`. Hay que definir si es un tipo de bloque, una etiqueta o el nombre. El repertorio de Música se ata hoy al bloque por `block_key`.
+- [ ] **Nombre visible:** el propietario dijo «alabanza o adoración». Confirmar cuál se muestra, o si se elige por tipo de reunión.
+- [ ] **De dónde sale «el responsable de ese día».** Probablemente el responsable de la actividad (ya existe en «Sigue»), pero falta confirmarlo.
+- [ ] **Borrador y publicado.** Música hoy **comparte** el repertorio (`repertoire_shared`, con versión y fecha). Hay que definir si el programa muestra lo compartido o lo que Música está armando, y qué se ve si Música todavía no cargó nada. La separación borrador/publicado no se puede mezclar.
+- [ ] **Quién ve qué.** La letra tiene que verse en Multimedia y en Música. Los **acordes siguen privados de Música**: este pedido no los amplía.
+- [ ] **Qué es la «playlist».** Hoy el repertorio tiene un `playlist_url` por reunión y la ficha de canción tiene enlaces a YouTube y Spotify. Confirmar si lo pedido es la lista de esos enlaces o el `playlist_url` existente.
+- [ ] **Una lectura a confirmar:** «el sol y la banda» lo leí como **«el solista (voz principal) y la banda»**. Si quiso decir otra cosa, corregirlo acá.
+
+**Relación con otros pendientes.** Resolvería «**Agregar a una reunión**» de la ficha de canción (sigue sin construirse porque `addSong` necesita reunión y bloque) y se cruza con «la pestaña Música solo aparece si la reunión ya tiene canciones» (etapa 7.2). Es probable que lleve una migración y revisión de permisos (`rls-reviewer`), porque cambia quién escribe qué entre Programa, Música y Multimedia.
