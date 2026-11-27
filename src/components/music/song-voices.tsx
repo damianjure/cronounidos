@@ -55,7 +55,7 @@ export function SongVoices({
     return (
       <p className="muted">
         Todavía no hay personas para elegir: el equipo de Música se carga desde
-        Administración. La canción «{title}» queda igual.
+        Admin. La canción «{title}» queda igual.
       </p>
     );
 

@@ -17,10 +17,18 @@ export function useWorshipSongs(
   blockId: string | null,
   meetingId: string | null,
 ) {
-  const [songs, setSongs] = useState<BlockSong[] | null>(null);
+  // El resultado se guarda junto al bloque al que pertenece: cambiar de bloque
+  // o de reunión ya devuelve null sin resetear el estado dentro del efecto, que
+  // provoca renders en cascada.
+  const [state, setState] = useState<{
+    key: string;
+    songs: BlockSong[];
+  } | null>(null);
+  const key = blockId && meetingId ? `${meetingId}:${blockId}` : null;
+  const songs = state !== null && state.key === key ? state.songs : null;
   useEffect(() => {
-    setSongs(null);
     if (!blockId || !meetingId) return;
+    const mine = `${meetingId}:${blockId}`;
     let alive = true;
     void (async () => {
       try {
@@ -42,7 +50,7 @@ export function useWorshipSongs(
           if (!named.error && named.data) people = named.data as PersonRow[];
         }
         const mapped = sharedWorshipSongs(view, blockId, people);
-        if (alive && mapped) setSongs(mapped);
+        if (alive && mapped) setState({ key: mine, songs: mapped });
       } catch {
         // Sin red o bloqueado: la tarjeta sigue con lo que ya tenía.
       }

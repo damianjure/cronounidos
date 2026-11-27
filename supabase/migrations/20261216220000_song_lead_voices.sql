@@ -62,6 +62,12 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 alter table public.meeting_song_leads enable row level security;
+
+-- Convención de las tablas que cuelgan de una reunión (E20 T8): la audiencia de
+-- ensayos también manda acá. Una voz de un ensayo privado de otro equipo no se
+-- lee por saber el id.
+create policy rehearsal_audience on public.meeting_song_leads as restrictive for select to authenticated
+  using (meeting_id is null or private.rehearsal_ok(meeting_id));
 revoke all on public.meeting_song_leads from public, anon, authenticated;
 grant select on public.meeting_song_leads to authenticated;
 create policy read_rows on public.meeting_song_leads for select to authenticated
