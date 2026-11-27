@@ -11,6 +11,10 @@ export function rpcErrorCode(message: string | undefined): string {
   if (m.includes("Invalid playlist")) return "playlist";
   if (m.includes("Invalid chords")) return "cifrado";
   if (m.includes("Invalid key")) return "tono";
+  if (m.includes("Invalid lead voices")) return "voces";
+  if (m.includes("Invalid worship team")) return "equipo";
+  if (m.includes("Invalid leader")) return "lider";
+  if (m.includes("Invalid note")) return "nota";
   if (m.includes("Invalid link")) return "enlace";
   if (m.includes("Empty repertoire")) return "vacio";
   if (m.includes("No material")) return "sin-material";
@@ -35,5 +39,11 @@ export const errorText: Record<string, string> = {
   cifrado:
     "Revisá el cifrado: los acordes van entre corchetes y cada corchete tiene que cerrarse.",
   tono: "Ese tono no existe: elegí uno de la lista.",
+  voces: "Las voces van de una a tres por canción y no se repite una persona.",
+  equipo:
+    "Revisá el equipo del día: no se puede repetir una persona ni pasar de veinte.",
+  lider:
+    "Elegí a quien lidera entre las personas del equipo del día, o dejalo sin líder.",
+  nota: "La aclaración no puede pasar de 500 caracteres.",
   datos: "Revisá los datos e intentá de nuevo.",
 };

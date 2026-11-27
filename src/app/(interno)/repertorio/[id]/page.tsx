@@ -29,6 +29,14 @@ import { EmptyState } from "@/components/empty-state";
 import { appPath } from "@/lib/app-path";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { SongVoices } from "@/components/music/song-voices";
+import { WorshipDayTeam } from "@/components/music/worship-day-team";
+import { WorshipSummary } from "@/components/music/worship-summary";
+import {
+  parseSongLeadVoices,
+  parseWorshipDay,
+  voiceChoices,
+} from "@/lib/music/worship";
 
 const okText: Record<string, string> = {
   quitada: "Canción quitada.",
@@ -39,6 +47,11 @@ const okText: Record<string, string> = {
   "enlace-quitado": "Enlace quitado.",
   privado: "Cifrado y nota interna guardados.",
   tono: "Tono guardado.",
+  equipo: "Equipo del día guardado.",
+  "equipo-vacio":
+    "Quedó sin equipo del día: es opcional y lo podés elegir cuando quieras.",
+  voces: "Voces guardadas.",
+  nota: "Aclaración guardada.",
 };
 const tagText = {
   choir: "Coro",
@@ -299,6 +312,41 @@ async function MusicScreen({
         }[])
       : [];
   const editable = data.canWrite && !data.locked;
+  // Alabanza (S4): la carga en Música. El equipo del día y quién lidera son
+  // opcionales; las voces se leen de lo que ya guardó T2 y los enlaces de la
+  // biblioteca (solo Música los ve). Nada de esto agrega permisos ni mueve
+  // letras a otra área.
+  const [dayRaw, voicesRaw] = await Promise.all([
+    a.client.rpc("get_worship_day", { p_meeting: id }),
+    a.client.rpc("get_song_lead_voices", { p_meeting: id }),
+  ]);
+  const day = parseWorshipDay(dayRaw.data);
+  const leads = parseSongLeadVoices(voicesRaw.data);
+  type SongLinkRow = {
+    id: string;
+    youtube_url: string | null;
+    spotify_url: string | null;
+  };
+  const linkRows: SongLinkRow[] =
+    data.canWrite && data.items.length
+      ? ((
+          await a.client
+            .from("songs")
+            .select("id, youtube_url, spotify_url")
+            .in(
+              "id",
+              data.items.map((item) => item.songId),
+            )
+        ).data ?? [])
+      : [];
+  const linkOf = new Map(linkRows.map((row) => [row.id, row]));
+  const summarySongs = data.items.map((song) => ({
+    songId: song.songId,
+    title: song.title,
+    lyrics: song.lyrics,
+    youtubeUrl: linkOf.get(song.songId)?.youtube_url ?? null,
+    spotifyUrl: linkOf.get(song.songId)?.spotify_url ?? null,
+  }));
   const blockSelect = (
     <label className="field">
       Bloque
@@ -335,6 +383,14 @@ async function MusicScreen({
       </div>
       {message}
       {retry}
+      <WorshipDayTeam meetingId={id} day={day} editable={editable} />
+      <WorshipSummary
+        meetingId={id}
+        songs={summarySongs}
+        note={day.note}
+        editable={editable}
+        linkData={data.canWrite}
+      />
       <div className="stack">
         <ol className="stack" style={plainList}>
           {data.items.map((s) => (
@@ -353,6 +409,14 @@ async function MusicScreen({
                   current={s.key ?? null}
                 />
               )}
+              <SongVoices
+                meetingId={id}
+                songId={s.songId}
+                title={s.title}
+                leads={leads[s.songId] ?? []}
+                options={voiceChoices(day, leads[s.songId] ?? [])}
+                editable={editable}
+              />
               <MeetingSongChart
                 chords={s.chords}
                 chordsKey={s.chordsKey}
@@ -624,6 +688,13 @@ async function MusicScreen({
             </form>
           )}
         </details>
+        {/* Alabanza (S4): el resumen de salida se pide también desde acá, y el
+            aviso por falta de letra queda siempre arriba, en su panel. */}
+        <p>
+          <a className="button button-outline" href="#resumen-alabanza">
+            Ver el resumen de letras y enlaces antes de salir
+          </a>
+        </p>
       </div>
     </>
   );
