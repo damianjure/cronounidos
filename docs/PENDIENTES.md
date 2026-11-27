@@ -966,14 +966,32 @@ Origen: pedido del propietario del 27/11/2026, mirando la app en local. **Sin de
 - **Responsable que se ve cerrado, junto al título:** el que Música marca al elegir el equipo del día.
 - **Lista del desplegable:** cada canción lleva su ficha (se toca el título), los iconos de YouTube y Spotify si existen, y una marca de si tiene letra o no.
 - **Vista cerrada de la tarjeta:** el título, «Responsable: …» (el del día) y **el listado de canciones, siempre visible**. Cada línea lleva el título y una marca solo si falta algo: chip «Sin letra» (resaltado) y «sin voz» (suave). Al tocar el pie se abre el detalle de hoy: responsable, equipo y canciones con su voz principal. La línea de personas «Carla D., Tomás B. +3» pasa al detalle. Elegida la variante A del wireframe `design/wireframes/alabanza/01-lista-en-la-tarjeta.html`.
-- **Aviso por el OK:** le llega a los Responsables de Multimedia y a la persona asignada ese día a la función «Letras» de Multimedia (esa función ya existe, junto a «Proyección»).
+- **Aviso por el OK:** le llega **siempre a los Responsables de Multimedia** y, además, **si hay alguien asignado ese día a la función «Letras»** de Multimedia (ya existe, junto a «Proyección»), también a esa persona. Si no hay nadie en «Letras», sale igual a los Responsables.
 - **Título del borrador:** se arma según el día y el tipo de reunión («Reunión de domingo» es el ejemplo del propietario).
 
 **Lo que sigue abierto:**
 
-- [ ] **Si nadie tiene asignada la función «Letras» ese día.** Propuesta: el aviso va solo a los Responsables de Multimedia. Falta que el propietario lo confirme.
-- [ ] **El tipo de aviso nuevo.** Hoy existe el de «letra corregida» (`20261126140000`); falta definir el de «alabanza habilitada».
-- [ ] **De una a tres voces por canción en la base.** Hay que pasar de `lead_person_id` (una persona) a varias, en el programa y en el repertorio de Música, y adaptar «Sigue» y el selector del editor.
-- [ ] **Revisión de permisos (`rls-reviewer`):** Música crea un programa en borrador y Coordinación lo retoma; «Sigue» deja de leer `block_songs` para las reuniones nuevas.
+- [ ] **Aviso doble a Multimedia.** Al compartir, hoy ya sale un aviso general («repertorio compartido»). Hay que decidir si Multimedia recibe el aviso nuevo **en lugar de** ese o los dos.
+- [ ] **El tipo de aviso nuevo,** «alabanza habilitada»: texto, a dónde lleva al tocarlo y su migración propia (el valor nuevo del tipo de aviso va en un archivo aparte, antes).
+- [ ] **Una a tres voces por canción en la base** y adaptar «Sigue» y la tarjeta cerrada para leerlas del repertorio de Música (ver la revisión de abajo).
+- [ ] **Construirlo:** nada de esto está construido.
+
+### Revisión de permisos del diseño (27/11/2026, `gentle-ai-verify` independiente, solo lectura)
+
+Veredicto: el diseño decidido **se puede construir con seguridad solo si cumple estas cuatro cosas**:
+
+1. **Reconocer «Alabanza» por un tipo guardado en la tabla de tipos de bloque** (una columna propia, con un único tipo «Alabanza» por iglesia). **No** por el título y **nunca** por el campo `kind` del bloque: el editor lo reescribe en cada guardado sin ese campo y haría desaparecer la «Alabanza» en cada guardado.
+2. **Las voces principales viajan como id de persona** y el nombre se resuelve con los permisos de siempre: quien no puede ver nombres no los ve, y sin error. Hoy es así. Lo único que va con el nombre ya resuelto es el responsable del día, que fue pedido.
+3. **Una lectura nueva y acotada para la tarjeta cerrada y «Sigue».** La copia compartida del repertorio lleva la **letra completa y el artista**; apuntar «Sigue» a ella tal cual pondría las letras en En vivo. La lectura nueva lleva solo: posición, título, si tiene letra, enlaces de YouTube y Spotify, y las voces. Nunca letra, artista, acordes ni nombres resueltos.
+4. **Una función dedicada, estrecha e idempotente para que Música cree el borrador.** Hoy crear un programa exige también leer personas, editar el cronograma y más; un Integrante de Música no pasa, y reutilizar esa puerta le daría poder de más. La función nueva: solo Música, un único bloque «Alabanza», sin canciones ni asignaciones, rechaza días con programa publicado o en vivo, rechaza ensayos, y un bloqueo evita que dos de Música creen dos a la vez.
+
+Además encontró:
+
+- [ ] **«Letras» no tiene identificación estable:** hoy las funciones se distinguen solo por su nombre, así que un renombre o un acento dejaría el aviso mudo. Decisión técnica: marcar la función de forma estable.
+- [ ] **Nada impide dos programas el mismo día.** La adopción de Coordinación es solo una oferta, por eso la creación tiene que ser idempotente sobre una marca del creador.
+- Coordinación **retoma el borrador sin permiso nuevo**: lo ve y lo edita con el editor que ya tiene. El borrador **nunca** llega a las vistas públicas, y los acordes siguen privados de Música.
+- El OK sigue siendo el «Compartir» que ya existe y habilita una copia versionada **independiente** de la revisión publicada del programa. Las reuniones viejas siguen leyendo `block_songs` como hoy.
+- Orden de migraciones: el valor nuevo del tipo de aviso y la columna del tipo de bloque van, cada uno, en su propio archivo antes del resto.
+- **Diez pruebas de permisos** tienen que existir antes de publicarlo: la función cerrada a quien no es de Música (incluida Coordinación y anónimo), dos creaciones simultáneas, rechazo de días con programa publicado o en vivo, forma exacta del borrador, anónimo sin acceso, adopción por Coordinación, lectura vieja y nueva conviviendo, la lectura nueva sin letra ni acordes ni nombres, destinatarios del aviso, y que sigan pasando las pruebas de repertorio compartido, acordes, propagación de letras y editor.
 
 **Relación con otros pendientes.** Resolvería «**Agregar a una reunión**» de la ficha de canción (sigue sin construirse porque `addSong` necesita reunión y bloque) y se cruza con «la pestaña Música solo aparece si la reunión ya tiene canciones» (etapa 7.2). Los acordes siguen privados de Música: este pedido no los amplía.
