@@ -16,7 +16,7 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   page,
 }, info) => {
   await login(page);
-  await page.goto("/cronograma/contenidos?vista=catalogo#songs");
+  await page.goto("/recursos?tab=contenidos&vista=catalogo#songs");
   const form = page.locator("details").filter({
     has: page.locator("summary", { hasText: /^Agregar canciones$/ }),
   });
@@ -94,7 +94,7 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
     "Artista corregido",
   );
   await expect(edit.getByLabel("Título", { exact: true })).toHaveValue(title);
-  await page.goto("/canciones?q=" + encodeURIComponent(title));
+  await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(title));
   await expect(
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
@@ -109,7 +109,7 @@ test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async (
   page,
 }) => {
   await login(page);
-  await page.goto("/cronograma/contenidos?vista=catalogo#resources");
+  await page.goto("/recursos?tab=contenidos&vista=catalogo#resources");
   const form = page.locator("details").filter({
     has: page.locator("summary", { hasText: /^Agregar recursos$/ }),
   });

@@ -159,7 +159,7 @@ export default async function Schedule({
               <Settings size={20} aria-hidden="true" />
             </Link>
             <OverflowMenu label="Más opciones del cronograma">
-              <Link href="/cronograma/contenidos">Contenidos</Link>
+              <Link href="/recursos?tab=contenidos">Contenidos</Link>
             </OverflowMenu>
           </div>
         )}

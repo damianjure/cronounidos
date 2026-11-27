@@ -133,12 +133,12 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
   );
   expect(sessionCookies.length).toBeGreaterThan(0);
   expect(sessionCookies.every((c) => c.path === "/crono")).toBe(true);
-  await page.goto(`${prefix}/canciones`);
+  await page.goto(`${prefix}/recursos?tab=canciones`);
   await page
     .getByLabel("Buscar por título o artista")
     .fill("Sin coincidencia de prueba");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
-  expect(new URL(page.url()).pathname).toBe("/crono/canciones");
+  expect(new URL(page.url()).pathname).toBe("/crono/recursos");
   expect(new URL(page.url()).searchParams.get("q")).toBe(
     "Sin coincidencia de prueba",
   );
@@ -181,7 +181,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await login(page);
   const suffix = `${info.project.name}-${Date.now()}`;
   const title = `Archivo prefijo ${suffix}`;
-  await page.goto(`${prefix}/cronograma/contenidos`);
+  await page.goto(`${prefix}/recursos?tab=contenidos`);
   const upload = page.locator("details").filter({
     has: page.locator("summary", { hasText: "Subir archivo privado" }),
   });

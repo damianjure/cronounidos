@@ -191,7 +191,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   page,
 }, info) => {
   await login(page);
-  await page.goto("/cronograma/contenidos?vista=catalogo");
+  await page.goto("/recursos?tab=contenidos&vista=catalogo");
   const suffix = `${info.project.name}-${Date.now()}`;
   const songName = `Canción ${suffix}`;
   const fileName = `Imagen ${suffix}`;
@@ -220,18 +220,18 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await expect(
     songRow.getByRole("link", { name: "Abrir en YouTube ↗", exact: true }),
   ).toHaveAttribute("href", "https://www.youtube.com/watch?v=abcdefghijk");
-  await page.goto("/canciones?q=" + encodeURIComponent(songName));
+  await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(songName));
   await expect(
     page.getByRole("heading", { name: songName, exact: true }),
   ).toBeVisible();
-  // /canciones shows each service as an icon link named after the service.
+  // La pestaña Canciones shows each service as an icon link named after the service.
   await expect(
     page.getByRole("link", {
       name: "YouTube (se abre en otra pestaña)",
       exact: true,
     }),
   ).toHaveAttribute("target", "_blank");
-  await page.goto("/cronograma/contenidos?vista=catalogo");
+  await page.goto("/recursos?tab=contenidos&vista=catalogo");
   for (const [provider, url] of [
     ["Google Drive", "https://drive.google.com/file/d/ficticio/view"],
     ["Canva", "https://www.canva.com/design/ficticio/view"],
