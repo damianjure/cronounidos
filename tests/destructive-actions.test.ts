@@ -26,11 +26,11 @@ describe("destructive actions", () => {
       /variant="danger">\s*Eliminar plantilla/,
     ],
     [
-      "src/app/(interno)/cronograma/contenidos/page.tsx",
+      "src/components/contenidos/contenidos-view.tsx",
       /variant="danger">Eliminar<\/SubmitButton>/,
     ],
     [
-      "src/app/(interno)/cronograma/contenidos/page.tsx",
+      "src/components/contenidos/contenidos-view.tsx",
       /variant="danger">\s*Eliminar archivo privado/,
     ],
     [

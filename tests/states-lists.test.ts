@@ -4,11 +4,14 @@ import { expect, it } from "vitest";
 const read = (path: string) => readFileSync(path, "utf8");
 const screens: [string, string[]][] = [
   [
-    "src/app/(interno)/canciones/page.tsx",
+    "src/components/songs/songs-library.tsx",
     ["No encontramos “", "Todavía no hay canciones"],
   ],
   ["src/app/(interno)/pedidos/page.tsx", ["Nada por ahora"]],
-  ["src/app/(interno)/repertorio/page.tsx", ["No hay reuniones próximas"]],
+  [
+    "src/components/material/materials-library.tsx",
+    ["No hay reuniones próximas"],
+  ],
   [
     "src/app/(interno)/repertorio/[id]/page.tsx",
     ["Todavía no hay canciones en este repertorio"],
@@ -29,7 +32,7 @@ for (const [file, titles] of screens)
     expect(source).not.toMatch(/<p className="empty/);
   });
 it("separates songs not found from an empty catalog", () => {
-  const source = read("src/app/(interno)/canciones/page.tsx");
+  const source = read("src/components/songs/songs-library.tsx");
   expect(source).toContain(
     "Probá con otra búsqueda o pedí a Coordinación que la agregue.",
   );

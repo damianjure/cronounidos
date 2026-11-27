@@ -85,10 +85,15 @@ it("«Más» groups its links under short headings, «Cuenta» last", async () =
   const music = heading("Biblioteca");
   const account = heading("Cuenta");
   expect(account).toBeGreaterThan(music);
-  for (const label of ["Canciones", "Notas y pedidos"]) {
+  for (const label of ["Recursos", "Notas y pedidos"]) {
     const at = html.indexOf(label);
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeLessThan(account);
+  }
+  // Canciones/repertorio/contenidos son pestañas de Recursos (etapa 7): dejan
+  // de ser entradas del menú.
+  for (const gone of ['href="/canciones"', 'href="/contenidos"']) {
+    expect(html).not.toContain(gone);
   }
   // Nothing is left outside a group before «Tu cuenta».
   expect(html.indexOf('aria-label="Más opciones"')).toBe(-1);

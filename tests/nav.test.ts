@@ -47,12 +47,11 @@ const notas = ["Notas", "/notas"];
 const notasYPedidos = ["Notas y pedidos", "/notas"];
 const personas = ["Personas y equipos", "/personas"];
 const historial = ["Historial", "/administracion/historial"];
-const contenidos = ["Contenidos", "/cronograma/contenidos"];
+const recursos = ["Recursos", "/recursos"];
 const administracion = ["Administración", "/administracion/reportes"];
 const commonMore = [
   ["Calendario", "/calendario"],
-  ["Música por reunión", "/repertorio"],
-  ["Canciones", "/canciones"],
+  ["Recursos", "/recursos"],
   ["Mi cuenta", "/cuenta"],
 ];
 
@@ -81,15 +80,14 @@ const leadMore = [
   personas,
   historial,
 ];
-const programMemberMore = [cronoMenu, notasYPedidos, contenidos, personas];
+const programMemberMore = [cronoMenu, notasYPedidos, personas];
 const coordinatorMore = [
   servicio.slice(0, 2),
   notasYPedidos,
-  contenidos,
   personas,
   historial,
 ];
-const adminMore = [notasYPedidos, contenidos, personas, administracion];
+const adminMore = [notasYPedidos, personas, administracion];
 
 const roles = [
   {
@@ -247,15 +245,59 @@ it.each(roles)(
   },
 );
 
+// DECISIONS 25/11/2026, «Recursos» en «Más»: «Barra de abajo solo con lo que usa
+// todo el rol: Integrante «Inicio · Avisos · Mi servicio · Más»; Responsable
+// «Inicio · Avisos · Equipo · Más»; Coordinador «Inicio · Avisos · Crono · Más»;
+// Pastor «Inicio · Avisos · Pedidos · Más». En día de reunión «En vivo» sigue
+// reemplazando a la tercera para quien opera.» Y «Calendario pasa a «Más»».
+it("la barra de abajo tiene solo lo que usa todo el rol y Calendario vive en «Más»", () => {
+  const expected: [string, NavContext, string[]][] = [
+    ["Integrante", member, ["Inicio", "Avisos", "Mi servicio", "Más"]],
+    ["Responsable", lead, ["Inicio", "Avisos", "Equipo", "Más"]],
+    ["Coordinador", coordinator, ["Inicio", "Avisos", "Crono", "Más"]],
+    ["Pastor", pastor, ["Inicio", "Avisos", "Pedidos", "Más"]],
+    ["Admin", admin, ["Inicio", "Avisos", "Crono", "Más"]],
+  ];
+  for (const [role, context, labels] of expected) {
+    mock.context = context;
+    const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
+    const nav = html
+      .split('aria-label="Navegación móvil">')[1]
+      .split("</nav>")[0];
+    expect(
+      [...nav.matchAll(/bottom-nav-label">([^<]+)</g)].map((m) => m[1]),
+      role,
+    ).toEqual(labels);
+    // Calendario no está en la barra y sí en «Más», con su nombre completo.
+    expect(nav, role).not.toContain("/calendario");
+    expect(
+      navigationFor(context).more.map(({ label, href }) => [label, href]),
+      role,
+    ).toContainEqual(["Calendario", "/calendario"]);
+    // Ni «Fechas» (etiqueta corta vieja, DECISIONS L1007) ni una pestaña de Recursos.
+    expect(nav, role).not.toContain("Fechas");
+  }
+});
+
+it("en día de reunión «En vivo» reemplaza la tercera entrada de quien opera", () => {
+  mock.context = { ...member, live: { meetingId: "m1" } };
+  const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
+  const nav = html
+    .split('aria-label="Navegación móvil">')[1]
+    .split("</nav>")[0];
+  expect(
+    [...nav.matchAll(/bottom-nav-label">([^<]+)</g)].map((m) => m[1]),
+  ).toEqual(["Inicio", "Avisos", "En vivo", "Más"]);
+});
+
 it("falls back to the common menu when the roles are unknown", () => {
   expect(navigationFor(null).all.map(({ label }) => label)).toEqual([
     "Inicio",
     "Avisos",
     "Cronograma",
     "Calendario",
-    "Música por reunión",
+    "Recursos",
     "Notas y pedidos",
-    "Canciones",
     "Personas y equipos",
     "Mi cuenta",
   ]);

@@ -98,7 +98,7 @@ it("editor: el «+» redondo y «Ajustes de reuniones» van en el encabezado y C
     html.indexOf(bar),
   );
   expect(bar).toContain("Contenidos");
-  expect(bar).toContain('href="/cronograma/contenidos"');
+  expect(bar).toContain('href="/recursos?tab=contenidos"');
   expect(html).toContain("Preparar no cambia lo que ya está publicado");
   // Fuera del menú no queda ningún enlace suelto a Contenidos.
   expect(html.replace(bar, "")).not.toContain("Contenidos");

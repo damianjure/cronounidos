@@ -5,7 +5,8 @@ import { expect, it } from "vitest";
 // textarea scrolls the form (button included) into view once the keyboard is up.
 const dir = "src/app/(interno)/canciones";
 const form = readFileSync(`${dir}/lyrics-form.tsx`, "utf8");
-const page = readFileSync(`${dir}/page.tsx`, "utf8");
+// 7.1: la biblioteca es la pestaña Canciones de «Recursos».
+const page = readFileSync("src/components/songs/songs-library.tsx", "utf8");
 
 it("the lyrics form is a client component that scrolls itself on focus", () => {
   expect(form).toMatch(/^"use client";/);
@@ -20,7 +21,9 @@ it("waits for the keyboard before scrolling", () => {
 });
 
 it("the songs page uses that form for both loading and editing", () => {
-  expect(page).toMatch(/import \{ LyricsForm \} from "\.\/lyrics-form"/);
+  expect(page).toMatch(
+    /import \{ LyricsForm \} from "@\/app\/\(interno\)\/canciones\/lyrics-form"/,
+  );
   expect(page).not.toMatch(/function LyricsForm/);
   expect(page.match(/<LyricsForm/g)).toHaveLength(2);
 });

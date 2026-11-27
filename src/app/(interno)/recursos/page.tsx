@@ -1,0 +1,44 @@
+import { requireAccess } from "@/lib/auth";
+import { ContenidosView } from "@/components/contenidos/contenidos-view";
+import { MaterialsLibrary } from "@/components/material/materials-library";
+import { SongsLibrary } from "@/components/songs/songs-library";
+import { RecursosTabs } from "./tab-links";
+import { queryToStrings, recursosTab } from "./tabs";
+
+export const metadata = { title: "Recursos" };
+
+/**
+ * «Recursos», la biblioteca general de «Más» (DECISIONS 25/11/2026): las
+ * pestañas Canciones · Materiales · Contenidos reutilizables juntan lo que antes
+ * eran las entradas `canciones`, `repertorio`, `material` y `contenidos`.
+ * La pestaña vive en la dirección para que un enlace abra la que importa, como
+ * en «Equipo» y en la propia pestaña de Contenidos.
+ */
+export default async function Recursos({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const access = await requireAccess();
+  if (access.state !== "approved") return null;
+  const query = queryToStrings(await searchParams);
+  // Contenidos reutilizables conserva la puerta de siempre (editorContext pide
+  // `can_edit_meetings`): se pregunta acá para no dibujar una pestaña que la
+  // pantalla de adentro va a negar.
+  const permission = await access.client.rpc("can_edit_meetings", {
+    p_org: access.orgId,
+  });
+  const canCoordinate = !permission.error && permission.data === true;
+  const tab = recursosTab(query, canCoordinate);
+  return (
+    <>
+      <div className="page-heading">
+        <h1>Recursos</h1>
+      </div>
+      <RecursosTabs current={tab} canCoordinate={canCoordinate} />
+      {tab === "canciones" && <SongsLibrary query={query} />}
+      {tab === "materiales" && <MaterialsLibrary />}
+      {tab === "contenidos" && <ContenidosView query={query} />}
+    </>
+  );
+}

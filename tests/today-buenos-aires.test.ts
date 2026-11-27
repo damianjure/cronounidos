@@ -36,7 +36,7 @@ describe("«hoy» is the Buenos Aires day, not the UTC day (acta L1564)", () => 
     "src/components/respuestas/availability-view.tsx",
     "src/components/team/team-availability.tsx", // plan 6.1: pestaña de Equipo
     "src/app/(interno)/pedidos/page.tsx",
-    "src/app/(interno)/repertorio/page.tsx",
+    "src/components/material/materials-library.tsx",
     "src/app/(interno)/notas/page.tsx",
     "src/app/(interno)/cronograma/[id]/editor-content.tsx",
   ];

@@ -17,7 +17,7 @@ vi.mock("@/components/submit-button", async () => {
       React.createElement("button", null, children),
   };
 });
-import Songs from "../src/app/(interno)/canciones/page";
+import { SongsLibrary } from "../src/components/songs/songs-library";
 
 type Song = {
   id: string;
@@ -41,6 +41,7 @@ const mount = ({
   read = true,
   suggestions = [] as unknown[],
   lyrics = {} as Record<string, string>,
+  history = [] as unknown[],
 } = {}) => {
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
@@ -67,27 +68,35 @@ const mount = ({
     user: { id: "u" },
     client: {
       rpc: (name: string, args: unknown) => m.rpc(name, args),
-      from: () => ({
-        select: () => ({
-          in: () =>
-            Promise.resolve({
-              data: songs.map((x) => ({
-                id: x.id,
-                bpm: null,
-                lyrics_url: null,
-                lyrics: lyrics[x.id] ?? null,
-              })),
-              error: null,
-            }),
-        }),
-      }),
+      // `songs` is the song sheet (bpm and lyrics); `block_songs` is the history.
+      from: (table: string) =>
+        table === "block_songs"
+          ? {
+              select: () => ({
+                eq: () => ({
+                  in: () => Promise.resolve({ data: history, error: null }),
+                }),
+              }),
+            }
+          : {
+              select: () => ({
+                in: () =>
+                  Promise.resolve({
+                    data: songs.map((x) => ({
+                      id: x.id,
+                      bpm: null,
+                      lyrics_url: null,
+                      lyrics: lyrics[x.id] ?? null,
+                    })),
+                    error: null,
+                  }),
+              }),
+            },
     },
   });
 };
 const render = async (params: Record<string, string> = {}) => {
-  const { prelude } = await prerender(
-    await Songs({ searchParams: Promise.resolve(params) }),
-  );
+  const { prelude } = await prerender(await SongsLibrary({ query: params }));
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 beforeEach(() => vi.resetAllMocks());
@@ -95,7 +104,7 @@ beforeEach(() => vi.resetAllMocks());
 it("is titled «Canciones», with the search first and «+ Agregar» in a closed sheet", async () => {
   mount({ songs: [song(1, "Cuán grande es Él")] });
   const html = await render();
-  expect(html).toContain("<h1>Canciones</h1>");
+  expect(html).toContain("<h2>Canciones</h2>");
   expect(html).not.toContain("Biblioteca de canciones");
   const search = html.indexOf("Buscar por título o artista");
   const add = html.indexOf("+ Agregar");
@@ -123,7 +132,7 @@ it("first use: says nothing is loaded yet and offers the first song", async () =
   expect(html).toContain(
     "Agregá las que usan en las reuniones y quedan listas para armar el repertorio.",
   );
-  expect(html).toContain('href="/canciones?agregar=1"');
+  expect(html).toContain('href="/recursos?tab=canciones&amp;agregar=1"');
   expect(html).toContain("Agregar la primera canción");
   const opened = await render({ agregar: "1" });
   expect(opened).toMatch(/<details class="panel add-song"[^>]*\bopen\b/);
@@ -134,7 +143,7 @@ it("a search without results is a different state and offers to add it", async (
   const html = await render({ q: "zzz" });
   expect(html).toContain("No encontramos “zzz”. ¿La agregás?");
   expect(html).not.toContain("Todavía no cargaste canciones");
-  expect(html).toContain(`href="/canciones?nuevo=zzz"`);
+  expect(html).toContain('href="/recursos?tab=canciones&amp;nuevo=zzz"');
 });
 
 it("someone who cannot write never sees add affordances", async () => {
@@ -263,4 +272,42 @@ it("«Sin letra» for someone who only reads: warning, no form", async () => {
   expect(html).toContain("Música tiene que cargarla.");
   expect(html).not.toContain("Cargar letra");
   expect(html).not.toContain('name="lyrics"');
+});
+
+it("la ficha de cada canción muestra letra, BPM, YouTube, Spotify e historial (7.3, tramo 1)", async () => {
+  const used = song(1, "Cuán grande es Él");
+  mount({
+    songs: [
+      {
+        ...used,
+        spotify_url: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+        youtube_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      },
+    ],
+    lyrics: { [used.id]: "Letra de la canción" },
+    history: [
+      {
+        song_id: used.id,
+        meeting_blocks: {
+          revision_id: "r",
+          meeting_revisions: {
+            meeting_id: "90000000-0000-4000-8000-000000000001",
+            local_date: "2026-10-04",
+            published_at: "2026-10-01T10:00:00Z",
+            meetings: { title: "Culto del domingo", date: "2026-10-04" },
+          },
+        },
+      },
+    ],
+  });
+  const html = await render();
+  expect(html).toContain("Cuán grande es Él");
+  expect(html).toContain("Letra de la canción");
+  expect(html).toContain("YouTube");
+  expect(html).toContain("Spotify");
+  expect(html).toContain("Historial");
+  expect(html).toContain("Culto del domingo");
+  expect(html).toContain(
+    'href="/cronograma/90000000-0000-4000-8000-000000000001/ver"',
+  );
 });

@@ -206,7 +206,8 @@ describe("encabezado de quien coordina", () => {
     expect(html).not.toContain("Tipos y plantillas");
     const menu =
       bar.match(/<details class="overflow-menu"[\s\S]*?<\/details>/)?.[0] ?? "";
-    expect(menu).toContain('href="/cronograma/contenidos"');
+    // 7.1: «Contenidos reutilizables» es una pestaña de «Recursos».
+    expect(menu).toContain('href="/recursos?tab=contenidos"');
     expect(menu).toContain("Contenidos");
     expect(menu).not.toContain("catalogos");
     expect(html).toContain("Preparar no cambia lo que ya está publicado");
@@ -219,7 +220,7 @@ describe("encabezado de quien coordina", () => {
     expect(html).not.toContain("/cronograma/catalogos");
     expect(html).not.toContain("Ajustes de reuniones");
     expect(html).not.toContain("Nueva reunión");
-    expect(html).not.toContain("/cronograma/contenidos");
+    expect(html).not.toContain('"/recursos?tab=contenidos"');
     // Contadores y filtros sí: usan lo que la persona ya puede leer.
     expect(pills(html)).toContain("Mis reuniones");
   });
