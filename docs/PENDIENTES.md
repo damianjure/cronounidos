@@ -966,12 +966,11 @@ Origen: pedido del propietario del 27/11/2026, mirando la app en local. **Sin de
 - **Responsable que se ve cerrado, junto al título:** el que Música marca al elegir el equipo del día.
 - **Lista del desplegable:** cada canción lleva su ficha (se toca el título), los iconos de YouTube y Spotify si existen, y una marca de si tiene letra o no.
 - **Vista cerrada de la tarjeta:** el título, «Responsable: …» (el del día) y **el listado de canciones, siempre visible**. Cada línea lleva el título y una marca solo si falta algo: chip «Sin letra» (resaltado) y «sin voz» (suave). Al tocar el pie se abre el detalle de hoy: responsable, equipo y canciones con su voz principal. La línea de personas «Carla D., Tomás B. +3» pasa al detalle. Elegida la variante A del wireframe `design/wireframes/alabanza/01-lista-en-la-tarjeta.html`.
-- **Aviso por el OK:** le llega **siempre a los Responsables de Multimedia** y, además, **si hay alguien asignado ese día a la función «Letras»** de Multimedia (ya existe, junto a «Proyección»), también a esa persona. Si no hay nadie en «Letras», sale igual a los Responsables.
+- **Aviso por el OK:** le llega **siempre a los Responsables de Multimedia** y, además, **si hay alguien asignado ese día a la función «Letras»** de Multimedia (ya existe, junto a «Proyección»), también a esa persona. Si no hay nadie en «Letras», sale igual a los Responsables. **Multimedia recibe solo este aviso nuevo («alabanza habilitada») y no el general de «repertorio compartido»**; el resto de la audiencia sigue recibiendo el general.
 - **Título del borrador:** se arma según el día y el tipo de reunión («Reunión de domingo» es el ejemplo del propietario).
 
 **Lo que sigue abierto:**
 
-- [ ] **Aviso doble a Multimedia.** Al compartir, hoy ya sale un aviso general («repertorio compartido»). Hay que decidir si Multimedia recibe el aviso nuevo **en lugar de** ese o los dos.
 - [ ] **El tipo de aviso nuevo,** «alabanza habilitada»: texto, a dónde lleva al tocarlo y su migración propia (el valor nuevo del tipo de aviso va en un archivo aparte, antes).
 - [ ] **Una a tres voces por canción en la base** y adaptar «Sigue» y la tarjeta cerrada para leerlas del repertorio de Música (ver la revisión de abajo).
 - [ ] **Construirlo:** nada de esto está construido.
