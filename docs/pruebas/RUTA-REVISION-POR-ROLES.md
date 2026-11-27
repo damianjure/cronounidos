@@ -139,6 +139,19 @@ H# | Rol/pantalla | Qué pasó | Gravedad | Idea de simplificación
 
 ### Registro de hallazgos
 
+L2 (Fase 0, copiloto con navegador automatizado 390 px, capturas en `/tmp/crono-review/fase0`):
+
+```
+H2 | Ana (Integrante) · «Más» | El menú muestra «Personas y equipos» a una Integrante; la decisión del 25/11 lista su «Más» sin Personas | verificar | Si es intencional (directorio restringido), OK; si no, ocultarlo por permiso
+H3 | Bruno (Responsable) · «Más» | Aparece «Cronograma» además del listado decidido (Mi servicio · Recursos · Calendario · Notas y pedidos · Personas · Cuenta) | verificar | Coordinador lo tiene en la barra; para Responsable podría sobrar
+H4 | Ana · Inicio · tarjeta «AHORA» | La tarjeta verde solo muestra la píldora «Música · Integrante» y «Ocultar», sin ninguna acción ni texto de «nada para hoy» | confunde | Cuando no hay tarea ni confirmación pendiente, decir «Nada para hoy» en vez de quedar vacía
+H5 | David (Pastor) · «Más» | La tarjeta personal dice «Consulta · Mi cuenta»: el nombre del rol viejo («consulta») llega a la UI en vez de «Pastor» | confunde | Mostrar «Pastor»; «consulta» es vocabulario heredado solo interno (migración 20261021164630)
+H6 | Sin sesión · Agenda pública | Muestra dos reuniones el mismo día a distinta hora (viernes 4 a 20:00 y 23:30) | verificar | Si es dato del seed, normalizar; si no, revisar por qué hay dos
+H7 | Todos · Inicio | Bruno y Elena tardan y se capturan solo los esqueletos de carga; Camila llegó a renderizarse en blanco unos segundos | verificar ( rendimiento) | Repetir con espera más larga en Fase 1 antes de darlo por defecto
+```
+
+Verificado bien en Fase 0 (sin hallazgo): la barra inferior de cada rol sale exactamente como la decisión del 25/11 (Ana «Mi servicio», Bruno «Equipo», Camila «Crono», David «Pedidos», Elena como Coordinador); los contadores de Elena («1 por aprobar», «2» en Notas) se ven y se entienden; la agenda pública y su «¿Servís en un equipo? Ingresar» son claros; el login en dos pasos funciona igual para los cinco; hay «Saltar al contenido».
+
 _Copiloto (27/11/2026): registro yo, digita el propietario. No se toca código durante la revisión._
 _Origen de la guía y la división de roles: el propietario (L1)._
 
