@@ -9,6 +9,8 @@ export function rpcErrorCode(message: string | undefined): string {
     return "permiso";
   if (m.includes("Closed meeting")) return "cerrada";
   if (m.includes("Invalid playlist")) return "playlist";
+  if (m.includes("Invalid chords")) return "cifrado";
+  if (m.includes("Invalid key")) return "tono";
   if (m.includes("Invalid link")) return "enlace";
   if (m.includes("Empty repertoire")) return "vacio";
   if (m.includes("No material")) return "sin-material";
@@ -30,5 +32,8 @@ export const errorText: Record<string, string> = {
   repetida:
     "Esa canción ya está en el repertorio de esta reunión: no se agregó otra vez.",
   letra: "La letra no puede estar vacía ni pasar de 20000 caracteres.",
+  cifrado:
+    "Revisá el cifrado: los acordes van entre corchetes y cada corchete tiene que cerrarse.",
+  tono: "Ese tono no existe: elegí uno de la lista.",
   datos: "Revisá los datos e intentá de nuevo.",
 };

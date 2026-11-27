@@ -12,6 +12,9 @@ import {
   repertoireView,
   type MusicView,
 } from "@/lib/music/repertoire";
+import { MeetingSongChart } from "@/components/songs/song-chart";
+import { SongKeyPicker } from "@/components/songs/song-key-picker";
+import { SONG_KEYS } from "@/lib/chords";
 import {
   addLink,
   addSong,
@@ -35,6 +38,7 @@ const okText: Record<string, string> = {
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
   privado: "Cifrado y nota interna guardados.",
+  tono: "Tono guardado.",
 };
 const tagText = {
   choir: "Coro",
@@ -58,21 +62,6 @@ function titleHasDate(title: string, date: string) {
   const month = dateLabel(date).split(" de ")[1];
   return Boolean(month) && title.toLowerCase().includes(month.toLowerCase());
 }
-const MUSICAL_KEYS = [
-  "C",
-  "C#",
-  "Db",
-  "D",
-  "Eb",
-  "E",
-  "F",
-  "F#",
-  "G",
-  "Ab",
-  "A",
-  "Bb",
-  "B",
-].flatMap((k) => [k, `${k}m`]);
 const plainList = { listStyle: "none", padding: 0, margin: 0 } as const;
 
 export default async function RepertoirePage({
@@ -212,7 +201,17 @@ export default async function RepertoirePage({
               {"key" in s && s.key ? ` · Tono ${s.key}` : ""}
             </p>
             {"chords" in s && typeof s.chords === "string" && s.chords ? (
-              <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
+              <MeetingSongChart
+                chords={s.chords}
+                chordsKey={
+                  "chordsKey" in s && typeof s.chordsKey === "string"
+                    ? s.chordsKey
+                    : null
+                }
+                meetingKey={
+                  "key" in s && typeof s.key === "string" ? s.key : null
+                }
+              />
             ) : null}
             {"spotifyUrl" in s &&
             typeof s.spotifyUrl === "string" &&
@@ -344,11 +343,21 @@ async function MusicScreen({
               <p className="muted">
                 {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
                   "Bloque"}
-                {s.key ? ` · Tono ${s.key}` : ""}
+                {s.key ? ` · Tono ${s.key}` : " · Sin tono elegido"}
               </p>
-              {s.chords && (
-                <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
+              {editable && (
+                <SongKeyPicker
+                  songId={s.songId}
+                  meetingId={id}
+                  version={data.version}
+                  current={s.key ?? null}
+                />
               )}
+              <MeetingSongChart
+                chords={s.chords}
+                chordsKey={s.chordsKey}
+                meetingKey={s.key}
+              />
               {s.lyrics ? (
                 <details>
                   <summary>Letra</summary>
@@ -504,7 +513,7 @@ async function MusicScreen({
                   Tono (opcional)
                   <select name="key" defaultValue="">
                     <option value="">Sin tono</option>
-                    {MUSICAL_KEYS.map((k) => (
+                    {SONG_KEYS.map((k) => (
                       <option key={k} value={k}>
                         {k}
                       </option>

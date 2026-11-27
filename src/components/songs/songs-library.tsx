@@ -12,13 +12,19 @@ import { LyricsForm } from "@/app/(interno)/canciones/lyrics-form";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { EmptyState } from "@/components/empty-state";
 import { loadSongHistory } from "@/components/songs/song-history";
+import {
+  FICHA_TABS,
+  FICHA_TAB_LABEL,
+  TAG_TEXT,
+  fichaChips,
+  fichaHref,
+  fichaTab,
+} from "@/components/songs/ficha";
+import { SongChordsForm } from "@/components/songs/song-chords-form";
+import { SongChart } from "@/components/songs/song-chart";
+import { chartSections } from "@/lib/chords";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 
-const tagText: Record<string, string> = {
-  choir: "Coro",
-  music: "Música",
-  both: "Coro y Música",
-};
 export type SongsQuery = {
   q?: string;
   page?: string;
@@ -27,6 +33,9 @@ export type SongsQuery = {
   etiqueta?: string;
   ok?: string;
   error?: string;
+  /** La canción cuya ficha está abierta y qué pestaña de ella (7.4). */
+  song?: string;
+  ficha?: string;
 };
 
 /**
@@ -81,7 +90,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       </form>
       {suggestions.map((s) => (
         <p key={s.id} role="status">
-          Ya existe: «{s.title}» · {tagText[s.area_tag]}
+          Ya existe: «{s.title}» · {TAG_TEXT[s.area_tag]}
         </p>
       ))}
       <form action={addLibrarySong} className="stack">
@@ -109,11 +118,19 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     <>
       {query.ok && (
         <FlashToast
-          message={query.ok === "letra" ? "Letra guardada" : "Canción agregada"}
+          message={
+            query.ok === "letra"
+              ? "Letra guardada"
+              : query.ok === "cifrado"
+                ? "Cifrado guardado"
+                : "Canción agregada"
+          }
           description={
             query.ok === "letra"
               ? "Llega a todas las reuniones que usan la canción."
-              : "Quedó en la biblioteca."
+              : query.ok === "cifrado"
+                ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
+                : "Quedó en la biblioteca."
           }
         />
       )}
@@ -172,7 +189,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
   }[];
   const filtered = rows.slice(0, 50);
   const ids = filtered.map((s) => s.id);
-  const [details, played, meta] = await Promise.all([
+  const [details, played, meta, secret] = await Promise.all([
     ids.length
       ? a.client.from("songs").select("id,bpm,lyrics_url,lyrics").in("id", ids)
       : Promise.resolve({ data: [], error: null }),
@@ -181,6 +198,15 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       : Promise.resolve({ data: [], error: null }),
     ids.length
       ? a.client.rpc("library_song_meta", { p_org: a.orgId, p_ids: ids })
+      : Promise.resolve({ data: [], error: null }),
+    // Los acordes y su tono son de Música: la política de `song_private` deja
+    // esta lectura vacía para las demás áreas, sin error. Si la migración de
+    // 7.4 todavía no está, la ficha sigue sin la pestaña de acordes.
+    ids.length
+      ? a.client
+          .from("song_private")
+          .select("song_id,chords,chords_key")
+          .in("song_id", ids)
       : Promise.resolve({ data: [], error: null }),
   ]);
   const metaById = new Map(
@@ -205,6 +231,15 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     ).map((row) => [row.id, row]),
   );
   const history = await loadSongHistory(a.client, a.orgId, ids);
+  const privateById = new Map(
+    (
+      (secret.data ?? []) as {
+        song_id: string;
+        chords: string | null;
+        chords_key: string | null;
+      }[]
+    ).map((row) => [row.song_id, row]),
+  );
   const lastPlayed = new Map(
     ((played.data ?? []) as { song_id: string; last_played: string }[]).map(
       (row) => [row.song_id, row.last_played],
@@ -221,6 +256,16 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       ...(q ? { q } : {}),
       ...(value ? { etiqueta: value } : {}),
     });
+  // Lo que la ficha conserva al cambiar de pestaña: la búsqueda, el filtro y la página.
+  const fichaBase: Record<string, string> = {
+    ...(q ? { q } : {}),
+    ...(tag ? { etiqueta: tag } : {}),
+    ...(page > 1 ? { page: String(page) } : {}),
+  };
+  // La ficha abierta (7.4): `?song=` elige la canción y `?ficha=` la pestaña.
+  const openSong = filtered.some((s) => s.id === query.song)
+    ? query.song
+    : undefined;
   return (
     <>
       <div className="page-heading page-heading-row">
@@ -286,9 +331,20 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
           const bpm = extra.get(s.id)?.bpm;
           const addedBy = metaById.get(s.id)?.added_by_name;
           const played = lastPlayed.get(s.id);
+          const chords = privateById.get(s.id)?.chords ?? null;
+          const chordsKey = privateById.get(s.id)?.chords_key ?? null;
+          const open = openSong === s.id;
+          // Las pestañas solo cambian en la ficha abierta; las demás siguen en Letra.
+          const tab = open ? fichaTab(query) : "letra";
+          const chips = fichaChips({
+            chordsKey,
+            bpm,
+            tag: metaById.get(s.id)?.area_tag,
+          });
+          const uses = history.get(s.id) ?? [];
           return (
             <li className="song-row" key={s.id}>
-              <details>
+              <details open={open || undefined}>
                 <summary>
                   <span className="song-cover" aria-hidden="true">
                     <Music size={20} />
@@ -315,79 +371,158 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                   </span>
                 </summary>
                 <div className="song-open">
-                  <div className="editor-toolbar">
-                    {links.map((l) => (
-                      <a
-                        key={l.label}
-                        className="button button-outline"
-                        href={l.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${l.label} (se abre en otra pestaña)`}
-                      >
-                        {l.label} ↗
-                      </a>
-                    ))}
-                    {extra.get(s.id)?.lyrics_url && (
-                      <a
-                        className="button button-outline"
-                        href={extra.get(s.id)!.lyrics_url!}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Acordes ↗
-                      </a>
-                    )}
-                  </div>
-                  <p className="muted">
-                    {addedBy ? `La cargó ${addedBy} · ` : ""}
-                    {metaById.get(s.id)
-                      ? tagText[metaById.get(s.id)!.area_tag]
-                      : ""}
-                  </p>
-                  {(history.get(s.id)?.length ?? 0) > 0 && (
-                    <section aria-label={`Historial de «${s.title}»`}>
-                      <h3>Historial</h3>
-                      <ul className="song-history">
-                        {(history.get(s.id) ?? []).map((use) => (
-                          <li key={use.meetingId}>
-                            <Link href={`/cronograma/${use.meetingId}/ver`}>
-                              {use.title}
-                            </Link>{" "}
-                            <span className="muted">
-                              · {shortDateLabel(use.date)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
+                  {chips.length > 0 && (
+                    <p className="song-flags">
+                      {chips.map((chip) => (
+                        <span className="pill" key={chip.label}>
+                          {chip.label}: {chip.text}
+                        </span>
+                      ))}
+                    </p>
                   )}
-                  {lyrics ? (
+                  <nav
+                    className="enlaces-tabs"
+                    aria-label={`Ficha de «${s.title}»`}
+                  >
+                    {FICHA_TABS.map((name) => (
+                      <Link
+                        key={name}
+                        href={fichaHref(name, {
+                          song: s.id,
+                          ...fichaBase,
+                        })}
+                        aria-current={tab === name ? "page" : undefined}
+                      >
+                        {FICHA_TAB_LABEL[name]}
+                      </Link>
+                    ))}
+                  </nav>
+                  {tab === "letra" && (
                     <>
-                      <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
-                      <div className="editor-toolbar">
-                        <CopyLyricsButton
-                          lyrics={extra.get(s.id)!.lyrics!}
-                          title={s.title}
-                        />
-                      </div>
-                      {canWrite && (
+                      <p className="muted">
+                        {addedBy ? `La cargó ${addedBy} · ` : ""}
+                        {metaById.get(s.id)
+                          ? TAG_TEXT[metaById.get(s.id)!.area_tag]
+                          : ""}
+                      </p>
+                      {lyrics ? (
+                        <>
+                          <p className="lyrics-text">
+                            {extra.get(s.id)!.lyrics}
+                          </p>
+                          <div className="editor-toolbar">
+                            <CopyLyricsButton
+                              lyrics={extra.get(s.id)!.lyrics!}
+                              title={s.title}
+                            />
+                          </div>
+                          {canWrite && (
+                            <LyricsForm
+                              songId={s.id}
+                              initial={extra.get(s.id)!.lyrics!}
+                              label="Editar letra"
+                            />
+                          )}
+                        </>
+                      ) : canWrite ? (
                         <LyricsForm
                           songId={s.id}
-                          initial={extra.get(s.id)!.lyrics!}
-                          label="Editar letra"
+                          initial=""
+                          label="Guardar letra"
                         />
+                      ) : (
+                        <p className="muted">Música tiene que cargarla.</p>
                       )}
                     </>
-                  ) : canWrite ? (
-                    <LyricsForm
-                      songId={s.id}
-                      initial=""
-                      label="Guardar letra"
-                    />
-                  ) : (
-                    <p className="muted">Música tiene que cargarla.</p>
                   )}
+                  {tab === "acordes" && (
+                    <>
+                      {chords ? (
+                        <>
+                          <SongChart
+                            sections={chartSections(chords)}
+                            notice={null}
+                          />
+                          <p className="muted">
+                            Se guarda una sola vez para todas las reuniones; en
+                            cada reunión se elige el tono.
+                          </p>
+                          {canWrite && (
+                            <SongChordsForm
+                              songId={s.id}
+                              initial={chords}
+                              initialKey={chordsKey}
+                              label="Editar cifrado"
+                            />
+                          )}
+                        </>
+                      ) : canWrite ? (
+                        <SongChordsForm
+                          songId={s.id}
+                          initial=""
+                          initialKey={null}
+                          label="Guardar cifrado"
+                        />
+                      ) : (
+                        <p className="muted">Los acordes son de Música.</p>
+                      )}
+                    </>
+                  )}
+                  {tab === "video" && (
+                    <>
+                      <div className="editor-toolbar">
+                        {links.map((l) => (
+                          <a
+                            key={l.label}
+                            className="button button-outline"
+                            href={l.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${l.label} (se abre en otra pestaña)`}
+                          >
+                            {l.label} ↗
+                          </a>
+                        ))}
+                        {extra.get(s.id)?.lyrics_url && (
+                          <a
+                            className="button button-outline"
+                            href={extra.get(s.id)!.lyrics_url!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Acordes ↗
+                          </a>
+                        )}
+                      </div>
+                      {!links.length && !extra.get(s.id)?.lyrics_url && (
+                        <p className="muted">
+                          Música todavía no cargó un video ni un enlace.
+                        </p>
+                      )}
+                    </>
+                  )}
+                  {tab === "historial" &&
+                    (uses.length > 0 ? (
+                      <section aria-label={`Historial de «${s.title}»`}>
+                        <h3>Historial</h3>
+                        <ul className="song-history">
+                          {uses.map((use) => (
+                            <li key={use.meetingId}>
+                              <Link href={`/cronograma/${use.meetingId}/ver`}>
+                                {use.title}
+                              </Link>{" "}
+                              <span className="muted">
+                                · {shortDateLabel(use.date)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : (
+                      <p className="muted">
+                        Todavía no se usó en ninguna reunión publicada.
+                      </p>
+                    ))}
                 </div>
               </details>
               {links[0] && (

@@ -5,12 +5,14 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { playlistUrl } from "@/lib/media-links";
 import { addBlockLink } from "@/lib/music/block-link";
+import { isSongKey } from "@/lib/chords";
 import { rpcErrorCode } from "@/lib/music/errors";
 import {
   addItem,
   moveItem,
   removeItem,
   repertoireView,
+  setItemKey,
   toSaveItems,
   type RepertoireEntry,
 } from "@/lib/music/repertoire";
@@ -170,6 +172,28 @@ export async function moveSong(form: FormData) {
     moveItem(d.items, p.data.songId, p.data.dir),
     d.playlist,
     "movida",
+  );
+}
+
+const keyInput = z.object({ songId: z.uuid(), key: z.string().trim().max(12) });
+// 7.4 · La reunión elige solo el tono (DECISIONS 25/11/2026): el cifrado se
+// guarda en la canción y acá se cambia el tono del de esta reunión, con la
+// versión que vio la pantalla, como el resto del repertorio.
+export async function saveSongKey(form: FormData) {
+  const d = await draft(form);
+  const p = keyInput.safeParse({
+    songId: form.get("songId"),
+    key: form.get("key") ?? "",
+  });
+  if (!p.success) return back(d.meetingId, "error", "datos");
+  const key = p.data.key || null;
+  if (key !== null && !isSongKey(key))
+    return back(d.meetingId, "error", "tono");
+  return persist(
+    d,
+    setItemKey(d.items, p.data.songId, key),
+    d.playlist,
+    "tono",
   );
 }
 

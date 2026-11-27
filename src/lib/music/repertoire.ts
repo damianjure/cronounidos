@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chartSections, transposeChart, type ChartSection } from "@/lib/chords";
 
 export type RepertoireEntry = {
   songId: string;
@@ -8,6 +9,18 @@ export type RepertoireEntry = {
 
 export const addItem = (list: RepertoireEntry[], entry: RepertoireEntry) =>
   list.some((x) => x.songId === entry.songId) ? list : [...list, entry];
+
+/** El tono que elige la reunión: uno por reunión y canción, no por bloque. */
+export const setItemKey = (
+  list: RepertoireEntry[],
+  songId: string,
+  key: string | null,
+) =>
+  list.some((x) => x.songId === songId)
+    ? list.map((x) =>
+        x.songId === songId ? { ...x, key: key?.trim() || null } : x,
+      )
+    : list;
 
 export const removeItem = (list: RepertoireEntry[], songId: string) =>
   list.filter((x) => x.songId !== songId);
@@ -55,6 +68,8 @@ export const musicScope = z.object({
       position: z.number(),
       key: nullableText,
       chords: nullableText,
+      // 7.4: el tono en que está escrito el cifrado (solo para quien ve el cifrado).
+      chordsKey: nullableText,
       notes: nullableText,
     }),
   ),
@@ -80,7 +95,9 @@ const soundItem = sharedItem.extend(linkFields);
 export const soundScope = z.object({
   scope: z.literal("sound"),
   playlist: nullableText,
-  items: z.array(soundItem.extend({ chords: nullableText })),
+  items: z.array(
+    soundItem.extend({ chords: nullableText, chordsKey: nullableText }),
+  ),
 });
 export const soundStreamScope = z.object({
   scope: z.literal("sound_stream"),
@@ -110,6 +127,41 @@ export type MusicView = z.infer<typeof musicScope>;
 
 // «3 canciones» for the index; null when the repertoire cannot be read.
 // `songs` is null while a shared repertoire does not exist yet (`shared` false).
+/** Un cifrado listo para dibujar: sus secciones y, si algo falló, qué se avisa. */
+export type MeetingChart = { sections: ChartSection[]; notice: string | null };
+
+/**
+ * El cifrado de una canción en la reunión (7.4): los acordes se guardan una vez
+ * en la canción con el tono en que están escritos y la reunión elige el tono, así
+ * que acá solo se transporta. Si falta una de las dos puntas o el cifrado tiene
+ * algo que no se entiende, se muestra como está y se dice por qué: nunca se
+ * entrega un transporte inventado ni un cifrado a medias.
+ */
+export function meetingChart(
+  chords: string | null | undefined,
+  chordsKey: string | null | undefined,
+  meetingKey: string | null | undefined,
+): MeetingChart {
+  if (!(chords ?? "").trim()) return { sections: [], notice: null };
+  const chart = chords!;
+  if (!(chordsKey ?? "").trim())
+    return {
+      sections: chartSections(chart),
+      notice:
+        "Falta el tono en que está escrito el cifrado: se muestra como está.",
+    };
+  const moved = transposeChart(chart, chordsKey, meetingKey);
+  if (moved.ok) return { sections: chartSections(moved.chart), notice: null };
+  const line = moved.line ? ` (línea ${moved.line})` : "";
+  const notice =
+    moved.reason === "invalid-chord"
+      ? `El cifrado tiene un acorde que no reconocemos («${moved.token}»)${line}: se muestra como está.`
+      : moved.reason === "brackets"
+        ? `El cifrado tiene corchetes sin cerrar${line}: se muestra como está.`
+        : "El tono guardado no es válido: el cifrado se muestra como está.";
+  return { sections: chartSections(chart), notice };
+}
+
 export function songCountText(songs: number | null, shared: boolean | null) {
   if (shared === false) return "Repertorio sin compartir";
   if (songs === null) return null;

@@ -42,6 +42,8 @@ const mount = ({
   suggestions = [] as unknown[],
   lyrics = {} as Record<string, string>,
   history = [] as unknown[],
+  bpm = {} as Record<string, number>,
+  chords = {} as Record<string, { chords: string; key: string | null }>,
 } = {}) => {
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
@@ -68,7 +70,8 @@ const mount = ({
     user: { id: "u" },
     client: {
       rpc: (name: string, args: unknown) => m.rpc(name, args),
-      // `songs` is the song sheet (bpm and lyrics); `block_songs` is the history.
+      // `songs` is the song sheet (bpm and lyrics), `block_songs` the history and
+      // `song_private` los acordes de Música (7.4).
       from: (table: string) =>
         table === "block_songs"
           ? {
@@ -78,20 +81,40 @@ const mount = ({
                 }),
               }),
             }
-          : {
-              select: () => ({
-                in: () =>
-                  Promise.resolve({
-                    data: songs.map((x) => ({
-                      id: x.id,
-                      bpm: null,
-                      lyrics_url: null,
-                      lyrics: lyrics[x.id] ?? null,
-                    })),
-                    error: null,
-                  }),
-              }),
-            },
+          : table === "song_private"
+            ? {
+                select: () => ({
+                  in: () =>
+                    Promise.resolve({
+                      data: songs.flatMap((x) =>
+                        chords[x.id]
+                          ? [
+                              {
+                                song_id: x.id,
+                                chords: chords[x.id].chords,
+                                chords_key: chords[x.id].key,
+                              },
+                            ]
+                          : [],
+                      ),
+                      error: null,
+                    }),
+                }),
+              }
+            : {
+                select: () => ({
+                  in: () =>
+                    Promise.resolve({
+                      data: songs.map((x) => ({
+                        id: x.id,
+                        bpm: bpm[x.id] ?? null,
+                        lyrics_url: null,
+                        lyrics: lyrics[x.id] ?? null,
+                      })),
+                      error: null,
+                    }),
+                }),
+              },
     },
   });
 };
@@ -300,14 +323,62 @@ it("la ficha de cada canción muestra letra, BPM, YouTube, Spotify e historial (
       },
     ],
   });
-  const html = await render();
-  expect(html).toContain("Cuán grande es Él");
-  expect(html).toContain("Letra de la canción");
-  expect(html).toContain("YouTube");
-  expect(html).toContain("Spotify");
-  expect(html).toContain("Historial");
-  expect(html).toContain("Culto del domingo");
-  expect(html).toContain(
+  const lyricsHtml = await render({ song: used.id });
+  expect(lyricsHtml).toContain("Cuán grande es Él");
+  expect(lyricsHtml).toContain("Letra de la canción");
+  const videoHtml = await render({ song: used.id, ficha: "video" });
+  expect(videoHtml).toContain("YouTube");
+  expect(videoHtml).toContain("Spotify");
+  const historyHtml = await render({ song: used.id, ficha: "historial" });
+  expect(historyHtml).toContain("Historial");
+  expect(historyHtml).toContain("Culto del domingo");
+  expect(historyHtml).toContain(
     'href="/cronograma/90000000-0000-4000-8000-000000000001/ver"',
   );
+});
+
+it("la ficha tiene las pestañas de la decisión y los chips de tono, BPM y etiqueta (7.4)", async () => {
+  const cifrada = song(1, "Cuán grande es Él");
+  mount({
+    songs: [cifrada],
+    bpm: { [cifrada.id]: 72 },
+    chords: { [cifrada.id]: { chords: "# Intro\n[C] [G]", key: "C" } },
+  });
+  const html = await render({ song: cifrada.id });
+  for (const tab of ["Letra", "Acordes", "Video", "Historial"])
+    expect(html).toContain(`ficha=${tab.toLowerCase()}`);
+  expect(html).toContain("Tono: C");
+  expect(html).toContain("BPM: 72");
+  expect(html).toContain("Etiqueta: Música");
+});
+
+it("la pestaña Acordes muestra el cifrado por secciones y lo edita con su tono", async () => {
+  const cifrada = song(1, "Cuán grande es Él");
+  mount({
+    songs: [cifrada],
+    chords: {
+      [cifrada.id]: {
+        chords: "# Intro\n[C] [G] [Am] [F]\n# Verso 1\n[C]Cuán grande es [G]Él",
+        key: "C",
+      },
+    },
+  });
+  const html = await render({ song: cifrada.id, ficha: "acordes" });
+  expect(html).toContain("Intro");
+  expect(html).toContain("Verso 1");
+  expect(html).toContain("[C] [G] [Am] [F]");
+  expect(html).toContain("[C]Cuán grande es [G]Él");
+  expect(html).toContain('name="chords"');
+  expect(html).toContain('name="key"');
+  expect(html).toContain('<option value="C" selected="">C</option>');
+  expect(html).toContain("Editar cifrado");
+});
+
+it("los acordes son de Música: quien no escribe no los ve ni tiene el formulario", async () => {
+  const cifrada = song(1, "Cuán grande es Él");
+  mount({ songs: [cifrada], write: false });
+  const html = await render({ song: cifrada.id, ficha: "acordes" });
+  expect(html).toContain("Los acordes son de Música.");
+  expect(html).not.toContain('name="chords"');
+  expect(html).not.toContain("Tono:");
 });
