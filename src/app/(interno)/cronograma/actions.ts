@@ -12,6 +12,12 @@ import {
   publishPreviewSchema,
   type PublishPreview,
 } from "@/lib/editor/publish-preview";
+import {
+  buildDayPrograms,
+  dayOffer,
+  type DayMeetingRow,
+  type DayOffer,
+} from "@/lib/worship/day";
 import { personCreateInput } from "@/lib/person-create-input";
 import {
   snapshotSchema,
@@ -685,4 +691,77 @@ export async function baseAnswerSummary(
   });
   if (error) return { ok: false };
   return { ok: true, summary: data ?? null };
+}
+
+// Alabanza (S7): si Música dejó un borrador para ese día, «Nueva reunión» lo
+// ofrece en vez de crear otra reunión. Es solo una lectura —no crea, no adopta y
+// no agrega permisos—: usa la misma puerta del alta (`editorContext`), así que
+// quien ya puede editar reuniones ve la oferta y quien no, no la ve.
+export async function worshipDayOffer(
+  date: string,
+  meetingTypeId: string | null = null,
+): Promise<{ ok: true; offer: DayOffer | null } | { ok: false }> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false };
+  const chosen = meetingTypeId || null;
+  if (chosen && !z.uuid().safeParse(chosen).success) return { ok: false };
+  const a = await editorContext().catch(() => null);
+  if (!a) return { ok: false };
+  const meetings = await a.client
+    .from("meetings")
+    .select(
+      "id,title,status,published_revision_id,draft_revision_id,owner_team_id,meeting_type_id",
+    )
+    .eq("org_id", a.orgId)
+    .eq("date", date)
+    .neq("status", "cancelled");
+  // Una lectura que falla no se disfraza de «el día está libre».
+  if (meetings.error) return { ok: false };
+  const rows = (meetings.data ?? []) as DayMeetingRow[];
+  if (rows.length === 0) return { ok: true, offer: null };
+  // El borrador de Alabanza se reconoce por el tipo guardado (S2) y por la
+  // revisión vigente: el título nunca decide.
+  const worship = await a.client
+    .from("block_types")
+    .select("id")
+    .eq("org_id", a.orgId)
+    .eq("kind", "worship");
+  // Sin el tipo de Alabanza no hay nada que retomar; el aviso del día sigue.
+  const worshipTypes = (worship.error ? [] : (worship.data ?? [])).map((t) =>
+    String(t.id),
+  );
+  const revisions = rows
+    .map((row) => row.draft_revision_id ?? row.published_revision_id)
+    .filter((id): id is string => Boolean(id));
+  const blocks =
+    worshipTypes.length && revisions.length
+      ? await a.client
+          .from("meeting_blocks")
+          .select("revision_id")
+          .in("revision_id", revisions)
+          .in("block_type_id", worshipTypes)
+      : null;
+  const live = await a.client
+    .from("meeting_live_state")
+    .select("meeting_id")
+    .in(
+      "meeting_id",
+      rows.map((row) => row.id),
+    );
+  // Un fallo acá solo quita la marca: el bloque de Alabanza no se inventa y una
+  // sesión en vivo desconocida no vuelve «borrador» a un programa publicado.
+  return {
+    ok: true,
+    offer: dayOffer(
+      buildDayPrograms({
+        meetings: rows,
+        worshipRevisionIds: (blocks?.error ? [] : (blocks?.data ?? [])).map(
+          (block) => String(block.revision_id),
+        ),
+        liveMeetingIds: (live.error ? [] : (live.data ?? [])).map((row) =>
+          String(row.meeting_id),
+        ),
+      }),
+      chosen,
+    ),
+  };
 }

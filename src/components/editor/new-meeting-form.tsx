@@ -6,7 +6,9 @@ import { useEffect, useState, useActionState } from "react";
 import {
   baseAnswerSummary,
   createMeeting,
+  worshipDayOffer,
 } from "@/app/(interno)/cronograma/actions";
+import type { DayOffer } from "@/lib/worship/day";
 import { createTeamRehearsal } from "@/lib/rehearsal-actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
@@ -75,6 +77,26 @@ export function NewMeetingForm({
     !!values.date &&
     !base.weekdays.includes(new Date(`${values.date}T12:00:00Z`).getUTCDay());
   const [teamIds, setTeamIds] = useState<string[]>([]);
+  // Alabanza (S7): lo que ya hay ese día se resuelve con la fecha que el
+  // formulario ya tiene, sin que haya que buscarlo: el borrador de Alabanza que
+  // Música dejó (para retomarlo) o el programa ya armado.
+  const [dayOffer, setDayOffer] = useState<DayOffer | null>(null);
+  useEffect(() => {
+    let current = true;
+    if (!values.date) {
+      // Sin fecha no hay día que ofrecer: se limpia en el mismo ciclo que la
+      // lectura, no en el cuerpo del efecto.
+      void Promise.resolve().then(() => current && setDayOffer(null));
+    } else {
+      worshipDayOffer(values.date, values.meetingTypeId || null).then(
+        (result) => current && setDayOffer(result.ok ? result.offer : null),
+        () => current && setDayOffer(null),
+      );
+    }
+    return () => {
+      current = false;
+    };
+  }, [values.date, values.meetingTypeId]);
   // Answers asked from the base for the chosen date: only when complete and
   // authorized; a failed load says so and offers to retry.
   const [answers, setAnswers] = useState<
@@ -199,6 +221,8 @@ export function NewMeetingForm({
             />
             {fieldError("startLocalTime")}
           </label>
+          {/* El día ya tiene algo: retomarlo es abrir esa reunión, no crear otra. */}
+          <DayProgramNotice offer={dayOffer} />
         </fieldset>
         <fieldset className="field">
           <legend>3 · ¿Qué equipos participan?</legend>
@@ -410,6 +434,26 @@ export function NewMeetingForm({
         </Button>
       </form>
     </section>
+  );
+}
+
+/**
+ * Alabanza (S7) · el aviso del día en «Nueva reunión»: el borrador de Alabanza
+ * que Música dejó (para retomarlo), el programa ya armado o el borrador de
+ * Coordinación. Se abre en el editor de esa reunión, así que retomar es navegar
+ * y no crear: el alta de abajo queda intacta para quien igual quiera una nueva.
+ */
+export function DayProgramNotice({ offer }: { offer: DayOffer | null }) {
+  if (!offer) return null;
+  return (
+    <div className="notice" role="status" data-day-offer={offer.kind}>
+      <strong>{offer.heading}</strong>
+      <p>«{offer.title}»</p>
+      <Link className="button button-outline" href={offer.href}>
+        {offer.action}
+      </Link>
+      <small>{offer.hint}</small>
+    </div>
   );
 }
 
