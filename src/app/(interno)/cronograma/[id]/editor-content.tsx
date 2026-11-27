@@ -19,6 +19,8 @@ import {
   type ParallelData,
 } from "@/components/editor/parallel-programs";
 import { argentinaDate } from "@/lib/schedule-list";
+import { parseWorshipView } from "@/lib/worship/view";
+import { WorshipViewProvider } from "@/lib/worship/context";
 import { LiveChangesPanel } from "@/components/live/live-changes-panel";
 import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 
@@ -203,6 +205,15 @@ export async function EditorContent({
             .maybeSingle()
         ).data?.title
       : null;
+  // Alabanza (S9, S10): la lectura acotada del día, una sola vez para toda la
+  // tarjeta cerrada. Trae solo posición, título, si tiene letra, los enlaces y
+  // las voces como ids; una lectura fallida deja la tarjeta como hoy.
+  const worship =
+    access.state === "approved"
+      ? parseWorshipView(
+          (await access.client.rpc("get_worship_view", { p_meeting: id })).data,
+        )
+      : null;
   return (
     <>
       {seriesTitle && (
@@ -226,17 +237,19 @@ export async function EditorContent({
           de la reunión habitual. Cargalas a mano desde Mi equipo.
         </p>
       )}
-      <MeetingEditor
-        tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
-        initial={snapshot}
-        catalog={catalog}
-        initialBlock={query.block}
-        unavailability={away.data ?? []}
-        canCreatePerson={canCreatePerson}
-        canPublish={canPublish}
-        initialReview={review}
-        userId={access.state === "approved" ? access.user.id : null}
-      />
+      <WorshipViewProvider value={worship}>
+        <MeetingEditor
+          tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
+          initial={snapshot}
+          catalog={catalog}
+          initialBlock={query.block}
+          unavailability={away.data ?? []}
+          canCreatePerson={canCreatePerson}
+          canPublish={canPublish}
+          initialReview={review}
+          userId={access.state === "approved" ? access.user.id : null}
+        />
+      </WorshipViewProvider>
       {liveStatus && liveChanges && (
         <LiveChangesPanel
           meetingId={id}
