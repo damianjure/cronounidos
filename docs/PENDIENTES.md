@@ -945,17 +945,35 @@ Origen: pedido del propietario del 27/11/2026, mirando la app en local. **Sin de
 - [ ] **El cronograma lo muestra solo, sin volver a cargarlo.** Si Música ya cargó, en el programa aparece la actividad «Alabanza» y las canciones cuelgan de ella como subgrupo.
 - [ ] **Vista de un vistazo (cerrada):** solo el título «Alabanza» o «Adoración» y **el responsable de alabanza de ese día**.
 - [ ] **Al tocarla se despliega:** todas las canciones, cada una con su enlace, como una playlist. Ahí se ve si cada canción **tiene letra**, para que Multimedia la trabaje y para que Música también la vea.
-- [ ] **Dentro del desplegable, el solista y la banda**, «como ya lo habíamos puesto» (la voz principal por canción del 24/11).
+- [ ] **Dentro del desplegable, la voz principal y la banda**, «como ya lo habíamos puesto» (la voz principal por canción del 24/11). Aclaración del propietario: es «voz principal», no «solista».
 
-**Lo que hay que decidir antes de construir** (no lo resolví por mi cuenta):
+### Decidido el 27/11/2026 (ronda de preguntas con el propietario)
 
-- [ ] **Fuente única.** Si Música carga en `repertoire_items`, ¿qué pasa con las canciones que ya están en `block_songs` del programa: se migran, se ocultan o se siguen cargando ahí? La voz principal hoy vive en `block_songs`: ¿pasa al repertorio de Música? «Sigue» en En vivo lee hoy de `block_songs`.
-- [ ] **Cómo se marca una actividad como «Alabanza».** No encontré un tipo de actividad propio en `src/lib/editor/model.ts`. Hay que definir si es un tipo de bloque, una etiqueta o el nombre. El repertorio de Música se ata hoy al bloque por `block_key`.
-- [ ] **Nombre visible:** el propietario dijo «alabanza o adoración». Confirmar cuál se muestra, o si se elige por tipo de reunión.
-- [ ] **De dónde sale «el responsable de ese día».** Probablemente el responsable de la actividad (ya existe en «Sigue»), pero falta confirmarlo.
-- [ ] **Borrador y publicado.** Música hoy **comparte** el repertorio (`repertoire_shared`, con versión y fecha). Hay que definir si el programa muestra lo compartido o lo que Música está armando, y qué se ve si Música todavía no cargó nada. La separación borrador/publicado no se puede mezclar.
-- [ ] **Quién ve qué.** La letra tiene que verse en Multimedia y en Música. Los **acordes siguen privados de Música**: este pedido no los amplía.
-- [ ] **Qué es la «playlist».** Hoy el repertorio tiene un `playlist_url` por reunión y la ficha de canción tiene enlaces a YouTube y Spotify. Confirmar si lo pedido es la lista de esos enlaces o el `playlist_url` existente.
-- [ ] **Una lectura a confirmar:** «el sol y la banda» lo leí como **«el solista (voz principal) y la banda»**. Si quiso decir otra cosa, corregirlo acá.
+- **Fuente única: Música.** Desde ahora el programa solo lleva la actividad «Alabanza» y las canciones se cargan en Música. Las reuniones ya armadas **conservan lo que tienen cargado en el programa**, sin migrarlo ni tocarlo.
+- **La voz principal se carga en Música, junto a cada canción, y se sigue viendo como hoy.** Cada canción admite **de una a tres voces principales** (hoy es una sola, `lead_person_id`). «Sigue» en En vivo pasará a leerlas desde ahí.
+- **Flujo de «cargar la alabanza del día» en Música:**
+  1. Lo primero es **elegir el equipo de alabanza de ese día**, marcando quién lidera. Es opcional: un aviso emergente deja cargarlo ahora o después.
+  2. **Elegir las canciones**, en orden.
+  3. Si una canción la canta una o dos personas, **anotarlo ahí mismo**.
+  4. Al salir, el sistema muestra **qué canciones no tienen letra** (resaltado: se pide cargarla ahí mismo, porque quienes cantan son quienes la cargan y Multimedia después la pasa) y cuáles no tienen enlace de YouTube o Spotify (secundario, opcional). Se puede sumar una aclaración escrita.
+  5. **Se da el OK.** Entonces la lista aparece en el programa y **Multimedia recibe un aviso** de que ya está habilitada.
+- **El OK es el «Compartir» que ya existe** (`repertoire_shared`). Hasta que se da, la lista es un borrador de Música y el programa no la muestra.
+- **La nota de lo que falta es automática y no bloquea.** Se puede cerrar la pantalla sin cargar la letra, pero la llamada de atención **queda siempre** en las canciones sin letra, para que no se pasen faltas.
+- **Si el programa de ese día todavía no existe:** Música crea un programa **en borrador** «Reunión de domingo» de esa fecha, con la actividad Alabanza ya puesta. Cuando Coordinación arma ese día, «Nueva reunión» le ofrece **retomar ese borrador** para que no queden dos. Es un permiso nuevo y acotado (Música crea un programa en borrador) y pasa por `rls-reviewer`.
+- **Quién carga y quién da el OK:** como hoy. Cargan el Responsable y los Integrantes de Música; el OK («Compartir») es solo del Responsable o de Admin. No hace falta un permiso nuevo por persona.
+- **Cómo se reconoce la actividad:** un **tipo de actividad propio «Alabanza»**, que se suma a los tipos de bloque de Ajustes de reuniones. El sistema la reconoce por el tipo, no por el título.
+- **Título:** editable, por defecto «Alabanza» (se puede poner «Adoración»).
+- **Responsable que se ve cerrado, junto al título:** el que Música marca al elegir el equipo del día.
+- **Lista del desplegable:** cada canción lleva su ficha (se toca el título), los iconos de YouTube y Spotify si existen, y una marca de si tiene letra o no.
+- **Vista cerrada de la tarjeta:** el título, «Responsable: …» (el del día) y **el listado de canciones, siempre visible**. Cada línea lleva el título y una marca solo si falta algo: chip «Sin letra» (resaltado) y «sin voz» (suave). Al tocar el pie se abre el detalle de hoy: responsable, equipo y canciones con su voz principal. La línea de personas «Carla D., Tomás B. +3» pasa al detalle. Elegida la variante A del wireframe `design/wireframes/alabanza/01-lista-en-la-tarjeta.html`.
+- **Aviso por el OK:** le llega a los Responsables de Multimedia y a la persona asignada ese día a la función «Letras» de Multimedia (esa función ya existe, junto a «Proyección»).
+- **Título del borrador:** se arma según el día y el tipo de reunión («Reunión de domingo» es el ejemplo del propietario).
 
-**Relación con otros pendientes.** Resolvería «**Agregar a una reunión**» de la ficha de canción (sigue sin construirse porque `addSong` necesita reunión y bloque) y se cruza con «la pestaña Música solo aparece si la reunión ya tiene canciones» (etapa 7.2). Es probable que lleve una migración y revisión de permisos (`rls-reviewer`), porque cambia quién escribe qué entre Programa, Música y Multimedia.
+**Lo que sigue abierto:**
+
+- [ ] **Si nadie tiene asignada la función «Letras» ese día.** Propuesta: el aviso va solo a los Responsables de Multimedia. Falta que el propietario lo confirme.
+- [ ] **El tipo de aviso nuevo.** Hoy existe el de «letra corregida» (`20261126140000`); falta definir el de «alabanza habilitada».
+- [ ] **De una a tres voces por canción en la base.** Hay que pasar de `lead_person_id` (una persona) a varias, en el programa y en el repertorio de Música, y adaptar «Sigue» y el selector del editor.
+- [ ] **Revisión de permisos (`rls-reviewer`):** Música crea un programa en borrador y Coordinación lo retoma; «Sigue» deja de leer `block_songs` para las reuniones nuevas.
+
+**Relación con otros pendientes.** Resolvería «**Agregar a una reunión**» de la ficha de canción (sigue sin construirse porque `addSong` necesita reunión y bloque) y se cruza con «la pestaña Música solo aparece si la reunión ya tiene canciones» (etapa 7.2). Los acordes siguen privados de Música: este pedido no los amplía.
