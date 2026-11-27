@@ -21,11 +21,10 @@ const destinations = {
   calendario: { href: "/calendario", label: "Calendario" },
   equipo: { href: "/mi-area/equipo", label: "Equipo" },
   miArea: { href: "/mi-servicio", label: "Mi servicio" },
-  repertorio: { href: "/repertorio", label: "Música por reunión" },
+  recursos: { href: "/recursos", label: "Recursos" },
   notas: { href: "/notas", label: "Notas" },
   pedidos: { href: "/pedidos", label: "Pedidos" },
-  canciones: { href: "/canciones", label: "Canciones" },
-  contenidos: { href: "/cronograma/contenidos", label: "Contenidos" },
+
   personas: { href: "/personas", label: "Personas y equipos" },
   historial: { href: "/administracion/historial", label: "Historial" },
   administracion: { href: "/administracion/reportes", label: "Administración" },
@@ -53,11 +52,10 @@ export const menuGroups: { title: string; keys: NavKey[] }[] = [
       "calendario",
       "equipo",
       "miArea",
-      "repertorio",
     ],
   },
   { title: "Entre equipos", keys: ["notas", "pedidos"] },
-  { title: "Biblioteca", keys: ["canciones", "contenidos"] },
+  { title: "Biblioteca", keys: ["recursos"] },
   { title: "Personas", keys: ["personas", "historial"] },
   { title: "Cuenta", keys: ["administracion", "cuenta"] },
 ];
@@ -89,13 +87,13 @@ type MenuProfile = {
 const roleMenu: Record<MenuRole, MenuProfile> = {
   admin: {
     work: "cronograma",
-    links: ["notas", "contenidos", "personas", "administracion"],
+    links: ["notas", "personas", "administracion"],
     tabs: ["notas", "pedidos"],
     coverage: true,
   },
   coordinator: {
     work: "cronograma",
-    links: ["miArea", "notas", "contenidos", "personas", "historial"],
+    links: ["miArea", "notas", "personas", "historial"],
     tabs: ["notas", "pedidos"],
     coverage: true,
   },
@@ -107,7 +105,7 @@ const roleMenu: Record<MenuRole, MenuProfile> = {
   },
   programMember: {
     work: "miArea",
-    links: ["cronograma", "notas", "contenidos", "personas"],
+    links: ["cronograma", "notas", "personas"],
     tabs: ["notas", "pedidos"],
     coverage: true,
   },
@@ -172,12 +170,7 @@ export function navigationFor(
   if (access !== "approved") return { access, primary: [], more: [], all: [] };
 
   const profiles = profilesFor(context);
-  const keys = new Set<NavKey>([
-    "calendario",
-    "repertorio",
-    "canciones",
-    "cuenta",
-  ]);
+  const keys = new Set<NavKey>(["calendario", "recursos", "cuenta"]);
   for (const { work, links } of profiles) {
     keys.add(work);
     for (const key of links) keys.add(key);
