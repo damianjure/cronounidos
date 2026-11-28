@@ -59,7 +59,6 @@ import { liveReadFailure } from "@/lib/live/errors";
 import { runLiveAction } from "@/lib/live/run-action";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
-import { realtimeRetryDelayMs } from "./realtime-retry";
 import { StageControls } from "./stage-controls";
 import { StageMessage } from "./stage-message";
 import { InterruptionPanel } from "./interruption-panel";
@@ -436,56 +435,15 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     const client = (supabase.current ??= browserClient());
     let channel: RealtimeChannel | null = null;
     let broadcast: RealtimeChannel | null = null;
-    // The join fails intermittently, so a failed subscription is retried with a
-    // growing wait (T2). `generation` makes the status callbacks of a channel we
-    // removed on purpose (unmount or re-subscribe) inert, so they cannot re-arm
-    // the timer; `attempts` bounds the retries (S2) and kills the loop when the
-    // server keeps refusing (S3).
-    let generation = 0;
-    let retryTimer: ReturnType<typeof setTimeout> | null = null;
-    let attempts = 0;
-    function scheduleReconnect() {
-      // A pending retry is already the answer; never stack timers.
-      if (retryTimer !== null) return;
-      const delay = realtimeRetryDelayMs(attempts);
-      // Out of attempts: the console stays on the 10 s polling path, saying so
-      // with its existing pill, instead of reconnecting forever (S3).
-      if (delay === null) return;
-      attempts += 1;
-      retryTimer = setTimeout(() => {
-        retryTimer = null;
-        void reconnectChannel().catch(() => {
-          if (!mounted.current) return;
-          realtimeOk.current = false;
-          setRealtime(false);
-        });
-      }, delay);
-    }
-    async function reconnectChannel() {
-      if (!mounted.current) return;
-      // Drop both dead channels before subscribing again: their CLOSED status
-      // must not be read as a new failure, and re-subscribing would otherwise
-      // leave the previous Broadcast channel subscribed with no reference.
-      generation += 1;
-      const dead = channel;
-      const deadBroadcast = broadcast;
-      channel = null;
-      broadcast = null;
-      if (dead) await client.removeChannel(dead);
-      if (deadBroadcast) await client.removeChannel(deadBroadcast);
-      if (!mounted.current) return;
-      await connect();
-    }
     async function connect() {
-      const mine = ++generation;
       const { data, error } = await client.auth.getSession();
-      if (!mounted.current || mine !== generation) return;
+      if (!mounted.current) return;
       if (error || !data.session) {
         setRealtime(false);
         return;
       }
       await client.realtime.setAuth(data.session.access_token);
-      if (!mounted.current || mine !== generation) return;
+      if (!mounted.current) return;
       channel = client
         .channel(`meeting-live-pg:${initial.meetingId}`, {
           config: { postgres_changes_options: { wait: true } },
@@ -524,32 +482,23 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             );
         })
         .subscribe((status) => {
-          if (!mounted.current || mine !== generation) return;
+          if (!mounted.current) return;
           // `wait: true` makes the server verify the subscription before
           // confirming, so SUBSCRIBED is proof on its own; the per-change
           // `system` event does not always arrive and must not be required.
           if (status === "SUBSCRIBED") {
-            // The channel is healthy again: the retry budget starts over.
-            attempts = 0;
-            if (retryTimer !== null) {
-              clearTimeout(retryTimer);
-              retryTimer = null;
-            }
             realtimeOk.current = true;
             setRealtime(true);
             return;
           }
-          sendClientEvent("realtime_fallback", { area: "live" });
+          // The join status travels as a token so the stored backlog can tell
+          // a refused join from a timed-out one.
+          sendClientEvent("realtime_fallback", {
+            area: "live",
+            name: `join.${status}`,
+          });
           realtimeOk.current = false;
           setRealtime(false);
-          // A refused or timed-out join is retried; the message text and the
-          // beacon above stay exactly as they were (S3).
-          if (
-            status === "CHANNEL_ERROR" ||
-            status === "TIMED_OUT" ||
-            status === "CLOSED"
-          )
-            scheduleReconnect();
         });
       // Prototype: private Broadcast channel announcing each live transition.
       // Separate from postgres_changes so a missing policy cannot break it,
@@ -584,11 +533,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       clearTimeout(initialize);
       clearInterval(tick);
       clearInterval(poll);
-      // A closed console never reschedules a retry.
-      if (retryTimer !== null) {
-        clearTimeout(retryTimer);
-        retryTimer = null;
-      }
       window.removeEventListener("online", reconnect);
       window.removeEventListener("offline", reconnect);
       window.removeEventListener("focus", focus);
