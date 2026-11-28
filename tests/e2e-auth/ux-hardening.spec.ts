@@ -1,4 +1,18 @@
 import { test, expect, type Page } from "../helpers/local-browser";
+
+// Misma convención que flows.spec.ts (freeDate): Nueva reunión rechaza dos
+// reuniones con el mismo inicio (E13), así que cada corrida necesita su propio
+// día y los días fijos de otros specs no sirven: flows.spec.ts crea reuniones
+// publicadas el 2026-11-20 y ocupa los offsets 0..3 de su propia franja. Este
+// archivo reserva el offset 8, tan lejos del bloque 0..3 que el día no puede
+// coincidir aunque el reloj avance entre un archivo y el otro a mitad de
+// corrida: (n*4+8) nunca es igual a (m*4+k) con k entre 0 y 3.
+function freeDate(offset: number) {
+  const day = (Math.floor(Date.now() / 1000) % 3000) * 4 + offset;
+  return new Date(Date.UTC(2031, 0, 1) + day * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
 async function login(page: Page) {
   await page.goto("/ingresar");
   await page
@@ -19,7 +33,7 @@ test("un error del servidor en Nueva reunión conserva todos los valores", async
   await page
     .getByLabel("Título", { exact: true })
     .fill("Reunión ficticia a corregir");
-  await page.getByLabel("Fecha", { exact: true }).fill("2026-11-20");
+  await page.getByLabel("Fecha", { exact: true }).fill(freeDate(8));
   // Nueva reunión ya no ofrece la zona horaria: viaja como campo oculto. Se
   // fuerza un valor inválido (como lo haría una petición manipulada) para
   // ejercer el error del servidor.

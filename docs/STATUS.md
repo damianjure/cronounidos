@@ -6,6 +6,16 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Suite E2E autenticada al día — 28/11/2026 (rama `codex/alabanza`)
+El propietario pidió actualizar la suite completa antes de fusionar, porque estaba roja por cambios previos de UI y no por el trabajo en curso. Tracker: `odd/tasks/e2e-suite-actualizada.md`.
+
+- **Resultado:** suite autenticada completa **175 pasan / 21 omitidas / 0 fallan** en 13,8 min, contra la línea base de 124/53. Las 21 omitidas son deliberadas (13 casos del editor demo según el proyecto, más recorridos específicos de mobile o desktop); ninguna es cobertura apagada en silencio. `npm run check` exit 0 con build aislado (`.next-check-e2e`).
+- **Solo tests:** no se tocó `src/` para hacer pasar un spec (regla S4 del documento). Los seis archivos tocados son `tests/e2e-auth/flows.spec.ts`, `ux-hardening.spec.ts`, `hidden-preacher.spec.ts` y `cleanup.ts`.
+- **Deriva corregida en `flows.spec.ts`** (5 casos, 9 fallos): la pestaña Canciones de `/recursos` no usa encabezados —la fila es `li.song-row` con el título en `<strong>` y los servicios están en la ficha, pestaña «Video»—; guardar un tipo vuelve a «Reuniones» y la versión quedó como «Versión N.» dentro del desplegable; en mobile el panel vive en la hoja «Editar actividad» (`openMobileEdit`) y «Guardar actividad» de la hoja ya es el guardado real, así que la barra queda en «Guardado ✓»; `.live-sync` con `data-state` reemplaza el `role=status` ambiguo; y «Sprint 3» necesitaba `test.setTimeout(180_000)` más dos derivas reales (ingreso de dos pasos y «Confirmaciones» → «Respuestas» para quien solo responde por sí mismo). Ninguna aserción se quitó ni se debilitó: se sumaron dos.
+- **Fuga entre archivos:** `recorrido-roles` fallaba solo en la suite completa porque `hidden-preacher.spec.ts` dejaba publicada una reunión **con fecha de hoy** y `nav-context.ts:104-110` arma el acceso a «En vivo» sin mirar permisos. Se cerró en el origen con `try/finally` y el nuevo `meetingCleanupSql` de `cleanup.ts` (borra solo esa reunión, por id).
+- **Límite declarado:** en local el canal de realtime se rechaza, así que la sincronización se prueba por el respaldo diseñado (consulta cada 10 s) y el frame WebSocket solo se exige cuando la píldora dice `live`.
+- **No verificado:** deploy y merge siguen pendientes de decisión del propietario; el defecto de `nav-context` sin `operate_live` y el reintento de realtime quedan anotados en `PENDIENTES.md` (no se arreglaron acá).
+
 ### Alabanza: la arma Música y el programa solo la muestra — 27/11/2026 (rama `codex/alabanza`, sin push)
 Pedido del propietario del 27/11/2026, con sus decisiones en ronda de preguntas y una revisión de permisos independiente previa (ver `PENDIENTES.md`). Tracker: `odd/tasks/alabanza.md`. Wireframe elegido: `design/wireframes/alabanza/01-lista-en-la-tarjeta.html` (variante A).
 
