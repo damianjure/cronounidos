@@ -6,6 +6,9 @@ import type { ApprovedAccess } from "./board";
 export const teamNotesSnapshot = z.object({
   meetingId: z.uuid(),
   version: z.number().int().positive(),
+  // H47 (28/11/2026): el integrante del equipo lee en consulta. Se cierra por
+  // defecto para que un snapshot viejo no muestre formularios de escritura.
+  canEdit: z.boolean().default(false),
   title: z.string(),
   blocks: z.array(
     z.object({

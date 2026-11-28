@@ -46,12 +46,31 @@ beforeEach(() => {
   });
 });
 it("names the authorized team and retains its empty state", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_team_block_notes"
+      ? {
+          data: {
+            meetingId: id,
+            version: 1,
+            title: "Reunión ficticia",
+            canEdit: true,
+            blocks: [],
+          },
+          error: null,
+        }
+      : { data: false, error: null },
+  );
   const html = await render();
   expect(html).toContain("Contenido · Sonido");
   expect(html).toContain("Esta reunión no tiene bloques asignados a tu equipo");
   expect(html).toContain(
     '<details class="page-help"><summary>Guardar crea un borrador',
   );
+});
+it("en consulta (canEdit: false) no ofrece guardar y lo dice", async () => {
+  const html = await render();
+  expect(html).toContain("Estás viendo el contenido publicado");
+  expect(html).not.toContain("Guardar crea un borrador");
 });
 it("does not query the team name when the scoped RPC denies access", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });

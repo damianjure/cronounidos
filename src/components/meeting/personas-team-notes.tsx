@@ -33,6 +33,7 @@ export function PersonasTeamNotes({
   back?: Back;
 }) {
   const { snapshot, responsibles } = notes;
+  const canEdit = snapshot.canEdit;
   const Heading = level === 2 ? "h2" : "h3";
   const Sub = level === 2 ? "h3" : "h4";
   return (
@@ -43,37 +44,53 @@ export function PersonasTeamNotes({
           Esta reunión no tiene bloques asignados a tu equipo.
         </p>
       )}
+      {!canEdit && snapshot.blocks.length > 0 && (
+        <p className="muted">
+          Solo lectura: el contenido de este equipo lo edita su Responsable.
+        </p>
+      )}
       <ul className="member-list">
         {snapshot.blocks.map((block) => (
           <li key={block.id}>
             <Sub>{block.name}</Sub>
-            <form action={saveTeamNotes} className="editor-fields">
-              <input type="hidden" name="meetingId" value={id} />
-              <BackField back={back} />
-              <input type="hidden" name="teamId" value={teamId} />
-              <input type="hidden" name="blockId" value={block.id} />
-              <input type="hidden" name="version" value={snapshot.version} />
-              <label className="field">
-                Nota interna
-                <textarea
-                  name="notes"
-                  defaultValue={block.notes}
-                  maxLength={12000}
-                  rows={4}
-                />
-              </label>
-              <SubmitButton variant="outline">Guardar nota</SubmitButton>
-            </form>
-            <TeamCustomFields
-              key={`${block.id}-${snapshot.version}`}
-              meetingId={id}
-              teamId={teamId}
-              blockId={block.id}
-              version={snapshot.version}
-              schema={block.fieldSchema}
-              initialValues={block.customFields}
-            />
-            {responsibles && (
+            {canEdit ? (
+              <form action={saveTeamNotes} className="editor-fields">
+                <input type="hidden" name="meetingId" value={id} />
+                <BackField back={back} />
+                <input type="hidden" name="teamId" value={teamId} />
+                <input type="hidden" name="blockId" value={block.id} />
+                <input type="hidden" name="version" value={snapshot.version} />
+                <label className="field">
+                  Nota interna
+                  <textarea
+                    name="notes"
+                    defaultValue={block.notes}
+                    maxLength={12000}
+                    rows={4}
+                  />
+                </label>
+                <SubmitButton variant="outline">Guardar nota</SubmitButton>
+              </form>
+            ) : (
+              <div className="editor-fields">
+                <h4>Nota interna</h4>
+                <p className="muted">
+                  {block.notes || "Sin nota interna cargada."}
+                </p>
+              </div>
+            )}
+            {canEdit && (
+              <TeamCustomFields
+                key={`${block.id}-${snapshot.version}`}
+                meetingId={id}
+                teamId={teamId}
+                blockId={block.id}
+                version={snapshot.version}
+                schema={block.fieldSchema}
+                initialValues={block.customFields}
+              />
+            )}
+            {canEdit && responsibles && (
               <TeamResponsibles
                 meetingId={id}
                 teamId={teamId}
@@ -103,58 +120,70 @@ export function PersonasTeamNotes({
                     ) : (
                       <span>{resource.title} (archivo privado)</span>
                     )}
-                    <details>
-                      <summary>Desvincular {resource.title}</summary>
-                      <p className="muted">
-                        Se quita solo del borrador de este bloque; el recurso y
-                        la versión publicada se conservan.
-                      </p>
-                      <form action={removeTeamLink}>
-                        <input type="hidden" name="meetingId" value={id} />
-                        <BackField back={back} />
-                        <input type="hidden" name="teamId" value={teamId} />
-                        <input type="hidden" name="blockId" value={block.id} />
-                        <input
-                          type="hidden"
-                          name="resourceId"
-                          value={resource.id}
-                        />
-                        <input
-                          type="hidden"
-                          name="version"
-                          value={snapshot.version}
-                        />
-                        <SubmitButton variant="outline">
-                          Confirmar desvinculación
-                        </SubmitButton>
-                      </form>
-                    </details>
+                    {canEdit && (
+                      <details>
+                        <summary>Desvincular {resource.title}</summary>
+                        <p className="muted">
+                          Se quita solo del borrador de este bloque; el recurso
+                          y la versión publicada se conservan.
+                        </p>
+                        <form action={removeTeamLink}>
+                          <input type="hidden" name="meetingId" value={id} />
+                          <BackField back={back} />
+                          <input type="hidden" name="teamId" value={teamId} />
+                          <input
+                            type="hidden"
+                            name="blockId"
+                            value={block.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="resourceId"
+                            value={resource.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="version"
+                            value={snapshot.version}
+                          />
+                          <SubmitButton variant="outline">
+                            Confirmar desvinculación
+                          </SubmitButton>
+                        </form>
+                      </details>
+                    )}
                   </li>
                 ))}
               </ul>
-              <form action={addTeamLink} className="editor-fields">
-                <RequiredLegend />
-                <input type="hidden" name="meetingId" value={id} />
-                <BackField back={back} />
-                <input type="hidden" name="teamId" value={teamId} />
-                <input type="hidden" name="blockId" value={block.id} />
-                <input type="hidden" name="version" value={snapshot.version} />
-                <label className="field">
-                  <RequiredLabel>Nombre del enlace</RequiredLabel>
-                  <input name="title" required maxLength={200} />
-                </label>
-                <label className="field">
-                  <RequiredLabel>URL HTTPS</RequiredLabel>
+              {canEdit && (
+                <form action={addTeamLink} className="editor-fields">
+                  <RequiredLegend />
+                  <input type="hidden" name="meetingId" value={id} />
+                  <BackField back={back} />
+                  <input type="hidden" name="teamId" value={teamId} />
+                  <input type="hidden" name="blockId" value={block.id} />
                   <input
-                    name="url"
-                    type="url"
-                    required
-                    maxLength={2048}
-                    placeholder="https://..."
+                    type="hidden"
+                    name="version"
+                    value={snapshot.version}
                   />
-                </label>
-                <SubmitButton variant="outline">Agregar enlace</SubmitButton>
-              </form>
+                  <label className="field">
+                    <RequiredLabel>Nombre del enlace</RequiredLabel>
+                    <input name="title" required maxLength={200} />
+                  </label>
+                  <label className="field">
+                    <RequiredLabel>URL HTTPS</RequiredLabel>
+                    <input
+                      name="url"
+                      type="url"
+                      required
+                      maxLength={2048}
+                      placeholder="https://..."
+                    />
+                  </label>
+                  <SubmitButton variant="outline">Agregar enlace</SubmitButton>
+                </form>
+              )}
             </div>
           </li>
         ))}

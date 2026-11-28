@@ -30,8 +30,10 @@ export default async function TeamNotes({
         <div>
           <h1>Contenido · {notes.teamName}</h1>
           <p className="muted">
-            {snapshot.title}. Solo se muestran y editan las notas, campos,
-            enlaces y responsables autorizados de los bloques de este equipo.
+            {snapshot.title}.{" "}
+            {snapshot.canEdit
+              ? "Solo se muestran y editan las notas, campos, enlaces y responsables autorizados de los bloques de este equipo."
+              : "Estás viendo el contenido publicado de los bloques de tu equipo. Lo edita su Responsable."}
           </p>
         </div>
         <Button asChild variant="outline">
@@ -65,15 +67,17 @@ export default async function TeamNotes({
                     : "Nota guardada en borrador."}
         </p>
       )}
-      <details className="page-help">
-        <summary>Guardar crea un borrador</summary>
-        <p>
-          Guardar crea un borrador nuevo; si la reunión está publicada, su
-          versión visible sigue intacta hasta que alguien con permiso global
-          publique los cambios. No se envían datos de otros equipos a esta
-          página.
-        </p>
-      </details>
+      {snapshot.canEdit && (
+        <details className="page-help">
+          <summary>Guardar crea un borrador</summary>
+          <p>
+            Guardar crea un borrador nuevo; si la reunión está publicada, su
+            versión visible sigue intacta hasta que alguien con permiso global
+            publique los cambios. No se envían datos de otros equipos a esta
+            página.
+          </p>
+        </details>
+      )}
       <PersonasTeamNotes
         id={id}
         teamId={teamId}

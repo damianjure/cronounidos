@@ -137,6 +137,8 @@ const notesSnapshot = {
   meetingId: id,
   version: 4,
   title: "Culto ficticio",
+  // Este fixture representa a quien edita el contenido de su equipo (H47).
+  canEdit: true,
   blocks: [
     {
       id: uid(400),
