@@ -5,7 +5,7 @@ Cerrar el pendiente Sev. 3 de `docs/PENDIENTES.md`: la consola del vivo cae al s
 ## Specs
 
 - **S1.** La consola del vivo no debe quedarse en «Actualización cada 10 s» cuando el canal de tiempo real está sano. Estado observado que lo motiva: en la corrida del 28/11 a la noche el test pasó **sin emitir ningún evento de realtime**, o sea con la suscripción confirmada (`SUBSCRIBED`) pero sin que llegara el evento `system`, y la píldora igual quedó en sondeo. Textual del código: `setRealtime(payload.status === "ok")` sólo corre en el handler de `system` (`src/components/live/live-console.tsx:463-490`).
-- **S2.** Un fallo de la suscripción debe reintentarse con espera creciente y re-suscripción, no quedar sin reintento hasta recargar. Hoy `connect()` corre **una sola vez** al montar (`live-console.tsx:436-520`) y `removeChannel` sólo en el desmontaje.
+- **S2.** Un fallo de la suscripción debe reintentarse con espera creciente y re-suscripción, no quedar sin reintento hasta recargar. Techo explícito: **6 intentos consecutivos, 30 s de espera máxima** (~61 s en total), porque más que eso es preferible quedarse en sondeo durante una reunión. El `CLOSED` que produce nuestro **propio** `removeChannel` (desmontaje o re-suscripción) no cuenta como fallo: sin esa distinción el reintento se armaría solo y podría duplicarse. Un módulo puro de espera no puede expresar eso —la decisión vive en el efecto, con un contador de generación por canal— así que la regla es del componente, no del módulo.
 - **S3.** El reintento no puede tapar un rechazo de autorización: si el servidor niega el canal, la consola debe seguir degradando a sondeo y decirlo, sin bucles de reconexión agresivos ni mensajes nuevos inventados.
 - **S4.** No se amplían permisos del servicio de Realtime para hacer pasar esto: la migración `20261016191636_sprint4_realtime_metadata_access.sql` concede a propósito **sólo** `select(meeting_id)` sobre `public.meeting_live_state` (verificado en `information_schema.column_privileges`), y `20261028090000_live_broadcast.sql:54-66` crea la política de `realtime.messages` sólo si esa tabla existe.
 - **S5.** El E2E del vivo debe dejar de aceptar los dos caminos: hoy sólo exige el frame del WebSocket cuando la píldora dice `live` (`tests/e2e-auth/flows.spec.ts`, caso «en vivo: dos dispositivos sincronizan…»), así que un verde puede ocultar que el WebSocket no se ejerció.
@@ -15,9 +15,14 @@ Cerrar el pendiente Sev. 3 de `docs/PENDIENTES.md`: la consola del vivo cae al s
 | ID | Qué | Specs | Ruta | Commit |
 | --- | --- | --- | --- | --- |
 | T1 | Marcar el canal como sano también al confirmarse `SUBSCRIBED`, no sólo con el evento `system` | S1 | padre, hecho | pendiente de commit |
-| T2 | Reintento con espera creciente y re-suscripción ante `CHANNEL_ERROR`/`TIMED_OUT`, con techo y sin tapar el rechazo | S2, S3 | delegado | — |
+| T2 | Reintento con espera creciente y re-suscripción ante `CHANNEL_ERROR`/`TIMED_OUT`, con techo y sin tapar el rechazo | S2, S3 | delegado, hecho | pendiente de commit |
 | T3 | Exigir el frame del WebSocket en el E2E del vivo sin condición | S5 | delegado | — |
-| T4 | Volver a medir con varias corridas y dejar el número en este documento | S1-S5 | padre | — |
+| T4 | Volver a medir con varias corridas y dejar el número en este documento | S1-S5 | padre, hecho | L13-L14 |
+| T5 | Capturar la consola del navegador en el E2E del vivo y llevar el `payload` completo del evento `system` al diagnóstico | S1, S3 | pendiente | — |
+
+## Pruebas de T2
+
+`src/components/live/realtime-retry.ts` (puro, sin DOM) con `realtimeRetryDelayMs(attempt): number | null` — 0 es el primer reintento, `null` significa darse por vencido; constantes `1000`/`30000`/`6`, o sea 1 s, 2 s, 4 s, 8 s, 16 s, 30 s y después sondeo. `tests/live-realtime-retry.test.ts` (3): la espera crece y respeta el techo, el máximo de intentos devuelve «darse por vencido», y el intento 0 es el primero. En el componente: contador `attempts` que se reinicia al confirmarse `SUBSCRIBED`, `retryTimer` que se limpia en el desmontaje, y un contador de generación que vuelve inertes los estados de un canal que removimos nosotros.
 
 ## Pruebas de T1
 
@@ -35,5 +40,8 @@ Cerrar el pendiente Sev. 3 de `docs/PENDIENTES.md`: la consola del vivo cae al s
 - **L8.** Archivo restaurado y sólo instrumentado el `area` del beacon con el estado exacto: corrida **sin ningún evento de realtime**, test en verde. Con el código idéntico al de producción el canal confirmó `SUBSCRIBED`. **El fallo es intermitente.**
 - **L9.** Tres corridas consecutivas con el mismo código y sólo el `area` instrumentado: **3 de 3 verdes y cero eventos de realtime**, o sea canal confirmado y ningún evento `system`. El fallo no es intermitente: **es determinista** — la consola nunca sale del sondeo porque el handler de `system` es el único que marca el canal como sano.
 - **L11.** Con el arreglo de T1 aplicado, una corrida emitió **cuatro** `realtime_fallback` con `area: "live"`, y las dos siguientes **ninguno**. Mismo código, mismo entorno: **el join del canal falla de forma intermitente**, y cuando falla el arreglo de T1 no aplica porque nunca llega a `SUBSCRIBED`.
+- **L13.** La intermitencia de L11 **era un artefacto de mi propia medición**: el beacon está throttleado a 60 s por evento+área (`src/lib/client-beacon.ts:6-24`), así que los conteos de 2, 4 y 6 comparaban claves distintas. Con el arreglo de T2, tres corridas seguidas dan **exactamente 4** `realtime_fallback`: dos dispositivos × dos canales. **Los dos canales fallan siempre.**
+- **L14.** El servicio de Realtime **no registra ni un rechazo** en esas corridas: sólo el warning `DatabaseIpVersionIsIpv4` y la reinicialización del tenant. No hay `Unauthorized` ni error de canal del lado del servidor, así que el `CHANNEL_ERROR` se origina en el cliente. **Siguiente paso obligatorio: capturar la consola del navegador** (`page.on("console")` en el spec del vivo, o un evento de diagnóstico que lleve el `payload` completo del `system`), no seguir mirando el servidor.
+- **L15.** Revisión del diff de T2: el reintento creaba un canal de Broadcast nuevo en cada `connect()` sin remover el anterior, que quedaba suscripto y sin referencia. **Corregido** en la misma tanda removiendo los dos canales antes de reconectar.
 - **L12.** Consecuencia de método: el E2E del vivo acepta hoy los dos caminos, así que no puede delatar esto. Endurecerlo (T3) **antes** de arreglar el reintento (T2) convertiría un defecto real en un test flaky; el orden es T2 y después T3.
 - **L10.** `wait: true` no es decorativo: se agregó en `b11a56b` junto con el acceso al metadato del filtro para **verificar** que la suscripción exista. No se quita sin reemplazo.
