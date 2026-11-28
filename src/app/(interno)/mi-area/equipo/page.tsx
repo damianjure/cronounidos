@@ -107,7 +107,7 @@ export default async function AreaTeam({
   const teamLabel = (x: { name: string; areaKey: string | null }) =>
     x.areaKey === "program" ? "Coordinación" : x.name;
   const tabBar = (
-    <nav className="admin-tabs" aria-label="Equipo">
+    <nav className="admin-tabs" aria-label="Secciones del equipo">
       <Link
         href={`/mi-area/equipo?area=${area?.teamId ?? ""}&tab=personas`}
         aria-current={tab === "personas" ? "page" : undefined}
