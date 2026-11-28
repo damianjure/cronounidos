@@ -482,11 +482,18 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             );
         })
         .subscribe((status) => {
-          if (mounted.current && status !== "SUBSCRIBED") {
-            sendClientEvent("realtime_fallback", { area: "live" });
-            realtimeOk.current = false;
-            setRealtime(false);
+          if (!mounted.current) return;
+          // `wait: true` makes the server verify the subscription before
+          // confirming, so SUBSCRIBED is proof on its own; the per-change
+          // `system` event does not always arrive and must not be required.
+          if (status === "SUBSCRIBED") {
+            realtimeOk.current = true;
+            setRealtime(true);
+            return;
           }
+          sendClientEvent("realtime_fallback", { area: "live" });
+          realtimeOk.current = false;
+          setRealtime(false);
         });
       // Prototype: private Broadcast channel announcing each live transition.
       // Separate from postgres_changes so a missing policy cannot break it,
@@ -508,7 +515,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         })
         .subscribe((status) => {
           if (mounted.current && status === "CHANNEL_ERROR")
-            sendClientEvent("realtime_fallback", { area: "live-broadcast" });
+            sendClientEvent("realtime_fallback", {
+              area: "live-broadcast",
+            });
         });
     }
     void connect().catch(() => {
