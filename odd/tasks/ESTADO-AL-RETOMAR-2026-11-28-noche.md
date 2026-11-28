@@ -8,7 +8,7 @@ Reemplaza a `ESTADO-AL-PAUSAR-2026-11-28.md`, que quedó como historia: lo que a
 - **PR #265 fusionado** (commit de merge `7ffd04b`): entrega de Alabanza, revisión por roles y suite E2E actualizada.
 - **Producción desplegada:** deploy `crono-unidos-4z0aeenmj`, estado Ready, alias `unidos.digital` y `www.unidos.digital`. **La app vive bajo `/crono`**: `https://unidos.digital/crono/ingresar` (200, «Ingresar · Crono US»). `/ingresar` sin el prefijo da 404 de Vercel.
 - **21 + 12 migraciones** están aplicadas a producción (`ivmhgizuofxdvvvzdxnl`). La ventana entre la base y el código quedó cerrada con el deploy: el rol especial «Producción» ya no se ofrece.
-- Commits de esta tanda: `05f9a88` test(e2e) (suite + documentos), `f93c19c` docs(pendientes).
+- Commits de esta tanda: `05f9a88` test(e2e) (suite + documentos), `f93c19c` docs(pendientes), `5140b66` docs(estado al retomar), `e3af944` docs(«En vivo» descartado), `8da228f` docs(cierre del pendiente), `0e76b13` y `2faa4c2` docs(realtime), `049bc62` fix(live) canal sano en `SUBSCRIBED`, `d22b03a` fix(live) reintento acotado.
 
 ## Estado de la suite
 
@@ -19,7 +19,7 @@ Reemplaza a `ESTADO-AL-PAUSAR-2026-11-28.md`, que quedó como historia: lo que a
 ## Lo que queda abierto
 
 1. **Defecto: «En vivo» en el menú sin mirar `operate_live`** (`nav-context.ts:85-95` + `nav.ts:200`). Sev. 2. Anotado en `PENDIENTES.md` con el arreglo propuesto.
-2. **Defecto: el canal de realtime se rechaza y la consola no reintenta** (`live-console.tsx:377-517`). Sev. 3. El E2E prueba hoy sincronización por consulta cada 10 s.
+2. **Realtime: arreglado lo que se podía probar, falta ver el `payload` del cliente.** Sev. 3. Hecho y verificado: la consola marca el canal sano al confirmarse `SUBSCRIBED` (`049bc62`, porque el evento `system` nunca llega) y reintenta con espera creciente y techo —6 intentos, 30 s— sin dejar canales colgados (`d22b03a`, con `tests/live-realtime-retry.test.ts`). Lo que **no** está resuelto: medido bien, los dos canales fallan en **todas** las corridas y el servicio de Realtime no registra ningún rechazo, así que el `CHANNEL_ERROR` nace en el cliente. Próximo paso obligatorio, T5 en `odd/tasks/vivo-realtime.md`: capturar la consola del navegador (`page.on("console")`) en el E2E del vivo. No seguir mirando el servidor: ya se descartaron los contadores del contenedor, `wait: true` y el filtro, cada uno con su corrida.
 3. **Recorrido con una cuenta real en producción** — nada de esto se vio en pantalla real después del deploy.
 4. Grupo B y C de UX (H12, H33, H38, H29) y las respuestas de dueño redactadas en `docs/pruebas/RUTA-REVISION-POR-ROLES.md`.
 5. **Ramas sin fusionar, con trabajo real** (no borrar sin mirar): `ci/reactivar-actions` (reactiva Actions), `docs/arreglar-ux` (+321), `docs/checklist-pruebas-ui-celular` (+92), `docs/estado-tras-fusion` (+6), `feat/disponibilidad-con-funcion` (13 archivos, +1000) — esta última vive en el worktree `~/Documents/ChatGPT/cronounidos-merge`.
