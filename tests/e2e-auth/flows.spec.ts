@@ -1450,11 +1450,11 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
   expect(published.error).toBeNull();
   await login(page);
   await page.goto(`/en-vivo/${meeting.meetingId}`);
-  // La píldora de sincronización dice «En línea» solo con realtime conectado;
-  // el respaldo diseñado es «Actualización cada 10 s». Que sincroniza se prueba
-  // más abajo contando los cambios realtime, no con el texto de la píldora.
+  // La píldora dice «En línea» (`data-state="live"`) solo con realtime
+  // confirmado; el respaldo es «Actualización cada 10 s» (`polling`). Se exige
+  // `live`: aceptar también `polling` ocultaría que el WebSocket no se ejerce.
   const liveSync = page.locator(".live-sync");
-  await expect(liveSync).toHaveAttribute("data-state", /^(live|polling)$/);
+  await expect(liveSync).toHaveAttribute("data-state", "live");
   await expect(liveSync).not.toContainText("Sin conexión");
   const other = await browser.newContext({
     baseURL: new URL(page.url()).origin,
@@ -1500,7 +1500,7 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     await second.goto(`/en-vivo/${meeting.meetingId}`);
     await expect(second.locator(".live-sync")).toHaveAttribute(
       "data-state",
-      /^(live|polling)$/,
+      "live",
     );
     await page
       .getByRole("button", { name: "Iniciar reunión", exact: true })
@@ -1513,16 +1513,11 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
         .getByRole("region", { name: "Actividad en curso" })
         .getByRole("heading", { name: "Primera en vivo", exact: true }),
     ).toBeVisible();
-    // Prove an actual business WebSocket frame when Realtime is up. En local el
-    // transporte cae al respaldo diseñado —consulta cada 10 s
-    // (live-console.tsx:93,405-407)— y el cambio tiene que llegar igual.
-    const syncState = await second
-      .locator(".live-sync")
-      .getAttribute("data-state");
-    if (syncState === "live")
-      await expect
-        .poll(() => realtimeChanges, { timeout: 20000 })
-        .toBeGreaterThan(0);
+    // Prove an actual business WebSocket frame: the change has to arrive over
+    // Realtime, not through the 10 s polling fallback.
+    await expect
+      .poll(() => realtimeChanges, { timeout: 20000 })
+      .toBeGreaterThan(0);
     await expect(
       second
         .getByRole("region", { name: "Actividad en curso" })
