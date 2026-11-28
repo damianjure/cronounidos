@@ -11,7 +11,7 @@ async function login(page: Page) {
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
-test("inicio: asignaciones visibles; correo y salida en Más", async ({
+test("inicio: asignaciones visibles; correo en Mi cuenta y salida", async ({
   page,
 }) => {
   await login(page);
@@ -28,8 +28,13 @@ test("inicio: asignaciones visibles; correo y salida en Más", async ({
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(axe.violations).toEqual([]);
-  await page.goto("/mas");
+  // El correo de la cuenta vive en «Mi cuenta»; «Más» muestra nombre y rol.
+  await page.goto("/cuenta");
   await expect(page.getByText(email)).toBeVisible();
+  await page.goto("/mas");
+  await expect(
+    page.getByRole("button", { name: "Cerrar sesión", exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Cerrar sesión", exact: true })
     .click();

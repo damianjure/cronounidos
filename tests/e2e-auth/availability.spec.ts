@@ -219,13 +219,18 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     const p = await planning.newPage();
     await login(p, "e2e-admin@cronounidos.invalid");
     await p.goto("/avisos");
-    const notice = p.getByRole("listitem", {
-      name: `Sin leer: Disponible Ficticia ${suffix} respondió que no puede`,
+    // La respuesta del integrante llega como aviso informativo: la fila entera
+    // es el enlace a los puestos y su nombre accesible suma el detalle.
+    const notice = p.getByRole("link", {
+      name: new RegExp(
+        `^Sin leer: Disponible Ficticia ${suffix} respondió que no puede`,
+      ),
     });
     await expect(notice).toBeVisible();
-    await expect(
-      notice.getByRole("link", { name: "Gestionar puestos", exact: true }),
-    ).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/puestos`);
+    await expect(notice).toHaveAttribute(
+      "href",
+      `/cronograma/${meeting.meetingId}/puestos`,
+    );
   } finally {
     await planning.close();
   }

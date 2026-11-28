@@ -41,7 +41,9 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
   const suffix = randomUUID();
   const metadata = {
     title: `Consulta ${suffix}`,
-    date: "2026-11-20",
+    // Fecha futura fija: el cronograma busca en «Próximas» por defecto, y una
+    // fecha pasada escondía la reunión de la lista.
+    date: "2029-11-20",
     startLocalTime: "10:00",
     timezone: "America/Argentina/Buenos_Aires",
     meetingTypeId: null,

@@ -180,11 +180,15 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     await login(own, memberEmail);
     // The notice depends on a dispatch the worker has already run, but the
     // first render can race it: reload until it shows instead of asserting once.
+    // Inicio lo ofrece como fila «N feedback sin responder», no como enlace
+    // «Responder feedback».
     await expect
       .poll(
         async () => {
           await own.goto("/inicio");
-          return own.getByRole("link", { name: /Responder feedback/ }).count();
+          return own
+            .getByRole("link", { name: /feedback sin responder/ })
+            .count();
         },
         { timeout: 30000, intervals: [500, 1000, 2000] },
       )
@@ -297,7 +301,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     await expect(own.getByText(comment, { exact: true })).toHaveCount(0);
     await own.goto("/inicio");
     await expect(
-      own.getByRole("link", { name: /Responder feedback/ }),
+      own.getByRole("link", { name: /feedback sin responder/ }),
     ).toHaveCount(0);
     await page.goto(`/feedback/admin?meeting=${m.meetingId}`);
     await expect(page.getByText(comment, { exact: true })).toBeVisible();

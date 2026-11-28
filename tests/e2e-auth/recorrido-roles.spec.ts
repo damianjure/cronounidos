@@ -196,6 +196,11 @@ async function visibleMenu(page: Page) {
         links.map((a) => (a as HTMLAnchorElement).getAttribute("href") ?? ""),
       );
   await page.goto("/inicio");
+  // El menú del sidebar se arma en el cliente: useNavContext arranca en
+  // «loading» y navigationFor devuelve la navegación vacía hasta que resuelve
+  // sesión y permisos. Leerlo en el primer render ve un menú a medias (sin
+  // Inicio, Avisos ni Cronograma) y el recorrido compara contra un menú falso.
+  await expect(page.locator("nav a[href]:visible").first()).toBeVisible();
   const bar = await fromNav();
   await page.goto("/mas");
   const more = await page

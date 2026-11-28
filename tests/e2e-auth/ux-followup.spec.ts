@@ -42,8 +42,10 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await expect(
     form.getByLabel("Activo en el catálogo", { exact: true }),
   ).not.toBeChecked();
+  // «Contenidos» es hoy la pestaña de «Recursos» (DECISIONS 25/11/2026); la
+  // dirección vieja solo redirige con la vista y el ancla.
   await expect(page).toHaveURL(
-    /\/cronograma\/contenidos\?vista=catalogo#songs$/,
+    /\/recursos\?tab=contenidos&vista=catalogo#songs$/,
   );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
@@ -95,12 +97,14 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   );
   await expect(edit.getByLabel("Título", { exact: true })).toHaveValue(title);
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(title));
+  // La biblioteca muestra cada canción como fila con su título y sus enlaces:
+  // el título va en negrita y el enlace de Spotify nombra la canción.
+  const libraryRow = page.locator("li.song-row").filter({ hasText: title });
+  await expect(libraryRow).toBeVisible();
+  await expect(libraryRow.locator("strong")).toHaveText(title);
   await expect(
-    page.getByRole("heading", { name: title, exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", {
-      name: "Spotify (se abre en otra pestaña)",
+    libraryRow.getByRole("link", {
+      name: `Escuchar «${title}» en Spotify (se abre en otra pestaña)`,
       exact: true,
     }),
   ).toHaveAttribute("rel", "noopener noreferrer");

@@ -74,15 +74,25 @@ test("directorio conserva contexto y entradas inválidas; filtros sobreviven rel
   await expect(input).toHaveValue("  ");
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(input).toBeFocused();
+  // El enlace de vuelta ahora se llama «Equipos» y convive con la pestaña del
+  // mismo nombre de la navegación de secciones: se acota a la ficha del equipo.
   await page
-    .getByRole("link", { name: "Volver a equipos", exact: true })
+    .getByRole("region", { name: `Equipo ${name}`, exact: true })
+    .getByRole("link", { name: "Equipos", exact: true })
     .click();
   await page
     .getByRole("searchbox", { name: "Buscar equipo", exact: true })
     .fill(name);
   await page.getByText("Filtros", { exact: true }).click();
+  // Filtros nativos: la URL la escribe replaceState y `useSearchParams` la
+  // refleja en el siguiente render, no en el mismo tick. Esperar el eco de
+  // cada filtro evita que el siguiente se combine con el estado anterior.
   await page.getByLabel("Estado", { exact: true }).selectOption("active");
+  await expect(page.getByLabel("Estado", { exact: true })).toHaveValue(
+    "active",
+  );
   await page.getByLabel("Orden", { exact: true }).selectOption("desc");
+  await expect(page.getByLabel("Orden", { exact: true })).toHaveValue("desc");
   expect(page.url()).not.toContain(encodeURIComponent(name));
   expect(new URL(page.url()).searchParams.get("status")).toBe("active");
   await page.reload();

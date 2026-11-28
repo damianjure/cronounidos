@@ -147,9 +147,13 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     ),
   ).toBe(mateId);
   await page.reload();
+  // El aviso de la baja llega como fila informativa: la fila entera es el
+  // enlace y su nombre accesible suma el detalle.
   await expect(
-    page.getByRole("listitem", {
-      name: `Sin leer: Ya no tenés la asignación de Rol swap ${suffix}`,
+    page.getByRole("link", {
+      name: new RegExp(
+        `^Sin leer: Ya no tenés la asignación de Rol swap ${suffix}`,
+      ),
     }),
   ).toBeVisible();
 });
