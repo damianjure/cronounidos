@@ -7,12 +7,13 @@ import { join } from "node:path";
 const REVIEWED: Record<string, string> = {
   "src/app/(interno)/cronograma/[id]/participantes/page.tsx": "por id",
   "src/app/(interno)/cronograma/[id]/puestos/page.tsx": "por id",
+  "src/lib/meeting-nav.ts": "por id",
   "src/app/(interno)/cronograma/actions.ts":
     "por id (publicada de una reunión)",
   "src/app/(interno)/repertorio/[id]/page.tsx": "por id",
-  "src/app/(interno)/ensayos/[id]/page.tsx": "por id",
-  "src/app/(interno)/ensayos/page.tsx":
-    "solo ensayos de equipo (owner_team_id)",
+  // Plan 4.3: el ensayo es una reunión con `owner_team_id` y se lee por id
+  // desde la pantalla de la reunión.
+  "src/lib/rehearsal-meeting.ts": "por id (ensayo = reunión con owner_team_id)",
   "src/app/(interno)/feedback/admin/page.tsx":
     "feedback por programa cerrado (S2)",
   "src/app/(interno)/calendario/page.tsx":

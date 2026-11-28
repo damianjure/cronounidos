@@ -41,7 +41,6 @@ export async function sendDirectoryRequest(
     message:
       "No se pudo confirmar el estado. No crees otra persona ni reenvíes sin revisar la solicitud.",
   }));
-  revalidatePath("/administracion");
   revalidatePath("/personas");
   return result;
 }
@@ -75,7 +74,6 @@ export async function approveDirectoryRequest(
       message:
         "No se aprobó el acceso. Revisá si la identidad ya está vinculada a otra persona y sus permisos actuales.",
     };
-  revalidatePath("/administracion");
   revalidatePath("/personas");
   return {
     ok: true,
@@ -101,7 +99,7 @@ async function invitationAction(
     return {
       message: "No se pudo completar. La invitación ya cambió de estado.",
     };
-  revalidatePath("/administracion");
+  revalidatePath("/personas");
   return { ok: true, message: done };
 }
 export async function cancelDirectoryInvitation(

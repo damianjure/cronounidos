@@ -1,0 +1,11 @@
+-- Alabanza (S6) 🔒 · «Alabanza habilitada»: el aviso que recibe Multimedia
+-- cuando Música comparte el repertorio de la reunión. Su propia migración
+-- porque un valor de enum no se puede usar en la transacción que lo agrega
+-- (mismo patrón que 20261216160000_team_ready_notice_kind). Solo suma un valor:
+-- no cambia avisos existentes ni sus destinatarios. Quién lo recibe y quién deja
+-- de recibir el aviso general de repertorio se decide en la función que lo
+-- envía (T6). PREPARACIÓN LOCAL: no se aplica al Supabase real sin el OK
+-- puntual del propietario.
+-- Reversa: no se puede quitar un valor de un enum en uso; se deja el valor y se
+-- retiran las funciones que lo envían (T6).
+alter type public.assignment_notice_kind add value if not exists 'alabanza_habilitada';

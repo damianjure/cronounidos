@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({
     throw new Error("404");
   }),
 }));
-import Admin from "../src/app/(interno)/administracion/page";
+import Reports from "../src/app/(interno)/administracion/reportes/page";
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 it("answers the shared 404 before loading administration data", async () => {
-  await expect(Admin({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+  await expect(Reports({ searchParams: Promise.resolve({}) })).rejects.toThrow(
     "404",
   );
   expect(m.rpc).toHaveBeenCalledTimes(1);

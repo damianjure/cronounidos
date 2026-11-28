@@ -11,10 +11,11 @@ import {
   revokeInput,
 } from "@/lib/auth-validation";
 // Where an account action lands: the ficha or «Por aprobar» it came from (a
-// fixed shape, see safeReturn), otherwise «/administracion», which forwards the
-// notice to the tab that now holds it.
+// fixed shape, see safeReturn), otherwise directly to «Por aprobar».
 function back(form: FormData, flag: string): never {
-  redirect(withFlag(safeReturn(form.get("ret"), "/administracion"), flag));
+  redirect(
+    withFlag(safeReturn(form.get("ret"), "/personas?view=por-aprobar"), flag),
+  );
 }
 export async function approveMember(form: FormData) {
   const parsed = approveMemberInput.safeParse({

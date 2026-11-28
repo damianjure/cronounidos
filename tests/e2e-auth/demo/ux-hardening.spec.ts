@@ -48,13 +48,16 @@ test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", 
 test("color del navegador sigue tema manual y no el sistema", async ({
   page,
 }) => {
-  // The theme selector lives in «Mi cuenta», which needs a session.
+  // The theme selector lives in the sheet «Este dispositivo» of «Mi cuenta»,
+  // which needs a session.
   await demoGoto(page, "/cuenta");
+  await page.getByRole("button", { name: /Este dispositivo/ }).click();
+  const device = page.getByRole("dialog");
   for (const [theme, color] of [
-    ["dark", "#272b30"],
-    ["light", "#f2eee0"],
+    ["dark", "#0f141b"],
+    ["light", "#f4f5f7"],
   ]) {
-    await page.getByLabel("Tema", { exact: true }).selectOption(theme);
+    await device.getByLabel("Tema", { exact: true }).selectOption(theme);
     await expect
       .poll(() =>
         page

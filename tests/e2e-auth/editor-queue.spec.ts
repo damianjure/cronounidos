@@ -91,14 +91,30 @@ for (const failure of [0, 1, 2]) {
     });
     const names = () =>
       page.locator(".editor-block .block-select strong").allTextContents();
-    try {
-      await focusMove(page, "Mover A abajo");
-      await started;
+    // El botón de guardar solo dice «Guardar ahora» mientras hay algo por
+    // guardar; cuando la cola se vacía pasa a «Guardado ✓» deshabilitado
+    // (editorSaveState en src/lib/editor/presentation.ts).
+    const saveButton = (label: string) =>
+      page.getByRole("button", { name: label, exact: true });
+    // Cada movimiento cierra su menú y devuelve el foco al bloque movido; el
+    // eco (menú cerrado + foco de vuelta) indica que la lista terminó de
+    // reacomodarse. Sin esperarlo, el menú del bloque siguiente puede abrirse
+    // mientras la fila todavía se mueve y el clic nunca estabiliza.
+    const moveBlock = async (label: string, settledOn: string) => {
+      await focusMove(page, label);
+      await expect(page.locator("details.block-move-menu[open]")).toHaveCount(
+        0,
+      );
       await expect(
-        page.getByRole("button", { name: "Guardar ahora", exact: true }),
-      ).toBeDisabled();
-      await focusMove(page, "Mover B abajo");
-      await focusMove(page, "Mover C arriba");
+        page.locator(`summary[aria-label=${JSON.stringify(settledOn)}]`),
+      ).toBeFocused();
+    };
+    try {
+      await moveBlock("Mover A abajo", "Mover A");
+      await started;
+      await expect(saveButton("Guardar ahora")).toBeDisabled();
+      await moveBlock("Mover B abajo", "Mover B");
+      await moveBlock("Mover C arriba", "Mover C");
       const handle = page.getByRole("button", {
         name: "Arrastrar A",
         exact: true,
@@ -123,9 +139,10 @@ for (const failure of [0, 1, 2]) {
     } else {
       await expect.poll(() => posts).toBe(2);
     }
-    await expect(
-      page.getByRole("button", { name: "Guardar ahora", exact: true }),
-    ).toBeEnabled();
+    // Con la cola vacía y el guardado terminado no queda nada que guardar: el
+    // botón deja de ofrecer «Guardar ahora» y queda «Guardado ✓» deshabilitado.
+    await expect(saveButton("Guardado ✓")).toBeVisible();
+    await expect(saveButton("Guardado ✓")).toBeDisabled();
     const expected =
       failure === 1
         ? ["A", "B", "C"]
@@ -148,9 +165,10 @@ for (const failure of [0, 1, 2]) {
     if (failure) {
       await page.unroute(`**/cronograma/${id}`);
       await focusMove(page, `Mover ${expected[0]} abajo`);
-      await expect(
-        page.getByRole("button", { name: "Guardar ahora", exact: true }),
-      ).toBeEnabled();
+      // El movimiento nuevo se guarda solo: esperar «Guardado ✓» prueba que el
+      // guardado de recuperación terminó en vez de quedar la cola trabada.
+      await expect(saveButton("Guardado ✓")).toBeVisible();
+      await expect(saveButton("Guardado ✓")).toBeDisabled();
       await page.reload();
       await expect.poll(names).toEqual([expected[1], expected[0], expected[2]]);
     }

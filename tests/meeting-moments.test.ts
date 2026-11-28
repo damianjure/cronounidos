@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 vi.mock("@/components/meeting/meeting-nav", async (original) => ({
   ...(await original<typeof import("@/components/meeting/meeting-nav")>()),
@@ -26,6 +27,7 @@ vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
 vi.mock("@/lib/meeting-nav", async (original) => ({
   ...(await original<typeof import("@/lib/meeting-nav")>()),
   loadMeetingNav: m.nav,
+  loadPersonasNav: m.nav,
 }));
 import {
   canSendObservation,
@@ -60,12 +62,16 @@ const planner: MeetingNav = {
   canShare: true,
   canStaff: true,
 };
+const loaded = (data: MeetingNav) => ({ kind: "loaded", data });
 const labels = (html: string, aria: string) => {
   const nav = html.match(
     new RegExp(`<nav[^>]*aria-label="${aria}"[^>]*>(.*?)</nav>`),
   );
   return nav
-    ? [...nav[1].matchAll(/<a [^>]*>([^<]+)</g)].map((x) => x[1])
+    ? [...nav[1].matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((x) =>
+        // The tabs of Preparar start with a decorative icon: the name is the text.
+        x[1].replace(/<[^>]*>/g, ""),
+      )
     : null;
 };
 const draw = (
@@ -136,7 +142,7 @@ it("Preparar tiene Programa y Personas; los otros momentos no", () => {
   const html = draw(planner, "preparar", "programa");
   expect(labels(html, "Preparar")).toEqual(["Programa", "Personas"]);
   expect(html).toMatch(
-    /aria-current="page" href="\/cronograma\/[^"]+">Programa/,
+    /aria-current="page" href="\/cronograma\/[^"]+">(<svg[^>]*>.*?<\/svg>)?Programa/,
   );
   expect(draw(planner, "cierre")).not.toContain('aria-label="Preparar"');
   // Sin nada que mostrar en Personas, la pestaña no aparece.
@@ -160,56 +166,160 @@ it("la observación la envía cualquiera, también quien edita (y no en una reun
   expect(canSendObservation({ ...base, status: "cancelled" })).toBe(false);
 });
 
-it("Personas muestra solo las secciones que cada rol alcanza", async () => {
-  m.nav.mockResolvedValue({ ...base, teams: [{ id, name: "Sonido" }] });
-  m.groups.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+const OLD_ROUTES = [
+  /\/cronograma\/[^"]+\/puestos/,
+  /\/cronograma\/[^"]+\/participantes/,
+  /\/cronograma\/[^"]+\/equipos\//,
+  /\/confirmaciones/,
+];
+const answers =
+  (over: Record<string, unknown> = {}) =>
+  (name: string) => {
+    if (name in over) return Promise.resolve(over[name]);
+    const empty = { data: [], error: null };
+    if (name === "get_meeting_staffing")
+      return Promise.resolve({
+        error: null,
+        data: {
+          meetingId: id,
+          title: "Culto del domingo",
+          version: 1,
+          closed: false,
+          teams: [
+            {
+              id,
+              name: "Cámara",
+              configure: false,
+              roles: [],
+              people: [],
+              positions: [],
+            },
+          ],
+        },
+      });
+    if (name === "get_team_block_notes")
+      return Promise.resolve({
+        error: null,
+        data: { meetingId: id, version: 1, title: "x", blocks: [] },
+      });
+    return Promise.resolve(
+      name === "has_permission" ? { data: false, error: null } : empty,
+    );
+  };
+const table = () => {
+  const chain: Record<string, unknown> = new Proxy(
+    {},
+    {
+      get: (_t, key: string) =>
+        key === "maybeSingle"
+          ? () => Promise.resolve({ data: { name: "Sonido" }, error: null })
+          : key === "then"
+            ? (done: (v: unknown) => unknown) =>
+                Promise.resolve({ data: [], error: null }).then(done)
+            : () => chain,
+    },
+  );
+  return chain;
+};
+
+it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cuatro pantallas viejas", async () => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "user" },
+    client: { rpc: m.groups, from: table },
+  });
+  m.nav.mockResolvedValue(loaded({ ...base, teams: [{ id, name: "Sonido" }] }));
+  m.groups.mockImplementation(
+    answers({
+      list_meeting_groups: { data: null, error: { message: "Forbidden" } },
+    }),
+  );
   let html = renderToStaticMarkup(
     await Personas({ params: Promise.resolve({ id }) }),
   );
   expect(html).toContain("Contenido por equipo");
-  expect(html).toContain(`/cronograma/${id}/equipos/${id}`);
-  expect(html).not.toContain("Puestos");
+  expect(html).toContain("Sonido");
+  expect(html).not.toContain("Puestos por equipo");
   expect(html).not.toContain("Participantes");
+  for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
 
-  m.nav.mockResolvedValue(planner);
-  m.groups.mockResolvedValue({ data: [], error: null });
+  m.nav.mockResolvedValue(loaded(planner));
+  m.groups.mockImplementation(answers());
   html = renderToStaticMarkup(
     await Personas({ params: Promise.resolve({ id }) }),
   );
-  expect(html).toContain(`href="/cronograma/${id}/puestos"`);
-  expect(html).toContain(`href="/confirmaciones?meeting=${id}"`);
-  expect(html).toContain("Ver respuestas");
-  expect(html).toContain(`href="/cronograma/${id}/participantes"`);
+  expect(html).toContain("Puestos por equipo");
+  expect(html).toContain("Participantes");
+  expect(html).toContain('name="back" value="personas"');
+  for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
+  expect(html).not.toContain("Ver respuestas");
   expect(html).not.toContain("Confirmaciones<");
 
-  m.nav.mockResolvedValue(base);
-  await expect(Personas({ params: Promise.resolve({ id }) })).rejects.toThrow(
-    "NOT_FOUND",
+  m.nav.mockResolvedValue(loaded(base));
+  html = renderToStaticMarkup(
+    await Personas({ params: Promise.resolve({ id }) }),
   );
+  expect(html).toContain("No tenés acceso a esto");
+  expect(html).toContain('href="/inicio"');
+  expect(html).not.toContain(base.title);
 });
 
-it("Cierre: Resumen para quien planifica, Participación al terminar; sin acceso, 404", async () => {
-  m.nav.mockResolvedValue(planner);
-  let html = renderToStaticMarkup(
+it("Cierre conserva el acceso denegado dentro de la iglesia sin cargar secciones", async () => {
+  m.nav.mockResolvedValue(loaded(base));
+  const html = renderToStaticMarkup(
     await Cierre({ params: Promise.resolve({ id }) }),
   );
-  expect(html).toContain(`href="/cronograma/${id}/resumen"`);
-  expect(html).not.toContain("/participacion");
-  m.nav.mockResolvedValue({ ...planner, canEdit: false, status: "finished" });
-  html = renderToStaticMarkup(
-    await Cierre({ params: Promise.resolve({ id }) }),
+  expect(html).toContain("No tenés acceso a esto");
+  expect(html).toContain('href="/inicio"');
+  expect(html).not.toContain(base.title);
+  expect(m.groups).not.toHaveBeenCalled();
+});
+
+const meetingPages = [
+  ["Personas", Personas],
+  ["Cierre", Cierre],
+  ["En vivo", EnVivo],
+] as const;
+
+it.each(meetingPages)(
+  "%s muestra el fallo de la carga y permite reintentar",
+  async (_name, page) => {
+    m.nav.mockResolvedValue({ kind: "failure" });
+    const html = renderToStaticMarkup(
+      await page({ params: Promise.resolve({ id }) }),
+    );
+    expect(html).toContain("<h1>No se pudo cargar</h1>");
+    expect(html).toContain('role="alert"');
+    expect(html).toMatch(/<button[^>]*>Reintentar<\/button>/);
+    expect(html).not.toContain("No tenés acceso");
+    expect(html).not.toContain(base.title);
+    expect(m.live).not.toHaveBeenCalled();
+    expect(m.groups).not.toHaveBeenCalled();
+  },
+);
+
+it.each(meetingPages)(
+  "%s responde notFound para una reunión ausente o ajena",
+  async (_name, page) => {
+    m.nav.mockResolvedValue({ kind: "not-found" });
+    await expect(page({ params: Promise.resolve({ id }) })).rejects.toThrow(
+      "NOT_FOUND",
+    );
+    expect(m.live).not.toHaveBeenCalled();
+    expect(m.groups).not.toHaveBeenCalled();
+  },
+);
+
+it("En vivo niega una pantalla sin permiso cuando la reunión pertenece a la iglesia", async () => {
+  m.nav.mockResolvedValue(loaded({ ...base, status: "cancelled" }));
+  const html = renderToStaticMarkup(
+    await EnVivo({ params: Promise.resolve({ id }) }),
   );
-  expect(html).toContain(`href="/cronograma/${id}/participacion"`);
-  m.nav.mockResolvedValue({ ...base, status: "finished" });
-  html = renderToStaticMarkup(
-    await Cierre({ params: Promise.resolve({ id }) }),
-  );
-  expect(html).not.toContain("/resumen");
-  expect(html).toContain("/participacion");
-  m.nav.mockResolvedValue(base);
-  await expect(Cierre({ params: Promise.resolve({ id }) })).rejects.toThrow(
-    "NOT_FOUND",
-  );
+  expect(html).toContain("No tenés acceso a esto");
+  expect(html).toContain('href="/inicio"');
+  expect(html).not.toContain(base.title);
+  expect(m.live).not.toHaveBeenCalled();
 });
 
 const snapshot = (over: Record<string, unknown> = {}) => ({
@@ -225,7 +335,7 @@ const snapshot = (over: Record<string, unknown> = {}) => ({
 });
 
 it("En vivo: Ahora, Sigue, abrir la consola y enviar la observación", async () => {
-  m.nav.mockResolvedValue(base);
+  m.nav.mockResolvedValue(loaded(base));
   m.live.mockResolvedValue({ ok: true, snapshot: snapshot() });
   const html = renderToStaticMarkup(
     await EnVivo({ params: Promise.resolve({ id }) }),
@@ -239,18 +349,20 @@ it("En vivo: Ahora, Sigue, abrir la consola y enviar la observación", async () 
   expect(html).toContain(`href="/en-vivo/${id}"`);
   expect(html).toContain("Enviar una observación");
   expect(html).toContain(`href="/cronograma/${id}/observacion"`);
-  expect(html).toContain("la ven Programa y Admin");
+  expect(html).toContain("la ven Coordinación y Admin");
 });
 
 it("En vivo: quien edita envía una observación y también puede leer las recibidas; borrador avisa", async () => {
-  m.nav.mockResolvedValue(planner);
+  m.nav.mockResolvedValue(loaded(planner));
   m.live.mockResolvedValue({ ok: true, snapshot: snapshot() });
   let html = renderToStaticMarkup(
     await EnVivo({ params: Promise.resolve({ id }) }),
   );
   expect(html).toContain("Enviar una observación");
   expect(html).toContain("Ver observaciones recibidas");
-  m.nav.mockResolvedValue({ ...planner, published: false, status: "draft" });
+  m.nav.mockResolvedValue(
+    loaded({ ...planner, published: false, status: "draft" }),
+  );
   html = renderToStaticMarkup(
     await EnVivo({ params: Promise.resolve({ id }) }),
   );
@@ -259,7 +371,7 @@ it("En vivo: quien edita envía una observación y también puede leer las recib
 });
 
 it("En vivo: una reunión terminada ofrece ver la ejecución", async () => {
-  m.nav.mockResolvedValue({ ...base, status: "finished" });
+  m.nav.mockResolvedValue(loaded({ ...base, status: "finished" }));
   m.live.mockResolvedValue({
     ok: true,
     snapshot: snapshot({ status: "finished", activeBlockId: null }),

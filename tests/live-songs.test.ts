@@ -87,3 +87,27 @@ it("names who is in charge only by an explicit Responsable role", () => {
     ]),
   ).toEqual(["Carla D."]);
 });
+it("la fila conserva lo de siempre y suma una clave estable para la lista", () => {
+  const grouped = groupBlockSongs(
+    [
+      {
+        block_id: "b",
+        song_id: "s1",
+        sort_order: 0,
+        lead_person_id: "p1",
+        songs: { title: "Grande es tu fidelidad" },
+      },
+    ],
+    people,
+  );
+  // Lo de hoy no cambia: la tarjeta del vivo sigue leyendo igual que antes.
+  expect(grouped.b[0]).toMatchObject({
+    songId: "s1",
+    title: "Grande es tu fidelidad",
+    leadName: "Carla D.",
+    hasLead: true,
+  });
+  // Alabanza (S9) suma la clave de la lista, para que las canciones que vienen
+  // de la lectura acotada (sin id de canción) usen la misma tarjeta.
+  expect(grouped.b[0].key).toBe("s1");
+});

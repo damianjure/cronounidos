@@ -22,8 +22,6 @@ vi.mock("@/components/profile-form", () => ({
 vi.mock("@/components/team-choice", () => ({ TeamChoice: () => null }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 import Account from "../src/app/cuenta/page";
-import Settings from "../src/app/configuracion/page";
-import ChangePassword from "../src/app/cambiar-clave/page";
 
 const render = async () => {
   const { prelude } = await prerender(
@@ -136,9 +134,4 @@ it("adds a password to a Google account, or changes the existing one", async () 
 it("asks a Google-only account for a fresh sign-in before adding a password", async () => {
   approved({ last_sign_in_at: "2020-01-01T00:00:00Z" });
   expect(await render()).toContain("hace pocos minutos");
-});
-
-it("old addresses redirect to «Mi cuenta»", () => {
-  expect(() => Settings()).toThrow("redirect:/cuenta");
-  expect(() => ChangePassword()).toThrow("redirect:/cuenta");
 });

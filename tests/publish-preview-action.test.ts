@@ -3,9 +3,10 @@ const m = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/editor/server", () => ({
-  editorContext: async () => ({ client: { rpc: m.rpc } }),
-}));
+vi.mock("@/lib/editor/server", () => {
+  const context = async () => ({ client: { rpc: m.rpc } });
+  return { editorContext: context, meetingEditorContext: context };
+});
 import { loadPublishPreview } from "../src/app/(interno)/cronograma/actions";
 
 const id = "11111111-1111-4111-8111-111111111111";

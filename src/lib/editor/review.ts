@@ -21,7 +21,7 @@ export const DRAFT_REQUIRED_MESSAGE =
 
 export const PENDING_LABEL = "En espera de aprobación";
 export const SENT_MESSAGE =
-  "Enviado. En espera de aprobación de Responsable de Programa.";
+  "Enviado. En espera de aprobación del Coordinador de reunión.";
 
 // What the review area of the editor shows. Whoever can publish reviews what
 // is pending (publishing itself stays on the «Publicar» button); whoever

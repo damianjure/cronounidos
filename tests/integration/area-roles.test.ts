@@ -1,10 +1,11 @@
 import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 const mocks = vi.hoisted(() => ({ access: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: mocks.access }));
-import Admin from "../../src/app/(interno)/administracion/page";
+import Reports from "../../src/app/(interno)/administracion/reportes/page";
 
 // U1 — area roles per person + special role, assigned only by Admin through
 // public.save_member_access. Derived grants never touch manual/legacy grants.
@@ -62,13 +63,15 @@ const grantsOf = async (user: number) =>
     )
   ).rows;
 
-beforeAll(async () => {
-  db = new PGlite();
+// `stopBefore` rehearses a database from before the Producción cleanup.
+async function boot(stopBefore?: string) {
+  const db = new PGlite();
   await db.exec(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
   for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+    if (!stopBefore || f < stopBefore)
+      await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','areas-demo'),('${otherOrg}','Otra','areas-otra');
  insert into auth.users(id) values ${[1, 2, 3, 4, 5, 6, 7].map((n) => `('${id(n)}')`).join(",")};
  update public.profiles set approved_at=now() where user_id<>'${id(pending)}';
@@ -82,22 +85,47 @@ beforeAll(async () => {
   ('${otherOrg}','${id(foreignAdmin)}','administer',null),
   ('${org}','${id(plain)}','read_people',null),
   ('${org}','${id(plain)}','assign','${sound}');`);
+  return db;
+}
+beforeAll(async () => {
+  db = await boot();
 });
 afterAll(async () => await db.close());
 
 describe("who can assign", () => {
-  it("rejects non-admins, including a Responsable and Producción", async () => {
+  it("rejects non-admins, including a Responsable and an account without roles", async () => {
     await actor(
       admin,
       save(resp, null, [{ team: music, level: "responsible" }]),
     );
-    await actor(admin, save(prod, "production"));
+    // `prod` is the former Producción account: the role is retired, so it is
+    // a plain member and must stay unable to assign.
     for (const who of [resp, prod, plain]) {
       await expect(
         actor(who, save(plain, null, [{ team: music, level: "collaborator" }])),
       ).rejects.toThrow(/Forbidden/);
       await expect(actor(who, save(who, "admin"))).rejects.toThrow(/Forbidden/);
+      // The retired role is not a way around the Admin check either.
+      await expect(actor(who, save(who, "production"))).rejects.toThrow(
+        /Forbidden/,
+      );
     }
+  });
+  it("refuses to save the retired Producción, even for Admin, and changes nothing", async () => {
+    const before = JSON.stringify(await grantsOf(prod));
+    await expect(actor(admin, save(prod, "production"))).rejects.toThrow(
+      /special_roles_role_check/,
+    );
+    expect(JSON.stringify(await grantsOf(prod))).toBe(before);
+    expect(
+      (
+        await db.query(
+          `select 1 from public.special_roles where role='production'`,
+        )
+      ).rows,
+    ).toHaveLength(0);
+    for (const p of ["plan", "assign", "operate_live", "administer"])
+      expect(await can(prod, p)).toBe(false);
   });
   it("blocks direct writes to the role tables for every API role", async () => {
     for (const who of [admin, resp, null]) {
@@ -148,18 +176,6 @@ describe("role to grant mapping", () => {
     expect(await can(plain, "read_content", music)).toBe(false);
     expect(await can(plain, "read_agenda")).toBe(true);
   });
-  it("Producción can plan and conduct but not manage contacts or administer", async () => {
-    for (const p of [
-      "plan",
-      "assign",
-      "operate_live",
-      "read_content",
-      "read_people",
-    ])
-      expect(await can(prod, p)).toBe(true);
-    for (const p of ["manage_contacts", "administer"])
-      expect(await can(prod, p)).toBe(false);
-  });
   it("Admin can do everything without Producción", async () => {
     await actor(admin, save(admin, "admin"));
     for (const p of ["administer", "plan", "operate_live", "manage_contacts"])
@@ -187,7 +203,7 @@ describe("existing access is preserved", () => {
     );
     await actor(
       admin,
-      save(plain, "production", [{ team: music, level: "responsible" }]),
+      save(plain, "consulta", [{ team: music, level: "responsible" }]),
     );
     await actor(admin, save(plain, null, []));
     const after = (await grantsOf(plain)).filter((g) => g.source === null);
@@ -198,10 +214,11 @@ describe("existing access is preserved", () => {
     expect(await can(plain, "plan")).toBe(false);
   });
   it("does not claim a pre-existing manual grant as derived", async () => {
-    // plain holds a manual read_people (org-wide): Producción also wants it.
-    await actor(admin, save(plain, "production"));
+    // plain holds a manual read_people (org-wide): Admin also wants it.
+    await actor(admin, save(plain, "admin"));
     await actor(admin, save(plain, null));
     expect(await can(plain, "read_people")).toBe(true);
+    expect(await can(plain, "administer")).toBe(false);
   });
   it("keeps private.can semantics for callers", async () => {
     const { rows } = await db.query<{ def: string }>(
@@ -321,7 +338,7 @@ async function assertSharedAdminDenial(role: {
     },
   });
   // Owner decision 4 (04/11/2026): no permission is always Next's 404.
-  await expect(Admin({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+  await expect(Reports({ searchParams: Promise.resolve({}) })).rejects.toThrow(
     "NEXT_HTTP_ERROR_FALLBACK;404",
   );
 }
@@ -341,26 +358,23 @@ describe("shared access 404 for actual roles", () => {
       areas: [{ team: music, level: "collaborator" }],
     });
   });
-  it("Producción receives the shared Administration 404", async () => {
-    await assertSharedAdminDenial({
-      label: "Producción",
-      special: "production",
-      areas: [],
-    });
-  });
 });
 
 describe("R-2: the local fixture roles", () => {
-  it("every role of scripts/fixtures/local-roles.mjs is accepted by save_member_access", async () => {
+  const load = async () => {
     const { fixtureRoles } =
       await import("../../scripts/fixtures/local-roles-data.mjs");
-    const roles = fixtureRoles(music) as {
+    return fixtureRoles(music) as {
       key: string;
       approve?: boolean;
       special?: string | null;
       areas?: { team: string; level: string }[];
     }[];
+  };
+  it("every role of scripts/fixtures/local-roles.mjs is accepted by save_member_access and none is the retired Producción", async () => {
+    const roles = await load();
     expect(roles.map((r) => r.key)).toContain("solo-ve");
+    expect(roles.some((r) => r.special === "production")).toBe(false);
     for (const r of roles.filter((x) => x.approve !== false))
       await actor(admin, save(plain, r.special ?? null, r.areas ?? []));
     // Nobody keeps the retired «viewer» level.
@@ -369,5 +383,75 @@ describe("R-2: the local fixture roles", () => {
         .flatMap((r) => r.areas ?? [])
         .every((a) => ["responsible", "collaborator"].includes(a.level)),
     ).toBe(true);
+  });
+});
+
+// Producción, as it behaved until 20261215090000_production_cleanup.sql. These
+// cases rehearse a database that still holds the role (the cleanup aborts
+// instead of touching one); they do not describe what a cleaned database does.
+describe("historical Producción (migrations before the cleanup)", () => {
+  let current: PGlite;
+  beforeAll(async () => {
+    current = db;
+    db = await boot(PRODUCTION_CLEANUP);
+    await actor(admin, save(prod, "production"));
+    // Same baseline the current-role cases reach: approval leaves a manual read_agenda.
+    await actor(admin, save(plain, null, []));
+  });
+  afterAll(async () => {
+    await db.close();
+    db = current;
+  });
+
+  it("Producción can plan and conduct but not manage contacts or administer", async () => {
+    for (const p of [
+      "plan",
+      "assign",
+      "operate_live",
+      "read_content",
+      "read_people",
+    ])
+      expect(await can(prod, p)).toBe(true);
+    for (const p of ["manage_contacts", "administer"])
+      expect(await can(prod, p)).toBe(false);
+  });
+  it("never removes manual grants when Producción and a Responsable role are replaced or cleared", async () => {
+    const before = (await grantsOf(plain)).filter((g) => g.source === null);
+    expect(before.map((g) => g.permission)).toEqual(
+      expect.arrayContaining(["read_people", "assign"]),
+    );
+    await actor(
+      admin,
+      save(plain, "production", [{ team: music, level: "responsible" }]),
+    );
+    await actor(admin, save(plain, null, []));
+    const after = (await grantsOf(plain)).filter((g) => g.source === null);
+    expect(after).toEqual(before);
+    expect((await grantsOf(plain)).filter((g) => g.source !== null)).toEqual(
+      [],
+    );
+    expect(await can(plain, "plan")).toBe(false);
+  });
+  it("does not claim a pre-existing manual grant as derived", async () => {
+    await actor(admin, save(plain, "production"));
+    await actor(admin, save(plain, null));
+    expect(await can(plain, "read_people")).toBe(true);
+  });
+  it("Producción received the shared Administration 404", async () => {
+    await assertSharedAdminDenial({
+      label: "Producción",
+      special: "production",
+      areas: [],
+    });
+  });
+  it("save_member_access still accepted production before the cleanup", async () => {
+    await actor(admin, save(plain, "production", []));
+    expect(
+      (
+        await db.query(
+          `select role from public.special_roles where user_id='${id(plain)}'`,
+        )
+      ).rows,
+    ).toEqual([{ role: "production" }]);
   });
 });

@@ -7,6 +7,8 @@ import {
   selectableLevels,
   saveAccessInput,
   specialRoleLabel,
+  specialRoles,
+  assignableSpecialRoles,
 } from "@/lib/area-roles";
 
 const team = (id: string, name: string) => ({ id, name });
@@ -91,7 +93,9 @@ describe("labels and input", () => {
     expect(areaLevels).toEqual(["responsible", "collaborator"]);
     expect(levelChoiceLabel("collaborator")).toBe("Integrante");
     expect(levelChoiceLabel("responsible")).toBe("Responsable");
-    expect(specialRoleLabel("production")).toBe("Programa");
+    expect(specialRoles).toEqual(["consulta", "admin"]);
+    expect(assignableSpecialRoles).toEqual(["admin"]);
+    expect(specialRoleLabel("admin")).toBe("Admin");
     expect(specialRoleLabel(null)).toBe("Ninguno");
   });
   const base = {
@@ -111,6 +115,28 @@ describe("labels and input", () => {
     expect(r.areas).toEqual([
       { team: "00000000-0000-4000-8000-000000000003", level: "responsible" },
     ]);
+  });
+  it("rejects retired production in access and welcome input", async () => {
+    const { welcome } = await import("@/lib/welcome");
+    expect(
+      saveAccessInput.safeParse({ ...base, special: "production" }).success,
+    ).toBe(false);
+    expect(
+      welcome.safeParse({
+        seen: false,
+        special: "production",
+        areas: [],
+        next: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      welcome.safeParse({
+        seen: false,
+        special: "admin",
+        areas: [],
+        next: null,
+      }).success,
+    ).toBe(true);
   });
   it("rejects unknown levels and special roles", () => {
     expect(

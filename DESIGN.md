@@ -1,17 +1,17 @@
 ---
 name: Crono Unidos
-description: Sistema de diseño único de Crono Unidos: identidad Everforest / carbón, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
+description: Sistema de diseño único de Crono Unidos: identidad Tinta y celeste, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
 ---
 
 # Sistema de diseño: Crono Unidos
 
-Este es el único documento de diseño, UI y UX visual del proyecto. Todo documento que hable de diseño enlaza aquí; las propuestas, auditorías y cierres anteriores se conservan como historial (ver «Documentos relacionados»). Actualizado el 16/11/2026.
+Este es el único documento de diseño, UI y UX visual del proyecto. Todo documento que hable de diseño enlaza aquí; las propuestas, auditorías y cierres anteriores se conservan como historial (ver «Documentos relacionados»).
 
 ## Estado y fuentes de verdad
 
-**Identidad vigente (decisión del propietario, 03/11/2026): Everforest / carbón.** Reemplaza al azul PDF (30/10/2026) y al petróleo/celeste. Claro: crema cálida con acento verde musgo. Oscuro: carbón con acento celeste. Conserva de A61–A65 de [Unificación Códex](docs/UNIFICACION-CODEX.md) el lateral unificado con el fondo (sin barra azul) y la dirección oscura carbón. Referencia visual: `design/paleta-everforest/wireframe.html` y `opciones.html` (alternativas evaluadas).
+**Identidad vigente (decisión del propietario, 25/11/2026): Tinta y celeste.** Reemplaza Everforest / carbón. Claro: superficies neutras y acento azul. Oscuro: superficies tinta y acento celeste. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md#paleta-tinta-y-celeste--25112026).
 
-**Estado de implementación:** `src/app/tokens.css` sirve esta paleta desde el 03/11/2026. Quedan sin migrar, a propósito, el azul del modo en vivo (`--live-now-*`, `--live-next-*`) y `--doc-blue` del papel; ver [STATUS](docs/STATUS.md).
+**Estado de implementación:** `src/app/tokens.css` ya sirve los valores nuevos y define los tokens violetas del vivo. Los bloques «Ahora» todavía consumen `--emphasis-*`; sus estilos y la revisión en pantalla quedan pendientes.
 
 | Qué | Dónde |
 |---|---|
@@ -31,35 +31,33 @@ Este es el único documento de diseño, UI y UX visual del proyecto. Todo docume
 
 ## Tokens por función
 
-Los nombres ya son por función y se conservan. Los valores son los de `tokens.css` (03/11/2026); los tonos salen de las capturas de referencia (Everforest claro y diff oscuro).
+Los nombres de los tokens se conservan para que sigan resolviendo los consumidores existentes.
 
 | Función | Token | Claro | Oscuro |
 |---|---|---|---|
-| Fondo | `--bg` | `#f2eee0` | `#272b30` |
-| Superficie | `--panel` | `#fdf8ea` | `#31363c` |
-| Texto principal | `--text` | `#4f5b62` | `#d5dae0` |
-| Texto secundario | `--muted` | `#5a6861` | `#b0b7bf` |
-| Borde | `--line` | `#dcd9c3` | `#4a5056` |
-| Control (borde de campos) | `--control` | `#727d84` | `#858c94` |
-| Acento | `--accent` | `#447328` (verde musgo) | `#7cc4ea` (celeste) |
-| Botón primario | `--primary-bg` | `var(--accent)`, texto crema | `#7cc4ea`, texto `#1d2227` |
-| Selección suave | `--wash` | `#e6ebc8` | `#364651` |
-| Lateral | `--sidebar` | `#f2eee0` (= fondo) | `#272b30` (= fondo) |
-| Éxito | `--status-green` | `#3d6a26` | `#a3d9ad` |
-| Advertencia | `--status-yellow` (cobertura: texto/fondo) | `#8a5300` | `#f2cc4b` sobre `#4d4220` |
-| Error | `--danger`, `--status-red` | `#b23c40` | `#e7a3a8` |
+| Fondo | `--bg` | `#f4f5f7` | `#0f141b` |
+| Superficie | `--panel` | `#ffffff` | `#18202b` |
+| Texto principal | `--text` | `#1c2430` | `#e6ebf2` |
+| Texto secundario | `--muted` | `#4a5565` | `#a3adbb` |
+| Borde decorativo | `--line` | `#dee0e4` | `#2d3642` |
+| Borde de control | `--control` | `#7b8494` | `#6b7687` |
+| Acento | `--accent` | `#1d4ed8` | `#6cb6ff` |
+| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#ffffff` / `#1d4ed8` | `#0b1220` / `#6cb6ff` |
+| Selección suave | `--wash` | `#f1f4fd` | `#1d2938` |
+| Lateral | `--sidebar` | Alias de `--bg` | Alias de `--bg` |
+| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1f7a3a` / `#f2f7f3` | `#7ddc9a` / `#1e2b32` |
+| Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4a3a14` |
+| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#b42318` / `#f9eded` | `#ff9b94` / `#2a2a33` |
+| Sin datos | `--status-gray` | `#4a5565` | `#a3adbb` |
+| «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#ffffff` / `#ede5fa` | `#c4a5ff` / `#0b1220` / `#21243b` |
+| «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#ede5fa` / `#6d28d9` / `#6d28d9` | `#373851` / `#c4a5ff` / `#c4a5ff` |
+| «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#1c2430` / `#ffffff` | `#e6ebf2` / `#0b1220` |
 
-Notas de la migración:
-
-- **Lateral sin barra azul:** comparte el fondo de la página y lo separa una línea `--line` (`border-right` en `globals.css`). Los tokens `--on-sidebar*`, `--sidebar-*`, `--brand-mark-*`, `--intro-link-*` y `--status-dot` son pares `light-dark()` que siguen el tema.
-- **Amarillo en oscuro:** `#f2cc4b` sobre `#4d4220` (opción C, «mostaza claro»). El `#e5b07f` sobre `#4d4132` anterior se leía marrón.
-- **Contraste:** `--muted` claro se ajustó de `#6b7a73` a `#5f6d66` y el 2026-11-04 a `#5a6861`; `--accent` claro de `#4a7a2e` a `#447328`. Ambos llegan a 4.5:1 como texto sobre `--bg`, `--panel`, `--wash` y los fondos de estado en vivo (auditoría de escritorio 2026-11-03, hallazgo A2). El texto del logo ya no usa opacidad. En oscuro `--muted` pasó de `#9aa0a7` a `#b0b7bf` (era 3.7:1 sobre `--wash`). La píldora usa `--status-green` sobre `--wash`. `tests/contrast-tokens.test.ts` verifica estos pares.
-- **Sin migrar:** `--live-now-*`/`--live-next-*` (azul/petróleo del modo en vivo) y `--doc-blue` (papel). El azul del modo en vivo es un marcador semántico («Ahora»); decidir si pasa a la paleta nueva.
-- **Duplicados por consolidar:** `--danger`, `--status-red` y `--sync-offline` son tres rojos para el mismo significado. `--status-green` y `--sync-online` son dos verdes. `--coverage-stripe-gray/red/green` repiten `--status-*` y pueden ser alias.
+- **Derivación del vivo:** mezclas sRGB redondeadas a 8 bits. El secundario de «Ahora» usa 88 % del texto sobre su fondo. «Sigue» usa 12 % (claro) o 18 % (oscuro) del violeta sobre `--panel`. La entrada «En vivo» usa `--live-nav`, alias del mismo violeta.
+- **Estados y lateral:** `--danger` y `--sync-offline` son alias de `--status-red`; `--sync-online`, de `--status-green`. Las rayas `--coverage-stripe-*` y los primeros planos de los chips reutilizan los `--status-*` correspondientes. El lateral no tiene una barra de otro color y conserva la separación con `--line`.
+- **Contraste:** `tests/design-tokens.test.ts` verifica los pares claros y oscuros (texto ≥ 4,5:1, bordes de control e indicadores ≥ 3:1). Las pruebas calculan contraste de tokens; no reemplazan el recorrido con foco y contenido real en ambos temas.
 
 **Regla de estado:** el acento de marca no sustituye verde, amarillo, rojo ni gris semánticos. Listo/confirmado, pendiente/advertencia, error/crítico y sin datos llevan texto además de color. La cobertura se calcula por puestos requeridos y críticos, no por personas únicas ni por tareas completadas.
-
-Antes de implementar, comprobar contraste de texto, controles y foco en cada combinación real; las imágenes aprobadas no pasaron una auditoría de accesibilidad. La dirección oscura (A63) usa fondo unificado lateral/contenido, paneles carbón diferenciados y acento celeste (antes azul); referencia: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png`. Son valores de intención, no igualdad píxel a píxel con la imagen. Los estados semánticos conservan etiquetas y significado: no se convierten al azul.
 
 ## Pantalla sin conexión — 04/11/2026
 
@@ -71,7 +69,13 @@ En `/canciones` cada canción muestra «Con letra» o «Sin letra» (aviso con t
 
 ## Menú por rol — 17/11/2026
 
-Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **y Colabora** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» se dibuja en rojo (ícono y texto) con el token nuevo `--live-nav` (claro `#b3281d`, oscuro `#ff8a80`), también cuando es la página actual.
+Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **y Colabora** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» usa `--live-nav` para ícono y texto, también cuando es la página actual. Ese token pasó de rojo a violeta en Tinta y celeste.
+
+## Menú por rol — etapa 2.1
+
+Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Avisos · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
+
+«Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area/equipo`. Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
 
 ## Vocabulario vigente — 18/11/2026
 
@@ -79,13 +83,24 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 - **«Equipo», nunca «área»:** «Mi equipo», «Equipos listos 1 de 2», «Quitar del equipo», «Responsable del equipo». Lo vigila `tests/vocabulario.test.ts`.
 - **«Admin» es el rol** («Hablá con Admin», «Admin revisa tu cuenta»); «Administración» queda solo como título de la sección. No se escribe «administrador».
-- **«Programa» es el sector que arma la reunión**; «Planificación» no es un rol ni una sección («queda registrado para Programa»). **«Producción» tampoco es un rol** (desde el 03/11/2026 es Programa): «Tu puesto queda libre y Programa busca a otra persona», «Te avisamos cuando Programa lo resuelva», «Sin cuenta: confirma Programa». Decidido el 18/11/2026; lo vigila `tests/vocabulario.test.ts`.
+- **«Planificación» no es un rol ni una sección; «Producción» no es un rol.**
 - **«Reunión» para el evento; «Cronograma» es la pantalla** («Buscala en Cronograma»). «Encuentro» no se usa.
 - **Errores:** en impersonal y con una sola fórmula, «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.» Sin «Supabase», «Auth», «membresía», «migraciones», «instancias» ni nombres de variables; si algo es del servicio, «Avisá a Admin».
 
+**Nombres vigentes desde la etapa 2.2** ([decisión del 25/11/2026](docs/DECISIONS.md#nombres-campana-y-rol-25112026)), sin cambios de permisos:
+
+| Qué se nombra | Texto visible |
+| --- | --- |
+| El equipo que arma la reunión | Coordinación («queda registrado para Coordinación») |
+| Responsable de ese equipo | Coordinador de reunión |
+| Integrante de ese equipo | Integrante de Coordinación |
+| Pestaña de la reunión con los bloques en orden | Programa (no cambia) |
+| Campana y bandeja `/avisos` | Notificaciones |
+| Pantalla `/respuestas` | Avisos (no cambia) |
+
 ## Dirección H aplicada — 12/11/2026
 
-Editorial, crema y musgo, una sola tarjeta oscura de énfasis por pantalla. Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#3d5a28`/`#fdf8ea`/`#d9e3c8`/`#fdf8ea`/`#2f4f1c`; oscuro `#3b5342`/`#eef3ea`/`#c9d8cc`/`#7cc4ea`/`#1d2227`). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Reemplazan a `--live-now-*`. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
+Editorial, crema y musgo, una sola tarjeta oscura de énfasis por pantalla. Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#3d5a28`/`#fdf8ea`/`#d9e3c8`/`#fdf8ea`/`#2f4f1c`; oscuro `#3b5342`/`#eef3ea`/`#c9d8cc`/`#7cc4ea`/`#1d2227`). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Los bloques «Ahora» que aún los usan pasarán a los nuevos `--live-now-*` cuando se actualice `globals.css`; los tokens de énfasis de Inicio se conservan. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
 
 ## UI en el celular, Fase 0 y 1 — 24/11/2026
 
@@ -304,6 +319,10 @@ Aprobada con [wireframe-reunion-por-momento](docs/informes/wireframe-reunion-por
 - **En vivo** muestra «Ahora» y «Sigue», «Abrir en vivo» y, para quien no edita el programa, «Enviar una observación»; quien planifica ve «Ver observaciones recibidas». La consola en vivo vuelve con «Reunión».
 - **Cierre** reúne Resumen (quien planifica) y Participación (al terminar). «Confirmaciones» ya no está en la reunión: en Puestos se llama «Ver respuestas».
 - Los momentos se ven según lo que cada rol ya veía: En vivo si está publicada (o quien planifica), Cierre para quien planifica o al terminar.
+### Estados de carga de la reunión (etapa 1.2)
+
+En Personas, En vivo y Cierre, una carga fallida de la navegación muestra «No se pudo cargar» con «Reintentar», que vuelve a consultar la ruta actual. Si la reunión está visible en la iglesia actual pero falta permiso para esa pantalla, se usa «No tenés acceso a esto» con «Volver a Inicio». Si no hay una reunión visible de esa iglesia, se mantiene «No encontramos esta reunión», sin distinguir si pertenece a otra iglesia. El encabezado compartido puede mostrar su propio error de carga sin cambiar los permisos ni reemplazar la página. Se reutilizan `ErrorState` y `AccessDenied`, sin clases ni tokens nuevos.
+
 ### Cuenta suspendida y copia local del editor (19/11/2026)
 
 Aprobado por el propietario el 19/11/2026. Sin colores nuevos: solo clases y tokens existentes.
@@ -338,7 +357,7 @@ Mantener controles táctiles, foco visible, navegación de teclado y alternativa
 - Registrar entorno y evidencia al verificar: maqueta, aplicación local, E2E y producción no son lo mismo.
 
 ### Evitar
-- No usar azul (petróleo, PDF o cualquier otro) como lateral ni como identidad, ni el acento de marca para todos los estados.
+- No usar una barra lateral azul separada del fondo ni usar el acento de marca para todos los estados.
 - No convertir una barra de estado en el elemento dominante de todas las páginas.
 - No mostrar «Más» en escritorio por copiar el menú móvil cuando cabe todo.
 - No dar botones de gestión a Colabora por tener espacio en el layout.
@@ -433,6 +452,59 @@ Aprobada por el propietario (ver `docs/DECISIONS.md`, «Disposición tomada de T
 - *Reunión › Preparar:* pestañas con ícono (Programa · Personas · Música · Material); «Te toca» arriba; bloque «Equipo» con avatares, chip «N por confirmar» y leyenda de estados.
 - *No se toma:* foto de portada; barra de abajo flotante sin etiquetas.
 
-## Paleta «Tinta y celeste» — aprobada el 25/11/2026, sin aplicar
+## Paleta «Tinta y celeste» — aprobada el 25/11/2026
 
-Reemplaza a Everforest / carbón como identidad. Valores, contraste medido y vivo en violeta: `docs/DECISIONS.md`, «Paleta "Tinta y celeste"». Hasta que se aplique en `src/app/tokens.css`, la tabla «Tokens por función» de arriba describe lo que sirve la app hoy.
+Los valores y las derivaciones están en «Tokens por función». Pendiente de la etapa 1: conectar «Ahora» a `--live-now-*` en `src/app/globals.css`, sin cambiar `--emphasis-*` de Inicio, y revisar el contraste en pantalla en ambos temas.
+
+## Inicio — etapa 5.1 (25/11/2026)
+
+Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden una respuesta» reúne las invitaciones y los pedidos pendientes que la persona puede responder; cada pedido enlaza a su fila en «Me piden» (`/pedidos?ver=me-piden#pedido-<id>`). Para el Responsable, su asignación pendiente de esa reunión va antes de «Completar puestos», que vuelve cuando ya no ocupa «Ahora». El Pastor sin pedidos ve la próxima reunión visible. Se conservan los tokens `--emphasis-*` de Inicio. Orden derivado: el propietario debe confirmarlo.
+
+## Mi servicio — etapa 5.2 (25/11/2026)
+
+`/mi-servicio`: nombre y equipos (★ en la función principal), «Te falta» solo si hay una consulta de disponibilidad sin responder, tres números (veces este año, última fecha, próxima fecha) y las pestañas Mis fechas · Disponibilidad · Funciones. Los números cuentan asignaciones confirmadas ya pasadas; no son un registro de asistencia. La disponibilidad personal vive acá; las consultas siguen en Avisos. Reutiliza `account-cover`, `admin-tabs`, `coverage-stats`, `member-list` y las pastillas de estado: sin colores, tokens ni clases nuevas. Derivado: el propietario debe confirmarlo.
+
+## Descripción del rol al elegirlo — etapa 6.2 (25/11/2026)
+
+Debajo de cada selector de rol (nivel por equipo y «Rol especial» en la ficha de la persona; nivel y «Rol especial» en el alta) aparece, al elegirlo, el nombre del rol, su frase y un desplegable «Ver todo lo que puede» con la lista completa. Es texto `muted`; el desplegable usa `.personas-advanced`. El texto sale de `describeRole` (`src/lib/area-roles.ts`), no está escrito en la pantalla. En el área Coordinación se titula «Integrante de Coordinación» / «Coordinador de reunión». Pastor no tiene descripción (no hay frase decidida). Derivado: el propietario debe confirmar la tabla de facultades por rol.
+
+## Preparar · Personas en una pantalla — etapa 3.1 (25/11/2026)
+
+Reemplaza las descripciones de Personas como «puerta» o lista de enlaces (líneas anteriores de este archivo). Personas es una sola pantalla con secciones, en este orden: resumen («5 de 7 confirmados», «N críticos»), tres números filtrables por `?estado=` (Confirman · Pendientes · No pueden; «Aún no lo sé» cuenta en Pendientes; se cuentan todos los puestos, también los opcionales) y «N puestos sin asignar»; «Estado por equipo» con la cobertura existente (no es «Equipo listo», eso es de 6.1); «Puestos por equipo» con Asignar o Reemplazar en la misma fila, reemplazos en vivo, solapamientos y responsables de actividades; «Respuestas» (quien responde por otras personas, sin necesitar permiso de asignar); «Contenido por equipo»; y «Participantes». Cada sección aparece solo si su lectura responde; una que falla dice «No se pudo cargar…» y no se confunde con falta de acceso. Los formularios vuelven a Personas (`back=personas`). No enlaza a `puestos`, `participantes`, `equipos/[teamId]` ni `/confirmaciones`; esas rutas siguen existiendo hasta que no queden referencias. Sin clases ni tokens nuevos. Derivado: el propietario debe confirmarlo (filas como tarjetas de puesto, sin barra de cobertura repetida).
+
+## Preparar: íconos, «Te toca» y caras — etapas 3.3 y 3.2 (26/11/2026)
+
+**Pestañas.** Programa y Personas llevan un ícono de `lucide-react` de 18 px (`aria-hidden`; el nombre sigue siendo el texto): Programa `LayoutList`, Personas `Users`. Música (`ListMusic`) y Material (`Library`) quedan decididos para 7.2. Son los íconos de `nav-icons.ts`.
+
+**«Te toca».** Arriba de los momentos, solo en Preparar, es el `AssignmentCard` de «Ahora» de Inicio: solo la asignación propia pendiente, con Confirmar / «No puedo»; vuelve a Respuestas. Si la lectura falla dice «No se pudo cargar tu asignación…».
+
+**Caras.** En Personas, cada equipo muestra `Avatar sm` con iniciales y `.face-dot` con el tono de `answerChip` (verde confirmó, amarillo pendiente, rojo no puede), un chip «N por confirmar» (cuenta personas) y la leyenda con texto; el punto nunca va solo. Reglas nuevas al final de `globals.css` con los tokens existentes (`--dot-size`, `--status-*`, `--panel`). Derivado: el propietario debe confirmarlo (dónde va «Te toca», vuelta a Respuestas, solo iniciales, ícono de Material).
+
+## Cierre en una pantalla — etapa 3.4 (26/11/2026)
+
+Cierre reúne, en este orden: recap (reunión terminada), «Necesitan atención», «Por equipo» (puestos, tareas y participación), «Participantes e invitados», «Vivo», «Observaciones recibidas» y «Feedback del equipo» (solo Admin). Cada sección se dibuja solo si su lectura responde; un «Forbidden» no es un error ni «nadie asistió», y no se sustituye por confirmaciones. El Responsable ve «Recap de tu equipo»: solo los conteos autorizados de puestos y tareas, la atención, el vivo y la asistencia de su equipo, sin duración ni desvíos de toda la reunión. Los formularios de asistencia (por equipo, participantes e invitados) aparecen después de leer la lista y vuelven a Cierre; observaciones y feedback son de solo lectura. Sin colores ni tokens nuevos; reutiliza panel, member-list, notice y las clases del recap. Derivado: el propietario debe confirmarlo.
+
+## Crono: encabezado, contadores y filtros — etapa 4.2 (26/11/2026)
+
+Encabezado con «+» redondo (`.icon-button.icon-button-round`, `aria-label` «Nueva reunión») y el ícono «Ajustes de reuniones» (`/cronograma/catalogos`, antes «Tipos y plantillas»), ambos solo con `can_edit_meetings`; el «⋯» conserva Contenidos. Contadores tocables «N próximas · N te tocan» (`.crono-counters`; sin número si la lectura falla, nunca 0). Píldoras «Mis reuniones · Todas · Ensayos» (`.folder-pills`, `?scope=`; «Mis reuniones» solo en Próximas; por defecto «Todas»). La tarjeta lleva caras (`CronogramaFaces`, mismas clases `.faces`/`.face-dot` que el bloque Equipo), un chip «n/m» y la leyenda una vez sobre la lista; solo para quien puede editar reuniones, en reuniones abiertas y próximas. Sin colores ni tokens nuevos. Derivado: el propietario debe confirmarlo (píldora por defecto, «te tocan» solo con asignaciones del plan publicado, los contadores limpian búsqueda y estado).
+
+## Ficha de canción, tramo 2: acordes y tono — etapa 7.4 (27/11/2026)
+
+La ficha de cada canción (Recursos · Canciones) lleva arriba los chips **Tono · BPM · Etiqueta** —sin chip vacío: si el dato falta, ese chip no se dibuja— y debajo las pestañas **Letra · Acordes · Video · Historial** (`.enlaces-tabs`). La canción abierta y su pestaña viven en la dirección (`?song=` y `?ficha=`), como en «Recursos», y la lista sigue siendo una fila con ▶. «Letra» es lo de siempre (con «Copiar letra» y la edición de Música); «Acordes» muestra el cifrado por secciones y, para Música, el formulario con el **tono en que está escrito**; «Video» reúne Spotify, YouTube y el «Acordes ↗» externo; «Historial», las últimas cinco reuniones publicadas.
+
+**El cifrado es texto de la canción:** acordes entre corchetes dentro de la letra y las secciones en una línea que empieza con `#` («# Intro», «# Verso 1», «# Coro»). Una línea sin corchetes es letra y no se transporta. Los acordes se guardan una sola vez y **cada reunión elige solo el tono**: en el repertorio de la reunión cada canción trae **«Tono de esta reunión»** (los 26 tonos de siempre más «Sin tono») y el cifrado **ya transportado** al tono elegido. Si falta el tono en que está escrito el cifrado o hay un acorde que no se entiende, el cifrado se muestra como está con el aviso de la línea y el corchete culpables: nunca a medias ni con un transporte inventado.
+
+**Privacidad:** los acordes siguen siendo de Música (Responsable, Colabora) y Administración; quien no escribe música ve «Los acordes son de Música.» y ningún formulario, y su portada no muestra el chip de tono. Multimedia, Sonido Stream y la copia compartida del repertorio siguen sin acordes ni tono escrito.
+
+**Sin clases ni tokens nuevos:** se reutilizan `.enlaces-tabs`, `.song-flags`, `.pill`, `.notice` y el `pre` del repertorio; ningún color literal. Derivado a confirmar por el propietario: el formato de secciones con `#`, la regla del acorde sin corchetes y el aviso en vez del transporte cuando falta un tono.
+
+## Alabanza: la tarjeta en el programa y la carga en Música — 27/11/2026 (rama `codex/alabanza`)
+
+Radio de acción: la actividad de alabanza dentro del programa y la pantalla de carga del equipo de Música. Wireframe de referencia: `design/wireframes/alabanza/01-lista-en-la-tarjeta.html` (el propietario eligió la variante A).
+
+- **Tarjeta de la actividad (cerrada):** título («Alabanza y adoración», editable), «Responsable: …» con el nombre que Música marcó para ese día, y **el listado de canciones siempre visible**. Cada línea es el título y lleva una marca **solo si falta algo**: chip destacado «Sin letra» y marca suave «sin voz». Las canciones completas quedan limpias. El pie conserva «N canciones · M sin voz principal» y abre el detalle.
+- **Detalle (al tocarla):** responsable del día, equipo, y por canción: título, voces con su nombre corto, si tiene letra y los enlaces de YouTube y Spotify. Es donde se administran las voces: hasta tres por canción, con «+ voz» y el tope visible.
+- **Pantalla de carga en Música**, en este orden: 1) «Equipo del día» (quiénes van a estar y quién lidera; opcional, con un aviso que deja hacerlo después, y sin campos obligatorios); 2) las canciones en el orden de siempre; 3) las voces de cada canción; 4) un panel «Antes de salir» **siempre visible** con la falta de letra destacada y el editor de letras ahí mismo, la falta de enlace como línea secundaria y opcional, y una aclaración libre. La salida es un enlace normal: nunca bloquea.
+- **En vivo:** la tarjeta «Sigue» muestra la canción y su voz de la misma forma que hoy: nombre corto («Carla D.»), «Voz asignada» cuando hay alguien que quien mira no puede nombrar, y «Sin voz» cuando no hay ninguna.
+- **Cómo NO se hace:** no se reconoce la actividad por el título; no se usa `meeting_blocks.kind` (el editor lo reescribe en cada guardado); no se muestra la letra ni los acordes en la tarjeta ni en «Sigue»; no se carga la alabanza desde el programa.
+

@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 let db: PGlite;
@@ -407,6 +407,17 @@ it("a decline without reason reads as null in the list and the history; anon can
 // sister functions, not in UTC. 22:00 on 8/12 there is already 9/12 in UTC.
 describe("reminders use the Buenos Aires day (F2-14)", () => {
   const AT_22_ART = "2026-12-09T01:00:00Z"; // 22:00 of 2026-12-08 in Buenos Aires
+  // Estos casos usan fechas fijas (8–12/12/2026) y los tests anteriores del
+  // archivo cargan indisponibilidad de la misma persona con fechas relativas a
+  // `current_date`. Cuando `current_date+9` caía en una de esas fechas fijas, el
+  // trigger de disponibilidad rechazaba el fixture («Person unavailable»): una
+  // bomba de tiempo que dependía del día en que se corriera la suite. El bloque
+  // limpia lo heredado: acá se prueba el recordatorio, no la disponibilidad.
+  beforeEach(async () => {
+    await db.exec(
+      `delete from public.person_unavailability where org_id='${org}' and person_id='${ana}'`,
+    );
+  });
   const fixed = (n: number, date: string) => {
     const m = id(600 + n),
       rev = id(610 + n),

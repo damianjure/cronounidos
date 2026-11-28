@@ -7,6 +7,7 @@ import { ProgramInvitations } from "@/components/program-invitations";
 import { teamAccessOptions } from "@/lib/program-invites";
 import { findPersonMatches } from "@/lib/person-matches";
 import { InvitationActions } from "@/components/directory/access-forms";
+import { QrInvitation } from "@/components/invitaciones/qr-invitation";
 import {
   cancelTeamLink,
   createTeamLink,
@@ -143,6 +144,13 @@ export function TeamInvitations({
               {linking ? "Creando…" : "Crear enlace"}
             </Button>
           </form>
+          {/* Plan 6.3: el mismo enlace de un uso, dibujado como código, con tope
+              de 10 minutos y el rol que el servidor permita entregar. */}
+          <QrInvitation
+            team={team}
+            teamName={teamName}
+            areaKey={teamName === "Coordinación" ? "program" : null}
+          />
           {notice(link)}
           {link.url && (
             <div className="field">

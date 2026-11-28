@@ -54,7 +54,7 @@ describe("vocabulario visible", () => {
     ).toEqual([]);
   });
 
-  it("«Producción» ya no nombra un rol: desde el 03/11/2026 es «Programa»", () => {
+  it("«Producción» ya no nombra un rol", () => {
     expect(offenders(/Producción/)).toEqual([]);
   });
 
@@ -68,7 +68,6 @@ describe("vocabulario visible", () => {
 
   it("«Administración» solo es título de sección; el rol se llama «Admin»", () => {
     const allowed = [
-      "administracion/page.tsx", // título de la sección
       "lib/nav.ts", // ítem de menú de la sección
       "lib/directory-presentation.ts", // traduce la etiqueta de la base a «Admin»
     ];

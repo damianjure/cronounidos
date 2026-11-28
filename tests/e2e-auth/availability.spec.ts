@@ -61,10 +61,15 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const day = "2029-12-16";
 
   await login(page, email);
-  // Own availability lives in the «Disponibilidad» tab of «Avisos».
-  await page.goto("/respuestas?tab=disponibilidad");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avisos");
-  // The calendar is first; a range of dates is the folded secondary form.
+  await page.goto("/mi-servicio");
+  await page
+    .getByRole("navigation", { name: "Mi servicio" })
+    .getByRole("link", { name: "Disponibilidad" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Mi servicio",
+  );
+  // A range of dates is the folded secondary form under the calendar.
   await page.getByText("Bloquear un rango de fechas").click();
   const range = page.locator("details.avail-range");
   await range.getByLabel("Desde").fill(day);
@@ -179,6 +184,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   }
 
   await page.goto("/disponibilidad");
+  await expect(page).toHaveURL(/\/mi-servicio\?tab=disponibilidad$/);
   await page
     .getByRole("button", {
       name: "Quitar 16 de diciembre de 2029",
@@ -213,13 +219,18 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     const p = await planning.newPage();
     await login(p, "e2e-admin@cronounidos.invalid");
     await p.goto("/avisos");
-    const notice = p.getByRole("listitem", {
-      name: `Sin leer: Disponible Ficticia ${suffix} respondió que no puede`,
+    // La respuesta del integrante llega como aviso informativo: la fila entera
+    // es el enlace a los puestos y su nombre accesible suma el detalle.
+    const notice = p.getByRole("link", {
+      name: new RegExp(
+        `^Sin leer: Disponible Ficticia ${suffix} respondió que no puede`,
+      ),
     });
     await expect(notice).toBeVisible();
-    await expect(
-      notice.getByRole("link", { name: "Gestionar puestos", exact: true }),
-    ).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/puestos`);
+    await expect(notice).toHaveAttribute(
+      "href",
+      `/cronograma/${meeting.meetingId}/puestos`,
+    );
   } finally {
     await planning.close();
   }

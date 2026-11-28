@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/navigation", () => ({
@@ -7,34 +7,49 @@ vi.mock("next/navigation", () => ({
     throw new Error("404");
   }),
 }));
-import AdminPeople from "../src/app/(interno)/administracion/personas/page";
-import AdminMemberCard from "../src/app/(interno)/administracion/personas/[userId]/page";
+import People from "../src/app/(interno)/personas/page";
+import Person from "../src/app/(interno)/personas/[id]/page";
 
 beforeEach(() => {
   vi.resetAllMocks();
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
-    client: { rpc: m.rpc },
+    user: { id: "11111111-1111-4111-8111-111111111111" },
+    client: { rpc: m.rpc, from: m.from },
   });
   m.rpc.mockResolvedValue({ data: false, error: null });
+  m.from.mockImplementation(() => {
+    const chain: Record<string, unknown> = {};
+    chain.select = chain.eq = () => chain;
+    chain.order = () => Promise.resolve({ data: [], error: null });
+    chain.then = (resolve: (value: unknown) => unknown) =>
+      Promise.resolve({ data: [], error: null }).then(resolve);
+    return chain;
+  });
 });
 
-it("answers the shared 404 before loading the people list", async () => {
-  await expect(
-    AdminPeople({ searchParams: Promise.resolve({}) }),
-  ).rejects.toThrow("404");
-  expect(m.rpc).toHaveBeenCalledTimes(1);
+it("answers the shared 404 when no people tab is authorized", async () => {
+  await expect(People({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    "404",
+  );
+  expect(m.rpc).toHaveBeenCalledWith("can_view_people", { p_org: "org" });
+  expect(m.rpc).toHaveBeenCalledWith("has_permission", {
+    p_org: "org",
+    p_permission: "administer",
+    p_team: null,
+  });
 });
 
-it("answers the shared 404 before loading a member record", async () => {
+it("answers the shared 404 before loading an unlinked account record", async () => {
   await expect(
-    AdminMemberCard({
+    Person({
       params: Promise.resolve({
-        userId: "11111111-1111-4111-8111-111111111111",
+        id: "11111111-1111-4111-8111-111111111111",
       }),
-      searchParams: Promise.resolve({}),
+      searchParams: Promise.resolve({ cuenta: "1" }),
     }),
   ).rejects.toThrow("404");
-  expect(m.rpc).toHaveBeenCalledTimes(1);
+  expect(m.rpc).toHaveBeenCalledTimes(2);
+  expect(m.from).not.toHaveBeenCalled();
 });

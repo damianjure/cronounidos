@@ -108,6 +108,9 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   await expect(bell).toBeVisible();
   await bell.click();
   await expect(page).toHaveURL(/\/avisos$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Notificaciones" }),
+  ).toBeVisible();
   const item = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Operador avisos ${suffix}`,
   });
@@ -140,9 +143,11 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     `update public.meetings set status='cancelled' where id='${meeting.meetingId}';`,
   );
   await page.reload();
+  // La cancelación es un aviso informativo: la fila entera es el enlace y su
+  // nombre accesible suma el detalle del aviso.
   await expect(
-    page.getByRole("listitem", {
-      name: `Sin leer: Se canceló Avisos ${suffix}`,
+    page.getByRole("link", {
+      name: new RegExp(`^Sin leer: Se canceló Avisos ${suffix}`),
     }),
   ).toBeVisible();
   await expect(
@@ -152,7 +157,9 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     .getByRole("button", { name: "Marcar todo como leído", exact: true })
     .click();
   await expect(
-    page.getByRole("listitem", { name: `Se canceló Avisos ${suffix}` }),
+    page.getByRole("link", {
+      name: new RegExp(`^Se canceló Avisos ${suffix}`),
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Notificaciones", exact: true }),

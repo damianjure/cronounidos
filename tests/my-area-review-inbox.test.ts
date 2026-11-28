@@ -176,7 +176,7 @@ it("lets who decides accept or reject a proposal of the selected area", async ()
     areas: [{ teamId: uid(11), name: "Sonido", level: "responsible" }],
   });
   const html = await render();
-  expect(html).toContain("Propuestas de Programa");
+  expect(html).toContain("Propuestas de Coordinación");
   expect(html).toContain("Preparar el video");
   expect(html).toContain("Aceptar");
   expect(html).toContain("Rechazar");

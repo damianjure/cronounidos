@@ -211,11 +211,12 @@ it("las funciones de lectura (calendario, cobertura, editor, vivo, resumen) no f
   ).toBeGreaterThanOrEqual(0);
 });
 it("los destinatarios de avisos del ensayo son solo su audiencia (no Programa ni Multimedia)", async () => {
-  await db
-    .exec(
+  // Producción is retired: the role cannot be created, so nobody can hold it.
+  await expect(
+    db.exec(
       `insert into public.special_roles(org_id,user_id,role) values('${org}','${id(3)}','production') on conflict do nothing`,
-    )
-    .catch(() => undefined);
+    ),
+  ).rejects.toThrow(/special_roles_role_check/);
   const r = await db.query(
     `select user_id from private.meeting_audience('${rehearsal}') order by 1`,
   );

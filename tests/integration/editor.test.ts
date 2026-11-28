@@ -628,9 +628,17 @@ it("editor parcial de equipo modifica solo su nota y preserva el borrador oculto
     ]),
   );
   const publishedRevision = meeting.publishedRevisionId;
-  await expect(
-    rpc(member, "get_team_block_notes", [meeting.meetingId, id(201)]),
-  ).rejects.toThrow(/Forbidden/);
+  // H47 (decisión del 28/11/2026): el Integrante del equipo lee el contenido
+  // de sus bloques en consulta; editar sigue cerrado (las escrituras de abajo
+  // siguen negadas para este mismo miembro).
+  const consulta = (await rpc(member, "get_team_block_notes", [
+    meeting.meetingId,
+    id(201),
+  ])) as { canEdit: boolean; blocks: { notes: string }[] };
+  expect(consulta.canEdit).toBe(false);
+  expect(consulta.blocks.map((b) => b.notes)).toEqual([
+    "Nota inicial de Media",
+  ]);
   await expect(
     rpc(member, "save_team_block_fields", [
       meeting.meetingId,
@@ -941,8 +949,10 @@ it("asignación acotada preserva confirmaciones y responsables de otro equipo", 
   await expect(
     rpc(member, "get_team_block_responsibles", [meeting.meetingId, id(201)]),
   ).rejects.toThrow(/Forbidden/);
+  // El fixture se da sus propios permisos: antes este test dependía de los
+  // grants que insertaba el test anterior y fallaba si se corría aislado.
   await db.query(
-    "insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'assign'),($1,$2,$3,'read_people') on conflict do nothing",
+    "insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'assign'),($1,$2,$3,'read_people'),($1,$2,$3,'plan'),($1,$2,$3,'read_content') on conflict do nothing",
     [org, member, id(201)],
   );
   type TeamAssignments = {

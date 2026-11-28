@@ -59,6 +59,10 @@ export const noticeKind = z.enum([
   "meeting_observation",
   "lyrics_updated",
   "lyrics_review_pending",
+  // Plan 6.1: el Responsable marcó su equipo listo para la reunión.
+  "team_ready",
+  // Alabanza (S6): Música dio el OK de la alabanza; lo recibe Multimedia.
+  "alabanza_habilitada",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -103,6 +107,9 @@ const noticePayload = z.object({
   removed: z.array(z.string()).optional(),
   changed: z.array(z.string()).optional(),
   playlistChanged: z.boolean().optional(),
+  // «Alabanza habilitada»: cuántas canciones hay y cuántas no tienen letra.
+  songsCount: z.number().optional(),
+  lyricsMissing: z.number().optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -311,7 +318,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "swap_rejected":
       return {
-        title: "Programa rechazó tu pedido de cambio",
+        title: "Coordinación rechazó tu pedido de cambio",
         detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
       };
     case "live_message":
@@ -331,6 +338,22 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           list("Quitadas", p.removed),
           list("Cambiadas", p.changed),
           meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
+    // Alabanza (S6): Música habilitó la alabanza; Multimedia la recibe primero.
+    // Solo conteos: la letra y los acordes nunca viajan en el aviso.
+    case "alabanza_habilitada": {
+      const songs = p.songsCount ?? 0;
+      const missing = p.lyricsMissing ?? 0;
+      return {
+        title: "Música habilitó la alabanza",
+        detail: [
+          meeting,
+          `${songs} ${songs === 1 ? "canción" : "canciones"}`,
+          missing > 0 ? `${missing} sin letra` : "todas con letra",
         ]
           .filter(Boolean)
           .join(" · "),
@@ -468,6 +491,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: "Te mencionaron en un pedido de feedback",
         detail: meeting,
       };
+    case "team_ready":
+      return {
+        title: `${p.team ?? "Un equipo"} está listo`,
+        detail: [title, when(p.date, p.time)].filter(Boolean).join(" · "),
+      };
     case "meeting_observation":
       return {
         title: "Hay observaciones nuevas sobre una reunión",
@@ -516,6 +544,7 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
   if (!meetingId) return null;
   switch (kind) {
     case "repertoire_shared":
+    case "alabanza_habilitada":
     case "area_reset":
       return { href: `/repertorio/${meetingId}`, label: "Ver repertorio" };
     case "material_new":
@@ -532,7 +561,12 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
         label: "Ver observaciones",
       };
     case "feedback_mention":
-      return { href: "/feedback", label: "Ver feedback" };
+      return { href: "/respuestas?tab=feedback", label: "Ver feedback" };
+    case "team_ready":
+      return {
+        href: `/cronograma/${meetingId}/personas`,
+        label: "Ver los puestos",
+      };
     default:
       return null;
   }

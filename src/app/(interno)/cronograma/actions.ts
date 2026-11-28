@@ -4,7 +4,7 @@ import { weeklyDates } from "@/lib/editor/series";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
-import { editorContext } from "@/lib/editor/server";
+import { editorContext, meetingEditorContext } from "@/lib/editor/server";
 import { safeUrl } from "@/lib/editor/model";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { cancelErrorMessage } from "@/lib/editor/cancel-message";
@@ -12,6 +12,12 @@ import {
   publishPreviewSchema,
   type PublishPreview,
 } from "@/lib/editor/publish-preview";
+import {
+  buildDayPrograms,
+  dayOffer,
+  type DayMeetingRow,
+  type DayOffer,
+} from "@/lib/worship/day";
 import { personCreateInput } from "@/lib/person-create-input";
 import {
   snapshotSchema,
@@ -42,6 +48,22 @@ async function editorAccess() {
     };
   }
 }
+// Plan 4.3: el Responsable del equipo dueño edita su ensayo con el mismo editor
+// (`can_edit_rehearsal`); el resto de las reuniones sigue pidiendo el permiso de
+// siempre. Misma forma de respuesta para no cambiar el cliente.
+async function meetingEditorAccess(meetingId: string) {
+  try {
+    return { ok: true as const, access: await meetingEditorContext(meetingId) };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Volvé a ingresar para editar.",
+    };
+  }
+}
 // Returns errors instead of throwing: production builds replace messages
 // thrown from Server Actions with a generic React error.
 export async function saveMeeting(
@@ -57,7 +79,7 @@ export async function saveMeeting(
       message: "Los datos de la reunión no son válidos. Recargá la página.",
     };
   const snapshot = parsedInput.data;
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(snapshot.meetingId);
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc(
     publish ? "publish_editor_snapshot" : "save_editor_snapshot",
@@ -85,7 +107,7 @@ export async function readEditorSnapshot(
 ): Promise<EditorResult> {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(id.data);
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc(
     "get_editor_snapshot",
@@ -107,7 +129,7 @@ export async function loadPublishPreview(
 > {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(id.data);
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc("meeting_summary", {
     p_meeting: id.data,
@@ -135,7 +157,7 @@ export async function loadPublishedBlocks(meetingId: string): Promise<
 > {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return { ok: false, message: "Reunión inválida." };
-  const editor = await editorAccess();
+  const editor = await meetingEditorAccess(id.data);
   if (!editor.ok) return editor;
   const client = editor.access.client;
   const meeting = await client
@@ -379,6 +401,29 @@ export async function createMeeting(
       };
     }
   }
+  // Plan 4.1: qué equipos participan. Se valida antes de crear nada, para que
+  // un equipo inválido no deje una reunión a medias; el RPC los guarda después
+  // del alta, con la versión que devuelve.
+  const teams: string[] = [];
+  for (const raw of form.getAll("teamIds")) {
+    const team = z.uuid().safeParse(raw);
+    if (!team.success)
+      return {
+        message: "Revisá los campos indicados.",
+        fieldErrors: { teamIds: "Elegí equipos válidos." },
+      };
+    if (!teams.includes(team.data)) teams.push(team.data);
+  }
+  // Una serie crea hasta 12 reuniones y el alta devuelve solo sus ids: no hay
+  // versión por reunión, así que se avisa en vez de perder la elección.
+  if (teams.length && until)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: {
+        teamIds:
+          "Los equipos se guardan en una sola reunión. Quitá «Repetir cada semana» o no elijas equipos.",
+      },
+    };
   if (until) {
     let dates: string[];
     try {
@@ -456,6 +501,20 @@ export async function createMeeting(
     });
     if (copied.error)
       redirect(`/cronograma/${snapshot.meetingId}?creada=1&plantilla=tareas`);
+  }
+  // Los equipos van después de la plantilla: `copy_template_area_prep` solo
+  // acepta la versión 1 y esta llamada es la que sube la versión.
+  if (teams.length) {
+    const saved = await a.client.rpc("set_meeting_teams", {
+      p_meeting: snapshot.meetingId,
+      p_version: snapshot.version,
+      p_teams: teams,
+    });
+    if (saved.error)
+      return {
+        message:
+          "La reunión se creó, pero no se pudieron guardar los equipos. Buscala en Cronograma antes de crear otra.",
+      };
   }
   redirect(`/cronograma/${snapshot.meetingId}?creada=1`);
 }
@@ -632,4 +691,77 @@ export async function baseAnswerSummary(
   });
   if (error) return { ok: false };
   return { ok: true, summary: data ?? null };
+}
+
+// Alabanza (S7): si Música dejó un borrador para ese día, «Nueva reunión» lo
+// ofrece en vez de crear otra reunión. Es solo una lectura —no crea, no adopta y
+// no agrega permisos—: usa la misma puerta del alta (`editorContext`), así que
+// quien ya puede editar reuniones ve la oferta y quien no, no la ve.
+export async function worshipDayOffer(
+  date: string,
+  meetingTypeId: string | null = null,
+): Promise<{ ok: true; offer: DayOffer | null } | { ok: false }> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false };
+  const chosen = meetingTypeId || null;
+  if (chosen && !z.uuid().safeParse(chosen).success) return { ok: false };
+  const a = await editorContext().catch(() => null);
+  if (!a) return { ok: false };
+  const meetings = await a.client
+    .from("meetings")
+    .select(
+      "id,title,status,published_revision_id,draft_revision_id,owner_team_id,meeting_type_id",
+    )
+    .eq("org_id", a.orgId)
+    .eq("date", date)
+    .neq("status", "cancelled");
+  // Una lectura que falla no se disfraza de «el día está libre».
+  if (meetings.error) return { ok: false };
+  const rows = (meetings.data ?? []) as DayMeetingRow[];
+  if (rows.length === 0) return { ok: true, offer: null };
+  // El borrador de Alabanza se reconoce por el tipo guardado (S2) y por la
+  // revisión vigente: el título nunca decide.
+  const worship = await a.client
+    .from("block_types")
+    .select("id")
+    .eq("org_id", a.orgId)
+    .eq("kind", "worship");
+  // Sin el tipo de Alabanza no hay nada que retomar; el aviso del día sigue.
+  const worshipTypes = (worship.error ? [] : (worship.data ?? [])).map((t) =>
+    String(t.id),
+  );
+  const revisions = rows
+    .map((row) => row.draft_revision_id ?? row.published_revision_id)
+    .filter((id): id is string => Boolean(id));
+  const blocks =
+    worshipTypes.length && revisions.length
+      ? await a.client
+          .from("meeting_blocks")
+          .select("revision_id")
+          .in("revision_id", revisions)
+          .in("block_type_id", worshipTypes)
+      : null;
+  const live = await a.client
+    .from("meeting_live_state")
+    .select("meeting_id")
+    .in(
+      "meeting_id",
+      rows.map((row) => row.id),
+    );
+  // Un fallo acá solo quita la marca: el bloque de Alabanza no se inventa y una
+  // sesión en vivo desconocida no vuelve «borrador» a un programa publicado.
+  return {
+    ok: true,
+    offer: dayOffer(
+      buildDayPrograms({
+        meetings: rows,
+        worshipRevisionIds: (blocks?.error ? [] : (blocks?.data ?? [])).map(
+          (block) => String(block.revision_id),
+        ),
+        liveMeetingIds: (live.error ? [] : (live.data ?? [])).map((row) =>
+          String(row.meeting_id),
+        ),
+      }),
+      chosen,
+    ),
+  };
 }

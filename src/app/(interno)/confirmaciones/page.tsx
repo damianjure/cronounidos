@@ -220,7 +220,7 @@ export default async function Confirmations({
           <details>
             <summary>¿Qué pasa si digo que no puedo?</summary>
             <p className="muted">
-              Tu puesto queda libre y Programa busca a otra persona.
+              Tu puesto queda libre y Coordinación busca a otra persona.
             </p>
           </details>
           {totals.total > 0 && (

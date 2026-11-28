@@ -4,7 +4,7 @@ import { songCountLabel } from "@/lib/music/repertoire";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
-import Repertoire from "../src/app/(interno)/repertorio/page";
+import { MaterialsLibrary } from "../src/components/material/materials-library";
 
 const uuid = (n: number) =>
   `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -24,7 +24,7 @@ const music = (n: number) => ({
   items: Array.from({ length: n }, (_, i) => item(i)),
 });
 const render = async () => {
-  const { prelude } = await prerender(await Repertoire());
+  const { prelude } = await prerender(await MaterialsLibrary());
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 const mount = (views: Record<string, unknown>) => {

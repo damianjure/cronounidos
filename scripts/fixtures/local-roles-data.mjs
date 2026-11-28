@@ -17,6 +17,5 @@ export function fixtureRoles(team) {
       special: null,
       areas: [{ team, level: "responsible" }],
     },
-    { key: "produccion", special: "production", areas: [] },
   ];
 }

@@ -24,7 +24,7 @@ import {
 } from "@/lib/respuestas";
 
 const DECLINE_NOTE =
-  "Si no podés, tu puesto queda libre y Programa busca a otra persona.";
+  "Si no podés, tu puesto queda libre y Coordinación busca a otra persona.";
 const UNSURE_NOTE =
   "Te vamos a recordar 7 y 2 días antes de la reunión. Podés confirmar o avisar que no podés cuando quieras.";
 

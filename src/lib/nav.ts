@@ -1,36 +1,36 @@
 import type { AreaLevel, SpecialRole } from "./area-roles";
 
-// U2: the menu follows the person's roles. Roles never grant access here —
-// every page and RPC still enforces its own rules; this only chooses what to show.
+// The menu only chooses what to show. Each page and RPC still authorizes access.
 export type NavContext = {
   admin: boolean;
-  /** Global roles left after Programa replaced Producción: Consulta or Admin. */
-  special: Exclude<SpecialRole, "production"> | null;
-  /** Level in the Programa team (area_key «program»), if the person has one. */
+  /** Pastor uses the legacy name «consulta» in the menu context. */
+  special: SpecialRole | null;
+  /** Level and team id in Programa (area_key «program»), if present. */
   programLevel: AreaLevel | null;
+  programTeamId?: string;
   areas: { teamId: string; name: string; level: AreaLevel }[];
   /** Today's published meeting this person may follow live, if any. */
   live?: { meetingId: string } | null;
-  /** Next meeting for the Programa Responsable / Admin on days without one. */
-  next?: { meetingId: string; published: boolean } | null;
 };
-export type NavKey =
-  | "inicio"
-  | "respuestas"
-  | "miArea"
-  | "enVivo"
-  | "proxima"
-  | "cronograma"
-  | "calendario"
-  | "cobertura"
-  | "repertorio"
-  | "notas"
-  | "canciones"
-  | "contenidos"
-  | "personas"
-  | "historial"
-  | "administracion"
-  | "cuenta";
+
+const destinations = {
+  inicio: { href: "/inicio", label: "Inicio" },
+  respuestas: { href: "/respuestas", label: "Avisos" },
+  cronograma: { href: "/cronograma", label: "Cronograma" },
+  enVivo: { href: "/en-vivo", label: "En vivo" },
+  calendario: { href: "/calendario", label: "Calendario" },
+  equipo: { href: "/mi-area/equipo", label: "Equipo" },
+  miArea: { href: "/mi-servicio", label: "Mi servicio" },
+  recursos: { href: "/recursos", label: "Recursos" },
+  notas: { href: "/notas", label: "Notas" },
+  pedidos: { href: "/pedidos", label: "Pedidos" },
+
+  personas: { href: "/personas", label: "Personas y equipos" },
+  historial: { href: "/administracion/historial", label: "Historial" },
+  administracion: { href: "/administracion/reportes", label: "Administración" },
+  cuenta: { href: "/cuenta", label: "Mi cuenta" },
+};
+export type NavKey = keyof typeof destinations;
 export type NavItem = {
   key: NavKey;
   href: string;
@@ -40,11 +40,7 @@ export type NavItem = {
   alsoPaths?: string[];
 };
 
-/**
- * The groups of the sidebar and of «Más», in one place so both agree. Every
- * NavKey sits in exactly one group; a group with nothing to show for a role is
- * not drawn. «Agenda pública» is not here: it left the menu (its page stays).
- */
+/** Shared by the sidebar and «Más»; empty groups are not drawn. */
 export const menuGroups: { title: string; keys: NavKey[] }[] = [
   {
     title: "Reuniones",
@@ -53,55 +49,117 @@ export const menuGroups: { title: string; keys: NavKey[] }[] = [
       "respuestas",
       "cronograma",
       "enVivo",
-      "cobertura",
       "calendario",
-      "proxima",
+      "equipo",
       "miArea",
-      "repertorio",
     ],
   },
-  { title: "Entre equipos", keys: ["notas"] },
-  { title: "Biblioteca", keys: ["canciones", "contenidos"] },
+  { title: "Entre equipos", keys: ["notas", "pedidos"] },
+  { title: "Biblioteca", keys: ["recursos"] },
   { title: "Personas", keys: ["personas", "historial"] },
   { title: "Cuenta", keys: ["administracion", "cuenta"] },
 ];
 
-const item = (
-  key: NavKey,
-  href: string,
-  label: string,
-  readOnly?: boolean,
-): NavItem => ({
-  key,
-  href,
-  label,
-  ...(readOnly === undefined ? {} : { readOnly }),
-});
-const inicio = () => item("inicio", "/inicio", "Inicio");
-const respuestas = () => item("respuestas", "/respuestas", "Avisos");
-const cuenta = () => item("cuenta", "/cuenta", "Mi cuenta");
-
-/**
- * Short names for the bottom bar, which has five narrow columns: the full
- * label stays in the side menu, «Más» and the page title.
- */
-const BOTTOM_LABELS: Partial<Record<NavKey, string>> = {
-  personas: "Personas",
-  cronograma: "Crono",
-  calendario: "Fechas",
-  miArea: "Equipo",
-};
+/** Only the bottom bar uses the short label. */
 export const bottomLabel = (entry: Pick<NavItem, "key" | "label">) =>
-  BOTTOM_LABELS[entry.key] ?? entry.label;
+  entry.key === "cronograma" ? "Crono" : entry.label;
 
 /** Admin or Programa Responsable: the roles that replaced Producción. */
 export const isProducer = (
   context: Pick<NavContext, "admin" | "programLevel">,
 ) => context.admin || context.programLevel === "responsible";
 
-// "unavailable": there is a session but the menu's own reads failed (bad
-// network, airplane mode). Unlike "loading" it must not offer «Ingresar» to
-// someone who is already signed in (COMP-11).
+type MenuRole =
+  | "admin"
+  | "coordinator"
+  | "teamLead"
+  | "programMember"
+  | "member"
+  | "pastor"
+  | "unassigned"
+  | "unknown";
+type MenuProfile = {
+  work: NavKey;
+  links: NavKey[];
+  tabs: ("notas" | "pedidos")[];
+  coverage?: boolean;
+};
+const roleMenu: Record<MenuRole, MenuProfile> = {
+  admin: {
+    work: "cronograma",
+    links: ["notas", "personas", "administracion"],
+    tabs: ["notas", "pedidos"],
+    coverage: true,
+  },
+  coordinator: {
+    work: "cronograma",
+    links: ["miArea", "notas", "personas", "historial"],
+    tabs: ["notas", "pedidos"],
+    coverage: true,
+  },
+  teamLead: {
+    work: "equipo",
+    links: ["cronograma", "miArea", "notas", "personas", "historial"],
+    tabs: ["notas", "pedidos"],
+    coverage: true,
+  },
+  programMember: {
+    work: "miArea",
+    links: ["cronograma", "notas", "personas"],
+    tabs: ["notas", "pedidos"],
+    coverage: true,
+  },
+  member: {
+    work: "miArea",
+    links: ["notas", "personas"],
+    tabs: ["notas"],
+  },
+  pastor: {
+    work: "pedidos",
+    links: ["cronograma"],
+    tabs: ["pedidos"],
+  },
+  unassigned: {
+    work: "cronograma",
+    links: ["notas"],
+    tabs: ["pedidos"],
+  },
+  unknown: {
+    work: "cronograma",
+    links: ["notas", "personas"],
+    tabs: ["notas", "pedidos"],
+  },
+};
+
+/** Highest role picks the work slot; every matching profile adds its links. */
+function profilesFor(context: NavContext | null): MenuProfile[] {
+  if (!context) return [roleMenu.unknown];
+  const roles: MenuRole[] = [];
+  if (context.admin) roles.push("admin");
+  if (context.programLevel === "responsible") roles.push("coordinator");
+  if (
+    context.areas.some(
+      (a) => a.level === "responsible" && a.teamId !== context.programTeamId,
+    )
+  )
+    roles.push("teamLead");
+  if (context.programLevel === "collaborator") roles.push("programMember");
+  if (context.areas.some((a) => a.level === "collaborator"))
+    roles.push("member");
+  if (context.special === "consulta") roles.push("pastor");
+  return roles.length
+    ? roles.map((role) => roleMenu[role])
+    : [roleMenu.unassigned];
+}
+
+const tabsFor = (profiles: MenuProfile[]) => ({
+  notas: profiles.some(({ tabs }) => tabs.includes("notas")),
+  pedidos: profiles.some(({ tabs }) => tabs.includes("pedidos")),
+});
+export const menuTabsFor = (context: NavContext | null) =>
+  tabsFor(profilesFor(context));
+
+// When menu reads fail for a signed-in user, don't offer «Ingresar».
 export type NavAccess =
   "anonymous" | "pending" | "approved" | "loading" | "unavailable";
 
@@ -110,107 +168,42 @@ export function navigationFor(
   access: NavAccess = "approved",
 ) {
   if (access !== "approved") return { access, primary: [], more: [], all: [] };
-  const present = <T>(entries: (T | null | false)[]) =>
-    entries.filter(Boolean) as T[];
-  const calendario = item("calendario", "/calendario", "Calendario");
-  const crono = item("cronograma", "/cronograma", "Cronograma");
-  if (!context) {
-    // Unknown roles (a failed lookup): the common menu, nothing role-specific.
-    const primary = [inicio(), respuestas(), crono];
-    const more = [
-      calendario,
-      item("repertorio", "/repertorio", "Música por reunión"),
-      item("notas", "/notas", "Notas y pedidos"),
-      item("canciones", "/canciones", "Canciones"),
-      item("personas", "/personas", "Personas y equipos"),
-      cuenta(),
-    ];
-    return { access, primary, more, all: [...primary, ...more] };
+
+  const profiles = profilesFor(context);
+  const keys = new Set<NavKey>(["calendario", "recursos", "cuenta"]);
+  for (const { work, links } of profiles) {
+    keys.add(work);
+    for (const key of links) keys.add(key);
   }
-  const producer = isProducer(context);
-  // A Programa Colabora edits the schedule, so Cronograma stays in the menu.
-  const programStaff =
-    context.programLevel === "responsible" ||
-    context.programLevel === "collaborator";
-  const hasArea = context.areas.length > 0;
-  // An Integrante (Colabora / Solo ve) gets the short menu; a Responsable keeps
-  // what it already had, and Consulta is not shortened by also having an area.
-  const responsible = context.areas.some((a) => a.level === "responsible");
-  const member =
-    hasArea &&
-    !producer &&
-    !responsible &&
-    !programStaff &&
-    context.special !== "consulta";
-  // Same audience as can_view_coverage. «Cobertura» carries the calendar as a
-  // tab, so those roles do not also get «Calendario»; everyone else keeps it.
-  const coverage =
-    producer || responsible || context.programLevel === "collaborator";
-  const miArea = item("miArea", "/mi-area", "Mi equipo");
-  const live = context.live
-    ? item("enVivo", `/en-vivo/${context.live.meetingId}`, "En vivo")
-    : null;
-  // On days without a meeting, Programa/Admin reach the next one from «Más»:
-  // the live console only opens published meetings, a draft opens its editor.
-  const next =
-    producer && !live && context.next
-      ? item(
-          "proxima",
-          context.next.published
-            ? `/en-vivo/${context.next.meetingId}`
-            : `/cronograma/${context.next.meetingId}`,
-          "Próxima",
-        )
-      : null;
-  // Bottom bar: Inicio and Respuestas for everyone, then up to two work items.
-  // On a meeting day «En vivo» takes the place of the last one.
-  const work: NavItem[] = producer
-    ? [crono]
-    : present([
-        !member && crono,
-        hasArea && miArea,
-        !coverage && (member || !hasArea) && calendario,
-      ]);
-  const bottom: NavItem[] = [
-    inicio(),
-    respuestas(),
-    ...(live ? [...(work.length >= 2 ? work.slice(0, -1) : work), live] : work),
+  // Tabs share the «Notas y pedidos» entry; Admin reaches Historial from Administración.
+  if (keys.has("notas")) keys.delete("pedidos");
+  if (keys.has("administracion")) keys.delete("historial");
+
+  const tabs = tabsFor(profiles);
+  const coverage = profiles.some((profile) => profile.coverage);
+  const live = context?.live;
+  const entry = (key: NavKey): NavItem => {
+    const item: NavItem = { key, ...destinations[key] };
+    if (key === "enVivo" && live) item.href = `/en-vivo/${live.meetingId}`;
+    if (key === "calendario" && coverage) item.alsoPaths = ["/cobertura"];
+    if (key === "notas" && tabs.pedidos) {
+      item.label = "Notas y pedidos";
+      item.alsoPaths = ["/pedidos"];
+    }
+    if (key === "personas" && context) item.readOnly = !context.admin;
+    return item;
+  };
+
+  const primary = [
+    entry("inicio"),
+    entry("respuestas"),
+    entry(live ? "enVivo" : profiles[0].work),
   ];
-  const rest: NavItem[] = present([
-    coverage && {
-      ...item("cobertura", "/calendario", "Cobertura"),
-      alsoPaths: ["/cobertura"],
-    },
-    !coverage && calendario,
-    next,
-    hasArea && miArea,
-    // The list of upcoming meetings with their repertoire and material.
-    item("repertorio", "/repertorio", "Música por reunión"),
-    // One screen with Notas and Pedidos; an Integrante only has notes.
-    item("notas", "/notas", member ? "Notas" : "Notas y pedidos"),
-    item("canciones", "/canciones", "Canciones"),
-    // The catalog lives in the editor: whoever may edit meetings.
-    (producer || programStaff) &&
-      item("contenidos", "/cronograma/contenidos", "Contenidos"),
-    // Personas: Admin and Programa (incl. Colabora), and the Responsable of an
-    // area for their own team. A Colabora also gets the read-only directory
-    // of teammates, Responsables and Admins (row-filtered by RLS).
-    (producer ||
-      programStaff ||
-      responsible ||
-      context.areas.some((a) => a.level === "collaborator")) &&
-      item("personas", "/personas", "Personas y equipos", !context.admin),
-    // A Responsable reads their team's history; Admin reaches it from Administración.
-    !context.admin &&
-      responsible &&
-      item("historial", "/administracion/historial", "Historial"),
-    context.admin &&
-      item("administracion", "/administracion/reportes", "Administración"),
-    cuenta(),
-  ]);
-  const shown = new Set(bottom.map((i) => i.key));
-  const more = rest.filter((i) => !shown.has(i.key));
-  return { access, primary: bottom, more, all: [...bottom, ...more] };
+  for (const { key } of primary) keys.delete(key);
+  const more = (Object.keys(destinations) as NavKey[])
+    .filter((key) => keys.has(key))
+    .map(entry);
+  return { access, primary, more, all: [...primary, ...more] };
 }
 
 // Breadcrumb for the desktop top bar: the deepest destination that owns the path.

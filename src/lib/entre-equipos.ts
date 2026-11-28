@@ -1,39 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadNavContext } from "./nav-context";
-import { isProducer, type NavContext } from "./nav";
+import { menuTabsFor } from "./nav";
 import { requestList } from "./music/repertoire";
 import { noteList, type TeamNote } from "./team-notes";
 
-/**
- * «Entre equipos»: one screen with a Notas tab and a Pedidos tab.
- * Which tabs a person sees mirrors the menu rules in navigationFor (nav.ts):
- * - Notas: anyone in a team, and Programa Responsable / Admin.
- * - Pedidos: anyone who is not an Integrante (an Integrante is a person whose
- *   only roles are Colabora / Solo ve in a team).
- * This only chooses what to show; pages and RPCs still enforce permissions.
- * A person with a single tab gets no tab bar: the screen is just that list.
- * Without a role context (it failed to load) both tabs stay, like the legacy menu.
- */
 export type EntreEquiposTab = "notas" | "pedidos";
 
-export function visibleTabs(
-  context: NavContext | null,
-): Record<EntreEquiposTab, boolean> {
-  if (!context) return { notas: true, pedidos: true };
-  const producer = isProducer(context);
-  const programStaff =
-    context.programLevel === "responsible" ||
-    context.programLevel === "collaborator";
-  const hasArea = context.areas.length > 0;
-  const responsible = context.areas.some((a) => a.level === "responsible");
-  const member =
-    hasArea &&
-    !producer &&
-    !responsible &&
-    !programStaff &&
-    context.special !== "consulta";
-  return { notas: hasArea || producer, pedidos: !member };
-}
+/** Share visibility with the menu without changing page or RPC permissions. */
+export const visibleTabs = menuTabsFor;
 
 /** Notas counts what is unread in the inbox (archived notes do not nag). */
 export const unreadNotes = (notes: TeamNote[]) =>

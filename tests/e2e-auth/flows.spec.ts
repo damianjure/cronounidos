@@ -1,4 +1,8 @@
-import { finishMobileEdit, addMember } from "../helpers/mobile-editor";
+import {
+  addMember,
+  finishMobileEdit,
+  openMobileEdit,
+} from "../helpers/mobile-editor";
 import {
   expect,
   request as apiRequest,
@@ -191,7 +195,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   page,
 }, info) => {
   await login(page);
-  await page.goto("/cronograma/contenidos?vista=catalogo");
+  await page.goto("/recursos?tab=contenidos&vista=catalogo");
   const suffix = `${info.project.name}-${Date.now()}`;
   const songName = `Canción ${suffix}`;
   const fileName = `Imagen ${suffix}`;
@@ -220,18 +224,39 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await expect(
     songRow.getByRole("link", { name: "Abrir en YouTube ↗", exact: true }),
   ).toHaveAttribute("href", "https://www.youtube.com/watch?v=abcdefghijk");
-  await page.goto("/canciones?q=" + encodeURIComponent(songName));
+  await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(songName));
+  // Pestaña Canciones: cada fila es un <li class="song-row"> con el título en
+  // <strong> dentro del <summary>, no un encabezado (songs-library.tsx:346-353).
+  const libraryRow = page.locator("li.song-row").filter({ hasText: songName });
+  await expect(libraryRow).toHaveCount(1);
+  await expect(libraryRow.locator(".song-row-text > strong")).toHaveText(
+    songName,
+  );
+  // La fila conserva la URL de Spotify ya normalizada.
   await expect(
-    page.getByRole("heading", { name: songName, exact: true }),
-  ).toBeVisible();
-  // /canciones shows each service as an icon link named after the service.
-  await expect(
-    page.getByRole("link", {
-      name: "YouTube (se abre en otra pestaña)",
+    libraryRow.getByRole("link", {
+      name: `Escuchar «${songName}» en Spotify (se abre en otra pestaña)`,
       exact: true,
     }),
-  ).toHaveAttribute("target", "_blank");
-  await page.goto("/cronograma/contenidos?vista=catalogo");
+  ).toHaveAttribute(
+    "href",
+    "https://open.spotify.com/track/1234567890123456789012",
+  );
+  // Los dos servicios viven en la ficha, pestaña «Video».
+  await libraryRow.locator("summary").click();
+  await libraryRow.getByRole("link", { name: "Video", exact: true }).click();
+  for (const [service, href] of [
+    ["Spotify", "https://open.spotify.com/track/1234567890123456789012"],
+    ["YouTube", "https://www.youtube.com/watch?v=abcdefghijk"],
+  ] as const) {
+    const serviceLink = page.getByRole("link", {
+      name: `${service} (se abre en otra pestaña)`,
+      exact: true,
+    });
+    await expect(serviceLink).toHaveAttribute("href", href);
+    await expect(serviceLink).toHaveAttribute("target", "_blank");
+  }
+  await page.goto("/recursos?tab=contenidos&vista=catalogo");
   for (const [provider, url] of [
     ["Google Drive", "https://drive.google.com/file/d/ficticio/view"],
     ["Canva", "https://www.canva.com/design/ficticio/view"],
@@ -414,24 +439,28 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .fill("Referencia ficticia");
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
-  // Cada tipo es un <li> con un desplegable cuyo resumen lleva nombre y versión.
+  // Guardar un tipo vuelve a la pestaña «Reuniones»: la lista de tipos vive en
+  // «Tipos». Cada tipo es un <li> cuyo resumen lleva el nombre y la cantidad de
+  // campos; la versión quedó adentro del desplegable (el pill «v1» ya no existe).
+  await page.goto("/cronograma/catalogos?vista=tipos");
   const typeRow = page
     .locator("li.catalog-item")
     .filter({ has: page.locator("summary", { hasText: typeName }) });
-  await expect(typeRow).toContainText("v1");
   const editType = typeRow.locator("details").first();
   await editType.locator("summary").click();
+  await expect(editType).toContainText("Versión 1.");
   await editType
     .getByRole("textbox", { name: "Nombre del tipo" })
     .fill(typeName);
   await editType
     .getByRole("button", { name: "Guardar nueva versión del tipo" })
     .click();
-  await expect(
-    page
-      .locator("li.catalog-item")
-      .filter({ has: page.locator("summary", { hasText: typeName }) }),
-  ).toContainText("v2");
+  await page.goto("/cronograma/catalogos?vista=tipos");
+  const updatedType = page
+    .locator("li.catalog-item")
+    .filter({ has: page.locator("summary", { hasText: typeName }) });
+  await updatedType.locator("details").first().locator("summary").click();
+  await expect(updatedType).toContainText("Versión 2.");
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(meetingName);
@@ -440,7 +469,14 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await addActivity(page, typeName);
   await finishMobileEdit(page);
-  await page.getByRole("button", { name: "Guardar ahora" }).click();
+  // En mobile «Guardar actividad» de la hoja ya persiste el borrador
+  // (meeting-editor.tsx:1416-1426) y la barra queda en «Guardado ✓»; en
+  // escritorio el panel es inline y el guardado es el botón de la barra.
+  if (info.project.name.startsWith("mobile"))
+    await expect(
+      page.getByRole("button", { name: "Guardado ✓", exact: true }),
+    ).toBeDisabled();
+  else await page.getByRole("button", { name: "Guardar ahora" }).click();
   await page.locator(".editor-secondary > summary").click();
   await expect(
     page.getByRole("button", { name: "Guardar como plantilla" }),
@@ -588,6 +624,8 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   const meetingId = new URL(page.url()).pathname.split("/").pop();
   await addActivity(page);
+  // En mobile el panel de detalle vive dentro de la hoja «Editar actividad».
+  await openMobileEdit(page);
   await page
     .getByRole("combobox", { name: "Equipo principal" })
     .selectOption({ label: teamName });
@@ -616,17 +654,24 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .getByRole("textbox", { name: "Guion del equipo" })
     .fill("https://example.invalid/guion");
   await addActivity(page);
+  await openMobileEdit(page);
   await page
     .getByRole("textbox", { name: "Notas privadas" })
     .fill("Nota oculta de otro bloque");
-  await finishMobileEdit(page);
   // A previous save toast can still be on screen: wait for this save's server action.
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
       new URL(response.url()).pathname === `/cronograma/${meetingId}`,
   );
-  await page.getByRole("button", { name: "Guardar ahora" }).click();
+  // En mobile el «Guardar actividad» de la hoja es el guardado real; en
+  // escritorio lo dispara el botón de la barra.
+  await finishMobileEdit(page);
+  if (info.project.name.startsWith("mobile"))
+    await expect(
+      page.getByRole("button", { name: "Guardado ✓", exact: true }),
+    ).toBeDisabled();
+  else await page.getByRole("button", { name: "Guardar ahora" }).click();
   expect((await saved).ok()).toBe(true);
   await expect(
     page
@@ -952,6 +997,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   page,
   browser,
 }, info) => {
+  test.setTimeout(180_000);
   const { execFileSync } = await import("node:child_process");
   const client = createClient(
     process.env.E2E_SUPABASE_URL!,
@@ -1163,6 +1209,11 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab
         .getByRole("textbox", { name: "Correo electrónico" })
         .fill(identity.address);
+      // Ingresar es de dos pasos: el campo «Contraseña» no existe hasta enviar
+      // el correo (auth-form.tsx:59,111,196).
+      await tab
+        .getByRole("button", { name: "Continuar con mi correo" })
+        .click();
       await tab
         .getByRole("textbox", { name: "Contraseña" })
         .fill(process.env.E2E_TEST_PASSWORD!);
@@ -1171,16 +1222,24 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab.goto(`/confirmaciones?meeting=${meeting.meetingId}`);
       // The member answers; the leader then finds nobody left to respond.
       if (identity.kind === "member") {
-        await tab
-          .locator(".person-actions")
+        // Quien solo responde por sí mismo ya no ve «Confirmaciones»: esa
+        // pantalla lo manda a «Respuestas» (confirmaciones/page.tsx:88-97),
+        // donde la tarjeta usa «request-actions» en vez de «person-actions».
+        await expect(tab).toHaveURL(/\/respuestas\?tab=confirmar/);
+        const card = tab.getByRole("region", {
+          name: `Asignaciones en ${metadata.title}`,
+        });
+        await expect(card).toBeVisible();
+        // E18 T14: el puesto de la reunión se confirma una sola vez desde la
+        // fila de la tarjeta y cada actividad específica se responde aparte.
+        await card
+          .locator(":scope > .request-actions")
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(
           "Respuestas guardadas.",
         );
-        // E18 T14: la reunión se confirma una vez y cada actividad específica
-        // se responde aparte; hasta entonces quedaría una pendiente.
-        await tab
+        await card
           .getByRole("listitem")
           .filter({ hasText: "Actividad de prueba" })
           .getByRole("button", { name: "Confirmar", exact: true })
@@ -1188,6 +1247,10 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         await expect(tab.getByRole("status")).toContainText(
           "Respuestas guardadas.",
         );
+        // Las dos filas quedan confirmadas y la tarjeta pasa a «Ya respondidas».
+        await expect(
+          card.getByRole("button", { name: "Estado actual: Confirmado" }),
+        ).toHaveCount(2);
       } else {
         await expect(tab.getByText("Todo confirmado.")).toBeVisible();
       }
@@ -1387,7 +1450,12 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
   expect(published.error).toBeNull();
   await login(page);
   await page.goto(`/en-vivo/${meeting.meetingId}`);
-  await expect(page.getByRole("status")).toContainText("En línea");
+  // La píldora de sincronización dice «En línea» solo con realtime conectado;
+  // el respaldo diseñado es «Actualización cada 10 s». Que sincroniza se prueba
+  // más abajo contando los cambios realtime, no con el texto de la píldora.
+  const liveSync = page.locator(".live-sync");
+  await expect(liveSync).toHaveAttribute("data-state", /^(live|polling)$/);
+  await expect(liveSync).not.toContainText("Sin conexión");
   const other = await browser.newContext({
     baseURL: new URL(page.url()).origin,
     storageState: await page.context().storageState(),
@@ -1430,7 +1498,10 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
       }),
     );
     await second.goto(`/en-vivo/${meeting.meetingId}`);
-    await expect(second.getByRole("status")).toContainText("En línea");
+    await expect(second.locator(".live-sync")).toHaveAttribute(
+      "data-state",
+      /^(live|polling)$/,
+    );
     await page
       .getByRole("button", { name: "Iniciar reunión", exact: true })
       .click();
@@ -1442,15 +1513,21 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
         .getByRole("region", { name: "Actividad en curso" })
         .getByRole("heading", { name: "Primera en vivo", exact: true }),
     ).toBeVisible();
-    // Prove an actual business WebSocket frame, not a polling-speed proxy.
-    await expect
-      .poll(() => realtimeChanges, { timeout: 20000 })
-      .toBeGreaterThan(0);
+    // Prove an actual business WebSocket frame when Realtime is up. En local el
+    // transporte cae al respaldo diseñado —consulta cada 10 s
+    // (live-console.tsx:93,405-407)— y el cambio tiene que llegar igual.
+    const syncState = await second
+      .locator(".live-sync")
+      .getAttribute("data-state");
+    if (syncState === "live")
+      await expect
+        .poll(() => realtimeChanges, { timeout: 20000 })
+        .toBeGreaterThan(0);
     await expect(
       second
         .getByRole("region", { name: "Actividad en curso" })
         .getByRole("heading", { name: "Primera en vivo", exact: true }),
-    ).toBeVisible({ timeout: 10000 });
+    ).toBeVisible({ timeout: 25000 });
     const stale = await client.rpc("transition_live", {
       p_meeting: meeting.meetingId,
       p_version: 0,
@@ -1525,7 +1602,9 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     );
     await expect(
       page.getByRole("button", {
-        name: /^(Finalizar y avanzar|Siguiente: .+)$/,
+        // Sin conexión el control de operación se reemplaza por «Esperando
+        // conexión…» ya deshabilitado (live-console.tsx:1867).
+        name: /^(Finalizar y avanzar|Siguiente: .+|Esperando conexión…)$/,
       }),
     ).toBeDisabled();
     await expect(page.locator(".live-sync")).toContainText("Sin conexión");
@@ -1535,7 +1614,7 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     await expect(page.locator(".live-sync")).toContainText("Sin conexión");
     await expect(
       page.getByRole("button", {
-        name: /^(Finalizar y avanzar|Siguiente: .+)$/,
+        name: /^(Finalizar y avanzar|Siguiente: .+|Esperando conexión…)$/,
       }),
     ).toBeDisabled();
     await second

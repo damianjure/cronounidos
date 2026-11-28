@@ -11,6 +11,10 @@ const allowed: Record<string, string> = {
     "asks with its own reason dialog",
   "src/components/directory/delete-form.tsx":
     "deleteDirectoryItem is a two-step page with an explicit confirm button",
+  // El botón peligroso no está en un form: pide con useConfirm (dialog modal)
+  // antes de llamar a la acción, y el botón real es el del dialog (5.3).
+  "src/components/calendar/calendar-subscription.tsx":
+    "revoca y regenera tras useConfirm: pide confirmación modal, no por checkbox",
 };
 
 function files(dir: string): string[] {

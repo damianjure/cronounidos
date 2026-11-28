@@ -1,27 +1,96 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { z } from "zod";
+import { unstable_rethrow } from "next/navigation";
+import {
+  AttendanceNotice,
+  NonTeamAttendanceForms,
+} from "@/components/cierre/attendance";
+import { CierreFeedback } from "@/components/cierre/feedback";
+import { ReceivedObservations } from "@/components/cierre/observations";
+import {
+  SummaryAttention,
+  SummaryLive,
+  TeamRecap,
+} from "@/components/cierre/summary";
+import { CierreTeams, NonTeamFailure } from "@/components/cierre/teams";
+import { ErrorState } from "@/components/error-state";
+import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { MeetingRecap } from "@/components/meeting/meeting-recap";
 import { requireAccess } from "@/lib/auth";
-import { liveSnapshot } from "@/lib/live/model";
-import { meetingRecap, recapHeading } from "@/lib/live/recap";
+import { readMeetingObservations } from "@/lib/cierre-observations";
+import { readNonTeamAttendance } from "@/lib/cierre-participation";
+import { readRecap } from "@/lib/cierre-recap";
+import { readCierreTeams } from "@/lib/cierre-teams";
+import { recapHeading } from "@/lib/live/recap";
+import { withLoadPermission } from "@/lib/load-outcome";
 import { loadMeetingNav, visibleMoments } from "@/lib/meeting-nav";
-import { noteList } from "@/lib/team-notes";
+import {
+  readMeetingSummary,
+  readMissingParticipationLeads,
+  summaryIsOver,
+} from "@/lib/summary-meeting";
+import {
+  hasAdminFeedbackAccess,
+  loadAdminFeedback,
+} from "@/app/(interno)/feedback/admin/data";
 export const metadata = { title: "Cierre de la reunión" };
 
-// Cierre: Resumen for who plans, Participación once the meeting is over.
-// Each screen behind keeps its own guard.
+type Access = Extract<
+  Awaited<ReturnType<typeof requireAccess>>,
+  { state: "approved" }
+>;
+
+// Feedback is Admin only, as `feedback/admin` was. A failed read is said, never
+// shown as «no feedback»; a person without the permission sees nothing.
+async function readFeedback(access: Access, id: string) {
+  try {
+    if (!(await hasAdminFeedbackAccess(access))) return null;
+    return { data: await loadAdminFeedback(access, id) };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { failed: true as const };
+  }
+}
+
+// Cierre: the whole closing of one meeting on one screen. Every section keeps
+// the guard of the read behind it; one that does not answer for this person is
+// simply not drawn. A Responsable gets the summary of their team only.
 export default async function Cierre({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ asistencia?: string }>;
 }) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) notFound();
-  const nav = await loadMeetingNav(id);
-  if (!nav || !visibleMoments(nav).includes("cierre")) notFound();
-  const recap = nav.status === "finished" ? await readRecap(id) : null;
+  const query = (await searchParams) ?? {};
+  const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
+    visibleMoments(nav).includes("cierre"),
+  );
+  if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
+  const nav = outcome.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") return null;
+  const finished = nav.status === "finished";
+  const summaryRead = await readMeetingSummary(access, id);
+  const summary = summaryRead.kind === "loaded" ? summaryRead.data : null;
+  const teamSummary = summary?.scope === "team" ? summary : null;
+  const fullSummary = summary && !teamSummary ? summary : null;
+  const scoped = teamSummary !== null;
+  const full = fullSummary !== null;
+  const over = summary ? summaryIsOver(summary.status) : finished;
+  const [recap, leads, teams, nonTeam, observations, feedback] =
+    await Promise.all([
+      finished && !scoped ? readRecap(access, id) : null,
+      full && !over ? readMissingParticipationLeads(access, id) : [],
+      readCierreTeams(access, id, {
+        finished,
+        full,
+        teamIds: teamSummary?.teamIds,
+      }),
+      finished && !scoped ? readNonTeamAttendance(access, id) : null,
+      full ? readMeetingObservations(access, id) : null,
+      finished && full ? readFeedback(access, id) : null,
+    ]);
   return (
     <>
       <div className="page-heading">
@@ -31,6 +100,12 @@ export default async function Cierre({
         </div>
       </div>
       <MeetingNav id={id} moment="cierre" />
+      {query.asistencia && (
+        <AttendanceNotice
+          ok={query.asistencia === "ok"}
+          error={query.asistencia}
+        />
+      )}
       {recap && (
         <MeetingRecap
           heading={recapHeading(nav.date, nav.title)}
@@ -38,55 +113,27 @@ export default async function Cierre({
           notes={recap.notes}
         />
       )}
-      {nav.canPlan && (
-        <Link className="reunion-row" href={`/cronograma/${id}/resumen`}>
-          <span>
-            Resumen
-            <small>Puestos, tareas y lo que falta atender</small>
-          </span>
-          <span className="reunion-go" aria-hidden="true">
-            ›
-          </span>
-        </Link>
+      {summaryRead.kind === "failure" && nav.canPlan && (
+        <ErrorState title="No se pudo cargar el resumen" />
       )}
-      {nav.status === "finished" && (
-        <Link className="reunion-row" href={`/cronograma/${id}/participacion`}>
-          <span>
-            Participación
-            <small>Quién sirvió y en qué</small>
-          </span>
-          <span className="reunion-go" aria-hidden="true">
-            ›
-          </span>
-        </Link>
+      {teamSummary && <TeamRecap summary={teamSummary} />}
+      {summary && <SummaryAttention summary={summary} missingLeads={leads} />}
+      <CierreTeams id={id} data={teams} team={scoped} />
+      {nonTeam?.kind === "loaded" && (
+        <NonTeamAttendanceForms id={id} attendance={nonTeam.data} />
       )}
+      {nonTeam?.kind === "failure" && <NonTeamFailure />}
+      {fullSummary && (
+        <section className="panel" aria-labelledby="cierre-live">
+          <h2 id="cierre-live">Vivo</h2>
+          <SummaryLive summary={fullSummary} href={`/en-vivo/${id}`} />
+        </section>
+      )}
+      {observations?.kind === "loaded" && (
+        <ReceivedObservations rows={observations.data} />
+      )}
+      {feedback?.data && <CierreFeedback data={feedback.data} />}
+      {feedback?.failed && <ErrorState title="No se pudo cargar el feedback" />}
     </>
   );
-}
-
-// The recap reads what En vivo and Notas already read: the live state of the
-// meeting and the open notes linked to it. If either cannot be read the screen
-// keeps its links and just does not draw that part.
-async function readRecap(id: string) {
-  try {
-    const access = await requireAccess();
-    if (access.state !== "approved") return null;
-    const [live, notes] = await Promise.all([
-      access.client.rpc("get_live_snapshot", { p_meeting: id }),
-      access.client.rpc("list_team_notes", { p_org: access.orgId }),
-    ]);
-    const snapshot = liveSnapshot.safeParse(live.data);
-    const recap =
-      !live.error && snapshot.success ? meetingRecap(snapshot.data) : null;
-    if (!recap) return null;
-    const parsed = notes.error ? null : noteList.safeParse(notes.data);
-    return {
-      recap,
-      notes: (parsed?.success ? parsed.data : [])
-        .filter((n) => n.meetingId === id && !n.archived)
-        .map((n) => ({ id: n.id, body: n.body, teams: n.teams })),
-    };
-  } catch {
-    return null;
-  }
 }

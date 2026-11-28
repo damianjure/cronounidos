@@ -3,43 +3,103 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import {
+  participationNote,
+  participationState,
+  participationTarget,
+} from "@/lib/cierre-participation";
 
-// El Responsable del equipo (o Administración) registra quién trabajó; vale
-// también después del cierre y ajusta la solicitud de feedback de esa persona.
-const input = z.object({
+const common = z.object({
   meetingId: z.uuid(),
-  teamId: z.uuid(),
-  personId: z.uuid(),
-  state: z.enum(["worked", "partial", "not_worked"]),
-  note: z.string().trim().max(200).optional(),
+  state: participationState,
+  note: participationNote,
 });
-export async function setParticipation(form: FormData) {
-  const parsed = input.safeParse({
+const teamInput = common.extend({ teamId: z.uuid(), personId: z.uuid() });
+const nonTeamInput = common.extend({
+  kind: participationTarget,
+  attendeeId: z.uuid(),
+});
+const legacyPath = (id: string) => `/cronograma/${id}/participacion`;
+const cierrePath = (id: string) => `/cronograma/${id}/cierre`;
+
+function attendanceFields(form: FormData) {
+  return {
     meetingId: form.get("meetingId"),
-    teamId: form.get("teamId"),
-    personId: form.get("personId"),
     state: form.get("state"),
     note: String(form.get("note") ?? "") || undefined,
+  };
+}
+
+function errorPath(meetingId: unknown, code: string, cierre: boolean) {
+  const id = z.uuid().safeParse(meetingId);
+  if (!id.success) return "/cronograma?error=datos";
+  return cierre
+    ? `${cierrePath(id.data)}?asistencia=${code}`
+    : `${legacyPath(id.data)}?error=${code}`;
+}
+
+const writeError = (message: string) =>
+  message.includes("Forbidden") ? "permiso" : "guardar";
+
+// Both surfaces keep the same validation and the RPC's permission check.
+async function saveTeamParticipation(form: FormData, cierre: boolean) {
+  const fields = attendanceFields(form);
+  const parsed = teamInput.safeParse({
+    ...fields,
+    teamId: form.get("teamId"),
+    personId: form.get("personId"),
   });
-  const id = z.uuid().safeParse(form.get("meetingId"));
   if (!parsed.success)
-    return id.success
-      ? redirect(`/cronograma/${id.data}/participacion?error=datos`)
-      : redirect("/cronograma?error=datos");
+    return redirect(errorPath(fields.meetingId, "datos", cierre));
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
+  const { meetingId, teamId, personId, state, note } = parsed.data;
   const { error } = await access.client.rpc("set_participation", {
-    p_meeting: parsed.data.meetingId,
-    p_team: parsed.data.teamId,
-    p_person: parsed.data.personId,
-    p_state: parsed.data.state,
-    p_note: parsed.data.note ?? null,
+    p_meeting: meetingId,
+    p_team: teamId,
+    p_person: personId,
+    p_state: state,
+    p_note: note ?? null,
   });
-  const base = `/cronograma/${parsed.data.meetingId}/participacion`;
   if (error)
-    return redirect(
-      `${base}?error=${error.message.includes("Forbidden") ? "permiso" : "guardar"}`,
-    );
+    return redirect(errorPath(meetingId, writeError(error.message), cierre));
+  const old = legacyPath(meetingId);
+  revalidatePath(old);
+  const base = cierrePath(meetingId);
   revalidatePath(base);
-  return redirect(`${base}?ok=1`);
+  return redirect(cierre ? `${base}?asistencia=ok` : `${old}?ok=1`);
+}
+
+export async function setParticipation(form: FormData) {
+  return saveTeamParticipation(form, false);
+}
+
+export async function setCierreParticipation(form: FormData) {
+  return saveTeamParticipation(form, true);
+}
+
+export async function setNonTeamParticipation(form: FormData) {
+  const fields = attendanceFields(form);
+  const parsed = nonTeamInput.safeParse({
+    ...fields,
+    kind: form.get("kind"),
+    attendeeId: form.get("attendeeId"),
+  });
+  if (!parsed.success)
+    return redirect(errorPath(fields.meetingId, "datos", true));
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { meetingId, kind, attendeeId, state, note } = parsed.data;
+  const { error } = await access.client.rpc("set_non_team_participation", {
+    p_meeting: meetingId,
+    p_kind: kind,
+    p_attendee: attendeeId,
+    p_state: state,
+    p_note: note ?? null,
+  });
+  if (error)
+    return redirect(errorPath(meetingId, writeError(error.message), true));
+  const base = cierrePath(meetingId);
+  revalidatePath(base);
+  return redirect(`${base}?asistencia=ok`);
 }

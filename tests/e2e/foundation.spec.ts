@@ -10,7 +10,7 @@ test("agenda pública y navegación sin desbordes", async ({
   await expect(
     page.getByRole("heading", { name: "Agenda", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Falta conectar Supabase")).toBeVisible();
+  await expect(page.getByText("Falta configurar el servicio")).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Navegación principal" }),
   ).toHaveCount(0);
@@ -38,68 +38,13 @@ test("agenda pública y navegación sin desbordes", async ({
   });
   expect(errors).toEqual([]);
 });
-test("tema persiste y tiene las tres opciones", async ({ page }) => {
-  await page.goto("/configuracion");
-  const select = page.getByLabel("Tema", { exact: true });
-  await select.selectOption("dark");
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.reload();
-  await expect(select).toHaveValue("dark");
-  await select.selectOption("light");
-  await expect(page.locator("html")).not.toHaveClass(/dark/);
-  await select.selectOption("system");
-  await expect(select).toHaveValue("system");
-});
-test("vista Mobile de previsualización solo desktop", async ({
+test("la agenda pública no ofrece selector de vista en el encabezado", async ({
   page,
-  isMobile,
 }) => {
   await page.goto("/");
   await expect(
     page.getByRole("banner").getByRole("button", { name: /Vista/ }),
   ).toHaveCount(0);
-  await page.goto("/configuracion");
-  const switcher = page.getByRole("button", { name: "Vista Desktop" });
-  if (isMobile) {
-    await expect(switcher).toHaveCount(0);
-    return;
-  }
-  await switcher.click();
-  await expect(page.locator(".shell")).toHaveAttribute(
-    "data-preview",
-    "mobile",
-  );
-  await expect(
-    page.getByRole("navigation", { name: "Navegación móvil" }),
-  ).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator(".shell")).toHaveAttribute(
-    "data-preview",
-    "mobile",
-  );
-  await page.getByRole("button", { name: "Vista Mobile" }).click();
-  await expect(
-    page.getByRole("navigation", { name: "Navegación principal" }),
-  ).toHaveCount(0);
-});
-test("tablet táctil no ofrece selector desktop", async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = window.matchMedia.bind(window);
-    window.matchMedia = (query) => {
-      const media = original(query);
-      if (query.includes("hover:hover") || query.includes("pointer:fine"))
-        return {
-          ...media,
-          matches: false,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        };
-      return media;
-    };
-  });
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/configuracion");
-  await expect(page.getByRole("button", { name: /Vista/ })).toHaveCount(0);
 });
 test("manifiesto, íconos, service worker y offline sin datos privados", async ({
   page,
@@ -158,7 +103,7 @@ test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
     .fill("clave-ficticia-segura");
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page.locator(".form-message.error[role=alert]")).toContainText(
-    "Falta conectar Supabase",
+    "El servicio no está disponible por ahora. Avisá a Admin.",
   );
   await page.getByRole("link", { name: "Crear cuenta" }).click();
   await expect(

@@ -30,10 +30,11 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
     .click();
   await expect(add.getByRole("status")).toContainText("guardados");
   await add.getByRole("button", { name: "Cerrar", exact: true }).click();
-  // The person opens her ficha from the list; Contacto lives there.
+  // The person opens her ficha from the list; Contacto lives there. Each row
+  // now says the team and the account state after the name, so the link name
+  // is that name as a prefix.
   const personLink = page.getByRole("link", {
-    name: `${name} Ficticia`,
-    exact: true,
+    name: new RegExp(`^${name} Ficticia`),
   });
   await expect(personLink).toBeVisible();
   await personLink.click();

@@ -17,7 +17,7 @@ export function AssignmentNoteForm({
   assignmentId: string;
   note: string | null | undefined;
   /** Where to return after saving; Confirmaciones when omitted. */
-  back?: "puestos" | "equipo";
+  back?: "puestos" | "equipo" | "personas";
   teamId?: string;
 }) {
   return (

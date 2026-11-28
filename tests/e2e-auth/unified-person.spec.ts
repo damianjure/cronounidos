@@ -9,6 +9,8 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await page
     .getByLabel(label("Correo electrónico"))
     .fill("e2e-admin@cronounidos.invalid");
+  // Ingresar va en dos pasos: el correo primero, la contraseña después.
+  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByLabel(label("Contraseña"))
     .fill(process.env.E2E_TEST_PASSWORD!);

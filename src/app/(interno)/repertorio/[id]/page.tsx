@@ -12,6 +12,9 @@ import {
   repertoireView,
   type MusicView,
 } from "@/lib/music/repertoire";
+import { MeetingSongChart } from "@/components/songs/song-chart";
+import { SongKeyPicker } from "@/components/songs/song-key-picker";
+import { SONG_KEYS } from "@/lib/chords";
 import {
   addLink,
   addSong,
@@ -25,6 +28,15 @@ import {
 import { EmptyState } from "@/components/empty-state";
 import { appPath } from "@/lib/app-path";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { SongVoices } from "@/components/music/song-voices";
+import { WorshipDayTeam } from "@/components/music/worship-day-team";
+import { WorshipSummary } from "@/components/music/worship-summary";
+import {
+  parseSongLeadVoices,
+  parseWorshipDay,
+  voiceChoices,
+} from "@/lib/music/worship";
 
 const okText: Record<string, string> = {
   quitada: "Canción quitada.",
@@ -34,6 +46,12 @@ const okText: Record<string, string> = {
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
   privado: "Cifrado y nota interna guardados.",
+  tono: "Tono guardado.",
+  equipo: "Equipo del día guardado.",
+  "equipo-vacio":
+    "Quedó sin equipo del día: es opcional y lo podés elegir cuando quieras.",
+  voces: "Voces guardadas.",
+  nota: "Aclaración guardada.",
 };
 const tagText = {
   choir: "Coro",
@@ -57,21 +75,6 @@ function titleHasDate(title: string, date: string) {
   const month = dateLabel(date).split(" de ")[1];
   return Boolean(month) && title.toLowerCase().includes(month.toLowerCase());
 }
-const MUSICAL_KEYS = [
-  "C",
-  "C#",
-  "Db",
-  "D",
-  "Eb",
-  "E",
-  "F",
-  "F#",
-  "G",
-  "Ab",
-  "A",
-  "Bb",
-  "B",
-].flatMap((k) => [k, `${k}m`]);
 const plainList = { listStyle: "none", padding: 0, margin: 0 } as const;
 
 export default async function RepertoirePage({
@@ -157,22 +160,26 @@ export default async function RepertoirePage({
 
   if (data.scope === "music")
     return (
-      <MusicScreen
-        id={id}
-        data={data}
-        q={(query.q ?? "").slice(0, 200)}
-        links={linkRows}
-        meetingLine={meetingLine}
-        message={message}
-        retry={retry}
-        a={a}
-      />
+      <>
+        <MeetingNav id={id} moment="preparar" sub="musica" />
+        <MusicScreen
+          id={id}
+          data={data}
+          q={(query.q ?? "").slice(0, 200)}
+          links={linkRows}
+          meetingLine={meetingLine}
+          message={message}
+          retry={retry}
+          a={a}
+        />
+      </>
     );
 
   const items =
     data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
   return (
     <>
+      <MeetingNav id={id} moment="preparar" sub="musica" />
       <div className="page-heading">
         <div>
           <h1>Repertorio</h1>
@@ -193,8 +200,8 @@ export default async function RepertoirePage({
                   : "Música todavía no compartió el repertorio."}
           </p>
         </div>
-        <Link className="button button-outline" href="/repertorio">
-          ← Reuniones
+        <Link className="button button-outline" href="/recursos?tab=materiales">
+          ← Materiales
         </Link>
       </div>
       {message}
@@ -207,7 +214,17 @@ export default async function RepertoirePage({
               {"key" in s && s.key ? ` · Tono ${s.key}` : ""}
             </p>
             {"chords" in s && typeof s.chords === "string" && s.chords ? (
-              <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
+              <MeetingSongChart
+                chords={s.chords}
+                chordsKey={
+                  "chordsKey" in s && typeof s.chordsKey === "string"
+                    ? s.chordsKey
+                    : null
+                }
+                meetingKey={
+                  "key" in s && typeof s.key === "string" ? s.key : null
+                }
+              />
             ) : null}
             {"spotifyUrl" in s &&
             typeof s.spotifyUrl === "string" &&
@@ -295,6 +312,41 @@ async function MusicScreen({
         }[])
       : [];
   const editable = data.canWrite && !data.locked;
+  // Alabanza (S4): la carga en Música. El equipo del día y quién lidera son
+  // opcionales; las voces se leen de lo que ya guardó T2 y los enlaces de la
+  // biblioteca (solo Música los ve). Nada de esto agrega permisos ni mueve
+  // letras a otra área.
+  const [dayRaw, voicesRaw] = await Promise.all([
+    a.client.rpc("get_worship_day", { p_meeting: id }),
+    a.client.rpc("get_song_lead_voices", { p_meeting: id }),
+  ]);
+  const day = parseWorshipDay(dayRaw.data);
+  const leads = parseSongLeadVoices(voicesRaw.data);
+  type SongLinkRow = {
+    id: string;
+    youtube_url: string | null;
+    spotify_url: string | null;
+  };
+  const linkRows: SongLinkRow[] =
+    data.canWrite && data.items.length
+      ? ((
+          await a.client
+            .from("songs")
+            .select("id, youtube_url, spotify_url")
+            .in(
+              "id",
+              data.items.map((item) => item.songId),
+            )
+        ).data ?? [])
+      : [];
+  const linkOf = new Map(linkRows.map((row) => [row.id, row]));
+  const summarySongs = data.items.map((song) => ({
+    songId: song.songId,
+    title: song.title,
+    lyrics: song.lyrics,
+    youtubeUrl: linkOf.get(song.songId)?.youtube_url ?? null,
+    spotifyUrl: linkOf.get(song.songId)?.spotify_url ?? null,
+  }));
   const blockSelect = (
     <label className="field">
       Bloque
@@ -325,12 +377,20 @@ async function MusicScreen({
                 : "Todavía no lo compartiste con los otros equipos."}
           </p>
         </div>
-        <Link className="button button-outline" href="/repertorio">
-          ← Reuniones
+        <Link className="button button-outline" href="/recursos?tab=materiales">
+          ← Materiales
         </Link>
       </div>
       {message}
       {retry}
+      <WorshipDayTeam meetingId={id} day={day} editable={editable} />
+      <WorshipSummary
+        meetingId={id}
+        songs={summarySongs}
+        note={day.note}
+        editable={editable}
+        linkData={data.canWrite}
+      />
       <div className="stack">
         <ol className="stack" style={plainList}>
           {data.items.map((s) => (
@@ -339,11 +399,29 @@ async function MusicScreen({
               <p className="muted">
                 {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
                   "Bloque"}
-                {s.key ? ` · Tono ${s.key}` : ""}
+                {s.key ? ` · Tono ${s.key}` : " · Sin tono elegido"}
               </p>
-              {s.chords && (
-                <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
+              {editable && (
+                <SongKeyPicker
+                  songId={s.songId}
+                  meetingId={id}
+                  version={data.version}
+                  current={s.key ?? null}
+                />
               )}
+              <SongVoices
+                meetingId={id}
+                songId={s.songId}
+                title={s.title}
+                leads={leads[s.songId] ?? []}
+                options={voiceChoices(day, leads[s.songId] ?? [])}
+                editable={editable}
+              />
+              <MeetingSongChart
+                chords={s.chords}
+                chordsKey={s.chordsKey}
+                meetingKey={s.key}
+              />
               {s.lyrics ? (
                 <details>
                   <summary>Letra</summary>
@@ -499,7 +577,7 @@ async function MusicScreen({
                   Tono (opcional)
                   <select name="key" defaultValue="">
                     <option value="">Sin tono</option>
-                    {MUSICAL_KEYS.map((k) => (
+                    {SONG_KEYS.map((k) => (
                       <option key={k} value={k}>
                         {k}
                       </option>
@@ -610,6 +688,13 @@ async function MusicScreen({
             </form>
           )}
         </details>
+        {/* Alabanza (S4): el resumen de salida se pide también desde acá, y el
+            aviso por falta de letra queda siempre arriba, en su panel. */}
+        <p>
+          <a className="button button-outline" href="#resumen-alabanza">
+            Ver el resumen de letras y enlaces antes de salir
+          </a>
+        </p>
       </div>
     </>
   );

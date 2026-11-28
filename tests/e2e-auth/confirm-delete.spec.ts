@@ -52,6 +52,9 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
   await expect(page.locator(".notice.error")).toContainText(
     "Confirmá la eliminación para continuar.",
   );
+  // El aviso de error vuelve a la pestaña de reuniones (el redirect no arrastra
+  // `vista=tipos`), así que se vuelve a los tipos para ver que siguen ahí.
+  await page.goto("/cronograma/catalogos?vista=tipos");
   await expect(page.getByText(keep).first()).toBeVisible();
 
   // Con el diálogo: «Sí» manda confirmed=1 y se elimina.

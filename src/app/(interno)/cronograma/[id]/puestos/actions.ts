@@ -10,10 +10,11 @@ import {
   staffRequest,
   staffingMessages,
 } from "@/lib/staffing/model";
+import { staffingPage } from "@/lib/staffing/return-to";
 import type { FormResult } from "@/lib/ux-forms";
 export async function configurePosition(form: FormData) {
   const value = configureRequest.safeParse(Object.fromEntries(form));
-  if (!value.success) return invalid(form, "datos");
+  if (!value.success) return await invalid(form, "datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -25,7 +26,7 @@ export async function configurePosition(form: FormData) {
     p_priority: p.priority,
     p_quantity: p.quantity,
   });
-  finish(p.meetingId, error?.message);
+  await finish(form, p.meetingId, error?.message);
 }
 export async function staffPosition(
   _previous: FormResult,
@@ -49,7 +50,7 @@ export async function staffPosition(
     p.personId,
     form.get("unavailableReason"),
   );
-  if (rejected) return finishInForm(p.meetingId, rejected.message);
+  if (rejected) return await finishInForm(form, p.meetingId, rejected.message);
   const { data: successor, error } = await access.client.rpc(
     "staff_meeting_position",
     {
@@ -75,7 +76,7 @@ export async function staffPosition(
       return inForm("notaAsignacion");
     }
   }
-  return finishInForm(p.meetingId, error?.message);
+  return await finishInForm(form, p.meetingId, error?.message);
 }
 function errorCode(error: string) {
   if (error.includes("Person unavailable")) return "disponibilidad";
@@ -86,11 +87,11 @@ function errorCode(error: string) {
 }
 // Invalid input goes back to the page with a code the page explains: a thrown
 // message never reaches the browser in production.
-function invalid(form: FormData, code: string) {
+async function invalid(form: FormData, code: string) {
   const id = String(form.get("meetingId") ?? "");
   redirect(
     /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id)
-      ? `/cronograma/${id}/puestos?error=${code}`
+      ? `${await staffingPage(form, id)}?error=${code}`
       : "/cronograma",
   );
 }
@@ -101,6 +102,7 @@ function revalidateStaffing(id: string) {
     "/confirmaciones",
     "/cronograma",
     `/cronograma/${id}/puestos`,
+    `/cronograma/${id}/personas`,
   ])
     revalidatePath(path);
 }
@@ -109,15 +111,19 @@ function revalidateStaffing(id: string) {
 const inForm = (code: string): FormResult => ({
   message: staffingMessages[code] ?? staffingMessages.guardar,
 });
-function finishInForm(id: string, error?: string): FormResult {
+async function finishInForm(
+  form: FormData,
+  id: string,
+  error?: string,
+): Promise<FormResult> {
   if (error) return inForm(errorCode(error));
   revalidateStaffing(id);
-  return redirect(`/cronograma/${id}/puestos?ok=1`);
+  return redirect(`${await staffingPage(form, id)}?ok=1`);
 }
-function finish(id: string, error?: string) {
+async function finish(form: FormData, id: string, error?: string) {
   revalidateStaffing(id);
   redirect(
-    `/cronograma/${id}/puestos${error ? `?error=${errorCode(error)}` : "?ok=1"}`,
+    `${await staffingPage(form, id)}${error ? `?error=${errorCode(error)}` : "?ok=1"}`,
   );
 }
 
@@ -135,7 +141,7 @@ export async function justifyConflict(
     p_fingerprint: p.fingerprint,
     p_reason: p.reason,
   });
-  return finishInForm(p.meetingId, error?.message);
+  return await finishInForm(form, p.meetingId, error?.message);
 }
 
 export async function adjustPosition(form: FormData) {
@@ -149,7 +155,7 @@ export async function adjustPosition(form: FormData) {
       ack: z.literal("yes"),
     })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) return invalid(form, "confirmar");
+  if (!value.success) return await invalid(form, "confirmar");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -159,7 +165,7 @@ export async function adjustPosition(form: FormData) {
     p_priority: p.priority,
     p_remove: p.operation === "remove",
   });
-  finish(p.meetingId, error?.message);
+  await finish(form, p.meetingId, error?.message);
 }
 
 export async function replaceBlockPerson(
@@ -187,14 +193,14 @@ export async function replaceBlockPerson(
     p.personId,
     form.get("unavailableReason"),
   );
-  if (rejected) return finishInForm(p.meetingId, rejected.message);
+  if (rejected) return await finishInForm(form, p.meetingId, rejected.message);
   const { error } = await access.client.rpc("replace_block_person", {
     p_meeting: p.meetingId,
     p_version: p.version,
     p_assignment: p.assignmentId,
     p_person: p.personId,
   });
-  return finishInForm(p.meetingId, error?.message);
+  return await finishInForm(form, p.meetingId, error?.message);
 }
 
 /** Responsable de participación del equipo en esta reunión (E17 T11). Vacío lo deja sin elegir. */
@@ -206,7 +212,7 @@ export async function setParticipationLead(form: FormData) {
       personId: z.union([z.uuid(), z.literal("")]),
     })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) return invalid(form, "datos");
+  if (!value.success) return await invalid(form, "datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -215,7 +221,7 @@ export async function setParticipationLead(form: FormData) {
     p_team: p.teamId,
     p_person: p.personId || null,
   });
-  finish(p.meetingId, error?.message);
+  await finish(form, p.meetingId, error?.message);
 }
 
 /** E18 T8: reemplazo durante la reunión (pedir, proponer, registrar, cancelar propuesta, volver). */
@@ -229,13 +235,13 @@ export async function liveReplacement(form: FormData) {
       reason: z.string().max(300).optional(),
     })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) return invalid(form, "datos");
+  if (!value.success) return await invalid(form, "datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const person = p.personId || null;
   if ((p.operation === "propose" || p.operation === "record") && !person)
-    return invalid(form, "datos");
+    return await invalid(form, "datos");
   const { error } =
     p.operation === "request"
       ? await access.client.rpc("request_live_replacement", {
@@ -259,7 +265,7 @@ export async function liveReplacement(form: FormData) {
             : await access.client.rpc("return_live_replacement", {
                 p_request: p.target,
               });
-  finish(p.meetingId, error?.message);
+  await finish(form, p.meetingId, error?.message);
 }
 
 /** La persona propuesta acepta o rechaza (desde Mis asignaciones o la consola). */
@@ -271,7 +277,7 @@ export async function respondLiveReplacement(form: FormData) {
       accept: z.enum(["yes", "no"]),
     })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) return invalid(form, "datos");
+  if (!value.success) return await invalid(form, "datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -279,7 +285,7 @@ export async function respondLiveReplacement(form: FormData) {
     p_request: p.request,
     p_accept: p.accept === "yes",
   });
-  finish(p.meetingId, error?.message);
+  await finish(form, p.meetingId, error?.message);
 }
 
 /** E18 T10: «Reintentar carga» de la disponibilidad que no se vinculó a la reunión. */
@@ -297,6 +303,6 @@ export async function retryAvailabilityLink(form: FormData) {
     ? (data[0] as { pending?: number })?.pending
     : 0;
   redirect(
-    `/cronograma/${meetingId}/puestos?${error ? "error=guardar" : left ? "disp=parcial" : "disp=ok"}`,
+    `${await staffingPage(form, meetingId)}?${error ? "error=guardar" : left ? "disp=parcial" : "disp=ok"}`,
   );
 }

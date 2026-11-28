@@ -1,6 +1,9 @@
 // Songs of an activity for the live «Sigue» card: title plus the lead voice
 // of each one (block_songs.lead_person_id, Fase 3). Read under RLS from the
 // browser, so a reader who may not see a name simply gets no name.
+// Alabanza (S9): for meetings whose songs live in Música's shared repertoire
+// the same card reads `get_worship_view` instead of block_songs.
+import type { WorshipSong, WorshipView } from "@/lib/worship/view";
 export type SongRow = {
   block_id: string;
   song_id: string;
@@ -14,7 +17,10 @@ export type PersonRow = {
   last_name: string | null;
 };
 export type BlockSong = {
-  songId: string;
+  /** Stable key for the row: the song, or the position when it comes from the
+   *  day's shared repertoire (the compact read carries no song id, S9). */
+  key: string;
+  songId?: string;
   title: string;
   /** «Carla D.»; null when nobody leads it (or the reader may not see it). */
   leadName: string | null;
@@ -44,6 +50,7 @@ export function groupBlockSongs(
   for (const row of [...rows].sort((a, b) => a.sort_order - b.sort_order)) {
     const leadId = row.lead_person_id ?? null;
     (grouped[row.block_id] ??= []).push({
+      key: row.song_id,
       songId: row.song_id,
       title: titleOf(row.songs),
       leadName: leadId ? (names.get(leadId) ?? null) : null,
@@ -71,4 +78,38 @@ export function responsibleNames(
   return people
     .filter((p) => p.name && /responsable/i.test(p.role ?? ""))
     .map((p) => p.name as string);
+}
+/** The day's songs read from `get_worship_view` (Alabanza nueva, S9): same
+ *  three states as today for the voice, with the short name only for the
+ *  people this reader may see. */
+export function worshipBlockSongs(
+  songs: WorshipSong[],
+  people: PersonRow[],
+): BlockSong[] {
+  const names = new Map(
+    people.map((p) => [p.id, shortName(p.first_name, p.last_name)]),
+  );
+  return songs.map((song) => {
+    const named = song.leadIds
+      .map((id) => names.get(id))
+      .filter((name): name is string => Boolean(name));
+    return {
+      key: `posicion-${song.position}`,
+      title: song.title,
+      leadName: named.length ? named.join(" · ") : null,
+      hasLead: song.leadIds.length > 0,
+    };
+  });
+}
+/** The songs to show for this activity: the shared repertoire when the day's
+ *  read says these are Música's songs, and null — read block_songs as today —
+ *  for meetings that still keep them in the program (S11). */
+export function sharedWorshipSongs(
+  view: WorshipView | null,
+  blockId: string | null | undefined,
+  people: PersonRow[],
+): BlockSong[] | null {
+  if (!view || view.source !== "shared" || !blockId) return null;
+  if (view.blockId !== blockId || view.songs.length === 0) return null;
+  return worshipBlockSongs(view.songs, people);
 }

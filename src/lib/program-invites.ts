@@ -22,7 +22,7 @@ export function accessOptions(teams: ProgramInviteTeam[]): AccessOption[] {
     { value: "pastor", label: "Pastor" },
     ...active.map((t) => ({
       value: `collaborator:${t.id}`,
-      label: `Integrante de ${t.name}`,
+      label: `Integrante de ${t.area_key === "program" ? "Coordinación" : t.name}`,
     })),
     ...active
       .filter((t) => t.area_key !== "program")

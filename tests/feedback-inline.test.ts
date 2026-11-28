@@ -36,7 +36,11 @@ it("checks session and revalidates only confirmed success", async () => {
   );
   rpc.mockResolvedValue({ error: null });
   expect((await submitFeedbackInline({ message: "" }, form())).ok).toBe(true);
-  expect(revalidatePath).toHaveBeenCalledTimes(3);
+  expect(revalidatePath.mock.calls).toEqual([
+    ["/respuestas"],
+    ["/feedback/admin"],
+    ["/inicio"],
+  ]);
 });
 
 // V2 E20 T2: con menciones se usa la firma nueva; sin ellas, la de siempre.

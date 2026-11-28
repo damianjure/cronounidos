@@ -71,7 +71,7 @@ it("gives start and close their own message when the person cannot lead the live
   );
   const result = await operateLive(command);
   expect(result).toMatchObject({ ok: false, denied: false });
-  expect(result.ok || result.message).toContain("Responsable de Programa");
+  expect(result.ok || result.message).toContain("Coordinador de reunión");
   expect(stored()).toEqual([expect.objectContaining({ p_name: "lead_only" })]);
 });
 
@@ -276,7 +276,7 @@ it("ceder con la base en Forbidden explica quién puede ceder, no un error gené
   );
   expect(result).toEqual({
     ok: false,
-    message: expect.stringContaining("Admin o el Responsable"),
+    message: expect.stringContaining("Admin o el Coordinador de reunión"),
   });
 });
 it("tomar el control con la base en Forbidden o sin confirmar muestra el motivo (VIVO-15)", async () => {

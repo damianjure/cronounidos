@@ -50,7 +50,7 @@ const SERIES_LIMIT = 50;
 const MEETINGS_LIMIT = 100;
 const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-export const metadata = { title: "Tipos y plantillas" };
+export const metadata = { title: "Ajustes de reuniones" };
 
 export default async function Catalogos({
   searchParams,
@@ -151,13 +151,13 @@ export default async function Catalogos({
     <>
       <div className="page-heading page-heading-row">
         <div>
-          <h1>Plantillas</h1>
+          <h1>Ajustes de reuniones</h1>
         </div>
         <Button asChild variant="outline">
           <Link href="/cronograma">Volver al cronograma</Link>
         </Button>
       </div>
-      <nav className="admin-tabs" aria-label="Plantillas">
+      <nav className="admin-tabs" aria-label="Ajustes de reuniones">
         <Link
           href="/cronograma/catalogos"
           aria-current={view === "reuniones" ? "page" : undefined}

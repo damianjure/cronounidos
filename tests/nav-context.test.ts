@@ -1,7 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   loadNavContext,
-  meetingFocus,
   navAccessFor,
   primaryMembership,
   toNavContext,
@@ -51,7 +50,7 @@ describe("toNavContext", () => {
     expect(both?.areas).toHaveLength(1);
     expect(toNavContext(rows, [], false, false)?.special).toBeNull();
   });
-  it("derives the Programa level from the program team, never from a production row", () => {
+  it("derives the Programa level from the program team", () => {
     const ctx = toNavContext(
       [
         {
@@ -60,10 +59,11 @@ describe("toNavContext", () => {
           teams: { name: "Programa", area_key: "program" },
         },
       ],
-      [{ role: "production" }],
+      [],
       false,
     );
     expect(ctx?.programLevel).toBe("collaborator");
+    expect(ctx?.programTeamId).toBe(team);
     expect(ctx?.special).toBeNull();
     expect(ctx?.admin).toBe(false);
   });
@@ -85,97 +85,12 @@ describe("toNavContext", () => {
     expect(toNavContext([], [], true)?.admin).toBe(true);
     expect(toNavContext([], [{ role: "admin" }], false)?.admin).toBe(true);
   });
+  it("rejects retired production rows instead of silently accepting legacy access", () => {
+    expect(toNavContext([], [{ role: "production" }], false)).toBeNull();
+  });
   it("returns null on unexpected rows so the menu falls back", () => {
     expect(toNavContext([{ team_id: "x" }], [], false)).toBeNull();
     expect(toNavContext(null, [], false)).toBeNull();
-  });
-});
-
-describe("meetingFocus", () => {
-  const at = new Date("2026-11-01T13:00:00Z"); // 10:00 in Buenos Aires
-  const tz = "America/Argentina/Buenos_Aires";
-  const row = (id: string, date: string, status: string, timezone = tz) => ({
-    id,
-    date,
-    status,
-    timezone,
-  });
-  it("gives Producción/Admin today's published meeting as live", () => {
-    expect(
-      meetingFocus(
-        [
-          row(
-            "11111111-1111-4111-8111-111111111111",
-            "2026-11-01",
-            "published",
-          ),
-        ],
-        true,
-        at,
-      ),
-    ).toEqual({
-      live: { meetingId: "11111111-1111-4111-8111-111111111111" },
-      next: null,
-    });
-  });
-  it("uses the meeting's own timezone to decide what today is", () => {
-    // 01:00 UTC on 2/11 is still 1/11 in Buenos Aires.
-    const late = new Date("2026-11-02T01:00:00Z");
-    expect(
-      meetingFocus(
-        [
-          row(
-            "11111111-1111-4111-8111-111111111111",
-            "2026-11-01",
-            "published",
-          ),
-        ],
-        true,
-        late,
-      ).live,
-    ).toEqual({ meetingId: "11111111-1111-4111-8111-111111111111" });
-  });
-  it("gives everyone today's published meeting as live, assigned or not", () => {
-    const rows = [
-      row("11111111-1111-4111-8111-111111111111", "2026-11-01", "published"),
-    ];
-    expect(meetingFocus(rows, false, at).live).toEqual({
-      meetingId: "11111111-1111-4111-8111-111111111111",
-    });
-  });
-  it("does not offer live for a meeting of another day, even to everyone", () => {
-    const rows = [
-      row("11111111-1111-4111-8111-111111111111", "2026-11-08", "published"),
-    ];
-    expect(meetingFocus(rows, false, at).live).toBeNull();
-  });
-  it("never treats a draft as live, and offers the next meeting to producers", () => {
-    const rows = [
-      row("33333333-3333-4333-8333-333333333333", "2026-11-01", "draft"),
-      row("44444444-4444-4444-8444-444444444444", "2026-11-08", "published"),
-    ];
-    expect(meetingFocus(rows, true, at)).toEqual({
-      live: null,
-      next: {
-        meetingId: "33333333-3333-4333-8333-333333333333",
-        published: false,
-      },
-    });
-    expect(meetingFocus(rows, false, at)).toEqual({
-      live: null,
-      next: null,
-    });
-  });
-  it("skips past meetings and cancelled ones for Próxima", () => {
-    const rows = [
-      row("55555555-5555-4555-8555-555555555555", "2026-10-25", "published"),
-      row("66666666-6666-4666-8666-666666666666", "2026-11-05", "cancelled"),
-      row("44444444-4444-4444-8444-444444444444", "2026-11-08", "published"),
-    ];
-    expect(meetingFocus(rows, true, at).next).toEqual({
-      meetingId: "44444444-4444-4444-8444-444444444444",
-      published: true,
-    });
   });
 });
 
@@ -199,8 +114,16 @@ describe("loadNavContext", () => {
     special_roles: [{ user_id: other, org_id: org, role: "production" }],
     meeting_list: [],
   };
-  const fakeClient = () => {
-    const query = (rows: Record<string, unknown>[]) => {
+  const fakeClient = ({
+    meetings = tables.meeting_list,
+    admin = true,
+    onMeetingsRead,
+  }: {
+    meetings?: Record<string, unknown>[];
+    admin?: boolean;
+    onMeetingsRead?: (results: unknown) => void;
+  } = {}) => {
+    const query = (rows: Record<string, unknown>[], table: string) => {
       let current = rows;
       const q = {
         select: () => q,
@@ -208,14 +131,22 @@ describe("loadNavContext", () => {
           current = current.filter((r) => r[col] === value);
           return q;
         },
-        gte: () => q,
-        in: () => q,
+        gte: (col: string, value: string) => {
+          current = current.filter((r) => String(r[col]) >= value);
+          return q;
+        },
+        in: (col: string, values: unknown[]) => {
+          current = current.filter((r) => values.includes(r[col]));
+          return q;
+        },
         order: () => q,
         limit: () => q,
         maybeSingle: () =>
           Promise.resolve({ data: current[0] ?? null, error: null }),
-        then: (resolve: (v: unknown) => unknown) =>
-          resolve({ data: current, error: null }),
+        then: (resolve: (v: unknown) => unknown) => {
+          if (table === "meeting_list") onMeetingsRead?.(current);
+          return resolve({ data: current, error: null });
+        },
       };
       return q;
     };
@@ -224,14 +155,63 @@ describe("loadNavContext", () => {
         getUser: () =>
           Promise.resolve({ data: { user: { id: me } }, error: null }),
       },
-      from: (table: string) => query(tables[table] ?? []),
+      from: (table: string) =>
+        query(
+          table === "meeting_list" ? meetings : (tables[table] ?? []),
+          table,
+        ),
       rpc: (name: string) =>
         Promise.resolve({
-          data: name === "has_permission" ? true : [],
+          data: name === "has_permission" ? admin : [],
           error: null,
         }),
     } as unknown as Parameters<typeof loadNavContext>[0];
   };
+  const meeting = (id: string, date: string, status: string) => ({
+    id,
+    date,
+    status,
+    org_id: org,
+    timezone: "America/Argentina/Buenos_Aires",
+  });
+  const today = meeting(team, "2026-11-01", "published");
+  const future = meeting(me, "2026-11-08", "published");
+  const draft = meeting(other, "2026-11-01", "draft");
+
+  it("only reads possible live meetings, not draft or future candidates for Próxima", async () => {
+    const onMeetingsRead = vi.fn();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-02T01:00:00Z"));
+    try {
+      const context = await loadNavContext(
+        fakeClient({ meetings: [draft, future], onMeetingsRead }),
+      );
+      expect(onMeetingsRead).toHaveBeenCalledExactlyOnceWith([]);
+      expect(context).toEqual({
+        admin: true,
+        special: null,
+        programLevel: null,
+        areas: [],
+        live: null,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("still offers today's published meeting in its own time zone, even without a team", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-02T01:00:00Z"));
+    try {
+      const context = await loadNavContext(
+        fakeClient({ meetings: [future, today], admin: false }),
+      );
+      expect(context?.live).toEqual({ meetingId: today.id });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("ignores other people's roles and detects admin without an org id", async () => {
     const ctx = await loadNavContext(fakeClient());
     expect(ctx).toMatchObject({

@@ -3,10 +3,17 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
+import { returnsToPersonas } from "@/lib/staffing/return-to";
 import {
   assignmentNoteRequest,
   confirmationRequest,
 } from "@/lib/confirmations/model";
+
+/** The meeting a form of «Personas» belongs to (`volver=personas`), else null. */
+function personasMeeting(form: FormData) {
+  const id = z.uuid().safeParse(form.get("meetingId"));
+  return form.get("volver") === "personas" && id.success ? id.data : null;
+}
 
 export async function respondAssignments(form: FormData) {
   let expected: unknown = null;
@@ -29,9 +36,13 @@ export async function respondAssignments(form: FormData) {
   });
   // Answering from «Respuestas» returns there; any other value is dropped.
   const toRespuestas = form.get("volver") === "respuestas";
+  // From «Personas» it returns to that meeting; the path is built from the id.
+  const personasId = personasMeeting(form);
   const listPath = toRespuestas
     ? "/respuestas?tab=confirmar"
-    : "/confirmaciones?";
+    : personasId
+      ? `/cronograma/${personasId}/personas?`
+      : "/confirmaciones?";
   const sep = toRespuestas ? "&" : "";
   if (!parsed.success)
     redirect(
@@ -43,9 +54,12 @@ export async function respondAssignments(form: FormData) {
   // Keep the "Todos" view the person was working in; any other value is dropped.
   // Answering from Inicio returns there; any other value is dropped.
   const fromHome = form.get("volver") === "inicio";
+  const showAll = form.get("ver") === "todos";
   const url = toRespuestas
     ? `/respuestas?tab=confirmar&meeting=${value.meetingId}`
-    : `/confirmaciones?meeting=${value.meetingId}${form.get("ver") === "todos" ? "&ver=todos" : ""}`;
+    : personasId
+      ? `/cronograma/${value.meetingId}/personas?ver=${showAll ? "todos" : "pendientes"}`
+      : `/confirmaciones?meeting=${value.meetingId}${showAll ? "&ver=todos" : ""}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const { error } = await access.client.rpc("respond_assignments", {
@@ -67,6 +81,7 @@ export async function respondAssignments(form: FormData) {
     "/calendario",
     "/cobertura",
     `/cronograma/${value.meetingId}/puestos`,
+    `/cronograma/${value.meetingId}/personas`,
   ])
     revalidatePath(path);
   if (fromHome) redirect("/inicio");
@@ -82,10 +97,13 @@ export async function answerLiveReplacement(form: FormData) {
   const value = z
     .object({ request: z.uuid(), accept: z.enum(["yes", "no"]) })
     .safeParse(Object.fromEntries(form));
+  const personasId = personasMeeting(form);
   const back =
     form.get("volver") === "respuestas"
       ? "/respuestas?tab=confirmar&"
-      : "/confirmaciones?";
+      : personasId
+        ? `/cronograma/${personasId}/personas?`
+        : "/confirmaciones?";
   if (!value.success) redirect(`${back}error=guardar`);
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -95,18 +113,30 @@ export async function answerLiveReplacement(form: FormData) {
   });
   revalidatePath("/confirmaciones");
   revalidatePath("/respuestas");
+  if (personasId) revalidatePath(`/cronograma/${personasId}/personas`);
   redirect(error ? `${back}error=conflicto` : `${back}ok=1`);
 }
 
 // Where the note form was used: Confirmaciones (default), Puestos or the team
 // editor. The destination is built here from validated ids, never taken from
 // the form as a URL.
-function noteDestination(form: FormData, meetingId: string) {
+async function noteDestination(form: FormData, meetingId: string) {
   const team = z.uuid().safeParse(form.get("teamId"));
   switch (form.get("back")) {
     case "puestos":
       return { path: `/cronograma/${meetingId}/puestos`, ok: "ok=1" };
+    case "personas":
+      return {
+        path: `/cronograma/${meetingId}/personas`,
+        ok: "ok=nota-asignacion",
+      };
     case "equipo":
+      // The shared team editor cannot say «Personas»; the page it came from does.
+      if (await returnsToPersonas(form, meetingId))
+        return {
+          path: `/cronograma/${meetingId}/personas`,
+          ok: "ok=nota-asignacion",
+        };
       return team.success
         ? {
             path: `/cronograma/${meetingId}/equipos/${team.data}`,
@@ -129,7 +159,8 @@ export async function setAssignmentNote(form: FormData) {
   });
   if (!parsed.success) {
     const id = String(form.get("meetingId") ?? "");
-    const back = z.uuid().safeParse(id).success && noteDestination(form, id);
+    const back =
+      z.uuid().safeParse(id).success && (await noteDestination(form, id));
     redirect(
       back
         ? `${back.path}${back.path.includes("?") ? "&" : "?"}error=nota`
@@ -137,7 +168,7 @@ export async function setAssignmentNote(form: FormData) {
     );
   }
   const value = parsed.data;
-  const dest = noteDestination(form, value.meetingId);
+  const dest = await noteDestination(form, value.meetingId);
   if (!dest) redirect("/confirmaciones");
   const join = dest.path.includes("?") ? "&" : "?";
   const access = await requireAccess();

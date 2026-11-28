@@ -67,6 +67,7 @@ const teamData = (over: Record<string, unknown> = {}) => ({
 function mount(
   team: ReturnType<typeof teamData>,
   proposals: { id: string; user_id: string }[] = [],
+  area = { name: "Media", areaKey: null as string | null },
 ) {
   m.nav.mockResolvedValue({ admin: true, areas: [] });
   m.access.mockResolvedValue({
@@ -82,8 +83,7 @@ function mount(
               ? [
                   {
                     teamId,
-                    name: "Media",
-                    areaKey: null,
+                    ...area,
                     programManaged: false,
                     hasResponsible: false,
                   },
@@ -138,9 +138,32 @@ it("R-14: speaks of Admin and says when the area has nobody", async () => {
   expect(html).toContain("Todavía no hay personas en el equipo.");
 });
 
+it("labels the program area and its roles without changing the form values", async () => {
+  const team = teamData();
+  mount(
+    teamData({
+      isProgramTeam: true,
+      members: [
+        ...team.members,
+        { ...team.members[0], userId: uid(12), level: "responsible" },
+      ],
+    }),
+    [],
+    { name: "Programa", areaKey: "program" },
+  );
+  const html = await render();
+  expect(html).toContain("<h1>Equipo · Coordinación</h1>");
+  expect(html).toContain('class="pill">Integrante de Coordinación</span>');
+  expect(html).toContain('class="pill">Coordinador de reunión</span>');
+  expect(html).toContain(`name="team" value="${teamId}"`);
+  expect(html).toContain('name="program" value="1"');
+});
+
 it("keeps the existing sections for an area with people", async () => {
   mount(teamData());
   const html = await render();
+  expect(html).toContain("Equipo · Media");
+  expect(html).toContain('class="pill">Integrante</span>');
   for (const h of [
     "Personas del equipo",
     "Historial de facultades",

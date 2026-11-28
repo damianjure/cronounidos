@@ -163,7 +163,11 @@ commit;`,
       .getByRole("button", { name: "Confirmar inicio", exact: true })
       .click();
     const panel = page.getByRole("region", { name: "Control del vivo" });
-    await expect(panel).toContainText("Tenés el control del vivo.");
+    // Iniciar deja el control en quien inicia (transition_live). La consola lo
+    // lee del relay, y sin Realtime cae en la consulta periódica de 10 s.
+    await expect(panel).toContainText("Tenés el control del vivo.", {
+      timeout: 20000,
+    });
 
     // Releasing leaves nobody in control; the other operator takes it.
     // Release is distinct from the directed «Ceder el control» handoff (⋮ menu).

@@ -20,9 +20,16 @@ import {
   type AccessLevel,
   type AccessSpecial,
 } from "@/lib/person-create-form";
+import { describeRole, levelRoleKey } from "@/lib/area-roles";
+import { RoleDescriptionView } from "@/components/personas/role-description";
 const NOTE_MAX = 280;
 export type PersonCreateOptions = {
-  teams: { id: string; name: string; active: boolean }[];
+  teams: {
+    id: string;
+    name: string;
+    active: boolean;
+    area_key?: string | null;
+  }[];
   roles: {
     id: string;
     name: string;
@@ -209,7 +216,10 @@ export function PersonCreateForm({
               Ver persona guardada
             </Link>
             {canAdmin && state.requestId && (
-              <Link className="button button-outline" href="/administracion">
+              <Link
+                className="button button-outline"
+                href="/personas?view=por-aprobar"
+              >
                 Revisar o recuperar acceso
               </Link>
             )}
@@ -425,7 +435,7 @@ export function PersonCreateForm({
                 />
                 <p id={`${id}-note-count`} className="muted">
                   {values.note.length}/{NOTE_MAX} caracteres. Solo la ven Admin,
-                  Programa y el Responsable del equipo.
+                  el Coordinador de reunión y el Responsable del equipo.
                 </p>
                 {error("note")}
               </div>
@@ -445,6 +455,13 @@ export function PersonCreateForm({
                   <option value="consulta">Consulta</option>
                   <option value="admin">Admin</option>
                 </select>
+                <RoleDescriptionView
+                  description={
+                    values.accessSpecial === "admin"
+                      ? describeRole("admin")
+                      : null
+                  }
+                />
               </div>
               {selected.length > 0 && (
                 <fieldset className="person-create-levels">
@@ -477,6 +494,18 @@ export function PersonCreateForm({
                             ),
                           )}
                         </select>
+                        <RoleDescriptionView
+                          description={
+                            levels[team.id]
+                              ? describeRole(
+                                  levelRoleKey(
+                                    levels[team.id] as AccessLevel,
+                                    team.area_key,
+                                  ),
+                                )
+                              : null
+                          }
+                        />
                       </div>
                     ))}
                 </fieldset>

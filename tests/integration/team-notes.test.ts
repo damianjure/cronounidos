@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import {
   Db,
@@ -63,7 +64,7 @@ const notices = async (u: number, kind: string) =>
 const asSvc = (sql: string) => db.exec(`${sql}`);
 
 beforeAll(async () => {
-  db = await createWorld();
+  db = await createWorld(PRODUCTION_CLEANUP);
   idOf = (n) => id(n);
 });
 afterAll(async () => await db.close());

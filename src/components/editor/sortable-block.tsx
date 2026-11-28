@@ -12,6 +12,12 @@ import {
 } from "@/lib/editor/model";
 import { swipeReveal } from "@/lib/editor/swipe";
 import { countLabel, rowPeople, songLeadRows } from "@/lib/editor/presentation";
+import { useWorshipView } from "@/lib/worship/context";
+import {
+  missingVoiceCount,
+  voiceLabel,
+  worshipForBlock,
+} from "@/lib/worship/view";
 /** True when the focused element has the on-screen keyboard open. */
 export function shouldBlurBeforeDrag(active: Element | null): boolean {
   if (!active) return false;
@@ -127,6 +133,15 @@ export function SortableBlock({
   const header = isHeaderBlock(block);
   const who = rowPeople(block, people);
   const leads = songLeadRows(block, songs, people);
+  // Alabanza (S9, S10): la lectura acotada del día, solo para la actividad del
+  // tipo propio (S2). Nunca trae letra, artista ni acordes; las voces vienen
+  // como ids y el nombre se resuelve con el catálogo que esta sesión ya puede
+  // leer. Con `source: block_songs` son las reuniones ya armadas (S11) y la
+  // tarjeta sigue siendo la de hoy, con la lista ahora siempre a la vista.
+  const worship = worshipForBlock(useWorshipView(), block.blockTypeId);
+  const worshipShared = worship !== null && worship.source === "shared";
+  const worshipSongs = worship?.songs ?? [];
+  const worshipMissingVoices = missingVoiceCount(worshipSongs);
   // The people of the block come first: the lead voice is usually one of them.
   const blockPeople = new Set(block.responsibles.map((r) => r.personId));
   const inBlock = people.filter((p) => blockPeople.has(p.id));
@@ -244,17 +259,27 @@ export function SortableBlock({
                   {" · "}
                 </>
               )}
-              <span
-                className={`block-people${who.empty ? " block-people-empty" : ""}`}
-                title={who.empty ? undefined : who.full}
-                aria-hidden={who.empty ? undefined : "true"}
-              >
-                {who.visible}
-              </span>
-              {!who.empty && (
-                <span className="visually-hidden">
-                  Responsables: {who.full}
+              {worshipShared && worship?.leaderName ? (
+                // La tarjeta nueva dice a quién marcó Música para el día; la
+                // línea de personas de hoy pasa al detalle (S10).
+                <span className="block-people">
+                  Responsable: {worship.leaderName}
                 </span>
+              ) : (
+                <>
+                  <span
+                    className={`block-people${who.empty ? " block-people-empty" : ""}`}
+                    title={who.empty ? undefined : who.full}
+                    aria-hidden={who.empty ? undefined : "true"}
+                  >
+                    {who.visible}
+                  </span>
+                  {!who.empty && (
+                    <span className="visually-hidden">
+                      Responsables: {who.full}
+                    </span>
+                  )}
+                </>
               )}
             </>
           )}
@@ -276,7 +301,75 @@ export function SortableBlock({
         count={count}
         onMove={onMove}
       />
-      {leads.rows.length > 0 && !header && !free && (
+      {/* Alabanza (S10, variante A): el listado siempre visible, con una marca
+          solo cuando falta algo —chip «Sin letra» y «sin voz» suave—. Reusa la
+          lista de canciones que ya existe en el vivo; no pide CSS nuevo. */}
+      {!header && !free && worshipSongs.length > 0 && (
+        <div className="block-songs" data-worship-list="true">
+          <ol className="live-songs" aria-label={`Canciones de ${block.name}`}>
+            {worshipSongs.map((song) => (
+              <li key={song.position}>
+                <span className="live-song-title">{song.title}</span>
+                {!song.hasLyrics && (
+                  <span className="pill" data-tone="pending">
+                    Sin letra
+                  </span>
+                )}
+                {song.leadIds.length === 0 && (
+                  <small className="muted">sin voz</small>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {/* El pie es el de hoy y abre el detalle: responsable del día, equipo y
+          canciones con sus voces. Las voces se leen del repertorio de Música,
+          así que acá no se editan; sin permiso para ver a la persona queda
+          «Voz asignada» y sin error (S3). */}
+      {!header && !free && worshipShared && worship && (
+        <details className="block-songs" data-worship-detail="true">
+          <summary>
+            {countLabel(worshipSongs.length, "canción", "canciones")}
+            {worshipMissingVoices > 0 && (
+              <span className="block-songs-missing">
+                {` · ${worshipMissingVoices} sin voz principal`}
+              </span>
+            )}
+          </summary>
+          <div>
+            {worship.leaderName && (
+              <p>
+                <small className="muted">Responsable del día</small>
+                <br />
+                <strong>{worship.leaderName}</strong>
+              </p>
+            )}
+            <p>
+              <small className="muted">Equipo</small>
+              <br />
+              <span className="block-people">
+                {who.empty ? "Sin responsables" : who.full}
+              </span>
+            </p>
+            <ol aria-label="Canciones y voz principal">
+              {worshipSongs.map((song) => (
+                <li key={song.position}>
+                  <span className="block-song-n">{song.position + 1}</span>
+                  <span>
+                    <strong>{song.title}</strong>
+                    <br />
+                    <small className="muted">
+                      {voiceLabel(song.leadIds, people)}
+                    </small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      )}
+      {leads.rows.length > 0 && !header && !free && !worshipShared && (
         <details className="block-songs">
           <summary>
             {countLabel(leads.rows.length, "canción", "canciones")}

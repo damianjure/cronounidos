@@ -159,7 +159,6 @@ const accounts = [
     null,
     true,
   ],
-  ["produccion", "Gustavo", "Ledesma", [], "production", false],
   ["rprog", "Martín", "Giménez", [["program", "responsible", ["Conducción"]]]],
   ["iprog", "Sofía", "Navarro", [["program", "collaborator", ["Anuncios"]]]],
   [

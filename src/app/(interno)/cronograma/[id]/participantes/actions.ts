@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { justifyUnavailableAssignment } from "@/lib/justify-unavailable";
+import { returnsToPersonas } from "@/lib/staffing/return-to";
 import {
   addParticipantInput,
   cleanForm,
@@ -12,13 +13,21 @@ import {
   removeParticipantInput,
 } from "@/lib/program/participants";
 
-const back = (id: string, flag: "ok" | "error", code = "1"): never =>
-  redirect(
+const meetingOf = (form: FormData) => String(form.get("meetingId") ?? "");
+// Back to the page the form came from: «Personas» when it says so, else
+// Participantes. The destination is built from the validated id.
+const back = async (
+  form: FormData,
+  flag: "ok" | "error",
+  code = "1",
+): Promise<never> => {
+  const id = meetingOf(form);
+  return redirect(
     z.uuid().safeParse(id).success
-      ? `/cronograma/${id}/participantes?${flag}=${code}`
+      ? `${(await returnsToPersonas(form, id)) ? `/cronograma/${id}/personas` : `/cronograma/${id}/participantes`}?${flag}=${code}`
       : "/cronograma?error=datos",
   );
-const meetingOf = (form: FormData) => String(form.get("meetingId") ?? "");
+};
 
 async function run(
   form: FormData,
@@ -36,7 +45,7 @@ async function run(
   const { error } = await call(access.client, access.orgId);
   if (error) {
     return back(
-      id,
+      form,
       "error",
       error.message.includes("Forbidden")
         ? "permiso"
@@ -52,13 +61,14 @@ async function run(
     );
   }
   revalidatePath(`/cronograma/${id}/participantes`);
+  revalidatePath(`/cronograma/${id}/personas`);
   revalidatePath("/calendario");
-  return back(id, "ok");
+  return back(form, "ok");
 }
 
 export async function addParticipant(form: FormData) {
   const v = addParticipantInput.safeParse(cleanForm(form));
-  if (!v.success) return back(meetingOf(form), "error", "datos");
+  if (!v.success) return back(form, "error", "datos");
   const p = v.data;
   return run(form, async (client) => {
     if (p.personId && p.unavailableReason) {
@@ -82,7 +92,7 @@ export async function addParticipant(form: FormData) {
 
 export async function confirmParticipant(form: FormData) {
   const v = confirmParticipantInput.safeParse(cleanForm(form));
-  if (!v.success) return back(meetingOf(form), "error", "datos");
+  if (!v.success) return back(form, "error", "datos");
   const p = v.data;
   return run(form, (client) =>
     client.rpc("confirm_participant", {
@@ -96,7 +106,7 @@ export async function confirmParticipant(form: FormData) {
 
 export async function removeParticipant(form: FormData) {
   const v = removeParticipantInput.safeParse(cleanForm(form));
-  if (!v.success) return back(meetingOf(form), "error", "datos");
+  if (!v.success) return back(form, "error", "datos");
   return run(form, (client) =>
     client.rpc("remove_block_participant", {
       p_participant: v.data.participantId,
@@ -107,7 +117,7 @@ export async function removeParticipant(form: FormData) {
 
 export async function createGroup(form: FormData) {
   const v = createGroupInput.safeParse(cleanForm(form));
-  if (!v.success) return back(meetingOf(form), "error", "datos");
+  if (!v.success) return back(form, "error", "datos");
   const p = v.data;
   return run(form, (client, orgId) =>
     client.rpc("create_meeting_group", {

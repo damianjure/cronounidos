@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import {
   Db,
@@ -47,7 +48,7 @@ const notices = async (u: number, kind: string) =>
 const pastorId = "96000000-0000-4000-8000-000000000009";
 
 beforeAll(async () => {
-  db = await createWorld();
+  db = await createWorld(PRODUCTION_CLEANUP);
 });
 afterAll(async () => await db.close());
 

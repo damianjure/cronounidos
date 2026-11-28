@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { EmptyState } from "@/components/empty-state";
+import { StatusPill } from "@/components/status-pill";
+import { dateLabel } from "@/lib/date-label";
+import type { ServiceDate } from "@/lib/mi-servicio";
+import { answerChip } from "@/lib/status-chip";
+
+export function ServiceDates({
+  title,
+  dates,
+  empty,
+}: {
+  title: string;
+  dates: ServiceDate[];
+  empty: string;
+}) {
+  if (!dates.length) return <EmptyState title={empty} />;
+  return (
+    <section aria-label={title}>
+      <h2 className="section-heading">{title}</h2>
+      <ul className="member-list">
+        {dates.map(({ id, title, date, status }) => {
+          const chip = answerChip(status);
+          return (
+            <li className="home-assignment" key={id}>
+              <div>
+                <Link href={`/cronograma/${id}/ver`}>{title}</Link>
+                <p className="muted">
+                  <time dateTime={date}>{dateLabel(date)}</time>
+                </p>
+              </div>
+              <StatusPill tone={chip.tone} icon={chip.icon}>
+                {chip.label}
+              </StatusPill>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

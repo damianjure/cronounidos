@@ -1,6 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ context: vi.fn(), rpc: vi.fn() }));
-vi.mock("@/lib/editor/server", () => ({ editorContext: m.context }));
+// Plan 4.3: las acciones del editor preguntan por la reunión (el ensayo de
+// un equipo se edita con `can_edit_rehearsal`). Misma sesión en las pruebas.
+vi.mock("@/lib/editor/server", () => ({
+  editorContext: m.context,
+  meetingEditorContext: m.context,
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 import {

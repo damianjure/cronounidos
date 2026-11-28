@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crono · Alabanza · Lista de canciones en la tarjeta (wireframe)</title>
+<style>
+/* Valores del tema oscuro de src/app/tokens.css (paleta «Tinta y celeste»). Sin fuentes ni URLs externas. */
+:root{
+  --bg:#0f141b;--panel:#18202b;--text:#e6ebf2;--muted:#a3adbb;--control:#6b7687;
+  --accent:#6cb6ff;--primary-text:#0b1220;--line:#2d3642;--wash:#1d2938;
+  --warn:#f6c665;--warn-bg:#4a3a14;--ok:#7ddc9a;--neutral-bg:#262e39;
+  --radius:12px;--radius-sm:8px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e13;color:var(--text);font:16px/1.4 "Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a,button,summary,input{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header.page{max-width:1280px;margin:0 auto;padding:28px 24px 8px}
+h1{font-size:1.45rem;margin:0 0 6px}
+.lead{margin:0;color:var(--muted);max-width:78ch}
+.controls{max-width:1280px;margin:16px auto 0;padding:0 24px}
+fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+legend{padding:0 6px;color:var(--muted);font-size:.85rem}
+label.opt{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{width:20px;height:20px;accent-color:var(--accent)}
+.grid{max-width:1280px;margin:18px auto 0;padding:0 24px;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start}
+.variant h2{font-size:1.05rem;margin:0 0 4px}
+.variant .tag{display:inline-block;background:var(--accent);color:var(--primary-text);border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;margin-left:6px;vertical-align:1px}
+.variant p.trade{margin:0 0 12px;color:var(--muted);font-size:.9rem;min-height:3.9em}
+/* Teléfono */
+.phone{width:100%;max-width:390px;background:var(--bg);border:1px solid var(--line);border-radius:30px;padding:14px 12px 18px;box-shadow:0 12px 30px #0008}
+.phone .bar{height:5px;width:90px;background:var(--line);border-radius:3px;margin:0 auto 12px}
+.rail{color:var(--muted);font-size:.78rem;text-align:center;margin:0 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.card.ghost{opacity:.85}
+.card .row1{display:flex;gap:10px;align-items:flex-start}
+.card .time{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}
+.card .name{font-weight:800;font-size:1.05rem;flex:1}
+.card .dur{color:var(--muted);white-space:nowrap}
+.card .sub{margin:2px 0 0 0;color:var(--muted);font-size:.9rem}
+.card .sub.warn{color:var(--warn)}
+.ico{width:20px;height:20px;flex:none;color:var(--accent);margin-top:2px}
+.card.sel{border-color:var(--accent)}
+.joint{width:26px;height:26px;margin:6px auto;border:1px dashed var(--control);border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:1rem}
+/* Lista de canciones dentro de la tarjeta */
+ol.songs{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+ol.songs li{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}
+ol.songs li:last-child{border-bottom:0}
+ol.songs .n{width:20px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+ol.songs .t{flex:1;min-width:0}
+ol.songs .t strong{font-weight:700}
+ol.songs .voices{display:block;color:var(--muted);font-size:.84rem}
+ol.songs .marks{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:44%}
+.chip{display:inline-flex;gap:4px;align-items:center;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.ok{background:transparent;color:var(--muted);font-weight:600}
+.soft{color:var(--muted);font-size:.8rem;white-space:nowrap}
+/* Pie y desplegable (igual que hoy: el toque abre el detalle) */
+details.more{margin-top:6px}
+details.more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;color:var(--muted);border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary .warnTxt{color:var(--warn)}
+details.more>summary svg{width:20px;height:20px;transition:transform .15s}
+details.more[open]>summary svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){details.more>summary svg{transition:none}}
+.detail{padding:6px 0 2px;display:grid;gap:12px}
+.detail h3{margin:0 0 4px;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:var(--neutral-bg);border-radius:999px;padding:3px 10px;font-size:.88rem}
+.pill b{font-weight:700}
+.dsong{background:var(--wash);border-radius:var(--radius-sm);padding:8px 10px;display:grid;gap:6px}
+.dsong .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.dsong .top strong{font-weight:700}
+.vchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vchip{display:inline-flex;gap:6px;align-items:center;background:var(--neutral-bg);border-radius:999px;padding:2px 4px 2px 10px;font-size:.86rem}
+.vchip button{all:unset;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;cursor:pointer;color:var(--muted)}
+.vchip button:focus-visible{outline:3px solid var(--accent)}
+.addv{background:transparent;border:1px dashed var(--control);color:var(--accent);border-radius:999px;min-height:32px;padding:2px 12px;cursor:pointer}
+.addv[disabled]{color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.links{display:flex;gap:10px;color:var(--muted);font-size:.82rem}
+.static-open .detail{padding-top:10px}
+.notes{max-width:1280px;margin:34px auto 60px;padding:0 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.note h2{margin:0 0 6px;font-size:1rem}
+.note ul{margin:0;padding-left:1.1em;color:var(--muted)}
+.note li{margin:3px 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px;color:var(--muted);font-size:.86rem}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Alabanza en el programa · cómo se ve el listado de canciones</h1>
+  <p class="lead">Wireframe de media fidelidad, tema oscuro, pantalla de celular (390 px). La tarjeta «Alabanza y adoración» muestra siempre el listado de canciones. Al tocar el pie se abre el detalle de hoy: responsable, equipo y canciones con su voz principal. Las tres variantes cambian solo <strong>qué lleva cada línea del listado</strong>.</p>
+</header>
+
+<div class="controls">
+  <fieldset>
+    <legend>Estado de carga de la alabanza del día</legend>
+    <label class="opt"><input type="radio" name="estado" value="medio" checked> A medio cargar</label>
+    <label class="opt"><input type="radio" name="estado" value="nueva"> Recién cargada (nadie tiene voz)</label>
+    <label class="opt"><input type="radio" name="estado" value="completa"> Completa</label>
+  </fieldset>
+</div>
+
+<main class="grid" id="grid" aria-label="Tres variantes del listado"></main>
+
+<section class="notes" aria-label="Qué cambia respecto de hoy">
+  <div class="note">
+    <h2>Qué cambia respecto de hoy</h2>
+    <ul>
+      <li>La tarjeta deja de mostrar solo «9 canciones» y pasa a mostrar el <strong>listado</strong> de títulos.</li>
+      <li>La línea de personas pasa a decir <strong>«Responsable: …»</strong>, el que Música marcó al elegir el equipo del día. Hoy dice «Carla D., Tomás B. +3»; esos nombres pasan al detalle.</li>
+      <li>El pie conserva «N sin voz principal» como hoy y abre el detalle.</li>
+      <li>En el detalle, cada canción admite <strong>de una a tres voces principales</strong>; con tres se bloquea «+ voz».</li>
+    </ul>
+  </div>
+  <div class="note">
+    <h2>Cómo leer las marcas</h2>
+    <div class="legend">
+      <span class="chip warn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg> Sin letra</span> falta cargarla: se pide en el paso de carga
+    </div>
+    <div class="legend"><span class="soft">sin voz</span> falta la voz principal: marca suave, es secundaria</div>
+    <div class="legend"><span class="chip ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg> Letra</span> la canción ya tiene letra</div>
+    <p style="color:var(--muted);margin:10px 0 0;font-size:.9rem">Las marcas llevan texto o ícono, no solo color. Tocar el título de una canción abre su ficha, con la letra y los enlaces a YouTube y Spotify.</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  var NOTE='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+  var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var PEN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>';
+  var TICK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  var BASE=[
+    {t:'Digno es el Cordero',v:['Carla D.'],l:true},
+    {t:'Cuán grande es Él',v:['Carla D.','Tomás B.'],l:true},
+    {t:'Santo, santo, santo',v:['Lucía R.'],l:false},
+    {t:'Aquí estoy',v:['Tomás B.'],l:true},
+    {t:'Sublime gracia',v:[],l:false},
+    {t:'Nada es imposible',v:['Carla D.','Tomás B.','Lucía R.'],l:true},
+    {t:'Rey de reyes',v:[],l:true},
+    {t:'Más que vencedores',v:[],l:true},
+    {t:'Gracias, Señor',v:[],l:true}
+  ];
+  var STATES={
+    medio:BASE,
+    nueva:BASE.map(function(s,i){return {t:s.t,v:[],l:i>2&&i!==4&&i!==6}}),
+    completa:BASE.map(function(s,i){return {t:s.t,v:s.v.length?s.v:['Carla D.'],l:true}})
+  };
+  var VARIANTS=[
+    {k:'A',title:'Título y marca solo si falta algo',tag:'Recomendada',trade:'Limpia en el celular y la falta de letra queda siempre a la vista. Con la lista recién cargada casi todas las líneas llevan una marca suave de «sin voz».'},
+    {k:'B',title:'Solo el título',tag:'',trade:'La más limpia. Una letra faltante no se ve sin abrir la tarjeta, así que la llamada de atención queda adentro.'},
+    {k:'C',title:'Título, voces principales y marca de letra',tag:'',trade:'Todo de un vistazo. Cada línea ocupa dos renglones y con tres voces se llena rápido en pantalla angosta.'}
+  ];
+  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+  function marksFor(k,s){
+    var out='';
+    if(k==='A'){
+      if(!s.l)out+='<span class="chip warn">'+PEN+' Sin letra</span>';
+      if(!s.v.length)out+='<span class="soft">sin voz</span>';
+    }
+    if(k==='C'){
+      out+=s.l?'<span class="chip ok">'+TICK+' Letra</span>':'<span class="chip warn">'+PEN+' Sin letra</span>';
+    }
+    return out;
+  }
+  function songLine(k,s,i){
+    var li=el('li');
+    li.appendChild(el('span','n',String(i+1)));
+    var t=el('span','t');
+    var a=el('strong',null,s.t);
+    t.appendChild(a);
+    if(k==='C')t.appendChild(el('span','voices',s.v.length?s.v.join(' · '):'sin voz principal'));
+    li.appendChild(t);
+    var m=marksFor(k,s);
+    if(m)li.appendChild(el('span','marks',m));
+    return li;
+  }
+  function detail(songs){
+    var d=el('div','detail');
+    d.appendChild(el('div',null,'<h3>Responsable del día</h3><div class="chips"><span class="pill"><b>Carla D.</b> · lidera</span></div>'));
+    d.appendChild(el('div',null,'<h3>Equipo del día</h3><div class="chips"><span class="pill">Carla D.</span><span class="pill">Tomás B.</span><span class="pill">Lucía R.</span><span class="pill">Mateo G. · guitarra</span><span class="pill">Iván P. · batería</span></div>'));
+    var wrap=el('div');wrap.appendChild(el('h3',null,'Canciones y voz principal (hasta tres)'));
+    var box=el('div');box.style.display='grid';box.style.gap='8px';
+    songs.forEach(function(s,i){
+      var c=el('div','dsong');
+      var top=el('div','top');
+      top.appendChild(el('strong',null,(i+1)+'. '+s.t));
+      top.appendChild(el('span',null,s.l?'<span class="chip ok">'+TICK+' Letra</span>':'<span class="chip warn">'+PEN+' Sin letra · cargar</span>'));
+      c.appendChild(top);
+      var v=el('div','vchips');
+      s.v.forEach(function(n){v.appendChild(el('span','vchip',n+'<button type="button" aria-label="Quitar a '+n+' de la voz principal de '+s.t+'">×</button>'))});
+      var add=el('button','addv',s.v.length>=3?'Máximo de 3 voces':'+ voz principal');
+      add.type='button';
+      if(s.v.length>=3)add.disabled=true;
+      if(!s.v.length)v.appendChild(el('span','soft','Sin voz principal'));
+      v.appendChild(add);
+      c.appendChild(v);
+      c.appendChild(el('div','links','<span>YouTube</span><span>Spotify</span>'));
+      box.appendChild(c);
+    });
+    wrap.appendChild(box);d.appendChild(wrap);
+    return d;
+  }
+  function phone(k,songs,openByDefault){
+    var p=el('div','phone'+(openByDefault?' static-open':''));
+    p.appendChild(el('div','bar'));
+    p.appendChild(el('p','rail','Programa · Reunión de domingo'));
+    var prev=el('div','card ghost');
+    prev.innerHTML='<div class="row1"><span class="time">11:05</span><span class="name">Testimonio</span><span class="dur">8 min</span></div><p class="sub warn">Sin responsable</p>';
+    p.appendChild(prev);p.appendChild(el('div','joint','+'));
+    var c=el('article','card sel');
+    c.setAttribute('aria-label','Alabanza y adoración');
+    var r=el('div','row1');
+    r.innerHTML='<span class="time">11:13</span>'+NOTE+'<span class="name">Alabanza y adoración</span><span class="dur">25 min</span>';
+    c.appendChild(r);
+    c.appendChild(el('p','sub','Responsable: Carla D.'));
+    var ol=el('ol','songs');ol.setAttribute('aria-label','Canciones de la alabanza');
+    songs.forEach(function(s,i){ol.appendChild(songLine(k,s,i))});
+    c.appendChild(ol);
+    var det=el('details','more');if(openByDefault)det.open=true;
+    var sum=el('summary');
+    var miss=songs.filter(function(s){return !s.v.length}).length;
+    sum.innerHTML='<span>'+songs.length+' canciones'+(miss?' · <span class="warnTxt">'+miss+' sin voz principal</span>':'')+'</span>'+CHEV;
+    det.appendChild(sum);det.appendChild(detail(songs));
+    c.appendChild(det);
+    p.appendChild(c);p.appendChild(el('div','joint','+'));
+    var next=el('div','card ghost');
+    next.innerHTML='<div class="row1"><span class="time">11:38</span><span class="name">Oración pastoral</span><span class="dur">5 min</span></div><p class="sub">Valeria O.</p>';
+    p.appendChild(next);
+    return p;
+  }
+  function render(state){
+    var songs=STATES[state];
+    var g=document.getElementById('grid');g.innerHTML='';
+    VARIANTS.forEach(function(v){
+      var s=el('section','variant');
+      s.appendChild(el('h2',null,v.k+' · '+v.title+(v.tag?'<span class="tag">'+v.tag+'</span>':'')));
+      s.appendChild(el('p','trade',v.trade));
+      s.appendChild(phone(v.k,songs,false));
+      g.appendChild(s);
+    });
+    var open=el('section','variant');
+    open.appendChild(el('h2',null,'Al tocar el pie · igual en las tres'));
+    open.appendChild(el('p','trade','El desplegable que hoy muestra responsables, equipo y canciones. Cada canción admite de una a tres voces principales y avisa si falta la letra.'));
+    open.appendChild(phone('A',songs,true));
+    g.appendChild(open);
+  }
+  var radios=document.querySelectorAll('input[name=estado]');
+  Array.prototype.forEach.call(radios,function(r){r.addEventListener('change',function(){render(r.value)})});
+  render('medio');
+})();
+</script>
+</body>
+</html>

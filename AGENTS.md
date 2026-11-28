@@ -2,6 +2,17 @@
 
 Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente está en `docs/STATUS.md` y debe actualizarse con cada cambio de estado. El alcance del MVP está aprobado en `docs/PRD.md` y las decisiones en `docs/DECISIONS.md`. Seguí `docs/ROADMAP.md` con commits pequeños, tests y verificación.
 
+## Reglas de trabajo del propietario
+
+1. Antes de proponer algo, buscá si ya está decidido o construido: `node scripts/mapa/check.mjs <términos>`. El script también busca los nombres viejos de los roles (Producción → Programa → Coordinación; Avisos/Respuestas; Colabora/Integrante). En cada propuesta indicá qué encontró (archivo:línea).
+2. Supabase real («Crono Unidos», id ivmhgizuofxdvvvzdxnl): pedí OK al propietario antes de aplicar cualquier migración. Después de cada apply_migration, cambiá en supabase_migrations.schema_migrations la versión registrada por la del nombre del archivo. Nunca edites una migración ya versionada.
+3. Nunca corras prettier --write sobre CSS. Formateá solo los .ts/.tsx que tocaste, nombrándolos. Si `git diff --stat` muestra miles de líneas cambiadas en un CSS, revertí ese archivo.
+4. Antes de fusionar corré `npm run build`: en archivos "use server" solo se exportan funciones async.
+5. Las tareas pesadas (build, tests, E2E) van de a una, nunca en paralelo. Si E2E falla con WasmHash, borrá .next-auth-e2e.
+6. Antes de crear ramas o fusionar: `git fetch` y partí de origin/main. Los archivos compartidos (globals.css, PENDIENTES.md, DESIGN.md, src/lib/nav.ts) los toca una sola persona, al final.
+7. Push y PR solo cuando hagan falta para seguir; si no, una sola vez al final. Sin atribución de IA en los commits. No mires los checks de GitHub Actions (están apagados).
+8. En el celular abrí http://127.0.0.1:3000, no localhost: localhost tiene cookies viejas que rompen el login.
+
 ## Arquitectura y UX
 - Next.js App Router + TypeScript strict + Tailwind + shadcn/ui + dnd-kit + Supabase + Vercel; sin FastAPI para MVP.
 - Diseño: `src/app/tokens.css` es la única fuente de colores y tokens (documento único de diseño: `DESIGN.md`); nunca escribir colores literales en componentes ni CSS. Cambios de paleta o estilo se hacen en ese archivo.

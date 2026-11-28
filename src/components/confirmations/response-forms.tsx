@@ -41,7 +41,7 @@ export function ResponseForm({
   rows: ConfirmationRow[];
   showAll?: boolean;
   /** Where to land after answering; omitted keeps the legacy page. */
-  volver?: "respuestas";
+  volver?: "respuestas" | "personas";
   /** Offer «Aún no lo sé» (the person's own card only). */
   allowUnsure?: boolean;
   /** Phone card: «Confirmar» is the main button and the three share one row. */
@@ -129,7 +129,7 @@ export function PersonActions({
   meetingId: string;
   person: { personId: string; name: string; rows: ConfirmationRow[] };
   showAll: boolean;
-  volver?: "respuestas";
+  volver?: "respuestas" | "personas";
   hideOverflow?: boolean;
   /** Offer «Aún no lo sé» (the person's own card only). */
   allowUnsure?: boolean;

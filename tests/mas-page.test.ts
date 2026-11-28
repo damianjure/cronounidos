@@ -66,7 +66,7 @@ it("lists «Mi cuenta» and «Notificaciones» in the Cuenta group, without the 
   expect(html).not.toContain('href="/completar-perfil"');
   expect(html).not.toContain('href="/configuracion"');
 });
-it("names the repertoire list «Música por reunión» and groups it with Reuniones", async () => {
+it("«Recursos» junta la biblioteca y deja de repartirla en cuatro entradas", async () => {
   m.context.mockResolvedValue({
     admin: true,
     special: "admin",
@@ -74,15 +74,50 @@ it("names the repertoire list «Música por reunión» and groups it with Reunio
     areas: [],
   });
   const html = await render();
-  expect(html).toContain("Música por reunión");
-  expect(html).not.toContain("Repertorio y material");
-  const reuniones = html.indexOf('aria-label="Reuniones"');
+  expect(html).toContain("Recursos");
   const biblioteca = html.indexOf('aria-label="Biblioteca"');
-  const music = html.indexOf("Música por reunión");
-  expect(reuniones).toBeGreaterThan(-1);
-  expect(music).toBeGreaterThan(reuniones);
-  expect(music).toBeLessThan(biblioteca);
+  const recursos = html.indexOf(">Recursos<");
+  expect(biblioteca).toBeGreaterThan(-1);
+  expect(recursos).toBeGreaterThan(biblioteca);
+  // Las cuatro entradas viejas ya no son entradas del menú (7.1).
+  expect(html).not.toContain("Música por reunión");
+  expect(html).not.toContain("Repertorio y material");
+  expect(html).not.toContain('href="/canciones"');
+  expect(html).not.toContain('href="/repertorio"');
+  expect(html).not.toContain('href="/cronograma/contenidos"');
 });
+it("shows Calendario and the displaced work link in Más on a meeting day, without Próxima", async () => {
+  m.context.mockResolvedValue({
+    admin: true,
+    special: "admin",
+    programLevel: null,
+    areas: [],
+    live: { meetingId: "live" },
+    next: { meetingId: "upcoming", published: false },
+  });
+  const html = await render();
+  expect(html).toContain('href="/calendario"');
+  expect(html).toContain(">Calendario<");
+  expect(html).toContain('href="/cronograma"');
+  expect(html).not.toContain('href="/en-vivo/live"');
+  expect(html).not.toContain('href="/cronograma/upcoming"');
+  expect(html).not.toContain(">Próxima<");
+});
+
+it("links to Mi servicio in Más without replacing the Responsable's Equipo", async () => {
+  m.context.mockResolvedValue({
+    admin: false,
+    special: null,
+    programLevel: null,
+    areas: [{ teamId: "t", name: "Sonido", level: "responsible" }],
+  });
+  const html = await render();
+  expect(html).toContain('href="/mi-servicio"');
+  expect(html).toContain(">Mi servicio<");
+  expect(html).not.toContain('href="/mi-area"');
+  expect(html).not.toContain('href="/mi-area/equipo"');
+});
+
 it("offers each role only its own destinations; the menu never widens access", async () => {
   m.context.mockResolvedValue({
     admin: false,

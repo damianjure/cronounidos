@@ -5,15 +5,22 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { playlistUrl } from "@/lib/media-links";
 import { addBlockLink } from "@/lib/music/block-link";
+import { isSongKey } from "@/lib/chords";
 import { rpcErrorCode } from "@/lib/music/errors";
 import {
   addItem,
   moveItem,
   removeItem,
   repertoireView,
+  setItemKey,
   toSaveItems,
   type RepertoireEntry,
 } from "@/lib/music/repertoire";
+import {
+  MAX_DAY_TEAM,
+  MAX_LEAD_VOICES,
+  MAX_WORSHIP_NOTE,
+} from "@/lib/music/worship";
 
 const ids = z.object({ meetingId: z.uuid() });
 const back = (id: string, flag: "ok" | "error", value: string) =>
@@ -173,6 +180,28 @@ export async function moveSong(form: FormData) {
   );
 }
 
+const keyInput = z.object({ songId: z.uuid(), key: z.string().trim().max(12) });
+// 7.4 · La reunión elige solo el tono (DECISIONS 25/11/2026): el cifrado se
+// guarda en la canción y acá se cambia el tono del de esta reunión, con la
+// versión que vio la pantalla, como el resto del repertorio.
+export async function saveSongKey(form: FormData) {
+  const d = await draft(form);
+  const p = keyInput.safeParse({
+    songId: form.get("songId"),
+    key: form.get("key") ?? "",
+  });
+  if (!p.success) return back(d.meetingId, "error", "datos");
+  const key = p.data.key || null;
+  if (key !== null && !isSongKey(key))
+    return back(d.meetingId, "error", "tono");
+  return persist(
+    d,
+    setItemKey(d.items, p.data.songId, key),
+    d.playlist,
+    "tono",
+  );
+}
+
 export async function savePlaylist(form: FormData) {
   const d = await draft(form);
   let url: string | null;
@@ -237,4 +266,72 @@ export async function saveSongPrivate(form: FormData) {
   if (error) return back(meetingId, "error", rpcErrorCode(error.message));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "privado");
+}
+
+// Alabanza (S4) · la carga en Música tiene un orden: el equipo del día con quién
+// lidera (opcional), las canciones en orden (las de siempre), las voces de cada
+// canción y el resumen de salida. Estas tres acciones son las únicas escrituras
+// nuevas y ninguna agrega permisos: las funciones de la base exigen lo mismo que
+// el resto del repertorio (Responsable de Música, Colabora o Admin).
+export async function saveWorshipTeam(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const people = form
+    .getAll("person")
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+  const parsed = z.array(z.uuid()).max(MAX_DAY_TEAM).safeParse(people);
+  if (!parsed.success) return back(meetingId, "error", "equipo");
+  const raw = String(form.get("leader") ?? "").trim();
+  const leader = raw ? z.uuid().safeParse(raw) : null;
+  if (leader && !leader.success) return back(meetingId, "error", "lider");
+  const { error } = await access.client.rpc("save_worship_day_team", {
+    p_meeting: meetingId,
+    p_people: parsed.data,
+    p_leader: leader?.data ?? null,
+  });
+  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${meetingId}`);
+  // Sin nadie elegido también es una respuesta: el paso es opcional.
+  return back(meetingId, "ok", parsed.data.length ? "equipo" : "equipo-vacio");
+}
+
+export async function saveSongVoices(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const songId = z.uuid().safeParse(form.get("songId"));
+  if (!songId.success) return back(meetingId, "error", "datos");
+  // De una a tres, sin repetir: la cuarta se rechaza acá y en la base.
+  const voices = [
+    ...new Set(
+      form
+        .getAll("voice")
+        .map((value) => String(value).trim())
+        .filter(Boolean),
+    ),
+  ];
+  const parsed = z.array(z.uuid()).max(MAX_LEAD_VOICES).safeParse(voices);
+  if (!parsed.success) return back(meetingId, "error", "voces");
+  const { error } = await access.client.rpc("save_song_lead_voices", {
+    p_meeting: meetingId,
+    p_song: songId.data,
+    p_people: parsed.data,
+  });
+  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${meetingId}`);
+  return back(meetingId, "ok", "voces");
+}
+
+export async function saveWorshipNote(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const note = z
+    .string()
+    .max(MAX_WORSHIP_NOTE)
+    .safeParse(String(form.get("note") ?? "").trim());
+  if (!note.success) return back(meetingId, "error", "nota");
+  const { error } = await access.client.rpc("save_worship_note", {
+    p_meeting: meetingId,
+    p_note: note.data || null,
+  });
+  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${meetingId}`);
+  return back(meetingId, "ok", "nota");
 }

@@ -251,10 +251,19 @@ it("says which area it opened and how to change it when the privileged person ha
   const html = await render();
   expect(html).toContain("Equipo · Multimedia");
   expect(html).toContain(
-    "Ves todos los equipos porque sos Responsable de Programa",
+    "Ves todos los equipos porque sos Coordinador de reunión",
   );
   expect(html).toContain("Elegí otra en «Equipo»");
 });
+it("displays the program area as Coordinación by key without changing its link", async () => {
+  mountPrivileged({ admin: false, programLevel: "responsible" }, [
+    { teamId: uid(12), name: "Programa", level: "responsible" },
+  ]);
+  const html = await render();
+  expect(html).toContain("Equipo · Coordinación");
+  expect(html).toContain(`href="/mi-area/equipo?area=${uid(12)}"`);
+});
+
 it("an Integrante gets no explanation: they only have their own areas", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
   expect(await render()).not.toContain("Ves todos los equipos");

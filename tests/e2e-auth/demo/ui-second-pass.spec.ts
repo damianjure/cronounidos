@@ -9,22 +9,34 @@ test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta",
       name: /Navegación principal|Navegación móvil/,
     }),
   ).toHaveCount(0);
-  await expect(page.getByText("Al menos 10 caracteres.")).toHaveCount(0);
-  for (const name of [
+  const rule = "Mínimo 10 caracteres. Una frase larga es mejor.";
+  await expect(page.getByText(rule)).toHaveCount(0);
+  async function expectWideLinks(names: string[]) {
+    for (const name of names) {
+      const link = page.getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+  // The login has two steps: «Olvidé mi contraseña» appears with the password.
+  await expectWideLinks(["Crear cuenta", "Ver agenda de reuniones"]);
+  await expect(
+    page.getByRole("link", { name: "Olvidé mi contraseña", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("textbox", { name: "Correo electrónico" })
+    .fill("persona@cronounidos.invalid");
+  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
+  await expect(page.getByLabel("Contraseña", { exact: true })).toBeVisible();
+  await expectWideLinks([
     "Crear cuenta",
     "Olvidé mi contraseña",
-    "Ver agenda pública",
-  ]) {
-    const link = page.getByRole("link", { name, exact: true });
-    await expect(link).toBeVisible();
-    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }
+    "Ver agenda de reuniones",
+  ]);
   await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
-  await expect(page.getByText("Al menos 10 caracteres.")).toBeVisible();
+  await expect(page.getByText(rule)).toBeVisible();
   await expect(
-    page.getByText(
-      "Si te invitaron, entrás directo. Si no, Admin revisa tu cuenta.",
-    ),
+    page.getByText("Admin revisa tu cuenta, salvo que te hayan invitado."),
   ).toBeVisible();
 });
 test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiva", async ({

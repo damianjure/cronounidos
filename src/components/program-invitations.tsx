@@ -12,7 +12,7 @@ export function ProgramInvitations({
   people,
   options,
   title = "Invitar con acceso",
-  intro = "Invitás a Pastor, a Responsables o a Integrantes, incluido Programa.",
+  intro = "Invitás a Pastor, a Responsables o a Integrantes, también de Coordinación.",
   open,
   selectedPerson,
   defaultEmail,

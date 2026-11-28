@@ -56,7 +56,7 @@ type Membership = { id: string; team_id: string; person_id: string };
 
 // «Quitar del equipo»: one text for the dialog and the paragraph under the button.
 const REMOVE_FROM_TEAM_NOTE =
-  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Programa. Conserva su cuenta y sus otros equipos.";
+  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 export const metadata = { title: "Personas y equipos" };
 

@@ -1,5 +1,6 @@
 import {
   focusMove,
+  openFirstActivityEditor,
   openMobileEdit,
   finishMobileEdit,
 } from "../../helpers/mobile-editor";
@@ -29,30 +30,38 @@ test("reordenar con botones recalcula y rollback restaura orden previo", async (
   );
   await expect(items.first()).toContainText("Alabanza y Adoración");
 });
-test("duración recalcula hora siguiente y se revierte si falla", async ({
+test("duración recalcula hora siguiente y, si el guardado falla, conserva lo escrito", async ({
   page,
-}) => {
-  // The row shows the time as text; it is edited in the detail.
-  await page.locator(".editor-block .block-select").first().click();
+}, info) => {
+  const mobile = info.project.name.startsWith("mobile");
+  // The row shows the time as text; it is edited in the detail (desktop) or in
+  // the «Editar actividad» sheet (mobile), saved with «Guardar ahora» or
+  // «Guardar actividad».
   const duration = page.getByLabel("Duración (minutos)", { exact: true });
+  const save = mobile
+    ? page.getByRole("button", { name: "Guardar actividad", exact: true })
+    : page.getByRole("button", { name: "Guardar ahora", exact: true });
+  await openFirstActivityEditor(page, mobile);
   await duration.fill("15");
-  await page
-    .getByRole("button", { name: "Guardar ahora", exact: true })
-    .click();
+  if (mobile) await finishMobileEdit(page);
+  else await save.click();
   await expect(
     page.locator(".editor-block").nth(1).locator(".planned-time"),
   ).toContainText("10:15");
   await page
     .getByLabel("Simular fallo al guardar para probar rollback")
     .check();
+  await openFirstActivityEditor(page, mobile);
   await duration.fill("20");
-  await page
-    .getByRole("button", { name: "Guardar ahora", exact: true })
-    .click();
-  await expect(page.locator(".notice.error[role=alert]")).toContainText(
-    "Fallo simulado",
-  );
-  await expect(duration).toHaveValue("15");
+  await save.click();
+  // A failed manual save keeps what was typed (EDIT-3) and says so inline.
+  const alert = mobile
+    ? page
+        .getByRole("dialog", { name: "Editar actividad", exact: true })
+        .getByRole("alert")
+    : page.locator(".notice.error[role=alert]");
+  await expect(alert).toContainText("Fallo simulado");
+  await expect(duration).toHaveValue("20");
 });
 test("drag por teclado mantiene alternativa accesible", async ({ page }) => {
   const handle = page.getByRole("button", {

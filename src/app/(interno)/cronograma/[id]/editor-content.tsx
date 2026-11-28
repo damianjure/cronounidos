@@ -2,12 +2,15 @@ import { notFound } from "next/navigation";
 import { FlashToast } from "@/components/flash-toast";
 import {
   EditorPermissionDeniedError,
+  canEditMeetings,
   canPublish as loadCanPublish,
   loadReview,
   loadSnapshot,
   MeetingNotFoundError,
   loadCatalog,
 } from "@/lib/editor/server";
+import { emptyCatalog } from "@/lib/editor/model";
+import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
@@ -16,6 +19,8 @@ import {
   type ParallelData,
 } from "@/components/editor/parallel-programs";
 import { argentinaDate } from "@/lib/schedule-list";
+import { parseWorshipView } from "@/lib/worship/view";
+import { WorshipViewProvider } from "@/lib/worship/context";
 import { LiveChangesPanel } from "@/components/live/live-changes-panel";
 import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 
@@ -24,6 +29,7 @@ export type EditorQuery = {
   paralelo?: string;
   creada?: string;
   plantilla?: string;
+  ensayo?: string;
 };
 
 export async function EditorContent({
@@ -33,6 +39,52 @@ export async function EditorContent({
   id: string;
   query: EditorQuery;
 }) {
+  // Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
+  // Responsable del equipo dueño abre el ensayo en la pantalla de la reunión,
+  // con la etiqueta del equipo y el editor en modo simple.
+  if (!(await canEditMeetings())) {
+    // Una lectura fallida del ensayo no se disfraza de «no existe», pero tampoco
+    // se convierte en una pantalla vacía: se resuelve como reunión no visible.
+    const rehearsal = await loadRehearsalInfo(id).catch(() => null);
+    if (!rehearsal?.manages) notFound();
+    let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
+    let access: Awaited<ReturnType<typeof requireAccess>>;
+    try {
+      [snapshot, access] = await Promise.all([
+        loadSnapshot(id),
+        requireAccess(),
+      ]);
+    } catch (error) {
+      if (
+        error instanceof EditorPermissionDeniedError ||
+        error instanceof MeetingNotFoundError
+      )
+        notFound();
+      throw error;
+    }
+    return (
+      <>
+        <p className="muted meeting-series">{rehearsal.label}</p>
+        {query.creada === "1" && <FlashToast message="Ensayo creado" />}
+        {query.ensayo === "invitaciones" && (
+          <p className="notice error" role="alert">
+            El ensayo se creó, pero no se pudieron invitar todos los equipos.
+            Sumalos desde Personas.
+          </p>
+        )}
+        <MeetingEditor
+          simple
+          tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
+          initial={snapshot}
+          catalog={emptyCatalog}
+          canCreatePerson={false}
+          canPublish
+          initialReview={null}
+          userId={access.state === "approved" ? access.user.id : null}
+        />
+      </>
+    );
+  }
   let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
   let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   let access: Awaited<ReturnType<typeof requireAccess>>;
@@ -153,6 +205,15 @@ export async function EditorContent({
             .maybeSingle()
         ).data?.title
       : null;
+  // Alabanza (S9, S10): la lectura acotada del día, una sola vez para toda la
+  // tarjeta cerrada. Trae solo posición, título, si tiene letra, los enlaces y
+  // las voces como ids; una lectura fallida deja la tarjeta como hoy.
+  const worship =
+    access.state === "approved"
+      ? parseWorshipView(
+          (await access.client.rpc("get_worship_view", { p_meeting: id })).data,
+        )
+      : null;
   return (
     <>
       {seriesTitle && (
@@ -164,23 +225,31 @@ export async function EditorContent({
         </p>
       )}
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
+      {query.ensayo === "invitaciones" && (
+        <p className="notice error" role="alert">
+          El ensayo se creó, pero no se pudieron invitar todos los equipos.
+          Sumalos desde Personas.
+        </p>
+      )}
       {query.plantilla === "tareas" && (
         <p className="notice error" role="alert">
           El borrador se creó, pero no se pudieron copiar las tareas de equipo
           de la reunión habitual. Cargalas a mano desde Mi equipo.
         </p>
       )}
-      <MeetingEditor
-        tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
-        initial={snapshot}
-        catalog={catalog}
-        initialBlock={query.block}
-        unavailability={away.data ?? []}
-        canCreatePerson={canCreatePerson}
-        canPublish={canPublish}
-        initialReview={review}
-        userId={access.state === "approved" ? access.user.id : null}
-      />
+      <WorshipViewProvider value={worship}>
+        <MeetingEditor
+          tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
+          initial={snapshot}
+          catalog={catalog}
+          initialBlock={query.block}
+          unavailability={away.data ?? []}
+          canCreatePerson={canCreatePerson}
+          canPublish={canPublish}
+          initialReview={review}
+          userId={access.state === "approved" ? access.user.id : null}
+        />
+      </WorshipViewProvider>
       {liveStatus && liveChanges && (
         <LiveChangesPanel
           meetingId={id}

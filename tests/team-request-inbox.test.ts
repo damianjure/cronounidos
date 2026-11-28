@@ -57,7 +57,7 @@ it.each(["approve", "reject"])(
       p_approve: decision === "approve",
     });
     expect(r.success).toBeTruthy();
-    expect(m.revalidate).toHaveBeenCalledWith("/administracion");
+    expect(m.revalidate).toHaveBeenCalledWith("/personas");
     expect(m.revalidate).toHaveBeenCalledWith("/mi-area/equipo");
   },
 );

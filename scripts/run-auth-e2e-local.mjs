@@ -37,6 +37,7 @@ if (!/^http:\/\/127\.0\.0\.1:54321\/?$/.test(url))
 const env = {
   ...localPostgresEnvironment(db),
   E2E_SUPABASE_URL: url,
+  CRONO_ENABLE_TEST_DEMOS: "1",
   E2E_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
   E2E_DB_URL: db,
   E2E_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY,

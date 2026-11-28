@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { AvailabilityView } from "@/components/respuestas/availability-view";
+import { AvailabilityQueries } from "@/components/availability/availability-queries";
 import { ConfirmTab } from "@/components/respuestas/confirm-tab";
 import { FeedbackView } from "@/components/respuestas/feedback-view";
 import { RespuestasHeader } from "@/components/respuestas/respuestas-header";
@@ -47,8 +47,6 @@ export default async function Respuestas({
     meeting?: string;
     ok?: string;
     error?: string;
-    persona?: string;
-    t?: string;
   }>;
 }) {
   const access = await requireAccess();
@@ -103,11 +101,7 @@ export default async function Respuestas({
         </>
       )}
       {current === "disponibilidad" && (
-        <AvailabilityView
-          access={access}
-          query={{ ok: query.ok, error: query.error, t: query.t }}
-          embedded
-        />
+        <AvailabilityQueries client={access.client} />
       )}
       {current === "feedback" && (
         <FeedbackView

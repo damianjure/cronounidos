@@ -27,6 +27,12 @@ import {
   participantCoverageRows,
   withParticipants,
 } from "@/lib/staffing/coverage";
+import { CalendarSubscription } from "@/components/calendar/calendar-subscription";
+const subscriptionStatus = z.object({
+  canChurch: z.boolean(),
+  personal: z.object({ version: z.number(), createdAt: z.string() }).nullable(),
+  church: z.object({ version: z.number(), createdAt: z.string() }).nullable(),
+});
 const weekdayShort = (iso: string) => {
   const text = new Intl.DateTimeFormat("es-AR", {
     weekday: "short",
@@ -44,6 +50,16 @@ export default async function Calendar({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const query = await searchParams;
+  // La suscripción se lee aparte del calendario: sin la migración aplicada, la
+  // pantalla sigue mostrando el mes y solo omite las tarjetas de enlaces.
+  const subscription = await access.client.rpc("calendar_subscription_status", {
+    p_org: access.orgId,
+  });
+  const subscriptionData = subscriptionStatus.safeParse(subscription.data);
+  const feeds =
+    subscription.error || !subscriptionData.success
+      ? null
+      : subscriptionData.data;
   // formatToParts avoids locale-dependent separators when choosing the current month.
   const parts = new Intl.DateTimeFormat("en", {
     year: "numeric",
@@ -69,7 +85,16 @@ export default async function Calendar({
     if (response.error.message.includes("Forbidden"))
       return (
         <>
-          <h1>Calendario</h1>
+          <div className="page-heading">
+            <h1>Calendario</h1>
+          </div>
+          {feeds && (
+            <CalendarSubscription
+              personal={feeds.personal}
+              church={feeds.church}
+              canChurch={feeds.canChurch}
+            />
+          )}
           <p className="notice">
             Necesitás permiso de agenda o planificación para ver el calendario.
           </p>
@@ -208,6 +233,13 @@ export default async function Calendar({
           current="calendario"
           month={month}
           showPersonas={canCreate === true}
+        />
+      )}
+      {feeds && (
+        <CalendarSubscription
+          personal={feeds.personal}
+          church={feeds.church}
+          canChurch={feeds.canChurch}
         />
       )}
       <section className="panel calendar-panel" aria-label="Calendario mensual">

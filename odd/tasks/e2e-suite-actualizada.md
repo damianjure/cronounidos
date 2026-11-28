@@ -1,0 +1,33 @@
+# Actualizar la suite E2E autenticada a la UI vigente
+
+La suite `tests/e2e-auth/` quedó desactualizada respecto de los cambios de UI de la rama (rediseño de «Más» del 25/11, alcances nuevos de reunión, equipo listo, contenido por rol). Corrida completa sobre base limpia: **124 pasan, 53 fallan**, y los fallos no son de la app: los specs esperan pantallas, textos o selectores que ya cambiaron. Una corrida limpia por archivo tardó 1-3 min; la suite completa, 26 min.
+
+## Specs
+
+- **S1** Ningún spec se arregla debilitando la aserción. Se actualiza la expectativa a la UI/contrato vigente; no se borra un caso salvo que la funcionalidad haya desaparecido por decisión registrada (ver T0).
+- **S2** Si al abrir la pantalla el comportamiento parece un defecto de la app (no del spec), el trabajo se detiene y se reporta con evidencia: captura, selector, texto obtenido vs esperado. Este trabajo no arregla la app.
+- **S3** Cada archivo se verifica corriendo **solo ese archivo**, con ambos proyectos (`desktop-auth` y `mobile-auth`), y queda verde antes de pasar al siguiente.
+- **S4** No se toca nada fuera de `tests/e2e-auth/`. Está prohibido modificar `src/` para hacer pasar un spec.
+- **S5** El entorno exige Docker por Colima y Chrome del sistema:
+  `export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"`
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`
+  Corrida de un archivo: `npm run test:e2e:auth:local -- tests/e2e-auth/<archivo>`
+- **S6** La base local debe estar recién reseteada (`npx supabase db reset`, mismo `DOCKER_HOST`). Si un fallo parece depender de datos previos, se reporta antes de resetear de nuevo.
+
+## Tareas
+
+- **T0** Hecho por el orquestador: `access-denied-roles.spec.ts` perdió el caso «Producción» porque el rol se eliminó (migración 20261215090000). No reincorporar.
+- **T1** Archivos con un solo caso en rojo: `home.spec.ts`, `contacts.spec.ts`, `confirm-delete.spec.ts`, `availability.spec.ts`, `consultation.spec.ts`, `feedback.spec.ts`, `historial.spec.ts`, `notices.spec.ts`, `live-control.spec.ts`, `live-stage.spec.ts`, `swaps.spec.ts`, `unified-person.spec.ts`, `ux-followup.spec.ts`, `v2-axe.spec.ts`. **Hecho (28/11/2026):** los 14 verdes en ambos proyectos, cada archivo verificado en su propia corrida.
+  Pista del primer caso: `home.spec.ts` espera el correo de la cuenta en `/mas`, y desde el rediseño el correo vive en `/cuenta`.
+- **T2** Archivos con varios casos: `ux-hardening.spec.ts` (2), `editor-queue.spec.ts` (3), `recorrido-roles.spec.ts` (4), `flows.spec.ts` (5). **Hecho (28/11/2026):** los 4 verdes. `flows.spec.ts` necesitó seis correcciones de deriva (más abajo, L2 a L5) y `ux-hardening` una fecha propia (L6); `recorrido-roles` no se tocó: fallaba por una reunión publicada con fecha de hoy que dejaba `hidden-preacher.spec.ts` (L7).
+
+## Log
+
+- **L1** (28/11/2026) El propietario pidió actualizar la suite E2E completa antes de fusionar. Motivo: la suite quedó roja por cambios previos de UI y no por el trabajo en curso; se decidió arreglarla toda en vez de fusionar con rojos.
+- **L2 (28/11/2026, «flows» — contenidos):** la pestaña Canciones de `/recursos` no usa encabezados: la fila es `li.song-row` con el título en `<strong>` (`songs-library.tsx:346-353`) y los enlaces de servicio viven en la ficha, pestaña «Video». El caso prueba ahora la URL de Spotify normalizada y ambos servicios con `target="_blank"`.
+- **L3 (28/11/2026, «flows» — tipos y plantillas):** guardar un tipo vuelve a «Reuniones» (`redirect(...?tipo=1)`), el pill «v1» ya no existe y la versión quedó adentro del desplegable como «Versión N.». El caso vuelve a `?vista=tipos` y afirma «Versión 1.» / «Versión 2.».
+- **L4 (28/11/2026, «flows» — edición parcial, solo mobile):** el panel de detalle vive dentro de la hoja «Editar actividad», así que «Equipo principal» y «Notas privadas» esperaban para siempre; se agregó `openMobileEdit` después de cada `addActivity`. Además «Guardar actividad» de la hoja **es** el guardado real (`meeting-editor.tsx:1416-1426` → `saveMeeting`), así que en mobile la barra queda en «Guardado ✓»: el caso espera eso y sigue disparando el POST desde la barra en escritorio, sin perder el `waitForResponse`.
+- **L5 (28/11/2026, «flows» — en vivo y Sprint 3):** (a) `role=status` sin calificar es ambiguo y «En línea» sale solo con realtime conectado, así que el caso usa `.live-sync` con `data-state` y exige el frame WebSocket **solo** cuando la píldora dice `live`; si cae al respaldo diseñado (consulta cada 10 s) prueba que el cambio llega igual al segundo dispositivo. Cuando el equipo queda sin conexión, `live-console.tsx:1867` reemplaza el botón por «Esperando conexión…», y las aserciones offline lo aceptan manteniendo `toBeDisabled()`. (b) «Sprint 3» no era selector caducado: `test.setTimeout(180_000)` por costo real (3 logins, 2 contextos, 3 axe, psql), y dos derivas reales: ingresar es de dos pasos (`auth-form.tsx:59,111,196`) y quien solo responde por sí mismo ya va de «Confirmaciones» a «Respuestas» (`confirmaciones/page.tsx:88-97`), con la tarjeta en `request-actions`. Se sumaron dos aserciones (redirección y las dos filas «Estado actual: Confirmado»), ninguna se quitó.
+- **L6 (28/11/2026, `ux-hardening`):** fijaba el 2026-11-20, el día que `flows.spec.ts:803` ocupa con sus reuniones «Confirmaciones …» a las 10:00, así que el formulario rechazaba el horario duplicado antes del error que el caso observa. Ahora usa la convención `freeDate(offset)` con offset 8, sin cambiar ninguna aserción.
+- **L7 (28/11/2026, fuga entre archivos):** `recorrido-roles` fallaba solo en la suite completa, y no por una capacidad pegada al usuario: `hidden-preacher.spec.ts` publicaba una reunión **con fecha de hoy** y nunca la borraba, y `nav-context.ts:104-110` arma el acceso a «En vivo» con cualquier reunión publicada de hoy sin mirar permisos, así que `nav.ts:200` reemplazaba la tercera ranura mobile para todos los roles. Se cerró en el origen: `try/finally` en `hidden-preacher.spec.ts` que borra solo esa reunión por id con el nuevo `meetingCleanupSql` de `cleanup.ts` (barrido por ids, rol replica, nunca por organización, fecha ni título). `recorrido-roles` no se tocó. La causa de app queda anotada en `docs/PENDIENTES.md`.
+- **L8 (28/11/2026, resultado):** suite autenticada completa **175 pasan / 21 omitidas / 0 fallan** (13,8 min), contra 124/53 de la línea base. Las 21 omitidas son deliberadas (13 casos del editor demo por proyecto, más recorridos específicos de mobile o desktop); ninguna es cobertura apagada en silencio. `npm run check` verde con build aislado.

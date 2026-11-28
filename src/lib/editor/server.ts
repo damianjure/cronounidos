@@ -11,7 +11,7 @@ import { z } from "zod";
 import { reviewSchema, type MeetingReview } from "./review";
 export class EditorPermissionDeniedError extends Error {
   readonly reason =
-    "Crear y editar reuniones es para Admin y el equipo de Programa.";
+    "Crear y editar reuniones es para Admin y el equipo de Coordinación.";
 
   constructor() {
     super(
@@ -39,6 +39,40 @@ export const editorContext = cache(async function editorContext() {
   if (!data) throw new EditorPermissionDeniedError();
   return a;
 });
+/**
+ * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
+ * Responsable del equipo dueño de un ensayo lo edita con el mismo editor
+ * (`can_edit_rehearsal`, migración 20261216130000). Se pregunta por la reunión,
+ * nunca por la iglesia: una reunión común o de otro equipo sigue cerrada.
+ */
+export const meetingEditorContext = cache(async function meetingEditorContext(
+  meetingId: string,
+) {
+  const a = await accessContext();
+  if (a.state !== "approved") throw new Error("Acceso no autorizado.");
+  const [editor, rehearsal] = await Promise.all([
+    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+    a.client.rpc("can_edit_rehearsal", { p_meeting: meetingId }),
+  ]);
+  if (editor.error || rehearsal.error)
+    throw new Error("No se pudieron verificar los permisos.");
+  if (editor.data !== true && rehearsal.data !== true)
+    throw new EditorPermissionDeniedError();
+  return a;
+});
+/** fail closed: no permission, no editor. */
+export async function canEditMeetings(): Promise<boolean> {
+  const a = await accessContext();
+  if (a.state !== "approved") return false;
+  const { data, error } = await a.client.rpc("can_edit_meetings", {
+    p_org: a.orgId,
+  });
+  if (error) {
+    console.error("can_edit_meetings failed", error.code ?? "unknown");
+    return false;
+  }
+  return data === true;
+}
 // Publishing needs `publish` on top of the draft permissions; the database
 // enforces it, this only decides whether the editor offers the button. It
 // fails closed (no button, editor still usable) so a missing migration or a
@@ -80,7 +114,7 @@ export async function loadReview(meetingId: string): Promise<MeetingReview> {
   }
 }
 export async function loadSnapshot(meetingId: string) {
-  const a = await editorContext();
+  const a = await meetingEditorContext(meetingId);
   const { data, error } = await a.client.rpc("get_editor_snapshot", {
     p_meeting: meetingId,
   });

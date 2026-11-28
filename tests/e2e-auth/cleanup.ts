@@ -118,6 +118,54 @@ function psql(dbUrl: string, env: NodeJS.ProcessEnv, sql: string) {
   ).trim();
 }
 
+/**
+ * Builds the transaction that removes exactly one meeting and the rows it owns,
+ * by id, so a spec that publishes a meeting leaves the fixture as it found it.
+ * Same two steps as `cleanupSql`: the replica role skips the immutable-history
+ * triggers (freeze_revision/freeze_block) and the foreign keys, so every child
+ * table is deleted explicitly from the ids captured up front. Nothing is
+ * deleted by org, date or title pattern.
+ */
+export function meetingCleanupSql(meetingId: string): string {
+  if (!uuid.test(meetingId))
+    throw new Error("Identificador de reunión inválido.");
+  // Every meeting-scoped child table reaches the meeting through one of these
+  // columns; the sweep is the same shape as the org sweep above.
+  const sweep = (column: string, ids: string) => `
+  for t in select c.table_schema, c.table_name from information_schema.columns c
+      join information_schema.tables b using(table_schema, table_name)
+     where c.column_name='${column}' and b.table_type='BASE TABLE'
+       and c.table_schema in('public','private')
+  loop
+    execute format('delete from %I.%I where ${column}=any($1)', t.table_schema, t.table_name) using ${ids};
+  end loop;`;
+  return `begin;
+set local session_replication_role=replica;
+do $meeting$ declare
+  t record;
+  mid uuid := '${meetingId}';
+  revisions uuid[];
+  blocks uuid[];
+  assignments uuid[];
+begin
+  select coalesce(array_agg(id),'{}') into revisions
+    from public.meeting_revisions where meeting_id=mid;
+  select coalesce(array_agg(id),'{}') into blocks
+    from public.meeting_blocks where revision_id=any(revisions);
+  select coalesce(array_agg(id),'{}') into assignments
+    from public.assignments where meeting_id=mid;
+${sweep("meeting_id", "array[mid]")}${sweep("revision_id", "revisions")}
+  delete from private.block_replacements
+    where old_assignment=any(assignments) or new_assignment=any(assignments);
+${sweep("block_id", "blocks")}${sweep("assignment_id", "assignments")}
+  delete from public.meetings where id=mid;
+  if exists(select 1 from public.meetings where id=mid) then
+    raise exception 'La reunión % sigue publicada', mid;
+  end if;
+end $meeting$;
+commit;`;
+}
+
 export default async function cleanup() {
   const dbUrl = process.env.E2E_DB_URL!;
   const localEnv = localPostgresEnvironment(dbUrl);

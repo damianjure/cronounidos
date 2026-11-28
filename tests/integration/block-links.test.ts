@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import {
   Db,
@@ -34,7 +35,7 @@ const list = async (u: number | null) =>
 const CANVA = "https://www.canva.com/design/abc/view";
 
 beforeAll(async () => {
-  db = await createWorld();
+  db = await createWorld(PRODUCTION_CLEANUP);
 });
 afterAll(async () => await db.close());
 

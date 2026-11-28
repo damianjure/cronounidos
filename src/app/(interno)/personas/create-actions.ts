@@ -144,7 +144,6 @@ export async function createPerson(
         "Persona guardada. No pudimos confirmar la solicitud de acceso; no vuelvas a crear la persona. Consultá Accesos.";
   }
   revalidatePath("/personas");
-  revalidatePath("/administracion");
   return { ok: true, personId, requestId: invitationId, message };
 }
 

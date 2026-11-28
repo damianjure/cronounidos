@@ -74,7 +74,7 @@ export function LiveActionsMenu({
         {leaders.length > 0 && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Solo Programa y Admin</DropdownMenuLabel>
+            <DropdownMenuLabel>Solo Coordinación y Admin</DropdownMenuLabel>
             {leaders.map(item)}
           </>
         )}

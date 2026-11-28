@@ -180,16 +180,20 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     await login(own, memberEmail);
     // The notice depends on a dispatch the worker has already run, but the
     // first render can race it: reload until it shows instead of asserting once.
+    // Inicio lo ofrece como fila «N feedback sin responder», no como enlace
+    // «Responder feedback».
     await expect
       .poll(
         async () => {
           await own.goto("/inicio");
-          return own.getByRole("link", { name: /Responder feedback/ }).count();
+          return own
+            .getByRole("link", { name: /feedback sin responder/ })
+            .count();
         },
         { timeout: 30000, intervals: [500, 1000, 2000] },
       )
       .toBeGreaterThan(0);
-    await own.goto("/feedback");
+    await own.goto("/respuestas?tab=feedback");
     const card = own.getByRole("region", {
       name: `Feedback de ${metadata.title}`,
       exact: true,
@@ -281,8 +285,9 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     expect(notices.data).toHaveLength(1);
     expect(notices.data![0].user_id).toBe(userId);
     expect(JSON.stringify(notices.data)).not.toContain(comment);
-    const ownResponse = await context.request.get("/feedback");
-    expect(await ownResponse.text()).not.toContain(comment);
+    // The author can read her own answer through the canonical Feedback tab.
+    const ownResponse = await context.request.get("/respuestas?tab=feedback");
+    expect(await ownResponse.text()).toContain(comment);
     const denied = await context.request.get(
       `/feedback/admin?meeting=${m.meetingId}`,
     );
@@ -296,7 +301,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     await expect(own.getByText(comment, { exact: true })).toHaveCount(0);
     await own.goto("/inicio");
     await expect(
-      own.getByRole("link", { name: /Responder feedback/ }),
+      own.getByRole("link", { name: /feedback sin responder/ }),
     ).toHaveCount(0);
     await page.goto(`/feedback/admin?meeting=${m.meetingId}`);
     await expect(page.getByText(comment, { exact: true })).toBeVisible();

@@ -66,6 +66,7 @@ import { LiveMessageComposer } from "./live-message-composer";
 import { LiveActionsMenu } from "./live-actions-menu";
 import { LiveDialog } from "./live-dialog";
 import { useBlockSongs } from "./use-block-songs";
+import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
 import { responsibleNames } from "@/lib/live/songs";
 import { useWakeLock } from "./use-wake-lock";
@@ -745,6 +746,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       ? (snapshot.blocks.find((b) => b.status === "pending")?.id ?? null)
       : null;
   const blockSongs = useBlockSongs(nextBlockId ? [nextBlockId] : []);
+  // Alabanza (S9, S11): cuando las canciones del día están en el repertorio
+  // compartido de Música, la lectura acotada manda; si no, block_songs como hoy.
+  const worshipSongs = useWorshipSongs(
+    nextBlockId,
+    snapshot?.meetingId ?? null,
+  );
   if (!snapshot) {
     if (accessDenied)
       return (
@@ -785,7 +792,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         : allDone
           ? canStartClose
             ? "Actividades finalizadas. Falta cerrar la reunión"
-            : "Actividades finalizadas. Falta que Programa o Admin cierre la reunión"
+            : "Actividades finalizadas. Falta que el Coordinador de reunión o Admin cierre la reunión"
           : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
   const status = timerStatus(focus);
@@ -852,7 +859,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     running: snapshot.status === "running",
     allDone,
   });
-  const nextSongs = next ? (blockSongs[next.id] ?? []) : [];
+  const nextSongs = next ? (worshipSongs ?? blockSongs[next.id] ?? []) : [];
   const nextResponsible = next ? responsibleNames(next.people) : [];
   // After «Sigue»: what is still to come, apart and lighter.
   const after = next
@@ -1097,7 +1104,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 <h2>{heading}</h2>
                 {allDone && !canStartClose && (
                   <p className="muted" data-testid="live-all-done-note">
-                    Lo cierra el Responsable de Programa o Admin. Pedile a un
+                    Lo cierra el Coordinador de reunión o Admin. Pedile a un
                     líder que cierre la reunión.
                   </p>
                 )}
@@ -1265,7 +1272,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 {nextSongs.length > 0 && (
                   <ol className="live-songs" aria-label="Canciones">
                     {nextSongs.map((song) => (
-                      <li key={song.songId}>
+                      <li key={song.key}>
                         <span className="live-song-title">{song.title}</span>
                         {song.hasLead !== null && (
                           <span
@@ -1783,7 +1790,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         !canStartClose &&
         !allDone && (
           <p className="muted" data-testid="live-lead-note">
-            Solo el Responsable de Programa o Admin puede cerrar la reunión.
+            Solo el Coordinador de reunión o Admin puede cerrar la reunión.
           </p>
         )}
       {operating && (
@@ -1827,7 +1834,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
           {snapshot.status === "ready" && !canStartClose ? (
             <p className="muted" data-testid="live-lead-note">
-              Solo el Responsable de Programa o Admin puede iniciar la reunión.
+              Solo el Coordinador de reunión o Admin puede iniciar la reunión.
             </p>
           ) : snapshot.status === "ready" ? (
             confirmStart ? (

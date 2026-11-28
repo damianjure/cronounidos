@@ -1,0 +1,498 @@
+import { isValidElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  nav: vi.fn(),
+  scope: vi.fn(),
+  rpc: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/meeting-nav", async (original) => ({
+  ...(await original<typeof import("@/lib/meeting-nav")>()),
+  loadPersonasNav: m.nav,
+  loadConfirmationScope: m.scope,
+}));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+import { PositionActions } from "../src/components/editor/position-actions";
+import Personas from "../src/app/(interno)/cronograma/[id]/personas/page";
+
+const id = "10000000-0000-4000-8000-000000000001";
+const uid = (n: number) =>
+  `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const musica = uid(900);
+const camara = uid(901);
+const pos = (
+  n: number,
+  role: string,
+  priority: "critical" | "required" | "optional",
+  status: "pending" | "confirmed" | "unavailable" | "unsure" | null,
+) => ({
+  id: uid(n),
+  role,
+  priority,
+  index: 1,
+  assignment: status
+    ? {
+        id: uid(200 + n),
+        personId: uid(100 + n),
+        personName: `Persona ${n}`,
+        status,
+        respondedAt: null,
+        note: null,
+      }
+    : null,
+  history: [],
+});
+const team = (
+  teamId: string,
+  name: string,
+  positions: ReturnType<typeof pos>[],
+) => ({
+  id: teamId,
+  name,
+  configure: true,
+  roles: [{ id: uid(950), name: "Guitarra" }],
+  people: [{ id: uid(150), name: "Persona libre" }],
+  positions,
+});
+// Música: 2 confirman, 1 pendiente + 1 «aún no lo sé» (también pendiente),
+// 1 no puede, 2 sin asignar (uno opcional). Cámara: 1 confirma.
+const staffingView = (closed = false) => ({
+  meetingId: id,
+  title: "Culto ficticio",
+  version: 4,
+  closed,
+  teams: [
+    team(musica, "Música", [
+      pos(1, "Guitarra", "critical", "confirmed"),
+      pos(2, "Bajo", "required", "confirmed"),
+      pos(3, "Batería", "required", "pending"),
+      pos(4, "Teclado", "required", "unsure"),
+      pos(5, "Coro", "required", "unavailable"),
+      pos(6, "Voz", "critical", null),
+      pos(7, "Percusión", "optional", null),
+    ]),
+    team(camara, "Cámara", [pos(8, "Cámara 1", "required", "confirmed")]),
+  ],
+});
+
+const base = {
+  title: "Culto ficticio",
+  date: "2099-11-22",
+  status: "draft",
+  published: false,
+  canPlan: true,
+  canEdit: true,
+  canShare: false,
+  canStaff: true,
+  teams: [] as { id: string; name: string }[],
+  canConfirm: false,
+  revisionId: uid(700),
+  day: "2099-11-22",
+};
+const loaded = (data: Partial<typeof base>) => ({
+  kind: "loaded",
+  data: { ...base, ...data },
+});
+
+const confirmation = (n: number, personId: string, status: string) => ({
+  id: uid(300 + n),
+  status,
+  respondedAt: null,
+  personId,
+  personName: `Persona ${n}`,
+  teamName: "Música",
+  roleName: "Voz",
+  activity: "Alabanza",
+  history: [],
+  canEditNote: true,
+  note: null,
+});
+const snapshot = {
+  meetingId: id,
+  title: "Culto ficticio",
+  date: "2099-11-22",
+  assignments: [
+    confirmation(1, uid(101), "pending"),
+    confirmation(2, uid(102), "confirmed"),
+  ],
+};
+
+const ok = (data: unknown) => ({ data, error: null });
+const notesSnapshot = {
+  meetingId: id,
+  version: 4,
+  title: "Culto ficticio",
+  // Este fixture representa a quien edita el contenido de su equipo (H47).
+  canEdit: true,
+  blocks: [
+    {
+      id: uid(400),
+      name: "Alabanza",
+      notes: "Nota interna ficticia",
+      fieldSchema: [],
+      customFields: {},
+      resources: [],
+    },
+  ],
+};
+const answers = (over: Record<string, unknown> = {}) =>
+  vi.fn(async (name: string) => {
+    if (name in over) return over[name];
+    switch (name) {
+      case "get_meeting_staffing":
+        return ok(staffingView());
+      case "get_team_block_notes":
+        return ok(notesSnapshot);
+      case "list_meeting_groups":
+      case "list_meeting_participants":
+      case "get_staffing_conflicts":
+      case "get_block_staffing":
+      case "participation_leads":
+      case "availability_link_status":
+      case "team_availability":
+      case "my_live_replacement_proposals":
+        return ok([]);
+      case "has_permission":
+        return ok(false);
+      default:
+        return ok(null);
+    }
+  });
+const table = (name: string) => {
+  const chain: Record<string, unknown> = new Proxy(
+    {},
+    {
+      get: (_t, key: string) => {
+        if (key === "maybeSingle")
+          return () =>
+            Promise.resolve(ok(name === "teams" ? { name: "Sonido" } : null));
+        if (key === "then")
+          return (done: (v: unknown) => unknown) =>
+            Promise.resolve(
+              ok(
+                name === "meeting_blocks"
+                  ? [{ client_key: uid(500), name: "Alabanza", sort_order: 1 }]
+                  : [],
+              ),
+            ).then(done);
+        return () => chain;
+      },
+    },
+  );
+  return chain;
+};
+const draw = async (query: Record<string, string> = {}) =>
+  renderToStaticMarkup(
+    await Personas({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve(query),
+    }),
+  );
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.rpc = answers();
+  m.access.mockImplementation(async () => ({
+    state: "approved",
+    orgId: "org",
+    user: { id: "user" },
+    client: { rpc: m.rpc, from: table },
+  }));
+  m.nav.mockResolvedValue(loaded({}));
+  m.scope.mockResolvedValue({
+    snapshot: null,
+    manages: false,
+    ownPersonId: null,
+  });
+});
+
+const oldRoutes = [
+  /\/puestos/,
+  /\/participantes/,
+  /\/equipos\//,
+  /\/confirmaciones/,
+];
+
+describe("resumen y estado por equipo", () => {
+  it("cada número sale de los datos: confirman, pendientes (con «aún no lo sé»), no pueden y sin asignar", async () => {
+    const html = await draw();
+    const number = (label: string) =>
+      Number(
+        html.match(new RegExp(`${label} <strong>(\\d+)</strong>`))?.[1] ?? NaN,
+      );
+    expect(number("Confirman")).toBe(3);
+    expect(number("Pendientes")).toBe(2);
+    expect(number("No pueden")).toBe(1);
+    expect(html).toContain("2 puestos sin asignar");
+    // La suma de lo contado es la cantidad de puestos que dibuja la lista.
+    expect(html.match(/class="position-card"/g)).toHaveLength(8);
+  });
+
+  it("tocar un número filtra la lista; volver a tocarlo la deja completa", async () => {
+    let html = await draw({ estado: "pending" });
+    expect(html.match(/class="position-card"/g)).toHaveLength(2);
+    expect(html).toContain("Batería");
+    expect(html).toContain("Teclado");
+    expect(html).not.toContain("Guitarra #1");
+    expect(html).toContain('aria-current="page"');
+    // El número ya elegido vuelve a la lista completa.
+    expect(html).toMatch(
+      /aria-current="page" href="\/cronograma\/[^"]+\/personas"/,
+    );
+    html = await draw({ estado: "vacant" });
+    expect(html.match(/class="position-card"/g)).toHaveLength(2);
+    html = await draw({ estado: "unavailable" });
+    expect(html.match(/class="position-card"/g)).toHaveLength(1);
+    expect(html).toContain("Ningún puesto de este equipo en ese estado.");
+    // Un filtro desconocido no esconde nada.
+    html = await draw({ estado: "cualquiera" });
+    expect(html.match(/class="position-card"/g)).toHaveLength(8);
+  });
+
+  it("estado por equipo muestra la cobertura existente, sin llamarla «Equipo listo»", async () => {
+    const html = await draw();
+    expect(html).toContain("Estado por equipo");
+    expect(html).toContain("2 de 6 puestos requeridos confirmados");
+    expect(html).toContain("Cobertura baja");
+    expect(html).toContain("1 de 1 puestos requeridos confirmados");
+    expect(html).toContain("Cobertura completa");
+    expect(html).toContain('href="#equipo-' + musica + '"');
+    expect(html).not.toContain("Equipo listo");
+    expect(html).not.toContain("Todo cargado");
+    expect(html).toContain("3 de 7 confirmados");
+  });
+});
+
+describe("puestos: asignar y reemplazar en la misma fila", () => {
+  it("cada fila ofrece Asignar o Reemplazar y el formulario vuelve a Personas", async () => {
+    const html = await draw();
+    expect(html).toContain(">Reemplazar</button>");
+    expect(html).toContain(">Asignar</button>");
+    const tree = await Personas({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve({}),
+    });
+    const slots: ReactNode[] = [];
+    const visit = (node: ReactNode): void => {
+      if (Array.isArray(node)) return node.forEach(visit);
+      if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
+        return;
+      if (node.type === PositionActions) {
+        slots.push(node.props.assign);
+        return;
+      }
+      if (typeof node.type === "function") {
+        // Client components with state are not expanded: their children are
+        // not what this walk is looking for.
+        try {
+          visit((node.type as (p: unknown) => ReactNode)(node.props));
+        } catch {
+          /* hooks outside a renderer */
+        }
+      }
+      visit(node.props.children);
+    };
+    visit(tree);
+    expect(slots).toHaveLength(8);
+    const assign = renderToStaticMarkup(slots[0] as ReactNode);
+    expect(assign).toContain('name="back" value="personas"');
+    expect(assign).toContain(`name="meetingId" value="${id}"`);
+    expect(assign).toContain('name="version" value="4"');
+    expect(assign).toContain(`name="expected" value="${uid(201)}"`);
+    expect(assign).toContain('name="ack"');
+  });
+
+  it("agregar y ajustar puestos, responsables y reemplazos también vuelven a Personas", async () => {
+    const html = await draw();
+    expect(html).toContain("<summary>Agregar puestos</summary>");
+    expect(html).toContain("Reemplazos durante la reunión");
+    expect(html).toContain("Solapamientos");
+    expect(html).toContain("Responsables de actividades");
+    const backs = html.match(/name="back" value="personas"/g) ?? [];
+    expect(backs.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("una reunión cerrada es de solo lectura", async () => {
+    m.rpc = answers({ get_meeting_staffing: ok(staffingView(true)) });
+    const html = await draw();
+    expect(html).toContain("Reunión cerrada · solo lectura.");
+    expect(html).not.toContain(">Reemplazar</button>");
+    expect(html).not.toContain("<summary>Agregar puestos</summary>");
+  });
+});
+
+describe("accesos que ya existían", () => {
+  it("responder por terceros no pide permiso de asignar: solo Respuestas, sin leer puestos", async () => {
+    m.nav.mockResolvedValue(
+      loaded({ canStaff: false, canPlan: false, canConfirm: true }),
+    );
+    m.scope.mockResolvedValue({
+      snapshot,
+      manages: true,
+      ownPersonId: uid(999),
+    });
+    const html = await draw();
+    expect(html).toContain("Respuestas");
+    expect(html).toContain("Asignaciones de Persona 1");
+    expect(html).toContain("1 de 2 confirmados");
+    expect(html).toContain('name="volver" value="personas"');
+    expect(html).not.toContain("Puestos por equipo");
+    expect(html).not.toContain("Estado por equipo");
+    expect(m.rpc).not.toHaveBeenCalledWith(
+      "get_meeting_staffing",
+      expect.anything(),
+    );
+  });
+
+  it("«Pendientes» muestra solo a quien falta; «Todos», a todos; las notas y los enlaces vuelven a Personas", async () => {
+    m.nav.mockResolvedValue(loaded({ canStaff: false, canConfirm: true }));
+    m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
+    let html = await draw();
+    expect(html).toContain("Asignaciones de Persona 1");
+    expect(html).not.toContain("Asignaciones de Persona 2");
+    expect(html).toContain(`href="/cronograma/${id}/personas#respuestas"`);
+    expect(html).toContain(
+      `href="/cronograma/${id}/personas?ver=todos#respuestas"`,
+    );
+    expect(html).toContain('name="back" value="personas"');
+    html = await draw({ ver: "todos" });
+    expect(html).toContain("Asignaciones de Persona 2");
+    expect(html).toContain('name="ver" value="todos"');
+  });
+
+  it("los reemplazos que te proponen se responden desde Personas", async () => {
+    m.nav.mockResolvedValue(loaded({ canStaff: false, canConfirm: true }));
+    m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
+    m.rpc = answers({
+      my_live_replacement_proposals: ok([
+        {
+          id: uid(600),
+          meeting_title: "Culto ficticio",
+          team_name: "Música",
+          role_name: "Voz",
+          original_name: "Persona 9",
+        },
+      ]),
+    });
+    const html = await draw();
+    expect(html).toContain("Te proponen un reemplazo ahora");
+    expect(html).toContain("Reemplazar a Persona 9 en Voz (Música)");
+    expect(html).toContain(`name="meetingId" value="${id}"`);
+    expect(html).toContain('name="volver" value="personas"');
+  });
+
+  it("solo con respuestas propias o sin permiso no hay acceso", async () => {
+    m.nav.mockResolvedValue({ kind: "forbidden" });
+    const html = await draw();
+    expect(html).toContain("No tenés acceso a esto");
+    expect(html).not.toContain("Culto ficticio");
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
+
+  it("una reunión ausente o de otra iglesia es «no encontrada» y no lee nada", async () => {
+    m.nav.mockResolvedValue({ kind: "not-found" });
+    await expect(draw()).rejects.toThrow();
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
+
+  it("una falla de carga de la reunión no se confunde con falta de acceso", async () => {
+    m.nav.mockResolvedValue({ kind: "failure" });
+    const html = await draw();
+    expect(html).toContain("No se pudo cargar");
+    expect(html).not.toContain("No tenés acceso");
+  });
+});
+
+describe("contenido de equipo y participantes dentro de la pantalla", () => {
+  it("el editor de notas de un equipo ve su contenido sin enlaces a otras pantallas", async () => {
+    m.nav.mockResolvedValue(
+      loaded({
+        canStaff: false,
+        canPlan: false,
+        teams: [{ id: musica, name: "Música" }],
+      }),
+    );
+    m.rpc = answers({
+      list_meeting_groups: { data: null, error: { message: "Forbidden" } },
+    });
+    const html = await draw();
+    expect(html).toContain("Contenido por equipo");
+    expect(html).toContain("Alabanza");
+    expect(html).toContain("Nota interna ficticia");
+    expect(html).toContain('name="back" value="personas"');
+    expect(html).not.toContain("Participantes");
+    for (const old of oldRoutes) expect(html).not.toMatch(old);
+  });
+
+  it("los participantes se agregan y responden desde la misma pantalla", async () => {
+    const html = await draw();
+    expect(html).toContain("Participantes");
+    expect(html).toContain("Agregar participante o grupo");
+    expect(html).toContain("Todavía no hay participantes.");
+    expect(html).toContain('name="back" value="personas"');
+  });
+});
+
+describe("la pantalla ya no manda a las cuatro rutas viejas", () => {
+  it("ningún enlace ni formulario nombra Puestos, Participantes, equipos/[teamId] ni Confirmaciones", async () => {
+    m.nav.mockResolvedValue(
+      loaded({ canConfirm: true, teams: [{ id: musica, name: "Música" }] }),
+    );
+    m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
+    const html = await draw({ estado: "pending", ver: "todos" });
+    for (const old of oldRoutes) expect(html).not.toMatch(old);
+    expect(html).not.toContain("Ver respuestas");
+    expect(html).not.toContain("Cobertura de puestos");
+  });
+});
+
+describe("una sección que falla lo dice y no tira las demás", () => {
+  it("la lectura de puestos fallida no se muestra como falta de acceso", async () => {
+    m.rpc = answers({
+      get_meeting_staffing: { data: null, error: { message: "timeout" } },
+    });
+    const html = await draw();
+    expect(html).toContain("No se pudo cargar los puestos");
+    expect(html).not.toContain("No tenés acceso");
+    expect(html).not.toContain("Estado por equipo");
+    expect(html).toContain("Participantes");
+  });
+  it("los participantes fallidos tampoco se confunden con «sin permiso»", async () => {
+    m.rpc = answers({
+      list_meeting_groups: { data: null, error: { message: "timeout" } },
+    });
+    const html = await draw();
+    expect(html).toContain("No se pudo cargar los participantes");
+    expect(html).toContain("Estado por equipo");
+  });
+});
+
+describe("mensajes", () => {
+  it("un código de error o de éxito de cualquiera de las cuatro pantallas se explica", async () => {
+    expect(await draw({ error: "repetido" })).toContain(
+      "Esa persona o grupo ya está en el bloque.",
+    );
+    expect(await draw({ error: "conflicto" })).toContain("La reunión cambió.");
+    expect(await draw({ error: "inventado" })).toContain("No se pudo guardar.");
+    expect(await draw({ ok: "enlace" })).toContain(
+      "Enlace agregado al borrador.",
+    );
+    expect(await draw({ ok: "1" })).toContain("Cambios guardados.");
+    expect(await draw({ disp: "ok" })).toContain("Disponibilidad actualizada.");
+  });
+});

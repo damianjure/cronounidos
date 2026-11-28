@@ -84,7 +84,7 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
     return {
       ok: false,
       message: leadOnly
-        ? "Solo el Responsable de Programa o Admin puede iniciar o cerrar la reunión."
+        ? "Solo el Coordinador de reunión o Admin puede iniciar o cerrar la reunión."
         : error.message.includes("Confirmation required")
           ? "Para iniciar o cerrar tenés que estar confirmado en esta reunión."
           : error.message.includes("Another operator has control")
@@ -238,7 +238,7 @@ export async function handOverLive(
         : error.message.includes("Not the controller")
           ? "Ya no tenés el control del vivo."
           : error.message.includes("Forbidden")
-            ? "Tu acceso no permite ceder el control: lo cede Admin o el Responsable de Programa."
+            ? "Tu acceso no permite ceder el control: lo cede Admin o el Coordinador de reunión."
             : "No se pudo ceder el control. Revisá tu conexión y permisos.",
     };
   }

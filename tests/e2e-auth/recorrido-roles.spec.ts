@@ -5,8 +5,8 @@ import { randomUUID } from "node:crypto";
 import { localPostgresEnvironment } from "../../scripts/lib/local-postgres.mjs";
 
 // Smoke tour per role (recorrido del 18/11/2026): the person signs in, the menu
-// shows exactly what their role should (docs/informes/wireframe-menu.html and
-// src/lib/nav.ts), and every entry opens a real screen: no 404, no empty page,
+// shows exactly what their role should (docs/flujos/app-reordenada-2026-11-25.md
+// and src/lib/nav.ts), and every entry opens a real screen: no 404, no empty page,
 // no technical wording and, on the phone, no sideways scroll.
 
 const adminEmail = "e2e-admin@cronounidos.invalid";
@@ -17,6 +17,7 @@ type RoleCase = {
   key: string;
   team: "music" | "program" | null;
   level: Level | null;
+  workHref: string;
   /** Menu entries (by destination) the role must see, bottom bar plus «Más». */
   menu: string[];
 };
@@ -26,14 +27,14 @@ const roles: RoleCase[] = [
     key: "integrante",
     team: "music",
     level: "collaborator",
+    workHref: "/mi-servicio",
     menu: [
       "/inicio",
       "/respuestas",
-      "/mi-area",
+      "/mi-servicio",
       "/calendario",
-      "/repertorio",
+      "/recursos",
       "/notas",
-      "/canciones",
       "/personas",
       "/cuenta",
     ],
@@ -42,15 +43,16 @@ const roles: RoleCase[] = [
     key: "responsable",
     team: "music",
     level: "responsible",
+    workHref: "/mi-area/equipo",
     menu: [
       "/inicio",
       "/respuestas",
       "/cronograma",
-      "/mi-area",
-      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
-      "/repertorio",
+      "/mi-servicio",
+      "/mi-area/equipo",
+      "/calendario",
+      "/recursos",
       "/notas",
-      "/canciones",
       "/personas",
       "/administracion/historial",
       "/cuenta",
@@ -60,16 +62,15 @@ const roles: RoleCase[] = [
     key: "programa",
     team: "program",
     level: "responsible",
+    workHref: "/cronograma",
     menu: [
       "/inicio",
       "/respuestas",
       "/cronograma",
-      "/mi-area",
-      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
-      "/repertorio",
+      "/mi-servicio",
+      "/calendario",
+      "/recursos",
       "/notas",
-      "/canciones",
-      "/cronograma/contenidos",
       "/personas",
       "/administracion/historial",
       "/cuenta",
@@ -79,15 +80,14 @@ const roles: RoleCase[] = [
     key: "admin",
     team: null,
     level: null,
+    workHref: "/cronograma",
     menu: [
       "/inicio",
       "/respuestas",
       "/cronograma",
-      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
-      "/repertorio",
+      "/calendario",
+      "/recursos",
       "/notas",
-      "/canciones",
-      "/cronograma/contenidos",
       "/personas",
       "/administracion/reportes",
       "/cuenta",
@@ -196,6 +196,11 @@ async function visibleMenu(page: Page) {
         links.map((a) => (a as HTMLAnchorElement).getAttribute("href") ?? ""),
       );
   await page.goto("/inicio");
+  // El menú del sidebar se arma en el cliente: useNavContext arranca en
+  // «loading» y navigationFor devuelve la navegación vacía hasta que resuelve
+  // sesión y permisos. Leerlo en el primer render ve un menú a medias (sin
+  // Inicio, Avisos ni Cronograma) y el recorrido compara contra un menú falso.
+  await expect(page.locator("nav a[href]:visible").first()).toBeVisible();
   const bar = await fromNav();
   await page.goto("/mas");
   const more = await page
@@ -219,6 +224,16 @@ for (const role of roles) {
     const { email } = await createAccount(role);
     await login(page, email, process.env.E2E_TEST_PASSWORD!);
 
+    if (testInfo.project.name.startsWith("mobile")) {
+      const links = page
+        .getByRole("navigation", { name: "Navegación móvil" })
+        .getByRole("link");
+      const expected = ["/inicio", "/respuestas", role.workHref, "/mas"];
+      await expect(links).toHaveCount(expected.length);
+      for (const [index, href] of expected.entries()) {
+        await expect(links.nth(index)).toHaveAttribute("href", href);
+      }
+    }
     const menu = await visibleMenu(page);
     expect(menu).toEqual([...role.menu].sort());
 

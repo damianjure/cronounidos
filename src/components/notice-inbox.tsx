@@ -280,7 +280,7 @@ export function NoticeInbox({
       <NoticeCountSync count={unread} />
       <div className="page-heading page-heading-row">
         <div>
-          <h1>Avisos</h1>
+          <h1>Notificaciones</h1>
         </div>
         {unread > 0 && (
           <form action={markAllNoticesRead}>

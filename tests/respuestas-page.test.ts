@@ -219,7 +219,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
   expect(
     html.match(
-      /Si no podés, tu puesto queda libre y Programa busca a otra persona\./g,
+      /Si no podés, tu puesto queda libre y Coordinación busca a otra persona\./g,
     ),
   ).toHaveLength(1);
   expect(html).not.toContain("¿Qué pasa si digo que no puedo?");
@@ -287,6 +287,18 @@ it("opens on Disponibilidad when only that has something", async () => {
   expect(html).toContain(">Disponible<");
   expect(html).toContain(">No disponible<");
   expect(html).not.toContain("<h1>Disponibilidad</h1>");
+  expect(html).toContain('href="/mi-servicio?tab=disponibilidad"');
+  expect(html).not.toContain("Días que puedo servir");
+  expect(html).not.toContain("Bloquear un rango de fechas");
+  expect(html).not.toContain("Días marcados");
+  expect(m.rpc).not.toHaveBeenCalledWith(
+    "list_unavailability",
+    expect.anything(),
+  );
+  expect(m.rpc).not.toHaveBeenCalledWith(
+    "list_offered_days",
+    expect.anything(),
+  );
 });
 it("Disponibilidad: pending dates carry the buttons, what was sent is read-only below", async () => {
   setup({

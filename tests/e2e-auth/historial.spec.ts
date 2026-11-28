@@ -32,8 +32,11 @@ test("historial: se lee, se filtra y no ofrece borrar", async ({ page }) => {
   ).toHaveCount(0);
 
   // un período sin acciones lo dice con todas las letras
-  await page.getByLabel("Desde").fill("2099-01-01");
-  await page.getByRole("button", { name: "Filtrar" }).click();
+  // Las fechas viven en la hoja «Fechas» del filtro, no en la página.
+  await page.getByRole("button", { name: "Fechas", exact: true }).click();
+  const dates = page.getByRole("dialog", { name: "Fechas", exact: true });
+  await dates.getByLabel("Desde").fill("2099-01-01");
+  await dates.getByRole("button", { name: "Filtrar" }).click();
   await expect(page).toHaveURL(/desde=2099-01-01/);
   // Scoped to main: during the filter navigation a hidden copy of the page can
   // linger outside it for a moment.

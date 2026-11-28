@@ -43,13 +43,6 @@ export function resolvePersonasView(
   return (asked ?? tabs[0])?.key ?? null;
 }
 
-/** Old «/administracion?vista=» values, mapped to the tab that now holds them. */
-export function legacyAdminView(vista: string | undefined): PersonasView {
-  if (vista === "invitar") return "invitaciones";
-  if (vista === "cuentas") return "personas";
-  return "por-aprobar";
-}
-
 /** One ficha per person; an account not linked to a person yet opens by its user id. */
 export function fichaPath(personId: string | null, userId: string): string {
   return personId ? `/personas/${personId}` : `/personas/${userId}?cuenta=1`;

@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "lucide-react";
+import { Plus, Settings, SlidersHorizontal } from "lucide-react";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { appPath } from "@/lib/app-path";
@@ -17,6 +17,21 @@ import {
 } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 import { OverflowMenu } from "@/components/overflow-menu";
+import {
+  CronogramaFaces,
+  CronogramaFacesKey,
+} from "@/components/meeting/cronograma-faces";
+import {
+  SCOPES,
+  countUpcoming,
+  loadEnsayoIds,
+  loadFaces,
+  loadMineIds,
+  proximasLabel,
+  scopeFrom,
+  tocanLabel,
+  withScope,
+} from "@/lib/cronograma-header";
 export const metadata = { title: "Cronograma" };
 
 export default async function Schedule({
@@ -29,6 +44,19 @@ export default async function Schedule({
   const params = await searchParams;
   const filters = listFilters(params);
   const pageSize = 25;
+  // Stage 4.2: the pill «Mis reuniones · Todas · Ensayos». The ids come from
+  // reads the person already has (their own assignments, the team meetings
+  // their rules let them see); a failed read is never taken as «none».
+  const scope = scopeFrom(params, filters.view);
+  const [mineIds, ensayoIds] = await Promise.all([
+    filters.view === "upcoming" ? loadMineIds(a.client) : Promise.resolve(null),
+    scope === "ensayos"
+      ? loadEnsayoIds(a.client, a.orgId, filters.view, filters.today)
+      : Promise.resolve(null),
+  ]);
+  const scopeIds =
+    scope === "mine" ? mineIds : scope === "ensayos" ? ensayoIds : undefined;
+  if (scopeIds === null) throw new Error("No se pudo consultar el cronograma.");
   let query = a.client
     .from("meeting_list")
     .select(
@@ -41,21 +69,48 @@ export default async function Schedule({
       : query.gte("date", filters.today).in("status", ["draft", "published"]);
   if (filters.status !== "all") query = query.eq("status", filters.status);
   if (filters.q) query = query.ilike("title", `%${escapeSearch(filters.q)}%`);
+  if (scopeIds?.length) query = query.in("id", scopeIds);
   const start = (filters.page - 1) * pageSize;
-  const [rows, permission, noteTeams] = await Promise.all([
-    query
-      .order("date", { ascending: filters.view === "upcoming" })
-      .order("id")
-      .range(start, start + pageSize),
-    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-    a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
-  ]);
+  const [rows, permission, noteTeams, upcomingCount, mineCount] =
+    await Promise.all([
+      // A pill with no meetings of its own needs no list to know it is empty.
+      scopeIds && scopeIds.length === 0
+        ? Promise.resolve({ data: [] as never[], error: null })
+        : query
+            .order("date", { ascending: filters.view === "upcoming" })
+            .order("id")
+            .range(start, start + pageSize),
+      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+      a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
+      countUpcoming(a.client, a.orgId, filters.today),
+      mineIds
+        ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
+        : Promise.resolve(null),
+    ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
   const editableTeams = z
     .array(z.object({ id: z.uuid(), name: z.string() }))
     .parse(noteTeams.data ?? []);
   const hasRows = Boolean(rows.data?.length);
+  const listed = rows.data?.slice(0, pageSize) ?? [];
+  // The faces of who serves are read for whoever plans (they see every team);
+  // for everyone else the detail of other people is not theirs to read.
+  const faces =
+    permission.data && filters.view === "upcoming"
+      ? await loadFaces(
+          a.client,
+          listed
+            .filter((m) => m.status === "draft" || m.status === "published")
+            .map((m) => m.id),
+        )
+      : (new Map() as Awaited<ReturnType<typeof loadFaces>>);
+  // The same pill travels through period, search and pages.
+  const href = (over: Partial<typeof filters> = {}, page = 1) =>
+    withScope(
+      listHref({ ...filters, ...over }, page),
+      over.view === "history" && scope === "mine" ? "all" : scope,
+    );
   // A meeting that already started live is frozen: the database refuses to
   // cancel it, so the list must not offer it. A failed read keeps the button;
   // the action then explains the refusal.
@@ -87,12 +142,24 @@ export default async function Schedule({
         </div>
         {permission.data && (
           <div className="editor-toolbar">
-            <Button asChild>
-              <Link href="/cronograma/nueva">+ Nueva reunión</Link>
-            </Button>
+            <Link
+              className="icon-button icon-button-round"
+              href="/cronograma/nueva"
+              aria-label="Nueva reunión"
+              title="Nueva reunión"
+            >
+              <Plus size={22} aria-hidden="true" />
+            </Link>
+            <Link
+              className="icon-button"
+              href="/cronograma/catalogos"
+              aria-label="Ajustes de reuniones"
+              title="Ajustes de reuniones"
+            >
+              <Settings size={20} aria-hidden="true" />
+            </Link>
             <OverflowMenu label="Más opciones del cronograma">
-              <Link href="/cronograma/catalogos">Tipos y plantillas</Link>
-              <Link href="/cronograma/contenidos">Contenidos</Link>
+              <Link href="/recursos?tab=contenidos">Contenidos</Link>
             </OverflowMenu>
           </div>
         )}
@@ -116,25 +183,69 @@ export default async function Schedule({
         </p>
       )}
       <section className="panel" aria-label="Listado de reuniones">
+        {(upcomingCount !== null || mineCount !== null) && (
+          <nav className="crono-counters" aria-label="Resumen de reuniones">
+            {upcomingCount !== null && (
+              <Link
+                aria-current={
+                  filters.view === "upcoming" && scope === "all"
+                    ? "page"
+                    : undefined
+                }
+                href="/cronograma?view=upcoming"
+              >
+                {proximasLabel(upcomingCount)}
+              </Link>
+            )}
+            {mineCount !== null && (
+              <Link
+                aria-current={
+                  filters.view === "upcoming" && scope === "mine"
+                    ? "page"
+                    : undefined
+                }
+                href="/cronograma?view=upcoming&scope=mine"
+              >
+                {tocanLabel(mineCount)}
+              </Link>
+            )}
+          </nav>
+        )}
+        <nav className="folder-pills" aria-label="Qué reuniones ver">
+          {SCOPES.filter(
+            (option) => option.key !== "mine" || filters.view === "upcoming",
+          ).map((option) => (
+            <Link
+              key={option.key}
+              aria-current={scope === option.key ? "page" : undefined}
+              href={withScope(listHref(filters), option.key)}
+            >
+              {option.label}
+            </Link>
+          ))}
+        </nav>
         <div className="schedule-bar">
           <nav className="schedule-periods" aria-label="Período de reuniones">
             <Link
               className="button button-outline"
               aria-current={filters.view === "upcoming" ? "page" : undefined}
-              href={listHref({ ...filters, view: "upcoming" })}
+              href={href({ view: "upcoming" })}
             >
               Próximas
             </Link>
             <Link
               className="button button-outline"
               aria-current={filters.view === "history" ? "page" : undefined}
-              href={listHref({ ...filters, view: "history" })}
+              href={href({ view: "history" })}
             >
               Historial
             </Link>
           </nav>
           <form className="schedule-filters" action={appPath("/cronograma")}>
             <input type="hidden" name="view" value={filters.view} />
+            {scope !== "all" && (
+              <input type="hidden" name="scope" value={scope} />
+            )}
             <label className="field schedule-search">
               <span className="visually-hidden">Buscar reunión</span>
               <input
@@ -166,15 +277,16 @@ export default async function Schedule({
             {(filters.q || filters.status !== "all") && hasRows && (
               <Link
                 className="button button-outline"
-                href={listHref({ ...filters, q: "", status: "all" })}
+                href={href({ q: "", status: "all" })}
               >
                 Limpiar filtros
               </Link>
             )}
           </form>
         </div>
+        {faces.size > 0 && <CronogramaFacesKey />}
         <ul className="member-list">
-          {rows.data?.slice(0, pageSize).map((m) => {
+          {listed.map((m) => {
             const cancelled = m.status === "cancelled";
             const open = !cancelled && m.status !== "finished";
             const cancellable = open && !startedLive.has(m.id);
@@ -212,6 +324,9 @@ export default async function Schedule({
                         : ""}
                     </p>
                     <p className="schedule-state-hint">{stateHint(m.status)}</p>
+                    {faces.get(m.id) && (
+                      <CronogramaFaces summary={faces.get(m.id)!} />
+                    )}
                   </div>
                   <div className="meeting-row-actions">
                     {open && permission.data && (
@@ -273,7 +388,7 @@ export default async function Schedule({
               action={
                 <Link
                   className="button button-outline"
-                  href={listHref({ ...filters, q: "", status: "all", page: 1 })}
+                  href={href({ q: "", status: "all" })}
                 >
                   Limpiar filtros
                 </Link>
@@ -284,11 +399,34 @@ export default async function Schedule({
               title="No hay más reuniones"
               hint="Volvé a la primera página."
               action={
+                <Link className="button button-outline" href={href()}>
+                  Ir a la primera página
+                </Link>
+              }
+            />
+          ) : scope === "mine" ? (
+            <EmptyState
+              title="No tenés reuniones asignadas"
+              hint="Cuando te asignen un puesto en una reunión publicada, la vas a ver acá."
+              action={
                 <Link
                   className="button button-outline"
-                  href={listHref({ ...filters, page: 1 })}
+                  href={withScope(listHref(filters), "all")}
                 >
-                  Ir a la primera página
+                  Ver todas
+                </Link>
+              }
+            />
+          ) : scope === "ensayos" ? (
+            <EmptyState
+              title="No hay ensayos"
+              hint="Acá van a aparecer los ensayos de equipo que puedas ver."
+              action={
+                <Link
+                  className="button button-outline"
+                  href={withScope(listHref(filters), "all")}
+                >
+                  Ver todas
                 </Link>
               }
             />
@@ -311,7 +449,7 @@ export default async function Schedule({
                 ) : (
                   <Link
                     className="button button-outline"
-                    href={listHref({ ...filters, view: "history" })}
+                    href={href({ view: "history" })}
                   >
                     Ver historial
                   </Link>
@@ -331,7 +469,7 @@ export default async function Schedule({
           {filters.page > 1 && (
             <Link
               className="button button-outline"
-              href={listHref(filters, filters.page - 1)}
+              href={href({}, filters.page - 1)}
             >
               Página anterior
             </Link>
@@ -340,7 +478,7 @@ export default async function Schedule({
           {(rows.data?.length ?? 0) > pageSize && (
             <Link
               className="button button-outline"
-              href={listHref(filters, filters.page + 1)}
+              href={href({}, filters.page + 1)}
             >
               Página siguiente
             </Link>

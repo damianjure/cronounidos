@@ -172,7 +172,7 @@ it("«Para vos» lists pending areas and unanswered feedback with an action each
   const section = html.slice(html.indexOf("Para vos"));
   expect(plain(section)).toContain("1 equipo pendiente");
   expect(plain(section)).toContain("1 feedback sin responder");
-  expect(html).toContain('href="/feedback"');
+  expect(html).toContain('href="/respuestas?tab=feedback"');
   // «Áreas» is folded under «Después», so the row goes straight to the work.
   expect(html).toMatch(/href="\/mi-area\?area=[^"]+&amp;meeting=[^"]+"/);
   // Two items fit under the cap: no «Ver los N pendientes» link.

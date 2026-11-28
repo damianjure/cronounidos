@@ -10,7 +10,7 @@ import { parseNoticeList, canRespond } from "@/lib/notifications/model";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",
   unavailable: "Listo, avisamos que no podés.",
-  cambio: "Pedido enviado. Te avisamos cuando Programa lo resuelva.",
+  cambio: "Pedido enviado. Te avisamos cuando Coordinación lo resuelva.",
   aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
   leidos: "Marcaste todas las notificaciones como leídas.",

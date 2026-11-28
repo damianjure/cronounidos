@@ -45,18 +45,22 @@ const statusText = {
   unavailable: "No disponible",
   unsure: "Aún no lo sé",
 };
-export function buildIcs(
-  events: CalendarAssignment[],
-  { now = new Date(), origin }: { now?: Date; origin: string },
-) {
-  const lines = [
+// Shared by both feeds so the file keeps one RFC 5545 shape.
+function calendarHeader(name: string) {
+  return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Unidos para Servir//Crono US//ES",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Mis asignaciones · Crono US",
+    `X-WR-CALNAME:${text(name)}`,
   ];
+}
+export function buildIcs(
+  events: CalendarAssignment[],
+  { now = new Date(), origin }: { now?: Date; origin: string },
+) {
+  const lines = calendarHeader("Mis asignaciones · Crono US");
   for (const event of events) {
     const what = event.role ?? event.activity ?? "Asignación";
     lines.push(
@@ -69,6 +73,39 @@ export function buildIcs(
       `DESCRIPTION:${text([event.team && `Equipo: ${event.team}`, `Estado: ${statusText[event.status]}`].filter(Boolean).join("\n"))}`,
       `STATUS:${event.status === "confirmed" ? "CONFIRMED" : "TENTATIVE"}`,
       `URL:${origin}/cronograma/${event.meeting_id}/ver`,
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+// «Calendario de la iglesia»: published meetings only. The event carries the
+// meeting title and times; never people, teams, notes or drafts.
+export type ChurchCalendarEvent = {
+  meeting_id: string;
+  title: string;
+  starts_at: string;
+  ends_at: string;
+};
+export function buildChurchIcs(
+  events: ChurchCalendarEvent[],
+  {
+    now = new Date(),
+    origin,
+    org,
+  }: { now?: Date; origin: string; org: string },
+) {
+  const lines = calendarHeader(`Calendario de la iglesia · ${org}`);
+  for (const event of events) {
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${event.meeting_id}@crono-unidos`,
+      `DTSTAMP:${stamp(now)}`,
+      `DTSTART:${stamp(event.starts_at)}`,
+      `DTEND:${stamp(event.ends_at)}`,
+      `SUMMARY:${text(event.title)}`,
+      "STATUS:CONFIRMED",
+      `URL:${origin}/reuniones/${event.meeting_id}`,
       "END:VEVENT",
     );
   }

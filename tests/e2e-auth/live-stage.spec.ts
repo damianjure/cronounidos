@@ -109,7 +109,23 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     /Sigue · \d{2}:\d{2}/,
   );
   // Planning sees the short live indication; nobody is assigned here yet.
-  await expect(nextCard).toContainText("Agradecer y despedir");
+  // Desde el rediseño del 04/11 la indicación se lee en la hoja del menú ⋮,
+  // no dentro de la tarjeta «Sigue».
+  await page.getByRole("button", { name: "Más acciones", exact: true }).click();
+  await page
+    .getByRole("menuitem", {
+      name: "Ver indicación del bloque",
+      exact: true,
+    })
+    .click();
+  const indication = page.getByRole("dialog", {
+    name: "Indicación del bloque",
+    exact: true,
+  });
+  await expect(indication).toContainText("Sigue · Cierre escenario");
+  await expect(indication).toContainText("Agradecer y despedir");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(nextCard).toContainText("Sin responsables asignados.");
   if (info.project.name === "mobile-auth") {
     const plan = page.locator("details.live-plan-fold");
@@ -147,6 +163,13 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(page.locator(".live-stage-message")).toContainText(
     "Mensaje en escenario: «Ir cerrando»",
   );
+  // La hoja del mensaje queda abierta para mandar otra cosa; se cierra para
+  // volver a la consola y abrir la vista escenario.
+  await page
+    .getByRole("dialog", { name: "Enviar mensaje", exact: true })
+    .getByRole("button", { name: "Cerrar", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await trigger.click();
   const stage = page.getByRole("dialog", { name: "Apertura escenario" });
   await expect(stage).toBeVisible();
@@ -174,6 +197,12 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  // «Quitar del escenario» vive en la hoja del mensaje: se vuelve a abrir.
+  await page.getByRole("button", { name: "Más acciones", exact: true }).click();
+  await page
+    .getByRole("menuitem", { name: "Enviar mensaje", exact: true })
+    .click();
+  await page.locator("details.live-compose > summary").click();
   await page
     .getByRole("button", { name: "Quitar del escenario", exact: true })
     .click();

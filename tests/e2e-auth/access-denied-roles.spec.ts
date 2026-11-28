@@ -7,8 +7,8 @@ import { localPostgresEnvironment } from "../../scripts/lib/local-postgres.mjs";
 const adminEmail = "e2e-admin@cronounidos.invalid";
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 type RoleCase = {
-  label: "Consulta" | "Colabora" | "Producción";
-  special: "consulta" | "production" | null;
+  label: "Consulta" | "Colabora";
+  special: "consulta" | null;
   collaboratorArea: boolean;
 };
 
@@ -103,7 +103,7 @@ commit;`);
     expect(permission).toMatchObject({ data: false, error: null });
 
     await login(page, email, password);
-    await page.goto("/administracion");
+    await page.goto("/administracion/reportes");
     // Desde el 04/11/2026 toda página sin permiso responde el mismo 404
     // (no revela que la ruta existe): ver docs/STATUS.md, slice 2.
     await expect(
@@ -140,6 +140,10 @@ test("Consulta recibe el 404 unificado al abrir Administración", async ({
   });
 });
 
+// El rol especial «Producción» ya no existe (20261215090000 lo retira del
+// check de special_roles y el paquete lo derivan los niveles de Programa), así
+// que su caso se retiró con él. Si vuelve a hacer falta cubrir «alguien sin
+// Administración», el equivalente hoy es un Integrante de Programa.
 test("Colabora recibe el 404 unificado al abrir Administración", async ({
   page,
 }) => {
@@ -147,15 +151,5 @@ test("Colabora recibe el 404 unificado al abrir Administración", async ({
     label: "Colabora",
     special: null,
     collaboratorArea: true,
-  });
-});
-
-test("Producción recibe el 404 unificado al abrir Administración", async ({
-  page,
-}) => {
-  await assertRoleDenied(page, {
-    label: "Producción",
-    special: "production",
-    collaboratorArea: false,
   });
 });
