@@ -1,13 +1,23 @@
 "use client";
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+
+/**
+ * Aviso al dejar una reunión con cambios sin guardar o un guardado en curso.
+ * `beforeunload` cubre recargar y cerrar; los enlaces internos se cancelan y
+ * preguntan con el diálogo propio (el hook devuelve el nodo a renderizar).
+ */
 export function useUnsavedChanges(unsaved: boolean) {
+  const router = useRouter();
+  const [dialog, confirm] = useConfirm();
   useEffect(() => {
     if (!unsaved) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
-    const beforeNavigate = (event: MouseEvent) => {
+    const beforeNavigate = async (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
         event.button !== 0 ||
@@ -34,14 +44,20 @@ export function useUnsavedChanges(unsaved: boolean) {
         target.search === location.search
       )
         return;
-      if (
-        !window.confirm(
-          "Hay cambios sin guardar o un guardado en curso. ¿Salir de la reunión de todos modos?",
-        )
-      ) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      // Se cancela el clic antes de esperar la respuesta: la navegación la hace
+      // router.push si la persona confirma.
+      event.preventDefault();
+      event.stopPropagation();
+      const leave = await confirm({
+        title: "¿Salir de la reunión?",
+        description: "Hay cambios sin guardar o un guardado en curso.",
+        confirmLabel: "Salir",
+        cancelLabel: "Seguir editando",
+      });
+      if (!leave) return;
+      if (target.origin === location.origin)
+        router.push(target.pathname + target.search + target.hash);
+      else location.assign(target.href);
     };
     window.addEventListener("beforeunload", beforeUnload);
     document.addEventListener("click", beforeNavigate, true);
@@ -49,5 +65,6 @@ export function useUnsavedChanges(unsaved: boolean) {
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", beforeNavigate, true);
     };
-  }, [unsaved]);
+  }, [unsaved, confirm, router]);
+  return dialog;
 }

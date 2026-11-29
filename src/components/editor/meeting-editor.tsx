@@ -212,7 +212,7 @@ export function MeetingEditor({
     () => JSON.stringify(snapshot) !== JSON.stringify(lastSaved),
     [snapshot, lastSaved],
   );
-  useUnsavedChanges(dirty || busy);
+  const leaveDialog = useUnsavedChanges(dirty || busy);
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
     60;
@@ -1060,6 +1060,7 @@ export function MeetingEditor({
           </Button>
         </section>
         {confirmDialog}
+        {leaveDialog}
       </>
     );
   return (
@@ -1549,6 +1550,7 @@ export function MeetingEditor({
         </Link>
       )}
       {confirmDialog}
+      {leaveDialog}
       {reasonDialog}
     </>
   );
