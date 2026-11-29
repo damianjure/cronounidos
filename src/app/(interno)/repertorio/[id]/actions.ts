@@ -7,6 +7,7 @@ import { playlistUrl } from "@/lib/media-links";
 import { addBlockLink } from "@/lib/music/block-link";
 import { isSongKey } from "@/lib/chords";
 import { rpcErrorCode } from "@/lib/music/errors";
+import { isConfirmed } from "@/lib/confirmed";
 import {
   addItem,
   moveItem,
@@ -160,6 +161,11 @@ export async function addSong(form: FormData) {
 }
 
 export async function removeSong(form: FormData) {
+  // T1: quitar una canción no se puede deshacer; sin el sí del diálogo no corre.
+  const target = ids.safeParse({ meetingId: form.get("meetingId") });
+  if (!target.success) return redirect("/repertorio");
+  if (!isConfirmed(form))
+    return back(target.data.meetingId, "error", "confirmar");
   const d = await draft(form);
   const songId = z.uuid().safeParse(form.get("songId"));
   if (!songId.success) return back(d.meetingId, "error", "datos");

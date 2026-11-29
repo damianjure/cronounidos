@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmForm } from "@/components/confirm-form";
 import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
 import {
@@ -483,11 +484,18 @@ async function MusicScreen({
                       </SubmitButton>
                     </form>
                   ))}
-                  <form action={removeSong}>
+                  <ConfirmForm
+                    action={removeSong}
+                    confirm={{
+                      title: "¿Quitar la canción del repertorio?",
+                      description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
+                      confirmLabel: "Quitar canción",
+                    }}
+                  >
                     <Hidden id={id} version={data.version} />
                     <input type="hidden" name="songId" value={s.songId} />
                     <SubmitButton variant="outline">Quitar</SubmitButton>
-                  </form>
+                  </ConfirmForm>
                 </div>
               )}
             </li>

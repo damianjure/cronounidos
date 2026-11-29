@@ -11,8 +11,9 @@ import { removeSong } from "@/app/(interno)/repertorio/[id]/actions";
 import { markPrepared } from "@/app/(interno)/material/[id]/actions";
 const meeting = "11111111-1111-4111-8111-111111111111";
 const song = "22222222-2222-4222-8222-222222222222";
-function form(version: string | null) {
+function form(version: string | null, confirmed = true) {
   const f = new FormData();
+  if (confirmed) f.set("confirmed", "1");
   f.set("meetingId", meeting);
   f.set("songId", song);
   if (version !== null) f.set("expectedVersion", version);
@@ -41,6 +42,12 @@ beforeEach(() => {
         }
       : { error: null },
   );
+});
+it("refuses to remove a song without the confirmation", async () => {
+  await expect(removeSong(form("2", false))).rejects.toThrow(
+    "?error=confirmar",
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
 });
 it.each(["1", null])(
   "does not silently refresh the version of a stale form (%s)",

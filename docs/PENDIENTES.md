@@ -78,7 +78,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [ ] **Sin red al enviar un formulario (media; F6-08)** — Sin mensaje de sin conexión en editor _(h:663)_
 - [ ] **Ícono unificado `song-provider-icon` (media; F5-14)** — No existe song-provider-icon _(h:665)_
-- [ ] **«Quitar» canción del repertorio sin confirmación ni deshacer (por probar; F5)** — repertorio/[id]/page.tsx:486 Quitar sin confirmación _(h:670)_
 - [ ] **Fixture: participante con cuenta en «Reunión cerrada hace 10 min»** — Sin cambio en fixture _(h:671)_
 
 ### Pasada F7 (19/11/2026)
@@ -254,7 +253,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
 
-- [ ] **Al tocarla se despliega** — letra sí; youtubeUrl/spotifyUrl no se renderizan _(h:949)_
 
 ## Esperan una decisión del propietario (43)
 
@@ -498,7 +496,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **S26 (pestaña vieja tras un deploy); S6/S27 con Admin a 375 px (barra de 5 ítems); S7 con captura de apretado** — Tras deploy celular _(h:727)_
 - [ ] **Claro a 133 %/200 % y oscuro a 133 %; PWA instalada con letra grande y tema del sistema** — Celular _(h:728)_
 - [ ] **Vivo: cesión a Resp. Sonido, suplente del control, «Interrumpir jornada», «Cambios en vivo»; Realtime separado** — Celular _(h:729)_
-- [ ] **Repertorio: «Quitar» una canción (sin confirmación ni deshacer); un `?ok=` real de ensayos (invitar equipo, pu** — Celular _(h:730)_
+- [ ] **Repertorio: «Quitar» una canción (ahora con confirmación desde el 29/11); un `?ok=` real de ensayos (invitar equipo, pu** — Celular _(h:730)_
 - [ ] **F3-15: cierre y regreso del editor con la red cortada hasta después de cerrar la pestaña, con un valor válido;** — Celular _(h:731)_
 - [ ] **C1, C8 y M6 por spec (`confirm-delete.spec.ts`, `flows.spec.ts`, `live-stage.spec.ts`): correrlas y, si dan ve** — Specs no corridos _(h:732)_
 - [ ] **Plantilla de invitación corregida en local (`invite.html`) y canje de la invitación (F1-01), después de pegarl** — Pegar en Supabase real _(h:733)_

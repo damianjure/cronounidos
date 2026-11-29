@@ -148,6 +148,39 @@ it("el pie conserva el contador de hoy y abre el detalle", () => {
   expect(detail).toContain("Sin voz"); // la canción que no tiene ninguna
 });
 
+it("el detalle enlaza YouTube y Spotify solo cuando existen y son https", () => {
+  const html = render(
+    block({ responsibles: [resp(1)] }),
+    view({
+      songs: [
+        {
+          position: 0,
+          title: "Con ambos",
+          hasLyrics: true,
+          leadIds: [],
+          youtubeUrl: "https://www.youtube.com/watch?v=abc",
+          spotifyUrl: "https://open.spotify.com/track/abc",
+        },
+        {
+          position: 1,
+          title: "Enlace inseguro",
+          hasLyrics: true,
+          leadIds: [],
+          spotifyUrl: "javascript:alert(1)",
+        },
+        { position: 2, title: "Sin enlaces", hasLyrics: true, leadIds: [] },
+      ],
+    }),
+  );
+  const detail = html.slice(TAB(html));
+  expect(detail).toContain('href="https://www.youtube.com/watch?v=abc"');
+  expect(detail).toContain('href="https://open.spotify.com/track/abc"');
+  expect(detail).toContain('rel="noopener noreferrer"');
+  expect(detail).not.toContain("javascript:");
+  expect(times(detail, "YouTube")).toBe(1);
+  expect(times(detail, "Spotify")).toBe(1);
+});
+
 it("la línea de personas de hoy se muda al detalle y el nombre del día va arriba", () => {
   const html = render(
     block({ responsibles: [resp(1), resp(2), resp(3)] }),
