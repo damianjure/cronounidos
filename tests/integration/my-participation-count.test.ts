@@ -162,6 +162,9 @@ beforeAll(async () => {
   // 11 · reunión cancelada: no cuenta.
   const a11 = await meet(11, "2026-11-01", "cancelled");
   await assign(12, a11, await position(12, a11), ana);
+  // 12 · futura publicada con asignación confirmada: no cuenta todavía.
+  const a12 = await meet(13, "2099-05-03", "published");
+  await assign(13, a12, await position(13, a12), ana);
 });
 
 afterAll(async () => await db.close());
@@ -214,5 +217,9 @@ describe("my_participation_count", () => {
     expect(fn.anon).toBe(false);
     expect(fn.auth).toBe(true);
     await expect(count(null)).rejects.toThrow(/permission denied/);
+  });
+
+  it("no cuenta una reunión futura aunque tenga la asignación confirmada", async () => {
+    expect(await count(ANA, 2099)).toBe(0);
   });
 });

@@ -10,8 +10,8 @@
 --      recibe 'Forbidden' y el anónimo no la ejecuta (sin grant).
 --   3. El año es el de la fecha local de la reunión —la revisión publicada, o
 --      la fecha de la reunión—, igual que «Mi servicio» decidía «este año», y
---      solo cuentan reuniones publicadas o finalizadas: ni borradores ni
---      canceladas.
+--      solo cuentan reuniones publicadas o finalizadas, ya pasadas (las de
+--      hoy, si terminaron): ni borradores, ni canceladas, ni futuras.
 --   4. Cuenta la participación efectiva ya existente
 --      (private.participation_effective: corrección, confirmada vigente o
 --      capturada en el vivo) en «trabajó» o «participación parcial», y suma la
@@ -38,12 +38,18 @@ begin
   if me is null then return 0; end if;
 
   with scope as (
-    select m.id, coalesce(rv.local_date, m.date) as local_date
+    select m.id, m.status, coalesce(rv.local_date, m.date) as local_date
     from public.meetings m
     left join public.meeting_revisions rv on rv.id = m.published_revision_id
     where m.org_id = p_org and m.status in ('published', 'finished')
   ), year_meetings as (
-    select s.id from scope s where extract(year from s.local_date) = p_year
+    -- Las futuras no cuentan: antes de hoy (hora de Buenos Aires), o de hoy
+    -- solo si ya terminó; igual que la lista de fechas de «Mi servicio».
+    select s.id from scope s
+    where extract(year from s.local_date) = p_year
+      and (s.local_date < (now() at time zone 'America/Argentina/Buenos_Aires')::date
+        or (s.local_date = (now() at time zone 'America/Argentina/Buenos_Aires')::date
+            and s.status = 'finished'))
   ), candidates as (
     select mp.meeting_id, mp.team_id
     from public.assignments a
