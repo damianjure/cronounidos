@@ -6,6 +6,7 @@ import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
+import { SongProviderIcon } from "@/components/song-provider-icon";
 import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
 import {
@@ -236,6 +237,7 @@ export default async function RepertoirePage({
                   rel="noreferrer noopener"
                   target="_blank"
                 >
+                  <SongProviderIcon provider="Spotify" />
                   Spotify
                 </a>
               </p>
@@ -249,6 +251,7 @@ export default async function RepertoirePage({
                   rel="noreferrer noopener"
                   target="_blank"
                 >
+                  <SongProviderIcon provider="YouTube" />
                   YouTube
                 </a>
               </p>

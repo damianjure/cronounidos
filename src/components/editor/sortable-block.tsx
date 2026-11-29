@@ -4,6 +4,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState } from "react";
 import { GripVertical } from "lucide-react";
 import { BlockIcon } from "./block-icon";
+import { SongProviderIcon } from "@/components/song-provider-icon";
 import { BlockMoveMenu } from "./block-move-menu";
 import {
   isFreeBlock,
@@ -377,6 +378,7 @@ export function SortableBlock({
                               target="_blank"
                               rel="noopener noreferrer"
                             >
+                              <SongProviderIcon provider="YouTube" size={14} />
                               YouTube
                             </a>
                           )}
@@ -389,6 +391,7 @@ export function SortableBlock({
                               target="_blank"
                               rel="noopener noreferrer"
                             >
+                              <SongProviderIcon provider="Spotify" size={14} />
                               Spotify
                             </a>
                           )}

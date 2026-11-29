@@ -177,8 +177,8 @@ it("el detalle enlaza YouTube y Spotify solo cuando existen y son https", () => 
   expect(detail).toContain('href="https://open.spotify.com/track/abc"');
   expect(detail).toContain('rel="noopener noreferrer"');
   expect(detail).not.toContain("javascript:");
-  expect(times(detail, "YouTube")).toBe(1);
-  expect(times(detail, "Spotify")).toBe(1);
+  expect(times(detail, ">YouTube</a>")).toBe(1);
+  expect(times(detail, ">Spotify</a>")).toBe(1);
 });
 
 it("la línea de personas de hoy se muda al detalle y el nombre del día va arriba", () => {
