@@ -57,37 +57,45 @@ function setup(
     assignments?: ReturnType<typeof row>[];
     pending?: boolean;
     failed?: boolean;
+    participation?: number;
+    participationFailed?: boolean;
   } = {},
 ) {
-  const rpc = vi.fn(async (name: string) => ({
-    data: (
-      {
-        my_team_functions: [
-          {
-            team_id: team,
-            team_name: "Música",
-            role_name: "Teclado",
-            is_primary: true,
-          },
-          {
-            team_id: team,
-            team_name: "Música",
-            role_name: "Voz",
-            is_primary: false,
-          },
-        ],
-        list_my_availability_requests: [
-          { answer: "can", auto_absence: false },
-          { answer: "pending", auto_absence: true },
-          ...(opts.pending ? [{ answer: "pending", auto_absence: false }] : []),
-        ],
-        list_unavailability: [],
-        list_offered_days: [],
-        list_askable_teams: [],
-      } as Record<string, unknown>
-    )[name],
-    error: null,
-  }));
+  const rpc = vi.fn(async (name: string) => {
+    const count = name === "my_participation_count";
+    return {
+      data: (
+        {
+          my_team_functions: [
+            {
+              team_id: team,
+              team_name: "Música",
+              role_name: "Teclado",
+              is_primary: true,
+            },
+            {
+              team_id: team,
+              team_name: "Música",
+              role_name: "Voz",
+              is_primary: false,
+            },
+          ],
+          list_my_availability_requests: [
+            { answer: "can", auto_absence: false },
+            { answer: "pending", auto_absence: true },
+            ...(opts.pending
+              ? [{ answer: "pending", auto_absence: false }]
+              : []),
+          ],
+          list_unavailability: [],
+          list_offered_days: [],
+          list_askable_teams: [],
+          my_participation_count: opts.participation ?? 0,
+        } as Record<string, unknown>
+      )[name],
+      error: count && opts.participationFailed ? { message: "failed" } : null,
+    };
+  });
   const from = vi.fn((table: string) => {
     const filters: Record<string, unknown> = {};
     const result = () => ({
@@ -168,8 +176,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-it("lists only own current dates and confirmed past ones, and counts meetings, not posts or attendance", async () => {
-  setup({
+it("lists only own current dates and confirmed past ones, and shows the participation count", async () => {
+  const { rpc } = setup({
+    participation: 1,
     assignments: [
       row(1, "Confirmada antigua", "2025-12-28", "confirmed"),
       row(2, "Confirmada este año", "2026-11-23", "confirmed"),
@@ -199,7 +208,11 @@ it("lists only own current dates and confirmed past ones, and counts meetings, n
   expect(html).toContain(
     "<dt>Próxima fecha</dt><dd>24 de noviembre de 2026</dd>",
   );
-  expect(html).toContain("Asignaciones confirmadas");
+  expect(html).toContain("Reuniones en las que participaste");
+  expect(rpc).toHaveBeenCalledWith("my_participation_count", {
+    p_org: org,
+    p_year: 2026,
+  });
   expect(html).toContain('aria-current="page" href="/mi-servicio"');
   expect(html.match(/Primera fecha local/g)).toHaveLength(1);
   expect(html.match(/Confirmada este año/g)).toHaveLength(1);
@@ -278,6 +291,14 @@ it("Funciones lists role names and teams without a role, without editable member
 
 it("keeps a failed history read distinct from zero assignments", async () => {
   setup({ failed: true });
+  const html = await render();
+  expect(html).toContain("No se pudo cargar");
+  expect(html).toContain("Reintentar");
+  expect(html).not.toContain("<dt>Veces este año</dt><dd>0</dd>");
+});
+
+it("does not show a failed participation count as zero", async () => {
+  setup({ participationFailed: true });
   const html = await render();
   expect(html).toContain("No se pudo cargar");
   expect(html).toContain("Reintentar");

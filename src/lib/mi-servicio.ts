@@ -112,10 +112,28 @@ export async function loadServiceDates(
   return {
     past: pastDates,
     upcoming: [...upcoming.values()].sort(compare),
-    thisYear: pastDates.filter(
-      ({ date }) => date.slice(0, 4) === today.slice(0, 4),
-    ).length,
   };
+}
+
+const participationCount = z.number().int().nonnegative();
+
+/**
+ * «Veces este año»: reuniones del año en las que la persona participó según el
+ * registro de su equipo (RPC security definer). Nunca asignaciones confirmadas,
+ * y un fallo no se muestra como 0: devuelve null para «No se pudo cargar».
+ */
+export async function loadParticipationCount(
+  client: SupabaseClient,
+  orgId: string,
+  today: string,
+) {
+  const result = await client.rpc("my_participation_count", {
+    p_org: orgId,
+    p_year: Number(today.slice(0, 4)),
+  });
+  const parsed = participationCount.safeParse(result.data);
+  if (result.error || !parsed.success) return null;
+  return parsed.data;
 }
 
 const functions = z.array(

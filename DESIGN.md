@@ -462,7 +462,7 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 
 ## Mi servicio — etapa 5.2 (25/11/2026)
 
-`/mi-servicio`: nombre y equipos (★ en la función principal), «Te falta» solo si hay una consulta de disponibilidad sin responder, tres números (veces este año, última fecha, próxima fecha) y las pestañas Mis fechas · Disponibilidad · Funciones. Los números cuentan asignaciones confirmadas ya pasadas; no son un registro de asistencia. La disponibilidad personal vive acá; las consultas siguen en Avisos. Reutiliza `account-cover`, `admin-tabs`, `coverage-stats`, `member-list` y las pastillas de estado: sin colores, tokens ni clases nuevas. Derivado: el propietario debe confirmarlo.
+`/mi-servicio`: nombre y equipos (★ en la función principal), «Te falta» solo si hay una consulta de disponibilidad sin responder, tres números (veces este año, última fecha, próxima fecha) y las pestañas Mis fechas · Disponibilidad · Funciones. «Veces este año» cuenta las reuniones en las que la persona participó según lo registrado por su equipo (`my_participation_count`, participación real: corrección, confirmada vigente o capturada en el vivo, más la participación fuera de equipo), no las asignaciones confirmadas; las futuras no cuentan y un fallo de esa lectura dice «No se pudo cargar», nunca 0. La disponibilidad personal vive acá; las consultas siguen en Avisos. Reutiliza `account-cover`, `admin-tabs`, `coverage-stats`, `member-list` y las pastillas de estado: sin colores, tokens ni clases nuevas. Derivado: el propietario debe confirmarlo.
 
 ## Descripción del rol al elegirlo — etapa 6.2 (25/11/2026)
 

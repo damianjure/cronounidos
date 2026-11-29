@@ -263,7 +263,7 @@ describe("la forma del borrador", () => {
       series_id: null,
       meeting_type_id: null,
       date: days.collab,
-      start: "10:00",
+      start: "11:00",
     });
     expect(row.draft_revision_id).toBeTruthy();
     expect(await kidsOf(made)).toEqual({
