@@ -526,6 +526,17 @@ p {
   hyphens: auto;
   line-height: 1.2;
 }
+/* Con letra muy grande (150 % o más) solo íconos: el nombre accesible lo da el
+ * aria-label del enlace. El tamaño de fuente del navegador achica el ancho en
+ * em; el zoom de página lo achica en px. */
+@media (max-width: 18em), (max-width: 260px) {
+  .bottom-nav-label {
+    display: none;
+  }
+  .bottom-nav a {
+    gap: 0;
+  }
+}
 .bottom-nav a[aria-current="page"] {
   background: var(--wash);
   color: var(--accent);

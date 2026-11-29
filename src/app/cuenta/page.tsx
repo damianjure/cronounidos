@@ -261,7 +261,7 @@ export default async function Account({
 
         <AccountSheet
           id="account-notices"
-          title="Avisos y recordatorios"
+          title="Notificaciones"
           summary={`Tareas el día anterior a las ${String(reminderHour).padStart(2, "0")}:00`}
           icon={<Bell size={18} aria-hidden="true" />}
         >

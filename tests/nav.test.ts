@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -340,4 +340,13 @@ it("keeps every destination in one group and pointing to an existing page", () =
       expect(grouped).toContain(entry.key);
     }
   }
+});
+
+it("bottom bar links carry their own accessible name and hide the label only on very large text", () => {
+  const shell = readFileSync("src/components/shell.tsx", "utf8");
+  expect(shell).toMatch(/aria-label=\{label\}/);
+  const css = readFileSync("src/app/globals.css", "utf8");
+  expect(css).toMatch(
+    /@media \(max-width: 18em\), \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
+  );
 });

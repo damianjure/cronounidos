@@ -2,7 +2,7 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 262 abiertos. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
+**Resumen:** 259 abiertos. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
@@ -10,19 +10,16 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
-## Falta construir o corregir (80)
+## Falta construir o corregir (77)
 
 
 - [ ] **«Agregar a una reunión» en la ficha de la canción** — decidido el 25/11, falta construirlo. _(h:389)_
-- [ ] **Renombrar «Avisos y recordatorios» a «Notificaciones»** en la hoja de Mi cuenta (`src/app/cuenta/page.tsx`). Decisión 29/11. _(h:427)_
-- [ ] **Vocabulario aprobado:** «Coordinación/Coordinador de reunión» con plurales y femeninos, Pastor sin frase, y «Colabora» → «Integrante» (`src/lib/person-create-form.ts:43`). Decisión 29/11. _(h:428)_
 - [ ] **«Veces este año» cuenta participación real** (`private.participation_records`), no asignaciones confirmadas (`mi-servicio/page.tsx`). Decisión 29/11. _(h:430)_
 - [ ] **Recap de equipo del Coordinador:** se acepta lo construido (solo conteos); definir el texto cuando falla la lectura (`20261216090000_meeting_summary_team_scope.sql:142-145` puede rotular el recap completo como del equipo). Decisión 29/11. _(h:444)_
 - [ ] **Mostrar el nombre real de quien actuó en vez de «Administración»** en avisos e historial (migración nueva; ver `20261123110000_team_responsible_acceptance.sql`). Decisión 29/11. _(h:555)_
 - [ ] **Aviso de tarea que vence: solo fecha (día anterior)**; corregir el plan §2.3 que pedía aviso a 15 minutos. Decisión 29/11. _(h:602)_
 - [ ] **Reemplazar por el diálogo propio solo el `window.confirm` del enlace** (`use-unsaved-changes.ts:38`: cancelar el clic, diálogo, navegar si dice que sí) y anotar en `DESIGN.md:345` que los dos de Atrás en hojas (`meeting-editor.tsx:244`, `person-create-panel.tsx:58`) quedan con el confirm del navegador. Decisión 29/11. _(h:636)_
 - [ ] **Acceso directo «Crear reunión» en Inicio**, solo Coordinador y Admin, junto a «Hoy». Decisión 29/11. _(h:702)_
-- [ ] **Barra inferior con letra muy grande:** solo íconos con `aria-label` desde 150 %. Decisión 29/11. _(h:780)_
 - [ ] **Agenda pública: «Agendar» y «Cómo llegar»** (`src/app/page.tsx`). Cómo llegar necesita cargar la dirección y expone un dato nuevo: definir de dónde sale. Decisión 29/11. _(h:865)_
 - [ ] **Pestaña Material también con bloques que solo tienen enlaces** (Canva/Drive): suma una consulta por reunión (`src/lib/meeting-nav.ts:299-306`). Decisión 29/11. _(h:929)_
 - [ ] **Hora del borrador de Alabanza: 11:00** en vez de 10:00 (migración nueva sobre `create_worship_draft_program`, hoy `20261216230000:34-36,44`). Decisión 29/11. _(h:1007)_

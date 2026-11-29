@@ -86,7 +86,7 @@ describe("access payload", () => {
         { special: "admin", levels: [{ teamId: "t1", level: "collaborator" }] },
         { t1: "Sonido" },
       ),
-    ).toBe("Admin; Colabora en Sonido");
+    ).toBe("Admin; Integrante en Sonido");
     expect(describeAccess({ special: "", levels: [] }, {})).toBe("Sin acceso");
   });
 });
