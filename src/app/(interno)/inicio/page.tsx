@@ -752,6 +752,11 @@ export default async function Dashboard({
           )}
           <h1>Inicio</h1>
         </div>
+        {(canEdit || canAdmin) && (
+          <Button asChild variant="outline">
+            <Link href="/cronograma/nueva">Crear reunión</Link>
+          </Button>
+        )}
       </div>
       {ahora && (
         <section className="inicio-group" aria-labelledby="ahora-title">
