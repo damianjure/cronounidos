@@ -19,6 +19,10 @@ import {
   worshipForBlock,
 } from "@/lib/worship/view";
 /** True when the focused element has the on-screen keyboard open. */
+// Solo se enlaza lo que es https: el dato viene de la base y no se confía en el esquema.
+const httpsOnly = (url: string | undefined) =>
+  url?.startsWith("https://") ? url : undefined;
+
 export function shouldBlurBeforeDrag(active: Element | null): boolean {
   if (!active) return false;
   const tag = active.tagName;
@@ -362,6 +366,35 @@ export function SortableBlock({
                     <small className="muted">
                       {voiceLabel(song.leadIds, people)}
                     </small>
+                    {(httpsOnly(song.youtubeUrl) ||
+                      httpsOnly(song.spotifyUrl)) && (
+                      <>
+                        <br />
+                        <small>
+                          {httpsOnly(song.youtubeUrl) && (
+                            <a
+                              href={httpsOnly(song.youtubeUrl)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              YouTube
+                            </a>
+                          )}
+                          {httpsOnly(song.youtubeUrl) &&
+                            httpsOnly(song.spotifyUrl) &&
+                            " · "}
+                          {httpsOnly(song.spotifyUrl) && (
+                            <a
+                              href={httpsOnly(song.spotifyUrl)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Spotify
+                            </a>
+                          )}
+                        </small>
+                      </>
+                    )}
                   </span>
                 </li>
               ))}

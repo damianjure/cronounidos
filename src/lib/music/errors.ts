@@ -23,6 +23,7 @@ export function rpcErrorCode(message: string | undefined): string {
 export const errorText: Record<string, string> = {
   conflicto:
     "El contenido cambió desde que abriste la pantalla. Revisalo antes de volver a guardar.",
+  confirmar: "Confirmá la acción para continuar.",
   vivo: "El vivo ya empezó: esto quedó bloqueado.",
   respondido: "Ese pedido ya tiene una respuesta.",
   permiso: "No tenés permiso para hacer esto.",
