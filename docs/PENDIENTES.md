@@ -2,20 +2,22 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 297 abiertos. Se retiraron 23 hechos en la revisión del 29/11 y 14 más después (nivel 1, descartados y migraciones ya aplicadas).
+**Resumen:** 291 abiertos.
+
+**Hecho el 29/11/2026, a aplicar:** código de la clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`): falta aplicarla a producción y revisarla con `rls-reviewer`.
 
 **Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261217100000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
-## Falta construir o corregir (72)
+## Falta construir o corregir (67)
 
 
 ### 3. Lo que el acta pide y hoy falta o está a medias
 
 - [ ] **E17, carreras reales** — tests/concurrency solo cubre vivo/tarea/canje/oferta _(h:122)_
 - [ ] **Pantalla para resolver una asignación «en revisión»** — Solo texto de aviso; no hay UI _(h:134)_
-- [ ] **Advertir al publicar** — describepublish sin campo; solo Reintentar carga _(h:139)_
+- [ ] **Advertir al publicar** — **Hacer después (29/11/2026).** describepublish sin campo; solo Reintentar carga _(h:139)_
 
 ### 4. Verificación que falta
 
@@ -36,7 +38,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pasada en el celular, versión eficiente (18/11/2026)
 
-- [ ] **Íconos de Spotify y YouTube** — No existe SongProviderIcon ni tokens de marca en src _(h:562)_
 - [ ] **Reestructurar la página de entrada** — Sin evidencia de cambio en / ni /ingresar _(h:563)_
 - [ ] **Mejorar la carga de páginas y el pedido de datos** — Sin evidencia; falta medir TTFB y LCP _(h:564)_
 
@@ -77,7 +78,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Pasada F5+F6 (19/11/2026)
 
 - [ ] **Sin red al enviar un formulario (media; F6-08)** — Sin mensaje de sin conexión en editor _(h:663)_
-- [ ] **Ícono unificado `song-provider-icon` (media; F5-14)** — No existe song-provider-icon _(h:665)_
 - [ ] **Fixture: participante con cuenta en «Reunión cerrada hace 10 min»** — Sin cambio en fixture _(h:671)_
 
 ### Pasada F7 (19/11/2026)
@@ -100,7 +100,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Verificación contra el código (20/11/2026)
 
 - [ ] **Datos y permisos** — ownMembership sin org; my-teams sin active; set_primary_function sin people.active _(h:788)_
-- [ ] **Canciones y Confirmaciones** — sin SongProviderIcon; sin enlace a reemplazo; sin desarchivar _(h:791)_
+- [ ] **Canciones y Confirmaciones** — sin enlace a reemplazo; sin desarchivar _(h:791)_
 - [ ] **Móvil y editor** — sin viewportFit; 3 window.confirm _(h:793)_
 - [ ] **Otros** — mi-area/equipo/page.tsx:337; calendar.tsx sin uso; config.toml de la pasada _(h:795)_
 - [ ] **Documentos** — DECISIONS 21.4 sin anotar _(h:796)_
@@ -139,16 +139,14 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
 
-- [ ] **«Letras» no tiene identificación estable** — roles sin columna clave _(h:991)_
-- [ ] **E2E** — sin specs _(h:1003)_
-- [ ] **«Letras» sin clave estable** — igual que 991 _(h:1008)_
+- [ ] **E2E de la carga de Alabanza desde Música y de la oferta del borrador** — Se hará más adelante, dentro de un recorrido completo de la aplicación (decisión del 29/11/2026); no se hace como spec suelto. _(h:1003)_
 - [ ] **Guardar una letra desde el panel de salida** — actions.ts:57 _(h:1010)_
 
 ### Ver quién estará cada fecha y cargarlo en Puestos (29/11/2026)
 
-- [ ] **Cargar en los puestos vacíos desde Puestos** — sin botón _(h:1027)_
+- [ ] **Cargar en los puestos vacíos desde Puestos** — **Hacer después (29/11/2026).** sin botón _(h:1027)_
 
-## A medias (50)
+## A medias (49)
 
 
 ### 1. Próximo a terminar: dejar usable lo que ya está en producción
@@ -191,7 +189,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Agrupación y navegación (16/11/2026)
 
-- [ ] **Canciones: letra, íconos y «Cargar letra»** — Cargar letra existe; ícono unificado no hallado _(h:514)_
+- [ ] **Canciones: letra, íconos y «Cargar letra»** — Cargar letra existe; ícono unificado hecho el 29/11/2026 (`SongProviderIcon`) _(h:514)_
 - [ ] **Pantalla «Respuestas»** — Respuestas tres pestañas hecha _(h:524)_
 - [ ] **Personas y equipos en una pantalla** — Personas y equipos hecha _(h:527)_
 - [ ] **Entre equipos en una pantalla** — Entre equipos hecha _(h:529)_

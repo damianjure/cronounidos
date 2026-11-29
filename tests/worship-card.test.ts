@@ -169,6 +169,13 @@ it("el detalle enlaza YouTube y Spotify solo cuando existen y son https", () => 
           spotifyUrl: "javascript:alert(1)",
         },
         { position: 2, title: "Sin enlaces", hasLyrics: true, leadIds: [] },
+        {
+          position: 3,
+          title: "Solo Spotify",
+          hasLyrics: true,
+          leadIds: [],
+          spotifyUrl: "https://open.spotify.com/track/xyz",
+        },
       ],
     }),
   );
@@ -177,8 +184,15 @@ it("el detalle enlaza YouTube y Spotify solo cuando existen y son https", () => 
   expect(detail).toContain('href="https://open.spotify.com/track/abc"');
   expect(detail).toContain('rel="noopener noreferrer"');
   expect(detail).not.toContain("javascript:");
-  expect(times(detail, "YouTube")).toBe(1);
-  expect(times(detail, "Spotify")).toBe(1);
+  // Solo el ícono, con nombre accesible: una vez por enlace cargado.
+  expect(times(detail, 'aria-label="Abrir Con ambos en YouTube"')).toBe(1);
+  expect(times(detail, 'aria-label="Abrir Con ambos en Spotify"')).toBe(1);
+  expect(detail).not.toContain(">YouTube</a>");
+  // Un solo enlace cargado: un solo ícono; ninguno: ninguno.
+  expect(detail).not.toContain("Abrir Sin enlaces en");
+  expect(detail).toContain('aria-label="Abrir Solo Spotify en Spotify"');
+  expect(detail).not.toContain("Abrir Solo Spotify en YouTube");
+  expect(detail).not.toContain("Abrir Enlace inseguro en");
 });
 
 it("la línea de personas de hoy se muda al detalle y el nombre del día va arriba", () => {

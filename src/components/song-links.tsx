@@ -1,4 +1,8 @@
 import { songLinks } from "@/lib/media-links";
+import {
+  SongProviderIcon,
+  type SongProvider,
+} from "@/components/song-provider-icon";
 export function SongLinks({
   spotifyUrl,
   youtubeUrl,
@@ -18,6 +22,7 @@ export function SongLinks({
           target="_blank"
           rel="noopener noreferrer"
         >
+          <SongProviderIcon provider={link.label as SongProvider} />
           Abrir en {link.label} ↗
         </a>
       ))}

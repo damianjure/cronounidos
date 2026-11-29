@@ -93,9 +93,9 @@ insert into public.repertoire_items(meeting_id,org_id,song_id,position,block_key
   ('${withoutLetras}','${org}','${song1}',0,'${blockKey}'),
   ('${withoutLetras}','${org}','${song2}',1,'${blockKey}'),
   ('${withoutLetras}','${org}','${song3}',2,'${blockKey}');
-insert into public.roles(id,org_id,team_id,name) values
-  ('${letrasRole}','${org}','${w.teams.multimedia}','LETRAS'),
-  ('${proyectionRole}','${org}','${w.teams.multimedia}','Proyección');
+insert into public.roles(id,org_id,team_id,name,role_code) values
+  ('${letrasRole}','${org}','${w.teams.multimedia}','LETRAS','letras'),
+  ('${proyectionRole}','${org}','${w.teams.multimedia}','Proyección',null);
 insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values
   ('${posLetras}','${org}','${withLetras}','${w.teams.multimedia}','${letrasRole}','required',1),
   ('${posProyection}','${org}','${withoutLetras}','${w.teams.multimedia}','${proyectionRole}','required',1);
@@ -128,6 +128,24 @@ describe("destinatarios del aviso «alabanza habilitada»", () => {
     // La función se encuentra por nombre normalizado: «LETRAS» también cuenta.
     const rows = await notices(ALABANZA);
     expect(rows.filter((r) => r.user_id === id(MM_ASSIGNED))).toHaveLength(1);
+  });
+
+  it("renombrar la función no pierde al destinatario; sin código, el nombre solo no alcanza", async () => {
+    await clear();
+    await w.db.query(
+      `update public.roles set name = 'Proyección de letras' where id = '${letrasRole}'`,
+    );
+    await share(U.musicResp);
+    expect(await recipients(ALABANZA)).toContain(id(MM_ASSIGNED));
+    await clear();
+    await w.db.query(
+      `update public.roles set name = 'Letras', role_code = null where id = '${letrasRole}'`,
+    );
+    await share(U.musicResp);
+    expect(await recipients(ALABANZA)).not.toContain(id(MM_ASSIGNED));
+    await w.db.query(
+      `update public.roles set name = 'LETRAS', role_code = 'letras' where id = '${letrasRole}'`,
+    );
   });
 
   it("compartir dos veces no duplica el aviso pendiente sin leer", async () => {
