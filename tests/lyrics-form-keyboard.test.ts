@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 // F5-16: with the keyboard open «Guardar letra» stayed under it. Focusing the
 // textarea scrolls the form (button included) into view once the keyboard is up.
-const dir = "src/app/(interno)/canciones";
+const dir = "src/components/songs";
 const form = readFileSync(`${dir}/lyrics-form.tsx`, "utf8");
 // 7.1: la biblioteca es la pestaña Canciones de «Recursos».
 const page = readFileSync("src/components/songs/songs-library.tsx", "utf8");
@@ -22,7 +22,7 @@ it("waits for the keyboard before scrolling", () => {
 
 it("the songs page uses that form for both loading and editing", () => {
   expect(page).toMatch(
-    /import \{ LyricsForm \} from "@\/app\/\(interno\)\/canciones\/lyrics-form"/,
+    /import \{ LyricsForm \} from "@\/components\/songs\/lyrics-form"/,
   );
   expect(page).not.toMatch(/function LyricsForm/);
   expect(page.match(/<LyricsForm/g)).toHaveLength(2);

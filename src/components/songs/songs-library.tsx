@@ -8,7 +8,7 @@ import { Music, Play, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import { addLibrarySong } from "@/app/(interno)/canciones/actions";
-import { LyricsForm } from "@/app/(interno)/canciones/lyrics-form";
+import { LyricsForm } from "@/components/songs/lyrics-form";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { EmptyState } from "@/components/empty-state";
 import { loadSongHistory } from "@/components/songs/song-history";

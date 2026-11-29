@@ -47,14 +47,18 @@ it("reads the team names of one person's memberships", async () => {
               },
             }
           : {
-              in: () =>
-                Promise.resolve({
-                  data: [
-                    { id: "t1", name: "Música" },
-                    { id: "t2", name: "Sonido" },
-                  ],
-                  error: null,
-                }),
+              in: () => ({
+                eq: (col: string, v: boolean) => {
+                  calls.push(`eq:${col}=${v}`);
+                  return Promise.resolve({
+                    data: [
+                      { id: "t1", name: "Música" },
+                      { id: "t2", name: "Sonido" },
+                    ],
+                    error: null,
+                  });
+                },
+              }),
             };
       },
     }),
@@ -64,6 +68,8 @@ it("reads the team names of one person's memberships", async () => {
     "Sonido",
   ]);
   expect(calls).toContain("eq:person_id=p1");
+  // Archived teams are not listed on the account.
+  expect(calls).toContain("eq:active=true");
 });
 
 it("degrades to an empty list when the read fails or there is no person", async () => {
