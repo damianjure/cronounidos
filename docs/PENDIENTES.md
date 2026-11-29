@@ -2,13 +2,13 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 311 abiertos (78 faltan, 50 a medias, 43 decisiones, 104 manuales, 36 sin confirmar); 23 ya estaban hechos y se retiraron.
+**Resumen:** 304 abiertos; ya estaban hechos y se retiraron 23 en la revisión y 7 más el 29/11 (nivel 1 y descartados). Detalle por sección abajo.
 
 **Primero:** correr `supabase migration list --linked` para saber qué migraciones `20261215`–`20261216` siguen sin aplicar a producción (varios ítems manuales dependen de eso).
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
-## Falta construir o corregir (78)
+## Falta construir o corregir (72)
 
 
 ### 3. Lo que el acta pide y hoy falta o está a medias
@@ -32,8 +32,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pendientes de la pasada en Android (14/11/2026)
 
-- [ ] **Etapa 1: caché del lector offline** — sw.js sigue en v7 _(h:424)_
-- [ ] **Etapa 6.2: completar la descripción del rol** — person-create-form.ts:43 sigue Colabora _(h:432)_
+- [ ] **Etapa 6.2: completar la descripción del rol** — person-create-form.ts:43 sigue Colabora **Nota 29/11:** es vocabulario; afecta tests y E2E. Pasa a decisión del propietario. _(h:432)_
 
 ### Pasada en el celular, versión eficiente (18/11/2026)
 
@@ -43,22 +42,20 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Auditoría de sensación nativa (18/11/2026)
 
-- [ ] **H2. `window.confirm` nativo mezclado con el `AlertDialog` propio** — window.confirm en use-unsaved-changes.ts:38, meeting-editor.tsx:244, person-create-panel.tsx:58 _(h:573)_
-- [ ] **H3. Falta `viewportFit: "cover"`, mientras `env(safe-area-inset-*)` se usa en 10+ sitios** — Sin viewportFit en src/app/layout.tsx _(h:574)_
+- [ ] **H3. Falta `viewportFit: "cover"`, mientras `env(safe-area-inset-*)` se usa en 10+ sitios** — Sin viewportFit en src/app/layout.tsx **Nota 29/11:** no conviene sin un iPhone real (hay que ajustar el área segura de arriba). _(h:574)_
 - [ ] **H4. Sin estado «apretado» y destello gris por defecto** — Sin tap-highlight ni :active _(h:575)_
 - [ ] **H5. `ConfirmForm` sale deshabilitado desde el servidor hasta hidratar, sin explicar** — confirm-form.tsx:64 sigue disabled hasta hidratar _(h:576)_
 - [ ] **H6. Objetivos táctiles: quedan separaciones de 4 px y enlaces de texto chicos** — Separaciones y enlaces chicos sin cambios verificados _(h:577)_
 - [ ] **Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`** — Toaster global; sin aviso dentro de diálogos _(h:583)_
 - [ ] **Formularios sin aviso de cambios sin guardar** — Solo meeting-editor y person-create-panel avisan _(h:584)_
-- [ ] **El manifest no tiene variante oscura (splash crema con el sistema en oscuro)** — manifest.ts:13-14 solo tokens claros _(h:585)_
 - [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_
 - [ ] **Teclado: `enterKeyHint` y `autoCapitalize`** — Cero usos de enterKeyHint _(h:588)_
-- [ ] **Limpieza sin UX** — ui/calendar.tsx sin importadores _(h:590)_
+- [ ] **Limpieza sin UX** — ui/calendar.tsx sin importadores **Nota 29/11:** borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). _(h:590)_
 - [ ] **Tercera pasada de lectura del informe (§9)** — Lectura pendiente sin entregable _(h:591)_
 
 ### Preparación de la pasada sin celular (18/11/2026)
 
-- [ ] **Revertir `supabase/config.toml` al terminar la pasada** — config.toml:158,196,205,208 con comentarios PASADA _(h:597)_
+- [ ] **Revertir `supabase/config.toml` al terminar la pasada** — config.toml:158,196,205,208 con comentarios PASADA **Nota 29/11:** la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. _(h:597)_
 - [ ] **Contraste (axe, grave): 20 hallazgos `color-contrast` en `/inicio`, `/mi-area`, `/pendiente` (termina en `/inicio`) y `/en-vivo/[i** — Sin corrección de color-contrast en tokens.css _(h:599)_
 - [ ] **Dos pasos del fixture siguen «omitidos»** — Sin revisión del fixture _(h:600)_
 
@@ -70,7 +67,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Arreglos antes de seguir con el teléfono (18/11/2026)
 
 - [ ] **3 formularios más sin estado pendiente** — forms-pending-guard.test.ts:43 KNOWN_GAPS lista 3 archivos _(h:634)_
-- [ ] **`viewport-fit=cover` (H3)** — Sin viewportFit; requiere iPhone _(h:637)_
+- [ ] **`viewport-fit=cover` (H3)** — Sin viewportFit; requiere iPhone **Nota 29/11:** no conviene sin un iPhone real. _(h:637)_
 - [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión)** — Sin acotar a ACCESS_REQUEST_ORG_SLUG _(h:640)_
 
 ### Pasada F3+F4 (19/11/2026)
@@ -81,7 +78,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [ ] **Sin red al enviar un formulario (media; F6-08)** — Sin mensaje de sin conexión en editor _(h:663)_
 - [ ] **Ícono unificado `song-provider-icon` (media; F5-14)** — No existe song-provider-icon _(h:665)_
-- [ ] **«Marcar todo como leído» sin mensaje (info; F6-01)** — Marcar leídos sin mensaje (notice-inbox.tsx:290) _(h:668)_
 - [ ] **«Quitar» canción del repertorio sin confirmación ni deshacer (por probar; F5)** — repertorio/[id]/page.tsx:486 Quitar sin confirmación _(h:670)_
 - [ ] **Fixture: participante con cuenta en «Reunión cerrada hace 10 min»** — Sin cambio en fixture _(h:671)_
 
@@ -97,7 +93,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [ ] **Latido viejo pisa uno nuevo** — connectivity.ts beat() sin generación _(h:767)_
 - [ ] **Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda má** — use-back-dismiss.ts retire() conserva timeout 500 ms _(h:769)_
-- [ ] **`my-teams.ts:18` no filtra `teams.active`; `cuenta/page.tsx:125` puede mostrar «También participás en X.» sin** — cuenta/my-teams.ts:24 _(h:770)_
 
 ### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
 
@@ -137,12 +132,11 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
 
-- [ ] **Retirar la redirección de `/disponibilidad/equipo`** — sigue enlazado en availability-view.tsx:301 y actions.ts _(h:914)_
+- [ ] **Retirar la redirección de `/disponibilidad/equipo`** — sigue enlazado en availability-view.tsx:301 y actions.ts **Nota 29/11:** sin urgencia; solo limpieza de una dirección vieja. _(h:914)_
 
 ### Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
 
-- [ ] **Saltos de dirección al guardar** — canciones/actions.ts:22-57 y upload.ts _(h:930)_
-- [ ] **`npm run knip`** — sigue en canciones/ _(h:931)_
+- [ ] **Saltos de dirección al guardar** — canciones/actions.ts:22-57 y upload.ts **Nota 29/11:** sin urgencia; las rutas viejas ya redirigen a Recursos. _(h:930)_
 
 ### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
 
@@ -556,7 +550,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Aplicar las 7 migraciones nuevas** — remoto solo con migration list _(h:1004)_
 - [ ] **Revisión nativa** — sin evidencia _(h:1005)_
 
-## Probablemente pendiente, sin confirmar en código (36)
+## Probablemente pendiente, sin confirmar en código (35)
 
 
 ### Pendientes nuevos de E20 (13/11/2026)
@@ -589,7 +583,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Etapa 3.1: la pestaña «Personas» del encabezado no aparece para quien solo confirma por terceros** — Pestaña Personas confirma por terceros (no verificado) _(h:434)_
 - [ ] **Etapa 3.2: «Te toca» vuelve a Respuestas** — Te toca vuelve a Respuestas (no verificado) _(h:435)_
 - [ ] **Etapa 3.5: dos avisos de la revisión** — Dos avisos revisión meeting_summary (tests faltan) _(h:437)_
-- [ ] **`tests/integration/offer-dedupe.test.ts` es inestable** — offer-dedupe.test inestable (no corregido) _(h:438)_
 - [ ] **Etapa 3.6: dos avisos de la revisión** — Dos avisos revisión 3.6 (no verificado) _(h:440)_
 - [ ] **Etapa 3.6 (sin equipo): aviso de la revisión** — Aviso participation_excluded (no verificado) _(h:442)_
 - [ ] **Etapa 3.4: borrar las rutas viejas** — Borrar rutas viejas 3.4 (según doc) _(h:443)_
