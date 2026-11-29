@@ -11,7 +11,11 @@ import {
 } from "@/components/respuestas/availability-view";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
-import { loadServiceDates, loadServiceTeams } from "@/lib/mi-servicio";
+import {
+  loadParticipationCount,
+  loadServiceDates,
+  loadServiceTeams,
+} from "@/lib/mi-servicio";
 import { loadDisponibilidadPending } from "@/lib/respuestas";
 import { argentinaDate } from "@/lib/schedule-list";
 
@@ -49,10 +53,12 @@ export default async function MiServicio({
   const name =
     [data?.first_name, data?.last_name].filter(Boolean).join(" ") ||
     data?.display_name;
-  const [dates, roles, pending] = await Promise.all([
-    loadServiceDates(client, orgId, personId, argentinaDate()),
+  const today = argentinaDate();
+  const [dates, roles, pending, participation] = await Promise.all([
+    loadServiceDates(client, orgId, personId, today),
     loadServiceTeams(client, personId),
     loadDisponibilidadPending(client),
+    loadParticipationCount(client, orgId, today),
   ]);
 
   return (
@@ -76,12 +82,12 @@ export default async function MiServicio({
           </Link>
         </section>
       )}
-      {dates ? (
+      {dates && participation !== null ? (
         <section className="panel" aria-label="Resumen de tus fechas">
           <dl className="coverage-stats">
             <div>
               <dt>Veces este año</dt>
-              <dd>{dates.thisYear}</dd>
+              <dd>{participation}</dd>
             </div>
             <div>
               <dt>Última fecha</dt>
@@ -95,8 +101,8 @@ export default async function MiServicio({
             </div>
           </dl>
           <p className="muted">
-            Asignaciones confirmadas para las fechas pasadas; no es un registro
-            de asistencia.
+            Reuniones en las que participaste, según lo registrado por tu
+            equipo; las futuras no cuentan.
           </p>
         </section>
       ) : (
