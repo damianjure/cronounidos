@@ -1,1029 +1,595 @@
-# Pendientes: lo que falta construir o terminar
-
-**Creado:** 12/11/2026. **Es el único lugar donde se lleva lo que falta.** Está ordenado: lo primero es lo próximo a terminar. Cuando algo se hace, se tacha acá y se anota en [STATUS.md](STATUS.md). Cuando aparece algo nuevo (en una revisión, en el uso real o en el acta), se agrega acá con su origen.
-
-**Qué no reemplaza:** [STATUS.md](STATUS.md) sigue siendo el estado de lo hecho; [DECISIONS.md](DECISIONS.md), las decisiones; [PRD.md](PRD.md), el alcance. Los pendientes que hoy están sueltos en `STATUS.md` (por etapa) y en [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md) se recogen acá; allá quedan como historia.
-
-**Origen de la primera carga:** [UX-Y-PLAN-V2-2026-11-12](informes/UX-Y-PLAN-V2-2026-11-12.md) (revisión de UX, comparación del plan con el acta leída completa y cruce con código y base), más lo que ya figuraba en `STATUS.md`.
-
-**Leyenda:** `[ ]` pendiente · `[~]` decidido, falta ejecutar · `[x]` hecho · **Sev.** es la severidad de la revisión de UX (0 a 4) · **Acta Lnnn** es la línea de [VERSION-2-ENTREGA-FINAL](VERSION-2-ENTREGA-FINAL.md).
-
----
-
-## 0. Decisiones del propietario que desbloquean trabajo
-
-Nada de esto se programa sin una respuesta.
-- [x] **Modelo de invitación — decidido 12/11/2026:** aceptación por equipo siempre; entran directas Administración y Pastor. Declarado en «Reglas que cambian» del plan. **Falta:** el documento de tareas de E16.
-- [x] **Alcance de lo que no se construyó — decidido 12/11/2026:** construir todo, por etapas. Orden confirmado en la sección 6 (E12 a E21); cada etapa abre su documento `odd/tasks/<etapa>.md`.
-- [x] **Equipos «Stream» y «Sonido Stream» — decidido 12/11/2026:** los dos quedan; «Stream» pasa a llamarse «Transmisión». **Hecho en E17 T1 (13/11/2026) y aplicado a producción (migraciones de E17, 13/11/2026):** nombre visible «Transmisión»; no se hizo el ensayo previo en copia local con datos reales.
-- [x] **«Propuestas» del plan — decididas 12/11/2026:** Pastor como acceso propio, confirmado. Notas: mecanismo propio como el acta (cambia la simplificación de la etapa 8). Suplente del vivo: se le ofrece el control y lo acepta (cambia «solo destacado»). Reflejado en el plan etapa 1 y en `DECISIONS.md` (E17 T12).
-- [x] **«Propuestas» del plan:** resueltas el 12/11/2026 (ver arriba).
-- [x] **Condición para decidir los diferidos:** «se decide cuando una reunión real lo necesite dos veces» (P18).
-- [x] **«No quedan decisiones de producto abiertas»:** corregido en la sección 6 del plan.
-- [ ] **Paleta y tarjeta oscura de énfasis.** El token está aprobado pero el propietario quiere ajustar el azul (`STATUS.md`); sin esto no se aplica.
-
-## 1. Próximo a terminar: dejar usable lo que ya está en producción
-
-Origen: revisión de UX en producción del 12/11/2026. Los dos de severidad 4 impiden usar la app con una cuenta nueva.
-
-- [x] **Aplicar a producción la migración `20261119130000_ensure_my_person`** *(aplicada; comprobado el 13/11/2026 con `migration list --linked`)*. **Falta:** comprobar el vínculo entre cuenta y persona con una cuenta real. *(Sev. 4.)*
-- [x] **«Tu persona en el directorio» sin callejón.** Si la lista está vacía, ofrecer crearla, no obligar a elegir. *(Sev. 4; Disponibilidad.)* **Hecho 12/11/2026 (E12 T1):** «Crear mi persona» para Administración con directorio vacío; salida para el resto.
-- [x] **«Alta o invitación» crea la persona** o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio «Nueva persona». *(Sev. 4.)* **Hecho (E12 T3 y T4):** el alta de Personas ofrece «Usar esta persona» y el canje del enlace vincula por correo verificado y pide el nombre (`needs_name`). Migración `20261120090000` aplicada a producción el 13/11/2026.
-- [x] **Personas con 0 personas:** no culpar a un permiso; ofrecer «Agregar persona». *(Sev. 3.)* **Hecho (E12 T2).**
-- [x] **Una sola vía para invitar** (hoy «Invitar con acceso» en Personas y «Alta o invitación» en Administración). *(Sev. 2.)* **Hecho en Administración (E12 T3):** enlaza a Personas. Falta lo del panel del Responsable (abajo).
-- [x] **Textos de aprobación que se contradicen:** unificar lo que dicen Administración, ingreso y alta sobre si «un líder aprueba» o la invitación entra directo; quitar el aviso repetido en la pantalla de alta. *(Sev. 3 y 1.)* **Hecho (E12 T5)** con el texto «Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.»; **falta que el propietario lo valide.**
-- [x] **Confirmación de publicar:** decir que la reunión aparece en la agenda pública; mostrar pendientes y destinatarios (pedido de la etapa 7, S3); explicar «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. En el editor, «Publicar» hoy es el botón principal grande: revisar su jerarquía. *(Sev. 3, dos hallazgos.)* **Hecho (E12 T6):** agenda pública, causa de «No se avisará a nadie» y «Publicar» como botón secundario. Migración `20261120100000` aplicada a producción el 13/11/2026.
-- [x] **Puestos:** «0 de 0 puestos requeridos confirmados» convive con responsables «Pendiente» en las actividades; que cobertura y asignaciones se lean como una sola cosa. *(Sev. 3.)* **Hecho (E12 T7).**
-- [x] **Mi área** abre «Multimedia» sin explicar por qué ni dejar cambiar de área. *(Sev. 3.)* **Hecho (E12 T8).**
-- [x] **Confirmaciones** promete «la vas a ver acá» a quien no tiene persona vinculada. *(Sev. 3; se resuelve al cerrar el vínculo.)* **Hecho (E12 T9).**
-- [x] **«Primeros pasos»** debe incluir vincular la cuenta. *(Sev. 2.)* **Hecho (E12 T9)** para quien ve «Primeros pasos» (administradores).
-- [ ] **Datos reales en el directorio.** Producción tiene 0 personas; sin ellas no hay asignaciones ni confirmaciones. *(Depende de la decisión del propietario sobre quién las carga.)*
-- [x] **Aplicar a producción las migraciones de E12** *(aplicadas el 13/11/2026; ver STATUS «V2 E12 a E17 en producción»)* `20261120090000_member_link_person_lookup`, `20261120100000_summary_assigned_without_account` y `20261120110000_ensure_my_person_needs_name`, después de `20261119130000_ensure_my_person`. Pasaron por `rls-reviewer` sin bloqueantes; requieren el «sí» del propietario.
-- [x] **Panel «Invitar al equipo» del Responsable:** que reutilice el componente de Personas acotado a su equipo (P5; quedó fuera de E12 T3). **Hecho (13/11/2026, rama `claude/feat-invitar-equipo-responsable-c6c78a`, sin fusionar):** «Equipo del área» usa `ProgramInvitations` («Invitar con acceso») con una sola opción, Integrante del equipo, sobre la nómina; se retiró `inviteTeamMember`. Sin migración; la guarda `private.user_may_invite` no cambió. Verificado con `npm run check` y `npm run test:rls` (no se vio en navegador). **Decisión del propietario (13/11/2026):** el Responsable también crea personas nuevas desde «¿No está en la lista?» (RPC `create_team_person`, migración `20261129100000`: solo en su equipo, nunca Programa, con búsqueda de duplicados por nombre y correo). Fusionado en `main` (PR #183); la migración `20261129100000` está aplicada a producción (comprobado el 14/11/2026 con `migration list --linked`).
-- [x] **Retirar `provisionUser`** (`administracion/actions.ts`). *Hecho el 13/11/2026 (decisión del propietario) en la rama `chore/retirar-provision-user`: se quitó la acción y `tests/admin-provision.test.ts`; `tests/admin-actions-surface.test.ts` fija que ya no se exporta y que las demás acciones siguen.* **Queda:** `src/lib/account-provisioning.ts` (`provisionAccount`) y `adminInput` ya no los usa ningún código de la app, solo pruebas que los simulan o validan; decidir si se retiran también (los mocks de `approve-directory-request-action.test.ts` e `invitation-admin.test.ts` siguen nombrándolo). *Hecho el 25/11/2026 en `chore/knip-dead-code`: se borró `account-provisioning.ts` y sus mocks.*
-- [x] **«Primeros pasos» para quien no es administrador** *(hecho 13/11/2026 en la rama `claude/primeros-pasos-no-admin-fe8c76`; fusionado en `main` con el PR #183; ver STATUS)*. Tarjeta personal con pasos propios; descarte por cuenta. La migración `20261130090000_first_steps_dismissals` está aplicada a producción (comprobado el 14/11/2026 con `migration list --linked`).
-- [ ] **Auditoría de E12 (12/11/2026, subagente de solo lectura): inconsistencias a resolver.**
-  - ~~**Grave — «Sin nombre»**~~ **Corregido (12/11/2026, migración `20261120110000`, `rls-reviewer` sin bloqueantes):** `ensure_my_person` devuelve `needs_name` sin nombre y no crea persona; Disponibilidad lo explica. Migración aplicada a producción el 13/11/2026.
-  - ~~**Orden de despliegue**~~ *(resuelto: las migraciones ya están en producción)*: «Crear mi persona» (T1) llama a `ensure_my_person`; sin la migración `20261119130000` en producción la llamada falla y el callejón sigue. Primero migraciones (con el «sí» del propietario), después fusión.
-  - **Duplicados con P7:** si las cuentas abren Inicio antes de que se cargue el directorio real, cada una se crea su persona; al cargar después a las reales solo avisa el alta de Personas por nombre. Suposición, sin probar.
-  - **Canje con correo repetido:** `redeem_member_link` cuenta filas de contacto sin `distinct` (`20261120090000`, línea 34); una persona con dos contactos del mismo correo no se encuentra y se crea otra. Suposición, sin probar.
-  - ~~Mensaje de `crear_ambiguous`~~ **Corregido:** ahora dice «Pedile a Administración que la vincule».
-  - **Concurrencia:** `d2d3993` solo prueba que el enlace se usa una vez; la carrera por correo con `pg_advisory_xact_lock` sigue sin probarse.
-  - **Plan vs. realidad:** el plan §0.2 propone rama `fix/v2-e12-usable-produccion` y salir de `main` tras fusionar `fix/vinculo-cuenta-persona`; E12 salió de `docs/v2-etapas-12-21` (`feat/v2-e12-usable`). El reparto de archivos con E13 (§2) se queda corto: también chocan `puestos/page.tsx`, `mi-area/page.tsx`, `inicio/page.tsx`, `auth-form.tsx` y `cronograma/actions.ts`, y existe `integ/v2-e12-e13`.
-  - **Faltó del plan:** `npm run verify` al cerrar y ampliar `unified-person.spec.ts` con «cuenta nueva sin persona → Disponibilidad».
-  - **Tildes a medias:** «Una sola vía para invitar», «Primeros pasos» y «Vínculo… acta» están marcados `[x]` pero hechos en parte (el resto figura aparte).
-  - **No hay «B2»** en el plan de etapas 12–21; lo más cercano es «B.2 L44/L671» del informe UX (vínculo cuenta↔persona), cubierto en `DECISIONS.md` y `V2-PLAN-ETAPA-1.md`, no en el acta.
-- [ ] **Verificación de E12 que falta (repaso del 12/11/2026 sobre la rama `integ/v2-e12-e13`):** los E2E `flows.spec.ts:937` y `:1594` pasaron al repetirlos con el stack libre (las fallas de la corrida completa eran de la carpeta de artefactos de Playwright, no de la app). **Siguen sin verificar:** (`npm run test:concurrency` da 3/3 desde el 12/11/2026; la carrera por correo de T4 no está cubierta) verificación independiente de T4 aparte de `rls-reviewer`; casos de T4 sin probar (persona de otra organización o invitación viva de otra cuenta); estado de directorio vacío y aviso de duplicados en navegador (la cuenta de prueba recibió su persona sola, no se vio «Crear mi persona»). **Visto en navegador:** confirmación de publicar (agenda pública y «No se avisará a nadie»), «Publicar» como botón secundario, Administración que enlaza a Personas.
-
-- [ ] **E16 · lo que queda anotado (13/11/2026, rama `claude/v2-e16-invitaciones-mixtas-acc5ed`):** (a) T1 hecha: en producción hay 0 invitaciones de equipo pendientes (13/11/2026); (b) decidido 13/11/2026: las solicitudes antiguas `requested_role='leader'` siguen dando Responsable directo al canjear; (c) `apply_access_additive` reescribe `granted_by` de los roles previos a quien da el acceso nuevo (ya ocurría; afecta auditoría); (d) la carrera aceptar/cancelar (`tests/concurrency/real-postgres.test.ts`) y el E2E `tests/e2e-auth/invitation-offers.spec.ts` están escritos pero **sin correr**: falta Docker; (e) decidido: el editor de accesos de Administración sigue subiendo niveles directo; (f) hecho: Inicio muestra el resultado de `?oferta=…` tras responder.
-
-## 2. Defectos y pulido ya identificados
-
-Origen: partes A, C y D del informe. Detalle y criterios de «hecho» en la Parte D.
-
-- [x] **D1.** Fecha mínima en Buenos Aires, no en UTC, en 6 pantallas (`disponibilidad`, `disponibilidad/equipo`, `pedidos`, `repertorio`, `notas`, `ensayos`). Acta L1564. *(Hecho en E13 T1, 12/11/2026.)*
-- [x] **D2.** Respuesta perdida al cancelar una reunión: comprobar el estado real antes de reintentar (`cancel-meeting-form.tsx`). Acta L2436. *(Hecho en E13 T2.)*
-- [x] **D3.** El título del vivo «Falta cerrar la reunión» (`live-console.tsx:538`) con el motivo en un panel plegado (`STATUS.md:171`). *(E13 T3.)* **Separado de D3b:** el formulario de tareas permite elegir quién «cierra» sin tildarlo como asignado (`task-form.tsx:78-91`, acta L1562). *(E13 T12.)* *(Hecho en E13 T3; sin verificación visual.)*
-- [x] **D4.** Dos cuentas con el mismo nombre visible (acta L2305): el selector del caso es «Ceder a…» del vivo (`live-console.tsx:1134-1140`, muestra solo el nombre de `live_control_candidates`); distinguirlas exige una migración *(E15 T9)*. En Administración el correo ya se ve *(E13 T4)*. *(E13 T4 resolvió Administración: el correo aparece junto al nombre cuando se repite. «Ceder a…» sigue pendiente en E15 T9.)* *(Hecho en E15 T9: «Ceder a…» muestra equipo y correo enmascarado.)*
-- [x] **D5.** Avisos breves (toasts) donde el acta los pide: «Borrador creado», «Canción agregada», «Disponibilidad actualizada», «Cambios publicados», solo tras éxito. Acta §21.4 (L1838–1852). Hoy `sonner` solo está en el editor. «Letra copiada» hecho en E20 T9. *(Hecho en E13 T5 salvo «Letra copiada», que va con E20 T9.)*
-- [x] **Nueva reunión:** «Tipo», «Plantilla» y «Serie» con una sola opción y sin atajo para crear; sacar «Zona horaria». No hay pantalla para crear tipos de reunión. *(Sev. 2 y 2.)* *(Hecho en E13 T6; «Tipo» y «Serie» sin atajo: la pantalla de tipos va en E19 T9.)*
-- [x] **Editor:** «Programas paralelos» aparece arriba del título y de las actividades; moverlo. *(Sev. 2.)* *(Hecho en E13 T7.)*
-- [x] **Vivo antes de iniciar:** el «10:00» enorme se lee como un reloj; achicar la hora planificada y destacar la real. *(Sev. 2.)* *(Hecho en E13 T8; sin verificación visual.)*
-- [ ] **«Cargando la agenda»** queda en el árbol accesible tras cargar; comprobar con un lector de pantalla y corregir. *(Sev. 2.)* *(E13 T9 dejó una guardia de la estructura del esqueleto; falta la comprobación con lector de pantalla, E14 T6.)* *(12/11/2026: en navegador, tras cargar «Nueva reunión» ya no queda ningún nodo «Cargando» en el árbol; no reemplaza el lector de pantalla.)*
-- [x] **Nombres «Mi…» y «Administración» repetido en Más;** alta que pide el nombre dos veces; ícono de cuenta que cambia entre iniciales y genérico. *(Sev. 2, 2 y 1.)* *(Hecho en E13 T10.)*
-- [x] **Texto de cierre del vivo:** ya resuelto en el código (`live-console.tsx:1207-1215`, rama `allDone`); solo falta comprobarlo con prueba (E13 T11).
-- [x] **`.button` sin variante:** ya resuelto; quedan solo dos usos aceptados (`DECISIONS.md:611`) y hay guardia `tests/button-variants.test.ts` (E13 T11 solo comprueba).
-- [x] **Inicio «Nada pendiente»:** ya resuelto (`inicio/page.tsx:657-663` distingue `pendingAreas > 0`); E13 T11 lo comprueba.
-- [x] **`/calendario` «Hoy»:** ya resuelto (`calendar-month.tsx:74`, `aria-label="Hoy, mes actual"`); E13 T11 lo comprueba.
-- [x] **Texto perdido al fallar en Puestos** (acta L1566): resuelto en E13 T12 (tareas del área, «Agregar días», y en Puestos el motivo de «No disponible», el reemplazo y la excepción con `ActionForm`). *(Falta verlo en navegador; E2E corridos.)*
-- [x] **No ofrecer «Cancelar reunión» si el vivo ya empezó** (visto en navegador el 12/11/2026): la lista consulta `meeting_live_state` y no muestra el botón cuando hay fila; el mensaje de la acción también se corrigió («Esta reunión ya empezó en vivo y no se puede cancelar»). Sin migración. **Hecho y visto en navegador:** la reunión con vivo iniciado conserva «Abrir editor» y «Modo en vivo», sin cancelar. *(Origen: repaso de E12+E13.)*
-- [x] **Correr los E2E de E13** (`npm run test:e2e:auth:local`): corridos el 12/11/2026 contra el Supabase local (Colima); la suite completa dio 124 pasan, 20 omitidas y 10 fallas por specs desactualizados (`flows`, `ux-followup`, `ux-hardening`); corregidos, esos tres archivos pasan 36/36 en escritorio y móvil.
-- [ ] **Ver en navegador lo de E13.** **Visto el 12/11/2026 (móvil, cuenta ficticia local):** «Nueva reunión» sin selectores mudos ni zona horaria (T6), aviso «Borrador creado» (T5), «Programas paralelos» al final del editor (T7), título «Falta cerrar la reunión» con la nota del control visible para quien cierra (T3), hora real grande y planificada chica antes de iniciar (T8), «Mi equipo», «Ajustes» e «Inicio» en Más (T10). **Falta:** el título del vivo para quien no puede cerrar (necesita una segunda cuenta), los avisos «Canción agregada» y «Disponibilidad actualizada» (T5), el avatar sin parpadeo (T10), el aspecto en claro y en escritorio, y «Mi equipo» con áreas. *(Origen: E13.)*
-- [ ] **Ver en navegador y E2E de E15 (T3 a T10).** Interrumpir y reanudar, cesión con aceptación, facultad del Integrante («Ya no tenés el control»), «Cerrar jornada», aviso y «Aplicar cambios», panel «Enviar cambios al vivo» en el editor: solo tienen pruebas de base de datos y de marcado estático. *(Origen: E15 T3 a T10; T11 solo probó las carreras en Postgres real.)*
-- [ ] **E15 T9, límites conocidos.** La cuenta regresiva de la cesión se actualiza con el sondeo de la consola (no corre sola); un Responsable de otro equipo recibe el control por oferta pero no puede tomarlo directo; el correo enmascarado se muestra a quien opera el vivo. *(Origen: E15 T9.)*
-- [ ] **E15 T8, límites conocidos.** desactivar la membresía o el equipo de Programa no quita el control al instante (se pierde a los 30 s sin señal); un Integrante con `assign`+`confirm` puede confirmarse a sí mismo (decisión de producto). *(Origen: revisión de E15 T8.)*
-- [ ] **E15 T10, límite conocido.** Al perder la confirmación el control queda libre; el suplente no tiene ventana exclusiva (solo la hay por silencio) y puede tomarlo si está confirmado, igual que Administración y Responsable de Programa. Decidir si hace falta ofrecérselo con ventana propia. *(Origen: E15 T10.)*
-- [ ] **E15 T6/T7, límites conocidos.** Un cambio solo del título, fecha u hora de la reunión no cuenta como diferencia al enviar; las ejecuciones de actividades quitadas quedan con la revisión vieja; los nombres de actividades del resumen los ve quien tiene `operate_live`; aplicar sube `meetings.version` (un editor abierto verá conflicto de versión); «Jornada interrumpida» no aparece en Inicio (usa el resumen público). *(Origen: revisiones de E15 T4 a T6.)*
-
-## 3. Lo que el acta pide y hoy falta o está a medias
-
-Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada ítem pasa a «Queda para después» o se construye según la decisión de la sección 0.
-
-**Primero (afecta al uso real):**
-
-- [x] **Interrumpir y reanudar la jornada en vivo** (acta L2036–2052). *Hecho en E15 T3–T5; sin verlo en navegador.* Solo Administración o Responsable de Programa.
-- [x] **Cierre del vivo completo** *(hecho en E15 T2)*: avisar la actividad en curso al cerrar y registrar quién cerró (L207–213, 1177).
-- [x] **Cambios durante el vivo** *(hecho en E15 T6–T7)*: aplicar, agrupar y ver historial (L1059–1116).
-- [x] **Suspensión y eliminación de cuenta** *(hecho en E17 T7–T8 y P11; sin verlo en navegador)* (L959–963).
-- [x] **Retirar un equipo invitado ya aceptado** (L1636–1646). *Hecho en E18 T11.*
-- [x] **Invitación a varios equipos con aceptar o rechazar por equipo** *(hecho en E16)*; cancelar por equipo; aviso a quien invitó e historial** (L645, 659, 661–665), según lo que se decida en la sección 0.
-- [x] **Vínculo cuenta↔persona:** definirlo por escrito en el acta y en el plan (hoy ninguno lo hace) y dejarlo en `DECISIONS.md`. **Hecho en `DECISIONS.md` y en el plan de la etapa 1 (E12 T10, 12/11/2026); falta el acta, que no lo define.**
-
-**Después:**
-
-- [x] **Feedback completo** *(hecho en E20 T1–T4; sin pantalla en navegador)*: «Enviar una observación», menciones con `@`, participación parcial y su corrección (L237–265). Hoy solo existe el feedback de V1 a los 10 minutos.
-- [x] **Repertorio y letras** *(hecho en E20 T5–T9)*: lectura para Sonido y Sonido Stream desde la carga, repertorio previo y propagación de correcciones de letra con aviso (L128–132, 1686–1702, 1727–1751).
-- [x] **Editor del cronograma:** «agregar aquí» entre actividades y deslizar para borrar (L1920–1934, 2098). Arrastrar ya existe. *(Hecho en E19 T1; el gesto táctil no se verificó en dispositivo.)*
-- [x] **Tareas V2** *(hecho en E18 T2–T4, T12–T13)*: «No puedo hacerla», «Necesita responsable», recordatorios y plazos relativos de plantilla (L675–722, 2141–2147, 2199–2201).
-- [x] **Partes como plantilla** (L2137–2139). *(Hecho en E19 T2.)*
-- [x] **Asignación** *(hecho en E18 T5–T9; la pantalla de función principal del Responsable sigue sin conectar, ver «Pendientes que dejó E18»)*: función principal y asignación automática; cruces de horario y reemplazo en vivo; reuniones idénticas (L746–790, 2100, 2105).
-- [x] **Disponibilidad que no cargó** *(hecho en E18 T10; falta advertir al publicar)*: poder crear y publicar con advertencia, y nota persistente (L1790–1796).
-- [x] **Reuniones habituales, bases de reunión y series:** nombre, unificación (L1614–1628, 1676–1684, 1768–1796). *(Hecho en E19 T4–T9; no se unifican series duplicadas ni se renumera el pasado.)*
-- [x] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921). **Hecho en E17 (13/11/2026, fusionada en `main` y aplicada a producción; sin verlo en navegador).** Quedan, anotados al construir:
-  - [x] **Aplicar las migraciones `20261123…` a producción:** hecho el 13/11/2026. **No se hizo** el ensayo previo en copia local con Docker de T1 (renombre) ni de T8 (estado de cuentas) sobre datos existentes.
-  - [x] **P11 resuelta (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan identidades y se borran los datos de perfil; persona e historial se conservan. Hecho en la migración `20261128100000` (aplicada a producción el 13/11/2026). Quedan: [ ] ensayarla contra Auth real (ya está aplicada); [ ] decidir qué hacer con `auth.users.email`/`raw_user_meta_data` (hoy intactos) y con el archivo de la foto en Storage (queda sin referencia: SQL no puede borrarlo); [ ] la persona sigue enlazada a la cuenta eliminada (`profiles.person_id` único): decidir si hace falta desvincularla para reusar la persona con otra cuenta; [ ] la guarda de perfil también frena un cambio de correo en `auth.users` de una cuenta eliminada, y se decide por membresías (no por el ban): una membresía nueva posterior reabriría escrituras de perfil (inocuo: sigue baneada).
-  - [ ] **E17 T3:** dos nombramientos simultáneos de Responsable hacen fallar al segundo por unicidad; el editor de Administración nombra sin aceptación; las propuestas no vencen.
-  - [ ] **E17 T7:** un Responsable puede confirmar por una cuenta suspendida; las asignaciones creadas durante la suspensión no se marcan; falta una marca visible «para revisión» en Puestos.
-  - [ ] **E17 T8:** el mensaje de invitaciones a una cuenta eliminada es genérico (`Account deleted`); falta mostrar «cuenta eliminada» al ingresar (hoy cae en «esperando aprobación»).
-  - [ ] **E17 T9–T10:** los avisos de nota anteriores a la migración no llevan `noteId` y no se retiran; quien se suma por primera vez a un equipo lee las notas anteriores; un cambio de `team_id` por UPDATE no corta el acceso; las asignaciones con equipo derivado de la posición no registran el evento de confirmación.
-  - [ ] **E17 T11:** si quien fue elegido pasa a «no puedo» y vuelve a «puedo», reaparece como elegido; falta probar ensayos privados y reuniones terminadas; sin pantalla en navegador.
-  - [ ] **E17, diagramas de la sección 11 del acta (11.1–11.17):** el acta no está en el repositorio; falta redibujarlos según el plan §3 («Desactualizaciones de los diagramas»: Responsable de Programa gestiona solo equipos creados por Programa o autorizados; Responsable de equipo con lectura del borrador y ensayos; Integrante con facultades individuales; nombre «Transmisión»). En `docs/ROLES-V2.md` solo se tocó la fila de notas.
-  - [ ] **E17, verlo en navegador y en móvil:** ninguna pantalla nueva se vio corriendo (propuesta de Responsable, historial de facultades, retirar Integrante, «Eliminar cuenta», selector de Responsable de participación, «Falta elegir responsable» en Puestos y Resumen); falta también el E2E de cada una.
-  - [ ] **E17, carreras reales:** aceptar frente a nuevo nombramiento (T3), suspender mientras se confirma (T7), salir y volver con respuestas en curso (T9–T10): sin prueba concurrente porque Docker está apagado.
-  - [ ] **E17, verificación independiente:** corrió en T3, T7, T8 y T9; T10 y T11 solo pasaron por `rls-reviewer` (el plan no pedía más).
-  - [ ] **Orden de migraciones entre ramas:** las `20261123…` de E17 van después de las de E15 (`20261121…`) y de E16 (`20261122…`). E17 redefinió `save_member_access`, `private.account_status_changed`, `private.note_readers` y `public.reply_team_note`; si E15 o E16 las tocan de nuevo hay que reconciliar al fusionar.
-- [x] **Solicitud para unirse con nota** *(hecho en E16)*; Responsable que pide sumar a otro equipo; apodo; Web Share para invitar** (L631–655).
-- [x] **Historial de acciones; retención** *(hecho en E21, 13/11/2026, rama `feat/v2-e21-historial-cierre`, sin fusionar ni aplicar; política A)* (L1156, 2193–2195): consulta de solo lectura (`/administracion/historial`) y caducidad de avisos operativos a 48 h. Quedan: [ ] **P16** borrado del historial por el propietario con doble confirmación (diferido); [ ] **P17** plazos de retención de notas, mensajes, feedback y observaciones; [ ] aplicar `20261129090000` y `20261129090500` a producción (y comprobar que el trabajo `crono-unidos-notice-expiry` quedó programado en `cron.job`); [ ] feedback y observaciones no figuran en el historial (no tienen tabla de eventos); [ ] opcional, defensa en profundidad: `revoke insert, update, delete on public.assignment_events from authenticated` (hoy solo lo frena RLS sin políticas; cambia el texto de error de `rls.test.ts`, por eso no se hizo); [x] pantalla de historial con sesión de Administración y su E2E (`historial.spec.ts`, 13/11/2026); [ ] verla con cuenta de Responsable y en móvil real.
-- [x] **Facultad de vivo del Integrante de Programa** *(hecho en E15 T8–T9)* y cesión del control (L179–181, 1429–1447).
-- [x] **Calendario «Reunión de equipo · [equipo]»** (L1664). *(Hecho en E19 T10.)*
-- [x] **Plan de reversión de la migración** *(hecho en E21 T5: `RUNBOOK-V2.md` §10 y ensayo por etapa en PGlite)* y validación integral (L2596, 2653, 2625–2637; resultados por entorno en `STATUS.md`). Quedan: [ ] ensayar la restauración real de respaldo/PITR de Supabase; [ ] **foto de perfil en Storage** de cuentas eliminadas: borrarla con una tarea aparte, sin SQL (decidido 13/11/2026); [ ] E19 no está en `main`: sin plan de reversión hasta fusionarse.
-
-### Pendientes que dejó E18 (13/11/2026)
-
-- [ ] **Confirmar el corte de 24 h** (T4) con el acta L804–808: hoy una reunión que empieza en menos de 24 h no recibe un recordatorio nuevo de «confirmá tu asignación».
-- [ ] **Pantalla para resolver una asignación «en revisión»** tras restaurar una tarea (`review_pending`): hoy editar la tarea la reemplaza; el directorio de Integrante (`20261123130000`) todavía cuenta esa asignación.
-- [x] **`set_area_task_done` sin lock ni guarda de estado:** una tarea cancelada en paralelo puede quedar hecha (se corrige al reactivar). **Resuelto** (15/11/2026): migración `20261203140000_set_area_task_done_lock.sql` (`for update` antes de mirar el estado), con test `integration/set-area-task-done-lock.test.ts`.
-- [ ] **`open_meeting` impide eliminar o restaurar tareas** en reuniones finalizadas o canceladas: confirmar si es lo deseado.
-- [ ] **Reemplazo en vivo:** con la reunión interrumpida no se puede cancelar ni volver; no se avisa a la persona original al aceptar o cancelar; falta el aviso en la consola en vivo (hoy solo Puestos y Confirmaciones).
-- [ ] **Función principal:** pantalla del Responsable (`team-functions-form.tsx`) sin conectar; `set_primary_function` no exige persona activa; `updated_by` legible por quien ve el equipo; la asignación automática puede tomar reuniones en borrador.
-- [ ] **Advertir al publicar** con disponibilidad sin cargar (T10): hoy solo hay nota persistente y «Reintentar carga» en Puestos.
-- [ ] **Pruebas que faltan:** concurrencia real (aceptar contra cancelar, cancelar contra reactivar, dos personas con «puedo» sobre un puesto), lectura de `rehearsal_invitation_events` por rol, retiro con persona asignada por otro equipo; recorrido en navegador de todas las pantallas nuevas.
-- [x] **Aplicar las migraciones `20261124…` a producción:** aplicadas (propietario, 13/11/2026; ledger 258/258).
-
-## 4. Verificación que falta
-
-### Integración `integ/v2-cierre` (14/11/2026)
-
-- [ ] **Intermitentes en el E2E integrado:** `swaps.spec.ts:25` (escritorio y móvil, no aparece «Aprobar cambio» en el aviso, límite de 2 min) y `availability.spec.ts:26` (móvil, no aparece el aviso «respondió que no puede»). Fallaron en la corrida completa y pasaron al repetirlos solos; ver si dependen de la carga de la corrida en paralelo.
-- [ ] **Producción:** ver las pantallas de E19, E21, «Invitar al equipo» y «Primeros pasos» con sesión en producción. ~~Aplicar las 15 migraciones a producción con `--include-all` antes de fusionar~~ *(14/11/2026: `main` ya incluye el PR #183 y `migration list --linked` muestra las 273 migraciones aplicadas, local igual a remoto)*.
-
-### E2E completo del 13/11/2026: fallos contra la línea base (E14: 0 fallas)
-
-Los 9 fallan igual en `main` y en la rama de E19, y vuelven a fallar al repetirlos solos. Ninguno estaba en la línea base de E14.
-
-- [x] **E2E-1 · `flows.spec.ts:937` «Sprint 3» (escritorio y móvil).** No aparece el texto «Todo confirmado.» (línea 1168). Posible origen: E18 T14 (confirmar actividades por separado) cambió el texto o el flujo. **Resuelto (rama `fix/confirmado-invitaciones`)**: la pantalla es correcta. Desde E18 T14 la persona confirma la reunión una vez y responde aparte cada actividad específica, así que el spec dejaba «Actividad de prueba» pendiente y el líder veía «1 pendiente» en vez de «Todo confirmado.». El spec ahora también responde la actividad. Verificado en escritorio y móvil (repetido 2 veces).
-- [x] **E2E-2 · `invitation-offers.spec.ts:28` (escritorio y móvil).** No aparece el encabezado «Te invitaron a 2 equipos». Origen probable: E16 (el spec nunca se había corrido: ver E16 (d)). **Resuelto (rama `fix/confirmado-invitaciones`)**: la pantalla es correcta; el spec sembraba al invitado sin `profile_completed_at`, y la regla de primera entrada lo manda a «Completá tus datos» antes de Inicio. Además el helper `sql()` no usaba `-q` y mezclaba etiquetas de `psql` («INSERT 0 1») con los ids sembrados. Verificado en escritorio y móvil (repetido 2 veces).
-- [x] **E2E-3 · `swaps.spec.ts:25` (escritorio y móvil).** No se encuentra el aviso «Sin leer: … pidió un cambio con …» para «Aprobar cambio». En el servidor aparece «No se pudieron cargar tus avisos.» (`avisos/page.tsx:65` y `:79`) durante la corrida: **puede ser un defecto real de `/avisos`**, no solo un spec viejo. **Resuelto (rama `fix/avisos-tipos-desconocidos`)**: era un defecto real; el enum `noticeKind` de la app no tenía `feedback_mention`, `meeting_observation`, `lyrics_updated` ni `lyrics_review_pending` (los emiten E20/observaciones/letras) y un solo aviso desconocido hacía fallar la validación de toda la lista. Se agregaron con texto y enlace, y una prueba compara el enum de la base (migraciones) con el de la app. Verificado: `swaps.spec.ts` y `availability.spec.ts` en verde (escritorio y móvil).
-- [x] **E2E-4 · `availability.spec.ts:26` (móvil).** No aparece el aviso «Sin leer: … respondió que no puede». Misma sospecha que E2E-3: misma causa, resuelto con E2E-3.
-- [x] **E2E-5 · `flows.spec.ts:383` y `:522` (móvil).** Tras «Crear borrador» la URL se queda en `/cronograma/nueva` y no llega a `/cronograma/<id>`. Revisar si es el spec (E13 T6, Nueva reunión) o un defecto al crear la reunión. **Resuelto (rama `fix/crear-borrador`)**: no era un defecto de la acción sino el spec: usaba fechas fijas (2026-11-15 a 18, 10:00) y Nueva reunión rechaza a propósito una reunión con el mismo inicio que otra («Ya hay una reunión con el mismo inicio», E13), así que chocaba con lo que dejaban corridas previas y el otro proyecto. El spec ahora usa un día propio por corrida. Verificado: 8 de 8 con `--repeat-each=2` en escritorio y móvil (antes 10 de 12 fallaban al repetir).
-- [x] **E2E-6 · Rama E19: `demo/editor-desktop.spec.ts:23`, `:209`, `:320` (escritorio).** «Agregar aquí» agrega filas `li.editor-insert-row` dentro de `.editor-timeline` y los specs cuentan 7 filas donde esperaban 4; en el arrastre con teclado el destino cae sobre una fila de inserción. Decidir si el spec debe ignorar esas filas o si la fila de inserción rompe el orden por teclado (accesibilidad). **Resuelto (rama `fix/e19-editor-insert-rows`, sobre la de E19)**: era el spec; el arrastre usa solo los bloques como destinos y una prueba nueva de arrastre con teclado cruza las filas de inserción y cae en un bloque. Los specs cuentan solo `li:not(.editor-insert-row)`. Verificado: 12 de 12 en escritorio.
-- [x] **E2E-7 · Reproducir con la base limpia.** La base local arrastra datos del recorrido y migraciones de E19 que `main` no tiene; confirmar los fallos en un Postgres recién armado antes de corregir. **Cerrado con limitación**: sin `supabase db reset` no se pudo armar una base recién creada; cada familia se verificó sobre la base local actual (migraciones de `main` + E19, datos del recorrido) y el contenido de los fallos (E2E-1, E2E-2, E2E-5, E2E-6) se explica por specs viejos o fechas fijas, no por esos datos. E2E-3/E2E-4 eran un defecto real que dependía de que existieran avisos de feedback/observaciones en la base. Una corrida completa sobre una base limpia sigue sin hacerse.
-
-Casi todo lo hecho de V2 figura en `STATUS.md` como «no verificado en navegador ni E2E».
-
-- [ ] **Recorridos con datos de prueba:** armar y publicar, asignar y confirmar, y el vivo. Los prepara la sesión de datos de prueba; no se iniciaron ni se cerraron en producción. *(12/11/2026, E14 parcial: línea base y 134 E2E en verde, recorridos armar/publicar/cancelar/vivo hechos con una cuenta; vivo con segunda cuenta y asignar/confirmar hechos a mano; T8 (producción, solo lectura) hecho; sin red y sin controlador recorridos; faltan VoiceOver y Google real. Informe: `docs/informes/RECORRIDOS-V2-2026-11-12.md`.)*
-- [x] **Pulido hallado en E14 (Sev. 3).** *(Origen: `docs/informes/RECORRIDOS-V2-2026-11-12.md`; corregido el 13/11/2026 sobre `integ/v2-e12-e13`, cada regla con su prueba en rojo primero; sin verlo en navegador.)* «Borrador · hay versión publicada» ahora dice «Publicada · sin cambios pendientes» cuando el borrador no difiere de lo publicado; «Suplente del control» ya no repite a la persona elegida; «394 h adelantado» pasa a «Planificada para otro día» desde 24 h de diferencia; el runner `scripts/run-auth-e2e-local.mjs` pasa a Playwright los specs y opciones que se le dan (`npm run test:e2e:auth:local -- <spec> -g <texto>`). «Confirmo»/«No puedo» de Inicio: ver el ítem siguiente (ahora responden desde Inicio; «Ver y confirmar» queda como respaldo).
-- [x] **Confirmar y rechazar desde Inicio** sin abrir Confirmaciones. **Hecho 13/11/2026 (decisión del propietario: «Sí, construirlo»):** «Confirmo» y «No puedo» (con motivo) responden con la misma acción y las mismas comprobaciones que Confirmaciones y vuelven a Inicio; si no se pueden leer las asignaciones propias quedan los enlaces «Ver y confirmar». Con prueba en rojo primero; **sin verlo en navegador ni E2E.**
-- [ ] **Activar «protección contra contraseñas filtradas»** en Supabase (Authentication) de producción; y pedir a `rls-reviewer` que confirme que las 189 funciones `SECURITY DEFINER` invocables por cuentas ingresadas verifican permisos. *(Origen: E14 T8, asesor de seguridad.)*
-- [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14):** prueba que llame a cada función `SECURITY DEFINER` con una cuenta de otra organización; confirmar que `get_meeting_confirmations` puede devolver el estado de otras personas a cualquier miembro; validar `p_person` en `justify_unavailable_assignment`; no usar `rehearsal_ok` como única guarda. Sin gravedad alta ni media. *(Origen: E14 T8.)*
-- [x] **Aplicar a producción las 3 migraciones de E12** *(aplicadas el 13/11/2026)* (`20261119130000`, `20261120090000`, `20261120100000`) con «sí» del propietario. *(Origen: E14 T8, único desfase.)*
-- [x] **Runner E2E ignora specs:** `scripts/run-auth-e2e-local.mjs` corre siempre toda la suite aunque se le pasen archivos. *(Origen: E14 T1.)* **Resuelto**: `scripts/lib/e2e-runner-args.mjs` pasa los argumentos al `playwright test` (con test `e2e-runner-args.test.mjs`); comprobado 15/11/2026.
-- [ ] **E2E y navegador real** de las etapas 1 (S4, S6), 6 (`mio-mi-equipo.spec.ts`) y siguientes.
-- [ ] **Recorrido en navegador y E2E de E15 a E20 y P11** (13/11/2026): ninguna de sus pantallas se vio con sesión ni tiene E2E nuevo (aceptar o rechazar por equipo, interrumpir y reanudar, «No puedo hacerla», recordatorios, función principal, observaciones y menciones, «Eliminar cuenta»).
-- [x] **Pruebas de integración de lectura de `area_tasks`** (sugerido por la revisión de acceso de la etapa 6). *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **Google real:** probar el ingreso con Google en un Supabase de prueba exclusivo (pasos en `STATUS.md` y [GOOGLE-AUTH.md](GOOGLE-AUTH.md)).
-- [x] **Brecha de despliegue:** cerrada el 12/11 (`STATUS.md:31`); E14 T8 solo lo confirma.
-- [ ] **Datos y volumen reales de producción.**
-- [ ] **Control del vivo sin red** (S7 de la etapa 1): comprobar en el código y el navegador; el cruce solo leyó el plan.
-- [ ] **Lector de pantalla** sobre las pantallas con «Cargando…».
-
-## 5. Documentos que hay que poner al día
-
-- [x] **Plan de la etapa 1, «Reglas que cambian»:** hecho el 12/11/2026. Se agregaron el modelo de invitación (con Administración y Pastor directos), el suplente del vivo, la agenda pública sin serie y la fecha de la decisión del cambio de horario (11/11/2026). También se corrigió «No quedan decisiones de producto abiertas» en su §6.
-- [x] **Plan, «Queda para después»:** hecho el 12/11/2026. (a) De la sección 3 quedan sin construir el borrado del historial (P16) y los plazos de retención de contenido (P17): agregados. (b) Retirar un equipo invitado con el ensayo en vivo (etapa 5, P9): agregado. Ceder el control a un Responsable de equipo (etapa 10) ya no es diferido: lo construye E15 T9 con aceptación (P15), y así se aclara. La lista final se revisa al cerrar E21 (T7).
-- [x] **`DECISIONS.md`, Google OAuth:** la entrada del 11/11/2026 ya existe (`DECISIONS.md:640-642`); no hay nada que hacer.
-- [ ] **`DECISIONS.md`:** anotar el pedido de toasts del acta §21.4 con su alcance.
-- [ ] **Diagramas de la sección 11 del acta:** redibujar según lo avisa el plan (§3).
-- [ ] **Interruptores por equipo retirados sin conversión** (etapa 2): confirmar que las facultades del único Integrante se dieron a mano después del cambio; hoy no hay registro de que se hizo.
-- [ ] **`STATUS.md`:** pasar a este archivo los «Pendiente para después» sueltos por etapa, y dejar solo el enlace.
-
----
-
-## 6. Orden de las etapas (confirmado el 12/11/2026)
-
-Sigue la decisión «construir todo, por etapas». Continúa la numeración del [plan](V2-PLAN-ETAPA-1.md), que llega hasta la 11. Cada etapa abre su documento `odd/tasks/<etapa>.md`, rama propia y commits por unidad. El criterio de orden: primero lo que impide usar la app, después lo que afecta al domingo, después lo que depende de lo anterior.
-
-| Etapa | Contenido (origen) | Depende de | Riesgo | En paralelo con |
-| --- | --- | --- | --- | --- |
-| **E12 · Usable en producción** | Sección 1: vínculo cuenta–persona aplicado, alta que crea o busca la persona, Personas vacía, una sola vía para invitar, textos de aprobación, confirmación de publicar, Puestos, Mi área, «Primeros pasos». | Nada. Hay que aplicar la migración `ensure_my_person` (requiere tu «sí»). | Alto en la migración; medio en las pantallas | E13 |
-| **E13 · Defectos y pulido** | Sección 2: D1 a D5 y los hallazgos de severidad 2 y 1. | Nada | Bajo | E12 (cuidar que no toquen las mismas pantallas) |
-| **E14 · Recorridos con datos de prueba** | Sección 4: armar y publicar, asignar y confirmar, y el vivo, con los datos de prueba. Su resultado puede agregar tareas. | Datos de prueba (los prepara otra sesión) y E12 | Bajo (solo mira) | E13 |
-| **E15 · Vivo completo** | Interrumpir y reanudar; cierre con actividad en curso y registro de quién cerró; cambios durante el vivo (aplicar, agrupar, historial); facultad de vivo del Integrante de Programa y cesión del control. | La base de relevo de la etapa 10 (ya hecha) | Alto: cambia el contrato del vivo | E16 |
-| **E16 · Invitaciones: modelo mixto** | Frontera entre acceso directo y aceptación; aceptar o rechazar por equipo; cancelar por equipo; aviso a quien invitó e historial; solicitud con nota; Responsable que pide sumar a otro equipo; apodo y Web Share. | E12 (el vínculo) y la decisión de la frontera | Alto: puerta de entrada | E15 |
-| **E17 · Cuentas y equipos** | Sucesión de Responsable y autonomía de equipo; historial de facultades; directorio para Integrantes; suspensión y eliminación de cuenta; Responsable de participación por reunión; nombres de los equipos Stream. | E16 | Alto: permisos y datos | — |
-| **E18 · Tareas y asignación** | Tareas V2 («No puedo hacerla», «Necesita responsable», recordatorios); función principal y asignación automática; cruces de horario, reemplazo y reuniones idénticas; disponibilidad que no cargó; retirar un equipo invitado ya aceptado. | E17 (facultades) | Medio a alto | — |
-| **E19 · Editor, plantillas y series** | Insertar entre actividades y deslizar para borrar; partes como plantilla; tareas de plantilla con plazo relativo; reuniones habituales, bases y series; creación de reunión; calendario de equipo. | E18 (plazos de tareas) | Medio | — |
-| **E20 · Feedback y repertorio** | Feedback completo (observación, `@`, participación parcial); repertorio previo; lectura de canciones para Sonido y Sonido Stream; cambios de letra con aviso. | E15 (el cierre del vivo) | Medio | E19 |
-| **E21 · Historial, retención y cierre** | Historial de acciones; retención y eliminación de datos; plan de reversión; validación integral (hitos 0 y 10 del acta). | Todas | Medio | — |
-
-**Por qué este orden:**
-- E12 y E13 primero porque sin ellas una cuenta nueva no puede usar la app.
-- E15 antes que las invitaciones porque el vivo es lo que más importa el domingo, y no depende de las otras.
-- E16 y E17 van en ese orden: los permisos del equipo se apoyan en cómo entra la persona.
-- E18 y E19 al final del grueso porque dependen de las facultades y dejan los cambios de modelo de menor uso para después.
-- E14 corre apenas haya datos de prueba y puede reordenar todo lo que sigue.
-
-**Para que dos sesiones no se pisen:** E12 y E13 tocan pantallas parecidas, y E15 y E16 tocan `supabase/`. Si van en paralelo, cada una con rama y carpeta propias, y las migraciones con timestamps que no choquen.
-
-**Confirmado el 12/11/2026:** el orden, la numeración E12 a E21 (los recorridos con datos de prueba son la E14, que no se programa: solo verifica) y las decisiones de abajo.
-
----
-
-**Decisiones que fijan el contenido de las etapas (12/11/2026):**
-
-- **E16 · Invitaciones:** aceptación por equipo siempre. Entran directas la invitación a Administración y la invitación a Pastor (P2). Es lo más cercano al acta (L661–670) salvo esas dos excepciones. Queda por declarar en «Reglas que cambian» del plan.
-- **E17 · Cuentas y equipos:** «Stream» pasa a llamarse **Transmisión** (video y cámaras) y «Sonido Stream» sigue (audio de la transmisión). La clave interna `stream` no cambia; solo el nombre visible.
-- **Notas (se rehace en E17):** mecanismo propio como el acta: se registra quién pierde y quién recupera acceso al cambiar su equipo o su confirmación; al volver a un equipo no se recuperan las notas. Es alto riesgo (contenido privado). Reemplaza la «simplificación» de la etapa 8.
-- **Suplente del vivo (E15):** al perder la señal el titular, se le **ofrece** el control al suplente y lo acepta con un toque, con ventana exclusiva de 30 s más (60 s desde la última señal; duración confirmada el 12/11/2026). Si no responde, lo puede tomar cualquier persona autorizada.
-- **Pastor como acceso propio:** se confirma tal como está construido.
-
-## 7. Cómo construirlo
-
-El plan detallado de las etapas E12 a E21 está en [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md): 107 tareas activas (eran 105: E18 pasa de 12 a 15 por P10 y E21 de 7 a 6 por P16), con archivos reales a tocar, pruebas, riesgo, dependencias y la matriz que lleva cada hallazgo del informe a su etapa (sección 13). La lista de archivos por etapa está en su sección 14; los cambios que obliga a otros documentos, en la 15.
-
-- [x] **Preguntas abiertas del plan (sección 16): P1 a P20 respondidas el 12/11/2026.** Respuestas abajo. Reflejadas el 12/11/2026 en el plan de las etapas (cada etapa, §13–§15 y §16, ahora «Decisiones tomadas»), en el plan etapa 1 («Reglas que cambian», «Queda para después» y §6) y en `DECISIONS.md` (seis entradas del 12/11/2026).
-- [ ] **Confirmar las 19 rutas «a confirmar»** del plan al abrir cada etapa.
-- [x] **Corregir el informe:** hecho el 12/11/2026 en las secciones 2, 4 y 5 de este archivo y en las partes C y D del informe (correcciones de la sección 1 del plan).
-
-**Respuestas del 12/11/2026 (P1 a P20):**
-
-| # | Decisión | Efecto |
-| :-: | --- | --- |
-| P1 | Se eligió «sin ventana exclusiva», pero al resolver el choque quedó la regla «se le ofrece y acepta» | Vale el ofrecimiento al suplente con ventana exclusiva de 30 s más (60 s desde la última señal): duración confirmada por el propietario el 12/11/2026 (E15 T1). |
-| P2 | La invitación a Pastor entra directa (confirmado dos veces) | Se suma a Administración como excepción al «aceptación siempre» (E16). |
-| P3 | No se conservan «Otorgar acceso por correo» ni el aumento directo de nivel para equipos | Aceptación por equipo siempre, también para subir de Integrante a Responsable; bajar o sacar de un equipo se aplica directo con aviso (E16 T7). |
-| P4 | Las invitaciones pendientes se convierten en ofertas a aceptar | Conservan su vigencia original; antes se cuenta cuántas hay, con consulta de solo lectura que requiere tu «sí» (E16 T1–T2). |
-| P5 | La única vía para invitar es Personas | «Agregar persona» → «Invitar con acceso»; el panel del Responsable reutiliza el componente; Administración enlaza a Personas (E12 T3). |
-| P6 | Pedir el nombre antes de canjear el enlace | Sin nombre en el perfil, se lleva a «Completá tus datos» (`needs_name`) en vez de crear «Nueva persona» (E12 T4). |
-| P7 | Vos o Administración cargan el directorio, después de E12 | Por la pantalla de Personas; E14 usa datos de prueba en local. |
-| P8 | Nombres según la propuesta del plan | «Inicio», «Mi equipo», «Mis datos», «Disponibilidad» y «Feedback»; título «Equipo · <nombre>» (E13 T10). |
-| P9 | Retirar equipo invitado en el vivo queda para después | Los ensayos todavía no tienen vivo. Se anota en «Queda para después» del plan. |
-| P10 | Entran todas las acciones de tareas | Cancelar, eliminar, reactivar, restaurar y confirmar por actividad en E18. **E18 crece.** |
-| P11 | Desactivación definitiva de la cuenta | Estado «eliminada»; sin borrar la fila de Auth hasta decidir la retención (E17 T8). |
-| P12 | Entra la hora personal de recordatorios | Solo la preferencia, 17:00 por defecto, corte de 24 h (E18 T4). |
-| P13 | La agenda pública no muestra nombre ni número de serie | Contradice el acta (L1786, aprobado en L1833): **declararlo en «Reglas que cambian»**. `AGENTS.md:21` no cambia; se quita la tarea E19 T8 o se reduce. |
-| P14 | Se autoriza cambiar `AGENTS.md:17` para el feedback con menciones | Al abrir E20, con entrada en `DECISIONS.md` y verificación independiente. |
-| P15 | La cesión del control pide aceptación de un toque | Si no acepta, quien cedió conserva el control (E15 T9). |
-| P16 | Se difiere el borrado del historial | E21 hace solo la consulta. |
-| P17 | Solo caduca el aviso a 48 h | No se borra contenido hasta fijar plazos (E21 T4). |
-| P18 | Los diferidos del plan no entran en E12–E21 | Cada uno se decide cuando una reunión real lo necesite dos veces. |
-| P19 | La paleta queda fuera de E12–E21 | Pendiente hasta que cierres el azul en `src/app/tokens.css`. |
-| P20 | «Renovar» la jornada interrumpida significa reanudarla | Como lo desarrolla el acta L2042–2048 (E15 T5). |
-
-**Para aclarar** (lo que las respuestas no resuelven; no se eligió ninguna opción):
-
-- [x] **P11, alcance de la desactivación (resuelta el 13/11/2026: ver arriba).** La opción recomendada decía «sin ingreso ni identidades, datos de perfil borrados, persona y historial conservados»; la respuesta registrada dice solo «estado "eliminada", sin borrar la fila de Auth». ¿Se quitan las identidades de ingreso y se borran los datos del perfil, o solo se bloquea el ingreso? Lo necesita E17 T8.
-- [ ] **P2, quién puede invitar a Pastor con entrada directa.** Hoy invitan a Pastor Administración y Responsable de Programa (`DECISIONS.md`, etapa 3, «Quién invita»). ¿La entrada directa vale para las dos, o solo cuando invita Administración (como la de Administración, que solo ella crea)? Lo necesita E16 T3.
-- [x] **P15, cesión sin respuesta.** Decidido el 13/11/2026: vence sola a los 2 minutos, quien cedió conserva el control, y alguien habilitado puede tomarlo igual (`DECISIONS.md`). Se construye en E15 T9.
-
----
-
-## Cómo se mantiene
-
-1. Todo lo que falta entra acá con su origen, aunque sea chico. Si no está acá, no está pendiente.
-2. El orden es de prioridad. Lo primero de la sección 1 es lo próximo; no se salta a la sección 3 sin cerrar lo bloqueante.
-3. Cada tarea que se empieza arranca con una prueba que falle y, si toca datos, pasa por `rls-reviewer`.
-4. Al terminar algo: se tacha acá, se anota en `STATUS.md` con la verificación que sí se hizo y la que no.
-
-## Pendientes nuevos de E20 (13/11/2026)
-- [ ] **E20-a.** «Repetir con advertencia» no puede repetir una canción en el mismo repertorio (clave primaria (reunión, canción) y `save_repertoire`); hoy solo avisa. Confirmar con el propietario si debe poder repetirse. Origen: E20 T9.
-- [ ] **E20-b.** «Base» del repertorio previo se interpretó como tipo de reunión (`meeting_types`); el acta no está en el repo. Confirmar. Origen: E20 T8.
-- [ ] **E20-c.** Sin E2E nuevo para observación, participación, menciones ni revisión de letras (`tests/e2e-auth/feedback.spec.ts` sin ampliar). Origen: E20.
-- [ ] **E20-d.** El email de feedback no se reenvía si una solicitud se reabre por reconocer a una persona retirada. Origen: E20 T4.
-- [ ] **E20-e.** El campo «actividad» de la observación es texto libre, no una referencia a la actividad. Origen: E20 T1.
-
-## Defectos del recorrido en navegador (13/11/2026)
-
-Recorrido de E15 a E20 y P11 en el navegador integrado, **solo anotado, nada corregido**. Datos: stack Supabase local (Colima) con las 258 migraciones de `main` más las de E19, cuentas ficticias `admin`, `resp`, `integ` (organización `unidos-demo`) y una cuenta descartable creada para P11. Severidad 0 a 4 como en la revisión de UX (4 impide usar la app; 3 grave; 2 molesta pero se puede seguir; 1 cosmético; 0 observación). Sin defectos de severidad 3 ni 4. Ventana móvil 375×812 casi siempre; una pasada de escritorio (1280×800) solo del editor.
-
-**Defectos (25: 12 de severidad 2, 13 de severidad 1)**
-
-- [x] **R-1 (D1) · Editor con reunión inexistente · sev. 2.** Ruta `/cronograma/<id>` con un id inexistente o de otra organización, cualquier rol con acceso al editor. Esperado: «No encontramos esta reunión», como `/resumen` y `/puestos`. Observado: «No pudimos cargar esta página» (error genérico de servidor; en el log `get_meeting_review failed P0001`). Origen: el editor, anterior a E19. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-2 (R-fixture) · `scripts/fixtures/local-roles.mjs` · sev. 1.** Falla con «acceso solo-ve: Invalid level»: el nivel «viewer» se retiró en E2 y el script no se actualizó. Esperado: el fixture crea las cuentas de rol. Origen: E2. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-3 · Editor, móvil, administración · sev. 1.** Abrir una actividad y, en su menú «…», elegir «Borrar». La actividad se borra de inmediato (sin ventana: no tenía asignados), pero el panel inferior queda abierto, vacío («Seleccioná una actividad para editar sus detalles», con «Cancelar» y «Guardar actividad»), y hay que cerrarlo con la «×». Esperado: el panel se cierra solo. Origen: E19. **Corregido (13/11/2026, rama `fix/e19-editor`): pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.**
-- [x] **R-4 · Editor, móvil · sev. 1.** El menú «…» de una actividad (Duplicar, Guardar como plantilla de bloque, Borrar) se dibuja desalineado: «Borrar» sale con borde propio, corrido a la izquierda y encima del campo «Nombre de la actividad». Esperado: los tres ítems con el mismo estilo y dentro del menú. Origen: E19. **Corregido (13/11/2026, rama `fix/e19-editor`): pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.**
-- [x] **R-5 · Editor · sev. 1.** Mismo concepto con tres palabras: botón «Agregar actividad», ventana «Agregar bloque», «Buscar tipo de bloque» y botón «Crear bloque». Esperado: un solo término (el resto de la app dice «actividad»). Origen: E19. **Corregido (13/11/2026, rama `fix/e19-editor`): pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.**
-- [x] **R-6 · Vivo, móvil · sev. 2.** Con la jornada interrumpida, la cuenta regresiva de la actividad en curso sigue bajando (04:06 → 03:58 en 4 s) aunque el texto dice «La interrupción no cuenta como tiempo de ejecución». Al reanudar vuelve al valor real (04:06). Esperado: el reloj quieto mientras dura la interrupción. Origen: E15. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-7 · Vivo, móvil, quien controla · sev. 2.** «Interrumpir jornada» → «Pedir la interrupción». El panel «Interrupción pendiente» queda debajo de la barra fija inferior (se corta «Cancelar la solicitud»); «Terminó» y «Se interrumpió» no muestran cuál está elegido; el selector «Actividad en curso / Dejarla interrumpida» no tiene borde ni etiqueta clara; lo mismo el selector «Cómo sigue / Elegir…» de «Reanudar la jornada». Esperado: opciones legibles, con estado elegido, y todo alcanzable sin tapar. Origen: E15. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-8 · Vivo, móvil · sev. 1.** El menú «Más acciones» mezcla dos botones con borde («Finalizar actividad sin avanzar», «Sincronizar ahora») con filas desplegables sin borde («Interrumpir jornada», «Cerrar reunión»), y se abre encima del contenido. Esperado: estilo uniforme. Origen: E15. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-9 · Vivo cerrado y Resumen · sev. 2.** Cerrar una reunión con una actividad en curso desde «Cerrar reunión definitivamente». El vivo cerrado muestra «Cierre real 16:59», «1 de 2 ejecutadas» y el plan contra lo real, pero no dice **quién cerró**; el Resumen tampoco. Esperado (E15): «Cerró <nombre>» a la vista. No se buscó en el historial de la reunión; si está ahí, falta llevarlo a estas pantallas. Origen: E15. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-10 · Resumen y Puestos de una reunión finalizada · sev. 1.** «Ensayo de Música» (Finalizada) sigue mostrando «Necesitan atención: Falta elegir responsable · Intercesión» y el botón «Editar». Esperado: nada que atender en una reunión terminada. Origen: E17. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-11 · «Equipo del área», administración · sev. 2.** «Nombrar Responsable» a una persona: aparece «Listo. Si nombraste a alguien, la persona tiene que aceptar…», pero al recargar la pantalla no muestra la propuesta pendiente ni a quién (solo queda en la base: `team_responsible_proposals`, `pending`). Esperado: «Propuesta pendiente: <nombre>» con opción de retirarla. Origen: E17. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-12 · Inicio, Responsable propuesto · sev. 2.** La tarjeta «Te propusieron como Responsable» promete «recibirás un resumen para revisarlas» (las facultades). Tras «Aceptar» solo cambia la dirección (`?responsable=aceptada`) y el rol; no hay confirmación ni resumen. Esperado: mensaje de listo y el resumen de facultades. Origen: E17. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-13 · «Equipo del área», Responsable · sev. 2.** «Quitar del área» retira al Integrante al instante: sin confirmación ni efectos a la vista (asignaciones, tareas). Esperado (E17): ventana con consecuencias antes de confirmar. Origen: E17. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **R-14 · «Equipo del área» · sev. 1.** (a) Al Responsable le dice «eso lo hace Admin»; en el resto de la app es «Administración». (b) «Personas del área» queda como título vacío cuando el equipo no tiene miembros (sin «Todavía no hay personas»). Origen: E17.
-- [x] **R-15 · Inicio, Integrante · sev. 2.** Con una tarea necesaria y vencida asignada (visible en «Mi equipo» como «Tu próximo paso: Armar proyección»), Inicio dice «Mirá el cronograma», «No tenés nada para responder» y «Nada pendiente». Esperado: la tarea asignada se ve en Inicio. Origen: E18. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **R-16 · Mi equipo · sev. 1.** Una tarea con fecha límite pasada se crea sin aviso y nace «Vencida»; la etiqueta «Vencida» usa el mismo estilo que «Necesaria» (no destaca). Origen: E18.
-- [x] **R-17 · Nueva reunión · sev. 1.** Sin plantillas, el enlace «Crear una plantilla» lleva a Catálogos, que dice que una plantilla se crea desde una reunión ya guardada. Esperado: texto que explique el camino o atajo. Origen: E19. **Corregido (13/11/2026, rama `fix/e19-editor`): pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.**
-- [x] **R-18 · Catálogos → Series · sev. 2.** El nombre de la serie es un campo editable sin borde ni fondo: parece texto, y debajo solo hay «Renombrar 3 reuniones» y «Archivar». Renombrar funciona («Cambio guardado»), pero no se descubre. Origen: E19. **Corregido (13/11/2026, rama `fix/e19-editor`): pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.**
-- [x] **R-19 · Observación sobre una reunión cerrada · sev. 2.** `/cronograma/<id>/observacion` de una reunión Finalizada se ofrece normal; recién al enviar vuelve con «La reunión ya está cerrada o cancelada» y el texto escrito se pierde. Esperado: avisar antes, o conservar el texto. Origen: E20. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-20 · Feedback · sev. 1.** «Mencionar con @» ofrece los cinco equipos como «(quienes trabajaron en la reunión)» aunque la reunión solo tenía actividades de uno o dos. Origen: E20. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-21 · «Eliminar cuenta» (P11) · sev. 2.** Tras eliminar la cuenta descartable se vuelve a Personas (`?ok=eliminada`) sin ningún mensaje de confirmación. La baja sí se aplicó (ingreso bloqueado, perfil vacío «Cuenta eliminada»). Origen: P11. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **R-22 · «Eliminar cuenta» (P11) · sev. 1.** «Se bloquea el ingreso y se quitan 1 formas de ingreso»: concordancia (debería ser «1 forma de ingreso»). Origen: P11. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **R-23 · Personas con aviso · sev. 1.** Después de cargar `/administracion/personas?ok=eliminada` queda en el árbol un nodo de estado «Cargando contenido»; mismo patrón que el «Cargando la agenda» ya anotado en §2 (E14 T6). Origen: E13/E14.
-- [x] **R-24 · Editor, escritorio · sev. 1.** En la barra «Agregar bloque / Tiempo libre / Encabezado» sobra una palabra suelta, «Bloque», fuera de los botones. Origen: E19. **Corregido (13/11/2026, rama `fix/e19-editor`): pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.**
-- [x] **R-25 · Mi equipo, Responsable de dos equipos · sev. 2.** Con `resp` (Responsable de Media y de Alabanza) y sin reuniones próximas, «Mi equipo» muestra solo Media y no hay selector de área (el de Administración sí lo tiene); Alabanza se alcanza solo por «Equipo del área» o por la dirección. Esperado: poder cambiar de área. Origen: E17. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-
-### Cubierto sin defectos
-
-- Mobile: Inicio, Cronograma, Disponibilidad y `/disponibilidad/equipo` (se ven, no se envió ninguna consulta), Confirmaciones, Avisos, Notas (vacías), Calendario (con «Reunión de equipo · …»), Administración (Accesos, Personas, Reportes, Diagnóstico) y Catálogos: se ven y el texto está en español.
-- Editor: «Agregar aquí» entre actividades (inserta en el lugar), confirmación de publicar, «Nombre de la serie» y «Repetir cada semana» (crearon 3 borradores y el editor dice «Serie: … · N.º 1»), renombrar la serie.
-- Vivo: iniciar, interrumpir (con pregunta), reanudar eligiendo «Continuar», cerrar con actividad en curso (con casilla de confirmación); el plan contra lo real queda bien.
-- E17: proponer Responsable, aceptar desde Inicio, sumar Integrante, activar y desactivar «Puede asignar» con historial de facultades; «Falta elegir responsable» en Puestos y Resumen.
-- E18: crear tarea con fecha límite, «No puedo hacerla» con motivo (queda «la tarea necesita responsable»).
-- E20: «Enviar una observación» (ok), responder feedback con categoría, comentario y mención (queda «Respuesta enviada. No podés ver ni editar lo que escribiste»).
-- P11: la ficha muestra efectos y casilla de confirmación; eliminar bloquea el ingreso y vacía el perfil.
-
-### No se pudo recorrer y por qué
-
-- **E16 (invitaciones):** aceptar o rechazar por equipo desde Inicio, cancelar por equipo e historial: no había invitaciones; armarlas por Personas llevaba más tiempo del disponible.
-- **E15:** cesión del control con aceptación, suplente, aviso y «Aplicar cambios», panel «Enviar cambios al vivo»: pedían una segunda cuenta operando a la vez; «Cerrar jornada» como botón propio no apareció (en el menú figura «Cerrar reunión»; al interrumpir aparece «Cerrar jornada»; no se probó).
-- **E17:** suspensión de cuenta, selector de Responsable de participación con personas que dijeron «puedo» (solo se vio «Sin elegir»).
-- **E18:** recordatorios, función principal, reemplazo durante la reunión, aviso de reuniones idénticas, recuperar disponibilidad, retirar equipo invitado, confirmar actividades por separado (sin asignaciones reales en reuniones publicadas).
-- **E19:** deslizar para borrar, ventana de consecuencias de «Borrar» (las actividades no tenían asignados, por eso no apareció), partes como plantilla, tareas con plazo relativo, base habitual, filtro «Reuniones de equipo» del Calendario.
-- **E20:** participación parcial y su corrección, repertorio previo, lectura de canciones para Sonido y Sonido Stream, «Letra actualizada» y «Letra copiada» (no había canciones ni repertorio).
-- **Transversal:** teclado (no se recorrió sistemáticamente) y escritorio (solo el editor). Quedaron sin enviar: Disponibilidad, Notas y Confirmaciones.
-- **Datos locales que quedaron** (no se tocó `db reset`): «Ensayo de Música» ahora Finalizada con el vivo cerrado y una solicitud de feedback respondida; serie «Domingos demo 2» (3 reuniones, la del 29/11 publicada); una tarea y su asignación al Integrante; `resp` es Responsable de Alabanza; cuenta descartable eliminada.
-
-## Pendientes nuevos del 14/11/2026
-
-Origen: video y capturas del propietario en un Android (Brave) el 14/11/2026.
-
-- [x] **Arrastrar actividades en el editor salta (celular).** *(T3, 15/11/2026: `touch-action: none` en el agarre, arrastre fijo al eje vertical y «Agregar aquí» oculto mientras se arrastra; falta verlo en el Samsung.)* El movimiento termina bien, pero mientras se arrastra la página se desplaza, la tarjeta se va de costado y las filas «Agregar aquí» quedan quietas y se enciman. Causa encontrada: `.shell .editor-timeline .editor-block .drag-handle` pone `touch-action: manipulation` (`globals.css:3316`) y pisa el `touch-action: none` del agarre (`globals.css:1138`), que es lo que el arrastre asume (`meeting-editor.tsx:192`); `tests/editor-phase1.test.ts:140` fija el valor equivocado. Arreglo propuesto: agarre con `none` (y corregir la prueba), arrastre fijo al eje vertical, ocultar «Agregar aquí» mientras se arrastra. *(Sev. 3.)*
-- [ ] **Desborde horizontal en el editor y en la ficha de actividad (celular).** En una reunión larga (660 min, títulos y nombres largos, paralelas) la página queda más ancha que la pantalla: «Publicar» y «Más» se cortan y la ficha de una actividad aparece corrida. No se reprodujo todavía en local; se busca en la pasada (E4 y E10). *(Sev. 3.)*
-- [ ] **Canciones: sugerencias al escribir el título.** Pedido del propietario: sacar «Escribí el título para ver si ya está» y «Ver coincidencias» del panel «Agregar» de `/canciones`; mientras se escribe el título, mostrar las canciones parecidas con íconos de YouTube y Spotify si están cargados, BPM, otros datos útiles y si tiene la letra. Datos: `suggest_library_songs` más una lectura de `songs` (Música ya puede leerla por RLS); no requiere migración.
-- [x] **Pasada completa en un Android conectado a la Mac** (hecha el 14/11/2026, parcial). Plan: [PLAN-PASADA-ANDROID.md](PLAN-PASADA-ANDROID.md); informe: [PASADA-ANDROID-2026-11-14.md](informes/PASADA-ANDROID-2026-11-14.md).
-
-## Pendientes de la pasada en Android (14/11/2026)
-
-Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14/11/2026 con la revisión cruzada de los jueces A y B y los hallazgos de `code-review`/`simplify` ([PENDIENTES-DE-REVISION.md](PENDIENTES-DE-REVISION.md)). Orden de ejecución: de arriba abajo.
-
-### Antes de un domingo real (en este orden)
-1. [x] **Confirmación que no dependa de JavaScript** (revisión): hoy «Eliminar nota y respuestas» y «Quitar del equipo» borran sin preguntar si se tocan antes de que la página termine de cargar. Deshabilitar el botón hasta hidratar o confirmar en el servidor, con test real de `ConfirmForm` (cancelar no envía, confirmar envía una vez, conserva el botón). Extender por un camino común a los otros borrados de un toque: «Eliminar plantilla», «Eliminar tipo», «Eliminar» en `cronograma/catalogos`, y borrar canción sin uso (pedir confirmación y avisar; aún sin ubicar en el código). **Resuelto** (15/11/2026): el botón queda deshabilitado hasta hidratar y el servidor exige `confirmed=1` en los siete borrados con `ConfirmForm` (test E2E en navegador real, escritorio y móvil). «Borrar canción sin uso» ya existe en Contenidos reutilizables (`deleteCatalogItem`, tipo canciones) y entra en el mismo `confirmed=1`; una canción usada no se borra porque las claves foráneas (`block_songs`, repertorio, revisiones de letra) lo impiden (error «uso»). En la biblioteca `/canciones` no hay botón de borrar: agregarlo exigiría una función nueva con permiso de Música (hoy borra quien tiene `plan`); **decisión pendiente del propietario**, no hecha.
-2. [ ] **`rls-reviewer` y `STATUS.md`** sobre el commit `754f434`: pasar el agente `rls-reviewer` por la migración `20261201090000` (ya aplicada y con test) y actualizar `docs/STATUS.md`, que `CLAUDE.md` exige.
-3. [ ] **Invitación por correo** (E2): confirmar en el panel de Supabase de producción que la plantilla de invitación usa `token_hash` (el enlace con `token_hash` ya se probó que funciona). Es una verificación de minutos, sin código; si no, nadie entra por invitación. Que `/auth/confirm` tolere el enlace implícito o muestre un mensaje útil.
-4. [ ] **Datos sin conexión y cierres de sesión** (E9, subido a seguridad): auditar qué guarda `src/lib/offline/store.ts` (IndexedDB `crono-offline`; *aclarado 15/11/2026: la copia filtra y **no guarda datos de Personas**, solo «lo mío», programas publicados y títulos de canciones; lo único de Personas es la búsqueda del directorio en `sessionStorage`, que se borra al salir*) y comprobar que se borra en todos los cierres de sesión: salir, expiración, cuenta suspendida o eliminada, cambio de usuario en un teléfono compartido. Aparte, menor: la cabecera «Ingresar» con sesión iniciada sin conexión.
-5. [ ] **Pruebas RLS del directorio de personas**: para un Integrante, con «ver personas» encendido y apagado, 0 filas de `person_contacts`, `person_birthdays` y `person_notes`. Primero revisar si ya existen en `tests/integration/`.
-6. [ ] **Vivo robusto** (un solo paquete, E7): 
-   - Sin conexión: mensaje claro «sin conexión, la acción no se envió», reintento visible y re-sincronizar antes de permitir operar. **No encolar ni repetir acciones tardías** (podrían avanzar la reunión o actuar con el control cedido a otro). Decir qué se perdió.
-   - «Suplente del control»: el selector solo ofrece «Sin suplente» aunque hay cuentas con facultad.
-   - «Tomar el control» no hace nada ni explica para quien tiene la facultad; «Finalizar y avanzar» sigue visible sin controlador.
-   - «Ceder a…»: la lista se carga al enfocar el selector e incluye a quien cede (M6). Cierre del vivo: «23 h 19 min adelantado» al ensayar otro día y mensaje de escenario que persiste (M7).
-   - ~~Confirmar si «interrumpir y reanudar» sigue existiendo~~ *(15/11/2026: existe: «Interrumpir jornada» y «Reanudar la jornada» en el vivo.)*
-7. [x] **Sucesión de Responsable: decidido el 14/11/2026.** Administración puede nombrar Responsable directo desde la ficha de la cuenta (atajo intencional). Falta solo: documentarlo en DECISIONS (hecho) y decidir si se permiten 2 Responsables por equipo (hoy no hay restricción).
-
-### Importante, después
-8. [x] **Arrastre táctil del editor en Chrome Android** *(T3, 15/11/2026; el desborde a 360 px sigue sin medirse)* (E12): causa identificada, `globals.css:3316` pisa `:1138`; arreglo de una línea más prueba, tomando Safari como referencia. Desborde horizontal del editor y de la ficha de actividad en celular.
-9. [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear programa paralelo, preguntar si copiar personas, pedir fecha al duplicar.
-10. [ ] **Persona en uso** (M9): «Eliminar» da un error genérico; decir dónde se usa.
-11. [ ] **Avisos breves (toasts) en toda la aplicación** (pedido del propietario): que cada acción con efecto confirme con un toast tras el éxito. Une los ítems sueltos: disponibilidad (guardar días), «Quitar del equipo», borrar canción, hora de recordatorios (y explicar que `@` en feedback requiere el selector), feedback. El toast no debe tapar diálogos (hoy tapa el de publicar).
-12. [ ] **Biblioteca de canciones** (pedido del propietario): sugerencias al escribir el título e indicadores de enlaces (YouTube y Spotify como acceso directo) y de letra («Letra cargada» con vínculo o «Letra no cargada» con la acción de cargarla ahí). Base: URLs de Spotify y YouTube por canción (DECISIONS.md, biblioteca).
-13. [ ] **Hacer las cinco tareas de UX con personas** (E11 parte b; hoja en [pasada-android-E11-tareas.md](informes/pasada-android-E11-tareas.md)). Primero T2 y T3; el resto se difiere. Protocolo para personas reales (5 tareas, hipótesis y regla de decisión): [producto/PRUEBA-USABILIDAD-5-TAREAS.md](producto/PRUEBA-USABILIDAD-5-TAREAS.md), preparado el 24/11/2026.
-14. [ ] **Segunda pasada corta**: TalkBack, letra grande y rotación reales, aceptación de invitación, feedback tras 10 min, instalación y sin red en iOS (`https` local), vista escenario del vivo.
-
-### Para decidir (producto)
-- [ ] **Confirmaciones: tras «No disponible», enlazar el reemplazo** desde la misma tarjeta. *(Aclarado 15/11/2026, plan §G: el flujo existe en `/puestos` «Reemplazar»; no hay nada que decidir, es una tarea de T7 (D9).)*
-- [x] **2 Responsables por equipo:** decidido el 15/11/2026 (D1): **hasta 4 por equipo**. Ver DECISIONS.
-
-- [ ] **Inicio: tu asignación antes que el equipo** (decidido el 25/11/2026, ver DECISIONS). En `ahoraKind` (`src/lib/home-groups.ts`) la asignación propia por responder va antes que `teamStaffing`; primero un test que falle en `tests/home-groups.test.ts`. **Pedidos en «Ahora»** (decidido el 25/11/2026, ver DECISIONS): los pedidos sin responder que la persona puede responder suman en «Te piden una respuesta», con enlace al pedido; solo los que ya puede leer (`rls-reviewer` y test de visibilidad). Reemplaza la idea de un estado «Pastor» propio. Del mismo análisis, sin decidir todavía: «No puedo» como hoja en Inicio con «Proponer reemplazo». Recortar lo de abajo de «Ahora» queda en baja prioridad: esas secciones ya van plegadas. Origen: crítica frente a Tecnoiglesia (`referencias/tecnoiglesia/IDEA.md`).
-
-- [x] **Crear una reunión en 3 preguntas y lista de pasos** (decidido el 25/11/2026, ver DECISIONS). Hecha en la rama `codex/reordenar-app` (pantalla 5c43131, guardado 4ae82ac, 26/11/2026, STATUS 4.1): los equipos se guardan con `set_meeting_teams`; ver STATUS 4.1 para lo pendiente (revisión visual, RPC sin aplicar al Supabase real). Falta decidir el estilo propio de la lista de pasos (hoy línea meta).
-- [ ] **Etapa 4.1 pendiente de la pantalla:** la lista de pasos es una línea meta; si se la quiere como carrusel de pasos, necesita clase en `globals.css` (propiedad del propietario). Y la revisión visual 🔒 del propietario (regla común del plan).
-
-- [~] **Ficha de canción en 3 tramos** (decidido el 25/11/2026, ver DECISIONS): ficha con lo que existe, acordes por canción con transponer, pegar letra con acordes. Se suma al ítem 12 (biblioteca de canciones). Incluye la biblioteca «Recursos» en «Más» (Canciones, Materiales, Contenidos) y Música y Material dentro de la reunión según el equipo; reemplaza la entrada «Música» (decidido el 25/11/2026).
-  - [x] **Tramo 1** (ficha con lo que existe): 7.3, 27/11/2026, rama `codex/reordenar-app` (ver STATUS).
-  - [x] **Tramo 2** (acordes por canción con transponer; la reunión elige el tono): 7.4 🔒 construido el 27/11/2026 en la rama `codex/reordenar-app` (ver STATUS): migración `20261216190000_song_chords` **preparada, sin aplicar**, transpositor `src/lib/chords.ts`, chips y pestañas en la ficha y selector de tono en el repertorio. Queda abierto:
-    - [ ] Revisión con `rls-reviewer` de `20261216190000_song_chords` (columna nueva en `song_private`, RPC `save_song_chords`, trigger sobre `repertoire_items.musical_key` y `get_repertoire` reemplazado) y `npm run test:rls` completo; la migración no se aplica sin el OK puntual del propietario y su versión registrada.
-    - [ ] Revisar el diseño en pantalla (claro y oscuro, 390 px y escritorio). El diseño ya está registrado en `DESIGN.md` («Ficha de canción, tramo 2: acordes y tono — etapa 7.4 (27/11/2026)», añadido al final).
-    - [ ] Ver en pantalla un cifrado real cargado por Música: que se vea por secciones, que transponga al tono de la reunión y que el aviso salga cuando falta el tono escrito o hay un acorde que no se entiende. Falta a mano y E2E.
-    - [ ] Decidir si la ficha suma «Agregar a una reunión» (está en la decisión del 25/11/2026): hoy solo se agrega desde el repertorio de la reunión, porque `addSong` necesita reunión y bloque.
-    - [ ] Confirmar con el propietario el formato de secciones del cifrado, hoy una línea que empieza con `#` («# Intro», «# Verso 1», «# Coro»), y la regla de que un acorde sin corchetes es letra y no se transporta.
-  - [ ] **Tramo 3** (pegar letra con acordes y separarlos solos): fuera hasta que Música lo pida.
-
-- [ ] **Renombrar «Programa» a «Coordinación»** («Coordinador de reunión»), solo nombre (decidido el 25/11/2026).
-- [x] **Suscripción a Google Calendar con enlace privado** (decidido el 25/11/2026): reemplaza la descarga `.ics`; token por persona, revocable; `rls-reviewer`. Incluye «Calendario de la iglesia» (reuniones publicadas, enlace de la organización). Hecha en la rama `codex/reordenar-app` (26/11/2026, STATUS 5.3, commits cab4f29 + 0aa2efd + b9d1199): migración `20261216140000_calendar_subscription` **preparada, sin aplicar**, ruta `/api/calendario/feed/[token]` y las dos tarjetas en `/calendario`; `npm run check` completo exit 0, suite 4702, `test:rls` 1655. Pendiente: revisión nativa (alto: credenciales), OK del propietario para aplicar la migración, cambiar la versión en `supabase_migrations.schema_migrations` y probar la suscripción desde el teléfono.
-
-- [ ] **Bloque «Te toca» en la reunión y resumen del equipo en Puestos** (decididos el 25/11/2026, ver DECISIONS). Un solo componente de asignación para Inicio y la reunión.
-
-- [ ] **Formaciones del Responsable y «Equipo listo»** (decidido el 25/11/2026, ver DECISIONS): consultar a una formación (nunca asignar directo) y estado por equipo en Puestos.
-
-- [ ] **Descripción del rol al elegirlo** (decidido el 25/11/2026, ver DECISIONS): frase corta y «Ver todo lo que puede», derivada de los permisos.
-
-- [ ] **QR para sumar en persona** (decidido el 25/11/2026, ver DECISIONS): vale mientras la pantalla está abierta, un uso, roles solo por debajo del propio; `rls-reviewer`. *Servidor y componente hechos el 27/11/2026 (etapa 6.3, rama `codex/reordenar-app`; ver STATUS): migración `20261216180000_qr_invitation` **preparada, sin aplicar** (`level`/`purpose` en `member_invite_links`, `create_qr_link` con tope de 10 minutos, `close_qr_link`, `qr_invite_options`, canje con el nivel del código), `src/lib/qr-code.ts` (codificador propio), `src/lib/qr-invitation.ts` y `src/components/invitaciones/qr-invitation.tsx`; 65 pruebas nuevas y 229 de regresión en verde (segunda ronda del padre incluida). Quedan abiertos:*
-  - [x] Montado «Mostrar QR» en `src/components/team-invitations.tsx` (bloque `canLink`, junto al «Enlace para Integrantes») y `/unirse` dice el rol del código (`joinRoleLabel` con `level`/`areaKey` de `peek_member_link`); commits 15fb1c3 + 93e9c3f + acab5d0, verificado por el padre el 27/11 (check exit 0, suite 4823, test:rls 1723; el padre restituyó el catch `offer_pending` de F1-18 que la reescritura de `redeem_member_link` había perdido).
-  - [ ] Revisión con `rls-reviewer` de `20261216180000_qr_invitation` (permisos nuevos: Administración entrega Responsable y Coordinador de reunión por QR) y `npm run test:rls` completo; sin aplicar a ninguna base.
-  - [ ] Probar en pantalla y con un teléfono real: abrir el QR, escanearlo, crear la cuenta, aceptar la oferta en Inicio y ver el rol puesto; después, que el mismo código no sirva de nuevo ni al cerrar la pantalla. Falta a mano y E2E.
-
-- [ ] **«Mi servicio»** (decidido el 25/11/2026, ver DECISIONS): una pantalla con fechas, disponibilidad y funciones; la disponibilidad personal se mueve adentro.
-
-- [x] **Ensayos unificados con la reunión** (decidido el 25/11/2026, ver DECISIONS; verificado por el padre el 26/11: check 0 errores, suite 4675, test:rls 1640, con el fallo ajeno e inestable offer-dedupe): se borraron las 3 pantallas de `ensayos`; tarjeta «Ensayo de mi equipo» en Nueva reunión, etiqueta «Ensayo · <equipo>» en la reunión, invitaciones en «Personas» y editor en modo simple para el Responsable. *Hecho el 26/11/2026 (etapa 4.3, rama `codex/reordenar-app`) con la migración `20261216130000_responsable_edita_ensayo` preparada en local y sin aplicar. Quedan abiertos:*
-  - [ ] Revisión con `rls-reviewer` de `20261216130000_responsable_edita_ensayo` (permiso nuevo: el Responsable edita/publica el ensayo de su equipo) y `npm run test:rls` completo; no está aplicada a ninguna base.
-  - [ ] Probar en pantalla: alta del ensayo desde Nueva reunión, modo simple, invitaciones en Personas e Inicio; falta a mano y E2E.
-  - [ ] Enlaces viejos a `/ensayos*` (correos ya enviados, marcadores, `respond_rehearsal_invitation` desde Inicio ya no apunta ahí) dan 404: aceptado en la decisión, sin redirección.
-
-- [x] **Borrar rutas que solo redirigen** (`/administracion`, `/administracion/personas`, `/administracion/personas/[userId]`, `/configuracion`, `/cambiar-clave`, `/feedback`) y apuntar las referencias a `/personas`, `/cuenta` y Avisos → Feedback. Origen: DECISIONS 25/11/2026. *Hecho el 25/11/2026 (etapa 0.1, rama `codex/reordenar-app`); falta correr los E2E de Cuenta, Personas y Feedback.*
-
-- [ ] **Etapa 0.3 🔒: aplicar la limpieza de Producción al Supabase real.** Migración `20261215090000_production_cleanup` preparada y probada en local; **no aplicar sin OK del propietario**. Antes: (1) consultar solo con SELECT si existen filas `special_roles` con `production` (la migración aborta si hay alguna) y decidir qué hacer con esas cuentas; (2) exportar las cuatro tablas `private.legacy_access_*` fuera del repositorio, porque el DROP no se puede revertir; (3) no desplegar el código nuevo antes de que no queden filas `production`; (4) tras `apply_migration`, cambiar la versión en `supabase_migrations.schema_migrations` por la del nombre del archivo. Pasar `rls-reviewer` antes. Origen: PLAN-REORDENAR-APP 0.3.
-
-- [ ] **E2E de la etapa 0:** correr de a uno `tests/e2e/foundation.spec.ts`, `offline-theme.spec.ts`, `e2e-auth/feedback.spec.ts`, `access-denied-roles.spec.ts`, `editor-permissions.spec.ts`, `v2-axe.spec.ts` y los nueve de `e2e-auth/demo/` (necesitan `CRONO_ENABLE_TEST_DEMOS` del runner local). Se editaron sin correrlos. *25/11/2026: `tests/e2e` (sin sesión) 22/22 en verde (4ec1a08) y `tests/e2e-auth/demo` 56 pasan, 0 fallan, 20 omitidos (7cd6be5). Quedan sin correr `e2e-auth/feedback`, `access-denied-roles`, `editor-permissions`, `v2-axe`, las otras nueve específicas que usan `focusMove` y la variante de subruta `/crono`.*
-
-- [ ] **Construir Crono reordenada** según [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md): 8 etapas con las decisiones del 25/11/2026 (limpieza, paleta, menú, reunión, Crono, persona, equipo, recursos). Origen: DECISIONS 25/11/2026.
-
-- [ ] **Etapa 1: cablear «Ahora» y «Sigue» en `src/app/globals.css`** (dueño único, el propietario lo deja para su revisión visual). Los tokens `--live-now-*` y `--live-next-*` ya existen (aec7392) pero «Ahora» consume `--emphasis-*` (`globals.css:1471–1476`, `:1514–1516`, `:3332`, `:5572–5574`, variantes en `:6231–6237`; Inicio usa `--emphasis-*` en `:5438–5477` y no debe cambiar). La cascada de «Sigue» en `:5575–5580` pisa los tokens de color de la consola. Hasta entonces «Ahora» no se ve violeta. Revisar en el celular (`127.0.0.1:3000`), claro y oscuro.
-- [ ] **Etapa 1: revisión visual de la paleta «Tinta y celeste»** por el propietario (nadie la vio en pantalla; contrastes medidos, no vistos) y de los pares derivados de «Ahora» y «Sigue» (DESIGN.md).
-- [ ] **Etapa 1: caché del lector offline** (`public/sw.js`, `v7`): quien ya lo tiene instalado puede seguir viendo los colores anteriores hasta renovar la caché. Subir la versión exige actualizar los nueve lugares de `tests/pwa.test.ts` que fijan `v7`.
-- [ ] **Etapa 1: estados «No tenés acceso» / «No se pudo cargar»** hechos solo en Personas, En vivo y Cierre (21004f9). Falta aplicarlos a las demás pantallas de la reunión y verificar en navegador el código HTTP bajo `loading.tsx` (`notFound()` puede mandar 200) y el clic en «Reintentar». Una cuenta no aprobada o con el servicio sin configurar ve ahora «No se pudo cargar» en esas tres pantallas.
-- [ ] **Etapa 2: menciones de Feedback** (`src/components/feedback-form.tsx:91–92`, `src/components/respuestas/feedback-view.tsx`): las opciones interpolan el nombre guardado del equipo y pueden mostrar «@Programa» y «@Responsable de Programa». La fuente solo devuelve `id` y `name`; identificar el área por `area_key` con datos accesibles a la sesión, sin cambiar valores de mención, destinatarios ni permisos.
-- [ ] **Etapa 2: «Avisos y recordatorios»** (`src/app/cuenta/page.tsx:264`): sin decisión sobre si pasa a «Notificaciones». Y el nombre del equipo guardado en la base (`teams.name = 'Programa'`): es dato, no se renombró.
-- [ ] **Etapa 2: confirmar las formas derivadas** (DESIGN.md, tabla de vocabulario): «Coordinación» para el área y «Coordinador de reunión» para la persona; plurales y femeninos según cada frase; íconos reutilizados del menú (`ClipboardList`, `LayoutList`, `StickyNote`); Integrante de Coordinación con barra de Integrante y Crono en «Más»; cuenta aprobada sin rol conserva Crono; «En vivo» conserva su audiencia.
-- [ ] **Etapa 2: E2E sin correr:** `tests/e2e-auth/recorrido-roles.spec.ts` (matriz de destinos nueva) y `tests/e2e-auth/notices.spec.ts` (encabezado «Notificaciones»).
-- [ ] **Etapa 5.2: «Veces este año» por participación efectiva** (decisión del propietario sobre datos y permisos): hoy cuenta asignaciones confirmadas ya pasadas, no asistencia. El registro de participación tiene un lector restringido (`20261126110000_participation_record.sql:42,174-179`). Además, una asignación anclada a un bloque en borrador nunca publicado podría contarse (límite de RLS para un Integrante).
-- [ ] **Etapa 5.2: E2E sin correr** (`tests/e2e-auth/availability.spec.ts`, `recorrido-roles.spec.ts`, `v2-axe.spec.ts:86-87`); `mi-servicio` no tiene `loading.tsx` propio; la consulta de historial se probó con la clave de servicio local, no con un usuario con RLS.
-- [ ] **Etapa 6.2: completar la descripción del rol.** (1) Selector «Acceso» de las invitaciones (`src/components/program-invitations.tsx`, `src/lib/program-invites.ts` `accessOptions`/`teamAccessOptions`). (2) Renombrar «Colabora» → «Integrante» en `src/lib/person-create-form.ts:43` (`LEVEL_LABEL`). (3) Cotejar con la RLS los poderes del Coordinador que no son facultades (aprobar o devolver revisiones, iniciar y cerrar el vivo, proponer tareas, nombrar Integrantes en cualquier equipo, nombrar o quitar Responsables e invitar en equipos sin Responsable, ver cumpleaños, notas y contactos): hoy son texto copiado de DECISIONS, no derivado. (4) Una prueba de que `save_member_access` redefinido en una migración posterior no se desvía de la tabla de `area-roles.ts`. (5) Pastor no tiene frase.
-- [ ] **Etapa 3.1: borrar las rutas viejas** (`puestos`, `participantes`, `equipos/[teamId]`, `/confirmaciones`) cuando no queden referencias. En `src/`: `en-vivo/[id]/actions.ts:103`, `avisos/actions.ts:62,64`, `disponibilidad/equipo/page.tsx:364`, `cronograma/[id]/resumen/page.tsx:153`, `cronograma/page.tsx:233`, `components/live/live-console.tsx:1072`, `components/notice-inbox.tsx:124,206,220`, `components/respuestas/confirm-tab.tsx:249`, `cobertura/personas/page.tsx:14`, `components/inicio/assignment-card.tsx:2`. Las acciones `staffPosition`, `respondAssignments`, `answerLiveReplacement` y `setAssignmentNote` las usan los componentes nuevos: se quedan, se quita solo el camino «sin back». En tests: `meeting-moments`, `forms-pending-guard`, `status-colors`, `confirmations-default-meeting` (leen `confirmaciones/page.tsx`), `positions-page`, `participants-page`, `team-notes-page`, `confirmations-page`, y E2E `flows.spec.ts`, `availability.spec.ts`, `tests/load/conflict-ui.spec.ts`.
-- [ ] **Etapa 3.1: la pestaña «Personas» del encabezado no aparece para quien solo confirma por terceros** (el encabezado usa `loadMeetingNav`); la pantalla abre por URL. Una falla al leer el perfil propio muestra «No se pudo cargar» (antes: «sin persona propia»). Los botones de participantes pasaron a `SubmitButton`. El `referer` de los formularios de `src/components/editor/**` está probado solo con `headers` simulado. `docs/referencias/mapa-pantallas.md:36` describe la Personas vieja.
-- [ ] **Etapa 3.2: «Te toca» vuelve a Respuestas** tras confirmar o decir «No puedo» (`volver="respuestas"`): para volver a la reunión hace falta un `volver=reunion` en `src/app/(interno)/confirmaciones/actions.ts`. Las caras solo salen con `back=personas` (la ruta vieja de Puestos no las muestra). «N por confirmar» cuenta personas, no puestos. Sin fotos: solo iniciales. Sin verificar a 375 px, en oscuro ni con letra grande.
-- [ ] **Etapa 3.5 🔒: aplicar `20261216090000_meeting_summary_team_scope` al Supabase real** solo con el OK del propietario, respaldo y corrigiendo la versión registrada (con la 0.3 y la 3.6). Reversa en el encabezado del archivo. Restricciones que el propietario debe confirmar: el Responsable solo lee reuniones publicadas, con filas de su equipo y que pasen `rehearsal_ok`; no recibe `recipients`, `assignedWithoutAccount`, `onPublicAgenda` ni `closedBy`. `resumen/page.tsx` y `loadPublishPreview` (`cronograma/actions.ts:112`) exigen `recipients`: la 3.4 debe tratarlas como opcionales y usar `scope`.
-- [ ] **Etapa 3.5: dos avisos de la revisión.** (1) `meeting_summary_core` se redeclara completa: el test de equivalencia no tiene `meeting_live_state`, asignaciones no disponibles o reemplazadas, puestos opcionales, más de 3 de atención ni tareas hechas o reclamadas; sumar esos casos. (2) Ningún test hace leer a un Responsable una reunión con ensayo privado: quitar `rehearsal_ok` de `private.summary_team_ids` dejaría todo en verde.
-- [ ] **`tests/integration/offer-dedupe.test.ts` es inestable** («rejecting one level leaves the other level pending»): ordena por `created_at, id` y las ofertas nacen en el mismo milisegundo, así que el orden depende del `id` aleatorio. Fallo en `HEAD` sin la 3.5 (1 de 12 corridas). Ordenar por algo determinista (nivel) o fijar `created_at`.
-- [ ] **Etapa 3.6 🔒: aplicar `20261216100000_participation_coordinator_scope` al Supabase real** solo con el OK del propietario, respaldo y versión registrada (con la 0.3 y la 3.5). Reversa: restaurar las definiciones previas de `list_participation` y `set_participation` (con sus guardas de organización y ensayos) y quitar el helper nuevo; los registros guardados se conservan. Contrato para Cierre: `list_participation({ p_meeting, p_team })` → `{ personId, name, state, effective, note, setBy, setAt, history }` y `set_participation({ p_meeting, p_team, p_person, p_state, p_note })`; `Forbidden` = equipo no editable; no inferir el permiso desde `participation_leads`.
-- [ ] **Etapa 3.6: dos avisos de la revisión.** (1) Nada separa `coalesce(live.revision_id, m.published_revision_id)`: probar un equipo cuyos bloques existen solo en la revisión viva o solo en la publicada. (2) Sumar casos de Responsable con membresía pendiente y con perfil sin `approved_at` en el `it.each`.
-- [ ] **Etapa 3.6 🔒 (sin equipo): aplicar `20261216110000_non_team_participation` al Supabase real** solo con el OK del propietario, respaldo y versión registrada (con la 0.3, la 3.5 y la 3.6 por equipos). Reversa: retirar los dos RPC, restaurar la guarda por equipos y las funciones de feedback previas, y dejar la tabla cerrada (conserva la auditoría); no deshace solicitudes de feedback ya emitidas. Contrato para Cierre: filas `id`, `blockKey`, `kind` (`person`/`group`/`guest`), `name`, `state`, `effective`, `note`, `setBy`, `setAt`, `history`; `p_kind` es `participant` (persona o grupo) o `guest`.
-- [ ] **Etapa 3.6 (sin equipo): aviso de la revisión.** `participation_excluded` cuenta el último evento de cada destino, también de los que ya no existen: un evento viejo de una inscripción retirada puede mantener viva (o retirada) una solicitud de feedback y nadie puede corregirlo por los RPC (`Forbidden`). Decidir si los destinos retirados dejan de pesar o se pueden corregir; documentarlo.
-- [ ] **Etapa 3.4: borrar las rutas viejas** `resumen`, `participacion`, `observacion` y `feedback/admin` cuando no queden referencias. `resumen`: `inicio/page.tsx:433,442`, `components/live/live-follow.tsx:38`; tests `inicio-degraded:236`, `meeting-moments:386`, `meeting-summary-page:7`, `e2e-auth/v2-axe.spec.ts:90`. `participacion`: `participacion/actions.ts` (la acción vieja `setParticipation`); tests `e20-actions:11,71`. `observacion`: `en-vivo/page.tsx:70,83` (hoy En vivo envía a `/observacion`; la hoja de observaciones dentro de En vivo es una etapa posterior), `lib/notifications/model.ts:531`; tests `notifications:465`, `e20-actions:10,40`, `meeting-moments:351`, `observation-page:24`. `feedback/admin`: `components/respuestas/feedback-view.tsx:73`, `feedback/actions.ts:23,65`; tests `feedback-inline:41`, `feedback-admin-page-access:9`, `parallel-listing-queries:17`, `e2e-auth/feedback.spec.ts:288,292,302` (y `:284-286` tiene una aserción invertida, ver L7).
-- [ ] **Etapa 3.4: decisiones derivadas a confirmar.** «Recap de tu equipo» solo con conteos (puestos, tareas, atención, vivo) y asistencia; sin duración, actividades ni desvíos. Un fallo técnico de `meeting_summary` le mostraría al Responsable el recap de toda la reunión rotulado como de la reunión. «Por equipo» solo lista equipos con contenido. Observaciones solo si el resumen completo cargó. Mejora posible (necesita migración nueva y tu OK): que el Coordinador **lea** la asistencia de equipos con Responsable sin ampliar la escritura (hoy `Forbidden`: se omiten esas filas). No se hizo la comparación contra la base anterior del protocolo para código compartido.
-- [ ] **Etapa 4.1 🔒: aplicar `20261216120000_meeting_teams` al Supabase real** solo con el OK puntual, respaldo y versión registrada (con la 0.3, la 3.5 y las dos de la 3.6). Reversa: `drop function public.set_meeting_teams(uuid, integer, uuid[]); drop table public.meeting_teams;`. Forma de llamada: `client.rpc("set_meeting_teams", { p_meeting, p_version, p_teams })` devuelve la versión nueva; lectura `from("meeting_teams").select("team_id").eq("meeting_id", id)`. `create_editor_meeting`, `configure_meeting_position` y `adjust_meeting_position` no mantienen la tabla: la acción de crear debe llamar siempre al RPC.
-- [ ] **Etapa 4.1: cuatro avisos de la revisión.** (1) El conjunto es único para una reunión publicada y su borrador (no por revisión): un cambio en curso es visible de inmediato para quien ve la publicada; decidir si se versiona por revisión. (2) Un equipo archivado después de guardado se queda; volver a guardar una lista que lo incluye da `Invalid team`: probar ese re-guardado. (3) El tope de 200 equipos no tiene test (201 UUID debe dar `Invalid team` sin cambios). (4) Tras `FOR UPDATE` no se revalida que la fila exista: con un borrado concurrente da error de FK en vez de `Forbidden`.
-- [ ] **`tests/integration/assignment-card.test.ts` falla después de las 21:00 locales** (4 pruebas de recordatorios «Aún no lo sé»): la prueba arma las fechas con `current_date` (UTC de la base) y la función usa la fecha local de la iglesia. Confirmado el 25/11/2026 a las 21:12 locales (fallan igual en la rama sin cambios) y comprobado el 26/11/2026 a las 00:03: pasada la medianoche local la suite completa pasa. Sigue pendiente usar la fecha local en la prueba. Usar la fecha local de la iglesia en la prueba.
-- [ ] **Specs `tests/e2e-auth/demo/editor-desktop.spec.ts:184` omitido sin condición** («el enlace público muestra espera…»): necesita el header de invitado y `/demo/*` ahora exige sesión. Sin cobertura de navegador; solo pruebas unitarias del shell de invitado.
-
-### Menores y diferibles
-- [ ] **Historial y diagnóstico** (E8): traducir la jerga («p95», «ms»; los códigos `control_handover*` del historial ya están hechos); mostrar «Instalar app» solo si se puede instalar.
-- [ ] **Accesibilidad** (E10): objetivos táctiles <24 px en cronograma apaisado; nombre accesible de la campana de avisos; reloj del vivo que deja un «·» suelto en Safari.
-- [ ] **Notas:** filtrar «Mencionar a» por los equipos elegidos y distinguir homónimos (dos «Juan Pérez»); ofrecer «Sacar de archivadas» desde la lista de archivadas.
-- [ ] **Ficha de persona:** forma visible de retirar de un equipo y distinguir homónimos (tres «Juan Pérez»).
-- [ ] **Bajas del informe sin ítem propio:** clave nueva sin aviso de éxito; tras unirse por enlace no vuelve a la invitación; «Confirmaciones» abre la reunión pasada; un «Guardar» por bloque en Mi área; respuestas HTTP 200 en rutas denegadas.
-- [ ] **Relevamiento de UI** con las capturas conservadas: [índice](informes/pasada-android/INDICE.md) (203 capturas).
-- [ ] **Pruebas que faltan** (informe §7): disponibilidad y reemplazos con más casos, vincularse a persona, retirar integrante, eliminar cuenta.
-
-### Cierre
-- [ ] **Limpieza de la pasada**: `--limpiar` de la organización de prueba, restaurar `supabase/config.toml` y revisar `tsconfig.json` (cambios locales, fuera de los commits), quitar `adb reverse/forward`, las dos apps del teléfono, apagar el simulador y volver el tema del teléfono a «Seguir sistema».
-
-### Resueltos
-- [x] **Repertorio: el buscador daba 404** (E3, 14/11 con `appPath`; no hay otros `<form action="/…">` nativos).
-- [x] **«Eliminar nota y respuestas»** y **«Quitar del equipo»** piden confirmación (14/11; ver punto 1 por la dependencia de JavaScript).
-- [x] **«Avisar que no puedo» sin motivo (M2): no se reproduce.** Verificado el 14/11/2026 en tres capas: el formulario exige 3 caracteres (`decline-form.tsx`), el esquema del servidor los exige (`confirmations/model.ts`) y la función de base `respond_assignments` rechaza motivos fuera de 3–300 caracteres además de una restricción en la tabla (`20261028090300_decline_reason.sql`); la tanda 13.4 del informe también lo confirma. No se probó en pantalla.
-- [x] **Orden de validación de `create_member_link`:** migración `20261201090000` y test (14/11).
-- [x] **Códigos `control_handover*` del historial** traducidos (14/11).
-
-## Revisión de código del 16/11/2026 (recorrido de `src`)
-
-Origen: revisión senior de solo lectura de `src` (lint, tipos y 3684 tests en verde antes de empezar). Rama `fix/review-2026-11-16`, sin migraciones; falta fusionar tras `npm run check` y `npm run test:rls`.
-
-- [x] **R1.** «Eliminar cuenta» ya no muestra «sin consecuencias» si falla `account_deletion_preview`: oculta el formulario y pide recargar (`administracion/personas/[userId]/page.tsx`).
-- [x] **R2.** `cronograma/actions.ts`: los parseos que tiraban excepción pasan a `safeParse`; si la reunión o la copia ya se crearon, el mensaje lo dice para no duplicar (CRONO-5 completo).
-- [x] **R3.** La serie escrita en «Nombre de la serie» se crea después de todas las validaciones, no antes.
-- [x] **R4.** Los chequeos de plazos vencidos y de superposición fallan cerrado: un error de lectura pide reintentar en vez de crear sin aviso.
-- [x] **R5.** Mensaje + predicador: si falla el segundo paso se devuelve el id (`savedId`) y el reintento actualiza.
-- [x] **R6.** Tarea + fecha límite: igual que R5; `save_area_task` con `p_task` nulo siempre inserta, así que sin esto duplicaba.
-- [x] **R7.** El correo de feedback ya no dice que solo administradores leen las respuestas (menciones de E20).
-- [x] **R8.** `claim_my_invitation` fallida en Inicio se registra (solo el código) en vez de perderse.
-- [x] **R9.** Regla de cobertura única (`coveragePercent`/`coverageColor`, enteros, redondeo hacia abajo): el calendario, la matriz y la barra de Puestos coinciden. Esto corrige además que 29/100 se mostraba 28%.
-- [x] **R10.** En vivo: una respuesta ilegible al tomar el control, aceptar un ofrecimiento o responder una cesión ya no se informa como éxito.
-- [x] **R11 (queda).** `administracion/reportes` redondea con `Math.round` por su cuenta (`percent`): decidir si usa también `coveragePercent` (hoy es solo texto, sin color). Corregido: `reportes` usa `coveragePercent` (redondea hacia abajo, como el resto); sigue siendo solo texto, sin color.
-- [ ] **R12 (queda).** Revisión pendiente de lo que no se leyó a fondo: las 286 migraciones SQL, `live-console.tsx` y `meeting-editor.tsx`.
-
-## Pasada en Android físico del 16/11/2026 (hallazgos)
-
-Origen: prueba manual en un Samsung SM-S911B (Android 16, Chrome) por cable con `adb reverse`, contra el Supabase local y cuentas ficticias. Pruebas 1 (cobertura), 2 (serie con error) y 3 (tarea + fecha límite) **pasaron**; lo de abajo es lo que se vio que no está bien.
-
-- [x] **A1.** Tras un guardado en dos pasos que falla en el segundo (tarea guardada, fecha límite no), «Tareas» sigue diciendo «Todavía no hay tareas para esta reunión» aunque la tarea ya existe en la base (`mi-area/actions.ts`, rama `dueError`: devuelve el error sin `revalidatePath`). Quien lee la lista cree que no se guardó. Visto en el celu. Corregido: la rama `dueError` ahora hace `revalidatePath`.
-- [x] **A2.** En móvil, el botón «Agregar tarea» queda unas 2500 px debajo del título porque la lista de «Personas asignadas» tiene un radio «cierra» por persona (≈ 10 personas). Tras un error la página vuelve arriba y el aviso queda lejos del botón de reintentar; hay que desplazarse mucho. Probar enviar el foco al aviso o acortar la lista (`components/area/task-form.tsx`). Corregido: el aviso de error va junto al botón y el foco lo deja a la vista.
-- [x] **A3.** Con `?meeting=` mal formado en `/mi-area`, la página dice «No encontramos esa reunión o no tenés permiso» mientras el selector muestra otra reunión elegida. Visto por error propio (URL con `\`); es menor, pero el selector y el aviso se contradicen. Corregido: sin reunión abierta el selector muestra «Elegí una reunión» en vez de otra.
-- [x] **A4.** `npx supabase` descarga la CLI 3.2.0 y **falla** con `inbucket in supabase/config.toml is no longer supported. Use local_smtp instead.`; la CLI 2.121.0 solo avisa que está obsoleto. Cambiar `[inbucket]` por `[local_smtp]` en `supabase/config.toml` antes de actualizar la CLI (afecta solo el stack local). Corregido: `[inbucket]` pasó a `[local_smtp]` en `supabase/config.toml`; `supabase status` funciona con las CLI 2.121 y 3.2 (el stack en marcha no se reinició).
-- [x] **A5.** Con Colima, `supabase start` necesita `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock`; sin eso falla con «no such file or directory» en `/var/run/docker.sock`. Dejarlo anotado en `docs/SETUP.md`. Corregido en `docs/SETUP.md`.
-- [x] **A6.** `scripts/fixtures/pasada-android.mjs` guarda las claves en el directorio temporal del sistema (`pasada-android-creds.json`), que se limpia; la pasada siguiente se quedó sin claves de las cuentas ficticias y hubo que cambiarlas a mano. Proponer una ruta estable fuera del repo. Corregido: ruta estable `~/.cache/cronounidos/pasada-android-creds.json` (o `PASADA_CREDS_FILE`).
-- [x] **A8.** En la ficha de una persona (`administracion/personas/[userId]`), «Resumen de lo guardado» y las consecuencias de «Eliminar cuenta» se ven como líneas sueltas sin distinguir etiqueta de valor («Puede publicar» / «Sí» una debajo de otra; «Asignaciones futuras que quedan para revisión:» y el «1» en otra línea). En móvil cuesta leerlas. Visto en el celu. Corregido: `.facts` (etiqueta arriba, valor abajo) y valores en negrita.
-- [x] **A9.** En esa misma ficha, los casilleros («Pastor», «Entiendo que es definitivo…») quedan desalineados con su texto: la caja arriba y la etiqueta más abajo, con letra más chica o en negrita; falta espacio entre el título «2. Rol por área» y el selector anterior. Visto en el celu. Corregido: casilleros con `.check-row` y aire antes de cada título de sección.
-- [x] **A7b.** Prueba 5 (R1, «Eliminar cuenta»): **pasó**. Con `account_deletion_preview` sin permiso la ficha dice «No pudimos calcular qué cambia al eliminar esta cuenta. Recargá la página; por seguridad no se ofrece eliminar sin ver las consecuencias.» y no muestra el formulario; con permiso muestra las consecuencias. No se eliminó ninguna cuenta.
-- [x] **A7c.** Prueba 4 (R10, «En vivo»), camino «Tomar el control»: **pasó**. Con `claim_live_control` devolviendo un valor ilegible la consola muestra «No se pudo leer la respuesta del servidor. Sincronizá antes de volver a operar.» y deja el botón disponible, sin dar el control por tomado. La función local se restauró idéntica. Con una segunda cuenta (Diego Paredes) también **pasaron** «Aceptar el control» (`accept_live_offer` ilegible: mismo aviso, botón disponible) y la respuesta a una cesión (`accept_live_handover` ilegible: «No se pudo leer la respuesta de la cesión. Sincronizá antes de volver a operar.», la oferta sigue visible). Las tres funciones locales se restauraron idénticas.
-- [x] **A10.** Pasada en el celu con roles nuevos (responsable de Multimedia, integrante de Música, pastor, producción) y en tema claro y oscuro: sin desbordes; el pastor entra a «En vivo» en «Solo ver»; la cobertura coincide entre Puestos y la matriz (7/9 = 77 %, barra amarilla). Con el celu se confirmó A1 (la tarea aparece en la lista aunque falle la fecha) y A2 (el aviso queda sobre el botón de reintentar).
-- [x] **A10b.** Las capturas de esa pasada están en `docs/informes/pasada-android/` (`U1`–`U34`, listadas en `INDICE.md`) para el relevamiento de UI.
-- [x] **A13.** Calendario en desktop: «+ Crear reunión para el 16 de noviembre» se salía 3 px del ancho (`white-space: nowrap`). Corregido: el botón del día elegido ajusta el texto.
-- [x] **A11.** Las píldoras usadas como pestañas («Bandeja/Archivadas» en Notas) no mostraban cuál estaba activa. Corregido: `a.pill[aria-current="page"]` lleva borde y negrita (tema claro y oscuro verificados en el celu).
-- [x] **A12 (menor).** En «Pedidos», el selector «Reunión» corta el texto largo («Encuentro · día 1 · 20 de noviembre de 20…») en móvil; es el comportamiento nativo del selector, pero conviene acortar la etiqueta de la opción. Corregido: la opción usa `meetingOptionLabel` («vie 20 nov · Encuentro · día 1»).
-- [ ] **A7.** Pruebas que **no** se hicieron: la barra de Puestos del editor (tercera pantalla de R9), el error de validación del esquema de «Nueva reunión» (el navegador lo frena antes del servidor) y la variante «mensaje + predicador» de R5.
-
-
-## Agrupación y navegación (16/11/2026)
-
-Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-canciones.html](informes/wireframe-canciones.html) y la sección «Agrupación y navegación» de [DECISIONS.md](DECISIONS.md). Cuando se aplique cada uno, se registra en `DESIGN.md` en el mismo cambio. Orden de obra propuesto: [plan-de-obra-agrupacion.md](informes/plan-de-obra-agrupacion.md).
-
-- [x] **Menú por rol (aplicado el 17/11/2026, paso 12, rama `claude/obra-menu-f080ba`; sin push):** cinco grupos compartidos por el lateral y «Más» (`menuGroups` en `src/lib/nav.ts`), «Respuestas» segunda en la barra para todos, Calendario a «Cobertura» para quien ve cobertura, «Agenda pública» fuera del menú, «Mi cuenta» y «Avisos» en «Más». Con pruebas de `nav` por rol y de que ningún enlace apunta a una ruta inexistente; **sin verlo en navegador.** **Falta:** (a) el **número de pendientes** de «Respuestas» en la barra: contarlo en cada carga del menú costaría hasta ocho consultas (`loadConfirmar`); necesita una cuenta barata en el servidor (función de base, otro paso). (b) Enlaces a rutas viejas que siguen respondiendo por redirección y viven en archivos de otras obras: `inicio/page.tsx` (`/disponibilidad`, `/feedback`, `/confirmaciones`), `avisos/page.tsx`, `live-console.tsx`, `cronograma/[id]/puestos/page.tsx` y `lib/notifications/model.ts` (`/feedback`, `/pedidos`). Repuntarlos cuando esas obras se fusionen. (c) El CSS `.sidebar-footer` y su prueba en `design-tokens.test.ts` quedaron sin uso (el pie del lateral con «Ver agenda pública» se quitó).
-- [x] **Renombrar «Repertorio y material» a «Música por reunión».** *Menú y «Más» hechos el 17/11/2026 (paso 12).* **Falta** el título y la metadata de `/repertorio`. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [~] **Canciones: letra, íconos y «Cargar letra».** *El formulario «Cargar letra» ya existe y funciona (probado en el teléfono el 19/11/2026, F5-06).* **Falta:** el ícono unificado de Spotify/YouTube (ver «Pasada F5+F6»). Antes decía: ~~`save_song_lyrics` existe en la base y ninguna pantalla lo llama.~~ Avisar «Sin letra» también en la lista, no solo al agregar a una reunión (`repertorio/[id]/actions.ts`).
-- [x] **Contenidos por reunión** (próximas y pasadas; hecho el 17/11/2026, ver «Contenidos «Por reunión» y «Catálogo»» abajo): wireframe aprobado el 16/11/2026; revisar permisos antes de unir Canciones con Contenidos.
-- [x] **Reunión por momento** (Preparar / En vivo / Cierre; Preparar = Programa y Personas; observación en En vivo): wireframe aprobado el 16/11/2026. **Hecho el 18/11/2026 (paso 11, rama `claude/obra-reunion-cec3b5`, sin migraciones):** encabezado común con «Compartir», momentos y Programa | Personas; páginas nuevas `/cronograma/[id]/personas`, `/en-vivo` y `/cierre`; la consola en vivo vuelve con «Reunión»; «Confirmaciones» queda como «Ver respuestas» en Puestos. Pruebas en `tests/meeting-moments.test.ts`. **Falta:** verlo en navegador con cada rol; el número de puestos confirmados que muestra el wireframe en Personas; enlace de menú no hace falta (la reunión se abre desde Cronograma). Ver DECISIONS «La reunión por momento».
-- [x] **Vocabulario y mensajes — aplicado el 18/11/2026 (paso 13, rama `claude/obra-vocabulario-d539af`; sin push ni verlo en navegador):** «equipo», «Admin», «Programa», «Buscala en Cronograma», sin jerga técnica y una fórmula de error; prueba `tests/vocabulario.test.ts`. **Falta:** unificar «reintentá» y «Confirmar / No puedo», y el resto de los recortes de `docs/informes/textos-antes-despues.html` que no son de vocabulario. *Pedido original:* unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decididas el 16/11/2026 (ver DECISIONS «Vocabulario y accesos»):** «equipo» (no «área»), «Admin» (rol) y «Programa» en lugar de «Planificación». Antes quedaban abiertas: «equipo» o «área», y «Administración».
-
-- [x] **Enlaces en el bloque del cronograma — hecho el 17/11/2026 (paso 6; sin push ni verlo en navegador):** fila «+ Pegar un enlace» dentro de «Recursos y enlaces» (siempre cerrada), que crea el recurso y lo vincula al bloque. Verificar permisos antes. *(16/11/2026; `catalog-choices.tsx` y `detail-panel.tsx`.)*
-- [x] **Diapositivas del mensaje — hecho el 17/11/2026 (migraciones `20261207090000`/`…090100`, formularios de Contenidos y pruebas RLS):** (`messages.slides_url`) y **nota del recurso** (`resources.note`): dos columnas aditivas. Wireframe aprobado el 16/11/2026.
-- [x] **Contenidos «Por reunión» y «Catálogo» — hecho el 17/11/2026 (paso 6; sin verlo en navegador ni E2E nuevo; la prueba E2E vieja apunta ahora a `?vista=catalogo`)** con «Usada en…» y el filtro «Con faltantes». Wireframe aprobado el 16/11/2026.
-- [x] **Inicio en «Ahora», «Para vos» y «Después» (aplicado el 17/11/2026, rama `claude/obra-inicio-cf2f9b`; sin push).** Wireframe aprobado el 16/11/2026, con «Para vos» en máximo 3 y «Ver todo» a `/respuestas`. Con pruebas; **sin verlo en navegador.** *(16/11/2026; `src/app/(interno)/inicio/page.tsx`, `src/lib/home-groups.ts`.)*
-- [x] **Motivo de «No puedo» opcional — hecho el 17/11/2026 (paso 8; migración `20261205090000`, mínimo de 3 eliminado, solo máximo 300; «Sin motivo» a quienes lideran; falta verlo en navegador)** (decidido 16/11/2026, revierte el motivo obligatorio del 26/10): migración aditiva para la tabla del motivo y `respond_assignment`, validación del formulario, textos «Contanos el motivo…» y «Sin motivo» para quienes lideran. Es un cambio sobre funciones de la base: revisar con `rls-reviewer` y no redefinir funciones a partir de su texto, porque se pierden parámetros.
-- [~] **Pantalla «Respuestas»** con tres pestañas. Wireframe aprobado el 16/11/2026; verificar la vista de gestión de Confirmaciones y mantener las rutas viejas. *Pantalla hecha el 17/11/2026 en `/respuestas` (paso 7: pestañas, números, «Estás al día», rutas viejas redirigen); la vista de gestión queda en `/confirmaciones` para quien responde por otras personas. Tarjeta con nota y «Aún no lo sé» hecha el 17/11/2026 (paso 9). Falta el menú (paso 12).*
-- [x] **Tarjeta de asignación:** equipo y puesto, nota opcional del encargado (columna nueva en la asignación) y botón «Aún no lo sé» (estado nuevo). Pedido el 16/11/2026; recordatorio a 7 y 2 días antes (decidido); wireframe 1b aprobado. *Hecho el 17/11/2026 (paso 9): ver `DECISIONS.md`, «Respuestas». Quién escribe: quien puede asignar para el equipo; quién lee: la persona asignada y quienes gestionan (sin ampliar lecturas). «Aún no lo sé» cuenta como pendiente y se lee «Aún no sabe» para quien gestiona. Recordatorios con `reminder_pending`.*
-- [x] **Tarjeta de asignación, lo que quedó fuera del área del cronograma.** *(Hecho el 18/11/2026: ver `DECISIONS.md`, «Tarjeta de asignación: lo que faltaba». (1) Puestos y el editor del equipo muestran «Aún no sabe» y dejan escribir la nota al asignar o editar el puesto; (2) Producción recibe el aviso `planner_unsure_pending` a 2 días. Falta verlo en el celular y aplicar las migraciones `20261208090000`/`090100`/`090200` a producción cuando se fusione.)* Origen: paso 9, 17/11/2026.
-- [~] **Personas y equipos en una pantalla** (cuatro pestañas, ficha única, redirigir rutas de Administración). Wireframe aprobado el 16/11/2026; verificar «Permisos finos» y quién ve cada pestaña.
-- [x] **Cobertura en una pantalla (aplicada el 17/11/2026, rama `claude/obra-cobertura-adcdfd`; sin push)** (pestañas Calendario, Puestos, Personas; «Cómo se calcula»). Wireframe aprobado el 16/11/2026; verificar los cinco números del resumen y «Para atender» frente a Inicio.
-- [~] **Entre equipos en una pantalla** (pestañas Notas y Pedidos, «Pendientes/Respondidos» en Pedidos, textos en el formulario). Wireframe aprobado el 16/11/2026; verificar quién ve cada pestaña y el número de pendientes. *Pantalla hecha el 16/11/2026 (rutas `/notas` y `/pedidos` como pestañas); falta el menú (paso 12).*
-- [~] **Mi cuenta en una pantalla** (cinco bloques; «Más» con un solo ítem; Estado del sistema a Diagnóstico). *Menú y «Más» repuntados a `/cuenta` el 17/11/2026 (paso 12).* Wireframe aprobado el 16/11/2026; «Agenda pública» sale del menú (decidido 16/11/2026).
-- [x] **Personas y equipos en una pantalla (aplicada el 17/11/2026, rama `claude/obra-personas-a50b08`; sin push)** (pestañas Personas, Equipos, Por aprobar, Invitaciones; ficha única con Contacto, Equipos y rol, Acceso; «Permisos finos» en «Avanzado»; Administración queda con Reportes, Historial y Diagnóstico). Sin migración. Falta: repuntar el menú (paso 12), correr los E2E ajustados (`contacts`, `flows`, `unified-person`, `editor-permissions`) y decidir si «Rechazar» (hoy suspende la cuenta pendiente) necesita un estado propio; resolver la discrepancia sobre si Colabora ve Personas (el código sí lo permite; DECISIONS dice que no).
-
-## Recorrido por rol 18/11/2026
-
-Origen: recorrido en navegador (móvil 375×812 y escritorio) contra el Supabase local con la organización ficticia de `scripts/fixtures/pasada-android.mjs`, con cuentas de Integrante, Responsable de equipo, Programa (Responsable y Colabora) y Admin. Capturas en [informes/recorrido/](informes/recorrido/). Nada de esto toca producción. Se arregló un defecto (primer ítem); el resto queda para decidir o hacer.
-
-- [x] **Filtro «Todas» de Contenidos «Por reunión» sin texto legible** (el enlace seleccionado tenía el color del fondo). *Arreglado 18/11/2026: los enlaces del filtro viven en un `<nav>`, que la regla global de enlaces de acción no pisa; prueba `tests/contents-filter-nav.test.ts`. Captura del antes: `informes/recorrido/contenidos-filtro-todas-invisible-movil.jpg`.*
-- [x] **«Producción» sigue en textos visibles aunque ya no existe ese rol** (desde 03/11/2026 es Programa). Aparece en: «Tu puesto queda libre y Producción busca a otra persona» (Respuestas y la ruta vieja `/confirmaciones`), «Te avisamos cuando Producción lo resuelva» (aviso de pedido), «Sin cuenta: confirma Producción» (Participantes), «La biblioteca es para Producción, Admin y responsables de equipo» (Canciones), dos textos de Material y la etiqueta `production` de `welcome.ts`. Los wireframes aprobados también dicen «Producción». *Decisión del propietario:* ¿pasa todo a «Programa»? Si sí, ampliar `tests/vocabulario.test.ts`. *Resuelto 18/11/2026 (rama `claude/arreglos-recorrido-42b31a`): decidió el propietario «Programa»; cambiados los siete textos, las etiquetas del rol heredado y de la invitación y los cinco wireframes; `tests/vocabulario.test.ts` vigila «Producción».*
-- [x] **Cobertura abre en «Puestos», no en «Calendario».** El wireframe dice que Calendario es la primera pestaña para Responsable, Programa y Admin; las pestañas están en ese orden pero la seleccionada al entrar es Puestos (`informes/recorrido/cobertura-abre-en-puestos-escritorio.jpg`). Además el resumen muestra una etiqueta «Críticos confirmados» en rojo sin número, que se lee como lo contrario de lo que avisa; el wireframe decía «Falta 1 crítico». *(En escritorio, con Programa, la misma etiqueta sí dice «Falta 1 crítico»; en el celular del Responsable de Música decía «Críticos confirmados» en rojo: revisar cuándo se usa cada texto.)* *Resuelto 18/11/2026: el ítem «Cobertura» apunta a `/calendario` (y queda marcado en Puestos y Personas); el chip dice «Falta N crítico(s)» en rojo o «Críticos confirmados» en verde, solo según los críticos.*
-- [x] **Programa Colabora: el menú dice «Calendario» pero abre la pantalla «Cobertura»** con pestañas Calendario, Puestos y Personas (`/calendario` y `/cobertura` responden igual). `nav.ts` reserva «Cobertura» a Admin, Programa Responsable y Responsable de equipo; el wireframe dice que los demás roles ven «Calendario» a secas. *Decisión:* ¿el Colabora de Programa debe ver Cobertura completa? Si no, `can_view_coverage`/la página deben acotarlo. *Resuelto 18/11/2026 por lo más simple: su menú dice «Cobertura» (la base ya le da `can_view_coverage`); no se restringió la lectura. Ver DECISIONS «Ajustes del recorrido por rol».*
-- [x] **Personas y equipos muestra a todas las personas del directorio a Integrante y Responsable de equipo** (20 resultados con Responsables y Colaboradores de otros equipos, sin contactos). El wireframe pide «El Responsable ve su equipo» y deja «a verificar» si Colabora ve Personas. Hay que decidir el alcance y, si es más corto, acotar `people`/`directory_team_references`. *Resuelto 18/11/2026, sin cambiar acceso: es lo vigente (`can_view_directory_person`, `20261123130000`); corregidos el wireframe y los docs, y `tests/integration/responsable-people-directory.test.ts` lo fija.*
-- [x] **«Enviar una observación»: el formulario se muestra a quien edita el programa y siempre falla** («Quien edita el programa no necesita enviar observaciones»; `informes/recorrido/observacion-programa-formulario-sin-uso-movil.jpg`). Programa y Admin ven en En vivo solo «Ver observaciones recibidas», que abre ese mismo formulario. Separar la lista de recibidas del formulario de envío y mostrar el formulario solo a quien puede enviar. El Integrante sí lo envía bien. *Resuelto 18/11/2026: Programa y Admin pueden enviarla (migración `20261211090000_meeting_observation_planners_send`, **falta aplicarla en el Supabase real**); el formulario ya no falla para ellos y «Ver observaciones recibidas» sigue igual.*
-- [~] **Preparar → Personas sin resumen.** El wireframe muestra «5 de 7 confirmados / Faltan Cámara 2 y Streaming» y el estado de cada equipo («Todo cargado», «Falta 1 canción»); la pantalla tiene los accesos con textos fijos («Quién cubre cada puesto y qué falta») y sin números (`informes/recorrido/reunion-preparar-personas-movil.jpg`). *Hecho 18/11/2026: «N de M confirmados · Faltan …» en la puerta de Puestos (una lectura de `get_meeting_staffing` de esa reunión, la misma que hace Puestos). Falta el estado por equipo («Todo cargado», «Falta 1 canción»): exige leer repertorio y material por equipo; no se hizo.*
-- [~] **Tarjeta de Respuestas: la nota del encargado no dice quién la dejó** (el wireframe: «— Lucas, encargado»; hoy «Nota del encargado»). Con «Aún no lo sé» el estado aparece dos veces en la tarjeta (etiqueta y línea) y el aviso dice «Respuestas guardadas» en plural para una sola. Inicio sigue mostrando «Por confirmar» después de «Aún no lo sé» (cuenta como pendiente, como se pidió, pero no dice que ya respondió). `informes/recorrido/respuestas-aun-no-lo-se-movil.jpg`. *Hecho 18/11/2026: el estado ya no se repite con un solo puesto y el aviso dice «Respuesta guardada» en singular. Faltan: decir quién dejó la nota (la base no guarda al autor de `manager_note`: pide una columna y redefinir las lecturas) y que Inicio diga que ya respondió «Aún no lo sé».*
-- [x] **Pestaña «Feedback» cortada a 375 px** en Respuestas (la tira de pestañas se desplaza pero el rótulo queda a medio ver). *Resuelto 18/11/2026: las tres pestañas con su número caben en 375 px (medido en el navegador, incluso con dos cifras).*
-- [~] **Inicio enlaza a las rutas viejas** (`/disponibilidad`, `/confirmaciones?meeting=`): redirigen a Respuestas, pero con un salto de más. Apuntar directo a `/respuestas?tab=…`. Para Admin y Programa `/confirmaciones` no redirige: sigue la pantalla vieja de gestión (con «¿Qué pasa si digo que no puedo?»), que ya no tiene entrada en el menú. *Hecho 18/11/2026: Inicio apunta directo a `/respuestas?tab=…`. Sigue pendiente decidir qué hacer con `/confirmaciones` para Admin y Programa (pantalla de gestión sin entrada en el menú).*
-- [x] **Título de pantalla distinto del menú:** el ítem dice «Música por reunión» y la pantalla «Repertorio y material». *Resuelto 18/11/2026: la pantalla y su título dicen «Música por reunión».*
-- [ ] **No verificado en este recorrido:** Google real y el correo de invitación (sin proveedor local), `pg_cron` (recordatorios a 7 y 2 días, aviso a los 10 minutos del cierre), modo En vivo con una reunión realmente en curso (ninguna caía hoy), PWA instalada y sin conexión, y Responsable de Programa con «Próxima» el día de la reunión. Tampoco se probó con cuentas Consulta/Pastor ni Colabora de Multimedia/Sonido.
-- [x] **Spec de humo por rol** (`tests/e2e-auth/recorrido-roles.spec.ts`): Integrante, Responsable, Programa y Admin entran, ven el menú esperado y abren cada pantalla sin 404, sin página vacía, sin jerga técnica, sin «área» y, en celular, sin desborde. 8 pasadas (escritorio y móvil) el 18/11/2026.
-
-## Arreglos tras recorrer producción (18/11/2026)
-
-- [x] **«Enviar una observación» no aparecía para Programa ni Admin en En vivo.** `canSendObservation` seguía devolviendo `!nav.canEdit` aunque la migración `20261211090000` ya les permite enviarla. *Resuelto 18/11/2026: la ve cualquiera salvo en una reunión cancelada; quien planifica conserva «Ver observaciones recibidas». La página y la acción de `observacion/` no tenían otro guard; `tests/meeting-moments.test.ts` actualizado.*
-- [x] **Personas mostraba el rol como «Administración · Responsable · Programa».** La etiqueta sale de la función SQL `directory_team_references` (`20261105020000`), que devuelve el literal «Administración»; la página la traduce a «Admin» con `directoryRoleLabel` (sin migración). `tests/vocabulario.test.ts` impide que «Administración» vuelva a aparecer en `src/` fuera de títulos de sección.
-- [ ] **Quedan «Administración» como nombre de quien actúa** en avisos y el historial, cuando la persona no tiene nombre (`private.person_label(...)` con valor por defecto en `20261122110000`, `20261122120000`, `20261122130000`, `20261123110000`, `20261123120000`). No es el rol en una lista; cambiarlo exige una migración nueva que redefina esas funciones. Decidir si vale la pena.
-
-## Pasada en el celular, versión eficiente (18/11/2026)
-
-Plan aprobado: [PLAN-PASADA-ANDROID-2](PLAN-PASADA-ANDROID-2.md) (reemplaza a [PLAN-PASADA-ANDROID](PLAN-PASADA-ANDROID.md)). Espera que el propietario reconecte el teléfono en modo depuración.
-
-- [ ] **Ejecutar la pasada** (P0 automático + F0 a F8) con la checklist de superficies: modales, avisos, confirmaciones, roles, equipos, contenido y música.
-- [ ] **Íconos de Spotify y YouTube:** un solo componente `SongProviderIcon` con el glifo oficial (simple-icons, CC0) y colores de marca en `tokens.css`; reemplaza los tres usos actuales (`song-links.tsx`, `SongIcon` en `canciones/page.tsx`, texto en `repertorio/[id]/page.tsx`).
-- [ ] **Reestructurar la página de entrada** (`/` agenda pública y `/ingresar` con correo y Google): unir agenda, llamada a la acción y acceso, jerarquizar Google, separar contraseña de enlace por correo. *Origen: pedido del propietario 18/11/2026.*
-- [ ] **Mejorar la carga de páginas y el pedido de datos.** Hallazgos: `/` hace `public_agenda` y `public_now` en serie; `/inicio` hace 2 RPC secuenciales antes del `Promise.all`, unas 20 a 25 llamadas en 5 o más etapas, sin Suspense ni caché; `loadNavContext` se repite en servidor y cliente; un `getUser` por página. Propuesta: paralelizar, streaming con Suspense, un contexto de navegación por request, caché para lo público. **Medir antes** (TTFB y LCP en el teléfono).
-- [ ] **Recordatorios de pg_cron cortos para las pruebas** (solo base local, sin migración): respaldar `cron.job`, `cron.alter_job` a cada 2 minutos, datos a 2 y 7 días, mañana y 15 minutos, verificar en tres capas (`cron.job_run_details`, tabla de avisos, campana en el teléfono) y restaurar. Documentar en `docs/SETUP.md`. Incluye comprobar los recordatorios de «Aún no lo sé» a 7 y 2 días y `planner_unsure_pending`.
-- [ ] **Correo de invitaciones (Brevo SMTP)** pospuesto por el propietario el 18/11/2026: generar la clave SMTP, configurar Auth (`smtp-relay.brevo.com:587`, remitente «Crono US» `crono@damianjure.com`), pegar `supabase/templates/invite.html`, vencimiento del enlace 24 h y probar con un Gmail del propietario. Bloquea la carga de datos reales.
-
-## Auditoría de sensación nativa (18/11/2026)
-
-Origen: [AUDITORIA-SENSACION-NATIVA-2026-11-18](informes/AUDITORIA-SENSACION-NATIVA-2026-11-18.md) (lectura de código, sin tocar nada; `H#` es la numeración de su sección 3). Las filas de prueba en el aparato son `S1`–`S32` (informe §7 y §8, plan etapa F9). **Sin celu** = se corrige y se prueba con tests o navegador de escritorio; **Con celu** = el arreglo puede escribirse sin celu pero su comprobación es solo en el aparato. Los tamaños son lectura de CSS, no medidas.
-
-- [ ] **H1. El atrás y `beforeunload` no protegen el editor con cambios sin guardar.** Alta. *Informe §2.1, S1.* `src/components/editor/use-unsaved-changes.ts:6-9` (`beforeunload`, no actúa en iOS PWA) y `:38`; no hay `popstate`. Reusar el patrón `pushState` de `useDetailStack` (`src/components/ui/detail-sheet.tsx:57,64`) o guardar borrador. **Sin celu** el arreglo; **con celu** (Android gesto/botón, iPhone PWA) la comprobación.
-- [ ] **H2. `window.confirm` nativo mezclado con el `AlertDialog` propio.** Media. *§2.1, S1.* `use-unsaved-changes.ts:38`, `editor/meeting-editor.tsx:232` y `directory/person-create-panel.tsx:51` (los tres `window.confirm`, plan §4 N1); el resto usa `src/components/ui/confirm-dialog.tsx`. Va junto con H1. **Sin celu.**
-- [ ] **H3. Falta `viewportFit: "cover"`, mientras `env(safe-area-inset-*)` se usa en 10+ sitios.** Media. *§2.6, S9, S14, S17.* `src/app/layout.tsx:37-48` (`export const viewport`). Al activarlo hay que sumar el inset superior a `--toast-top` (`tokens.css:41`), `.live-message-banner` (`globals.css:1476`) y `.live-stage` (`:2719`). **Arreglo sin celu; comprobación con celu (iPhone con muesca y Android con gestos).**
-- [ ] **H4. Sin estado «apretado» y destello gris por defecto.** Media. *§2.2, S7.* `:active` solo en `.button` (`globals.css:175`), `.icon-button` (`:183`), `.more-links a` (`:184`) y el agarre (`:1154`); sin `-webkit-tap-highlight-color`. Faltan tarjetas, filas, pestañas y `<summary>`; solo tokens, sin colores nuevos. **Sin celu** el arreglo; **con celu** juzgar el destello y el retardo percibido.
-- [ ] **H5. `ConfirmForm` sale deshabilitado desde el servidor hasta hidratar, sin explicar.** Media. *§2.2, §2.7, S8.* `src/components/confirm-form.tsx:36-43` (`useSyncExternalStore`). Mostrar «cargando» o habilitar y confirmar por JS. **Sin celu** el arreglo; **con celu** probarlo con red lenta (G4).
-- [ ] **H6. Objetivos táctiles: quedan separaciones de 4 px y enlaces de texto chicos.** Baja. *§2.4, S6, S27, S29, S32.* `.bottom-nav` (`globals.css:484`), `.detail-section-nav` (`:1536`), `.segmented`; `.intro a`, `.resource-link`, `a.pill`, `.notice a`, `.auth-links` (≈25–30 px, `:376-380, 1313-1318, 697-710`); `.editor-insert-row button` en ≤700 px (`:5603-5622`, `:5694`); barra inferior con 5 ítems a 375 px; `.fold-form > summary` (`:446` frente a `:4812`). **No** hay un problema con `.check`: el informe retiró ese hallazgo (la fila entera da 44 px, `:3624-3630`). Subir el `gap` y pasar el 44 a un token `--touch-min` es **sin celu**; medir con el pulgar y con el inspector es **con celu**.
-- [ ] **H7. «Arrastrar actividades salta»: arreglado el 15/11 pero sin ver en el Samsung; sin `DragOverlay` ni `autoScroll` propios.** Media. *§2.3, S4, S5, S31.* `globals.css:3313-3316`, `src/components/editor/meeting-editor.tsx:179-185,1060`, `sortable-block.tsx:76-78`. Posible pull-to-refresh sin `overscroll-behavior` en `body`. Se enlaza con [PENDIENTES.md:342](#pendientes-nuevos-del-14112026). **Con celu** (todo).
-- [ ] **H8. Las hojas móviles no se cierran deslizando hacia abajo.** Media. *§2.1, S13.* `src/components/ui/detail-sheet.tsx` (`<dialog>` a `94dvh`, `globals.css:2068`): hoy solo ✕ o atrás. **Con celu**: se puede escribir, pero el gesto solo se juzga en el aparato; antes conviene decidirlo con el propietario.
-- [ ] **H9. El atrás del sistema no cierra `AlertDialog`, `BlockPicker`, `TeamRequestForm` ni la consola en vivo.** Media. *§2.1, §8.4, S2, S18, S19, S20, S21.* `src/components/ui/confirm-dialog.tsx`, `reason-dialog.tsx`, `src/components/editor/block-picker.tsx:31`, `src/components/team-request-form.tsx:55`, `src/components/live/live-console.tsx:496`; `position-actions.tsx:55` y los `<details data-menu>` (`menu-dismiss.tsx`) tampoco quedan en el historial. Sumarlos a la pila de `useDetailStack`. **Con celu** la comprobación; el arreglo y su test con navegador de escritorio **sin celu**.
-- [ ] **H10. Cada arranque en frío necesita red.** Media. *§2.6, §2.7, S12.* `public/sw.js:35-43` no cachea documentos autenticados a propósito (decisión de seguridad): no cambiarlo sin pasar por `rls-reviewer` y seguridad. **Con celu** (3G, sin red).
-- [x] **9 formularios con server action sin estado pendiente (doble envío).** Media. *§8.2, S15.* `responsible-proposals.tsx:37-48`, `invitation-offers.tsx:43-54`, `app/(interno)/mi-area/page.tsx:472-484`, `respuestas/confirm-tab.tsx:200-214`, `confirmaciones/page.tsx:156-170`, `editor/parallel-programs.tsx:46-58`, `editor/block-type-form.tsx:113`, `editor/team-custom-fields.tsx:41`, `editor/team-responsibles.tsx:87`. Usar `SubmitButton` / `useFormStatus`, que ya existe. **Sin celu** (el informe decía 8 y listaba 9; son 9). *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`.** Media. *§8.3, S16, S17.* `detail-sheet.tsx:149`, `block-picker.tsx:31`, `live-console.tsx:496`, `team-request-form.tsx:55`; toasts disparados desde `detail-panel.tsx:161,350,510`. Es el caso T9 del plan. **Con celu** confirmarlo; el arreglo (por ejemplo avisar dentro del diálogo) es **sin celu**.
-- [ ] **Formularios sin aviso de cambios sin guardar.** Media. *§8.5, S23.* `new-meeting-form`, `feedback-form`, `profile-form`, `change-password-form`, `block-type-form`, `custom-fields`, formularios de directorio y contacto, `task-form`, `add-days-form`, `catalog-form` y la nota de `team-request-form`. Antes hay que decidir con el propietario cuáles lo merecen. **Sin celu** (lectura por búsqueda, no por archivo).
-- [ ] **El manifest no tiene variante oscura (splash crema con el sistema en oscuro).** Baja/Media. *§8.6, S24.* `src/app/manifest.ts:13-14`; el comentario de `lib/design-tokens.ts:2-5` dice lo contrario. **Con celu** (instalar la PWA con el sistema en oscuro).
-- [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** (administración, avisos, calendario, canciones, cobertura, confirmaciones, disponibilidad, en-vivo, ensayos, feedback, material, mi-área, notas, pedidos, personas, recursos, repertorio, respuestas); `cronograma/[id]` hereda el esqueleto de la lista de reuniones. Media. *§8.6, S25.* **Sin celu** el arreglo; **con celu** ver el salto con red lenta.
-- [ ] **`:hover` sin guarda `@media (hover: hover)`** (quedan «pegados» tras tocar): `globals.css:440`, `:1554`, `:5310-5311`, `:5626`. Baja. *§2.4.* **Sin celu.**
-- [ ] **Teclado: `enterKeyHint` y `autoCapitalize`.** Baja. *§8.7, S30.* Cero usos; 8 campos de búsqueda sin `enterKeyHint="search"`; solo 4 `inputMode` (`profile-form.tsx:186`, `catalog-form.tsx:157`, `live-console.tsx:1581`, `paste-link.tsx:66`). **Sin celu** el arreglo; **con celu** ver la tecla.
-- [ ] **Otros riesgos de layout sin confirmar:** `.main` con `padding-bottom` de 115 px frente a la barra de En vivo + barra inferior (`globals.css:274`, S28); atrás del editor de actividad `position: fixed` sin inset (`:4299-4301`); `.consult-share-menu` cortado a la izquierda y `.agenda-workspace.with-detail` a 375 px (S27); foco que abre el teclado al volver en hojas anidadas (`detail-sheet.tsx:159-170`, S22); service worker sin aviso de versión nueva (`sw.js`, S26); `100vh`/`70vh` residuales (`:4028`, `:1410`). Baja/Media. **Con celu.**
-- [ ] **Limpieza sin UX:** `src/components/ui/calendar.tsx` (react-day-picker) no lo importa nadie. Baja. **Sin celu.**
-- [ ] **Tercera pasada de lectura del informe (§9):** leer los TSX de los selectores marcados ❓, confirmar con `grep` qué rutas disparan toasts dentro de hojas modales y proponer el cambio mínimo de los 9 formularios. **Sin celu.**
-
-## Preparación de la pasada sin celular (18/11/2026)
-
-Origen: P0 del [plan](PLAN-PASADA-ANDROID-2.md) corrida en local con el fixture `pasada-android.mjs` (base y celular emulado, sin aparato).
-
-- [ ] **Revertir `supabase/config.toml` al terminar la pasada** (`email_sent` 100→2, `sign_in_sign_ups` 200→30, `token_verifications` 200→30 y quitar las tres redirecciones `/crono`). Quedó confirmado en el repositorio con comentarios `PASADA`; una revisión lo marcó: un `supabase config push` o un despliegue de rama que lea ese archivo llevaría límites flojos a un proyecto real. *Origen: revisión 18/11/2026.*
-- [x] **(18/11/2026) `mobile-auth` en verde: 71 pasan, 0 fallan, 15 omitidos** tras actualizar los 20 specs (commit `c65404e`); los 19 eran texto/selector y `feedback:38` no es filtración (la autora lee su respuesta por D2). Línea base anterior: 86 tests, 51 pasan, 20 fallan, 15 omitidos. Las 20 fallas son pruebas desactualizadas frente a cambios de la app (textos y menú), no del entorno: `availability` y `flows:945` (título «Respuestas» y «Respuesta guardada» → «Respuestas guardadas.»), `consultation:187`, `flows:58` y `flows:530` (el enlace «Equipos»/«Personas» de «Secciones del directorio» ya no está), `mobile-consultation:128`, `ui-second-pass:75` y `ux-hardening:48` (ya no hay selector «Tema»), `ui-second-pass:3` (texto del ingreso), `unified-person` (mensaje «Persona guardada. Falta invitarla…»), `ux-followup:14` y `:134`, `flows:189` (ya no existe «Agregar canciones»), `flows:711` y `swaps` (el campo de motivo cambió), `live-control:210` (botón «Compartir por WhatsApp»), `recorrido-roles:215` ×3 (`/cobertura` aparece en el menú), `feedback:38` (el comentario privado llega en la respuesta). Actualizar cada prueba contra la pantalla actual. Los 15 omitidos son `test.skip` por proyecto (escritorio/móvil), no fallas.
-- [ ] **Contraste (axe, grave): 20 hallazgos `color-contrast` en `/inicio`, `/mi-area`, `/pendiente` (termina en `/inicio`) y `/en-vivo/[id]`**, en 12 clases de rol; 0 desbordes horizontales y 0 errores HTTP en 576 visitas (Pixel 7, claro). Identificar el elemento con `scripts/pasada-censo-rutas.mjs` y corregirlo en `src/app/tokens.css`.
-- [ ] **Dos pasos del fixture siguen «omitidos»:** `reply_team_note` (Tomás respondiendo la nota → «Forbidden») y `set_participation_lead` («Invalid person»). Revisar si es el fixture o un permiso real.
-- [ ] **Censo de modales, toasts y `?error=`** (checklist M, C, R, N, T, K, A): sigue pendiente; abrir cada uno con su estado excede la hora de P0 y necesita decidir cómo sembrar cada pantalla. Hoy solo existe el censo de rutas por rol (`scripts/pasada-censo-rutas.mjs`). *Pregunta al propietario:* ¿spec Playwright dedicado (unas 3 a 4 h) o dejar M/C/R/N/T/K/A para el celular?
-- [ ] **«Tarea que vence en <15 min» del plan no es posible:** `area_tasks.due_date` es una fecha. El fixture siembra una con vencimiento mañana («víspera», sale a las 17:00 ART) y otra vencida; ajustar el plan §2.3.
-
-## Pasada F1 (18/11/2026)
-
-Informe: [F1.md](informes/pasada-android-2/F1.md). Sin cambios de código.
-
-- [ ] **Correo de invitación roto (alta), PENDIENTE DEL PROPIETARIO:** el repo ya está corregido (`invite.html` sin `{{ }}` en el comentario, test `tests/supabase-templates.test.ts`), pero hasta que se pegue en el Supabase real el correo de invitación sigue roto en producción. **Falta, lo hace el propietario:** pegar la plantilla corregida (`supabase/templates/invite.html`) en el panel del Supabase real (Authentication → Email Templates → Invite user) y comprobar con una invitación real. No se aplicó nada en el Supabase real.
-- [x] **Diálogo «Confirmá tu pedido» siempre visible en `/completar-perfil` (alta):** corregido con `.team-request-dialog:not([open]) { display: none }` (test `tests/team-request-dialog-css.test.ts`); falta verlo en el teléfono al retomar F1.
-- [ ] **Cuenta pendiente atrapada (media):** no puede cambiar la clave desde `/completar-perfil`.
-- [x] **Cuenta suspendida (media):** resuelta el 18/11/2026 (pantalla propia, ver «Arreglos antes de seguir con el teléfono»).
-- [ ] **Detalles de formularios de clave (baja):** «Mostrar contraseña» tras error, campos llenos tras registro, campos nuevos vaciados con clave actual incorrecta, «Solicitar acceso» repetido en `/pendiente`.
-- [ ] **Terminar F1:** oferta de equipo a cuenta existente, pérdida de permiso de quien invita, `/unirse`, `/confirmar-enlace` por enlace, sesión vencida.
-
-## Relevamiento de UI en el celular (18/11/2026)
-
-- [~] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas y las internas de producción como Admin (44 capturas, modo oscuro). Falta: roles de la base local (pasada F0), modo claro, modales y toasts.
-
-## Pasada F2 (18/11/2026)
-Informe: [F2.md](informes/pasada-android-2/F2.md). Sin cambios en `src/`; la prueba de cron se hizo solo en la base local.
-
-- [x] Estados de asignación (5 transiciones), D2, las 8 vistas con rmus y rprog, funciones de cron a mano, sin duplicados y scheduler real: sin fallas.
-- [x] **Ventana de `send_assignment_reminders` en UTC (baja):** usa `current_date` (UTC) mientras los avisos «Aún no lo sé» usan el día de Buenos Aires; de 21:00 a 24:00 ART mira un día de más. En producción no se nota (corre a las 12:00 UTC); unificar a ART si se toca esa función. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **`/confirmaciones` abre en una reunión pasada (info):** muestra el 13 nov («0 de 5 confirmados») en lugar de la próxima. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **`/inicio` no lista avisos (info):** solo la campana; decidir si Inicio debe mostrar el último aviso.
-- [x] **Asignación de bloque pendiente que no se lista (info):** no es bug: `c9ae6bd8…` apunta a un bloque que solo existe en el borrador de «Domingo con cambios»; `confirmation_current` exige que el bloque esté en la revisión publicada. Pasará a contar al publicar. Evidencia: [F2-17.md](informes/pasada-android-2/F2-17.md).
-- [x] Fixture `pasada-android.mjs`: `day()` pasaba al día siguiente de 21:00 a 24:00 ART; corregido.
-- [ ] **Terminar F2:** reportes con Admin; feedback (reunión cerrada hace 10 min).
-
-## Arreglos antes de seguir con el teléfono (18/11/2026)
-Plan: [PLAN-ARREGLOS-PRE-PASADA.md](PLAN-ARREGLOS-PRE-PASADA.md). Rama `claude/arreglos-pre-pasada-c30422`.
-
-- [x] Estado pendiente en los 9 formularios de la auditoría (§8.2) con `SubmitButton`; guarda `tests/forms-pending-guard.test.ts`. Los botones Aceptar/«No puedo» de `mi-area` (tareas) eran botones sin clase: ahora `ghost` (decidido por el propietario el 19/11/2026: se deja así).
-- [ ] **3 formularios más sin estado pendiente** (en `KNOWN_GAPS` de la guarda): `cronograma/[id]/participantes/page.tsx` (`confirmParticipant`, `removeParticipant`), `inicio/page.tsx` (`respondInvitation`), `editor/meeting-editor.tsx` (`saveTemplate`). Migrarlos y vaciar la lista.
-- [x] **H1 (decidido 19/11/2026, opción B con arreglo):** copia local de los cambios sin guardar, aislada por persona (`crono:editor-backup:<userId>:<meetingId>`), borrada al cerrar sesión y con aviso «Otra persona guardó cambios; tu copia no se puede restaurar» (`Descartar`). Hecho.
-- [ ] **H2 y H9, sin decidir ni hacer:** `window.confirm` en el editor y atrás del sistema con los modales (opciones A/B/C en el plan §3). Se retoman con el teléfono.
-- [ ] **`viewport-fit=cover` (H3):** solo junto con `env(safe-area-inset-top)` en encabezado, banner del vivo, escenario y toast; probar en iPhone (E12).
-- [ ] **Pruebas de navegador que faltan de este bloque:** doble toque con red lenta en un formulario migrado a `SubmitButton`; «Mostrar contraseña» y campos tras un error de ingreso y de cambio de clave; ingreso exitoso que redirige a `/inicio`; el flujo de la copia local del editor (abrir la hoja, editar, recargar, restaurar; y el aviso de «Otra persona guardó cambios»).
-- [x] **F1-03, F1-04, F1-06 (18/11/2026, ratificado por el propietario el 19/11/2026 con la opción a de F1-03: sacar el enlace):** cuenta suspendida con pantalla propia («Tu acceso está suspendido. Hablá con Admin.»), «Solicitud enviada» si ya pidió acceso, `requestAccess` no dice «Solicitud registrada» sin serlo, y se sacó el enlace muerto de `/completar-perfil`. `accessContext` suma el campo `membership` sin cambiar `state`. Revisión nativa aprobada.
-- [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión):** con varias organizaciones, una suspensión en otra organización mostraría la pantalla de suspendida a quien no tiene fila en la organización de solicitud de acceso. Hoy hay una sola organización; acotar a `ACCESS_REQUEST_ORG_SLUG` si aparece una segunda.
-- [x] **Bug de `/personas` sin `read_people` (18/11/2026):** corregido (`55dce88`): responde el 404 unificado, como decidió el propietario (19/11/2026). La anotación `app-bug` de `flows:945` se quitó; `mobile-auth` pasa.
-- [ ] **Respaldo local del editor, lo que sigue abierto (avisos de la revisión nativa, no bloqueantes):** (1) «Restaurar» pisa las ediciones hechas después de abrir el aviso; (2) en `flows.spec.ts:929-935` la aserción de «Próximas tres reuniones» quedó más débil (no vacía y máximo 3); (3) con el aviso «Otra persona guardó cambios» abierto no se hacen copias nuevas hasta pulsar «Descartar» (si se ignora el aviso y se sigue editando no hay copia del trabajo nuevo), y el aviso también sale si la misma persona guardó desde otra pestaña o dispositivo, donde el texto «Otra persona» no es exacto; (4) **efecto de borrar al revocar la identidad:** `revokeOfflineIdentity` también corre al llegar a `/ingresar` por sesión vencida (`sweep.ts`) y al enviar el ingreso (`auth-form.tsx`), así que la copia no sobrevive a una sesión vencida: si se quiere conservarla para quien vuelve a entrar, pasar esas dos rutas a un barrido que no toque las copias. Hecho el 19/11/2026: clave por persona, barrido al cerrar sesión, aviso si otra persona guardó, copias con la clave vieja borradas al abrir y prueba propia del hook (`tests/use-editor-backup.test.ts`).
-
-## Pasada F3+F4 (19/11/2026)
-Informes: [F3.md](informes/pasada-android-2/F3.md), [F4.md](informes/pasada-android-2/F4.md) y la segunda parte de [F1.md](informes/pasada-android-2/F1.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
-
-- [ ] **Atrás del sistema con un diálogo abierto (media; F3-10, F4-06, F4-11, S2/S18):** AlertDialog, ConfirmDialog y ReasonDialog no capturan el atrás y sacan de la pantalla; las hojas (`DetailSheet`) y el selector de actividades sí. Probado en un caso real (¿Publicar los cambios?).
-- [x] **Etiqueta de cancelar en blanco (F4-05):** el botón de cancelar de un diálogo queda sin texto (`confirm-dialog.tsx` usa `options?.cancelLabel` sin valor por defecto). *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **`variant="ghost"` no se ve como botón (baja; F4-07, F4-14):** sin borde, fondo ni color de acción en mi-area. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **Tema claro antes de hidratar en modo oscuro del sistema (info; F4-08).**
-- [ ] **Asa de arrastre con teclado abierto (baja; F3-20, S5):** el primer toque solo cierra el teclado y no reordena.
-- [ ] **Respaldo local, ciclo «cerrar y volver» (F3-15):** pendiente en el teléfono; aviso, restaurar, descartar, conflicto y barrido al salir ya verificados con copias plantadas. Probar con la red cortada hasta después de cerrar y un valor válido.
-- [x] **Ofertas de equipo repetidas (media; F1-18):** canjear un enlace deja una segunda oferta del mismo equipo que sigue ofrecida tras aceptar la primera, y la lista Invitaciones marca «Aceptada» a quien rechazó o nunca aceptó. **Resuelto en T6 (20/11/2026):** migración `20261212090000_offer_dedupe.sql` (regla vigente tras la decisión del 20/11/2026: al aceptar o rechazar se cierran **solo los duplicados reales**, misma persona, mismo equipo y mismo nivel; las ofertas de otro equipo o de otro nivel del mismo equipo quedan pendientes; canjear un enlace o invitar de nuevo con una oferta pendiente de ese equipo y nivel no crea otra y avisa «Ya hay una oferta pendiente para esta persona»; quien creó una oferta cerrada por duplicada recibe el aviso «Se cerró tu invitación repetida a …», y quien creó la respondida el aviso de siempre); Invitaciones e historial dicen «Rechazada». Migraciones `20261212085000_offer_dedupe_notice_kind.sql` y `20261212090000_offer_dedupe.sql` sin aplicar al Supabase real: falta el OK del propietario (aplicar en ese orden).
-- [x] **Sesión vencida sin mensaje (baja; F1-19):** `/ingresar` sin aviso y sin conservar lo escrito. **Resuelto en T6 (20/11/2026):** `/ingresar?aviso=sesion` dice «Tu sesión venció. Ingresá de nuevo.» y, al entrar (correo o Google), vuelve a la ruta donde estaba. Lo escrito en formularios no se conserva (fuera de la decisión). Falta probarlo en el teléfono.
-- [x] **`send_assignment_reminders` usaba el día UTC (baja; F2-14):** ahora cuenta el día de Buenos Aires como sus hermanas (misma migración `20261212090000`; sin aplicar al Supabase real todavía).
-- [x] **`/cuenta` contradice a la lista de equipos (baja; F1-24):** «Todavía no estás en ningún equipo» junto a «Música · ya participás». *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [x] **F1 cerrada:** oferta aceptada y rechazada, permiso perdido de quien invita, `/unirse` y `/confirmar-enlace` de un solo uso, M5 en `/cuenta` y `/completar-perfil`, `/pendiente` suspendida y con solicitud enviada. Resueltos al verlos en el teléfono: F1-02 (diálogo siempre visible), F1-04 (suspendida) y F1-06 en lo de «Solicitar acceso».
-- [ ] **Sin correr ese día:** C1 (`confirm-delete.spec.ts`), C8 (`flows.spec.ts`) y M6 (`live-stage.spec.ts`): no se marcan «Cubierto por emulación» hasta correrlos en verde; confirmar «Rechazar» y «Devolver» reales desde Admin.
-
-## Pasada F5+F6 (19/11/2026)
-Informes: [F5.md](informes/pasada-android-2/F5.md) y [F6.md](informes/pasada-android-2/F6.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
-
-- [ ] **Sin red al enviar un formulario (media; F6-08):** cae en «No pudimos cargar esta página. Fue un problema nuestro.» sin avisar de la conexión, y se pierde lo escrito. Mensaje propio para «sin conexión» y conservar el borrador.
-- [x] **Etiqueta de cancelar en blanco también en catálogos (alta; F5-11, ya en F4-05):** mismo defecto de `confirm-dialog.tsx`; un solo arreglo (valor por defecto «Cancelar»). *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **Ícono unificado `song-provider-icon` (media; F5-14):** no existe en `main`; hay tres presentaciones distintas y monocromas (`SongIcon`, texto en `repertorio/[id]`, `song-links.tsx`) y no hay `--brand-spotify`/`--brand-youtube` en `tokens.css` (plan §7).
-- [ ] **`/pedidos`: el selector de reunión ofrece reuniones cerradas (baja; F6-05)** que el servidor rechaza con `?error=cerrada`; filtrarlas.
-- [x] **Se pierde lo escrito tras un `?error=` por redirección (baja; F6-03, F6-05)** en notas y pedidos. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **«Marcar todo como leído» sin mensaje (info; F6-01)** y **Fecha de «Nuevo ensayo» vacía sin formato (info; F6-09).**
-- [ ] **Cargar letra con el teclado abierto (info; F5-16):** «Guardar letra» queda debajo del teclado.
-- [ ] **«Quitar» canción del repertorio sin confirmación ni deshacer (por probar; F5):** no se probó en el teléfono.
-- [ ] **Fixture: participante con cuenta en «Reunión cerrada hace 10 min»** para probar el feedback de F2 (`private.feedback_requests` queda en 0 aunque `dispatch_due_feedback` corre cada minuto).
-- [ ] **X1 (Spotify/YouTube nativos):** para el propietario.
-
-## Pasada F7 (19/11/2026)
-Informe: [F7.md](informes/pasada-android-2/F7.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
-
-- [ ] **Atrás en la vista escenario del vivo (media; F7-12, S19):** el primer atrás solo sale de pantalla completa y el segundo abandona `/en-vivo`. Debería cerrar la vista escenario y quedar en el vivo (empujar un estado de historial al abrirla, como los diálogos de F3-10).
-- [x] **Aviso de conexión cuando solo falla el servidor (media; F7-15, junto con F6-08):** el vivo muestra «En línea» con el servidor inalcanzable porque el aviso depende de `navigator.onLine`. Sumar un latido (el sondeo de 10 s que ya existe) para pasar a «Sin conexión»/«Reconectando» tras N fallos. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **Vista escenario a 375 px (baja; F7-14):** «AHORA» se parte en «AHOR/A» y la insignia de adelanto ocupa dos líneas.
-- [x] **«Respuesta no recibida» no se quita al «Sincronizar ahora» (baja; F7-17):** limpiar el mensaje cuando la lectura vuelve a andar. *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **Agenda pública `/` sin red sin aviso de copia (info; F7-19).**
-- [ ] **Medir Realtime frente al sondeo (info):** el avance de actividad llegó a la otra pantalla en ≤10 s y el mensaje/control en ≤3 s; no se separaron los dos mecanismos.
-- [ ] **Corrida automática pendiente:** cesión del vivo a Resp. Sonido, suplente del control, «Interrumpir jornada» y «Cambios en vivo» (F7 no los cubrió).
-
-## Pasada F8 y F9 (19/11/2026)
-Informes: [F8.md](informes/pasada-android-2/F8.md) y [F9.md](informes/pasada-android-2/F9.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
-
-- [ ] **Barra inferior con letra grande (alta; F8-04):** con zoom de Chrome ≥ 200 % «Más» queda fuera de pantalla y no se desliza; es la puerta a Cuenta, Personas, Notas y Pedidos.
-- [ ] **Cancelar sin texto en el diálogo de eliminar (alta; F5-11):** poner un `cancelLabel` por defecto en `src/components/ui/confirm-dialog.tsx:70`.
-- [ ] **Editor a 200 % (media; F8-05) y a 133 % (media; F8-03):** «Publicar» y «Guardar ahora» se cortan; el título del bloque se parte dentro de la palabra.
-- [x] **Sin aviso al guardar plantilla de bloque (media; F9-07, S16).** *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
-- [ ] **Objetivos táctiles chicos (media; F9-11, S29/S32):** «Mover … abajo» 21 px, «+ agregar después» 25 px, título de tarjeta de `/inicio` 22 px, enlaces de `/personas` 23 px.
-- [ ] **Menú de cuenta queda abierto tras navegar (media-baja; F9-05, S21)** y **atrás con el menú «⋯» abierto sale de la pantalla (baja; F9-04, S20).**
-- [ ] **Vista escenario del vivo (baja; F9-12):** el 1.º atrás no hace nada; el 2.º la cierra. **Esqueleto del editor genérico (baja; F9-09, S25).**
-- [ ] **Decidir S23:** atrás con datos escritos en «Mi cuenta» descarta sin avisar.
-- [ ] **Sin probar:** S6/S27 con rol admin a 375 px, S7 con captura, S8, S9, S26 y el resto de formularios de S15; iPhone (S14, S17, S22, S24, S28) → E12.
-
-## Para una próxima actualización (pedido del propietario, 19/11/2026)
-Salieron de la prueba a mano en el celular. No se hacen ahora; quedan para una actualización posterior.
-
-- [x] **El menú «⋯» de cada reunión se corta al final de la lista (media):** en `/cronograma`, si la fila de una reunión está pegada al borde de abajo (justo encima de la barra inferior) y se toca el «⋯» que está junto a «Abrir editor», el menú se despliega siempre hacia abajo y queda cortado por la barra. Esperado: que detecte que no entra y se abra hacia arriba (o que la lista deje espacio). Revisar el mismo patrón en los otros menús «⋯» de la app. Origen: prueba del propietario con el teléfono, 19/11/2026.
-- [ ] **Acceso directo a «Crear programa» en el Inicio (mejora de flujo):** revisar el recorrido de quienes tienen permiso de crear programas (por ejemplo Resp. Programa) y ofrecerles en `/inicio` un acceso directo para crear uno, sin tener que pasar por Cronograma → «+ Nueva reunión». Definir antes qué roles lo ven, dónde va en la pantalla y cómo se llama (vocabulario de `DESIGN.md`/`DECISIONS.md`), y registrar la decisión ahí si se aprueba. Origen: idea del propietario, 19/11/2026.
-
-- [x] **Aplicar las decisiones de producto del 19/11/2026** (ver DECISIONS.md): texto «Tu sesión venció. Ingresá de nuevo.» y volver a donde estaba (F1-19); bloquear la oferta repetida de un equipo pendiente con aviso, y corregir que una invitación rechazada se muestre «Aceptada» (F1-18). S23 queda como está. **Resuelto en T6 (20/11/2026).**
-
-## Puerta antes del push y del deploy (pedido del propietario, 19/11/2026)
-- [ ] **Auditoría de diseño antes de empujar y desplegar:** una vez mergeadas todas las tandas de arreglos y antes del `push` de `main` y del deploy, hacer una revisión completa de TODO lo que tocó CSS, diseño o sistema de diseño en estas tandas (tokens, colores, formas, tamaños táctiles, botones, barra inferior, menús) y llevarlo a `DESIGN.md` (la fuente única de verdad; `CLAUDE.md` solo la enlaza) para que lo vigente quede escrito ahí y no solo forzado por código disperso. Revisar que `src/app/tokens.css` y `tests/design-tokens.test.ts` coincidan con lo documentado, y que no queden valores sueltos en `globals.css` o en componentes. **El orquestador debe recordárselo al propietario al cerrar las tandas, antes de pedir el OK del push.**
-
-## Idea para una versión superadora (propietario, 19/11/2026)
-- [ ] **Cargar cronogramas y programas con lenguaje natural, quizá por Telegram (idea, sin decidir):** poder crear un cronograma o programa escribiendo o pegando texto, ya sea (a) hablando con un bot, por ejemplo de Telegram, o (b) reenviando un mensaje que alguien mandó con el programa y que se cargue desde ahí. **No se hace ahora.** Antes hay que discutir y definir: si un bot es útil o no frente al editor actual; qué canal (Telegram u otro); cómo se interpretan y dividen los mensajes; qué preguntas debe hacer el bot para que cada dato (fecha, bloques, responsables, canciones) vaya a su lugar; quién puede cargar y cómo se confirma antes de guardar (revisión previa, nunca guardado directo); y cómo se cuida la privacidad de lo que se pega. Registrar la decisión en `DECISIONS.md` y el alcance en `PRD.md` si se aprueba.
-
-## Segunda pasada corta en el celular (pedido del propietario, 19/11/2026)
-Se hace **después** de mergear y desplegar en local las tandas de arreglos (T1–T6 y el menú «⋯»), con un solo build de `main`. Objetivo: ver lo que la primera pasada no vio y verificar los cambios nuevos. Mismas reglas de la pasada (capturas siempre guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/`, reintentos máx. 2, sin datos personales). Informe: `docs/informes/pasada-android-2/F10.md`.
-
-### A. Verificar los arreglos (lo nuevo)
-- [ ] Cancelar con texto en todos los diálogos de confirmar/eliminar (F5-11, F4-05, F9-15).
-- [ ] Atrás con cada menú y modal: cierra el menú o el diálogo sin salir de la pantalla ni deshacer una navegación (T1: F9-04, F9-05, F9-12, F7-12); diálogo abierto dentro de la hoja de detalle.
-- [ ] Aviso de falta de conexión en formularios y en el vivo con el servidor caído (F6-08, F7-15).
-- [ ] Editor: asa de arrastre intacta y alternativa de teclado de mover (el «Subir/Bajar» del detalle se retiró el 20/11), aviso al guardar plantilla de bloque (F9-07), esqueleto propio del editor (F9-09), doble guardado.
-- [ ] Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11).
-- [ ] Borradores de notas y pedidos: se conservan tras un `?error=` y se barren al cerrar sesión; selector de pedidos sin reuniones cerradas (F6-03, F6-05).
-- [ ] Menú «⋯» de reuniones en `/cronograma`: se abre hacia arriba cuando no entra por abajo.
-- [ ] «Sesión venció» y volver a donde estaba; oferta repetida de equipo bloqueada; invitación rechazada que no diga «Aceptada» (decisiones de `DECISIONS.md` del 19/11).
-
-### B. Lo que no se vio en la primera pasada
-- [ ] Confirmar de verdad «Rechazar» una cuenta y «Devolver» desde Admin (F4); formularios de S15 que faltan (solo se probó «Confirmaciones»); S8 (ConfirmForm con red lenta).
-- [ ] S26 (pestaña vieja tras un deploy); S6/S27 con Admin a 375 px (barra de 5 ítems); S7 con captura de apretado.
-- [ ] Claro a 133 %/200 % y oscuro a 133 %; PWA instalada con letra grande y tema del sistema.
-- [ ] Vivo: cesión a Resp. Sonido, suplente del control, «Interrumpir jornada», «Cambios en vivo»; Realtime separado del sondeo de 10 s.
-- [ ] Repertorio: «Quitar» una canción (sin confirmación ni deshacer); un `?ok=` real de ensayos (invitar equipo, publicar) y de «Respondidos» en pedidos.
-- [ ] F3-15: cierre y regreso del editor con la red cortada hasta después de cerrar la pestaña, con un valor válido; C7 «Aplicar definición actual».
-- [ ] C1, C8 y M6 por spec (`confirm-delete.spec.ts`, `flows.spec.ts`, `live-stage.spec.ts`): correrlas y, si dan verde, marcar «Cubierto por emulación» en `CHECKLIST.md`.
-- [ ] Plantilla de invitación corregida en local (`invite.html`) y canje de la invitación (F1-01), después de pegarla en el Supabase real.
-
-### C. Con el propietario en mano
-- [ ] TalkBack (S31) sobre el menú «⋯» vertical, `/inicio` y el editor.
-- [ ] Rotación con el sensor (la primera pasada solo forzó `user_rotation`); atrás real con las apps de Spotify y YouTube ya probado el 19/11.
-- [ ] iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio.
-
-## Correcciones de la revisión crítica de la ola 1 (rama `claude/fix-ola1-correcciones`, 19/11/2026)
-Resuelto en esa rama (tests puros y regex; falta verlo en el teléfono):
-
-- [x] **Alto 1:** la hoja de detalle cuenta las entradas de menús y diálogos (`cronoSeq` por `pushState`; `close()` hace `history.go(base − actual)`); «Eliminar» desde el «⋯» de la hoja ya no deja la hoja abierta sobre un bloque borrado.
-- [x] **Alto 2:** los diálogos retiran su propia entrada con `history.back()` y esperan ese `popstate` antes de resolver («¿Publicar los cambios?», «Aplicar definición», todo `ConfirmForm`); ya no queda entrada muerta ni hace falta tocar la «X» dos veces. El menú ya no se cierra al tocar un `alertdialog` (evitaba cerrar el diálogo por el atrás del menú).
-- [x] **Alto 3:** `editor-desktop.spec.ts` usa `focusMove` (no corrido: requiere Colima/Playwright).
-- [x] **Medio 4:** mergeado `claude/sweet-chaum-a7be22` con un solo manejador de `toggle` (posición arriba/abajo y después historial); el margen inferior suma `.bottom-nav` y `.editor-actionbar`.
-- [x] **Medio 5–9:** etiquetas de la barra inferior a 2 líneas (`--bottom-nav-h` 67 px); título del bloque con `min-width: 0` y `break-word`; reserva `--editor-actionbar-h` (130 px) para la barra a dos filas; pestañas de reunión con `min-width: 0`; ghost con borde solo en `[role="alertdialog"]` y `.mi-area-ghost`.
-- [x] **Medio 10:** `DraftForm` conserva el borrador ante un fallo de envío, usa `unstable_rethrow`, excluye `type=password` y distingue «sin conexión» de «problema nuestro».
-- [x] **Bajo 11:** el menú de mover devuelve el foco al `summary`, anuncia «Nombre: posición N de M» y se oculta con un solo bloque.
-- [ ] **Bajo 12 (sin resolver):** `notFound` dentro de `Suspense` en `cronograma/[id]/editor-content.tsx` responde 200. Devolver 404 exige resolver la reunión y el permiso antes de transmitir el esqueleto (anula el esqueleto). Opción: una consulta liviana de existencia en `page.tsx`; permisos denegados seguirían como 200. Decidir.
-
-**Aviso de integración:** esta rama quita `confirmed()` de `useBackDismiss` (ahora `await retire()`). `claude/clever-joliot-058199` (T2b) todavía llama `confirmed()` en `confirm-dialog.tsx:85` y `reason-dialog.tsx:100`: al fusionar, quedarse con la versión de esta rama en esas dos líneas.
-
-**Para `DESIGN.md` (solo agregar; no editado):**
-- Barra inferior: etiquetas hasta 2 líneas con guionado (sin puntos suspensivos); altura reservada 67 px.
-- Barra de acciones del editor: reserva inferior de 130 px (dos filas a 200 %).
-- Título del bloque en la fila: se parte solo si la palabra no entra (`break-word`).
-- Pestañas Preparar / En vivo / Cierre: encogen sin cortar «En vivo».
-- Botón fantasma con borde fino y 44 px: solo en alertas de confirmación y en `/mi-area` (`.mi-area-ghost`).
-- Menú de mover: foco de vuelta al botón del bloque, anuncio de posición, oculto con un solo bloque.
-- Mensajes de envío de formularios con borrador: «Revisá tu conexión» solo si falló la red; si no, «problema nuestro».
-
-**Falta verificar en el teléfono:** atrás con hoja + «⋯» + «Eliminar»; atrás tras confirmar «Publicar»; «Cronograma»/«Personas» a 100/133/200 %; último bloque sobre la barra de acciones a 200 %; pestañas de reunión a 200 %; botones de `/mi-area` y de diálogos; borrador de notas sin red.
-
-## Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
-Origen: tres lentes de agentes de solo lectura sobre `git diff 3e232da..HEAD`; no es el recibo nativo.
-- [ ] **Latido viejo pisa uno nuevo** (`src/lib/connectivity.ts:58-70`): sin generación ni abort, puede dejar `unreachable` hasta 10 s y bloquear los controles del vivo (`live-console.tsx:97`).
-- [ ] «Respuesta no recibida» se borra casi al instante si el refresh anda (`live-console.tsx:557` y `:253`).
-- [ ] Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda más de 500 ms (`use-back-dismiss.ts:140-153`, `live-console.tsx:521`).
-- [ ] `my-teams.ts:18` no filtra `teams.active`; `cuenta/page.tsx:125` puede mostrar «También participás en X.» sin lista previa.
-- [ ] Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (no verifica `p_meeting` de la reunión por defecto).
-- [ ] **Sospecha sin reproducir** (`change-password-form.tsx:19`): tras un cambio de clave exitoso, ¿el casillero «mostrar contraseña» queda coherente con los campos? Releído en el fuente no se confirma (React re-asigna `checked`), pero no hay DOM real para probarlo: mirarlo en el celular en la segunda pasada.
-
-## Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
-- [ ] **Mover una actividad en el celular: solo arrastrando.** El 20/11 el propietario probó «Subir/Bajar» dentro del «⋯» del detalle y lo descartó («no tiene ninguna lógica ahí»: la hoja tapa la lista y no se ve el movimiento); se retiró y quedó solo el asa de arrastre. Abierto: arrastrar en táctil es incómodo; alternativas que ofreció la sesión (no elegidas): «⋯» o flechas en cada fila. Antecedente: **«Subir/Bajar» no se ve en el celular** (`globals.css:2200-2220`): en móvil (≤1023 px) `.block-move-menu` queda recortado a 1 px salvo con foco, así que solo lo alcanzan teclado y TalkBack. Tocar el asa no abre nada. La decisión del propietario (opción C) decía «un menú que se abre desde el bloque»: decidir si debe ser visible al toque (p. ej. un botón «⋯» en el bloque) o si basta con arrastrar en táctil.
-- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** («¿Descartar los cambios de esta actividad?»), no el diálogo propio de la app. Captura 627.
-- [x] Verificado en el celular: el menú «⋯» de la última tarjeta de /cronograma abre hacia arriba y se ve completo (captura 625); el editor no muestra flechas, solo el asa (626).
-- [x] Verificado en el celular (20/11): el botón primario del diálogo «¿Cancelar esta reunión?» ejecuta la acción y muestra «Reunión cancelada…» (corrección `caa5ec6`, captura 630). Consecuencia: la reunión «Ensayo a 2 días» del fixture local quedó cancelada; para repetir pruebas hace falta `supabase db reset --local` + fixture.
-- [ ] **Letra grande aún sin probar en el celular** (F10): la fuente del sistema (1,7) no escala el contenido en Brave ni en Chrome del Samsung; usar «Accesibilidad → Escala de texto» del propio navegador y repetir barra inferior, editor y botones a 133/200 %.
-- [ ] **Barra inferior a letra muy grande** (F10, Chrome, captura 632): no desborda ni se superpone, pero las etiquetas se cortan con elipsis («Res pu…», «Cro no…») y «Inicio» se parte «Ini-cio». Decidir si alcanza con el ícono y `aria-label`, o si a escalas altas conviene mostrar solo íconos o reducir la fuente de la barra. Falta ver el editor, los botones y los diálogos a esta escala.
-- [ ] Pasar el nuevo vocabulario (Avisos / Notificaciones y nombres cortos de la barra) a `DESIGN.md`, `docs/PRD.md` y a los wireframes que dicen «Respuestas» (la auditoría de diseño previa al push). Ver DECISIONS «Nombres de la barra de abajo y de Avisos».
-
-## Verificación contra el código (20/11/2026)
-
-Origen: cruce de los 202 ítems abiertos de este archivo contra `main` (`f08bc58`), por tramos, solo lectura (código, migraciones, tests y `git log`). Se comprobó que cada cosa **existe en el código**, no que funcione en pantalla ni en el teléfono. Los ítems que quedaron hechos se tacharon arriba con una nota. Las citas con número de línea de este archivo están desactualizadas: buscar por texto (por ejemplo «Falta cerrar la reunión» hoy está en `live-console.tsx:739`).
-
-### Lo que falta de verdad en el código
-- [ ] **Datos y permisos:** `accessContext.membership` sin filtro por organización (`src/lib/auth.ts:19-23`); `my-teams.ts` sin filtro `teams.active` (`src/app/cuenta/my-teams.ts:19-25`); `set_primary_function` no exige persona activa (`20261124120000_primary_function.sql:28-51`); canje con correo repetido sin `distinct` (`20261120090000`, sigue siendo una suposición).
-- [ ] **Función principal:** conectar `team-functions-form.tsx` (el Responsable); hoy solo se usa desde `/cuenta`.
-- [ ] **Mensajes que faltan:** «Tu sesión venció. Ingresá de nuevo.»; «cuenta eliminada» al ingresar (hoy `Account deleted` genérico); bloquear la oferta de equipo repetida (solo se arregló la etiqueta «No aceptada»).
-- [ ] **Canciones y Confirmaciones:** `SongProviderIcon` y `--brand-spotify/youtube` (no existen); sugerencias al escribir el título (el texto a sacar sigue en `canciones/page.tsx:117` y `:125`); enlace al reemplazo tras «No disponible»; «Sacar de archivadas» en la lista de notas.
-- [ ] **Reunión por momento / asignación:** estado por equipo en Preparar («Todo cargado», «Falta 1 canción»); nota del encargado sin autor; «Aún no lo sé» cuenta como pendiente en Inicio (`home-participation.ts:23`); contador de pendientes en Entre equipos.
-- [ ] **Móvil y editor:** `viewport-fit=cover`; tema claro antes de hidratar; letra con teclado abierto; tres `window.confirm` (`use-unsaved-changes.ts:38`, `meeting-editor.tsx:236`, `person-create-panel.tsx:51`); tres formularios en `KNOWN_GAPS` de `tests/forms-pending-guard.test.ts`; `notFound()` dentro de `Suspense` responde 200 (`editor-content.tsx:54`); el latido de `connectivity.ts` no descarta uno viejo; aviso de copia en la agenda pública sin red; el nodo «Cargando la agenda» sigue por comprobar con lector de pantalla.
-- [ ] **Auditoría de sensación nativa (H1 a H6) casi sin tocar:** `popstate` en el editor, `:active` y `tap-highlight`, token `--touch-min`, `@media (hover: hover)`, `enterKeyHint`/`autoCapitalize`, 18 carpetas sin `loading.tsx`, manifest sin variante oscura, toasts bajo `<dialog>`, `block-picker.tsx` y `team-request-form.tsx` sin cierre con «atrás».
-- [ ] **Otros:** cuenta pendiente no puede cambiar la clave (`completar-perfil`); «eso lo hace Admin» (`mi-area/equipo/page.tsx:188`); «(p95)» visible en diagnóstico; «Jornada interrumpida» no aparece en Inicio; `20261123*` (E17): nombramientos simultáneos, propuestas que no vencen, avisos de nota anteriores sin `noteId`, «elegido» que reaparece (T11); E2E de feedback, observación y participación (E20-c); «Administración» como nombre de actor en eventos (5 migraciones); `calendar.tsx` sin uso en `src`; `config.toml` con límites de la pasada, a revertir al terminar.
-- [ ] **Documentos:** anotar en `DECISIONS.md` el pedido de toasts del acta §21.4; `DESIGN.md:147` y `:192` aún dicen «Respuestas» (hoy «Avisos») y el PRD no menciona los nombres nuevos del 20/11; el nombre de la pantalla pasó de «Respuestas» a «Avisos» (`beb6bb7`) y varias líneas de arriba no lo reflejan.
-
-### Desfasajes del documento (corregir al tocar cada ítem)
-- La línea de reversión dice «E19 no está en `main`»: **ya está** (`20261125090000…`).
-- Las migraciones `20261129090000` y `090500` **ya están aplicadas** (273 de 273 el 14/11/2026, `STATUS.md:347`); `STATUS.md:258` aún dice «no aplicadas».
-- «Sin letra» en la lista de canciones, `/pedidos` sin reuniones cerradas y la fecha obligatoria de «Nuevo ensayo» ya están hechos.
-- A7 («Menú ⋯ hacia arriba en /cronograma») duplica una línea ya verificada en el celular (captura 625): se puede tachar.
-
-### Decisiones del propietario que siguen abiertas
-Azul de la tarjeta oscura; quién carga las personas reales del directorio; P2 (entrada directa de Pastor); E20-a (repetir canción); acceso directo «Crear programa» en Inicio (roles, lugar, nombre); mover actividades solo arrastrando (F10-1); P16 (borrado del historial) y P17 (plazos de retención). La protección contra contraseñas filtradas no se puede activar: la API de Supabase responde 402 por el plan (`PRODUCCION-CHECKLIST.md:35`).
-
-### Solo se puede cerrar en navegador, teléfono o panel
-Zoom 133/200 %, TalkBack, iPhone, rotación, segunda pasada F10, plantilla de invitación en Supabase/Brevo, `cron.job`, restauración PITR, Google real y datos de producción.
-
-## UI en el celular: lo elegido el 24/11/2026
-
-Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20.html), [parte 2](informes/wireframe-ui-celular-2-2026-11-20.html), [parte 3](informes/wireframe-ui-celular-3-2026-11-20.html) y [parte 4](informes/wireframe-ui-celular-4-2026-11-20.html). Cada pantalla marca la opción elegida («Mi propuesta» o «Mezcla»), con el resumen de decisiones al final de cada archivo. Nada de esto está implementado. Al construir cada pantalla, registrarla en `DESIGN.md` en el mismo cambio.
-
-### Pedidos nuevos (hay que construirlos, no son solo estilo)
-- [ ] **Voz principal por canción.** Hoy `block_songs` guarda solo bloque, canción y orden; hace falta una columna nueva (migración aditiva). Se muestra en el bloque abierto del editor (parte 1, pantalla 5) y en «Sigue» de En vivo (parte 2, pantalla 8). La hora por canción quedó descartada.
-- [x] **«Reintentar conexión»** (hecho 24/11, Fase 4) en En vivo sin conexión (parte 3, pantalla 4): vuelve a consultar el estado de la reunión sin esperar el reintento automático. Hoy no existe ese botón.
-- [x] **Menú ⋮ al lado de «Siguiente» en En vivo** (hecho 24/11, Fase 4) (parte 2, pantalla 8): todos ven «Enviar mensaje» (escenario, todos o un equipo) y «Ver indicación del bloque»; Programa y Admin, además, «Ceder el control» e «Interrumpir jornada». Verificado el 24/11/2026: todo eso ya existe. «Saltar esta actividad» y «Cambiar la duración» **no existen** (los comandos de En vivo son iniciar, siguiente, siguiente parte, finalizar bloque y cerrar): quedan como ideas para después.
-- [x] **«Sigue» con todo el subbloque** (hecho 24/11, Fase 4) en En vivo: canciones con su voz principal y quién es responsable de la actividad (parte 2, pantalla 8), separado de «Después».
-- [x] **«+ Asignar persona»** al pie de las Personas de la reunión (parte 1, pantalla 6), solo para quien puede asignar.
-- [x] **Ingresar en dos pasos** (parte 3, pantalla 8) (hecho 24/11, Fase 7): primero el correo, después la contraseña; Google como botón principal. Es un paso del cliente: el envío es el mismo formulario y la misma acción.
-- [x] **Recap del cierre de la reunión** (parte 3, pantalla 7) (hecho 24/11, Fase 6): sale de `get_live_snapshot` y `list_team_notes`, sin migración. Ver «Fase 6, lo que quedó fuera».
-- [x] **Invitaciones a equipos** (hecho 24/11, Fase 6) como tarjeta de pedido más lista (parte 3, pantalla 5), con la misma tarjeta que el Inicio del integrante.
-
-### Cambios de pantalla ya decididos (se pueden hacer sin más preguntas)
-- [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla) (hecho 24/11, Fase 2); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4) (hecho 24/11, Fase 2); Personas de la reunión con resumen, chip rojo y lista (6) (hecho 24/11, Fase 2); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
-- [x] **Voz principal por canción** (parte 1, pantalla 5, Fase 3) (hecho 24/11): columna, editor y acordeón en la fila. Migración `20261213090000_song_lead_voice.sql` **aplicada a producción el 24/11/2026** (verificada: columna, funciones parcheadas, 34 filas intactas). **Falta:** probar un guardado real desde el editor.
-- [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11; 3, 4, 5, 6 y 7 hechos 24/11, Fase 5a; 10, 11, 12 y 13 hechos 24/11, Fase 5b; 14, 15, 16 y 17 hechos 24/11, Fase 5c) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta» (9, En vivo del integrante, hecha 24/11, Fase 4); 5 (Personas), 8 (En vivo, hecha 24/11, Fase 4) y 12 (Canciones) con la mezcla.
-- [~] **Parte 3:** (En vivo sin conexión hecho 24/11, Fase 4; Avisos, Disponibilidad, Invitaciones, Tipos y plantillas y Cierre hechos 24/11, Fase 6; Registro e Ingresar hechos 24/11, Fase 7) Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
-- [~] **Parte 4:** las siete pantallas de cuenta y contraseña con «Mi propuesta» (hechas 24/11, Fase 7, con dos recortes: ver «Fase 7, lo que quedó fuera»).
-
-### Por probar o verificar
-- [ ] **En vivo, Fase 4 (lo usa el domingo):** probar con **dos teléfonos** (uno con el control y otro mirando), cortar la conexión de verdad (modo avión y Wi-Fi sin salida) y tocar «Reintentar conexión», comprobar Realtime (que el segundo teléfono vea el «Siguiente» sin recargar), abrir el menú ⋮ con un Programa y con un Responsable de equipo, y ver la pantalla del Integrante con una reunión cerrada. Nada de esto se pudo probar en la rama: solo un Supabase simulado en el navegador.
-- [x] **Voz principal en «Sigue»:** la migración `20261213090000_song_lead_voice.sql` ya está aplicada en producción (24/11/2026). Falta verla con datos reales en el celular.
-- [~] Arrastre de filas en el editor (parte 1, pantallas 4 y 5): en la Fase 2 **se mantuvo la agarradera ⠿** (la que dibuja la Mi propuesta de la pantalla 4) con la pista «Arrastrá ⠿ para mover · tocá para ver»; el arrastre se probó con el puntero a 390 px. Queda decidir si de verdad se quiere sin agarradera (la Mezcla) y probarlo en el teléfono real.
-- [ ] Acordeón del bloque abierto frente al arrastre de filas (parte 1, pantalla 5): comprobar que reordenar siga siendo posible.
-- [x] Correo de «te avisamos» al aprobar una cuenta (parte 3, pantalla 3): **verificado el 24/11/2026: hoy no se envía.** `approve_member` solo cambia la membresía; el único correo saliente es el de feedback (Brevo). Registro no lo promete. Ver «Fase 7, lo que quedó fuera».
-
-### Fase 2, lo que quedó fuera (24/11/2026)
-- [ ] Personas de la reunión: la **foto** de cada persona (la lectura `get_meeting_staffing` no la trae; hoy iniciales) y la hora en «Dom 22/11 · 10:00» del encabezado (`loadMeetingNav` no la trae).
-- [ ] Calendario: la leyenda del wireframe dice «Principal · Equipo · Otra»; se implementó con los **tipos reales** de las reuniones del mes. Confirmar si se prefiere la clasificación fija.
-- [ ] Pruebas de navegador (E2E) de editor y calendario ajustadas a mano por el cambio de la duración (ahora en el detalle) y de «Próximas reuniones»: **no se corrieron** (una corrida pesada aparte).
-
-### Fase 5a, lo que quedó fuera o sin verificar (24/11/2026)
-- [ ] **Mi equipo, «Puestos 3/5»** (parte 2, pantalla 3): la tarjeta de puestos con quién confirmó y «Asignar» no está; hoy esta pantalla no trae esos datos (viven en Cobertura). Hace falta decidir si se consulta acá o se enlaza a Cobertura.
-- [ ] **Mi equipo, botón «Equipo»:** el wireframe lo saca («los integrantes se gestionan desde Personas › Equipos»), pero esa pantalla es la única donde la Responsable invita, pone facultades y nombra Responsable. Se renombró **«Gestionar equipo»** y se dejó. Confirmar si se quiere sacar de verdad.
-- [ ] **Personas, mezcla:** llamar/escribir desde la fila y el índice lateral A–Z quedaron afuera. Llamar/escribir expone el teléfono a quien ve el directorio (hoy solo Admin): requiere decisión del propietario.
-- [ ] **Equipo abierto, «Hacer responsable» en la hoja del integrante:** no existe en esa pantalla (la Responsable se nombra con propuesta y aceptación en Mi equipo › Gestionar equipo); no se agregó.
-- [ ] **Mi cuenta:** la fila «Administración de la app» (Diagnóstico, Reportes) del Admin y el pedir unirse a otro equipo como pastilla no se hicieron; «Equipos y función» sigue siendo un select por equipo dentro de la hoja.
-- [ ] **Más:** el rol de la cabecera usa el primer equipo de la persona; si pertenece a varios solo nombra uno.
-- [ ] Probar en el teléfono: Atrás de Android con una hoja de Mi cuenta abierta (el `<dialog>` nativo lo cierra en Chrome reciente), y las hojas del integrante en Equipo abierto.
-- [ ] Ajustar y correr los **E2E con sesión** que tocan Personas (`flows`, `ux-hardening`): se editaron a mano por «Filtros» plegado y la fila entera como enlace; no se corrieron.
-
-### Fase 5b, lo que quedó fuera o sin verificar (24/11/2026)
-- [ ] **Pedidos, «Me piden / Pedí yo»:** la lista (`list_requests`) no dice quién envió cada fila; «Pedí yo» es todo pedido pendiente que la persona no puede responder, así que un Admin o Producción verían ahí también pedidos ajenos. Resolverlo necesita que la lectura devuelva si lo envié yo (migración chica, con `rls-reviewer`).
-- [ ] **Pedidos, «Ya está»** (botón junto a «Responder» en el wireframe): no existe esa acción (la primera respuesta cierra el pedido); no se agregó. Tampoco la sugerencia rápida «Letras / Video / Micrófono» ni el equipo y la reunión como pastillas en «Nuevo pedido» (siguen los selectores, ahora en una hoja con la reunión más próxima primera).
-- [ ] **Pedidos, «De Multimedia»:** el wireframe nombra el equipo que pidió; la lectura solo trae la persona, y se pidió no escribir quién pidió. Se muestra «Para/A equipo · reunión».
-- [ ] **Notas, «De Música»:** igual: se muestra «Para …» y debajo la persona que la escribió.
-- [ ] **Notas, «Enviadas»:** son las que escribí y no archivé; las archivadas van a «Archivadas».
-- [ ] **Canciones:** ▶ abre el primer enlace que exista (Spotify, si no YouTube); la mezcla no definía cuál. El buscador no filtra mientras se escribe (Enter busca); falta decidir si se quiere en vivo.
-- [ ] **Contenidos:** falta «Enlace de transmisión» en la lista (hoy no se calcula) y «Anuncios» no marca obligatorio ni faltante porque no hay regla que lo diga; solo informa la cantidad.
-- [ ] Correr los **E2E con sesión** que tocan Notas, Pedidos, Canciones y Contenidos (`flows`, `ux-hardening`, `prefix`): no se corrieron.
-
-### Fase 5c, lo que quedó fuera o sin verificar (24/11/2026)
-- [ ] **Historial:** el wireframe agrupa en «Todo · Reuniones · Personas · Accesos»; se usaron los **once tipos reales** como pastillas (no hay esa clasificación en los datos). Falta la frase «Carla asignó a Paula en Guitarra» (la lectura trae la acción, el sujeto y el nombre de quien la hizo, pero no el verbo en pasado con sujeto); se muestra «Se creó una asignación · Paula» y quién lo hizo abajo. «Anterior/Siguiente» sigue (la carga continua era de la mezcla no elegida). Accesos, Reportes y Diagnóstico salen de esta pantalla a Más › Administración: **no se movieron**, los tabs Reportes · Historial · Diagnóstico siguen.
-- [ ] **Agenda pública:** faltan **«Agendar»** y **«Cómo llegar»**: no hay lugar ni archivo de calendario en los datos públicos y agregarlos expone algo nuevo; hace falta tu decisión. Tampoco hay el nombre de la reunión («Reunión dominical»): la lectura pública solo trae las actividades. «Ver horario completo» queda como acceso al programa público.
-- [ ] **No encontrado / sin acceso:** el servidor no distingue «no existe» de «no te toca» (la base devuelve lo mismo), así que las pantallas de reunión dicen «Puede que la hayan borrado o cambiado de fecha. Si creés que deberías verla, pedile acceso a Admin.» El botón «Pedir acceso a Programa» (mezcla) no se hizo.
-- [ ] **Cerrar sesión:** la página `/salida` con sesión sigue existiendo (se llega solo por una dirección escrita); no se quitó. Probar en el teléfono el diálogo con el botón Atrás de Android.
-- [ ] Correr los **E2E** `tests/e2e-auth/home.spec.ts` y `tests/e2e-basepath/prefix.spec.ts` (ahora confirman en el diálogo; no se corrieron).
-
-### Fase 6, lo que quedó fuera o sin verificar (24/11/2026)
-- [x] **Coordinar con `feat/disponibilidad-con-funcion`** (hecho 24/11: rebasada, choques resueltos en `availability-view.tsx` y `STATUS.md`, fusionada en el PR #262 y migraciones aplicadas; falta revisarla en el celular y, si sigue vigente, «Mi equipo»). Contexto original (otra sesión): la Fase 6 solo cambió la presentación de Disponibilidad (calendario para tocar días, rango plegado) y agregó la acción `addUnavailabilityDays`, que repite el RPC `add_unavailability` por día. No se tocó ni se reimplementó esa rama; al fusionarla hay que revisar choques en `availability-view.tsx` y `disponibilidad/actions.ts`, y recién ahí hacer «Mi equipo» y la consulta por función.
-- [ ] **Disponibilidad, diferencia con la descripción del plan:** el plan dice «lista de domingos con interruptor», pero esa era la Mezcla; el cartel «Decisión» del wireframe elige **«Mi propuesta» (calendario)** y eso se construyó. Confirmar que es lo que querías.
-- [ ] **Avisos:** no se agrupan por reunión ni hay deslizar para descartar; quedó «Necesitan tu decisión» / «Para saber» con filtro «Sin leer · Todos».
-- [ ] **Invitaciones:** falta el saludo «Hola, Pilar» (el Inicio ya tiene su propio título).
-- [ ] **Plantillas:** no hay «+ Nueva» ni «Duplicar» / «Usar para una reunión» (la mezcla no se eligió).
-- [ ] **Cierre (recap):** sin «Compartir resumen» ni «Listo». «Servidores» solo sale si hay nombres visibles; los pendientes salen solo de `list_team_notes` de esa reunión. No hizo falta migración ni RPC nueva.
-- [ ] Correr los **E2E con sesión** editados a mano y **no corridos**: `availability`, `invitation-offers`, `confirm-delete`, `flows` (catálogos con `?vista=tipos`) y los de avisos.
-- [ ] **Nada se verificó con datos reales de Supabase ni en un teléfono:** las pantallas se vieron a 390 px, claro y oscuro, con páginas temporales de datos ficticios (ya borradas). Falta probar con una sesión real el calendario de días, el guardado parcial y el recap de una reunión terminada.
-
-### Decidido el 24/11/2026
-- [x] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.
-
-Todo esto está ordenado en [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md).
-
-### Fase 7, lo que quedó fuera o sin verificar (24/11/2026)
-- [ ] **Cuenta suspendida: falta «Pedir que revisen mi caso»** (parte 4, pantalla 6). No se hizo: `request_access` no reactiva (`on conflict do nothing`), así que un botón así no haría nada y mentiría; hace falta una función nueva de servidor (por ejemplo, un pedido de revisión que avise a Admin) con su política. Propuesta: RPC `request_account_review()` que registre un aviso para Admin sin cambiar la membresía, más el botón. Hasta decidirlo, la pantalla dice «Hablá con tu responsable de equipo o con Admin».
-- [ ] **Confirmar correo no muestra el correo** («…la cuenta de lucia@…»): la página no lo conoce hasta que se gasta el enlace de un solo uso. Mostrarlo exigiría verificar el token al abrir (lo que gastaría el enlace con los escáneres de correo) o llevar el correo en el enlace del correo (plantilla de Supabase). No se tocó.
-- [ ] **Aprobar una cuenta no envía correo.** Registro y «Estamos revisando tu cuenta» no lo prometen («Cuando lo haga, ya podés entrar»). Si se quiere el «te avisamos por correo» de la Mezcla, hace falta un aviso por correo al aprobar (`approve_member_core` más el proveedor de correo hoy solo usado por feedback).
-- [ ] **Entrar a la cuenta de Google nueva:** el texto «entrás con tu correo y contraseña» del wireframe se cambió por «ya podés entrar» porque quien usa Google no tiene contraseña.
-- [ ] **No se hicieron las Mezclas no elegidas** (pantalla «Revisá tu correo» tras crear la cuenta, «Correo confirmado», «Enlace enviado», medidor de fuerza, línea de pasos).
-- [ ] **Registro: el cumpleaños** ya no se pide al pedir acceso; se edita en Mi cuenta (la columna sigue igual).
-- [ ] **Sin verificar de verdad (requiere una cuenta real, no hay Supabase en esta rama):** ingreso con correo y contraseña de los dos pasos, Google, correo de confirmación y de recuperación, el enlace vencido, la pantalla de suspendida y de pendiente con una sesión real, y todo en el teléfono. Los **E2E con sesión** (≈25 specs) se editaron para el clic nuevo y **no se corrieron**; `tests/e2e/foundation.spec.ts` (registro y recuperación sin asterisco) tampoco. `tests/e2e/required-fields.ts` quedó sin uso.
-- [ ] **Sin globo nativo:** los formularios de cuenta llevan `noValidate`; el servidor ya validaba todo (correo, contraseña, repetición), pero conviene mirar en el teléfono que los mensajes aparezcan bien con el teclado abierto.
-
----
-
-## De la pasada de knip (25/11/2026)
-
-- [ ] **Decidir sobre código sin uso que dejó knip** (origen: [knip-2026-11-25](informes/knip-2026-11-25.md)). (a) `src/lib/account-provisioning.ts` y `adminInput`: sin uso en la app, solo tests que los simulan (ver el pendiente de `provisionUser`). (b) Kit shadcn sin uso: `CardHeader`, `CardFooter`, `CardAction`, `CardDescription`, `badgeVariants`, `CalendarDayButton`, `SkeletonLines`: ¿se poda? (c) Al terminar cada etapa del plan, correr `npm run knip` y borrar lo que quedó sin uso (los 16 «lo reescribe el plan» del informe).
-
----
-
-## Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
-
-Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 6.1 🔒 y la decisión «Formaciones del Responsable y «Equipo listo»» (25/11/2026). Lo hecho está en [STATUS.md](STATUS.md).
-
-- [x] **Etapa 6.1 implementada y verificada por el padre** (27/11/2026, commits 782ed33 + 9c9853f + 4917d4e; check exit 0, suite 4764, test:rls 1700). Restan de esta etapa:
-- [ ] **Aplicar al Supabase real las tres migraciones nuevas** (hoy locales, **ninguna aplicada**): `20261216150000_team_formations.sql`, `20261216160000_team_ready_notice_kind.sql` y `20261216170000_team_ready.sql`. Necesitan el «sí» puntual del propietario, respaldo y corregir la versión registrada en `supabase_migrations.schema_migrations`. Sin ellas, las pestañas Formaciones y Disponibilidad y la tira «Equipo listo» de Puestos se ven vacías o fallan, y el aviso `team_ready` no existe.
-- [ ] **Revisión nativa de la migración y del cambio de permisos** (riesgo alto, `rls-reviewer`): quién puede guardar formaciones (solo el Responsable del equipo), quién puede consultarlas y quién puede leer el estado de cada equipo en Puestos.
-- [ ] **Ver en pantalla real** (celular a 390 px y escritorio, claro y oscuro): las tres pestañas de «Equipo», la formación con varias personas con su función, «Consultar a esta formación» con fechas, y la tira «Equipo listo» arriba del resumen de Puestos. Nada de esto se vio en un navegador.
-- [ ] **E2E:** `tests/e2e-auth/v2-axe.spec.ts` visita `/disponibilidad/equipo`, que ahora redirige a `/mi-area/equipo?tab=disponibilidad`; al correr los E2E hay que confirmar que el escaneo no cambió y que el tablero sigue cargando para Administración.
-- [ ] **Decisión del propietario, si corresponde:** hoy **solo el Responsable del equipo** marca «Equipo listo» y guarda formaciones (Administración lee que no puede). Si Administración o Coordinación también deben poder marcar, es un cambio de permisos aparte.
-- [ ] **«Armando · n de m» cuenta solo los puestos requeridos** (los opcionales no entran), igual que la cobertura. Si el propietario quiere otro total (por ejemplo, contar los opcionales), se ajusta `private.team_ready_state`.
-- [ ] **Retirar la redirección de `/disponibilidad/equipo`** cuando ya no la enlace nadie: hoy la usan la tarjeta «Consultar disponibilidad de mi equipo» de Disponibilidad personal y las acciones de consulta, que vuelven a esa dirección con su `ok`/`error`.
-
----
-
-## Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
-
-Origen: [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) 7.1, 7.2 y 7.3, y la decisión ««Recursos» en «Más» y contenido según el equipo en la reunión» (25/11/2026). Lo hecho está en [STATUS.md](STATUS.md).
-
-- [x] **7.1 · «Recursos» en «Más»** con pestañas Canciones · Materiales · Contenidos reutilizables (esta última solo para quien coordina); las cuatro entradas `canciones`, `repertorio`, `material` y `contenidos` ya no están en el menú y `/canciones`, `/repertorio` y `/cronograma/contenidos` quedan como redirección que conserva la búsqueda y los avisos.
-- [x] **7.2 · Música y Material dentro de la reunión** según los equipos de la persona, función principal primero, con «Ver la música» / «Ver el material» en «Te toca» y en la tarjeta de Inicio.
-- [x] **7.3 · Ficha de canción, tramo 1**: letra, YouTube, Spotify, BPM e historial de reuniones.
-- [x] **Verificación del padre (27/11):** `npm run check` exit 0 (build aislado); suite completa 4856 pasan; `test:rls` 1722 pasan con 1 fallo ajeno hora-dependiente (`assignment-notice-extras`, idéntico en HEAD: el fixture choca con `add_unavailability(ana, current_date+9…)` según la fecha real; igual patrón que assignment-card). Los E2E con sesión actualizados a las direcciones nuevas **siguen sin correr**.
-- [ ] **Ver en pantalla real** (celular a 390 px y escritorio, claro y oscuro): la tira de pestañas de Recursos, que Contenidos reutilizables no se asome a quien no coordina, el orden Música/Material cuando la persona está en los dos equipos, los dos botones de un toque y la ficha de canción con su historial. Nada de esto se vio en un navegador.
-- [ ] **Decisión del propietario si corresponde:** la pestaña «Música» de la reunión aparece solo cuando esa reunión **ya tiene** canciones en el repertorio (lectura literal de «solo si alguno de los equipos de la persona tiene algo ahí»). Cargar la primera canción se hace desde la biblioteca de «Recursos → Materiales», que enlaza al repertorio de cada reunión; si el propietario prefiere que la pestaña esté siempre para el equipo de Música, es un cambio de una línea en `musicaMaterialTabs`.
-- [ ] **Sin función principal única:** `team_primary_functions` marca una función principal **por equipo**, así que alguien con función principal en Música y en Multimedia no tiene un orden «natural»; hoy Música va primero salvo que el equipo de Multimedia sea el único con función principal marcada. Si el propietario quiere un desempate distinto (por ejemplo, por nombre del equipo), se ajusta en `musicaMaterialTabs`.
-- [ ] **Material en la reunión:** «tiene algo ahí» cuenta los bloques con canción o nota (`material_notes`) y **no** los enlaces de Canva/Drive (`list_block_links`), que no se leen en el encabezado para no sumar otra consulta por reunión. Si el propietario quiere que un bloque con solo enlaces cuente como material, hace falta leer también `list_block_links`.
-- [ ] **Saltos de dirección al guardar:** las acciones de Contenidos y de la biblioteca siguen redirigiendo a sus direcciones viejas (`/cronograma/contenidos?…`, `/canciones?…`) y la redirección las lleva a la pestaña; se ven dos saltos en el servidor, ningún cambio para la persona. Si molesta, se cambian los `redirect` de `cronograma/contenidos/actions.ts`, `upload.ts` y `canciones/actions.ts` a `/recursos?tab=…` (hay pruebas que fijan esas redirecciones).
-- [ ] **`npm run knip`:** `canciones/lyrics-form.tsx` sigue en la carpeta de la pantalla vieja (la usa `components/songs/songs-library.tsx`); valorar mudarlo a `src/components/songs/` cuando se ordene el resto.
-
----
-
-## Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
-
-> Construido en la rama `codex/alabanza` (9 commits, ver `odd/tasks/alabanza.md` y `STATUS.md`). Las migraciones son locales y **no están aplicadas** a ninguna base. Lo que sigue abajo es el registro de la decisión y lo que quedó abierto.
-
-Origen: pedido del propietario del 27/11/2026, mirando la app en local. **Sin decidir ni construir**: queda anotado para diseñarlo antes de tocar código. Toca el editor del programa, el repertorio de Música y lo que ven Multimedia y En vivo.
-
-**El problema.** Cargar canciones y alabanzas tendría que ser más simple, y lo que carga cada equipo tendría que cruzarse solo. Hoy se pueden cargar en dos lugares y no encontré que se crucen: en el bloque del programa (`block_songs`, con orden y voz principal; migración `20261213090000`) y en el repertorio de Música de cada reunión (`repertoire_items`, con posición, tono y `block_key` del bloque; migración `20261030110100`). Quien arma el programa y quien arma la música pueden cargar lo mismo dos veces, o cosas distintas.
-
-**Cómo lo pidió el propietario** (ordenado, sin agregar nada):
-
-- [ ] **Quien arma el programa pone solo «Alabanza» (o «Adoración») y nada más.** No carga canciones en esa actividad.
-- [ ] **Los responsables de alabanza cargan las canciones en Música, primero y principal**: en orden, para el día y el tipo de reunión. El propietario no estaba seguro de si debía ser un módulo aparte o cargarse dentro del programa; su inclinación es que **para este módulo en particular se cargue en Música**.
-- [ ] **El cronograma lo muestra solo, sin volver a cargarlo.** Si Música ya cargó, en el programa aparece la actividad «Alabanza» y las canciones cuelgan de ella como subgrupo.
-- [ ] **Vista de un vistazo (cerrada):** solo el título «Alabanza» o «Adoración» y **el responsable de alabanza de ese día**.
-- [ ] **Al tocarla se despliega:** todas las canciones, cada una con su enlace, como una playlist. Ahí se ve si cada canción **tiene letra**, para que Multimedia la trabaje y para que Música también la vea.
-- [ ] **Dentro del desplegable, la voz principal y la banda**, «como ya lo habíamos puesto» (la voz principal por canción del 24/11). Aclaración del propietario: es «voz principal», no «solista».
-
-### Decidido el 27/11/2026 (ronda de preguntas con el propietario)
-
-- **Fuente única: Música.** Desde ahora el programa solo lleva la actividad «Alabanza» y las canciones se cargan en Música. Las reuniones ya armadas **conservan lo que tienen cargado en el programa**, sin migrarlo ni tocarlo.
-- **La voz principal se carga en Música, junto a cada canción, y se sigue viendo como hoy.** Cada canción admite **de una a tres voces principales** (hoy es una sola, `lead_person_id`). «Sigue» en En vivo pasará a leerlas desde ahí.
-- **Flujo de «cargar la alabanza del día» en Música:**
-  1. Lo primero es **elegir el equipo de alabanza de ese día**, marcando quién lidera. Es opcional: un aviso emergente deja cargarlo ahora o después.
-  2. **Elegir las canciones**, en orden.
-  3. Si una canción la canta una o dos personas, **anotarlo ahí mismo**.
-  4. Al salir, el sistema muestra **qué canciones no tienen letra** (resaltado: se pide cargarla ahí mismo, porque quienes cantan son quienes la cargan y Multimedia después la pasa) y cuáles no tienen enlace de YouTube o Spotify (secundario, opcional). Se puede sumar una aclaración escrita.
-  5. **Se da el OK.** Entonces la lista aparece en el programa y **Multimedia recibe un aviso** de que ya está habilitada.
-- **El OK es el «Compartir» que ya existe** (`repertoire_shared`). Hasta que se da, la lista es un borrador de Música y el programa no la muestra.
-- **La nota de lo que falta es automática y no bloquea.** Se puede cerrar la pantalla sin cargar la letra, pero la llamada de atención **queda siempre** en las canciones sin letra, para que no se pasen faltas.
-- **Si el programa de ese día todavía no existe:** Música crea un programa **en borrador** «Reunión de domingo» de esa fecha, con la actividad Alabanza ya puesta. Cuando Coordinación arma ese día, «Nueva reunión» le ofrece **retomar ese borrador** para que no queden dos. Es un permiso nuevo y acotado (Música crea un programa en borrador) y pasa por `rls-reviewer`.
-- **Quién carga y quién da el OK:** como hoy. Cargan el Responsable y los Integrantes de Música; el OK («Compartir») es solo del Responsable o de Admin. No hace falta un permiso nuevo por persona.
-- **Cómo se reconoce la actividad:** un **tipo de actividad propio «Alabanza»**, que se suma a los tipos de bloque de Ajustes de reuniones. El sistema la reconoce por el tipo, no por el título.
-- **Título:** editable, por defecto «Alabanza» (se puede poner «Adoración»).
-- **Responsable que se ve cerrado, junto al título:** el que Música marca al elegir el equipo del día.
-- **Lista del desplegable:** cada canción lleva su ficha (se toca el título), los iconos de YouTube y Spotify si existen, y una marca de si tiene letra o no.
-- **Vista cerrada de la tarjeta:** el título, «Responsable: …» (el del día) y **el listado de canciones, siempre visible**. Cada línea lleva el título y una marca solo si falta algo: chip «Sin letra» (resaltado) y «sin voz» (suave). Al tocar el pie se abre el detalle de hoy: responsable, equipo y canciones con su voz principal. La línea de personas «Carla D., Tomás B. +3» pasa al detalle. Elegida la variante A del wireframe `design/wireframes/alabanza/01-lista-en-la-tarjeta.html`.
-- **Aviso por el OK:** le llega **siempre a los Responsables de Multimedia** y, además, **si hay alguien asignado ese día a la función «Letras»** de Multimedia (ya existe, junto a «Proyección»), también a esa persona. Si no hay nadie en «Letras», sale igual a los Responsables. **Multimedia recibe solo este aviso nuevo («alabanza habilitada») y no el general de «repertorio compartido»**; el resto de la audiencia sigue recibiendo el general.
-- **Título del borrador:** se arma según el día y el tipo de reunión («Reunión de domingo» es el ejemplo del propietario).
-
-**Lo que sigue abierto:**
-
-- [ ] **El tipo de aviso nuevo,** «alabanza habilitada»: texto, a dónde lleva al tocarlo y su migración propia (el valor nuevo del tipo de aviso va en un archivo aparte, antes).
-- [ ] **Una a tres voces por canción en la base** y adaptar «Sigue» y la tarjeta cerrada para leerlas del repertorio de Música (ver la revisión de abajo).
-- [ ] **Construirlo:** nada de esto está construido.
-
-### Revisión de permisos del diseño (27/11/2026, `gentle-ai-verify` independiente, solo lectura)
-
-Veredicto: el diseño decidido **se puede construir con seguridad solo si cumple estas cuatro cosas**:
-
-1. **Reconocer «Alabanza» por un tipo guardado en la tabla de tipos de bloque** (una columna propia, con un único tipo «Alabanza» por iglesia). **No** por el título y **nunca** por el campo `kind` del bloque: el editor lo reescribe en cada guardado sin ese campo y haría desaparecer la «Alabanza» en cada guardado.
-2. **Las voces principales viajan como id de persona** y el nombre se resuelve con los permisos de siempre: quien no puede ver nombres no los ve, y sin error. Hoy es así. Lo único que va con el nombre ya resuelto es el responsable del día, que fue pedido.
-3. **Una lectura nueva y acotada para la tarjeta cerrada y «Sigue».** La copia compartida del repertorio lleva la **letra completa y el artista**; apuntar «Sigue» a ella tal cual pondría las letras en En vivo. La lectura nueva lleva solo: posición, título, si tiene letra, enlaces de YouTube y Spotify, y las voces. Nunca letra, artista, acordes ni nombres resueltos.
-4. **Una función dedicada, estrecha e idempotente para que Música cree el borrador.** Hoy crear un programa exige también leer personas, editar el cronograma y más; un Integrante de Música no pasa, y reutilizar esa puerta le daría poder de más. La función nueva: solo Música, un único bloque «Alabanza», sin canciones ni asignaciones, rechaza días con programa publicado o en vivo, rechaza ensayos, y un bloqueo evita que dos de Música creen dos a la vez.
-
-Además encontró:
-
-- [ ] **«Letras» no tiene identificación estable:** hoy las funciones se distinguen solo por su nombre, así que un renombre o un acento dejaría el aviso mudo. Decisión técnica: marcar la función de forma estable.
-- [ ] **Nada impide dos programas el mismo día.** La adopción de Coordinación es solo una oferta, por eso la creación tiene que ser idempotente sobre una marca del creador.
-- Coordinación **retoma el borrador sin permiso nuevo**: lo ve y lo edita con el editor que ya tiene. El borrador **nunca** llega a las vistas públicas, y los acordes siguen privados de Música.
-- El OK sigue siendo el «Compartir» que ya existe y habilita una copia versionada **independiente** de la revisión publicada del programa. Las reuniones viejas siguen leyendo `block_songs` como hoy.
-- Orden de migraciones: el valor nuevo del tipo de aviso y la columna del tipo de bloque van, cada uno, en su propio archivo antes del resto.
-- **Diez pruebas de permisos** tienen que existir antes de publicarlo: la función cerrada a quien no es de Música (incluida Coordinación y anónimo), dos creaciones simultáneas, rechazo de días con programa publicado o en vivo, forma exacta del borrador, anónimo sin acceso, adopción por Coordinación, lectura vieja y nueva conviviendo, la lectura nueva sin letra ni acordes ni nombres, destinatarios del aviso, y que sigan pasando las pruebas de repertorio compartido, acordes, propagación de letras y editor.
-
-**Relación con otros pendientes.** Resolvería «**Agregar a una reunión**» de la ficha de canción (sigue sin construirse porque `addSong` necesita reunión y bloque) y se cruza con «la pestaña Música solo aparece si la reunión ya tiene canciones» (etapa 7.2). Los acordes siguen privados de Música: este pedido no los amplía.
-
-### Lo que queda abierto después de construirlo (27/11/2026)
-
-- [ ] **Ver en pantalla real** (celular 127.0.0.1:3000 y escritorio, claro y oscuro): la pantalla de carga de Música con el equipo del día, las voces y el panel «Antes de salir»; la tarjeta cerrada del programa con el listado; «Sigue» en En vivo con las voces; el aviso a Multimedia; la oferta de retomar el borrador. **Nada de esto se vio en un navegador.**
-- [ ] **E2E** de la carga desde Música y de la oferta del borrador.
-- [ ] **Aplicar las 7 migraciones nuevas** al Supabase real junto con las 15 anteriores, con el SÍ puntual, el respaldo y la corrección de versión registrada. Sin ellas, la pantalla de carga de Música y la tarjeta fallan.
-- [ ] **Revisión nativa** de las migraciones nuevas (tocan permisos: `create_worship_draft_program`, `get_worship_view`, `meeting_song_leads`, `meeting_worship_team`) y de la cadena de avisos.
-- [ ] **Título del borrador:** hoy es el nombre del tipo de reunión cuando se conoce («Reunión dominical») y «Reunión de <día>» si no («Reunión de domingo»). El propietario puede querer el día siempre.
-- [ ] **Hora del borrador:** se crea a las 10:00 de Buenos Aires; Coordinación la ajusta al retomarlo. Confirmar si conviene otra.
-- [ ] **«Letras» sin clave estable:** se resuelve por nombre normalizado en `public.roles`. Un renombre dejaría el aviso mudo; el camino barato es una columna de clave en `roles`.
-- [ ] **Todo Multimedia o solo sus Responsables:** hoy el aviso nuevo va a los Responsables y a «Letras»; un Integrante de Multimedia que no está en «Letras» sigue recibiendo el general de «repertorio compartido». Si el propietario quiere que todo Multimedia deje el general, es una línea.
-- [ ] **Guardar una letra desde el panel de salida** redirige a `/canciones?ok=letra`, la pantalla vieja que ya es redirección a Recursos: conviene que vuelva al repertorio.
-- [ ] **El líder marcado por Música** ya es el que muestra la tarjeta; falta decidirlo también como responsable de la actividad del programa para el resto de la app (hoy son dos datos distintos).
-
-## Hallazgos de la corrida E2E completa (28/11/2026)
-
-Dos defectos **de la aplicación**, encontrados al poner en verde la suite autenticada. No se arreglaron en ese trabajo porque ese work unit es solo de tests (`odd/tasks/e2e-suite-actualizada.md`, S4: prohibido tocar `src/` para hacer pasar un spec).
-
-- [x] **«En vivo» ocupa la tercera ranura el día de la reunión — decidido por el propietario el 28/11/2026.** Hubo acá un «defecto» anotado que **era un diagnóstico equivocado** y no se cambió código: `enVivo` nunca entra al menú por los perfiles, sólo por `entry(live ? "enVivo" : profiles[0].work)` (`src/lib/nav.ts:200`), así que sin reunión de hoy no hay ranura ni enlace muerto; y la consola del vivo la abre cualquiera con `read_agenda`, `plan` u `operate_live` en **modo lectura** (`supabase/migrations/20261016185534_sprint4_live_operations.sql:12,32`), permiso que recibe toda persona aprobada al entrar (`20261014033407_foundation.sql:79`) con `canOperate` salido de `operate_live`. Condicionarlo a `operate_live` habría quitado ver el vivo sin conducirlo. Con el menú de los siete roles a la vista, el propietario confirmó que la barra unificada ese día (Inicio · Avisos · En vivo, con el acceso propio del rol mudado a «Más», nunca perdido) es lo buscado. Lo único que sí era cierto fue la fuga de `hidden-preacher.spec.ts`, ya corregida.
-- [x] **El vivo funciona degradado: el canal de tiempo real no llega al servidor y la consola no reintenta.** *(Cerrado el 29/11/2026: la causa era el entorno local —Realtime `v2.143.4` incompatible con la base—; resuelto al actualizar el CLI de Supabase a 3.4 (`v2.177.1`). El E2E ahora exige el frame del WebSocket. Detalle: `odd/tasks/vivo-realtime.md` L19-L21. Producción no se verificó.)* Texto original: Sev. 3, sin atraso visible por ahora porque la consulta cada 10 s lo tapa. **Lo verificado el 28/11 a la noche, que corrige la atribución anterior:** (1) el E2E del vivo pasa, y en el log de la app aparecen dos `{"event":"realtime_fallback","area":"live"}` — o sea que los **dos** canales fallan y la consola vive de la consulta; (2) el contenedor de Realtime **no registró ninguna conexión** durante esa corrida: el único `Unauthorized` del log vino de una sonda propia con un id de reunión inexistente, y `private.live_topic_readable` devuelve `false` en ese caso (`20261028090000_live_broadcast.sql:10-23`), así que era el comportamiento correcto; (3) los contadores `{:channel, :subscription_errors}` y `{:channel, :authorization_errors}` que se habían tomado como prueba **se inicializan al arrancar el servicio** y no dicen nada del canal de la app. **Conclusión (corregida dos veces, ahora con el log del proxy):** el WebSocket **sí** conecta — Kong registra `GET /realtime/v1/websocket … 101` con el Chrome del escritorio y con el iPhone de `mobile-auth` durante esa misma corrida —, así que lo que falla es la **suscripción** sobre un socket que está abierto, no la conexión ni una política de RLS. Que el contenedor de Realtime no registre nada tampoco prueba ausencia: sólo escribe tenant y errores, no el tráfico normal de mensajes. **Falta (siguiente unidad, y el camino más corto es una bipartición de dos corridas):** los dos canales fallan y hay dos sospechosos concretos: (a) `postgres_changes_options: { wait: true }` (`live-console.tsx:448-450`), que hace que el servidor valide el filtro antes de confirmar y puede devolver error o esperar de más si `supabase_realtime_admin` no ve la columna del filtro (`20261016191636_sprint4_realtime_metadata_access.sql` sólo le concede `select(meeting_id)`); y (b) el canal privado de Broadcast, que necesita la política sobre `realtime.messages` (`20261028090000_live_broadcast.sql:58-66`) y ya produjo un `Unauthorized` en una sonda. Bipartición: quitar `wait: true` y correr el E2E del vivo; después dejar sólo el canal `postgres_changes` y volver a correr. El que deje de emitir `realtime_fallback` es el culpable. Recién entonces arreglar —`wait`, la política, o el reintento con backoff y re-suscripción— y exigir el frame WebSocket en el E2E sin condición. Hoy el E2E acepta los dos caminos y solo exige el frame cuando la píldora dice `live`, así que un verde puede ocultar que el WebSocket no se ejerció. Ojo: no se puede fabricar una reunión publicada por SQL (`validate_meeting` exige `Published revision required`), así que la reproducción tiene que ser por la app. *(Origen: corrida E2E completa del 28/11/2026; atribución corregida el 28/11 a la noche con el log del contenedor.) **Avance del 28/11 (noche):** el fallo es **determinista en un aspecto y flaky en otro**. Determinista: el evento `system` nunca llega, así que la consola no salía del sondeo aunque el canal estuviera confirmado — **arreglado** marcando el canal como sano al recibir `SUBSCRIBED` (con `wait: true` el servidor ya verificó), con `tests/live-realtime-status.test.ts` (RED observado, GREEN después). **Estado final del 28/11 (noche), que corrige esa misma frase:** la «intermitencia» era un artefacto del throttle del beacon; medido bien, **los dos canales fallan en todas las corridas** (4 eventos = 2 dispositivos × 2 canales) y el servicio de Realtime **no registra ningún rechazo**, así que el `CHANNEL_ERROR` nace en el cliente. El mensaje del servicio es `RealtimeDisabledForConfiguration: Unable to subscribe to changes with given parameters. An exception …` (viaja al diagnóstico como `name: join.CHANNEL_ERROR`): **lo rechaza la configuración del Realtime del entorno, no el código de la app**, y no lo escribe en su log. Se descartaron `wait: true`, el filtro, el permiso de tabla y los slots de replicación, cada uno con su corrida. El reintento con espera creciente se implementó, **se midió y se revirtió**: rompía la sincronización entre dispositivos del E2E (3 de 3 corridas fallando; sin él pasa). Antes de reintentarlo hay que hacer que el Realtime funcione en local; si no, cualquier reintento pelea contra una suscripción que el servicio rechaza. Detalle y bitácora en `odd/tasks/vivo-realtime.md` (S1-S5, T1 hecho, T2-T3 pendientes). Orden importa: el reintento (T2) va **antes** de endurecer el E2E (T3), o el test se vuelve flaky por un defecto real.*
-
-## Ver quién estará cada fecha y cargarlo en Puestos (29/11/2026)
-
-**Origen:** se revisó la rama vieja «turnos de equipo» (`feat/team-shift-plan`, 11 commits, 2342 líneas) y se **descartó como funcionalidad propia**: agregaba tres conceptos (turno, oferta, confirmación de turno), hasta cuatro confirmaciones sobre lo mismo y duplicaba la disponibilidad que ya existe. Respaldo de los commits: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle` (fuera del repo). El plan original está en ese bundle (`odd/tasks/team-shift-plan.md`).
-
-**Decisión del propietario (29/11/2026):** resolver la necesidad original **extendiendo lo que ya existe**, sin conceptos nuevos. Queda para más adelante.
-
-- [ ] **Calendario con nombres para el Responsable:** que vea, por fecha, quién ofreció ese día y con qué función, a partir de `team_offered_days` (`20261214100000_offered_days.sql`). Sin pantalla ni vocabulario nuevos: se apoya en Disponibilidad del equipo.
-- [ ] **Cargar en los puestos vacíos desde Puestos:** botón para cargar a quienes ofrecieron ese día en los puestos vacíos de su función, reutilizando la regla de `auto_assign_available` (`20261124130000_auto_assign_available.sql`) y la confirmación de asignación que ya existe. Una sola confirmación, no dos.
-- **Cuidados al hacerlo:** respetar el valor `unsure` de `confirmation_status`; `assignment_notifications.meeting_id` ya es opcional pero la bandeja asume reunión; no reusar «oferta» (ya es invitación) ni «turno» como concepto nuevo; permisos con `can_staff_meeting` (`20261203180000`).
-- **Antes de construir:** abrir `odd/tasks/<nombre>.md` con specs; tocar Puestos (`loadPositionsBoard`, `src/components/meeting/positions-*.tsx`) es el punto de mayor choque.
+# Pendientes — Crono US
+
+Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
+
+**Resumen:** 297 abiertos. Se retiraron 23 hechos en la revisión del 29/11 y 14 más después (nivel 1, descartados y migraciones ya aplicadas).
+
+**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261217100000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
+
+**Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
+
+## Falta construir o corregir (72)
+
+
+### 3. Lo que el acta pide y hoy falta o está a medias
+
+- [ ] **E17, carreras reales** — tests/concurrency solo cubre vivo/tarea/canje/oferta _(h:122)_
+- [ ] **Pantalla para resolver una asignación «en revisión»** — Solo texto de aviso; no hay UI _(h:134)_
+- [ ] **Advertir al publicar** — describepublish sin campo; solo Reintentar carga _(h:139)_
+
+### 4. Verificación que falta
+
+- [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER _(h:168)_
+
+### 5. Documentos que hay que poner al día
+
+- [ ] **`DECISIONS.md`** — Sin entrada en DECISIONS.md _(h:185)_
+- [ ] **`STATUS.md`** — Sigue Pendiente para después (STATUS.md:651) _(h:188)_
+
+### 7. Cómo construirlo
+
+- [ ] **Confirmar las 19 rutas «a confirmar»** — Plan mantiene marcas a confirmar _(h:235)_
+
+### Pendientes de la pasada en Android (14/11/2026)
+
+- [ ] **Etapa 6.2: completar la descripción del rol** — person-create-form.ts:43 sigue Colabora **Nota 29/11:** es vocabulario; afecta tests y E2E. Pasa a decisión del propietario. _(h:432)_
+
+### Pasada en el celular, versión eficiente (18/11/2026)
+
+- [ ] **Íconos de Spotify y YouTube** — No existe SongProviderIcon ni tokens de marca en src _(h:562)_
+- [ ] **Reestructurar la página de entrada** — Sin evidencia de cambio en / ni /ingresar _(h:563)_
+- [ ] **Mejorar la carga de páginas y el pedido de datos** — Sin evidencia; falta medir TTFB y LCP _(h:564)_
+
+### Auditoría de sensación nativa (18/11/2026)
+
+- [ ] **H3. Falta `viewportFit: "cover"`, mientras `env(safe-area-inset-*)` se usa en 10+ sitios** — Sin viewportFit en src/app/layout.tsx **Nota 29/11:** no conviene sin un iPhone real (hay que ajustar el área segura de arriba). _(h:574)_
+- [ ] **H4. Sin estado «apretado» y destello gris por defecto** — Sin tap-highlight ni :active _(h:575)_
+- [ ] **H5. `ConfirmForm` sale deshabilitado desde el servidor hasta hidratar, sin explicar** — confirm-form.tsx:64 sigue disabled hasta hidratar _(h:576)_
+- [ ] **H6. Objetivos táctiles: quedan separaciones de 4 px y enlaces de texto chicos** — Separaciones y enlaces chicos sin cambios verificados _(h:577)_
+- [ ] **Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`** — Toaster global; sin aviso dentro de diálogos _(h:583)_
+- [ ] **Formularios sin aviso de cambios sin guardar** — Solo meeting-editor y person-create-panel avisan _(h:584)_
+- [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_
+- [ ] **Teclado: `enterKeyHint` y `autoCapitalize`** — Cero usos de enterKeyHint _(h:588)_
+- [ ] **Limpieza sin UX** — ui/calendar.tsx sin importadores **Nota 29/11:** borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). _(h:590)_
+- [ ] **Tercera pasada de lectura del informe (§9)** — Lectura pendiente sin entregable _(h:591)_
+
+### Preparación de la pasada sin celular (18/11/2026)
+
+- [ ] **Revertir `supabase/config.toml` al terminar la pasada** — config.toml:158,196,205,208 con comentarios PASADA **Nota 29/11:** la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. _(h:597)_
+- [ ] **Contraste (axe, grave): 20 hallazgos `color-contrast` en `/inicio`, `/mi-area`, `/pendiente` (termina en `/inicio`) y `/en-vivo/[i** — Sin corrección de color-contrast en tokens.css _(h:599)_
+- [ ] **Dos pasos del fixture siguen «omitidos»** — Sin revisión del fixture _(h:600)_
+
+### Pasada F1 (18/11/2026)
+
+- [ ] **Cuenta pendiente atrapada (media)** — Sin cambio en completar-perfil _(h:610)_
+- [ ] **Detalles de formularios de clave (baja)** — Sin evidencia de cambio _(h:612)_
+
+### Arreglos antes de seguir con el teléfono (18/11/2026)
+
+- [ ] **3 formularios más sin estado pendiente** — forms-pending-guard.test.ts:43 KNOWN_GAPS lista 3 archivos _(h:634)_
+- [ ] **`viewport-fit=cover` (H3)** — Sin viewportFit; requiere iPhone **Nota 29/11:** no conviene sin un iPhone real. _(h:637)_
+- [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión)** — Sin acotar a ACCESS_REQUEST_ORG_SLUG _(h:640)_
+
+### Pasada F3+F4 (19/11/2026)
+
+- [ ] **Tema claro antes de hidratar en modo oscuro del sistema (info; F4-08)** — Sin evidencia de cambio _(h:650)_
+
+### Pasada F5+F6 (19/11/2026)
+
+- [ ] **Sin red al enviar un formulario (media; F6-08)** — Sin mensaje de sin conexión en editor _(h:663)_
+- [ ] **Ícono unificado `song-provider-icon` (media; F5-14)** — No existe song-provider-icon _(h:665)_
+- [ ] **«Quitar» canción del repertorio sin confirmación ni deshacer (por probar; F5)** — repertorio/[id]/page.tsx:486 Quitar sin confirmación _(h:670)_
+- [ ] **Fixture: participante con cuenta en «Reunión cerrada hace 10 min»** — Sin cambio en fixture _(h:671)_
+
+### Pasada F7 (19/11/2026)
+
+- [ ] **Agenda pública `/` sin red sin aviso de copia (info; F7-19)** — Sin aviso de copia en agenda pública sin red _(h:681)_
+
+### Pasada F8 y F9 (19/11/2026)
+
+- [ ] **Objetivos táctiles chicos (media; F9-11, S29/S32)** — Tamaños táctiles no corregidos _(h:692)_
+
+### Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
+
+- [ ] **Latido viejo pisa uno nuevo** — connectivity.ts beat() sin generación _(h:767)_
+- [ ] **Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda má** — use-back-dismiss.ts retire() conserva timeout 500 ms _(h:769)_
+
+### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
+
+- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** — meeting-editor.tsx:244 _(h:776)_
+
+### Verificación contra el código (20/11/2026)
+
+- [ ] **Datos y permisos** — ownMembership sin org; my-teams sin active; set_primary_function sin people.active _(h:788)_
+- [ ] **Canciones y Confirmaciones** — sin SongProviderIcon; sin enlace a reemplazo; sin desarchivar _(h:791)_
+- [ ] **Móvil y editor** — sin viewportFit; 3 window.confirm _(h:793)_
+- [ ] **Otros** — mi-area/equipo/page.tsx:337; calendar.tsx sin uso; config.toml de la pasada _(h:795)_
+- [ ] **Documentos** — DECISIONS 21.4 sin anotar _(h:796)_
+
+### UI en el celular: lo elegido el 24/11/2026
+
+- [ ] **Personas de la reunión: la **foto** de cada persona (la lectura `get_meeting_staffing` no la trae; hoy inicial** — team-faces.tsx:25-26 _(h:839)_
+- [ ] **Mi equipo, «Puestos 3/5»** — sin tarjeta _(h:844)_
+- [ ] **Equipo abierto, «Hacer responsable» en la hoja del integrante** — sin coincidencias _(h:847)_
+- [ ] **Mi cuenta** — sin coincidencias _(h:848)_
+- [ ] **Más** — more-counts.ts roleLine _(h:849)_
+- [ ] **Pedidos, «Me piden / Pedí yo»** — entre-equipos.ts:96 _(h:854)_
+- [ ] **Pedidos, «Ya está»** — sin acción _(h:855)_
+- [ ] **Pedidos, «De Multimedia»** — pedidos/page.tsx:119 _(h:856)_
+- [ ] **Notas, «De Música»** — sin equipo _(h:857)_
+- [ ] **Contenidos** — sin cálculo _(h:860)_
+- [ ] **Historial** — admin-tabs.tsx _(h:864)_
+- [ ] **No encontrado / sin acceso** — sin botón _(h:866)_
+- [ ] **Cerrar sesión** — src/app/salida existe _(h:867)_
+- [ ] **Avisos** — sin agrupar _(h:873)_
+- [ ] **Invitaciones** — sin Hola _(h:874)_
+- [ ] **Plantillas** — sin acciones _(h:875)_
+- [ ] **Cierre (recap)** — sin botones _(h:876)_
+- [ ] **Cuenta suspendida: falta «Pedir que revisen mi caso»** — sin RPC _(h:886)_
+- [ ] **Confirmar correo no muestra el correo** — /auth/confirm _(h:887)_
+- [ ] **Aprobar una cuenta no envía correo** — sin proveedor _(h:888)_
+- [ ] **No se hicieron las Mezclas no elegidas** — no construidas _(h:890)_
+
+### Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
+
+- [ ] **Retirar la redirección de `/disponibilidad/equipo`** — sigue enlazado en availability-view.tsx:301 y actions.ts **Nota 29/11:** sin urgencia; solo limpieza de una dirección vieja. _(h:914)_
+
+### Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
+
+- [ ] **Saltos de dirección al guardar** — canciones/actions.ts:22-57 y upload.ts **Nota 29/11:** sin urgencia; las rutas viejas ya redirigen a Recursos. _(h:930)_
+
+### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
+
+- [ ] **«Letras» no tiene identificación estable** — roles sin columna clave _(h:991)_
+- [ ] **E2E** — sin specs _(h:1003)_
+- [ ] **«Letras» sin clave estable** — igual que 991 _(h:1008)_
+- [ ] **Guardar una letra desde el panel de salida** — actions.ts:57 _(h:1010)_
+
+### Ver quién estará cada fecha y cargarlo en Puestos (29/11/2026)
+
+- [ ] **Cargar en los puestos vacíos desde Puestos** — sin botón _(h:1027)_
+
+## A medias (50)
+
+
+### 1. Próximo a terminar: dejar usable lo que ya está en producción
+
+- [ ] **Auditoría de E12 (12/11/2026, subagente de solo lectura): inconsistencias a resolver** — redeem_member_link sin distinct (20261120090000:60-70); carrera por correo sin test _(h:45)_
+- [ ] **E16 · lo que queda anotado (13/11/2026, rama `claude/v2-e16-invitaciones-mixtas-acc5ed`)** — Carrera aceptar/cancelar cubierta; (c) granted_by y (e) subida directa siguen _(h:58)_
+
+### 2. Defectos y pulido ya identificados
+
+- [ ] **E15 T9, límites conocidos** — Cuenta regresiva por sondeo y correo enmascarado en consola _(h:83)_
+- [ ] **E15 T8, límites conocidos** — Control se pierde a los 30 s sin señal; autoconfirmación posible _(h:84)_
+- [ ] **E15 T6/T7, límites conocidos** — Aplicar sube meetings.version; Jornada interrumpida sin cubrir _(h:86)_
+
+### 3. Lo que el acta pide y hoy falta o está a medias
+
+- [ ] **E17 T3** — Sin expiración (expires_at); unicidad de nombramiento _(h:115)_
+- [ ] **E17 T7** — Marca para revisión solo como aviso, no en Puestos _(h:116)_
+- [ ] **E17 T8** — Sigue Account deleted genérico; no hay mensaje al ingresar _(h:117)_
+- [ ] **E17 T9–T10** — Notas previas, team_id por UPDATE y evento de confirmación siguen _(h:118)_
+- [ ] **E17 T11** — Sin pantalla ni pruebas de ensayos privados o reuniones terminadas _(h:119)_
+- [ ] **Reemplazo en vivo** — Puestos y Confirmaciones sí; sin aviso en consola ni al original _(h:137)_
+- [ ] **Función principal** — Form conectado; sin persona activa; auto-asigna borradores _(h:138)_
+- [ ] **Pruebas que faltan** — Carreras no cubiertas; recorrido en navegador pendiente _(h:140)_
+
+### Pendientes nuevos del 14/11/2026
+
+- [ ] **Canciones: sugerencias al escribir el título** — suggest_library_songs existe; íconos/BPM/letra no verificados _(h:344)_
+
+### Pendientes de la pasada en Android (14/11/2026)
+
+- [ ] **11. [ ] **Avisos breves (toasts) en toda la aplicación** (pedido del propietario): que cada acción con efecto** — Toasts cobertura incompleta _(h:369)_
+- [ ] **12. [ ] **Biblioteca de canciones** (pedido del propietario): sugerencias al escribir el título e indicadores** — RPC sugerencias existe; indicadores no hallados _(h:370)_
+- [ ] **Ficha de canción en 3 tramos** — Ficha canción tramos 1 y 2 hechos, 3 fuera _(h:383)_
+- [ ] **Bloque «Te toca» en la reunión y resumen del equipo en Puestos** — te-toca.tsx existe; resumen en Puestos no verificado _(h:396)_
+- [ ] **QR para sumar en persona** — QR construido; sin aplicar _(h:402)_
+- [ ] **«Mi servicio»** — mi-servicio existe; disponibilidad movida no verificada _(h:407)_
+- [ ] **Enlaces viejos a `/ensayos*` (correos ya enviados, marcadores, `respond_rehearsal_invitation` desde Inicio ya** — Enlaces viejos /ensayos 404 aceptado _(h:412)_
+- [ ] **Construir Crono reordenada** — Crono reordenada 8 etapas varias hechas _(h:420)_
+- [ ] **Etapa 1: estados «No tenés acceso» / «No se pudo cargar»** — No tenés acceso hecho en algunas _(h:425)_
+
+### Agrupación y navegación (16/11/2026)
+
+- [ ] **Canciones: letra, íconos y «Cargar letra»** — Cargar letra existe; ícono unificado no hallado _(h:514)_
+- [ ] **Pantalla «Respuestas»** — Respuestas tres pestañas hecha _(h:524)_
+- [ ] **Personas y equipos en una pantalla** — Personas y equipos hecha _(h:527)_
+- [ ] **Entre equipos en una pantalla** — Entre equipos hecha _(h:529)_
+- [ ] **Mi cuenta en una pantalla** — Mi cuenta repuntado _(h:530)_
+
+### Recorrido por rol 18/11/2026
+
+- [ ] **Preparar → Personas sin resumen** — N de M confirmados hecho en Puestos; falta estado por equipo _(h:543)_
+- [ ] **Tarjeta de Respuestas: la nota del encargado no dice quién la dejó** — Estado repetido arreglado; falta autor de la nota y que Inicio diga Aún no lo sé _(h:544)_
+- [ ] **Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_
+
+### Auditoría de sensación nativa (18/11/2026)
+
+- [ ] **H1. El atrás y `beforeunload` no protegen el editor con cambios sin guardar** — use-editor-backup hecho; use-unsaved-changes sin popstate _(h:572)_
+- [ ] **H9. El atrás del sistema no cierra `AlertDialog`, `BlockPicker`, `TeamRequestForm` ni la consola en vivo** — use-back-dismiss en varios; block-picker y team-request-form sin verificar _(h:580)_
+- [ ] **`:hover` sin guarda `@media (hover: hover)`** — Hay guardas hover; líneas citadas no verificadas _(h:587)_
+
+### Arreglos antes de seguir con el teléfono (18/11/2026)
+
+- [ ] **Respaldo local del editor, lo que sigue abierto (avisos de la revisión nativa, no bloqueantes)** — Copia local hecha; restaurar pisa ediciones _(h:642)_
+
+### Pasada F3+F4 (19/11/2026)
+
+- [ ] **Atrás del sistema con un diálogo abierto (media; F3-10, F4-06, F4-11, S2/S18)** — use-back-dismiss cubre varios diálogos _(h:647)_
+
+### Pasada F7 (19/11/2026)
+
+- [ ] **Atrás en la vista escenario del vivo (media; F7-12, S19)** — useBackDismiss(stage); sin prueba celular _(h:677)_
+
+### Pasada F8 y F9 (19/11/2026)
+
+- [ ] **Vista escenario del vivo (baja; F9-12)** — useBackDismiss; sin prueba _(h:694)_
+
+### Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
+
+- [ ] **Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (n** — confirmations-page.test.ts no verifica p_meeting _(h:771)_
+
+### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
+
+- [ ] **Pasar el nuevo vocabulario (Avisos / Notificaciones y nombres cortos de la barra) a `DESIGN.md`, `docs/PRD.md`** — DESIGN.md:72 sigue Respuestas; PRD sin menciones _(h:781)_
+
+### Verificación contra el código (20/11/2026)
+
+- [ ] **Mensajes que faltan** — faltan cuenta eliminada y oferta repetida _(h:790)_
+- [ ] **Reunión por momento / asignación** — sin estado por equipo ni autor de nota _(h:792)_
+- [ ] **Auditoría de sensación nativa (H1 a H6) casi sin tocar** — faltan --touch-min enterKeyHint popstate loading.tsx manifest oscuro _(h:794)_
+
+### UI en el celular: lo elegido el 24/11/2026
+
+- [ ] **Parte 1** — quedan detalles _(h:825)_
+- [ ] **Parte 2** — pantallas 5 y 12 con recortes _(h:827)_
+- [ ] **Parte 3** — recortes de Avisos/Invitaciones/Cierre _(h:828)_
+- [ ] **Parte 4** — dos recortes _(h:829)_
+- [ ] **Canciones** — buscador sigue con botón _(h:859)_
+
+### De la pasada de knip (25/11/2026)
+
+- [ ] **Decidir sobre código sin uso que dejó knip** — account-provisioning.ts ya no existe; adminInput sigue usado solo por tests _(h:899)_
+
+### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
+
+- [ ] **Al tocarla se despliega** — letra sí; youtubeUrl/spotifyUrl no se renderizan _(h:949)_
+
+## Esperan una decisión del propietario (43)
+
+
+### 0. Decisiones del propietario que desbloquean trabajo
+
+- [ ] **Paleta y tarjeta oscura de énfasis** — tokens --emphasis-* existen; queda revisión visual del propietario _(h:23)_
+
+### 2. Defectos y pulido ya identificados
+
+- [ ] **E15 T10, límite conocido** — Decidir si se ofrece ventana exclusiva _(h:85)_
+
+### 3. Lo que el acta pide y hoy falta o está a medias
+
+- [ ] **Confirmar el corte de 24 h** — now()+24h; falta cotejar con acta _(h:133)_
+- [ ] **`open_meeting` impide eliminar o restaurar tareas** — Confirmar si es lo deseado _(h:136)_
+
+### Pendientes nuevos de E20 (13/11/2026)
+
+- [ ] **E20-a** — E20-a repetir canción en mismo repertorio _(h:279)_
+- [ ] **E20-b** — E20-b Base del repertorio previo _(h:280)_
+
+### Pendientes de la pasada en Android (14/11/2026)
+
+- [ ] **Etapa 4.1 pendiente de la pantalla** — Lista de pasos carrusel _(h:381)_
+- [ ] **Decidir si la ficha suma «Agregar a una reunión» (está en la decisión del 25/11/2026): hoy solo se agrega desd** — Agregar a una reunión _(h:389)_
+- [ ] **Confirmar con el propietario el formato de secciones del cifrado, hoy una línea que empieza con `#` («# Intro»** — Formato secciones cifrado _(h:390)_
+- [ ] **Tramo 3** — Tramo 3 pegar letra con acordes _(h:391)_
+- [ ] **Etapa 2: «Avisos y recordatorios»** — Avisos y recordatorios a Notificaciones _(h:427)_
+- [ ] **Etapa 2: confirmar las formas derivadas** — Formas derivadas de vocabulario _(h:428)_
+- [ ] **Etapa 5.2: «Veces este año» por participación efectiva** — Veces este año _(h:430)_
+- [ ] **Etapa 3.4: decisiones derivadas a confirmar** — Recap de equipo _(h:444)_
+
+### Arreglos tras recorrer producción (18/11/2026)
+
+- [ ] **Quedan «Administración» como nombre de quien actúa** — Requiere migración nueva que redefina private.person_label _(h:555)_
+
+### Auditoría de sensación nativa (18/11/2026)
+
+- [ ] **H8. Las hojas móviles no se cierran deslizando hacia abajo** — Gesto de cierre de hojas sin implementar _(h:579)_
+- [ ] **H10. Cada arranque en frío necesita red** — sw.js no cachea documentos a propósito _(h:581)_
+
+### Preparación de la pasada sin celular (18/11/2026)
+
+- [ ] **Censo de modales, toasts y `?error=`** — Spec dedicado o celular _(h:601)_
+- [ ] **«Tarea que vence en <15 min» del plan no es posible** — due_date es fecha; decisión de alcance _(h:602)_
+
+### Pasada F2 (18/11/2026)
+
+- [ ] **`/inicio` no lista avisos (info)** — Si Inicio muestra el último aviso _(h:625)_
+
+### Arreglos antes de seguir con el teléfono (18/11/2026)
+
+- [ ] **H2 y H9, sin decidir ni hacer** — window.confirm sigue; opciones sin decidir _(h:636)_
+
+### Pasada F5+F6 (19/11/2026)
+
+- [ ] **X1 (Spotify/YouTube nativos)** — X1 del propietario _(h:672)_
+
+### Pasada F8 y F9 (19/11/2026)
+
+- [ ] **Decidir S23** — S23 Mi cuenta descartar _(h:695)_
+
+### Para una próxima actualización (pedido del propietario, 19/11/2026)
+
+- [ ] **Acceso directo a «Crear programa» en el Inicio (mejora de flujo)** — Acceso directo Crear programa _(h:702)_
+
+### Idea para una versión superadora (propietario, 19/11/2026)
+
+- [ ] **Cargar cronogramas y programas con lenguaje natural, quizá por Telegram (idea, sin decidir)** — Lenguaje natural idea _(h:710)_
+
+### Correcciones de la revisión crítica de la ola 1 (rama `claude/fix-ola1-correcciones`, 19/11/2026)
+
+- [ ] **Bajo 12 (sin resolver)** — editor-content.tsx:51,74 _(h:750)_
+
+### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
+
+- [ ] **Mover una actividad en el celular: solo arrastrando** — block-move-menu oculto en móvil _(h:775)_
+- [ ] **Barra inferior a letra muy grande** — decidir icono+aria-label o fuente menor _(h:780)_
+
+### UI en el celular: lo elegido el 24/11/2026
+
+- [ ] **Arrastre de filas en el editor (parte 1, pantallas 4 y 5): en la Fase 2 **se mantuvo la agarradera ⠿** (la que** — decidir y probar en teléfono _(h:834)_
+- [ ] **Calendario: la leyenda del wireframe dice «Principal · Equipo · Otra»; se implementó con los **tipos reales**** — confirmar clasificación _(h:840)_
+- [ ] **Mi equipo, botón «Equipo»** — confirmar si se saca _(h:845)_
+- [ ] **Personas, mezcla** — exponer teléfono requiere decisión _(h:846)_
+- [ ] **Agenda pública** — requiere decisión _(h:865)_
+- [ ] **Disponibilidad, diferencia con la descripción del plan** — confirmar _(h:872)_
+
+### Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
+
+- [ ] **Decisión del propietario, si corresponde** — hoy solo responsable _(h:912)_
+- [ ] **«Armando · n de m» cuenta solo los puestos requeridos** — ya cuenta solo requeridos _(h:913)_
+
+### Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
+
+- [ ] **Decisión del propietario si corresponde** — meeting-nav.ts:293 exige songs>0 _(h:927)_
+- [ ] **Sin función principal única** — meeting-nav.ts:299-305 _(h:928)_
+- [ ] **Material en la reunión** — meeting-nav.ts:311-318 _(h:929)_
+
+### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
+
+- [ ] **Título del borrador** — nombre del tipo _(h:1006)_
+- [ ] **Hora del borrador** — start_time 10:00 _(h:1007)_
+- [ ] **Todo Multimedia o solo sus Responsables** — hoy Responsables + Letras _(h:1009)_
+- [ ] **El líder marcado por Música** — meeting_worship_team _(h:1011)_
+
+## Falta comprobar a mano (celular, producción, cuenta real, migraciones) (97)
+
+
+### 1. Próximo a terminar: dejar usable lo que ya está en producción
+
+- [ ] **Datos reales en el directorio** — Sin evidencia de carga; depende de quién carga _(h:40)_
+- [ ] **Verificación de E12 que falta (repaso del 12/11/2026 sobre la rama `integ/v2-e12-e13`)** — T4 y directorio vacío solo comprobables en navegador/cuentas reales _(h:56)_
+
+### 2. Defectos y pulido ya identificados
+
+- [ ] **«Cargando la agenda»** — loading-region ok; falta lector real _(h:72)_
+- [ ] **Ver en navegador lo de E13** — Faltan segunda cuenta, avisos, escritorio _(h:81)_
+- [ ] **Ver en navegador y E2E de E15 (T3 a T10)** — Sin specs E2E de interrupción/cesión _(h:82)_
+
+### 3. Lo que el acta pide y hoy falta o está a medias
+
+- [ ] **E17, verlo en navegador y en móvil** — Sin evidencia de recorrido _(h:121)_
+- [ ] **E17, verificación independiente** — Registro de proceso _(h:123)_
+
+### 4. Verificación que falta
+
+- [ ] **Producción** — Sin sesión real registrada _(h:148)_
+- [ ] **Recorridos con datos de prueba** — Sin segunda cuenta, sin red, sin VoiceOver _(h:164)_
+- [ ] **Activar «protección contra contraseñas filtradas»** — Solo panel de Supabase _(h:167)_
+- [ ] **E2E y navegador real** — Sin evidencia de corrida _(h:171)_
+- [ ] **Recorrido en navegador y E2E de E15 a E20 y P11** — Sin evidencia _(h:172)_
+- [ ] **Google real** — No verificable acá _(h:174)_
+- [ ] **Datos y volumen reales de producción** — No verificable acá _(h:176)_
+- [ ] **Control del vivo sin red** — Sin prueba _(h:177)_
+- [ ] **Lector de pantalla** — Sin lector real _(h:178)_
+
+### 5. Documentos que hay que poner al día
+
+- [ ] **Interruptores por equipo retirados sin conversión** — Limpieza 20261215090000 sin aplicar; sin registro _(h:187)_
+
+### Pendientes nuevos del 14/11/2026
+
+- [ ] **Desborde horizontal en el editor y en la ficha de actividad (celular)** — Desborde horizontal celular _(h:343)_
+
+### Pendientes de la pasada en Android (14/11/2026)
+
+- [ ] **2. [ ] **`rls-reviewer` y `STATUS.md`** sobre el commit `754f434`: pasar el agente `rls-reviewer` por la migra** — rls-reviewer 754f434 _(h:353)_
+- [ ] **3. [ ] **Invitación por correo** (E2): confirmar en el panel de Supabase de producción que la plantilla de inv** — token_hash Supabase prod _(h:354)_
+- [ ] **13. [ ] **Hacer las cinco tareas de UX con personas** (E11 parte b; hoja en [pasada-android-E11-tareas.md](inf** — Cinco tareas con personas _(h:371)_
+- [ ] **14. [ ] **Segunda pasada corta**: TalkBack, letra grande y rotación reales, aceptación de invitación, feedback** — Pasada Android iOS _(h:372)_
+- [ ] **Revisión con `rls-reviewer` de `20261216190000_song_chords` (columna nueva en `song_private`, RPC `save_song_c** — rls-reviewer song_chords _(h:386)_
+- [ ] **Revisar el diseño en pantalla (claro y oscuro, 390 px y escritorio). El diseño ya está registrado en `DESIGN.m** — Diseño ficha visual _(h:387)_
+- [ ] **Ver en pantalla un cifrado real cargado por Música: que se vea por secciones, que transponga al tono de la reu** — Cifrado real _(h:388)_
+- [ ] **Revisión con `rls-reviewer` de `20261216180000_qr_invitation` (permisos nuevos: Administración entrega Respons** — rls-reviewer qr_invitation _(h:404)_
+- [ ] **Probar en pantalla y con un teléfono real: abrir el QR, escanearlo, crear la cuenta, aceptar la oferta en Inic** — QR teléfono _(h:405)_
+- [ ] **Revisión con `rls-reviewer` de `20261216130000_responsable_edita_ensayo` (permiso nuevo: el Responsable edita/** — rls-reviewer responsable_edita_ensayo _(h:410)_
+- [ ] **Probar en pantalla: alta del ensayo desde Nueva reunión, modo simple, invitaciones en Personas e Inicio; falta** — Ensayo pantalla _(h:411)_
+- [ ] **E2E de la etapa 0** — E2E etapa 0 _(h:418)_
+- [ ] **Etapa 1: revisión visual de la paleta «Tinta y celeste»** — Paleta Tinta y celeste visual _(h:423)_
+- [ ] **Etapa 2: E2E sin correr** — E2E sin correr _(h:429)_
+- [ ] **Etapa 5.2: E2E sin correr** — E2E sin correr _(h:431)_
+- [ ] **Relevamiento de UI** — Relevamiento UI capturas _(h:456)_
+- [ ] **Limpieza de la pasada** — Limpieza de la pasada _(h:460)_
+
+### Revisión de código del 16/11/2026 (recorrido de `src`)
+
+- [ ] **R12 (queda)** — R12 revisión migraciones _(h:484)_
+
+### Recorrido por rol 18/11/2026
+
+- [ ] **No verificado en este recorrido** — Google, correo, pg_cron, PWA: requiere proveedor real o celular _(h:548)_
+
+### Pasada en el celular, versión eficiente (18/11/2026)
+
+- [ ] **Ejecutar la pasada** — Pasada en celular real _(h:561)_
+- [ ] **Recordatorios de pg_cron cortos para las pruebas** — Prueba en base local con cron _(h:565)_
+- [ ] **Correo de invitaciones (Brevo SMTP)** — Configuración en panel de Supabase _(h:566)_
+
+### Auditoría de sensación nativa (18/11/2026)
+
+- [ ] **H7. «Arrastrar actividades salta»: arreglado el 15/11 pero sin ver en el Samsung; sin `DragOverlay` ni `autoScroll` propios** — Requiere probar en Samsung _(h:578)_
+- [ ] **Otros riesgos de layout sin confirmar** — Layout en celular _(h:589)_
+
+### Pasada F1 (18/11/2026)
+
+- [ ] **Correo de invitación roto (alta), PENDIENTE DEL PROPIETARIO** — Plantilla corregida en repo; pegar en Supabase real _(h:608)_
+- [ ] **Terminar F1** — Recorrido en celular _(h:613)_
+
+### Relevamiento de UI en el celular (18/11/2026)
+
+- [ ] **Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/** — Capturas del teléfono real _(h:617)_
+
+### Pasada F2 (18/11/2026)
+
+- [ ] **Terminar F2** — Reportes con Admin y feedback en celular _(h:628)_
+
+### Arreglos antes de seguir con el teléfono (18/11/2026)
+
+- [ ] **Pruebas de navegador que faltan de este bloque** — Pruebas de navegador _(h:638)_
+
+### Pasada F3+F4 (19/11/2026)
+
+- [ ] **Asa de arrastre con teclado abierto (baja; F3-20, S5)** — Celular _(h:651)_
+- [ ] **Respaldo local, ciclo «cerrar y volver» (F3-15)** — Celular con red cortada _(h:652)_
+- [ ] **Sin correr ese día** — Specs C1, C8, M6 sin correr _(h:658)_
+
+### Pasada F5+F6 (19/11/2026)
+
+- [ ] **Cargar letra con el teclado abierto (info; F5-16)** — Celular _(h:669)_
+
+### Pasada F7 (19/11/2026)
+
+- [ ] **Vista escenario a 375 px (baja; F7-14)** — Medir en celular _(h:679)_
+- [ ] **Medir Realtime frente al sondeo (info)** — Medición en celular _(h:682)_
+- [ ] **Corrida automática pendiente** — Pruebas del vivo no hechas _(h:683)_
+
+### Pasada F8 y F9 (19/11/2026)
+
+- [ ] **Barra inferior con letra grande (alta; F8-04)** — Zoom 200 % en celular _(h:688)_
+- [ ] **Editor a 200 % (media; F8-05) y a 133 % (media; F8-03)** — Navegador o celular _(h:690)_
+- [ ] **Menú de cuenta queda abierto tras navegar (media-baja; F9-05, S21)** — Celular _(h:693)_
+- [ ] **Sin probar** — Celular _(h:696)_
+
+### Puerta antes del push y del deploy (pedido del propietario, 19/11/2026)
+
+- [ ] **Auditoría de diseño antes de empujar y desplegar** — Revisión antes del push _(h:707)_
+
+### Segunda pasada corta en el celular (pedido del propietario, 19/11/2026)
+
+- [ ] **Cancelar con texto en todos los diálogos de confirmar/eliminar (F5-11, F4-05, F9-15)** — Celular _(h:716)_
+- [ ] **Atrás con cada menú y modal: cierra el menú o el diálogo sin salir de la pantalla ni deshacer una navegación (** — Celular _(h:717)_
+- [ ] **Aviso de falta de conexión en formularios y en el vivo con el servidor caído (F6-08, F7-15)** — Celular _(h:718)_
+- [ ] **Editor: asa de arrastre intacta y alternativa de teclado de mover (el «Subir/Bajar» del detalle se retiró el 2** — Celular _(h:719)_
+- [ ] **Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título com** — Celular _(h:720)_
+- [ ] **Borradores de notas y pedidos: se conservan tras un `?error=` y se barren al cerrar sesión; selector de pedido** — Celular _(h:721)_
+- [ ] **Menú «⋯» de reuniones en `/cronograma`: se abre hacia arriba cuando no entra por abajo** — Celular _(h:722)_
+- [ ] **«Sesión venció» y volver a donde estaba; oferta repetida de equipo bloqueada; invitación rechazada que no diga** — Celular _(h:723)_
+- [ ] **Confirmar de verdad «Rechazar» una cuenta y «Devolver» desde Admin (F4); formularios de S15 que faltan (solo s** — Admin celular _(h:726)_
+- [ ] **S26 (pestaña vieja tras un deploy); S6/S27 con Admin a 375 px (barra de 5 ítems); S7 con captura de apretado** — Tras deploy celular _(h:727)_
+- [ ] **Claro a 133 %/200 % y oscuro a 133 %; PWA instalada con letra grande y tema del sistema** — Celular _(h:728)_
+- [ ] **Vivo: cesión a Resp. Sonido, suplente del control, «Interrumpir jornada», «Cambios en vivo»; Realtime separado** — Celular _(h:729)_
+- [ ] **Repertorio: «Quitar» una canción (sin confirmación ni deshacer); un `?ok=` real de ensayos (invitar equipo, pu** — Celular _(h:730)_
+- [ ] **F3-15: cierre y regreso del editor con la red cortada hasta después de cerrar la pestaña, con un valor válido;** — Celular _(h:731)_
+- [ ] **C1, C8 y M6 por spec (`confirm-delete.spec.ts`, `flows.spec.ts`, `live-stage.spec.ts`): correrlas y, si dan ve** — Specs no corridos _(h:732)_
+- [ ] **Plantilla de invitación corregida en local (`invite.html`) y canje de la invitación (F1-01), después de pegarl** — Pegar en Supabase real _(h:733)_
+- [ ] **TalkBack (S31) sobre el menú «⋯» vertical, `/inicio` y el editor** — TalkBack _(h:736)_
+- [ ] **Rotación con el sensor (la primera pasada solo forzó `user_rotation`); atrás real con las apps de Spotify y Yo** — Celular _(h:737)_
+- [ ] **iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio** — iPhone real _(h:738)_
+
+### Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
+
+- [ ] **Sospecha sin reproducir** — falta DOM real en celular _(h:772)_
+
+### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
+
+- [ ] **Letra grande aún sin probar en el celular** — sin evidencia _(h:779)_
+
+### UI en el celular: lo elegido el 24/11/2026
+
+- [ ] **En vivo, Fase 4 (lo usa el domingo)** — requiere dispositivo _(h:832)_
+- [ ] **Acordeón del bloque abierto frente al arrastre de filas (parte 1, pantalla 5): comprobar que reordenar siga si** — comprobar en pantalla _(h:835)_
+- [ ] **Pruebas de navegador (E2E) de editor y calendario ajustadas a mano por el cambio de la duración (ahora en el d** — sin evidencia _(h:841)_
+- [ ] **Probar en el teléfono: Atrás de Android con una hoja de Mi cuenta abierta (el `<dialog>` nativo lo cierra en C** — requiere teléfono _(h:850)_
+- [ ] **Ajustar y correr los **E2E con sesión** que tocan Personas (`flows`, `ux-hardening`): se editaron a mano por «** — sin evidencia _(h:851)_
+- [ ] **Correr los **E2E con sesión** que tocan Notas, Pedidos, Canciones y Contenidos (`flows`, `ux-hardening`, `pref** — sin evidencia _(h:861)_
+- [ ] **Correr los **E2E** `tests/e2e-auth/home.spec.ts` y `tests/e2e-basepath/prefix.spec.ts` (ahora confirman en el** — sin evidencia _(h:868)_
+- [ ] **Correr los **E2E con sesión** editados a mano y **no corridos**: `availability`, `invitation-offers`, `confirm** — sin evidencia _(h:877)_
+- [ ] **Nada se verificó con datos reales de Supabase ni en un teléfono** — sin evidencia _(h:878)_
+- [ ] **Sin verificar de verdad (requiere una cuenta real, no hay Supabase en esta rama)** — requiere cuenta real _(h:892)_
+- [ ] **Sin globo nativo** — falta mirar en teléfono _(h:893)_
+
+### Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
+
+- [ ] **Revisión nativa de la migración y del cambio de permisos** — sin evidencia _(h:909)_
+- [ ] **Ver en pantalla real** — sin evidencia de navegador _(h:910)_
+- [ ] **E2E** — v2-axe.spec.ts:85 usa dirección vieja _(h:911)_
+
+### Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
+
+- [ ] **Ver en pantalla real** — sin evidencia _(h:926)_
+
+### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
+
+- [ ] **Ver en pantalla real** — sin evidencia _(h:1002)_
+- [ ] **Revisión nativa** — sin evidencia _(h:1005)_
+
+## Probablemente pendiente, sin confirmar en código (35)
+
+
+### Pendientes nuevos de E20 (13/11/2026)
+
+- [ ] **E20-c** — E20-c sin E2E de observación (no verificado) _(h:281)_
+- [ ] **E20-d** — E20-d reenvío email feedback (no verificado) _(h:282)_
+- [ ] **E20-e** — E20-e actividad de observación texto libre (no verificado) _(h:283)_
+
+### Defectos del recorrido en navegador (13/11/2026)
+
+- [ ] **R-14 · «Equipo del área» · sev. 1** — R-14 textos Admin título vacío (no verificado) _(h:304)_
+- [ ] **R-16 · Mi equipo · sev. 1** — R-16 etiqueta Vencida (no verificado) _(h:306)_
+- [ ] **R-23 · Personas con aviso · sev. 1** — R-23 nodo Cargando contenido Personas (no verificado) _(h:313)_
+
+### Pendientes de la pasada en Android (14/11/2026)
+
+- [ ] **4. [ ] **Datos sin conexión y cierres de sesión** (E9, subido a seguridad): auditar qué guarda `src/lib/offlin** — IndexedDB borrado al cerrar sesión (no verificado) _(h:355)_
+- [ ] **5. [ ] **Pruebas RLS del directorio de personas**: para un Integrante, con «ver personas» encendido y apagado,** — Pruebas RLS directorio Integrante (no encontradas) _(h:356)_
+- [ ] **6. [ ] **Vivo robusto** (un solo paquete, E7)** — Vivo robusto (no verificado) _(h:357)_
+- [ ] **9. [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear programa paralelo, preguntar si copiar persona** — Paralelo plantilla duplicar E4 (no verificado) _(h:367)_
+- [ ] **10. [ ] **Persona en uso** (M9): «Eliminar» da un error genérico; decir dónde se usa** — Persona en uso mensaje (no verificado) _(h:368)_
+- [ ] **Confirmaciones: tras «No disponible», enlazar el reemplazo** — Enlazar reemplazo tras No disponible (no verificado) _(h:375)_
+- [ ] **Inicio: tu asignación antes que el equipo** — Asignación propia antes que equipo Inicio (no hallado) _(h:378)_
+- [ ] **Renombrar «Programa» a «Coordinación»** — Renombrar Programa a Coordinación (teams.name sigue Programa) _(h:393)_
+- [ ] **Formaciones del Responsable y «Equipo listo»** — Formaciones y Equipo listo (no verificado; PENDIENTES línea 903 dice construido) _(h:398)_
+- [ ] **Descripción del rol al elegirlo** — Descripción del rol al elegirlo (no verificado) _(h:400)_
+- [ ] **Etapa 1: cablear «Ahora» y «Sigue» en `src/app/globals.css`** — Cablear Ahora/Sigue globals.css (no hallado) _(h:422)_
+- [ ] **Etapa 2: menciones de Feedback** — Menciones Feedback nombre de área (no verificado) _(h:426)_
+- [ ] **Etapa 3.1: borrar las rutas viejas** — Borrar rutas viejas 3.1 (referencias según doc) _(h:433)_
+- [ ] **Etapa 3.1: la pestaña «Personas» del encabezado no aparece para quien solo confirma por terceros** — Pestaña Personas confirma por terceros (no verificado) _(h:434)_
+- [ ] **Etapa 3.2: «Te toca» vuelve a Respuestas** — Te toca vuelve a Respuestas (no verificado) _(h:435)_
+- [ ] **Etapa 3.5: dos avisos de la revisión** — Dos avisos revisión meeting_summary (tests faltan) _(h:437)_
+- [ ] **Etapa 3.6: dos avisos de la revisión** — Dos avisos revisión 3.6 (no verificado) _(h:440)_
+- [ ] **Etapa 3.6 (sin equipo): aviso de la revisión** — Aviso participation_excluded (no verificado) _(h:442)_
+- [ ] **Etapa 3.4: borrar las rutas viejas** — Borrar rutas viejas 3.4 (según doc) _(h:443)_
+- [ ] **Etapa 4.1: cuatro avisos de la revisión** — Cuatro avisos revisión 4.1 (no verificado) _(h:446)_
+- [ ] **`tests/integration/assignment-card.test.ts` falla después de las 21:00 locales** — assignment-card.test fecha local (según doc) _(h:447)_
+- [ ] **Specs `tests/e2e-auth/demo/editor-desktop.spec.ts:184` omitido sin condición** — Demo editor-desktop.spec omitido _(h:448)_
+- [ ] **Historial y diagnóstico** — Historial y diagnóstico lenguaje claro _(h:451)_
+- [ ] **Accesibilidad** — Accesibilidad E10 _(h:452)_
+- [ ] **Notas** — Notas filtros y homónimos _(h:453)_
+- [ ] **Ficha de persona** — Ficha persona retirar de equipo _(h:454)_
+- [ ] **Bajas del informe sin ítem propio** — Bajas del informe _(h:455)_
+- [ ] **Pruebas que faltan** — Pruebas que faltan informe 7 _(h:457)_
+
+### Pasada en Android físico del 16/11/2026 (hallazgos)
+
+- [ ] **A7** — A7 pruebas no hechas _(h:505)_
+
