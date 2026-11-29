@@ -40,7 +40,7 @@ export type AccessLevel = "responsible" | "collaborator";
 export type AccessSpecial = "" | "consulta" | "admin";
 export const LEVEL_LABEL: Record<AccessLevel, string> = {
   responsible: "Responsable",
-  collaborator: "Colabora",
+  collaborator: "Integrante",
 };
 const SPECIAL_LABEL: Record<Exclude<AccessSpecial, "">, string> = {
   consulta: "Pastor",

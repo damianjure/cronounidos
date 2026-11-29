@@ -65,7 +65,7 @@ it("shows the five blocks in order, then «Cerrar sesión»", async () => {
     "Mis datos",
     "Equipos y función",
     "Entrar a la aplicación",
-    "Avisos y recordatorios",
+    "Notificaciones",
     "Este dispositivo",
   ];
   const at = titles.map((t) => html.indexOf(`>${t}</h2>`));

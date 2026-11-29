@@ -212,6 +212,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               aria-current={active(href)}
+              aria-label={label}
               data-live-link={live ? "" : undefined}
             >
               <Icon size={22} />
