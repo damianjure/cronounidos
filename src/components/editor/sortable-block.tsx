@@ -371,31 +371,34 @@ export function SortableBlock({
                       httpsOnly(song.spotifyUrl)) && (
                       <>
                         <br />
-                        <small>
-                          {httpsOnly(song.youtubeUrl) && (
+                        {(["YouTube", "Spotify"] as const).map((provider) => {
+                          const href = httpsOnly(
+                            provider === "YouTube"
+                              ? song.youtubeUrl
+                              : song.spotifyUrl,
+                          );
+                          return href ? (
+                            // Solo el ícono: en esta lista densa se toca y se va.
+                            // El nombre accesible lo da el aria-label.
                             <a
-                              href={httpsOnly(song.youtubeUrl)}
+                              key={provider}
+                              href={href}
                               target="_blank"
                               rel="noopener noreferrer"
+                              aria-label={`Abrir ${song.title} en ${provider}`}
+                              title={provider}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                minWidth: 44,
+                                minHeight: 44,
+                              }}
                             >
-                              <SongProviderIcon provider="YouTube" size={14} />
-                              YouTube
+                              <SongProviderIcon provider={provider} size={20} />
                             </a>
-                          )}
-                          {httpsOnly(song.youtubeUrl) &&
-                            httpsOnly(song.spotifyUrl) &&
-                            " · "}
-                          {httpsOnly(song.spotifyUrl) && (
-                            <a
-                              href={httpsOnly(song.spotifyUrl)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <SongProviderIcon provider="Spotify" size={14} />
-                              Spotify
-                            </a>
-                          )}
-                        </small>
+                          ) : null;
+                        })}
                       </>
                     )}
                   </span>
