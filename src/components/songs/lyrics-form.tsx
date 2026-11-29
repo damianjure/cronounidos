@@ -2,7 +2,7 @@
 import { useRef } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
-import { saveSongLyrics } from "./actions";
+import { saveSongLyrics } from "@/app/(interno)/canciones/actions";
 
 // Time the on-screen keyboard needs to finish opening before the layout is
 // measured again.

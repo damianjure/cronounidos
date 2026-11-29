@@ -1,4 +1,4 @@
-import { LyricsForm } from "@/app/(interno)/canciones/lyrics-form";
+import { LyricsForm } from "@/components/songs/lyrics-form";
 import { SubmitButton } from "@/components/submit-button";
 import { saveWorshipNote } from "@/app/(interno)/repertorio/[id]/actions";
 import { appPath } from "@/lib/app-path";

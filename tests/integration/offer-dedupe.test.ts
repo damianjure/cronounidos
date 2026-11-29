@@ -89,7 +89,7 @@ const notices = async (user: number, kind: string, about: number) =>
   (
     await w.db.query<{ payload_json: Record<string, string> }>(
       `select payload_json from public.assignment_notifications
-        where user_id='${id(user)}' and kind='${kind}' and payload_json->>'person'='Persona D${about}' order by created_at`,
+        where user_id='${id(user)}' and kind='${kind}' and payload_json->>'person'='Persona D${about}' order by created_at, id`,
     )
   ).rows.map((r) => r.payload_json);
 const linkToken = async (team: string, by: number = U.admin) =>

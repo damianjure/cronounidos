@@ -15,7 +15,11 @@ export async function fetchMyTeamNames(
       .eq("person_id", personId);
     const ids = (memberships.data ?? []).map((m) => m.team_id as string);
     if (memberships.error || ids.length === 0) return [];
-    const teams = await client.from("teams").select("id,name").in("id", ids);
+    const teams = await client
+      .from("teams")
+      .select("id,name")
+      .in("id", ids)
+      .eq("active", true);
     if (teams.error) return [];
     return (teams.data ?? []).map((t) => t.name as string);
   } catch {
