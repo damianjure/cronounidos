@@ -1,0 +1,399 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// No hay DOM en este repo: un runtime mínimo de hooks (useState / useRef /
+// useCallback / useId / useEffect) alcanza para correr el hook con el
+// `useConfirm` real, y el diálogo devuelto se inspecciona como árbol de
+// elementos (sin renderizar Radix, que necesita DOM).
+const rt = vi.hoisted(() => {
+  type Effect = { deps: unknown[] | undefined; cleanup?: unknown };
+  type Pending = { index: number; cb: () => unknown };
+  return {
+    slots: [] as unknown[],
+    effects: [] as Effect[],
+    index: 0,
+    effectIndex: 0,
+    pending: [] as Pending[],
+    render: () => {},
+    pushes: [] as string[],
+    router: { push: (href: string) => rt.pushes.push(href) },
+  };
+});
+
+const sameDeps = (a: unknown[], b: unknown[]) =>
+  a.length === b.length && a.every((dep, at) => Object.is(dep, b[at]));
+
+vi.mock("react", async (original) => ({
+  ...(await original<typeof import("react")>()),
+  useState: (initial: unknown) => {
+    const i = rt.index++;
+    if (!(i in rt.slots)) rt.slots[i] = initial;
+    return [
+      rt.slots[i],
+      (value: unknown) => {
+        rt.slots[i] = value;
+        rt.render();
+      },
+    ];
+  },
+  useRef: (initial: unknown) => {
+    const i = rt.index++;
+    if (!(i in rt.slots)) rt.slots[i] = { current: initial };
+    return rt.slots[i];
+  },
+  useCallback: (fn: unknown, deps: unknown[]) => {
+    const i = rt.index++;
+    const kept = rt.slots[i] as { fn: unknown; deps: unknown[] } | undefined;
+    if (!kept || !sameDeps(kept.deps, deps)) rt.slots[i] = { fn, deps };
+    return (rt.slots[i] as { fn: unknown }).fn;
+  },
+  useId: () => {
+    const i = rt.index++;
+    if (!(i in rt.slots)) rt.slots[i] = `crono-test-${i}`;
+    return rt.slots[i];
+  },
+  useEffect: (cb: () => unknown, deps?: unknown[]) => {
+    const i = rt.effectIndex++;
+    const previous = rt.effects[i];
+    const changed =
+      !previous ||
+      !deps ||
+      !previous.deps ||
+      deps.some((dep, at) => !Object.is(dep, previous.deps?.[at]));
+    if (!changed) return;
+    rt.effects[i] = { deps, cleanup: previous?.cleanup };
+    rt.pending.push({ index: i, cb });
+  },
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => rt.router,
+}));
+
+import { useUnsavedChanges } from "@/components/editor/use-unsaved-changes";
+
+const HERE = "https://crono.test/demo/editor";
+const OTHER = "https://crono.test/reuniones/1";
+
+type Listener = (event: unknown) => unknown;
+
+class FakeAnchor {
+  download = "";
+  target = "";
+  constructor(readonly href: string) {}
+  with(fields: { download?: string; target?: string }) {
+    const anchor = new FakeAnchor(this.href);
+    anchor.download = fields.download ?? "";
+    anchor.target = fields.target ?? "";
+    return anchor;
+  }
+}
+class FakeElement {
+  constructor(private readonly link: unknown) {}
+  closest() {
+    return this.link;
+  }
+}
+class FakeTarget {}
+
+let listeners: {
+  click: Listener[];
+  beforeunload: Listener[];
+  popstate: Listener[];
+};
+let historyState: unknown;
+let historyCalls: string[];
+let dialog: unknown;
+let unsaved = true;
+
+const registry = (type: string) => {
+  if (type === "click") return listeners.click;
+  if (type === "beforeunload") return listeners.beforeunload;
+  if (type === "popstate") return listeners.popstate;
+  return null;
+};
+
+function flushEffects() {
+  for (const { index, cb } of rt.pending.splice(0)) {
+    const previous = rt.effects[index]?.cleanup;
+    if (typeof previous === "function") previous();
+    const effect = rt.effects[index];
+    if (effect) effect.cleanup = cb();
+  }
+}
+
+function render() {
+  rt.index = 0;
+  rt.effectIndex = 0;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  dialog = useUnsavedChanges(unsaved);
+  flushEffects();
+}
+
+function start(withChanges: boolean) {
+  unsaved = withChanges;
+  rt.slots = [];
+  rt.effects = [];
+  rt.pending = [];
+  rt.pushes = [];
+  rt.render = render;
+  render();
+}
+
+type Props = Record<string, unknown>;
+
+function findProps(
+  node: unknown,
+  match: (props: Props) => boolean,
+): Props | null {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const hit = findProps(child, match);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (!node || typeof node !== "object") return null;
+  const props = (node as { props?: Props }).props;
+  if (!props) return null;
+  if (match(props)) return props;
+  return findProps(props.children, match);
+}
+
+function texts(node: unknown, found: string[] = []): string[] {
+  if (Array.isArray(node)) {
+    for (const child of node) texts(child, found);
+    return found;
+  }
+  if (typeof node === "string") {
+    found.push(node);
+    return found;
+  }
+  if (!node || typeof node !== "object") return found;
+  const props = (node as { props?: Props }).props;
+  if (props) texts(props.children, found);
+  return found;
+}
+
+const root = () => {
+  const props = findProps(
+    dialog,
+    (props) =>
+      typeof props.open === "boolean" &&
+      typeof props.onOpenChange === "function",
+  );
+  if (!props) throw new Error("el hook no devolvió el diálogo de confirmación");
+  return props;
+};
+const confirmButton = () => {
+  const props = findProps(
+    dialog,
+    (props) =>
+      props.children === "Salir" && typeof props.onClick === "function",
+  );
+  if (!props) throw new Error("el diálogo no tiene el botón «Salir»");
+  return props;
+};
+
+function clickOn(anchor: FakeAnchor | null, extra: Props = {}) {
+  const event = {
+    defaultPrevented: false,
+    button: 0,
+    metaKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: false,
+    preventDefault() {
+      event.defaultPrevented = true;
+    },
+    stopPropagation: vi.fn(),
+    target: anchor ? new FakeElement(anchor) : new FakeTarget(),
+    ...extra,
+  };
+  return event;
+}
+
+const pressClick = (event: ReturnType<typeof clickOn>) => {
+  expect(listeners.click).toHaveLength(1);
+  return listeners.click[0](event) as Promise<void>;
+};
+
+const settleMicrotasks = async () => {
+  for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+};
+
+beforeEach(() => {
+  listeners = { click: [], beforeunload: [], popstate: [] };
+  historyState = null;
+  historyCalls = [];
+  dialog = null;
+  vi.useFakeTimers();
+  vi.stubGlobal("Element", FakeElement);
+  vi.stubGlobal("HTMLElement", FakeTarget);
+  vi.stubGlobal("HTMLAnchorElement", FakeAnchor);
+  vi.stubGlobal("location", {
+    href: HERE,
+    origin: "https://crono.test",
+    pathname: "/demo/editor",
+    search: "",
+  });
+  vi.stubGlobal("document", {
+    activeElement: null,
+    addEventListener: (type: string, handler: Listener) => {
+      registry(type)?.push(handler);
+    },
+    removeEventListener: (type: string, handler: Listener) => {
+      const all = registry(type);
+      const at = all ? all.indexOf(handler) : -1;
+      if (at !== -1) all?.splice(at, 1);
+    },
+  });
+  vi.stubGlobal("window", {
+    addEventListener: (type: string, handler: Listener) => {
+      registry(type)?.push(handler);
+    },
+    removeEventListener: (type: string, handler: Listener) => {
+      const all = registry(type);
+      const at = all ? all.indexOf(handler) : -1;
+      if (at !== -1) all?.splice(at, 1);
+    },
+    setTimeout: (cb: () => void, ms: number) => globalThis.setTimeout(cb, ms),
+    clearTimeout: (id: number) => globalThis.clearTimeout(id),
+    history: {
+      get state() {
+        return historyState;
+      },
+      pushState: (state: unknown) => {
+        historyState = state;
+        historyCalls.push("push");
+      },
+      back: () => historyCalls.push("back"),
+    },
+    confirm: () => {
+      throw new Error("no debe abrirse el confirm nativo del navegador");
+    },
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("aviso al salir con cambios sin guardar", () => {
+  it("cancela el clic y muestra el diálogo propio al tocar un enlace interno", async () => {
+    start(true);
+    expect(root().open).toBe(false);
+    const event = clickOn(new FakeAnchor(`${OTHER}?d=2#paso`));
+    void pressClick(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(event.stopPropagation).toHaveBeenCalled();
+    expect(root().open).toBe(true);
+    const shown = texts(dialog);
+    expect(shown).toContain("¿Salir de la reunión?");
+    expect(shown).toContain("Hay cambios sin guardar o un guardado en curso.");
+    expect(shown).toContain("Salir");
+    expect(shown).toContain("Seguir editando");
+    expect(rt.pushes).toEqual([]);
+  });
+
+  it("«Salir» navega al enlace que se tocó", async () => {
+    start(true);
+    const event = clickOn(new FakeAnchor(`${OTHER}?d=2#paso`));
+    const pressed = pressClick(event);
+    expect(event.defaultPrevented).toBe(true);
+
+    const button = confirmButton();
+    const pressedAction = (button.onClick as (event: Props) => unknown)({
+      preventDefault: () => {},
+    });
+    // El retiro de la entrada del diálogo resuelve con el corte de 500 ms.
+    await vi.advanceTimersByTimeAsync(600);
+    await pressedAction;
+    await pressed;
+
+    expect(rt.pushes).toEqual(["/reuniones/1?d=2#paso"]);
+  });
+
+  it("«Salir» en un enlace de otro dominio navega a su URL completa, no a una ruta de este sitio", async () => {
+    const assigned: string[] = [];
+    vi.stubGlobal("location", {
+      href: HERE,
+      origin: "https://crono.test",
+      pathname: "/demo/editor",
+      search: "",
+      assign: (url: string) => assigned.push(url),
+    });
+    start(true);
+    const event = clickOn(new FakeAnchor("https://wa.me/549111?text=hola"));
+    const pressed = pressClick(event);
+    expect(event.defaultPrevented).toBe(true);
+
+    const button = confirmButton();
+    const pressedAction = (button.onClick as (event: Props) => unknown)({
+      preventDefault: () => {},
+    });
+    await vi.advanceTimersByTimeAsync(600);
+    await pressedAction;
+    await pressed;
+
+    expect(assigned).toEqual(["https://wa.me/549111?text=hola"]);
+    expect(rt.pushes).toEqual([]);
+  });
+
+  it("«Seguir editando» no navega", async () => {
+    start(true);
+    const pressed = pressClick(clickOn(new FakeAnchor(OTHER)));
+    expect(root().open).toBe(true);
+
+    (root().onOpenChange as (open: boolean) => void)(false);
+    await settleMicrotasks();
+    await pressed;
+
+    expect(rt.pushes).toEqual([]);
+    expect(root().open).toBe(false);
+  });
+
+  it("misma ruta, descarga o target nuevo no abren el diálogo", async () => {
+    start(true);
+    for (const anchor of [
+      new FakeAnchor(HERE),
+      new FakeAnchor(`${HERE}#notas`),
+      new FakeAnchor(OTHER).with({ download: "agenda.pdf" }),
+      new FakeAnchor(OTHER).with({ target: "_blank" }),
+    ]) {
+      const event = clickOn(anchor);
+      await pressClick(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(root().open).toBe(false);
+    }
+    const modified = clickOn(new FakeAnchor(OTHER), { metaKey: true });
+    await pressClick(modified);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(rt.pushes).toEqual([]);
+  });
+
+  it("sin cambios no interfiere con los clics", () => {
+    start(false);
+    expect(listeners.click).toEqual([]);
+    expect(root().open).toBe(false);
+    const event = clickOn(new FakeAnchor(OTHER));
+    expect(event.defaultPrevented).toBe(false);
+    expect(rt.pushes).toEqual([]);
+  });
+
+  it("mantiene el beforeunload nativo mientras hay cambios", () => {
+    start(true);
+    expect(listeners.beforeunload).toHaveLength(1);
+    const event = {
+      defaultPrevented: false,
+      returnValue: "",
+      preventDefault() {
+        event.defaultPrevented = true;
+      },
+    };
+    listeners.beforeunload[0](event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(event.returnValue).toBe("");
+  });
+});

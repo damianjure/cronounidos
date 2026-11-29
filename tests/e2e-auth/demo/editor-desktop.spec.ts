@@ -105,12 +105,21 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
     "Nota ficticia pendiente",
   );
-  const leaveDialogSeen = page.waitForEvent("dialog");
-  const leave = page.locator("a.logo:visible").first().click();
-  const leaveDialog = await leaveDialogSeen;
-  expect(leaveDialog.type()).toBe("confirm");
-  await leaveDialog.dismiss();
-  await leave;
+  // El aviso de salida por enlace es el diálogo propio (antes `window.confirm`):
+  // el clic se cancela y pregunta; «Seguir editando» deja todo como estaba.
+  const leaveDialog = page.getByRole("alertdialog", {
+    name: "¿Salir de la reunión?",
+  });
+  const logo = page.locator("a.logo:visible").first();
+  await logo.click();
+  await expect(leaveDialog).toBeVisible();
+  await expect(leaveDialog).toContainText(
+    "Hay cambios sin guardar o un guardado en curso.",
+  );
+  await leaveDialog
+    .getByRole("button", { name: "Seguir editando", exact: true })
+    .click();
+  await expect(leaveDialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/demo\/editor$/);
   await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
     "Nota ficticia pendiente",
@@ -134,6 +143,11 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
     "",
   );
+  // «Salir» sí navega fuera del editor cuando hay cambios sin guardar.
+  await page.getByLabel("Notas privadas", { exact: true }).fill("Otra nota");
+  await logo.click();
+  await leaveDialog.getByRole("button", { name: "Salir", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/demo\/editor$/);
 });
 
 test("desktop claro/oscuro: selector accesible y sin desbordes", async ({

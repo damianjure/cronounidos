@@ -421,3 +421,17 @@ it("the old filler lines are gone", async () => {
   ])
     expect(text).not.toContain(filler);
 });
+
+it("shows «Crear reunión» to whoever can edit meetings or administer, and only to them", async () => {
+  const link = 'href="/cronograma/nueva"';
+  extra.has_permission = false;
+  extra.can_edit_meetings = false;
+  expect(await render()).not.toContain(link);
+  extra.can_edit_meetings = true;
+  const editor = await render();
+  expect(editor).toContain(link);
+  expect(plain(editor)).toContain("Crear reunión");
+  extra.can_edit_meetings = false;
+  extra.has_permission = true;
+  expect(await render()).toContain(link);
+});

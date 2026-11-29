@@ -33,8 +33,8 @@ export type ConfirmOptions = {
   cancelLabel?: string;
 };
 // Promise-based replacement for window.confirm with action-named buttons.
-// Use it only where the caller can await: synchronous navigation guards
-// (back gesture, link interception) still need the native dialog.
+// Use it only where the caller can await: the synchronous back-gesture guards
+// still need the native dialog; link interception cancels the click and awaits.
 export function useConfirm() {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const resolver = useRef<((value: boolean) => void) | null>(null);
