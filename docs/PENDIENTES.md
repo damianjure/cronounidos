@@ -2,9 +2,9 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 304 abiertos; ya estaban hechos y se retiraron 23 en la revisión y 7 más el 29/11 (nivel 1 y descartados). Detalle por sección abajo.
+**Resumen:** 297 abiertos. Se retiraron 23 hechos en la revisión del 29/11 y 14 más después (nivel 1, descartados y migraciones ya aplicadas).
 
-**Primero:** correr `supabase migration list --linked` para saber qué migraciones `20261215`–`20261216` siguen sin aplicar a producción (varios ítems manuales dependen de eso).
+**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261217100000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
@@ -362,7 +362,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Todo Multimedia o solo sus Responsables** — hoy Responsables + Letras _(h:1009)_
 - [ ] **El líder marcado por Música** — meeting_worship_team _(h:1011)_
 
-## Falta comprobar a mano (celular, producción, cuenta real, migraciones) (104)
+## Falta comprobar a mano (celular, producción, cuenta real, migraciones) (97)
 
 
 ### 1. Próximo a terminar: dejar usable lo que ya está en producción
@@ -414,15 +414,10 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Probar en pantalla y con un teléfono real: abrir el QR, escanearlo, crear la cuenta, aceptar la oferta en Inic** — QR teléfono _(h:405)_
 - [ ] **Revisión con `rls-reviewer` de `20261216130000_responsable_edita_ensayo` (permiso nuevo: el Responsable edita/** — rls-reviewer responsable_edita_ensayo _(h:410)_
 - [ ] **Probar en pantalla: alta del ensayo desde Nueva reunión, modo simple, invitaciones en Personas e Inicio; falta** — Ensayo pantalla _(h:411)_
-- [ ] **Etapa 0.3 🔒: aplicar la limpieza de Producción al Supabase real** — Aplicar limpieza Producción _(h:416)_
 - [ ] **E2E de la etapa 0** — E2E etapa 0 _(h:418)_
 - [ ] **Etapa 1: revisión visual de la paleta «Tinta y celeste»** — Paleta Tinta y celeste visual _(h:423)_
 - [ ] **Etapa 2: E2E sin correr** — E2E sin correr _(h:429)_
 - [ ] **Etapa 5.2: E2E sin correr** — E2E sin correr _(h:431)_
-- [ ] **Etapa 3.5 🔒: aplicar `20261216090000_meeting_summary_team_scope` al Supabase real** — Aplicar 20261216090000 _(h:436)_
-- [ ] **Etapa 3.6 🔒: aplicar `20261216100000_participation_coordinator_scope` al Supabase real** — Aplicar 20261216100000 _(h:439)_
-- [ ] **Etapa 3.6 🔒 (sin equipo): aplicar `20261216110000_non_team_participation` al Supabase real** — Aplicar 20261216110000 _(h:441)_
-- [ ] **Etapa 4.1 🔒: aplicar `20261216120000_meeting_teams` al Supabase real** — Aplicar 20261216120000 _(h:445)_
 - [ ] **Relevamiento de UI** — Relevamiento UI capturas _(h:456)_
 - [ ] **Limpieza de la pasada** — Limpieza de la pasada _(h:460)_
 
@@ -535,7 +530,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
 
-- [ ] **Aplicar al Supabase real las tres migraciones nuevas** — depende de supabase migration list --linked _(h:908)_
 - [ ] **Revisión nativa de la migración y del cambio de permisos** — sin evidencia _(h:909)_
 - [ ] **Ver en pantalla real** — sin evidencia de navegador _(h:910)_
 - [ ] **E2E** — v2-axe.spec.ts:85 usa dirección vieja _(h:911)_
@@ -547,7 +541,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
 
 - [ ] **Ver en pantalla real** — sin evidencia _(h:1002)_
-- [ ] **Aplicar las 7 migraciones nuevas** — remoto solo con migration list _(h:1004)_
 - [ ] **Revisión nativa** — sin evidencia _(h:1005)_
 
 ## Probablemente pendiente, sin confirmar en código (35)
