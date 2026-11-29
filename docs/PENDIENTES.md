@@ -2,17 +2,30 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 291 abiertos.
+**Resumen:** 262 abiertos. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
-**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261217100000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
+**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261217110000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
-## Falta construir o corregir (67)
+## Falta construir o corregir (80)
 
 
+- [ ] **«Agregar a una reunión» en la ficha de la canción** — decidido el 25/11, falta construirlo. _(h:389)_
+- [ ] **Renombrar «Avisos y recordatorios» a «Notificaciones»** en la hoja de Mi cuenta (`src/app/cuenta/page.tsx`). Decisión 29/11. _(h:427)_
+- [ ] **Vocabulario aprobado:** «Coordinación/Coordinador de reunión» con plurales y femeninos, Pastor sin frase, y «Colabora» → «Integrante» (`src/lib/person-create-form.ts:43`). Decisión 29/11. _(h:428)_
+- [ ] **«Veces este año» cuenta participación real** (`private.participation_records`), no asignaciones confirmadas (`mi-servicio/page.tsx`). Decisión 29/11. _(h:430)_
+- [ ] **Recap de equipo del Coordinador:** se acepta lo construido (solo conteos); definir el texto cuando falla la lectura (`20261216090000_meeting_summary_team_scope.sql:142-145` puede rotular el recap completo como del equipo). Decisión 29/11. _(h:444)_
+- [ ] **Mostrar el nombre real de quien actuó en vez de «Administración»** en avisos e historial (migración nueva; ver `20261123110000_team_responsible_acceptance.sql`). Decisión 29/11. _(h:555)_
+- [ ] **Aviso de tarea que vence: solo fecha (día anterior)**; corregir el plan §2.3 que pedía aviso a 15 minutos. Decisión 29/11. _(h:602)_
+- [ ] **Reemplazar por el diálogo propio solo el `window.confirm` del enlace** (`use-unsaved-changes.ts:38`: cancelar el clic, diálogo, navegar si dice que sí) y anotar en `DESIGN.md:345` que los dos de Atrás en hojas (`meeting-editor.tsx:244`, `person-create-panel.tsx:58`) quedan con el confirm del navegador. Decisión 29/11. _(h:636)_
+- [ ] **Acceso directo «Crear reunión» en Inicio**, solo Coordinador y Admin, junto a «Hoy». Decisión 29/11. _(h:702)_
+- [ ] **Barra inferior con letra muy grande:** solo íconos con `aria-label` desde 150 %. Decisión 29/11. _(h:780)_
+- [ ] **Agenda pública: «Agendar» y «Cómo llegar»** (`src/app/page.tsx`). Cómo llegar necesita cargar la dirección y expone un dato nuevo: definir de dónde sale. Decisión 29/11. _(h:865)_
+- [ ] **Pestaña Material también con bloques que solo tienen enlaces** (Canva/Drive): suma una consulta por reunión (`src/lib/meeting-nav.ts:299-306`). Decisión 29/11. _(h:929)_
+- [ ] **Hora del borrador de Alabanza: 11:00** en vez de 10:00 (migración nueva sobre `create_worship_draft_program`, hoy `20261216230000:34-36,44`). Decisión 29/11. _(h:1007)_
 ### 3. Lo que el acta pide y hoy falta o está a medias
 
 - [ ] **E17, carreras reales** — tests/concurrency solo cubre vivo/tarea/canje/oferta _(h:122)_
@@ -252,115 +265,73 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
 
 
-## Esperan una decisión del propietario (43)
+## Esperan una decisión del propietario (0)
 
 
 ### 0. Decisiones del propietario que desbloquean trabajo
 
-- [ ] **Paleta y tarjeta oscura de énfasis** — tokens --emphasis-* existen; queda revisión visual del propietario _(h:23)_
 
 ### 2. Defectos y pulido ya identificados
 
-- [ ] **E15 T10, límite conocido** — Decidir si se ofrece ventana exclusiva _(h:85)_
 
 ### 3. Lo que el acta pide y hoy falta o está a medias
 
-- [ ] **Confirmar el corte de 24 h** — now()+24h; falta cotejar con acta _(h:133)_
-- [ ] **`open_meeting` impide eliminar o restaurar tareas** — Confirmar si es lo deseado _(h:136)_
 
 ### Pendientes nuevos de E20 (13/11/2026)
 
-- [ ] **E20-a** — E20-a repetir canción en mismo repertorio _(h:279)_
-- [ ] **E20-b** — E20-b Base del repertorio previo _(h:280)_
 
 ### Pendientes de la pasada en Android (14/11/2026)
 
-- [ ] **Etapa 4.1 pendiente de la pantalla** — Lista de pasos carrusel _(h:381)_
-- [ ] **Decidir si la ficha suma «Agregar a una reunión» (está en la decisión del 25/11/2026): hoy solo se agrega desd** — Agregar a una reunión _(h:389)_
-- [ ] **Confirmar con el propietario el formato de secciones del cifrado, hoy una línea que empieza con `#` («# Intro»** — Formato secciones cifrado _(h:390)_
-- [ ] **Tramo 3** — Tramo 3 pegar letra con acordes _(h:391)_
-- [ ] **Etapa 2: «Avisos y recordatorios»** — Avisos y recordatorios a Notificaciones _(h:427)_
-- [ ] **Etapa 2: confirmar las formas derivadas** — Formas derivadas de vocabulario _(h:428)_
-- [ ] **Etapa 5.2: «Veces este año» por participación efectiva** — Veces este año _(h:430)_
-- [ ] **Etapa 3.4: decisiones derivadas a confirmar** — Recap de equipo _(h:444)_
 
 ### Arreglos tras recorrer producción (18/11/2026)
 
-- [ ] **Quedan «Administración» como nombre de quien actúa** — Requiere migración nueva que redefina private.person_label _(h:555)_
 
 ### Auditoría de sensación nativa (18/11/2026)
 
-- [ ] **H8. Las hojas móviles no se cierran deslizando hacia abajo** — Gesto de cierre de hojas sin implementar _(h:579)_
-- [ ] **H10. Cada arranque en frío necesita red** — sw.js no cachea documentos a propósito _(h:581)_
 
 ### Preparación de la pasada sin celular (18/11/2026)
 
-- [ ] **Censo de modales, toasts y `?error=`** — Spec dedicado o celular _(h:601)_
-- [ ] **«Tarea que vence en <15 min» del plan no es posible** — due_date es fecha; decisión de alcance _(h:602)_
 
 ### Pasada F2 (18/11/2026)
 
-- [ ] **`/inicio` no lista avisos (info)** — Si Inicio muestra el último aviso _(h:625)_
 
 ### Arreglos antes de seguir con el teléfono (18/11/2026)
 
-- [ ] **H2 y H9, sin decidir ni hacer** — window.confirm sigue; opciones sin decidir _(h:636)_
 
 ### Pasada F5+F6 (19/11/2026)
 
-- [ ] **X1 (Spotify/YouTube nativos)** — X1 del propietario _(h:672)_
 
 ### Pasada F8 y F9 (19/11/2026)
 
-- [ ] **Decidir S23** — S23 Mi cuenta descartar _(h:695)_
 
 ### Para una próxima actualización (pedido del propietario, 19/11/2026)
 
-- [ ] **Acceso directo a «Crear programa» en el Inicio (mejora de flujo)** — Acceso directo Crear programa _(h:702)_
 
 ### Idea para una versión superadora (propietario, 19/11/2026)
 
-- [ ] **Cargar cronogramas y programas con lenguaje natural, quizá por Telegram (idea, sin decidir)** — Lenguaje natural idea _(h:710)_
 
 ### Correcciones de la revisión crítica de la ola 1 (rama `claude/fix-ola1-correcciones`, 19/11/2026)
 
-- [ ] **Bajo 12 (sin resolver)** — editor-content.tsx:51,74 _(h:750)_
 
 ### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
 
-- [ ] **Mover una actividad en el celular: solo arrastrando** — block-move-menu oculto en móvil _(h:775)_
-- [ ] **Barra inferior a letra muy grande** — decidir icono+aria-label o fuente menor _(h:780)_
 
 ### UI en el celular: lo elegido el 24/11/2026
 
-- [ ] **Arrastre de filas en el editor (parte 1, pantallas 4 y 5): en la Fase 2 **se mantuvo la agarradera ⠿** (la que** — decidir y probar en teléfono _(h:834)_
-- [ ] **Calendario: la leyenda del wireframe dice «Principal · Equipo · Otra»; se implementó con los **tipos reales**** — confirmar clasificación _(h:840)_
-- [ ] **Mi equipo, botón «Equipo»** — confirmar si se saca _(h:845)_
-- [ ] **Personas, mezcla** — exponer teléfono requiere decisión _(h:846)_
-- [ ] **Agenda pública** — requiere decisión _(h:865)_
-- [ ] **Disponibilidad, diferencia con la descripción del plan** — confirmar _(h:872)_
 
 ### Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
 
-- [ ] **Decisión del propietario, si corresponde** — hoy solo responsable _(h:912)_
-- [ ] **«Armando · n de m» cuenta solo los puestos requeridos** — ya cuenta solo requeridos _(h:913)_
 
 ### Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
 
-- [ ] **Decisión del propietario si corresponde** — meeting-nav.ts:293 exige songs>0 _(h:927)_
-- [ ] **Sin función principal única** — meeting-nav.ts:299-305 _(h:928)_
-- [ ] **Material en la reunión** — meeting-nav.ts:311-318 _(h:929)_
 
 ### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
 
-- [ ] **Título del borrador** — nombre del tipo _(h:1006)_
-- [ ] **Hora del borrador** — start_time 10:00 _(h:1007)_
-- [ ] **Todo Multimedia o solo sus Responsables** — hoy Responsables + Letras _(h:1009)_
-- [ ] **El líder marcado por Música** — meeting_worship_team _(h:1011)_
 
-## Falta comprobar a mano (celular, producción, cuenta real, migraciones) (97)
+## Falta comprobar a mano (celular, producción, cuenta real, migraciones) (98)
 
 
+- [ ] **Censo de modales, toasts y `?error=`:** se hace en el recorrido del celular, no como spec. Decisión 29/11. _(h:601)_
 ### 1. Próximo a terminar: dejar usable lo que ya está en producción
 
 - [ ] **Datos reales en el directorio** — Sin evidencia de carga; depende de quién carga _(h:40)_
