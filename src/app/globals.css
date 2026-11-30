@@ -184,10 +184,27 @@ p {
 .more-links a:active {
   scale: var(--scale-press);
 }
+/* The app answers a tap with its own «apretado»; no grey flash from the system. */
+:where(a, button, summary, [role="button"], label) {
+  -webkit-tap-highlight-color: transparent;
+}
+.admin-tabs a,
+.segmented label,
+.fold-form > summary {
+  transition: scale var(--duration-press) var(--ease-out);
+}
+.admin-tabs a:active,
+.segmented label:active,
+.fold-form > summary:active {
+  scale: var(--scale-press);
+}
 @media (prefers-reduced-motion: reduce) {
   .button:active:not(:disabled),
   .icon-button:active:not(:disabled),
-  .more-links a:active {
+  .more-links a:active,
+  .admin-tabs a:active,
+  .segmented label:active,
+  .fold-form > summary:active {
     scale: none;
   }
 }

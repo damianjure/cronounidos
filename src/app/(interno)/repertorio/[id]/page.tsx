@@ -529,6 +529,7 @@ async function MusicScreen({
                 <input
                   type="search"
                   name="q"
+                  enterKeyHint="search"
                   defaultValue={q}
                   maxLength={200}
                 />

@@ -43,6 +43,7 @@ export function ContactForm({
           id={`${id}-email`}
           type="email"
           autoComplete="off"
+          autoCapitalize="none"
           maxLength={254}
           value={values.email}
           disabled={pending}
@@ -60,6 +61,7 @@ export function ContactForm({
           id={`${id}-phone`}
           type="tel"
           autoComplete="off"
+          enterKeyHint="next"
           maxLength={30}
           value={values.phone}
           disabled={pending}

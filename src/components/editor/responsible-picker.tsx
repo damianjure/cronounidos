@@ -84,6 +84,7 @@ export function ResponsiblePicker({
           aria-activedescendant={shown ? `${listId}-${active}` : undefined}
           autoComplete="off"
           placeholder="Escribí un nombre"
+          autoCapitalize="words"
           value={query}
           disabled={disabled}
           onChange={(e) => {

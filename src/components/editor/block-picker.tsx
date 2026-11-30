@@ -80,6 +80,7 @@ export function BlockPicker({
             <input
               type="search"
               placeholder="Ej.: Mensaje, Alabanza…"
+              enterKeyHint="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />

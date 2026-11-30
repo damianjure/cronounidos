@@ -662,20 +662,17 @@ export default async function Dashboard({
                   name="invitation"
                   value={i.invitation_id}
                 />
-                <button
-                  className="button button-primary"
-                  name="accept"
-                  value="si"
-                >
+                <SubmitButton name="accept" value="si" pendingText="Aceptando…">
                   Aceptar
-                </button>
-                <button
-                  className="button button-outline"
+                </SubmitButton>
+                <SubmitButton
+                  variant="outline"
                   name="accept"
                   value="no"
+                  pendingText="Rechazando…"
                 >
                   Rechazar
-                </button>
+                </SubmitButton>
               </form>
             </li>
           ))}

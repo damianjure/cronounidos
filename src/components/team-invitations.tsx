@@ -332,6 +332,7 @@ function NewPerson({
             name="email"
             type="email"
             autoComplete="off"
+            enterKeyHint="send"
             spellCheck={false}
             maxLength={254}
             value={values.email}

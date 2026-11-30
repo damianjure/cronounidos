@@ -10,6 +10,21 @@ const routes = [
   "src/app/pendiente",
   "src/app/completar-perfil",
   "src/app/cuenta",
+  ...[
+    "mi-servicio",
+    "respuestas",
+    "avisos",
+    "personas",
+    "notas",
+    "pedidos",
+    "recursos",
+    "repertorio",
+    "mi-area",
+    "calendario",
+    "cobertura",
+    "confirmaciones",
+    "cronograma/[id]",
+  ].map((folder) => `src/app/(interno)/${folder}`),
 ];
 
 it.each(routes)("%s shows a skeleton while it loads", (route) => {

@@ -188,6 +188,7 @@ export function DirectoryView({
                 <input
                   type="search"
                   value={query}
+                  enterKeyHint="search"
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={
                     initialView === "equipos"
