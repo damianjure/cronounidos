@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import { requestTeamForPerson } from "@/app/(interno)/cross-team-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { NOTE_MAX } from "@/lib/team-request";
+import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 /** A Responsable asks for one of their people to join another team. */
 export function CrossTeamRequest({
@@ -22,6 +23,11 @@ export function CrossTeamRequest({
         persona tiene que aceptar.
       </p>
       <form action={action} className="auth-form">
+        <UnsavedFields
+          title="¿Salir sin enviar el pedido?"
+          description="Lo que escribiste se pierde si salís ahora."
+          confirmLabel="Salir sin enviar"
+        />
         <label className="field">
           Persona
           <select name="person" required defaultValue="">

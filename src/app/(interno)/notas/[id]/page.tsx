@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
 import { noteDetail, noteErrorText } from "@/lib/team-notes";
 import { changeNoteState, deleteNote, replyNote } from "../actions";
+import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 export const metadata = { title: "Nota entre equipos" };
 
@@ -68,6 +69,11 @@ export default async function NotePage({
         ))}
       </ul>
       <form action={replyNote} className="panel stack">
+        <UnsavedFields
+          title="¿Salir sin enviar la respuesta?"
+          description="Lo que escribiste se pierde si salís ahora."
+          confirmLabel="Salir sin enviar"
+        />
         <input type="hidden" name="noteId" value={n.id} />
         <label className="field">
           Respuesta (hasta 500 caracteres, no se edita)

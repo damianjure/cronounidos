@@ -1,4 +1,5 @@
-"use client";
+import { UnsavedFields } from "@/components/ui/unsaved-fields";
+("use client");
 import { useActionState, useEffect, useRef, useState } from "react";
 import { completeProfile } from "@/app/completar-perfil/actions";
 import { Avatar } from "@/components/avatar";
@@ -171,6 +172,11 @@ export function ProfileForm({
   );
   return (
     <form action={action} ref={ref}>
+      <UnsavedFields
+        title="¿Salir sin guardar tus datos?"
+        description="Lo que cargaste se pierde si salís ahora."
+        confirmLabel="Salir sin guardar"
+      />
       {!firstEntry && <RequiredLegend />}
       {returnTo && <input type="hidden" name="from" value={returnTo} />}
       {!firstEntry && account}

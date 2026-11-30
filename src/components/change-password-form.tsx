@@ -6,6 +6,7 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { Button } from "@/components/ui/button";
 import { useHandSubmit } from "@/components/action-form";
 import { useFormFeedback } from "@/components/form-feedback";
+import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 export function ChangePasswordForm({
   withPassword,
@@ -23,6 +24,11 @@ export function ChangePasswordForm({
   const type = show ? "text" : "password";
   return (
     <form method="post" onSubmit={onSubmit} ref={ref}>
+      <UnsavedFields
+        title="¿Salir sin cambiar la clave?"
+        description="La clave nueva no se guardó."
+        confirmLabel="Salir sin guardar"
+      />
       <RequiredLegend />
       {withPassword && (
         <label className="field">
