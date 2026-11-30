@@ -239,6 +239,19 @@ describe("action_history · filtros y paginado", () => {
     );
   });
 
+  it("filtra por una lista de fuentes y cuenta solo esas", async () => {
+    const live = await history(U.admin, "p_source => 'live'");
+    const tasks = await history(U.admin, "p_source => 'tasks'");
+    const both = await history(U.admin, "p_source => 'live,tasks'");
+    expect(both.total).toBe(live.total + tasks.total);
+    expect(both.rows.every((r) => ["live", "tasks"].includes(r.source))).toBe(
+      true,
+    );
+    // Un tipo desconocido en la lista no suma ni rompe.
+    const odd = await history(U.admin, "p_source => 'live,nope'");
+    expect(odd.total).toBe(live.total);
+  });
+
   it("limita el tamaño de página a 100 y no acepta valores negativos", async () => {
     const big = await history(U.admin, "p_limit => 100000");
     expect(big.rows.length).toBeLessThanOrEqual(100);
