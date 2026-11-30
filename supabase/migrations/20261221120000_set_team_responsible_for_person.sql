@@ -30,9 +30,13 @@ begin
   select pr.user_id into v_user
     from public.profiles pr
     join public.memberships m on m.org_id = pr.org_id and m.user_id = pr.user_id
+    join public.team_memberships tm on tm.team_id = p_team and tm.person_id = pr.person_id
    where pr.person_id = p_person and pr.org_id = t.org_id
      and m.status = 'approved' and pr.approved_at is not null
+   order by pr.user_id
    limit 1;
+  -- The person must belong to THIS team (the sheet only offers its own members) and
+  -- have an active account; both failures answer the same, so neither is probed.
   if v_user is null then raise exception 'Invalid account'; end if;
   perform public.set_team_responsible(p_team, v_user, p_enabled);
 end $$;
@@ -41,7 +45,7 @@ grant execute on function public.set_team_responsible_for_person(uuid, uuid, boo
 
 -- What the member sheet needs to decide whether to offer «Hacer responsable»:
 -- may THIS viewer name a Responsable for the team (Administración, or Programa on
--- a team it runs: the same rule as set_team_responsible), and which of the team's
+-- a team with no Responsable: private.can_name_from_sheet), and which of the team's
 -- own members have an active account to propose to. Both are answered only to
 -- someone who may name, and the list is limited to that team's members, so no
 -- account existence leaks outside the team.

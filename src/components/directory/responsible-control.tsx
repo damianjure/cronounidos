@@ -5,7 +5,8 @@ import { setTeamResponsibleForPerson } from "@/app/(interno)/personas/actions";
 /**
  * «Hacer responsable» in the member's sheet. Naming is a proposal the person
  * accepts (never a silent appointment); without an active account there is no one
- * to propose to, so the button is off and says why. Shown only to Administración.
+ * to propose to, so the button is off and says why. The page shows it only where the database says this viewer
+ * may name (Administración; Programa where the team has no Responsable).
  */
 export function ResponsibleControl({
   teamId,

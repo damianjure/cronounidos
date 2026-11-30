@@ -39,6 +39,7 @@ beforeAll(async () => {
   await w.db.exec(`
     insert into public.people(id,org_id,first_name,last_name) values
       ('${person}','${org}','Ana','Ficticia'),('${orphan}','${org}','Sin','Cuenta');
+    insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${person}'),('${org}','${team}','${orphan}') on conflict do nothing;
     update public.profiles set person_id='${person}', org_id='${org}' where user_id='${id(U.musicCollab)}';`);
 });
 afterAll(async () => await w.db.close());
@@ -129,7 +130,18 @@ describe("responsible_naming_info (qué ve la hoja del integrante)", () => {
 
   it("sin sesión no dice nada; y solo lista personas del propio equipo", async () => {
     await expect(info(null, free)).rejects.toThrow();
+    // Carla tiene cuenta activa pero NO es de este equipo: ni se lista ni se puede nombrar.
+    await w.db.exec(`
+      insert into public.people(id,org_id,first_name,last_name) values('${id(913)}','${org}','Carla','Ficticia');
+      update public.profiles set person_id='${id(913)}', org_id='${org}' where user_id='${id(U.soundCollab)}'`);
     const j = await info(U.admin, free);
-    expect(j.accounts).not.toContain(person); // «Ana» no es de este equipo
+    expect(j.accounts).toContain(id(912)); // control: la integrante sí está
+    expect(j.accounts).not.toContain(id(913));
+    await expect(
+      w.as(
+        U.admin,
+        `select public.set_team_responsible_for_person('${free}','${id(913)}',true)`,
+      ),
+    ).rejects.toThrow(/Invalid account/);
   });
 });
