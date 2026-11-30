@@ -5,6 +5,9 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { rpcErrorCode } from "@/lib/music/errors";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
+import { findNextMusicMeeting } from "@/lib/music/next-meeting";
+import { addItem, repertoireView, toSaveItems } from "@/lib/music/repertoire";
+import { argentinaDate } from "@/lib/schedule-list";
 
 const input = z.object({
   title: z.string().trim().min(1).max(200),
@@ -55,4 +58,42 @@ export async function saveSongLyrics(form: FormData) {
   if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
   revalidatePath("/canciones");
   return redirect("/canciones?ok=letra");
+}
+
+const nextInput = z.object({ songId: z.uuid() });
+// «Agregar a una reunión» (ficha de la canción): la suma al primer bloque de
+// música de la próxima reunión que la persona puede editar. La reunión se vuelve
+// a buscar acá; del formulario solo sale la canción.
+export async function addSongToNextMeeting(form: FormData) {
+  const p = nextInput.safeParse({ songId: form.get("songId") });
+  if (!p.success) return redirect("/canciones?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const next = await findNextMusicMeeting(access.client, argentinaDate());
+  if (!next) return redirect("/canciones?error=sin-reunion");
+  if (next.songIds.has(p.data.songId))
+    return redirect("/canciones?error=repetida");
+  const current = await access.client.rpc("get_repertoire", {
+    p_meeting: next.id,
+  });
+  const view = repertoireView.safeParse(current.data);
+  if (current.error || !view.success || view.data.scope !== "music")
+    return redirect("/canciones?error=permiso");
+  const items = addItem(
+    view.data.items.map((i) => ({
+      songId: i.songId,
+      blockKey: i.blockKey,
+      key: i.key ?? null,
+    })),
+    { songId: p.data.songId, blockKey: next.blockKey, key: null },
+  );
+  const { error } = await access.client.rpc("save_repertoire", {
+    p_meeting: next.id,
+    p_items: toSaveItems(items),
+    p_playlist: view.data.playlist ?? null,
+    p_expected_version: view.data.version,
+  });
+  if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
+  revalidatePath(`/repertorio/${next.id}`);
+  return redirect(`/canciones?ok=agregada-reunion&reunion=${next.id}`);
 }

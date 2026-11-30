@@ -9,8 +9,8 @@ Tres ítems de docs/PENDIENTES.md decididos por el propietario. Rama feat/pendie
 
 ## Tasks
 - [x] T1 S1 inline (parent)
-- [ ] T2 S2 worker A. Superficies: supabase/migrations/ (archivo nuevo), src/app/page.tsx, ajustes de la iglesia, tests
-- [ ] T3 S3 worker B. Superficies: src/app/(interno)/canciones/**, src/lib/music/**, tests de canciones
+- [x] T2 S2 (inline)
+- [x] T3 S3 (inline, ficha ya existía: solo botón B+)
 
 ## Log
 L1 (usuario): «Dale, actualizábalo ahora y sigamos con los ítem ocho catorce y treinta y tres.»
