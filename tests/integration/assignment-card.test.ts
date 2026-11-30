@@ -366,6 +366,63 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       ).toEqual([]);
     });
 
+    it("keeps who wrote it and when; a deleted account reads «Cuenta eliminada» and never its real name", async () => {
+      const s = await staffed(38, P.musicCollab, x.teams.music);
+      const read = async (user: number) =>
+        (
+          (await x.rows(
+            user,
+            `select public.get_meeting_confirmations('${s.m}') j`,
+          )) as {
+            j: {
+              assignments: {
+                id: string;
+                note?: string | null;
+                noteBy?: string | null;
+                noteAt?: string | null;
+              }[];
+            };
+          }[]
+        )[0].j.assignments.find((a) => a.id === s.asg);
+      // Before anyone writes: no author, nothing invented.
+      expect(await read(U.musicResp)).toMatchObject({ noteBy: null });
+      await x.outcome(
+        U.musicResp,
+        `select public.set_assignment_note('${s.asg}','Llegá temprano')`,
+      );
+      const written = await read(U.musicResp);
+      expect(written?.note).toBe("Llegá temprano");
+      expect(written?.noteBy).toBeTruthy();
+      expect(written?.noteBy).not.toBe("Cuenta eliminada");
+      expect(written?.noteAt).toBeTruthy();
+      // Positive control for the next check: another manager rewriting it takes over.
+      await x.outcome(
+        U.programResp,
+        `select public.set_assignment_note('${s.asg}','Llegá 9:30')`,
+      );
+      const taken = await read(U.musicResp);
+      expect(taken?.noteBy).toBeTruthy();
+      expect(taken?.noteBy).not.toBe(written?.noteBy);
+      // The author's account is deleted: the scrubbed profile still links to the
+      // person, but the screen must say «Cuenta eliminada».
+      await x.w.db.exec(
+        `update public.profiles set display_name='Cuenta eliminada' where user_id='${id(U.programResp)}'`,
+      );
+      expect((await read(U.musicResp))?.noteBy).toBe("Cuenta eliminada");
+      // Clearing the text keeps the row's author: the screen just has no text.
+      await x.outcome(
+        U.musicResp,
+        `select public.set_assignment_note('${s.asg}',null)`,
+      );
+      const cleared = await read(U.musicResp);
+      expect(cleared?.note ?? null).toBeNull();
+      expect(cleared?.noteAt).toBeTruthy();
+      // The fixture is shared: put the profile back.
+      await x.w.db.exec(
+        `update public.profiles set display_name='Programa Ficticio' where user_id='${id(U.programResp)}'`,
+      );
+    });
+
     it("no one writes it by hand: anonymous calls and direct updates are refused", async () => {
       const s = await staffed(38, P.musicCollab, x.teams.music);
       expect(

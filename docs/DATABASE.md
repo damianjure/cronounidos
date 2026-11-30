@@ -205,10 +205,20 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `request_account_review()` la llama una persona con membresía `suspended` (no es miembro: `private.is_member` exige `approved`, por eso la guarda es `auth.uid()` más «tiene una membresía suspendida»; cualquier otra persona recibe `Forbidden`). Deja un aviso `account_review_requested` a quienes tienen `administer` sobre toda la organización y devuelve `sent`, `already` si ya pidió en el último día, o `nobody` si no había a quién avisar (en ese caso no deja marca y la pantalla muestra error). Dos llamadas simultáneas de la misma persona se encolan con un candado, así que no avisan dos veces. No cambia la membresía: solo Admin reactiva una cuenta.
 
+### Autor de la nota del encargado
+
+`assignments.manager_note_by` / `manager_note_at` guardan quién escribió por última vez la nota y cuándo (`set_assignment_note` los escribe con `auth.uid()` y `now()`; vaciar el texto también deja autor y fecha de esa edición). `get_meeting_confirmations` devuelve `noteBy` (nombre resuelto por `private.note_author`, porque el cliente no lee perfiles ajenos; una cuenta eliminada figura como «Cuenta eliminada» y nunca con su nombre real) y `noteAt`. Cambiar el autor no genera fila en `assignment_events`. No cambia quién puede leer la nota.
+
+### Hacer responsable desde la hoja del integrante
+
+`set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y exige que la persona sea integrante de ESE equipo (si no, `Invalid account`, igual que sin cuenta) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, pero con una regla más estricta para esta entrada: Administración siempre; Programa solo en un equipo que no tiene Responsable (`private.can_name_from_sheet`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
+
+||||||| a57c23b
 ### Reemplazo en el historial de Puestos
 
 Cada fila de `history` de `get_meeting_staffing` suma `replacementPersonId` y `replacementName` (la persona de la asignación a la que apunta `replaced_by_id`). Audiencia igual que el resto de esa lectura: quien ya ve el puesto ve también quién lo ocupa ahora. Una lectura sin esos campos sigue siendo válida en el cliente.
 
+||||||| a57c23b
 ## Contrato SECURITY DEFINER — 17/10/2026
 
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:

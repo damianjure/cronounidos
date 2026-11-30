@@ -23,7 +23,9 @@ import { PersonasNotices } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
 import { Invitaciones } from "@/components/personas/invitaciones";
 import { DeleteForm } from "@/components/directory/delete-form";
+import { z } from "zod";
 import { TeamMemberRows } from "@/components/directory/team-member-rows";
+import { ResponsibleControl } from "@/components/directory/responsible-control";
 import { loadPorAprobar } from "@/lib/por-aprobar";
 import {
   fichaPath,
@@ -37,7 +39,11 @@ import {
 } from "@/lib/program-invites";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
-import { addTeamMember, removeTeamMember } from "./actions";
+import {
+  addTeamMember,
+  removeTeamMember,
+  setTeamResponsibleForPerson,
+} from "./actions";
 
 type Person = {
   id: string;
@@ -59,6 +65,11 @@ const REMOVE_FROM_TEAM_NOTE =
   "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 export const metadata = { title: "Personas y equipos" };
+
+const namingInfo = z.object({
+  canName: z.boolean(),
+  accounts: z.array(z.string()).optional(),
+});
 
 export default async function People({
   searchParams,
@@ -274,6 +285,27 @@ export default async function People({
         ...(accountsOfPerson.get(r.personId) ?? []),
         r,
       ]);
+  // «Hacer responsable» in the member sheet: the database says, per team, whether
+  // this viewer may name (Administración; Programa only where there is no
+  // Responsable) and which members have an account to propose to.
+  const namingByTeam = new Map<
+    string,
+    { canName: boolean; accounts: Set<string> }
+  >();
+  if (view === "equipos")
+    await Promise.all(
+      teams.map(async (t) => {
+        const { data } = await a.client.rpc("responsible_naming_info", {
+          p_team: t.id,
+        });
+        const parsed = namingInfo.safeParse(data);
+        if (parsed.success)
+          namingByTeam.set(t.id, {
+            canName: parsed.data.canName,
+            accounts: new Set(parsed.data.accounts ?? []),
+          });
+      }),
+    );
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
@@ -418,6 +450,21 @@ export default async function People({
                                 f.team_id === team.id &&
                                 f.person_id === person.id,
                             );
+                            const naming = namingByTeam.get(team.id);
+                            const responsibleControl = naming?.canName ? (
+                              <ResponsibleControl
+                                teamId={team.id}
+                                personId={person.id}
+                                teamName={team.name}
+                                isResponsible={(
+                                  referencesOfPerson.get(person.id) ?? []
+                                ).some(
+                                  (r) =>
+                                    r.label === `Responsable · ${team.name}`,
+                                )}
+                                hasAccount={naming.accounts.has(person.id)}
+                              />
+                            ) : null;
                             return [
                               {
                                 id: entry.id,
@@ -454,6 +501,7 @@ export default async function People({
                                       )}
                                       selected={mine.map((f) => f.role_id)}
                                     />
+                                    {responsibleControl}
                                     <ConfirmForm
                                       action={removeTeamMember}
                                       confirm={{
@@ -480,7 +528,9 @@ export default async function People({
                                       </p>
                                     </ConfirmForm>
                                   </>
-                                ) : null,
+                                ) : (
+                                  responsibleControl
+                                ),
                               },
                             ];
                           })}
