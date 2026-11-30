@@ -2,11 +2,11 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 252 abiertos. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
+**Resumen:** 251 abiertos (30/11/2026: «Puestos 3/5» construido, #287). Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
-**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261219090000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
+**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261220090000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
 
 **Hecho el 29/11/2026 (noche):** ítems 14, 33, 8 y 39 de la tanda de decisiones, y R3-002/R3-003 de «Mi servicio» (PR #278 y #279, fusionados). Recap de equipo: «No se pudo cargar el resumen del equipo» si falla la lectura. Agenda pública: «Agendar» siempre y «Cómo llegar» con la dirección que se carga en Administración → Iglesia (migración `20261219090000_church_address.sql`, aplicada a producción). Ficha de la canción: «Agregar a [próxima reunión]» y «Elegir otra reunión…». Pestaña Material cuenta los bloques que solo tienen enlaces. Corrido el e2e completo con sesión en local: 175 OK, 0 fallos. Falta verlos en pantalla real (celular) y la revisión nativa independiente de la migración de dirección.
 
@@ -110,7 +110,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### UI en el celular: lo elegido el 24/11/2026
 
 - [ ] **Personas de la reunión: la **foto** de cada persona (la lectura `get_meeting_staffing` no la trae; hoy inicial** — team-faces.tsx:25-26 _(h:839)_
-- [ ] **Mi equipo, «Puestos 3/5»** — **Construido el 30/11/2026, en el PR #287 (sin fusionar): tachar al fusionarlo.** _(h:844)_
 - [ ] **Equipo abierto, «Hacer responsable» en la hoja del integrante** — sin coincidencias _(h:847)_
 - [ ] **Mi cuenta** — sin coincidencias _(h:848)_
 - [ ] **Más** — more-counts.ts roleLine _(h:849)_
@@ -119,7 +118,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Pedidos, «De Multimedia»** — pedidos/page.tsx:119 _(h:856)_
 - [ ] **Notas, «De Música»** — sin equipo _(h:857)_
 - [ ] **Contenidos** — sin cálculo _(h:860)_
-- [ ] **Historial** — **En curso (30/11/2026):** frases con autor en el PR #288; 4 pastillas con migración `20261220090000` en el PR #289 (apilado sobre #288; la migración falta aplicar a producción, con OK explícito). Falta mover Reportes, Diagnóstico y Accesos a «Más». _(h:864)_
+- [ ] **Historial** — Hecho el 30/11/2026: frases con autor (#288) y 4 pastillas (#289, migración `20261220090000` aplicada a producción). Falta mover Reportes, Diagnóstico y Accesos a «Más». _(h:864)_
 - [ ] **Correo de aprobación de cuenta** — **Hacer al final (decisión del 30/11/2026).** Antes hay que elegir el servicio de correo: hoy solo existe Brevo, usado para el feedback. Nunca enviar el correo del propietario a ningún servicio sin pedirlo.
 - [ ] **No encontrado / sin acceso** — sin botón _(h:866)_
 - [ ] **Cerrar sesión** — src/app/salida existe _(h:867)_
