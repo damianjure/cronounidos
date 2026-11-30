@@ -245,3 +245,80 @@ describe("avisos de pérdida de control en vivo", () => {
     expect(closed.rows[0].d).not.toBeNull();
   });
 });
+
+// Tablas operativas sin test de otra iglesia. Se siembra una fila de la iglesia A
+// con claves foráneas apagadas (solo para la siembra); el control es que la fila
+// existe, y la otra iglesia no la ve ni puede borrarla.
+describe("tablas operativas: otra iglesia no ve ni borra", () => {
+  const tables = [
+    "area_task_handoffs",
+    "assignment_conflict_exceptions",
+    "block_announcements",
+    "directory_create_receipts",
+    "first_steps_dismissals",
+    "live_replacements",
+    "swap_requests",
+    "team_primary_functions",
+  ];
+  // Valores propios donde la siembra genérica no cumple una restricción.
+  const override: Record<string, Record<string, string>> = {
+    assignment_conflict_exceptions: {
+      justification: "'Justificación válida'",
+      assignment_2_id: `'${id(969)}'`,
+    },
+    live_replacements: { prior_status: "'pending'" },
+  };
+  const seed = async (t: string, n: number) => {
+    const cols = await db.query<{
+      column_name: string;
+      data_type: string;
+      is_nullable: string;
+      column_default: string | null;
+    }>(
+      `select column_name,data_type,is_nullable,column_default from information_schema.columns where table_schema='public' and table_name='${t}' order by ordinal_position`,
+    );
+    const names: string[] = [];
+    const vals: string[] = [];
+    for (const c of cols.rows) {
+      const needs = c.is_nullable === "NO" && c.column_default === null;
+      if (!needs && c.column_name !== "org_id") continue;
+      names.push(c.column_name);
+      vals.push(
+        override[t]?.[c.column_name] ??
+          (c.column_name === "org_id"
+            ? `'${org}'`
+            : c.data_type === "uuid"
+              ? `'${id(960 + n)}'`
+              : c.data_type === "boolean"
+                ? "false"
+                : /int|numeric/.test(c.data_type)
+                  ? "1"
+                  : c.data_type.startsWith("timestamp")
+                    ? "now()"
+                    : c.data_type === "date"
+                      ? "current_date"
+                      : /json/.test(c.data_type)
+                        ? "'{}'::jsonb"
+                        : "'x'"),
+      );
+    }
+    await db.exec(
+      `set session_replication_role = replica; insert into public.${t}(${names.join(",")}) values(${vals.join(",")}); set session_replication_role = origin`,
+    );
+  };
+  it.each(tables.map((t, n) => [t, n] as const))("%s", async (t, n) => {
+    await seed(t, n);
+    // Control: la fila existe.
+    expect(await count(`select count(*) n from public.${t}`)).toBeGreaterThan(
+      0,
+    );
+    const before = await count(`select count(*) n from public.${t}`);
+    const seen = await as(FOREIGN, `select 1 from public.${t}`).then(
+      (r) => r.rows.length,
+      () => 0, // sin permiso sobre la tabla también es un rechazo
+    );
+    expect(seen).toBe(0);
+    await as(FOREIGN, `delete from public.${t}`).catch(() => undefined);
+    expect(await count(`select count(*) n from public.${t}`)).toBe(before);
+  });
+});
