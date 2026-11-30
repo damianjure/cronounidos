@@ -64,7 +64,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pasada F1 (18/11/2026)
 
-- [ ] **Cuenta pendiente atrapada (media)** — Sin cambio en completar-perfil _(h:610)_
+- [ ] **Cuenta pendiente atrapada (media)** — Hecho: `/completar-perfil` ofrece «Cambiar la clave» a quien no está aprobado (misma acción que Mi cuenta). Falta verlo en el celular _(h:610)_
 - [ ] **Detalles de formularios de clave (baja)** — Sin evidencia de cambio _(h:612)_
 
 ### Arreglos antes de seguir con el teléfono (18/11/2026)
