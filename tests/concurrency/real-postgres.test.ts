@@ -504,4 +504,93 @@ run("concurrencia sobre Postgres real", () => {
     );
     expect(["0", "1"]).toContain(published);
   });
+  // Canjes y respuestas a una asignación: sembrados con SQL directo (sin pasar
+  // por los permisos) sobre una reunión publicada de verdad.
+  const sid = (k: number) =>
+    `9c400000-0000-4000-8000-${tag}${String(k).padStart(6, "0")}`;
+  async function publishedAssignment(n: number) {
+    const { meta, snapshot } = await draftMeeting(`Canje ${n}`);
+    await rpc(
+      admin,
+      `public.publish_editor_snapshot('${snapshot.meetingId}',${snapshot.version},'${JSON.stringify(meta)}'::jsonb,'${block("Bienvenida")}'::jsonb)`,
+    );
+    const [role, pos, asg, swap] = [1, 2, 3, 4].map((i) => sid(n * 10 + i));
+    await ok(`
+      insert into public.people(id,org_id,first_name,last_name) values('${person(4)}','${org}','Ana','Canje'),('${person(5)}','${org}','Beto','Canje') on conflict (id) do nothing;
+      insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${mediaTeam}','${person(4)}'),('${org}','${mediaTeam}','${person(5)}') on conflict do nothing;
+      update public.profiles set person_id='${person(4)}', org_id='${org}' where user_id='${uid(4)}';
+      insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${mediaTeam}','Cámara ${n}');
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${pos}','${org}','${snapshot.meetingId}','${mediaTeam}','${role}','required',1);
+      insert into public.assignments(id,org_id,meeting_id,position_id,person_id,team_id,role_id) values('${asg}','${org}','${snapshot.meetingId}','${pos}','${person(4)}','${mediaTeam}','${role}');
+      insert into public.swap_requests(id,org_id,meeting_id,team_id,assignment_id,proposed_person_id,requested_by) values('${swap}','${org}','${snapshot.meetingId}','${mediaTeam}','${asg}','${person(5)}','${lead[0]}')`);
+    return { meeting: snapshot.meetingId, pos, asg, swap };
+  }
+  const swapStatus = (swap: string) =>
+    ok(`select status from public.swap_requests where id='${swap}'`);
+  const replaced = (asg: string) =>
+    ok(
+      `select replaced_by_id is not null from public.assignments where id='${asg}'`,
+    );
+
+  it("aprobar un canje mientras quien lo pidió lo cancela: gana exactamente uno y el estado es coherente", async () => {
+    const x = await publishedAssignment(1);
+    // Control: el canje existe y está pendiente antes de competir.
+    expect(await swapStatus(x.swap)).toBe("pending");
+    const results = await race([
+      { user: admin, call: `public.decide_swap('${x.swap}', true)::text` },
+      { user: lead[0], call: `public.cancel_swap('${x.swap}')::text` },
+    ]);
+    expect(
+      results.filter((r) => r.ok),
+      JSON.stringify(results),
+    ).toHaveLength(1);
+    const status = await swapStatus(x.swap);
+    expect(["approved", "cancelled"]).toContain(status);
+    // Aprobado ⇔ la asignación fue reemplazada; cancelado ⇔ sigue igual.
+    expect(await replaced(x.asg)).toBe(status === "approved" ? "t" : "f");
+  });
+
+  it("dos aprobaciones del mismo canje a la vez: queda un solo reemplazo", async () => {
+    const x = await publishedAssignment(2);
+    expect(await swapStatus(x.swap)).toBe("pending");
+    const results = await race([
+      { user: admin, call: `public.decide_swap('${x.swap}', true)::text` },
+      { user: admin, call: `public.decide_swap('${x.swap}', true)::text` },
+    ]);
+    expect(
+      results.filter((r) => r.ok),
+      JSON.stringify(results),
+    ).toHaveLength(1);
+    const loser = results.find((r) => !r.ok) as { error: string };
+    expect(loser.error).toMatch(/Swap not pending/i);
+    expect(await swapStatus(x.swap)).toBe("approved");
+    // Un único sucesor vigente en ese puesto.
+    expect(
+      await ok(
+        `select count(*) from public.assignments where position_id='${x.pos}' and replaced_by_id is null`,
+      ),
+    ).toBe("1");
+  });
+
+  it("dos respuestas de la misma persona a la misma asignación: gana exactamente una", async () => {
+    const x = await publishedAssignment(3);
+    const expected = `'[{"id":"${x.asg}","status":"pending","respondedAt":null}]'::jsonb`;
+    const answer = (status: string, reason: string) =>
+      `public.respond_assignments('${x.meeting}','${person(4)}','${status}',${expected},${reason})::text`;
+    // Control: la persona (Ana, cuenta uid(4)) tiene permiso para responder; se
+    // comprueba en la carrera misma, donde uno de los dos debe salir bien.
+    const results = await race([
+      { user: uid(4), call: answer("confirmed", "null") },
+      { user: uid(4), call: answer("unavailable", "'No puedo ese día'") },
+    ]);
+    expect(
+      results.filter((r) => r.ok),
+      JSON.stringify(results),
+    ).toHaveLength(1);
+    const loser = results.find((r) => !r.ok) as { error: string };
+    expect(loser.error).toMatch(/Confirmation conflict/i);
+    expect(
+      await ok(`select status from public.assignments where id='${x.asg}'`),
+    ).toMatch(/^(confirmed|unavailable)$/);
+  });
 });
