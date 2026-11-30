@@ -297,12 +297,14 @@ it("keeps a failed history read distinct from zero assignments", async () => {
   expect(html).not.toContain("<dt>Veces este año</dt><dd>0</dd>");
 });
 
-it("does not show a failed participation count as zero", async () => {
+it("fails only the count cell when the participation read fails, never as zero", async () => {
   setup({ participationFailed: true });
   const html = await render();
-  expect(html).toContain("No se pudo cargar");
-  expect(html).toContain("Reintentar");
+  expect(html).toContain("<dt>Veces este año</dt><dd>No se pudo cargar</dd>");
+  expect(html).toContain("Próxima fecha");
+  expect(html).toContain("Última fecha");
   expect(html).not.toContain("<dt>Veces este año</dt><dd>0</dd>");
+  expect(html).not.toContain("Reintentar");
 });
 
 it("never gets personal data with an unapproved account", async () => {
