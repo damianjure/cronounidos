@@ -28,6 +28,7 @@ import {
   restoreAreaTask,
   respondTaskResponsible,
   taskCantDo,
+  resolveTaskReview,
   proposeAreaTask,
   saveAreaIndication,
   setAreaState,
@@ -45,6 +46,8 @@ const messages: Record<string, string> = {
   "ok=cancelada": "Tarea cancelada. Se avisó a quienes la tenían.",
   "ok=reactivada": "Tarea reactivada. Se avisó a quienes la tenían.",
   "ok=cierre": "Cierre actualizado.",
+  "ok=revision-quitada": "Quitamos a la persona de la tarea.",
+  "ok=revision-cambio": "Cambiamos a la persona y le avisamos.",
   "ok=no-puedo":
     "Avisamos que no podés hacerla: la tarea necesita responsable.",
   "ok=propuesta-responsable": "Propuesta enviada a la persona.",
@@ -205,7 +208,9 @@ export default async function MyArea({
         <p role="alert" className="notice error">
           {params.error === "motivo"
             ? "Escribí el motivo (hasta 300 letras)."
-            : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
+            : params.error === "revision"
+              ? "Elegí a quién reasignar la tarea, o usá «Quitar de la tarea»."
+              : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
         </p>
       )}
       {inboxFailed && (
@@ -464,6 +469,64 @@ async function Preparation({
                       .join(" · ")
                   : "Sin personas asignadas"}
               </p>
+              {canManage &&
+                task.assignees
+                  .filter((p) => p.reviewPending)
+                  .map((p) => (
+                    <form
+                      key={p.personId}
+                      action={resolveTaskReview}
+                      className="notice"
+                      aria-label={`Revisar a ${p.name}`}
+                    >
+                      <input type="hidden" name="meeting" value={meeting} />
+                      <input type="hidden" name="team" value={team} />
+                      <input type="hidden" name="task" value={task.id} />
+                      <input type="hidden" name="person" value={p.personId} />
+                      <p>
+                        <strong>{p.name}</strong> salió del equipo y sigue en
+                        esta tarea.
+                        {task.needsResponsible &&
+                          " La tarea necesita responsable."}
+                      </p>
+                      <label className="field">
+                        <span>Reasignar a</span>
+                        <select name="replacement" defaultValue="">
+                          <option value="">Elegí una persona</option>
+                          {candidates
+                            .filter(
+                              (c) =>
+                                !task.assignees.some(
+                                  (a) => a.personId === c.personId,
+                                ),
+                            )
+                            .map((c) => (
+                              <option key={c.personId} value={c.personId}>
+                                {c.name}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      <SubmitButton
+                        variant="ghost"
+                        className="mi-area-ghost"
+                        name="intent"
+                        value="reassign"
+                        pendingText="Guardando…"
+                      >
+                        Reasignar
+                      </SubmitButton>{" "}
+                      <SubmitButton
+                        variant="ghost"
+                        className="mi-area-ghost"
+                        name="intent"
+                        value="remove"
+                        pendingText="Guardando…"
+                      >
+                        Quitar de la tarea
+                      </SubmitButton>
+                    </form>
+                  ))}
               {task.needsResponsible && (
                 <div className="notice" role="status">
                   <strong>Necesita responsable.</strong>

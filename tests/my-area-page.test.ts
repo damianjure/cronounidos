@@ -342,3 +342,44 @@ it("shows the team's posts card from the meeting's staffing read", async () => {
   expect(html).toContain("0/1");
   expect(html).toContain(`/cronograma/${uid(1)}/puestos#puesto-${uid(50)}`);
 });
+
+// E18 T13: a person who left the team waits «en revisión» on a restored task.
+const waitingTask = (manage: boolean) => {
+  const person = (n: number, over: Record<string, unknown>) => ({
+    personId: uid(n),
+    name: `Persona ${n}`,
+    responsible: false,
+    hasAccount: true,
+    reviewPending: false,
+    ...over,
+  });
+  withPrep(() => ({
+    data: {
+      ...prep([]).data,
+      canManage: manage,
+      tasks: [
+        {
+          ...task(21, {}),
+          assignees: [person(60, { reviewPending: true }), person(61, {})],
+        },
+      ],
+    },
+    error: null,
+  }));
+};
+it("the Responsable sees «Reasignar» and «Quitar de la tarea» for who left", async () => {
+  waitingTask(true);
+  const html = await render();
+  expect(html).toContain("Persona 60</strong> salió del equipo");
+  expect(html).toContain("Reasignar");
+  expect(html).toContain("Quitar de la tarea");
+  expect(html).toContain(`name="person" value="${uid(60)}"`);
+  // Persona 61 is already on the task: not offered again.
+  expect(html).not.toMatch(/<form[^>]*aria-label="Revisar a Persona 61"/);
+});
+it("who cannot manage the team's tasks sees the notice but no buttons", async () => {
+  waitingTask(false);
+  const html = await render();
+  expect(html).toContain("salió del equipo: revisar");
+  expect(html).not.toContain("Quitar de la tarea");
+});
