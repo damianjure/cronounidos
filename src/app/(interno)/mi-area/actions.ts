@@ -176,6 +176,40 @@ export async function reactivateAreaTask(form: FormData) {
   redirect(back(where.data.meeting, where.data.team, "ok=reactivada"));
 }
 
+// «En revisión» (E18 T13): a restored task keeps a person who left the team. The
+// Responsable drops them or swaps them for someone on the team; the database
+// decides who may (same permission as editing the task).
+export async function resolveTaskReview(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  const task = z.uuid().safeParse(form.get("task"));
+  const person = z.uuid().safeParse(form.get("person"));
+  const replacement = z.uuid().safeParse(form.get("replacement"));
+  if (!where.success || !task.success || !person.success)
+    redirect("/mi-area?error=datos");
+  // «Reasignar» without choosing someone is a mistake, not a removal.
+  if (form.get("intent") === "reassign" && !replacement.success)
+    redirect(back(where.data.meeting, where.data.team, "error=revision"));
+  const client = await context();
+  const swap = form.get("intent") === "reassign" && replacement.success;
+  const { error } = await client.rpc("resolve_task_review", {
+    p_task: task.data,
+    p_person: person.data,
+    p_replacement: swap ? replacement.data : null,
+  });
+  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  revalidatePath("/mi-area");
+  redirect(
+    back(
+      where.data.meeting,
+      where.data.team,
+      swap ? "ok=revision-cambio" : "ok=revision-quitada",
+    ),
+  );
+}
+
 // «No puedo hacerla» and the one-at-a-time responsible proposal (E18 T2).
 async function handoffAction(
   form: FormData,

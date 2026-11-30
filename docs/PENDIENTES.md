@@ -18,7 +18,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### 3. Lo que el acta pide y hoy falta o está a medias
 
 - [ ] **E17, carreras reales** — tests/concurrency solo cubre vivo/tarea/canje/oferta _(h:122)_
-- [ ] **Pantalla para resolver una asignación «en revisión»** — Solo texto de aviso; no hay UI _(h:134)_
+- [ ] **Tarea «en revisión» (persona que salió del equipo)** — **Construido el 30/11/2026 en el PR de `resolve_task_review` (migración `20261220100000`, sin aplicar a producción): «Reasignar» y «Quitar de la tarea» en Mi equipo.** Tachar al fusionar y aplicar. Aparte: el directorio del Integrante (`20261123130000`) todavía cuenta esas tareas como activas _(h:136)_
 - [ ] **Advertir al publicar** — **Hacer después (29/11/2026).** describepublish sin campo; solo Reintentar carga _(h:139)_
 
 ### 4. Verificación que falta
