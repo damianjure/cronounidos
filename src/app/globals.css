@@ -56,13 +56,19 @@ textarea {
   opacity: 1;
   cursor: not-allowed;
 }
+/* Disabled: muted text (6:1+ on panel, bg and wash), never opacity: halving
+   the text dropped outline buttons to 3.1:1 (axe color-contrast). */
 button:disabled {
-  opacity: 0.5;
+  color: var(--muted);
   cursor: wait;
 }
-/* A busy button shows that it is working: spinner plus the pending text. */
+.button-danger:disabled {
+  background: var(--wash);
+  border-color: var(--control);
+}
+/* A busy button shows that it is working: spinner plus the pending text, at
+   full contrast (opacity .7 left the primary at 3.6:1). */
 .button[aria-busy="true"] {
-  opacity: 0.7;
   cursor: progress;
 }
 .button[aria-busy="true"]::before {

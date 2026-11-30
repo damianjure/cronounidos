@@ -49,7 +49,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [x] ~~**H4. Sin estado «apretado» y destello gris por defecto**~~ — Hecho el 30/11/2026 (#297). _(h:575)_
 - [x] ~~**H5. `ConfirmForm` sale deshabilitado desde el servidor hasta hidratar, sin explicar**~~ — Hecho el 30/11/2026 (#297). _(h:576)_
 - [ ] **H6. Objetivos táctiles: quedan separaciones de 4 px y enlaces de texto chicos** — Separaciones y enlaces chicos sin cambios verificados _(h:577)_
-- [ ] **Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`** — Toaster global; sin aviso dentro de diálogos _(h:583)_
+- [ ] **Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`** — Hecho para los 2 avisos del panel de detalle (salen dentro del panel si hay un diálogo abierto); sin verlo en navegador. Los demás avisos ya escriben dentro del diálogo _(h:583)_
 - [ ] **Formularios sin aviso de cambios sin guardar** — Solo meeting-editor y person-create-panel avisan _(h:584)_
 - [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_ **Avance 30/11/2026:** 12 pantallas con esqueleto propio (#297); `cronograma/[id]` queda sin él a propósito (lo prohíbe `editor-skeleton.test.ts`).
 - [x] ~~**Teclado: `enterKeyHint` y `autoCapitalize`**~~ — Hecho el 30/11/2026 (#297). _(h:588)_
@@ -59,7 +59,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Preparación de la pasada sin celular (18/11/2026)
 
 - [ ] **Revertir `supabase/config.toml` al terminar la pasada** — config.toml:158,196,205,208 con comentarios PASADA **Nota 29/11:** la suite E2E local depende de esos límites altos; decidir si quedan fijos para tests antes de revertir. _(h:597)_
-- [ ] **Contraste (axe, grave): 20 hallazgos `color-contrast` en `/inicio`, `/mi-area`, `/pendiente` (termina en `/inicio`) y `/en-vivo/[i** — Sin corrección de color-contrast en tokens.css _(h:599)_
+- [ ] **Contraste (axe, grave): 20 hallazgos `color-contrast`** — Hecho: botones deshabilitados y ocupados sin `opacity` (eran 3,1:1 y 3,6:1); todos los pares de tokens miden 4,5:1 o más. Falta repetir axe en el celular para ver si queda algo _(h:599)_
 - [ ] **Dos pasos del fixture siguen «omitidos»** — Sin revisión del fixture _(h:600)_
 
 ### Pasada F1 (18/11/2026)
@@ -88,7 +88,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pasada F8 y F9 (19/11/2026)
 
-- [ ] **Objetivos táctiles chicos (media; F9-11, S29/S32)** — Tamaños táctiles no corregidos _(h:692)_
+- [ ] **Objetivos táctiles chicos (media; F9-11, S29/S32)** — En el código los 4 casos ya miden 44 px (el 21–25 px era el dibujo); medir con el inspector en el celular. `--touch-min` descartado: 178 repeticiones sin cambio visible _(h:692)_
 
 ### Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
 

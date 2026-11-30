@@ -123,9 +123,17 @@ export function DetailPanel({
   });
   // The notice belongs to the block it was saved from: reset when it changes.
   const [noticeKey, setNoticeKey] = useState(active?.clientKey);
+  // A toast lives under any modal <dialog> (top layer), so inside the mobile
+  // sheet the message is written in the panel instead.
+  const [flash, setFlash] = useState<string | null>(null);
+  const announce = (message: string) => {
+    if (document.querySelector("dialog[open]")) setFlash(message);
+    else toast(message);
+  };
   if (noticeKey !== active?.clientKey) {
     setNoticeKey(active?.clientKey);
     setTemplateState({ status: "idle" });
+    setFlash(null);
   }
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
@@ -214,6 +222,11 @@ export function DetailPanel({
               role="status"
             >
               {templateState.message}
+            </p>
+          )}
+          {flash && (
+            <p className="notice" role="status">
+              {flash}
             </p>
           )}
           <p className="muted detail-context">
@@ -406,7 +419,7 @@ export function DetailPanel({
                             ],
                           });
                           setConverting(null);
-                          toast(
+                          announce(
                             `${created.name} pasó al directorio y quedó como responsable.`,
                           );
                         }}
@@ -566,7 +579,7 @@ export function DetailPanel({
                       const created = await createPerson(firstName, lastName);
                       if (!created) return false;
                       setPerson(created.personId);
-                      toast(
+                      announce(
                         `${created.name} quedó en el directorio. Tocá «Agregar responsable» para sumarla.`,
                       );
                       return true;
