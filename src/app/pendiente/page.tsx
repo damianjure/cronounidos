@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accessContext } from "@/lib/auth";
-import { requestAccess } from "@/app/auth/actions";
+import { requestAccess, requestAccountReview } from "@/app/auth/actions";
 import { accessRequestOrgSlug } from "@/lib/access-request";
 import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -22,6 +22,9 @@ export default async function Pending({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const a = await accessContext();
+  const query = await searchParams;
+  const review = query.revision;
+  const reviewError = query.error === "revision";
   if (a.state === "approved") redirect("/inicio");
   if (a.state === "anonymous") redirect("/ingresar");
   // A suspended account is not «waiting for approval»: it gets its own screen
@@ -36,6 +39,27 @@ export default async function Pending({
           No podés entrar por ahora. Admin suspendió el acceso. Hablá con tu
           responsable de equipo o con Admin.
         </p>
+        {review === "enviada" && (
+          <p className="notice" role="status">
+            Listo: Admin va a ver tu pedido. Cuando lo revise, si corresponde,
+            vas a poder entrar de nuevo.
+          </p>
+        )}
+        {review === "ya" && (
+          <p className="notice" role="status">
+            Ya avisamos a Admin hoy. Probá de nuevo mañana si no hay novedades.
+          </p>
+        )}
+        {reviewError && (
+          <p role="alert" className="form-message error">
+            No se pudo enviar el pedido. Intentá nuevamente.
+          </p>
+        )}
+        <form action={requestAccountReview}>
+          <SubmitButton pendingText="Enviando…">
+            Pedir que revisen mi caso
+          </SubmitButton>
+        </form>
         <Link href="/" className="button button-outline">
           Ver agenda pública
         </Link>
@@ -80,7 +104,7 @@ export default async function Pending({
       own?.avatar_path ?? "",
     );
   }
-  const params = await searchParams;
+  const params = query;
   const configured = accessRequestOrgSlug() !== null;
   // Asked just now, or on an earlier visit (the membership is already pending).
   const requested =

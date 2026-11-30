@@ -23,7 +23,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### 4. Verificación que falta
 
-- [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER _(h:168)_
+- [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace **antes de sumar una segunda iglesia**; con una sola no protege a nadie _(h:168)_
 
 ### 5. Documentos que hay que poner al día
 
@@ -126,7 +126,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Invitaciones** — sin Hola _(h:874)_
 - [ ] **Plantillas** — sin acciones _(h:875)_
 - [ ] **Cierre (recap)** — sin botones _(h:876)_
-- [ ] **Cuenta suspendida: falta «Pedir que revisen mi caso»** — sin RPC _(h:886)_
+- [ ] **Cuenta suspendida: «Pedir que revisen mi caso»** — Hecho en código (rama `feat/pedir-revision-cuenta`): `request_account_review()` avisa a Administración una vez por día y no cambia la membresía; falta revisión nativa, ensayo y OK para aplicar la migración _(h:886)_
 - [ ] **Confirmar correo no muestra el correo** — /auth/confirm _(h:887)_
 - [ ] **Aprobar una cuenta no envía correo** — sin proveedor _(h:888)_
 - [ ] **No se hicieron las Mezclas no elegidas** — no construidas _(h:890)_

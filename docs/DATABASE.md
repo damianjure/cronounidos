@@ -201,6 +201,10 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `private.feedback_email_outbox` mantiene una fila por solicitud, payload mínimo congelado, estado/lease/ventana de reintentos y resultado de proveedor. `private.feedback_email_attempts` audita cada intento y ack por lease. `private.feedback_email_dispatches` conserva IDs/fechas de llamadas HTTP del scheduler, no headers ni comentarios. RLS activo y sin grants de tabla para clientes. Los RPCs `claim_feedback_emails` / `finish_feedback_email` son exclusivamente de máquina `service_role`, no de administradores con sesión de usuario. La identidad de email viene de Auth confirmado y aprobación vigente; no de metadata editable. Ver `EMAIL.md` antes de activar el canal.
 
+### Pedir que revisen mi caso (cuenta suspendida)
+
+`request_account_review()` la llama una persona con membresía `suspended` (no es miembro: `private.is_member` exige `approved`, por eso la guarda es `auth.uid()` más «tiene una membresía suspendida»; cualquier otra persona recibe `Forbidden`). Deja un aviso `account_review_requested` a quienes tienen `administer` sobre toda la organización y devuelve `sent`, o `already` si ya pidió en el último día. No cambia la membresía: solo Admin reactiva una cuenta.
+
 ## Contrato SECURITY DEFINER — 17/10/2026
 
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:
