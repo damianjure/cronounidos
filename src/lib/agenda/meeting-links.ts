@@ -1,5 +1,8 @@
 const stamp = (ms: number) =>
-  new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  new Date(ms)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
 
 /** «Cómo llegar»: the map search for the church address; none without one. */
 export function directionsLink(address: string | null | undefined) {

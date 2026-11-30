@@ -15,7 +15,10 @@ const published = id(7001),
   rev = id(7003);
 
 const setAddress = async (user: number | null, address: string | null) =>
-  as(user, `select public.set_church_address('${ids.org}', ${address === null ? "null" : `'${address}'`})`);
+  as(
+    user,
+    `select public.set_church_address('${ids.org}', ${address === null ? "null" : `'${address}'`})`,
+  );
 const place = async (meeting: string) =>
   (await as(null, `select public.public_meeting_place('${meeting}') p`)).rows[0]
     .p as string | null;

@@ -57,8 +57,8 @@ export default async function Iglesia({
             />
           </label>
           <p className="muted">
-            La ve cualquiera en la agenda pública, en «Cómo llegar». Si la
-            dejás vacía, el botón no aparece.
+            La ve cualquiera en la agenda pública, en «Cómo llegar». Si la dejás
+            vacía, el botón no aparece.
           </p>
           <button className="button button-primary" type="submit">
             Guardar

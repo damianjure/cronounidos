@@ -23,7 +23,9 @@ it("«Agendar» arma el evento con inicio y fin en UTC, título y lugar", () => 
   );
   expect(url.searchParams.get("action")).toBe("TEMPLATE");
   expect(url.searchParams.get("text")).toBe("Unidos para Servir");
-  expect(url.searchParams.get("dates")).toBe("20261206T130000Z/20261206T143000Z");
+  expect(url.searchParams.get("dates")).toBe(
+    "20261206T130000Z/20261206T143000Z",
+  );
   expect(url.searchParams.get("location")).toBe("Av. Siempre Viva 742");
 });
 

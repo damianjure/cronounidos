@@ -36,7 +36,9 @@ it("toma la primera reunión próxima cuya música se puede editar, con su prime
   const [m1, m2] = [meeting(1), meeting(2)];
   const c = client([m1, m2], {
     [m1.id]: view({ canWrite: false }),
-    [m2.id]: view({ items: [{ songId: S1, title: "Canción", blockKey: B1, position: 0 }] }),
+    [m2.id]: view({
+      items: [{ songId: S1, title: "Canción", blockKey: B1, position: 0 }],
+    }),
   });
   const next = await findNextMusicMeeting(c as never, "2026-12-01");
   expect(next).toMatchObject({
