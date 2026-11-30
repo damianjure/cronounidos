@@ -9,11 +9,12 @@ const sections = [
     label: "Diagnóstico",
     href: "/administracion/diagnostico",
   },
+  { key: "iglesia", label: "Iglesia", href: "/administracion/iglesia" },
 ] as const;
 
 export type AdminSection = (typeof sections)[number]["key"];
 
-// The three screens of Administración, one tap apart. One row that scrolls on
+// The screens of Administración, one tap apart. One row that scrolls on
 // phones; the current pill is brought into view.
 export function AdminTabs({ current }: { current: AdminSection }) {
   return (

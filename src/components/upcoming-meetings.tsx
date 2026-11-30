@@ -6,6 +6,7 @@ import {
   upperFirst,
   type PublicMeeting,
 } from "@/lib/agenda/public-summary";
+import { calendarLink, directionsLink } from "@/lib/agenda/meeting-links";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
 
@@ -14,10 +15,14 @@ import { TapList, TapRow } from "@/components/tap-row";
 export function UpcomingMeetings({
   next,
   later,
+  address = null,
 }: {
   next: PublicMeeting;
   later: PublicMeeting[];
+  // The church address, when one is loaded: it enables «Cómo llegar».
+  address?: string | null;
 }) {
+  const directions = directionsLink(address);
   return (
     <div className="upcoming">
       <section className="panel upcoming-next">
@@ -37,6 +42,25 @@ export function UpcomingMeetings({
         <Link className="button button-primary" href={`/reuniones/${next.id}`}>
           Ver horario completo
         </Link>
+        <p className="upcoming-actions">
+          <a
+            href={calendarLink({
+              startsAt: next.startsAt,
+              durationSeconds: next.durationSeconds,
+              title: "Reunión",
+              address,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Agendar
+          </a>
+          {directions && (
+            <a href={directions} target="_blank" rel="noopener noreferrer">
+              Cómo llegar
+            </a>
+          )}
+        </p>
       </section>
       {later.length > 0 && (
         <section>

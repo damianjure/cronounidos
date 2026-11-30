@@ -7,7 +7,12 @@ import { songLinks } from "@/lib/media-links";
 import { Music, Play, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
-import { addLibrarySong } from "@/app/(interno)/canciones/actions";
+import {
+  addLibrarySong,
+  addSongToNextMeeting,
+} from "@/app/(interno)/canciones/actions";
+import { findNextMusicMeeting } from "@/lib/music/next-meeting";
+import { argentinaDate } from "@/lib/schedule-list";
 import { LyricsForm } from "@/components/songs/lyrics-form";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { EmptyState } from "@/components/empty-state";
@@ -123,14 +128,18 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
               ? "Letra guardada"
               : query.ok === "cifrado"
                 ? "Cifrado guardado"
-                : "Canción agregada"
+                : query.ok === "agregada-reunion"
+                  ? "Agregada a la reunión"
+                  : "Canción agregada"
           }
           description={
             query.ok === "letra"
               ? "Llega a todas las reuniones que usan la canción."
               : query.ok === "cifrado"
                 ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
-                : "Quedó en la biblioteca."
+                : query.ok === "agregada-reunion"
+                  ? "Quedó en el primer bloque de música de la próxima reunión."
+                  : "Quedó en la biblioteca."
           }
         />
       )}
@@ -231,6 +240,11 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     ).map((row) => [row.id, row]),
   );
   const history = await loadSongHistory(a.client, a.orgId, ids);
+  // «Agregar a una reunión»: solo quien escribe música, y solo si hay una
+  // próxima reunión con música editable; un fallo oculta el botón.
+  const nextMeeting = canWrite
+    ? await findNextMusicMeeting(a.client, argentinaDate())
+    : null;
   const privateById = new Map(
     (
       (secret.data ?? []) as {
@@ -379,6 +393,29 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                         </span>
                       ))}
                     </p>
+                  )}
+                  {nextMeeting && (
+                    <div className="song-add-meeting">
+                      {nextMeeting.songIds.has(s.id) ? (
+                        <span className="pill">
+                          Ya está en {nextMeeting.title}
+                        </span>
+                      ) : (
+                        <form action={addSongToNextMeeting}>
+                          <input type="hidden" name="songId" value={s.id} />
+                          <SubmitButton>
+                            Agregar a {nextMeeting.title} ·{" "}
+                            {shortDateLabel(nextMeeting.date)}
+                          </SubmitButton>
+                        </form>
+                      )}
+                      <p className="muted">
+                        Va al primer bloque de música.{" "}
+                        <Link href={recursosHref("materiales", {})}>
+                          Elegir otra reunión…
+                        </Link>
+                      </p>
+                    </div>
                   )}
                   <nav
                     className="enlaces-tabs"

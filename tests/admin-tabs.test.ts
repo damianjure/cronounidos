@@ -3,19 +3,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 
-it("Administración keeps Reportes, Historial and Diagnóstico, with the current one marked", () => {
+it("Administración keeps Reportes, Historial, Diagnóstico and Iglesia, with the current one marked", () => {
   const html = renderToStaticMarkup(AdminTabs({ current: "reportes" }));
   expect(html).toContain('aria-label="Secciones de administración"');
   for (const [label, href] of [
     ["Reportes", "/administracion/reportes"],
     ["Historial", "/administracion/historial"],
     ["Diagnóstico", "/administracion/diagnostico"],
+    ["Iglesia", "/administracion/iglesia"],
   ])
     expect(html).toMatch(new RegExp(`href="${href}"[^>]*>${label}<`));
   // Accesos and Personas moved to «Personas y equipos».
   expect(html).not.toContain(">Accesos<");
   expect(html).not.toContain(">Personas<");
-  expect(html.match(/<a /g)).toHaveLength(3);
+  expect(html.match(/<a /g)).toHaveLength(4);
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html).toMatch(
     /aria-current="page"[^>]*href="\/administracion\/reportes"/,

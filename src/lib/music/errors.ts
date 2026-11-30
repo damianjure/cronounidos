@@ -34,6 +34,8 @@ export const errorText: Record<string, string> = {
   "sin-material": "Todavía no hay material en ese bloque.",
   parcial:
     "La canción se guardó en la biblioteca, pero no se pudo agregar al repertorio.",
+  "sin-reunion":
+    "No hay una próxima reunión con música que puedas editar. Elegí una desde Materiales.",
   repetida:
     "Esa canción ya está en el repertorio de esta reunión: no se agregó otra vez.",
   letra: "La letra no puede estar vacía ni pasar de 20000 caracteres.",

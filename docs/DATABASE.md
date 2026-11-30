@@ -234,6 +234,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 | `20261029090200_people_matrix_calendar` | `private.in_meeting`; `people_matrix`, `available_people_for_position`; `calendar_overview` (todas las reuniones para Producción/Admin/`plan`, solo las propias para el resto) y `coverage_matrix` (solo Producción/Admin/`plan`) reescritas en el lugar |
 | `20261029090300_live_control_handover` | `live_control_events.action` suma `handover`; `private.user_is_production`; `hand_over_live_control`, `live_control_candidates` |
 | `20261029090400_public_now` | `public_now(p_meeting)` ejecutable por `anon`: 4 columnas (`meeting_id`, `activity`, `sort_order`, `is_free`) |
+| `20261219090000_church_address` | `organizations.address` (texto, máx. 200); `set_church_address(p_org, p_address)` solo Administración; `public_meeting_place(p_meeting)` ejecutable por `anon`: devuelve solo la dirección de la iglesia de una reunión **publicada** (nada más) |
 | `20261029090500_welcome` | `profiles.welcomed_at`; `my_welcome`, `acknowledge_welcome` |
 | `20261029090600_live_participants` | Aditiva: `get_live_snapshot` suma `participants` por bloque (`kind`, `name`, `role`). El nombre de una persona solo para Producción, `read_people` o la propia persona; un grupo solo por su nombre; los «No disponible» no salen |
 | `20261029090700_admin_report_participants` | Aditiva: `admin_report` suma una fila «Participantes» en `teams` (participantes y grupos del período, un grupo = uno; confirmados aparte). La carga por persona sigue contando solo asignaciones |

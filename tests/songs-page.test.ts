@@ -1,12 +1,18 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  next: vi.fn(async (): Promise<unknown> => null),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/(interno)/canciones/actions", () => ({
   addLibrarySong: vi.fn(),
   saveSongLyrics: vi.fn(),
+  addSongToNextMeeting: vi.fn(),
 }));
+vi.mock("@/lib/music/next-meeting", () => ({ findNextMusicMeeting: m.next }));
 vi.mock("@/components/copy-lyrics-button", () => ({
   CopyLyricsButton: () => null,
 }));
@@ -381,4 +387,42 @@ it("los acordes son de Música: quien no escribe no los ve ni tiene el formulari
   expect(html).toContain("Los acordes son de Música.");
   expect(html).not.toContain('name="chords"');
   expect(html).not.toContain("Tono:");
+});
+
+const nextMeeting = (songIds: string[] = []) => ({
+  id: "a0000000-0000-4000-8000-000000000001",
+  title: "Reunión del domingo",
+  date: "2026-12-06",
+  version: 1,
+  blockKey: "b0000000-0000-4000-8000-000000000001",
+  songIds: new Set(songIds),
+});
+
+it("«Agregar a una reunión»: un botón a la próxima reunión y el enlace a elegir otra", async () => {
+  const s = song(1, "Cuán grande es Él");
+  mount({ songs: [s] });
+  m.next.mockResolvedValue(nextMeeting());
+  const html = await render();
+  expect(html).toContain("Agregar a Reunión del domingo");
+  expect(html).toContain(`name="songId" value="${s.id}"`);
+  expect(html).toContain("Elegir otra reunión…");
+});
+
+it("si la canción ya está en esa reunión el botón dice que ya está y no se envía", async () => {
+  const s = song(1, "Cuán grande es Él");
+  mount({ songs: [s] });
+  m.next.mockResolvedValue(nextMeeting([s.id]));
+  const html = await render();
+  expect(html).toContain("Ya está en Reunión del domingo");
+  expect(html).not.toContain("Agregar a Reunión del domingo");
+});
+
+it("sin permiso para escribir música, o sin reunión editable, no hay botón", async () => {
+  const s = song(1, "Cuán grande es Él");
+  mount({ songs: [s], write: false });
+  m.next.mockResolvedValue(nextMeeting());
+  expect(await render()).not.toContain("Agregar a Reunión");
+  mount({ songs: [s] });
+  m.next.mockResolvedValue(null);
+  expect(await render()).not.toContain("Elegir otra reunión");
 });

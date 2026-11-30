@@ -342,6 +342,24 @@ it("Admin lee como última sección las respuestas identificadas de esta reunió
   );
 });
 
+it("si falla la lectura del recap, quien no planifica ve «No se pudo cargar el resumen del equipo»", async () => {
+  m.nav.mockResolvedValue(loaded({ ...nav, canPlan: false }));
+  m.rpc.mockImplementation(
+    replies({
+      meeting_summary: { data: null, error: { message: "timeout" } },
+    }),
+  );
+  const html = await page();
+  expect(html).toContain("No se pudo cargar el resumen del equipo");
+  expect(html).not.toContain("Recap de tu equipo");
+});
+
+it("sin permiso para el resumen no se dibuja ningún error", async () => {
+  m.nav.mockResolvedValue(loaded({ ...nav, canPlan: false }));
+  m.rpc.mockImplementation(replies({ meeting_summary: forbidden }));
+  expect(await page()).not.toContain("No se pudo cargar el resumen");
+});
+
 it("el Responsable ve solo el recap y la asistencia autorizados, aun sin los campos globales", async () => {
   m.nav.mockResolvedValue(loaded({ ...nav, canPlan: false }));
   m.rpc.mockImplementation(
