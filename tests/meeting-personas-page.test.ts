@@ -317,6 +317,53 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     expect(assign).toContain('name="ack"');
   });
 
+  it("en el selector de Asignar, quien ofreció ese día va marcado y quien ofreció otro día no", async () => {
+    const offer = (day: string) =>
+      ok([
+        {
+          person_id: uid(150),
+          name: "Persona libre",
+          day,
+          role_name: null,
+          assigned: false,
+        },
+      ]);
+    const assignFor = async (day: string) => {
+      m.rpc = answers({ team_offered_days: offer(day) });
+      const tree = await Personas({
+        params: Promise.resolve({ id }),
+        searchParams: Promise.resolve({}),
+      });
+      const slots: ReactNode[] = [];
+      const visit = (node: ReactNode): void => {
+        if (Array.isArray(node)) return node.forEach(visit);
+        if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
+          return;
+        if (node.type === PositionActions) {
+          slots.push(node.props.assign);
+          return;
+        }
+        if (typeof node.type === "function") {
+          try {
+            visit((node.type as (p: unknown) => ReactNode)(node.props));
+          } catch {
+            /* hooks outside a renderer */
+          }
+        }
+        visit(node.props.children);
+      };
+      visit(tree);
+      return renderToStaticMarkup(slots[0] as ReactNode);
+    };
+    // La reunión del fixture es el 2099-11-22.
+    expect(await assignFor("2099-11-22")).toContain(
+      "Persona libre · ofreció este día",
+    );
+    const other = await assignFor("2099-11-29");
+    expect(other).toContain("Persona libre");
+    expect(other).not.toContain("ofreció este día");
+  });
+
   it("agregar y ajustar puestos, responsables y reemplazos también vuelven a Personas", async () => {
     const html = await draw();
     expect(html).toContain("<summary>Agregar puestos</summary>");
