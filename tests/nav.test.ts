@@ -87,7 +87,7 @@ const coordinatorMore = [
   personas,
   historial,
 ];
-const adminMore = [notasYPedidos, personas, administracion];
+const adminMore = [notasYPedidos, personas, historial, administracion];
 
 const roles = [
   {

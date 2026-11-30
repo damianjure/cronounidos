@@ -118,7 +118,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Pedidos, «De Multimedia»** — pedidos/page.tsx:119 _(h:856)_
 - [ ] **Notas, «De Música»** — sin equipo _(h:857)_
 - [ ] **Contenidos** — sin cálculo _(h:860)_
-- [ ] **Historial** — Hecho el 30/11/2026: frases con autor (#288) y 4 pastillas (#289, migración `20261220090000` aplicada a producción). Falta mover Reportes, Diagnóstico y Accesos a «Más». _(h:864)_
+- [ ] **Historial** — Hecho el 30/11/2026: frases con autor (#288) y 4 pastillas (#289, migración `20261220090000` aplicada a producción). Hecho el 30/11/2026: el Admin ve la fila «Historial» en «Más»; Reportes, Diagnóstico e Iglesia quedan dentro de Administración y Accesos dentro de Personas (decisión del propietario). _(h:864)_
 - [ ] **Correo de aprobación de cuenta** — **Hacer al final (decisión del 30/11/2026).** Antes hay que elegir el servicio de correo: hoy solo existe Brevo, usado para el feedback. Nunca enviar el correo del propietario a ningún servicio sin pedirlo.
 - [ ] **No encontrado / sin acceso** — sin botón _(h:866)_
 - [ ] **Cerrar sesión** — src/app/salida existe _(h:867)_
