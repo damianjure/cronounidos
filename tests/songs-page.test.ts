@@ -4,7 +4,7 @@ import { prerender } from "react-dom/static";
 const m = vi.hoisted(() => ({
   access: vi.fn(),
   rpc: vi.fn(),
-  next: vi.fn(async () => null),
+  next: vi.fn(async (): Promise<unknown> => null),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/(interno)/canciones/actions", () => ({
