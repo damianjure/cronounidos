@@ -20,7 +20,7 @@ const area = (level: "responsible" | "collaborator") => ({
 });
 
 describe("qué pestañas ve cada rol (igual que el menú)", () => {
-  it("un Integrante (Colabora) ve solo Notas", () => {
+  it("un Integrante ve solo Notas", () => {
     for (const level of ["collaborator"] as const)
       expect(visibleTabs(ctx({ areas: [area(level)] }))).toEqual({
         notas: true,

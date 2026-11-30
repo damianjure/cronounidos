@@ -166,7 +166,7 @@ describe("role to grant mapping", () => {
     expect(await can(resp, "plan")).toBe(false);
     expect(await can(resp, "administer")).toBe(false);
   });
-  it("Colabora adds no powers beyond reading the agenda (A27)", async () => {
+  it("Integrante adds no powers beyond reading the agenda (A27)", async () => {
     await actor(
       admin,
       save(plain, null, [{ team: music, level: "collaborator" }]),
@@ -351,9 +351,9 @@ describe("shared access 404 for actual roles", () => {
       areas: [],
     });
   });
-  it("Colabora receives the shared Administration 404", async () => {
+  it("Integrante receives the shared Administration 404", async () => {
     await assertSharedAdminDenial({
-      label: "Colabora",
+      label: "Integrante",
       special: null,
       areas: [{ team: music, level: "collaborator" }],
     });

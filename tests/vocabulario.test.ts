@@ -58,6 +58,10 @@ describe("vocabulario visible", () => {
     expect(offenders(/Producción/)).toEqual([]);
   });
 
+  it("el rol se llama «Integrante», no «Colabora» (decisión 25/11/2026)", () => {
+    expect(offenders(/Colabora(?![a-zñ])/)).toEqual([]);
+  });
+
   it("los mensajes no nombran la infraestructura", () => {
     expect(
       offenders(

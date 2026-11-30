@@ -7,7 +7,7 @@ import { localPostgresEnvironment } from "../../scripts/lib/local-postgres.mjs";
 const adminEmail = "e2e-admin@cronounidos.invalid";
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 type RoleCase = {
-  label: "Consulta" | "Colabora";
+  label: "Consulta" | "Integrante";
   special: "consulta" | null;
   collaboratorArea: boolean;
 };
@@ -77,7 +77,7 @@ async function assertRoleDenied(page: Page, role: RoleCase) {
 insert into public.memberships(org_id,user_id,status)
   values('${orgId}'::uuid,'${userId}'::uuid,'approved');
 update public.profiles set approved_at=now() where user_id='${userId}'::uuid;
-${teamId ? `insert into public.teams(id,org_id,name) values('${teamId}'::uuid,'${orgId}'::uuid,'E2E Colabora ${suffix}');` : ""}
+${teamId ? `insert into public.teams(id,org_id,name) values('${teamId}'::uuid,'${orgId}'::uuid,'E2E Integrante ${suffix}');` : ""}
 commit;`);
     const assigned = await admin.rpc("save_member_access", {
       p_org: orgId,
@@ -144,11 +144,11 @@ test("Consulta recibe el 404 unificado al abrir Administración", async ({
 // check de special_roles y el paquete lo derivan los niveles de Programa), así
 // que su caso se retiró con él. Si vuelve a hacer falta cubrir «alguien sin
 // Administración», el equivalente hoy es un Integrante de Programa.
-test("Colabora recibe el 404 unificado al abrir Administración", async ({
+test("Integrante recibe el 404 unificado al abrir Administración", async ({
   page,
 }) => {
   await assertRoleDenied(page, {
-    label: "Colabora",
+    label: "Integrante",
     special: null,
     collaboratorArea: true,
   });
