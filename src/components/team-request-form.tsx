@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { requestTeams } from "@/app/completar-perfil/teams-action";
 import { NOTE_MAX, type TeamChoiceRow } from "@/lib/team-request";
+import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 const RESULTS: Record<
   string,
@@ -76,6 +77,11 @@ export function TeamRequestForm({
 
   return (
     <form ref={form} action={requestTeams} className="team-request-form">
+      <UnsavedFields
+        title="¿Salir sin enviar el pedido?"
+        description="Lo que escribiste se pierde si salís ahora."
+        confirmLabel="Salir sin enviar"
+      />
       {rows.map((row) => (
         <label className="check" key={row.id}>
           <input

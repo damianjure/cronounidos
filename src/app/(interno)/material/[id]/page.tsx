@@ -14,6 +14,7 @@ import {
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { addLink, addNote, markLyricsReviewed, markPrepared } from "./actions";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 const okText: Record<string, string> = {
   preparado: "Bloque marcado como preparado.",
@@ -203,6 +204,11 @@ export default async function Material({
                     Cargar canción y letra de un grupo o especial
                   </summary>
                   <form action={addNote} className="stack">
+                    <UnsavedFields
+                      title="¿Salir sin guardar la nota?"
+                      description="La nota no se guardó."
+                      confirmLabel="Salir sin guardar"
+                    />
                     <input type="hidden" name="meetingId" value={id} />
                     <input type="hidden" name="blockKey" value={b.blockKey} />
                     <label className="field">
@@ -226,6 +232,11 @@ export default async function Material({
                 <details className="panel">
                   <summary>Agregar enlace (Canva, Drive…)</summary>
                   <form action={addLink} className="stack">
+                    <UnsavedFields
+                      title="¿Salir sin guardar el enlace?"
+                      description="El enlace no se guardó."
+                      confirmLabel="Salir sin guardar"
+                    />
                     <input type="hidden" name="meetingId" value={id} />
                     <input type="hidden" name="blockKey" value={b.blockKey} />
                     <label className="field">

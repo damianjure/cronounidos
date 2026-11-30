@@ -8,7 +8,12 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
  * `beforeunload` cubre recargar y cerrar; los enlaces internos se cancelan y
  * preguntan con el diálogo propio (el hook devuelve el nodo a renderizar).
  */
-export function useUnsavedChanges(unsaved: boolean) {
+export function useUnsavedChanges(
+  unsaved: boolean,
+  // Other screens reuse the same guard with their own words (Bloque B); the
+  // meeting editor keeps these defaults.
+  labels: { title?: string; description?: string; confirmLabel?: string } = {},
+) {
   const router = useRouter();
   const [dialog, confirm] = useConfirm();
   useEffect(() => {
@@ -49,9 +54,11 @@ export function useUnsavedChanges(unsaved: boolean) {
       event.preventDefault();
       event.stopPropagation();
       const leave = await confirm({
-        title: "¿Salir de la reunión?",
-        description: "Hay cambios sin guardar o un guardado en curso.",
-        confirmLabel: "Salir",
+        title: labels.title ?? "¿Salir de la reunión?",
+        description:
+          labels.description ??
+          "Hay cambios sin guardar o un guardado en curso.",
+        confirmLabel: labels.confirmLabel ?? "Salir",
         cancelLabel: "Seguir editando",
       });
       if (!leave) return;
