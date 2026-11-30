@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { accessContext } from "@/lib/auth";
+import { ChangePasswordForm } from "@/components/change-password-form";
+import { hasPassword } from "@/lib/password-account";
 import { ProfileForm } from "@/components/profile-form";
 import { googlePictureUrl } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
@@ -70,6 +72,19 @@ export default async function CompleteProfile({
         omitBirthDate={omitBirthDate}
       />
       <TeamChoice notice={notice} />
+      {/* A pending account cannot open «Mi cuenta», so the password lives here
+          (owner report: «cuenta pendiente atrapada»). Same action as Mi cuenta. */}
+      {access.state !== "approved" && (
+        <details>
+          <summary>Cambiar la clave</summary>
+          <p className="muted">
+            {hasPassword(access.user)
+              ? "Al cambiarla cerramos tus sesiones abiertas en otros dispositivos. La de este queda abierta."
+              : "Todavía no tenés clave: entrás con Google."}
+          </p>
+          <ChangePasswordForm withPassword={hasPassword(access.user)} />
+        </details>
+      )}
       {!again && (
         <LogoutForm>
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
