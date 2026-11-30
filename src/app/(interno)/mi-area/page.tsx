@@ -16,6 +16,7 @@ import {
 import { pendingReviewsSchema } from "@/lib/review-inbox";
 import { PendingReviews } from "@/components/area/pending-reviews";
 import { SubmitButton } from "@/components/submit-button";
+import { TeamPositions } from "@/components/area/team-positions";
 import { TaskForm } from "@/components/area/task-form";
 import {
   cancelAreaTask,
@@ -419,6 +420,7 @@ async function Preparation({
           </p>
         )}
       </section>
+      <TeamPositions client={client} meeting={meeting} team={team} />
       <section className="panel" aria-labelledby="tasks-title">
         <h2 id="tasks-title">Tareas</h2>
         {tasks.length === 0 && (

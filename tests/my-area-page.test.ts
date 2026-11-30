@@ -300,3 +300,45 @@ it("R-25: a single area gets no switcher when there are no meetings", async () =
   const html = await render();
   expect(html).not.toContain('aria-label="Equipos"');
 });
+
+// UI celular (24/11/2026): «Puestos 3/5» sits between the team state and tasks.
+it("shows the team's posts card from the meeting's staffing read", async () => {
+  withPrep(() => prep([task(21, {})]));
+  const staffingView = {
+    meetingId: uid(1),
+    title: "Encuentro A",
+    version: 1,
+    closed: false,
+    teams: [
+      {
+        id: uid(10),
+        name: "Música",
+        configure: false,
+        roles: [],
+        people: [],
+        positions: [
+          {
+            id: uid(50),
+            role: "Teclado",
+            priority: "required",
+            index: 1,
+            assignment: null,
+            history: [],
+          },
+        ],
+      },
+    ],
+  };
+  const access = await m.access();
+  access.client.rpc = (fn: string) =>
+    Promise.resolve(
+      fn === "get_meeting_staffing"
+        ? { data: staffingView, error: null }
+        : prep([task(21, {})]),
+    );
+  m.access.mockResolvedValue(access);
+  const html = await render();
+  expect(html).toMatch(/Estado del equipo[\s\S]*Puestos[\s\S]*Tareas/);
+  expect(html).toContain("0/1");
+  expect(html).toContain(`/cronograma/${uid(1)}/puestos#puesto-${uid(50)}`);
+});
