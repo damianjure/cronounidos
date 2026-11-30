@@ -18,7 +18,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### 3. Lo que el acta pide y hoy falta o está a medias
 
 - [ ] **E17, carreras reales** — tests/concurrency solo cubre vivo/tarea/canje/oferta _(h:122)_
-- [ ] **Tarea «en revisión» (persona que salió del equipo)** — **Hecho el 30/11/2026 (#293): «Reasignar» y «Quitar de la tarea» en Mi equipo; migración `20261220100000` aplicada a producción.** Aparte: el directorio del Integrante (`20261123130000`) todavía cuenta esas tareas como activas _(h:136)_
+- [ ] **Tarea «en revisión» (persona que salió del equipo)** — **Hecho el 30/11/2026 (#293): «Reasignar» y «Quitar de la tarea» en Mi equipo; migración `20261220100000` aplicada a producción.** Corregido el 30/11/2026: el directorio del Integrante ya no cuenta esas tareas (migración `20261220110000`) _(h:136)_
 - [ ] **Advertir al publicar** — **Hacer después (29/11/2026).** describepublish sin campo; solo Reintentar carga _(h:139)_
 
 ### 4. Verificación que falta
