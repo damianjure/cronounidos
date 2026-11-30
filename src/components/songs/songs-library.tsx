@@ -397,9 +397,9 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                   {nextMeeting && (
                     <div className="song-add-meeting">
                       {nextMeeting.songIds.has(s.id) ? (
-                        <button className="button button-outline" disabled>
+                        <span className="pill">
                           Ya está en {nextMeeting.title}
-                        </button>
+                        </span>
                       ) : (
                         <form action={addSongToNextMeeting}>
                           <input type="hidden" name="songId" value={s.id} />

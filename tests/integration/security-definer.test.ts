@@ -6,8 +6,16 @@ import { readFileSync, readdirSync } from "node:fs";
 // debe fijar search_path vacío, no ser ejecutable por anon (salvo la agenda
 // pública) y, si authenticated puede ejecutarla, contener una guarda explícita.
 // Agregar una excepción exige justificarla aquí y en docs/DATABASE.md.
-const anonAllowed = new Set(["public_agenda", "public_now"]);
+const anonAllowed = new Set([
+  "public_agenda",
+  "public_now",
+  "public_meeting_place",
+]);
 const guardExempt = new Map([
+  [
+    "public_meeting_place",
+    "solo la dirección de la iglesia de una reunión publicada (DECISIONS 29/11/2026, ítem 33)",
+  ],
   ["public_agenda", "proyección pública mínima aprobada (DECISIONS 6)"],
   [
     "public_now",

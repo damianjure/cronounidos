@@ -1,5 +1,6 @@
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { requireAdminPage } from "@/lib/admin-page";
+import { SubmitButton } from "@/components/submit-button";
 import { saveChurchAddress } from "./actions";
 
 export const metadata = { title: "Iglesia" };
@@ -22,8 +23,8 @@ export default async function Iglesia({
     <>
       <div className="page-heading">
         <div>
-          <h1>Administración</h1>
-          <p className="muted">Datos de la iglesia.</p>
+          <h1>Iglesia</h1>
+          <p className="muted">Datos que ve la agenda pública.</p>
         </div>
       </div>
       <AdminTabs current="iglesia" />
@@ -60,9 +61,7 @@ export default async function Iglesia({
             La ve cualquiera en la agenda pública, en «Cómo llegar». Si la dejás
             vacía, el botón no aparece.
           </p>
-          <button className="button button-primary" type="submit">
-            Guardar
-          </button>
+          <SubmitButton>Guardar</SubmitButton>
         </form>
       )}
     </>
