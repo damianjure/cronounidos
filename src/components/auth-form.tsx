@@ -169,6 +169,7 @@ export function AuthForm({
             <input
               type="email"
               aria-label="Correo electrónico"
+              autoCapitalize="none"
               name="email"
               {...input("email")}
               readOnly={onPasswordStep}

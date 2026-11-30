@@ -46,6 +46,7 @@ export function CatalogChoices({
           id={searchId}
           type="search"
           value={query}
+          enterKeyHint="search"
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>

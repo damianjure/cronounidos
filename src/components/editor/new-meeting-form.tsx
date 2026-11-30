@@ -341,6 +341,7 @@ export function NewMeetingForm({
             maxLength={120}
             autoComplete="off"
             {...input("seriesName")}
+            autoCapitalize="words"
           />
           <datalist id="series-names">
             {series.map((item) => (

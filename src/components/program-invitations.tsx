@@ -78,6 +78,7 @@ export function ProgramInvitations({
             name="email"
             type="email"
             autoComplete="off"
+            enterKeyHint="send"
             spellCheck={false}
             required
             maxLength={254}

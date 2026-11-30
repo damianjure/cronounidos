@@ -61,11 +61,20 @@ export function ConfirmForm({
           })
         }
       >
-        <fieldset className="confirm-fieldset" disabled={!ready}>
+        <fieldset
+          className="confirm-fieldset"
+          disabled={!ready}
+          aria-describedby={ready ? undefined : "confirm-preparing"}
+        >
           <input type="hidden" name={CONFIRMED_FIELD} defaultValue="" />
           {children}
         </fieldset>
       </form>
+      {!ready && (
+        <p className="muted" id="confirm-preparing" role="status">
+          Preparando el botón… un segundo.
+        </p>
+      )}
       {dialog}
     </>
   );

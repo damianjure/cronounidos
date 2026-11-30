@@ -44,6 +44,15 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-AR" className={sans.variable} suppressHydrationWarning>
+      <head>
+        {/* Sets the saved theme before first paint: next-themes' own script sits
+            inside <body>, so a dark-theme visit flashed light until hydration. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var e=document.documentElement;e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light"}catch(_){}`,
+          }}
+        />
+      </head>
       <body>
         <Providers>
           <Shell>{children}</Shell>

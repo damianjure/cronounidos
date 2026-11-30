@@ -87,6 +87,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
           <input
             type="search"
             name="nuevo"
+            enterKeyHint="search"
             defaultValue={nuevo}
             maxLength={200}
           />
@@ -302,6 +303,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         <input
           type="search"
           name="q"
+          enterKeyHint="search"
           defaultValue={q}
           maxLength={200}
           placeholder="Título o artista"

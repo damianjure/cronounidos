@@ -24,6 +24,7 @@ import { AddActions } from "./add-actions";
 import { DetailPanel, type DetailTab } from "./detail-panel";
 import { Plus, EllipsisVertical, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { StatusPill } from "@/components/status-pill";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -833,9 +834,13 @@ export function MeetingEditor({
               required
             />
           </label>
-          <Button disabled={busy || dirty} variant="outline">
+          <SubmitButton
+            disabled={busy || dirty}
+            variant="outline"
+            pendingText="Guardando…"
+          >
             Guardar como plantilla
-          </Button>
+          </SubmitButton>
         </form>
       )}
     </div>
