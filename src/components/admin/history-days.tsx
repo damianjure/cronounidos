@@ -3,6 +3,7 @@ import { initials } from "@/lib/avatar";
 import {
   groupByDay,
   historyHour,
+  historySentence,
   historyWords,
   type HistoryRow,
 } from "@/lib/action-history";
@@ -21,8 +22,8 @@ export function HistoryDays({ rows }: { rows: HistoryRow[] }) {
             />
             <span className="tap-row-text">
               <strong>
-                {historyWords(r)}
-                {r.subject ? ` · ${r.subject}` : ""}
+                {historySentence(r) ??
+                  `${historyWords(r)}${r.subject ? ` · ${r.subject}` : ""}`}
               </strong>
               <small>
                 {[r.actorName ?? "Sistema", r.teamName, r.meetingTitle]
