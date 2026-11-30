@@ -195,7 +195,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Recorrido por rol 18/11/2026
 
-- [ ] **Preparar → Personas sin resumen** — N de M confirmados hecho en Puestos; falta estado por equipo _(h:543)_
+- [x] **Preparar → Personas sin resumen** — Hecho: N de M confirmados en Puestos y estado de contenido por equipo («Con canciones · Material preparado», RPC `meeting_content_by_team`; dos estados simples por decisión del 30/11). Falta verlo en el celular _(h:543)_
 - [ ] **Tarjeta de Respuestas: la nota del encargado no dice quién la dejó** — Hecho y aplicado (migración 20261221110000): la nota guarda autor y fecha («Lucas, encargado, 20 nov»; cuenta eliminada = «Cuenta eliminada»; notas viejas sin autor siguen como antes). Falta: quién respondió por un tercero (`responded_by`, decisión 5 del bloque D, aparte) y que Inicio diga Aún no lo sé _(h:544)_
 - [ ] **Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_ **Avance 30/11/2026:** Inicio ya enlaza a /respuestas; quedan enlaces a /confirmaciones desde otras pantallas y decidir si la ruta vieja se borra.
 
@@ -232,7 +232,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Verificación contra el código (20/11/2026)
 
 - [ ] **Mensajes que faltan** — faltan cuenta eliminada y oferta repetida _(h:790)_
-- [ ] **Reunión por momento / asignación** — sin estado por equipo ni autor de nota _(h:792)_
+- [x] **Reunión por momento / asignación** — Hecho estado de contenido por equipo y autor de la nota (#306). Queda «Aún no lo sé» como pendiente en Inicio y el contador en Entre equipos _(h:792)_
 - [ ] **Auditoría de sensación nativa (H1 a H6) casi sin tocar** — faltan --touch-min enterKeyHint popstate loading.tsx manifest oscuro _(h:794)_
 
 ### UI en el celular: lo elegido el 24/11/2026

@@ -100,6 +100,23 @@ export default async function Personas({
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const access = await requireAccess();
+  // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
+  // no puede ver contenido, la fila simplemente no lo dice.
+  // Se reusa el cliente de la sesión: sin sesión no hay nada que preguntar.
+  const contentRows = access.client
+    ? await access.client.rpc("meeting_content_by_team", { p_meeting: id })
+    : { data: [] as unknown };
+  const contentByTeam = new Map<string, { songs: number; material: string }>();
+  if (Array.isArray(contentRows.data))
+    for (const row of contentRows.data as {
+      teamId: string;
+      songs: number;
+      material: string;
+    }[])
+      contentByTeam.set(row.teamId, {
+        songs: row.songs,
+        material: row.material,
+      });
   if (access.state !== "approved") return null;
   const back = "personas" as const;
   const day = nav.day ?? undefined;
@@ -220,6 +237,7 @@ export default async function Personas({
               vacant: href(selected === "vacant" ? null : "vacant"),
             }}
             teams={teamCoverage(board.view, id)}
+            content={contentByTeam}
           />
           <details className="page-help">
             <summary>Cómo se actualizan los puestos y su cobertura</summary>
