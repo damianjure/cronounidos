@@ -13,7 +13,6 @@ import { PositionsReplacements } from "@/components/meeting/positions-replacemen
 import { PositionsTeam } from "@/components/meeting/positions-team";
 import { TeamReadyStrip } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
-import { serverClient } from "@/lib/supabase/server";
 import { requireAccess } from "@/lib/auth";
 import { compactDate } from "@/lib/editor/presentation";
 import { withLoadPermission } from "@/lib/load-outcome";
@@ -103,10 +102,10 @@ export default async function Personas({
   const access = await requireAccess();
   // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
   // no puede ver contenido, la fila simplemente no lo dice.
-  const client = await serverClient();
-  const contentRows = await client.rpc("meeting_content_by_team", {
-    p_meeting: id,
-  });
+  // Se reusa el cliente de la sesión: sin sesión no hay nada que preguntar.
+  const contentRows = access.client
+    ? await access.client.rpc("meeting_content_by_team", { p_meeting: id })
+    : { data: [] as unknown };
   const contentByTeam = new Map<string, { songs: number; material: string }>();
   if (Array.isArray(contentRows.data))
     for (const row of contentRows.data as {
