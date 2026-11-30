@@ -2,7 +2,7 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 253 abiertos. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
+**Resumen:** 252 abiertos. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
@@ -10,9 +10,9 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 **Hecho el 29/11/2026 (noche):** ítems 14, 33, 8 y 39 de la tanda de decisiones, y R3-002/R3-003 de «Mi servicio» (PR #278 y #279, fusionados). Recap de equipo: «No se pudo cargar el resumen del equipo» si falla la lectura. Agenda pública: «Agendar» siempre y «Cómo llegar» con la dirección que se carga en Administración → Iglesia (migración `20261219090000_church_address.sql`, aplicada a producción). Ficha de la canción: «Agregar a [próxima reunión]» y «Elegir otra reunión…». Pestaña Material cuenta los bloques que solo tienen enlaces. Corrido el e2e completo con sesión en local: 175 OK, 0 fallos. Falta verlos en pantalla real (celular) y la revisión nativa independiente de la migración de dirección.
 
-**Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
+**Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y, en Puestos, el selector de «Persona del equipo» marca «· ofreció este día» a quienes ofrecieron (hecho, #283; sin botón aparte, decidido el 30/11/2026). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
-## Falta construir o corregir (67)
+## Falta construir o corregir (66)
 
 
 ### 3. Lo que el acta pide y hoy falta o está a medias
@@ -143,10 +143,6 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [ ] **E2E de la carga de Alabanza desde Música y de la oferta del borrador** — Se hará más adelante, dentro de un recorrido completo de la aplicación (decisión del 29/11/2026); no se hace como spec suelto. _(h:1003)_
 - [ ] **Guardar una letra desde el panel de salida** — actions.ts:57 _(h:1010)_
-
-### Ver quién estará cada fecha y cargarlo en Puestos (29/11/2026)
-
-- [ ] **Cargar en los puestos vacíos desde Puestos** — **Hacer después (29/11/2026).** sin botón _(h:1027)_
 
 ## A medias (49)
 
