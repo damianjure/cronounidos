@@ -23,7 +23,6 @@ const routes = [
     "calendario",
     "cobertura",
     "confirmaciones",
-    "cronograma/[id]",
   ].map((folder) => `src/app/(interno)/${folder}`),
 ];
 
