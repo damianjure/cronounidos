@@ -207,7 +207,7 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 ### Hacer responsable desde la hoja del integrante
 
-`set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, con la misma regla de quién puede nombrar (`administer`, o Programa sobre un equipo suyo). Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
+`set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, pero con una regla más estricta para esta entrada: Administración siempre; Programa solo en un equipo que no tiene Responsable (`private.can_name_from_sheet`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
 
 ## Contrato SECURITY DEFINER — 17/10/2026
 

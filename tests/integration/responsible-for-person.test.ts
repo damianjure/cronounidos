@@ -79,3 +79,57 @@ describe("set_team_responsible_for_person", () => {
     await expect(naming(U.admin, person)).rejects.toThrow(/Invalid account/);
   });
 });
+
+describe("responsible_naming_info (qué ve la hoja del integrante)", () => {
+  let free: string; // equipo sin Responsable: lo gestiona Programa
+  const info = async (by: number | null, t: string) =>
+    (
+      await w.as<{ j: { canName: boolean; accounts?: string[] } }>(
+        by,
+        `select public.responsible_naming_info('${t}') j`,
+      )
+    ).rows[0].j;
+  beforeAll(async () => {
+    free = (
+      await w.as<{ id: string }>(
+        U.programResp,
+        `select public.create_team('${org}','Sin responsable') as id`,
+      )
+    ).rows[0].id;
+    await w.save(U.plain, null, [{ team: free, level: "collaborator" }]);
+    await w.db.exec(`
+      insert into public.people(id,org_id,first_name,last_name) values('${id(912)}','${org}','Beto','Ficticio');
+      update public.profiles set person_id='${id(912)}', org_id='${org}' where user_id='${id(U.plain)}';
+      insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${free}','${id(912)}') on conflict do nothing`);
+  });
+
+  it("Programa puede nombrar en un equipo sin Responsable y ve qué integrantes tienen cuenta", async () => {
+    // Control positivo de los rechazos de abajo.
+    const j = await info(U.programResp, free);
+    expect(j.canName).toBe(true);
+    expect(j.accounts).toContain(id(912));
+    await w.as(
+      U.programResp,
+      `select public.set_team_responsible_for_person('${free}','${id(912)}',true)`,
+    );
+    const n = await w.db.query(
+      `select 1 from public.team_responsible_proposals where team_id='${free}' and user_id='${id(U.plain)}' and status='pending'`,
+    );
+    expect(n.rows).toHaveLength(1);
+  });
+
+  it("Administración también; no Programa en un equipo que ya tiene Responsable, ni el propio Responsable, ni un Integrante", async () => {
+    expect((await info(U.admin, team)).canName).toBe(true);
+    expect(await info(U.programResp, team)).toEqual({ canName: false });
+    // Programa tampoco puede nombrar ahí por la función de la hoja.
+    await expect(naming(U.programResp, person)).rejects.toThrow(/Forbidden/);
+    expect(await info(U.soundCollab, team)).toEqual({ canName: false });
+    expect(await info(U.plain, free)).toEqual({ canName: false });
+  });
+
+  it("sin sesión no dice nada; y solo lista personas del propio equipo", async () => {
+    await expect(info(null, free)).rejects.toThrow();
+    const j = await info(U.admin, free);
+    expect(j.accounts).not.toContain(person); // «Ana» no es de este equipo
+  });
+});
