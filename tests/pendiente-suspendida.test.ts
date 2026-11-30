@@ -22,6 +22,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/app/auth/actions", () => ({
   requestAccess: vi.fn(),
+  requestAccountReview: vi.fn(),
   signOut: vi.fn(),
 }));
 vi.mock("@/components/profile-form", () => ({ ProfileForm: () => null }));
@@ -49,7 +50,7 @@ beforeEach(() => {
   m.claim.mockResolvedValue({ data: { approved: false, reason: "none" } });
 });
 
-it("a suspended account sees its own screen with no way to ask for access", async () => {
+it("a suspended account sees its own screen: it can ask for a review, never for access", async () => {
   pendingAs("suspended");
   const html = await render();
   expect(html).toContain("Tu cuenta está suspendida");
@@ -57,7 +58,8 @@ it("a suspended account sees its own screen with no way to ask for access", asyn
     "No podés entrar por ahora. Admin suspendió el acceso. Hablá con tu responsable de equipo o con Admin.",
   );
   expect(html).not.toContain("Solicitar acceso");
-  expect(html).not.toContain("Pedir que revisen mi caso");
+  // The only action: ask Admin to look at the case (it never reactivates).
+  expect(html).toContain("Pedir que revisen mi caso");
   expect(html).not.toContain("Solicitud registrada");
   expect(html).not.toContain("Solicitud enviada");
   expect(html).not.toContain("Estamos revisando tu cuenta");
@@ -115,4 +117,23 @@ it("the profile form no longer links to a password page that bounces", async () 
   expect(html).toContain("Tus datos");
   expect(html).not.toContain("/cambiar-clave");
   expect(html).not.toContain("Cambiar o agregar contraseña");
+});
+
+it.each([
+  ["enviada", "Listo: Admin va a ver tu pedido."],
+  ["ya", "Ya avisamos a Admin hoy."],
+])(
+  "a suspended account that asked for a review (%s) is told so",
+  async (revision, text) => {
+    pendingAs("suspended");
+    const html = await render({ revision });
+    expect(html).toContain(text);
+    expect(html).not.toContain("Solicitud registrada");
+  },
+);
+it("a failed review request says so and never says it was sent", async () => {
+  pendingAs("suspended");
+  const html = await render({ error: "revision" });
+  expect(html).toContain("No se pudo enviar el pedido.");
+  expect(html).not.toContain("Listo: Admin va a ver tu pedido.");
 });
