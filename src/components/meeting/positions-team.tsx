@@ -54,9 +54,19 @@ export function PositionsTeam({
   const positions = only
     ? team.positions.filter((p) => positionState(p) === only)
     : team.positions;
+  // Same count as the coverage bar: optional posts are left out.
+  const required = team.positions.filter((p) => p.priority !== "optional");
+  const confirmed = required.filter(
+    (p) => p.assignment?.status === "confirmed",
+  ).length;
   return (
     <section className="panel" id={`equipo-${team.id}`} style={style}>
       <h2>{team.name}</h2>
+      {back !== "personas" && required.length > 0 && (
+        <p className="muted">
+          {confirmed} de {required.length} puestos requeridos confirmados
+        </p>
+      )}
       {/* The faces belong to the unified Personas screen; the old Puestos route
           (which does not pass `back`) is on its way out and stays as it was. */}
       {back === "personas" && <TeamFaces positions={team.positions} />}

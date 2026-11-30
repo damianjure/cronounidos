@@ -228,3 +228,15 @@ describe("cronoSeq: the sheet counts the entries above it", () => {
     expect(read("src/components/ui/use-back-dismiss.ts")).toMatch(/stampSeq\(/);
   });
 });
+
+describe("block picker", () => {
+  const source = read("src/components/editor/block-picker.tsx");
+  it("closes with the system Back and retires its entry before leaving", () => {
+    expect(source).toMatch(/useBackDismiss\(\s*true,\s*onClose\s*\)/);
+    expect(source).toMatch(/await retire\(\)/);
+  });
+  it("every way out goes through leave(), never a bare onClose/onCreate", () => {
+    expect(source).not.toMatch(/onClick=\{onClose\}/);
+    expect(source).not.toMatch(/^\s*onCreate\(/m);
+  });
+});

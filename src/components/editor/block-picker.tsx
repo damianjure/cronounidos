@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/editor/model";
 import { blockPresentation, searchText } from "@/lib/editor/presentation";
 import { BlockIcon } from "./block-icon";
+import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 export function BlockPicker({
   types,
   onClose,
@@ -22,6 +23,13 @@ export function BlockPicker({
   const [name, setName] = useState("");
   const [minutes, setMinutes] = useState("5");
   const mobile = useMobileLayout();
+  // Back closes the picker like any dialog; leaving by a button first retires
+  // the entry it pushed, so no dead entry is left in the history.
+  const { retire } = useBackDismiss(true, onClose);
+  const leave = async (after: () => void) => {
+    await retire();
+    after();
+  };
   useEffect(() => {
     const element = dialog.current!;
     const trigger =
@@ -54,7 +62,7 @@ export function BlockPicker({
       aria-modal="true"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        void leave(onClose);
       }}
     >
       <div className="section-title">
@@ -64,7 +72,7 @@ export function BlockPicker({
           className="icon-button"
           aria-label="Cerrar"
           title="Cerrar"
-          onClick={onClose}
+          onClick={() => void leave(onClose)}
         >
           <X size={20} aria-hidden="true" />
         </button>
@@ -130,7 +138,7 @@ export function BlockPicker({
               !Number.isInteger(duration * 60)
             )
               return;
-            onCreate(typeId, name.trim(), duration * 60);
+            void leave(() => onCreate(typeId, name.trim(), duration * 60));
           }}
         >
           <RequiredLegend />
