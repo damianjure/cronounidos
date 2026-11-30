@@ -5,7 +5,9 @@ import {
   clearStale,
   beatSignal,
   errorCopy,
+  getReachability,
   nextReachability,
+  recheckConnection,
 } from "@/lib/connectivity";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -144,5 +146,47 @@ describe("beatSignal", () => {
     vi.stubGlobal("AbortSignal", { timeout });
     expect(beatSignal(4000).signal).toBe(native);
     expect(timeout).toHaveBeenCalledWith(4000);
+  });
+});
+
+describe("heartbeat ordering", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const answer = (status: number) => ({ status }) as Response;
+  const deferred = () => {
+    let settle!: (value: Response) => void;
+    let fail!: (reason: unknown) => void;
+    const promise = new Promise<Response>((resolve, reject) => {
+      settle = resolve;
+      fail = reject;
+    });
+    return { promise, settle, fail };
+  };
+
+  it("an old beat that fails late does not undo a newer beat that worked", async () => {
+    vi.stubGlobal("navigator", { onLine: true });
+    const slow = deferred();
+    const fast = deferred();
+    const fetchMock = vi
+      .fn()
+      .mockReturnValueOnce(slow.promise)
+      .mockReturnValueOnce(fast.promise);
+    vi.stubGlobal("fetch", fetchMock);
+    const first = recheckConnection();
+    const second = recheckConnection();
+    fast.settle(answer(204));
+    await second;
+    slow.fail(new Error("timeout"));
+    await first;
+    expect(getReachability()).toBe("reachable");
+  });
+
+  it("positive control: the latest beat failing does flag the server", async () => {
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer(503)));
+    await recheckConnection();
+    expect(getReachability()).toBe("unreachable");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer(204)));
+    await recheckConnection();
+    expect(getReachability()).toBe("reachable");
   });
 });

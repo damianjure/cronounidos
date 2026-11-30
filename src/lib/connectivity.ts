@@ -45,6 +45,11 @@ const BEAT_EVERY_MS = 10_000;
 const BEAT_TIMEOUT_MS = 4_000;
 
 let state: Reachability = "reachable";
+
+/** Current verdict; the same value `useReachability` reads. */
+export function getReachability(): Reachability {
+  return state;
+}
 const listeners = new Set<() => void>();
 let teardown: (() => void) | null = null;
 
@@ -69,8 +74,17 @@ export function beatSignal(ms: number): {
   return { signal: controller.signal, clear: () => clearTimeout(timer) };
 }
 
+// Each beat takes a number; only the newest one may change the verdict. An old
+// beat that times out after a newer one worked would otherwise flag a healthy
+// server (and the reverse), because answers do not arrive in order.
+let beatSeq = 0;
+
 async function beat() {
-  if (!navigator.onLine) return report(false);
+  const mine = ++beatSeq;
+  const current = (ok: boolean) => {
+    if (mine === beatSeq) report(ok);
+  };
+  if (!navigator.onLine) return current(false);
   const { signal, clear } = beatSignal(BEAT_TIMEOUT_MS);
   try {
     const response = await fetch(appPath(HEARTBEAT_PATH), {
@@ -78,9 +92,9 @@ async function beat() {
       credentials: "omit",
       signal,
     });
-    report(response.status === 204);
+    current(response.status === 204);
   } catch {
-    report(false);
+    current(false);
   } finally {
     clear();
   }
@@ -95,7 +109,10 @@ function start() {
   const onVisible = () => {
     if (document.visibilityState === "visible") void beat();
   };
-  const onOffline = () => report(false);
+  const onOffline = () => {
+    beatSeq++;
+    report(false);
+  };
   const onOnline = () => void beat();
   const timer = window.setInterval(() => {
     if (document.visibilityState === "visible") void beat();
@@ -127,9 +144,5 @@ function subscribe(notify: () => void) {
 
 /** Shared server-reachability state, fed by a ~10 s heartbeat. */
 export function useReachability(): Reachability {
-  return useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => "reachable",
-  );
+  return useSyncExternalStore(subscribe, getReachability, () => "reachable");
 }

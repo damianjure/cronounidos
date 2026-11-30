@@ -92,7 +92,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
 
-- [ ] **Latido viejo pisa uno nuevo** — connectivity.ts beat() sin generación _(h:767)_
+- [x] **Latido viejo pisa uno nuevo** — Hecho: cada latido lleva un número y solo el último puede cambiar el estado; dos pruebas nuevas en `tests/connectivity.test.ts` (la del pisado falló antes del arreglo) _(h:767)_
 - [ ] **Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda má** — use-back-dismiss.ts retire() conserva timeout 500 ms _(h:769)_
 
 ### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)

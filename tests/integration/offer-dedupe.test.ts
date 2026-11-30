@@ -323,13 +323,19 @@ describe("offer dedupe: team and level rules (owner decision 20/11/2026)", () =>
     await invited(13, [[t.music, "collaborator"]]);
     await duplicateFromLink(13, t.music, "responsible");
     await duplicateFromLink(13, t.music, "collaborator");
-    const lvl = (
+    // Offers made within the same millisecond tie on created_at, so they are
+    // told apart by level, never by position.
+    const rows = (
       await w.db.query<{ id: string; level: string; status: string }>(
-        `select id, level, status from public.invitation_team_offers where user_id='${acct(13)}' order by created_at, id`,
+        `select id, level, status from public.invitation_team_offers where user_id='${acct(13)}'`,
       )
     ).rows;
-    expect(lvl).toHaveLength(3);
-    await respond(13, lvl[0].id, false);
+    expect(rows).toHaveLength(3);
+    const collaborators = rows.filter((o) => o.level === "collaborator");
+    const responsible = rows.filter((o) => o.level === "responsible");
+    expect(collaborators).toHaveLength(2);
+    expect(responsible).toHaveLength(1);
+    await respond(13, collaborators[0].id, false);
     const now = Object.fromEntries(
       (
         await w.db.query<{ id: string; status: string }>(
@@ -337,9 +343,9 @@ describe("offer dedupe: team and level rules (owner decision 20/11/2026)", () =>
         )
       ).rows.map((o) => [o.id, o.status]),
     );
-    expect(now[lvl[0].id]).toBe("rejected");
-    expect(now[lvl[1].id]).toBe("pending"); // responsible: another level
-    expect(now[lvl[2].id]).toBe("rejected"); // collaborator: a real duplicate
+    expect(now[collaborators[0].id]).toBe("rejected");
+    expect(now[responsible[0].id]).toBe("pending"); // another level
+    expect(now[collaborators[1].id]).toBe("rejected"); // a real duplicate
   });
 
   it("a link can be redeemed while the person has a pending offer of that team at another level", async () => {
