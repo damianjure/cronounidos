@@ -14,6 +14,21 @@ type TeamRow = { id: string; name: string } & ReturnType<
   typeof coverageProgress
 >;
 
+/** Contenido del equipo (opción C): dos estados simples, sin contar de más. */
+const contentLabel = (
+  content: { songs: number; material: string } | undefined,
+) => {
+  if (!content) return null;
+  const songs = content.songs > 0 ? "Con canciones" : "Sin canciones";
+  const material =
+    content.material === "prepared"
+      ? "Material preparado"
+      : content.material === "pending"
+        ? "Material pendiente"
+        : "Sin material";
+  return `${songs} · ${material}`;
+};
+
 const COUNTED: TallyKey[] = ["confirmed", "pending", "unavailable"];
 
 /**
@@ -28,6 +43,7 @@ export function PersonasSummary({
   selected,
   hrefs,
   teams,
+  content,
 }: {
   summary: ReturnType<typeof positionsSummary>;
   critical: number;
@@ -36,6 +52,8 @@ export function PersonasSummary({
   /** Where each number goes; the selected one goes back to the whole list. */
   hrefs: Record<TallyKey, string>;
   teams: TeamRow[];
+  /** By team id; empty when this person cannot read the team's content. */
+  content?: Map<string, { songs: number; material: string }>;
 }) {
   return (
     <>
@@ -97,6 +115,9 @@ export function PersonasSummary({
                 <small>
                   {team.confirmed} de {team.total} puestos requeridos
                   confirmados · {coverageStateLabel(team)}
+                  {contentLabel(content?.get(team.id))
+                    ? ` · ${contentLabel(content?.get(team.id))}`
+                    : ""}
                 </small>
               </span>
               <span className="reunion-go" aria-hidden="true">

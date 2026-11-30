@@ -13,6 +13,7 @@ import { PositionsReplacements } from "@/components/meeting/positions-replacemen
 import { PositionsTeam } from "@/components/meeting/positions-team";
 import { TeamReadyStrip } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
+import { serverClient } from "@/lib/supabase/server";
 import { requireAccess } from "@/lib/auth";
 import { compactDate } from "@/lib/editor/presentation";
 import { withLoadPermission } from "@/lib/load-outcome";
@@ -100,6 +101,23 @@ export default async function Personas({
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const access = await requireAccess();
+  // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
+  // no puede ver contenido, la fila simplemente no lo dice.
+  const client = await serverClient();
+  const contentRows = await client.rpc("meeting_content_by_team", {
+    p_meeting: id,
+  });
+  const contentByTeam = new Map<string, { songs: number; material: string }>();
+  if (Array.isArray(contentRows.data))
+    for (const row of contentRows.data as {
+      teamId: string;
+      songs: number;
+      material: string;
+    }[])
+      contentByTeam.set(row.teamId, {
+        songs: row.songs,
+        material: row.material,
+      });
   if (access.state !== "approved") return null;
   const back = "personas" as const;
   const day = nav.day ?? undefined;
@@ -220,6 +238,7 @@ export default async function Personas({
               vacant: href(selected === "vacant" ? null : "vacant"),
             }}
             teams={teamCoverage(board.view, id)}
+            content={contentByTeam}
           />
           <details className="page-help">
             <summary>Cómo se actualizan los puestos y su cobertura</summary>
