@@ -17,9 +17,9 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       pos = id(k + 2),
       asg = id(k + 3);
     await x.w.db.exec(`
-      insert into public.meetings(id,org_id,title,date,start_local_time) values('${m}','${org}','Reunión +${days}',current_date+${days},'10:00');
+      insert into public.meetings(id,org_id,title,date,start_local_time) values('${m}','${org}','Reunión +${days}',(now() at time zone 'America/Argentina/Buenos_Aires')::date+${days},'10:00');
       insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
-        values('${rev}','${org}','${m}',1,'${id(U.admin)}',now()+interval '${days} days'+interval '6 hours','Reunión +${days}',current_date+${days},'10:00',now());
+        values('${rev}','${org}','${m}',1,'${id(U.admin)}',now()+interval '${days} days'+interval '6 hours','Reunión +${days}',(now() at time zone 'America/Argentina/Buenos_Aires')::date+${days},'10:00',now());
       update public.meetings set published_revision_id='${rev}',draft_revision_id=null,status='published' where id='${m}';
       insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${pos}','${org}','${m}','${team}','${roleOf(team)}','critical',1);
       insert into public.assignments(id,org_id,meeting_id,position_id,person_id,team_id,role_id) values('${asg}','${org}','${m}','${pos}','${person}','${team}','${roleOf(team)}')`);
@@ -136,7 +136,7 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       await answer(U.musicCollab, P.musicCollab, s.m, s.asg, "unsure");
       const cal = (await x.rows(
         U.admin,
-        `select public.calendar_overview('${org}',current_date+30,current_date+36) j`,
+        `select public.calendar_overview('${org}',(now() at time zone 'America/Argentina/Buenos_Aires')::date+30,(now() at time zone 'America/Argentina/Buenos_Aires')::date+36) j`,
       )) as { j: unknown }[];
       const find = (node: unknown): { pending: number } | undefined => {
         if (Array.isArray(node)) return node.map(find).find(Boolean);
@@ -356,9 +356,9 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       const k = 1900;
       const m = id(k);
       await x.w.db.exec(`
-        insert into public.meetings(id,org_id,title,date,start_local_time) values('${m}','${org}','Con nota',current_date+20,'10:00');
+        insert into public.meetings(id,org_id,title,date,start_local_time) values('${m}','${org}','Con nota',(now() at time zone 'America/Argentina/Buenos_Aires')::date+20,'10:00');
         insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
-          values('${id(k + 1)}','${org}','${m}',1,'${id(U.admin)}',now()+interval '20 days','Con nota',current_date+20,'10:00',now());
+          values('${id(k + 1)}','${org}','${m}',1,'${id(U.admin)}',now()+interval '20 days','Con nota',(now() at time zone 'America/Argentina/Buenos_Aires')::date+20,'10:00',now());
         update public.meetings set published_revision_id='${id(k + 1)}',draft_revision_id=null,status='published' where id='${m}';
         insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(k + 2)}','${org}','${m}','${x.teams.music}','${role}','critical',1);
         insert into public.assignments(id,org_id,meeting_id,position_id,person_id,team_id,role_id,manager_note) values('${id(k + 3)}','${org}','${m}','${id(k + 2)}','${P.musicCollab}','${x.teams.music}','${role}','Llegá a las 9:30')`);
@@ -408,7 +408,7 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       // Two days before: the second one, once.
       await rewrite(
         s.rev,
-        "local_date=current_date+2,scheduled_start=now()+interval '2 days'+interval '6 hours'",
+        "local_date=(now() at time zone 'America/Argentina/Buenos_Aires')::date+2,scheduled_start=now()+interval '2 days'+interval '6 hours'",
       );
       await x.w.db.exec("select private.send_assignment_reminders()");
       await x.w.db.exec("select private.send_assignment_reminders()");
