@@ -438,6 +438,23 @@ it("the note says who wrote it and when; without an author it keeps the plain la
   expect(html).toContain("Nota del encargado");
   expect(html.match(/, encargado/g)).toHaveLength(1);
 });
+it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado»", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        {
+          ...mine(1, "pending"),
+          note: "Llegá a las 9:30.",
+          noteBy: "Cuenta eliminada",
+          noteAt: "2099-11-20T15:00:00.000Z",
+        },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain("Cuenta eliminada, 20 nov");
+  expect(html).not.toContain("Cuenta eliminada, encargado");
+});
 it("«Aún no lo sé»: a third button next to Confirmar and No puedo, on each card", async () => {
   setup({
     meetings: {

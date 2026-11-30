@@ -106,7 +106,7 @@ function MeetingCard({
                 «{row.note}»{" "}
                 <small>
                   {row.noteBy
-                    ? `${row.noteBy}, encargado${noteDate(row.noteAt)}`
+                    ? `${row.noteBy}${row.noteBy === "Cuenta eliminada" ? "" : ", encargado"}${noteDate(row.noteAt)}`
                     : "Nota del encargado"}
                 </small>
               </p>

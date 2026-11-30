@@ -376,6 +376,10 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       const cleared = await read(U.musicResp);
       expect(cleared?.note ?? null).toBeNull();
       expect(cleared?.noteAt).toBeTruthy();
+      // The fixture is shared: put the profile back.
+      await x.w.db.exec(
+        `update public.profiles set display_name='Programa Ficticio' where user_id='${id(U.programResp)}'`,
+      );
     });
 
     it("no one writes it by hand: anonymous calls and direct updates are refused", async () => {
