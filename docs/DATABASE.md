@@ -205,6 +205,10 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `request_account_review()` la llama una persona con membresía `suspended` (no es miembro: `private.is_member` exige `approved`, por eso la guarda es `auth.uid()` más «tiene una membresía suspendida»; cualquier otra persona recibe `Forbidden`). Deja un aviso `account_review_requested` a quienes tienen `administer` sobre toda la organización y devuelve `sent`, `already` si ya pidió en el último día, o `nobody` si no había a quién avisar (en ese caso no deja marca y la pantalla muestra error). Dos llamadas simultáneas de la misma persona se encolan con un candado, así que no avisan dos veces. No cambia la membresía: solo Admin reactiva una cuenta.
 
+### Autor de la nota del encargado
+
+`assignments.manager_note_by` / `manager_note_at` guardan quién escribió por última vez la nota y cuándo (`set_assignment_note` los escribe con `auth.uid()` y `now()`; vaciar el texto también deja autor y fecha de esa edición). `get_meeting_confirmations` devuelve `noteBy` (nombre resuelto por `private.note_author`, porque el cliente no lee perfiles ajenos; una cuenta eliminada figura como «Cuenta eliminada» y nunca con su nombre real) y `noteAt`. Cambiar el autor no genera fila en `assignment_events`. No cambia quién puede leer la nota.
+
 ## Contrato SECURITY DEFINER — 17/10/2026
 
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:

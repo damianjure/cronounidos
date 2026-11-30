@@ -196,7 +196,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Recorrido por rol 18/11/2026
 
 - [ ] **Preparar → Personas sin resumen** — N de M confirmados hecho en Puestos; falta estado por equipo _(h:543)_
-- [ ] **Tarjeta de Respuestas: la nota del encargado no dice quién la dejó** — Estado repetido arreglado; falta autor de la nota y que Inicio diga Aún no lo sé _(h:544)_
+- [ ] **Tarjeta de Respuestas: la nota del encargado no dice quién la dejó** — Hecho en código (rama `feat/nota-autor`, migración 20261221110000 sin aplicar): la nota guarda autor y fecha («Lucas, encargado, 20 nov»; cuenta eliminada = «Cuenta eliminada»; notas viejas sin autor siguen como antes). Falta: quién respondió por un tercero (`responded_by`, decisión 5 del bloque D, aparte) y que Inicio diga Aún no lo sé _(h:544)_
 - [ ] **Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_ **Avance 30/11/2026:** Inicio ya enlaza a /respuestas; quedan enlaces a /confirmaciones desde otras pantallas y decidir si la ruta vieja se borra.
 
 ### Auditoría de sensación nativa (18/11/2026)
