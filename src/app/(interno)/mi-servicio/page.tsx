@@ -82,12 +82,12 @@ export default async function MiServicio({
           </Link>
         </section>
       )}
-      {dates && participation !== null ? (
+      {dates ? (
         <section className="panel" aria-label="Resumen de tus fechas">
           <dl className="coverage-stats">
             <div>
               <dt>Veces este año</dt>
-              <dd>{participation}</dd>
+              <dd>{participation ?? "No se pudo cargar"}</dd>
             </div>
             <div>
               <dt>Última fecha</dt>

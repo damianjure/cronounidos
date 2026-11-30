@@ -187,6 +187,18 @@ describe("my_participation_count", () => {
     expect(await count(BETO, 2026)).toBe(0);
   });
 
+  it("un registro «trabajó» o «parcial» cuenta aunque no haya asignación confirmada", async () => {
+    // Año aparte (2024) para no tocar los conteos de 2025 y 2026: aquí el
+    // registro del equipo es la única causa de que la reunión cuente.
+    const w = await meet(20, "2024-03-03", "finished");
+    await record(w, ids.sonido, cris, "worked");
+    const p = await meet(21, "2024-04-07", "finished");
+    await record(p, ids.sonido, cris, "partial");
+    const n = await meet(22, "2024-05-05", "finished");
+    await record(n, ids.sonido, cris, "not_worked");
+    expect(await count(CRIS, 2024)).toBe(2);
+  });
+
   it("una cuenta sin persona en el directorio recibe 0, no un error", async () => {
     expect(await count(NO_PERSON)).toBe(0);
   });
