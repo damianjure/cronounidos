@@ -56,6 +56,8 @@ type Row = {
   status: "pending" | "confirmed" | "unavailable" | "unsure";
   activity?: string;
   note?: string;
+  noteBy?: string | null;
+  noteAt?: string | null;
 };
 const snapshot = (id: string, title: string, date: string, rows: Row[]) => ({
   meetingId: id,
@@ -72,6 +74,7 @@ const snapshot = (id: string, title: string, date: string, rows: Row[]) => ({
     activity: r.activity ?? "Puesto de la reunión",
     declineReason: null,
     note: r.note ?? null,
+    ...(r.noteBy ? { noteBy: r.noteBy, noteAt: r.noteAt ?? null } : {}),
     history: [],
   })),
 });
@@ -410,6 +413,47 @@ it("the card names the team and the post, and shows the manager's note", async (
   expect(html).toContain('<p class="muted">Testimonio</p>');
   expect(html).toContain("«Llegá a las 9:30 para probar la señal.»");
   expect(html.match(/Nota del encargado/g)).toHaveLength(1);
+});
+it("the note says who wrote it and when; without an author it keeps the plain label", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        {
+          ...mine(1, "pending"),
+          note: "Llegá a las 9:30.",
+          noteBy: "Lucas Ficticio",
+          noteAt: "2099-11-20T15:00:00.000Z",
+        },
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        { ...mine(2, "pending"), note: "Traé el trípode." },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain("Lucas Ficticio, encargado");
+  expect(html).toMatch(/Lucas Ficticio, encargado[^<]*20 nov/);
+  // A note written before authors were kept still reads as it always did.
+  expect(html).toContain("«Traé el trípode.»");
+  expect(html).toContain("Nota del encargado");
+  expect(html.match(/, encargado/g)).toHaveLength(1);
+});
+it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado»", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        {
+          ...mine(1, "pending"),
+          note: "Llegá a las 9:30.",
+          noteBy: "Cuenta eliminada",
+          noteAt: "2099-11-20T15:00:00.000Z",
+        },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain("Cuenta eliminada, 20 nov");
+  expect(html).not.toContain("Cuenta eliminada, encargado");
 });
 it("«Aún no lo sé»: a third button next to Confirmar and No puedo, on each card", async () => {
   setup({
