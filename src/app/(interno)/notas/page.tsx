@@ -13,7 +13,7 @@ import {
   type NoteFolder,
 } from "@/lib/entre-equipos";
 import { OpenSheetButton, SheetDialog } from "@/components/account-sheet";
-import { sendNote } from "./actions";
+import { changeNoteState, sendNote } from "./actions";
 import { DraftForm } from "@/components/draft-form";
 import { argentinaDate } from "@/lib/schedule-list";
 
@@ -156,6 +156,16 @@ export default async function Notes({
                     : ""}
                 </span>
               </Link>
+              {folder === "archivadas" && (
+                <form action={changeNoteState}>
+                  <input type="hidden" name="noteId" value={n.id} />
+                  <input type="hidden" name="change" value="unarchive" />
+                  <input type="hidden" name="volver" value="archivadas" />
+                  <SubmitButton variant="outline">
+                    Sacar de archivadas
+                  </SubmitButton>
+                </form>
+              )}
             </li>
           );
         })}
