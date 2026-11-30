@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PositionActions } from "@/components/editor/position-actions";
 import { ActionForm } from "@/components/action-form";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
@@ -338,6 +339,20 @@ export function PositionsTeam({
                         <li key={i}>
                           {h.personName} · {labels[h.status]}
                           {h.replaced ? " · Reemplazado" : ""}
+                          {h.replaced && h.replacementName && (
+                            <>
+                              {" por "}
+                              {h.replacementPersonId ? (
+                                <Link
+                                  href={`/personas/${h.replacementPersonId}`}
+                                >
+                                  {h.replacementName}
+                                </Link>
+                              ) : (
+                                h.replacementName
+                              )}
+                            </>
+                          )}
                         </li>
                       ))}
                     </ul>

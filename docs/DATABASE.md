@@ -205,6 +205,10 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `request_account_review()` la llama una persona con membresía `suspended` (no es miembro: `private.is_member` exige `approved`, por eso la guarda es `auth.uid()` más «tiene una membresía suspendida»; cualquier otra persona recibe `Forbidden`). Deja un aviso `account_review_requested` a quienes tienen `administer` sobre toda la organización y devuelve `sent`, `already` si ya pidió en el último día, o `nobody` si no había a quién avisar (en ese caso no deja marca y la pantalla muestra error). Dos llamadas simultáneas de la misma persona se encolan con un candado, así que no avisan dos veces. No cambia la membresía: solo Admin reactiva una cuenta.
 
+### Reemplazo en el historial de Puestos
+
+Cada fila de `history` de `get_meeting_staffing` suma `replacementPersonId` y `replacementName` (la persona de la asignación a la que apunta `replaced_by_id`). Audiencia igual que el resto de esa lectura: quien ya ve el puesto ve también quién lo ocupa ahora. Una lectura sin esos campos sigue siendo válida en el cliente.
+
 ## Contrato SECURITY DEFINER — 17/10/2026
 
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:

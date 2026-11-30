@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  staffing,
   blockStaffing,
   configureRequest,
   staffRequest,
@@ -103,4 +104,43 @@ it("la página de Puestos conoce «Aún no lo sé» como estado propio (se lee �
       .map((r) => r.status),
   ).toEqual(["unsure", "confirmed"]);
   expect(() => blockStaffing.parse([{ ...row, status: "maybe" }])).toThrow();
+});
+
+it("el historial de Puestos acepta quién reemplazó, y una lectura vieja sin eso sigue válida", () => {
+  const base = (history: unknown[]) => ({
+    meetingId: id,
+    title: "Domingo",
+    version: 1,
+    closed: false,
+    teams: [
+      {
+        id,
+        name: "Sonido",
+        configure: false,
+        roles: [],
+        people: [],
+        positions: [
+          {
+            id,
+            role: "Consola",
+            priority: "required",
+            index: 1,
+            assignment: null,
+            history,
+          },
+        ],
+      },
+    ],
+  });
+  const row = { personName: "Ana", status: "pending", replaced: true };
+  const withWho = staffing.parse(
+    base([
+      { ...row, replacementPersonId: id, replacementName: "Beto Ficticio" },
+    ]),
+  );
+  expect(withWho.teams[0].positions[0].history[0]).toMatchObject({
+    replacementPersonId: id,
+    replacementName: "Beto Ficticio",
+  });
+  expect(staffing.safeParse(base([row])).success).toBe(true);
 });
