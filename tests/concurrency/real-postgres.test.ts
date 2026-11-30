@@ -436,4 +436,72 @@ run("concurrencia sobre Postgres real", () => {
       expect(hasRole).toBe("1");
     }
   });
+  // Guardar y publicar usan la versión esperada como candado: con la misma
+  // versión de partida solo una de las llamadas puede avanzar.
+  async function draftMeeting(title: string) {
+    const meta = {
+      title,
+      date: "2031-11-01",
+      startLocalTime: "10:00",
+      timezone: "America/Argentina/Buenos_Aires",
+      meetingTypeId: null,
+      seriesId: null,
+    };
+    const s = snapshotSchema.parse(
+      await rpc(
+        admin,
+        `public.create_editor_meeting('${org}','${JSON.stringify(meta)}'::jsonb,null)`,
+      ),
+    );
+    return { meta, snapshot: s };
+  }
+  const block = (name: string) =>
+    JSON.stringify([
+      { ...emptyBlock(name), clientKey: crypto.randomUUID() },
+    ]).replaceAll("'", "''");
+
+  it("dos guardados del editor con la misma versión: gana exactamente uno y el otro ve el conflicto", async () => {
+    const { meta, snapshot } = await draftMeeting("Guardado doble");
+    const v = snapshot.version;
+    const call = (name: string) =>
+      `public.save_editor_snapshot('${snapshot.meetingId}',${v},'${JSON.stringify({ ...meta, title: name })}'::jsonb,'${block(name)}'::jsonb)::text`;
+    const results = await race([
+      { user: admin, call: call("Guardado A") },
+      { user: admin, call: call("Guardado B") },
+    ]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    const loser = results.find((r) => !r.ok) as { error: string };
+    expect(loser.error).toMatch(/Version conflict/i);
+    // Quedó una sola versión nueva, la del que ganó.
+    expect(
+      await ok(
+        `select version from public.meetings where id='${snapshot.meetingId}'`,
+      ),
+    ).toBe(String(v + 1));
+  });
+
+  it("publicar frente a guardar con la misma versión: avanza exactamente uno", async () => {
+    const { meta, snapshot } = await draftMeeting("Publicar contra guardar");
+    const v = snapshot.version;
+    const args = (name: string) =>
+      `'${snapshot.meetingId}',${v},'${JSON.stringify({ ...meta, title: name })}'::jsonb,'${block(name)}'::jsonb`;
+    const results = await race([
+      {
+        user: admin,
+        call: `public.publish_editor_snapshot(${args("Publicada")})::text`,
+      },
+      {
+        user: admin,
+        call: `public.save_editor_snapshot(${args("Guardada")})::text`,
+      },
+    ]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    const loser = results.find((r) => !r.ok) as { error: string };
+    expect(loser.error).toMatch(/Version conflict/i);
+    // Un estado coherente: publicada y con una sola revisión publicada, o solo guardada.
+    const published = await ok(
+      `select count(*) from public.meeting_revisions where meeting_id='${snapshot.meetingId}' and published_at is not null`,
+    );
+    expect(["0", "1"]).toContain(published);
+  });
 });
