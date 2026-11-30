@@ -214,6 +214,11 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 `set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y exige que la persona sea integrante de ESE equipo (si no, `Invalid account`, igual que sin cuenta) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, pero con una regla más estricta para esta entrada: Administración siempre; Programa solo en un equipo que no tiene Responsable (`private.can_name_from_sheet`). `responsible_naming_info(p_team)` le dice a la hoja si quien mira puede nombrar y qué integrantes de ESE equipo tienen cuenta activa; a quien no puede nombrar solo le responde `canName: false`. Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
 
 ||||||| a57c23b
+### Reemplazo en el historial de Puestos
+
+Cada fila de `history` de `get_meeting_staffing` suma `replacementPersonId` y `replacementName` (la persona de la asignación a la que apunta `replaced_by_id`). Audiencia igual que el resto de esa lectura: quien ya ve el puesto ve también quién lo ocupa ahora. Una lectura sin esos campos sigue siendo válida en el cliente.
+
+||||||| a57c23b
 ## Contrato SECURITY DEFINER — 17/10/2026
 
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:

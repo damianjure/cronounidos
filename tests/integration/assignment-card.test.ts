@@ -251,6 +251,47 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
         expect(await priv(fn, "authenticated")).toBe(false);
     });
 
+    it("Puestos history says WHO replaced someone, and only to those who already see the position", async () => {
+      const s = await staffed(39, P.musicCollab, x.teams.music);
+      type View = {
+        teams: {
+          positions: {
+            id: string;
+            assignment: { id: string; respondedAt: string | null } | null;
+            history: {
+              personName: string;
+              replaced: boolean;
+              replacementName?: string | null;
+              replacementPersonId?: string | null;
+            }[];
+          }[];
+        }[];
+      };
+      const read = async (user: number) =>
+        (
+          (await x.rows(
+            user,
+            `select public.get_meeting_staffing('${s.m}') j`,
+          )) as { j: View }[]
+        )[0].j.teams
+          .flatMap((t) => t.positions)
+          .find((p) => p.id === s.pos);
+      const before = (await read(U.musicResp))!;
+      expect(before.history.some((h) => h.replaced)).toBe(false);
+      await x.outcome(
+        U.musicResp,
+        `select public.staff_meeting_position('${s.pos}',(select version from public.meetings where id='${s.m}'),'${P.musicResp}','${before.assignment!.id}','pending',${before.assignment!.respondedAt ? `'${before.assignment!.respondedAt}'` : "null"})`,
+      );
+      const replaced = (await read(U.musicResp))!.history.find(
+        (h) => h.replaced,
+      );
+      expect(replaced).toBeDefined();
+      expect(replaced?.replacementPersonId).toBe(P.musicResp);
+      expect(replaced?.replacementName).toBeTruthy();
+      // Who cannot see the position still cannot see the replacement.
+      expect(await read(U.soundResp)).toBeUndefined();
+    });
+
     it("is refused on a closed meeting", async () => {
       const other = await staffed(36, P.musicCollab, x.teams.music);
       await x.w.db.exec(

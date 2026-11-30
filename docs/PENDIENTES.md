@@ -102,7 +102,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Verificación contra el código (20/11/2026)
 
 - [ ] **Datos y permisos** — ownMembership sin org (baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, falta aplicar a producción) _(h:788)_
-- [ ] **Canciones y Confirmaciones** — sin enlace a reemplazo; sin desarchivar _(h:791)_
+- [ ] **Canciones y Confirmaciones** — «Sacar de archivadas» ya está en la lista de notas (carpeta Archivadas, vuelve a la misma carpeta); el historial de Puestos ahora dice por quién fue reemplazado, con enlace a la ficha (migración 20261221130000 sin aplicar). Falta la tarjeta «Te reemplazó X» en Respuestas para la persona reemplazada: hoy esa lectura devuelve Forbidden cuando no queda nada vigente, hay que decidir cómo cambiarlo _(h:791)_
 - [ ] **Móvil y editor** — sin viewportFit; 3 window.confirm _(h:793)_
 - [ ] **Otros** — mi-area/equipo/page.tsx:337; calendar.tsx sin uso; config.toml de la pasada _(h:795)_
 - [ ] **Documentos** — DECISIONS 21.4 sin anotar _(h:796)_

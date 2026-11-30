@@ -79,6 +79,8 @@ export async function deleteNote(form: FormData) {
 const stateInput = z.object({
   noteId: z.uuid(),
   change: z.enum(["archive", "unarchive", "unread"]),
+  // Where to land afterwards: only the Archivadas folder, never a free address.
+  volver: z.literal("archivadas").optional(),
 });
 export async function changeNoteState(form: FormData) {
   const p = stateInput.safeParse(Object.fromEntries(form));
@@ -97,5 +99,5 @@ export async function changeNoteState(form: FormData) {
   });
   if (error) return redirect(`/notas?error=${noteErrorCode(error.message)}`);
   revalidatePath("/notas");
-  return redirect("/notas");
+  return redirect(p.data.volver ? `/notas?ver=${p.data.volver}` : "/notas");
 }

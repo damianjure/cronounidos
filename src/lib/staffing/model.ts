@@ -32,7 +32,15 @@ export const staffing = z.object({
             })
             .nullable(),
           history: z.array(
-            z.object({ personName: z.string(), status, replaced: z.boolean() }),
+            z.object({
+              personName: z.string(),
+              status,
+              replaced: z.boolean(),
+              // Who took the place (optional: a payload from before the migration
+              // still parses, and then the row only says «Reemplazado»).
+              replacementPersonId: z.string().nullable().optional(),
+              replacementName: z.string().nullable().optional(),
+            }),
           ),
         }),
       ),
