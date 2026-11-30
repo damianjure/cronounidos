@@ -104,6 +104,9 @@ export async function loadPositionsBoard(
   // ve quien puede consultar al equipo; si la lectura falla, queda el orden de
   // siempre.
   const canSaid = new Set<string>();
+  // Quienes ofrecieron ese día por adelantado («Ofrecer días») van junto a los
+  // que dijeron «puedo»; también es una lectura opcional del equipo.
+  const offered = new Set<string>();
   const [away] = await Promise.all([
     day
       ? access.client
@@ -115,13 +118,19 @@ export async function loadPositionsBoard(
     day
       ? Promise.all(
           view.teams.map(async (t) => {
-            const r = await access.client.rpc("team_availability", {
-              p_team: t.id,
-              p_dates: [day],
-            });
-            if (!Array.isArray(r.data)) return;
-            for (const x of r.data as { person_id: string; answer: string }[])
-              if (x.answer === "can") canSaid.add(x.person_id);
+            const [r, o] = await Promise.all([
+              access.client.rpc("team_availability", {
+                p_team: t.id,
+                p_dates: [day],
+              }),
+              access.client.rpc("team_offered_days", { p_team: t.id }),
+            ]);
+            if (Array.isArray(r.data))
+              for (const x of r.data as { person_id: string; answer: string }[])
+                if (x.answer === "can") canSaid.add(x.person_id);
+            if (Array.isArray(o.data))
+              for (const x of o.data as { person_id: string; day: string }[])
+                if (x.day === day) offered.add(x.person_id);
           }),
         )
       : null,
@@ -162,7 +171,11 @@ export async function loadPositionsBoard(
   // leaders still wait for an answer, say it so both read as one picture.
   const pendingLeaders = blockPeople.filter((a) => isWaiting(a.status)).length;
   const rank = (personId: string) =>
-    unavailable.has(personId) ? 2 : canSaid.has(personId) ? 0 : 1;
+    unavailable.has(personId)
+      ? 2
+      : canSaid.has(personId) || offered.has(personId)
+        ? 0
+        : 1;
   return {
     view,
     overlaps,
@@ -174,6 +187,7 @@ export async function loadPositionsBoard(
     positionLabel,
     unavailable,
     canSaid,
+    offered,
     unscopedPeople,
     coverage,
     pendingLeaders,
@@ -183,9 +197,11 @@ export async function loadPositionsBoard(
     personLabel: (p: { id: string; name: string }) =>
       unavailable.has(p.id)
         ? `${p.name} · no disponible ese día`
-        : canSaid.has(p.id)
-          ? `${p.name} · disponible`
-          : p.name,
+        : offered.has(p.id)
+          ? `${p.name} · ofreció este día`
+          : canSaid.has(p.id)
+            ? `${p.name} · disponible`
+            : p.name,
   };
 }
 export type PositionsBoard = NonNullable<
