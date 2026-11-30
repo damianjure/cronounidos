@@ -2,7 +2,7 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 251 abiertos (30/11/2026: «Puestos 3/5» construido, #287). Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
+**Resumen:** 248 abiertos (el 251 anterior sumaba 3 de más) (30/11/2026: «Puestos 3/5» construido, #287). Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
@@ -245,7 +245,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### De la pasada de knip (25/11/2026)
 
-- [ ] **Decidir sobre código sin uso que dejó knip** — account-provisioning.ts ya no existe; adminInput sigue usado solo por tests _(h:899)_
+- [x] ~~**Código sin uso que dejó knip**~~ — Hecho el 30/11/2026: `adminInput` y su test retirados. _(h:899)_
 
 ### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
 

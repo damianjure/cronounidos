@@ -9,15 +9,6 @@ export const loginInput = z.object({
   email: z.email().max(254),
   password: z.string().min(1).max(128),
 });
-// Accounts are only created by inviting an email address: the person chooses
-// their own password. A leftover form that still sends mode="create" (a
-// temporary password the administrator would know) is refused, not downgraded.
-export const adminInput = z.object({
-  orgId: z.uuid(),
-  email: z.email().max(254),
-  displayName: z.string().trim().min(2).max(100),
-  mode: z.literal("invite").optional(),
-});
 export function safeRedirect(path: string | null) {
   return path &&
     path.startsWith("/") &&

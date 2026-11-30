@@ -97,6 +97,9 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Pestaña de la reunión con los bloques en orden | Programa (no cambia) |
 | Campana y bandeja `/avisos` | Notificaciones |
 | Pantalla `/respuestas` | Avisos (no cambia) |
+| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Avisos · Mi servicio · Equipo · Crono · Pedidos · Más |
+| Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
+| Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 
 ## Dirección H aplicada — 12/11/2026
 
