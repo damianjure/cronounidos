@@ -110,7 +110,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### UI en el celular: lo elegido el 24/11/2026
 
 - [ ] **Personas de la reunión: la **foto** de cada persona (la lectura `get_meeting_staffing` no la trae; hoy inicial** — team-faces.tsx:25-26 _(h:839)_
-- [ ] **Mi equipo, «Puestos 3/5»** — sin tarjeta _(h:844)_
+- [ ] **Mi equipo, «Puestos 3/5»** — **Construido el 30/11/2026, en el PR #287 (sin fusionar): tachar al fusionarlo.** _(h:844)_
 - [ ] **Equipo abierto, «Hacer responsable» en la hoja del integrante** — sin coincidencias _(h:847)_
 - [ ] **Mi cuenta** — sin coincidencias _(h:848)_
 - [ ] **Más** — more-counts.ts roleLine _(h:849)_
@@ -119,7 +119,8 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Pedidos, «De Multimedia»** — pedidos/page.tsx:119 _(h:856)_
 - [ ] **Notas, «De Música»** — sin equipo _(h:857)_
 - [ ] **Contenidos** — sin cálculo _(h:860)_
-- [ ] **Historial** — admin-tabs.tsx _(h:864)_
+- [ ] **Historial** — **En curso (30/11/2026):** frases con autor en el PR #288; 4 pastillas con migración `20261220090000` en el PR #289 (apilado sobre #288; la migración falta aplicar a producción, con OK explícito). Falta mover Reportes, Diagnóstico y Accesos a «Más». _(h:864)_
+- [ ] **Correo de aprobación de cuenta** — **Hacer al final (decisión del 30/11/2026).** Antes hay que elegir el servicio de correo: hoy solo existe Brevo, usado para el feedback. Nunca enviar el correo del propietario a ningún servicio sin pedirlo.
 - [ ] **No encontrado / sin acceso** — sin botón _(h:866)_
 - [ ] **Cerrar sesión** — src/app/salida existe _(h:867)_
 - [ ] **Avisos** — sin agrupar _(h:873)_
