@@ -6,17 +6,15 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
-**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261218110000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
+**Estado de producción (29/11/2026):** `supabase migration list --remote` muestra todas las migraciones locales aplicadas (hasta `20261219090000`); por eso se retiraron los ítems «Aplicar migración…». Lo que sigue pendiente de esas migraciones es su **revisión nativa de permisos** y verlas **en pantalla real**.
+
+**Hecho el 29/11/2026 (noche):** ítems 14, 33, 8 y 39 de la tanda de decisiones, y R3-002/R3-003 de «Mi servicio» (PR #278 y #279, fusionados). Recap de equipo: «No se pudo cargar el resumen del equipo» si falla la lectura. Agenda pública: «Agendar» siempre y «Cómo llegar» con la dirección que se carga en Administración → Iglesia (migración `20261219090000_church_address.sql`, aplicada a producción). Ficha de la canción: «Agregar a [próxima reunión]» y «Elegir otra reunión…». Pestaña Material cuenta los bloques que solo tienen enlaces. Corrido el e2e completo con sesión en local: 175 OK, 0 fallos. Falta verlos en pantalla real (celular) y la revisión nativa independiente de la migración de dirección.
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y botón en Puestos para cargar a quienes ofrecieron en puestos vacíos (pendiente, ver abajo). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
-## Falta construir o corregir (71)
+## Falta construir o corregir (67)
 
 
-- [ ] **«Agregar a una reunión» en la ficha de la canción** — decidido el 25/11, falta construirlo. _(h:389)_
-- [ ] **Recap de equipo del Coordinador:** se acepta lo construido (solo conteos); definir el texto cuando falla la lectura (`20261216090000_meeting_summary_team_scope.sql:142-145` puede rotular el recap completo como del equipo). Decisión 29/11. _(h:444)_
-- [ ] **Agenda pública: «Agendar» y «Cómo llegar»** (`src/app/page.tsx`). Cómo llegar necesita cargar la dirección y expone un dato nuevo: definir de dónde sale. Decisión 29/11. _(h:865)_
-- [ ] **Pestaña Material también con bloques que solo tienen enlaces** (Canva/Drive): suma una consulta por reunión (`src/lib/meeting-nav.ts:299-306`). Decisión 29/11. _(h:929)_
 ### 3. Lo que el acta pide y hoy falta o está a medias
 
 - [ ] **E17, carreras reales** — tests/concurrency solo cubre vivo/tarea/canje/oferta _(h:122)_
