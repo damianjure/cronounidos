@@ -86,4 +86,22 @@ describe("text contrast on the surfaces the app uses", () => {
     expect(rule).not.toMatch(/opacity/);
     expect(rule).toMatch(/color:\s*var\(--muted\)/);
   });
+  // Axe flagged disabled and busy buttons: opacity halves the text contrast
+  // (outline 3.1:1, primary while busy 3.6:1). Color carries the state instead.
+  it.each(["button:disabled", '.button[aria-busy="true"]'])(
+    "%s keeps its text readable without opacity",
+    (selector) => {
+      const css = readFileSync("src/app/globals.css", "utf8").replace(
+        /\/\*[\s\S]*?\*\//g,
+        "",
+      );
+      const start = css.indexOf(`\n${selector} {`);
+      expect(start).toBeGreaterThan(-1);
+      const rule = css.slice(start, css.indexOf("}", start));
+      expect(rule).not.toMatch(/opacity:\s*0?\.\d/);
+      // A disabled button states itself with color; a busy one keeps its own.
+      if (selector === "button:disabled")
+        expect(rule).toMatch(/color:\s*var\(--muted\)/);
+    },
+  );
 });
