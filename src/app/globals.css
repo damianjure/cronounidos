@@ -6651,3 +6651,14 @@ a.directory-person-link,
 .crono-card-faces {
   margin-block: var(--space-1) 0;
 }
+
+/* Mi equipo › Puestos: initials, name and role, answer, then the action. */
+.team-positions li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.team-positions li > span:not(.avatar):not(.st) {
+  flex: 1 1 10rem;
+}

@@ -151,7 +151,8 @@ export function PositionsTeam({
       )}
       <ul className="position-list">
         {positions.map((p) => (
-          <li key={p.id}>
+          // Mi equipo » Puestos links here with #puesto-<id>.
+          <li key={p.id} id={`puesto-${p.id}`}>
             <article
               className="position-card"
               aria-label={`${p.role} #${p.index}`}
