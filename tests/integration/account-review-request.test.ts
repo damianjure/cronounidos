@@ -68,4 +68,18 @@ describe("request_account_review", () => {
     expect((await ask(U.musicCollab)).rows[0].r).toBe("sent");
     expect(await notices(U.admin)).toHaveLength(2);
   });
+
+  it("sin ningún administrador a quien avisar no dice «enviado» ni deja marca de pedido", async () => {
+    await w.db.exec(
+      `update public.assignment_notifications set created_at = now() - interval '2 days' where kind='${KIND}';
+       create temp table saved_grants as select * from public.permission_grants where permission='administer' and team_id is null and org_id='${org}';
+       delete from public.permission_grants where permission='administer' and team_id is null and org_id='${org}'`,
+    );
+    const before = (await notices(U.admin)).length;
+    expect((await ask(U.musicCollab)).rows[0].r).toBe("nobody");
+    await w.db.exec(
+      `insert into public.permission_grants select * from saved_grants`,
+    );
+    expect((await notices(U.admin)).length).toBe(before);
+  });
 });

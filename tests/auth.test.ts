@@ -1214,3 +1214,9 @@ it("pedir que revisen mi caso con la base caída no dice «enviada»", async () 
     "redirect:/pendiente?error=revision",
   );
 });
+it("pedir que revisen mi caso sin a quién avisar no dice «enviada»", async () => {
+  mocks.rpc.mockResolvedValue({ data: "nobody", error: null });
+  await expect(requestAccountReview(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?error=revision",
+  );
+});

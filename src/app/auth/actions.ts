@@ -225,7 +225,9 @@ export async function requestAccountReview(_form: FormData) {
   void _form; // Server Action signature; nothing comes from the form.
   const c = await serverClient();
   const { data, error } = await c.rpc("request_account_review");
-  if (error) redirect("/pendiente?error=revision");
+  // «nobody»: there was no administrator to tell, so it must not say «sent».
+  if (error || (data !== "sent" && data !== "already"))
+    redirect("/pendiente?error=revision");
   redirect(
     data === "already"
       ? "/pendiente?revision=ya"
