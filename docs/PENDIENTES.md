@@ -126,7 +126,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **Invitaciones** — sin Hola _(h:874)_
 - [ ] **Plantillas** — sin acciones _(h:875)_
 - [ ] **Cierre (recap)** — sin botones _(h:876)_
-- [ ] **Cuenta suspendida: «Pedir que revisen mi caso»** — Hecho en código (rama `feat/pedir-revision-cuenta`): `request_account_review()` avisa a Administración una vez por día y no cambia la membresía; falta revisión nativa, ensayo y OK para aplicar la migración _(h:886)_
+- [x] **Cuenta suspendida: «Pedir que revisen mi caso»** — Hecho (#304): `request_account_review()` avisa a Administración una vez por día y no cambia la membresía; migraciones 20261221100000 y 20261221100100 aplicadas a producción el 30/11 y verificadas; revisión nativa aprobada. Falta verlo en el celular _(h:886)_
 - [ ] **Confirmar correo no muestra el correo** — /auth/confirm _(h:887)_
 - [ ] **Aprobar una cuenta no envía correo** — sin proveedor _(h:888)_
 - [ ] **No se hicieron las Mezclas no elegidas** — no construidas _(h:890)_
