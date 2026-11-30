@@ -110,7 +110,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### UI en el celular: lo elegido el 24/11/2026
 
 - [ ] **Personas de la reunión: la **foto** de cada persona (la lectura `get_meeting_staffing` no la trae; hoy inicial** — team-faces.tsx:25-26 _(h:839)_
-- [ ] **Equipo abierto, «Hacer responsable» en la hoja del integrante** — sin coincidencias _(h:847)_
+- [ ] **Equipo abierto, «Hacer responsable» en la hoja del integrante** — Hecho en código (rama `feat/hacer-responsable`, migración 20261221120000 sin aplicar): botón en la hoja para Administración y, en equipos sin Responsable, para Programa; apagado con motivo si la persona no tiene cuenta activa; quitar con confirmación; sigue siendo propuesta con aceptación. _(h:847)_
 - [ ] **Mi cuenta** — sin coincidencias _(h:848)_
 - [ ] **Más** — more-counts.ts roleLine _(h:849)_
 - [ ] **Pedidos, «Me piden / Pedí yo»** — entre-equipos.ts:96 _(h:854)_

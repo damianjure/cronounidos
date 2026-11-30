@@ -234,6 +234,28 @@ export async function addTeamMembers(form: FormData) {
  * E17 T5 · retirar a un Integrante: la función de la base quita sus
  * asignaciones futuras de ese equipo, avisa y deja el registro.
  */
+/**
+ * «Hacer responsable» / «Quitar como responsable» from the member's sheet. It is
+ * only a PROPOSAL the person accepts; the database decides who may name (Admin,
+ * or Programa on a team it runs) and refuses a person with no active account.
+ */
+export async function setTeamResponsibleForPerson(form: FormData) {
+  const teamId = z.uuid().safeParse(form.get("teamId"));
+  const personId = z.uuid().safeParse(form.get("personId"));
+  const enabled = form.get("enabled") === "on";
+  if (!teamId.success || !personId.success) fail("datos");
+  if (!enabled && !isConfirmed(form)) fail("confirmar");
+  const a = await requireAccess();
+  if (a.state !== "approved") fail("acceso");
+  const { error } = await a.client.rpc("set_team_responsible_for_person", {
+    p_team: teamId.data,
+    p_person: personId.data,
+    p_enabled: enabled,
+  });
+  if (error) fail("guardar");
+  done("equipos", teamId.data);
+}
+
 export async function removeTeamMember(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const teamId = z.uuid().safeParse(form.get("teamId"));
