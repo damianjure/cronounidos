@@ -141,4 +141,7 @@ it("el bloque del equipo en Personas las muestra y no pierde lo que ya tenía", 
   expect(legacy).not.toContain("team-faces");
   expect(legacy).not.toContain("por confirmar");
   expect(legacy).toContain("Rol 2 #1");
+  // Puestos dice el avance de cada equipo; en Personas ya lo dice el resumen.
+  expect(legacy).toContain("1 de 3 puestos requeridos confirmados");
+  expect(html).not.toContain("puestos requeridos confirmados");
 });
