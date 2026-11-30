@@ -34,6 +34,13 @@ export default async function Home() {
     parsePublicNow(now?.data),
     new Date().getTime(),
   );
+  // The church address enables «Cómo llegar»; a failed read just hides it.
+  const place =
+    client && next
+      ? await client.rpc("public_meeting_place", { p_meeting: next.id })
+      : null;
+  const address =
+    typeof place?.data === "string" && !place.error ? place.data : null;
   const guest = !(await signedIn());
   return (
     <>
@@ -50,7 +57,7 @@ export default async function Home() {
         </div>
       )}
       {next ? (
-        <UpcomingMeetings next={next} later={later} />
+        <UpcomingMeetings next={next} later={later} address={address} />
       ) : (
         <section className="panel empty">
           <CalendarDays size={42} />

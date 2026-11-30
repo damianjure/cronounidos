@@ -41,3 +41,21 @@ it("takes the tile day in the meeting's own time zone", () => {
     meetingDateKey("2026-11-30T01:30:00Z", "America/Argentina/Buenos_Aires"),
   ).toBe("2026-11-29");
 });
+
+it("offers «Agendar» always, and «Cómo llegar» only when the church has an address", () => {
+  const withAddress = renderToStaticMarkup(
+    createElement(UpcomingMeetings, {
+      next: meeting("m1", "2026-11-22T13:00:00Z"),
+      later: [],
+      address: "Av. Siempre Viva 742",
+    }),
+  );
+  expect(withAddress).toContain("Agendar");
+  expect(withAddress).toContain("https://calendar.google.com/calendar/render");
+  expect(withAddress).toContain("Cómo llegar");
+  expect(withAddress).toContain(
+    "https://www.google.com/maps/search/?api=1&amp;query=Av.%20Siempre%20Viva%20742",
+  );
+  expect(html).toContain("Agendar");
+  expect(html).not.toContain("Cómo llegar");
+});
