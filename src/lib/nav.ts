@@ -87,7 +87,7 @@ type MenuProfile = {
 const roleMenu: Record<MenuRole, MenuProfile> = {
   admin: {
     work: "cronograma",
-    links: ["notas", "personas", "administracion"],
+    links: ["notas", "personas", "historial", "administracion"],
     tabs: ["notas", "pedidos"],
     coverage: true,
   },
@@ -175,9 +175,8 @@ export function navigationFor(
     keys.add(work);
     for (const key of links) keys.add(key);
   }
-  // Tabs share the «Notas y pedidos» entry; Admin reaches Historial from Administración.
+  // Tabs share the «Notas y pedidos» entry.
   if (keys.has("notas")) keys.delete("pedidos");
-  if (keys.has("administracion")) keys.delete("historial");
 
   const tabs = tabsFor(profiles);
   const coverage = profiles.some((profile) => profile.coverage);
