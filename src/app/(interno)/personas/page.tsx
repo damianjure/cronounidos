@@ -24,6 +24,7 @@ import { PorAprobar } from "@/components/personas/por-aprobar";
 import { Invitaciones } from "@/components/personas/invitaciones";
 import { DeleteForm } from "@/components/directory/delete-form";
 import { TeamMemberRows } from "@/components/directory/team-member-rows";
+import { ResponsibleControl } from "@/components/directory/responsible-control";
 import { loadPorAprobar } from "@/lib/por-aprobar";
 import {
   fichaPath,
@@ -37,7 +38,11 @@ import {
 } from "@/lib/program-invites";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
-import { addTeamMember, removeTeamMember } from "./actions";
+import {
+  addTeamMember,
+  removeTeamMember,
+  setTeamResponsibleForPerson,
+} from "./actions";
 
 type Person = {
   id: string;
@@ -454,6 +459,28 @@ export default async function People({
                                       )}
                                       selected={mine.map((f) => f.role_id)}
                                     />
+                                    {canAdmin && (
+                                      <ResponsibleControl
+                                        teamId={team.id}
+                                        personId={person.id}
+                                        teamName={team.name}
+                                        isResponsible={(
+                                          referencesOfPerson.get(person.id) ??
+                                          []
+                                        ).some(
+                                          (r) =>
+                                            r.label ===
+                                            `Responsable · ${team.name}`,
+                                        )}
+                                        hasAccount={(
+                                          accountsOfPerson.get(person.id) ?? []
+                                        ).some(
+                                          (r) =>
+                                            r.account.status === "approved" &&
+                                            r.account.approved,
+                                        )}
+                                      />
+                                    )}
                                     <ConfirmForm
                                       action={removeTeamMember}
                                       confirm={{

@@ -205,6 +205,10 @@ Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture`
 
 `request_account_review()` la llama una persona con membresía `suspended` (no es miembro: `private.is_member` exige `approved`, por eso la guarda es `auth.uid()` más «tiene una membresía suspendida»; cualquier otra persona recibe `Forbidden`). Deja un aviso `account_review_requested` a quienes tienen `administer` sobre toda la organización y devuelve `sent`, `already` si ya pidió en el último día, o `nobody` si no había a quién avisar (en ese caso no deja marca y la pantalla muestra error). Dos llamadas simultáneas de la misma persona se encolan con un candado, así que no avisan dos veces. No cambia la membresía: solo Admin reactiva una cuenta.
 
+### Hacer responsable desde la hoja del integrante
+
+`set_team_responsible_for_person(p_team, p_person, p_enabled)` resuelve la persona a su cuenta (`profiles.person_id`, misma organización, membresía `approved` y perfil aprobado) y delega en `set_team_responsible`: sigue siendo una propuesta que la persona acepta, con la misma regla de quién puede nombrar (`administer`, o Programa sobre un equipo suyo). Comprueba el permiso antes de buscar la cuenta, así que quien no puede no averigua si la persona tiene una. Sin cuenta activa responde `Invalid account`. No toca ningún permiso nuevo.
+
 ## Contrato SECURITY DEFINER — 17/10/2026
 
 `tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:
