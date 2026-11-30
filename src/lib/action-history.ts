@@ -132,6 +132,36 @@ export function historyWords(row: Pick<HistoryRow, "source" | "kind">) {
   );
 }
 
+type Sentence = (who: string, row: HistoryRow) => string;
+const inTeam = (row: HistoryRow) => (row.teamName ? ` en ${row.teamName}` : "");
+// «Carla asignó a Paula en Guitarra»: only where the read names both the actor
+// and the person concerned. Any other row keeps its plain words.
+const sentences: Record<string, Sentence> = {
+  "assignments:created": (who, r) => `${who} asignó a ${r.subject}${inTeam(r)}`,
+  "assignments:changed": (who, r) =>
+    `${who} cambió la asignación de ${r.subject}${inTeam(r)}`,
+  "assignments:replacement_proposed": (who, r) =>
+    `${who} propuso un reemplazo de ${r.subject}${inTeam(r)}`,
+  "removals:member_removed": (who, r) =>
+    `${who} retiró a ${r.subject}${r.teamName ? ` de ${r.teamName}` : ""}`,
+  "faculties:enabled": (who, r) =>
+    `${who} habilitó una facultad a ${r.subject}${inTeam(r)}`,
+  "faculties:disabled": (who, r) =>
+    `${who} quitó una facultad a ${r.subject}${inTeam(r)}`,
+  "accounts:suspended": (who, r) =>
+    `${who} suspendió la cuenta de ${r.subject}`,
+  "accounts:reactivated": (who, r) =>
+    `${who} reactivó la cuenta de ${r.subject}`,
+  "lyrics:lyrics_changed": (who, r) =>
+    `${who} corrigió la letra de «${r.subject}»`,
+};
+/** One sentence with who did it, or null when the row lacks the actor or subject. */
+export function historySentence(row: HistoryRow) {
+  const make = sentences[`${row.source}:${row.kind}`];
+  if (!make || !row.actorName || !row.subject) return null;
+  return make(row.actorName, row);
+}
+
 const dayKey = (ms: number) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: ARGENTINA_ZONE }).format(ms);
 const dayName = (ms: number) => {

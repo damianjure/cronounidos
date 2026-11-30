@@ -68,7 +68,9 @@ it("answers the shared 404 when the database says Forbidden", async () => {
 it("lists who did what, with the admin tabs only for Administración", async () => {
   setup(true, { data: { total: 1, rows: [row] }, error: null });
   const admin = await render();
-  expect(admin).toContain("Se habilitó una facultad · Ana Ficticia");
+  expect(admin).toContain(
+    "Resp Música habilitó una facultad a Ana Ficticia en Música",
+  );
   expect(admin).toContain("Resp Música");
   expect(admin).toContain("Secciones de administración");
   setup(false, { data: { total: 1, rows: [row] }, error: null });
@@ -179,4 +181,56 @@ it("shows the filters as pills, the dates in a sheet and each day as a heading",
   expect(html).toContain('id="sheet-fechas"');
   expect(html).toContain('name="fuente" value="tasks"');
   expect(html).not.toContain("<table");
+});
+
+// UI celular (24/11/2026): frases con quién actuó.
+import { historySentence } from "../src/lib/action-history";
+const base = {
+  ...row,
+  source: "assignments",
+  kind: "created",
+  actorName: "Carla",
+  subject: "Paula",
+  teamName: "Guitarra",
+};
+it.each([
+  [base, "Carla asignó a Paula en Guitarra"],
+  [
+    { ...base, source: "removals", kind: "member_removed" },
+    "Carla retiró a Paula de Guitarra",
+  ],
+  [
+    { ...base, source: "accounts", kind: "suspended", teamName: null },
+    "Carla suspendió la cuenta de Paula",
+  ],
+  [
+    { ...base, source: "lyrics", kind: "lyrics_changed", teamName: null },
+    "Carla corrigió la letra de «Paula»",
+  ],
+])("words an action with its author", (r, text) => {
+  expect(historySentence(r)).toBe(text);
+});
+it("falls back to the plain words without author, subject or a known kind", () => {
+  expect(historySentence({ ...base, actorName: null })).toBeNull();
+  expect(historySentence({ ...base, subject: null })).toBeNull();
+  expect(
+    historySentence({ ...base, source: "live", kind: "start" }),
+  ).toBeNull();
+});
+it("the page prints the sentence, and the plain words when there is none", async () => {
+  setup(true, {
+    data: {
+      total: 2,
+      rows: [
+        { ...base, at: "2026-11-01T10:05:00+00:00" },
+        { ...base, actorName: null, at: "2026-11-01T10:04:00+00:00" },
+      ],
+    },
+    error: null,
+  });
+  const html = renderToStaticMarkup(
+    await History({ searchParams: Promise.resolve({}) }),
+  );
+  expect(html).toContain("Carla asignó a Paula en Guitarra");
+  expect(html).toContain("Se creó una asignación · Paula");
 });
