@@ -2,7 +2,7 @@
 
 Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 248 abiertos (el 251 anterior sumaba 3 de más) (30/11/2026: «Puestos 3/5» construido, #287). Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
+**Resumen:** 239 abiertos (30/11/2026, tras la Tanda 1) (30/11/2026: «Puestos 3/5» construido, #287). Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
@@ -46,13 +46,13 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 ### Auditoría de sensación nativa (18/11/2026)
 
 - [ ] **H3. Falta `viewportFit: "cover"`, mientras `env(safe-area-inset-*)` se usa en 10+ sitios** — Sin viewportFit en src/app/layout.tsx **Nota 29/11:** no conviene sin un iPhone real (hay que ajustar el área segura de arriba). _(h:574)_
-- [ ] **H4. Sin estado «apretado» y destello gris por defecto** — Sin tap-highlight ni :active _(h:575)_
-- [ ] **H5. `ConfirmForm` sale deshabilitado desde el servidor hasta hidratar, sin explicar** — confirm-form.tsx:64 sigue disabled hasta hidratar _(h:576)_
+- [x] ~~**H4. Sin estado «apretado» y destello gris por defecto**~~ — Hecho el 30/11/2026 (#297). _(h:575)_
+- [x] ~~**H5. `ConfirmForm` sale deshabilitado desde el servidor hasta hidratar, sin explicar**~~ — Hecho el 30/11/2026 (#297). _(h:576)_
 - [ ] **H6. Objetivos táctiles: quedan separaciones de 4 px y enlaces de texto chicos** — Separaciones y enlaces chicos sin cambios verificados _(h:577)_
 - [ ] **Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`** — Toaster global; sin aviso dentro de diálogos _(h:583)_
 - [ ] **Formularios sin aviso de cambios sin guardar** — Solo meeting-editor y person-create-panel avisan _(h:584)_
-- [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_
-- [ ] **Teclado: `enterKeyHint` y `autoCapitalize`** — Cero usos de enterKeyHint _(h:588)_
+- [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_ **Avance 30/11/2026:** 12 pantallas con esqueleto propio (#297); `cronograma/[id]` queda sin él a propósito (lo prohíbe `editor-skeleton.test.ts`).
+- [x] ~~**Teclado: `enterKeyHint` y `autoCapitalize`**~~ — Hecho el 30/11/2026 (#297). _(h:588)_
 - [ ] **Limpieza sin UX** — ui/calendar.tsx sin importadores **Nota 29/11:** borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). _(h:590)_
 - [ ] **Tercera pasada de lectura del informe (§9)** — Lectura pendiente sin entregable _(h:591)_
 
@@ -69,13 +69,13 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Arreglos antes de seguir con el teléfono (18/11/2026)
 
-- [ ] **3 formularios más sin estado pendiente** — forms-pending-guard.test.ts:43 KNOWN_GAPS lista 3 archivos _(h:634)_
+- [x] ~~**3 formularios más sin estado pendiente**~~ — Hecho el 30/11/2026 (#297). _(h:634)_
 - [ ] **`viewport-fit=cover` (H3)** — Sin viewportFit; requiere iPhone **Nota 29/11:** no conviene sin un iPhone real. _(h:637)_
 - [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión)** — Sin acotar a ACCESS_REQUEST_ORG_SLUG _(h:640)_
 
 ### Pasada F3+F4 (19/11/2026)
 
-- [ ] **Tema claro antes de hidratar en modo oscuro del sistema (info; F4-08)** — Sin evidencia de cambio _(h:650)_
+- [x] ~~**Tema claro antes de hidratar en modo oscuro del sistema (info; F4-08)**~~ — Hecho el 30/11/2026 (#297). _(h:650)_
 
 ### Pasada F5+F6 (19/11/2026)
 
@@ -178,9 +178,9 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] **11. [ ] **Avisos breves (toasts) en toda la aplicación** (pedido del propietario): que cada acción con efecto** — Toasts cobertura incompleta _(h:369)_
 - [ ] **12. [ ] **Biblioteca de canciones** (pedido del propietario): sugerencias al escribir el título e indicadores** — RPC sugerencias existe; indicadores no hallados _(h:370)_
 - [ ] **Ficha de canción en 3 tramos** — Ficha canción tramos 1 y 2 hechos, 3 fuera _(h:383)_
-- [ ] **Bloque «Te toca» en la reunión y resumen del equipo en Puestos** — te-toca.tsx existe; resumen en Puestos no verificado _(h:396)_
+- [ ] **Bloque «Te toca» en la reunión y resumen del equipo en Puestos** — te-toca.tsx existe; resumen en Puestos no verificado _(h:396)_ **Avance 30/11/2026:** «Te toca» ya estaba; el resumen por equipo en Puestos está hecho (#300).
 - [ ] **QR para sumar en persona** — QR construido; sin aplicar _(h:402)_
-- [ ] **«Mi servicio»** — mi-servicio existe; disponibilidad movida no verificada _(h:407)_
+- [x] ~~**«Mi servicio»**~~ — Hecho el 30/11/2026 (verificado en el código: pestaña Disponibilidad dentro de Mi servicio). _(h:407)_
 - [ ] **Enlaces viejos a `/ensayos*` (correos ya enviados, marcadores, `respond_rehearsal_invitation` desde Inicio ya** — Enlaces viejos /ensayos 404 aceptado _(h:412)_
 - [ ] **Construir Crono reordenada** — Crono reordenada 8 etapas varias hechas _(h:420)_
 - [ ] **Etapa 1: estados «No tenés acceso» / «No se pudo cargar»** — No tenés acceso hecho en algunas _(h:425)_
@@ -197,12 +197,12 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [ ] **Preparar → Personas sin resumen** — N de M confirmados hecho en Puestos; falta estado por equipo _(h:543)_
 - [ ] **Tarjeta de Respuestas: la nota del encargado no dice quién la dejó** — Estado repetido arreglado; falta autor de la nota y que Inicio diga Aún no lo sé _(h:544)_
-- [ ] **Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_
+- [ ] **Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_ **Avance 30/11/2026:** Inicio ya enlaza a /respuestas; quedan enlaces a /confirmaciones desde otras pantallas y decidir si la ruta vieja se borra.
 
 ### Auditoría de sensación nativa (18/11/2026)
 
 - [ ] **H1. El atrás y `beforeunload` no protegen el editor con cambios sin guardar** — use-editor-backup hecho; use-unsaved-changes sin popstate _(h:572)_
-- [ ] **H9. El atrás del sistema no cierra `AlertDialog`, `BlockPicker`, `TeamRequestForm` ni la consola en vivo** — use-back-dismiss en varios; block-picker y team-request-form sin verificar _(h:580)_
+- [ ] **H9. El atrás del sistema no cierra `AlertDialog`, `BlockPicker`, `TeamRequestForm` ni la consola en vivo** — use-back-dismiss en varios; block-picker y team-request-form sin verificar _(h:580)_ **Avance 30/11/2026:** selector de actividad resuelto (#300); falta `TeamRequestForm` (su confirmación redirige; necesita e2e).
 - [ ] **`:hover` sin guarda `@media (hover: hover)`** — Hay guardas hover; líneas citadas no verificadas _(h:587)_
 
 ### Arreglos antes de seguir con el teléfono (18/11/2026)
@@ -211,7 +211,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pasada F3+F4 (19/11/2026)
 
-- [ ] **Atrás del sistema con un diálogo abierto (media; F3-10, F4-06, F4-11, S2/S18)** — use-back-dismiss cubre varios diálogos _(h:647)_
+- [ ] **Atrás del sistema con un diálogo abierto (media; F3-10, F4-06, F4-11, S2/S18)** — use-back-dismiss cubre varios diálogos _(h:647)_ **Avance 30/11/2026:** selector de actividad resuelto (#300); falta `TeamRequestForm`.
 
 ### Pasada F7 (19/11/2026)
 
@@ -223,11 +223,11 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
 
-- [ ] **Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (n** — confirmations-page.test.ts no verifica p_meeting _(h:771)_
+- [ ] **Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (n** — confirmations-page.test.ts no verifica p_meeting _(h:771)_ **Avance 30/11/2026:** `confirmations-page.test.ts` fortalecido (#298); falta `connectivity.test.ts` (requiere refactor del latido).
 
 ### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
 
-- [ ] **Pasar el nuevo vocabulario (Avisos / Notificaciones y nombres cortos de la barra) a `DESIGN.md`, `docs/PRD.md`** — DESIGN.md:72 sigue Respuestas; PRD sin menciones _(h:781)_
+- [x] ~~**Pasar el nuevo vocabulario (Avisos / Notificaciones y nombres cortos de la barra) a `DESIGN.md`, `docs/PRD.md`**~~ — Hecho el 30/11/2026 (#298). _(h:781)_
 
 ### Verificación contra el código (20/11/2026)
 
