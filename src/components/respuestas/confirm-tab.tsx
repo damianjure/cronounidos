@@ -103,7 +103,12 @@ function MeetingCard({
             )}
             {row.note && (
               <p className="tarjeta-note">
-                «{row.note}» <small>Nota del encargado</small>
+                «{row.note}»{" "}
+                <small>
+                  {row.noteBy
+                    ? `${row.noteBy}, encargado${noteDate(row.noteAt)}`
+                    : "Nota del encargado"}
+                </small>
               </p>
             )}
             {row.status === "unavailable" && (
@@ -153,6 +158,21 @@ function MeetingCard({
       )}
     </RequestCard>
   );
+}
+
+// «, 20 nov»: when the note was written, in the church's own time zone.
+function noteDate(at?: string | null) {
+  if (!at) return "";
+  const when = new Date(at);
+  if (Number.isNaN(when.getTime())) return "";
+  const day = when
+    .toLocaleDateString("es-AR", {
+      day: "numeric",
+      month: "short",
+      timeZone: "America/Argentina/Buenos_Aires",
+    })
+    .replace(".", "");
+  return `, ${day}`;
 }
 
 export function ConfirmTab({

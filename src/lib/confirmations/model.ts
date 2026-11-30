@@ -81,6 +81,10 @@ export const confirmationSnapshot = z.object({
       // write it (can assign for the team). Optional for the same reason.
       note: z.string().nullable().optional(),
       canEditNote: z.boolean().optional(),
+      // Who wrote the note and when (name resolved by the database). Absent on
+      // notes written before authors were kept.
+      noteBy: z.string().nullable().optional(),
+      noteAt: z.string().nullable().optional(),
       history: z.array(
         z.object({
           event: z.string(),
