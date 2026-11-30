@@ -219,6 +219,22 @@ export async function requestAccess(_form: FormData) {
   redirect("/pendiente?solicitado=1");
 }
 
+// «Pedir que revisen mi caso» (cuenta suspendida): solo deja un aviso para
+// Admin. No reactiva nada; la base rechaza a quien no está suspendido.
+export async function requestAccountReview(_form: FormData) {
+  void _form; // Server Action signature; nothing comes from the form.
+  const c = await serverClient();
+  const { data, error } = await c.rpc("request_account_review");
+  // «nobody»: there was no administrator to tell, so it must not say «sent».
+  if (error || (data !== "sent" && data !== "already"))
+    redirect("/pendiente?error=revision");
+  redirect(
+    data === "already"
+      ? "/pendiente?revision=ya"
+      : "/pendiente?revision=enviada",
+  );
+}
+
 // OAuth identifica; no aprueba usuarios ni crea permisos de aplicación.
 export async function googleSignIn(
   _previous: AuthResult,

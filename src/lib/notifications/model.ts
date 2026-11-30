@@ -55,6 +55,7 @@ export const noticeKind = z.enum([
   "replacement_needed",
   "suspension_review",
   "team_lead_suspended",
+  "account_review_requested",
   "feedback_mention",
   "meeting_observation",
   "lyrics_updated",
@@ -452,6 +453,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "replacement_needed":
     case "suspension_review":
     case "team_lead_suspended":
+    case "account_review_requested":
       return { title: p.title, detail: p.message ?? "" };
     case "access_reduced":
       return {

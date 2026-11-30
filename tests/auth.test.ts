@@ -54,6 +54,7 @@ import {
   googleSignIn,
   authAction,
   requestAccess,
+  requestAccountReview,
   signOut,
 } from "@/app/auth/actions";
 import { GET as confirmEmail } from "@/app/auth/confirm/route";
@@ -1191,5 +1192,31 @@ it("el callback de Google vuelve a la ruta guardada y borra la cookie", async ()
   );
   expect(unsafe.headers.get("location")).toBe(
     "https://chrono.example.invalid/inicio",
+  );
+});
+
+it("pedir que revisen mi caso llama a la función sin datos del formulario y avisa que se envió", async () => {
+  mocks.rpc.mockResolvedValue({ data: "sent", error: null });
+  await expect(requestAccountReview(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?revision=enviada",
+  );
+  expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("request_account_review");
+});
+it("pedir que revisen mi caso el mismo día dice que ya estaba pedido", async () => {
+  mocks.rpc.mockResolvedValue({ data: "already", error: null });
+  await expect(requestAccountReview(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?revision=ya",
+  );
+});
+it("pedir que revisen mi caso con la base caída no dice «enviada»", async () => {
+  mocks.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
+  await expect(requestAccountReview(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?error=revision",
+  );
+});
+it("pedir que revisen mi caso sin a quién avisar no dice «enviada»", async () => {
+  mocks.rpc.mockResolvedValue({ data: "nobody", error: null });
+  await expect(requestAccountReview(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?error=revision",
   );
 });
