@@ -74,6 +74,29 @@ describe("primary function", () => {
     expect(await primary(x.teams.music, P.musicCollab)).toBe(guitar);
   });
 
+  it("an inactive person's choice is frozen, for them and for who assigns", async () => {
+    await x.w.db.exec(
+      `update public.people set active = false where id = '${P.musicCollab}'`,
+    );
+    try {
+      expect(
+        await setPrimary(U.musicCollab, x.teams.music, P.musicCollab, voice),
+      ).toMatch(/Forbidden/);
+      expect(
+        await setPrimary(U.musicResp, x.teams.music, P.musicCollab, voice),
+      ).toMatch(/Forbidden/);
+      expect(await primary(x.teams.music, P.musicCollab)).toBe(guitar);
+    } finally {
+      await x.w.db.exec(
+        `update public.people set active = true where id = '${P.musicCollab}'`,
+      );
+    }
+    // Positive control: the same call goes through once the person is active.
+    expect(
+      await setPrimary(U.musicResp, x.teams.music, P.musicCollab, guitar),
+    ).toBe("ALLOWED");
+  });
+
   it("the other side is told: the person when the Responsable changes it, the Responsable when the person does", async () => {
     const mine = async () =>
       (await x.notices(U.musicCollab, "primary_function_changed")).length;
