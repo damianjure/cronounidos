@@ -22,6 +22,31 @@ export const historySources = {
 export type HistorySource = keyof typeof historySources;
 const isSource = (v: string): v is HistorySource => v in historySources;
 
+// The pills of the screen: each one gathers several of the types above.
+export const historyGroups = {
+  reuniones: {
+    label: "Reuniones",
+    sources: [
+      "assignments",
+      "tasks",
+      "rehearsals",
+      "live",
+      "participation",
+      "lyrics",
+    ],
+  },
+  personas: {
+    label: "Personas",
+    sources: ["removals", "faculties", "participants", "accounts"],
+  },
+  accesos: { label: "Accesos", sources: ["notes"] },
+} as const satisfies Record<
+  string,
+  { label: string; sources: readonly HistorySource[] }
+>;
+export type HistoryGroup = keyof typeof historyGroups;
+const isGroup = (v: string): v is HistoryGroup => v in historyGroups;
+
 export const historyPage = z.object({
   total: z.number().int().nonnegative(),
   rows: z.array(
@@ -53,7 +78,8 @@ export type HistoryQuery = {
 };
 export type HistoryFilters = {
   team: string | null;
-  source: HistorySource | null;
+  /** The pill: one of `historyGroups`, null for «Todo». */
+  source: HistoryGroup | null;
   from: string | null;
   to: string | null;
   page: number;
@@ -63,7 +89,7 @@ export function historyFilters(query: HistoryQuery): HistoryFilters {
   const page = Number.parseInt(query.pagina ?? "1", 10);
   return {
     team: query.equipo && uuid.test(query.equipo) ? query.equipo : null,
-    source: query.fuente && isSource(query.fuente) ? query.fuente : null,
+    source: query.fuente && isGroup(query.fuente) ? query.fuente : null,
     ...orderedRange(query.desde, query.hasta),
     page: Number.isFinite(page) && page > 0 && page < 100000 ? page : 1,
   };
@@ -74,7 +100,8 @@ export function historyRpcArgs(orgId: string, f: HistoryFilters) {
   return {
     p_org: orgId,
     p_team: f.team,
-    p_source: f.source,
+    // A comma-separated list: the database matches any of them.
+    p_source: f.source ? historyGroups[f.source].sources.join(",") : null,
     p_actor: null,
     p_from: f.from ? `${f.from}T00:00:00${zone}` : null,
     p_to: f.to ? `${f.to}T23:59:59.999${zone}` : null,

@@ -91,16 +91,16 @@ it("pages with the filters kept in the links", async () => {
     data: { total: PAGE_SIZE * 2 + 1, rows: [row] },
     error: null,
   });
-  const html = await render({ fuente: "tasks", pagina: "2" });
+  const html = await render({ fuente: "reuniones", pagina: "2" });
   expect(m.rpc).toHaveBeenCalledWith(
     "action_history",
     expect.objectContaining({
-      p_source: "tasks",
+      p_source: "assignments,tasks,rehearsals,live,participation,lyrics",
       p_limit: PAGE_SIZE,
       p_offset: PAGE_SIZE,
     }),
   );
-  expect(html).toContain("fuente=tasks");
+  expect(html).toContain("fuente=reuniones");
   expect(html).toContain("Anterior");
   expect(html).toContain("Siguiente");
 });
@@ -172,14 +172,14 @@ it("groups rows by Argentine day as Hoy, Ayer and the date", () => {
 
 it("shows the filters as pills, the dates in a sheet and each day as a heading", async () => {
   setup(true, { data: { total: 1, rows: [row] }, error: null });
-  const html = await render({ fuente: "tasks", desde: "2026-11-01" });
+  const html = await render({ fuente: "personas", desde: "2026-11-01" });
   expect(html).toContain('aria-label="Tipo de acción"');
   expect(html).toMatch(
-    /aria-current="page" href="[^"]*fuente=tasks[^"]*">Tareas/,
+    /aria-current="page" href="[^"]*fuente=personas[^"]*">Personas/,
   );
   expect(html).toContain("<h2>Domingo 1 de noviembre</h2>");
   expect(html).toContain('id="sheet-fechas"');
-  expect(html).toContain('name="fuente" value="tasks"');
+  expect(html).toContain('name="fuente" value="personas"');
   expect(html).not.toContain("<table");
 });
 
@@ -233,4 +233,18 @@ it("the page prints the sentence, and the plain words when there is none", async
   );
   expect(html).toContain("Carla asignó a Paula en Guitarra");
   expect(html).toContain("Se creó una asignación · Paula");
+});
+
+it("offers four pills, each gathering its types, and no pill per type", async () => {
+  setup(true, { data: { total: 1, rows: [row] }, error: null });
+  const html = await render();
+  for (const label of ["Todo", "Reuniones", "Personas", "Accesos"])
+    expect(html).toContain(`>${label}</a>`);
+  expect(html).not.toContain(">Asignaciones</a>");
+  expect(
+    historyRpcArgs("o", historyFilters({ fuente: "accesos" })).p_source,
+  ).toBe("notes");
+  expect(historyRpcArgs("o", historyFilters({})).p_source).toBeNull();
+  // An old link to a single type is dropped, not sent to the database.
+  expect(historyFilters({ fuente: "tasks" }).source).toBeNull();
 });

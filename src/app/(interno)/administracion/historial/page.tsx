@@ -10,8 +10,8 @@ import {
   historyFilters,
   historyPage,
   historyRpcArgs,
-  historySources,
-  type HistorySource,
+  historyGroups,
+  type HistoryGroup,
   type HistoryFilters,
   type HistoryQuery,
 } from "@/lib/action-history";
@@ -77,11 +77,11 @@ export default async function History({
           >
             Todo
           </Link>
-          {Object.entries(historySources).map(([key, label]) => (
+          {Object.entries(historyGroups).map(([key, { label }]) => (
             <Link
               key={key}
               href={link(
-                { ...filters, source: key as HistorySource, page: 1 },
+                { ...filters, source: key as HistoryGroup, page: 1 },
                 1,
               )}
               aria-current={filters.source === key ? "page" : undefined}
