@@ -36,7 +36,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Pendientes de la pasada en Android (14/11/2026)
 
-- [ ] **Etapa 6.2: completar la descripción del rol** — person-create-form.ts:43 sigue Colabora **Nota 29/11:** es vocabulario; afecta tests y E2E. Pasa a decisión del propietario. _(h:432)_
+- [x] ~~**Etapa 6.2: completar la descripción del rol**~~ — Hecho el 30/11/2026: «Colabora» pasa a «Integrante» (decisión del propietario). La app ya lo decía; se limpiaron DESIGN.md, tests y e2e y un test vigila que no vuelva. _(h:432)_
 
 ### Pasada en el celular, versión eficiente (18/11/2026)
 
