@@ -322,3 +322,60 @@ describe("tablas operativas: otra iglesia no ve ni borra", () => {
     expect(await count(`select count(*) n from public.${t}`)).toBe(before);
   });
 });
+
+// Funciones de equipo que faltaban. Misma regla de control: la otra iglesia no
+// obtiene nada (error «Forbidden», sin filas o un «no»), y quien sí puede, con la
+// MISMA llamada, no recibe «Forbidden».
+describe("funciones de equipo: otra iglesia no obtiene nada", () => {
+  const M = ids.meeting;
+  const nothing = async (user: number, sql: string) => {
+    try {
+      const r = await as(user, sql);
+      const v = r.rows.length === 1 ? Object.values(r.rows[0])[0] : null;
+      const empty =
+        r.rows.length === 0 ||
+        v === false ||
+        (v !== null &&
+          typeof v === "object" &&
+          JSON.stringify(v).replace(/[\[\]{}\s,]/g, "") === "");
+      return { forbidden: false, empty, rows: r.rows.length, err: "" };
+    } catch (e) {
+      return {
+        forbidden: /Forbidden/.test((e as Error).message),
+        empty: false,
+        rows: -1,
+        err: (e as Error).message,
+      };
+    }
+  };
+  const cases: [string, string][] = [
+    ["can_staff_meeting", `select public.can_staff_meeting('${M}')`],
+    ["get_draft_snapshot", `select public.get_draft_snapshot('${M}')`],
+    ["list_area_team", `select * from public.list_area_team('${sonido}')`],
+    [
+      "team_askable_people",
+      `select * from public.team_askable_people('${sonido}')`,
+    ],
+    [
+      "qr_invite_options",
+      `select * from public.qr_invite_options('${org}','${sonido}')`,
+    ],
+    [
+      "set_area_state",
+      `select public.set_area_state('${M}','${sonido}','ready')`,
+    ],
+    [
+      "create_qr_link",
+      `select public.create_qr_link('${org}','${sonido}','collaborator')`,
+    ],
+  ];
+  it.each(cases)("%s", async (_name, sql) => {
+    const foreign = await nothing(FOREIGN, sql);
+    expect(foreign.forbidden || foreign.empty).toBe(true);
+    const control = await nothing(ADMIN, sql);
+    // El control debe responder con algo: una lista vacía no distingue permiso de
+    // un argumento sin datos.
+    expect(control).toMatchObject({ forbidden: false, empty: false });
+    expect(control.rows).not.toBe(-1);
+  });
+});
