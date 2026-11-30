@@ -113,8 +113,14 @@ export default async function Cierre({
           notes={recap.notes}
         />
       )}
-      {summaryRead.kind === "failure" && nav.canPlan && (
-        <ErrorState title="No se pudo cargar el resumen" />
+      {summaryRead.kind === "failure" && (
+        <ErrorState
+          title={
+            nav.canPlan
+              ? "No se pudo cargar el resumen"
+              : "No se pudo cargar el resumen del equipo"
+          }
+        />
       )}
       {teamSummary && <TeamRecap summary={teamSummary} />}
       {summary && <SummaryAttention summary={summary} missingLeads={leads} />}
