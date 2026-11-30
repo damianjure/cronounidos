@@ -101,7 +101,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 ### Verificación contra el código (20/11/2026)
 
-- [ ] **Datos y permisos** — ownMembership sin org; my-teams sin active; set_primary_function sin people.active _(h:788)_
+- [ ] **Datos y permisos** — ownMembership sin org (baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, falta aplicar a producción) _(h:788)_
 - [ ] **Canciones y Confirmaciones** — sin enlace a reemplazo; sin desarchivar _(h:791)_
 - [ ] **Móvil y editor** — sin viewportFit; 3 window.confirm _(h:793)_
 - [ ] **Otros** — mi-area/equipo/page.tsx:337; calendar.tsx sin uso; config.toml de la pasada _(h:795)_
