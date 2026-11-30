@@ -107,6 +107,21 @@ it("Material cuenta solo los bloques que recibieron algo", () => {
   expect(materialContentCount(null)).toBe(0);
 });
 
+it("Material también cuenta los bloques que solo recibieron enlaces", () => {
+  const view = {
+    blocks: [
+      { blockKey: "a", songs: [{ songId: "s" }], notes: [] },
+      { blockKey: "b", songs: [], notes: [] },
+      { blockKey: "c", songs: [], notes: [] },
+    ],
+  };
+  // «a» ya contaba; «b» suma por su enlace; «c» sigue vacío.
+  expect(materialContentCount(view, ["a", "b", "b"])).toBe(2);
+  expect(materialContentCount(view, [])).toBe(1);
+  // Sin la vista de bloques no hay nada que contar, ni siquiera enlaces.
+  expect(materialContentCount(null, ["a"])).toBe(0);
+});
+
 it("un toque a la música y al material de la reunión", () => {
   const id = "11111111-1111-4111-8111-111111111111";
   expect(contenidoLinks(id, ["musica"])).toEqual([
