@@ -141,3 +141,107 @@ describe("quién manda en un equipo", () => {
     expect(await count(`select count(*) n from public.area_tasks`)).toBe(1);
   });
 });
+
+// Funciones que escriben datos: alguien de otra iglesia, con ids reales de la
+// iglesia A, recibe «Forbidden». El control es quien sí puede, con la MISMA
+// llamada: si a esa persona no le responde «Forbidden», el argumento llegó más
+// allá del chequeo de permiso y el rechazo de la otra iglesia es por permiso.
+describe("funciones que escriben: otra iglesia no entra", () => {
+  const M = ids.meeting;
+  const asg = id(991);
+  beforeAll(async () => {
+    // Una asignación real en la reunión del fixture: puesto y asignación de Ana.
+    await db.exec(
+      `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(990)}','${org}','${M}','${sonido}','${ids.role}','critical',1);
+       insert into public.assignments(id,org_id,meeting_id,position_id,person_id,team_id,role_id) values('${asg}','${org}','${M}','${id(990)}','${ana}','${sonido}','${ids.role}')`,
+    );
+  });
+  // [nombre, llamada, quién la puede hacer (por defecto Administración)]
+  const cases: [string, () => string, number?][] = [
+    [
+      "queue_unattached_resource_file",
+      () => `select public.queue_unattached_resource_file('${org}','x/y.pdf')`,
+    ],
+    [
+      "resend_availability",
+      () => `select public.resend_availability('${sonido}',current_date+10)`,
+    ],
+    [
+      "retry_availability_link",
+      () => `select * from public.retry_availability_link('${M}')`,
+    ],
+    [
+      "mark_lyrics_reviewed",
+      () => `select public.mark_lyrics_reviewed('${M}','${id(999)}','manual')`,
+    ],
+    [
+      "set_assignment_note",
+      () => `select public.set_assignment_note('${asg}','Nota ajena')`,
+    ],
+    [
+      "request_swap",
+      () => `select public.request_swap('${asg}','${ids.beto}',null)`,
+      4,
+    ],
+    [
+      "request_live_replacement",
+      () => `select public.request_live_replacement('${asg}','x')`,
+    ],
+    [
+      "save_advance_repertoire",
+      () =>
+        `select public.save_advance_repertoire('${org}','music',current_date+30,null,'[]'::jsonb,null)`,
+    ],
+    [
+      "submit_meeting_for_review",
+      () => `select public.submit_meeting_for_review('${M}',0)`,
+    ],
+    [
+      "return_meeting_review",
+      () => `select public.return_meeting_review('${M}','motivo')`,
+    ],
+    [
+      "save_member_access_checked",
+      () =>
+        `select public.save_member_access_checked('${org}','${id(2)}',null,null,'[]'::jsonb,false,'{}'::jsonb)`,
+    ],
+    ["preacher_controls", () => `select public.preacher_controls('${org}')`],
+    [
+      "set_live_substitute",
+      () => `select public.set_live_substitute('${M}','${id(4)}')`,
+    ],
+  ];
+  it.each(cases)("%s", async (_name, sql, controlUser = ADMIN) => {
+    const foreign = await outcome(FOREIGN, sql());
+    const control = await outcome(controlUser, sql());
+    expect(foreign).toMatch(/Forbidden/);
+    expect(control).not.toMatch(/Forbidden/);
+  });
+});
+
+describe("avisos de pérdida de control en vivo", () => {
+  it("dismiss_live_control_loss solo cierra los avisos de quien llama", async () => {
+    await db.exec(
+      `insert into private.live_control_loss(id,meeting_id,user_id,reason) values('${id(980)}','${ids.meeting}','${id(1)}','faculty')`,
+    );
+    // Alguien de otra iglesia (y cualquiera) la llama sobre esa reunión: no es un
+    // error, pero no toca la fila ajena.
+    await as(
+      FOREIGN,
+      `select public.dismiss_live_control_loss('${ids.meeting}')`,
+    );
+    const still = await db.query<{ d: string | null }>(
+      `select dismissed_at d from private.live_control_loss where id='${id(980)}'`,
+    );
+    expect(still.rows[0].d).toBeNull();
+    // Control: el dueño del aviso sí lo cierra.
+    await as(
+      ADMIN,
+      `select public.dismiss_live_control_loss('${ids.meeting}')`,
+    );
+    const closed = await db.query<{ d: string | null }>(
+      `select dismissed_at d from private.live_control_loss where id='${id(980)}'`,
+    );
+    expect(closed.rows[0].d).not.toBeNull();
+  });
+});
