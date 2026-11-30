@@ -13,6 +13,8 @@
 Reemplazar el cronograma estático por una aplicación dinámica: **crear → editar → asignar → confirmar → publicar → operar en vivo → recibir feedback**.
 Personas usuarias: administrador, planificador, responsable de equipo, integrante, invitado público.
 
+**Vocabulario vigente** (el detalle y las fechas están en `DESIGN.md` y `docs/DECISIONS.md`): «Admin» para el rol; «Integrante» (no «Colabora»); «equipo» (no «área»); «Notificaciones» para la campana y «Avisos» para `/respuestas`; «Recursos» para canciones, materiales y contenidos; «Coordinación» para el equipo que arma la reunión.
+
 ## 2. Plataforma y diseño
 - **PWA instalable desde el primer sprint**, mobile-first. Navegación móvil: Inicio, Cronograma, Calendario, Más.
 - Escritorio: barra lateral, timeline/tabla central y detalle lateral, con selector Desktop/Mobile **solo en navegador desktop**. Móvil en navegador o PWA instalada muestra Mobile; pantalla intermedia tablet adaptable.

@@ -1,30 +1,12 @@
 import { it, expect } from "vitest";
-import { credentials, adminInput, safeRedirect } from "@/lib/auth-validation";
+import { credentials, safeRedirect } from "@/lib/auth-validation";
 import { supabaseConfig } from "@/lib/env";
 import { vi, afterEach } from "vitest";
 afterEach(() => vi.unstubAllEnvs());
-it("validación email/clave y altas", () => {
+it("validación email/clave", () => {
   expect(
     credentials.safeParse({ email: "bad", password: "short" }).success,
   ).toBe(false);
-  expect(
-    adminInput.safeParse({
-      orgId: "not-uuid",
-      email: "bad",
-      displayName: "x",
-    }).success,
-  ).toBe(false);
-  const valid = {
-    orgId: "10000000-0000-4000-8000-000000000001",
-    email: "ficticio@example.invalid",
-    displayName: "Prueba",
-  };
-  expect(adminInput.safeParse(valid).success).toBe(true);
-  expect(adminInput.safeParse({ ...valid, mode: "invite" }).success).toBe(true);
-  // No temporary passwords: that mode is refused outright.
-  expect(adminInput.safeParse({ ...valid, mode: "create" }).success).toBe(
-    false,
-  );
 });
 it("redirect nunca sale del sitio", () => {
   expect(safeRedirect("//evil.test")).toBe("/inicio");

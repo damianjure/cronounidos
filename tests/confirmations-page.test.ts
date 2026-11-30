@@ -123,6 +123,25 @@ it("sin reunión en la url abre en la próxima, no en la pasada", async () => {
   const html = await render();
   expect(html).toMatch(/<a aria-current="page"[^>]*>1 nov<\/a>/);
   expect(html).not.toMatch(/<a aria-current="page"[^>]*>25 oct<\/a>/);
+  // Not only the tab: the data asked for is the next meeting's.
+  expect(m.rpc).toHaveBeenCalledWith("get_meeting_confirmations", {
+    p_meeting: otherMeeting,
+  });
+  expect(m.rpc).toHaveBeenCalledWith("can_staff_meeting", {
+    p_meeting: otherMeeting,
+  });
+});
+
+it("con ?meeting= pide los datos de esa reunión", async () => {
+  at("2026-10-30T15:00:00Z");
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  await render({ meeting: meetingId });
+  expect(m.rpc).toHaveBeenCalledWith("get_meeting_confirmations", {
+    p_meeting: meetingId,
+  });
+  expect(m.rpc).not.toHaveBeenCalledWith("get_meeting_confirmations", {
+    p_meeting: otherMeeting,
+  });
 });
 
 it("una pestaña por reunión con día corto y nombre; la elegida queda marcada", async () => {
