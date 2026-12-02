@@ -11,7 +11,7 @@ Este es el único documento de diseño, UI y UX visual del proyecto. Todo docume
 
 **Identidad vigente (decisión del propietario, 25/11/2026): Tinta y celeste.** Reemplaza Everforest / carbón. Claro: superficies neutras y acento azul. Oscuro: superficies tinta y acento celeste. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md#paleta-tinta-y-celeste--25112026).
 
-**Estado de implementación:** `src/app/tokens.css` ya sirve los valores nuevos y define los tokens violetas del vivo. Los bloques «Ahora» todavía consumen `--emphasis-*`; sus estilos y la revisión en pantalla quedan pendientes.
+**Estado de implementación:** `src/app/tokens.css` sirve la paleta Tinta y celeste y los tokens violetas del vivo. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
 
 | Qué | Dónde |
 |---|---|
@@ -202,7 +202,7 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 | Espaciado | 4, 8, 12, 16, 24, 32, 48 px (dentro del componente 8–16, entre componentes 24, entre secciones 32 móvil / 48 escritorio) | `--space-1…7` |
 | Radios | 8, 12 px y píldora; modales, hojas y toast comparten `--radius-dialog` | `--radius-sm`, `--radius`, `--radius-pill`, `--radius-dialog` |
 
-**Pendiente: valores sueltos que cambiarían el diseño** y por eso se resuelven uno por uno, mirando la pantalla:
+**Valores sueltos, ya resueltos uno por uno mirando la pantalla:**
 
 - Espaciado: ya ajustado a la escala. Los valores con un único paso cercano pasaron a él (18→16, 17→16, 22→24, 34→32, 9→8, 7→8, 5→4, 3→4) y los que caían entre dos pasos se redondearon al mayor (20→24, 10→12, 6→8, 14→16). Quedan literales solo dentro de `calc()`/`clamp()`, hairlines de 1–2 px y medidas de componente (`28px`, `40px`, `115px`…).
 - Pesos, radios y tamaños de fuente: ya ajustados (30/10/2026). Pesos 650→600 y 800→700; radios 10px y 14px→`--radius`, 6px y 5px→`--radius-sm`; tamaños de 0.9rem a 2rem al paso más cercano de la escala (empates hacia arriba).
@@ -214,6 +214,10 @@ Los `clamp()` de pantallas grandes (reloj del vivo, portada) quedan fuera de la 
 
 Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Personas (`.vista-personas-reunion`), y se aplica al resto una por una. Motivo: 14→16 px es 1,14× (menos de 1,2×), cerca del 98 % del texto caía en 14/16 px y el espaciado era 24 px en casi todos lados, así que la jerarquía era plana. Aprobado por el propietario el 02/12/2026; las demás pantallas siguen con el estilo anterior hasta migrarlas.
 
+**Cómo se aplica.** Inicio y Personas tienen su clase propia (`.vista-inicio`, `.vista-personas-reunion`). Las demás entran por la lista `src/lib/pantalla-estandar.ts`: el shell agrega `estandar` a `<main>` y rige el bloque «Page standard» al final de `globals.css` (cabecera en fila con la acción a la derecha, títulos 28/20/16, tarjeta con borde mezclado y relleno 16, 8 entre tarjetas, pastilla de 24 px, pliegue compacto). Migrar una pantalla es agregarla a esa lista y anotarla acá y en `docs/PENDIENTES.md`.
+
+**Migradas (02/12/2026, tanda 1, solo base compartida):** Avisos (`/respuestas`) y Notificaciones (`/avisos`), Mi servicio, Equipo (`/mi-area`), Entre equipos (`/pedidos`, `/notas`), Mi cuenta, Personas y equipos (lista) y Cronograma (lista). Pendiente en cada una lo propio del contenido: filas como `TapRow`, acordeones, pliegues «Cómo funciona».
+
 **Texto**
 - Escala: 14 detalle (siempre en color atenuado) · 16 texto · 20 título de tarjeta o sección · 28 título de pantalla. Pesos 400 y 600/700; el 13 px lo rechaza `tests/design-tokens.test.ts` (mínimo 14).
 - Título de pantalla 28/700, título de tarjeta 20/700, subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
@@ -223,7 +227,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 **Texto explicativo**
 - Cada pantalla muestra como máximo una frase que dice qué se hace ahí, con el verbo primero y sin explicar el sistema («Proponé a alguien para cubrir el puesto»).
 - El cómo funciona, los casos raros y los «qué pasa si» van en un pliegue cerrado (`details.page-help`), y la explicación siempre después del estado vacío o de la acción.
-- Los pliegues usan solo dos títulos: «Cómo funciona» (qué hace esta parte) y «Cuándo pasa» (plazos y reglas de tiempo). Sin títulos largos tipo «Cómo se actualizan los puestos y su cobertura».
+- El título del pliegue es «Cómo funciona», corto y fijo, siempre. «Cuándo pasa» solo aparece si la pantalla tiene una regla de tiempo real (plazos, recordatorios, caducidad); si no la hay, no se agrega. Sin títulos largos tipo «Cómo se actualizan los puestos y su cobertura».
 - No se repite lo que la pantalla ya muestra: si cada fila dice «0 de 2 confirmados», no hace falta una frase que lo cuente.
 - Prueba: si quitás el párrafo y se sigue entendiendo qué tocar, se pliega o se borra.
 
@@ -242,7 +246,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 
 **Acento**
 - Un solo acento de estado por pantalla: la pastilla «Requerido»/«Crítico». El resto de las pastillas, en gris.
-- Una sola tarjeta de énfasis (verde) para «lo que sigue» y un solo botón primario.
+- Una sola tarjeta de énfasis para «lo que sigue» (azul marino en claro, musgo en oscuro) y un solo botón primario.
 - Los colores salen solo de `src/app/tokens.css`.
 - **Pendiente de decisión (02/12/2026):** en oscuro la tarjeta casi no se separa del fondo (1,13:1) y el borde queda en 2,1–2,4:1, bajo los 3:1 que se piden para bordes. Propuesta medida: token nuevo `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta) y, opcional y global, `--bg` oscuro `#0b1017`. No aplicado todavía.
 
@@ -314,7 +318,7 @@ Aprobados por el propietario tras el recorrido completo en el celular (claro y o
 
 Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo de control que comparte fila con botones (el mes del calendario) lleva 20/600, no es título de sección.
 
-**Aire** (escala 4·8·12·16·24·32·48): 8 entre título y bajada; 24 entre cabecera y contenido; 12 entre un título de sección y lo que presenta; 16 dentro de una tarjeta y entre una lista y la acción que la cierra; 24 entre tarjetas; 32–48 entre secciones (el aire va encima del título de sección, no una línea más un relleno).
+**Aire** (escala 4·8·12·16·24·32·48; **las pantallas migradas al «Estándar de pantalla» usan 16 entre cabecera y contenido y 8 entre tarjetas**; esto rige para las que no): 8 entre título y bajada; 24 entre cabecera y contenido; 12 entre un título de sección y lo que presenta; 16 dentro de una tarjeta y entre una lista y la acción que la cierra; 24 entre tarjetas; 32–48 entre secciones (el aire va encima del título de sección, no una línea más un relleno).
 
 **Clases compartidas** (cambiar aquí cambia todas las pantallas):
 
@@ -337,7 +341,7 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 
 | Pantalla | Manda | Acompaña |
 |---|---|---|
-| Inicio | «Ahora»: una sola tarjeta con lo más urgente (en vivo, una respuesta que piden, tu participación, la reunión que se prepara o «Estás al día») | «Para vos» (máx. 3 pendientes, total junto al título, «Ver todo» a Respuestas) y «Después» plegado (Próximas reuniones, Primeros pasos, Áreas, Tus tareas, Tus asignaciones). Títulos de grupo `.inicio-group-title` (14/700, mayúsculas) y total `.inicio-count` |
+| Inicio | «Ahora»: una sola tarjeta con lo más urgente (en vivo, una respuesta que piden, tu participación, la reunión que se prepara o «Estás al día») | «Para vos» (máx. 3 pendientes, total junto al título, «Ver todo» a Respuestas) y «Después» plegado (Próximas reuniones, Primeros pasos, Áreas, Tus tareas, Tus asignaciones). Títulos de grupo `.inicio-group-title` (14/600, mayúsculas) y total `.inicio-count`. Detalle y medidas: «Estándar de pantalla» |
 | Calendario | Mes (20/600) y grilla | Bajada de 14 px y enlace a la matriz en la cabecera |
 | Matriz de cobertura | «Confirmados» a ancho completo | Reuniones, sin responder, no pueden; «Críticos sin confirmar» pasa a alerta con ⚠ cuando es mayor que 0 |
 | Mi área | Título de la reunión elegida (20/700) | El selector sin leyenda cuando se aplica solo; con «Ver» y leyenda si no hay JavaScript |

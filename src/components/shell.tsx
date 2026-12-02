@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { usesPageStandard } from "@/lib/pantalla-estandar";
 import { Clock, EllipsisVertical } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
@@ -190,7 +191,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <RouteArrival />
       <MenuDismiss />
-      <main id="contenido" className="main">
+      <main
+        id="contenido"
+        className={usesPageStandard(path) ? "main estandar" : "main"}
+      >
         {!guest && <LiveMessageBanner />}
         <MobileLayoutContext.Provider value={!desktop || mobile}>
           {children}
