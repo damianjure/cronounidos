@@ -7153,3 +7153,28 @@ a.directory-person-link,
     min-height: 44px;
   }
 }
+
+/* Vertical rhythm between blocks (DESIGN.md «Estándar de pantalla»): 8 between
+   cards, 16 around tabs and chips, 32 before a new group. Checked by measuring
+   the gap between the direct children of <main> at 360 px. */
+.main.estandar > :is(.panel, .home-next, .empty, .empty-state, .account-cover, .tap-list, .directory)
+  + :is(.panel, .home-next, .empty, .empty-state, .account-cover, .tap-list, .directory) {
+  margin-top: var(--space-2);
+}
+
+.main.estandar > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters) {
+  margin-block: var(--space-4) 0;
+}
+
+.main.estandar > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters)
+  + :is(.panel, .empty, .empty-state, .directory, .tap-list) {
+  margin-top: var(--space-4);
+}
+
+.main.estandar > .tap-list + .more-signout {
+  margin-top: var(--space-4);
+}
+
+.main.estandar > .account-cover {
+  margin-bottom: 0;
+}
