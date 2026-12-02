@@ -96,7 +96,7 @@ describe("«Nueva reunión» ofrece la tarjeta del ensayo", () => {
       "3 · ¿Qué equipos participan?",
     ])
       expect(form).toMatch(new RegExp(question.replace(/[¿?]/g, "\\$&")));
-    expect(form).toMatch(/Ensayo de mi equipo/);
+    expect(form).toMatch(/Reunión de mi equipo/);
     expect(form).toMatch(/createTeamRehearsal/);
   });
 });

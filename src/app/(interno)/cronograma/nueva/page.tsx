@@ -43,7 +43,7 @@ export default async function NewMeeting({
     return (
       <>
         <div className="page-heading">
-          <h1>Nueva reunión</h1>
+          <h1>Nueva reunión de equipo</h1>
         </div>
         <NewRehearsalForm teams={rehearsalTeams} defaultDate={defaultDate} />
       </>

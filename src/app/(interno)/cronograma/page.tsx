@@ -4,6 +4,7 @@ import Link from "next/link";
 import { appPath } from "@/lib/app-path";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import {
@@ -82,6 +83,14 @@ export default async function Schedule({
     ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
+  // Quien no planifica pero responde un equipo crea la reunión de su equipo
+  // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
+  const teamLeader =
+    !permission.data &&
+    (await loadMyResponsibleTeams().then(
+      (teams) => teams.length > 0,
+      () => false,
+    ));
   const editableTeams = z
     .array(z.object({ id: z.uuid(), name: z.string() }))
     .parse(noteTeams.data ?? []);
@@ -128,6 +137,13 @@ export default async function Schedule({
         <div>
           <h1>Cronograma</h1>
         </div>
+        {teamLeader && (
+          <div className="editor-toolbar">
+            <Link className="button button-primary" href="/cronograma/nueva">
+              <Plus size={18} aria-hidden="true" /> Reunión de equipo
+            </Link>
+          </div>
+        )}
         {permission.data && (
           <div className="editor-toolbar">
             <Link className="button button-primary" href="/cronograma/nueva">

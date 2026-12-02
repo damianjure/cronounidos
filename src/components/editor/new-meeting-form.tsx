@@ -491,10 +491,11 @@ export function NewRehearsalForm({
   }
   return (
     <section className="panel auth-form" aria-labelledby="ensayo-title">
-      <h2 id="ensayo-title">Ensayo de mi equipo</h2>
+      <h2 id="ensayo-title">Reunión de mi equipo</h2>
       <p className="meta-line muted">
-        Es privado: lo ve tu equipo y los equipos que acepten tu invitación.
-        Después lo editás en la reunión, en modo simple.
+        Es una reunión solo de tu equipo, no la reunión general de la iglesia.
+        La ve tu equipo y los equipos que acepten tu invitación. Después la
+        editás en la reunión, en modo simple.
       </p>
       <form action={action} ref={formRef}>
         <RequiredLegend />
@@ -523,8 +524,8 @@ export function NewRehearsalForm({
             <input type="hidden" name="teamId" value={teamId} />
           )}
           <small>
-            Un ensayo no sale de una reunión habitual: es de {ownerName} y no
-            aparece en la agenda pública.
+            Es de {ownerName}: no sale de una reunión habitual y no aparece en
+            la agenda pública.
           </small>
         </fieldset>
         <fieldset className="field">
@@ -615,7 +616,7 @@ export function NewRehearsalForm({
           </p>
         )}
         <Button disabled={pending}>
-          {pending ? "Creando…" : "Crear ensayo"}
+          {pending ? "Creando…" : "Crear reunión de equipo"}
         </Button>
       </form>
     </section>

@@ -8,6 +8,9 @@ const m = vi.hoisted(() => ({
   live: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/rehearsal-meeting", () => ({
+  loadMyResponsibleTeams: async () => [],
+}));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
   readMeetingState: vi.fn(),

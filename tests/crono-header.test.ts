@@ -5,8 +5,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 // Etapa 4.2 · encabezado de Crono: «+» redondo, «Ajustes de reuniones»,
 // contadores tocables, «Mis reuniones · Todas · Ensayos» y caras en la tarjeta.
 // Sin pantalla real: el HTML se mide a mano, con una base falsa.
-const m = vi.hoisted(() => ({ access: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  leaderTeams: vi.fn(async () => [] as { id: string; name: string }[]),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/rehearsal-meeting", () => ({
+  loadMyResponsibleTeams: m.leaderTeams,
+}));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
   readMeetingState: vi.fn(),
@@ -301,6 +307,19 @@ describe("píldoras Mis reuniones · Todas", () => {
     const ensayos = calls.find((c) => c.table === "meetings")!;
     expect(ensayos.ops).toContainEqual(["is", ["parent_meeting_id", null]]);
     expect(ensayos.ops).toContainEqual(["not", ["owner_team_id", "is", null]]);
+  });
+
+  it("un Responsable que no planifica ve «Reunión de equipo»; quien no responde ningún equipo, nada", async () => {
+    setup({ canEdit: false, rows: [row()] });
+    m.leaderTeams.mockResolvedValueOnce([{ id: "t", name: "Multimedia" }]);
+    const withTeam = await render();
+    expect(withTeam).toContain('href="/cronograma/nueva"');
+    expect(withTeam).toContain("Reunión de equipo");
+    setup({ canEdit: false, rows: [row()] });
+    expect(await render()).not.toContain('href="/cronograma/nueva"');
+    setup({ canEdit: false, rows: [row()] });
+    m.leaderTeams.mockRejectedValueOnce(new Error("boom"));
+    expect(await render()).not.toContain('href="/cronograma/nueva"');
   });
 
   it("un ensayo que ya estaba entre mis asignaciones no se cuenta dos veces", async () => {
