@@ -6777,3 +6777,34 @@ a.directory-person-link,
 .vista-personas-reunion .page-help > summary {
   padding-block: 0;
 }
+
+/* Pilot (02/12/2026): same hierarchy and rhythm on Inicio. */
+.vista-inicio h1,
+.vista-inicio h2,
+.vista-inicio h3,
+.vista-inicio strong {
+  font-weight: 600;
+}
+
+.vista-inicio .pill,
+.vista-inicio .st {
+  padding: 2px 10px;
+  font-size: var(--text-xs);
+  line-height: 20px;
+}
+
+.vista-inicio .member-list li {
+  padding-block: var(--space-3);
+}
+
+.vista-inicio .inicio-group + .inicio-group {
+  margin-top: var(--space-6);
+}
+
+.vista-inicio .home-meeting-item {
+  padding-block: var(--space-1);
+}
+
+.vista-inicio .button {
+  padding-block: 9px;
+}

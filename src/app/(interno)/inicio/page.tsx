@@ -703,7 +703,7 @@ export default async function Dashboard({
     );
   }
   return (
-    <>
+    <div className="vista-inicio">
       {responsibleResult ? (
         <div
           className={`notice${responsibleResult.ok ? "" : " error"}`}
@@ -962,7 +962,7 @@ export default async function Dashboard({
           <Link href="/mi-area">Mi equipo</Link>
         </p>
       )}
-    </>
+    </div>
   );
 }
 
