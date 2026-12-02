@@ -112,7 +112,7 @@ export function PositionsTeam({
                     ))}
                   </select>
                   {!lead.chosen && (
-                    <small>
+                    <small className="muted">
                       Se elige entre quienes dijeron «puedo». No impide
                       publicar.
                     </small>
