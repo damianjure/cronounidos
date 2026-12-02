@@ -78,12 +78,15 @@ export default async function Reports({
       <div className="page-heading">
         <div>
           <h1>Reportes</h1>
-          <p className="muted">
-            Reuniones publicadas o finalizadas del {dateLabel(from)} al{" "}
-            {dateLabel(to)}. Solo para administración.
-          </p>
         </div>
       </div>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <p className="muted">
+          Reuniones publicadas o finalizadas del {dateLabel(from)} al{" "}
+          {dateLabel(to)}. Solo para administración.
+        </p>
+      </details>
       <AdminTabs current="reportes" />
       <form
         className="editor-toolbar report-range"

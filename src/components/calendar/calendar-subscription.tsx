@@ -120,10 +120,11 @@ function FeedCard({
         <p>
           <Button
             type="button"
+            variant={kind === "personal" ? undefined : "outline"}
             disabled={pending}
             onClick={() => void request("regenerate")}
           >
-            Regenerar enlace
+            {status ? "Regenerar enlace" : "Generar enlace"}
           </Button>{" "}
           {status && (
             <Button

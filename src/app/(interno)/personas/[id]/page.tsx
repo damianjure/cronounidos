@@ -13,6 +13,7 @@ import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
 import { accountLabel } from "@/lib/directory-presentation";
+import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
 import { addTeamMember, removeTeamMember } from "../actions";
 
 export const metadata = { title: "Ficha de persona" };
@@ -230,26 +231,44 @@ export default async function Ficha({
               <dd>{contact.phone ?? "Sin cargar"}</dd>
             </dl>
           )}
-          {mayEditContacts && (
-            <details>
-              <summary>Editar contacto</summary>
-              <ContactForm
-                key={person.id}
-                personId={person.id}
-                email={contact?.email ?? null}
-                phone={contact?.phone ?? null}
-              />
-            </details>
-          )}
-          {mayAssign && (
-            <>
-              <details>
-                <summary>Editar persona</summary>
-                <DirectoryForm kind="people" item={person} />
-              </details>
-              <DeleteForm kind="people" id={person.id} />
-            </>
-          )}
+          <PersonSheetRows
+            rows={[
+              ...(mayEditContacts
+                ? [
+                    {
+                      id: "contacto",
+                      label: "Editar contacto",
+                      title: "Editar contacto",
+                      content: (
+                        <ContactForm
+                          key={person.id}
+                          personId={person.id}
+                          email={contact?.email ?? null}
+                          phone={contact?.phone ?? null}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
+              ...(mayAssign
+                ? [
+                    {
+                      id: "persona",
+                      label: "Editar persona",
+                      title: "Editar persona",
+                      content: <DirectoryForm kind="people" item={person} />,
+                    },
+                    {
+                      id: "eliminar",
+                      label: "Eliminar persona",
+                      title: "Eliminar persona",
+                      danger: true,
+                      content: <DeleteForm kind="people" id={person.id} bare />,
+                    },
+                  ]
+                : []),
+            ]}
+          />
         </section>
       )}
       <section className="panel personas-block" aria-label="Equipos y rol">

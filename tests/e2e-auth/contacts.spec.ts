@@ -39,11 +39,10 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
   await expect(personLink).toBeVisible();
   await personLink.click();
   const panel = page;
-  const contact = panel
-    .locator("summary")
-    .filter({ hasText: /^Editar contacto$/ })
-    .locator("..");
-  await contact.locator("summary").click();
+  await panel
+    .getByRole("button", { name: "Editar contacto", exact: true })
+    .click();
+  const contact = page.getByRole("dialog");
   await contact
     .getByLabel("Correo de contacto", { exact: true })
     .fill("ficticia@example.invalid");

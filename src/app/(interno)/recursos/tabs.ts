@@ -10,7 +10,7 @@ export type RecursosTab = "canciones" | "materiales" | "contenidos";
 export const RECURSOS_TAB_LABEL: Record<RecursosTab, string> = {
   canciones: "Canciones",
   materiales: "Materiales",
-  contenidos: "Contenidos reutilizables",
+  contenidos: "Contenidos",
 };
 
 /** Canciones y Materiales son para todos; Contenidos reutilizables, para quien coordina. */

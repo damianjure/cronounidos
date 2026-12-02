@@ -7272,3 +7272,8 @@ a.directory-person-link,
 .main.estandar > nav.auth-links:not(:has(*)) {
   display: none;
 }
+
+/* A row that opens a sheet (Personas › ficha): the destructive one reads red. */
+.tap-row > button.tap-row-danger .tap-row-text > strong {
+  color: var(--danger);
+}

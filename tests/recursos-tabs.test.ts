@@ -55,7 +55,7 @@ it("la tira de pestañas dibuja solo las que la persona tiene, con la actual mar
   );
   expect(coordinator).toContain(">Canciones<");
   expect(coordinator).toContain(">Materiales<");
-  expect(coordinator).toContain(">Contenidos reutilizables<");
+  expect(coordinator).toContain(">Contenidos<");
   expect(coordinator).toMatch(
     /aria-current="page" href="\/recursos\?tab=contenidos"/,
   );
@@ -64,7 +64,7 @@ it("la tira de pestañas dibuja solo las que la persona tiene, con la actual mar
   );
   expect(member).toContain(">Canciones<");
   expect(member).toContain(">Materiales<");
-  expect(member).not.toContain("Contenidos reutilizables");
+  expect(member).not.toContain(">Contenidos<");
   expect(member).toMatch(
     /aria-current="page" href="\/recursos\?tab=canciones"/,
   );
@@ -74,6 +74,6 @@ it("un solo nombre por pestaña en toda la app", () => {
   expect(RECURSOS_TAB_LABEL).toEqual({
     canciones: "Canciones",
     materiales: "Materiales",
-    contenidos: "Contenidos reutilizables",
+    contenidos: "Contenidos",
   });
 });
