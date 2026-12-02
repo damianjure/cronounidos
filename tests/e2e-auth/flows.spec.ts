@@ -848,9 +848,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .getByRole("button", { name: "Confirmar que no puedo", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("Respuesta guardada");
-  await expect(first.locator(":scope > p > strong")).toHaveText(
-    "No puede",
-  );
+  await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
   await expect(
     group
       .locator("li")
@@ -868,9 +866,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     "Alguien cambió esta respuesta",
   );
   await page.reload();
-  await expect(first.locator(":scope > p > strong")).toHaveText(
-    "No puede",
-  );
+  await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
   await expect(
     group
       .locator("li")
@@ -1130,8 +1126,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     .locator("details")
     .filter({
       has: page.locator("summary", { hasText: "Agregar puestos" }),
-    });
-  await add.locator("summary").click();
+    })
+    .last();
+  await add.locator("summary", { hasText: "Agregar puestos" }).click();
   await add.locator('select[name="roleId"]').selectOption(role.data!.id);
   await add.locator('select[name="priority"]').selectOption("critical");
   await add

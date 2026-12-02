@@ -74,7 +74,9 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
   await expect(
     panel.getByText("ficticia@example.invalid", { exact: true }),
   ).toBeVisible();
-  await contact.locator("summary").click();
+  await panel
+    .getByRole("button", { name: "Editar contacto", exact: true })
+    .click();
   await expect(
     contact.getByLabel("Teléfono de contacto", { exact: true }),
   ).toHaveValue("+54 11 5555 0100");
