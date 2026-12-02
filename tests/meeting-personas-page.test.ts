@@ -267,9 +267,9 @@ describe("resumen y estado por equipo", () => {
   it("estado por equipo muestra la cobertura existente, sin llamarla «Equipo listo»", async () => {
     const html = await draw();
     expect(html).toContain("Estado por equipo");
-    expect(html).toContain("2 de 6 puestos requeridos confirmados");
+    expect(html).toContain("2 de 6 confirmados");
     expect(html).toContain("Cobertura baja");
-    expect(html).toContain("1 de 1 puestos requeridos confirmados");
+    expect(html).toContain("1 de 1 confirmados");
     expect(html).toContain("Cobertura completa");
     expect(html).toContain('href="#equipo-' + musica + '"');
     expect(html).not.toContain("Equipo listo");

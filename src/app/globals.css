@@ -6763,3 +6763,17 @@ a.directory-person-link,
 .team-content-link > span:first-child {
   flex: 1;
 }
+
+/* A group title inside a card keeps no extra top margin; the help row is one
+   44px line, not a 60px block. */
+.vista-personas-reunion .panel > .reunion-kicker {
+  margin-top: 0;
+}
+
+.vista-personas-reunion .page-help {
+  margin-block: var(--space-2);
+}
+
+.vista-personas-reunion .page-help > summary {
+  padding-block: 0;
+}

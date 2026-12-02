@@ -28,18 +28,21 @@ export function PositionsLeaders({
   return (
     <section className="panel" id="responsables-actividades" style={style}>
       <h2>Responsables de actividades</h2>
-      {view.closed ? (
-        <p>
-          Responsables finales de cada actividad. La reunión cerrada ya no
-          admite reemplazos.
-        </p>
-      ) : (
-        <p>
-          Los reemplazos de actividades se guardan en el borrador. La persona
-          publicada y su respuesta se conservan hasta que el Coordinador de
-          reunión publique los cambios.
-        </p>
-      )}
+      <details className="page-help">
+        <summary>Cómo se guardan los cambios</summary>
+        {view.closed ? (
+          <p>
+            Responsables finales de cada actividad. La reunión cerrada ya no
+            admite reemplazos.
+          </p>
+        ) : (
+          <p>
+            Los reemplazos de actividades se guardan en el borrador. La persona
+            publicada y su respuesta se conservan hasta que el Coordinador de
+            reunión publique los cambios.
+          </p>
+        )}
+      </details>
       <ul className="member-list">
         {blockPeople.map((a) => (
           <li key={a.id}>

@@ -10,7 +10,6 @@ import { PositionsLeaders } from "@/components/meeting/positions-leaders";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsReplacements } from "@/components/meeting/positions-replacements";
 import { PositionsTeam } from "@/components/meeting/positions-team";
-import { TeamReadyStrip } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
 import { compactDate } from "@/lib/editor/presentation";
@@ -212,7 +211,6 @@ export default async function Personas({
       {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
       {board && tally && (
         <>
-          <TeamReadyStrip rows={ready} />
           <PersonasSummary
             summary={positionsSummary(board.view)}
             critical={criticalOpen(board.view)}
@@ -228,6 +226,7 @@ export default async function Personas({
             }}
             teams={teamCoverage(board.view, id)}
             content={contentByTeam}
+            ready={ready}
           />
           <details className="page-help">
             <summary>Cómo se actualizan los puestos y su cobertura</summary>

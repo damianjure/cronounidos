@@ -42,13 +42,10 @@ it("consultar a una formación consulta disponibilidad y nunca asigna", () => {
   expect(tab).toContain("@/app/(interno)/disponibilidad/actions");
 });
 
-it("Puestos muestra el estado de cada equipo arriba del resumen", () => {
+it("Puestos muestra el estado «listo» de cada equipo dentro de su fila del resumen", () => {
   const source = read(personas);
-  const strip = source.indexOf("<TeamReadyStrip");
-  const summary = source.indexOf("<PersonasSummary");
-  expect(strip).toBeGreaterThan(-1);
-  expect(summary).toBeGreaterThan(-1);
-  expect(strip).toBeLessThan(summary);
+  expect(source).not.toContain("<TeamReadyStrip");
+  expect(source).toMatch(/<PersonasSummary[\s\S]*ready=\{ready\}/);
 });
 
 it("«Mi equipo» guarda formaciones y marca el equipo listo por RPC", () => {

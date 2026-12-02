@@ -52,12 +52,15 @@ export function PositionsReplacements({
   return (
     <section className="panel" id="reemplazos">
       <h2>Reemplazos durante la reunión</h2>
-      <p>
-        Si alguien no puede seguir, el puesto queda sin cubrir hasta que una
-        persona concreta acepta. Una propuesta por vez; si la persona no tiene
-        cuenta, registrá el reemplazo a mano.
-      </p>
       {!replacements.length && <p>Sin pedidos de reemplazo abiertos.</p>}
+      <details className="page-help">
+        <summary>Cómo funcionan los reemplazos</summary>
+        <p>
+          Si alguien no puede seguir, el puesto queda sin cubrir hasta que una
+          persona concreta acepta. Una propuesta por vez; si la persona no tiene
+          cuenta, registrá el reemplazo a mano.
+        </p>
+      </details>
       <ul className="member-list">
         {replacements.map((r) => {
           const candidates = (

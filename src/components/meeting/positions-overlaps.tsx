@@ -20,19 +20,22 @@ export function PositionsOverlaps({
   return (
     <section className="panel">
       <h2>Solapamientos</h2>
-      {view.closed ? (
-        <p>
-          Solapamientos de las asignaciones finales. La reunión cerrada ya no
-          admite cambios.
-        </p>
-      ) : (
-        <p>
-          Se compara el borrador de esta reunión con los planes vigentes de
-          otras reuniones. Para resolver: reprogramá desde el cronograma,
-          reemplazá la persona o registrá una excepción con motivo.
-        </p>
-      )}
       {!overlaps.length && <p>Sin solapamientos detectados.</p>}
+      <details className="page-help">
+        <summary>Cómo se detectan</summary>
+        {view.closed ? (
+          <p>
+            Solapamientos de las asignaciones finales. La reunión cerrada ya no
+            admite cambios.
+          </p>
+        ) : (
+          <p>
+            Se compara el borrador de esta reunión con los planes vigentes de
+            otras reuniones. Para resolver: reprogramá desde el cronograma,
+            reemplazá la persona o registrá una excepción con motivo.
+          </p>
+        )}
+      </details>
       <ul className="member-list">
         {overlaps.map((c) => (
           <li key={c.fingerprint}>

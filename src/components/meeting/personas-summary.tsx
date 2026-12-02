@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { StatusPill } from "@/components/status-pill";
+import { readyLabel, readyPill, type TeamReadyRow } from "@/lib/team-ready";
 import {
   coverageStateLabel,
   type coverageProgress,
@@ -44,6 +45,7 @@ export function PersonasSummary({
   hrefs,
   teams,
   content,
+  ready,
 }: {
   summary: ReturnType<typeof positionsSummary>;
   critical: number;
@@ -54,7 +56,10 @@ export function PersonasSummary({
   teams: TeamRow[];
   /** By team id; empty when this person cannot read the team's content. */
   content?: Map<string, { songs: number; material: string }>;
+  /** «Equipo listo» by team: one pill per row instead of a second list. */
+  ready?: TeamReadyRow[];
 }) {
+  const readyByTeam = new Map((ready ?? []).map((row) => [row.teamId, row]));
   return (
     <>
       <section className="people-summary" aria-label="Resumen de puestos">
@@ -112,9 +117,20 @@ export function PersonasSummary({
             >
               <span>
                 {team.name}
+                {readyByTeam.get(team.id) && (
+                  <>
+                    {" "}
+                    <StatusPill
+                      tone={readyPill(readyByTeam.get(team.id)!.state).tone}
+                      icon={readyPill(readyByTeam.get(team.id)!.state).icon}
+                    >
+                      {readyLabel(readyByTeam.get(team.id)!)}
+                    </StatusPill>
+                  </>
+                )}
                 <small>
-                  {team.confirmed} de {team.total} puestos requeridos
-                  confirmados · {coverageStateLabel(team)}
+                  {team.confirmed} de {team.total} confirmados ·{" "}
+                  {coverageStateLabel(team)}
                   {contentLabel(content?.get(team.id))
                     ? ` · ${contentLabel(content?.get(team.id))}`
                     : ""}
