@@ -6877,8 +6877,12 @@ a.directory-person-link,
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-3);
-  row-gap: var(--space-1);
+  row-gap: 0;
   align-items: center;
+}
+
+.vista-inicio .tap-row > a > :not(.tap-row-text):not(.tap-row-arrow):not(:first-child) {
+  margin-top: var(--space-1);
 }
 
 .vista-inicio .tap-row > a > .tap-row-text {
@@ -6952,4 +6956,10 @@ a.directory-person-link,
 
 .vista-inicio .home-fold .home-meeting-item .touch-link {
   min-height: 0;
+}
+
+.vista-inicio > .tap-list {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
+  border-color: color-mix(in srgb, var(--control) 45%, var(--line));
 }

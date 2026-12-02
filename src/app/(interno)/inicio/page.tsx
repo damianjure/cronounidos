@@ -942,9 +942,17 @@ export default async function Dashboard({
         </section>
       )}
       {responsibleArea && (
-        <p>
-          <Link href="/mi-area">Mi equipo</Link>
-        </p>
+        <TapList label="Mi equipo">
+          <TapRow
+            href="/mi-area"
+            lead={
+              <span className="tap-row-icon" aria-hidden="true">
+                <Users size={18} />
+              </span>
+            }
+            title="Mi equipo"
+          />
+        </TapList>
       )}
     </div>
   );

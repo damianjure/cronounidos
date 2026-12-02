@@ -212,7 +212,8 @@ it("a Responsable without admin rights gets a link to Mi equipo", async () => {
     areas: [{ teamId: T1, name: "Anfitriones", level: "responsible" }],
   });
   const html = await render();
-  expect(html).toContain('href="/mi-area">Mi equipo</a>');
+  expect(html).toContain('href="/mi-area"');
+  expect(html).toContain("<strong>Mi equipo</strong>");
   // Not an admin: no area overview, no completion button.
   expect(html).not.toContain("Completar equipos pendientes");
 });
@@ -223,7 +224,7 @@ it("an Integrante does not get that link", async () => {
     special: null,
     areas: [{ teamId: T1, name: "Anfitriones", level: "collaborator" }],
   });
-  expect(await render()).not.toContain('href="/mi-area">Mi equipo</a>');
+  expect(await render()).not.toContain('href="/mi-area"');
 });
 
 it("with the meeting running, the primary action is «Abrir en vivo» and the areas link stays secondary", async () => {
