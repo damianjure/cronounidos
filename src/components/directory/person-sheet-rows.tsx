@@ -9,8 +9,11 @@ export type SheetRow = {
   label: string;
   /** Title of the sheet the row opens. */
   title: string;
+  /** A second line under the label (the person's roles in the team). */
+  detail?: string;
   danger?: boolean;
-  content: ReactNode;
+  /** Without content the row only informs: no arrow, nothing to open. */
+  content?: ReactNode;
 };
 
 /**
@@ -20,28 +23,38 @@ export type SheetRow = {
  */
 export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
   const sheet = useDetailStack<string>();
-  const open = rows.find((row) => row.id === sheet.current);
+  const open = rows.find((row) => row.id === sheet.current && row.content);
   return (
     <>
       <ul className="directory-list tap-list">
-        {rows.map((row) => (
-          <li className="tap-row" key={row.id}>
-            <button
-              type="button"
-              className={row.danger ? "tap-row-danger" : undefined}
-              onClick={() => sheet.openRoot(row.id)}
-            >
-              <span className="tap-row-text">
-                <strong>{row.label}</strong>
-              </span>
-              <ChevronRight
-                size={18}
-                aria-hidden="true"
-                className="tap-row-arrow"
-              />
-            </button>
-          </li>
-        ))}
+        {rows.map((row) => {
+          const text = (
+            <span className="tap-row-text">
+              <strong>{row.label}</strong>
+              {row.detail && <small>{row.detail}</small>}
+            </span>
+          );
+          return (
+            <li className="tap-row" key={row.id}>
+              {row.content ? (
+                <button
+                  type="button"
+                  className={row.danger ? "tap-row-danger" : undefined}
+                  onClick={() => sheet.openRoot(row.id)}
+                >
+                  {text}
+                  <ChevronRight
+                    size={18}
+                    aria-hidden="true"
+                    className="tap-row-arrow"
+                  />
+                </button>
+              ) : (
+                <div className="tap-row-static">{text}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {open && (
         <DetailSheet title={open.title} onClose={() => sheet.close()}>

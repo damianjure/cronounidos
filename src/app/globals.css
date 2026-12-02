@@ -7277,3 +7277,12 @@ a.directory-person-link,
 .tap-row > button.tap-row-danger .tap-row-text > strong {
   color: var(--danger);
 }
+
+/* A row that only informs (no sheet to open): same height and text as the others. */
+.tap-row > .tap-row-static {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) 0;
+}

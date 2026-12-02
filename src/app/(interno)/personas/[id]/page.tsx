@@ -274,79 +274,94 @@ export default async function Ficha({
       <section className="panel personas-block" aria-label="Equipos y rol">
         <h2>Equipos y rol</h2>
         <p className="muted">El rol no da permisos.</p>
-        <ul className="directory-list">
-          {memberships.map((entry) => {
-            const team = teamOf.get(entry.team_id);
-            if (!team) return null;
-            const mine = functions.filter((f) => f.team_id === team.id);
-            return (
-              <li key={entry.id} className="directory-team-member">
-                <span>
-                  <Link href={`/personas?view=equipos&team=${team.id}`}>
-                    <strong>{team.name}</strong>
-                  </Link>
-                  <small className="muted">
-                    {mine
-                      .map((f) => roles.find((r) => r.id === f.role_id)?.name)
-                      .filter(Boolean)
-                      .join(" · ") || "Integrante sin funciones habituales"}
-                  </small>
-                </span>
-                {canAssign(team.id) && (
-                  <details>
-                    <summary>Cambiar</summary>
-                    <TeamFunctionsForm
-                      teamId={team.id}
-                      personId={person.id}
-                      roles={roles.filter(
-                        (r) => r.team_id === null || r.team_id === team.id,
-                      )}
-                      selected={mine.map((f) => f.role_id)}
-                    />
-                    <ConfirmForm
-                      action={removeTeamMember}
-                      confirm={{
-                        title: "¿Quitar del equipo?",
-                        description: REMOVE_FROM_TEAM_NOTE,
-                        confirmLabel: "Quitar del equipo",
-                      }}
-                    >
-                      <input type="hidden" name="id" value={entry.id} />
-                      <input type="hidden" name="teamId" value={team.id} />
-                      <SubmitButton variant="ghost">
-                        Quitar del equipo
-                      </SubmitButton>
-                      <p className="muted">{REMOVE_FROM_TEAM_NOTE}</p>
-                    </ConfirmForm>
-                  </details>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        {!memberships.length && <p className="muted">Sin equipo visible.</p>}
-        {joinable.length > 0 && (
-          <details>
-            <summary>Agregar a un equipo</summary>
-            <form action={addTeamMember} className="editor-fields">
-              <input type="hidden" name="personId" value={person.id} />
-              <label className="field">
-                Equipo
-                <select name="teamId" required defaultValue="">
-                  <option value="" disabled>
-                    Elegí un equipo
-                  </option>
-                  {joinable.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <SubmitButton>Agregar al equipo</SubmitButton>
-            </form>
-          </details>
+        {(memberships.length > 0 || joinable.length > 0) && (
+          <PersonSheetRows
+            rows={[
+              ...memberships.flatMap((entry) => {
+                const team = teamOf.get(entry.team_id);
+                if (!team) return [];
+                const mine = functions.filter((f) => f.team_id === team.id);
+                return [
+                  {
+                    id: `equipo-${entry.id}`,
+                    label: team.name,
+                    detail:
+                      mine
+                        .map((f) => roles.find((r) => r.id === f.role_id)?.name)
+                        .filter(Boolean)
+                        .join(" · ") || "Integrante sin funciones habituales",
+                    title: team.name,
+                    content: canAssign(team.id) ? (
+                      <>
+                        <TeamFunctionsForm
+                          teamId={team.id}
+                          personId={person.id}
+                          roles={roles.filter(
+                            (r) => r.team_id === null || r.team_id === team.id,
+                          )}
+                          selected={mine.map((f) => f.role_id)}
+                        />
+                        <ConfirmForm
+                          action={removeTeamMember}
+                          confirm={{
+                            title: "¿Quitar del equipo?",
+                            description: REMOVE_FROM_TEAM_NOTE,
+                            confirmLabel: "Quitar del equipo",
+                          }}
+                        >
+                          <input type="hidden" name="id" value={entry.id} />
+                          <input type="hidden" name="teamId" value={team.id} />
+                          <SubmitButton variant="ghost">
+                            Quitar del equipo
+                          </SubmitButton>
+                          <p className="muted">{REMOVE_FROM_TEAM_NOTE}</p>
+                        </ConfirmForm>
+                        <p>
+                          <Link href={`/personas?view=equipos&team=${team.id}`}>
+                            Ver el equipo
+                          </Link>
+                        </p>
+                      </>
+                    ) : undefined,
+                  },
+                ];
+              }),
+              ...(joinable.length > 0
+                ? [
+                    {
+                      id: "agregar-equipo",
+                      label: "Agregar a un equipo",
+                      title: "Agregar a un equipo",
+                      content: (
+                        <form action={addTeamMember} className="editor-fields">
+                          <input
+                            type="hidden"
+                            name="personId"
+                            value={person.id}
+                          />
+                          <label className="field">
+                            Equipo
+                            <select name="teamId" required defaultValue="">
+                              <option value="" disabled>
+                                Elegí un equipo
+                              </option>
+                              {joinable.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {t.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <SubmitButton>Agregar al equipo</SubmitButton>
+                        </form>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         )}
+        {!memberships.length && <p className="muted">Sin equipo visible.</p>}
       </section>
       {canAdmin &&
         (account ? (
