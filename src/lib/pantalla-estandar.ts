@@ -24,6 +24,11 @@ const EXACT = [
   "/mi-area/equipo",
   "/cobertura",
   "/cobertura/personas",
+  // Tanda 2, bloque 2.
+  "/calendario",
+  "/canciones",
+  "/repertorio",
+  "/recursos",
 ] as const;
 
 export function usesPageStandard(path: string): boolean {
