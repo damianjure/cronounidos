@@ -5634,6 +5634,7 @@ h3:has(> .pill) {
 .live-next[data-prepare], .live-next[data-hero] { border-color: var(--accent); border-width: 2px; }
 .live-next[data-hero]:not([data-prepare]) { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-bg); border-radius: 16px; }
 .live-next[data-hero]:not([data-prepare]) .live-tag { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
+.live-next[data-hero]:not([data-prepare]) :is(.muted, .live-next-meta, .live-planned-start, .live-people h3, .live-note h3) { color: var(--emphasis-muted); }
 .live-next[data-hero]:not([data-prepare]) .muted, .live-next[data-hero]:not([data-prepare]) .live-ready { color: var(--emphasis-muted); }
 .live-note { border-color: var(--line); }
 
