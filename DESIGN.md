@@ -222,6 +222,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 - Escala: 14 detalle (siempre en color atenuado) · 16 texto · 20 título de tarjeta o sección · 28 título de pantalla. Pesos 400 y 600/700; el 13 px lo rechaza `tests/design-tokens.test.ts` (mínimo 14).
 - Título de pantalla 28/700, título de tarjeta 20/700, subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
 - Rótulos de grupo (AHORA, PARA VOS, DESPUÉS): 14, mayúsculas, 600, atenuado.
+- Formularios (decidido 02/12/2026): las preguntas de una tarjeta (`legend`) van en 16/600; la etiqueta de cada campo («Fecha», «Título») en 14/600; la pista debajo, en 14/400 atenuado.
 - Texto de ayuda largo no va a la vista: va en `details.page-help` cerrado. Primero el estado vacío o la acción, después la explicación.
 
 **Texto explicativo**
