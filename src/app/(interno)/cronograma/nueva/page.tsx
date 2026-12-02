@@ -87,12 +87,16 @@ export default async function NewMeeting({
   }));
   return (
     <>
+      <div className="page-heading">
+        <h1>Nueva reunión</h1>
+      </div>
       {/* Un Responsable que además edita reuniones ve la tarjeta de su ensayo
           antes del alta común: es la misma pantalla (flujo del 25/11/2026). */}
       {rehearsalTeams.length > 0 && (
         <NewRehearsalForm teams={rehearsalTeams} defaultDate={defaultDate} />
       )}
       <NewMeetingForm
+        heading={rehearsalTeams.length > 0 ? "Reunión general" : undefined}
         defaultDate={defaultDate}
         types={catalog.meetingTypes}
         series={catalog.series}

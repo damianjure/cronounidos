@@ -13,6 +13,7 @@ const EXACT = [
   "/cuenta",
   "/personas",
   "/cronograma",
+  "/cronograma/nueva",
 ] as const;
 
 export function usesPageStandard(path: string): boolean {

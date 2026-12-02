@@ -43,7 +43,10 @@ export function NewMeetingForm({
   bases = [],
   teams = [],
   teamsFailed = false,
+  heading,
 }: {
+  /** Subtítulo de la tarjeta cuando comparte la pantalla con otra. */
+  heading?: string;
   defaultDate?: string;
   types: CatalogItem[];
   series: CatalogItem[];
@@ -135,7 +138,7 @@ export function NewMeetingForm({
   });
   return (
     <section className="panel auth-form">
-      <h1>Nueva reunión</h1>
+      {heading && <h2>{heading}</h2>}
       {/* La reunión se arma en tres preguntas: de dónde sale, cuándo es y qué
           equipos participan. Lo demás sigue disponible, pero no es la pregunta. */}
       <p className="meta-line muted">
@@ -289,9 +292,13 @@ export function NewMeetingForm({
         {templates.length === 0 && (
           <p className="muted">
             Todavía no hay plantillas. Para crear una, guardá una reunión y
-            elegí «Guardar como plantilla» en el editor.{" "}
-            <Link href="/cronograma/catalogos">Ver los catálogos</Link>
+            elegí «Guardar como plantilla» en el editor.
           </p>
+        )}
+        {templates.length === 0 && (
+          <Link className="button button-outline" href="/cronograma/catalogos">
+            Ver los catálogos
+          </Link>
         )}
         {values.templateId && (
           <fieldset className="field">
