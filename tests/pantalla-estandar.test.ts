@@ -18,12 +18,15 @@ describe("usesPageStandard", () => {
       "/calendario",
       "/recursos",
       "/canciones",
+      "/mas",
+      "/personas/10000000-0000-4000-8000-000000000101",
     ])
       expect(usesPageStandard(path)).toBe(true);
   });
 
   it("is off for routes not migrated yet and for nested pages", () => {
     expect(usesPageStandard("/en-vivo/abc")).toBe(false);
+    expect(usesPageStandard("/personas/abc/editar")).toBe(false);
     expect(usesPageStandard("/cronograma/abc")).toBe(false);
     expect(usesPageStandard("/cronograma/abc/editar")).toBe(false);
     expect(usesPageStandard("/inicio")).toBe(false);
