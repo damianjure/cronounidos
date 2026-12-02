@@ -93,10 +93,7 @@ export function PositionsTeam({
               </p>
             ) : view.closed ? null : (
               <p>
-                <span className="pill">Falta elegir responsable</span>{" "}
-                <span className="muted">
-                  No impide publicar. Se elige entre quienes dijeron «puedo».
-                </span>
+                <span className="pill">Falta elegir responsable</span>
               </p>
             )}
             {lead.canSet && !view.closed && (
@@ -114,6 +111,12 @@ export function PositionsTeam({
                       </option>
                     ))}
                   </select>
+                  {!lead.chosen && (
+                    <small>
+                      Se elige entre quienes dijeron «puedo». No impide
+                      publicar.
+                    </small>
+                  )}
                 </label>
                 <SubmitButton variant="outline">Guardar</SubmitButton>
               </form>
