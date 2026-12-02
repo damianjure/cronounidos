@@ -3378,7 +3378,7 @@ h3 {
    last with .shell + .editor-timeline so it outranks the older width-specific
    grids above. */
 .shell .editor-timeline .editor-block {
-  grid-template-columns: 44px auto minmax(0, 1fr) auto;
+  grid-template-columns: 28px auto minmax(0, 1fr) auto;
   grid-template-areas:
     "handle time title duration"
     "handle meta meta duration";
@@ -3396,6 +3396,23 @@ h3 {
   align-self: center;
   min-height: 44px;
   touch-action: none;
+  /* Two bare lines, no box: 28px wide, still 44px tall for the finger. */
+  width: 28px;
+  min-width: 28px;
+  flex: 0 0 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.shell .editor-timeline .editor-block .drag-handle::before {
+  content: none;
+}
+.shell .editor-timeline .editor-block .drag-handle:active,
+.shell .editor-timeline .editor-block .drag-handle[aria-pressed="true"] {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
 }
 .shell .editor-timeline .editor-block .planned-time {
   grid-area: time;

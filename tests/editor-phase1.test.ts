@@ -77,7 +77,7 @@ it("the editor hint is one short line in small text", () => {
   expect(cssValue(".editor-hint", "font-size")).toBe("var(--text-sm)");
   expect(cssValue(".editor-hint", "white-space")).toBe("nowrap");
   const phone = editorHintText(true);
-  expect(phone).toBe("Arrastrá ⠿ para mover · tocá para ver");
+  expect(phone).toBe("Arrastrá ≡ para mover · tocá para ver");
   expect(phone.length).toBeLessThanOrEqual(40);
   expect(editorHintText(false)).toContain("teclado");
 });
