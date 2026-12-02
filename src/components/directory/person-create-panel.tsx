@@ -2,7 +2,13 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useReviewFocus } from "@/components/use-review-focus";
 import Link from "next/link";
-import { useActionState, useEffect, useId, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useId,
+  useState,
+  type ReactNode,
+} from "react";
 import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
@@ -46,8 +52,9 @@ export type PersonCreateOptions = {
 };
 export function PersonCreatePanel({
   label = "Agregar persona",
+  icon,
   ...options
-}: PersonCreateOptions & { label?: string }) {
+}: PersonCreateOptions & { label?: string; icon?: ReactNode }) {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
@@ -72,8 +79,13 @@ export function PersonCreatePanel({
   }, [dirty]);
   return (
     <>
-      <Button variant="outline" onClick={() => sheet.openRoot("create")}>
-        {label}
+      <Button
+        variant={icon ? "default" : "outline"}
+        onClick={() => sheet.openRoot("create")}
+        aria-label={icon ? label : undefined}
+        title={icon ? label : undefined}
+      >
+        {icon ?? label}
       </Button>
       {sheet.current && (
         <DetailSheet title={label} onClose={() => sheet.close()}>

@@ -1,3 +1,4 @@
+import { UserPlus } from "lucide-react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { teamPermissions } from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
@@ -316,7 +317,8 @@ export default async function People({
         {view === "personas" && mayAssign && (
           <div className="directory-add">
             <PersonCreatePanel
-              label="+ Persona"
+              label="Agregar persona"
+              icon={<UserPlus size={20} aria-hidden="true" />}
               teams={teams}
               roles={roles}
               canContact={mayEditContacts}

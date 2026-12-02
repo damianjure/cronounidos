@@ -19,6 +19,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 const ctx = await browser.newContext({
   storageState: state,
   viewport: { width: 360, height: 780 },
+  colorScheme: process.env.THEME === "dark" ? "dark" : "light",
 });
 const page = await ctx.newPage();
 let bad = 0;

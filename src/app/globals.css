@@ -7178,3 +7178,18 @@ a.directory-person-link,
 .main.estandar > .account-cover {
   margin-bottom: 0;
 }
+
+/* Personas: the list is rows inside the one card, not a card of its own. */
+.main.estandar .directory-list.tap-list {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.main.estandar .page-heading .directory-add > button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+}
