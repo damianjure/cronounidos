@@ -6724,3 +6724,14 @@ a.directory-person-link,
 .vista-personas-reunion .team-accordion > summary h2 {
   margin: 0;
 }
+
+/* Pilot (02/12/2026): spacing rhythm. 8 between cards of one group, 12 under a
+   group title, 32 between groups. */
+.vista-personas-reunion .reunion-kicker {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-3);
+}
+
+.vista-personas-reunion .panel + .panel {
+  margin-top: var(--space-2);
+}
