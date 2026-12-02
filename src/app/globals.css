@@ -6963,3 +6963,20 @@ a.directory-person-link,
   margin-bottom: 0;
   border-color: color-mix(in srgb, var(--control) 45%, var(--line));
 }
+
+.vista-inicio .tap-row > a {
+  align-content: center;
+}
+
+.vista-inicio .home-fold .home-meeting-item p {
+  margin: 0;
+}
+
+.vista-inicio .inicio-respond .tap-row:last-child > a {
+  padding-bottom: 0;
+}
+
+/* A row without a state chip has one line of grid: nothing to span. */
+.vista-inicio .tap-list .tap-row > a:not(:has(> :nth-child(4))) > :is(*, :first-child, .tap-row-arrow) {
+  grid-row: 1;
+}

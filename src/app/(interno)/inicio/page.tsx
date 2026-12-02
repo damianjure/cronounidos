@@ -909,11 +909,14 @@ export default async function Dashboard({
                           >
                             {meeting.title}
                           </Link>
+                          {/* The tile shows the day; the full date is read once. */}
+                          <time
+                            className="visually-hidden"
+                            dateTime={meeting.date}
+                          >
+                            {dateLabel(meeting.date)}
+                          </time>
                           <p className="muted">
-                            <time dateTime={meeting.date}>
-                              {dateLabel(meeting.date)}
-                            </time>{" "}
-                            ·{" "}
                             {meeting.status === "draft"
                               ? "Borrador"
                               : "Publicado"}
