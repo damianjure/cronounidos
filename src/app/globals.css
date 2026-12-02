@@ -6985,3 +6985,18 @@ a.directory-person-link,
 .vista-inicio .inicio-group > section > .tap-list + .tap-list {
   margin-top: var(--space-2);
 }
+
+/* Inicio welcome / all-clear card: its title is a real title, spacing is even. */
+.vista-inicio .home-step h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+
+.vista-inicio .home-step .setup-steps {
+  margin-top: 0;
+}
+
+.vista-inicio .inicio-group > p.muted {
+  margin: var(--space-2) 0 0;
+}
