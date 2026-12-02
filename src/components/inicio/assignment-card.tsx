@@ -1,3 +1,4 @@
+import { CalendarPlus, Download } from "lucide-react";
 import Link from "next/link";
 import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
 import { DeclineForm } from "@/components/confirmations/decline-form";
@@ -20,11 +21,32 @@ export type InlineAnswer = {
 const answerHref = (meetingId: string) =>
   `/respuestas?tab=confirmar&meeting=${meetingId}`;
 
+const CALENDAR_HREF = appPath("/api/calendario/mis-asignaciones");
+
 function CalendarDownload() {
   return (
-    <a href={appPath("/api/calendario/mis-asignaciones")} download>
+    <a href={CALENDAR_HREF} download>
       Agregar a mi calendario
     </a>
+  );
+}
+
+/** The same download as a whole-row link, for lists of rows. */
+function CalendarDownloadRow() {
+  return (
+    <TapList>
+      <li className="tap-row tap-row-action">
+        <a href={CALENDAR_HREF} download>
+          <span className="tap-row-icon" aria-hidden="true">
+            <CalendarPlus size={18} />
+          </span>
+          <span className="tap-row-text">
+            <strong>Agregar a mi calendario</strong>
+          </span>
+          <Download size={18} aria-hidden="true" className="tap-row-arrow" />
+        </a>
+      </li>
+    </TapList>
   );
 }
 
@@ -153,11 +175,7 @@ export function AssignmentDates({
           />
         ))}
       </TapList>
-      {showCalendar && (
-        <p className="list-action">
-          <CalendarDownload />
-        </p>
-      )}
+      {showCalendar && <CalendarDownloadRow />}
     </section>
   );
 }

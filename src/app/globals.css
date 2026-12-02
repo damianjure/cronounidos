@@ -6980,3 +6980,8 @@ a.directory-person-link,
 .vista-inicio .tap-list .tap-row > a:not(:has(> :nth-child(4))) > :is(*, :first-child, .tap-row-arrow) {
   grid-row: 1;
 }
+
+.vista-inicio .inicio-group > .tap-list,
+.vista-inicio .inicio-group > section > .tap-list + .tap-list {
+  margin-top: var(--space-2);
+}
