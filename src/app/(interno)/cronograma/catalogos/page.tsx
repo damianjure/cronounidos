@@ -254,7 +254,7 @@ export default async function Catalogos({
       )}
       {view === "reuniones" && (
         <>
-          <section className="panel" style={{ marginTop: 24 }}>
+          <section className="panel">
             <h2>Plantillas de reunión</h2>
             <ul className="member-list">
               {templates.data?.map((row) => (
@@ -424,14 +424,13 @@ export default async function Catalogos({
                 </li>
               ))}
             </ul>
-            \1
             <p className="hint muted">
               Los cambios valen para reuniones nuevas. Para crear una plantilla,
               guardá una reunión y elegí “Guardar como plantilla” desde el
               editor.
             </p>
           </section>
-          <section className="panel" style={{ marginTop: 24 }}>
+          <section className="panel">
             <h2>Tipos de reunión</h2>
             <p className="muted">
               Los tipos aparecen en «Tipo» al crear una reunión.
@@ -482,7 +481,7 @@ export default async function Catalogos({
             )}
           </section>
           {!bases.error && (
-            <section className="panel" style={{ marginTop: 24 }}>
+            <section className="panel">
               <h2>Reuniones habituales</h2>
               <p className="muted">
                 Una base guarda nombre, días y horario. Editarla no cambia las
@@ -562,7 +561,7 @@ export default async function Catalogos({
             </section>
           )}
           {!seriesRows.error && (
-            <section className="panel" style={{ marginTop: 24 }}>
+            <section className="panel">
               <h2>Series</h2>
               <p className="muted">
                 Renombrar cambia el nombre en todas las reuniones de la serie,
@@ -632,7 +631,7 @@ export default async function Catalogos({
         </>
       )}
       {view === "tipos" && !blockTemplates.error && (
-        <section className="panel" style={{ marginTop: 24 }}>
+        <section className="panel">
           <h2>Plantillas de bloque</h2>
           <p className="muted">
             Para crear una, abrí una actividad en el editor y elegí «Guardar

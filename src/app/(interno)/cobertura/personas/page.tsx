@@ -168,7 +168,7 @@ export default async function PeopleMatrix({
           </section>
         ))}
       </div>
-      <section className="panel" style={{ marginTop: 24 }}>
+      <section className="panel">
         <h2>Puestos vacíos</h2>
         {!empty.length && <p className="muted">No hay puestos vacíos.</p>}
         {hiddenEmpty > 0 && (

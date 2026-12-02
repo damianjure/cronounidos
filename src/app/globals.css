@@ -7247,3 +7247,28 @@ a.directory-person-link,
   font-weight: 400;
   color: var(--muted);
 }
+
+/* Tanda 2: the same rhythm for the other tab strips and the blocks that follow
+   a heading or a strip (16), measured with scripts/medir-estandar.mjs. */
+.main.estandar > :is(.coverage-tabs, .enlaces-tabs) {
+  margin-block: var(--space-4) 0;
+}
+
+.main.estandar
+  > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters, .coverage-tabs, .enlaces-tabs)
+  + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel) {
+  margin-top: var(--space-4);
+}
+
+.main.estandar > .page-heading + :is(.notice, .history-filters, .coverage-month-nav) {
+  margin-top: 0;
+}
+
+.main.estandar > .page-heading + :is(.coverage-tabs, .enlaces-tabs) {
+  margin-top: 0;
+}
+
+/* An empty links bar leaves only its margin: it must not push the next block. */
+.main.estandar > nav.auth-links:not(:has(*)) {
+  display: none;
+}

@@ -14,6 +14,16 @@ const EXACT = [
   "/personas",
   "/cronograma",
   "/cronograma/nueva",
+  // Tanda 2, bloque 1 (02/12/2026).
+  "/administracion/iglesia",
+  "/administracion/reportes",
+  "/administracion/historial",
+  "/administracion/diagnostico",
+  "/feedback/admin",
+  "/cronograma/catalogos",
+  "/mi-area/equipo",
+  "/cobertura",
+  "/cobertura/personas",
 ] as const;
 
 export function usesPageStandard(path: string): boolean {

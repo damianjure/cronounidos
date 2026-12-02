@@ -174,7 +174,7 @@ export default async function Reports({
           </details>
         </>
       )}
-      <section className="panel report-table" style={{ marginTop: 20 }}>
+      <section className="panel report-table">
         <h2>Puntualidad</h2>
         <p className="muted">
           Reuniones cerradas desde el modo en vivo: horario previsto contra el
