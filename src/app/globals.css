@@ -6735,3 +6735,8 @@ a.directory-person-link,
 .vista-personas-reunion .panel + .panel {
   margin-top: var(--space-2);
 }
+
+/* Pilot (02/12/2026): a closed team row is just the 44px touch row. */
+.vista-personas-reunion .panel:has(> .team-accordion:not([open])) {
+  padding-block: var(--space-1);
+}
