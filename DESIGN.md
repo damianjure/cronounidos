@@ -270,8 +270,8 @@ Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eter
 - Un solo acento por pantalla: las pills elegidas usan el relleno primario; las marcas extra (★ lidera) son texto, no color.
 - Equipos: con pocos (≤ 12) basta el `<select>` o las pills; si crecen, el mismo componente.
 
-Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
-- Varias personas con casillas: `directory/add-members`, `area/task-form` (asignados), `directory/person-create-panel` (equipos; ya busca), `editor/new-meeting-form` (equipos).
+Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi área › tarea (asignados + quién cierra). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
+- Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), `editor/new-meeting-form` (equipos).
 - Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder y reemplazo), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
 

@@ -561,6 +561,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 Regla y lista de lugares en `DESIGN.md › Elegir personas y equipos`. Componente: `src/components/pick/pill-picker.tsx`.
 
 - [x] Componente `PillPicker` creado y aplicado en «Equipo del día» (Alabanza).
-- [ ] Migrar de uno en uno, midiendo cada pantalla: `directory/add-members`, `area/task-form`, `editor/new-meeting-form` (equipos), `directory/person-create-panel` (equipos).
+- [x] `area/task-form` (asignados y quién cierra) migrado a pills; medido a 360 px, sin desborde (02/12/2026).
+- [ ] Migrar de uno en uno, midiendo cada pantalla: `directory/add-members`, `editor/new-meeting-form` (equipos), `directory/person-create-panel` (equipos).
 - [ ] Migrar los `<select>` de una persona: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team`, `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (3 sitios), `personas/access-block`.
 - [ ] Revisar los `<select>` de equipo solo si la lista crece de 12.

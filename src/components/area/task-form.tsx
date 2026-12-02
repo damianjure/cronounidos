@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { PillPicker } from "@/components/pick/pill-picker";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { saveAreaTask } from "@/app/(interno)/mi-area/actions";
@@ -32,20 +33,18 @@ export function TaskForm({
   const [responsible, setResponsible] = useState(
     task?.assignees.find((a) => a.responsible)?.personId ?? "",
   );
-  const toggle = (personId: string, on: boolean) => {
-    setPeople((current) =>
-      on
-        ? [...current.filter((id) => id !== personId), personId]
-        : current.filter((id) => id !== personId),
-    );
+  const options = candidates.map((p) => ({ id: p.personId, name: p.name }));
+  const assign = (next: string[]) => {
+    setPeople(next);
     // Whoever no longer works on the task cannot close it.
-    if (!on && responsible === personId) setResponsible("");
+    if (responsible && !next.includes(responsible)) setResponsible("");
   };
-  const chooseCloser = (personId: string) => {
+  const chooseCloser = (next: string[]) => {
+    const personId = next[0] ?? "";
     setResponsible(personId);
     // The one who closes is also assigned.
-    if (personId)
-      setPeople((c) => (c.includes(personId) ? c : [...c, personId]));
+    if (personId && !people.includes(personId))
+      setPeople([...people, personId]);
   };
   return (
     <form action={action} ref={ref} className="auth-form">
@@ -116,51 +115,38 @@ export function TaskForm({
           </small>
         </span>
       </label>
-      <fieldset className="field">
-        <legend>Personas asignadas · quién confirma que terminó</legend>
-        <p className="muted">Quien cierra queda asignada a la tarea.</p>
-        {candidates.length === 0 && (
-          <p className="muted">
-            El equipo no tiene personas cargadas en el directorio.
-          </p>
-        )}
-        {candidates.map((p) => (
-          <div key={p.personId} className="person-row">
-            <label className="check-row">
-              <input
-                type="checkbox"
-                name="people"
-                value={p.personId}
-                checked={people.includes(p.personId)}
-                onChange={(e) => toggle(p.personId, e.target.checked)}
-              />
-              {p.name}
-            </label>
-            <label className="check-row">
-              <input
-                type="radio"
-                name="responsible"
-                value={p.personId}
-                checked={responsible === p.personId}
-                onChange={() => chooseCloser(p.personId)}
-              />
-              <small>cierra</small>
-            </label>
-          </div>
-        ))}
-        <label className="check-row">
-          <input
-            type="radio"
-            name="responsible"
-            value=""
-            checked={!responsible}
-            onChange={() => chooseCloser("")}
+      {candidates.length === 0 ? (
+        <p className="muted">
+          El equipo no tiene personas cargadas en el directorio.
+        </p>
+      ) : (
+        <>
+          <input type="hidden" name="responsible" value={responsible} />
+          <PillPicker
+            options={options}
+            value={people}
+            onChange={assign}
+            name="people"
+            legend="Personas asignadas"
+            searchLabel="Sumar una persona"
+            marked={responsible}
+            markedLabel="Cierra la tarea"
           />
-          <small>Sin responsable de cierre</small>
-        </label>
-        {error("people")}
-      </fieldset>
-      {/* Junto al botón: la lista de personas es larga y el foco del aviso
+          <PillPicker
+            mode="single"
+            options={options}
+            value={responsible ? [responsible] : []}
+            onChange={chooseCloser}
+            legend="Quién confirma que terminó (opcional)"
+            searchLabel="Escribí para elegir quién cierra"
+            noMatch="Nadie del equipo coincide."
+            addHint="cierra la tarea"
+          />
+          <p className="muted">Quien cierra queda asignada a la tarea.</p>
+          {error("people")}
+        </>
+      )}
+      {/* Junto al botón: las personas ocupan lugar y el foco del aviso
           tiene que dejar a la vista también el botón para reintentar. */}
       {state.message && (
         <p className="form-message error" role="alert" tabIndex={-1}>
