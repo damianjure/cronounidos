@@ -131,7 +131,7 @@ const palettes = {
     scope: ".dark",
     nextViolet: 0.18,
     colors: {
-      bg: "#0f141b",
+      bg: "#0b1017",
       panel: "#18202b",
       text: "#e6ebf2",
       muted: "#a3adbb",

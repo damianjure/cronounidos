@@ -35,7 +35,7 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 | Función | Token | Claro | Oscuro |
 |---|---|---|---|
-| Fondo | `--bg` | `#f4f5f7` | `#0f141b` |
+| Fondo | `--bg` | `#f4f5f7` | `#0b1017` |
 | Superficie | `--panel` | `#ffffff` | `#18202b` |
 | Texto principal | `--text` | `#1c2430` | `#e6ebf2` |
 | Texto secundario | `--muted` | `#4a5565` | `#a3adbb` |
@@ -250,7 +250,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 - Un solo acento de estado por pantalla: la pastilla «Requerido»/«Crítico». El resto de las pastillas, en gris.
 - Una sola tarjeta de énfasis para «lo que sigue» (azul marino en claro, musgo en oscuro) y un solo botón primario.
 - Los colores salen solo de `src/app/tokens.css`.
-- **Borde de tarjeta en oscuro (decidido 02/12/2026):** token `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta); en claro conserva la mezcla anterior. El fondo global `#0b1017` no se aplicó.
+- **Borde de tarjeta en oscuro (decidido 02/12/2026):** token `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta); en claro conserva la mezcla anterior. El fondo oscuro global pasó a `#0b1017` (decidido 02/12/2026).
 
 **Antes de dar una pantalla por hecha**
 1. ¿Revisé la pantalla entera, de arriba a abajo, y no solo el bloque pedido?
