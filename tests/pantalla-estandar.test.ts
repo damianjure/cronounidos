@@ -8,8 +8,23 @@ describe("usesPageStandard", () => {
     expect(usesPageStandard("/cronograma/nueva")).toBe(true);
   });
 
+  it("covers the second batch (Administración, Cobertura, Recursos…)", () => {
+    for (const path of [
+      "/administracion/reportes",
+      "/feedback/admin",
+      "/cronograma/catalogos",
+      "/mi-area/equipo",
+      "/cobertura",
+      "/calendario",
+      "/recursos",
+      "/canciones",
+    ])
+      expect(usesPageStandard(path)).toBe(true);
+  });
+
   it("is off for routes not migrated yet and for nested pages", () => {
-    expect(usesPageStandard("/calendario")).toBe(false);
+    expect(usesPageStandard("/en-vivo/abc")).toBe(false);
+    expect(usesPageStandard("/cronograma/abc")).toBe(false);
     expect(usesPageStandard("/cronograma/abc/editar")).toBe(false);
     expect(usesPageStandard("/inicio")).toBe(false);
   });
