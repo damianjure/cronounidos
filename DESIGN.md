@@ -261,6 +261,20 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 
 Medido hasta ahora: Personas 11 152 → 3 343 px a 360 px (botón 51→45, pastilla 30→24); Inicio sin scroll horizontal a 360/768/1280, filas de reuniones 91→69 px. Contraste AA sin fallas en 203 textos de Personas, claro y oscuro (oscuro aproximado). Inicio: no medí contraste ni oscuro formalmente.
 
+## Elegir personas y equipos — 02/12/2026
+
+Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eterno para elegir personas o equipos.** Lo elegido se ve como pills (`.team-pill`, mismo estilo que `.folder-pills a`: contorno, relleno al activarse, 44 px de alto); para sumar o cambiar se escribe y aparecen las coincidencias (por inicio de palabra, sin tildes: «ga» encuentra a Gabriela, no a Quiroga). Componente único: `src/components/pick/pill-picker.tsx` (`PillPicker`, controlado; con `name` emite un hidden por elegido, así sirve dentro de `<form action>`).
+
+- **multi**: hasta 12 opciones se muestran todas como pills para tocarlas (✓ al elegir); con más, solo las elegidas y un buscador que suma el resto.
+- **single**: lo elegido es una pill con «Cambiar»; sin elegir, solo el buscador (máx. 6 sugerencias). Nunca un `<select>` con decenas de personas.
+- Un solo acento por pantalla: las pills elegidas usan el relleno primario; las marcas extra (★ lidera) son texto, no color.
+- Equipos: con pocos (≤ 12) basta el `<select>` o las pills; si crecen, el mismo componente.
+
+Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
+- Varias personas con casillas: `directory/add-members`, `area/task-form` (asignados), `directory/person-create-panel` (equipos; ya busca), `editor/new-meeting-form` (equipos).
+- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder y reemplazo), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
+- Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
+
 ## Typography
 
 Dirección elegida: una sans legible, con títulos de trabajo claros, nombres/personas en segundo nivel, estados inequívocos y detalle secundario sin competir. Usar números tabulares para horas, duraciones, porcentajes y cronómetros.

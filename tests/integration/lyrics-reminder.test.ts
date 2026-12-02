@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { e18World, U, meeting, id, org } from "../helpers/e18-world";
 
-// Alabanza: 48 h antes de la reunión, Música (Responsables y Colaboradores)
+// Alabanza: 48 h antes de la reunión, quien armó el repertorio
 // recibe un aviso con cuántas letras faltan. Una vez por persona y reunión.
 describe("recordatorio de letras", () => {
   let x: Awaited<ReturnType<typeof e18World>>;
@@ -36,33 +36,42 @@ describe("recordatorio de letras", () => {
     expect(await notices(U.musicResp)).toHaveLength(0);
   });
 
-  it("dentro de las 48 h avisa a Música con los conteos, y a nadie más", async () => {
-    expect(await run(47)).toBe(2);
-    for (const who of [U.musicResp, U.musicCollab]) {
-      const n = await notices(who);
-      expect(n).toHaveLength(1);
-      expect(n[0].payload_json as unknown).toMatchObject({
-        songsCount: 2,
-        lyricsMissing: 1,
-      });
-      // La letra no viaja en el aviso.
-      expect(JSON.stringify(n[0].payload_json)).not.toContain("Estrofa");
-    }
-    expect(await notices(U.soundCollab)).toHaveLength(0);
-    expect(await notices(U.plain)).toHaveLength(0);
+  it("avisa solo a quien armó el repertorio, con los conteos", async () => {
+    await x.w.db
+      .exec(`insert into public.meeting_repertoire(meeting_id,org_id,updated_by) values ('${meeting}','${org}','${id(U.musicCollab)}')
+      on conflict (meeting_id) do update set updated_by=excluded.updated_by;`);
+    expect(await run(47)).toBe(1);
+    const n = await notices(U.musicCollab);
+    expect(n).toHaveLength(1);
+    expect(n[0].payload_json as unknown).toMatchObject({
+      songsCount: 2,
+      lyricsMissing: 1,
+    });
+    // La letra no viaja en el aviso.
+    expect(JSON.stringify(n[0].payload_json)).not.toContain("Estrofa");
+    for (const who of [U.musicResp, U.soundCollab, U.plain])
+      expect(await notices(who)).toHaveLength(0);
+  });
+
+  it("sin autor que califique, avisa a los Responsables de Música", async () => {
+    await x.w.db.exec(`delete from private.worship_lyrics_reminders;
+      update public.meeting_repertoire set updated_by='${id(U.plain)}' where meeting_id='${meeting}';`);
+    expect(await run(47)).toBe(1);
+    expect(await notices(U.musicResp)).toHaveLength(1);
+    expect(await notices(U.musicCollab)).toHaveLength(1); // el de antes, sin repetir
   });
 
   it("reintentos y ejecuciones solapadas no lo repiten", async () => {
     expect(await run(47)).toBe(0);
     expect(await run(24)).toBe(0);
-    expect(await notices(U.musicCollab)).toHaveLength(1);
+    expect(await notices(U.musicResp)).toHaveLength(1);
   });
 
   it("una reunión en borrador también avisa", async () => {
     await x.w.db.exec(`
       delete from private.worship_lyrics_reminders;
       update public.meetings set status='draft' where id='${meeting}';`);
-    expect(await run(47)).toBe(2);
+    expect(await run(47)).toBe(1);
     await x.w.db.exec(`
       delete from private.worship_lyrics_reminders;
       update public.meetings set status='published' where id='${meeting}';`);

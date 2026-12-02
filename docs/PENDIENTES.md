@@ -551,6 +551,16 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 - [ ] Sin migrar: `/cronograma/[id]/*` (resumen, cierre, personas, puestos), `/notas/[id]`, `/material/[id]`, `/reuniones/[id]`.
 - [x] Repertorio: equipo del día en pills, líder con buscador, marcas de letra y enlaces por canción y tarjeta «Revisar y compartir» al final (02/12/2026; medida en 3 anchos, claro y oscuro; build OK).
 - [x] Recordatorio de letras: 48 h antes de la reunión (también en borrador), Música (Responsables y Colaboradores aprobados) recibe «Faltan letras para la reunión» con cuántas faltan; una vez por persona y reunión; cada 15 min por `pg_cron`. Migraciones `20261222100000` y `20261222100100`, **aplicadas solo a la base local**.
-- [ ] **Pedir el OK del propietario para aplicar `20261222100000` y `20261222100100` al Supabase real** (corregir la versión a la del archivo) y verificar después que el job `crono-unidos-lyrics-reminders` exista.
-- [ ] Decidir si el recordatorio de letras debe avisar solo a quien armó el repertorio (hoy llega a todo Música Responsable/Colaborador) y si se repite si siguen faltando letras (hoy una sola vez).
+- [ ] **Pedir el OK del propietario para aplicar `20261222100000`, `20261222100100` y `20261222100200` al Supabase real** (corregir la versión a la del archivo) y verificar después que el job `crono-unidos-lyrics-reminders` exista.
+- [x] Recordatorio de letras ahora avisa solo a quien guardó el repertorio (`meeting_repertoire.updated_by`); si no hay autor o ya no es de Música, a los Responsables de Música (migración `20261222100200`, local). Sigue pendiente decidir si se repite (hoy una sola vez).
 
+
+
+### Elegir personas y equipos con pills (02/12/2026)
+
+Regla y lista de lugares en `DESIGN.md › Elegir personas y equipos`. Componente: `src/components/pick/pill-picker.tsx`.
+
+- [x] Componente `PillPicker` creado y aplicado en «Equipo del día» (Alabanza).
+- [ ] Migrar de uno en uno, midiendo cada pantalla: `directory/add-members`, `area/task-form`, `editor/new-meeting-form` (equipos), `directory/person-create-panel` (equipos).
+- [ ] Migrar los `<select>` de una persona: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team`, `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (3 sitios), `personas/access-block`.
+- [ ] Revisar los `<select>` de equipo solo si la lista crece de 12.

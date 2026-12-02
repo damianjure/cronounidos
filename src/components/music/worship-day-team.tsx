@@ -1,5 +1,6 @@
 "use client";
-import { useId, useState } from "react";
+import { useState } from "react";
+import { PillPicker, type PickOption } from "@/components/pick/pill-picker";
 import { SubmitButton } from "@/components/submit-button";
 import { saveWorshipTeam } from "@/app/(interno)/repertorio/[id]/actions";
 import {
@@ -30,38 +31,21 @@ export function WorshipDayTeam({
     day.candidates.find((candidate) => candidate.personId === id) ??
     day.team.find((member) => member.personId === id);
   const nameOf = (id: string) => person(id)?.name ?? "Integrante de Música";
-  const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
-  const listId = useId();
-  const plain = (text: string) =>
-    text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   // Quien lidera se escribe y se elige entre todo el equipo de Música: si no
   // estaba marcado, se suma solo.
-  // Coincide por el inicio de cualquier palabra del nombre: «ga» encuentra a
-  // Gabriela, no a Quiroga.
-  const words = plain(query.trim()).split(/\s+/).filter(Boolean);
-  const matches = day.candidates
-    .filter((candidate) => {
-      const parts = plain(candidate.name ?? "Integrante de Música").split(
-        /\s+/,
-      );
-      return words.every((word) => parts.some((part) => part.startsWith(word)));
-    })
-    .slice(0, 6);
-  const pickLeader = (id: string) => {
-    setSelected((before) => (before.includes(id) ? before : [...before, id]));
-    setLeader(id);
-    setQuery("");
-    setActive(0);
+  const options: PickOption[] = day.candidates.map((candidate) => ({
+    id: candidate.personId,
+    name: candidate.name ?? "Integrante de Música",
+  }));
+  const setTeam = (next: string[]) => {
+    setSelected(next);
+    if (leader && !next.includes(leader)) setLeader("");
   };
-  const toggle = (id: string) =>
-    setSelected((before) => {
-      if (before.includes(id)) {
-        if (leader === id) setLeader("");
-        return before.filter((each) => each !== id);
-      }
-      return [...before, id];
-    });
+  const setLeaderId = (next: string[]) => {
+    const id = next[0] ?? "";
+    setLeader(id);
+    if (id && !selected.includes(id)) setSelected([...selected, id]);
+  };
   const leaderName = current.leader ? nameOf(current.leader) : null;
 
   if (!editable)
@@ -102,114 +86,26 @@ export function WorshipDayTeam({
       ) : (
         <form action={saveWorshipTeam} className="stack">
           <input type="hidden" name="meetingId" value={meetingId} />
-          {selected.map((id) => (
-            <input key={id} type="hidden" name="person" value={id} />
-          ))}
           <input type="hidden" name="leader" value={leader} />
-          <fieldset className="team-fieldset">
-            <legend className="muted">Quiénes van a estar ese día</legend>
-            <div className="team-pills">
-              {day.candidates.map((candidate) => {
-                const on = selected.includes(candidate.personId);
-                const lead = candidate.personId === leader;
-                return (
-                  <button
-                    key={candidate.personId}
-                    type="button"
-                    className="team-pill"
-                    aria-pressed={on}
-                    onClick={() => toggle(candidate.personId)}
-                  >
-                    {on ? <span aria-hidden="true">✓</span> : null}
-                    {candidate.name ?? "Integrante de Música"}
-                    {lead ? (
-                      <>
-                        <span aria-hidden="true">★</span>
-                        <span className="sr-only"> · Lidera</span>
-                      </>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-          <div className="field">
-            <label htmlFor={`${listId}-leader`}>Quién lidera</label>
-            {leader ? (
-              <div className="team-leader">
-                <strong>{nameOf(leader)}</strong>
-                <button
-                  type="button"
-                  className="button button-outline"
-                  onClick={() => setLeader("")}
-                >
-                  Cambiar
-                </button>
-              </div>
-            ) : (
-              <>
-                <input
-                  id={`${listId}-leader`}
-                  type="text"
-                  role="combobox"
-                  aria-expanded={query.trim().length > 0}
-                  aria-controls={listId}
-                  aria-autocomplete="list"
-                  autoComplete="off"
-                  placeholder="Escribí un nombre"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setActive(0);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      setActive((n) => Math.min(n + 1, matches.length - 1));
-                    } else if (event.key === "ArrowUp") {
-                      event.preventDefault();
-                      setActive((n) => Math.max(n - 1, 0));
-                    } else if (event.key === "Enter" && query.trim()) {
-                      event.preventDefault();
-                      const pick = matches[active] ?? matches[0];
-                      if (pick) pickLeader(pick.personId);
-                    } else if (event.key === "Escape") {
-                      setQuery("");
-                    }
-                  }}
-                />
-                {query.trim() ? (
-                  <ul id={listId} role="listbox" className="team-suggest">
-                    {matches.length ? (
-                      matches.map((candidate, index) => (
-                        <li
-                          key={candidate.personId}
-                          role="option"
-                          aria-selected={index === active}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => pickLeader(candidate.personId)}
-                          >
-                            <span>
-                              {candidate.name ?? "Integrante de Música"}
-                            </span>
-                            {selected.includes(candidate.personId) ? null : (
-                              <span className="muted">suma al equipo</span>
-                            )}
-                          </button>
-                        </li>
-                      ))
-                    ) : (
-                      <li className="muted">
-                        Nadie del equipo de Música coincide.
-                      </li>
-                    )}
-                  </ul>
-                ) : null}
-              </>
-            )}
-          </div>
+          <PillPicker
+            options={options}
+            value={selected}
+            onChange={setTeam}
+            name="person"
+            legend="Quiénes van a estar ese día"
+            marked={leader}
+            markedLabel="Lidera"
+          />
+          <PillPicker
+            mode="single"
+            options={options}
+            value={leader ? [leader] : []}
+            onChange={setLeaderId}
+            legend="Quién lidera"
+            searchLabel="Escribí para elegir quién lidera"
+            noMatch="Nadie del equipo de Música coincide."
+            addHint="suma al equipo"
+          />
           <SubmitButton variant="outline">Guardar equipo del día</SubmitButton>
         </form>
       )}
