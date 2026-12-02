@@ -10,13 +10,13 @@ it("keeps the song search visible and folds the secondary forms", () => {
     "Escribí el título para ver si ya está en la biblioteca",
   );
   const folds = page.match(/<details[^>]*song-fold/g) ?? [];
-  // New song, playlist, share, links.
-  expect(folds).toHaveLength(4);
+  // New song and links. Playlist and share moved into the closing card
+  // («Revisar y compartir»), so they are no longer folds.
+  expect(folds).toHaveLength(2);
   for (const label of [
     "¿No está? Cargarla nueva",
-    "Playlist",
-    "Compartir repertorio",
     "Enlaces en las notas del bloque",
+    "Compartir repertorio",
   ])
     expect(page).toContain(label);
 });

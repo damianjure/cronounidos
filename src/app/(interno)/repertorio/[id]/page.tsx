@@ -344,6 +344,9 @@ async function MusicScreen({
         ).data ?? [])
       : [];
   const linkOf = new Map(linkRows.map((row) => [row.id, row]));
+  const songLinks = (songId: string) =>
+    (linkOf.get(songId)?.youtube_url ? 1 : 0) +
+    (linkOf.get(songId)?.spotify_url ? 1 : 0);
   const summarySongs = data.items.map((song) => ({
     songId: song.songId,
     title: song.title,
@@ -388,14 +391,18 @@ async function MusicScreen({
       {message}
       {retry}
       <WorshipDayTeam meetingId={id} day={day} editable={editable} />
-      <WorshipSummary
-        meetingId={id}
-        songs={summarySongs}
-        note={day.note}
-        editable={editable}
-        linkData={data.canWrite}
-      />
       <div className="stack repertoire-cards">
+        {data.canWrite && data.items.length > 0 && (
+          <p className="muted">
+            {data.items.length === 1
+              ? "1 canción"
+              : `${data.items.length} canciones`}{" "}
+            · {data.items.filter((item) => item.lyrics?.trim()).length} con
+            letra ·{" "}
+            {data.items.filter((item) => songLinks(item.songId) > 0).length} con
+            enlaces
+          </p>
+        )}
         <ol className="stack" style={plainList}>
           {data.items.map((s) => (
             <li className="panel" key={s.songId}>
@@ -405,6 +412,26 @@ async function MusicScreen({
                   "Bloque"}
                 {s.key ? ` · Tono ${s.key}` : " · Sin tono elegido"}
               </p>
+              {data.canWrite && (
+                <p className="song-marks">
+                  <span
+                    className="pill"
+                    data-tone={s.lyrics?.trim() ? undefined : "pending"}
+                  >
+                    {s.lyrics?.trim() ? "Letra" : "Sin letra"}
+                  </span>
+                  <span
+                    className="pill"
+                    data-tone={songLinks(s.songId) ? undefined : "pending"}
+                  >
+                    {songLinks(s.songId) === 0
+                      ? "Sin enlaces"
+                      : songLinks(s.songId) === 1
+                        ? "1 enlace"
+                        : `${songLinks(s.songId)} enlaces`}
+                  </span>
+                </p>
+              )}
               {editable && (
                 <SongKeyPicker
                   songId={s.songId}
@@ -434,9 +461,7 @@ async function MusicScreen({
                   </pre>
                   <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
                 </details>
-              ) : (
-                <p className="muted">Sin letra cargada.</p>
-              )}
+              ) : null}
               {s.notes && <p className="muted">Nota interna: {s.notes}</p>}
               {editable && (
                 <details>
@@ -602,60 +627,12 @@ async function MusicScreen({
           </section>
         )}
 
-        {editable && (
-          <details className="panel song-fold">
-            <summary>
-              Playlist
-              <span className="muted">
-                {data.playlist ? "Configurada" : "Sin playlist"}
-              </span>
-            </summary>
-            <form action={savePlaylist} className="stack">
-              <Hidden id={id} version={data.version} />
-              <label className="field">
-                Playlist de Spotify o YouTube (opcional)
-                <input
-                  name="playlist"
-                  type="url"
-                  defaultValue={data.playlist ?? ""}
-                  maxLength={2048}
-                />
-              </label>
-              <SubmitButton variant="outline">Guardar playlist</SubmitButton>
-            </form>
-          </details>
-        )}
         {!editable && data.playlist && (
           <p>
             <a href={data.playlist} target="_blank" rel="noopener noreferrer">
               Abrir la playlist
             </a>
           </p>
-        )}
-
-        {data.canShare && !data.locked && (
-          <details className="panel song-fold">
-            <summary>
-              Compartir repertorio
-              <span className="muted">
-                {data.sharedVersion
-                  ? `Versión ${data.sharedVersion}`
-                  : "Sin compartir"}
-              </span>
-            </summary>
-            <form action={shareRepertoire}>
-              <Hidden id={id} version={data.version} />
-              <p className="muted">
-                Se comparte la copia con canciones, orden, tonos, letras y
-                playlist. Los cifrados y las notas internas quedan en Música.
-              </p>
-              <SubmitButton>
-                {data.sharedVersion
-                  ? "Volver a compartir repertorio"
-                  : "Compartir repertorio"}
-              </SubmitButton>
-            </form>
-          </details>
         )}
 
         <details className="panel song-fold">
@@ -700,13 +677,52 @@ async function MusicScreen({
             </form>
           )}
         </details>
-        {/* Alabanza (S4): el resumen de salida se pide también desde acá, y el
-            aviso por falta de letra queda siempre arriba, en su panel. */}
-        <p>
-          <a className="button button-outline" href="#resumen-alabanza">
-            Ver el resumen de letras y enlaces
-          </a>
-        </p>
+        {/* Cierre de la carga: qué falta, la playlist y compartir, todo junto al
+            final para que Música no termine sin compartir. */}
+        <WorshipSummary
+          meetingId={id}
+          songs={summarySongs}
+          note={day.note}
+          editable={editable}
+          linkData={data.canWrite}
+        >
+          {editable && (
+            <form action={savePlaylist} className="stack">
+              <Hidden id={id} version={data.version} />
+              <label className="field">
+                Playlist de Spotify o YouTube (opcional)
+                <input
+                  name="playlist"
+                  type="url"
+                  defaultValue={data.playlist ?? ""}
+                  maxLength={2048}
+                  placeholder="Pegá el enlace de la playlist"
+                />
+              </label>
+              <SubmitButton variant="outline">Guardar playlist</SubmitButton>
+            </form>
+          )}
+          {data.canShare && !data.locked && (
+            <form action={shareRepertoire} className="stack">
+              <Hidden id={id} version={data.version} />
+              <p className="muted">
+                Al compartir avisamos a Multimedia y al resto de la reunión. Lo
+                que falte no lo frena. Los cifrados y las notas internas quedan
+                en Música.
+              </p>
+              <SubmitButton>
+                {data.sharedVersion
+                  ? "Volver a compartir repertorio"
+                  : "Compartir repertorio"}
+              </SubmitButton>
+              {data.sharedVersion ? (
+                <p className="muted">
+                  Compartido · versión {data.sharedVersion}
+                </p>
+              ) : null}
+            </form>
+          )}
+        </WorshipSummary>
       </div>
     </>
   );

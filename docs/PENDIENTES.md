@@ -549,3 +549,8 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [x] `/repertorio/[id]` migrada al estándar (medida en 3 anchos, claro y oscuro, 3 roles; contraste 0 fallas).
 - [ ] Sin migrar: `/cronograma/[id]/*` (resumen, cierre, personas, puestos), `/notas/[id]`, `/material/[id]`, `/reuniones/[id]`.
+- [x] Repertorio: equipo del día en pills, líder con buscador, marcas de letra y enlaces por canción y tarjeta «Revisar y compartir» al final (02/12/2026; medida en 3 anchos, claro y oscuro; build OK).
+- [x] Recordatorio de letras: 48 h antes de la reunión (también en borrador), Música (Responsables y Colaboradores aprobados) recibe «Faltan letras para la reunión» con cuántas faltan; una vez por persona y reunión; cada 15 min por `pg_cron`. Migraciones `20261222100000` y `20261222100100`, **aplicadas solo a la base local**.
+- [ ] **Pedir el OK del propietario para aplicar `20261222100000` y `20261222100100` al Supabase real** (corregir la versión a la del archivo) y verificar después que el job `crono-unidos-lyrics-reminders` exista.
+- [ ] Decidir si el recordatorio de letras debe avisar solo a quien armó el repertorio (hoy llega a todo Música Responsable/Colaborador) y si se repite si siguen faltando letras (hoy una sola vez).
+

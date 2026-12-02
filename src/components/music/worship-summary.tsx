@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { LyricsForm } from "@/components/songs/lyrics-form";
 import { SubmitButton } from "@/components/submit-button";
 import { saveWorshipNote } from "@/app/(interno)/repertorio/[id]/actions";
@@ -32,6 +33,7 @@ export function WorshipSummary({
   note,
   editable,
   linkData,
+  children,
 }: {
   meetingId: string;
   songs: SummarySong[];
@@ -40,6 +42,8 @@ export function WorshipSummary({
   editable: boolean;
   /** Se pudieron leer los enlaces de la biblioteca (solo Música los ve). */
   linkData: boolean;
+  /** Lo que cierra la carga: playlist y «Compartir» (los pone la pantalla). */
+  children?: ReactNode;
 }) {
   const summary = exitSummary(songs);
   const links = linkData ? summary.links : [];
@@ -50,7 +54,7 @@ export function WorshipSummary({
       aria-labelledby="resumen-alabanza-title"
       data-worship-summary="true"
     >
-      <h2 id="resumen-alabanza-title">Antes de salir: letras y enlaces</h2>
+      <h2 id="resumen-alabanza-title">Revisar y compartir</h2>
       {summary.lyrics.length ? (
         <>
           <p
@@ -120,6 +124,7 @@ export function WorshipSummary({
       ) : note ? (
         <p className="muted">Aclaración de Música: {note}</p>
       ) : null}
+      {children}
       <p className="worship-exit">
         <a className="button button-outline" href={appPath("/repertorio")}>
           Salir del repertorio
