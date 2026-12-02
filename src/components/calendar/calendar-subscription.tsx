@@ -24,12 +24,14 @@ function FeedCard({
   kind,
   title,
   description,
+  help,
   status,
   canManage,
 }: {
   kind: "personal" | "church";
   title: string;
   description: string;
+  help: string;
   status: FeedStatus;
   canManage: boolean;
 }) {
@@ -78,6 +80,14 @@ function FeedCard({
         <h2 id={`calendar-${kind}-title`}>{title}</h2>
       </div>
       <p className="muted">{description}</p>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <p className="muted">{help}</p>
+        <p className="muted">
+          El enlace se muestra una sola vez, al generarlo. Si lo perdés, generá
+          uno nuevo: el anterior deja de funcionar.
+        </p>
+      </details>
       {url ? (
         <div>
           <p className="muted break-all" role="status">
@@ -104,16 +114,15 @@ function FeedCard({
           </p>
           <p className="muted" role="status">
             {copied
-              ? "Enlace completo copiado: pegalo en Outlook o en la app que uses. "
-              : "«Añadir a Outlook u otro» copia el enlace completo para pegarlo donde quieras. "}
-            Se muestra una sola vez en esta visita.
+              ? "Enlace copiado: pegalo en tu app de calendario."
+              : "Copialo ahora: no se vuelve a mostrar."}
           </p>
         </div>
       ) : (
         <p className="muted" role="status">
           {status
-            ? `Enlace activo desde el ${since(status.createdAt)}. Por seguridad no se vuelve a mostrar: regeneralo si lo perdiste.`
-            : "Todavía no hay un enlace. Generalo para suscribir tu calendario."}
+            ? `Enlace activo desde el ${since(status.createdAt)}.`
+            : "Todavía no hay un enlace."}
         </p>
       )}
       {canManage && (
@@ -165,14 +174,16 @@ export function CalendarSubscription({
       <FeedCard
         kind="personal"
         title="Mi calendario"
-        description="Un enlace privado para que tu teléfono vea tus asignaciones todo el tiempo. Las que todavía no respondiste aparecen como tentativas."
+        description="Tus asignaciones en el calendario de tu teléfono."
+        help="Es un enlace privado, solo tuyo. Las asignaciones que todavía no respondiste aparecen como tentativas."
         status={personal}
         canManage
       />
       <FeedCard
         kind="church"
         title="Calendario de la iglesia"
-        description="Las reuniones publicadas, para compartir con el equipo. Sin borradores, sin ensayos privados y sin nombres de personas."
+        description="Las reuniones publicadas, para compartir con el equipo."
+        help="No incluye borradores, reuniones privadas de equipo ni nombres de personas."
         status={church}
         canManage={canChurch}
       />
