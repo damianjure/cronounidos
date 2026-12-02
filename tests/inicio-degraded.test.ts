@@ -153,12 +153,12 @@ it("sends an account that has not completed its data to the profile form", async
     digest: expect.stringContaining("/completar-perfil"),
   });
 });
-it("does not block when completion is unknown, and greets with the initials when there is no photo", async () => {
+it("does not block when completion is unknown, and greets by first name without a duplicate avatar", async () => {
   setup({});
   profileRow({ display_name: "Ana Pérez", avatar_path: null });
   const html = await render();
   expect(html).toContain("Hola, Ana");
-  expect(html).toContain(">AP<");
+  expect(html).not.toContain(">AP<");
 });
 
 it("avisa las consultas de disponibilidad por responder, y si no se pudieron leer lo dice", async () => {

@@ -214,6 +214,7 @@ Los `clamp()` de pantallas grandes (reloj del vivo, portada) quedan fuera de la 
 - Controles: pill de 24 px de alto; botón secundario ~44–45 px visibles (el área táctil sigue en 44 px).
 - Ritmo: 12–16 px dentro de un grupo y 32 px entre grupos.
 - Piloto aplicado solo en Preparar › Personas (`.vista-personas-reunion` en `globals.css`): botón 51→45 px, pill 30→24 px, página 11 152→10 217 px a 360 px, sin scroll horizontal a 360/768/1280. Acordeón por equipo (`details.team-accordion`, solo en Personas): «Puestos por equipo» abre solo el primer equipo con puestos requeridos sin confirmar y «Contenido por equipo» arranca cerrado; Ritmo aplicado (8 entre tarjetas de un grupo, 12 bajo el título de grupo, 32 entre grupos); página a 360 px: 4 537 px (antes 11 152), sin scroll horizontal a 360/768/1280. Verificado el 02/12/2026: `npm run build` sin errores y contraste AA sin fallas en 203 textos de Personas (claro y oscuro). Pendiente: la aprobación del propietario viendo la pantalla. Si el propietario lo aprueba tras verlo, esto pasa a la tabla de Escalas y a `tokens.css`.
+- Inicio (`.vista-inicio`, aprobado 02/12/2026): cabecera sin avatar repetido, «Hola, {nombre}» chico y gris sobre el título «Inicio» (28 px, 700) con «Crear reunión» a la derecha también en 360 px; títulos de tarjeta a 20 px; bordes de tarjeta y panel más marcados (mezcla de `--control` y `--line`) para separarlas del fondo; «Requerido» sigue como único acento de estado. Medido a 360/768/1280 sin scroll horizontal.
 
 ## Typography
 

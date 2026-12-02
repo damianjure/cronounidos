@@ -6808,3 +6808,50 @@ a.directory-person-link,
 .vista-inicio .button {
   padding-block: 9px;
 }
+
+/* Inicio hierarchy (02/12/2026): header option A, clear title steps, cards
+   that separate from the page background. Color only through tokens. */
+.vista-inicio .page-heading {
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.vista-inicio .page-heading .inicio-greeting {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.vista-inicio h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+}
+
+.vista-inicio .page-heading .button {
+  flex: none;
+}
+
+.vista-inicio .inicio-group-title {
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+.vista-inicio .home-next h3,
+.vista-inicio .home-next h2,
+.vista-inicio .home-card-head h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+}
+
+.vista-inicio .panel,
+.vista-inicio .home-next {
+  border-color: color-mix(in srgb, var(--control) 45%, var(--line));
+}
+
+.shell .vista-inicio .page-heading {
+  flex-direction: row;
+  justify-content: space-between;
+}

@@ -10,7 +10,6 @@ it("CONF-10: las lecturas independientes de Inicio van en un solo Promise.all", 
   const end = src.indexOf("]);", start);
   const batch = src.slice(start, end);
   for (const call of [
-    "avatarUrls(",
     "loadNavContext(",
     '"meeting_live_state"',
     '"onboarding_counts"',

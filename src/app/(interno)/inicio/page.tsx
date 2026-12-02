@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Avatar } from "@/components/avatar";
-import { initials } from "@/lib/avatar";
-import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
 import {
   AlertTriangle,
@@ -163,7 +160,6 @@ export default async function Dashboard({
   // or migration pending) never blocks.
   if (profileCompletion(profile.data) === false) redirect("/completar-perfil");
   const greeting = firstName(profile.data?.display_name);
-  // Decoration: no photo (or a failed link) shows the initials.
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
@@ -183,7 +179,6 @@ export default async function Dashboard({
   // more round instead of ~10 in series. Each keeps its own failure handling:
   // errors come back as values and the thrown ones are caught per read.
   const [
-    greetingPhotos,
     roles,
     nextLive,
     onboardingRead,
@@ -195,7 +190,6 @@ export default async function Dashboard({
     proposalRowsRead,
     requestsRead,
   ] = await Promise.all([
-    avatarUrls(access.client, [profile.data?.avatar_path]),
     loadNavContext(access.client, access.orgId, access.user.id),
     // A failed read just keeps the planned label.
     nextMeeting
@@ -234,7 +228,6 @@ export default async function Dashboard({
           .then(() => access.client.rpc("list_requests"))
           .catch(() => null),
   ]);
-  const greetingPhoto = greetingPhotos.get(profile.data?.avatar_path ?? "");
   // Producción / Admin: how each area is preparing the next meeting, apart from
   // staffing coverage. Degrades on its own like every other card.
   const seesAreas = !!roles && isProducer(roles);
@@ -737,16 +730,7 @@ export default async function Dashboard({
       ) : null}
       <div className="page-heading">
         <div>
-          {greeting && (
-            <p className="muted profile-summary">
-              <Avatar
-                url={greetingPhoto}
-                initials={initials("", "", profile.data?.display_name ?? "")}
-                size="sm"
-              />
-              Hola, {greeting}
-            </p>
-          )}
+          {greeting && <p className="muted inicio-greeting">Hola, {greeting}</p>}
           <h1>Inicio</h1>
         </div>
         {(canEdit || canAdmin) && (
