@@ -105,7 +105,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 ## Dirección H aplicada — 12/11/2026
 
-Editorial, crema y azul marino (claro) / musgo (oscuro), una sola tarjeta oscura de énfasis por pantalla. Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#3b5342`/`#eef3ea`/`#c9d8cc`/`#7cc4ea`/`#1d2227`). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Los bloques «Ahora» que aún los usan pasarán a los nuevos `--live-now-*` cuando se actualice `globals.css`; los tokens de énfasis de Inicio se conservan. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
+Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola tarjeta de énfasis por pantalla: oscura en el tema claro, clara en el oscuro (decidido 02/12/2026). Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#b4c2d6`/`#0f141b`/`#2b3646`/`#243b6b`/`#fdf8ea`: texto 10,2:1, secundario 6,8:1, botón 10,4:1; se eligió un tono medio para no encandilar). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Los bloques «Ahora» que aún los usan pasarán a los nuevos `--live-now-*` cuando se actualice `globals.css`; los tokens de énfasis de Inicio se conservan. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
 
 ## UI en el celular, Fase 0 y 1 — 24/11/2026
 
@@ -249,7 +249,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 - Un solo acento de estado por pantalla: la pastilla «Requerido»/«Crítico». El resto de las pastillas, en gris.
 - Una sola tarjeta de énfasis para «lo que sigue» (azul marino en claro, musgo en oscuro) y un solo botón primario.
 - Los colores salen solo de `src/app/tokens.css`.
-- **Pendiente de decisión (02/12/2026):** en oscuro la tarjeta casi no se separa del fondo (1,13:1) y el borde queda en 2,1–2,4:1, bajo los 3:1 que se piden para bordes. Propuesta medida: token nuevo `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta) y, opcional y global, `--bg` oscuro `#0b1017`. No aplicado todavía.
+- **Borde de tarjeta en oscuro (decidido 02/12/2026):** token `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta); en claro conserva la mezcla anterior. El fondo global `#0b1017` no se aplicó.
 
 **Antes de dar una pantalla por hecha**
 1. ¿Revisé la pantalla entera, de arriba a abajo, y no solo el bloque pedido?

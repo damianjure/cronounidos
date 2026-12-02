@@ -105,6 +105,8 @@
 
   /* Emphasis card (direction H): the single dark card per screen. Values from
      design/wireframes/v2. Light recolored to marino 2026-12-02: fg/bg 10.3, muted/bg 8.2, btn 10.3; dark unchanged: fg/bg 7.45, muted/bg 5.67, btn-fg/btn-bg 8.35. */
+  /* Card border: light keeps the 45% control mix; dark uses a fixed 3:1 edge. */
+  --card-edge: color-mix(in srgb, var(--control) 45%, var(--line));
   --emphasis-bg: #243b6b;
   --emphasis-fg: #fdf8ea;
   --emphasis-muted: #cfd8ec;
@@ -186,10 +188,11 @@
   --coverage-red-bg: #2a2a33;
   --coverage-yellow-bg: #4a3a14;
   --coverage-green-bg: #1e2b32;
-  --emphasis-bg: #3b5342;
-  --emphasis-fg: #eef3ea;
-  --emphasis-muted: #c9d8cc;
-  --emphasis-btn-bg: #7cc4ea;
-  --emphasis-btn-fg: #1d2227;
+  --card-edge: #5f6b7d;
+  --emphasis-bg: #b4c2d6;
+  --emphasis-fg: #0f141b;
+  --emphasis-muted: #2b3646;
+  --emphasis-btn-bg: #243b6b;
+  --emphasis-btn-fg: #fdf8ea;
   color-scheme: dark;
 }

@@ -7045,7 +7045,7 @@ a.directory-person-link,
 .main.estandar .panel,
 .main.estandar .home-next {
   padding: var(--space-4);
-  border-color: color-mix(in srgb, var(--control) 45%, var(--line));
+  border-color: var(--card-edge);
 }
 
 .main.estandar > :is(.panel, .home-next) + :is(.panel, .home-next) {
