@@ -183,7 +183,7 @@ export async function Invitaciones({
           <p className="muted">No hay invitaciones enviadas.</p>
         )}
       </section>
-      <div style={{ marginTop: 24 }}>
+      <div className="invitation-history-group">
         <InvitationHistory rows={history.success ? history.data : []} />
       </div>
     </>

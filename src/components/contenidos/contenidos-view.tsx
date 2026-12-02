@@ -184,12 +184,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
       )}
       {view === "catalogo" &&
         sections.map(({ kind, label }, index) => (
-          <section
-            id={kind}
-            className="panel"
-            style={{ marginBottom: 24 }}
-            key={kind}
-          >
+          <section id={kind} className="panel" key={kind}>
             <h2>{label}</h2>
             {kind === "songs" && (
               <p>

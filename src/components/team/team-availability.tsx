@@ -386,7 +386,6 @@ export async function TeamAvailability({
               className="panel"
               key={date}
               aria-labelledby={`fecha-${date}`}
-              style={{ marginTop: 20 }}
             >
               <h2 id={`fecha-${date}`}>{dateLabel(date)}</h2>
               <p>
