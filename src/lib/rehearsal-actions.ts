@@ -28,7 +28,7 @@ const rehearsalCreateForm = z.object({
 });
 
 /**
- * «Ensayo de mi equipo»: las mismas tres preguntas del alta, con el equipo que
+ * «Reunión de mi equipo»: las mismas tres preguntas del alta, con el equipo que
  * lo posee. Los equipos invitados en la pregunta 3 se invitan después del alta,
  * porque la invitación necesita la reunión ya creada; si una falla, la reunión
  * queda creada y se avisa desde la misma pantalla.

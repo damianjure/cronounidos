@@ -5,11 +5,11 @@
  * ensayo se ve como cualquier reunión, con la etiqueta del equipo que lo posee.
  */
 export function rehearsalLabel(teamName: string): string {
-  return `Ensayo · ${teamName}`;
+  return `Reunión · ${teamName}`;
 }
 /** El nombre que propone el alta: el mismo que la etiqueta, en palabras. */
 export function rehearsalTitle(teamName: string): string {
-  return `Ensayo de ${teamName}`;
+  return `Reunión de ${teamName}`;
 }
 /**
  * Respuestas de las acciones del ensayo dentro de la reunión («Personas»). Solo

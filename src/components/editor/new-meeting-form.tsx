@@ -460,7 +460,7 @@ export function DayProgramNotice({ offer }: { offer: DayOffer | null }) {
 
 /**
  * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
- * Responsable ve la tarjeta «Ensayo de mi equipo» con las **mismas tres
+ * Responsable ve la tarjeta «Reunión de mi equipo» con las **mismas tres
  * preguntas** del alta. El ensayo es una reunión con `owner_team_id` (11/11) y
  * los equipos elegidos en la pregunta 3 reciben la invitación de «Personas».
  */

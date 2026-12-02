@@ -11,7 +11,7 @@ import { rehearsalLabel } from "@/lib/rehearsal";
 // `can_edit_rehearsal`); acá solo se lee lo que ya está permitido.
 
 export type RehearsalInfo = {
-  /** Nombre del equipo dueño: la etiqueta «Ensayo · <equipo>». */
+  /** Nombre del equipo dueño: la etiqueta «Reunión · <equipo>». */
   teamName: string;
   label: string;
   /** El Responsable de ese equipo (o Administración): edita e invita. */

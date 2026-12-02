@@ -7,11 +7,11 @@ import {
 } from "../src/lib/rehearsal";
 
 // Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): «se abre
-// en la pantalla de la reunión con la etiqueta «Ensayo · <equipo>»».
+// en la pantalla de la reunión con la etiqueta «Reunión · <equipo>».
 describe("la etiqueta del ensayo en la reunión", () => {
   it("nombra el ensayo y el equipo que lo posee", () => {
-    expect(rehearsalLabel("Luces")).toBe("Ensayo · Luces");
-    expect(rehearsalTitle("Luces")).toBe("Ensayo de Luces");
+    expect(rehearsalLabel("Luces")).toBe("Reunión · Luces");
+    expect(rehearsalTitle("Luces")).toBe("Reunión de Luces");
   });
 });
 

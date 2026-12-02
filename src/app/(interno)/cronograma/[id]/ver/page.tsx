@@ -86,7 +86,7 @@ export default async function Consultation({
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
     : [];
   // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
-  // lleva la etiqueta «Ensayo · <equipo>». El Responsable del equipo lo edita
+  // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
   // desde acá (modo simple); el resto lo ve como agenda publicada.
   const rehearsal = await loadRehearsalInfo(id).catch(() => null);
   const state =
