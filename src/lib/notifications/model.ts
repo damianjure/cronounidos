@@ -64,6 +64,8 @@ export const noticeKind = z.enum([
   "team_ready",
   // Alabanza (S6): Música dio el OK de la alabanza; lo recibe Multimedia.
   "alabanza_habilitada",
+  // Alabanza: 48 h antes de la reunión, Música recibe cuántas letras faltan.
+  "lyrics_missing_reminder",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -344,6 +346,20 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .join(" · "),
       };
     }
+    // Recordatorio a Música: faltan letras y la reunión es en 48 h o menos.
+    // Solo conteos, igual que «alabanza habilitada».
+    case "lyrics_missing_reminder": {
+      const missing = p.lyricsMissing ?? 0;
+      return {
+        title: "Faltan letras para la reunión",
+        detail: [
+          meeting,
+          `${missing} ${missing === 1 ? "canción sin letra" : "canciones sin letra"}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
     // Alabanza (S6): Música habilitó la alabanza; Multimedia la recibe primero.
     // Solo conteos: la letra y los acordes nunca viajan en el aviso.
     case "alabanza_habilitada": {
@@ -545,6 +561,8 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
     return { href: "/notas", label: "Ver notas" };
   if (!meetingId) return null;
   switch (kind) {
+    case "lyrics_missing_reminder":
+      return { href: `/repertorio/${meetingId}`, label: "Cargar letras" };
     case "repertoire_shared":
     case "alabanza_habilitada":
     case "area_reset":
