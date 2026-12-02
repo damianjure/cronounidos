@@ -7226,3 +7226,9 @@ a.directory-person-link,
 .main.estandar .button {
   padding-block: 9px;
 }
+
+/* Count inside a filter chip («Mis reuniones 2», «Todas 5»). */
+.folder-pills .folder-pill-count {
+  margin-inline-start: var(--space-2);
+  font-weight: var(--weight-strong);
+}

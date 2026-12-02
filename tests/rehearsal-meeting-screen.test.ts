@@ -17,8 +17,10 @@ describe("las pantallas propias del ensayo se borraron", () => {
     expect(existsSync(path)).toBe(false);
   });
 
-  it("el filtro «Ensayos» de Crono sigue (etapa 4.2)", () => {
-    expect(read("src/lib/cronograma-header.ts")).toMatch(/label: "Ensayos"/);
+  it("el filtro «Ensayos» de Crono se retiró (decisión del 02/12/2026)", () => {
+    expect(read("src/lib/cronograma-header.ts")).not.toMatch(
+      /label: "Ensayos"/,
+    );
   });
 });
 

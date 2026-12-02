@@ -24,12 +24,9 @@ import {
 import {
   SCOPES,
   countUpcoming,
-  loadEnsayoIds,
   loadFaces,
   loadMineIds,
-  proximasLabel,
   scopeFrom,
-  tocanLabel,
   withScope,
 } from "@/lib/cronograma-header";
 export const metadata = { title: "Cronograma" };
@@ -44,18 +41,12 @@ export default async function Schedule({
   const params = await searchParams;
   const filters = listFilters(params);
   const pageSize = 25;
-  // Stage 4.2: the pill «Mis reuniones · Todas · Ensayos». The ids come from
-  // reads the person already has (their own assignments, the team meetings
-  // their rules let them see); a failed read is never taken as «none».
+  // The pill «Mis reuniones · Todas». The ids come from reads the person
+  // already has (their own assignments); a failed read is never «none».
   const scope = scopeFrom(params, filters.view);
-  const [mineIds, ensayoIds] = await Promise.all([
-    filters.view === "upcoming" ? loadMineIds(a.client) : Promise.resolve(null),
-    scope === "ensayos"
-      ? loadEnsayoIds(a.client, a.orgId, filters.view, filters.today)
-      : Promise.resolve(null),
-  ]);
-  const scopeIds =
-    scope === "mine" ? mineIds : scope === "ensayos" ? ensayoIds : undefined;
+  const mineIds =
+    filters.view === "upcoming" ? await loadMineIds(a.client) : null;
+  const scopeIds = scope === "mine" ? mineIds : undefined;
   if (scopeIds === null) throw new Error("No se pudo consultar el cronograma.");
   let query = a.client
     .from("meeting_list")
@@ -172,34 +163,6 @@ export default async function Schedule({
         </p>
       )}
       <section className="panel" aria-label="Listado de reuniones">
-        {(upcomingCount !== null || mineCount !== null) && (
-          <nav className="crono-counters" aria-label="Resumen de reuniones">
-            {upcomingCount !== null && (
-              <Link
-                aria-current={
-                  filters.view === "upcoming" && scope === "all"
-                    ? "page"
-                    : undefined
-                }
-                href="/cronograma?view=upcoming"
-              >
-                {proximasLabel(upcomingCount)}
-              </Link>
-            )}
-            {mineCount !== null && (
-              <Link
-                aria-current={
-                  filters.view === "upcoming" && scope === "mine"
-                    ? "page"
-                    : undefined
-                }
-                href="/cronograma?view=upcoming&scope=mine"
-              >
-                {tocanLabel(mineCount)}
-              </Link>
-            )}
-          </nav>
-        )}
         <nav className="folder-pills" aria-label="Qué reuniones ver">
           {SCOPES.filter(
             (option) => option.key !== "mine" || filters.view === "upcoming",
@@ -210,6 +173,13 @@ export default async function Schedule({
               href={withScope(listHref(filters), option.key)}
             >
               {option.label}
+              {filters.view === "upcoming" &&
+                (option.key === "mine" ? mineCount : upcomingCount) !==
+                  null && (
+                  <span className="folder-pill-count">
+                    {option.key === "mine" ? mineCount : upcomingCount}
+                  </span>
+                )}
             </Link>
           ))}
         </nav>
@@ -397,19 +367,6 @@ export default async function Schedule({
             <EmptyState
               title="No tenés reuniones asignadas"
               hint="Cuando te asignen un puesto en una reunión publicada, la vas a ver acá."
-              action={
-                <Link
-                  className="button button-outline"
-                  href={withScope(listHref(filters), "all")}
-                >
-                  Ver todas
-                </Link>
-              }
-            />
-          ) : scope === "ensayos" ? (
-            <EmptyState
-              title="No hay ensayos"
-              hint="Acá van a aparecer los ensayos de equipo que puedas ver."
               action={
                 <Link
                   className="button button-outline"

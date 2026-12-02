@@ -8,18 +8,17 @@ import {
 import type { AnswerStatus } from "@/lib/status-chip";
 
 // Etapa 4.2 · encabezado de Crono (decisión del 25/11/2026): contadores
-// tocables, píldoras «Mis reuniones · Todas · Ensayos» y las caras de la
+// tocables, píldoras «Mis reuniones · Todas» con su cuenta y las caras de la
 // tarjeta. Solo presentación: nada de esto concede lectura; cada dato sale de
 // una lectura que la persona ya tenía.
 
-export type Scope = "mine" | "all" | "ensayos";
+export type Scope = "mine" | "all";
 type Params = Record<string, string | string[] | undefined>;
 
 /** Order of the pills as decided: first what is mine, then everything. */
 export const SCOPES: { key: Scope; label: string }[] = [
   { key: "mine", label: "Mis reuniones" },
   { key: "all", label: "Todas" },
-  { key: "ensayos", label: "Ensayos" },
 ];
 
 /**
@@ -29,7 +28,6 @@ export const SCOPES: { key: Scope; label: string }[] = [
  */
 export function scopeFrom(params: Params, view: "upcoming" | "history"): Scope {
   const value = params.scope;
-  if (value === "ensayos") return "ensayos";
   if (value === "mine" && view === "upcoming") return "mine";
   return "all";
 }
@@ -38,11 +36,6 @@ export function scopeFrom(params: Params, view: "upcoming" | "history"): Scope {
 export function withScope(href: string, scope: Scope): string {
   return scope === "all" ? href : `${href}&scope=${scope}`;
 }
-
-export const proximasLabel = (count: number) =>
-  `${count} ${count === 1 ? "próxima" : "próximas"}`;
-export const tocanLabel = (count: number) =>
-  `${count} ${count === 1 ? "te toca" : "te tocan"}`;
 
 // Who still has to answer goes first, then a decline, then what is settled.
 const RANK: Record<AnswerStatus, number> = {
@@ -104,35 +97,6 @@ export async function loadMineIds(client: Client): Promise<string[] | null> {
   const rows = mineRows.safeParse(response.data);
   if (!rows.success) return null;
   return [...new Set(rows.data.map((row) => row.meeting_id))].slice(0, MAX_IDS);
-}
-
-/**
- * The team meetings (rehearsals) the person's own rules let them read, the way
- * the calendar tells them apart (`owner_team_id`), never a parallel program
- * (`parent_meeting_id`). `null` is a failed read.
- */
-export async function loadEnsayoIds(
-  client: Client,
-  orgId: string,
-  view: View,
-  today: string,
-): Promise<string[] | null> {
-  const base = client
-    .from("meetings")
-    .select("id")
-    .eq("org_id", orgId)
-    .is("parent_meeting_id", null)
-    .not("owner_team_id", "is", null);
-  const response = await (
-    view === "history"
-      ? base.or(`date.lt.${today},status.in.(finished,cancelled)`)
-      : base.gte("date", today).in("status", ["draft", "published"])
-  )
-    .order("date", { ascending: view === "upcoming" })
-    .limit(MAX_IDS);
-  if (response.error) return null;
-  const rows = idRows.safeParse(response.data);
-  return rows.success ? rows.data.map((row) => row.id) : null;
 }
 
 /**
