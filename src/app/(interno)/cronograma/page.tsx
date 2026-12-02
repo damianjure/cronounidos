@@ -1,4 +1,4 @@
-import { Plus, Settings, SlidersHorizontal } from "lucide-react";
+import { Plus, SlidersHorizontal } from "lucide-react";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { appPath } from "@/lib/app-path";
@@ -134,36 +134,25 @@ export default async function Schedule({
       <div className="page-heading">
         <div>
           <h1>Cronograma</h1>
-          {permission.data && (
-            <p className="muted">
-              Preparar no cambia lo que ya está publicado.
-            </p>
-          )}
         </div>
         {permission.data && (
           <div className="editor-toolbar">
-            <Link
-              className="icon-button icon-button-round"
-              href="/cronograma/nueva"
-              aria-label="Nueva reunión"
-              title="Nueva reunión"
-            >
-              <Plus size={22} aria-hidden="true" />
-            </Link>
-            <Link
-              className="icon-button"
-              href="/cronograma/catalogos"
-              aria-label="Ajustes de reuniones"
-              title="Ajustes de reuniones"
-            >
-              <Settings size={20} aria-hidden="true" />
+            <Link className="button button-primary" href="/cronograma/nueva">
+              <Plus size={18} aria-hidden="true" /> Crear
             </Link>
             <OverflowMenu label="Más opciones del cronograma">
+              <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
               <Link href="/recursos?tab=contenidos">Contenidos</Link>
             </OverflowMenu>
           </div>
         )}
       </div>
+      {permission.data && (
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <p className="muted">Preparar no cambia lo que ya está publicado.</p>
+        </details>
+      )}
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "cancelar"

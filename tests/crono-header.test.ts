@@ -193,23 +193,22 @@ beforeEach(() => {
 });
 
 describe("encabezado de quien coordina", () => {
-  it("«+» redondo a Nueva reunión y «Ajustes de reuniones» como ícono; el «⋯» conserva Contenidos", async () => {
+  it("«+ Crear» a Nueva reunión; «Ajustes de reuniones» y Contenidos van en el «⋯»", async () => {
     setup({ canEdit: true, rows: [row()] });
     const html = await render();
     const bar = heading(html);
-    const plus = anchor(bar, "/cronograma/nueva");
-    expect(plus).toContain("icon-button-round");
-    expect(plus).toContain('aria-label="Nueva reunión"');
-    const settings = anchor(bar, "/cronograma/catalogos");
-    expect(settings).toContain('aria-label="Ajustes de reuniones"');
+    const create = anchor(bar, "/cronograma/nueva");
+    expect(create).toContain("button-primary");
+    expect(bar).toContain("Crear</a>");
     expect(html).not.toContain("+ Nueva reunión");
     expect(html).not.toContain("Tipos y plantillas");
     const menu =
       bar.match(/<details class="overflow-menu"[\s\S]*?<\/details>/)?.[0] ?? "";
+    expect(menu).toContain('href="/cronograma/catalogos"');
+    expect(menu).toContain("Ajustes de reuniones");
     // 7.1: «Contenidos reutilizables» es una pestaña de «Recursos».
     expect(menu).toContain('href="/recursos?tab=contenidos"');
     expect(menu).toContain("Contenidos");
-    expect(menu).not.toContain("catalogos");
     expect(html).toContain("Preparar no cambia lo que ya está publicado");
   });
 

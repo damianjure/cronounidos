@@ -7066,3 +7066,90 @@ a.directory-person-link,
 .main.estandar .page-help > summary {
   padding-block: 0;
 }
+
+/* Tanda 1 (02/12/2026): Personas — «+ Persona» lives in the header, the
+   search takes the full row; Equipo — team links as rows of one card;
+   Mi servicio — one summary card with three figures in a row. */
+.main.estandar .page-heading .directory-add {
+  margin-top: 0;
+}
+
+.main.estandar .page-heading .directory-add:has(details[open]) {
+  flex-basis: 100%;
+}
+
+.main.estandar .directory-bar .directory-search {
+  flex: 1 1 100%;
+}
+
+.area-team-panel {
+  padding-block: 0;
+}
+
+.area-team-panel .area-team-list {
+  gap: 0;
+  margin-block: 0;
+}
+
+.area-team-panel .area-team-link {
+  min-height: 48px;
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.area-team-panel .area-team-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.service-summary > * + * {
+  margin-top: var(--space-2);
+}
+
+.service-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-3) 0 0;
+  text-align: center;
+}
+
+.service-stats > div {
+  padding-inline: var(--space-2);
+}
+
+.service-stats > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.service-stats dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.service-stats dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.main.estandar .page-heading .editor-toolbar {
+  flex: none;
+}
+
+.main.estandar .page-heading .editor-toolbar .button {
+  flex: none;
+  min-height: 44px;
+}
+
+@media (max-width: 700px) {
+  .main.estandar:has(.schedule-bar) .page-heading .editor-toolbar {
+    width: auto;
+  }
+
+  .main.estandar:has(.schedule-bar) .page-heading .editor-toolbar > .button {
+    flex: none;
+    min-height: 44px;
+  }
+}

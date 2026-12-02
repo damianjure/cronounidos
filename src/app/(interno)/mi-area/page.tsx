@@ -230,26 +230,28 @@ export default async function MyArea({
           </Link>
         </section>
       ) : meetings.length === 0 && !requestedMissing && !requestedFailed ? (
-        <section className="panel">
+        <>
           <EmptyState title="No hay próximas reuniones para preparar" />
           {areas.length > 1 && (
-            <nav aria-label="Equipos">
-              <ul className="area-team-list">
-                {areas.map((x) => (
-                  <li key={x.id}>
-                    <Link
-                      href={`/mi-area?area=${x.id}`}
-                      className="area-team-link"
-                      aria-current={x.id === area.id ? "page" : undefined}
-                    >
-                      {x.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <section className="panel area-team-panel">
+              <nav aria-label="Equipos">
+                <ul className="area-team-list">
+                  {areas.map((x) => (
+                    <li key={x.id}>
+                      <Link
+                        href={`/mi-area?area=${x.id}`}
+                        className="area-team-link"
+                        aria-current={x.id === area.id ? "page" : undefined}
+                      >
+                        {x.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </section>
           )}
-        </section>
+        </>
       ) : (
         <>
           {requestedMissing && (

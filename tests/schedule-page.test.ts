@@ -87,21 +87,22 @@ beforeEach(() => {
   });
 });
 
-it("editor: el «+» redondo y «Ajustes de reuniones» van en el encabezado y Contenidos queda en el «⋯»", async () => {
+it("editor: «+ Crear» va en el encabezado; Ajustes y Contenidos quedan en el «⋯»", async () => {
   setup(true, [row()]);
   const html = await render();
   const [bar] = menus(html);
-  expect(html).toContain('aria-label="Nueva reunión"');
-  expect(html).toContain("Ajustes de reuniones");
-  expect(html).toContain('href="/cronograma/catalogos"');
-  expect(html.indexOf('aria-label="Nueva reunión"')).toBeLessThan(
+  expect(html).toContain('href="/cronograma/nueva"');
+  expect(html.indexOf('href="/cronograma/nueva"')).toBeLessThan(
     html.indexOf(bar),
   );
+  expect(bar).toContain("Ajustes de reuniones");
+  expect(bar).toContain('href="/cronograma/catalogos"');
   expect(bar).toContain("Contenidos");
   expect(bar).toContain('href="/recursos?tab=contenidos"');
   expect(html).toContain("Preparar no cambia lo que ya está publicado");
-  // Fuera del menú no queda ningún enlace suelto a Contenidos.
+  // Fuera del menú no queda ningún enlace suelto a Contenidos ni a Ajustes.
   expect(html.replace(bar, "")).not.toContain("Contenidos");
+  expect(html.replace(bar, "")).not.toContain("Ajustes de reuniones");
 });
 
 it("quien no edita no ve la bajada de preparación ni los accesos de edición", async () => {

@@ -66,11 +66,35 @@ export default async function MiServicio({
       <div className="page-heading">
         <h1>Mi servicio</h1>
       </div>
-      <section className="account-cover" aria-label="Tu perfil de servicio">
-        <div className="account-cover-text">
-          {name && <strong>{name}</strong>}
-          <ServiceTeamSummary teams={roles.teams} />
-        </div>
+      <section
+        className="panel service-summary"
+        aria-label="Tu perfil de servicio"
+      >
+        {name && <strong>{name}</strong>}
+        <ServiceTeamSummary teams={roles.teams} />
+        {dates && (
+          <>
+            <dl className="service-stats">
+              <div>
+                <dt>Este año</dt>
+                <dd>{participation ?? "No se pudo cargar"}</dd>
+              </div>
+              <div>
+                <dt>Última</dt>
+                <dd>{dates.past[0] ? dateLabel(dates.past[0].date) : "—"}</dd>
+              </div>
+              <div>
+                <dt>Próxima</dt>
+                <dd>
+                  {dates.upcoming[0] ? dateLabel(dates.upcoming[0].date) : "—"}
+                </dd>
+              </div>
+            </dl>
+            <p className="muted">
+              Cuentan las reuniones pasadas donde participaste.
+            </p>
+          </>
+        )}
       </section>
       {!!pending && (
         <section className="panel" aria-labelledby="service-pending-title">
@@ -82,32 +106,7 @@ export default async function MiServicio({
           </Link>
         </section>
       )}
-      {dates ? (
-        <section className="panel" aria-label="Resumen de tus fechas">
-          <dl className="coverage-stats">
-            <div>
-              <dt>Veces este año</dt>
-              <dd>{participation ?? "No se pudo cargar"}</dd>
-            </div>
-            <div>
-              <dt>Última fecha</dt>
-              <dd>{dates.past[0] ? dateLabel(dates.past[0].date) : "—"}</dd>
-            </div>
-            <div>
-              <dt>Próxima fecha</dt>
-              <dd>
-                {dates.upcoming[0] ? dateLabel(dates.upcoming[0].date) : "—"}
-              </dd>
-            </div>
-          </dl>
-          <p className="muted">
-            Reuniones en las que participaste, según lo registrado por tu
-            equipo; las futuras no cuentan.
-          </p>
-        </section>
-      ) : (
-        <ErrorState title="No se pudo cargar" />
-      )}
+      {!dates && <ErrorState title="No se pudo cargar" />}
       <nav className="admin-tabs" aria-label="Mi servicio">
         {tabs.map(({ key, href, label }) => (
           <Link

@@ -313,6 +313,23 @@ export default async function People({
         <div>
           <h1>Personas y equipos</h1>
         </div>
+        {view === "personas" && mayAssign && (
+          <div className="directory-add">
+            <PersonCreatePanel
+              label="+ Persona"
+              teams={teams}
+              roles={roles}
+              canContact={mayEditContacts}
+              canAdmin={canAdmin}
+              canPrivate={canAdmin}
+              people={people.map((person) => ({
+                id: person.id,
+                name: `${person.first_name} ${person.last_name}`,
+                email: contactOf.get(person.id)?.email ?? null,
+              }))}
+            />
+          </div>
+        )}
       </div>
       <PersonasTabs
         tabs={tabs}
@@ -643,22 +660,7 @@ export default async function People({
                 />
               ),
             }))}
-            addPerson={
-              mayAssign ? (
-                <PersonCreatePanel
-                  teams={teams}
-                  roles={roles}
-                  canContact={mayEditContacts}
-                  canAdmin={canAdmin}
-                  canPrivate={canAdmin}
-                  people={people.map((person) => ({
-                    id: person.id,
-                    name: `${person.first_name} ${person.last_name}`,
-                    email: contactOf.get(person.id)?.email ?? null,
-                  }))}
-                />
-              ) : null
-            }
+            addPerson={null}
             addTeam={
               mayEditTeams ? (
                 <details>
