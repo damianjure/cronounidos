@@ -7307,3 +7307,6 @@ a.directory-person-link,
 
 .invitation-history-group { margin-top: var(--space-5); }
 .main.estandar .invitation-history-group { margin-top: var(--space-6); }
+
+.estandar .worship-exit { margin-top: var(--space-4); }
+.main.estandar .repertoire-cards { gap: var(--space-2); }

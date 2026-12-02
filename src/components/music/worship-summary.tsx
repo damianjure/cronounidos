@@ -120,7 +120,7 @@ export function WorshipSummary({
       ) : note ? (
         <p className="muted">Aclaración de Música: {note}</p>
       ) : null}
-      <p>
+      <p className="worship-exit">
         <a className="button button-outline" href={appPath("/repertorio")}>
           Salir del repertorio
         </a>

@@ -301,6 +301,6 @@ describe("la pantalla del repertorio arma la carga en su orden", () => {
 
   it("la salida y el resumen se piden desde el final del listado", () => {
     expect(page).toContain('href="#resumen-alabanza"');
-    expect(page).toContain("Ver el resumen de letras y enlaces antes de salir");
+    expect(page).toContain("Ver el resumen de letras y enlaces");
   });
 });

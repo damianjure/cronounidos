@@ -545,3 +545,7 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [ ] **A7** — A7 pruebas no hechas _(h:505)_
 
+### Estándar de pantalla · tanda 3 (02/12/2026)
+
+- [x] `/repertorio/[id]` migrada al estándar (medida en 3 anchos, claro y oscuro, 3 roles; contraste 0 fallas).
+- [ ] Sin migrar: `/cronograma/[id]/*` (resumen, cierre, personas, puestos), `/notas/[id]`, `/material/[id]`, `/reuniones/[id]`.

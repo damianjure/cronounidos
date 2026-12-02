@@ -63,7 +63,7 @@ export function WorshipDayTeam({
           ? `${current.people.length} ${current.people.length === 1 ? "persona" : "personas"}${
               leaderName ? ` · Lidera ${leaderName}` : " · Sin líder marcado"
             }`
-          : "Todavía no elegiste a nadie. El equipo del día es opcional."}
+          : "Todavía no elegiste a nadie."}
       </p>
       <p className="muted">{TEAM_LATER_HINT}</p>
       {day.candidates.length === 0 ? (

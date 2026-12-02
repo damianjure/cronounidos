@@ -395,7 +395,7 @@ async function MusicScreen({
         editable={editable}
         linkData={data.canWrite}
       />
-      <div className="stack">
+      <div className="stack repertoire-cards">
         <ol className="stack" style={plainList}>
           {data.items.map((s) => (
             <li className="panel" key={s.songId}>
@@ -704,7 +704,7 @@ async function MusicScreen({
             aviso por falta de letra queda siempre arriba, en su panel. */}
         <p>
           <a className="button button-outline" href="#resumen-alabanza">
-            Ver el resumen de letras y enlaces antes de salir
+            Ver el resumen de letras y enlaces
           </a>
         </p>
       </div>

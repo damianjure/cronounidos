@@ -33,7 +33,7 @@ const EXACT = [
 ] as const;
 
 // One-segment detail pages that follow the standard (tanda 2, bloque 3).
-const DETAIL = [/^\/personas\/[^/]+$/];
+const DETAIL = [/^\/personas\/[^/]+$/, /^\/repertorio\/[^/]+$/];
 
 export function usesPageStandard(path: string): boolean {
   const clean = path.replace(/\/+$/, "") || "/";
