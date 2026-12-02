@@ -186,6 +186,12 @@ export default async function Personas({
   const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
   const tally = board ? positionTally(board.view) : null;
   const unlinked = board?.unlinkedAvailability ?? 0;
+  // Accordion: only the first team with unconfirmed required posts starts open.
+  const firstOpenTeamId = board?.view.teams.find((t) =>
+    t.positions.some(
+      (p) => p.priority !== "optional" && p.assignment?.status !== "confirmed",
+    ),
+  )?.id;
   return (
     <div className="vista-personas-reunion">
       <div className="page-heading">
@@ -278,6 +284,7 @@ export default async function Personas({
               teamId={team.id}
               back={back}
               only={selected}
+              expanded={team.id === firstOpenTeamId}
             />
           ))}
           <PositionsReplacements id={id} board={board} back={back} />

@@ -6710,3 +6710,17 @@ a.directory-person-link,
 .vista-personas-reunion .button {
   padding-block: 9px;
 }
+
+/* Pilot (02/12/2026): one collapsible row per team on Preparar › Personas. */
+.vista-personas-reunion .team-accordion > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.vista-personas-reunion .team-accordion > summary h2 {
+  margin: 0;
+}

@@ -213,7 +213,7 @@ Los `clamp()` de pantallas grandes (reloj del vivo, portada) quedan fuera de la 
 - Tipografía: 14 detalle · 16 texto · 20 título de sección · 28 título de pantalla; pesos 400 y 600 (títulos y `strong` a 600). Se probó 13 px para el detalle y lo rechaza la guardia de `tests/design-tokens.test.ts` (mínimo 14 px); queda 14, y la diferencia la hacen el peso, el color y el espaciado.
 - Controles: pill de 24 px de alto; botón secundario ~44–45 px visibles (el área táctil sigue en 44 px).
 - Ritmo: 12–16 px dentro de un grupo y 32 px entre grupos.
-- Piloto aplicado solo en Preparar › Personas (`.vista-personas-reunion` en `globals.css`): botón 51→45 px, pill 30→24 px, página 11 152→10 217 px a 360 px, sin scroll horizontal a 360/768/1280. Pendiente: acordeón para los formularios repetidos por equipo, ritmo de espaciado, tema oscuro. Si el propietario lo aprueba tras verlo, esto pasa a la tabla de Escalas y a `tokens.css`.
+- Piloto aplicado solo en Preparar › Personas (`.vista-personas-reunion` en `globals.css`): botón 51→45 px, pill 30→24 px, página 11 152→10 217 px a 360 px, sin scroll horizontal a 360/768/1280. Acordeón por equipo (`details.team-accordion`, solo en Personas): «Puestos por equipo» abre solo el primer equipo con puestos requeridos sin confirmar y «Contenido por equipo» arranca cerrado; página a 360 px: 4 273 px (antes 11 152). Pendiente: ritmo de espaciado, tema oscuro. Si el propietario lo aprueba tras verlo, esto pasa a la tabla de Escalas y a `tokens.css`.
 
 ## Typography
 
