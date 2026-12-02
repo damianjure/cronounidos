@@ -7220,3 +7220,9 @@ a.directory-person-link,
 .main.estandar .empty-state-page h1 {
   font-size: var(--text-lg);
 }
+
+/* Secondary button ~44-45 px visible (DESIGN.md «Estándar de pantalla › Espacio»),
+   same padding as on Inicio. */
+.main.estandar .button {
+  padding-block: 9px;
+}

@@ -87,7 +87,7 @@ it("marks the current area and meeting as selected", async () => {
   const html = await render({ area: uid(11), meeting: uid(2) });
   expect(html).toMatch(new RegExp(`<option value="${uid(11)}" selected`));
   expect(html).toMatch(new RegExp(`<option value="${uid(2)}" selected`));
-  expect(html).toContain("Equipo · Multimedia");
+  expect(html).toContain("<h1>Multimedia</h1>");
 });
 
 it("shows no area select when there is a single area", async () => {
@@ -242,14 +242,14 @@ it("opens an administrator's own team first and explains why every area is liste
     { teamId: uid(10), name: "Música", level: "collaborator" },
   ]);
   const html = await render();
-  expect(html).toContain("Equipo · Música");
+  expect(html).toContain("<h1>Música</h1>");
   expect(html).toContain("Ves todos los equipos porque sos Admin");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
 it("says which area it opened and how to change it when the privileged person has no team", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, []);
   const html = await render();
-  expect(html).toContain("Equipo · Multimedia");
+  expect(html).toContain("<h1>Multimedia</h1>");
   expect(html).toContain(
     "Ves todos los equipos porque sos Coordinador de reunión",
   );
@@ -260,7 +260,7 @@ it("displays the program area as Coordinación by key without changing its link"
     { teamId: uid(12), name: "Programa", level: "responsible" },
   ]);
   const html = await render();
-  expect(html).toContain("Equipo · Coordinación");
+  expect(html).toContain("<h1>Coordinación</h1>");
   expect(html).toContain(`href="/mi-area/equipo?area=${uid(12)}"`);
 });
 

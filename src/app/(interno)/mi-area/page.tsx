@@ -177,7 +177,7 @@ export default async function MyArea({
     <>
       <div className="page-heading">
         <div>
-          <h1>Equipo · {area.name}</h1>
+          <h1>{area.name}</h1>
           {privileged && (
             <p className="muted">
               Ves todos los equipos porque sos{" "}
