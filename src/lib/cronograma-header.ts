@@ -79,7 +79,6 @@ type Client = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
   { state: "approved" }
 >["client"];
-type View = "upcoming" | "history";
 // A filter by ids travels in the URL: a person has a handful of upcoming
 // assignments and a team a few rehearsals, so a hundred is a bound, not a cut.
 const MAX_IDS = 100;
@@ -87,16 +86,53 @@ const idRows = z.array(z.object({ id: z.uuid() }));
 const mineRows = z.array(z.object({ meeting_id: z.uuid() }));
 
 /**
- * The upcoming meetings the person is assigned to, from the same reader Inicio
- * uses (`my_assignment_calendar`: only their own rows, published plan). `null`
- * means the read failed: it is never taken as «none».
+ * The upcoming rehearsals the person can read: `meetings` RLS only lets the
+ * owner team's members (and Administración) see a rehearsal, so this is «the
+ * rehearsals of my teams» without naming the teams. A rehearsal is told apart
+ * by `owner_team_id`, never by `parent_meeting_id` (a parallel program).
+ * `null` is a failed read.
  */
-export async function loadMineIds(client: Client): Promise<string[] | null> {
-  const response = await client.rpc("my_assignment_calendar");
+export async function loadEnsayoIds(
+  client: Client,
+  orgId: string,
+  today: string,
+): Promise<string[] | null> {
+  const response = await client
+    .from("meetings")
+    .select("id")
+    .eq("org_id", orgId)
+    .is("parent_meeting_id", null)
+    .not("owner_team_id", "is", null)
+    .gte("date", today)
+    .in("status", ["draft", "published"])
+    .order("date")
+    .limit(MAX_IDS);
   if (response.error) return null;
-  const rows = mineRows.safeParse(response.data);
+  const rows = idRows.safeParse(response.data);
+  return rows.success ? rows.data.map((row) => row.id) : null;
+}
+
+/**
+ * «Mis reuniones»: the upcoming meetings the person is assigned to (the reader
+ * Inicio uses, `my_assignment_calendar`) plus the rehearsals of their teams
+ * (Administración reads every rehearsal). `null` means a read failed: it is
+ * never taken as «none».
+ */
+export async function loadMineIds(
+  client: Client,
+  orgId: string,
+  today: string,
+): Promise<string[] | null> {
+  const [assigned, rehearsals] = await Promise.all([
+    client.rpc("my_assignment_calendar"),
+    loadEnsayoIds(client, orgId, today),
+  ]);
+  if (assigned.error || rehearsals === null) return null;
+  const rows = mineRows.safeParse(assigned.data);
   if (!rows.success) return null;
-  return [...new Set(rows.data.map((row) => row.meeting_id))].slice(0, MAX_IDS);
+  return [
+    ...new Set([...rows.data.map((row) => row.meeting_id), ...rehearsals]),
+  ].slice(0, MAX_IDS);
 }
 
 /**

@@ -45,7 +45,9 @@ export default async function Schedule({
   // already has (their own assignments); a failed read is never «none».
   const scope = scopeFrom(params, filters.view);
   const mineIds =
-    filters.view === "upcoming" ? await loadMineIds(a.client) : null;
+    filters.view === "upcoming"
+      ? await loadMineIds(a.client, a.orgId, filters.today)
+      : null;
   const scopeIds = scope === "mine" ? mineIds : undefined;
   if (scopeIds === null) throw new Error("No se pudo consultar el cronograma.");
   let query = a.client

@@ -78,8 +78,15 @@ beforeEach(() => {
           "in",
           "ilike",
           "order",
+          "is",
+          "not",
+          "limit",
         ])
           chain[method] = () => chain;
+        // The rehearsals read of «Mis reuniones» is awaited as it stands.
+        if (table === "meetings")
+          chain.then = (resolve: (v: unknown) => unknown) =>
+            Promise.resolve({ data: [], error: null }).then(resolve);
         chain.range = m.rows;
         return chain;
       },

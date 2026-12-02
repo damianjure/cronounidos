@@ -279,7 +279,40 @@ describe("píldoras Mis reuniones · Todas", () => {
     );
     const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
     expect(list.ops.some(([n, a]) => n === "in" && a[0] === "id")).toBe(false);
-    expect(calls.some((c) => c.table === "meetings")).toBe(false);
+  });
+
+  it("«Mis reuniones» suma mis asignaciones y los ensayos de mis equipos (sin programas paralelos)", async () => {
+    const { calls } = setup({
+      canEdit: false,
+      rows: [
+        row(),
+        row({ id: B, title: "Otra" }),
+        row({ id: C, title: "Ensayo" }),
+      ],
+      mine: [B],
+      ensayos: [C],
+    });
+    const html = await render({ scope: "mine" });
+    expect(html).toContain("Otra");
+    expect(html).toContain("Ensayo");
+    expect(html).not.toContain("Reunión general");
+    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
+    expect(list.ops).toContainEqual(["in", ["id", [B, C]]]);
+    const ensayos = calls.find((c) => c.table === "meetings")!;
+    expect(ensayos.ops).toContainEqual(["is", ["parent_meeting_id", null]]);
+    expect(ensayos.ops).toContainEqual(["not", ["owner_team_id", "is", null]]);
+  });
+
+  it("un ensayo que ya estaba entre mis asignaciones no se cuenta dos veces", async () => {
+    const { calls } = setup({
+      canEdit: false,
+      rows: [row({ id: B, title: "Otra" })],
+      mine: [B],
+      ensayos: [B],
+    });
+    await render({ scope: "mine" });
+    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
+    expect(list.ops).toContainEqual(["in", ["id", [B]]]);
   });
 
   it("«Mis reuniones» filtra por las reuniones de my_assignment_calendar", async () => {
