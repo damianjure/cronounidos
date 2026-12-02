@@ -556,6 +556,8 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 
 
+- [x] `/mi-area` revisada entera (02/12/2026): acentos, textos explicativos en pliegue, huecos 16/32/8 medidos, sin desborde, contraste 0 fallas. Falta probarla con roles Colaborador y Solo ve, y con puestos y propuestas a la vista.
+
 ### Elegir personas y equipos con pills (02/12/2026)
 
 Regla y lista de lugares en `DESIGN.md › Elegir personas y equipos`. Componente: `src/components/pick/pill-picker.tsx`.

@@ -167,7 +167,7 @@ it("marks pending area state as pending, never as ready", async () => {
   withPrep(() => prep([]));
   const html = await render();
   expect(html).toMatch(
-    /class="pill" data-tone="pending"[^>]*>.*Pendiente<\/span>/,
+    /class="pill" data-tone="neutral"[^>]*>.*Pendiente<\/span>/,
   );
 });
 
@@ -246,14 +246,14 @@ it("opens an administrator's own team first and explains why every area is liste
   expect(html).toContain("Ves todos los equipos porque sos Admin");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
-it("says which area it opened and how to change it when the privileged person has no team", async () => {
+it("says which area it opened (the picker is right below) when the privileged person has no team", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, []);
   const html = await render();
   expect(html).toContain("<h1>Multimedia</h1>");
   expect(html).toContain(
     "Ves todos los equipos porque sos Coordinador de reunión",
   );
-  expect(html).toContain("Elegí otra en «Equipo»");
+  expect(html).toMatch(/<select[^>]*name="area"/);
 });
 it("displays the program area as Coordinación by key without changing its link", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, [

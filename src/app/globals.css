@@ -7326,3 +7326,7 @@ a.directory-person-link,
 .team-suggest > li.muted { padding: var(--space-3); }
 
 .song-marks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
+/* Mi área: el título de la reunión queda a 8 de su primera tarjeta, y el botón
+   de una fila con campo no se estira a la altura de la etiqueta. */
+.estandar .section-heading { margin-bottom: var(--space-2); }
+.estandar .member-list form { align-items: flex-end; }

@@ -181,12 +181,7 @@ export default async function MyArea({
           {privileged && (
             <p className="muted">
               Ves todos los equipos porque sos{" "}
-              {ctx?.admin ? "Admin" : "Coordinador de reunión"}.{" "}
-              {ownIds.has(area.id)
-                ? "Abrimos tu equipo; podés cambiar de equipo abajo."
-                : params.area
-                  ? "Cambiá de equipo en «Equipo»."
-                  : "Abrimos la primera de la lista. Elegí otra en «Equipo»."}
+              {ctx?.admin ? "Admin" : "Coordinador de reunión"}.
             </p>
           )}
         </div>
@@ -378,13 +373,12 @@ async function Preparation({
         <section className="panel home-step" aria-labelledby="area-next-title">
           <p className="home-next-kicker">Tu próximo paso</p>
           <h2 id="area-next-title">{nextTask.title}</h2>
-          <p className="muted">{progress.label}</p>
         </section>
       )}
       <section className="panel area-state" aria-labelledby="state-title">
         <h2 id="state-title">
           Estado del equipo{" "}
-          <span className="pill" data-tone={stateTone(state)}>
+          <span className="pill" data-tone="neutral">
             <span aria-hidden="true">
               {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
             </span>
@@ -430,23 +424,18 @@ async function Preparation({
       <TeamPositions client={client} meeting={meeting} team={team} />
       <section className="panel" aria-labelledby="tasks-title">
         <h2 id="tasks-title">Tareas</h2>
-        {tasks.length === 0 && (
-          <p className="muted">
-            Todavía no hay tareas. Acá va lo que el equipo tiene que preparar
-            antes de la reunión (ensayo, letras, equipos).
-          </p>
-        )}
+        {tasks.length === 0 && <p className="muted">Todavía no hay tareas.</p>}
         <ul className="member-list">
           {tasks.map((task) => (
             <li key={task.id}>
               <h3>
                 {task.title}{" "}
-                <span className="pill">
+                <span className="pill" data-tone="neutral">
                   {task.required ? "Necesaria" : "Opcional"}
                 </span>{" "}
                 <span
                   className="pill"
-                  data-tone={!task.done && task.overdue ? "alert" : undefined}
+                  data-tone={!task.done && task.overdue ? "alert" : "neutral"}
                 >
                   {task.done
                     ? task.doneByProduction
@@ -646,20 +635,19 @@ async function Preparation({
                     candidates={candidates}
                     task={task}
                   />
-                  <p className="muted">
-                    Cambiar el texto, la nota o las personas de una tarea lista
-                    la vuelve a pendiente y avisa a las asignadas.
-                  </p>
+                  <details className="page-help">
+                    <summary>Cómo funciona</summary>
+                    <p className="muted">
+                      Cambiar el texto, la nota o las personas de una tarea
+                      lista la vuelve a pendiente y avisa a las asignadas.
+                      Eliminar es para tareas creadas por error; si ya no hace
+                      falta pero pasó algo real, usá «Cancelar tarea».
+                    </p>
+                  </details>
                   <form action={deleteAreaTask}>
                     <input type="hidden" name="meeting" value={meeting} />
                     <input type="hidden" name="team" value={team} />
                     <input type="hidden" name="task" value={task.id} />
-                    <p className="muted">
-                      Eliminar es para tareas creadas por error: desaparece de
-                      la lista y el historial guarda quién la eliminó y cuándo.
-                      Si ya no hace falta pero pasó algo real, usá «Cancelar
-                      tarea».
-                    </p>
                     <label>
                       Motivo
                       <input name="reason" required maxLength={300} />
@@ -673,11 +661,14 @@ async function Preparation({
               {canCancel && (
                 <details>
                   <summary>Cancelar tarea</summary>
-                  <p className="muted">
-                    La tarea deja de contar para la preparación y de dar
-                    recordatorios; queda en el historial como «Cancelada» y se
-                    avisa a quienes la tenían.
-                  </p>
+                  <details className="page-help">
+                    <summary>Cómo funciona</summary>
+                    <p className="muted">
+                      La tarea deja de contar para la preparación y de dar
+                      recordatorios; queda en el historial como «Cancelada» y se
+                      avisa a quienes la tenían.
+                    </p>
+                  </details>
                   <form action={cancelAreaTask}>
                     <input type="hidden" name="meeting" value={meeting} />
                     <input type="hidden" name="team" value={team} />
@@ -824,9 +815,6 @@ async function Preparation({
       )}
       <section className="panel" aria-labelledby="ind-title">
         <h2 id="ind-title">Indicaciones por bloque</h2>
-        <p className="muted">
-          Ves la indicación general y la de tu equipo (hasta 140 caracteres).
-        </p>
         {!blocks.success || !indications.success ? (
           <p className="muted" role="status">
             No pudimos cargar las indicaciones.
