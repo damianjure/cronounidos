@@ -1,5 +1,6 @@
+"use client";
+
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
-("use client");
 import { useActionState, useEffect, useRef, useState } from "react";
 import { completeProfile } from "@/app/completar-perfil/actions";
 import { Avatar } from "@/components/avatar";
