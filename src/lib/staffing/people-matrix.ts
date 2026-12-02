@@ -11,9 +11,9 @@ const PERSON_STATES = [
 export type PersonState = (typeof PERSON_STATES)[number];
 
 export const STATE_LABEL: Record<PersonState, string> = {
-  confirmed: "Confirmó",
-  pending: "Asignado sin responder",
-  unavailable: "No disponible",
+  confirmed: "Confirmado",
+  pending: "Pendiente",
+  unavailable: "No puede",
   free: "Libre",
   unassigned: "No asignado",
 };

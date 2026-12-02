@@ -849,7 +849,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .click();
   await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(first.locator(":scope > p > strong")).toHaveText(
-    "No disponible",
+    "No puede",
   );
   await expect(
     group
@@ -869,7 +869,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   );
   await page.reload();
   await expect(first.locator(":scope > p > strong")).toHaveText(
-    "No disponible",
+    "No puede",
   );
   await expect(
     group

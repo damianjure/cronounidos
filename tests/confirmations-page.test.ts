@@ -245,7 +245,7 @@ it("marks each current answer instead of offering the same response again", asyn
   ]);
   const html = await render({ ver: "todos" });
   expect(html).toContain('aria-label="Estado actual: Confirmado"');
-  expect(html).toContain('aria-label="Estado actual: No disponible"');
+  expect(html).toContain('aria-label="Estado actual: No puedo"');
   expect(html).toContain(">Volver a pendiente</button>");
 });
 
@@ -285,7 +285,7 @@ it("provides full-width decline form with a Spanish prompt, cancel and server fi
 it("marks a single unavailable assignment without offering the same decline again", async () => {
   setup([assignment(1, ana, "Ana Ficticia", "unavailable")]);
   const html = await render({ ver: "todos" });
-  expect(html).toContain('aria-label="Estado actual: No disponible"');
+  expect(html).toContain('aria-label="Estado actual: No puedo"');
   expect(html).not.toContain(">No puedo</summary>");
   expect(html).toContain(">Volver a pendiente</button>");
 });

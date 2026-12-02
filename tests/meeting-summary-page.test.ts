@@ -44,7 +44,7 @@ it("muestra los cinco bloques y separa sin asignar de por confirmar", async () =
   ])
     expect(html).toContain(`>${h}</h2>`);
   expect(html).toContain("Sin asignar 1");
-  expect(html).toContain("Por confirmar 2");
+  expect(html).toContain("Pendientes 2");
   expect(html).toContain("Crítico");
   expect(html).toContain("Consola · Sonido · sin asignar");
 });

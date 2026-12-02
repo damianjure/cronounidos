@@ -39,10 +39,10 @@ function fold(line: string) {
   parts.push(current);
   return parts.join("\r\n ");
 }
-const statusText = {
-  pending: "Pendiente de confirmar",
-  confirmed: "Confirmada",
-  unavailable: "No disponible",
+export const statusText = {
+  pending: "Pendiente",
+  confirmed: "Confirmado",
+  unavailable: "No puede",
   unsure: "Aún no lo sé",
 };
 // Shared by both feeds so the file keeps one RFC 5545 shape.

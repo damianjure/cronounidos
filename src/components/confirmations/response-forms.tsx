@@ -101,9 +101,9 @@ export function ResponseForm({
           type="button"
           className="button button-outline"
           disabled
-          aria-label="Estado actual: No disponible"
+          aria-label="Estado actual: No puedo"
         >
-          No disponible
+          No puedo
         </button>
       ) : (
         <DeclineForm hidden={hidden} />
@@ -195,9 +195,9 @@ export function PersonActions({
           type="button"
           className="button button-outline"
           disabled
-          aria-label="Estado actual: No disponible"
+          aria-label="Estado actual: No puedo"
         >
-          No disponible
+          No puedo
         </button>
       ) : (
         <DeclineForm hidden={hidden} />

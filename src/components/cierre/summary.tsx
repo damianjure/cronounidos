@@ -46,7 +46,7 @@ export function SummaryPositions({
 }) {
   return (
     <p>
-      Sin asignar {p.unassigned} · Por confirmar {p.pending} · Confirmados{" "}
+      Sin asignar {p.unassigned} · Pendientes {p.pending} · Confirmados{" "}
       {p.confirmed} de {p.total}
     </p>
   );

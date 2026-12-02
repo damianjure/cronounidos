@@ -55,7 +55,7 @@ it("pending assignments are tentative and the description has no private data", 
   expect(ics).toContain("STATUS:TENTATIVE\r\n");
   expect(ics).toContain("SUMMARY:Bienvenida · Reunión de domingo");
   expect(ics).toContain(
-    "DESCRIPTION:Equipo: Media\\nEstado: Pendiente de confirmar",
+    "DESCRIPTION:Equipo: Media\\nEstado: Pendiente",
   );
 });
 

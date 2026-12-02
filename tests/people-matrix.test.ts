@@ -17,9 +17,9 @@ const person = (name: string, state: string) => ({
 describe("people matrix", () => {
   it("labels the five states in Spanish, in a fixed order", () => {
     expect(Object.values(STATE_LABEL)).toEqual([
-      "Confirmó",
-      "Asignado sin responder",
-      "No disponible",
+      "Confirmado",
+      "Pendiente",
+      "No puede",
       "Libre",
       "No asignado",
     ]);

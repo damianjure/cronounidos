@@ -87,6 +87,8 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 - **«Reunión» para el evento; «Cronograma» es la pantalla** («Buscala en Cronograma»). «Encuentro» no se usa.
 - **Errores:** en impersonal y con una sola fórmula, «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.» Sin «Supabase», «Auth», «membresía», «migraciones», «instancias» ni nombres de variables; si algo es del servicio, «Avisá a Admin».
 
+- **Un estado, un nombre** (02/12/2026). Estado de una asignación, en tercera persona: **Confirmado · Pendiente · No puede · Aún no sabe**. En primera persona, en la tarjeta de quien responde: «No puedo», «Aún no lo sé». No se usan «Confirmó», «Confirmada», «Por confirmar», «Pendiente de confirmar», «Asignado sin responder» ni «No disponible» para una asignación. Lo vigila `tests/vocabulario-estados.test.ts`. «No disponible» y «Sin responder» quedan para la disponibilidad por fecha, que es otro concepto.
+
 **Nombres vigentes desde la etapa 2.2** ([decisión del 25/11/2026](docs/DECISIONS.md#nombres-campana-y-rol-25112026)), sin cambios de permisos:
 
 | Qué se nombra | Texto visible |
@@ -208,13 +210,50 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 Los `clamp()` de pantallas grandes (reloj del vivo, portada) quedan fuera de la escala. `share-program.css` (papel e impresión) no se tokeniza.
 
-**Propuesta en piloto (02/12/2026), no vigente en el resto de la app.** Motivo: 14→16 px es 1,14× (menos de 1,2×) y cerca del 98 % del texto cae en 14/16 px, así que la jerarquía es plana; además los controles son altos para su texto y el espaciado es uniforme (24 px casi en todos lados).
+## Estándar de pantalla — 02/12/2026
 
-- Tipografía: 14 detalle · 16 texto · 20 título de sección · 28 título de pantalla; pesos 400 y 600 (títulos y `strong` a 600). Se probó 13 px para el detalle y lo rechaza la guardia de `tests/design-tokens.test.ts` (mínimo 14 px); queda 14, y la diferencia la hacen el peso, el color y el espaciado.
-- Controles: pill de 24 px de alto; botón secundario ~44–45 px visibles (el área táctil sigue en 44 px).
-- Ritmo: 12–16 px dentro de un grupo y 32 px entre grupos.
-- Piloto aplicado solo en Preparar › Personas (`.vista-personas-reunion` en `globals.css`): botón 51→45 px, pill 30→24 px, página 11 152→10 217 px a 360 px, sin scroll horizontal a 360/768/1280. Acordeón por equipo (`details.team-accordion`, solo en Personas): «Puestos por equipo» abre solo el primer equipo con puestos requeridos sin confirmar y «Contenido por equipo» arranca cerrado; Ritmo aplicado (8 entre tarjetas de un grupo, 12 bajo el título de grupo, 32 entre grupos); página a 360 px: 4 537 px (antes 11 152), sin scroll horizontal a 360/768/1280. Verificado el 02/12/2026: `npm run build` sin errores y contraste AA sin fallas en 203 textos de Personas (claro y oscuro). Pendiente: la aprobación del propietario viendo la pantalla. Si el propietario lo aprueba tras verlo, esto pasa a la tabla de Escalas y a `tokens.css`.
-- Inicio (`.vista-inicio`, aprobado 02/12/2026): cabecera sin avatar repetido, «Hola, {nombre}» chico y gris sobre el título «Inicio» (28 px, 700) con «Crear reunión» a la derecha también en 360 px; títulos de tarjeta a 20 px; bordes de tarjeta y panel más marcados (mezcla de `--control` y `--line`) para separarlas del fondo; «Requerido» sigue como único acento de estado. Medido a 360/768/1280 sin scroll horizontal.
+Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Personas (`.vista-personas-reunion`), y se aplica al resto una por una. Motivo: 14→16 px es 1,14× (menos de 1,2×), cerca del 98 % del texto caía en 14/16 px y el espaciado era 24 px en casi todos lados, así que la jerarquía era plana. Aprobado por el propietario el 02/12/2026; las demás pantallas siguen con el estilo anterior hasta migrarlas.
+
+**Texto**
+- Escala: 14 detalle (siempre en color atenuado) · 16 texto · 20 título de tarjeta o sección · 28 título de pantalla. Pesos 400 y 600/700; el 13 px lo rechaza `tests/design-tokens.test.ts` (mínimo 14).
+- Título de pantalla 28/700, título de tarjeta 20/700, subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
+- Rótulos de grupo (AHORA, PARA VOS, DESPUÉS): 14, mayúsculas, 600, atenuado.
+- Texto de ayuda largo no va a la vista: va en `details.page-help` cerrado. Primero el estado vacío o la acción, después la explicación.
+
+**Texto explicativo**
+- Cada pantalla muestra como máximo una frase que dice qué se hace ahí, con el verbo primero y sin explicar el sistema («Proponé a alguien para cubrir el puesto»).
+- El cómo funciona, los casos raros y los «qué pasa si» van en un pliegue cerrado (`details.page-help`), y la explicación siempre después del estado vacío o de la acción.
+- Los pliegues usan solo dos títulos: «Cómo funciona» (qué hace esta parte) y «Cuándo pasa» (plazos y reglas de tiempo). Sin títulos largos tipo «Cómo se actualizan los puestos y su cobertura».
+- No se repite lo que la pantalla ya muestra: si cada fila dice «0 de 2 confirmados», no hace falta una frase que lo cuente.
+- Prueba: si quitás el párrafo y se sigue entendiendo qué tocar, se pliega o se borra.
+
+**Espacio** (tokens `--space-*`)
+- 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 16 entre cabecera y primer grupo, 32 entre grupos. Dentro de una tarjeta: 16 de relleno, 8 entre sus elementos.
+- Una fila de lista mide 44 px o más y no lleva relleno sobrante en la última fila.
+- Pastilla de estado 24 px de alto, 14 px de texto; en filas angostas va debajo del texto, no al lado.
+- Botón secundario ~44–45 px visibles; el área táctil mínima sigue en 44.
+
+**Estructura**
+- Cabecera: «Hola, {nombre}» chico y gris, debajo el título, y la acción principal a la derecha del título, también a 360 px. Sin avatar repetido.
+- Tarjeta: fondo `--panel`, borde mezcla de `--control` 45 % y `--line`, radio `--radius`. Una lista de filas es una sola tarjeta con filas separadas por línea fina, nunca tarjeta dentro de tarjeta.
+- Un enlace suelto subrayado no es una acción: se convierte en fila de lista (`TapRow`, ícono + título + flecha) o en botón.
+- Contenido repetido por equipo o por día va en acordeón (`details`): abre solo el primero con algo pendiente.
+- Una fecha completa no se repite si el recuadro de día ya la muestra; queda solo para lectores de pantalla.
+
+**Acento**
+- Un solo acento de estado por pantalla: la pastilla «Requerido»/«Crítico». El resto de las pastillas, en gris.
+- Una sola tarjeta de énfasis (verde) para «lo que sigue» y un solo botón primario.
+- Los colores salen solo de `src/app/tokens.css`.
+- **Pendiente de decisión (02/12/2026):** en oscuro la tarjeta casi no se separa del fondo (1,13:1) y el borde queda en 2,1–2,4:1, bajo los 3:1 que se piden para bordes. Propuesta medida: token nuevo `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta) y, opcional y global, `--bg` oscuro `#0b1017`. No aplicado todavía.
+
+**Antes de dar una pantalla por hecha**
+1. ¿Revisé la pantalla entera, de arriba a abajo, y no solo el bloque pedido?
+2. ¿Cada bloque sigue Texto, Espacio, Estructura y Acento?
+3. ¿Sin scroll horizontal a 360, 768 y 1280 px, en claro y oscuro?
+4. ¿Probé todos los roles que la ven y los estados vacíos?
+5. `npm run build` y contraste AA.
+
+Medido hasta ahora: Personas 11 152 → 3 343 px a 360 px (botón 51→45, pastilla 30→24); Inicio sin scroll horizontal a 360/768/1280, filas de reuniones 91→69 px. Contraste AA sin fallas en 203 textos de Personas, claro y oscuro (oscuro aproximado). Inicio: no medí contraste ni oscuro formalmente.
 
 ## Typography
 

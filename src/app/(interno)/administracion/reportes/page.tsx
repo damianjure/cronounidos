@@ -155,7 +155,7 @@ export default async function Reports({
                 <tr>
                   <th scope="col">Persona</th>
                   <th scope="col">Asignaciones</th>
-                  <th scope="col">Respondió «No disponible»</th>
+                  <th scope="col">Respondió «No puede»</th>
                 </tr>
               </thead>
               <tbody>

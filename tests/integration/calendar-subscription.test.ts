@@ -251,7 +251,7 @@ describe("el calendario de la iglesia muestra solo publicadas, sin nombres", () 
       id(504),
     ]);
     const body = JSON.stringify(personal);
-    expect(body).not.toContain("No disponible");
+    expect(body).not.toContain("No puede");
     expect(body).toContain("Media");
   });
 
