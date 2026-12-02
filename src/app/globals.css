@@ -4392,7 +4392,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 }
 .detail-sheet-footer > * {
   flex: 1;
-  min-height: 48px;
+  min-height: 44px;
 }
 .detail-sheet-body {
   flex: 1;
@@ -4695,7 +4695,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   margin: 0;
 }
 .home-step .button {
-  min-height: 48px;
+  min-height: 44px;
   margin-top: var(--space-1);
 }
 .home-setup {
@@ -4878,7 +4878,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   }
   .main:has(.schedule-bar) .page-heading .editor-toolbar > .button {
     flex: 1;
-    min-height: 48px;
+    min-height: 44px;
   }
   .main:has(.schedule-bar) .page-heading {
     flex-direction: column;
@@ -5363,7 +5363,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 }
 .shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading { gap: var(--space-3); }
 .shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading .editor-toolbar { display: flex; width: 100%; }
-.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading .editor-toolbar > .button { flex: 1; min-height: 48px; }
+.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading .editor-toolbar > .button { flex: 1; min-height: 44px; }
 .shell[data-preview="mobile"] .calendar-panel { padding: var(--space-2); }
 .shell[data-preview="mobile"] .calendar-grid { gap: 1px; }
 .shell[data-preview="mobile"] .calendar-day { padding: 0; position: relative; min-height: 44px; }
@@ -5699,7 +5699,7 @@ a.directory-person-link,
 
 .home-step-rule { border: 0; border-top: 1px solid color-mix(in srgb, var(--emphasis-fg) 25%, transparent); margin: var(--space-2) 0; width: 100%; }
 .home-step-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.home-step-actions > * { flex: 1; min-height: 48px; justify-content: center; }
+.home-step-actions > * { flex: 1; min-height: 44px; justify-content: center; }
 .home-step .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
 .home-step .st { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
 
@@ -6021,7 +6021,7 @@ a.directory-person-link,
   border-color: transparent;
 }
 .home-step-actions > details > summary {
-  min-height: 48px;
+  min-height: 44px;
   padding-inline: var(--space-3);
   border: 1px solid var(--emphasis-muted);
   border-radius: var(--radius-sm);
