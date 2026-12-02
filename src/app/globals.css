@@ -6685,3 +6685,28 @@ a.directory-person-link,
 .team-positions li > span:not(.avatar):not(.st) {
   flex: 1 1 10rem;
 }
+
+/* Pilot (02/12/2026): typographic hierarchy on Preparar › Personas.
+   Detail text 13/20, titles at weight 600, pills 24 px, controls 44 px visible. */
+.vista-personas-reunion small,
+.vista-personas-reunion .muted,
+.vista-personas-reunion .required-legend,
+.vista-personas-reunion .field-label {
+  font-size: var(--text-xs);
+  line-height: 20px;
+}
+.vista-personas-reunion h1,
+.vista-personas-reunion h2,
+.vista-personas-reunion h3,
+.vista-personas-reunion strong {
+  font-weight: 600;
+}
+.vista-personas-reunion .pill,
+.vista-personas-reunion .st {
+  padding: 2px 10px;
+  font-size: var(--text-xs);
+  line-height: 20px;
+}
+.vista-personas-reunion .button {
+  padding-block: 9px;
+}

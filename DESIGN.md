@@ -208,6 +208,13 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 Los `clamp()` de pantallas grandes (reloj del vivo, portada) quedan fuera de la escala. `share-program.css` (papel e impresión) no se tokeniza.
 
+**Propuesta en piloto (02/12/2026), no vigente en el resto de la app.** Motivo: 14→16 px es 1,14× (menos de 1,2×) y cerca del 98 % del texto cae en 14/16 px, así que la jerarquía es plana; además los controles son altos para su texto y el espaciado es uniforme (24 px casi en todos lados).
+
+- Tipografía: 14 detalle · 16 texto · 20 título de sección · 28 título de pantalla; pesos 400 y 600 (títulos y `strong` a 600). Se probó 13 px para el detalle y lo rechaza la guardia de `tests/design-tokens.test.ts` (mínimo 14 px); queda 14, y la diferencia la hacen el peso, el color y el espaciado.
+- Controles: pill de 24 px de alto; botón secundario ~44–45 px visibles (el área táctil sigue en 44 px).
+- Ritmo: 12–16 px dentro de un grupo y 32 px entre grupos.
+- Piloto aplicado solo en Preparar › Personas (`.vista-personas-reunion` en `globals.css`): botón 51→45 px, pill 30→24 px, página 11 152→10 217 px a 360 px, sin scroll horizontal a 360/768/1280. Pendiente: acordeón para los formularios repetidos por equipo, ritmo de espaciado, tema oscuro. Si el propietario lo aprueba tras verlo, esto pasa a la tabla de Escalas y a `tokens.css`.
+
 ## Typography
 
 Dirección elegida: una sans legible, con títulos de trabajo claros, nombres/personas en segundo nivel, estados inequívocos y detalle secundario sin competir. Usar números tabulares para horas, duraciones, porcentajes y cronómetros.

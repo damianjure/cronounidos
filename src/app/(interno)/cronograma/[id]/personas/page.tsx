@@ -187,7 +187,7 @@ export default async function Personas({
   const tally = board ? positionTally(board.view) : null;
   const unlinked = board?.unlinkedAvailability ?? 0;
   return (
-    <>
+    <div className="vista-personas-reunion">
       <div className="page-heading">
         <div>
           <h1>{nav.title}</h1>
@@ -328,6 +328,6 @@ export default async function Personas({
           <PersonasParticipants id={id} board={participants} back={back} />
         </section>
       )}
-    </>
+    </div>
   );
 }
