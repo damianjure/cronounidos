@@ -466,7 +466,7 @@ describe("accesos que ya existían", () => {
 });
 
 describe("contenido de equipo y participantes dentro de la pantalla", () => {
-  it("el editor de notas de un equipo ve su contenido sin enlaces a otras pantallas", async () => {
+  it("el contenido de un equipo ya no se dibuja en Personas (vive en Programa)", async () => {
     m.nav.mockResolvedValue(
       loaded({
         canStaff: false,
@@ -478,10 +478,9 @@ describe("contenido de equipo y participantes dentro de la pantalla", () => {
       list_meeting_groups: { data: null, error: { message: "Forbidden" } },
     });
     const html = await draw();
-    expect(html).toContain("Contenido por equipo");
-    expect(html).toContain("Alabanza");
-    expect(html).toContain("Nota interna ficticia");
-    expect(html).toContain('name="back" value="personas"');
+    expect(html).not.toContain("Contenido por equipo");
+    expect(html).not.toContain("Alabanza");
+    expect(html).not.toContain("Nota interna ficticia");
     expect(html).not.toContain("Participantes");
     for (const old of oldRoutes) expect(html).not.toMatch(old);
   });

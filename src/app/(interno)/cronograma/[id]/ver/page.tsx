@@ -10,6 +10,7 @@ import {
   type ViewTasks,
 } from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
+import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
@@ -171,6 +172,7 @@ export default async function Consultation({
           meetingId={id}
         />
       </section>
+      <ProgramaTeamContent id={id} />
       {meetingNotes.length > 0 && (
         <section className="panel" aria-labelledby="meeting-notes-title">
           <h2 id="meeting-notes-title">Notas entre equipos</h2>

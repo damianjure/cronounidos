@@ -6,7 +6,6 @@ import { BackField } from "@/components/meeting/personas-back";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
 import { PersonasParticipants } from "@/components/meeting/personas-participants";
 import { PersonasSummary } from "@/components/meeting/personas-summary";
-import { PersonasTeamNotes } from "@/components/meeting/personas-team-notes";
 import { PositionsLeaders } from "@/components/meeting/positions-leaders";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsReplacements } from "@/components/meeting/positions-replacements";
@@ -40,7 +39,6 @@ import {
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
-import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
 import { retryAvailabilityLink } from "../puestos/actions";
@@ -123,7 +121,6 @@ export default async function Personas({
   const [
     boardRead,
     participantsRead,
-    teamReads,
     confirmationsRead,
     proposals,
     rehearsalInvitesRead,
@@ -133,12 +130,6 @@ export default async function Personas({
     attempt(() =>
       loadParticipantsBoard(access, id, async () => ({
         revisionId: nav.revisionId,
-      })),
-    ),
-    Promise.all(
-      nav.teams.map(async (team) => ({
-        team,
-        read: await attempt(() => loadTeamNotes(access, id, team.id)),
       })),
     ),
     nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
@@ -153,10 +144,6 @@ export default async function Personas({
   const confirmations = valueOf(confirmationsRead);
   const rehearsalInvites = valueOf(rehearsalInvitesRead);
   const ready = valueOf(readyRead) ?? [];
-  const teamContent = teamReads.map(({ team, read }) => ({
-    team,
-    notes: valueOf(read),
-  }));
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
     "failed" in participantsRead && "los participantes",
@@ -164,9 +151,6 @@ export default async function Personas({
     rehearsalInvitesRead &&
       "failed" in rehearsalInvitesRead &&
       "las invitaciones del ensayo",
-    ...teamReads.map(
-      ({ team, read }) => "failed" in read && `el contenido de ${team.name}`,
-    ),
   ].filter((name): name is string => typeof name === "string");
   const selected = parseTally(query.estado);
   const showAll = query.ver === "todos";
@@ -304,28 +288,6 @@ export default async function Personas({
             all: `${href(selected, true)}#respuestas`,
           }}
         />
-      )}
-      {teamContent.some((entry) => entry.notes) && (
-        <section aria-labelledby="reunion-equipos">
-          <h2 id="reunion-equipos" className="reunion-kicker">
-            Contenido por equipo
-          </h2>
-          {teamContent.map(
-            ({ team, notes }) =>
-              notes && (
-                <PersonasTeamNotes
-                  key={team.id}
-                  id={id}
-                  teamId={team.id}
-                  notes={notes}
-                  heading={team.name}
-                  level={3}
-                  availabilityException={query.error === "disponibilidad"}
-                  back={back}
-                />
-              ),
-          )}
-        </section>
       )}
       {participants && (
         <section aria-labelledby="reunion-participantes">

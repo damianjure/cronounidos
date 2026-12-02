@@ -148,7 +148,8 @@ it("Preparar tiene Programa y Personas; los otros momentos no", () => {
   // Sin nada que mostrar en Personas, la pestaña no aparece.
   expect(hasPersonas(base)).toBe(false);
   expect(draw(base, "preparar", "programa")).not.toContain("Personas");
-  expect(hasPersonas({ ...base, teams: [{ id, name: "Sonido" }] })).toBe(true);
+  // The content of a team lives in Programa now: a team alone does not open Personas.
+  expect(hasPersonas({ ...base, teams: [{ id, name: "Sonido" }] })).toBe(false);
 });
 
 it("Programa abre el editor para quien edita y la consulta para el resto", () => {
@@ -238,8 +239,7 @@ it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cu
   let html = renderToStaticMarkup(
     await Personas({ params: Promise.resolve({ id }) }),
   );
-  expect(html).toContain("Contenido por equipo");
-  expect(html).toContain("Sonido");
+  expect(html).not.toContain("Contenido por equipo");
   expect(html).not.toContain("Puestos por equipo");
   expect(html).not.toContain("Participantes");
   for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
@@ -415,7 +415,7 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
     "ver/page.tsx": 'moment="preparar" sub="programa"',
     "puestos/page.tsx": 'moment="preparar" sub="personas"',
     "participantes/page.tsx": 'moment="preparar" sub="personas"',
-    "equipos/[teamId]/page.tsx": 'moment="preparar" sub="personas"',
+    "equipos/[teamId]/page.tsx": 'moment="preparar" sub="programa"',
     "personas/page.tsx": 'moment="preparar" sub="personas"',
     "en-vivo/page.tsx": 'moment="envivo"',
     "observacion/page.tsx": 'moment="envivo"',

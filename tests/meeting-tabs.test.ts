@@ -70,17 +70,17 @@ it("la pestaña actual sigue marcada y cada una conserva su destino", () => {
   expect(tabs[1].attrs).toContain('aria-current="page"');
   expect(tabs[1].attrs).toContain(`href="/cronograma/${id}/personas"`);
   // Quien no edita sigue entrando a Programa por la consulta.
-  const reader = links(
-    draw({ ...base, teams: [{ id, name: "Sonido" }] }, "programa"),
-  );
+  const reader = links(draw({ ...base, canStaff: true }, "programa"));
   expect(reader[0].attrs).toContain(`href="/cronograma/${id}/ver"`);
 });
 
 it("sin nada que mostrar en Personas, la fila de pestañas no aparece (misma regla de acceso)", () => {
   expect(draw(base)).not.toContain('aria-label="Preparar"');
-  expect(draw({ ...base, teams: [{ id, name: "Sonido" }] })).toContain(
+  // Un equipo solo no abre Personas: su contenido vive en Programa.
+  expect(draw({ ...base, teams: [{ id, name: "Sonido" }] })).not.toContain(
     'aria-label="Preparar"',
   );
+  expect(draw({ ...base, canStaff: true })).toContain('aria-label="Preparar"');
 });
 
 it("los momentos de arriba no llevan ícono", () => {

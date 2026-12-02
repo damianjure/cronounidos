@@ -6740,3 +6740,15 @@ a.directory-person-link,
 .vista-personas-reunion .panel:has(> .team-accordion:not([open])) {
   padding-block: var(--space-1);
 }
+
+/* Programa › Contenido por equipo (02/12/2026): one 44px row per team. */
+.team-content-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+
+.team-content-link > span:first-child {
+  flex: 1;
+}

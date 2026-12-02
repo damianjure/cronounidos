@@ -9,6 +9,9 @@ vi.mock("@/lib/auth", () => ({
   requireAccess: m.access,
 }));
 vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
+vi.mock("@/components/meeting/programa-team-content", () => ({
+  ProgramaTeamContent: () => null,
+}));
 vi.mock("@/app/(interno)/cronograma/[id]/actions", () => ({
   addParallelProgram: vi.fn(),
 }));

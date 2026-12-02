@@ -223,9 +223,13 @@ export function visibleMoments(nav: MeetingNav): Moment[] {
   return moments;
 }
 
-/** «Personas» shows only when at least one of its sections is reachable. */
+/**
+ * «Personas» shows only when at least one of its sections is reachable. The
+ * content of a team moved to Programa (02/12/2026), so having a team to write
+ * for no longer opens it.
+ */
 export function hasPersonas(nav: MeetingNav): boolean {
-  return nav.canStaff || nav.canPlan || nav.teams.length > 0;
+  return nav.canStaff || nav.canPlan;
 }
 
 /** The unified screen also opens for who may only answer for other people. */

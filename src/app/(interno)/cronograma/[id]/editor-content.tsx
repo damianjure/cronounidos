@@ -12,6 +12,7 @@ import {
 import { emptyCatalog } from "@/lib/editor/model";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 import {
@@ -260,6 +261,7 @@ export async function EditorContent({
           timezone={snapshot.metadata.timezone}
         />
       )}
+      <ProgramaTeamContent id={id} />
       {/* Secondary block: the title and activities come first (V2 E13 · S7). */}
       {isMain && (
         <ParallelPrograms
