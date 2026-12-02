@@ -33,7 +33,7 @@ export async function ProgramaTeamContent({ id }: { id: string }) {
   return (
     <section className="panel" aria-labelledby="programa-contenido-equipo">
       <h2 id="programa-contenido-equipo">Contenido por equipo</h2>
-      <ul className="member-list">
+      <ul className="team-content-list">
         {rows.map(({ team, blocks }) => (
           <li key={team.id}>
             <Link

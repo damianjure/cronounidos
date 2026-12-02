@@ -6742,8 +6742,19 @@ a.directory-person-link,
 }
 
 /* Programa › Contenido por equipo (02/12/2026): one 44px row per team. */
+.team-content-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.team-content-list li + li {
+  border-top: 1px solid var(--line);
+}
+
 .team-content-link {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: var(--space-3);
   min-height: 44px;
