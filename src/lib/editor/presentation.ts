@@ -247,7 +247,7 @@ export function songLeadRows(
 // One line of help above the timeline; it stays visible (no stored "seen" flag).
 export const editorHintText = (mobile: boolean) =>
   mobile
-    ? "Arrastrá ⠿ para mover · tocá para ver"
+    ? "Arrastrá ≡ para mover · tocá para ver"
     : "Arrastrá desde el handle o usá las flechas. También podés reordenar con el teclado.";
 export const PUBLISH_BLOCKED_REASON = "Agregá una actividad para publicar.";
 
