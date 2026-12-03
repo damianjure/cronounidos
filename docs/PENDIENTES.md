@@ -567,3 +567,13 @@ Regla y lista de lugares en `DESIGN.md › Elegir personas y equipos`. Component
 - [ ] Migrar de uno en uno, midiendo cada pantalla: `directory/add-members`, `editor/new-meeting-form` (equipos), `directory/person-create-panel` (equipos).
 - [ ] Migrar los `<select>` de una persona: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team`, `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (3 sitios), `personas/access-block`.
 - [ ] Revisar los `<select>` de equipo solo si la lista crece de 12.
+### Auditoría de pantallas (02/12/2026)
+
+Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/auditoria-pantallas/`.
+
+- [x] Fase 1 · inventario de las 60 rutas (`01-inventario.md`).
+- [ ] Fase 2 · medición con evidencia cruda (`02-medicion.md`, `evidencia/f2/`), en curso.
+- [ ] Fase 2 · **línea base del largo** de cada pantalla (`03-largo-pantallas.md`, `scripts/medir-largo.mjs`): anotar las que pasan de 3 pantallas a 360 px y **revisarlas una a una**; después de corregir, volver a medir y comparar contra la línea base.
+- [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver».
+- [ ] Fase 3b · mirada a lo que el chequeo marque + muestra de las que pasen.
+- [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar.
