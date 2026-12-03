@@ -152,11 +152,13 @@ export default async function AreaTeam({
       {params.error && (
         <p role="alert" className="notice error">
           {formationErrors[params.error] ??
-            (params.error === "habitual"
-              ? "No se pudo guardar la reunión habitual."
-              : params.error === "facultades-parcial"
-                ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-                : "No se pudo completar el cambio.")}
+            (params.error === "dias"
+              ? "Revisá el nombre, los días y la hora de la reunión habitual."
+              : params.error === "habitual"
+                ? "No se pudo guardar la reunión habitual."
+                : params.error === "facultades-parcial"
+                  ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                  : "No se pudo completar el cambio.")}
         </p>
       )}
     </>

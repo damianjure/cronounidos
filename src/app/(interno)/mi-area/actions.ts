@@ -550,8 +550,15 @@ export async function proposeAreaTask(form: FormData) {
  */
 export async function saveTeamMeetingBase(form: FormData) {
   const input = meetingBaseInput(form);
-  if (!input.success || !input.data.team)
-    redirect("/mi-area/equipo?error=datos");
+  if (!input.success || !input.data.team) {
+    // The weekday boxes cannot be required by the browser: keep the team.
+    const shown = z.uuid().safeParse(form.get("teamId"));
+    redirect(
+      shown.success
+        ? `/mi-area/equipo?area=${shown.data}&error=dias`
+        : "/mi-area/equipo?error=datos",
+    );
+  }
   const { id, team, name, weekdays, start } = input.data;
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");

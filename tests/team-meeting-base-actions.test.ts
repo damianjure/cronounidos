@@ -77,3 +77,10 @@ it("archives a habitual meeting", async () => {
     p_archived: true,
   });
 });
+
+it("stays on the team when the input is incomplete and says what to check", async () => {
+  await expect(
+    saveTeamMeetingBase(form({ ...valid, weekday: [] })),
+  ).rejects.toThrow(`redirect:/mi-area/equipo?area=${TEAM}&error=dias`);
+  expect(m.rpc).not.toHaveBeenCalled();
+});
