@@ -116,3 +116,15 @@ it("the person form is offered even when the roster is empty", () => {
   );
   expect(html).toContain('name="firstName"');
 });
+
+it("says why nobody can be invited when the whole list has an account", () => {
+  const html = renderToStaticMarkup(
+    createElement(InviteByEmail, {
+      team: T,
+      teamName: "Música",
+      roster: [{ id: P, name: "Ana Prueba" }],
+      invitable: [],
+    }),
+  );
+  expect(html).toContain("Quienes están en la lista ya tienen cuenta.");
+});

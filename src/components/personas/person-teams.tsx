@@ -147,7 +147,7 @@ export function PersonTeams({
                     // approved again.
                     description:
                       level === "responsible" && !account?.editable
-                        ? "Sale del equipo, pero sigue como Responsable hasta reaprobar la cuenta."
+                        ? "Sale del equipo, pero conserva el rol de Responsable."
                         : REMOVE_FROM_TEAM_NOTE,
                     confirmLabel: "Quitar del equipo",
                   }}

@@ -70,7 +70,11 @@ export function InviteByEmail({
   return (
     <>
       {invitable.length === 0 ? (
-        <p className="muted">Primero agregá a la persona.</p>
+        <p className="muted">
+          {roster.length === 0
+            ? "Primero agregá a la persona."
+            : "Quienes están en la lista ya tienen cuenta."}
+        </p>
       ) : (
         <ProgramInvitations
           key={`${chosen?.id ?? ""}|${chosen?.email ?? ""}`}

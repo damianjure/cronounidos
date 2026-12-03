@@ -646,7 +646,7 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [x] Disponibilidad: un solo formulario; «Domingos» o la reunión habitual se eligen con pastillas (1419 px).
 - [x] «Invitar por correo» ya no ofrece a quien tiene cuenta (si la lectura de perfiles no está permitida, lista a todos).
 - [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario.
-- [ ] «Invitar por correo» filtrado: sin comprobar con cuenta de Responsable (RLS de perfiles).
+- [ ] «Invitar por correo» filtrado **solo para Admin**: la política de `profiles` no deja a un Responsable leer filas ajenas. Pide que la base diga quién tiene cuenta (migración aditiva; decide el propietario).
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir.
 
 ## Ficha de persona unificada (03/12/2026, `odd/tasks/ficha-equipos-unificados.md`)
