@@ -6,6 +6,7 @@ Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El esta
 - `npm run check` — lint + typecheck + format:check + tests + build.
 - `npm run verify` — verificación local previa a fusionar (no hay CI; GitHub Actions está apagado).
 - `npm test` / `npm run test:rls` / `npm run test:e2e`.
+- `node scripts/auditar-diseno.mjs [--abrir-pliegues] <estado.json> <ancho> <ruta…>` — chequeo automático de las reglas medibles de DESIGN.md (JSON por ruta con `fallas[]` y `dudas[]`; `THEME=dark` para oscuro).
 - El hook `.githooks/pre-push` corre lint, typecheck, format y tests.
 
 ## Reglas rápidas
