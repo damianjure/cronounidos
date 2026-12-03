@@ -730,7 +730,9 @@ export default async function Dashboard({
       ) : null}
       <div className="page-heading">
         <div>
-          {greeting && <p className="muted inicio-greeting">Hola, {greeting}</p>}
+          {greeting && (
+            <p className="muted inicio-greeting">Hola, {greeting}</p>
+          )}
           <h1>Inicio</h1>
         </div>
         {(canEdit || canAdmin) && (
