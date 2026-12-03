@@ -144,7 +144,13 @@ export async function AccessBlock({
     <section className="panel personas-block" aria-label="Acceso">
       <h2>Acceso</h2>
       <p className="muted">
-        <span className="pill">
+        <span
+          className="pill"
+          data-tone={pending || status === "suspended" ? "neutral" : "success"}
+        >
+          {!pending && status !== "suspended" && (
+            <span aria-hidden="true">✓ </span>
+          )}
           {pending
             ? "Por aprobar"
             : status === "suspended"

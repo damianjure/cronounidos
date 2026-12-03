@@ -2,6 +2,8 @@ import Link from "next/link";
 import { summaryIsOver, type MeetingSummaryData } from "@/lib/summary-meeting";
 
 const KIND = { critical: "Crítico", required: "Requerido", task: "Tarea" };
+// Urgency is the one accent of this screen (red and amber); the rest is gray.
+const TONE = { critical: "alert", required: "pending", task: undefined };
 
 export function SummaryAttention({
   summary,
@@ -19,7 +21,10 @@ export function SummaryAttention({
           {summary.attention.map((a, i) => (
             <li key={`${i}-${a.kind}-${a.label}`} className="home-assignment">
               <div>
-                <span className="pill">{KIND[a.kind]}</span> {a.label}
+                <span className="pill" data-tone={TONE[a.kind]}>
+                  {KIND[a.kind]}
+                </span>{" "}
+                {a.label}
               </div>
             </li>
           ))}

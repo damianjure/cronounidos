@@ -102,7 +102,8 @@ export default async function Material({
                     Para revisar
                   </span>
                 ) : (
-                  <span className="pill">
+                  <span className="pill" data-tone="success">
+                    <span aria-hidden="true">✓ </span>
                     {r.via === "propresenter"
                       ? "Actualizada en ProPresenter"
                       : "Revisada"}
@@ -142,8 +143,9 @@ export default async function Material({
           <div className="editor-toolbar">
             <span
               className="pill"
-              data-tone={b.state === "prepared" ? undefined : "pending"}
+              data-tone={b.state === "prepared" ? "success" : "pending"}
             >
+              {b.state === "prepared" && <span aria-hidden="true">✓ </span>}
               {b.state === "prepared" ? "Preparado" : "Nuevo"}
             </span>
           </div>

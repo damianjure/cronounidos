@@ -205,6 +205,9 @@ export function PositionsTeam({
                     className="pill"
                     data-state={p.assignment?.status ?? "vacant"}
                   >
+                    {p.assignment?.status === "confirmed" && (
+                      <span aria-hidden="true">✓ </span>
+                    )}
                     {p.assignment ? labels[p.assignment.status] : "Vacante"}
                   </span>
                 </p>

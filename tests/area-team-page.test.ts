@@ -126,9 +126,35 @@ it("R-13: «Quitar del equipo» asks first and says what changes", async () => {
   const html = await render();
   expect(html).toContain("Ana Ficticia");
   expect(html).toContain("Quitar del equipo");
-  expect(html).toContain("Confirmar: quitar a Ana Ficticia del equipo");
-  expect(html).toContain("2 facultades");
-  expect(html).toContain("No se borran sus asignaciones");
+  expect(html).toContain("Quitar a Ana</");
+  expect(html).toContain("Deja de ver el equipo. Su historial se conserva.");
+});
+
+// Approved 03/12/2026: one row per person, one open at a time, short texts.
+it("shows each Integrante as a closed row that says what they can do", async () => {
+  mount(teamData());
+  const html = await render();
+  expect(html).toMatch(/<details class="member-fold" name="team-member">/);
+  expect(html).toContain("Asignar puestos · Confirmar por otros");
+  expect(html).toContain("Cómo funciona");
+  expect(html).not.toContain("Permite asignar personas");
+  expect(html).not.toContain('type="search"');
+});
+
+it("says «Solo participa» and offers a search past twelve people", async () => {
+  const one = teamData().members[0];
+  mount(
+    teamData({
+      members: Array.from({ length: 13 }, (_, i) => ({
+        ...one,
+        userId: uid(20 + i),
+        faculties: [],
+      })),
+    }),
+  );
+  const html = await render();
+  expect(html).toContain("Solo participa");
+  expect(html).toContain('type="search"');
 });
 
 it("R-14: speaks of Admin and says when the area has nobody", async () => {
@@ -153,7 +179,7 @@ it("labels the program area and its roles without changing the form values", asy
   );
   const html = await render();
   expect(html).toContain("<h1>Equipo · Coordinación</h1>");
-  expect(html).toContain('class="pill">Integrante de Coordinación</span>');
+  expect(html).toContain("Controlar el vivo");
   expect(html).toContain('class="pill">Coordinador de reunión</span>');
   expect(html).toContain(`name="team" value="${teamId}"`);
   expect(html).toContain('name="program" value="1"');
@@ -163,12 +189,11 @@ it("keeps the existing sections for an area with people", async () => {
   mount(teamData());
   const html = await render();
   expect(html).toContain("Equipo · Media");
-  expect(html).toContain('class="pill">Integrante</span>');
   for (const h of [
     "Personas del equipo",
     "Historial de facultades",
     "Sumar a alguien con cuenta",
   ])
     expect(html).toContain(h);
-  expect(html).toContain("Guardar facultades");
+  expect(html).toContain(">Guardar</");
 });

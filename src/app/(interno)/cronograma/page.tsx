@@ -286,9 +286,14 @@ export default async function Schedule({
                             ? "pending"
                             : m.status === "cancelled"
                               ? "alert"
-                              : undefined
+                              : m.status === "published"
+                                ? "success"
+                                : undefined
                         }
                       >
+                        {m.status === "published" && (
+                          <span aria-hidden="true">✓ </span>
+                        )}
                         {statusLabel(m.status)}
                       </span>
                       {interruptedLive.has(m.id) && (

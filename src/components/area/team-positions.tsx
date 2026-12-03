@@ -80,7 +80,7 @@ export async function TeamPositions({
               </span>
               {chip && (
                 <StatusPill
-                  tone={chip.tone === "bad" ? "bad" : "neutral"}
+                  tone={chip.tone === "warn" ? "neutral" : chip.tone}
                   icon={chip.icon}
                 >
                   {chip.label}

@@ -39,6 +39,19 @@ select {
 button {
   cursor: pointer;
 }
+/* Baseline so a bare input or select is a visible box too. Zero specificity:
+   any component style still wins. */
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="image"], [type="reset"]),
+  select
+) {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  background-color: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+}
 /* Baseline so a bare <textarea> is always a visible box, in both themes. */
 textarea {
   color: var(--text);
@@ -768,10 +781,10 @@ form.auth-form {
 .pill {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
-  background: var(--wash);
+  background: var(--status-neutral-bg);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
-  color: var(--status-green);
+  color: var(--status-neutral-fg);
 }
 /* Pill links used as tabs: the current one is outlined and bold, not only announced. */
 a.pill[aria-current="page"] {
@@ -779,8 +792,9 @@ a.pill[aria-current="page"] {
   color: var(--text);
   font-weight: var(--weight-strong);
 }
-/* Green means done. Things that still wait on someone use the warning pair,
-   and a decline uses the danger pair (the label always says it too). */
+/* A pill with no tone is gray. A fill means something to attend to: the
+   warning pair waits on someone and the danger pair declined. Green is only an
+   outline (see «.st»); the label always says it too. */
 .pill[data-tone="pending"] {
   background: var(--coverage-yellow-bg);
   color: var(--coverage-yellow-fg);
@@ -3840,6 +3854,7 @@ main p > a:only-child {
 .member-list li[data-state="published"]::before { background: var(--status-green); }
 .member-list li[data-state="draft"]::before { border: 2px solid var(--coverage-yellow-fg); }
 .schedule-state::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-2); border-radius: 50%; background: currentColor; }
+.schedule-state[data-state="published"]::before { content: none; }
 .schedule-state[data-state="draft"] { border: 1px dashed currentColor; }
 .schedule-state[data-state="draft"]::before { background: transparent; border: 1px dashed currentColor; }
 .schedule-state-hint { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--muted); }
@@ -3984,11 +3999,6 @@ main p > a:only-child {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-}
-.position-holder .pill[data-state="confirmed"],
-.position-head .pill[data-state="confirmed"] {
-  background: var(--coverage-green-bg);
-  color: var(--coverage-green-fg);
 }
 .position-head .pill[data-state="pending"],
 .position-holder .pill[data-state="pending"] {
@@ -5563,7 +5573,15 @@ h3:has(> .pill) {
   font-weight: var(--weight-strong);
   white-space: nowrap;
 }
-.st[data-tone="ok"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
+/* Fine, informative only: green outline, no fill. Inset shadow keeps 24 px. */
+.pill[data-tone="success"],
+.st[data-tone="ok"],
+.position-head .pill[data-state="confirmed"],
+.position-holder .pill[data-state="confirmed"] {
+  background: transparent;
+  color: var(--coverage-green-fg);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
 .st[data-tone="warn"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
 .st[data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
 .st[data-tone="neutral"] { background: var(--status-neutral-bg); color: var(--status-neutral-fg); }
@@ -7391,3 +7409,67 @@ a.directory-person-link,
    Rechazar son de contorno (un solo primario por pantalla). */
 .estandar .area-proposals .member-list li > * + *,
 .estandar .area-proposals .member-list li > form { margin-top: var(--space-2); }
+
+/* 03/12/2026: an open disclosure never widens the page at 360 px. */
+details > form .button {
+  white-space: normal;
+  max-width: 100%;
+  text-align: center;
+}
+.personas-advanced label {
+  min-width: 0;
+  max-width: 100%;
+}
+.personas-advanced select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* 03/12/2026: Equipo · one 52 px row per person, opened one at a time. */
+.member-list.team-members li {
+  padding: 0;
+}
+.team-members .member-fold > summary,
+.team-members .member-still {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+.team-members .member-still {
+  cursor: default;
+}
+.team-members .member-who {
+  display: grid;
+  justify-items: start;
+}
+.team-members .member-fold[open] {
+  padding-bottom: var(--space-4);
+}
+.team-members .member-list form,
+.team-members form {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.team-members fieldset {
+  display: grid;
+  justify-items: start;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.team-members .member-remove {
+  margin-top: var(--space-4);
+}
+.team-members .member-remove > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+

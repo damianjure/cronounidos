@@ -416,14 +416,18 @@ async function MusicScreen({
                 <p className="song-marks">
                   <span
                     className="pill"
-                    data-tone={s.lyrics?.trim() ? undefined : "pending"}
+                    data-tone={s.lyrics?.trim() ? "success" : "pending"}
                   >
+                    {s.lyrics?.trim() && <span aria-hidden="true">✓ </span>}
                     {s.lyrics?.trim() ? "Letra" : "Sin letra"}
                   </span>
                   <span
                     className="pill"
-                    data-tone={songLinks(s.songId) ? undefined : "pending"}
+                    data-tone={songLinks(s.songId) ? "success" : "pending"}
                   >
+                    {songLinks(s.songId) > 0 && (
+                      <span aria-hidden="true">✓ </span>
+                    )}
                     {songLinks(s.songId) === 0
                       ? "Sin enlaces"
                       : songLinks(s.songId) === 1

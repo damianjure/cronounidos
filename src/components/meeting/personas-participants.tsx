@@ -60,6 +60,9 @@ export function PersonasParticipants({
                   <div className="position-head">
                     <h3>{name}</h3>
                     <span className="pill" data-state={r.status}>
+                      {r.status === "confirmed" && (
+                        <span aria-hidden="true">✓ </span>
+                      )}
                       {STATUS_LABEL[r.status]}
                     </span>
                   </div>

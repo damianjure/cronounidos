@@ -111,7 +111,7 @@ Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola t
 
 Aprobada por el propietario con los wireframes `docs/informes/wireframe-ui-celular-*.html` (cartel «Decisión» de cada pantalla). Plan: [PLAN-UI-CELULAR.md](docs/PLAN-UI-CELULAR.md). Sin colores ni tokens nuevos.
 
-**Piezas comunes** (y de qué biblioteca sale cada una): `DateTile kind="weekday"` («Dom 22», sobre `.date-tile`); `StatusPill`/`ChipPill` con los chips de `src/lib/status-chip.ts` (amarillo pendiente, rojo vencida o no puede, verde confirmado, gris sin dato; ícono de `lucide-react` y texto, nunca solo color); `TapList`/`TapRow` (fila entera tocable con flecha, `next/link` y `lucide-react`, objetivo de 44 px); `RequestCard` (tarjeta de pedido, fecha + título + acciones). No se sumó ninguna dependencia.
+**Piezas comunes** (y de qué biblioteca sale cada una): `DateTile kind="weekday"` («Dom 22», sobre `.date-tile`); `StatusPill`/`ChipPill` con los chips de `src/lib/status-chip.ts` (amarillo pendiente, rojo vencida o no puede, reborde verde confirmado, gris sin dato; ícono de `lucide-react` y texto, nunca solo color); `TapList`/`TapRow` (fila entera tocable con flecha, `next/link` y `lucide-react`, objetivo de 44 px); `RequestCard` (tarjeta de pedido, fecha + título + acciones). No se sumó ninguna dependencia.
 
 **Pantallas:**
 - *Cobertura › Puestos* (parte 1, 7, Mi propuesta): una sola tarjeta con el porcentaje, chip del crítico arriba a la derecha, «sin responder» en amarillo y «no pueden» en rojo; «Para atender» en filas tocables con recuadro de fecha, detalle («Faltan 7 · 1 crítico · 1 no puede») y porcentaje en su color.
@@ -242,13 +242,13 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 **Estructura**
 - Cabecera: «Hola, {nombre}» chico y gris, debajo el título, y la acción principal a la derecha del título, también a 360 px. Sin avatar repetido.
 - Tarjeta: fondo `--panel`, borde mezcla de `--control` 45 % y `--line`, radio `--radius`. Una lista de filas es una sola tarjeta con filas separadas por línea fina, nunca tarjeta dentro de tarjeta.
-- **Volver:** chip de contorno `.back-link` con «← destino» (ver «Reglas medibles»).
+- **Volver:** chip de contorno `.back-link` con «‹ destino» (ver «Reglas medibles»).
 - Un enlace suelto subrayado no es una acción y no se deja así: se convierte en fila de lista (`TapRow`, ícono + título + flecha), en botón o en chip (mismo trazo que los chips de filtro: contorno, píldora, activo relleno), según lo que haga. Subrayado solo dentro de un párrafo de texto. Si no se sabe cuál corresponde, se pregunta antes de aplicarlo.
 - Contenido repetido por equipo o por día va en acordeón (`details`): abre solo el primero con algo pendiente.
 - Una fecha completa no se repite si el recuadro de día ya la muestra; queda solo para lectores de pantalla.
 
 **Acento**
-- Un solo acento de estado por pantalla: la pastilla «Requerido»/«Crítico». El resto de las pastillas, en gris.
+- Acento = relleno: solo lo que hay que atender (rojo o amarillo). Lo que está bien lleva reborde verde sin relleno; los datos, gris.
 - Una sola tarjeta de énfasis para «lo que sigue» (azul marino en claro, musgo en oscuro) y un solo botón primario.
 - Los colores salen solo de `src/app/tokens.css`.
 - **Borde de tarjeta en oscuro (decidido 02/12/2026):** token `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta); en claro conserva la mezcla anterior. El fondo oscuro global pasó a `#0b1017` (decidido 02/12/2026).
@@ -293,12 +293,30 @@ Cada regla objetiva del Estándar de pantalla se mide en el DOM de cada pantalla
 - **Estructura:** sin tarjeta dentro de tarjeta; sin enlace subrayado fuera de un párrafo; cabecera con la acción a la derecha también a 360 px; ayuda larga en `details.page-help` «Cómo funciona».
 - **Botón primario (decidido 02/12/2026):** uno solo fuera de un formulario abierto; las acciones que se repiten por fila van de contorno.
 - **Texto explicativo (decidido 02/12/2026):** un párrafo gris de más de 100 caracteres fuera de un pliegue, por tarjeta, se marca como duda (no como falla); se decide caso por caso.
-- **Acento (decidido 02/12/2026):** cuentan solo las tres familias de estado: rojo, amarillo y verde. Una pantalla usa una; el resto de las pastillas, en gris.
-- **Volver (decidido 02/12/2026):** todo «← destino» es el chip de contorno `.back-link` (pill, 44 px, flecha y nombre del destino, mismo trazo que los chips de filtro); nunca un enlace subrayado suelto. Va encima del título o a la derecha de la cabecera, no dentro de un párrafo. Falla si un enlace que empieza con «←» no lleva `.back-link`.
+- **Acento (decidido 03/12/2026):** cuentan solo los rellenos rojo y amarillo, y una pantalla usa uno (salvo la urgencia, ver abajo). El reborde verde y el gris no cuentan.
+- **Volver (decidido 02/12/2026):** todo «‹ destino» es el chip de contorno `.back-link` (pill, 44 px, flecha «‹» y nombre del destino, mismo trazo que los chips de filtro); nunca un enlace subrayado suelto. Va encima del título o a la derecha de la cabecera, no dentro de un párrafo. Falla si un enlace de volver no lleva `.back-link` (el chequeo automático todavía solo reconoce «←»).
 - **Elegir personas o equipos:** más de 12 casillas o un `<select>` de personas = falla; ver «Elegir personas y equipos».
 - **Contenido repetido:** más de 3 bloques iguales con formulario abierto = falla; va en acordeón.
 - **Campo con caja visible:** todo `input`, `textarea` y `select` tiene borde o relleno con contraste 3:1 o más contra su fondo. Falla típica: un `label` que envuelve un campo sin la clase `field` y deja un hueco en blanco.
 - **Estado vacío estándar:** un texto «Todavía no hay…», «Sin…» o «No hay…» va dentro de `EmptyState` (título 20/700, una línea gris, acción como botón de contorno), nunca suelto, en una tarjeta de énfasis ni con un enlace subrayado.
+
+## Alcance y excepciones del Estándar — 03/12/2026
+
+Aprobado por el propietario sobre [el informe de la auditoría](docs/auditoria-pantallas/05-informe-final.md). Define qué se va a corregir; las pantallas todavía no cambiaron.
+
+- **Cumplen todo el Estándar:** además de las ya migradas, las subrutas de la reunión, Material, una nota abierta (`/notas/[id]`) y Confirmaciones. Las subrutas se revisan a ojo una por una (lista en `docs/PENDIENTES.md`).
+- **Cumplen solo color, campos y enlaces:** editor de la reunión, En vivo, ingreso y registro, agenda pública.
+- **Tamaños del editor y En vivo:** conservan los propios (excepción a 28/20/16).
+- **Sección vacía:** una tarjeta con título y una línea gris («Todavía no hay…») vale como estado vacío de sección; `EmptyState` queda para la pantalla entera.
+- **«No encontramos esta página»:** título de 20 px.
+- **Urgencia:** «Requerido» (amarillo) y «Crítico» (rojo) cuentan como un solo acento; las demás pastillas, en gris.
+- **Tres niveles de pastilla (aprobado 03/12/2026):**
+  - Rellena roja o amarilla (`data-tone="alert"`/`"pending"`, `.st` `bad`/`warn`): hay algo que atender.
+  - Reborde verde sin relleno, con ✓ (`data-tone="success"`, `.st` `ok`, puesto confirmado): está bien, solo informa.
+  - Gris (`.pill` sin tono, `--status-neutral-*`): es un dato, no un estado (BPM, equipo, cargo).
+- **Nada ensancha la pantalla al abrirse (aplicado 03/12/2026):** el panel «···» se corre hacia adentro si se sale por un costado; un botón dentro de un pliegue parte en dos líneas; los selectores de «Avanzado» no pasan su columna.
+- **Personas del equipo (aprobado 03/12/2026):** una fila por persona con lo que puede hacer («Solo participa» si no tiene nada extra); se abre una a la vez; adentro, casillas de nombre corto, «Guardar» y «Quitar del equipo»; las explicaciones van una sola vez en «Cómo funciona»; con más de 12 personas aparece un buscador.
+- **Cobertura en porcentaje:** rojo para lo incompleto; 100 % en gris.
 
 ## Typography
 
@@ -602,6 +620,7 @@ Radio de acción: la actividad de alabanza dentro del programa y la pantalla de 
 - **Pantalla de carga en Música**, en este orden: 1) «Equipo del día» (quiénes van a estar y quién lidera; opcional, con un aviso que deja hacerlo después, y sin campos obligatorios); 2) las canciones en el orden de siempre; 3) las voces de cada canción; 4) un panel «Antes de salir» **siempre visible** con la falta de letra destacada y el editor de letras ahí mismo, la falta de enlace como línea secundaria y opcional, y una aclaración libre. La salida es un enlace normal: nunca bloquea.
 - **En vivo:** la tarjeta «Sigue» muestra la canción y su voz de la misma forma que hoy: nombre corto («Carla D.»), «Voz asignada» cuando hay alguien que quien mira no puede nombrar, y «Sin voz» cuando no hay ninguna.
 - **Cómo NO se hace:** no se reconoce la actividad por el título; no se usa `meeting_blocks.kind` (el editor lo reescribe en cada guardado); no se muestra la letra ni los acordes en la tarjeta ni en «Sigue»; no se carga la alabanza desde el programa.
+
 
 ## Inicio del vivo en otro día — 03/12/2026
 

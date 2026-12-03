@@ -389,7 +389,10 @@ export async function TeamAvailability({
             >
               <h2 id={`fecha-${date}`}>{dateLabel(date)}</h2>
               <p>
-                <span className="pill">Disponibles {count("can")}</span>{" "}
+                <span className="pill" data-tone="success">
+                  <span aria-hidden="true">✓ </span>
+                  Disponibles {count("can")}
+                </span>{" "}
                 <span className="pill" data-tone="pending">
                   Sin responder {count("pending")}
                 </span>{" "}

@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { MemberSearch } from "@/components/area/member-search";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { CrossTeamRequest } from "@/components/cross-team-request";
@@ -321,6 +323,100 @@ export default async function AreaTeam({
         (x) => x.userId === pendingProposal.user_id,
       )?.name ?? "Una persona")
     : null;
+  const rows = (
+    <ul className="member-list team-members">
+      {t.members.map((m) => {
+        const responsible = m.level === "responsible";
+        const can = faculties
+          .filter((f) => m.faculties.includes(f.key))
+          .map((f) => f.label)
+          .join(" · ");
+        const who = (
+          <span className="member-who">
+            <strong>{m.name}</strong>
+            {responsible ? (
+              <span className="pill">
+                {area.areaKey === "program"
+                  ? "Coordinador de reunión"
+                  : levelLabel(m.level)}
+              </span>
+            ) : (
+              <span className="muted">{can || "Solo participa"}</span>
+            )}
+          </span>
+        );
+        return (
+          <li key={m.userId} data-name={m.name}>
+            {responsible && !t.canNameResponsible ? (
+              <div className="member-still">{who}</div>
+            ) : (
+              <details className="member-fold" name="team-member">
+                <summary>{who}</summary>
+                {m.level === "collaborator" && (
+                  <>
+                    <form action={saveMemberFaculties}>
+                      <input type="hidden" name="team" value={area.teamId} />
+                      <input type="hidden" name="user" value={m.userId} />
+                      {t.isProgramTeam && (
+                        <input type="hidden" name="program" value="1" />
+                      )}
+                      <fieldset>
+                        <legend className="sr-only">
+                          Qué puede hacer además {m.name}
+                        </legend>
+                        {faculties.map((f) => (
+                          <label key={f.key} className="check-row">
+                            <input
+                              type="checkbox"
+                              name="faculty"
+                              value={f.key}
+                              defaultChecked={m.faculties.includes(f.key)}
+                            />{" "}
+                            {f.label}
+                          </label>
+                        ))}
+                      </fieldset>
+                      <SubmitButton variant="outline">Guardar</SubmitButton>
+                    </form>
+                    {t.canManageMembers && (
+                      <details className="member-remove">
+                        <summary>Quitar del equipo</summary>
+                        <p className="muted">
+                          Deja de ver el equipo. Su historial se conserva.
+                        </p>
+                        <form action={removeAreaMember}>
+                          <input
+                            type="hidden"
+                            name="team"
+                            value={area.teamId}
+                          />
+                          <input type="hidden" name="user" value={m.userId} />
+                          <SubmitButton variant="outline">
+                            Quitar a {m.name.split(" ")[0]}
+                          </SubmitButton>
+                        </form>
+                      </details>
+                    )}
+                  </>
+                )}
+                {responsible && (
+                  <form action={setTeamResponsible}>
+                    <input type="hidden" name="team" value={area.teamId} />
+                    <input type="hidden" name="user" value={m.userId} />
+                    <SubmitButton variant="ghost" className="mi-area-ghost">
+                      Quitar como Responsable
+                    </SubmitButton>
+                  </form>
+                )}
+              </details>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+  const memberRows =
+    t.members.length > 12 ? <MemberSearch>{rows}</MemberSearch> : rows;
   return (
     <>
       <div className="page-heading">
@@ -398,81 +494,21 @@ export default async function AreaTeam({
             {t.members.length === 0 && (
               <p className="muted">Todavía no hay personas en el equipo.</p>
             )}
-            <ul className="member-list">
-              {t.members.map((m) => (
-                <li key={m.userId}>
-                  <strong>{m.name}</strong>{" "}
-                  <span className="pill">
-                    {area.areaKey === "program"
-                      ? m.level === "responsible"
-                        ? "Coordinador de reunión"
-                        : "Integrante de Coordinación"
-                      : levelLabel(m.level)}
-                  </span>
-                  {m.level === "collaborator" && (
-                    <form action={saveMemberFaculties}>
-                      <input type="hidden" name="team" value={area.teamId} />
-                      <input type="hidden" name="user" value={m.userId} />
-                      {t.isProgramTeam && (
-                        <input type="hidden" name="program" value="1" />
-                      )}
-                      <fieldset>
-                        <legend className="muted">
-                          Qué puede hacer además
-                        </legend>
-                        {faculties.map((f) => (
-                          <label key={f.key} className="check-row">
-                            <input
-                              type="checkbox"
-                              name="faculty"
-                              value={f.key}
-                              defaultChecked={m.faculties.includes(f.key)}
-                            />{" "}
-                            {f.label}
-                            <span className="muted">
-                              {" "}
-                              — {facultyHelp(f.key)}
-                            </span>
-                          </label>
-                        ))}
-                      </fieldset>
-                      <SubmitButton variant="outline">
-                        Guardar facultades
-                      </SubmitButton>
-                    </form>
-                  )}
-                  {m.level === "collaborator" && t.canManageMembers && (
-                    <details>
-                      <summary>Quitar del equipo</summary>
-                      <p className="muted">
-                        {m.name} deja de ver el equipo y pierde{" "}
-                        {m.faculties.length === 1
-                          ? "su facultad activa"
-                          : `sus ${m.faculties.length} facultades activas`}
-                        . No se borran sus asignaciones ni su historial, y puede
-                        volver a sumarse cuando quieras.
-                      </p>
-                      <form action={removeAreaMember}>
-                        <input type="hidden" name="team" value={area.teamId} />
-                        <input type="hidden" name="user" value={m.userId} />
-                        <SubmitButton variant="outline">
-                          Confirmar: quitar a {m.name} del equipo
-                        </SubmitButton>
-                      </form>
-                    </details>
-                  )}
-                  {m.level === "responsible" && t.canNameResponsible && (
-                    <form action={setTeamResponsible}>
-                      <input type="hidden" name="team" value={area.teamId} />
-                      <input type="hidden" name="user" value={m.userId} />
-                      <SubmitButton variant="ghost" className="mi-area-ghost">
-                        Quitar como Responsable
-                      </SubmitButton>
-                    </form>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <details className="page-help">
+              <summary>Cómo funciona</summary>
+              <p className="muted">
+                Cada Integrante participa. Además le podés sumar:
+              </p>
+              <dl className="facts">
+                {faculties.map((f) => (
+                  <Fragment key={f.key}>
+                    <dt>{f.label}</dt>
+                    <dd>{facultyHelp(f.key)}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </details>
+            {memberRows}
           </section>
           {isResponsible && (
             <TeamReadyList teamId={area.teamId} meetings={readyMeetings} />

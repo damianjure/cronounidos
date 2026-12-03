@@ -12,6 +12,22 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y, en Puestos, el selector de «Persona del equipo» marca «· ofreció este día» a quienes ofrecieron (hecho, #283; sin botón aparte, decidido el 30/11/2026). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
+## Revisión a ojo de las subrutas de la reunión (11)
+
+Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-informe-final.md)). Revisar una por una con el propietario y ver si hay que cambiar algo; el alcance aprobado está en `DESIGN.md › Alcance y excepciones del Estándar`. Todas cuelgan de `/cronograma/[id]`.
+
+- [ ] `/ver` — Ver el programa
+- [ ] `/personas` — Personas (ya tiene diseño propio, fue el modelo)
+- [ ] `/puestos` — Puestos
+- [ ] `/participantes` — Participantes
+- [ ] `/participacion` — Participación
+- [ ] `/resumen` — Resumen (visto: «Crítico», «Requerido» y «Pendiente» en verde; pastillas de 30 px)
+- [ ] `/cierre` — Cierre
+- [ ] `/en-vivo` — Momento «En vivo» de la reunión (no es la consola `/en-vivo/[id]`)
+- [ ] `/observacion` — Observación
+- [ ] `/compartir` — Compartir (visto: «Volver» pegado al título)
+- [ ] `/equipos/[teamId]` — Contenido por equipo (visto: explicación larga a la vista)
+
 ## Falta construir o corregir (66)
 
 
@@ -577,6 +593,29 @@ Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/au
 - [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver».
 - [ ] Fase 3b · mirada a lo que el chequeo marque + muestra de las que pasen.
 - [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar.
+
+## Correcciones de la auditoría de pantallas
+
+Origen: [informe](auditoria-pantallas/05-informe-final.md), 03/12/2026.
+
+- [x] ~~Pastillas sin tono en verde (`.pill`): ahora grises; «Crítico»/«Requerido» con su color en Resumen y Cierre.~~
+- [x] ~~Tres niveles de pastilla (relleno = atender, reborde verde = bien, gris = dato), aprobado 03/12/2026.~~
+- [ ] Acento: pantallas que todavía mezclan familias (por ejemplo `/cronograma/[id]/personas` y `/confirmaciones`); volver a medir.
+- [ ] Campos sin caja visible.
+- [x] ~~Desbordes horizontales (menú «···» de Cronograma, «Quitar del equipo», ficha de persona).~~
+- [ ] Enlaces subrayados sueltos.
+- [ ] Tarjeta dentro de tarjeta.
+- [ ] Selectores largos de personas (`PillPicker`).
+- [ ] El chequeo automático solo reconoce «volver» con «←»; el decidido es «‹».
+- [ ] Verificar si es intencional que Coordinación vea «No encontramos esta reunión» en Puestos y Participantes.
+- [ ] Revisar en `/cronograma` los puntos de estado que quedan sueltos bajo las caras.
+
+## Observaciones del propietario sobre las capturas (03/12/2026)
+
+- [ ] `/cronograma`: el aire alrededor de «Cómo funciona» y de «Mis reuniones / Todas», y entre esas pastillas y «Próximas», se ve demasiado grande. Medir con `scripts/medir-aire.mjs` y ajustar al Estándar.
+- [x] ~~`/mi-area/equipo`: listado de roles largo; filas que se abren y textos cortos (aprobado y hecho 03/12/2026).~~
+- [ ] `/mi-area/equipo`, «Nombrar Responsable»: explicación larga a la vista y el botón queda pegado al selector.
+- [ ] Ficha de persona › «Avanzado» (permisos finos): revisar los textos y si la sección queda muy larga.
 
 ## Auditoría de flujos por rol (03/12/2026)
 

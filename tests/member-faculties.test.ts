@@ -21,7 +21,7 @@ describe("member faculties (S4)", () => {
       "edit_roles",
       "operate_live",
     ]);
-    expect(facultyLabel("confirm")).toBe("Puede confirmar a otros");
+    expect(facultyLabel("confirm")).toBe("Confirmar por otros");
   });
 
   it("turns the checked boxes into one on/off per faculty of that team", () => {
@@ -50,7 +50,7 @@ describe("historial de facultades (E17 T2)", () => {
   it("explica qué permite cada facultad antes de activarla", () => {
     for (const f of facultiesFor(true))
       expect(facultyHelp(f.key).length).toBeGreaterThan(20);
-    expect(facultyHelp("assign")).toMatch(/asignar/i);
+    expect(facultyHelp("assign")).toMatch(/puestos/i);
     expect(facultyHelp("operate_live")).toMatch(/vivo/i);
   });
 
@@ -76,10 +76,10 @@ describe("historial de facultades (E17 T2)", () => {
       },
     ]);
     expect(facultyEventLine(ev[0])).toBe(
-      "Ana: se activó «Puede asignar» · Beto · 13/11/2026",
+      "Ana: se activó «Asignar puestos» · Beto · 13/11/2026",
     );
     expect(facultyEventLine(ev[1])).toBe(
-      "Ana: se desactivó «Puede confirmar a otros» · sin autor registrado · 13/11/2026",
+      "Ana: se desactivó «Confirmar por otros» · sin autor registrado · 13/11/2026",
     );
   });
 });
