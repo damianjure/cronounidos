@@ -7473,3 +7473,23 @@ details > form .button {
   cursor: pointer;
 }
 
+
+/* 03/12/2026: person sheet · «Avanzado» fields and buttons never stick. */
+.personas-advanced h3 { margin-block: var(--space-6) var(--space-2); }
+.personas-advanced .permission-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block: var(--space-4);
+}
+.personas-advanced .permission-grant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+.person-team-link { margin-top: var(--space-2); }

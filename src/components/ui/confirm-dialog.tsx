@@ -21,6 +21,15 @@ export async function confirmAction(
   await retire();
   settle(true);
 }
+/** A sheet is a modal `<dialog>` in the browser's top layer: anything portaled
+ *  to the body paints behind it and cannot be tapped. The confirmation goes
+ *  inside the topmost open one; without a sheet, to the body as before. */
+export function confirmHost(root: {
+  querySelectorAll: (selector: string) => ArrayLike<HTMLElement>;
+}) {
+  const open = root.querySelectorAll?.("dialog[open]");
+  return open?.length ? open[open.length - 1] : null;
+}
 export type ConfirmOptions = {
   title: string;
   description?: string;
@@ -37,6 +46,7 @@ export type ConfirmOptions = {
 // still need the native dialog; link interception cancels the click and awaits.
 export function useConfirm() {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const resolver = useRef<((value: boolean) => void) | null>(null);
   // Radix returns focus to its Trigger; this dialog opens imperatively, so
   // focus goes back to whatever opened it.
@@ -56,6 +66,7 @@ export function useConfirm() {
           document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null;
+        setHost(typeof document === "undefined" ? null : confirmHost(document));
         setOptions(next);
       }),
     [],
@@ -67,7 +78,7 @@ export function useConfirm() {
         if (!open) settle(false);
       }}
     >
-      <AlertDialog.Portal>
+      <AlertDialog.Portal container={host ?? undefined}>
         <AlertDialog.Overlay className="confirm-overlay" />
         <AlertDialog.Content
           className="confirm-dialog"

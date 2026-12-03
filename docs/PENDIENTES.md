@@ -631,3 +631,19 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [ ] H6 (B): «hacelo desde Accesos» apunta a una sección que no existe.
 - [ ] H7–H10 (C): botón Publicar sin permiso, orden de Repertorio, pantallas largas, texto de «Completá tus datos».
 - [ ] Sin probar todavía: envío de formularios de alta, invitaciones/QR, cesión y suplente del vivo, sin conexión.
+
+## Textos largos — regla en `DESIGN.md › Cómo compactar un texto largo` (03/12/2026)
+
+- [x] Ficha de persona (`/personas/[id]`): todos los textos compactados, «Cómo funciona» único, «Avanzado» con aire. Origen: pedido del propietario.
+- [ ] Aplicar la regla, una por una y con antes/después, en este orden (medido como Admin, pliegues cerrados, datos de prueba, frases de más de 60 caracteres): `/mi-area/equipo` (6 frases, 827 caracteres) · `/cronograma/catalogos` (416) · `/respuestas` (376) · `/repertorio/[id]` (325) · `/cronograma/[id]/observacion` (204) y `/participacion` (191) · `/administracion/reportes` (207) · `/disponibilidad` de una persona (177).
+- [ ] Medir los textos también como Integrante, Responsable, Coordinación y Pastor.
+- `/administracion/historial` (3082) y `/avisos` (436) son listas de datos, no explicaciones: van con el largo de pantallas.
+
+## Ficha de persona unificada (03/12/2026, `odd/tasks/ficha-equipos-unificados.md`)
+
+- [x] Bloque «Equipos» único, «Acceso» y «Avanzado» simplificados.
+- [x] La confirmación dentro de una hoja quedaba detrás y no se podía tocar («Quitar del equipo»).
+- [ ] Aprobación de cuentas pendientes y cuentas sin persona: siguen con la lista de equipos «Sin rol». Decidir si usan «Agregar equipo».
+- [ ] «Persona del directorio» sigue siendo un selector de 32 opciones (ahora en «Avanzado»).
+- [ ] Concurrencia mínima: al guardar el rol de un equipo, `special` se lee antes del guardado y `save_member_access_checked` solo compara `area_roles`; una revocación simultánea de Admin podría revertirse. Pide migración.
+- [ ] Integración: un no Admin con `assign` no lee roles ajenos ni los guarda; `remove_team_member` sobre un Responsable.

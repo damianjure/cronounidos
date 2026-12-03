@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -6,20 +7,46 @@ import { teamPermissions } from "@/lib/team-permissions";
 import { ContactForm } from "@/components/directory/contact-form";
 import { DirectoryForm } from "@/components/directory/directory-form";
 import { DeleteForm } from "@/components/directory/delete-form";
-import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
 import { AccessBlock } from "@/components/personas/access-block";
+import {
+  PersonTeams,
+  type PersonAccount,
+} from "@/components/personas/person-teams";
 import { PersonasNotices } from "@/components/personas/notices";
-import { ConfirmForm } from "@/components/confirm-form";
-import { SubmitButton } from "@/components/submit-button";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
 import { accountLabel } from "@/lib/directory-presentation";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
-import { addTeamMember, removeTeamMember } from "../actions";
 
 export const metadata = { title: "Ficha de persona" };
 
-const REMOVE_FROM_TEAM_NOTE =
-  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
+// The long explanations of the sheet, once and folded. Suspending and deleting
+// are only explained where the account controls are shown.
+function SheetHelp({ account }: { account: boolean }) {
+  return (
+    <details className="page-help">
+      <summary>Cómo funciona</summary>
+      <dl className="facts">
+        <dt>Funciones</dt>
+        <dd>Dicen qué hace en el equipo y no dan permisos.</dd>
+        {account && (
+          <>
+            <dt>Suspender</dt>
+            <dd>
+              Sus asignaciones futuras quedan para revisión y no cuentan como
+              confirmadas. Se avisa a los Responsables y a Coordinación.
+            </dd>
+            <dt>Eliminar cuenta</dt>
+            <dd>
+              No podrá ingresar y se borran correo, teléfono, fecha de
+              nacimiento, foto y nombre de la cuenta. Si también está en otra
+              organización, solo sale de esta.
+            </dd>
+          </>
+        )}
+      </dl>
+    </details>
+  );
+}
 
 // One ficha per person, with three blocks: Contacto, Equipos y rol, Acceso.
 // An account that is not linked to a person yet opens by its user id
@@ -53,8 +80,9 @@ export default async function Ficha({
   const canView = Boolean(viewResult.data);
   const flags = <PersonasNotices error={query.error} ok={query.ok} />;
   const back = (
-    <Link className="button button-outline" href="/personas?view=personas">
-      Volver a personas
+    <Link className="back-link" href="/personas?view=personas">
+      <ChevronLeft size={18} aria-hidden="true" />
+      Personas
     </Link>
   );
 
@@ -91,6 +119,7 @@ export default async function Ficha({
           userId={id}
           returnTo={fichaPath(null, id)}
         />
+        <SheetHelp account />
       </>
     );
   }
@@ -170,11 +199,6 @@ export default async function Ficha({
   );
   const canAssign = (teamId: string) =>
     Boolean(permissions.find((entry) => entry.id === teamId)?.assign);
-  const teamOf = new Map(teams.map((t) => [t.id, t]));
-  const memberOf = new Set(memberships.map((m) => m.team_id));
-  const joinable = teams.filter(
-    (t) => t.active && !memberOf.has(t.id) && canAssign(t.id),
-  );
   // The account of this person (Admin only): never read for anyone else.
   let account: { userId: string; status: string; approved: boolean } | null =
     null;
@@ -205,6 +229,27 @@ export default async function Ficha({
         ),
       };
   }
+  // The account's role in each team (Admin only: nobody else can read it).
+  let teamAccount: PersonAccount | null = null;
+  if (account) {
+    const roleRows = await a.client
+      .from("area_roles")
+      .select("team_id,level")
+      .eq("org_id", a.orgId)
+      .eq("user_id", account.userId);
+    if (roleRows.error) throw new Error("No se pudo cargar la ficha.");
+    teamAccount = {
+      userId: account.userId,
+      editable: account.status === "approved",
+      roles: Object.fromEntries(
+        (roleRows.data ?? []).map((r) => [r.team_id, r.level]),
+      ),
+    };
+  }
+  // With an approved account the ficha is the unified one: roles live in
+  // «Equipos» and «Eliminar persona» sits next to «Eliminar cuenta».
+  const unified = account?.status === "approved";
+  const deletePerson = <DeleteForm kind="people" id={person.id} bare />;
   const name = `${person.first_name} ${person.last_name}`;
   return (
     <>
@@ -212,7 +257,7 @@ export default async function Ficha({
         <div>
           <h1>{name}</h1>
           <p className="muted">
-            {person.active ? "Persona activa" : "Persona inactiva"}
+            {person.active ? "Activa" : "Inactiva"}
             {canAdmin &&
               ` · ${accountLabel(account ? [{ status: account.status, approved: account.approved }] : [])}`}
           </p>
@@ -258,111 +303,32 @@ export default async function Ficha({
                       title: "Editar persona",
                       content: <DirectoryForm kind="people" item={person} />,
                     },
-                    {
-                      id: "eliminar",
-                      label: "Eliminar persona",
-                      title: "Eliminar persona",
-                      danger: true,
-                      content: <DeleteForm kind="people" id={person.id} bare />,
-                    },
+                    ...(unified
+                      ? []
+                      : [
+                          {
+                            id: "eliminar",
+                            label: "Eliminar persona",
+                            title: "Eliminar persona",
+                            danger: true,
+                            content: deletePerson,
+                          },
+                        ]),
                   ]
                 : []),
             ]}
           />
         </section>
       )}
-      <section className="panel personas-block" aria-label="Equipos y rol">
-        <h2>Equipos y rol</h2>
-        <p className="muted">El rol no da permisos.</p>
-        {(memberships.length > 0 || joinable.length > 0) && (
-          <PersonSheetRows
-            rows={[
-              ...memberships.flatMap((entry) => {
-                const team = teamOf.get(entry.team_id);
-                if (!team) return [];
-                const mine = functions.filter((f) => f.team_id === team.id);
-                return [
-                  {
-                    id: `equipo-${entry.id}`,
-                    label: team.name,
-                    detail:
-                      mine
-                        .map((f) => roles.find((r) => r.id === f.role_id)?.name)
-                        .filter(Boolean)
-                        .join(" · ") || "Integrante sin funciones habituales",
-                    title: team.name,
-                    content: canAssign(team.id) ? (
-                      <>
-                        <TeamFunctionsForm
-                          teamId={team.id}
-                          personId={person.id}
-                          roles={roles.filter(
-                            (r) => r.team_id === null || r.team_id === team.id,
-                          )}
-                          selected={mine.map((f) => f.role_id)}
-                        />
-                        <ConfirmForm
-                          action={removeTeamMember}
-                          confirm={{
-                            title: "¿Quitar del equipo?",
-                            description: REMOVE_FROM_TEAM_NOTE,
-                            confirmLabel: "Quitar del equipo",
-                          }}
-                        >
-                          <input type="hidden" name="id" value={entry.id} />
-                          <input type="hidden" name="teamId" value={team.id} />
-                          <SubmitButton variant="ghost">
-                            Quitar del equipo
-                          </SubmitButton>
-                          <p className="muted">{REMOVE_FROM_TEAM_NOTE}</p>
-                        </ConfirmForm>
-                        <p>
-                          <Link href={`/personas?view=equipos&team=${team.id}`}>
-                            Ver el equipo
-                          </Link>
-                        </p>
-                      </>
-                    ) : undefined,
-                  },
-                ];
-              }),
-              ...(joinable.length > 0
-                ? [
-                    {
-                      id: "agregar-equipo",
-                      label: "Agregar a un equipo",
-                      title: "Agregar a un equipo",
-                      content: (
-                        <form action={addTeamMember} className="editor-fields">
-                          <input
-                            type="hidden"
-                            name="personId"
-                            value={person.id}
-                          />
-                          <label className="field">
-                            Equipo
-                            <select name="teamId" required defaultValue="">
-                              <option value="" disabled>
-                                Elegí un equipo
-                              </option>
-                              {joinable.map((t) => (
-                                <option key={t.id} value={t.id}>
-                                  {t.name}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <SubmitButton>Agregar al equipo</SubmitButton>
-                        </form>
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        )}
-        {!memberships.length && <p className="muted">Sin equipo visible.</p>}
-      </section>
+      <PersonTeams
+        personId={person.id}
+        teams={teams}
+        roles={roles}
+        memberships={memberships}
+        functions={functions}
+        canAssign={canAssign}
+        account={teamAccount}
+      />
       {canAdmin &&
         (account ? (
           <AccessBlock
@@ -371,6 +337,7 @@ export default async function Ficha({
             viewerId={a.user.id}
             userId={account.userId}
             returnTo={fichaPath(person.id, account.userId)}
+            deletePerson={unified && mayAssign ? deletePerson : undefined}
           />
         ) : (
           <section className="panel personas-block" aria-label="Acceso">
@@ -378,6 +345,7 @@ export default async function Ficha({
             <p className="muted">Sin cuenta vinculada.</p>
           </section>
         ))}
+      <SheetHelp account={canAdmin && Boolean(account)} />
     </>
   );
 }

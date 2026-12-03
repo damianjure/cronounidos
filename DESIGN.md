@@ -233,6 +233,17 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 - No se repite lo que la pantalla ya muestra: si cada fila dice «0 de 2 confirmados», no hace falta una frase que lo cuente.
 - Prueba: si quitás el párrafo y se sigue entendiendo qué tocar, se pliega o se borra.
 
+**Cómo compactar un texto largo (aprobado el 03/12/2026 sobre Equipo y la ficha de persona).** Cada texto visible pasa estas preguntas en orden:
+
+1. **¿El botón o la etiqueta de al lado ya dice lo que hace?** Entonces el texto se borra. «Quitar del equipo» no lleva abajo un párrafo que explique que quita del equipo.
+2. **¿Agrega algo que no se ve en pantalla** (consecuencia, a quién se avisa, caso raro)? Va a «Cómo funciona», una sola vez por pantalla, como término y explicación (`dl.facts`). Si hay confirmación, la consecuencia se dice ahí y no se repite junto al botón.
+3. **¿La acción no se puede deshacer o afecta a otra persona?** Queda a la vista una sola línea con lo que no se recupera o no se borra («No se puede deshacer. El directorio y el historial se conservan.»). El detalle, a «Cómo funciona».
+4. **¿Se puede decir con la palabra común?** «Permiso», «Dónde», «Quitar», «Por su cargo», «Sin funciones». La casilla de confirmación dice solo lo que se acepta («Entiendo que es definitivo»).
+5. **¿El dato cambia alguna vez?** Si siempre dice lo mismo («Hasta cuándo: Sin vencimiento»), no se muestra.
+6. **¿Sigue siendo cierto en todos los casos?** Compactar no puede prometer de más: se coteja con el código cada variante (la casilla anterior decía que se borraban datos de perfil también cuando no se borraban).
+
+Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite del chequeo automático). Antes de cambiar textos de una pantalla se muestra la tabla de antes y después, con boceto si cambia la disposición; después se aplica a **todos** los textos de esa pantalla, para no volver, y se mide en claro y oscuro.
+
 **Espacio** (tokens `--space-*`)
 - 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 16 entre cabecera y primer grupo, 32 entre grupos. Dentro de una tarjeta: 16 de relleno, 8 entre sus elementos.
 - Una fila de lista mide 44 px o más y no lleva relleno sobrante en la última fila.
@@ -625,3 +636,7 @@ Radio de acción: la actividad de alabanza dentro del programa y la pantalla de 
 ## Inicio del vivo en otro día — 03/12/2026
 
 Pedido y aprobado por el propietario. Al tocar «Iniciar reunión», si la reunión no es de hoy (zona horaria de la iglesia), la barra de acciones muestra arriba de los botones un aviso a todo el ancho: «Esta reunión es del domingo 13 de diciembre, no de hoy. Una vez iniciada no se puede volver atrás.» Usa los tokens de aviso existentes (`.live-start-warning`); «Confirmar inicio» no cambia de nombre.
+
+## Ficha de persona: «Equipos» — 03/12/2026
+
+Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre una hoja con «Rol», funciones, «Quitar del equipo» y «Ver el equipo»; la última fila es «Agregar equipo». No se listan los equipos sin relación con la persona. Una confirmación abierta desde una hoja se dibuja **dentro** de la hoja.

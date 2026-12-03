@@ -1192,3 +1192,7 @@ Respondidas por el propietario. **Ya resueltas por documentos o código** (se ci
 - **Todo Multimedia** (Responsable e integrantes) la lee y además carga canciones y letras, porque trabaja con las letras. Amplía «Cargan canciones el responsable y quienes tienen «Colabora» en Música» (27/10/2026).
 - Siguen siendo solo de Música: cifrados, notas privadas, repertorio de la reunión y «Compartir». (Límite fijado al construir; el propietario puede cambiarlo.)
 - **Inicio del vivo otro día:** no se bloquea; la confirmación avisa la fecha y que no se puede volver atrás.
+
+### Ficha de persona: un solo bloque «Equipos» — 03/12/2026
+
+Pedido y aprobado por el propietario con boceto. **Reemplaza** los tres bloques del 16/11/2026 («Contacto, Equipos y rol, Acceso») para las cuentas aprobadas: participación y rol por equipo van juntos, una fila por equipo; «Acceso» queda con Admin, Pastor, guardar y suspender; «Persona del directorio» y «Eliminar persona» pasan a «Avanzado»; se va el resumen «Puede ver / publicar / conducir». Sin migraciones ni permisos nuevos. «Quitar del equipo» hecho por Admin retira también el rol de Responsable de ese equipo. Cuentas pendientes, suspendidas o sin persona conservan el formulario de aprobación (guardar un rol aprobaría la cuenta).

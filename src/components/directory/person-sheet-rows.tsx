@@ -11,6 +11,8 @@ export type SheetRow = {
   title: string;
   /** A second line under the label (the person's roles in the team). */
   detail?: string;
+  /** A gray pill at the end of the row (the person's role in the team). */
+  badge?: string;
   danger?: boolean;
   /** Without content the row only informs: no arrow, nothing to open. */
   content?: ReactNode;
@@ -43,6 +45,11 @@ export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
                   onClick={() => sheet.openRoot(row.id)}
                 >
                   {text}
+                  {row.badge && (
+                    <span className="pill" data-tone="neutral">
+                      {row.badge}
+                    </span>
+                  )}
                   <ChevronRight
                     size={18}
                     aria-hidden="true"
@@ -50,7 +57,14 @@ export function PersonSheetRows({ rows }: { rows: SheetRow[] }) {
                   />
                 </button>
               ) : (
-                <div className="tap-row-static">{text}</div>
+                <div className="tap-row-static">
+                  {text}
+                  {row.badge && (
+                    <span className="pill" data-tone="neutral">
+                      {row.badge}
+                    </span>
+                  )}
+                </div>
               )}
             </li>
           );
