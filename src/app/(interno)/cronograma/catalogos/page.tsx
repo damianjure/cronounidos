@@ -13,6 +13,8 @@ import {
 } from "@/components/directory/person-sheet-rows";
 import { loadNavContext } from "@/lib/nav-context";
 import { dateLabel } from "@/lib/date-label";
+import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
+import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { z } from "zod";
 import { SubmitButton } from "@/components/submit-button";
 import { BlockTypeForm } from "@/components/editor/block-type-form";
@@ -48,7 +50,6 @@ const messages: Record<string, string> = {
 };
 // CRONO-13: page size of the meeting list below; the page says when it cut it.
 const MEETINGS_LIMIT = 100;
-const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export const metadata = { title: "Ajustes de reuniones" };
 
@@ -298,55 +299,11 @@ export default async function Catalogos({
     weekdays: number[];
     start: string;
   }) => (
-    <form action={saveMeetingBase} className="field-grid">
-      <RequiredLegend />
-      {base && <input type="hidden" name="id" value={base.id} />}
-      <label className="field">
-        <RequiredLabel>Nombre</RequiredLabel>
-        <input name="name" defaultValue={base?.name} maxLength={120} required />
-      </label>
-      <fieldset className="field weekday-row">
-        <legend>Días</legend>
-        {WEEKDAYS.map((d, i) => (
-          <label key={d} className="check-row">
-            <input
-              type="checkbox"
-              name="weekday"
-              value={i}
-              defaultChecked={base?.weekdays.includes(i)}
-            />{" "}
-            {d}
-          </label>
-        ))}
-      </fieldset>
-      <label className="field">
-        <RequiredLabel>Hora de inicio</RequiredLabel>
-        <input
-          type="time"
-          name="start"
-          defaultValue={base?.start ?? "10:00"}
-          required
-        />
-      </label>
-      {!base && (
-        <label className="field">
-          Alcance
-          <select name="teamId" defaultValue={generalBases ? "" : undefined}>
-            {generalBases && (
-              <option value="">General (todo el programa)</option>
-            )}
-            {baseTeams.map((t) => (
-              <option key={t.id} value={t.id}>
-                Solo {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <SubmitButton variant="outline">
-        {base ? "Guardar cambios" : "Crear"}
-      </SubmitButton>
-    </form>
+    <MeetingBaseForm
+      action={saveMeetingBase}
+      base={base}
+      scope={{ general: generalBases, teams: baseTeams }}
+    />
   );
   const baseRows: SheetRow[] = (bases.data ?? []).map((b) => {
     const days = (b.weekdays as number[]).map((d) => WEEKDAYS[d]).join(", ");

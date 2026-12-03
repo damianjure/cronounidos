@@ -10,6 +10,7 @@ import {
   taskReason,
 } from "@/lib/area-prep";
 import { facultyChanges } from "@/lib/member-faculties";
+import { meetingBaseInput } from "@/lib/meeting-base-input";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
@@ -541,4 +542,45 @@ export async function proposeAreaTask(form: FormData) {
   if (error) redirect(back(meeting, team, "error=propuesta"));
   revalidatePath("/mi-area");
   redirect(back(meeting, team, "ok=propuesta-enviada"));
+}
+
+/**
+ * A team's habitual meetings, managed from «Equipo» by whoever cannot open
+ * Ajustes de reuniones. The database decides who may (`can_edit_base`).
+ */
+export async function saveTeamMeetingBase(form: FormData) {
+  const input = meetingBaseInput(form);
+  if (!input.success || !input.data.team)
+    redirect("/mi-area/equipo?error=datos");
+  const { id, team, name, weekdays, start } = input.data;
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect("/ingresar");
+  const { error } = await a.client.rpc("save_meeting_base", {
+    p_org: a.orgId,
+    p_id: id || null,
+    p_team: team,
+    p_name: name,
+    p_weekdays: weekdays,
+    p_start: start,
+  });
+  const base = `/mi-area/equipo?area=${team}`;
+  if (error) redirect(`${base}&error=habitual`);
+  revalidatePath("/mi-area/equipo");
+  redirect(`${base}&ok=habitual`);
+}
+
+export async function setTeamMeetingBaseArchived(form: FormData) {
+  const parsed = z
+    .object({ id: z.uuid(), team: z.uuid() })
+    .safeParse({ id: form.get("id"), team: form.get("team") });
+  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
+  const client = await context();
+  const { error } = await client.rpc("set_meeting_base_archived", {
+    p_id: parsed.data.id,
+    p_archived: form.get("archived") === "yes",
+  });
+  const base = `/mi-area/equipo?area=${parsed.data.team}`;
+  if (error) redirect(`${base}&error=habitual`);
+  revalidatePath("/mi-area/equipo");
+  redirect(`${base}&ok=habitual`);
 }

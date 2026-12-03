@@ -15,6 +15,7 @@ import {
   blockTemplateDefinition,
   templateBlocks,
 } from "@/lib/editor/templates";
+import { meetingBaseInput } from "@/lib/meeting-base-input";
 
 const nameSchema = z.string().trim().min(2).max(120);
 const fieldSchema = z
@@ -355,33 +356,16 @@ export async function deleteMeetingType(form: FormData) {
 // E19 T5: habitual bases.
 export async function saveMeetingBase(form: FormData) {
   const a = await editorContext();
-  const id = String(form.get("id") || "");
-  const team = String(form.get("teamId") || "");
-  const name = z.string().trim().min(1).max(120).safeParse(form.get("name"));
-  const weekdays = z
-    .array(z.coerce.number().int().min(0).max(6))
-    .min(1)
-    .max(7)
-    .safeParse(form.getAll("weekday"));
-  const start = z
-    .string()
-    .regex(/^\d{2}:\d{2}$/)
-    .safeParse(form.get("start"));
-  if (
-    !name.success ||
-    !weekdays.success ||
-    !start.success ||
-    (id && !idSchema.safeParse(id).success) ||
-    (team && !idSchema.safeParse(team).success)
-  )
-    redirect("/cronograma/catalogos?error=datos");
+  const input = meetingBaseInput(form);
+  if (!input.success) redirect("/cronograma/catalogos?error=datos");
+  const { id, team, name, weekdays, start } = input.data;
   const { error } = await a.client.rpc("save_meeting_base", {
     p_org: a.orgId,
     p_id: id || null,
     p_team: team || null,
-    p_name: name.data,
-    p_weekdays: weekdays.data,
-    p_start: start.data,
+    p_name: name,
+    p_weekdays: weekdays,
+    p_start: start,
   });
   if (error)
     redirect(

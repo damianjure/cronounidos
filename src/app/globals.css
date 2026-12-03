@@ -7538,3 +7538,6 @@ details > form .button {
 
 /* The folded range form must not touch the next card. */
 .avail-range { margin-bottom: var(--space-2); }
+
+/* Stacked folds in a sheet keep the card gap. */
+.detail-sheet details.panel + details.panel { margin-top: var(--space-2); }

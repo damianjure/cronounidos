@@ -665,5 +665,6 @@ Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre un
 - «‹ Mi equipo» arriba, título sin párrafo, pestañas y los equipos como pastillas (`.team-pills`).
 - «Personas del equipo» primero; termina en «Agregar persona»: una hoja que pregunta cómo («Ya tiene cuenta», «Invitar por correo», «Enlace o QR»; componente `SheetMenu`).
 - Quien está en el equipo sin cuenta aparece al final de «Personas del equipo», con «Sin cuenta» (o «Sin cuenta · invitación pendiente») y sin acciones (aprobado el 03/12).
+- «Reuniones habituales» es una fila de «Gestión del equipo» para quien gestiona el equipo y no puede abrir Ajustes de reuniones: solo las de su equipo, sin elegir alcance (aprobado el 03/12; formulario compartido `MeetingBaseForm`).
 - «Gestión del equipo»: lo poco frecuente como filas que abren una hoja. Lo vacío no se dibuja y una sola opción no se pregunta.
 - Disponibilidad: un solo formulario «Consultar fechas»; el origen de las fechas son pastillas y «Para qué función» va plegado.

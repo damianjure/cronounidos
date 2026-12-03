@@ -120,6 +120,7 @@ function mount(
   more: { teamId: string; name: string }[] = [],
   tables: Record<string, unknown[]> = {},
   accountRows: unknown[] | null = [],
+  editsMeetings = false,
 ) {
   m.nav.mockResolvedValue({ admin: true, areas: [] });
   m.access.mockResolvedValue({
@@ -131,26 +132,28 @@ function mount(
         Promise.resolve({
           error: null,
           data:
-            name === "team_invite_accounts"
-              ? accountRows
-              : name === "list_manageable_teams"
-                ? [
-                    {
-                      teamId,
-                      ...area,
-                      programManaged: false,
-                      hasResponsible: false,
-                    },
-                    ...more.map((x) => ({
-                      ...x,
-                      areaKey: null,
-                      programManaged: false,
-                      hasResponsible: false,
-                    })),
-                  ]
-                : name === "list_area_team"
-                  ? team
-                  : [],
+            name === "can_edit_meetings"
+              ? editsMeetings
+              : name === "team_invite_accounts"
+                ? accountRows
+                : name === "list_manageable_teams"
+                  ? [
+                      {
+                        teamId,
+                        ...area,
+                        programManaged: false,
+                        hasResponsible: false,
+                      },
+                      ...more.map((x) => ({
+                        ...x,
+                        areaKey: null,
+                        programManaged: false,
+                        hasResponsible: false,
+                      })),
+                    ]
+                  : name === "list_area_team"
+                    ? team
+                    : [],
         }),
       from: (table: string) =>
         chain(
@@ -397,4 +400,37 @@ it("does not call the team empty when it only has people without account", async
 it("marks nobody as without account when that read fails", async () => {
   mount(teamData(), [], undefined, [], roster, null);
   expect(withoutAccount(await render())).toEqual([]);
+});
+
+const bases = {
+  meeting_bases: [
+    {
+      id: uid(50),
+      name: "Ensayo de Media",
+      weekdays: [4],
+      start_local_time: "20:00:00",
+      archived_at: null,
+    },
+  ],
+};
+
+it("lets a team lead manage the team's habitual meetings from here", async () => {
+  mount(teamData(), [], undefined, [], bases);
+  const html = await render();
+  expect(html).toContain("Reuniones habituales");
+  expect(html).toContain("Ensayo de Media · Jue · 20:00");
+  expect(html).toContain("+ Nueva reunión habitual");
+  // The scope is the team being shown: never chosen.
+  expect(html).toContain(`name="teamId" value="${teamId}"`);
+  expect(html).not.toContain("Alcance");
+});
+
+it("leaves habitual meetings to Ajustes for whoever can open it", async () => {
+  mount(teamData(), [], undefined, [], bases, [], true);
+  expect(await render()).not.toContain("Reuniones habituales");
+});
+
+it("offers no habitual meetings to whoever does not manage the team", async () => {
+  mount(teamData({ canManageMembers: false }), [], undefined, [], bases);
+  expect(await render()).not.toContain("Reuniones habituales");
 });

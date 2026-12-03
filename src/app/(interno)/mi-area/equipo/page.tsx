@@ -20,6 +20,8 @@ import { loadFormationCandidates, loadTeamFormations } from "@/lib/formations";
 import { loadTeamReadyMeetings } from "@/lib/team-ready";
 import { TeamFormations } from "@/components/team/team-formations";
 import { TeamAvailability } from "@/components/team/team-availability";
+import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
+import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
@@ -41,6 +43,8 @@ import {
   authorizeProgramTeam,
   createProgramTeam,
   removeAreaMember,
+  saveTeamMeetingBase,
+  setTeamMeetingBaseArchived,
   saveAreaMember,
   saveMemberFaculties,
   setTeamResponsible,
@@ -48,6 +52,7 @@ import {
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
+  habitual: "Reunión habitual guardada.",
   quitada: "Persona quitada del equipo.",
   facultades: "Facultades guardadas.",
   "equipo-creado": "Equipo creado.",
@@ -147,9 +152,11 @@ export default async function AreaTeam({
       {params.error && (
         <p role="alert" className="notice error">
           {formationErrors[params.error] ??
-            (params.error === "facultades-parcial"
-              ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-              : "No se pudo completar el cambio.")}
+            (params.error === "habitual"
+              ? "No se pudo guardar la reunión habitual."
+              : params.error === "facultades-parcial"
+                ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                : "No se pudo completar el cambio.")}
         </p>
       )}
     </>
@@ -346,6 +353,28 @@ export default async function AreaTeam({
   const pendingProposal =
     ((proposalRead.data ?? []) as { id: string; user_id: string }[])[0] ?? null;
   const faculties = facultiesFor(t.isProgramTeam);
+  // Whoever cannot open Ajustes de reuniones manages the team's own habitual
+  // meetings here.
+  const editsMeetings = t.canManageMembers
+    ? (await a.client.rpc("can_edit_meetings", { p_org: a.orgId })).data ===
+      true
+    : false;
+  const basesRead =
+    t.canManageMembers && !editsMeetings
+      ? await a.client
+          .from("meeting_bases")
+          .select("id,name,weekdays,start_local_time,archived_at")
+          .eq("org_id", a.orgId)
+          .eq("team_id", area.teamId)
+          .order("name")
+      : null;
+  const habitual = (basesRead?.data ?? []).map((b) => ({
+    id: b.id as string,
+    name: b.name as string,
+    weekdays: b.weekdays as number[],
+    start: String(b.start_local_time).slice(0, 5),
+    archived: Boolean(b.archived_at),
+  }));
   const namable = [
     ...t.members.filter((m) => m.level === "collaborator"),
     ...t.candidates,
@@ -550,6 +579,57 @@ export default async function AreaTeam({
             label: "Pedir para otro equipo",
             title: "Pedir para otro equipo",
             content: <CrossTeamRequest people={roster} teams={otherTeams} />,
+          },
+        ]
+      : []),
+    ...(basesRead && !basesRead.error
+      ? [
+          {
+            id: "habituales",
+            label: "Reuniones habituales",
+            title: "Reuniones habituales",
+            content: (
+              <>
+                {habitual.map((b) => (
+                  <details key={b.id} className="panel">
+                    <summary>
+                      {[
+                        b.name,
+                        b.weekdays.map((d) => WEEKDAYS[d]).join(", "),
+                        b.start,
+                        b.archived ? "Archivada" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </summary>
+                    <MeetingBaseForm
+                      action={saveTeamMeetingBase}
+                      base={b}
+                      teamId={area.teamId}
+                    />
+                    <form action={setTeamMeetingBaseArchived}>
+                      <input type="hidden" name="id" value={b.id} />
+                      <input type="hidden" name="team" value={area.teamId} />
+                      <input
+                        type="hidden"
+                        name="archived"
+                        value={b.archived ? "no" : "yes"}
+                      />
+                      <SubmitButton variant="outline">
+                        {b.archived ? "Reactivar" : "Archivar"}
+                      </SubmitButton>
+                    </form>
+                  </details>
+                ))}
+                <details className="panel">
+                  <summary>+ Nueva reunión habitual</summary>
+                  <MeetingBaseForm
+                    action={saveTeamMeetingBase}
+                    teamId={area.teamId}
+                  />
+                </details>
+              </>
+            ),
           },
         ]
       : []),

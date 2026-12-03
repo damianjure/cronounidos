@@ -670,7 +670,7 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probarlo.
 
 - [x] ~~Ajustes de reuniones: qué ve y qué puede cada rol en la app (los hallazgos de la Revisión de flujo salen de leer el código; solo se miró como Admin).~~ Probado en local (03/12, cuentas ficticias): entran Admin y Coordinación; Responsable de equipo, Integrante y Pastor ven «No encontramos esta página». Coordinación solo puede editar las habituales generales.
-- [ ] Reuniones habituales: decidir si el Responsable de un equipo debe poder entrar. Confirmado en local: hoy no entra, aunque la base le deja gestionar las de su equipo.
+- [x] ~~Reuniones habituales: decidir si el Responsable de un equipo debe poder entrar.~~ Decidido: las gestiona desde Equipo › Gestión del equipo; Ajustes sigue cerrada.
 - [x] ~~«Invitar por correo» con `team_invite_accounts`: probado con pruebas, no en el navegador.~~ Probado en el navegador como Responsable de Música (lista solo a quien no tiene cuenta), Coordinación y Admin.
 - [x] ~~Equipo y Disponibilidad como Integrante, Responsable, Coordinación y Pastor: sin medir.~~ Equipo medido como Responsable y Coordinación, Disponibilidad como Responsable, Integrante y Pastor: contraste sin fallas en claro y oscuro; ver abajo el hueco de Disponibilidad.
 - [ ] Las 3 fallas E2E del 03/12: atribuidas a pruebas desactualizadas, sin correrlas sobre la versión base.
