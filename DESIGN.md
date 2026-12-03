@@ -211,6 +211,25 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 Los `clamp()` de pantallas grandes (reloj del vivo, portada) quedan fuera de la escala. `share-program.css` (papel e impresión) no se tokeniza.
 
+## Revisión de flujo — antes de tocar una pantalla (aprobada el 03/12/2026)
+
+Pedido del propietario tras Equipo, la ficha de persona y Ajustes de reuniones. Primero se revisa cómo se usa la pantalla; recién después el aspecto (`Estándar de pantalla`) y los textos (`Cómo compactar`). Se responde con evidencia (código y app), en este orden:
+
+1. **Para qué se entra y quién.** La tarea de cada rol que la ve, y cuál es la frecuente. Lo frecuente queda primero y a un toque; lo raro, detrás de una fila o un pliegue.
+2. **Cómo se llega y cómo se vuelve.** Todas las entradas (menú, enlaces, redirecciones) y cuántos toques son. Sin entradas muertas ni vueltas a una pantalla distinta de la de origen.
+3. **Qué se repite en la pantalla.** El mismo dato, texto o acción dos veces.
+4. **Qué se repite en otras pantallas.** Si lo mismo se gestiona en dos lugares, se elige un dueño y el otro enlaza.
+5. **Qué sobra o se puede unir.** Bloques vacíos, datos que nunca cambian, formularios siempre abiertos, pasos que pueden ser uno.
+6. **Permisos.** Quién ve la entrada, quién entra y quién puede cada acción: tienen que coincidir (nada que termine en «no encontrado» o «sin permiso»). Manda la base, no la pantalla. Si un permiso se otorga o se explica en dos lugares, se unifica.
+7. **Nombres.** La misma cosa se llama igual en todas las pantallas (`scripts/mapa/check.mjs`).
+
+**Entregable antes de cambiar código:** hallazgos con su propuesta, boceto si cambia la disposición y tabla de textos antes/después; se dice qué no se verificó. Se cambia lo aprobado y se cierra midiendo la pantalla entera.
+
+## Ajustes de reuniones (`/cronograma/catalogos`) — 03/12/2026
+
+Aprobado con boceto y Revisión de flujo. Chip «‹ Cronograma». Cada plantilla, tipo, reunión habitual y plantilla de bloque es una fila que abre una hoja con sus acciones; las altas son filas «+ …». Un solo «Cómo funciona» por pestaña. Series se gestiona solo en Recursos › Contenidos (con «Archivar»). Una reunión habitual se edita desde su hoja y solo se ofrece a quien la base deja. «Plantillas de bloque» y «N campos» solo si hay. Los días de la semana van en fila que envuelve (`.weekday-row`). «Guardar como plantilla» deja a la persona en el editor. Medido como Admin a 360 px: 2085 → 968 y 1488 → 890 px, sin desborde ni fallas de contraste en claro y oscuro.
+
+
 ## Estándar de pantalla — 02/12/2026
 
 Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Personas (`.vista-personas-reunion`), y se aplica al resto una por una. Motivo: 14→16 px es 1,14× (menos de 1,2×), cerca del 98 % del texto caía en 14/16 px y el espaciado era 24 px en casi todos lados, así que la jerarquía era plana. Aprobado por el propietario el 02/12/2026; las demás pantallas siguen con el estilo anterior hasta migrarlas.

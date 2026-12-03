@@ -30,6 +30,7 @@ export type EditorQuery = {
   paralelo?: string;
   creada?: string;
   plantilla?: string;
+  guardada?: string;
   ensayo?: string;
 };
 
@@ -226,6 +227,14 @@ export async function EditorContent({
         </p>
       )}
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
+      {query.guardada === "plantilla" && (
+        <FlashToast message="Plantilla guardada" />
+      )}
+      {query.guardada === "error" && (
+        <p className="notice error" role="alert">
+          No se guardó la plantilla. Recargá y probá de nuevo.
+        </p>
+      )}
       {query.ensayo === "invitaciones" && (
         <p className="notice error" role="alert">
           El ensayo se creó, pero no se pudieron invitar todos los equipos.

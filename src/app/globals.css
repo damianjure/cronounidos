@@ -7530,3 +7530,8 @@ details > form .button {
 .main .back-link + .page-heading {
   margin-top: var(--space-2);
 }
+
+/* Seven weekdays wrap in a row instead of seven full-width lines. */
+.weekday-row { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+.weekday-row > legend { float: left; width: 100%; }
+.weekday-row > .check-row { width: auto; }

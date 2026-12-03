@@ -97,21 +97,23 @@ export async function saveTemplate(form: FormData) {
   const id = idSchema.safeParse(form.get("meetingId"));
   const name = nameSchema.safeParse(form.get("name"));
   const version = versionSchema.safeParse(form.get("version"));
-  if (!id.success || !name.success || !version.success)
-    redirect("/cronograma/catalogos?error=datos");
+  if (!id.success) redirect("/cronograma/catalogos?error=datos");
+  // The editor sends this: stay there.
+  const back = `/cronograma/${id.data}`;
+  if (!name.success || !version.success) redirect(`${back}?guardada=error`);
   const { data, error } = await a.client.rpc("get_editor_snapshot", {
     p_meeting: id.data,
   });
-  if (error || !data) redirect("/cronograma/catalogos?error=reunion");
+  if (error || !data) redirect(`${back}?guardada=error`);
   const snapshot = snapshotSchema.safeParse(data);
-  if (!snapshot.success) redirect("/cronograma/catalogos?error=reunion");
+  if (!snapshot.success) redirect(`${back}?guardada=error`);
   if (snapshot.data.version !== version.data)
-    redirect("/cronograma/catalogos?error=conflicto");
+    redirect(`${back}?guardada=error`);
   const { data: requiredPositions, error: positionsError } = await a.client.rpc(
     "template_position_definition",
     { p_meeting: id.data, p_version: snapshot.data.version },
   );
-  if (positionsError) redirect("/cronograma/catalogos?error=conflicto");
+  if (positionsError) redirect(`${back}?guardada=error`);
   const { error: insertError } = await a.client
     .from("meeting_templates")
     .insert({
@@ -122,8 +124,9 @@ export async function saveTemplate(form: FormData) {
         requiredPositions,
       },
     });
-  if (insertError) redirect("/cronograma/catalogos?error=guardar");
-  done("plantilla");
+  if (insertError) redirect(`${back}?guardada=error`);
+  revalidatePath("/cronograma/catalogos");
+  redirect(`${back}?guardada=plantilla`);
 }
 
 export async function renameTemplate(form: FormData) {
@@ -377,41 +380,3 @@ export async function setMeetingBaseArchived(form: FormData) {
 }
 
 // E19 T7: rename a whole series with the confirmed count; archive instead of delete.
-export async function renameSeries(form: FormData) {
-  const a = await editorContext();
-  const id = idSchema.safeParse(form.get("id"));
-  const name = z.string().trim().min(1).max(120).safeParse(form.get("name"));
-  const count = z.coerce.number().int().min(0).safeParse(form.get("count"));
-  if (!id.success || !name.success || !count.success)
-    redirect("/cronograma/catalogos?error=datos");
-  const { error } = await a.client.rpc("rename_series", {
-    p_series: id.data,
-    p_name: name.data,
-    p_expected_count: count.data,
-  });
-  if (error) {
-    const why = error.message.includes("private meetings")
-      ? "serieprivada"
-      : error.message.includes("Series changed")
-        ? "conflicto"
-        : error.message.includes("name taken")
-          ? "seriedup"
-          : "guardar";
-    redirect(`/cronograma/catalogos?error=${why}`);
-  }
-  revalidatePath("/cronograma/catalogos");
-  redirect("/cronograma/catalogos?serie=1");
-}
-
-export async function setSeriesArchived(form: FormData) {
-  const a = await editorContext();
-  const id = idSchema.safeParse(form.get("id"));
-  if (!id.success) redirect("/cronograma/catalogos?error=datos");
-  const { error } = await a.client.rpc("set_series_archived", {
-    p_series: id.data,
-    p_archived: form.get("archived") === "yes",
-  });
-  if (error) redirect("/cronograma/catalogos?error=permiso");
-  revalidatePath("/cronograma/catalogos");
-  redirect("/cronograma/catalogos?serie=1");
-}

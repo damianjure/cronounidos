@@ -20,6 +20,31 @@ function catalogSaveFailure(): FormResult {
   };
 }
 
+// A series rename can be refused for reasons the person can act on.
+function seriesFailure(message: string): FormResult {
+  if (message.includes("name taken"))
+    return { message: "Ya existe otra serie con ese nombre." };
+  if (message.includes("private meetings"))
+    return { message: "Para cambiar esta serie completa, contactá a Admin." };
+  if (message.includes("Series changed"))
+    return {
+      message: "La serie cambió. Recargá la página y probá de nuevo.",
+    };
+  return catalogSaveFailure();
+}
+
+export async function setSeriesArchived(form: FormData) {
+  const a = await editorContext();
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) redirect("/cronograma/contenidos?error=datos");
+  const { error } = await a.client.rpc("set_series_archived", {
+    p_series: id.data,
+    p_archived: form.get("archived") === "yes",
+  });
+  if (error) redirect("/cronograma/contenidos?error=permiso");
+  done();
+}
+
 // The preacher is not a column of messages: it lives in message_preachers and
 // is written by set_message_preacher (who plans may name it; only Administración
 // and Responsable de Programa change «oculto», sent only when the form had the box).
@@ -153,7 +178,7 @@ export async function saveCatalogItem(
         p_name: (values as { title: string }).title,
         p_expected_count: expected.data,
       });
-      if (error) return catalogSaveFailure();
+      if (error) return seriesFailure(error.message);
     } else if (kind.data === "resources") {
       const resource = values as {
         title: string;

@@ -50,7 +50,6 @@ vi.mock("@/components/submit-button", async () => {
 });
 import More from "../src/app/mas/page";
 import NotFound from "../src/app/not-found";
-import Catalogos from "../src/app/(interno)/cronograma/catalogos/page";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
 
 const text = async (el: Promise<React.ReactElement> | React.ReactElement) => {
@@ -122,16 +121,10 @@ it("Nueva reunión hides Tipo, Plantilla and Serie when they have nothing to cho
   expect(html).not.toContain("Sin serie");
   expect(html).toContain('aria-label="Título"');
 });
-it("Nueva reunión points to where templates are created when there are none", () => {
+it("Nueva reunión says where templates are made, without a catalog link", () => {
   const html = renderNew({ types: [], series: [], templates: [] });
-  expect(html).toContain('href="/cronograma/catalogos"');
-  expect(
-    renderNew({
-      types: [],
-      series: [],
-      templates: [{ id: "p", name: "Base" }],
-    }),
-  ).not.toContain('href="/cronograma/catalogos"');
+  expect(html).toContain("Guardar como plantilla");
+  expect(html).not.toContain('href="/cronograma/catalogos"');
 });
 it("Nueva reunión has no timezone control but still sends Buenos Aires", () => {
   const html = renderNew({
@@ -165,114 +158,6 @@ it("Nueva reunión asks for Tipo and Plantilla before the title", () => {
   expect(at('aria-label="Título"')).toBeLessThan(
     at('aria-label="Nombre de la serie"'),
   );
-});
-
-const table = (rows: unknown[]) => {
-  const c: Record<string, unknown> = {};
-  for (const k of ["select", "eq", "order", "is"]) c[k] = () => c;
-  c.limit = () => Promise.resolve({ data: rows, error: null });
-  c.then = (ok: (v: unknown) => unknown) =>
-    Promise.resolve({ data: rows, error: null }).then(ok);
-  return c;
-};
-it("«Eliminar tipo» lives in the ⋯ menu of each type", async () => {
-  m.editor.mockResolvedValue({
-    orgId: "org",
-    client: {
-      from: (name: string) =>
-        table(
-          name === "block_types"
-            ? [
-                {
-                  id: "t1",
-                  name: "Alabanza",
-                  version: 2,
-                  field_schema_json: [],
-                },
-              ]
-            : [],
-        ),
-    },
-  });
-  const html = await text(
-    Catalogos({ searchParams: Promise.resolve({ vista: "tipos" }) }),
-  );
-  const menu = html.match(
-    /<details class="overflow-menu" data-menu="true">.*?<\/details>/s,
-  );
-  expect(menu).not.toBeNull();
-  expect(menu![0]).toContain("Eliminar tipo");
-  expect(menu![0]).toContain('aria-label="Más acciones de Alabanza"');
-  expect(html.match(/Eliminar tipo/g)).toHaveLength(1);
-});
-
-const typesAndTemplates = {
-  orgId: "org",
-  client: {
-    from: (name: string) =>
-      table(
-        name === "block_types"
-          ? [{ id: "t1", name: "Alabanza", version: 2, field_schema_json: [] }]
-          : name === "meeting_templates"
-            ? [
-                {
-                  id: "p1",
-                  name: "Domingo",
-                  definition_version: 3,
-                  definition_json: {
-                    blocks: [
-                      { durationSeconds: 600 },
-                      { durationSeconds: 3900 },
-                    ],
-                  },
-                },
-                { id: "p2", name: "Especial", definition_version: 1 },
-              ]
-            : [],
-      ),
-  },
-};
-const menusOf = (html: string) =>
-  [
-    ...html.matchAll(
-      /<details class="overflow-menu" data-menu="true">.*?<\/details>/gs,
-    ),
-  ].map((x) => x[0]);
-
-it("Tipos de actividad: compact rows with their field count, the version inside, delete in a ⋯ menu", async () => {
-  m.editor.mockResolvedValue(typesAndTemplates);
-  const html = await text(
-    Catalogos({ searchParams: Promise.resolve({ vista: "tipos" }) }),
-  );
-  expect(html.match(/<details name="catalog-item"/g)).toHaveLength(1);
-  expect(html).toContain("<strong>Alabanza</strong>");
-  expect(html).toContain("0 campos");
-  expect(html).toContain("Versión 2.");
-  expect(html).not.toContain("Plantillas de reunión");
-  const menus = menusOf(html);
-  expect(menus).toHaveLength(1);
-  expect(menus[0]).toContain("Eliminar tipo");
-});
-
-it("Reuniones (the default tab): one row per template with its summary, one open at a time, delete in a ⋯ menu", async () => {
-  m.editor.mockResolvedValue(typesAndTemplates);
-  const html = await text(Catalogos({ searchParams: Promise.resolve({}) }));
-  expect(html).toContain("<h1>Ajustes de reuniones</h1>");
-  expect(html.match(/<details name="catalog-item"/g)).toHaveLength(2);
-  expect(html).toContain("2 actividades · 1 h 15 min");
-  expect(html).toContain("Sin actividades");
-  // The version moved inside the row; the pill is gone.
-  expect(html).toContain("Versión 3.");
-  expect(html).not.toContain("Tipos de actividad</h2>");
-  // The definition cannot be overwritten silently: the notice stays.
-  expect(html).toContain("Los cambios valen para reuniones nuevas");
-  const menus = menusOf(html);
-  expect(menus).toHaveLength(2);
-  expect(menus.every((x) => x.includes("Eliminar plantilla"))).toBe(true);
-  expect(html.match(/Renombrar plantilla/g)).toHaveLength(2);
-  expect(
-    html.match(/Actualizar plantilla para futuras reuniones/g),
-  ).toHaveLength(2);
 });
 
 it("COMP-6: el menú ⋯ es un menú que cierra con Escape y al tocar fuera (data-menu)", async () => {

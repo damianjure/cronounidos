@@ -15,7 +15,10 @@ import {
   EditorPermissionDeniedError,
 } from "@/lib/editor/server";
 import type { CatalogKind } from "@/lib/editor/catalog-input";
-import { deleteCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
+import {
+  deleteCatalogItem,
+  setSeriesArchived,
+} from "@/app/(interno)/cronograma/contenidos/actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { shortDateLabel } from "@/lib/date-label";
 import { loadContentsByMeeting } from "@/lib/contents/load";
@@ -114,12 +117,19 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
   // CRONO-7: the member count the person saw when opening the form; the rename
   // guard compares it with the live count, so it must come from here.
   const seriesCounts = new Map<string, number>();
+  // Series the person may not rename: it includes meetings they cannot see.
+  const lockedSeries = new Set<string>();
   await Promise.all(
     (rows[0].data ?? []).map(async (row) => {
       const summary = await a.client.rpc("series_summary", {
         p_series: row.id,
       });
-      const value = summary.data as { count?: number } | null;
+      const value = summary.data as {
+        count?: number;
+        canRename?: boolean;
+      } | null;
+      if (!summary.error && value?.canRename === false)
+        lockedSeries.add(row.id);
       if (!summary.error && typeof value?.count === "number")
         seriesCounts.set(row.id, value.count);
     }),
@@ -228,6 +238,9 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
               {(rows[index].data ?? []).map((item) => (
                 <li key={item.id}>
                   <h3>{item.title}</h3>
+                  {kind === "series" && Boolean(item.archived_at) && (
+                    <p className="muted">Archivada</p>
+                  )}
                   <p className="muted enlaces-usage">
                     {usageText(
                       usage[kind]?.get(item.id) ?? [],
@@ -364,6 +377,15 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                     <>
                       <details>
                         <summary>Editar</summary>
+                        {kind === "series" && (
+                          <p className="muted">
+                            {lockedSeries.has(item.id)
+                              ? "Para cambiar esta serie completa, contactá a Admin."
+                              : seriesCounts.get(item.id) === 1
+                                ? "El nombre cambia en la única reunión de la serie, aunque ya esté terminada."
+                                : `El nombre cambia en las ${seriesCounts.get(item.id) ?? 0} reuniones de la serie, también las terminadas.`}
+                          </p>
+                        )}
                         <ItemForm
                           kind={kind}
                           expectedCount={seriesCounts.get(item.id)}
@@ -401,6 +423,19 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                           }}
                         />
                       </details>
+                      {kind === "series" && (
+                        <form action={setSeriesArchived}>
+                          <input type="hidden" name="id" value={item.id} />
+                          <input
+                            type="hidden"
+                            name="archived"
+                            value={item.archived_at ? "no" : "yes"}
+                          />
+                          <SubmitButton variant="outline">
+                            {item.archived_at ? "Reactivar" : "Archivar"}
+                          </SubmitButton>
+                        </form>
+                      )}
                       <ConfirmForm
                         action={deleteCatalogItem}
                         confirm={{

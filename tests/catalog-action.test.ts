@@ -13,7 +13,10 @@ vi.mock("next/navigation", () => ({
     throw Error(`redirect:${url}`);
   }),
 }));
-import { saveCatalogItem } from "../src/app/(interno)/cronograma/contenidos/actions";
+import {
+  saveCatalogItem,
+  setSeriesArchived,
+} from "../src/app/(interno)/cronograma/contenidos/actions";
 function song() {
   const f = new FormData();
   f.set("kind", "songs");
@@ -103,7 +106,6 @@ it("keeps guarded RPC for URL resource edits and returns its failure", async () 
 
 import {
   deleteMeetingType,
-  renameSeries,
   saveMeetingBase,
   saveMeetingType,
 } from "../src/app/(interno)/cronograma/catalogos/actions";
@@ -186,17 +188,14 @@ it("renaming a whole series that includes private meetings points to Administrac
     data: null,
     error: { message: "Series has private meetings" },
   });
-  expect(
-    await redirected(() =>
-      renameSeries(
-        form({
-          id: "00000000-0000-4000-8000-0000000000e2",
-          name: "Nueva",
-          count: "3",
-        }),
-      ),
-    ),
-  ).toContain("error=serieprivada");
+  const f = new FormData();
+  f.set("kind", "series");
+  f.set("id", "00000000-0000-4000-8000-0000000000e2");
+  f.set("title", "Nueva");
+  f.set("expectedCount", "3");
+  expect(await saveCatalogItem({ message: "" }, f)).toMatchObject({
+    message: "Para cambiar esta serie completa, contactá a Admin.",
+  });
 });
 it("renombrar una serie desde Contenidos usa el conteo que vio la persona, no uno releído (CRONO-7)", async () => {
   m.rpc.mockResolvedValue({ data: null, error: null });
@@ -220,4 +219,37 @@ it("sin el conteo visto, renombrar una serie falla cerrado y no llama a la base 
   const result = await saveCatalogItem({ message: "" }, f);
   expect(result.message).toMatch(/abrir la serie/);
   expect(m.rpc).not.toHaveBeenCalled();
+});
+
+const seriesForm = () => {
+  const f = new FormData();
+  f.set("kind", "series");
+  f.set("id", "00000000-0000-4000-8000-0000000000e4");
+  f.set("title", "Serie");
+  f.set("expectedCount", "2");
+  return f;
+};
+it.each([
+  ["Series name taken", "Ya existe otra serie con ese nombre."],
+  ["Series changed", "La serie cambió. Recargá la página y probá de nuevo."],
+])("a refused series rename says why (%s)", async (error, message) => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: error } });
+  expect(await saveCatalogItem({ message: "" }, seriesForm())).toMatchObject({
+    message,
+  });
+});
+it("archives a series through the RPC and reports a refusal as permission", async () => {
+  const id = "00000000-0000-4000-8000-0000000000e4";
+  m.rpc.mockResolvedValue({ data: null, error: null });
+  expect(
+    await redirected(() => setSeriesArchived(form({ id, archived: "yes" }))),
+  ).toContain("ok=1");
+  expect(m.rpc).toHaveBeenCalledWith("set_series_archived", {
+    p_series: id,
+    p_archived: true,
+  });
+  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  expect(
+    await redirected(() => setSeriesArchived(form({ id, archived: "no" }))),
+  ).toContain("error=permiso");
 });

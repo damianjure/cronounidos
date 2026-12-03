@@ -424,10 +424,8 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   const meetingName = `Base ${suffix}`;
   const templateName = `Plantilla ${suffix}`;
   await page.goto("/cronograma/catalogos?vista=tipos");
-  const addType = page.locator("details").filter({
-    has: page.locator("summary", { hasText: "Crear tipo de actividad" }),
-  });
-  await addType.locator("summary").click();
+  await page.getByRole("button", { name: "+ Nuevo tipo de actividad" }).click();
+  const addType = page.getByRole("dialog");
   await addType
     .getByRole("textbox", { name: "Nombre del tipo" })
     .fill(typeName);
@@ -439,28 +437,16 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .fill("Referencia ficticia");
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
-  // Guardar un tipo vuelve a la pestaña «Reuniones»: la lista de tipos vive en
-  // «Tipos». Cada tipo es un <li> cuyo resumen lleva el nombre y la cantidad de
-  // campos; la versión quedó adentro del desplegable (el pill «v1» ya no existe).
+  // Guardar un tipo vuelve a «Reuniones»: la lista vive en la otra pestaña y
+  // cada fila abre su hoja.
   await page.goto("/cronograma/catalogos?vista=tipos");
-  const typeRow = page
-    .locator("li.catalog-item")
-    .filter({ has: page.locator("summary", { hasText: typeName }) });
-  const editType = typeRow.locator("details").first();
-  await editType.locator("summary").click();
-  await expect(editType).toContainText("Versión 1.");
-  await editType
-    .getByRole("textbox", { name: "Nombre del tipo" })
-    .fill(typeName);
-  await editType
+  const row = page.getByRole("button", { name: new RegExp(typeName) });
+  await row.click();
+  const sheet = page.getByRole("dialog");
+  await sheet
     .getByRole("button", { name: "Guardar nueva versión del tipo" })
     .click();
-  await page.goto("/cronograma/catalogos?vista=tipos");
-  const updatedType = page
-    .locator("li.catalog-item")
-    .filter({ has: page.locator("summary", { hasText: typeName }) });
-  await updatedType.locator("details").first().locator("summary").click();
-  await expect(updatedType).toContainText("Versión 2.");
+  await expect(page.getByText("Cambio guardado.")).toBeVisible();
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(meetingName);
@@ -485,9 +471,10 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .getByRole("textbox", { name: "Nombre de la plantilla" })
     .fill(templateName);
   await page.getByRole("button", { name: "Guardar como plantilla" }).click();
-  await expect(
-    page.locator("summary", { hasText: templateName }),
-  ).toBeVisible();
+  // Saving a template keeps the person in the editor.
+  await expect(page).toHaveURL(
+    /\/cronograma\/[0-9a-f-]{36}\?guardada=plantilla$/,
+  );
 
   const selectedName = `Seleccionada ${suffix}`;
   await page.goto("/cronograma/nueva");
@@ -499,9 +486,8 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await page.goto("/cronograma/catalogos");
-  const templateRow = page
-    .locator("li.catalog-item")
-    .filter({ has: page.locator("summary", { hasText: templateName }) });
+  await page.getByRole("button", { name: new RegExp(templateName) }).click();
+  const templateRow = page.getByRole("dialog");
   const actionFits = await templateRow.evaluate((row) => {
     const button = row.querySelector<HTMLButtonElement>(
       ".catalog-template-action",
@@ -519,22 +505,16 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     actionFits.left >= actionFits.rowLeft &&
       actionFits.right <= actionFits.rowRight - 8,
   ).toBe(true);
-  // La plantilla es un desplegable que contiene otro: se toma el más interno.
-  const selective = templateRow
-    .locator("details")
-    .filter({
-      has: page.locator("summary", {
-        hasText: "Aplicar v1 a reuniones existentes",
-      }),
-    })
-    .last();
-  await templateRow.locator("summary").first().click();
-  await selective.locator("summary").click();
-  await selective.getByLabel(new RegExp(selectedName)).check();
-  await selective.locator('input[name="confirm"]').check();
-  await selective
-    .getByRole("button", { name: "Crear borradores desde esta plantilla" })
+  // «Aplicar» es un pliegue dentro de la hoja de la plantilla.
+  await templateRow
+    .locator("summary", { hasText: "Aplicar a reuniones existentes" })
     .click();
+  await templateRow
+    .getByRole("group", { name: "Reuniones para actualizar" })
+    .getByLabel(new RegExp(selectedName))
+    .check();
+  await templateRow.locator('input[name="confirm"]').check();
+  await templateRow.getByRole("button", { name: "Crear borradores" }).click();
   await expect(page.getByRole("status")).toContainText("Cambio guardado");
 });
 

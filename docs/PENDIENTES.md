@@ -636,6 +636,7 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 
 - [x] Ficha de persona (`/personas/[id]`): todos los textos compactados, «Cómo funciona» único, «Avanzado» con aire. Origen: pedido del propietario.
 - [ ] Aplicar la regla, una por una y con antes/después, en este orden (`/mi-area/equipo` hecho el 03/12; medido como Admin, pliegues cerrados, datos de prueba, frases de más de 60 caracteres): `/mi-area/equipo` (6 frases, 827 caracteres) · `/cronograma/catalogos` (416) · `/respuestas` (376) · `/repertorio/[id]` (325) · `/cronograma/[id]/observacion` (204) y `/participacion` (191) · `/administracion/reportes` (207) · `/disponibilidad` de una persona (177).
+- [ ] En cada una de esas pantallas, hacer primero la `DESIGN.md › Revisión de flujo` (aprobada el 03/12). Origen: pedido del propietario.
 - [ ] Medir los textos también como Integrante, Responsable, Coordinación y Pastor.
 - `/administracion/historial` (3082) y `/avisos` (436) son listas de datos, no explicaciones: van con el largo de pantallas.
 
@@ -651,7 +652,8 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [x] Disponibilidad: un solo formulario; «Domingos» o la reunión habitual se eligen con pastillas (1419 px).
 - [x] «Invitar por correo» ya no ofrece a quien tiene cuenta (si la lectura de perfiles no está permitida, lista a todos).
 - [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario.
-- [ ] «Invitar por correo» filtrado **solo para Admin**: la política de `profiles` no deja a un Responsable leer filas ajenas. Pide que la base diga quién tiene cuenta (migración aditiva; decide el propietario).
+- [x] ~~«Invitar por correo» filtrado solo para Admin~~ → `team_invite_accounts` (migración `20261223100000`) lo resuelve para quien gestiona el equipo.
+- [ ] **Aplicar `20261223100000_team_invite_accounts` al Supabase real** antes de publicar (pide OK del propietario). Sin ella la lista muestra a todos, también para Admin.
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir.
 
 ## Ficha de persona unificada (03/12/2026, `odd/tasks/ficha-equipos-unificados.md`)
@@ -662,3 +664,17 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [ ] «Persona del directorio» sigue siendo un selector de 32 opciones (ahora en «Avanzado»).
 - [ ] Concurrencia mínima: al guardar el rol de un equipo, `special` se lee antes del guardado y `save_member_access_checked` solo compara `area_roles`; una revocación simultánea de Admin podría revertirse. Pide migración.
 - [ ] Integración: un no Admin con `assign` no lee roles ajenos ni los guarda; `remove_team_member` sobre un Responsable.
+
+## Sin verificar (03/12/2026)
+
+Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probarlo.
+
+- [ ] Ajustes de reuniones: qué ve y qué puede cada rol en la app (los hallazgos de la Revisión de flujo salen de leer el código; solo se miró como Admin).
+- [ ] Reuniones habituales: quién, además del Admin, entra a la pantalla; y si el Responsable de un equipo debe poder entrar (la base ya le deja gestionar las de su equipo). Lo segundo lo decide el propietario.
+- [ ] «Invitar por correo» con `team_invite_accounts`: probado con pruebas, no en el navegador.
+- [ ] Equipo y Disponibilidad como Integrante, Responsable, Coordinación y Pastor: sin medir.
+- [ ] Las 3 fallas E2E del 03/12: atribuidas a pruebas desactualizadas, sin correrlas sobre la versión base.
+- [ ] Revisión nativa del trabajo del 03/12 (la evaluación dio riesgo alto): no corrida; necesita consentimiento del propietario.
+- [x] ~~Ajustes de reuniones: verificar en app, medir y E2E~~ (03/12).
+- [ ] Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin.
+- [ ] Ajustes de reuniones: sin ver en la app ni con prueba el aviso de «Editar» una serie en Recursos › Contenidos (incluida la serie bloqueada), los avisos «Plantilla guardada» / «No se guardó la plantilla» del editor y un guardado que falla dentro de una hoja.

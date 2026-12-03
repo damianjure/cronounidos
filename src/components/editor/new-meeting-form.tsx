@@ -295,11 +295,6 @@ export function NewMeetingForm({
             elegí «Guardar como plantilla» en el editor.
           </p>
         )}
-        {templates.length === 0 && (
-          <Link className="button button-outline" href="/cronograma/catalogos">
-            Ver los catálogos
-          </Link>
-        )}
         {values.templateId && (
           <fieldset className="field">
             <legend>Indicaciones de la plantilla</legend>

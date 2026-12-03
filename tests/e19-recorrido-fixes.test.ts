@@ -71,14 +71,14 @@ const text = async (el: Promise<React.ReactElement> | React.ReactElement) => {
 beforeEach(() => vi.resetAllMocks());
 
 // R-17 · Nueva reunión without templates explains the way to make one.
-it("sin plantillas, Nueva reunión explica cómo crear una y sigue enlazando al catálogo", () => {
+it("sin plantillas, Nueva reunión explica cómo crear una", () => {
   const html = renderToStaticMarkup(
     h(NewMeetingForm, { types: [], series: [], templates: [] } as never),
   );
   expect(html).toContain("Todavía no hay plantillas.");
   expect(html).toContain("guardá una reunión");
   expect(html).toContain("Guardar como plantilla");
-  expect(html).toContain('href="/cronograma/catalogos"');
+  expect(html).not.toContain('href="/cronograma/catalogos"');
   expect(html).not.toContain(">Crear una plantilla<");
 });
 it("con plantillas, Nueva reunión no muestra ese aviso", () => {
@@ -90,32 +90,6 @@ it("con plantillas, Nueva reunión no muestra ese aviso", () => {
     } as never),
   );
   expect(html).not.toContain("Todavía no hay plantillas");
-});
-
-// R-18 · The series name looks like a field.
-it("el nombre de la serie se dibuja como campo con etiqueta visible", async () => {
-  m.editor.mockResolvedValue({
-    orgId: "org",
-    client: {
-      from: (name: string) =>
-        table(
-          name === "series"
-            ? [{ id: "s1", title: "Domingos", archived_at: null }]
-            : [],
-        ),
-      rpc: async () => ({ data: { count: 3, canRename: true }, error: null }),
-    },
-  });
-  const html = await text(Catalogos({ searchParams: Promise.resolve({}) }));
-  const form =
-    html.match(
-      /<form[^>]*>(?:(?!<\/form>).)*Renombrar 3 reuniones.*?<\/form>/s,
-    )?.[0] ?? "";
-  expect(form).toMatch(
-    /<label class="field">[^<]*Nombre de la serie[^]*<input[^>]*name="name"[^>]*value="Domingos"/,
-  );
-  expect(form).toContain("Renombrar 3 reuniones");
-  expect(html).toContain("Archivar");
 });
 
 // R-5 · One word for the concept: «actividad».

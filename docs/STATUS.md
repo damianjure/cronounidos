@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Invitar por correo sin cuentas repetidas — 03/12/2026 (rama `feat/jerarquia-piloto`)
+`team_invite_accounts` dice a quien gestiona el equipo quién ya tiene cuenta, así el filtro también funciona para Responsables. Migración `20261223100000` probada en PGlite; **sin aplicar al Supabase real**.
+
+### Ajustes de reuniones simplificado — 03/12/2026 (rama `feat/jerarquia-piloto`)
+`/cronograma/catalogos` pasa a filas con hoja, Series se maneja en Recursos › Contenidos y las reuniones habituales se pueden editar. Sin migraciones ni publicación; lo no comprobado está en `PENDIENTES.md › Sin verificar`.
+
 ### Biblioteca de canciones y aviso al iniciar el vivo — 03/12/2026 (rama `feat/jerarquia-piloto`)
 Responsables de equipo leen la biblioteca; Multimedia la lee y carga canciones y letras (migración `20261223090000`, aplicada en local y, el 03/12 con OK del propietario, en el Supabase real; la pantalla todavía sin publicar). La confirmación de inicio avisa si la reunión no es de hoy. Tests: 616 archivos pasan; falla solo `invitation-offers`, que ya fallaba sin este cambio.
 

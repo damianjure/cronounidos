@@ -343,11 +343,13 @@ export function CatalogNotice() {
               ? "Confirmá la eliminación para continuar."
               : error === "datos"
                 ? "Revisá los datos enviados."
-                : error === "archivo"
-                  ? "Elegí una imagen PNG/JPEG/WebP o PDF de hasta 5 MB."
-                  : error === "subida"
-                    ? "No se pudo subir el archivo privado."
-                    : "No se pudo guardar el cambio."}
+                : error === "permiso"
+                  ? "No tenés permiso para este cambio."
+                  : error === "archivo"
+                    ? "Elegí una imagen PNG/JPEG/WebP o PDF de hasta 5 MB."
+                    : error === "subida"
+                      ? "No se pudo subir el archivo privado."
+                      : "No se pudo guardar el cambio."}
       </p>
     );
   return params.get("ok") ? (
