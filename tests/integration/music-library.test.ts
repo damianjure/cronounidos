@@ -77,7 +77,6 @@ describe("who adds songs", () => {
   it("rejects Solo ve, other areas, Producción, plain members, anon and foreign orgs", async () => {
     for (const u of [
       U.musicViewer,
-      U.mmResp,
       U.soundResp,
       U.production,
       U.pastor,
@@ -133,7 +132,7 @@ describe("suggestions while typing a title", () => {
     expect(r.rows.map((x) => x.title)).not.toContain("Santo Foráneo");
   });
   it("is closed to non-writers and short queries return nothing", async () => {
-    for (const u of [U.musicViewer, U.mmResp, null])
+    for (const u of [U.musicViewer, null])
       await expect(
         as(db, u, `select * from public.suggest_library_songs('${org}','san')`),
       ).rejects.toThrow();
@@ -160,7 +159,7 @@ describe("tag and author for the page", () => {
       area_tag: "choir",
       added_by_name: "Persona N2",
     });
-    for (const u of [U.musicViewer, U.mmResp, U.plain, null])
+    for (const u of [U.musicViewer, U.plain, null])
       await expect(meta(u)).rejects.toThrow();
     expect(
       (
@@ -270,7 +269,7 @@ describe("filtering the library by tag", () => {
       );
       expect(direct.rows).toHaveLength(1);
     }
-    for (const u of [U.musicViewer, U.mmResp, U.plain]) {
+    for (const u of [U.musicViewer, U.plain]) {
       const denied = await as(
         db,
         u,

@@ -57,12 +57,23 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
   );
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos de la biblioteca.");
+  // Every team Responsable reads the library too. A failed or missing answer
+  // (migration pending) only leaves the general permission above.
+  const { data: leadsRead } = await a.client.rpc("can_read_song_library", {
+    p_org: a.orgId,
+  });
   const { data: canWrite } = await a.client.rpc("can_write_music", {
     p_org: a.orgId,
   });
+  // Songs and lyrics are also Multimedia's to load; chords and meetings stay
+  // behind `canWrite` (Música).
+  const { data: libraryWrite } = await a.client.rpc("can_write_library", {
+    p_org: a.orgId,
+  });
+  const canLoad = Boolean(canWrite) || libraryWrite === true;
   const nuevo = (query.nuevo ?? "").slice(0, 200);
   const suggestions =
-    canWrite && nuevo.trim().length >= 2
+    canLoad && nuevo.trim().length >= 2
       ? (((
           await a.client.rpc("suggest_library_songs", {
             p_org: a.orgId,
@@ -77,7 +88,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       : [];
   const addOpen =
     Boolean(nuevo) || query.agregar === "1" || Boolean(query.error);
-  const addPanel = canWrite ? (
+  const addPanel = canLoad ? (
     <details className="panel add-song" open={addOpen || undefined}>
       <summary>+ Agregar</summary>
       <form className="editor-toolbar" action={appPath("/recursos")}>
@@ -151,7 +162,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       )}
     </>
   );
-  if (!canRead && !canWrite)
+  if (!canRead && leadsRead !== true && !canLoad)
     return (
       <>
         <h2>Canciones</h2>
@@ -455,7 +466,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                               title={s.title}
                             />
                           </div>
-                          {canWrite && (
+                          {canLoad && (
                             <LyricsForm
                               songId={s.id}
                               initial={extra.get(s.id)!.lyrics!}
@@ -463,7 +474,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                             />
                           )}
                         </>
-                      ) : canWrite ? (
+                      ) : canLoad ? (
                         <LyricsForm
                           songId={s.id}
                           initial=""
@@ -608,14 +619,14 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       {!filtered.length &&
         (q ? (
           <EmptyState
-            title={`No encontramos “${q}”.${canWrite ? " ¿La agregás?" : ""}`}
+            title={`No encontramos “${q}”.${canLoad ? " ¿La agregás?" : ""}`}
             hint={
-              canWrite
+              canLoad
                 ? undefined
                 : "Probá con otra búsqueda o pedí a Coordinación que la agregue."
             }
             action={
-              canWrite ? (
+              canLoad ? (
                 <Link
                   className="button button-outline"
                   href={recursosHref("canciones", { nuevo: q })}
@@ -625,7 +636,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
               ) : undefined
             }
           />
-        ) : canWrite ? (
+        ) : canLoad ? (
           <EmptyState
             title="Todavía no cargaste canciones"
             hint="Agregá las que usan en las reuniones y quedan listas para armar el repertorio."
