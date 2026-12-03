@@ -14,10 +14,11 @@ Rama `feat/jerarquia-piloto` · sin migraciones · tandas con commit propio · t
 
 - [x] T1 · S1 · inline
 - [x] T2 · S2 · inline
-- [ ] T3 · S3, S4 · inline
+- [x] T3 · S3, S4 · inline
 
 ## Log
 
 - L1 (03/12/2026): «Ok dale. Resolver todo de a tandas», sobre los 5 hallazgos de `PENDIENTES.md`.
 - L2: T1: la base ya impedía borrar (`delete_empty_series` y claves foráneas); el error era de la pantalla. RED 3 de 4, GREEN 26/26.
 - L3: T2: control en la acción, sin índice único (los datos reales pueden tener repetidos). RED 4, GREEN 46/46.
+- L4: T3: textos con prueba (RED/GREEN) y revisados en la app; hueco medido 0 → 8 px (CSS, sin prueba). Suite 5429 pasan, 13 omitidas; tsc y formato limpios; lint 0 errores. E2E no corridas. S5 queda para el propietario.

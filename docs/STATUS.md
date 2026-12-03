@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Hallazgos de la pasada por rol — 03/12/2026 (rama `feat/jerarquia-piloto`)
+Series con reuniones sin «Eliminar», nombres de tipos sin repetidos, textos de «Invitar por correo» y hueco de Disponibilidad. Sin migraciones ni publicación. Falta la decisión sobre personas del equipo sin cuenta.
+
 ### Invitar por correo sin cuentas repetidas — 03/12/2026 (rama `feat/jerarquia-piloto`)
 `team_invite_accounts` dice a quien gestiona el equipo quién ya tiene cuenta, así el filtro también funciona para Responsables. Migración `20261223100000` probada en PGlite; **sin aplicar al Supabase real**.
 

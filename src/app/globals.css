@@ -7535,3 +7535,6 @@ details > form .button {
 .weekday-row { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
 .weekday-row > legend { float: left; width: 100%; }
 .weekday-row > .check-row { width: auto; }
+
+/* The folded range form must not touch the next card. */
+.avail-range { margin-bottom: var(--space-2); }

@@ -681,9 +681,10 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 
 ### Hallazgos de la pasada por rol (03/12/2026, local)
 
-- [ ] Tipos de reunión y tipos de actividad aceptan nombres repetidos y avisan «Cambio guardado» (no hay índice único).
-- [ ] Contenidos como Coordinación: una serie con reuniones privadas figura «Sin usar todavía» y ofrece «Eliminar»; no se probó qué hace ese botón.
-- [ ] «Invitar por correo» sin nadie para invitar: dice «Quienes están en la lista ya tienen cuenta» y «¿No está en la lista?», pero no se ve ninguna lista.
+- [x] ~~Tipos de reunión y tipos de actividad aceptan nombres repetidos y avisan «Cambio guardado» (no hay índice único).~~ La acción ahora los rechaza (sin índice único; lo ya repetido no se toca).
+- [x] ~~Contenidos como Coordinación: una serie con reuniones privadas figura «Sin usar todavía» y ofrece «Eliminar»; no se probó qué hace ese botón.~~ La base ya impedía borrarla; ahora dice «Usada en reuniones privadas» y no ofrece «Eliminar».
+- [x] ~~«Invitar por correo» sin nadie para invitar: dice «Quienes están en la lista ya tienen cuenta» y «¿No está en la lista?», pero no se ve ninguna lista.~~ Texto sin referencias a una lista y «Agregar a alguien nuevo».
 - [ ] Una persona del equipo sin cuenta no aparece en «Personas del equipo», solo en «Invitar por correo»; confirmar si es lo buscado.
-- [ ] Disponibilidad: la medición da 0 px entre una sección y el panel siguiente; mirar si es un hueco real.
+- [x] ~~Disponibilidad: la medición da 0 px entre una sección y el panel siguiente; mirar si es un hueco real.~~ Era real (el rango plegado tocaba «Días marcados»): ahora 8 px.
 - [x] Base local: tenía migraciones aplicadas a mano sin registrar; se reseteó el 03/12 con OK del propietario.
+- [ ] Disponibilidad ofrece dos formas de marcar días (casillas de domingos y calendario): revisar el flujo.

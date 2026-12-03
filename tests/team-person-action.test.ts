@@ -126,5 +126,9 @@ it("says why nobody can be invited when the whole list has an account", () => {
       invitable: [],
     }),
   );
-  expect(html).toContain("Quienes están en la lista ya tienen cuenta.");
+  expect(html).toContain("Nadie del equipo queda sin cuenta o invitación.");
+  // No list is drawn, so nothing may refer to one.
+  expect(html).not.toContain("en la lista");
+  expect(html).not.toContain("¿No está");
+  expect(html).toContain("Agregar a alguien nuevo");
 });

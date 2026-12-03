@@ -73,7 +73,7 @@ export function InviteByEmail({
         <p className="muted">
           {roster.length === 0
             ? "Primero agregá a la persona."
-            : "Quienes están en la lista ya tienen cuenta."}
+            : "Nadie del equipo queda sin cuenta o invitación."}
         </p>
       ) : (
         <ProgramInvitations
@@ -89,6 +89,7 @@ export function InviteByEmail({
         team={team}
         roster={roster}
         invitable={new Set(invitable.map((p) => p.id))}
+        listed={invitable.length > 0}
         onPick={(p) => setChosen(p)}
       />
     </>
@@ -253,16 +254,19 @@ function CancelLinkForm({ id }: { id: string }) {
   );
 }
 
-/** «¿No está en la lista?»: adds a person to this team only; inviting is above. */
+/** «¿No está en la lista?» (or, with no list, «Agregar a alguien nuevo»): adds a person to this team only; inviting is above. */
 function NewPerson({
   team,
   roster,
   invitable,
+  listed,
   onPick,
 }: {
   team: string;
   roster: RosterPerson[];
   invitable: Set<string>;
+  /** Whether the invite list is on screen for the title to point at. */
+  listed: boolean;
   onPick: (p: { id: string; email?: string }) => void;
 }) {
   const id = useId();
@@ -280,11 +284,13 @@ function NewPerson({
       setValues((v) => ({ ...v, [key]: e.target.value }));
   return (
     <details className="panel">
-      <summary>¿No está en la lista?</summary>
+      <summary>
+        {listed ? "¿No está en la lista?" : "Agregar a alguien nuevo"}
+      </summary>
       <p className="muted">Primero se busca si ya existe.</p>
       {matches.length > 0 && (
         <div className="notice" role="status">
-          <p>Ya está en la lista de este equipo:</p>
+          <p>Ya está en este equipo:</p>
           <ul>
             {matches.map((m) => (
               <li key={m.id}>
