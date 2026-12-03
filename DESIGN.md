@@ -603,3 +603,6 @@ Radio de acción: la actividad de alabanza dentro del programa y la pantalla de 
 - **En vivo:** la tarjeta «Sigue» muestra la canción y su voz de la misma forma que hoy: nombre corto («Carla D.»), «Voz asignada» cuando hay alguien que quien mira no puede nombrar, y «Sin voz» cuando no hay ninguna.
 - **Cómo NO se hace:** no se reconoce la actividad por el título; no se usa `meeting_blocks.kind` (el editor lo reescribe en cada guardado); no se muestra la letra ni los acordes en la tarjeta ni en «Sigue»; no se carga la alabanza desde el programa.
 
+## Inicio del vivo en otro día — 03/12/2026
+
+Pedido y aprobado por el propietario. Al tocar «Iniciar reunión», si la reunión no es de hoy (zona horaria de la iglesia), la barra de acciones muestra arriba de los botones un aviso a todo el ancho: «Esta reunión es del domingo 13 de diciembre, no de hoy. Una vez iniciada no se puede volver atrás.» Usa los tokens de aviso existentes (`.live-start-warning`); «Confirmar inicio» no cambia de nombre.

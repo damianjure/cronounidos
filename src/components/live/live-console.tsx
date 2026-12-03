@@ -38,6 +38,7 @@ import {
   startOffsetLabel,
   closingOffsetLabel,
   substituteCandidates,
+  otherDayStartWarning,
 } from "@/lib/live/presentation";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import {
@@ -790,6 +791,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const { active, next } = focus;
   const finished = snapshot.status === "finished";
   const waiting = snapshot.status === "ready";
+  const startWarning =
+    waiting && canStartClose && confirmStart
+      ? otherDayStartWarning(
+          snapshot.blocks[0]?.plannedStart,
+          now,
+          snapshot.timezone,
+        )
+      : null;
   const allDone =
     snapshot.status === "running" &&
     snapshot.blocks.length > 0 &&
@@ -1809,6 +1818,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
+          {startWarning && (
+            <p className="live-start-warning" role="alert">
+              {startWarning}
+            </p>
+          )}
           <LiveActionsMenu
             everyone={menu.everyone}
             leaders={menu.leaders}
