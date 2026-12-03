@@ -435,6 +435,7 @@ export async function AccessBlock({
         {deletePerson && (
           <>
             <h3>Eliminar persona del directorio</h3>
+            <p className="muted">Quita sus datos del directorio.</p>
             {deletePerson}
           </>
         )}

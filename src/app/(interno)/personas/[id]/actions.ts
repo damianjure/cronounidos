@@ -147,6 +147,19 @@ async function currentRoles(a: Approved, data: Input) {
   );
 }
 
+async function isSuspended(
+  a: Awaited<ReturnType<typeof context>>,
+  data: ReturnType<typeof read>,
+) {
+  const { data: member } = await a.client
+    .from("memberships")
+    .select("status")
+    .eq("org_id", a.orgId)
+    .eq("user_id", data.userId)
+    .maybeSingle();
+  return member?.status === "suspended";
+}
+
 export async function setPersonTeamRole(form: FormData) {
   const data = read(form);
   // An empty level takes the role away and keeps the person in the team.
@@ -185,9 +198,11 @@ export async function removePersonFromTeam(form: FormData) {
   const a = await context(data, "assign");
   // The database only drops the Integrante role. A Responsable would stay as such
   // in a team they left, so an Admin removes that too, and nothing is removed if
-  // that second step could not be done.
+  // that second step could not be done. A suspended account takes no role change:
+  // it only leaves the team and the ficha keeps showing the role.
   const roles = data.userId ? await currentRoles(a, data) : {};
-  const lead = roles[data.teamId] === "responsible";
+  const lead =
+    roles[data.teamId] === "responsible" && !(await isSuspended(a, data));
   if (lead) await roleTarget(a, data);
   const { error } = await a.client.rpc("remove_team_member", {
     p_org: a.orgId,

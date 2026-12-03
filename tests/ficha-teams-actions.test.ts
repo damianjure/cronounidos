@@ -183,9 +183,20 @@ it("drops the Responsable role read now, not the one the page loaded", async () 
   );
 });
 
-it("removes nothing when the Responsable role could not be taken away", async () => {
+// A suspended account takes no role change, but the person can still be removed
+// from the team, as before this screen.
+it("removes a suspended Responsable from the team without touching the role", async () => {
   m.rows.area_roles = [{ team_id: team, level: "responsible" }];
   m.rows.memberships = { status: "suspended" };
+  await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
+    "ok=ficha",
+  );
+  expect(m.rpc.mock.calls.map((c) => c[0])).toEqual(["remove_team_member"]);
+});
+
+it("removes nothing when the account belongs to another person", async () => {
+  m.rows.area_roles = [{ team_id: team, level: "responsible" }];
+  m.rows.profiles = { person_id: other };
   await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
     "error=ficha",
   );

@@ -61,9 +61,7 @@ export function PersonTeams({
 }) {
   const member = new Set(memberships.map((m) => m.team_id));
   const roleOf = (teamId: string) => account?.roles[teamId] ?? "";
-  const mine = teams.filter(
-    (t) => member.has(t.id) || (t.active && roleOf(t.id)),
-  );
+  const mine = teams.filter((t) => member.has(t.id) || roleOf(t.id));
   const joinable = teams.filter(
     (t) => t.active && !member.has(t.id) && !roleOf(t.id) && canAssign(t.id),
   );
@@ -105,7 +103,11 @@ export function PersonTeams({
       id: `equipo-${team.id}`,
       label: team.name,
       title: team.name,
-      detail: inTeam ? names || "Sin funciones" : "No participa",
+      detail: !team.active
+        ? "Equipo archivado"
+        : inTeam
+          ? names || "Sin funciones"
+          : "No participa",
       badge: account
         ? level
           ? levelLabel(level as AreaLevel)
@@ -141,7 +143,12 @@ export function PersonTeams({
                   action={removePersonFromTeam}
                   confirm={{
                     title: "¿Quitar del equipo?",
-                    description: REMOVE_FROM_TEAM_NOTE,
+                    // A suspended account keeps its role until it is
+                    // approved again.
+                    description:
+                      level === "responsible" && !account?.editable
+                        ? "Sale del equipo, pero sigue como Responsable hasta reaprobar la cuenta."
+                        : REMOVE_FROM_TEAM_NOTE,
                     confirmLabel: "Quitar del equipo",
                   }}
                 >
@@ -152,7 +159,7 @@ export function PersonTeams({
                 </ConfirmForm>
               </>
             )}
-            {manage && !inTeam && (
+            {manage && !inTeam && team.active && (
               <form action={addPersonToTeam}>
                 {hidden(team.id)}
                 <SubmitButton variant="outline">Sumar al equipo</SubmitButton>
