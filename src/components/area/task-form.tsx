@@ -153,7 +153,9 @@ export function TaskForm({
           {state.message}
         </p>
       )}
-      <SubmitButton>{task ? "Guardar cambios" : "Agregar tarea"}</SubmitButton>
+      <SubmitButton variant={task ? "outline" : "default"}>
+        {task ? "Guardar cambios" : "Agregar tarea"}
+      </SubmitButton>
     </form>
   );
 }

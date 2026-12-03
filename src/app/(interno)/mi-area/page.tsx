@@ -323,15 +323,16 @@ async function Preparation({
     );
   if (!parsed.success)
     return (
-      <section className="panel home-step">
-        <p className="home-next-kicker">Tu próximo paso</p>
-        <p className="empty" role="status">
-          Sin tareas en esta reunión. Solo ves lo asignado a vos.
-        </p>
-        <Link className="link-action" href="/inicio">
-          Ver mis asignaciones
-        </Link>
-      </section>
+      <EmptyState
+        framed
+        title="Sin tareas en esta reunión"
+        hint="Solo ves lo asignado a vos."
+        action={
+          <Link className="button button-outline" href="/inicio">
+            Ver mis asignaciones
+          </Link>
+        }
+      />
     );
   const { tasks, state, canManage, canCancel, proposals, cancelled, deleted } =
     parsed.data;
@@ -422,7 +423,7 @@ async function Preparation({
         )}
       </section>
       <TeamPositions client={client} meeting={meeting} team={team} />
-      <section className="panel" aria-labelledby="tasks-title">
+      <section className="panel area-tasks" aria-labelledby="tasks-title">
         <h2 id="tasks-title">Tareas</h2>
         {tasks.length === 0 && <p className="muted">Todavía no hay tareas.</p>}
         <ul className="member-list">
@@ -626,61 +627,63 @@ async function Preparation({
                   </SubmitButton>
                 </form>
               )}
-              {canManage && (
-                <details>
-                  <summary>Editar</summary>
-                  <TaskForm
-                    meeting={meeting}
-                    team={team}
-                    candidates={candidates}
-                    task={task}
-                  />
+              {(canManage || canCancel) && (
+                <details className="task-fold">
+                  <summary>
+                    {canManage && canCancel
+                      ? "Editar o cancelar"
+                      : canManage
+                        ? "Editar"
+                        : "Cancelar tarea"}
+                  </summary>
+                  {canManage && (
+                    <TaskForm
+                      meeting={meeting}
+                      team={team}
+                      candidates={candidates}
+                      task={task}
+                    />
+                  )}
+                  {canCancel && (
+                    <form action={cancelAreaTask} className="task-fold-block">
+                      <h4>Cancelar tarea</h4>
+                      <input type="hidden" name="meeting" value={meeting} />
+                      <input type="hidden" name="team" value={team} />
+                      <input type="hidden" name="task" value={task.id} />
+                      <label className="field">
+                        Motivo
+                        <input name="reason" required maxLength={300} />
+                      </label>
+                      <SubmitButton variant="outline">
+                        Cancelar tarea
+                      </SubmitButton>
+                    </form>
+                  )}
+                  {canManage && (
+                    <form action={deleteAreaTask} className="task-fold-block">
+                      <h4>Eliminar tarea</h4>
+                      <input type="hidden" name="meeting" value={meeting} />
+                      <input type="hidden" name="team" value={team} />
+                      <input type="hidden" name="task" value={task.id} />
+                      <label className="field">
+                        Motivo
+                        <input name="reason" required maxLength={300} />
+                      </label>
+                      <SubmitButton variant="outline">
+                        Eliminar tarea
+                      </SubmitButton>
+                    </form>
+                  )}
                   <details className="page-help">
                     <summary>Cómo funciona</summary>
                     <p className="muted">
                       Cambiar el texto, la nota o las personas de una tarea
                       lista la vuelve a pendiente y avisa a las asignadas.
-                      Eliminar es para tareas creadas por error; si ya no hace
-                      falta pero pasó algo real, usá «Cancelar tarea».
+                      Cancelar la saca de la preparación y de los recordatorios,
+                      y queda en el historial; se avisa a quienes la tenían.
+                      Eliminar es para tareas creadas por error.
                     </p>
                   </details>
-                  <form action={deleteAreaTask}>
-                    <input type="hidden" name="meeting" value={meeting} />
-                    <input type="hidden" name="team" value={team} />
-                    <input type="hidden" name="task" value={task.id} />
-                    <label>
-                      Motivo
-                      <input name="reason" required maxLength={300} />
-                    </label>
-                    <SubmitButton variant="ghost" className="mi-area-ghost">
-                      Eliminar tarea
-                    </SubmitButton>
-                  </form>
-                </details>
-              )}
-              {canCancel && (
-                <details>
-                  <summary>Cancelar tarea</summary>
-                  <details className="page-help">
-                    <summary>Cómo funciona</summary>
-                    <p className="muted">
-                      La tarea deja de contar para la preparación y de dar
-                      recordatorios; queda en el historial como «Cancelada» y se
-                      avisa a quienes la tenían.
-                    </p>
-                  </details>
-                  <form action={cancelAreaTask}>
-                    <input type="hidden" name="meeting" value={meeting} />
-                    <input type="hidden" name="team" value={team} />
-                    <input type="hidden" name="task" value={task.id} />
-                    <label>
-                      Motivo
-                      <input name="reason" required maxLength={300} />
-                    </label>
-                    <SubmitButton variant="ghost" className="mi-area-ghost">
-                      Cancelar tarea
-                    </SubmitButton>
-                  </form>
                 </details>
               )}
             </li>

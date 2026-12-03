@@ -7330,3 +7330,37 @@ a.directory-person-link,
    de una fila con campo no se estira a la altura de la etiqueta. */
 .estandar .section-heading { margin-bottom: var(--space-2); }
 .estandar .member-list form { align-items: flex-end; }
+/* Mi área · pliegue de cada tarea: «Editar o cancelar» y «Agregar tarea» son
+   filas de 44 con línea fina arriba; dentro, cada acción es un bloque separado
+   por una línea con 16 de aire y su campo «Motivo» con caja visible. */
+.estandar .area-tasks .member-list li > details,
+.estandar .area-tasks > details {
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+}
+.estandar .area-tasks .member-list li > details > summary,
+.estandar .area-tasks > details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.estandar .area-tasks .member-list li > details[open] { padding-bottom: var(--space-4); }
+.estandar .task-fold > * + * { margin-top: var(--space-4); }
+.estandar .task-fold-block {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+}
+.estandar .task-fold-block .field { justify-self: stretch; }
+.estandar .task-fold-block h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+.estandar .task-fold-block .field input { min-height: 44px; }
+/* Mi área · estado del equipo: la opción elegida se marca igual que un chip
+   activo (relleno primario), sea cual sea el estado; el amarillo queda fuera. */
+.estandar .area-state .area-state-choice > button[aria-pressed="true"] {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  border-color: transparent;
+}
