@@ -76,7 +76,9 @@ export default async function Material({
             preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
           </p>
         </div>
-        <Link href="/recursos?tab=materiales">← Materiales</Link>
+        <Link className="back-link" href="/recursos?tab=materiales">
+          ← Materiales
+        </Link>
       </div>
       {query.ok && okText[query.ok] && (
         <p className="notice" role="status">

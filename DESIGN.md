@@ -242,6 +242,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 **Estructura**
 - Cabecera: «Hola, {nombre}» chico y gris, debajo el título, y la acción principal a la derecha del título, también a 360 px. Sin avatar repetido.
 - Tarjeta: fondo `--panel`, borde mezcla de `--control` 45 % y `--line`, radio `--radius`. Una lista de filas es una sola tarjeta con filas separadas por línea fina, nunca tarjeta dentro de tarjeta.
+- **Volver:** chip de contorno `.back-link` con «← destino» (ver «Reglas medibles»).
 - Un enlace suelto subrayado no es una acción y no se deja así: se convierte en fila de lista (`TapRow`, ícono + título + flecha), en botón o en chip (mismo trazo que los chips de filtro: contorno, píldora, activo relleno), según lo que haga. Subrayado solo dentro de un párrafo de texto. Si no se sabe cuál corresponde, se pregunta antes de aplicarlo.
 - Contenido repetido por equipo o por día va en acordeón (`details`): abre solo el primero con algo pendiente.
 - Una fecha completa no se repite si el recuadro de día ya la muestra; queda solo para lectores de pantalla.
@@ -282,6 +283,22 @@ Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi áre
 - Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), `editor/new-meeting-form` (equipos).
 - Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder y reemplazo), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
+
+## Reglas medibles del Estándar (chequeo automático) — 02/12/2026
+
+Cada regla objetiva del Estándar de pantalla se mide en el DOM de cada pantalla (claro y oscuro, 360/768/1280 px). Falla = incumple una cifra de este documento; duda = depende de criterio y se revisa a ojo.
+
+- **Texto:** nada bajo 14 px; títulos 28/20/16; pesos 400 y 600/700 (títulos de pantalla y tarjeta 700, subtítulo y `strong` 600; Personas es una desviación conocida hasta alinearla).
+- **Espacio:** huecos 8 / 8 / 16 / 32, relleno de tarjeta 16, filas, botones y pliegues de 44 px o más, pastilla de 24 px.
+- **Estructura:** sin tarjeta dentro de tarjeta; sin enlace subrayado fuera de un párrafo; cabecera con la acción a la derecha también a 360 px; ayuda larga en `details.page-help` «Cómo funciona».
+- **Botón primario (decidido 02/12/2026):** uno solo fuera de un formulario abierto; las acciones que se repiten por fila van de contorno.
+- **Texto explicativo (decidido 02/12/2026):** un párrafo gris de más de 100 caracteres fuera de un pliegue, por tarjeta, se marca como duda (no como falla); se decide caso por caso.
+- **Acento (decidido 02/12/2026):** cuentan solo las tres familias de estado: rojo, amarillo y verde. Una pantalla usa una; el resto de las pastillas, en gris.
+- **Volver (decidido 02/12/2026):** todo «← destino» es el chip de contorno `.back-link` (pill, 44 px, flecha y nombre del destino, mismo trazo que los chips de filtro); nunca un enlace subrayado suelto. Va encima del título o a la derecha de la cabecera, no dentro de un párrafo. Falla si un enlace que empieza con «←» no lleva `.back-link`.
+- **Elegir personas o equipos:** más de 12 casillas o un `<select>` de personas = falla; ver «Elegir personas y equipos».
+- **Contenido repetido:** más de 3 bloques iguales con formulario abierto = falla; va en acordeón.
+- **Campo con caja visible:** todo `input`, `textarea` y `select` tiene borde o relleno con contraste 3:1 o más contra su fondo. Falla típica: un `label` que envuelve un campo sin la clase `field` y deja un hueco en blanco.
+- **Estado vacío estándar:** un texto «Todavía no hay…», «Sin…» o «No hay…» va dentro de `EmptyState` (título 20/700, una línea gris, acción como botón de contorno), nunca suelto, en una tarjeta de énfasis ni con un enlace subrayado.
 
 ## Typography
 

@@ -202,7 +202,7 @@ export default async function RepertoirePage({
                   : "Música todavía no compartió el repertorio."}
           </p>
         </div>
-        <Link className="button button-outline" href="/recursos?tab=materiales">
+        <Link className="back-link" href="/recursos?tab=materiales">
           ← Materiales
         </Link>
       </div>
@@ -384,7 +384,7 @@ async function MusicScreen({
                 : "Todavía no lo compartiste con los otros equipos."}
           </p>
         </div>
-        <Link className="button button-outline" href="/recursos?tab=materiales">
+        <Link className="back-link" href="/recursos?tab=materiales">
           ← Materiales
         </Link>
       </div>

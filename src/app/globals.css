@@ -4253,11 +4253,21 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .calendar-day details > summary::after {
   content: none;
 }
+/* Patrón «volver» (DESIGN › Volver): chip de contorno con flecha, mismo trazo
+   que los chips de filtro; nunca un enlace subrayado suelto. */
 .back-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 /* ---- Wireframes: shared components ---- */
