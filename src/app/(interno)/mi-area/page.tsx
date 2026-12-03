@@ -745,7 +745,10 @@ async function Preparation({
         )}
       </section>
       {(proposals.length > 0 || canPropose) && (
-        <section className="panel" aria-labelledby="proposals-title">
+        <section
+          className="panel area-tasks area-proposals"
+          aria-labelledby="proposals-title"
+        >
           <h2 id="proposals-title">Propuestas de Coordinación</h2>
           {proposals.length === 0 && (
             <p className="muted">No hay propuestas en espera.</p>
@@ -755,7 +758,7 @@ async function Preparation({
               <li key={proposal.id}>
                 <h3>
                   {proposal.title}{" "}
-                  <span className="pill">
+                  <span className="pill" data-tone="neutral">
                     {proposal.required ? "Necesaria" : "Opcional"}
                   </span>
                 </h3>
@@ -768,7 +771,11 @@ async function Preparation({
                     <input type="hidden" name="meeting" value={meeting} />
                     <input type="hidden" name="team" value={team} />
                     <input type="hidden" name="task" value={proposal.id} />
-                    <SubmitButton name="decision" value="accept">
+                    <SubmitButton
+                      name="decision"
+                      value="accept"
+                      variant="outline"
+                    >
                       Aceptar
                     </SubmitButton>
                     <SubmitButton
@@ -802,21 +809,24 @@ async function Preparation({
                   Nota (opcional)
                   <textarea name="note" maxLength={1000} rows={3} />
                 </label>
-                <label>
-                  <input type="checkbox" name="required" defaultChecked />{" "}
-                  Necesaria
+                <label className="check-row">
+                  <input type="checkbox" name="required" defaultChecked />
+                  <span>Necesaria</span>
                 </label>
                 <SubmitButton variant="outline">Enviar propuesta</SubmitButton>
               </form>
-              <p className="muted">
-                Queda como propuesta hasta que el Responsable del equipo la
-                acepte; no cuenta para la cobertura ni avisa a nadie.
-              </p>
+              <details className="page-help">
+                <summary>Cómo funciona</summary>
+                <p className="muted">
+                  Queda como propuesta hasta que el Responsable del equipo la
+                  acepte; no cuenta para la cobertura ni avisa a nadie.
+                </p>
+              </details>
             </details>
           )}
         </section>
       )}
-      <section className="panel" aria-labelledby="ind-title">
+      <section className="panel area-blocks" aria-labelledby="ind-title">
         <h2 id="ind-title">Indicaciones por bloque</h2>
         {!blocks.success || !indications.success ? (
           <p className="muted" role="status">
@@ -832,60 +842,69 @@ async function Preparation({
                 (i) => i.blockKey === block.blockKey && i.teamId === team,
               );
               return (
-                <li key={block.blockKey}>
-                  <h3>{block.name}</h3>
-                  <p>
-                    <strong>General:</strong>{" "}
-                    {general ? (
-                      <>
-                        {general.body}{" "}
-                        <small className="muted">
-                          · {general.updatedByName ?? "autor sin registrar"}
-                        </small>
-                      </>
-                    ) : (
-                      <span className="muted">Sin indicación</span>
-                    )}
-                  </p>
-                  {canManage ? (
-                    <form action={saveAreaIndication}>
-                      <input type="hidden" name="meeting" value={meeting} />
-                      <input type="hidden" name="team" value={team} />
-                      <input
-                        type="hidden"
-                        name="block"
-                        value={block.blockKey}
-                      />
-                      <label className="field">
-                        Indicación de tu equipo
-                        <input
-                          name="body"
-                          maxLength={140}
-                          defaultValue={own?.body ?? ""}
-                        />
-                      </label>
+                <li key={block.blockKey} className="block-fold">
+                  <details>
+                    <summary>
+                      <span>{block.name}</span>
                       {own && (
-                        <small className="muted">
-                          Editada por {own.updatedByName ?? "—"}
-                        </small>
+                        <span className="pill" data-tone="neutral">
+                          Con indicación
+                        </span>
                       )}
-                      <SubmitButton variant="outline">Guardar</SubmitButton>
-                    </form>
-                  ) : (
+                    </summary>
                     <p>
-                      <strong>Tu equipo:</strong>{" "}
-                      {own ? (
+                      <strong>General:</strong>{" "}
+                      {general ? (
                         <>
-                          {own.body}{" "}
+                          {general.body}{" "}
                           <small className="muted">
-                            · {own.updatedByName ?? "—"}
+                            · {general.updatedByName ?? "autor sin registrar"}
                           </small>
                         </>
                       ) : (
                         <span className="muted">Sin indicación</span>
                       )}
                     </p>
-                  )}
+                    {canManage ? (
+                      <form action={saveAreaIndication}>
+                        <input type="hidden" name="meeting" value={meeting} />
+                        <input type="hidden" name="team" value={team} />
+                        <input
+                          type="hidden"
+                          name="block"
+                          value={block.blockKey}
+                        />
+                        <label className="field">
+                          Indicación de tu equipo
+                          <input
+                            name="body"
+                            maxLength={140}
+                            defaultValue={own?.body ?? ""}
+                          />
+                        </label>
+                        {own && (
+                          <small className="muted">
+                            Editada por {own.updatedByName ?? "—"}
+                          </small>
+                        )}
+                        <SubmitButton variant="outline">Guardar</SubmitButton>
+                      </form>
+                    ) : (
+                      <p>
+                        <strong>Tu equipo:</strong>{" "}
+                        {own ? (
+                          <>
+                            {own.body}{" "}
+                            <small className="muted">
+                              · {own.updatedByName ?? "—"}
+                            </small>
+                          </>
+                        ) : (
+                          <span className="muted">Sin indicación</span>
+                        )}
+                      </p>
+                    )}
+                  </details>
                 </li>
               );
             })}

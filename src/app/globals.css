@@ -7334,12 +7334,14 @@ a.directory-person-link,
    filas de 44 con línea fina arriba; dentro, cada acción es un bloque separado
    por una línea con 16 de aire y su campo «Motivo» con caja visible. */
 .estandar .area-tasks .member-list li > details,
-.estandar .area-tasks > details {
+.estandar .area-tasks > details,
+.estandar .area-blocks .member-list li > details {
   margin-top: 0;
   border-top: 1px solid var(--line);
 }
 .estandar .area-tasks .member-list li > details > summary,
-.estandar .area-tasks > details > summary {
+.estandar .area-tasks > details > summary,
+.estandar .area-blocks .member-list li > details > summary {
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -7364,3 +7366,16 @@ a.directory-person-link,
   color: var(--primary-text);
   border-color: transparent;
 }
+/* Mi área · «Indicaciones por bloque»: un pliegue de 44 px por bloque (contenido
+   repetido va en acordeón); el nombre a la izquierda y, si el equipo ya dejó
+   indicación, una pastilla gris. */
+.estandar .area-blocks .member-list li.block-fold { padding: 0; }
+.estandar .area-blocks .member-list li.block-fold:first-child > details { border-top: 0; }
+.estandar .area-blocks .block-fold > details > summary { gap: var(--space-2); }
+.estandar .area-blocks .block-fold > details > summary > span:first-child { flex: 1; font-weight: 600; }
+.estandar .area-blocks .block-fold > details > :not(summary) { margin-top: var(--space-2); }
+.estandar .area-blocks .block-fold > details[open] { padding-bottom: var(--space-4); }
+/* Mi área · propuestas: título, nota y botones a 8 entre sí; Aceptar y
+   Rechazar son de contorno (un solo primario por pantalla). */
+.estandar .area-proposals .member-list li > * + *,
+.estandar .area-proposals .member-list li > form { margin-top: var(--space-2); }

@@ -53,7 +53,7 @@ export async function TeamPositions({
         Puestos{" "}
         <span
           className="pill"
-          data-tone={card.confirmed === card.total ? "ready" : "pending"}
+          data-tone="neutral"
           aria-label={`${card.confirmed} de ${card.total} confirmados`}
         >
           {card.confirmed}/{card.total}
@@ -79,7 +79,10 @@ export async function TeamPositions({
                 </small>
               </span>
               {chip && (
-                <StatusPill tone={chip.tone} icon={chip.icon}>
+                <StatusPill
+                  tone={chip.tone === "bad" ? "bad" : "neutral"}
+                  icon={chip.icon}
+                >
                   {chip.label}
                 </StatusPill>
               )}
