@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Biblioteca de canciones y aviso al iniciar el vivo — 03/12/2026 (rama `feat/jerarquia-piloto`)
+Responsables de equipo leen la biblioteca; Multimedia la lee y carga canciones y letras (migración `20261223090000`, aplicada en local y, el 03/12 con OK del propietario, en el Supabase real; la pantalla todavía sin publicar). La confirmación de inicio avisa si la reunión no es de hoy. Tests: 616 archivos pasan; falla solo `invitation-offers`, que ya fallaba sin este cambio.
+
 ### Suite E2E autenticada al día — 28/11/2026 (rama `codex/alabanza`)
 El propietario pidió actualizar la suite completa antes de fusionar, porque estaba roja por cambios previos de UI y no por el trabajo en curso. Tracker: `odd/tasks/e2e-suite-actualizada.md`.
 

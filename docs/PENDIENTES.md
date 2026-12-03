@@ -577,3 +577,18 @@ Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/au
 - [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver».
 - [ ] Fase 3b · mirada a lo que el chequeo marque + muestra de las que pasen.
 - [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar.
+
+## Auditoría de flujos por rol (03/12/2026)
+
+Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1 y H2 corregidos; el resto sin aprobar.
+
+- [x] ~~H1 (A): Responsable de Multimedia no abre Canciones.~~ Resuelto en local el 03/12/2026 (Responsables leen; Multimedia lee y carga).
+- [x] H1: migración `20261223090000_library_team_leads.sql` aplicada al Supabase real el 03/12/2026 con OK del propietario (versión alineada con la del archivo).
+- [x] ~~H2 (A): el vivo se puede iniciar otro día sin aviso en la confirmación.~~ Resuelto en local el 03/12/2026.
+- [ ] Previo, sin relación: falla `tests/integration/invitation-offers.test.ts` (1 caso) y `format:check` en 3 archivos (visto el 03/12/2026).
+- [ ] H3 (B): repetir el resumen de respuestas al confirmar el inicio; separar «Cerrar reunión».
+- [ ] H4 (B): «Nueva reunión» del Coordinador muestra primero la reunión de equipo.
+- [ ] H5 (B): acciones sin confirmación (suspender, quitar Responsable, quitar participante/enlace/tarea).
+- [ ] H6 (B): «hacelo desde Accesos» apunta a una sección que no existe.
+- [ ] H7–H10 (C): botón Publicar sin permiso, orden de Repertorio, pantallas largas, texto de «Completá tus datos».
+- [ ] Sin probar todavía: envío de formularios de alta, invitaciones/QR, cesión y suplente del vivo, sin conexión.
