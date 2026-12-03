@@ -119,6 +119,7 @@ function mount(
   area = { name: "Media", areaKey: null as string | null },
   more: { teamId: string; name: string }[] = [],
   tables: Record<string, unknown[]> = {},
+  accountRows: unknown[] | null = [],
 ) {
   m.nav.mockResolvedValue({ admin: true, areas: [] });
   m.access.mockResolvedValue({
@@ -130,24 +131,26 @@ function mount(
         Promise.resolve({
           error: null,
           data:
-            name === "list_manageable_teams"
-              ? [
-                  {
-                    teamId,
-                    ...area,
-                    programManaged: false,
-                    hasResponsible: false,
-                  },
-                  ...more.map((x) => ({
-                    ...x,
-                    areaKey: null,
-                    programManaged: false,
-                    hasResponsible: false,
-                  })),
-                ]
-              : name === "list_area_team"
-                ? team
-                : [],
+            name === "team_invite_accounts"
+              ? accountRows
+              : name === "list_manageable_teams"
+                ? [
+                    {
+                      teamId,
+                      ...area,
+                      programManaged: false,
+                      hasResponsible: false,
+                    },
+                    ...more.map((x) => ({
+                      ...x,
+                      areaKey: null,
+                      programManaged: false,
+                      hasResponsible: false,
+                    })),
+                  ]
+                : name === "list_area_team"
+                  ? team
+                  : [],
         }),
       from: (table: string) =>
         chain(
@@ -305,14 +308,38 @@ it("keeps tabs and does not claim another team's name for an unmanaged one", asy
   expect(html).toContain("Secciones del equipo");
 });
 
+const rosterPerson = (n: number, first_name: string) => ({
+  person_id: uid(n),
+  people: { first_name, last_name: "Ficticia" },
+});
+const roster = {
+  team_memberships: [
+    rosterPerson(30, "Ana"),
+    rosterPerson(31, "Dora"),
+    rosterPerson(32, "Eva"),
+  ],
+};
+// Eva has an account but is not in this team.
+const accounts = [
+  { person_id: uid(30), is_member: true },
+  { person_id: uid(32), is_member: false },
+];
+
 it("does not offer an email invitation to whoever already has an account", async () => {
-  const person = (n: number, first_name: string) => ({
-    person_id: uid(n),
-    people: { first_name, last_name: "Ficticia" },
-  });
-  mount(teamData(), [], undefined, [], {
-    team_memberships: [person(30, "Ana"), person(31, "Dora")],
-    profiles: [{ user_id: uid(10), person_id: uid(30) }],
-  });
+  mount(teamData(), [], undefined, [], roster, accounts);
   expect(await render()).toContain("FORM-CORREO Dora Ficticia|");
+});
+
+// Whoever cannot add an account directly keeps it in the invitation list.
+it("keeps an outside account listed for whoever cannot add it", async () => {
+  const team = teamData({ canManageMembers: false });
+  mount(team, [], undefined, [], roster, accounts);
+  expect(await render()).toContain("FORM-CORREO Dora Ficticia,Eva Ficticia|");
+});
+
+it("lists everyone when the account read fails", async () => {
+  mount(teamData(), [], undefined, [], roster, null);
+  expect(await render()).toContain(
+    "FORM-CORREO Ana Ficticia,Dora Ficticia,Eva Ficticia|",
+  );
 });

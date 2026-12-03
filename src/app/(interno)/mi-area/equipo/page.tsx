@@ -289,20 +289,15 @@ export default async function AreaTeam({
     .map((m) => ({ id: m.person_id as string, name: fullName(m.people) }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
   // No email invitation for whoever already has an account: a member of this
-  // team has nothing to receive, and a candidate is added directly. If the read
-  // is not allowed, everyone stays listed.
-  const accountIds = [
-    ...t.members,
-    ...(t.canManageMembers ? t.candidates : []),
-  ].map((x) => x.userId);
-  const accounts = accountIds.length
-    ? await a.client
-        .from("profiles")
-        .select("user_id,person_id")
-        .in("user_id", accountIds)
-    : null;
+  // team has nothing to receive, and an outside account is added directly by
+  // whoever can. If the read fails, everyone stays listed.
+  const accounts = await a.client.rpc("team_invite_accounts", {
+    p_team: area.teamId,
+  });
   const withAccount = new Set(
-    (accounts?.data ?? []).map((x) => x.person_id as string),
+    ((accounts.data ?? []) as { person_id: string; is_member: boolean }[])
+      .filter((x) => x.is_member || t.canManageMembers)
+      .map((x) => x.person_id),
   );
   const invitable = roster.filter((p) => !withAccount.has(p.id));
   const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
