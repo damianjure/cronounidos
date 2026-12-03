@@ -343,3 +343,58 @@ it("lists everyone when the account read fails", async () => {
     "FORM-CORREO Ana Ficticia,Dora Ficticia,Eva Ficticia|",
   );
 });
+
+const withoutAccount = (html: string) =>
+  [...html.matchAll(/<li data-name="([^"]*)"[^>]*data-account="no"/g)].map(
+    (x) => x[1],
+  );
+
+it("lists the team people who have no account, without actions", async () => {
+  mount(teamData(), [], undefined, [], roster, accounts);
+  const html = await render();
+  // Ana is a member with an account; Eva has an account outside the team.
+  expect(withoutAccount(html)).toEqual(["Dora Ficticia"]);
+  const row = html.slice(html.indexOf('data-name="Dora Ficticia"'));
+  const only = row.slice(0, row.indexOf("</li>"));
+  expect(only).toContain("Sin cuenta");
+  expect(only).not.toContain("<form");
+  expect(only).not.toContain("<summary");
+});
+
+it("says a person without account already has an invitation on the way", async () => {
+  mount(
+    teamData(),
+    [],
+    undefined,
+    [],
+    {
+      ...roster,
+      directory_access_requests: [
+        {
+          id: uid(40),
+          person_id: uid(31),
+          email: "dora@example.invalid",
+          status: "pending",
+          expires_at: null,
+          area_levels: [],
+          requested_role: null,
+          people: null,
+        },
+      ],
+    },
+    accounts,
+  );
+  expect(await render()).toContain("Sin cuenta · invitación pendiente");
+});
+
+it("does not call the team empty when it only has people without account", async () => {
+  mount(teamData({ members: [] }), [], undefined, [], roster, accounts);
+  const html = await render();
+  expect(html).not.toContain("Todavía no hay personas en el equipo.");
+  expect(withoutAccount(html)).toEqual(["Dora Ficticia"]);
+});
+
+it("marks nobody as without account when that read fails", async () => {
+  mount(teamData(), [], undefined, [], roster, null);
+  expect(withoutAccount(await render())).toEqual([]);
+});

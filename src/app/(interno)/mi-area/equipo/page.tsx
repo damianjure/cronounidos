@@ -300,6 +300,19 @@ export default async function AreaTeam({
       .map((x) => x.person_id),
   );
   const invitable = roster.filter((p) => !withAccount.has(p.id));
+  // Team people with no account are part of the team too: they are listed
+  // without actions. If the account read fails, nobody is labelled.
+  const hasAccount = new Set(
+    ((accounts.data ?? []) as { person_id: string }[]).map((x) => x.person_id),
+  );
+  const unlinked = (accounts.data ? (rosterRead.data ?? []) : [])
+    .filter((m) => !hasAccount.has(m.person_id as string))
+    .map((m) => ({
+      id: m.person_id as string,
+      name: fullName(m.people),
+      invited: busy.has(m.person_id as string),
+    }))
+    .sort((x, y) => x.name.localeCompare(y.name, "es"));
   const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
     id: l.id as string,
     state: memberLinkState(
@@ -432,10 +445,22 @@ export default async function AreaTeam({
           </li>
         );
       })}
+      {unlinked.map((p) => (
+        <li key={p.id} data-name={p.name} data-account="no">
+          <div className="member-still">
+            <span className="member-who">
+              <strong>{p.name}</strong>
+              <span className="muted">
+                {p.invited ? "Sin cuenta · invitación pendiente" : "Sin cuenta"}
+              </span>
+            </span>
+          </div>
+        </li>
+      ))}
     </ul>
   );
-  const memberRows =
-    t.members.length > 12 ? <MemberSearch>{rows}</MemberSearch> : rows;
+  const people = t.members.length + unlinked.length;
+  const memberRows = people > 12 ? <MemberSearch>{rows}</MemberSearch> : rows;
   const teamName = teamLabel(area);
   const hasResponsible = t.members.some((m) => m.level === "responsible");
   const addOptions = [
@@ -641,7 +666,7 @@ export default async function AreaTeam({
           )}
           <section className="panel" aria-labelledby="members-title">
             <h2 id="members-title">Personas del equipo</h2>
-            {t.members.length === 0 && (
+            {people === 0 && (
               <p className="muted">Todavía no hay personas en el equipo.</p>
             )}
             <details className="page-help">
@@ -656,6 +681,15 @@ export default async function AreaTeam({
                     <dd>{facultyHelp(f.key)}</dd>
                   </Fragment>
                 ))}
+                {unlinked.length > 0 && (
+                  <>
+                    <dt>Sin cuenta</dt>
+                    <dd>
+                      Está en el equipo pero no entra a la app. Invitala desde
+                      «Agregar persona».
+                    </dd>
+                  </>
+                )}
                 <dt>Cuentas</dt>
                 <dd>
                   {t.canNameResponsible
