@@ -16,6 +16,7 @@ export function ProgramInvitations({
   open,
   selectedPerson,
   defaultEmail,
+  bare,
 }: {
   people: { id: string; name: string }[];
   options: AccessOption[];
@@ -24,17 +25,21 @@ export function ProgramInvitations({
   open?: boolean;
   selectedPerson?: string;
   defaultEmail?: string;
+  /** Inside a sheet: no disclosure or title of its own. */
+  bare?: boolean;
 }) {
   const id = useId();
   const [state, action, pending] = useActionState(inviteProgramAccess, {
     message: "",
   });
   const { ref, attrs, error } = useFormFeedback(state);
-  return (
-    <details className="panel" open={open}>
-      <summary>{title}</summary>
+  const only = options.length === 1 ? options[0] : null;
+  const body = (
+    <>
       <p className="muted">
-        {intro} {DELIVERY_NOTE}
+        {bare
+          ? "Que figure enviada no confirma que llegó."
+          : `${intro} ${DELIVERY_NOTE}`}
       </p>
       <form ref={ref} action={action} className="editor-fields">
         <label className="field">
@@ -50,25 +55,24 @@ export function ProgramInvitations({
             ))}
           </select>
         </label>
-        <label className="field">
-          Acceso
-          <select
-            name="access"
-            required
-            defaultValue={options.length === 1 ? options[0].value : ""}
-          >
-            {options.length !== 1 && (
+        {only ? (
+          <input type="hidden" name="access" value={only.value} />
+        ) : (
+          <label className="field">
+            Acceso
+            <select name="access" required defaultValue="">
               <option value="" disabled>
                 Elegí el acceso
               </option>
-            )}
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
+              {options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {only && !bare && <p className="muted">Acceso: {only.label}</p>}
         <div className="field">
           <label htmlFor={`${id}-email`}>
             <RequiredLabel>Correo</RequiredLabel>
@@ -100,6 +104,14 @@ export function ProgramInvitations({
           </p>
         )}
       </form>
+    </>
+  );
+  return bare ? (
+    body
+  ) : (
+    <details className="panel" open={open}>
+      <summary>{title}</summary>
+      {body}
     </details>
   );
 }

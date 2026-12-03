@@ -79,6 +79,8 @@ export async function TeamAvailability({
   formations,
   ok,
   error,
+  titled,
+  programTeamId,
 }: {
   access: ApprovedAccess;
   /** Equipo pedido; si falta, se usa el primero que la persona puede consultar. */
@@ -87,6 +89,10 @@ export async function TeamAvailability({
   formations: TeamFormation[];
   ok?: string;
   error?: string;
+  /** The page title already names the team. */
+  titled?: boolean;
+  /** Shown as «Coordinación», its name everywhere else. */
+  programTeamId?: string;
 }) {
   const listed = teams.safeParse(
     (await access.client.rpc("list_askable_teams", { p_org: access.orgId }))
@@ -96,7 +102,7 @@ export async function TeamAvailability({
   const team = managed.find((t) => t.teamId === teamId) ?? managed[0];
   if (!team) notFound();
   const href = (id: string) =>
-    `/mi-area/equipo?tab=disponibilidad&equipo=${id}`;
+    `/mi-area/equipo?tab=disponibilidad&area=${id}&equipo=${id}`;
   const result = await access.client.rpc("team_availability", {
     p_team: team.teamId,
     p_dates: null,
@@ -203,27 +209,21 @@ export async function TeamAvailability({
   const wholeTeam = formations.filter((f) => f.members.length > 0);
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h2>Disponibilidad de {team.name}</h2>
-          <p className="muted">
-            Consultá varias fechas y mirá quién puede cada una antes de armar el
-            equipo. «Disponible» no es una asignación.
-          </p>
-        </div>
-      </div>
+      {!titled && <h2>Disponibilidad de {team.name}</h2>}
       {managed.length > 1 && (
-        <nav className="editor-toolbar" aria-label="Equipo">
-          {managed.map((t) => (
-            <Link
-              key={t.teamId}
-              className={`button ${t.teamId === team.teamId ? "" : "button-outline"}`}
-              aria-current={t.teamId === team.teamId ? "page" : undefined}
-              href={href(t.teamId)}
-            >
-              {t.name}
-            </Link>
-          ))}
+        <nav aria-label="Equipos">
+          <ul className="team-pills">
+            {managed.map((t) => (
+              <li key={t.teamId}>
+                <Link
+                  aria-current={t.teamId === team.teamId ? "page" : undefined}
+                  href={href(t.teamId)}
+                >
+                  {t.teamId === programTeamId ? "Coordinación" : t.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
       )}
       {ok && okMessages[ok] && (
@@ -307,10 +307,7 @@ export async function TeamAvailability({
       {usableBases.length > 0 && (
         <section className="panel" aria-labelledby="base-title">
           <h2 id="base-title">Consultar desde una reunión habitual</h2>
-          <p className="muted">
-            Consultar no crea reuniones ni borradores: las respuestas se
-            vinculan cuando una persona autorizada crea la reunión.
-          </p>
+          <p className="muted">Consultar no crea la reunión.</p>
           {usableBases.map((b) => (
             <form
               key={b.id}
@@ -375,8 +372,6 @@ export async function TeamAvailability({
           No se pudieron cargar las respuestas. Las demás pantallas siguen al
           día. <Link href={href(team.teamId)}>Reintentar</Link>
         </p>
-      ) : byDate.size === 0 ? (
-        <p className="muted">Todavía no consultaste ninguna fecha.</p>
       ) : (
         [...byDate.entries()].map(([date, people]) => {
           const count = (a: string) =>

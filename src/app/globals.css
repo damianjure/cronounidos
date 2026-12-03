@@ -7493,3 +7493,40 @@ details > form .button {
   border-top: 1px solid var(--line);
 }
 .person-team-link { margin-top: var(--space-2); }
+
+/* Equipo (03/12/2026): the managed teams as pills, one «add» entry per card. */
+.team-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: var(--space-4) 0;
+  padding: 0;
+}
+.main.estandar .team-pills li > a,
+.team-pills li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.main.estandar .team-pills li > a[aria-current="page"],
+.team-pills li > a[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--wash);
+  font-weight: var(--weight-bold);
+}
+.sheet-menu-trigger {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+.main .back-link + .page-heading {
+  margin-top: var(--space-2);
+}

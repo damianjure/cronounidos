@@ -13,7 +13,7 @@ vi.mock("@/lib/auth", () => ({
   }),
 }));
 import { createTeamPerson } from "@/app/(interno)/mi-area/invitaciones-actions";
-import { TeamInvitations } from "@/components/team-invitations";
+import { InviteByEmail } from "@/components/team-invitations";
 
 const T = "11111111-1111-4111-8111-111111111111";
 const P = "22222222-2222-4222-8222-222222222222";
@@ -93,13 +93,10 @@ it("invalid input never reaches the database", async () => {
 
 it("the team panel offers «¿No está en la lista?» with names and email, and still never Pastor or Responsable", () => {
   const html = renderToStaticMarkup(
-    createElement(TeamInvitations, {
+    createElement(InviteByEmail, {
       team: T,
       teamName: "Música",
       roster: [{ id: P, name: "Ana Prueba" }],
-      invitations: [],
-      links: [],
-      canLink: true,
     }),
   );
   expect(html).toContain("¿No está en la lista?");
@@ -111,13 +108,10 @@ it("the team panel offers «¿No está en la lista?» with names and email, and 
 
 it("the person form is offered even when the roster is empty", () => {
   const html = renderToStaticMarkup(
-    createElement(TeamInvitations, {
+    createElement(InviteByEmail, {
       team: T,
       teamName: "Música",
       roster: [],
-      invitations: [],
-      links: [],
-      canLink: false,
     }),
   );
   expect(html).toContain('name="firstName"');

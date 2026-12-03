@@ -19,8 +19,44 @@ vi.mock("@/components/cross-team-request", () => ({
   CrossTeamRequest: () => null,
 }));
 vi.mock("@/components/team-invitations", () => ({
-  TeamInvitations: () => null,
+  InviteByEmail: () => "FORM-CORREO",
+  InviteLink: () => "FORM-ENLACE",
+  InvitationList: () => null,
 }));
+// The sheets only draw their content once opened: draw it all to read it.
+vi.mock("@/components/directory/person-sheet-rows", async () => {
+  const React = await import("react");
+  return {
+    PersonSheetRows: ({
+      rows,
+    }: {
+      rows: { id: string; label: string; content?: React.ReactNode }[];
+    }) =>
+      rows.map((r) =>
+        React.createElement("div", { key: r.id }, `[${r.label}]`, r.content),
+      ),
+  };
+});
+vi.mock("@/components/ui/sheet-menu", async () => {
+  const React = await import("react");
+  return {
+    SheetMenu: ({
+      label,
+      options,
+    }: {
+      label: string;
+      options: { id: string; label: string; content: React.ReactNode }[];
+    }) =>
+      React.createElement(
+        "div",
+        null,
+        `[${label}]`,
+        ...options.map((o) =>
+          React.createElement("div", { key: o.id }, `{${o.label}}`, o.content),
+        ),
+      ),
+  };
+});
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
@@ -191,9 +227,39 @@ it("keeps the existing sections for an area with people", async () => {
   expect(html).toContain("Equipo · Media");
   for (const h of [
     "Personas del equipo",
-    "Historial de facultades",
-    "Sumar a alguien con cuenta",
+    "[Agregar persona]",
+    "Gestión del equipo",
   ])
     expect(html).toContain(h);
   expect(html).toContain(">Guardar</");
+});
+
+it("offers the three ways to add someone under «Agregar persona»", async () => {
+  mount(teamData());
+  const html = await render();
+  expect(html).toContain("{Ya tiene cuenta}");
+  expect(html).toContain("{Invitar por correo}FORM-CORREO");
+  expect(html).toContain("{Enlace o QR}FORM-ENLACE");
+});
+
+it("drops «Ya tiene cuenta» when nobody is left to add", async () => {
+  mount(teamData({ candidates: [] }));
+  const html = await render();
+  expect(html).not.toContain("{Ya tiene cuenta}");
+  expect(html).toContain("{Invitar por correo}");
+});
+
+it("draws nothing for what is empty", async () => {
+  mount(teamData());
+  const html = await render();
+  expect(html).not.toContain("Historial de facultades");
+  expect(html).not.toContain("Todavía no se activó ninguna facultad.");
+});
+
+it("keeps «Gestión de Coordinación» only while there is no Responsable", async () => {
+  mount(teamData());
+  expect(await render()).toContain("[Gestión de Coordinación]");
+  const one = teamData().members[0];
+  mount(teamData({ members: [{ ...one, level: "responsible" }] }));
+  expect(await render()).not.toContain("[Gestión de Coordinación]");
 });

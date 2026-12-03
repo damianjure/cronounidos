@@ -640,3 +640,10 @@ Pedido y aprobado por el propietario. Al tocar «Iniciar reunión», si la reuni
 ## Ficha de persona: «Equipos» — 03/12/2026
 
 Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre una hoja con «Rol», funciones, «Quitar del equipo» y «Ver el equipo»; la última fila es «Agregar equipo». No se listan los equipos sin relación con la persona. Una confirmación abierta desde una hoja se dibuja **dentro** de la hoja.
+
+## Equipo (`/mi-area/equipo`) — 03/12/2026
+
+- «‹ Mi equipo» arriba, título sin párrafo, pestañas y los equipos como pastillas (`.team-pills`).
+- «Personas del equipo» primero; termina en «Agregar persona»: una hoja que pregunta cómo («Ya tiene cuenta», «Invitar por correo», «Enlace o QR»; componente `SheetMenu`).
+- «Gestión del equipo»: lo poco frecuente como filas que abren una hoja. Lo vacío no se dibuja y una sola opción no se pregunta.
+

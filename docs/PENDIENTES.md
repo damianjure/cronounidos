@@ -635,9 +635,17 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 ## Textos largos — regla en `DESIGN.md › Cómo compactar un texto largo` (03/12/2026)
 
 - [x] Ficha de persona (`/personas/[id]`): todos los textos compactados, «Cómo funciona» único, «Avanzado» con aire. Origen: pedido del propietario.
-- [ ] Aplicar la regla, una por una y con antes/después, en este orden (medido como Admin, pliegues cerrados, datos de prueba, frases de más de 60 caracteres): `/mi-area/equipo` (6 frases, 827 caracteres) · `/cronograma/catalogos` (416) · `/respuestas` (376) · `/repertorio/[id]` (325) · `/cronograma/[id]/observacion` (204) y `/participacion` (191) · `/administracion/reportes` (207) · `/disponibilidad` de una persona (177).
+- [ ] Aplicar la regla, una por una y con antes/después, en este orden (`/mi-area/equipo` hecho el 03/12; medido como Admin, pliegues cerrados, datos de prueba, frases de más de 60 caracteres): `/mi-area/equipo` (6 frases, 827 caracteres) · `/cronograma/catalogos` (416) · `/respuestas` (376) · `/repertorio/[id]` (325) · `/cronograma/[id]/observacion` (204) y `/participacion` (191) · `/administracion/reportes` (207) · `/disponibilidad` de una persona (177).
 - [ ] Medir los textos también como Integrante, Responsable, Coordinación y Pastor.
 - `/administracion/historial` (3082) y `/avisos` (436) son listas de datos, no explicaciones: van con el largo de pantallas.
+
+## Equipo simplificado (03/12/2026, `odd/tasks/equipo-simplificado.md`)
+
+- [x] Personas: de 3974 a 1137 px a 360; «Agregar persona», «Gestión del equipo», nada vacío ni repetido. Disponibilidad: sin título ni frase repetidos y equipos como pastillas.
+- [x] Cerrar el QR hacía retroceder la hoja de abajo.
+- [ ] Disponibilidad: «Consultar fechas» y «Consultar desde una reunión habitual» repiten la lista de funciones y el botón. Proponer un solo formulario.
+- [ ] «Invitar por correo» ofrece también a quien ya tiene cuenta: la lista no trae ese dato.
+- [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir.
 
 ## Ficha de persona unificada (03/12/2026, `odd/tasks/ficha-equipos-unificados.md`)
 
