@@ -639,6 +639,11 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [ ] Medir los textos también como Integrante, Responsable, Coordinación y Pastor.
 - `/administracion/historial` (3082) y `/avisos` (436) son listas de datos, no explicaciones: van con el largo de pantallas.
 
+## E2E autenticado 03/12/2026: 172 pasan, 3 fallan, 21 saltadas
+
+- [ ] `demo/editor-desktop.spec.ts:315` espera el control de arrastre de 44 px; desde `aeba081` mide 28 px de ancho. Actualizar la prueba o la regla.
+- [ ] `recorrido-roles.spec.ts` (Admin, escritorio y móvil): el menú trae `/administracion/historial` y la prueba no lo espera. Actualizar la prueba o el menú.
+
 ## Equipo simplificado (03/12/2026, `odd/tasks/equipo-simplificado.md`)
 
 - [x] Personas: de 3974 a 1137 px a 360; «Agregar persona», «Gestión del equipo», nada vacío ni repetido. Disponibilidad: sin título ni frase repetidos y equipos como pastillas.
