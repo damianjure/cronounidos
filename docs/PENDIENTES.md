@@ -669,12 +669,21 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 
 Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probarlo.
 
-- [ ] Ajustes de reuniones: qué ve y qué puede cada rol en la app (los hallazgos de la Revisión de flujo salen de leer el código; solo se miró como Admin).
-- [ ] Reuniones habituales: quién, además del Admin, entra a la pantalla; y si el Responsable de un equipo debe poder entrar (la base ya le deja gestionar las de su equipo). Lo segundo lo decide el propietario.
-- [ ] «Invitar por correo» con `team_invite_accounts`: probado con pruebas, no en el navegador.
-- [ ] Equipo y Disponibilidad como Integrante, Responsable, Coordinación y Pastor: sin medir.
+- [x] ~~Ajustes de reuniones: qué ve y qué puede cada rol en la app (los hallazgos de la Revisión de flujo salen de leer el código; solo se miró como Admin).~~ Probado en local (03/12, cuentas ficticias): entran Admin y Coordinación; Responsable de equipo, Integrante y Pastor ven «No encontramos esta página». Coordinación solo puede editar las habituales generales.
+- [ ] Reuniones habituales: decidir si el Responsable de un equipo debe poder entrar. Confirmado en local: hoy no entra, aunque la base le deja gestionar las de su equipo.
+- [x] ~~«Invitar por correo» con `team_invite_accounts`: probado con pruebas, no en el navegador.~~ Probado en el navegador como Responsable de Música (lista solo a quien no tiene cuenta), Coordinación y Admin.
+- [x] ~~Equipo y Disponibilidad como Integrante, Responsable, Coordinación y Pastor: sin medir.~~ Equipo medido como Responsable y Coordinación, Disponibilidad como Responsable, Integrante y Pastor: contraste sin fallas en claro y oscuro; ver abajo el hueco de Disponibilidad.
 - [ ] Las 3 fallas E2E del 03/12: atribuidas a pruebas desactualizadas, sin correrlas sobre la versión base.
 - [ ] Revisión nativa del trabajo del 03/12 (la evaluación dio riesgo alto): no corrida; necesita consentimiento del propietario.
 - [x] ~~Ajustes de reuniones: verificar en app, medir y E2E~~ (03/12).
 - [ ] Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin.
-- [ ] Ajustes de reuniones: sin ver en la app ni con prueba el aviso de «Editar» una serie en Recursos › Contenidos (incluida la serie bloqueada), los avisos «Plantilla guardada» / «No se guardó la plantilla» del editor y un guardado que falla dentro de una hoja.
+- [x] ~~Ajustes de reuniones: sin ver en la app ni con prueba el aviso de «Editar» una serie en Recursos › Contenidos (incluida la serie bloqueada), los avisos «Plantilla guardada» / «No se guardó la plantilla» del editor y un guardado que falla dentro de una hoja.~~ Vistos: aviso de serie (también bloqueada), «Plantilla guardada», «No se guardó la plantilla» y un guardado que falla (la hoja se cierra y se ve el aviso).
+
+### Hallazgos de la pasada por rol (03/12/2026, local)
+
+- [ ] Tipos de reunión y tipos de actividad aceptan nombres repetidos y avisan «Cambio guardado» (no hay índice único).
+- [ ] Contenidos como Coordinación: una serie con reuniones privadas figura «Sin usar todavía» y ofrece «Eliminar»; no se probó qué hace ese botón.
+- [ ] «Invitar por correo» sin nadie para invitar: dice «Quienes están en la lista ya tienen cuenta» y «¿No está en la lista?», pero no se ve ninguna lista.
+- [ ] Una persona del equipo sin cuenta no aparece en «Personas del equipo», solo en «Invitar por correo»; confirmar si es lo buscado.
+- [ ] Disponibilidad: la medición da 0 px entre una sección y el panel siguiente; mirar si es un hueco real.
+- [x] Base local: tenía migraciones aplicadas a mano sin registrar; se reseteó el 03/12 con OK del propietario.

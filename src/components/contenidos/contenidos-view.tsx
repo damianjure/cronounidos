@@ -58,6 +58,20 @@ export type ContentsQuery = {
 };
 
 /**
+ * A series' own count beats the dated list, which only covers a window of
+ * meetings and none the person cannot see. Null keeps the usual label.
+ */
+function seriesUsage(
+  hasPrivate: boolean,
+  total: number | undefined,
+  dates: string[] | undefined,
+) {
+  if (hasPrivate) return "Usada en reuniones privadas";
+  if (!total || dates?.length) return null;
+  return `Usada en ${total} ${total === 1 ? "reunión" : "reuniones"}`;
+}
+
+/**
  * Pestaña «Contenidos reutilizables» de «Recursos»: la misma pantalla que vivía
  * en `/cronograma/contenidos`, con su permiso de siempre (`editorContext`: solo
  * quien coordina). Las vistas internas («Por reunión» y «Catálogo») siguen en la
@@ -242,11 +256,17 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                     <p className="muted">Archivada</p>
                   )}
                   <p className="muted enlaces-usage">
-                    {usageText(
-                      usage[kind]?.get(item.id) ?? [],
-                      today,
-                      shortDateLabel,
-                    )}
+                    {(kind === "series" &&
+                      seriesUsage(
+                        lockedSeries.has(item.id),
+                        seriesCounts.get(item.id),
+                        usage[kind]?.get(item.id),
+                      )) ||
+                      usageText(
+                        usage[kind]?.get(item.id) ?? [],
+                        today,
+                        shortDateLabel,
+                      )}
                   </p>
                   {kind === "messages" &&
                     typeof item.slides_url === "string" &&
@@ -436,19 +456,24 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                           </SubmitButton>
                         </form>
                       )}
-                      <ConfirmForm
-                        action={deleteCatalogItem}
-                        confirm={{
-                          title: "¿Eliminar este elemento?",
-                          description:
-                            "Se borra de la biblioteca y no se puede deshacer.",
-                          confirmLabel: "Eliminar",
-                        }}
-                      >
-                        <input type="hidden" name="kind" value={kind} />
-                        <input type="hidden" name="id" value={item.id} />
-                        <SubmitButton variant="danger">Eliminar</SubmitButton>
-                      </ConfirmForm>
+                      {/* The database only deletes an empty series. */}
+                      {(kind !== "series" ||
+                        (!lockedSeries.has(item.id) &&
+                          seriesCounts.get(item.id) === 0)) && (
+                        <ConfirmForm
+                          action={deleteCatalogItem}
+                          confirm={{
+                            title: "¿Eliminar este elemento?",
+                            description:
+                              "Se borra de la biblioteca y no se puede deshacer.",
+                            confirmLabel: "Eliminar",
+                          }}
+                        >
+                          <input type="hidden" name="kind" value={kind} />
+                          <input type="hidden" name="id" value={item.id} />
+                          <SubmitButton variant="danger">Eliminar</SubmitButton>
+                        </ConfirmForm>
+                      )}
                     </>
                   )}
                 </li>
