@@ -55,10 +55,13 @@ export function InviteByEmail({
   team,
   teamName,
   roster,
+  invitable = roster,
 }: {
   team: string;
   teamName: string;
   roster: RosterPerson[];
+  /** Who has no account yet; `roster` still finds duplicates by name. */
+  invitable?: RosterPerson[];
 }) {
   const [chosen, setChosen] = useState<{
     id: string;
@@ -66,19 +69,24 @@ export function InviteByEmail({
   } | null>(null);
   return (
     <>
-      {roster.length === 0 ? (
+      {invitable.length === 0 ? (
         <p className="muted">Primero agregá a la persona.</p>
       ) : (
         <ProgramInvitations
           key={`${chosen?.id ?? ""}|${chosen?.email ?? ""}`}
-          people={roster}
+          people={invitable}
           options={teamAccessOptions({ id: team, name: teamName })}
           selectedPerson={chosen?.id}
           defaultEmail={chosen?.email}
           bare
         />
       )}
-      <NewPerson team={team} roster={roster} onPick={(p) => setChosen(p)} />
+      <NewPerson
+        team={team}
+        roster={roster}
+        invitable={new Set(invitable.map((p) => p.id))}
+        onPick={(p) => setChosen(p)}
+      />
     </>
   );
 }
@@ -245,10 +253,12 @@ function CancelLinkForm({ id }: { id: string }) {
 function NewPerson({
   team,
   roster,
+  invitable,
   onPick,
 }: {
   team: string;
   roster: RosterPerson[];
+  invitable: Set<string>;
   onPick: (p: { id: string; email?: string }) => void;
 }) {
   const id = useId();
@@ -275,15 +285,19 @@ function NewPerson({
             {matches.map((m) => (
               <li key={m.id}>
                 {m.name}{" "}
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() =>
-                    onPick({ id: m.id, email: values.email || undefined })
-                  }
-                >
-                  Usar esta persona
-                </Button>
+                {invitable.has(m.id) ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      onPick({ id: m.id, email: values.email || undefined })
+                    }
+                  >
+                    Usar esta persona
+                  </Button>
+                ) : (
+                  <span className="muted">Ya tiene cuenta</span>
+                )}
               </li>
             ))}
           </ul>

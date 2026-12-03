@@ -19,7 +19,16 @@ vi.mock("@/components/cross-team-request", () => ({
   CrossTeamRequest: () => null,
 }));
 vi.mock("@/components/team-invitations", () => ({
-  InviteByEmail: () => "FORM-CORREO",
+  InviteByEmail: ({
+    roster,
+    invitable,
+  }: {
+    roster: { name: string }[];
+    invitable: { name: string }[];
+  }) =>
+    roster.length
+      ? `FORM-CORREO ${invitable.map((p) => p.name).join(",")}|`
+      : "FORM-CORREO",
   InviteLink: () => "FORM-ENLACE",
   InvitationList: () => null,
 }));
@@ -64,6 +73,10 @@ vi.mock("@/components/submit-button", async () => {
       React.createElement("button", null, children),
   };
 });
+vi.mock("@/components/team/team-availability", () => ({
+  TeamAvailability: ({ teamId, titled }: Record<string, unknown>) =>
+    `AVAIL ${teamId} titled=${Boolean(titled)}`,
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -80,7 +93,7 @@ const uid = (n: number) =>
 const teamId = uid(1);
 const chain = (rows: unknown[]) => {
   const c: Record<string, unknown> = {};
-  for (const k of ["select", "eq", "order"]) c[k] = () => c;
+  for (const k of ["select", "eq", "in", "order"]) c[k] = () => c;
   c.then = (ok: (v: unknown) => unknown) =>
     Promise.resolve({ data: rows, error: null }).then(ok);
   return c;
@@ -104,6 +117,8 @@ function mount(
   team: ReturnType<typeof teamData>,
   proposals: { id: string; user_id: string }[] = [],
   area = { name: "Media", areaKey: null as string | null },
+  more: { teamId: string; name: string }[] = [],
+  tables: Record<string, unknown[]> = {},
 ) {
   m.nav.mockResolvedValue({ admin: true, areas: [] });
   m.access.mockResolvedValue({
@@ -123,13 +138,23 @@ function mount(
                     programManaged: false,
                     hasResponsible: false,
                   },
+                  ...more.map((x) => ({
+                    ...x,
+                    areaKey: null,
+                    programManaged: false,
+                    hasResponsible: false,
+                  })),
                 ]
               : name === "list_area_team"
                 ? team
                 : [],
         }),
       from: (table: string) =>
-        chain(table === "team_responsible_proposals" ? proposals : []),
+        chain(
+          table === "team_responsible_proposals"
+            ? proposals
+            : (tables[table] ?? []),
+        ),
     },
   });
 }
@@ -262,4 +287,32 @@ it("keeps «Gestión de Coordinación» only while there is no Responsable", asy
   const one = teamData().members[0];
   mount(teamData({ members: [{ ...one, level: "responsible" }] }));
   expect(await render()).not.toContain("[Gestión de Coordinación]");
+});
+
+// After asking, the action comes back with only «equipo»: the title must follow.
+it("titles Disponibilidad with the team being shown", async () => {
+  mount(teamData(), [], undefined, [{ teamId: uid(2), name: "Sonido" }]);
+  const html = await render({ tab: "disponibilidad", equipo: uid(2) });
+  expect(html).toContain("<h1>Equipo · Sonido</h1>");
+  expect(html).toContain(`AVAIL ${uid(2)} titled=true`);
+});
+
+it("keeps tabs and does not claim another team's name for an unmanaged one", async () => {
+  mount(teamData());
+  const html = await render({ tab: "disponibilidad", equipo: uid(9) });
+  expect(html).toContain("<h1>Disponibilidad del equipo</h1>");
+  expect(html).toContain(`AVAIL ${uid(9)} titled=false`);
+  expect(html).toContain("Secciones del equipo");
+});
+
+it("does not offer an email invitation to whoever already has an account", async () => {
+  const person = (n: number, first_name: string) => ({
+    person_id: uid(n),
+    people: { first_name, last_name: "Ficticia" },
+  });
+  mount(teamData(), [], undefined, [], {
+    team_memberships: [person(30, "Ana"), person(31, "Dora")],
+    profiles: [{ user_id: uid(10), person_id: uid(30) }],
+  });
+  expect(await render()).toContain("FORM-CORREO Dora Ficticia|");
 });

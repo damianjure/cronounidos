@@ -81,6 +81,7 @@ export async function TeamAvailability({
   error,
   titled,
   programTeamId,
+  from,
 }: {
   access: ApprovedAccess;
   /** Equipo pedido; si falta, se usa el primero que la persona puede consultar. */
@@ -93,6 +94,8 @@ export async function TeamAvailability({
   titled?: boolean;
   /** Shown as «Coordinación», its name everywhere else. */
   programTeamId?: string;
+  /** Habitual meeting whose days are offered; without it, Sundays. */
+  from?: string;
 }) {
   const listed = teams.safeParse(
     (await access.client.rpc("list_askable_teams", { p_org: access.orgId }))
@@ -102,7 +105,7 @@ export async function TeamAvailability({
   const team = managed.find((t) => t.teamId === teamId) ?? managed[0];
   if (!team) notFound();
   const href = (id: string) =>
-    `/mi-area/equipo?tab=disponibilidad&area=${id}&equipo=${id}`;
+    `/mi-area/equipo?tab=disponibilidad&equipo=${id}`;
   const result = await access.client.rpc("team_availability", {
     p_team: team.teamId,
     p_dates: null,
@@ -145,12 +148,12 @@ export async function TeamAvailability({
     askPeople.set(r.person_id, entry);
   }
   const functionPicks = (
-    <fieldset className="field">
-      <legend>Para qué función</legend>
+    <details className="page-help">
+      <summary>Para qué función</summary>
       {[...askPeople.entries()]
         .filter(([, p]) => p.roles.length > 0)
         .map(([id, p]) => (
-          <label key={id}>
+          <label key={id} className="field">
             {p.name}
             <select
               name={`fn-${id}`}
@@ -165,7 +168,7 @@ export async function TeamAvailability({
             </select>
           </label>
         ))}
-    </fieldset>
+    </details>
   );
   const hasPicks = [...askPeople.values()].some((p) => p.roles.length > 0);
   // Días que las personas ofrecieron por su cuenta. Un complemento: si falla, el
@@ -203,6 +206,17 @@ export async function TeamAvailability({
   const usableBases = (bases.success ? bases.data : []).filter(
     (b) => b.team_id === null || b.team_id === team.teamId,
   );
+  const base = usableBases.find((b) => b.id === from);
+  const days = base
+    ? baseDates(base.weekdays, today, 6)
+    : upcomingSundays(today);
+  const sources = [
+    { id: undefined, label: "Domingos" },
+    ...usableBases.map((b) => ({
+      id: b.id,
+      label: `${b.name} · ${b.start_local_time.slice(0, 5)}`,
+    })),
+  ];
   const byDate = new Map<string, z.infer<typeof board>>();
   for (const r of rows.success ? rows.data : [])
     byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
@@ -238,20 +252,48 @@ export async function TeamAvailability({
       )}
       <section className="panel" aria-labelledby="ask-title">
         <h2 id="ask-title">Consultar fechas</h2>
-        <form action={requestAvailability} className="field-grid">
+        {usableBases.length > 0 && (
+          <nav aria-label="Fechas de">
+            <ul className="team-pills">
+              {sources.map((x) => (
+                <li key={x.id ?? "domingos"}>
+                  <Link
+                    aria-current={x.id === base?.id ? "true" : undefined}
+                    href={
+                      x.id
+                        ? `${href(team.teamId)}&desde=${x.id}`
+                        : href(team.teamId)
+                    }
+                  >
+                    {x.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {base && <p className="muted">Consultar no crea la reunión.</p>}
+        <form
+          key={base?.id ?? "domingos"}
+          action={base ? requestAvailabilityFromBase : requestAvailability}
+          className="field-grid"
+        >
           <input type="hidden" name="teamId" value={team.teamId} />
+          {base && <input type="hidden" name="baseId" value={base.id} />}
           <fieldset className="field">
-            <legend>Domingos</legend>
-            {upcomingSundays(today).map((d) => (
+            <legend className="sr-only">Fechas</legend>
+            {days.map((d) => (
               <label key={d}>
                 <input type="checkbox" name="dates" value={d} /> {dateLabel(d)}
               </label>
             ))}
           </fieldset>
-          <label className="field">
-            Otra fecha (opcional)
-            <input type="date" name="extra" min={today} />
-          </label>
+          {!base && (
+            <label className="field">
+              Otra fecha (opcional)
+              <input type="date" name="extra" min={today} />
+            </label>
+          )}
           {hasPicks && functionPicks}
           <div>
             <SubmitButton pendingText="Consultando…">
@@ -302,39 +344,6 @@ export async function TeamAvailability({
               </SubmitButton>
             </div>
           </form>
-        </section>
-      )}
-      {usableBases.length > 0 && (
-        <section className="panel" aria-labelledby="base-title">
-          <h2 id="base-title">Consultar desde una reunión habitual</h2>
-          <p className="muted">Consultar no crea la reunión.</p>
-          {usableBases.map((b) => (
-            <form
-              key={b.id}
-              action={requestAvailabilityFromBase}
-              className="field-grid"
-            >
-              <input type="hidden" name="teamId" value={team.teamId} />
-              <input type="hidden" name="baseId" value={b.id} />
-              <fieldset className="field">
-                <legend>
-                  {b.name} · {b.start_local_time.slice(0, 5)}
-                </legend>
-                {baseDates(b.weekdays, today, 6).map((d) => (
-                  <label key={d}>
-                    <input type="checkbox" name="dates" value={d} />{" "}
-                    {dateLabel(d)}
-                  </label>
-                ))}
-              </fieldset>
-              {hasPicks && functionPicks}
-              <div>
-                <SubmitButton pendingText="Consultando…">
-                  Consultar a todo el equipo
-                </SubmitButton>
-              </div>
-            </form>
-          ))}
         </section>
       )}
       {offeredByDate.size > 0 && (

@@ -643,8 +643,10 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 
 - [x] Personas: de 3974 a 1137 px a 360; «Agregar persona», «Gestión del equipo», nada vacío ni repetido. Disponibilidad: sin título ni frase repetidos y equipos como pastillas.
 - [x] Cerrar el QR hacía retroceder la hoja de abajo.
-- [ ] Disponibilidad: «Consultar fechas» y «Consultar desde una reunión habitual» repiten la lista de funciones y el botón. Proponer un solo formulario.
-- [ ] «Invitar por correo» ofrece también a quien ya tiene cuenta: la lista no trae ese dato.
+- [x] Disponibilidad: un solo formulario; «Domingos» o la reunión habitual se eligen con pastillas (1419 px).
+- [x] «Invitar por correo» ya no ofrece a quien tiene cuenta (si la lectura de perfiles no está permitida, lista a todos).
+- [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario.
+- [ ] «Invitar por correo» filtrado: sin comprobar con cuenta de Responsable (RLS de perfiles).
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir.
 
 ## Ficha de persona unificada (03/12/2026, `odd/tasks/ficha-equipos-unificados.md`)

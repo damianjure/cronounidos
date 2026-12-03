@@ -7516,8 +7516,8 @@ details > form .button {
   font-size: var(--text-sm);
   text-decoration: none;
 }
-.main.estandar .team-pills li > a[aria-current="page"],
-.team-pills li > a[aria-current="page"] {
+.main.estandar .team-pills li > a[aria-current],
+.team-pills li > a[aria-current] {
   border-color: var(--accent);
   background: var(--wash);
   font-weight: var(--weight-bold);

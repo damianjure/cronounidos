@@ -162,6 +162,17 @@ it("the shared panel is reused for the team: own title, one preselected option, 
   expect(html).not.toContain('name="access" required');
 });
 
+it("inside a sheet it still says what the person is invited as", () => {
+  const html = renderToStaticMarkup(
+    createElement(ProgramInvitations, {
+      people: [{ id: person, name: "Ana Prueba" }],
+      options: teamAccessOptions({ id: M, name: "Música" }),
+      bare: true,
+    }),
+  );
+  expect(html).toContain("Entra como Integrante de Música.");
+});
+
 it("inviting also refreshes the team page", async () => {
   m.rpc.mockResolvedValue({ data: "req-1", error: null });
   m.send.mockResolvedValue({ ok: true, message: "hecho" });

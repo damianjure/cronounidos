@@ -94,9 +94,12 @@ export default async function AreaTeam({
   const managed = listed.success ? listed.data : [];
   const canCreateTeams =
     Boolean(ctx?.admin) || ctx?.programLevel === "responsible";
+  // Asking for availability comes back with only «equipo»: follow it when it is
+  // a managed team.
+  const shown = params.tab === "disponibilidad" ? params.equipo : undefined;
   const area = params.area
     ? managed.find((x) => x.teamId === params.area)
-    : managed[0];
+    : (managed.find((x) => x.teamId === shown) ?? managed[0]);
   // Plan 6.1: «Equipo» tiene tres pestañas; la disponibilidad del equipo llegó
   // acá desde /disponibilidad/equipo, que ahora redirige.
   const tab: TeamTab =
@@ -152,6 +155,8 @@ export default async function AreaTeam({
     </>
   );
   if (tab === "disponibilidad") {
+    // Another team's board is never titled with this one's name.
+    const titled = area && (!shown || shown === area.teamId) ? area : null;
     // La disponibilidad del equipo llegó acá desde /disponibilidad/equipo. La
     // puerta es la de la consulta de disponibilidad, no la de gestión del
     // equipo: el Coordinador también entra, aunque no administre sus personas.
@@ -166,8 +171,8 @@ export default async function AreaTeam({
         <div className="page-heading">
           <div>
             <h1>
-              {area
-                ? `Equipo · ${teamLabel(area)}`
+              {titled
+                ? `Equipo · ${teamLabel(titled)}`
                 : "Disponibilidad del equipo"}
             </h1>
             <p className="muted">«Disponible» no es una asignación.</p>
@@ -181,7 +186,8 @@ export default async function AreaTeam({
           formations={isResponsible ? formations : []}
           ok={params.ok}
           error={params.error}
-          titled={Boolean(area)}
+          titled={Boolean(titled)}
+          from={params.desde}
           programTeamId={managed.find((x) => x.areaKey === "program")?.teamId}
         />
       </>
@@ -282,6 +288,23 @@ export default async function AreaTeam({
     .filter((m) => !busy.has(m.person_id as string))
     .map((m) => ({ id: m.person_id as string, name: fullName(m.people) }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  // No email invitation for whoever already has an account: a member of this
+  // team has nothing to receive, and a candidate is added directly. If the read
+  // is not allowed, everyone stays listed.
+  const accountIds = [
+    ...t.members,
+    ...(t.canManageMembers ? t.candidates : []),
+  ].map((x) => x.userId);
+  const accounts = accountIds.length
+    ? await a.client
+        .from("profiles")
+        .select("user_id,person_id")
+        .in("user_id", accountIds)
+    : null;
+  const withAccount = new Set(
+    (accounts?.data ?? []).map((x) => x.person_id as string),
+  );
+  const invitable = roster.filter((p) => !withAccount.has(p.id));
   const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
     id: l.id as string,
     state: memberLinkState(
@@ -453,7 +476,12 @@ export default async function AreaTeam({
       id: "correo",
       label: "Invitar por correo",
       content: (
-        <InviteByEmail team={area.teamId} teamName={teamName} roster={roster} />
+        <InviteByEmail
+          team={area.teamId}
+          teamName={teamName}
+          roster={roster}
+          invitable={invitable}
+        />
       ),
     },
     {

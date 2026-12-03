@@ -38,7 +38,7 @@ export function ProgramInvitations({
     <>
       <p className="muted">
         {bare
-          ? "Que figure enviada no confirma que llegó."
+          ? `${only ? `Entra como ${only.label}. ` : ""}Que figure enviada no confirma que llegó.`
           : `${intro} ${DELIVERY_NOTE}`}
       </p>
       <form ref={ref} action={action} className="editor-fields">
