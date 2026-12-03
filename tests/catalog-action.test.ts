@@ -106,6 +106,7 @@ it("keeps guarded RPC for URL resource edits and returns its failure", async () 
 
 import {
   deleteMeetingType,
+  saveBlockType,
   saveMeetingBase,
   saveMeetingType,
 } from "../src/app/(interno)/cronograma/catalogos/actions";
@@ -115,6 +116,9 @@ const form = (values: Record<string, string | string[]>) => {
     for (const one of Array.isArray(v) ? v : [v]) f.append(k, one);
   return f;
 };
+const names = (rows: { id: string; name: string }[]) => ({
+  select: () => ({ eq: async () => ({ data: rows, error: null }) }),
+});
 const redirected = async (run: () => Promise<unknown>) => {
   try {
     await run();
@@ -125,7 +129,7 @@ const redirected = async (run: () => Promise<unknown>) => {
 };
 it("creating a meeting type inserts it for the organization and refreshes «Nueva reunión»", async () => {
   const insert = vi.fn().mockResolvedValue({ error: null });
-  m.from.mockReturnValue({ insert });
+  m.from.mockReturnValue({ ...names([]), insert });
   const to = await redirected(() => saveMeetingType(form({ name: "Culto" })));
   expect(m.from).toHaveBeenCalledWith("meeting_types");
   expect(insert).toHaveBeenCalledWith(
@@ -252,4 +256,42 @@ it("archives a series through the RPC and reports a refusal as permission", asyn
   expect(
     await redirected(() => setSeriesArchived(form({ id, archived: "no" }))),
   ).toContain("error=permiso");
+});
+
+const OWN = "00000000-0000-4000-8000-0000000000f1";
+const OTHER = "00000000-0000-4000-8000-0000000000f2";
+const existing = [
+  { id: OWN, name: "Oración" },
+  { id: OTHER, name: "Culto" },
+];
+it.each([
+  ["meeting type", () => saveMeetingType(form({ name: " culto " }))],
+  [
+    "renamed meeting type",
+    () => saveMeetingType(form({ id: OWN, name: "CULTO" })),
+  ],
+  ["activity type", () => saveBlockType(form({ name: "Culto" }))],
+  [
+    "renamed activity type",
+    () => saveBlockType(form({ id: OWN, name: "culto", version: "1" })),
+  ],
+])("refuses a repeated name for a %s", async (_label, run) => {
+  const insert = vi.fn();
+  const update = vi.fn();
+  m.from.mockReturnValue({ ...names(existing), insert, update });
+  expect(await redirected(run)).toContain("error=nombre");
+  expect(insert).not.toHaveBeenCalled();
+  expect(update).not.toHaveBeenCalled();
+});
+it("still saves a type that keeps a name already repeated", async () => {
+  const done = { eq: () => ({ eq: async () => ({ error: null }) }) };
+  const update = vi.fn(() => done);
+  m.from.mockReturnValue({
+    ...names([...existing, { id: OTHER + "x", name: "Oración" }]),
+    update,
+  });
+  expect(
+    await redirected(() => saveMeetingType(form({ id: OWN, name: "Oración" }))),
+  ).toContain("tipoReunion=1");
+  expect(update).toHaveBeenCalled();
 });

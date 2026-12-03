@@ -32,6 +32,29 @@ function done(key: string) {
   redirect(`/cronograma/catalogos?${key}=1`);
 }
 
+/**
+ * No index forbids repeated type names, so the screen does. Keeping a name that
+ * is already repeated stays allowed, and a failed read blocks nothing.
+ */
+async function refuseRepeatedName(
+  a: Awaited<ReturnType<typeof editorContext>>,
+  table: "meeting_types" | "block_types",
+  id: string,
+  name: string,
+) {
+  const { data, error } = await a.client
+    .from(table)
+    .select("id,name")
+    .eq("org_id", a.orgId);
+  if (error) return;
+  const same = (other: string) =>
+    other.trim().toLocaleLowerCase("es") === name.toLocaleLowerCase("es");
+  const rows = (data ?? []) as { id: string; name: string }[];
+  if (rows.some((row) => row.id === id && same(row.name))) return;
+  if (rows.some((row) => row.id !== id && same(row.name)))
+    redirect("/cronograma/catalogos?error=nombre");
+}
+
 export async function saveBlockType(form: FormData) {
   const a = await editorContext();
   const id = String(form.get("id") || "");
@@ -45,6 +68,7 @@ export async function saveBlockType(form: FormData) {
   const fields = fieldSchema.safeParse(parsedFields);
   if (!name.success || !fields.success)
     redirect("/cronograma/catalogos?error=campos");
+  await refuseRepeatedName(a, "block_types", id, name.data);
   if (id) {
     const idResult = idSchema.safeParse(id);
     const version = versionSchema.safeParse(form.get("version"));
@@ -294,6 +318,7 @@ export async function saveMeetingType(form: FormData) {
   const name = z.string().trim().min(2).max(80).safeParse(form.get("name"));
   if (!name.success || (id && !idSchema.safeParse(id).success))
     redirect("/cronograma/catalogos?error=datos");
+  await refuseRepeatedName(a, "meeting_types", id, name.data);
   const query = a.client.from("meeting_types");
   const { error } = id
     ? await query.update({ name: name.data }).eq("org_id", a.orgId).eq("id", id)

@@ -44,6 +44,7 @@ const messages: Record<string, string> = {
   uso: "No se puede eliminar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
   permiso: "No tenés permiso para este cambio.",
+  nombre: "Ya hay un tipo con ese nombre. Elegí otro.",
 };
 // CRONO-13: page size of the meeting list below; the page says when it cut it.
 const MEETINGS_LIMIT = 100;
