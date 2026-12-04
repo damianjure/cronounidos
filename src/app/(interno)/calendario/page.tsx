@@ -227,7 +227,7 @@ export default async function Calendar({
           <h2>{monthTitle}</h2>
           <MonthNav previous={range.previous} next={range.next} />
         </div>
-        <CalendarLegend />
+        {canSeeCoverage === true && <CalendarLegend />}
         {canCreate === true && (
           <nav aria-label="Filtrar reuniones" className="calendar-filter">
             {filters.map(([value, label]) => (
@@ -246,6 +246,7 @@ export default async function Calendar({
           meetings={shownMeetings}
           range={range}
           canCreate={Boolean(canCreate)}
+          showCoverage={canSeeCoverage === true}
           initialDay={
             range.days.includes(argentinaDate())
               ? argentinaDate()

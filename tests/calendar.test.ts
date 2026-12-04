@@ -42,12 +42,10 @@ it("cobertura agregada distingue sin puestos, umbrales y crítico faltante", () 
     "89%",
   );
 });
-it("team meetings are labelled with their team and the filter splits main from team meetings", async () => {
-  const { calendarFilter, filterMeetings, meetingTitle } =
+it("the filter splits main from team meetings", async () => {
+  const { calendarFilter, filterMeetings } =
     await import("@/lib/calendar/model");
   const team = { ...meeting, id: crypto.randomUUID(), teamName: "Sonido" };
-  expect(meetingTitle(team)).toBe("Reunión de equipo · Sonido");
-  expect(meetingTitle(meeting)).toBe("Ficticia");
   const all = [meeting, team];
   expect(filterMeetings(all, "all")).toEqual(all);
   expect(filterMeetings(all, "main")).toEqual([meeting]);

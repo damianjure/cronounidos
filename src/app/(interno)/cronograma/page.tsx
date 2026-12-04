@@ -47,7 +47,7 @@ export default async function Schedule({
   const scope = scopeFrom(params, filters.view);
   const mineIds =
     filters.view === "upcoming"
-      ? await loadMineIds(a.client, a.orgId, filters.today)
+      ? await loadMineIds(a.client, a.orgId, filters.today, a.user?.id ?? "")
       : null;
   const scopeIds = scope === "mine" ? mineIds : undefined;
   if (scopeIds === null) throw new Error("No se pudo consultar el cronograma.");

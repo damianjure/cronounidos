@@ -5,7 +5,6 @@ import { DateTile } from "@/components/date-tile";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  meetingTitle,
   monthRange,
   summary,
   type CalendarMeeting,
@@ -91,7 +90,8 @@ export function MonthNav({
 export function calendarTypeKey(meetings: CalendarMeeting[]) {
   const seen = new Map<string, string>();
   for (const meeting of meetings) {
-    const name = meeting.typeName ?? "Sin tipo";
+    const name =
+      meeting.typeName ?? (meeting.teamName ? "De equipo" : "Sin tipo");
     if (!seen.has(name)) seen.set(name, meeting.typeColor);
   }
   return [...seen].map(([name, color]) => ({ name, color }));
@@ -116,7 +116,13 @@ export function CalendarTypeKey({ meetings }: { meetings: CalendarMeeting[] }) {
 }
 const MAX_DOTS = 3;
 // Phone cells show only this: the full text lives in the selected-day card.
-function DayDots({ meetings }: { meetings: CalendarMeeting[] }) {
+function DayDots({
+  meetings,
+  showCoverage,
+}: {
+  meetings: CalendarMeeting[];
+  showCoverage: boolean;
+}) {
   const extra = meetings.length - MAX_DOTS;
   return (
     <span className="calendar-day-dots" aria-hidden="true">
@@ -124,7 +130,7 @@ function DayDots({ meetings }: { meetings: CalendarMeeting[] }) {
         <span
           className="calendar-dot"
           key={meeting.id}
-          data-coverage={summary(meeting).color}
+          data-coverage={showCoverage ? summary(meeting).color : undefined}
           style={{ background: meeting.typeColor }}
         />
       ))}
@@ -135,24 +141,36 @@ function DayDots({ meetings }: { meetings: CalendarMeeting[] }) {
 export function MeetingLink({
   meeting,
   compact = false,
+  showCoverage = true,
 }: {
   meeting: CalendarMeeting;
   compact?: boolean;
+  /** Coverage is for whoever has the Puestos tab. */
+  showCoverage?: boolean;
 }) {
   const state = summary(meeting);
   // The name starts with exactly what is drawn (WCAG 2.5.3) and only then
   // adds the detail that the compact card leaves out.
-  const detail =
-    state.percentage === null
+  const detail = !showCoverage
+    ? ""
+    : state.percentage === null
       ? "Sin puestos"
       : `${Math.floor(state.percentage)}%`;
-  const long = `${meeting.typeName ?? "Sin tipo"} · ${state.label}`;
-  const title = meetingTitle(meeting);
-  const label = `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${title} ${compact ? detail : long}${meeting.draft ? " · Borrador" : ""}${compact ? ` · ${long}` : ""}`;
+  // A team meeting has no type: its team says what it is.
+  const long = [
+    meeting.teamName ?? meeting.typeName,
+    showCoverage ? state.label : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const draft = meeting.draft ? "Borrador" : "";
+  const drawn = [compact ? detail : long, draft].filter(Boolean).join(" · ");
+  const title = meeting.title;
+  const label = `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${title}${drawn ? ` ${drawn}` : ""}${compact && long ? ` · ${long}` : ""}`;
   return (
     <Link
       className="calendar-meeting"
-      data-coverage={state.color}
+      data-coverage={showCoverage ? state.color : undefined}
       title={title}
       aria-label={label}
       href={`/cronograma/${meeting.id}/ver?volver=calendario`}
@@ -167,14 +185,7 @@ export function MeetingLink({
           {meeting.startLocalTime && <time>{meeting.startLocalTime} · </time>}
           {title}
         </strong>{" "}
-        <small>
-          {compact
-            ? state.percentage === null
-              ? "Sin puestos"
-              : `${Math.floor(state.percentage)}%`
-            : `${meeting.typeName ?? "Sin tipo"} · ${state.label}`}
-          {meeting.draft ? " · Borrador" : ""}
-        </small>
+        {drawn && <small>{drawn}</small>}
       </span>
     </Link>
   );
@@ -185,11 +196,13 @@ export function CalendarMonth({
   range,
   canCreate,
   initialDay,
+  showCoverage = true,
 }: {
   meetings: CalendarMeeting[];
   range: ReturnType<typeof monthRange>;
   canCreate: boolean;
   initialDay: string;
+  showCoverage?: boolean;
 }) {
   const mobile = useMobileLayout();
   const [selected, setSelected] = useState(initialDay);
@@ -259,7 +272,9 @@ export function CalendarMonth({
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
                 </h3>
-                {rows.length > 0 && <DayDots meetings={rows} />}
+                {rows.length > 0 && (
+                  <DayDots meetings={rows} showCoverage={showCoverage} />
+                )}
                 {rows.length > 0 && (
                   <span
                     className="calendar-day-count"
@@ -274,12 +289,22 @@ export function CalendarMonth({
                       {rows.length} reuniones
                     </summary>
                     {rows.map((meeting) => (
-                      <MeetingLink key={meeting.id} meeting={meeting} compact />
+                      <MeetingLink
+                        key={meeting.id}
+                        meeting={meeting}
+                        showCoverage={showCoverage}
+                        compact
+                      />
                     ))}
                   </details>
                 ) : (
                   rows.map((meeting) => (
-                    <MeetingLink key={meeting.id} meeting={meeting} compact />
+                    <MeetingLink
+                      key={meeting.id}
+                      meeting={meeting}
+                      showCoverage={showCoverage}
+                      compact
+                    />
                   ))
                 )}
                 {!rows.length &&
@@ -338,7 +363,7 @@ export function CalendarMonth({
             <ul className="member-list">
               {dayMeetings.map((meeting) => (
                 <li key={meeting.id}>
-                  <MeetingLink meeting={meeting} />
+                  <MeetingLink meeting={meeting} showCoverage={showCoverage} />
                   {meeting.hasDraftChanges && (
                     <p className="muted">
                       Hay cambios sin publicar; se muestra el plan vigente.

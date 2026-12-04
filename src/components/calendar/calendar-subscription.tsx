@@ -16,6 +16,11 @@ const since = (iso: string) =>
     timeZone: "America/Argentina/Buenos_Aires",
   }).format(new Date(iso));
 
+// There is something to replace only once a link exists.
+export function replacesLink(status: FeedStatus, url: string | undefined) {
+  return status !== null || url !== undefined;
+}
+
 // Una tarjeta por enlace. El token se muestra una sola vez, en la respuesta de
 // esta visita: la base guarda solo el hash. El enlace nunca se corta a la
 // vista. Regenerar y quitar piden confirmación (la falla de Tecnoiglesia que el
@@ -44,24 +49,27 @@ function FeedCard({
   };
   const url = result?.ok && result.kind === kind ? result.url : undefined;
   const request = async (what: "regenerate" | "revoke") => {
-    const ok = await confirm(
-      what === "regenerate"
-        ? {
-            title: `¿Regenerar ${title.toLowerCase()}?`,
-            description:
-              "El enlace anterior deja de funcionar en el acto. Quien lo tuviera agregado a su calendario tendrá que agregar el nuevo.",
-            confirmLabel: "Regenerar enlace",
-            cancelLabel: "Volver",
-          }
-        : {
-            title: `¿Quitar ${title.toLowerCase()}?`,
-            description:
-              "El enlace deja de existir. Quien lo tuviera agregado dejará de recibir novedades. No se puede deshacer.",
-            confirmLabel: "Quitar enlace",
-            cancelLabel: "Volver",
-            destructive: true,
-          },
-    );
+    const ok =
+      what === "regenerate" && !replacesLink(status, url)
+        ? true
+        : await confirm(
+            what === "regenerate"
+              ? {
+                  title: `¿Regenerar ${title.toLowerCase()}?`,
+                  description:
+                    "El enlace anterior deja de funcionar en el acto. Quien lo tuviera agregado a su calendario tendrá que agregar el nuevo.",
+                  confirmLabel: "Regenerar enlace",
+                  cancelLabel: "Volver",
+                }
+              : {
+                  title: `¿Quitar ${title.toLowerCase()}?`,
+                  description:
+                    "El enlace deja de existir. Quien lo tuviera agregado dejará de recibir novedades. No se puede deshacer.",
+                  confirmLabel: "Quitar enlace",
+                  cancelLabel: "Volver",
+                  destructive: true,
+                },
+          );
     if (!ok) return;
     setCopied(false);
     startTransition(async () => {

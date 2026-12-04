@@ -71,10 +71,3 @@ export function filterMeetings<T extends { teamName?: string | null }>(
   if (filter === "all") return meetings;
   return meetings.filter((m) => (filter === "team") === Boolean(m.teamName));
 }
-export function meetingTitle(
-  meeting: Pick<CalendarMeeting, "title" | "teamName">,
-) {
-  return meeting.teamName
-    ? `Reunión de equipo · ${meeting.teamName}`
-    : meeting.title;
-}
