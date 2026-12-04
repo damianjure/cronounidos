@@ -211,7 +211,6 @@ describe("encabezado de quien coordina", () => {
     // 7.1: «Contenidos reutilizables» es una pestaña de «Recursos».
     expect(menu).toContain('href="/recursos?tab=contenidos"');
     expect(menu).toContain("Contenidos");
-    expect(html).toContain("Preparar no cambia lo que ya está publicado");
   });
 
   it("quien no coordina no ve «+», «Ajustes» ni Contenidos (la base sigue decidiendo)", async () => {

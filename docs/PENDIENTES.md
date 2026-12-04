@@ -698,3 +698,15 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 
 - [ ] Probar `setTeamMeetingBaseArchived` con dato inválido y con error de la base.
 - [ ] Probar `saveTeamMeetingBase` al editar con `id`.
+
+## Cronograma y Calendario: revisión de flujo (04/12/2026), aplicada
+
+- [x] Integrante abre el borrador de la reunión de su equipo (antes, error de página).
+- [x] Frase de estado engañosa, filtros siempre vacíos, vuelta a la reunión, título «Cobertura», tarjetas de enlaces sobre el mes y repetidos.
+- [ ] Una reunión de equipo en borrador figura en Cronograma pero no en el mes del Calendario para el Responsable ni el Integrante (`calendar_overview` oculta borradores a quien no planifica). Requiere migración.
+- [ ] La vuelta «‹ Calendario» / «‹ Inicio» se pierde al pasar a otra pestaña de la reunión.
+- [ ] Calendario: el día elegido es una tarjeta dentro de otra y repite «Sin reuniones» y «No hay reuniones este día».
+- [ ] Calendario: el pliegue de enlaces tiene dos «Cómo funciona» (el Estándar pide uno).
+- [ ] Calendario a 768/1280: leyenda de 180 caracteres a la vista y selector de día con 31 opciones (dudas del chequeo).
+- [ ] Sin probar: reunión publicada, cancelada o del historial; aviso de permiso denegado.
+

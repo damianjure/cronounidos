@@ -165,7 +165,7 @@ export function AssignmentDates({
             key={meeting.id}
             href={
               meeting.status === "confirmed"
-                ? `/cronograma/${meeting.id}/ver`
+                ? `/cronograma/${meeting.id}/ver?volver=inicio`
                 : answerHref(meeting.id)
             }
             lead={<DateTile date={meeting.date} kind="weekday" />}

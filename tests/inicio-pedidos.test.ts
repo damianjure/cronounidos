@@ -164,7 +164,7 @@ it("el Pastor sin pedidos por responder ve la próxima reunión visible", async 
   const html = await home();
   expect(html).not.toContain("Te piden una respuesta");
   expect(html).toContain("Próxima reunión</p>");
-  expect(html).toContain(`href="/cronograma/${meeting.id}/ver"`);
+  expect(html).toContain(`href="/cronograma/${meeting.id}/ver?volver=inicio"`);
   expect(html).not.toContain("Estás al día");
 });
 
@@ -197,5 +197,5 @@ it("un fallo de lectura no publica las filas devueltas con el error", async () =
   expect(html).not.toContain("Error interno");
   expect(html).toContain("No se pudo cargar");
   expect(html).toContain("Reintentar");
-  expect(html).toContain(`href="/cronograma/${meeting.id}/ver"`);
+  expect(html).toContain(`href="/cronograma/${meeting.id}/ver?volver=inicio"`);
 });

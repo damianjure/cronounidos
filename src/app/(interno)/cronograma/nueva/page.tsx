@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { backTo } from "@/lib/back-to";
 import {
   EditorPermissionDeniedError,
   canEditMeetings,
@@ -20,16 +21,6 @@ export const metadata = { title: "Nueva reunión" };
 type Params = { date?: string; tipo?: string; volver?: string };
 
 // Where the person came from, from a closed list: never a URL taken as sent.
-function backTo(volver: string | undefined, date: string | undefined) {
-  if (volver === "inicio") return { href: "/inicio", label: "Inicio" };
-  if (volver === "calendario")
-    return {
-      href: date ? `/calendario?month=${date.slice(0, 7)}` : "/calendario",
-      label: "Calendario",
-    };
-  return { href: "/cronograma", label: "Cronograma" };
-}
-
 export default async function NewMeeting({
   searchParams,
 }: {

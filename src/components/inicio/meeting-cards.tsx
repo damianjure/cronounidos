@@ -34,7 +34,7 @@ export function NextMeetingCard({
     ? card.live
       ? `/en-vivo/${meeting.id}`
       : `/cronograma/${meeting.id}`
-    : `/cronograma/${meeting.id}/ver`;
+    : `/cronograma/${meeting.id}/ver?volver=inicio`;
   return (
     <section
       className={focused ? "home-next home-next-focus" : "home-next"}

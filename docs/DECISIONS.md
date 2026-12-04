@@ -1199,3 +1199,8 @@ Respondidas por el propietario. **Ya resueltas por documentos o código** (se ci
 ### Ficha de persona: un solo bloque «Equipos» — 03/12/2026
 
 Pedido y aprobado por el propietario con boceto. **Reemplaza** los tres bloques del 16/11/2026 («Contacto, Equipos y rol, Acceso») para las cuentas aprobadas: participación y rol por equipo van juntos, una fila por equipo; «Acceso» queda con Admin, Pastor, guardar y suspender; «Persona del directorio» y «Eliminar persona» pasan a «Avanzado»; se va el resumen «Puede ver / publicar / conducir». Sin migraciones ni permisos nuevos. «Quitar del equipo» hecho por Admin retira también el rol de Responsable de ese equipo. Cuentas pendientes, suspendidas o sin persona conservan el formulario de aprobación (guardar un rol aprobaría la cuenta).
+
+## Cronograma lista, Calendario mes — 04/12/2026
+
+El propietario aprobó aplicar la revisión de flujo: «Próximas reuniones» sale de Calendario (la lista vive en Cronograma, enlazada con la fila «Ver como lista»), la fila entera abre la reunión y las demás acciones van en «⋯».
+

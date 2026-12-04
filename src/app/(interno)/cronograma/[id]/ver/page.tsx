@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { noteList } from "@/lib/team-notes";
 import { loadAgenda } from "@/lib/agenda/server";
+import { backTo } from "@/lib/back-to";
 import { requireAccess } from "@/lib/auth";
 import {
   ScopedAgenda,
@@ -39,10 +40,10 @@ export default async function Consultation({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tarea?: string }>;
+  searchParams: Promise<{ tarea?: string; volver?: string }>;
 }) {
   const { id } = await params;
-  const { tarea } = await searchParams;
+  const { tarea, volver } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
   const agenda = await loadAgenda(id);
   const access = await requireAccess();
@@ -89,6 +90,7 @@ export default async function Consultation({
   // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
   // desde acá (modo simple); el resto lo ve como agenda publicada.
   const rehearsal = await loadRehearsalInfo(id).catch(() => null);
+  const back = backTo(volver, agenda.date);
   const state =
     agenda.status === "cancelled"
       ? "Cancelada"
@@ -99,9 +101,9 @@ export default async function Consultation({
           : "Publicado";
   return (
     <>
-      <Link className="back-link" href="/cronograma">
+      <Link className="back-link" href={back.href}>
         <ChevronLeft size={18} aria-hidden="true" />
-        Crono
+        {back.label}
       </Link>
       <div className="page-heading">
         <div>

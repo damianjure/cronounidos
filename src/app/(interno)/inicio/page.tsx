@@ -909,7 +909,7 @@ export default async function Dashboard({
                         <div>
                           <Link
                             className="touch-link"
-                            href={`/cronograma/${meeting.id}/ver`}
+                            href={`/cronograma/${meeting.id}/ver?volver=inicio`}
                           >
                             {meeting.title}
                           </Link>

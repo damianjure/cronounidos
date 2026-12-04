@@ -3857,7 +3857,6 @@ main p > a:only-child {
 .schedule-state[data-state="published"]::before { content: none; }
 .schedule-state[data-state="draft"] { border: 1px dashed currentColor; }
 .schedule-state[data-state="draft"]::before { background: transparent; border: 1px dashed currentColor; }
-.schedule-state-hint { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--muted); }
 .schedule-row .meeting-row-actions {
   margin-top: 0;
 }
@@ -3892,7 +3891,6 @@ main p > a:only-child {
   border-radius: var(--radius);
   box-shadow: 0 8px 24px var(--shadow-medium);
 }
-.schedule-row .overflow-menu-panel { right: auto; left: 0; max-width: calc(100vw - var(--space-6)); }
 .overflow-menu-panel a,
 .overflow-menu-panel button {
   display: flex;
@@ -6353,10 +6351,6 @@ a.directory-person-link,
 .calendar-day-head h3 { margin: 0; }
 .calendar-selected-day > .button { margin-top: var(--space-3); width: 100%; }
 .calendar-month-mobile .calendar-selected-day { padding: var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.calendar-upcoming { margin-top: var(--space-6); }
-.calendar-upcoming-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-.calendar-upcoming-head h2 { margin: 0; }
-.calendar-upcoming-head a { min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Editor (24/11/2026): la duración de la fila es texto; se edita en el detalle.
    Un solo estado de guardado en una línea, con su ícono y texto. */
@@ -7541,3 +7535,18 @@ details > form .button {
 
 /* Stacked folds in a sheet keep the card gap. */
 .detail-sheet details.panel + details.panel { margin-top: var(--space-2); }
+
+/* Cronograma (04/12/2026): the whole row opens the meeting; «⋯» holds the rest. */
+.schedule-periods-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; }
+.member-list .schedule-row { flex-wrap: nowrap; align-items: flex-start; }
+.schedule-row-main { flex: 1 1 0; }
+.schedule-row-main h2 a::after { content: ""; position: absolute; inset: 0; }
+.schedule-row .meeting-row-actions { position: relative; z-index: 1; }
+.schedule-row .meeting-row-actions:has(details[open]) { z-index: 2; }
+.calendar-list-row { margin-top: var(--space-4); }
+.calendar-list-row .tap-list { margin-bottom: 0; }
+/* The filter sheet hangs from the right edge of its button, never off screen. */
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .schedule-more-filters { position: relative; }
+  .shell:not([data-preview="mobile"]) .schedule-filter-sheet { top: 100%; right: 0; }
+}

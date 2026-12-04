@@ -155,7 +155,7 @@ export function MeetingLink({
       data-coverage={state.color}
       title={title}
       aria-label={label}
-      href={`/cronograma/${meeting.id}/ver`}
+      href={`/cronograma/${meeting.id}/ver?volver=calendario`}
     >
       <span
         aria-hidden="true"

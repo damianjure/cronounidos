@@ -1,9 +1,6 @@
-import { shortDateLabel } from "@/lib/date-label";
-import { Music, Users } from "lucide-react";
-import { ChipPill } from "@/components/status-pill";
-import { TapList, TapRow } from "@/components/tap-row";
-import { coverageChip, type Chip } from "@/lib/status-chip";
 import Link from "next/link";
+import { ChevronLeft, List } from "lucide-react";
+import { TapList, TapRow } from "@/components/tap-row";
 import { CoverageTabs } from "@/components/coverage-tabs";
 import { z } from "zod";
 import {
@@ -18,9 +15,7 @@ import {
   calendarFilter,
   calendarSnapshot,
   filterMeetings,
-  meetingTitle,
   monthRange,
-  summary,
 } from "@/lib/calendar/model";
 import {
   participantCoverageFailed,
@@ -33,13 +28,6 @@ const subscriptionStatus = z.object({
   personal: z.object({ version: z.number(), createdAt: z.string() }).nullable(),
   church: z.object({ version: z.number(), createdAt: z.string() }).nullable(),
 });
-const weekdayShort = (iso: string) => {
-  const text = new Intl.DateTimeFormat("es-AR", {
-    weekday: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${iso}T12:00:00Z`));
-  return text.charAt(0).toUpperCase() + text.slice(1).replace(".", "");
-};
 export const metadata = { title: "Calendario" };
 
 export default async function Calendar({
@@ -85,6 +73,10 @@ export default async function Calendar({
     if (response.error.message.includes("Forbidden"))
       return (
         <>
+          <Link className="back-link" href="/inicio">
+            <ChevronLeft size={18} aria-hidden="true" />
+            Inicio
+          </Link>
           <div className="page-heading">
             <h1>Calendario</h1>
           </div>
@@ -105,11 +97,7 @@ export default async function Calendar({
   const data = calendarSnapshot.parse(response.data);
   // Same caller/RLS and published-first projection as the list; no notes or draft
   // revisions are fetched just to show a clock. Batch IDs to keep URLs bounded.
-  const ids = [
-    ...new Set(
-      [...data.meetings, ...data.upcoming].map((meeting) => meeting.id),
-    ),
-  ];
+  const ids = [...new Set(data.meetings.map((meeting) => meeting.id))];
   const times = new Map<string, string>();
   // MC-9: the clocks, the team names, the participants and the permissions are
   // independent, so they are read together instead of in five stages.
@@ -202,7 +190,6 @@ export default async function Calendar({
       teamName: teamByMeeting.get(meeting.id) ?? null,
     }));
   data.meetings = decorate(data.meetings);
-  data.upcoming = decorate(data.upcoming);
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos del calendario.");
   const shownMeetings = filterMeetings(data.meetings, filter);
@@ -225,7 +212,7 @@ export default async function Calendar({
         </p>
       )}
       <div className="page-heading">
-        <h1>{canSeeCoverage === true ? "Cobertura" : "Calendario"}</h1>
+        <h1>Calendario</h1>
       </div>
       {/* Only who can see coverage gets tabs; the rest keep a plain calendar. */}
       {canSeeCoverage === true && (
@@ -233,13 +220,6 @@ export default async function Calendar({
           current="calendario"
           month={month}
           showPersonas={canCreate === true}
-        />
-      )}
-      {feeds && (
-        <CalendarSubscription
-          personal={feeds.personal}
-          church={feeds.church}
-          canChurch={feeds.canChurch}
         />
       )}
       <section className="panel calendar-panel" aria-label="Calendario mensual">
@@ -273,41 +253,30 @@ export default async function Calendar({
           }
         />
       </section>
-      <section aria-label="Próximas reuniones" className="calendar-upcoming">
-        <div className="calendar-upcoming-head">
-          <h2>Próximas reuniones</h2>
-          <Link href="/cronograma">Ver todas ›</Link>
-        </div>
-        {!data.upcoming.length && (
-          <p className="muted">No hay próximas reuniones disponibles.</p>
-        )}
-        {data.upcoming.length > 0 && (
-          <TapList>
-            {data.upcoming.map((meeting) => {
-              const state = summary(meeting);
-              const chip: Chip =
-                state.percentage === null
-                  ? { tone: "neutral", icon: "eye", label: "Sin puestos" }
-                  : coverageChip(Math.floor(state.percentage), state.color);
-              const Icon = meeting.teamName ? Music : Users;
-              return (
-                <TapRow
-                  key={meeting.id}
-                  href={`/cronograma/${meeting.id}/ver`}
-                  lead={
-                    <span className="tap-row-icon" aria-hidden="true">
-                      <Icon size={18} />
-                    </span>
-                  }
-                  title={meetingTitle(meeting)}
-                  detail={`${weekdayShort(meeting.date)} ${shortDateLabel(meeting.date)}${meeting.startLocalTime ? ` · ${meeting.startLocalTime}` : ""}${meeting.hasDraftChanges ? " · Cambios sin publicar" : ""}`}
-                  trail={<ChipPill chip={chip} />}
-                />
-              );
-            })}
-          </TapList>
-        )}
-      </section>
+      {/* The list lives in Cronograma; for some roles this is the way there. */}
+      <div className="calendar-list-row">
+        <TapList>
+          <TapRow
+            href="/cronograma"
+            lead={
+              <span className="tap-row-icon" aria-hidden="true">
+                <List size={18} />
+              </span>
+            }
+            title="Ver como lista"
+          />
+        </TapList>
+      </div>
+      {feeds && (
+        <details className="page-help">
+          <summary>Ver en el calendario del teléfono</summary>
+          <CalendarSubscription
+            personal={feeds.personal}
+            church={feeds.church}
+            canChurch={feeds.canChurch}
+          />
+        </details>
+      )}
     </>
   );
 }

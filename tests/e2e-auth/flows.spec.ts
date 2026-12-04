@@ -948,13 +948,9 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(
     page.getByRole("link", { name: "Mes siguiente" }),
   ).toHaveAttribute("href", "/calendario?month=2026-12");
-  // The org is shared, so which and how many upcoming meetings show depends
-  // on the other specs: assert the list is not empty and the cap of three.
-  const upcoming = page
-    .getByRole("region", { name: "Próximas reuniones" })
-    .locator(".tap-row");
-  await expect(upcoming.first()).toBeVisible();
-  expect(await upcoming.count()).toBeLessThanOrEqual(3);
+  await expect(
+    page.getByRole("link", { name: "Ver como lista" }),
+  ).toHaveAttribute("href", "/cronograma");
   expect(
     (
       await new AxeBuilder({ page })
@@ -1333,7 +1329,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     "≥90% y críticos confirmados",
   );
   await expect(
-    page.getByRole("heading", { name: "Cobertura", exact: true, level: 1 }),
+    page.getByRole("heading", { name: "Calendario", exact: true, level: 1 }),
   ).toBeVisible();
   expect(
     (
