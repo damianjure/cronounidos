@@ -714,5 +714,6 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 - [x] ~~La reunión de equipo se llama distinto: su título en Cronograma, «Reunión de equipo · X» en Calendario.~~ 04/12/2026.
 - [x] ~~«Mis reuniones» cuenta como propias todas las reuniones de equipo que se pueden leer (también para Admin).~~ 04/12/2026.
 - [x] ~~El día del Calendario muestra «Sin tipo» y la cobertura a quien no tiene la pestaña Puestos.~~ 04/12/2026.
+- [ ] «Mis reuniones» de Admin no incluye una reunión de equipo donde su equipo es solo invitado (salvo que tenga puesto). Origen: revisión de datos de `dbf0afe`.
 - [ ] Sin probar: aviso de permiso denegado del Calendario y el contenido de Puestos y Personas.
 
