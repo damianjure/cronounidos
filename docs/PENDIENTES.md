@@ -719,3 +719,13 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 - [ ] «Mis reuniones» de Admin no incluye una reunión de equipo donde su equipo es solo invitado (salvo que tenga puesto). Origen: revisión de datos de `dbf0afe`.
 - [ ] Sin probar: aviso de permiso denegado del Calendario y el contenido de Puestos y Personas.
 
+## Prueba de funcionamiento por rol en pantallas ya reestructuradas (pedida el 04/12/2026, a pedido del propietario)
+
+Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y Calendario ya tienen la prueba.
+
+- [ ] Nueva reunión (`/cronograma/nueva`): cada acción por rol, no solo que abra.
+- [ ] Ajustes de reuniones (`/cronograma/catalogos`): cada fila y su hoja.
+- [ ] Equipo (`/mi-area/equipo`): agregar persona, reuniones habituales, gestión y disponibilidad.
+- [ ] Ficha de persona › Equipos: rol, funciones, quitar y agregar equipo.
+- [ ] Mi área (`/mi-area`): tareas, puestos, propuestas e indicaciones.
+
