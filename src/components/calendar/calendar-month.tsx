@@ -27,11 +27,13 @@ const COVERAGE_LEGEND = [
   ["Gris", "sin puestos"],
 ] as const;
 
-export function CalendarLegend() {
+export function CalendarLegend({ ownTeam = false }: { ownTeam?: boolean }) {
+  // A team Responsable only receives the figures of the teams they lead.
+  const what = `cobertura de puestos requeridos${ownTeam ? " de tu equipo" : ""}`;
   return (
     <>
       <p className="muted calendar-legend">
-        Borde = cobertura de puestos requeridos:{" "}
+        Borde = {what}:{" "}
         {COVERAGE_LEGEND.map(
           ([name, rule]) => `${name.toLowerCase()} ${rule}`,
         ).join(" · ")}
@@ -39,7 +41,7 @@ export function CalendarLegend() {
       </p>
       <details className="muted calendar-legend-fold">
         <summary>¿Qué significan los colores?</summary>
-        <p>Borde = cobertura de puestos requeridos</p>
+        <p>Borde = {what}</p>
         <ul>
           {COVERAGE_LEGEND.map(([name, rule]) => (
             <li key={name}>
@@ -142,13 +144,19 @@ export function MeetingLink({
   meeting,
   compact = false,
   showCoverage = true,
+  ownTeam = false,
 }: {
   meeting: CalendarMeeting;
   compact?: boolean;
   /** Coverage is for whoever has the Puestos tab. */
   showCoverage?: boolean;
+  ownTeam?: boolean;
 }) {
   const state = summary(meeting);
+  const stateLabel =
+    ownTeam && state.percentage === null
+      ? "Sin puestos de tu equipo"
+      : state.label;
   // The name starts with exactly what is drawn (WCAG 2.5.3) and only then
   // adds the detail that the compact card leaves out.
   const detail = !showCoverage
@@ -159,7 +167,7 @@ export function MeetingLink({
   // A team meeting has no type: its team says what it is.
   const long = [
     meeting.teamName ?? meeting.typeName,
-    showCoverage ? state.label : null,
+    showCoverage ? stateLabel : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -197,12 +205,14 @@ export function CalendarMonth({
   canCreate,
   initialDay,
   showCoverage = true,
+  ownTeam = false,
 }: {
   meetings: CalendarMeeting[];
   range: ReturnType<typeof monthRange>;
   canCreate: boolean;
   initialDay: string;
   showCoverage?: boolean;
+  ownTeam?: boolean;
 }) {
   const mobile = useMobileLayout();
   const [selected, setSelected] = useState(initialDay);
@@ -293,6 +303,7 @@ export function CalendarMonth({
                         key={meeting.id}
                         meeting={meeting}
                         showCoverage={showCoverage}
+                        ownTeam={ownTeam}
                         compact
                       />
                     ))}
@@ -303,6 +314,7 @@ export function CalendarMonth({
                       key={meeting.id}
                       meeting={meeting}
                       showCoverage={showCoverage}
+                      ownTeam={ownTeam}
                       compact
                     />
                   ))
@@ -363,7 +375,11 @@ export function CalendarMonth({
             <ul className="member-list">
               {dayMeetings.map((meeting) => (
                 <li key={meeting.id}>
-                  <MeetingLink meeting={meeting} showCoverage={showCoverage} />
+                  <MeetingLink
+                    meeting={meeting}
+                    showCoverage={showCoverage}
+                    ownTeam={ownTeam}
+                  />
                   {meeting.hasDraftChanges && (
                     <p className="muted">
                       Hay cambios sin publicar; se muestra el plan vigente.

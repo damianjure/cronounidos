@@ -11,6 +11,7 @@ vi.mock("@/lib/rehearsal-meeting", () => ({
   loadMyResponsibleTeams: vi.fn(),
 }));
 import {
+  CalendarLegend,
   MeetingLink,
   calendarTypeKey,
 } from "@/components/calendar/calendar-month";
@@ -57,6 +58,17 @@ describe("calendar day entry", () => {
     expect(html).not.toMatch(/50%|confirmados|puestos|data-coverage/i);
     expect(html).toContain("<small>Sonido · Borrador</small>");
   });
+});
+
+it("tells a team Responsable the figures are their team's", () => {
+  const none = renderToStaticMarkup(
+    h(MeetingLink, { meeting: { ...meeting, total: 0 }, ownTeam: true }),
+  );
+  expect(none).toContain("Sin puestos de tu equipo");
+  expect(renderToStaticMarkup(h(CalendarLegend, { ownTeam: true }))).toContain(
+    "puestos requeridos de tu equipo",
+  );
+  expect(renderToStaticMarkup(h(CalendarLegend))).not.toContain("tu equipo");
 });
 
 it("asks before replacing a phone link, not before the first one", () => {

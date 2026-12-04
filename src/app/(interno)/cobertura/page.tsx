@@ -41,11 +41,12 @@ export default async function Coverage({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const args = { p_org: access.orgId, p_from: range.from, p_to: range.to };
-  const [calendar, matrix, participants, planner] = await Promise.all([
+  const [calendar, matrix, participants, planner, scope] = await Promise.all([
     access.client.rpc("calendar_overview", args),
     access.client.rpc("coverage_matrix", args),
     access.client.rpc("participant_coverage", args),
     access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+    access.client.rpc("coverage_scope", { p_org: access.orgId }),
   ]);
   if (calendar.error || matrix.error) {
     if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
@@ -107,7 +108,9 @@ export default async function Coverage({
                     : `${stats.percent} % confirmado`}
                 </strong>
                 <p className="muted">
-                  {stats.confirmed} de {stats.total} puestos · {stats.meetings}{" "}
+                  {stats.confirmed} de {stats.total} puestos
+                  {scope.data === "team" ? " de tu equipo" : ""} ·{" "}
+                  {stats.meetings}{" "}
                   {stats.meetings === 1 ? "reunión" : "reuniones"}
                 </p>
               </div>

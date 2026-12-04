@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Cobertura según el rol — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Admin y Coordinación ven toda; el Responsable solo la de su equipo; al resto no le llegan los números. Migración `20261225090000` solo en la base local: **sin aplicarla, el Supabase real sigue como antes**. Probado con los cinco roles en local.
+
 ### Cuatro fallas menores de Cronograma y Calendario — 04/12/2026 (rama `feat/jerarquia-piloto`)
 
 Primer enlace del teléfono sin confirmación, mismo título de reunión de equipo en Calendario, «Mis reuniones» de Admin solo con sus equipos y cobertura del día solo para quien tiene «Puestos». Probado con los cinco roles en local. Sin migraciones.

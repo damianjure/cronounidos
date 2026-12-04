@@ -166,6 +166,7 @@ export default async function Calendar({
     participants,
     { data: canCreate, error: permissionError },
     { data: canSeeCoverage },
+    { data: coverageScope },
   ] = await Promise.all([
     loadTimes(),
     loadTeams(),
@@ -176,6 +177,7 @@ export default async function Calendar({
     }),
     access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
     access.client.rpc("can_view_coverage", { p_org: access.orgId }),
+    access.client.rpc("coverage_scope", { p_org: access.orgId }),
   ]);
   const extra = participantCoverageRows.safeParse(participants.data);
   const participantsFailed = participantCoverageFailed(
@@ -227,7 +229,9 @@ export default async function Calendar({
           <h2>{monthTitle}</h2>
           <MonthNav previous={range.previous} next={range.next} />
         </div>
-        {canSeeCoverage === true && <CalendarLegend />}
+        {canSeeCoverage === true && (
+          <CalendarLegend ownTeam={coverageScope === "team"} />
+        )}
         {canCreate === true && (
           <nav aria-label="Filtrar reuniones" className="calendar-filter">
             {filters.map(([value, label]) => (
@@ -247,6 +251,7 @@ export default async function Calendar({
           range={range}
           canCreate={Boolean(canCreate)}
           showCoverage={canSeeCoverage === true}
+          ownTeam={coverageScope === "team"}
           initialDay={
             range.days.includes(argentinaDate())
               ? argentinaDate()

@@ -1204,3 +1204,6 @@ Pedido y aprobado por el propietario con boceto. **Reemplaza** los tres bloques 
 
 El propietario aprobó aplicar la revisión de flujo: «Próximas reuniones» sale de Calendario (la lista vive en Cronograma, enlazada con la fila «Ver como lista»), la fila entera abre la reunión y las demás acciones van en «⋯».
 
+## Quién ve la cobertura — 04/12/2026
+
+Decisión del propietario: Admin y Coordinación de reunión ven toda; el Responsable, solo la de su equipo; Integrante y Pastor, ninguna, y los números no les llegan (migración `20261225090000_coverage_by_team.sql`, función `coverage_scope`). Producción cuenta como Coordinación.
