@@ -703,10 +703,16 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 
 - [x] Integrante abre el borrador de la reunión de su equipo (antes, error de página).
 - [x] Frase de estado engañosa, filtros siempre vacíos, vuelta a la reunión, título «Cobertura», tarjetas de enlaces sobre el mes y repetidos.
-- [ ] Una reunión de equipo en borrador figura en Cronograma pero no en el mes del Calendario para el Responsable ni el Integrante (`calendar_overview` oculta borradores a quien no planifica). Requiere migración.
+- [x] Borrador de equipo en el mes del Calendario para su equipo (migración `20261224090000`, sin aplicar al Supabase real).
 - [ ] La vuelta «‹ Calendario» / «‹ Inicio» se pierde al pasar a otra pestaña de la reunión.
-- [ ] Calendario: el día elegido es una tarjeta dentro de otra y repite «Sin reuniones» y «No hay reuniones este día».
-- [ ] Calendario: el pliegue de enlaces tiene dos «Cómo funciona» (el Estándar pide uno).
+- [x] Calendario: el día elegido es una tarjeta dentro de otra y repite «Sin reuniones» y «No hay reuniones este día».
+- [x] Calendario: el pliegue de enlaces tiene dos «Cómo funciona» (el Estándar pide uno).
 - [ ] Calendario a 768/1280: leyenda de 180 caracteres a la vista y selector de día con 31 opciones (dudas del chequeo).
-- [ ] Sin probar: reunión publicada, cancelada o del historial; aviso de permiso denegado.
+- [x] Prueba de funcionamiento con los cinco roles (04/12/2026).
+- [ ] Falta la prueba RLS de una persona de otro equipo asignada a un borrador de equipo (el mismo filtro la cubre, no está reproducida).
+- [ ] Generar el primer enlace del teléfono pregunta «¿Regenerar…? El enlace anterior deja de funcionar» aunque no exista ninguno.
+- [ ] La reunión de equipo se llama distinto: su título en Cronograma, «Reunión de equipo · X» en Calendario.
+- [ ] «Mis reuniones» cuenta como propias todas las reuniones de equipo que se pueden leer (también para Admin).
+- [ ] El día del Calendario muestra «Sin tipo» y la cobertura a quien no tiene la pestaña Puestos.
+- [ ] Sin probar: aviso de permiso denegado del Calendario y el contenido de Puestos y Personas.
 

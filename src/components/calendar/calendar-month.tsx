@@ -348,14 +348,9 @@ export function CalendarMonth({
               ))}
             </ul>
           ) : (
-            <>
-              <p className="muted">No hay reuniones este día</p>
-              {meetings.length > 0 && (
-                <p className="muted">
-                  Tocá un día con punto para ver su agenda
-                </p>
-              )}
-            </>
+            meetings.length > 0 && (
+              <p className="muted">Tocá un día con punto para ver su agenda</p>
+            )
           )}
         </div>
         {canCreate && (

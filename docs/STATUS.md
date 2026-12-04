@@ -8,7 +8,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Cronograma y Calendario: revisión de flujo aplicada — 04/12/2026 (rama `feat/jerarquia-piloto`)
 
-Corregido el error al abrir como Integrante el borrador de la reunión del equipo (sin migración). Toda la fila abre la reunión, las acciones van en «⋯», la reunión vuelve a donde se abrió, Calendario se titula «Calendario» y los enlaces quedan plegados bajo el mes. Visto con los cinco roles a 360 px. Queda pendiente (ver PENDIENTES): borrador de equipo ausente del mes para Responsable e Integrante.
+Corregido el error al abrir como Integrante el borrador de la reunión del equipo (sin migración). Toda la fila abre la reunión, las acciones van en «⋯», la reunión vuelve a donde se abrió, Calendario se titula «Calendario» y los enlaces quedan plegados bajo el mes. Probado el funcionamiento con los cinco roles a 360 px. El borrador de equipo ya figura en el mes para su equipo: migración `20261224090000_calendar_team_drafts.sql`, aplicada solo en local (falta el Supabase real, con OK). Hallazgos menores en PENDIENTES.
 
 ### «Nueva reunión»: pestañas, vuelta, textos e invitados — 04/12/2026 (rama `feat/jerarquia-piloto`)
 Un formulario por vez («General» / «De mi equipo»), «‹ destino» según de dónde se vino, textos a «Cómo funciona», «Título» en las dos altas y mensajes sin «ensayo». Arreglado un callejón previo: «¿A quién invitás?» salía vacío porque solo listaba los equipos que la persona lidera. Los equipos se eligen con chips (`PillPicker`) en las dos altas. Probado en la app como Admin, Coordinación, Responsable de Música, Integrante y Pastor (los dos últimos no entran ni tienen enlaces); aire dentro de regla. Sin migraciones, sin publicar; E2E no corridas.

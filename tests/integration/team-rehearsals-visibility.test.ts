@@ -86,6 +86,41 @@ it("lo ve el equipo dueño y Administración; no Programa, otros equipos ni anon
   expect(await visible(7)).toContain(general);
   expect(await visible(null)).toEqual([]);
 });
+const inCalendar = async (n: number) =>
+  (
+    (
+      await as(
+        n,
+        `select public.calendar_overview('${org}',current_date,current_date+30) c`,
+      )
+    ).rows[0] as { c: { meetings: { id: string }[] } }
+  ).c.meetings.map((m) => m.id);
+it("el borrador del equipo está en el mes de quien lo ve en la lista, y de nadie más", async () => {
+  for (const n of [1, 4, 5]) expect(await inCalendar(n)).toContain(rehearsal);
+  for (const n of [3, 6, 7, 8])
+    expect(await inCalendar(n)).not.toContain(rehearsal);
+  // The general meeting keeps its own rule.
+  expect(await inCalendar(3)).toContain(general);
+});
+const invite = () =>
+  db.exec(
+    `insert into public.rehearsal_invitations(org_id,meeting_id,team_id,status,invited_by) values('${org}','${rehearsal}','${sonido}','accepted','${id(4)}')`,
+  );
+const uninvite = () =>
+  db.exec(
+    `delete from public.rehearsal_invitations where meeting_id='${rehearsal}'`,
+  );
+it("un equipo invitado no ve en el mes el borrador que no puede leer", async () => {
+  await invite();
+  try {
+    // User 6 reads the meeting row, not its draft revision.
+    expect(await visible(6)).toContain(rehearsal);
+    expect(await visible(6, "meeting_list")).not.toContain(rehearsal);
+    expect(await inCalendar(6)).not.toContain(rehearsal);
+  } finally {
+    await uninvite();
+  }
+});
 it("sus revisiones no se filtran a Programa ni a otros equipos", async () => {
   const rev = (
     await db.query(
@@ -252,4 +287,14 @@ it("un ensayo no se duplica (la copia perdería la privacidad)", async () => {
       `select public.duplicate_editor_meeting('${rehearsal}','{"title":"x","date":"2030-01-01","startLocalTime":"20:00","timezone":"America/Argentina/Buenos_Aires"}'::jsonb,'{"structure":true,"responsibles":false,"songs":true,"announcements":true,"notes":true,"resources":true}'::jsonb)`,
     ),
   ).rejects.toThrow(/Rehearsal cannot be duplicated/);
+});
+it("publicada, la ve en el mes también el equipo invitado", async () => {
+  await invite();
+  try {
+    expect(await inCalendar(6)).toContain(rehearsal);
+    expect(await inCalendar(5)).toContain(rehearsal);
+    expect(await inCalendar(7)).not.toContain(rehearsal);
+  } finally {
+    await uninvite();
+  }
 });

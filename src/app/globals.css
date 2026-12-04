@@ -6350,7 +6350,7 @@ a.directory-person-link,
 .calendar-day-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
 .calendar-day-head h3 { margin: 0; }
 .calendar-selected-day > .button { margin-top: var(--space-3); width: 100%; }
-.calendar-month-mobile .calendar-selected-day { padding: var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.calendar-month-mobile .calendar-selected-day { padding: var(--space-4) 0 0; border-top: 1px solid var(--line); }
 
 /* Editor (24/11/2026): la duración de la fila es texto; se edita en el detalle.
    Un solo estado de guardado en una línea, con su ícono y texto. */

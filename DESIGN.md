@@ -227,6 +227,8 @@ Pedido del propietario tras Equipo, la ficha de persona y Ajustes de reuniones. 
 
 **Cuando el propietario pide revisar el flujo de trabajo (regla del 04/12/2026)** se recorren los siete puntos completos, y como mínimo se contesta por escrito: **de dónde viene** cada entrada y cada dato (y a dónde se vuelve), qué **se repite en otras páginas**, y qué **callejones sin salida** hay (sin vuelta, vacíos sin acción, enlaces a «no encontrado» o «sin permiso»). Con un punto sin mirar, la revisión se informa como parcial; no se da por hecha. Además, la página se **prueba en la app con cada rol** (Admin, Coordinación, Responsable de equipo, Integrante y Pastor): qué ve, qué puede hacer y qué le pasa si entra por un enlace que no le corresponde; se informa rol por rol.
 
+**Tres reglas que van siempre juntas (regla del propietario, 04/12/2026).** Revisar una pantalla es pasarle, sin que lo pida: (1) esta Revisión de flujo, (2) «Cómo compactar un texto largo» y el resto del Estándar, y (3) la **prueba con todos los roles**. La tercera es probar cómo funciona la pantalla, no solo que cargue: cada acción, filtro, pestaña y estado (borrador, publicada, cancelada, historial, vacío) con Admin, Coordinación, Responsable de equipo, Integrante y Pastor, con datos ficticios que le den a cada rol algo que ver. Un rol o una acción sin probar deja la revisión como parcial y se dice cuál.
+
 **Entregable antes de cambiar código:** hallazgos con su propuesta, boceto si cambia la disposición y tabla de textos antes/después; se dice qué no se verificó. Se cambia lo aprobado y se cierra midiendo la pantalla entera.
 
 ## Cronograma y Calendario — 04/12/2026
@@ -234,7 +236,7 @@ Pedido del propietario tras Equipo, la ficha de persona y Ajustes de reuniones. 
 Aprobado con boceto y Revisión de flujo; reemplaza lo anterior donde choque.
 
 - **Cronograma:** sin «Cómo funciona» ni frase de estado bajo cada fila. Toda la fila abre la reunión; no se repite «Ver cronograma». «Abrir editor», «Contenido de X», En vivo y Cancelar van en el «⋯», que no se dibuja si queda vacío. Botón de contorno «Calendario» junto a Próximas/Historial (no un enlace subrayado). En «Próximas», «Estado» solo ofrece Borrador y Publicada. La paginación aparece solo si hay otra página. Con la lista vacía, «Crear» no se repite: se ofrece «Ver historial».
-- **Calendario:** el título es siempre «Calendario». Orden: pestañas, mes, fila «Ver como lista» (`TapRow`) y el pliegue «Ver en el calendario del teléfono» con los enlaces. Sin «Próximas reuniones» (están en Cronograma).
+- **Calendario:** el título es siempre «Calendario». Orden: pestañas, mes, fila «Ver como lista» (`TapRow`) y el pliegue «Ver en el calendario del teléfono» con los enlaces. Sin «Próximas reuniones» (están en Cronograma). El día elegido no es una tarjeta aparte (separado por una línea) y dice «Sin reuniones» una sola vez. Un único «Cómo funciona» para los dos enlaces.
 - **Vuelta de la reunión:** «‹ Inicio», «‹ Calendario» (en su mes) o «‹ Cronograma» según de dónde se abrió (`?volver=`, lista cerrada en `src/lib/back-to.ts`).
 
 ## Ajustes de reuniones (`/cronograma/catalogos`) — 03/12/2026
@@ -299,7 +301,7 @@ Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite d
 1. ¿Revisé la pantalla entera, de arriba a abajo, y no solo el bloque pedido?
 2. ¿Cada bloque sigue Texto, Espacio, Estructura y Acento?
 3. ¿Sin scroll horizontal a 360, 768 y 1280 px, en claro y oscuro?
-4. ¿Probé todos los roles que la ven y los estados vacíos?
+4. ¿Probé cómo funciona (acciones, filtros y estados, también vacíos) con todos los roles? Ver «Tres reglas que van siempre juntas».
 5. `npm run build` y contraste AA.
 
 Medido hasta ahora: Personas 11 152 → 3 343 px a 360 px (botón 51→45, pastilla 30→24); Inicio sin scroll horizontal a 360/768/1280, filas de reuniones 91→69 px. Contraste AA sin fallas en 203 textos de Personas, claro y oscuro (oscuro aproximado). Inicio: no medí contraste ni oscuro formalmente.

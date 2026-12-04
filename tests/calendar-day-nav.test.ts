@@ -35,7 +35,9 @@ it("month navigation shows chevrons around Hoy and keeps its accessible names", 
 
 it("a day without meetings says so and offers to create one for that date", () => {
   const html = day(true);
-  expect(html).toContain("No hay reuniones este día");
+  // Said once, under the date: the card does not repeat it.
+  expect(html.match(/>Sin reuniones<\/small>/g)).toHaveLength(1);
+  expect(html).not.toContain("No hay reuniones este día");
   expect(html).toContain("+ Crear reunión para el 18 de octubre");
   expect(html).toContain(
     'href="/cronograma/nueva?date=2026-10-18&amp;volver=calendario"',
@@ -44,7 +46,7 @@ it("a day without meetings says so and offers to create one for that date", () =
 
 it("someone who cannot create sees the empty day but no create button", () => {
   const html = day(false);
-  expect(html).toContain("No hay reuniones este día");
+  expect(html).toMatch(/>Sin reuniones<\/small>/);
   expect(html).not.toContain("+ Crear reunión para el");
 });
 

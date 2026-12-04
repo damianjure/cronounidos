@@ -24,14 +24,12 @@ function FeedCard({
   kind,
   title,
   description,
-  help,
   status,
   canManage,
 }: {
   kind: "personal" | "church";
   title: string;
   description: string;
-  help: string;
   status: FeedStatus;
   canManage: boolean;
 }) {
@@ -80,14 +78,6 @@ function FeedCard({
         <h2 id={`calendar-${kind}-title`}>{title}</h2>
       </div>
       <p className="muted">{description}</p>
-      <details className="page-help">
-        <summary>Cómo funciona</summary>
-        <p className="muted">{help}</p>
-        <p className="muted">
-          El enlace se muestra una sola vez, al generarlo. Si lo perdés, generá
-          uno nuevo: el anterior deja de funcionar.
-        </p>
-      </details>
       {url ? (
         <div>
           <p className="muted break-all" role="status">
@@ -175,7 +165,6 @@ export function CalendarSubscription({
         kind="personal"
         title="Mi calendario"
         description="Tus asignaciones en el calendario de tu teléfono."
-        help="Es un enlace privado, solo tuyo. Las asignaciones que todavía no respondiste aparecen como tentativas."
         status={personal}
         canManage
       />
@@ -183,15 +172,28 @@ export function CalendarSubscription({
         kind="church"
         title="Calendario de la iglesia"
         description="Las reuniones publicadas, para compartir con el equipo."
-        help="No incluye borradores, reuniones privadas de equipo ni nombres de personas."
         status={church}
         canManage={canChurch}
       />
-      {!canChurch && (
-        <p className="muted">
-          El enlace de la iglesia lo regenera Admin o el Coordinador de reunión.
-        </p>
-      )}
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <dl className="facts">
+          <dt>Mi calendario</dt>
+          <dd>Solo tuyo. Lo que no respondiste figura como tentativo.</dd>
+          <dt>De la iglesia</dt>
+          <dd>Sin borradores, reuniones de equipo ni nombres.</dd>
+          <dt>El enlace</dt>
+          <dd>
+            Se muestra una vez. Si generás otro, el anterior deja de andar.
+          </dd>
+          {!canChurch && (
+            <>
+              <dt>Quién renueva el de la iglesia</dt>
+              <dd>Admin o el Coordinador de reunión.</dd>
+            </>
+          )}
+        </dl>
+      </details>
     </>
   );
 }
