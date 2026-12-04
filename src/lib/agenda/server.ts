@@ -208,6 +208,13 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     };
   }
   const facts = new Map<string, AgendaFacts>();
+  // The relevance function refuses drafts to whoever does not plan, while a
+  // team does see the draft of its own meeting: there is no «mine» to show.
+  if (
+    !m.published_revision_id &&
+    relevance?.error?.message.includes("Forbidden")
+  )
+    viewer = null;
   if (viewer && relevance) {
     if (relevance.error)
       throw new Error("No se pudo calcular qué actividades son tuyas.");
