@@ -30,11 +30,14 @@ export function NextMeetingCard({
   const buttonClass = card.live
     ? "button button-outline"
     : "button button-primary";
-  const href = canEdit
-    ? card.live
+  // Live: whoever edits opens the console, everyone else follows it.
+  const href = card.live
+    ? canEdit
       ? `/en-vivo/${meeting.id}`
-      : `/cronograma/${meeting.id}`
-    : `/cronograma/${meeting.id}/ver?volver=inicio`;
+      : `/cronograma/${meeting.id}/en-vivo`
+    : canEdit
+      ? `/cronograma/${meeting.id}`
+      : `/cronograma/${meeting.id}/ver?volver=inicio`;
   return (
     <section
       className={focused ? "home-next home-next-focus" : "home-next"}
@@ -59,12 +62,12 @@ export function NextMeetingCard({
       <time className="visually-hidden" dateTime={meeting.date}>
         {dateLabel(meeting.date)}
       </time>
-      {card.live && canEdit && (
+      {card.live && (
         <Link className="live-bar" href={href}>
           <span className="live-bar-pulse" aria-hidden="true" />
           <span>
             <strong>En vivo · {meeting.title}</strong>
-            <small>Abrir en vivo</small>
+            <small>{canEdit ? "Abrir en vivo" : "Ver en vivo"}</small>
           </span>
           <ChevronRight size={18} aria-hidden="true" />
         </Link>

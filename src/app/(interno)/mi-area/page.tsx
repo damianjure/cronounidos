@@ -45,7 +45,8 @@ const messages: Record<string, string> = {
     "Tarea restaurada: vuelve a pendiente para revisar su estado.",
   "ok=cancelada": "Tarea cancelada. Se avisó a quienes la tenían.",
   "ok=reactivada": "Tarea reactivada. Se avisó a quienes la tenían.",
-  "ok=cierre": "Cierre actualizado.",
+  "ok=lista": "Tarea marcada como lista.",
+  "ok=reabierta": "La tarea volvió a pendiente.",
   "ok=revision-quitada": "Quitamos a la persona de la tarea.",
   "ok=revision-cambio": "Cambiamos a la persona y le avisamos.",
   "ok=no-puedo":

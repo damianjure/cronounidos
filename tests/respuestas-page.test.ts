@@ -90,11 +90,19 @@ function setup(opts: {
   availability?: unknown[];
   feedback?: unknown[];
   person?: string | null;
+  offers?: unknown[];
+  failing?: string[];
 }) {
   const meetings = opts.meetings ?? {};
   m.rpc.mockImplementation(
     async (name: string, args?: { p_meeting?: string }) => {
+      if (opts.failing?.includes(name))
+        return { data: null, error: { message: "down" } };
       switch (name) {
+        case "my_invitation_offers":
+          return { data: opts.offers ?? [], error: null };
+        case "my_rehearsal_invitations":
+          return { data: [], error: null };
         case "confirmation_meetings":
           return {
             data: Object.values(meetings).map((s) => ({
@@ -140,7 +148,8 @@ function setup(opts: {
         error: null,
       }),
     };
-    for (const k of ["select", "eq", "order"]) q[k] = () => q;
+    for (const k of ["select", "eq", "order", "in"]) q[k] = () => q;
+    q.then = (done: (v: unknown) => unknown) => done({ data: [], error: null });
     return q;
   };
   m.access.mockResolvedValue({
@@ -567,4 +576,43 @@ it("el aviso de guardado va en singular con un puesto y en plural con varios", a
   expect(
     await render({ tab: "confirmar", ok: "1", meeting: ensayo }),
   ).toContain("Respuestas guardadas.");
+});
+
+it("an invitation Inicio asks about is also answerable in Avisos", async () => {
+  setup({
+    offers: [
+      {
+        id: "88888888-8888-4888-8888-888888888881",
+        team_id: "50000000-0000-4000-8000-000000000001",
+        team: "Multimedia",
+        level: "collaborator",
+        expires_at: "2099-12-01T00:00:00Z",
+        invited_by: "Ana Ficticia",
+      },
+    ],
+  });
+  const html = await render();
+  expect(html).not.toContain("Estás al día");
+  expect(html).toContain("Ana Ficticia te invitó a Multimedia");
+  expect(html).toContain('name="volver" value="avisos"');
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
+  );
+});
+
+it("a failed assignments read never says «Estás al día»", async () => {
+  setup({ failing: ["confirmation_meetings"] });
+  for (const html of [await render(), await render({ tab: "confirmar" })]) {
+    expect(html).toContain("No pudimos cargar todas tus asignaciones");
+    expect(html).not.toContain("Estás al día");
+  }
+});
+
+it("a failed feedback read stays inside the tab, with the tabs still there", async () => {
+  setup({ failing: ["my_feedback_requests"] });
+  const html = await render({ tab: "feedback" });
+  expect(html).toContain("<h1>Avisos</h1>");
+  expect(html).toContain("No pudimos cargar tu feedback");
+  expect(html).not.toContain("Estás al día");
+  expect(await render()).not.toContain("Estás al día");
 });

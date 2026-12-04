@@ -103,3 +103,34 @@ La cuenta «Integrante» de prueba es en realidad colaboradora de Música: falta
 ## 7. No verificado
 
 Reunión en vivo; invitación de equipo, a ensayo y propuesta de Responsable; «Deshacer»; «No disponible»; menciones en el feedback; reuniones canceladas o en borrador dentro de Avisos; errores de lectura; las acciones dentro de las pantallas de destino. La revisión es **parcial** en esos puntos.
+
+## 8. Segunda pasada: lo que faltaba probar (04/12/2026)
+
+En local, con datos ficticios y 360 px. No se cambió código.
+
+**Fallas encontradas**
+
+1. Aceptar «Te propusieron como Responsable» puede decir «Listo: ahora sos Responsable» sin haber hecho nada: si quien propuso ya no puede nombrar, la base cancela la propuesta sin error y la app muestra éxito.
+2. Con una propuesta o invitación pendiente, Inicio pide responder y Avisos dice «Nada para responder».
+3. Si falla la lectura de asignaciones, Avisos › Confirmar muestra el error y, a la vez, «Estás al día».
+4. Si falla la lectura de tareas o de feedback, Inicio las omite sin avisar; en Avisos › Feedback se cae la página entera.
+5. Reunión en vivo: quien no edita llega desde Inicio a la preparación, no a la vista en vivo (solo el título se toca).
+6. Al marcar una tarea lista, el mensaje dice «Cierre actualizado».
+7. Después de actuar en Mi área, volver a Inicio pide dos «Atrás».
+
+**Funcionó**
+
+Integrante sin cargo (Inicio, Avisos, Notificaciones); aceptar y rechazar invitación a equipo, a ensayo y propuesta de Responsable (con quien propone vigente); «No disponible»; menciones en el feedback; reunión cancelada (aviso, sin pendientes); responder un pedido; marcar una tarea; proponer reemplazo; marcar leídos; marcar días; bajar el calendario; error de lectura en asignaciones, pedidos, disponibilidad y estado de equipos.
+
+**A confirmar con el propietario**
+
+- Un integrante sin cargo ve en «Próximas reuniones» una reunión en borrador de su equipo.
+- Aceptar y rechazar invitaciones no pregunta en un modal, a diferencia de responder un turno.
+
+**Sigue sin probar:** asignaciones sobre una reunión en borrador, la invitación de ingreso por correo y el recorrido como Responsable de un reemplazo en vivo. Una reunión en vivo con otra de fecha anterior pendiente no toma «Ahora» (solo se da con datos de prueba o dos reuniones el mismo día; no confirmado).
+
+### Arreglos de las fallas 1 a 7 (04/12/2026)
+
+Todas corregidas. En pantalla (360 px, local) se probaron la propuesta cancelada desde Avisos, la barra «Ver en vivo», marcar una tarea y volver con un «Atrás»; los errores de lectura, con pruebas automáticas. Los pedidos siguen contestándose en Pedidos: Avisos no los muestra.
+
+Decidido después: el borrador queda visible para el integrante sin cargo, y las invitaciones preguntan en el modal (probado en Inicio y Avisos con la propuesta de Responsable).

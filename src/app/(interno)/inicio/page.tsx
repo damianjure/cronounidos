@@ -20,7 +20,6 @@ import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel } from "@/lib/date-label";
 import { argentinaDate, listFilters } from "@/lib/schedule-list";
-import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { resumeMemberLink } from "@/lib/auth-pages";
@@ -41,6 +40,9 @@ import {
   TeamStaffingCard,
 } from "@/components/inicio/meeting-cards";
 import { ResponseCard } from "@/components/inicio/response-card";
+import { InvitationResults } from "@/components/invitation-results";
+import { RehearsalInvites } from "@/components/rehearsal-invites";
+import { loadInvitations } from "@/lib/my-invitations";
 import {
   FirstStepsFold,
   MyTasksFold,
@@ -53,15 +55,8 @@ import {
   isWaiting,
   topActionRows,
 } from "@/lib/confirmations/model";
-import { respondRehearsalInvitation } from "@/lib/rehearsal-actions";
 import { requestsIn } from "@/lib/entre-equipos";
 import { requestList } from "@/lib/music/repertoire";
-import {
-  offerList,
-  offerResultMessage,
-  rehearsalResultMessage,
-  responsibleResultMessage,
-} from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { contenidoLinks, loadMeetingContents } from "@/lib/meeting-nav";
 import { isProducer } from "@/lib/nav";
@@ -86,9 +81,6 @@ export default async function Dashboard({
 }) {
   const query = await searchParams;
   const showingAll = query?.pendientes === "1";
-  const offerResult = offerResultMessage(query?.oferta);
-  const responsibleResult = responsibleResultMessage(query?.responsable);
-  const rehearsalResult = rehearsalResultMessage(query?.ensayo);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -180,9 +172,7 @@ export default async function Dashboard({
     dismissalRead,
     summary,
     myTasksRaw,
-    rehearsalRaw,
-    offersRaw,
-    proposalRowsRead,
+    invitations,
     requestsRead,
   ] = await Promise.all([
     loadNavContext(access.client, access.orgId, access.user.id),
@@ -210,13 +200,7 @@ export default async function Dashboard({
       ? access.client.rpc("meeting_summary", { p_meeting: nextMeeting.id })
       : null,
     access.client.rpc("my_open_tasks", { p_org: access.orgId }),
-    access.client.rpc("my_rehearsal_invitations"),
-    access.client.rpc("my_invitation_offers"),
-    access.client
-      .from("team_responsible_proposals")
-      .select("id,team_id,proposed_by")
-      .eq("user_id", access.user.id)
-      .eq("status", "pending"),
+    loadInvitations(access.client, access.user.id),
     showingAll
       ? null
       : Promise.resolve()
@@ -411,6 +395,7 @@ export default async function Dashboard({
   };
   const askedFailed = !!asked.error;
   const pendingDates = askedPending ?? 0;
+  const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
   const todoBase = [
     ...(summaryFailed && nextMeeting
       ? [
@@ -430,6 +415,20 @@ export default async function Dashboard({
       description: `Ver ${a.label}`,
       href: `/cronograma/${nextMeeting?.id}/resumen`,
     })),
+    !!myTasksRaw.error && {
+      tag: "Tarea",
+      label: "No pudimos leer tus tareas",
+      action: "Ver",
+      description: "Ver tus tareas",
+      href: "/mi-area",
+    },
+    !!notifications.error && {
+      tag: "Feedback",
+      label: "No pudimos leer tu feedback",
+      action: "Ver",
+      description: "Ver tu feedback",
+      href: "/respuestas?tab=feedback",
+    },
     askedFailed && {
       tag: "Disponibilidad",
       label: "No pudimos leer tus consultas de disponibilidad",
@@ -475,63 +474,15 @@ export default async function Dashboard({
   ].filter(Boolean) as TodoEntry[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
   // R-15: a task assigned to me counts as something pending; a failed read
-  // leaves Inicio exactly as it was.
-  const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
+  // is listed in «Para vos» and never reads as nothing pending.
   const myTasks = myTasksRead.success ? myTasksRead.data : [];
   const nothingPending =
     !assignmentsFailed &&
     !upcomingFailed &&
     !assignments.length &&
     !myTasks.length;
-  // V2 · etapa 5: invitaciones a ensayos de otros equipos (solo ve las suyas el
-  // Responsable del equipo invitado). Una lectura fallida no bloquea el Inicio.
-  const rehearsalInvites = z
-    .array(
-      z.object({
-        invitation_id: z.uuid(),
-        title: z.string(),
-        date: z.string(),
-        start_local_time: z.string(),
-        owner_team_name: z.string(),
-        team_name: z.string(),
-      }),
-    )
-    .safeParse(rehearsalRaw.data ?? []);
-  // E16: the teams of an invitation are offers; one block, each team apart.
-  const offers = offerList.safeParse(offersRaw.data ?? []);
-  // E17 T3: pending proposals to be Responsable of a team (RLS: only mine).
-  const proposalRows = proposalRowsRead.data ?? [];
-  const proposalTeams = proposalRows.length
-    ? ((
-        await access.client
-          .from("teams")
-          .select("id,name")
-          .in(
-            "id",
-            proposalRows.map((r) => r.team_id as string),
-          )
-      ).data ?? [])
-    : [];
-  const proposals = proposalRows.map((r) => ({
-    id: r.id as string,
-    team:
-      (proposalTeams.find((t) => t.id === r.team_id)?.name as string) ??
-      "un equipo",
-    proposedBy: null as string | null,
-  }));
-  const heldTeams =
-    offers.success && offers.data.length > 0
-      ? ((
-          await access.client
-            .from("area_roles")
-            .select("team_id")
-            .eq("user_id", access.user.id)
-        ).data ?? [])
-      : [];
-  const invitationCount =
-    proposals.length +
-    (offers.success ? offers.data.length : 0) +
-    (rehearsalInvites.success ? rehearsalInvites.data.length : 0);
+  // Invitations to a rehearsal, to a team and to be its Responsable.
+  const { proposals, offers, accepted, count: invitationCount } = invitations;
   const requestsFailed = !showingAll && (!requestsRead || !!requestsRead.error);
   // Same authenticated list and «Me piden» filter as Pedidos: only the caller's
   // visible pending rows that the RPC says they can answer.
@@ -623,50 +574,6 @@ export default async function Dashboard({
   const showAreas = seesAreas && !!nextMeeting;
   const showAfter =
     !quiet || showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
-  const rehearsalBlock =
-    rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
-      <section
-        className="panel rehearsal-invite"
-        aria-labelledby="rehearsal-inv-title"
-      >
-        <h2 id="rehearsal-inv-title">Invitación a ensayo</h2>
-        <ul className="member-list">
-          {rehearsalInvites.data.map((i) => (
-            <li key={i.invitation_id}>
-              <strong>
-                {i.owner_team_name} invita a {i.team_name}
-              </strong>
-              <div className="muted">
-                {i.title} · {dateLabel(i.date)} ·{" "}
-                {i.start_local_time.slice(0, 5)}
-              </div>
-              <p className="muted">
-                Si aceptás, {i.team_name} verá este ensayo y podrás asignar
-                personas.
-              </p>
-              <form action={respondRehearsalInvitation} className="inline-form">
-                <input
-                  type="hidden"
-                  name="invitation"
-                  value={i.invitation_id}
-                />
-                <SubmitButton name="accept" value="si" pendingText="Aceptando…">
-                  Aceptar
-                </SubmitButton>
-                <SubmitButton
-                  variant="outline"
-                  name="accept"
-                  value="no"
-                  pendingText="Rechazando…"
-                >
-                  Rechazar
-                </SubmitButton>
-              </form>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ) : null;
   // Under «Ahora» another card keeps what asks for an answer reachable.
   const responses =
     ahora === "respond" ||
@@ -675,11 +582,11 @@ export default async function Dashboard({
       <ResponseCard
         invitationCount={invitationCount}
         proposals={proposals}
-        offers={offers.success ? offers.data : null}
-        accepted={heldTeams.length}
+        offers={offers}
+        accepted={accepted}
         requests={pendingRequests}
       >
-        {rehearsalBlock}
+        <RehearsalInvites invites={invitations.rehearsals} />
       </ResponseCard>
     ) : null;
   if (showingAll) {
@@ -707,37 +614,7 @@ export default async function Dashboard({
   }
   return (
     <div className="vista-inicio">
-      {responsibleResult ? (
-        <div
-          className={`notice${responsibleResult.ok ? "" : " error"}`}
-          role="status"
-        >
-          <p>{responsibleResult.text}</p>
-          {responsibleResult.links.map((l) => (
-            <p key={l.href}>
-              <Link className="link-action" href={l.href}>
-                {l.label}
-              </Link>
-            </p>
-          ))}
-        </div>
-      ) : null}
-      {rehearsalResult ? (
-        <p
-          className={`notice${rehearsalResult.ok ? "" : " error"}`}
-          role="status"
-        >
-          {rehearsalResult.text}
-        </p>
-      ) : null}
-      {offerResult ? (
-        <p
-          className={`notice${/^Acept|^Rechaz/.test(offerResult) ? "" : " error"}`}
-          role="status"
-        >
-          {offerResult}
-        </p>
-      ) : null}
+      <InvitationResults query={query} />
       <div className="page-heading">
         <div>
           {greeting && (

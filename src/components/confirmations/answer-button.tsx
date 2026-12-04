@@ -15,18 +15,20 @@ export function answerQuestion(status: AnswerStatus, who?: string) {
 }
 
 /**
- * «Confirmar» and «No puedo» inside a form: the visible button only opens a
- * modal, so a stray tap never answers. The modal's button submits the form.
+ * An answer inside a form: the visible button only opens a modal, so a stray
+ * tap never answers. The modal's button submits the form with `name=value`.
  */
-export function AnswerButton({
-  status,
-  who,
+export function AskButton({
+  name,
+  value,
+  question,
   variant,
   describedBy,
   children,
 }: {
-  status: AnswerStatus;
-  who?: string;
+  name: string;
+  value: string;
+  question: string;
   variant?: React.ComponentProps<typeof Button>["variant"];
   describedBy?: string;
   children: React.ReactNode;
@@ -36,7 +38,7 @@ export function AnswerButton({
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const { pending, data } = useFormStatus();
-  const sending = pending && data?.get("status") === status;
+  const sending = pending && data?.get(name) === value;
   const { retire } = useBackDismiss(open, () => setOpen(false));
 
   useEffect(() => {
@@ -66,8 +68,8 @@ export function AnswerButton({
         type="submit"
         className="answer-submit"
         ref={submitter}
-        name="status"
-        value={status}
+        name={name}
+        value={value}
         tabIndex={-1}
         aria-hidden="true"
       />
@@ -97,7 +99,7 @@ export function AnswerButton({
             }}
           >
             <div className="answer-dialog-head">
-              <h2 id={titleId}>{answerQuestion(status, who)}</h2>
+              <h2 id={titleId}>{question}</h2>
               <button
                 type="button"
                 className="answer-close"
@@ -121,5 +123,27 @@ export function AnswerButton({
           document.body,
         )}
     </>
+  );
+}
+
+/** «Confirmar» and «No puedo» on a turn. */
+export function AnswerButton({
+  status,
+  who,
+  ...rest
+}: {
+  status: AnswerStatus;
+  who?: string;
+} & Pick<
+  React.ComponentProps<typeof AskButton>,
+  "variant" | "describedBy" | "children"
+>) {
+  return (
+    <AskButton
+      name="status"
+      value={status}
+      question={answerQuestion(status, who)}
+      {...rest}
+    />
   );
 }

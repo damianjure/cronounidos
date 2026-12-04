@@ -75,3 +75,18 @@ it("no confirmation dialog is moved to the bottom of a phone", () => {
     expect(rule).not.toContain("top: auto");
   }
 });
+
+// Owner, 04/12/2026: invitations are answered in the same modal, not with one
+// tap and not on a page of their own.
+it.each([
+  ["src/components/invitation-offers.tsx", "la invitación a"],
+  ["src/components/responsible-proposals.tsx", "ser Responsable de"],
+  ["src/components/rehearsal-invites.tsx", "la invitación al ensayo"],
+])("%s asks before accepting and before rejecting", (file, subject) => {
+  const src = readFileSync(file, "utf8");
+  expect(src.match(/<AskButton/g)).toHaveLength(2);
+  expect(src).not.toContain("<SubmitButton");
+  expect(src).toMatch(new RegExp(`¿Aceptás ${subject}`));
+  expect(src).toMatch(new RegExp(`¿Rechazás ${subject}`));
+  expect(src).toContain('className="answer-stack"');
+});

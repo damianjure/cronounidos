@@ -39,6 +39,14 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 - «Pedidos» sigue contando y listando en «Me piden» el pedido que uno mismo mandó.
 - Sin probar: lo listado en §7 y un integrante sin ningún cargo.
 
+- [x] ~~Propuesta de Responsable: éxito falso cuando quien propuso ya no puede nombrar (origen: segunda pasada, §8.1).~~ (04/12/2026)
+- [x] ~~Avisos no muestra invitaciones ni propuestas pendientes que Inicio sí pide (§8.2).~~ (04/12/2026)
+- [x] ~~Errores de lectura: «Estás al día» junto al error en Confirmar; tareas y feedback se omiten en Inicio; Feedback tira la página (§8.3 y 8.4).~~ (04/12/2026)
+- [x] ~~En vivo: quien no edita llega a la preparación desde Inicio (§8.5).~~ (04/12/2026)
+- [x] ~~Mi área: mensaje «Cierre actualizado» al marcar una tarea y dos «Atrás» para volver (§8.6 y 8.7).~~ (04/12/2026)
+- [ ] Con un pedido sin responder, Inicio lo pide y Avisos no lo muestra (se contesta en Pedidos).
+- [x] ~~A confirmar: borrador visible para un integrante sin cargo (queda visible) y modal para aceptar invitaciones (sí, modal).~~ (decidido 04/12/2026)
+
 ## Falta construir o corregir (66)
 
 

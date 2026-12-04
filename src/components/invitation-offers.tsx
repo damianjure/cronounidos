@@ -1,7 +1,7 @@
 import { Check, X } from "lucide-react";
 import { respondOffer } from "@/app/(interno)/invitation-offer-actions";
 import { Avatar } from "@/components/avatar";
-import { SubmitButton } from "@/components/submit-button";
+import { AskButton } from "@/components/confirmations/answer-button";
 import { initials } from "@/lib/avatar";
 import { levelLabel, type InvitationOffer } from "@/lib/invitation-offers";
 
@@ -18,9 +18,11 @@ const expiry = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 export function InvitationOffers({
   offers,
   accepted,
+  volver,
 }: {
   offers: InvitationOffer[];
   accepted: number;
+  volver?: "avisos";
 }) {
   if (!offers.length) return null;
   return (
@@ -49,26 +51,27 @@ export function InvitationOffers({
                 </p>
               </div>
             </div>
-            <form action={respondOffer} className="inline-form">
+            <form action={respondOffer} className="answer-stack">
               <input type="hidden" name="offer" value={o.id} />
-              <SubmitButton
+              {volver && <input type="hidden" name="volver" value={volver} />}
+              <AskButton
                 name="accept"
                 value="si"
                 variant={i === 0 ? "default" : "outline"}
-                pendingText="Enviando…"
+                question={`¿Aceptás la invitación a ${o.team}?`}
               >
                 <Check size={18} aria-hidden="true" />
                 Aceptar
-              </SubmitButton>
-              <SubmitButton
+              </AskButton>
+              <AskButton
                 variant="outline"
                 name="accept"
                 value="no"
-                pendingText="Enviando…"
+                question={`¿Rechazás la invitación a ${o.team}?`}
               >
                 <X size={18} aria-hidden="true" />
                 Rechazar
-              </SubmitButton>
+              </AskButton>
             </form>
           </li>
         ))}

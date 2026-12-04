@@ -319,6 +319,10 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 - **Equipos pendientes:** con uno, abre ese equipo; con varios, abre el pliegue «Equipos», una fila por equipo y sin tarjeta dentro de tarjeta.
 - **Tarjeta de énfasis:** enlaces y pastillas verde o gris toman el color de la tarjeta.
 - **Avisos › Disponibilidad:** al contestar se queda ahí y lo dice.
+- **Avisos › Confirmar:** arriba de los turnos van las mismas invitaciones que Inicio (Responsable, equipo, ensayo), cuentan en la pestaña y se contestan ahí mismo.
+- **Aceptar o rechazar una invitación (04/12/2026):** igual que responder un turno: «Aceptar» arriba y «Rechazar» abajo, y los dos preguntan en el modal («¿Aceptás ser Responsable de Sonido?») con «Sí, confirmo», sin página aparte. El reemplazo en vivo y las consultas de disponibilidad siguen con un toque.
+- **Errores de lectura:** se dicen en su lugar, la pantalla sigue en pie y no aparece «Estás al día» encima.
+- **En vivo desde Inicio:** la barra aparece para todos; «Abrir en vivo» para quien edita y «Ver en vivo» para el resto.
 - **Responder un turno (04/12/2026):** «Confirmar» arriba y «No puedo» abajo, los dos a todo el ancho, con 8 px entre sí; «Deshacer» / «Volver a pendiente» va debajo de ambos. Los dos abren un modal que pregunta «¿Confirmás que vas?» o «¿Confirmás que no podés?» (con el nombre si se responde por otra persona: «¿Confirmás que Ana va?»), con un solo botón «Sí, confirmo»; se cierra sin responder con la ✕, tocando afuera, con Atrás o con Escape, sin botón «Volver». Al confirmar se vuelve a la misma página. Un doble toque no responde. Sin motivo y sin «Aún no lo sé» (lo respondido antes se sigue leyendo en su pastilla). Igual en Inicio, la reunión, Avisos, Confirmaciones, Personas y Notificaciones. Reemplaza el «Motivo (opcional)» y el «Aún no lo sé» del 17/11/2026 y la fila de tres botones de Respuestas.
 
 ## Mi área (`/mi-area`) — revisada entera el 02/12/2026

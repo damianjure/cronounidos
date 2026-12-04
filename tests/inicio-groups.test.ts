@@ -467,3 +467,26 @@ it("shows «Crear reunión» to whoever can edit meetings or administer, and onl
   extra.has_permission = true;
   expect(await render()).toContain(link);
 });
+
+it("a failed read of my tasks or my feedback is said, never «Estás al día»", async () => {
+  const base = m.rpc.getMockImplementation()!;
+  m.upcoming = [];
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_open_tasks"
+      ? { data: null, error: { message: "down" } }
+      : base(name),
+  );
+  const html = await render();
+  expect(plain(html)).toContain("No pudimos leer tus tareas");
+  expect(html).not.toContain("Estás al día");
+});
+
+it("En vivo: whoever does not edit gets a direct link to follow it", async () => {
+  m.live = "running";
+  m.upcoming = [{ ...upcoming[0], status: "published" }];
+  extra.can_edit_meetings = false;
+  extra.has_permission = false;
+  const html = await render();
+  expect(html).toContain(`href="/cronograma/${M1}/en-vivo"`);
+  expect(plain(html)).toContain("Ver en vivo");
+});

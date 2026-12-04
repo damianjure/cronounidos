@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { answerBack } from "@/lib/answer-back";
 import { requireAccess } from "@/lib/auth";
 import { DEFAULT_TIMEZONE } from "@/lib/editor/model";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
@@ -174,7 +175,7 @@ export async function withdrawRehearsalTeam(form: FormData): Promise<never> {
   );
 }
 
-/** La respuesta del Responsable del equipo invitado, desde Inicio. */
+/** La respuesta del Responsable del equipo invitado, desde Inicio o Avisos. */
 export async function respondRehearsalInvitation(
   form: FormData,
 ): Promise<never> {
@@ -192,7 +193,8 @@ export async function respondRehearsalInvitation(
     p_accept: parsed.data.accept === "si",
   });
   revalidatePath("/inicio");
+  revalidatePath("/respuestas");
   return redirect(
-    `/inicio?ensayo=${error ? "error" : parsed.data.accept === "si" ? "aceptado" : "rechazado"}`,
+    `${answerBack(form)}ensayo=${error ? "error" : parsed.data.accept === "si" ? "aceptado" : "rechazado"}`,
   );
 }

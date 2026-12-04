@@ -1217,3 +1217,12 @@ Decidido por el propietario: al responder una asignación ya no se pide motivo. 
 ## Botones apilados, modal y sin «Aún no lo sé» — 04/12/2026
 
 El propietario pidió «Confirmar» arriba y «No puedo» abajo en toda la app, sacar «Aún no lo sé», y que los dos pregunten en un modal («¿Confirmás que…?») que se cierra con la ✕ o tocando afuera; al confirmar se queda en la misma página. Descartó la pregunta dentro de la tarjeta y el botón de dos toques. La base sigue aceptando `unsure`: no se borra ningún dato ni se cambian los recordatorios de lo ya respondido.
+
+## Invitaciones también en Avisos y errores a la vista — 04/12/2026
+
+El propietario pidió arreglar las fallas de la segunda pasada. Las invitaciones (a equipo, a ensayo y a ser Responsable) se contestan en Inicio o en Avisos › Confirmar y se vuelve a la misma pantalla. Una lectura fallida se dice y nunca se muestra «Estás al día» encima; cambia R-15, que dejaba Inicio sin aviso cuando fallaban las tareas. En vivo, quien no edita entra a seguir la reunión desde Inicio. El éxito de «ser Responsable» solo se anuncia si la base quedó en aceptada.
+
+## Borrador visible e invitaciones en modal — 04/12/2026
+
+El propietario decidió: un integrante sin cargo puede ver una reunión en borrador de su equipo (sin cambios), y las invitaciones (equipo, ensayo, Responsable) se aceptan o rechazan en un modal, como los turnos, en lugar de crear una página nueva.
+

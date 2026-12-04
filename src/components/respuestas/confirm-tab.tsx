@@ -179,12 +179,15 @@ export function ConfirmTab({
   ownPersonId,
   ownName,
   failed,
+  invited = false,
 }: {
   meetings: ConfirmMeeting[];
   proposals: LiveProposal[];
   ownPersonId: string | null;
   ownName: string;
   failed: boolean;
+  /** Invitations are shown above (or could not be read). */
+  invited?: boolean;
 }) {
   const pending = meetings.filter(isPendingCard);
   const answered = meetings.filter(isAnsweredCard);
@@ -245,7 +248,7 @@ export function ConfirmTab({
           </ul>
         </section>
       )}
-      {ownPersonId && nothing && (
+      {ownPersonId && nothing && !failed && !invited && (
         <section className="panel empty">
           <h2>Estás al día</h2>
           <p className="muted">Nada para responder.</p>

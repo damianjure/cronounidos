@@ -1,5 +1,5 @@
 "use server";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -291,14 +291,20 @@ export async function setAreaTaskDone(form: FormData) {
   const task = z.uuid().safeParse(form.get("task"));
   if (!where.success || !task.success) redirect("/mi-area?error=datos");
   const client = await context();
+  const done = form.get("done") === "true";
   const { error } = await client.rpc("set_area_task_done", {
     p_task: task.data,
-    p_done: form.get("done") === "true",
+    p_done: done,
   });
-  if (error)
-    redirect(back(where.data.meeting, where.data.team, "error=cierre"));
+  // `replace`: one «Atrás» still leaves the page after acting on it.
+  const to = (flag: string) =>
+    redirect(
+      back(where.data.meeting, where.data.team, flag),
+      RedirectType.replace,
+    );
+  if (error) to("error=cierre");
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, "ok=cierre"));
+  to(done ? "ok=lista" : "ok=reabierta");
 }
 
 export async function setAreaState(form: FormData) {

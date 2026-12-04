@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Inicio y Avisos: fallas de la segunda pasada — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Corregidas: éxito falso al aceptar ser Responsable, invitaciones que Avisos no mostraba, errores de lectura silenciosos o contradictorios, acceso a la vista en vivo para quien no edita y el mensaje y el «Atrás» al marcar una tarea. Las invitaciones se contestan en el modal (decisión del mismo día). Sin migraciones. Lint, tipos, formato, 5489 pruebas y build en verde; E2E sin correr. Sin commit ni push.
+
 ### Inicio y Avisos: seis arreglos — 04/12/2026
 
 Hechos en `feat/jerarquia-piloto`, probados en local con datos ficticios. Falta aplicar al Supabase real `20261226090000_request_mine.sql` (sin ella, Inicio sigue mostrando los pedidos propios). Revisión completa y lo no probado: `docs/auditoria-pantallas/06-inicio-avisos.md`.

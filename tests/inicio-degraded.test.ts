@@ -275,15 +275,16 @@ it("R-15: shows the assigned overdue task instead of «nada pendiente»", async 
   expect(html).not.toContain("Estás al día");
   expect(html).not.toContain("Nada pendiente");
 });
-it("R-15: a failed or empty read of tasks leaves Inicio as it was", async () => {
+// Changed 04/12/2026: a failed read used to be silent and read as up to date.
+it("a failed read of tasks is said and never reads as «Estás al día»", async () => {
   setup({});
   const base = m.rpc.getMockImplementation()!;
   m.rpc.mockImplementation(async (name: string) =>
     name === "my_open_tasks" ? { data: null, error: failure } : base(name),
   );
   const html = await render();
-  expect(html).toContain("Estás al día");
-  expect(html).toContain("Nada pendiente.");
+  expect(html).toContain("No pudimos leer tus tareas");
+  expect(html).not.toContain("Estás al día");
   expect(html).not.toContain("Vencida");
 });
 

@@ -5,12 +5,24 @@ import { assignmentNoticeList, noticeText } from "@/lib/notifications/model";
 const m = vi.hoisted(() => ({
   calls: [] as { name: string; args: Record<string, unknown> }[],
   error: false,
+  status: "accepted" as string | null,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({
   requireAccess: async () => ({
     state: "approved",
     client: {
+      from: () => {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: async () => ({
+            data: m.status === null ? null : { status: m.status },
+            error: null,
+          }),
+        };
+        return chain;
+      },
       rpc: async (name: string, args: Record<string, unknown>) => {
         m.calls.push({ name, args });
         return { data: null, error: m.error ? { message: "x" } : null };
@@ -49,6 +61,7 @@ const notice = (kind: string, extra: Record<string, string> = {}) =>
 beforeEach(() => {
   m.calls.length = 0;
   m.error = false;
+  m.status = "accepted";
 });
 
 describe("propuesta de Responsable (E17 T3)", () => {
@@ -84,6 +97,25 @@ describe("propuesta de Responsable (E17 T3)", () => {
     await expect(
       respondResponsible(form({ proposal, accept: "si" })),
     ).rejects.toThrow("REDIRECT /inicio?responsable=error");
+  });
+
+  it("si la base canceló la propuesta sin error, no dice que ya sos Responsable", async () => {
+    m.status = "cancelled";
+    await expect(
+      respondResponsible(form({ proposal, accept: "si" })),
+    ).rejects.toThrow("REDIRECT /inicio?responsable=sin-efecto");
+    m.status = null;
+    await expect(
+      respondResponsible(form({ proposal, accept: "si" })),
+    ).rejects.toThrow("REDIRECT /inicio?responsable=sin-confirmar");
+  });
+
+  it("respondida desde Avisos, vuelve a Avisos", async () => {
+    await expect(
+      respondResponsible(form({ proposal, accept: "no", volver: "avisos" })),
+    ).rejects.toThrow(
+      "REDIRECT /respuestas?tab=confirmar&responsable=rechazada",
+    );
   });
 
   it("una propuesta con datos mal formados no llama a la base", async () => {

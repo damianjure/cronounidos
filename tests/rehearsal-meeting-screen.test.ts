@@ -74,7 +74,10 @@ describe("invitar equipos vive en «Personas» de la reunión", () => {
   });
 
   it("Inicio responde la invitación con la acción de la reunión", () => {
-    const home = read("src/app/(interno)/inicio/page.tsx");
+    expect(read("src/app/(interno)/inicio/page.tsx")).toMatch(
+      /<RehearsalInvites/,
+    );
+    const home = read("src/components/rehearsal-invites.tsx");
     expect(home).toMatch(/from "@\/lib\/rehearsal-actions"/);
     expect(home).toMatch(/respondRehearsalInvitation/);
   });
