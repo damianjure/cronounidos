@@ -567,7 +567,7 @@ Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-in
 - [ ] Sin migrar: `/cronograma/[id]/*` (resumen, cierre, personas, puestos), `/notas/[id]`, `/material/[id]`, `/reuniones/[id]`.
 - [x] Repertorio: equipo del día en pills, líder con buscador, marcas de letra y enlaces por canción y tarjeta «Revisar y compartir» al final (02/12/2026; medida en 3 anchos, claro y oscuro; build OK).
 - [x] Recordatorio de letras: 48 h antes de la reunión (también en borrador), Música (Responsables y Colaboradores aprobados) recibe «Faltan letras para la reunión» con cuántas faltan; una vez por persona y reunión; cada 15 min por `pg_cron`. Migraciones `20261222100000` y `20261222100100`, **aplicadas solo a la base local**.
-- [ ] **Pedir el OK del propietario para aplicar `20261222100000`, `20261222100100` y `20261222100200` al Supabase real** (corregir la versión a la del archivo) y verificar después que el job `crono-unidos-lyrics-reminders` exista.
+- [x] ~~Aplicar `20261222100000`, `20261222100100` y `20261222100200` al Supabase real~~ 04/12/2026, con OK; job `crono-unidos-lyrics-reminders` activo.
 - [x] Recordatorio de letras ahora avisa solo a quien guardó el repertorio (`meeting_repertoire.updated_by`); si no hay autor o ya no es de Música, a los Responsables de Música (migración `20261222100200`, local). Sigue pendiente decidir si se repite (hoy una sola vez).
 
 
@@ -658,7 +658,7 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [x] «Invitar por correo» ya no ofrece a quien tiene cuenta (si la lectura de perfiles no está permitida, lista a todos).
 - [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario.
 - [x] ~~«Invitar por correo» filtrado solo para Admin~~ → `team_invite_accounts` (migración `20261223100000`) lo resuelve para quien gestiona el equipo.
-- [ ] **Aplicar `20261223100000_team_invite_accounts` al Supabase real** antes de publicar (pide OK del propietario). Sin ella la lista muestra a todos, también para Admin.
+- [x] ~~Aplicar `20261223100000_team_invite_accounts` al Supabase real~~ 04/12/2026, con OK.
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir.
 
 ## Ficha de persona unificada (03/12/2026, `odd/tasks/ficha-equipos-unificados.md`)
@@ -703,7 +703,7 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 
 - [x] Integrante abre el borrador de la reunión de su equipo (antes, error de página).
 - [x] Frase de estado engañosa, filtros siempre vacíos, vuelta a la reunión, título «Cobertura», tarjetas de enlaces sobre el mes y repetidos.
-- [x] Borrador de equipo en el mes del Calendario para su equipo (migración `20261224090000`, sin aplicar al Supabase real).
+- [x] Borrador de equipo en el mes del Calendario para su equipo (migración `20261224090000`).
 - [ ] La vuelta «‹ Calendario» / «‹ Inicio» se pierde al pasar a otra pestaña de la reunión.
 - [x] Calendario: el día elegido es una tarjeta dentro de otra y repite «Sin reuniones» y «No hay reuniones este día».
 - [x] Calendario: el pliegue de enlaces tiene dos «Cómo funciona» (el Estándar pide uno).
@@ -714,8 +714,8 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 - [x] ~~La reunión de equipo se llama distinto: su título en Cronograma, «Reunión de equipo · X» en Calendario.~~ 04/12/2026.
 - [x] ~~«Mis reuniones» cuenta como propias todas las reuniones de equipo que se pueden leer (también para Admin).~~ 04/12/2026.
 - [x] ~~El día del Calendario muestra «Sin tipo» y la cobertura a quien no tiene la pestaña Puestos.~~ 04/12/2026.
-- [ ] Aplicar `20261225090000_coverage_by_team.sql` al Supabase real (con OK del propietario), junto con `20261224090000`.
-- [ ] Decidir (propietario): un integrante con facultades delegadas (`confirm`, `assign` o `read_people`) puede leer puestos o asignaciones de los que salen cifras. Anterior a la migración de cobertura; origen: revisión de datos del 04/12/2026.
+- [x] ~~Aplicar `20261224090000` y `20261225090000` al Supabase real~~ 04/12/2026, con OK.
+- [x] ~~Integrante con facultades delegadas y datos de cobertura~~ 04/12/2026, decisión del propietario: los sigue viendo.
 - [ ] «Mis reuniones» de Admin no incluye una reunión de equipo donde su equipo es solo invitado (salvo que tenga puesto). Origen: revisión de datos de `dbf0afe`.
 - [ ] Sin probar: aviso de permiso denegado del Calendario y el contenido de Puestos y Personas.
 

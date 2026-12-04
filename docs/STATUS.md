@@ -6,9 +6,13 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Migraciones al día en el Supabase real — 04/12/2026
+
+Aplicadas con OK del propietario las seis que faltaban (`20261222100000` a `20261225090000`); reemplaza las menciones de «sin aplicar» de más abajo. Funciones verificadas idénticas a los archivos y job del recordatorio de letras activo. El código publicado (`main`) todavía no incluye esta rama.
+
 ### Cobertura según el rol — 04/12/2026 (rama `feat/jerarquia-piloto`)
 
-Admin y Coordinación ven toda; el Responsable solo la de su equipo; al resto no le llegan los números. Migración `20261225090000` solo en la base local: **sin aplicarla, el Supabase real sigue como antes**. Probado con los cinco roles en local.
+Admin y Coordinación ven toda; el Responsable solo la de su equipo; al resto no le llegan los números. Migración `20261225090000`. Probado con los cinco roles en local.
 
 ### Cuatro fallas menores de Cronograma y Calendario — 04/12/2026 (rama `feat/jerarquia-piloto`)
 

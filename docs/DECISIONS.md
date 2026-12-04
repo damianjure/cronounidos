@@ -1207,3 +1207,5 @@ El propietario aprobó aplicar la revisión de flujo: «Próximas reuniones» sa
 ## Quién ve la cobertura — 04/12/2026
 
 Decisión del propietario: Admin y Coordinación de reunión ven toda; el Responsable, solo la de su equipo; Integrante y Pastor, ninguna, y los números no les llegan (migración `20261225090000_coverage_by_team.sql`, función `coverage_scope`). Producción cuenta como Coordinación.
+
+Integrante con facultades delegadas (confirmar, asignar o ver personas): sigue leyendo los puestos y asignaciones que necesita para esa tarea (04/12/2026).
