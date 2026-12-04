@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Inicio y Avisos: seis arreglos — 04/12/2026
+
+Hechos en `feat/jerarquia-piloto`, probados en local con datos ficticios. Falta aplicar al Supabase real `20261226090000_request_mine.sql` (sin ella, Inicio sigue mostrando los pedidos propios). Revisión completa y lo no probado: `docs/auditoria-pantallas/06-inicio-avisos.md`.
+
+Responder un turno: «Confirmar» sobre «No puedo» en toda la app, sin «Aún no lo sé» ni motivo; los dos botones abren un modal que pide confirmar y al responder se queda en la misma página (también desde la reunión, que antes iba a Avisos). Recorridos E2E actualizados pero sin correr.
+
 ### Migraciones al día en el Supabase real — 04/12/2026
 
 Aplicadas con OK del propietario las seis que faltaban (`20261222100000` a `20261225090000`); reemplaza las menciones de «sin aplicar» de más abajo. Funciones verificadas idénticas a los archivos y job del recordatorio de letras activo. El código publicado (`main`) todavía no incluye esta rama.

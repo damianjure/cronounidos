@@ -811,6 +811,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .locator(".person-actions")
     .getByRole("button", { name: "Confirmar", exact: true })
     .click();
+  await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(group.locator("li > p > strong")).toHaveText([
     "Confirmado",
@@ -821,12 +822,9 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   const first = group.locator("li").filter({
     has: page.getByRole("heading", { name: "Primer rol ficticio" }),
   });
-  // The decline reason is optional now; the form still carries it.
-  await first.locator("summary", { hasText: /^No puedo$/ }).click();
-  await first.getByLabel("Motivo (opcional)").fill("Viaje por trabajo");
-  await first
-    .getByRole("button", { name: "Confirmar que no puedo", exact: true })
-    .click();
+  // «No puedo» asks to confirm in place, with no reason.
+  await first.getByRole("button", { name: "No puedo", exact: true }).click();
+  await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
   await expect(
@@ -855,7 +853,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       })
       .locator(":scope > p > strong"),
   ).toHaveText("Confirmado");
-  await expect(first).toContainText("Motivo: Viaje por trabajo");
+  await expect(first).toContainText("Motivo: Sin motivo");
   const history = first.locator("details", {
     hasText: "Historial de respuestas",
   });
@@ -1209,6 +1207,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .locator(":scope > .request-actions")
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
+        await tab
+          .getByRole("button", { name: "Sí, confirmo", exact: true })
+          .click();
         await expect(tab.getByRole("status")).toContainText(
           "Respuestas guardadas.",
         );
@@ -1216,6 +1217,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .getByRole("listitem")
           .filter({ hasText: "Actividad de prueba" })
           .getByRole("button", { name: "Confirmar", exact: true })
+          .click();
+        await tab
+          .getByRole("button", { name: "Sí, confirmo", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(
           "Respuestas guardadas.",

@@ -28,6 +28,17 @@ Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-in
 - [ ] `/compartir` — Compartir (visto: «Volver» pegado al título)
 - [ ] `/equipos/[teamId]` — Contenido por equipo (visto: explicación larga a la vista)
 
+## Inicio y Avisos: lo que quedó de la revisión (04/12/2026)
+
+Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya están arreglados.
+
+- Boceto y tabla de textos sin aprobar; repetidos y nombres (§2) sin tocar.
+- Estándar (§3): enlaces subrayados, huecos de 0 px en Avisos y 24 px en Pendientes, caja del feedback, fila de 32 px, contador cortado.
+- Quienes lideran siguen leyendo «Motivo: Sin motivo»; ya no se puede escribir uno, así que conviene mostrarlo solo si lo hay.
+- «Completar equipos pendientes» sigue abriendo el primer equipo pendiente.
+- «Pedidos» sigue contando y listando en «Me piden» el pedido que uno mismo mandó.
+- Sin probar: lo listado en §7 y un integrante sin ningún cargo.
+
 ## Falta construir o corregir (66)
 
 
@@ -729,3 +740,6 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
 - [ ] Ficha de persona › Equipos: rol, funciones, quitar y agregar equipo.
 - [ ] Mi área (`/mi-area`): tareas, puestos, propuestas e indicaciones.
 
+
+- [ ] Retirar del todo «Aún no lo sé» (origen: pedido del 04/12/2026): el botón ya no se ofrece, pero quedan el estado `unsure`, sus pastillas, recordatorios y textos para respuestas anteriores. Decidir si pasan a «Pendiente».
+- [ ] Responder desde la reunión no muestra «Respuesta guardada»: la tarjeta «Te toca» desaparece (origen: modal del 04/12/2026).

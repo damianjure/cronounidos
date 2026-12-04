@@ -23,6 +23,13 @@ const confirmErrors: Record<string, string> = {
   motivo: "El motivo puede tener hasta 300 caracteres.",
 };
 
+const availabilityErrors: Record<string, string> = {
+  asignada:
+    "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta.",
+  noconsultada: "Esa fecha ya no está en tus consultas.",
+  permiso: "No tenés permiso para responder esa consulta.",
+};
+
 /**
  * «Respuestas»: Confirmar, Disponibilidad and Feedback in one screen. The
  * number on each tab is what still waits for an answer; opening without a tab
@@ -101,7 +108,20 @@ export default async function Respuestas({
         </>
       )}
       {current === "disponibilidad" && (
-        <AvailabilityQueries client={access.client} />
+        <>
+          {query.error && (
+            <p role="alert" className="notice error">
+              {availabilityErrors[query.error] ??
+                "No se pudo guardar. Probá de nuevo."}
+            </p>
+          )}
+          {query.ok && (
+            <p role="status" className="notice">
+              Respuesta guardada.
+            </p>
+          )}
+          <AvailabilityQueries client={access.client} />
+        </>
       )}
       {current === "feedback" && (
         <FeedbackView

@@ -35,7 +35,10 @@ export async function respondAssignments(form: FormData) {
         : undefined,
   });
   // Answering from «Respuestas» returns there; any other value is dropped.
-  const toRespuestas = form.get("volver") === "respuestas";
+  // «aqui» (the card on a meeting page) stays on that page: no redirect on
+  // success, and a failure goes to «Respuestas», which can say what happened.
+  const stays = form.get("volver") === "aqui";
+  const toRespuestas = stays || form.get("volver") === "respuestas";
   // From «Personas» it returns to that meeting; the path is built from the id.
   const personasId = personasMeeting(form);
   const listPath = toRespuestas
@@ -84,6 +87,7 @@ export async function respondAssignments(form: FormData) {
     `/cronograma/${value.meetingId}/personas`,
   ])
     revalidatePath(path);
+  if (stays) return;
   if (fromHome) redirect("/inicio");
   if (toRespuestas) redirect(`${url}&ok=1`);
   redirect(

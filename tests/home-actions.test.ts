@@ -451,7 +451,11 @@ it("an Integrante confirms or declines from Inicio without opening Confirmacione
   expect(html).toContain('name="expected"');
   expect(html).toContain(ASSIGNMENT);
   expect(html).toContain(">Confirmar<");
-  expect(html).toContain("<summary>No puedo</summary>");
+  // A plain button that asks before answering (owner, 04/12/2026).
+  expect(html).toMatch(/<button[^>]*type="button"[^>]*>No puedo</);
+  // The only submit is the hidden one the modal presses.
+  expect(html).toMatch(/<button type="submit" class="answer-submit"/);
+  expect(html).not.toContain("<summary>No puedo</summary>");
   expect(html).not.toContain(">Ver y confirmar<");
 });
 it("falls back to the links when the person or the snapshot is unknown", async () => {

@@ -231,6 +231,8 @@ export const requestList = z.array(
     to: z.string(),
     answeredBy: nullableText,
     canAnswer: z.boolean(),
+    /** The reader sent it. */
+    mine: z.boolean().optional(),
   }),
 );
 

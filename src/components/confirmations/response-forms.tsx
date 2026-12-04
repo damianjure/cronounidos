@@ -1,4 +1,4 @@
-import { DeclineForm } from "@/components/confirmations/decline-form";
+import { AnswerButton } from "@/components/confirmations/answer-button";
 import { SubmitButton } from "@/components/submit-button";
 import {
   expectedRows,
@@ -8,32 +8,12 @@ import {
 import { OverflowMenu } from "@/components/overflow-menu";
 import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
 
-// «Aún no lo sé»: only on the assigned person's own card. It is not an answer
-// yet, so the assignment keeps counting as pending (see `isWaiting`).
-function UnsureButton({ current }: { current: boolean }) {
-  return current ? (
-    <button
-      type="button"
-      className="button button-outline"
-      disabled
-      aria-label="Estado actual: Aún no lo sé"
-    >
-      ? Aún no lo sé
-    </button>
-  ) : (
-    <SubmitButton name="status" value="unsure" variant="outline">
-      Aún no lo sé
-    </SubmitButton>
-  );
-}
-
 export function ResponseForm({
   meetingId,
   personId,
   rows,
   showAll = false,
   volver,
-  allowUnsure = false,
   compact = false,
 }: {
   meetingId: string;
@@ -42,9 +22,7 @@ export function ResponseForm({
   showAll?: boolean;
   /** Where to land after answering; omitted keeps the legacy page. */
   volver?: "respuestas" | "personas";
-  /** Offer «Aún no lo sé» (the person's own card only). */
-  allowUnsure?: boolean;
-  /** Phone card: «Confirmar» is the main button and the three share one row. */
+  /** Phone card: «Confirmar» is the solid button. */
   compact?: boolean;
 }) {
   const hidden = (
@@ -67,7 +45,9 @@ export function ResponseForm({
     lastEvent.status === status &&
     lastEvent.previousStatus === "pending";
   return (
-    <div className={compact ? "request-actions" : "editor-toolbar"}>
+    <div
+      className={`${compact ? "request-actions" : "editor-toolbar"} answer-stack`}
+    >
       <form action={respondAssignments} className="editor-toolbar">
         {hidden}
         {status === "confirmed" ? (
@@ -80,22 +60,15 @@ export function ResponseForm({
             ✓ Confirmado
           </button>
         ) : (
-          <SubmitButton
-            name="status"
-            value="confirmed"
+          <AnswerButton
+            status="confirmed"
+            who={compact ? undefined : rows[0]?.personName}
             variant={compact ? "default" : "outline"}
           >
             Confirmar
-          </SubmitButton>
-        )}
-        {allowUnsure && <UnsureButton current={status === "unsure"} />}
-        {status !== "pending" && (
-          <SubmitButton name="status" value="pending" variant="outline">
-            {revertsLastResponse ? "Deshacer" : "Volver a pendiente"}
-          </SubmitButton>
+          </AnswerButton>
         )}
       </form>
-      {/* The reason is optional; when there is none, leaders read «Sin motivo». */}
       {status === "unavailable" ? (
         <button
           type="button"
@@ -106,7 +79,24 @@ export function ResponseForm({
           No puedo
         </button>
       ) : (
-        <DeclineForm hidden={hidden} />
+        <form action={respondAssignments}>
+          {hidden}
+          <AnswerButton
+            status="unavailable"
+            who={compact ? undefined : rows[0]?.personName}
+            variant="outline"
+          >
+            No puedo
+          </AnswerButton>
+        </form>
+      )}
+      {status !== "pending" && (
+        <form action={respondAssignments}>
+          {hidden}
+          <SubmitButton name="status" value="pending" variant="outline">
+            {revertsLastResponse ? "Deshacer" : "Volver a pendiente"}
+          </SubmitButton>
+        </form>
       )}
     </div>
   );
@@ -123,7 +113,6 @@ export function PersonActions({
   showAll,
   volver,
   hideOverflow = false,
-  allowUnsure = false,
   compact = false,
 }: {
   meetingId: string;
@@ -131,9 +120,7 @@ export function PersonActions({
   showAll: boolean;
   volver?: "respuestas" | "personas";
   hideOverflow?: boolean;
-  /** Offer «Aún no lo sé» (the person's own card only). */
-  allowUnsure?: boolean;
-  /** Phone card: «Confirmar» is the main button and the three share one row. */
+  /** Phone card: «Confirmar» is the solid button. */
   compact?: boolean;
 }) {
   const scoped = topActionRows(person.rows);
@@ -159,7 +146,9 @@ export function PersonActions({
     lastEvent.status === single.status &&
     lastEvent.previousStatus === "pending";
   return (
-    <div className={compact ? "request-actions" : "person-actions"}>
+    <div
+      className={`${compact ? "request-actions" : "person-actions"} answer-stack`}
+    >
       <form action={respondAssignments} className="editor-toolbar">
         {hidden}
         {scoped.every((row) => row.status === "confirmed") ? (
@@ -172,24 +161,15 @@ export function PersonActions({
             ✓ Confirmado
           </button>
         ) : (
-          <SubmitButton
-            name="status"
-            value="confirmed"
+          <AnswerButton
+            status="confirmed"
+            who={compact ? undefined : person.name}
             variant={compact ? "default" : "outline"}
           >
             Confirmar
-          </SubmitButton>
-        )}
-        {allowUnsure && (
-          <UnsureButton current={scoped.every((r) => r.status === "unsure")} />
-        )}
-        {canUndo && (
-          <SubmitButton name="status" value="pending" variant="outline">
-            Deshacer
-          </SubmitButton>
+          </AnswerButton>
         )}
       </form>
-      {/* Declining always carries a reason the leader can read. */}
       {scoped.every((row) => row.status === "unavailable") ? (
         <button
           type="button"
@@ -200,7 +180,24 @@ export function PersonActions({
           No puedo
         </button>
       ) : (
-        <DeclineForm hidden={hidden} />
+        <form action={respondAssignments}>
+          {hidden}
+          <AnswerButton
+            status="unavailable"
+            who={compact ? undefined : person.name}
+            variant="outline"
+          >
+            No puedo
+          </AnswerButton>
+        </form>
+      )}
+      {canUndo && (
+        <form action={respondAssignments}>
+          {hidden}
+          <SubmitButton name="status" value="pending" variant="outline">
+            Deshacer
+          </SubmitButton>
+        </form>
       )}
       {!hideOverflow && (
         <OverflowMenu label={`Más opciones de ${person.name}`}>

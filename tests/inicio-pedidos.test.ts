@@ -199,3 +199,10 @@ it("un fallo de lectura no publica las filas devueltas con el error", async () =
   expect(html).toContain("Reintentar");
   expect(html).toContain(`href="/cronograma/${meeting.id}/ver?volver=inicio"`);
 });
+
+it("a request I sent myself is not waiting for my answer on Inicio", async () => {
+  rows.list_requests = [{ ...team, mine: true }];
+  const html = await home();
+  expect(html).not.toContain("Te piden una respuesta");
+  expect(html).not.toContain(team.body);
+});

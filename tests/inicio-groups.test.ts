@@ -274,6 +274,35 @@ it("Ahora · Responsable confirma lo suyo antes de completar los puestos de esa 
   expect(team).not.toContain("next-step-title");
 });
 
+it("Ahora · own assignment goes before a request, which stays answerable below", async () => {
+  m.person = T2;
+  m.upcoming = [{ ...upcoming[0], status: "published" }, upcoming[1]];
+  extra.my_assignment_calendar = [
+    { ...ROW(1, upcoming[0].title, upcoming[0].date), meeting_id: M1 },
+  ];
+  extra.my_invitation_offers = [OFFER];
+  const html = await render();
+  const ahora = section(html, "Ahora", "Te piden una respuesta");
+  expect(ahora).toContain('id="next-step-title"');
+  const asked = html.slice(html.indexOf("Te piden una respuesta"));
+  expect(asked).toContain("Tenés una invitación");
+  expect(asked).toContain(">Aceptar<");
+});
+
+it("several pending teams: the row opens the whole list, each team with its link", async () => {
+  extra.area_overview = [areaRow(T1, "Anfitriones"), areaRow(T2, "Música")];
+  const html = await render();
+  expect(html).toContain('href="/inicio?equipos=1#areas-title"');
+  const opened = renderToStaticMarkup(
+    await Dashboard({ searchParams: Promise.resolve({ equipos: "1" }) }),
+  );
+  expect(opened).toMatch(
+    /<details open="">\s*<summary>\s*<h3 id="areas-title"/,
+  );
+  for (const team of [T1, T2])
+    expect(opened).toContain(`href="/mi-area?area=${team}&amp;meeting=${M1}"`);
+});
+
 it("Ahora · preparing: the meeting with its progress, the pending areas and no «Para atender»", async () => {
   const html = await render();
   const ahora = section(html, "Ahora", "Para vos");
@@ -284,7 +313,7 @@ it("Ahora · preparing: the meeting with its progress, the pending areas and no 
   expect(html.indexOf("Para vos")).toBeLessThan(html.indexOf("Después"));
 });
 
-it("Ahora · welcome: «Tu cuenta está lista» with the first steps and «Ocultar»", async () => {
+it("the welcome folds under «Después», never in «Ahora», with its steps and «Ocultar»", async () => {
   m.upcoming = [];
   m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
   extra.has_permission = false;
@@ -297,11 +326,14 @@ it("Ahora · welcome: «Tu cuenta está lista» with the first steps and «Ocult
     next: null,
   };
   const html = await render();
-  const ahora = section(html, "Ahora", "Para vos");
-  expect(ahora).toContain("Tu cuenta está lista");
-  expect(ahora).toContain("Rol: Admin");
-  expect(ahora).toContain("Multimedia · Integrante");
-  expect(ahora).toContain(">Ocultar<");
+  expect(section(html, "Ahora", "Para vos")).not.toContain(
+    "Tu cuenta está lista",
+  );
+  const after = section(html, "Después");
+  expect(after).toContain("Tu cuenta está lista");
+  expect(after).toContain("Rol: Admin");
+  expect(after).toContain("Multimedia · Integrante");
+  expect(after).toContain(">Ocultar<");
   expect(html).not.toContain("Estás al día");
   // The first steps are not repeated below.
   expect(html.match(/class="setup-steps"/g)).toHaveLength(1);

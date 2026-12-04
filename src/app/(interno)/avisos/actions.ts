@@ -66,6 +66,8 @@ function refresh(meetingId?: string) {
 // Answers one assignment from its notice through the same contract as
 // Confirmaciones: the server reads the current row and sends its version.
 export async function respondFromNotice(form: FormData) {
+  // The answer comes back to the view it was given from.
+  const back = form.get("ver") === "todos" ? "/avisos?ver=todos&" : "/avisos?";
   const parsed = respondInput.safeParse({
     noticeId: form.get("noticeId"),
     status: form.get("status"),
@@ -74,13 +76,13 @@ export async function respondFromNotice(form: FormData) {
   if (!parsed.success)
     return redirect(
       form.get("status") === "unavailable"
-        ? "/avisos?error=motivo"
-        : "/avisos?error=datos",
+        ? `${back}error=motivo`
+        : `${back}error=datos`,
     );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const notice = await loadNotice(access, parsed.data.noticeId, canRespond);
-  if (!notice) return redirect("/avisos?error=datos");
+  if (!notice) return redirect(`${back}error=datos`);
   const { meeting_id: meetingId, assignment_id: assignmentId } = notice;
   const current = await access.client.rpc("get_meeting_confirmations", {
     p_meeting: meetingId,
@@ -89,7 +91,7 @@ export async function respondFromNotice(form: FormData) {
   const row = snapshot.success
     ? snapshot.data.assignments.find((item) => item.id === assignmentId)
     : undefined;
-  if (!row) return redirect("/avisos?error=vigente");
+  if (!row) return redirect(`${back}error=vigente`);
   const { error } = await access.client.rpc("respond_assignments", {
     p_meeting: meetingId,
     p_person: row.personId,
@@ -99,7 +101,7 @@ export async function respondFromNotice(form: FormData) {
   });
   if (error)
     return redirect(
-      `/avisos?error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`,
+      `${back}error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`,
     );
   const marked = await markRead("one", () =>
     access.client
@@ -109,7 +111,7 @@ export async function respondFromNotice(form: FormData) {
   );
   refresh(meetingId);
   return redirect(
-    `/avisos?ok=${parsed.data.status}${marked ? "" : "&error=lectura-parcial"}`,
+    `${back}ok=${parsed.data.status}${marked ? "" : "&error=lectura-parcial"}`,
   );
 }
 export async function markAllNoticesRead() {

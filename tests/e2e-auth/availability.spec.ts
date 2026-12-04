@@ -199,15 +199,8 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const assigned = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
   });
-  // The reason is optional; the notice form sits beside the swap-proposal one.
-  await assigned
-    .locator("form")
-    .filter({
-      has: page.getByRole("button", { name: "No puedo", exact: true }),
-    })
-    .getByLabel("Motivo (opcional)")
-    .fill("Viaje por trabajo");
   await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
+  await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
     "Listo, avisamos que no podés.",
   );

@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { dismissFirstSteps } from "@/app/(interno)/inicio/actions";
+import {
+  acknowledgeWelcome,
+  dismissFirstSteps,
+} from "@/app/(interno)/inicio/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { TapList, TapRow } from "@/components/tap-row";
 import type { areaOverviewSchema, myOpenTasksSchema } from "@/lib/area-prep";
 import { dateLabel } from "@/lib/date-label";
 import { areaChip } from "@/lib/home-admin";
 import type { onboardingSteps } from "@/lib/onboarding";
+import { LEVEL_LABEL, SPECIAL_LABEL, type Welcome } from "@/lib/welcome";
 
 export function SetupSteps({
   steps,
@@ -55,28 +60,68 @@ export function FirstStepsFold({
   );
 }
 
+/** First entry: who the account is and where to start. Folded: nothing urgent. */
+export function WelcomeFold({
+  card,
+  steps,
+}: {
+  card: Welcome;
+  steps: ReturnType<typeof onboardingSteps>;
+}) {
+  return (
+    <details className="panel home-setup">
+      <summary>
+        <span>Tu cuenta está lista</span>
+      </summary>
+      {card.special && <p>Rol: {SPECIAL_LABEL[card.special]}</p>}
+      {card.areas.length > 0 ? (
+        <ul className="welcome-areas">
+          {card.areas.map((a) => (
+            <li key={a.team} className="pill">
+              {a.team} · {LEVEL_LABEL[a.level]}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">Sin equipo asignado.</p>
+      )}
+      {steps.length > 0 && <SetupSteps steps={steps} />}
+      <form action={acknowledgeWelcome}>
+        <SubmitButton variant="outline">Ocultar</SubmitButton>
+      </form>
+    </details>
+  );
+}
+
 export function TeamsFold({
   areas,
+  meetingId,
+  open,
 }: {
   areas: ReturnType<typeof areaOverviewSchema.parse> | null;
+  /** The meeting the states belong to; each team opens its work there. */
+  meetingId?: string;
+  open?: boolean;
 }) {
   return (
     <section
       className="panel home-fold home-flat home-areas"
       aria-labelledby="areas-title"
     >
-      <details open={!areas || undefined}>
+      <details open={!areas || open || undefined}>
         <summary>
           <h3 id="areas-title">Equipos</h3>
         </summary>
-        {areas ? (
-          <ul className="home-chips">
+        {areas && meetingId ? (
+          <TapList label="Equipos">
             {areas.map((area) => (
-              <li key={area.teamId} className="pill">
-                {areaChip(area)}
-              </li>
+              <TapRow
+                key={area.teamId}
+                href={`/mi-area?area=${area.teamId}&meeting=${meetingId}`}
+                title={areaChip(area)}
+              />
             ))}
-          </ul>
+          </TapList>
         ) : (
           <p className="muted" role="status">
             No pudimos cargar el estado de los equipos. Probá de nuevo en un

@@ -1,10 +1,9 @@
 import { CalendarPlus, Download } from "lucide-react";
 import Link from "next/link";
 import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
-import { DeclineForm } from "@/components/confirmations/decline-form";
+import { AnswerButton } from "@/components/confirmations/answer-button";
 import { DateTile } from "@/components/date-tile";
 import { ChipPill } from "@/components/status-pill";
-import { SubmitButton } from "@/components/submit-button";
 import { TapList, TapRow } from "@/components/tap-row";
 import { Button } from "@/components/ui/button";
 import { appPath } from "@/lib/app-path";
@@ -53,7 +52,7 @@ function CalendarDownloadRow() {
 /**
  * «Te toca»: the person's own pending assignment with its answer. Inicio draws
  * it in «Ahora» and the meeting draws it at the top; `volver` is where the
- * answer returns to (a value `respondAssignments` knows; Inicio by default).
+ * answer ends: Inicio by default, or «aqui», the page the card is on.
  */
 export function AssignmentCard({
   assignment,
@@ -65,7 +64,7 @@ export function AssignmentCard({
   assignment: ParticipationMeeting;
   inline: InlineAnswer | null;
   showCalendar: boolean;
-  volver?: "inicio" | "respuestas";
+  volver?: "inicio" | "aqui";
   /** «Ver la música», «Ver el material»: one touch to what the person's team has here. */
   links?: { key: string; href: string; label: string }[];
 }) {
@@ -95,16 +94,19 @@ export function AssignmentCard({
           </p>
         </div>
       </div>
-      <div className="home-step-actions">
+      <div className="home-step-actions answer-stack">
         {hidden ? (
           <>
             <form action={respondAssignments}>
               {hidden}
-              <SubmitButton name="status" value="confirmed">
-                Confirmar
-              </SubmitButton>
+              <AnswerButton status="confirmed">Confirmar</AnswerButton>
             </form>
-            <DeclineForm hidden={hidden} />
+            <form action={respondAssignments}>
+              {hidden}
+              <AnswerButton status="unavailable" variant="outline">
+                No puedo
+              </AnswerButton>
+            </form>
           </>
         ) : (
           <>

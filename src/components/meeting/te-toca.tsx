@@ -93,7 +93,7 @@ export function TeTocaCard({
       assignment={read.assignment}
       inline={read.inline}
       showCalendar={false}
-      volver="respuestas"
+      volver="aqui"
       links={contenidoLinks(read.assignment.id, contents)}
     />
   );

@@ -208,7 +208,9 @@ it("la respuesta de la persona sigue cubriendo todas sus asignaciones", async ()
     assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
   ]);
   const html = await render();
-  const header = html.match(/class="person-actions"[\s\S]*?<\/section>/)![0];
+  const header = html.match(
+    /class="person-actions answer-stack"[\s\S]*?<\/section>/,
+  )![0];
   expect(header).toContain(id(1));
   expect(header).toContain(id(2));
   expect(header).toContain("Confirmar");
@@ -270,16 +272,15 @@ it("keeps the date visible when the title does not contain it", async () => {
   expect(await render()).toContain("<h2>General · 25 de octubre de 2026</h2>");
 });
 
-it("provides full-width decline form with a Spanish prompt, cancel and server fields", async () => {
+it("offers «No puedo» as a button that does not answer on its own", async () => {
   setup([assignment(1, beto, "Beto Ficticio", "pending")]);
   const html = await render();
-  expect(html).toContain('class="decline-form"');
-  expect(html).toContain("Motivo (opcional)");
-  expect(html).not.toContain("mínimo 3 caracteres");
-  expect(html).toContain('name="reason"');
+  expect(html).toMatch(/<button[^>]*type="button"[^>]*>No puedo</);
   expect(html).toContain('name="expected"');
-  expect(html).toContain("Confirmar que no puedo");
-  expect(html).toContain(">Volver</button>");
+  expect(html).not.toContain('name="reason"');
+  // The unavailable answer only exists after that first tap.
+  // The only submit is the hidden one the modal presses.
+  expect(html).toMatch(/<button type="submit" class="answer-submit"/);
 });
 
 it("marks a single unavailable assignment without offering the same decline again", async () => {

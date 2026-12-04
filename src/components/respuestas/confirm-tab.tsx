@@ -123,7 +123,6 @@ function MeetingCard({
                   personId={ownPersonId}
                   rows={[row]}
                   volver="respuestas"
-                  allowUnsure
                   compact
                 />
               )}
@@ -137,7 +136,6 @@ function MeetingCard({
           showAll={false}
           volver="respuestas"
           hideOverflow
-          allowUnsure
           compact
         />
       )}

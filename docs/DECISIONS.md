@@ -1209,3 +1209,11 @@ El propietario aprobó aplicar la revisión de flujo: «Próximas reuniones» sa
 Decisión del propietario: Admin y Coordinación de reunión ven toda; el Responsable, solo la de su equipo; Integrante y Pastor, ninguna, y los números no les llegan (migración `20261225090000_coverage_by_team.sql`, función `coverage_scope`). Producción cuenta como Coordinación.
 
 Integrante con facultades delegadas (confirmar, asignar o ver personas): sigue leyendo los puestos y asignaciones que necesita para esa tarea (04/12/2026).
+
+## «No puedo» sin motivo — 04/12/2026
+
+Decidido por el propietario: al responder una asignación ya no se pide motivo. «No puedo» es un botón; el primer toque ofrece «Confirmar que no puedo» y «Volver», sin modal. Reemplaza el motivo opcional del 17/11/2026. La base lo sigue aceptando y muestra los motivos ya guardados; las respuestas nuevas se leen «Sin motivo».
+
+## Botones apilados, modal y sin «Aún no lo sé» — 04/12/2026
+
+El propietario pidió «Confirmar» arriba y «No puedo» abajo en toda la app, sacar «Aún no lo sé», y que los dos pregunten en un modal («¿Confirmás que…?») que se cierra con la ✕ o tocando afuera; al confirmar se queda en la misma página. Descartó la pregunta dentro de la tarjeta y el botón de dos toques. La base sigue aceptando `unsure`: no se borra ningún dato ni se cambian los recordatorios de lo ya respondido.

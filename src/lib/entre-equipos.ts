@@ -93,9 +93,9 @@ export function requestFolder(query: {
 }
 
 /**
- * The request list does not say who sent each row, so «Pedí yo» is every
- * pending request I cannot answer (an Admin or Producción also sees other
- * people's requests there).
+ * Folders ignore `mine` (only Inicio uses it): «Pedí yo» is every pending
+ * request I cannot answer (an Admin or Producción also sees other people's
+ * requests there).
  */
 export function requestsIn(
   rows: RequestRow[],

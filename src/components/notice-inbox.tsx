@@ -1,3 +1,4 @@
+import { AnswerButton } from "@/components/confirmations/answer-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { CalendarPlus } from "lucide-react";
@@ -94,28 +95,24 @@ export function NoticeInbox({
           </time>
         </p>
         {newest && current && isWaiting(current) ? (
-          <form action={respondFromNotice} className="editor-toolbar">
+          <form
+            action={respondFromNotice}
+            className="editor-toolbar answer-stack"
+          >
             <input type="hidden" name="noticeId" value={notice.id} />
-            <SubmitButton
-              name="status"
-              value="confirmed"
-              formNoValidate
-              aria-describedby={titleId}
-            >
+            {filter === "todos" && (
+              <input type="hidden" name="ver" value="todos" />
+            )}
+            <AnswerButton status="confirmed" describedBy={titleId}>
               Confirmar
-            </SubmitButton>
-            <label>
-              Motivo (opcional)
-              <input type="text" name="reason" maxLength={300} />
-            </label>
-            <SubmitButton
-              name="status"
-              value="unavailable"
+            </AnswerButton>
+            <AnswerButton
+              status="unavailable"
               variant="outline"
-              aria-describedby={titleId}
+              describedBy={titleId}
             >
               No puedo
-            </SubmitButton>
+            </AnswerButton>
           </form>
         ) : newest && current ? (
           <p>

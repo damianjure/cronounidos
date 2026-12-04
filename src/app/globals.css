@@ -2951,15 +2951,18 @@ h3 {
   margin-top: var(--space-2);
 }
 @media (max-width: 430px) {
-  .confirm-dialog {
-    top: auto;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-  }
   .confirm-actions > button {
     flex: 1 1 100%;
   }
 }
+
+/* Answering a turn: native modal, closed by the cross or a tap outside. */
+.answer-dialog { margin: 0; right: auto; }
+.answer-dialog::backdrop { background: var(--scrim); }
+.answer-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.answer-dialog-head h2 { margin: 0; }
+.answer-close { flex: none; width: 44px; height: 44px; margin: calc(-1 * var(--space-2)); border: 0; background: transparent; color: var(--muted); }
+.answer-submit { display: none; }
 
 /* Team request confirmation and result; native dialog keeps focus modal. */
 .team-request-dialog {
@@ -5230,8 +5233,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 
 .live-awake { display:inline-flex; vertical-align:middle; margin-inline-start:var(--space-1); }
 
-.decline-form { display:grid; gap:var(--space-2); margin-top:var(--space-2); }
-.decline-form > button { width:100%; }
 
 .area-state-choice > button[aria-pressed="true"][value="pending"] {
   background: var(--coverage-yellow-bg);
@@ -5544,6 +5545,14 @@ h3:has(> .pill) {
 .home-next-focus .home-next-kicker { color: var(--emphasis-muted); }
 .home-next-focus a:not(.button),
 .home-next-focus .home-todo a { color: var(--emphasis-fg); }
+.main .home-step a:not(.button):not(.live-bar),
+.main .home-next-focus a:not(.button):not(.live-bar) { color: var(--emphasis-fg); }
+.home-next-focus .st[data-tone="ok"],
+.home-next-focus .st[data-tone="neutral"] {
+  background: transparent;
+  color: var(--emphasis-fg);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
 .home-next-focus a.button,
 .home-next.home-next-focus a.button:not(.button-outline) {
   background: var(--emphasis-btn-bg);
@@ -5705,8 +5714,6 @@ h3:has(> .pill) {
 .request-actions > form { display: contents; }
 .request-actions .button,
 .request-actions > details > summary { min-height: 44px; padding-inline: var(--space-2); }
-.request-actions > form > .button { flex: 1 1 auto; font-size: var(--text-sm); }
-.request-actions > form > .button:first-child { flex-grow: 2; }
 .request-actions > details { flex: 1 1 auto; }
 .request-actions > details > summary { font-size: var(--text-sm); white-space: nowrap; }
 .request-actions > details > summary::after { display: none; }
@@ -6060,19 +6067,19 @@ a.directory-person-link,
 }
 
 /* Emphasis card: one solid button. A ghost action (Cancelar) stays quiet, the
-   "No puedo" summary reads as a control, and the open form uses the full width. */
+   "No puedo" is a button like «Confirmar». */
 .home-step .button.button-ghost {
   background: transparent;
   color: var(--emphasis-fg);
   border-color: transparent;
 }
-.home-step-actions > details > summary {
-  min-height: 44px;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--emphasis-muted);
-  border-radius: var(--radius-sm);
-}
-.home-step-actions > details[open] { flex: 1 1 100%; }
+/* «Confirmar» and «No puedo» are two buttons of the same size; asking to
+   confirm «No puedo» takes the whole row. */
+/* Answering a turn: «Confirmar» over «No puedo», full width, everywhere. */
+.main .answer-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); width: 100%; }
+.main .answer-stack > form:not(.answer-stack) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; }
+.main .answer-stack .button { width: 100%; min-height: 44px; justify-content: center; }
+.main .answer-stack > .overflow-menu { justify-self: end; }
 
 /* A standalone action above a panel keeps a gap, so the two never touch. */
 .page-action { margin: 0 0 var(--space-4); }
@@ -7550,3 +7557,6 @@ details > form .button {
   .shell:not([data-preview="mobile"]) .schedule-more-filters { position: relative; }
   .shell:not([data-preview="mobile"]) .schedule-filter-sheet { top: 100%; right: 0; }
 }
+
+/* The team list lives inside its fold: no card within a card. */
+.main .home-areas .tap-list { border: 0; border-radius: 0; background: transparent; margin: 0; }

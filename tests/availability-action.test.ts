@@ -254,3 +254,21 @@ it("reports a stale or denied suggestion without success or revalidation", async
   expect(m.redirect).toHaveBeenCalledWith("/disponibilidad?error=vincular");
   expect(m.revalidate).not.toHaveBeenCalled();
 });
+
+it("answers a date and stays in Avisos, with the outcome", async () => {
+  const { respondAvailability } =
+    await import("@/app/(interno)/disponibilidad/actions");
+  const answer = () =>
+    respondAvailability(
+      form({ teamId: row, date: "2099-12-24", response: "can" }),
+    );
+  await answer();
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/respuestas?tab=disponibilidad&ok=respuesta",
+  );
+  m.rpc.mockResolvedValue({ data: null, error: { message: "Not requested" } });
+  await answer();
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/respuestas?tab=disponibilidad&error=noconsultada",
+  );
+});

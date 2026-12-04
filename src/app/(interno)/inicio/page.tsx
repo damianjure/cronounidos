@@ -31,13 +31,7 @@ import { ahoraKind, forYou } from "@/lib/home-groups";
 import { z } from "zod";
 import { logEvent } from "@/lib/log";
 import { participationMeetings } from "@/lib/home-participation";
-import {
-  LEVEL_LABEL,
-  SPECIAL_LABEL,
-  showWelcome,
-  welcome,
-} from "@/lib/welcome";
-import { acknowledgeWelcome } from "./actions";
+import { showWelcome, welcome } from "@/lib/welcome";
 import {
   AssignmentCard,
   AssignmentDates,
@@ -50,7 +44,7 @@ import { ResponseCard } from "@/components/inicio/response-card";
 import {
   FirstStepsFold,
   MyTasksFold,
-  SetupSteps,
+  WelcomeFold,
   TeamsFold,
 } from "@/components/inicio/after-folds";
 import {
@@ -87,6 +81,7 @@ export default async function Dashboard({
     responsable?: string;
     ensayo?: string;
     pendientes?: string;
+    equipos?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -343,15 +338,15 @@ export default async function Dashboard({
   const responsibleArea = !!roles?.areas.some((a) => a.level === "responsible");
   // What needs the person now; each line has one action that goes where it
   // gets done.
-  // Don't let a later assignment displace the staffing card for this meeting.
-  // Otherwise keep offering non-editors their first pending assignment.
+  // The person's own assignment goes first. Whoever staffs or edits only gets
+  // it for the next meeting, so a later date never hides that meeting's work.
   const stepAssignment = permissionsFailed
     ? undefined
-    : staffing
+    : staffing || canEdit
       ? ownMeetings.find(
           (meeting) => meeting.pending && meeting.id === nextMeeting?.id,
         )
-      : !canEdit && assignments[0]?.pending
+      : assignments[0]?.pending
         ? assignments[0]
         : undefined;
   // Answer from here when the person's own rows can be read; otherwise the
@@ -471,11 +466,11 @@ export default async function Dashboard({
       action: "Ver",
       chip: answerChip("pending"),
       description: "Ver equipos pendientes",
-      // «Áreas» now sits folded under «Después»: go straight to the work.
+      // One team: straight to the work. Several: the whole list, opened.
       href:
-        firstPending && nextMeeting
+        pendingAreas === 1 && firstPending && nextMeeting
           ? `/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`
-          : "#areas-title",
+          : "/inicio?equipos=1#areas-title",
     },
   ].filter(Boolean) as TodoEntry[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
@@ -543,7 +538,7 @@ export default async function Dashboard({
   const parsedRequests = requestList.safeParse(requestsRead?.data);
   const pendingRequests =
     !requestsFailed && parsedRequests.success
-      ? requestsIn(parsedRequests.data, "me-piden")
+      ? requestsIn(parsedRequests.data, "me-piden").filter((r) => !r.mine)
       : [];
   const welcomeCard = showWelcome(firstEntry) ? firstEntry : null;
   const preparing =
@@ -592,7 +587,6 @@ export default async function Dashboard({
     live: !!nextCard?.live,
     responses: invitationCount + pendingRequests.length,
     showsAssignment: !!stepAssignment,
-    welcome: !!welcomeCard,
     preparing,
     canEdit,
     permissionsFailed,
@@ -627,7 +621,8 @@ export default async function Dashboard({
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = setup.length > 0 && !welcomeCard;
   const showAreas = seesAreas && !!nextMeeting;
-  const showAfter = !quiet || showSetup || showAreas || myTasks.length > 0;
+  const showAfter =
+    !quiet || showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
   const rehearsalBlock =
     rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
       <section
@@ -671,6 +666,21 @@ export default async function Dashboard({
           ))}
         </ul>
       </section>
+    ) : null;
+  // Under «Ahora» another card keeps what asks for an answer reachable.
+  const responses =
+    ahora === "respond" ||
+    (ahora === "participation" &&
+      invitationCount + pendingRequests.length > 0) ? (
+      <ResponseCard
+        invitationCount={invitationCount}
+        proposals={proposals}
+        offers={offers.success ? offers.data : null}
+        accepted={heldTeams.length}
+        requests={pendingRequests}
+      >
+        {rehearsalBlock}
+      </ResponseCard>
     ) : null;
   if (showingAll) {
     return (
@@ -756,17 +766,7 @@ export default async function Dashboard({
               firstPendingTeamId={firstPending?.teamId}
             />
           )}
-          {ahora === "respond" && (
-            <ResponseCard
-              invitationCount={invitationCount}
-              proposals={proposals}
-              offers={offers.success ? offers.data : null}
-              accepted={heldTeams.length}
-              requests={pendingRequests}
-            >
-              {rehearsalBlock}
-            </ResponseCard>
-          )}
+          {ahora === "respond" && responses}
           {shownAssignment && (
             <AssignmentCard
               assignment={shownAssignment}
@@ -781,36 +781,6 @@ export default async function Dashboard({
               staffing={staffing}
               teamId={firstResponsible?.teamId}
             />
-          )}
-          {ahora === "welcome" && welcomeCard && (
-            <div className="panel home-step" aria-labelledby="welcome-title">
-              <p className="home-next-kicker" id="welcome-title">
-                Tu cuenta está lista
-              </p>
-              {welcomeCard.special && (
-                <h3>Rol: {SPECIAL_LABEL[welcomeCard.special]}</h3>
-              )}
-              {welcomeCard.areas.length > 0 ? (
-                <ul className="welcome-areas">
-                  {welcomeCard.areas.map((a) => (
-                    <li key={a.team} className="pill">
-                      {a.team} · {LEVEL_LABEL[a.level]}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">Sin equipo asignado.</p>
-              )}
-              {setup.length > 0 && (
-                <>
-                  <p className="muted">Primeros pasos</p>
-                  <SetupSteps steps={setup} />
-                </>
-              )}
-              <form action={acknowledgeWelcome}>
-                <SubmitButton variant="outline">Ocultar</SubmitButton>
-              </form>
-            </div>
           )}
           {ahora === "prepare-new" && (
             <div className="panel home-step">
@@ -842,6 +812,14 @@ export default async function Dashboard({
               Nada pendiente.
             </p>
           )}
+        </section>
+      )}
+      {ahora === "participation" && responses && (
+        <section className="inicio-group" aria-labelledby="also-asked-title">
+          <h2 id="also-asked-title" className="inicio-group-title">
+            También te piden
+          </h2>
+          {responses}
         </section>
       )}
       {requestsFailed && (
@@ -935,6 +913,7 @@ export default async function Dashboard({
               </details>
             </section>
           )}
+          {welcomeCard && <WelcomeFold card={welcomeCard} steps={setup} />}
           {showSetup && (
             <FirstStepsFold
               steps={setup}
@@ -943,7 +922,11 @@ export default async function Dashboard({
             />
           )}
           {showAreas && (
-            <TeamsFold areas={overview?.success ? overview.data : null} />
+            <TeamsFold
+              areas={overview?.success ? overview.data : null}
+              meetingId={nextMeeting?.id}
+              open={query?.equipos === "1"}
+            />
           )}
           {myTasks.length > 0 && <MyTasksFold myTasks={myTasks} />}
         </section>

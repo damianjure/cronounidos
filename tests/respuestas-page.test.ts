@@ -219,7 +219,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   });
   const html = await render({ tab: "confirmar" });
   expect(html.match(/>Confirmar<\/button>/g)).toHaveLength(2);
-  expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
+  expect(html.match(/>No puedo<\/button>/g)).toHaveLength(2);
   expect(
     html.match(
       /Si no podés, tu puesto queda libre y Coordinación busca a otra persona\./g,
@@ -228,11 +228,9 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html).not.toContain("¿Qué pasa si digo que no puedo?");
   expect(html).not.toContain("Participantes");
   expect(html).not.toContain("Gestionar puestos");
-  // The reason is optional (owner decision 16/11/2026).
-  expect(html).not.toContain("mínimo 3 caracteres");
-  expect(html).toContain("Motivo (opcional)");
-  expect(html).toContain("Confirmar que no puedo");
-  expect(html).not.toMatch(/name="reason"[^>]*required/);
+  // «No puedo» asks in place before answering (owner decision 04/12/2026).
+  expect(html).toMatch(/<button[^>]*type="button"[^>]*>No puedo</);
+  expect(html).not.toContain("Motivo (opcional)");
   expect(html).toContain('name="volver" value="respuestas"');
 });
 it("Confirmar: what is already answered goes under «Ya respondidas»", async () => {
@@ -455,7 +453,7 @@ it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado
   expect(html).toContain("Cuenta eliminada, 20 nov");
   expect(html).not.toContain("Cuenta eliminada, encargado");
 });
-it("«Aún no lo sé»: a third button next to Confirmar and No puedo, on each card", async () => {
+it("each card offers only «Confirmar» and «No puedo», stacked", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -467,13 +465,14 @@ it("«Aún no lo sé»: a third button next to Confirmar and No puedo, on each c
     },
   });
   const html = await render({ tab: "confirmar" });
+  // Owner, 04/12/2026: «Aún no lo sé» is no longer offered.
+  expect(html).not.toContain('value="unsure"');
+  expect(html).not.toContain("Aún no lo sé");
+  expect(html.match(/class="request-actions answer-stack"/g)).toHaveLength(2);
   expect(
-    html.match(/<button value="unsure" name="status">Aún no lo sé<\/button>/g),
+    html.match(/<button[^>]*type="button"[^>]*>Confirmar<\/button>/g),
   ).toHaveLength(2);
-  expect(
-    html.match(/<button value="confirmed" name="status">Confirmar<\/button>/g),
-  ).toHaveLength(2);
-  expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
+  expect(html.match(/>No puedo<\/button>/g)).toHaveLength(2);
 });
 it("«Aún no lo sé» still counts as pending: same number, still under the pending cards, and it can change", async () => {
   setup({
@@ -495,16 +494,14 @@ it("«Aún no lo sé» still counts as pending: same number, still under the pen
   expect(html.indexOf("Culto del domingo")).toBeLessThan(
     html.indexOf("Ya respondidas"),
   );
-  expect(html).toContain("? Aún no lo sé");
-  expect(html).toContain('aria-label="Estado actual: Aún no lo sé"');
+  expect(html).toContain("Aún no lo sé");
+  expect(html).not.toContain('value="unsure"');
   expect(html).toContain("Te vamos a recordar 7 y 2 días antes de la reunión.");
   // It does not promise something nobody does: Programa is not pushed a notice.
   expect(html).not.toContain("Le avisamos a Programa");
   // The person can still confirm or say «No puedo» whenever they want.
-  expect(html).toContain(
-    '<button value="confirmed" name="status">Confirmar</button>',
-  );
-  expect(html).toContain("<summary>No puedo</summary>");
+  expect(html).toContain(">Confirmar</button>");
+  expect(html).toContain(">No puedo</button>");
   // The manager's third-person wording never shows on the person's own card.
   expect(html).not.toContain("Aún no sabe");
 });
@@ -536,7 +533,7 @@ it("«Aún no lo sé» con un solo puesto dice el estado una vez en la tarjeta",
   });
   const html = await render({ tab: "confirmar" });
   expect(html.match(/<strong>Aún no lo sé<\/strong>/g)).toBeNull();
-  expect(html).toContain("? Aún no lo sé");
+  expect(html).toContain("Aún no lo sé");
 });
 it("con dos puestos la tarjeta sigue diciendo el estado de cada uno", async () => {
   setup({

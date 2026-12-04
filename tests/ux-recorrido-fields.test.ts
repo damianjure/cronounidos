@@ -32,7 +32,7 @@ it("the coverage table's sticky cells cannot widen the document", () => {
 });
 
 it("«Ocultar» of the welcome is an outline button, not a second filled one", () => {
-  const src = readFileSync("src/app/(interno)/inicio/page.tsx", "utf8");
+  const src = readFileSync("src/components/inicio/after-folds.tsx", "utf8");
   expect(src).toContain(
     '<SubmitButton variant="outline">Ocultar</SubmitButton>',
   );

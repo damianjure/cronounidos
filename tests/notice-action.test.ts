@@ -114,6 +114,12 @@ it("answers the noticed assignment with its current version and marks the notice
   );
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=unavailable");
 });
+it("answering from «Todos» comes back to «Todos»", async () => {
+  const data = form();
+  data.set("ver", "todos");
+  await respondFromNotice(data);
+  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ver=todos&ok=confirmed");
+});
 it("a notice the user cannot see, or one that cannot be answered, changes nothing", async () => {
   m.notice.mockResolvedValue({ data: null, error: null });
   await respondFromNotice(form());
