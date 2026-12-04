@@ -4,12 +4,14 @@ import {
   acknowledgeWelcome,
   dismissFirstSteps,
 } from "@/app/(interno)/inicio/actions";
+import { ChipPill } from "@/components/status-pill";
 import { SubmitButton } from "@/components/submit-button";
 import { TapList, TapRow } from "@/components/tap-row";
 import type { areaOverviewSchema, myOpenTasksSchema } from "@/lib/area-prep";
 import { dateLabel } from "@/lib/date-label";
-import { areaChip } from "@/lib/home-admin";
+import { areaChip, areasReady } from "@/lib/home-admin";
 import type { onboardingSteps } from "@/lib/onboarding";
+import { answerChip } from "@/lib/status-chip";
 import { LEVEL_LABEL, SPECIAL_LABEL, type Welcome } from "@/lib/welcome";
 
 export function SetupSteps({
@@ -103,6 +105,7 @@ export function TeamsFold({
   meetingId?: string;
   open?: boolean;
 }) {
+  const { ready, total } = areasReady(areas ?? []);
   return (
     <section
       className="panel home-fold home-flat home-areas"
@@ -110,7 +113,9 @@ export function TeamsFold({
     >
       <details open={!areas || open || undefined}>
         <summary>
-          <h3 id="areas-title">Equipos</h3>
+          <h3 id="areas-title">
+            {total > 0 ? `Equipos · ${ready} de ${total} listos` : "Equipos"}
+          </h3>
         </summary>
         {areas && meetingId ? (
           <TapList label="Equipos">
@@ -119,6 +124,19 @@ export function TeamsFold({
                 key={area.teamId}
                 href={`/mi-area?area=${area.teamId}&meeting=${meetingId}`}
                 title={areaChip(area)}
+                trail={
+                  area.state === "not_involved" ? (
+                    <span className="muted">No interviene</span>
+                  ) : (
+                    <ChipPill
+                      chip={
+                        area.state === "ready"
+                          ? { tone: "ok", icon: "check", label: "Listo" }
+                          : answerChip("pending")
+                      }
+                    />
+                  )
+                }
               />
             ))}
           </TapList>
@@ -147,31 +165,23 @@ export function MyTasksFold({
         <summary>
           <h3 id="my-tasks-title">Tus tareas · {myTasks.length}</h3>
         </summary>
-        <ul className="member-list">
+        <TapList label="Tus tareas">
           {myTasks.map((t) => (
-            <li key={t.taskId}>
-              <strong>{t.title}</strong>{" "}
-              <span className="pill">
-                {t.required ? "Necesaria" : "Opcional"}
-              </span>{" "}
-              {t.overdue && (
-                <span className="pill" data-tone="alert">
-                  Vencida
-                </span>
-              )}
-              <p className="muted">
-                {t.teamName} · {t.meetingTitle}
-                {t.dueDate ? ` · fecha límite ${dateLabel(t.dueDate)}` : ""}
-              </p>
-              <Link
-                className="link-action"
-                href={`/mi-area?area=${t.teamId}&meeting=${t.meetingId}`}
-              >
-                Ver la tarea
-              </Link>
-            </li>
+            <TapRow
+              key={t.taskId}
+              href={`/mi-area?area=${t.teamId}&meeting=${t.meetingId}`}
+              title={t.title}
+              detail={`${t.required ? "Necesaria" : "Opcional"} · ${t.teamName} · ${t.meetingTitle}${t.dueDate ? ` · fecha límite ${dateLabel(t.dueDate)}` : ""}`}
+              trail={
+                t.overdue ? (
+                  <span className="pill" data-tone="alert">
+                    Vencida
+                  </span>
+                ) : null
+              }
+            />
           ))}
-        </ul>
+        </TapList>
       </details>
     </section>
   );

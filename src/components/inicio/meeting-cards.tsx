@@ -15,16 +15,16 @@ export function NextMeetingCard({
   canEdit,
   readyAreas,
   totalAreas,
-  firstPendingTeamId,
+  pendingTeamsHref,
 }: {
   meeting: Meeting;
   card: ReturnType<typeof homeNextCard>;
   canEdit: boolean;
   readyAreas: number;
   totalAreas: number;
-  firstPendingTeamId?: string;
+  pendingTeamsHref?: string;
 }) {
-  const focused = firstPendingTeamId && totalAreas > 0 && !card.live;
+  const focused = pendingTeamsHref && totalAreas > 0 && !card.live;
   const published = card.live || meeting.status !== "draft";
   const coverage = `Equipos listos ${readyAreas} de ${totalAreas}`;
   const buttonClass = card.live
@@ -88,11 +88,8 @@ export function NextMeetingCard({
           >
             <span style={{ width: `${(readyAreas / totalAreas) * 100}%` }} />
           </div>
-          {firstPendingTeamId && (
-            <Link
-              className={buttonClass}
-              href={`/mi-area?area=${firstPendingTeamId}&meeting=${meeting.id}`}
-            >
+          {pendingTeamsHref && (
+            <Link className={buttonClass} href={pendingTeamsHref}>
               Completar equipos pendientes
             </Link>
           )}

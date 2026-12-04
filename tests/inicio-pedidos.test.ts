@@ -206,3 +206,43 @@ it("a request I sent myself is not waiting for my answer on Inicio", async () =>
   expect(html).not.toContain("Te piden una respuesta");
   expect(html).not.toContain(team.body);
 });
+
+// Owner, 04/12/2026: alone in the team, my own request does ask me.
+it("my own request asks me when nobody else of that team can answer", async () => {
+  rows.list_requests = [{ ...team, mine: true, alone: true }];
+  const html = await home();
+  expect(html).toContain("Te piden una respuesta");
+  expect(html).toContain(team.body);
+});
+
+it("«Me piden» hides my own request when the team has more people", async () => {
+  const { requestsIn } = await import("@/lib/entre-equipos");
+  const base = { state: "pending", canAnswer: true } as never as object;
+  const pick = (o: object) =>
+    requestsIn([{ ...base, ...o }] as never, "me-piden").length;
+  expect(pick({ mine: true, alone: false })).toBe(0);
+  expect(pick({ mine: true, alone: true })).toBe(1);
+  expect(pick({ mine: false, alone: false })).toBe(1);
+  // It stays among what I asked, where its answer can be followed.
+  expect(
+    requestsIn([{ ...base, mine: true, alone: false }] as never, "pedi"),
+  ).toHaveLength(1);
+});
+
+it("Pedidos offers no answer form on my own request when others can answer", async () => {
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync("src/app/(interno)/pedidos/page.tsx", "utf8");
+  expect(page).toContain("{asksMe(r) && (");
+  expect(page).not.toContain("{r.canAnswer && (");
+});
+
+it("the Pedidos tab counts only what «Me piden» lists", async () => {
+  const { pendingToAnswer } = await import("@/lib/entre-equipos");
+  const base = { state: "pending", canAnswer: true };
+  expect(
+    pendingToAnswer([
+      { ...base, mine: true, alone: false },
+      { ...base, mine: false },
+    ] as never),
+  ).toBe(1);
+});

@@ -51,7 +51,8 @@ function RowHistory({ row }: { row: ConfirmationRow }) {
           {event.previousStatus &&
             ` (antes: ${ownConfirmationLabels[event.previousStatus]})`}
           {event.status === "unavailable" &&
-            ` · Motivo: ${event.reason ?? "Sin motivo"}`}
+            event.reason &&
+            ` · Motivo: ${event.reason}`}
         </li>
       ))}
     </ol>
@@ -111,10 +112,8 @@ function MeetingCard({
                 </small>
               </p>
             )}
-            {row.status === "unavailable" && (
-              <p className="muted">
-                Motivo: {row.declineReason ?? "Sin motivo"}
-              </p>
+            {row.status === "unavailable" && row.declineReason && (
+              <p className="muted">Motivo: {row.declineReason}</p>
             )}
             {several &&
               !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
@@ -179,15 +178,15 @@ export function ConfirmTab({
   ownPersonId,
   ownName,
   failed,
-  invited = false,
+  asked = false,
 }: {
   meetings: ConfirmMeeting[];
   proposals: LiveProposal[];
   ownPersonId: string | null;
   ownName: string;
   failed: boolean;
-  /** Invitations are shown above (or could not be read). */
-  invited?: boolean;
+  /** Invitations or requests are shown above (or could not be read). */
+  asked?: boolean;
 }) {
   const pending = meetings.filter(isPendingCard);
   const answered = meetings.filter(isAnsweredCard);
@@ -248,7 +247,7 @@ export function ConfirmTab({
           </ul>
         </section>
       )}
-      {ownPersonId && nothing && !failed && !invited && (
+      {ownPersonId && nothing && !failed && !asked && (
         <section className="panel empty">
           <h2>Estás al día</h2>
           <p className="muted">Nada para responder.</p>

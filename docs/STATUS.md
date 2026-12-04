@@ -6,6 +6,18 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### «Agregar a mi calendario» sin descargas — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Hoja con Google, Apple o «Solo en Crono US», en Inicio y Notificaciones. Probada en local a 360 px (Coordinación e Integrante): confirma antes de reemplazar, cierra con ✕ y con Atrás, cero descargas. No probado con una cuenta real de Google ni en un iPhone.
+
+### Inicio: recorte de equipos — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Aprobado con boceto: se quitó «N equipos pendientes» de «Para vos»; el pliegue dice «Equipos · N de M listos» y cada fila «Pendiente», «Listo» o «No interviene». «Agregar a mi calendario» salió de la tarjeta sin responder. De paso se corrigió el estado que tapaba el nombre en filas sin icono (equipos y tareas vencidas). Medido a 360 px (claro y oscuro) y 320 px.
+
+### Inicio y Avisos: cierre uno por uno — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+«Motivo» solo si se escribió; «Completar equipos pendientes» abre la lista cuando hay varios; el pedido propio se pregunta solo si sos la única persona del equipo; los pedidos también se responden en Avisos › Confirmar; detalles del Estándar de pantalla corregidos y medidos (360, claro y oscuro). Vitest 5499, build, lint y formato en verde; E2E sin correr. Falta aplicar al Supabase real `20261226090000_request_mine.sql` y `20261226100000_request_alone.sql`.
+
 ### Inicio y Avisos: fallas de la segunda pasada — 04/12/2026 (rama `feat/jerarquia-piloto`)
 
 Corregidas: éxito falso al aceptar ser Responsable, invitaciones que Avisos no mostraba, errores de lectura silenciosos o contradictorios, acceso a la vista en vivo para quien no edita y el mensaje y el «Atrás» al marcar una tarea. Las invitaciones se contestan en el modal (decisión del mismo día). Sin migraciones. Lint, tipos, formato, 5489 pruebas y build en verde; E2E sin correr. Sin commit ni push.

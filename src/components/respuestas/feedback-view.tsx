@@ -72,7 +72,7 @@ export async function FeedbackView({
     <>
       {!admin.error && admin.data && (
         <p className="page-action">
-          <Link className="touch-link" href="/feedback/admin">
+          <Link className="button button-outline" href="/feedback/admin">
             Panel de feedback
           </Link>
         </p>

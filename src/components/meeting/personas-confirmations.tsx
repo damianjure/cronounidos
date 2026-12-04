@@ -190,10 +190,8 @@ export function PersonasConfirmations({
                     {row.teamName ?? "Sin equipo"}, {row.roleName ?? "Sin rol"},{" "}
                     <strong>{confirmationLabels[row.status]}</strong>
                   </p>
-                  {row.status === "unavailable" && (
-                    <p className="muted">
-                      Motivo: {row.declineReason ?? "Sin motivo"}
-                    </p>
+                  {row.status === "unavailable" && row.declineReason && (
+                    <p className="muted">Motivo: {row.declineReason}</p>
                   )}
                   {row.note && (
                     <p className="muted">Nota para la persona: {row.note}</p>
@@ -236,7 +234,8 @@ export function PersonasConfirmations({
                           {event.previousStatus &&
                             ` (antes: ${confirmationLabels[event.previousStatus]})`}
                           {event.status === "unavailable" &&
-                            ` · Motivo: ${event.reason ?? "Sin motivo"}`}
+                            event.reason &&
+                            ` · Motivo: ${event.reason}`}
                         </li>
                       ))}
                     </ol>

@@ -319,6 +319,14 @@ export default async function Dashboard({
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
   const { ready: readyAreas, total: totalAreas } = areasReady(areas);
   const firstPending = nextPendingArea(areas);
+  // The card button. One team: straight to the work. Several: the whole list,
+  // opened.
+  const pendingTeamsHref =
+    pendingAreas > 1
+      ? "/inicio?equipos=1#areas-title"
+      : firstPending && nextMeeting
+        ? `/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`
+        : undefined;
   const responsibleArea = !!roles?.areas.some((a) => a.level === "responsible");
   // What needs the person now; each line has one action that goes where it
   // gets done.
@@ -457,20 +465,6 @@ export default async function Dashboard({
         description: "Ver asignaciones por responder",
         href: "#assignments-title",
       },
-    pendingAreas > 0 && {
-      tag: "Equipos",
-      label: `${pendingAreas} ${
-        pendingAreas === 1 ? "equipo pendiente" : "equipos pendientes"
-      }`,
-      action: "Ver",
-      chip: answerChip("pending"),
-      description: "Ver equipos pendientes",
-      // One team: straight to the work. Several: the whole list, opened.
-      href:
-        pendingAreas === 1 && firstPending && nextMeeting
-          ? `/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`
-          : "/inicio?equipos=1#areas-title",
-    },
   ].filter(Boolean) as TodoEntry[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
   // R-15: a task assigned to me counts as something pending; a failed read
@@ -489,7 +483,7 @@ export default async function Dashboard({
   const parsedRequests = requestList.safeParse(requestsRead?.data);
   const pendingRequests =
     !requestsFailed && parsedRequests.success
-      ? requestsIn(parsedRequests.data, "me-piden").filter((r) => !r.mine)
+      ? requestsIn(parsedRequests.data, "me-piden")
       : [];
   const welcomeCard = showWelcome(firstEntry) ? firstEntry : null;
   const preparing =
@@ -592,10 +586,12 @@ export default async function Dashboard({
   if (showingAll) {
     return (
       <>
-        <p className="list-action">
-          <Link href="/inicio">‹ Inicio</Link>
+        <p>
+          <Link className="back-link" href="/inicio">
+            ‹ Inicio
+          </Link>
         </p>
-        <div className="page-heading">
+        <div className="page-heading pendientes-heading">
           <h1>
             Pendientes
             <span className="inicio-count">{forYouAll.length}</span>
@@ -640,7 +636,7 @@ export default async function Dashboard({
               canEdit={canEdit}
               readyAreas={readyAreas}
               totalAreas={totalAreas}
-              firstPendingTeamId={firstPending?.teamId}
+              pendingTeamsHref={pendingTeamsHref}
             />
           )}
           {ahora === "respond" && responses}
@@ -648,7 +644,6 @@ export default async function Dashboard({
             <AssignmentCard
               assignment={shownAssignment}
               inline={inline}
-              showCalendar={!assignmentsFailed}
               links={contenidoLinks(shownAssignment.id, assignmentContents)}
             />
           )}
@@ -716,8 +711,11 @@ export default async function Dashboard({
           <ForYouRows entries={forYouList.shown} />
           {forYouList.more > 0 && (
             <p className="list-action">
-              <Link href="/inicio?pendientes=1">
-                Ver los {forYouList.total} pendientes ›
+              <Link
+                className="button button-outline"
+                href="/inicio?pendientes=1"
+              >
+                Ver los {forYouList.total} pendientes
               </Link>
             </p>
           )}
@@ -731,7 +729,7 @@ export default async function Dashboard({
       {listedAssignments.length > 0 && (
         <AssignmentDates
           assignments={listedAssignments}
-          showCalendar={!assignmentsFailed && !shownAssignment}
+          showCalendar={!assignmentsFailed}
         />
       )}
       {showAfter && (
@@ -757,33 +755,31 @@ export default async function Dashboard({
                     un rato.
                   </p>
                 ) : foldedMeetings.length ? (
-                  <ul className="member-list">
+                  <TapList label="Próximas reuniones">
                     {foldedMeetings.map((meeting) => (
-                      <li key={meeting.id} className="home-meeting-item">
-                        <DateTile date={meeting.date} />
-                        <div>
-                          <Link
-                            className="touch-link"
-                            href={`/cronograma/${meeting.id}/ver?volver=inicio`}
-                          >
-                            {meeting.title}
-                          </Link>
-                          {/* The tile shows the day; the full date is read once. */}
-                          <time
-                            className="visually-hidden"
-                            dateTime={meeting.date}
-                          >
-                            {dateLabel(meeting.date)}
-                          </time>
-                          <p className="muted">
+                      <TapRow
+                        key={meeting.id}
+                        href={`/cronograma/${meeting.id}/ver?volver=inicio`}
+                        lead={<DateTile date={meeting.date} />}
+                        title={meeting.title}
+                        // The tile shows the day; the full date is read once.
+                        detail={
+                          <>
                             {meeting.status === "draft"
                               ? "Borrador"
                               : "Publicado"}
-                          </p>
-                        </div>
-                      </li>
+                            <time
+                              className="visually-hidden"
+                              dateTime={meeting.date}
+                            >
+                              {" "}
+                              {dateLabel(meeting.date)}
+                            </time>
+                          </>
+                        }
+                      />
                     ))}
-                  </ul>
+                  </TapList>
                 ) : (
                   <p className="muted">No hay más reuniones próximas.</p>
                 )}

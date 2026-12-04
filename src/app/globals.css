@@ -6080,6 +6080,9 @@ a.directory-person-link,
 .main .answer-stack > form:not(.answer-stack) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; }
 .main .answer-stack .button { width: 100%; min-height: 44px; justify-content: center; }
 .main .answer-stack > .overflow-menu { justify-self: end; }
+.main .avisos-requests { margin-block: var(--space-4); }
+.main .avisos-requests > h2 { margin: 0 0 var(--space-2); }
+.main .avisos-requests > .tap-list { margin: 0; }
 .main .invitation-offers form.answer-stack, .main .rehearsal-invite form.answer-stack { margin-top: var(--space-3); }
 
 /* A standalone action above a panel keeps a gap, so the two never touch. */
@@ -7561,3 +7564,19 @@ details > form .button {
 
 /* The team list lives inside its fold: no card within a card. */
 .main .home-areas .tap-list { border: 0; border-radius: 0; background: transparent; margin: 0; }
+
+/* Inicio and Avisos against the screen standard (04/12/2026). */
+.main .home-fold .tap-list { border: 0; border-radius: 0; background: transparent; margin: 0; padding-inline: 0; }
+.main .tap-row > a, .main .setup-steps a { min-height: 44px; }
+.main .pendientes-heading { margin-top: var(--space-2); margin-bottom: var(--space-4); }
+.main .respuestas-tabs ~ * + :is(p, section) { margin-top: var(--space-4); }
+.main .respuestas-tabs ~ * + h2 { margin-top: var(--space-6); }
+.main .feedback-form textarea { border-color: var(--control); }
+.main .respuestas-tabs { gap: var(--space-1); }
+.main .respuestas-tabs .respuestas-count { padding-inline: var(--space-1); }
+@media (max-width: 360px) { .main .respuestas-tabs .respuestas-count { margin-left: 0; } }
+.main .vista-inicio .inicio-group > :is(section, details) + :is(section, details), .main.vista-inicio .inicio-group > :is(section, details) + :is(section, details) { margin-top: var(--space-2); }
+
+/* A row with a state and no leading tile: title, state and arrow in one line. */
+.main .tap-row > a:has(> .tap-row-text:first-child + :not(.tap-row-arrow)) { display: flex; }
+.main .tap-row > a > .tap-row-text:first-child ~ :not(.tap-row-arrow):not(.tap-row-text) { margin-top: 0; flex: none; }

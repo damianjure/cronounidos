@@ -9,6 +9,7 @@ const list = async (u: number) =>
   (await as(db, u, "select public.list_requests() as r")).rows[0].r as {
     body: string;
     mine: boolean;
+    alone: boolean;
   }[];
 
 beforeAll(async () => {
@@ -43,4 +44,14 @@ it("shows nothing to a plain member or another organisation, and refuses anon", 
   await expect(
     as(db, null, "select public.list_requests() as r"),
   ).rejects.toThrow();
+});
+
+// Owner, 04/12/2026: your own request asks you only when nobody else of that
+// team could answer it.
+it("says whether the team has somebody else besides the reader", async () => {
+  const row = async (u: number) =>
+    (await list(u)).find((r) => r.body === "Pedido propio de Admin");
+  expect((await row(U.admin))?.alone).toBe(false);
+  await db.query("delete from public.area_roles where team_id=$1", [music]);
+  expect((await row(U.admin))?.alone).toBe(true);
 });

@@ -16,7 +16,7 @@ export const unreadNotes = (notes: TeamNote[]) =>
 type RequestRow = ReturnType<typeof requestList.parse>[number];
 /** Pedidos counts the pending requests this person has to answer. */
 export const pendingToAnswer = (rows: RequestRow[]) =>
-  rows.filter((r) => r.state === "pending" && r.canAnswer).length;
+  rows.filter((r) => r.state === "pending" && asksMe(r)).length;
 
 export type TabsState = {
   /** The current tab is always shown, even when the role would hide it (a link from a notice). */
@@ -92,19 +92,22 @@ export function requestFolder(query: {
   return null;
 }
 
+/** Whether a pending request waits for the reader's answer. */
+export const asksMe = (r: RequestRow) => r.canAnswer && !(r.mine && !r.alone);
+
 /**
- * Folders ignore `mine` (only Inicio uses it): «Pedí yo» is every pending
- * request I cannot answer (an Admin or Producción also sees other people's
- * requests there).
+ * «Me piden» is what I can answer, except my own request when the team has
+ * somebody else to answer it. «Pedí yo» is every other pending request (an
+ * Admin or Producción also sees other people's requests there).
  */
 export function requestsIn(
   rows: RequestRow[],
   folder: RequestFolder,
 ): RequestRow[] {
   if (folder === "resueltos") return rows.filter((r) => r.state === "answered");
-  if (folder === "pedi")
-    return rows.filter((r) => r.state === "pending" && !r.canAnswer);
-  return rows.filter((r) => r.state === "pending" && r.canAnswer);
+  return rows.filter(
+    (r) => r.state === "pending" && asksMe(r) === (folder === "me-piden"),
+  );
 }
 
 /** With no folder chosen: what I owe first, then what I wait for. */

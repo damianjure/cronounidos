@@ -91,6 +91,7 @@ function setup(opts: {
   feedback?: unknown[];
   person?: string | null;
   offers?: unknown[];
+  requests?: unknown[];
   failing?: string[];
 }) {
   const meetings = opts.meetings ?? {};
@@ -99,6 +100,8 @@ function setup(opts: {
       if (opts.failing?.includes(name))
         return { data: null, error: { message: "down" } };
       switch (name) {
+        case "list_requests":
+          return { data: opts.requests ?? [], error: null };
         case "my_invitation_offers":
           return { data: opts.offers ?? [], error: null };
         case "my_rehearsal_invitations":
@@ -615,4 +618,48 @@ it("a failed feedback read stays inside the tab, with the tabs still there", asy
   expect(html).toContain("No pudimos cargar tu feedback");
   expect(html).not.toContain("Estás al día");
   expect(await render()).not.toContain("Estás al día");
+});
+
+// Owner, 04/12/2026: what Inicio asks, Avisos lists too; a request opens in
+// Pedidos, where it is answered.
+const pending = {
+  id: "99999999-0000-4000-8000-000000000001",
+  meetingId: culto,
+  meetingTitle: "Culto del domingo",
+  date: "2099-11-22",
+  body: "¿Podés sumar una luz?",
+  state: "pending",
+  answer: null,
+  createdAt: "2026-12-01T12:00:00Z",
+  answeredAt: null,
+  sender: "Ana Ficticia",
+  senderKind: "team",
+  to: "Sonido",
+  answeredBy: null,
+  canAnswer: true,
+};
+
+it("a pending request is listed, counted and opens in Pedidos", async () => {
+  setup({ requests: [pending] });
+  const html = await render();
+  expect(html).toContain("¿Podés sumar una luz?");
+  expect(html).toContain(`href="/pedidos?ver=me-piden#pedido-${pending.id}"`);
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
+  );
+  expect(html).not.toContain("Estás al día");
+});
+
+it("my own request with others able to answer is not listed", async () => {
+  setup({ requests: [{ ...pending, mine: true, alone: false }] });
+  const html = await render({ tab: "confirmar" });
+  expect(html).not.toContain("¿Podés sumar una luz?");
+  expect(html).toContain("Estás al día");
+});
+
+it("a failed requests read is said, never «Estás al día»", async () => {
+  setup({ failing: ["list_requests"] });
+  const html = await render();
+  expect(html).toContain("No pudimos cargar tus pedidos");
+  expect(html).not.toContain("Estás al día");
 });

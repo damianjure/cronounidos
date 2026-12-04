@@ -6,8 +6,11 @@ import { ConfirmTab } from "@/components/respuestas/confirm-tab";
 import { FeedbackView } from "@/components/respuestas/feedback-view";
 import { InvitationOffers } from "@/components/invitation-offers";
 import { InvitationResults } from "@/components/invitation-results";
+import { RequestRows } from "@/components/request-rows";
 import { RehearsalInvites } from "@/components/rehearsal-invites";
 import { ResponsibleProposals } from "@/components/responsible-proposals";
+import { requestsIn } from "@/lib/entre-equipos";
+import { requestList } from "@/lib/music/repertoire";
 import { loadInvitations } from "@/lib/my-invitations";
 import { RespuestasHeader } from "@/components/respuestas/respuestas-header";
 import {
@@ -69,22 +72,32 @@ export default async function Respuestas({
   if (access.state !== "approved") return null;
   const query = await searchParams;
   if (query.meeting && !z.uuid().safeParse(query.meeting).success) notFound();
-  const [confirmar, disponibilidad, feedback, invitations] = await Promise.all([
-    loadConfirmar(access.client, access.orgId, access.user.id, query.meeting),
-    loadDisponibilidadPending(access.client),
-    loadFeedbackPending(access.client, access.orgId),
-    loadInvitations(access.client, access.user.id),
-  ]);
+  const [confirmar, disponibilidad, feedback, invitations, requestsRead] =
+    await Promise.all([
+      loadConfirmar(access.client, access.orgId, access.user.id, query.meeting),
+      loadDisponibilidadPending(access.client),
+      loadFeedbackPending(access.client, access.orgId),
+      loadInvitations(access.client, access.user.id),
+      access.client.rpc("list_requests"),
+    ]);
+  // The same «Me piden» rows Inicio asks about; they are answered in Pedidos.
+  const parsedRequests = requestList.safeParse(requestsRead.data);
+  const requestsFailed = !!requestsRead.error || !parsedRequests.success;
+  const requests =
+    !requestsFailed && parsedRequests.success
+      ? requestsIn(parsedRequests.data, "me-piden")
+      : [];
   const counts: TabCounts = {
     confirmar:
       confirmarPending(confirmar.meetings, confirmar.proposals) +
-      invitations.count,
+      invitations.count +
+      requests.length,
     ...(disponibilidad === null ? {} : { disponibilidad }),
     ...(feedback === null ? {} : { feedback }),
   };
   // A tab whose read failed says so: never «Estás al día» over an unknown.
   const unread: RespuestasTab | null =
-    confirmar.failed || invitations.failed
+    confirmar.failed || invitations.failed || requestsFailed
       ? "confirmar"
       : disponibilidad === null
         ? "disponibilidad"
@@ -137,13 +150,32 @@ export default async function Respuestas({
             />
           )}
           <RehearsalInvites invites={invitations.rehearsals} volver="avisos" />
+          {requestsFailed && (
+            <p role="alert" className="notice error">
+              No pudimos cargar tus pedidos. Volvé a intentar.
+            </p>
+          )}
+          {requests.length > 0 && (
+            <section
+              className="avisos-requests"
+              aria-labelledby="requests-title"
+            >
+              <h2 id="requests-title">Pedidos para responder</h2>
+              <RequestRows requests={requests} />
+            </section>
+          )}
           <ConfirmTab
             meetings={confirmar.meetings}
             proposals={confirmar.proposals}
             ownPersonId={confirmar.ownPersonId}
             ownName={ownName ?? ""}
             failed={confirmar.failed}
-            invited={invitations.count > 0 || invitations.failed}
+            asked={
+              invitations.count > 0 ||
+              invitations.failed ||
+              requests.length > 0 ||
+              requestsFailed
+            }
           />
         </>
       )}

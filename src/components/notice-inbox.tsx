@@ -1,10 +1,8 @@
 import { AnswerButton } from "@/components/confirmations/answer-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
-import { CalendarPlus } from "lucide-react";
-import { OverflowMenu } from "@/components/overflow-menu";
+import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { TapList, TapRow } from "@/components/tap-row";
-import { appPath } from "@/lib/app-path";
 import { SubmitButton } from "@/components/submit-button";
 import { NoticeCountSync } from "@/components/notice-bell";
 import { dateTimeLabel } from "@/lib/date-label";
@@ -306,12 +304,8 @@ export function NoticeInbox({
             Todos
           </Link>
         </nav>
-        <OverflowMenu label="Más opciones de avisos">
-          <a href={appPath("/api/calendario/mis-asignaciones")} download>
-            <CalendarPlus size={18} aria-hidden="true" /> Agregar a mi
-            calendario
-          </a>
-        </OverflowMenu>
+        {/* A button, not a menu: a sheet opened from a menu closes with it. */}
+        <AddToCalendar as="icon" />
       </div>
       {ok && (
         <p className="notice" role="status">

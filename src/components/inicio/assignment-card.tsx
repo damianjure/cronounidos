@@ -1,12 +1,11 @@
-import { CalendarPlus, Download } from "lucide-react";
 import Link from "next/link";
 import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
+import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
 import { DateTile } from "@/components/date-tile";
 import { ChipPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { Button } from "@/components/ui/button";
-import { appPath } from "@/lib/app-path";
 import type { expectedRows } from "@/lib/confirmations/model";
 import { timeLabel } from "@/lib/date-label";
 import type { ParticipationMeeting } from "@/lib/home-participation";
@@ -20,35 +19,6 @@ export type InlineAnswer = {
 const answerHref = (meetingId: string) =>
   `/respuestas?tab=confirmar&meeting=${meetingId}`;
 
-const CALENDAR_HREF = appPath("/api/calendario/mis-asignaciones");
-
-function CalendarDownload() {
-  return (
-    <a href={CALENDAR_HREF} download>
-      Agregar a mi calendario
-    </a>
-  );
-}
-
-/** The same download as a whole-row link, for lists of rows. */
-function CalendarDownloadRow() {
-  return (
-    <TapList>
-      <li className="tap-row tap-row-action">
-        <a href={CALENDAR_HREF} download>
-          <span className="tap-row-icon" aria-hidden="true">
-            <CalendarPlus size={18} />
-          </span>
-          <span className="tap-row-text">
-            <strong>Agregar a mi calendario</strong>
-          </span>
-          <Download size={18} aria-hidden="true" className="tap-row-arrow" />
-        </a>
-      </li>
-    </TapList>
-  );
-}
-
 /**
  * «Te toca»: the person's own pending assignment with its answer. Inicio draws
  * it in «Ahora» and the meeting draws it at the top; `volver` is where the
@@ -57,13 +27,11 @@ function CalendarDownloadRow() {
 export function AssignmentCard({
   assignment,
   inline,
-  showCalendar,
   volver = "inicio",
   links = [],
 }: {
   assignment: ParticipationMeeting;
   inline: InlineAnswer | null;
-  showCalendar: boolean;
   volver?: "inicio" | "aqui";
   /** «Ver la música», «Ver el material»: one touch to what the person's team has here. */
   links?: { key: string; href: string; label: string }[];
@@ -140,11 +108,6 @@ export function AssignmentCard({
           ))}
         </p>
       )}
-      {showCalendar && (
-        <p>
-          <CalendarDownload />
-        </p>
-      )}
     </div>
   );
 }
@@ -177,7 +140,13 @@ export function AssignmentDates({
           />
         ))}
       </TapList>
-      {showCalendar && <CalendarDownloadRow />}
+      {showCalendar && (
+        <TapList>
+          <li className="tap-row tap-row-action">
+            <AddToCalendar as="row" />
+          </li>
+        </TapList>
+      )}
     </section>
   );
 }

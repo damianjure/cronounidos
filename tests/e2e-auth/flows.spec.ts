@@ -853,7 +853,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       })
       .locator(":scope > p > strong"),
   ).toHaveText("Confirmado");
-  await expect(first).toContainText("Motivo: Sin motivo");
+  await expect(first).not.toContainText("Motivo");
   const history = first.locator("details", {
     hasText: "Historial de respuestas",
   });

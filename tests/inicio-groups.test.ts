@@ -304,6 +304,7 @@ it("several pending teams: the row opens the whole list, each team with its link
 });
 
 it("Ahora · preparing: the meeting with its progress, the pending areas and no «Para atender»", async () => {
+  m.notifications = 1;
   const html = await render();
   const ahora = section(html, "Ahora", "Para vos");
   expect(plain(ahora)).toContain("Equipos listos 1 de 2");
@@ -364,12 +365,12 @@ it("Para vos: at most 3 pendientes, the total beside the title and «Ver los N p
   };
   const html = await render();
   const forYouHtml = section(html, "Para vos", "Después");
-  // 4 asuntos + 1 equipo pendiente + feedback = 6.
-  expect(forYouHtml).toContain('<span class="inicio-count">6</span>');
+  // 4 asuntos + feedback = 5.
+  expect(forYouHtml).toContain('<span class="inicio-count">5</span>');
   expect(forYouHtml.match(/class="tap-row"/g)).toHaveLength(3);
   expect(forYouHtml).toContain("Falta puesto 3");
   expect(forYouHtml).not.toContain("Falta puesto 4");
-  expect(plain(forYouHtml)).toContain("Ver los 6 pendientes ›");
+  expect(plain(forYouHtml)).toContain("Ver los 5 pendientes");
   expect(forYouHtml).toContain('href="/inicio?pendientes=1"');
 });
 
@@ -382,8 +383,8 @@ it("la lista de pendientes trae todo lo de «Para vos», sin el tope de 3", asyn
     })),
   };
   const html = await renderAll();
-  expect(html).toContain('<span class="inicio-count">6</span>');
-  expect(html.match(/class="tap-row"/g)).toHaveLength(6);
+  expect(html).toContain('<span class="inicio-count">5</span>');
+  expect(html.match(/class="tap-row"/g)).toHaveLength(5);
   expect(html).toContain("Falta puesto 4");
   expect(html).toContain('href="/inicio"');
   expect(html).not.toContain("Después");
@@ -393,8 +394,8 @@ it("Para vos: three or fewer show no «Ver los N pendientes» link", async () =>
   m.notifications = 1;
   const html = await render();
   const forYouHtml = section(html, "Para vos", "Después");
-  expect(forYouHtml).toContain('<span class="inicio-count">2</span>');
-  expect(plain(forYouHtml)).not.toContain("pendientes ›");
+  expect(forYouHtml).toContain('<span class="inicio-count">1</span>');
+  expect(plain(forYouHtml)).not.toContain("Ver los");
 });
 
 it("Para vos: assignments and tasks that wait for this person are pendientes too", async () => {
@@ -418,7 +419,8 @@ it("Después: folded, and it keeps meetings, tasks, assignments, areas and their
   expect(after).toContain("Reunión siguiente");
   expect(after).toContain("Tus tareas · 1");
   expect(after).toContain("Armar letra de cierre");
-  expect(after).toContain("Ver la tarea");
+  // The whole row opens the task.
+  expect(after).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
   // The assignments left «Después»: they are «Tus próximas fechas».
   expect(after).not.toContain("Tus asignaciones");
   const dates = section(html, "Tus próximas fechas", "Después");

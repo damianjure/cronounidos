@@ -1226,3 +1226,10 @@ El propietario pidió arreglar las fallas de la segunda pasada. Las invitaciones
 
 El propietario decidió: un integrante sin cargo puede ver una reunión en borrador de su equipo (sin cambios), y las invitaciones (equipo, ensayo, Responsable) se aceptan o rechazan en un modal, como los turnos, en lugar de crear una página nueva.
 
+## Tu propio pedido — 04/12/2026
+
+El propietario decidió: si quien manda un pedido es la única persona del equipo destinatario, la app se lo pide; si hay más gente en ese equipo, no le aparece. Cuenta quien tiene cargo de Responsable o Integrante en el equipo con la cuenta aprobada.
+
+## «Agregar a mi calendario» sin descargas — 04/12/2026
+
+Pedido del propietario: no se descargan archivos. Cada persona elige Google Calendar (también Android), Calendario de Apple o dejarlo solo en la app. Google y Apple usan el enlace privado de suscripción del 25/11 (se muestra una vez; crear otro apaga el anterior, por eso se pregunta). Reemplaza la descarga `.ics` en Inicio y Notificaciones.

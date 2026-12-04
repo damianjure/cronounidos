@@ -58,6 +58,20 @@ export async function regenerateCalendarLink(
   };
 }
 
+/** Whether the caller already has a personal link; null if unreadable. */
+export async function hasCalendarLink(): Promise<boolean | null> {
+  const a = await requireApprovedAccess();
+  if (!a) return null;
+  const read = await settle(
+    a.client.rpc("calendar_subscription_status", { p_org: a.orgId }),
+    { data: null, error: { message: "" } },
+  );
+  const parsed = z
+    .object({ personal: z.object({}).nullable() })
+    .safeParse(read.data);
+  return read.error || !parsed.success ? null : parsed.data.personal !== null;
+}
+
 export async function revokeCalendarLink(
   _previous: CalendarLinkResult,
   form: FormData,

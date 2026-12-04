@@ -334,7 +334,8 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/>Ver y avisar que no puedo</g)).toHaveLength(1);
   expect(html).not.toContain(">Confirmar<");
-  expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
+  // Decide first, schedule later (owner, 04/12/2026).
+  expect(html).not.toContain("Agregar a mi calendario");
   expect(html).not.toContain("Tus próximas fechas");
   expect(html).not.toContain("Respondé tus asignaciones");
   expect(html).not.toContain("1 asignación por responder");
@@ -356,7 +357,9 @@ it("with three assignments the first is the step and the other two are «Otras a
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
   expect(dates.match(/Encuentro B/g)).toHaveLength(1);
+  // Only under the list, never on the card that still waits for an answer.
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
+  expect(dates).toContain("Agregar a mi calendario");
 });
 
 it("the big next-meeting card is not repeated when it is the assigned meeting", async () => {

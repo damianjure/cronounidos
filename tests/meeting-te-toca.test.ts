@@ -229,7 +229,6 @@ it("PRESERVE · Inicio: la tarjeta de «Ahora» sigue volviendo a Inicio por def
         status: "pending",
       },
       inline: { personId: me, expected: [] },
-      showCalendar: false,
     }),
   );
   expect(html).toContain('name="volver" value="inicio"');
