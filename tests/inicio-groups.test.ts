@@ -423,7 +423,7 @@ it("the old filler lines are gone", async () => {
 });
 
 it("shows «Crear reunión» to whoever can edit meetings or administer, and only to them", async () => {
-  const link = 'href="/cronograma/nueva"';
+  const link = 'href="/cronograma/nueva?volver=inicio"';
   extra.has_permission = false;
   extra.can_edit_meetings = false;
   expect(await render()).not.toContain(link);

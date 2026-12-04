@@ -189,7 +189,15 @@ it("saving a template returns to the editor it came from", async () => {
 
 it("does not send to catalogs that cannot create a template", () => {
   const html = renderToStaticMarkup(
-    h(NewMeetingForm, { types: [], series: [], templates: [] } as never),
+    h(NewMeetingForm, {
+      types: [],
+      series: [],
+      templates: [],
+      // With a habitual meeting, so the only catalog link left would be for templates.
+      bases: [
+        { id: "b", name: "Culto", weekdays: [0], startLocalTime: "10:00" },
+      ],
+    } as never),
   );
   expect(html).toContain("Todavía no hay plantillas.");
   expect(html).not.toContain("/cronograma/catalogos");

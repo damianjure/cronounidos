@@ -122,7 +122,13 @@ it("Nueva reunión hides Tipo, Plantilla and Serie when they have nothing to cho
   expect(html).toContain('aria-label="Título"');
 });
 it("Nueva reunión says where templates are made, without a catalog link", () => {
-  const html = renderNew({ types: [], series: [], templates: [] });
+  const html = renderNew({
+    types: [],
+    series: [],
+    templates: [],
+    // With a habitual meeting, the only catalog link left would be for templates.
+    bases: [{ id: "b", name: "Culto", weekdays: [0], startLocalTime: "10:00" }],
+  });
   expect(html).toContain("Guardar como plantilla");
   expect(html).not.toContain('href="/cronograma/catalogos"');
 });

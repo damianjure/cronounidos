@@ -88,13 +88,9 @@ describe("«Nueva reunión» ofrece la tarjeta del ensayo", () => {
     expect(page).toMatch(/canEditMeetings/);
   });
 
-  it("la tarjeta hace las mismas tres preguntas", () => {
+  it("la tarjeta pregunta cuándo y a quién invitar", () => {
     const form = read("src/components/editor/new-meeting-form.tsx");
-    for (const question of [
-      "1 · ¿Desde dónde?",
-      "2 · ¿Cuándo?",
-      "3 · ¿Qué equipos participan?",
-    ])
+    for (const question of ["¿Cuándo?", "¿A quién invitás?"])
       expect(form).toMatch(new RegExp(question.replace(/[¿?]/g, "\\$&")));
     expect(form).toMatch(/Reunión de mi equipo/);
     expect(form).toMatch(/createTeamRehearsal/);

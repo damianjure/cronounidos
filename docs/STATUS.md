@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### «Nueva reunión»: pestañas, vuelta, textos e invitados — 04/12/2026 (rama `feat/jerarquia-piloto`)
+Un formulario por vez («General» / «De mi equipo»), «‹ destino» según de dónde se vino, textos a «Cómo funciona», «Título» en las dos altas y mensajes sin «ensayo». Arreglado un callejón previo: «¿A quién invitás?» salía vacío porque solo listaba los equipos que la persona lidera. Los equipos se eligen con chips (`PillPicker`) en las dos altas. Probado en la app como Admin, Coordinación, Responsable de Música, Integrante y Pastor (los dos últimos no entran ni tienen enlaces); aire dentro de regla. Sin migraciones, sin publicar; E2E no corridas.
+
+### Revisión nativa de los cambios de permisos — 04/12/2026 (rama `feat/jerarquia-piloto`)
+Revisados por separado, con riesgo y confiabilidad: `cb47308` (biblioteca), `dd2db65` (invitaciones) y `b66ba15` (reuniones habituales). Los tres aprobados, sin bloqueos. Única advertencia (archivar una reunión habitual depende de la base): comprobada, `set_meeting_base_archived` exige `can_edit_base` sobre el equipo de la propia fila. Los revisores leyeron código, no corrieron pruebas. Los otros commits del 03/12 no tienen revisión nativa: el rango completo supera el límite de la herramienta.
+
 ### Hallazgos de la pasada por rol — 03/12/2026 (rama `feat/jerarquia-piloto`)
 Series con reuniones sin «Eliminar», nombres de tipos sin repetidos, textos de «Invitar por correo» y hueco de Disponibilidad. Sin migraciones ni publicación. El Responsable gestiona las reuniones habituales de su equipo desde Equipo. Quien está en el equipo sin cuenta ahora se lista como «Sin cuenta» (usa `team_invite_accounts`; sin esa migración no se marca a nadie).
 

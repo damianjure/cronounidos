@@ -60,7 +60,7 @@ export async function createTeamRehearsal(
         parsed.error.issues,
         Object.fromEntries(
           [
-            ["teamId", "Elegí el equipo del ensayo."],
+            ["teamId", "Elegí el equipo de la reunión."],
             ["title", "Ingresá un nombre de hasta 200 caracteres."],
             ["date", "Ingresá una fecha válida."],
             ["startLocalTime", "Ingresá una hora válida."],
@@ -73,7 +73,7 @@ export async function createTeamRehearsal(
     return {
       message: "Revisá los campos indicados.",
       fieldErrors: {
-        inviteTeamIds: "El equipo del ensayo no se invita a sí mismo.",
+        inviteTeamIds: "El equipo de la reunión no se invita a sí mismo.",
       },
     };
   const { data: created, error } = await c.rpc("create_team_rehearsal", {
@@ -89,8 +89,8 @@ export async function createTeamRehearsal(
   if (error || !id.success)
     return {
       message: error?.message.includes("Forbidden")
-        ? "Solo el Responsable de un equipo crea sus ensayos."
-        : "No se pudo crear el ensayo. Intentá de nuevo.",
+        ? "Solo el Responsable de un equipo crea sus reuniones."
+        : "No se pudo crear la reunión. Intentá de nuevo.",
     };
   let invited = 0;
   for (const team of invitees) {

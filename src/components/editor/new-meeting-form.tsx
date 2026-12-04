@@ -1,6 +1,7 @@
 "use client";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
+import { PillPicker } from "@/components/pick/pill-picker";
 import Link from "next/link";
 import { useEffect, useState, useActionState } from "react";
 import {
@@ -22,19 +23,6 @@ import { rehearsalTitle } from "@/lib/rehearsal";
 const MEETING_STEPS = ["Programa", "Personas", "Publicar"] as const;
 export const MEETING_STEPS_LABEL = MEETING_STEPS.join(" · ");
 
-/**
- * Pregunta 3: la selección múltiple de equipos. Elegir suma al final y sacar
- * conserva el orden del resto; el mismo equipo no se repite.
- */
-export function toggleTeam(
-  selected: string[],
-  id: string,
-  on: boolean,
-): string[] {
-  if (!on) return selected.filter((value) => value !== id);
-  return selected.includes(id) ? selected : [...selected, id];
-}
-
 export function NewMeetingForm({
   types,
   series,
@@ -43,10 +31,7 @@ export function NewMeetingForm({
   bases = [],
   teams = [],
   teamsFailed = false,
-  heading,
 }: {
-  /** Subtítulo de la tarjeta cuando comparte la pantalla con otra. */
-  heading?: string;
   defaultDate?: string;
   types: CatalogItem[];
   series: CatalogItem[];
@@ -138,12 +123,8 @@ export function NewMeetingForm({
   });
   return (
     <section className="panel auth-form">
-      {heading && <h2>{heading}</h2>}
       {/* La reunión se arma en tres preguntas: de dónde sale, cuándo es y qué
           equipos participan. Lo demás sigue disponible, pero no es la pregunta. */}
-      <p className="meta-line muted">
-        Después de crearla: {MEETING_STEPS_LABEL}
-      </p>
       <form action={action} ref={formRef}>
         <RequiredLegend />
         <fieldset className="field">
@@ -190,14 +171,17 @@ export function NewMeetingForm({
                   </button>
                 </small>
               )}
-              {!base && (
-                <small>
-                  Una reunión habitual trae su horario y sus respuestas.
-                </small>
-              )}
             </>
           ) : (
-            <small>No hay reuniones habituales cargadas.</small>
+            <>
+              <small>No hay reuniones habituales cargadas.</small>
+              <Link
+                className="button button-outline"
+                href="/cronograma/catalogos"
+              >
+                Crear una en Ajustes de reuniones
+              </Link>
+            </>
           )}
         </fieldset>
         <fieldset className="field">
@@ -227,43 +211,34 @@ export function NewMeetingForm({
           {/* El día ya tiene algo: retomarlo es abrir esa reunión, no crear otra. */}
           <DayProgramNotice offer={dayOffer} />
         </fieldset>
-        <fieldset className="field">
-          <legend>3 · ¿Qué equipos participan?</legend>
-          {teamsFailed && (
-            <small role="alert">
-              No se pudieron cargar los equipos. Recargá la página para
-              elegirlos antes de crear la reunión.
-            </small>
-          )}
-          {teams.length > 0 && (
-            <ul className="detail-list">
-              {teams.map((team) => (
-                <li key={team.id}>
-                  <label className="member-choice">
-                    <input
-                      type="checkbox"
-                      name="teamIds"
-                      value={team.id}
-                      checked={teamIds.includes(team.id)}
-                      disabled={pending}
-                      {...attrs("teamIds")}
-                      onChange={(e) =>
-                        setTeamIds((ids) =>
-                          toggleTeam(ids, team.id, e.target.checked),
-                        )
-                      }
-                    />
-                    <span>{team.name}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-          {!teamsFailed && teams.length === 0 && (
-            <small>Todavía no hay equipos activos.</small>
+        <div className="field">
+          {teams.length > 0 ? (
+            <PillPicker
+              legend="3 · ¿Qué equipos participan?"
+              legendClassName=""
+              name="teamIds"
+              options={teams}
+              value={teamIds}
+              onChange={setTeamIds}
+              noMatch="Ningún equipo coincide."
+              placeholder="Escribí un equipo"
+              searchLabel="Sumar un equipo"
+            />
+          ) : (
+            <fieldset className="field">
+              <legend>3 · ¿Qué equipos participan?</legend>
+              {teamsFailed ? (
+                <small role="alert">
+                  No se pudieron cargar los equipos. Recargá la página para
+                  elegirlos antes de crear la reunión.
+                </small>
+              ) : (
+                <small>Todavía no hay equipos activos.</small>
+              )}
+            </fieldset>
           )}
           {fieldError("teamIds")}
-        </fieldset>
+        </div>
         {/* A selector with only «Sin …» says nothing: it appears when there is
             something to choose (V2 E13 · S6). */}
         {[
@@ -289,12 +264,6 @@ export function NewMeetingForm({
               {fieldError(String(name))}
             </label>
           ))}
-        {templates.length === 0 && (
-          <p className="muted">
-            Todavía no hay plantillas. Para crear una, guardá una reunión y
-            elegí «Guardar como plantilla» en el editor.
-          </p>
-        )}
         {values.templateId && (
           <fieldset className="field">
             <legend>Indicaciones de la plantilla</legend>
@@ -317,10 +286,6 @@ export function NewMeetingForm({
               />{" "}
               Empezar vacías
             </label>
-            <small>
-              Las tareas de los equipos se copian siempre, sin personas
-              asignadas.
-            </small>
           </fieldset>
         )}
         <label className="field">
@@ -425,7 +390,7 @@ export function NewMeetingForm({
             {...input("repeatUntil")}
           />
           {fieldError("repeatUntil")}
-          <small>Crea hasta 12 reuniones iguales, una por semana.</small>
+          <small>Hasta 12, una por semana.</small>
         </label>
         {state.message && (
           <p className="form-message error" role="alert" tabIndex={-1}>
@@ -436,6 +401,22 @@ export function NewMeetingForm({
           {pending ? "Creando…" : "Crear borrador"}
         </Button>
       </form>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <dl className="facts">
+          <dt>Después de crearla</dt>
+          <dd>{MEETING_STEPS_LABEL}</dd>
+          <dt>Reunión habitual</dt>
+          <dd>Trae su horario y sus respuestas.</dd>
+          <dt>Plantillas</dt>
+          <dd>
+            {templates.length === 0 && "Todavía no hay plantillas. "}
+            Para crear una, guardá una reunión y elegí «Guardar como plantilla»
+            en el editor. Las tareas de los equipos se copian siempre, sin
+            personas asignadas.
+          </dd>
+        </dl>
+      </details>
     </section>
   );
 }
@@ -462,15 +443,20 @@ export function DayProgramNotice({ offer }: { offer: DayOffer | null }) {
 
 /**
  * Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
- * Responsable ve la tarjeta «Reunión de mi equipo» con las **mismas tres
- * preguntas** del alta. El ensayo es una reunión con `owner_team_id` (11/11) y
- * los equipos elegidos en la pregunta 3 reciben la invitación de «Personas».
+ * Responsable crea la reunión de su equipo desde acá, sin el paso «¿Desde
+ * dónde?» ni numeración (DECISIONS 04/12/2026). El ensayo es una reunión con `owner_team_id` (11/11) y
+ * los equipos elegidos reciben la invitación de «Personas».
  */
 export function NewRehearsalForm({
   teams,
+  invitable = [],
+  invitableFailed = false,
   defaultDate,
 }: {
+  /** Teams the person leads: the owner of the meeting. */
   teams: { id: string; name: string }[];
+  invitable?: { id: string; name: string }[];
+  invitableFailed?: boolean;
   defaultDate?: string;
 }) {
   const [state, action, pending] = useActionState(createTeamRehearsal, {
@@ -478,6 +464,7 @@ export function NewRehearsalForm({
   });
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [teamId, setTeamId] = useState(teams[0]?.id ?? "");
+  const others = invitable.filter((team) => team.id !== teamId);
   const ownerName = teams.find((t) => t.id === teamId)?.name ?? "mi equipo";
   const [title, setTitle] = useState(rehearsalTitle(ownerName));
   const [invitees, setInvitees] = useState<string[]>([]);
@@ -492,46 +479,34 @@ export function NewRehearsalForm({
     setInvitees((ids) => ids.filter((value) => value !== id));
   }
   return (
-    <section className="panel auth-form" aria-labelledby="ensayo-title">
-      <h2 id="ensayo-title">Reunión de mi equipo</h2>
-      <p className="meta-line muted">
-        Es una reunión solo de tu equipo, no la reunión general de la iglesia.
-        La ve tu equipo y los equipos que acepten tu invitación. Después la
-        editás en la reunión, en modo simple.
-      </p>
+    <section className="panel auth-form" aria-label="Reunión de mi equipo">
+      <p className="meta-line muted">Armá una reunión para tu equipo.</p>
       <form action={action} ref={formRef}>
         <RequiredLegend />
+        {teams.length > 1 ? (
+          <label className="field">
+            Equipo
+            <select
+              aria-label="Equipo"
+              name="teamId"
+              value={teamId}
+              disabled={pending}
+              {...attrs("teamId")}
+              onChange={(e) => chooseTeam(e.target.value)}
+            >
+              {teams.map((team) => (
+                <option key={team.id} value={team.id}>
+                  {team.name}
+                </option>
+              ))}
+            </select>
+            {fieldError("teamId")}
+          </label>
+        ) : (
+          <input type="hidden" name="teamId" value={teamId} />
+        )}
         <fieldset className="field">
-          <legend>1 · ¿Desde dónde?</legend>
-          {teams.length > 1 ? (
-            <label className="field">
-              Equipo
-              <select
-                aria-label="Equipo"
-                name="teamId"
-                value={teamId}
-                disabled={pending}
-                {...attrs("teamId")}
-                onChange={(e) => chooseTeam(e.target.value)}
-              >
-                {teams.map((team) => (
-                  <option key={team.id} value={team.id}>
-                    {team.name}
-                  </option>
-                ))}
-              </select>
-              {fieldError("teamId")}
-            </label>
-          ) : (
-            <input type="hidden" name="teamId" value={teamId} />
-          )}
-          <small>
-            Es de {ownerName}: no sale de una reunión habitual y no aparece en
-            la agenda pública.
-          </small>
-        </fieldset>
-        <fieldset className="field">
-          <legend>2 · ¿Cuándo?</legend>
+          <legend>¿Cuándo?</legend>
           <label className="field">
             <RequiredLabel>Fecha</RequiredLabel>
             <input
@@ -546,7 +521,7 @@ export function NewRehearsalForm({
               required
             />
             <span id="rehearsal-date-hint" className="muted">
-              Formato día/mes/año. Tocá el campo para elegirlo en el calendario.
+              Formato día/mes/año.
             </span>
             {fieldError("date")}
           </label>
@@ -565,42 +540,41 @@ export function NewRehearsalForm({
             {fieldError("startLocalTime")}
           </label>
         </fieldset>
-        <fieldset className="field">
-          <legend>3 · ¿Qué equipos participan?</legend>
-          <ul className="detail-list">
-            {teams
-              .filter((team) => team.id !== teamId)
-              .map((team) => (
-                <li key={team.id}>
-                  <label className="member-choice">
-                    <input
-                      type="checkbox"
-                      name="inviteTeamIds"
-                      value={team.id}
-                      checked={invitees.includes(team.id)}
-                      disabled={pending}
-                      {...attrs("inviteTeamIds")}
-                      onChange={(e) =>
-                        setInvitees((ids) =>
-                          toggleTeam(ids, team.id, e.target.checked),
-                        )
-                      }
-                    />
-                    <span>{team.name}</span>
-                  </label>
-                </li>
-              ))}
-          </ul>
-          <small>
-            Los equipos elegidos reciben una invitación: su Responsable la
-            acepta o la rechaza desde Inicio.
-          </small>
+        <div className="field">
+          {!invitableFailed && others.length > 0 ? (
+            <>
+              <PillPicker
+                legend="¿A quién invitás?"
+                legendClassName=""
+                name="inviteTeamIds"
+                options={others}
+                value={invitees}
+                onChange={setInvitees}
+                noMatch="Ningún equipo coincide."
+                placeholder="Escribí un equipo"
+                searchLabel="Sumar un equipo"
+              />
+              <small>Cada equipo elegido recibe una invitación.</small>
+            </>
+          ) : (
+            <fieldset className="field">
+              <legend>¿A quién invitás?</legend>
+              {invitableFailed ? (
+                <small role="alert">
+                  No se pudieron cargar los equipos. Los podés invitar después,
+                  desde «Personas».
+                </small>
+              ) : (
+                <small>No hay otros equipos para invitar.</small>
+              )}
+            </fieldset>
+          )}
           {fieldError("inviteTeamIds")}
-        </fieldset>
+        </div>
         <label className="field">
-          <RequiredLabel>Nombre</RequiredLabel>
+          <RequiredLabel>Título</RequiredLabel>
           <input
-            aria-label="Nombre"
+            aria-label="Título"
             name="title"
             value={title}
             disabled={pending}
@@ -621,6 +595,22 @@ export function NewRehearsalForm({
           {pending ? "Creando…" : "Crear reunión de equipo"}
         </Button>
       </form>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <dl className="facts">
+          <dt>Quién la ve</dt>
+          <dd>
+            Tu equipo y los que acepten la invitación. No aparece en la agenda
+            pública.
+          </dd>
+          <dt>Invitaciones</dt>
+          <dd>
+            El Responsable de cada equipo la acepta o rechaza desde Inicio.
+          </dd>
+          <dt>Después de crearla</dt>
+          <dd>La editás en la reunión, en modo simple.</dd>
+        </dl>
+      </details>
     </section>
   );
 }

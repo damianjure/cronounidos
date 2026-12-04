@@ -73,7 +73,15 @@ beforeEach(() => vi.resetAllMocks());
 // R-17 · Nueva reunión without templates explains the way to make one.
 it("sin plantillas, Nueva reunión explica cómo crear una", () => {
   const html = renderToStaticMarkup(
-    h(NewMeetingForm, { types: [], series: [], templates: [] } as never),
+    h(NewMeetingForm, {
+      types: [],
+      series: [],
+      templates: [],
+      // With a habitual meeting, so the only catalog link left would be for templates.
+      bases: [
+        { id: "b", name: "Culto", weekdays: [0], startLocalTime: "10:00" },
+      ],
+    } as never),
   );
   expect(html).toContain("Todavía no hay plantillas.");
   expect(html).toContain("guardá una reunión");

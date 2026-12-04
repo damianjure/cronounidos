@@ -47,6 +47,7 @@ export function PillPicker({
   mode = "multi",
   name,
   legend,
+  legendClassName = "muted",
   searchLabel,
   placeholder = "Escribí un nombre",
   noMatch = "Nadie coincide.",
@@ -61,6 +62,8 @@ export function PillPicker({
   mode?: "multi" | "single";
   name?: string;
   legend: string;
+  /** «muted» by default; empty when the legend is a form question. */
+  legendClassName?: string;
   searchLabel?: string;
   placeholder?: string;
   noMatch?: string;
@@ -96,7 +99,7 @@ export function PillPicker({
 
   return (
     <fieldset className="team-fieldset" data-pill-picker={mode}>
-      <legend className="muted">{legend}</legend>
+      <legend className={legendClassName || undefined}>{legend}</legend>
       {name
         ? value.map((id) => (
             <input key={id} type="hidden" name={name} value={id} />

@@ -624,9 +624,9 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [x] ~~H1 (A): Responsable de Multimedia no abre Canciones.~~ Resuelto en local el 03/12/2026 (Responsables leen; Multimedia lee y carga).
 - [x] H1: migración `20261223090000_library_team_leads.sql` aplicada al Supabase real el 03/12/2026 con OK del propietario (versión alineada con la del archivo).
 - [x] ~~H2 (A): el vivo se puede iniciar otro día sin aviso en la confirmación.~~ Resuelto en local el 03/12/2026.
-- [ ] Previo, sin relación: falla `tests/integration/invitation-offers.test.ts` (1 caso) y `format:check` en 3 archivos (visto el 03/12/2026).
+- [x] ~~Previo, sin relación: falla `tests/integration/invitation-offers.test.ts` (1 caso) y `format:check` en 3 archivos (visto el 03/12/2026).~~ Resuelto en `13b796b`.
 - [ ] H3 (B): repetir el resumen de respuestas al confirmar el inicio; separar «Cerrar reunión».
-- [ ] H4 (B): «Nueva reunión» del Coordinador muestra primero la reunión de equipo.
+- [x] ~~H4 (B): «Nueva reunión» del Coordinador muestra primero la reunión de equipo.~~ 04/12/2026: abre «General».
 - [ ] H5 (B): acciones sin confirmación (suspender, quitar Responsable, quitar participante/enlace/tarea).
 - [ ] H6 (B): «hacelo desde Accesos» apunta a una sección que no existe.
 - [ ] H7–H10 (C): botón Publicar sin permiso, orden de Repertorio, pantallas largas, texto de «Completá tus datos».
@@ -638,6 +638,11 @@ Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1
 - [ ] Aplicar la regla, una por una y con antes/después, en este orden (`/mi-area/equipo` hecho el 03/12; medido como Admin, pliegues cerrados, datos de prueba, frases de más de 60 caracteres): `/mi-area/equipo` (6 frases, 827 caracteres) · `/cronograma/catalogos` (416) · `/respuestas` (376) · `/repertorio/[id]` (325) · `/cronograma/[id]/observacion` (204) y `/participacion` (191) · `/administracion/reportes` (207) · `/disponibilidad` de una persona (177).
 - [ ] En cada una de esas pantallas, hacer primero la `DESIGN.md › Revisión de flujo` (aprobada el 03/12). Origen: pedido del propietario.
 - [ ] Medir los textos también como Integrante, Responsable, Coordinación y Pastor.
+- [x] ~~`/cronograma/nueva`: sin la Revisión de flujo ni la regla de textos largos.~~ Hecho el 04/12/2026 (ver STATUS).
+- [x] ~~«Nueva reunión»: la lista de equipos usa filas altas.~~ Pasada a chips el 04/12/2026.
+- [ ] «Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo).
+- [ ] El Responsable de equipo no tiene entrada a «Nueva reunión» desde Calendario ni Inicio, solo desde Cronograma: decidir si se agrega.
+- [ ] «Nueva reunión» general: sin medir como Coordinación con reuniones habituales y plantillas cargadas.
 - `/administracion/historial` (3082) y `/avisos` (436) son listas de datos, no explicaciones: van con el largo de pantallas.
 
 ## E2E autenticado 03/12/2026: 172 pasan, 3 fallan, 21 saltadas
@@ -674,7 +679,7 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 - [x] ~~«Invitar por correo» con `team_invite_accounts`: probado con pruebas, no en el navegador.~~ Probado en el navegador como Responsable de Música (lista solo a quien no tiene cuenta), Coordinación y Admin.
 - [x] ~~Equipo y Disponibilidad como Integrante, Responsable, Coordinación y Pastor: sin medir.~~ Equipo medido como Responsable y Coordinación, Disponibilidad como Responsable, Integrante y Pastor: contraste sin fallas en claro y oscuro; ver abajo el hueco de Disponibilidad.
 - [ ] Las 3 fallas E2E del 03/12: atribuidas a pruebas desactualizadas, sin correrlas sobre la versión base.
-- [ ] Revisión nativa del trabajo del 03/12 (la evaluación dio riesgo alto): no corrida; necesita consentimiento del propietario.
+- [ ] Revisión nativa del trabajo del 03/12: hecha el 04/12 solo para `cb47308`, `dd2db65` y `b66ba15` (aprobados). El resto de los commits sigue sin revisión.
 - [x] ~~Ajustes de reuniones: verificar en app, medir y E2E~~ (03/12).
 - [ ] Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin.
 - [x] ~~Ajustes de reuniones: sin ver en la app ni con prueba el aviso de «Editar» una serie en Recursos › Contenidos (incluida la serie bloqueada), los avisos «Plantilla guardada» / «No se guardó la plantilla» del editor y un guardado que falla dentro de una hoja.~~ Vistos: aviso de serie (también bloqueada), «Plantilla guardada», «No se guardó la plantilla» y un guardado que falla (la hoja se cierra y se ve el aviso).
@@ -688,3 +693,8 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 - [x] ~~Disponibilidad: la medición da 0 px entre una sección y el panel siguiente; mirar si es un hueco real.~~ Era real (el rango plegado tocaba «Días marcados»): ahora 8 px.
 - [x] Base local: tenía migraciones aplicadas a mano sin registrar; se reseteó el 03/12 con OK del propietario.
 - [ ] Disponibilidad ofrece dos formas de marcar días (casillas de domingos y calendario): revisar el flujo.
+
+## Cobertura menor señalada por la revisión nativa (04/12/2026)
+
+- [ ] Probar `setTeamMeetingBaseArchived` con dato inválido y con error de la base.
+- [ ] Probar `saveTeamMeetingBase` al editar con `id`.

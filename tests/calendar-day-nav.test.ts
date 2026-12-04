@@ -37,7 +37,9 @@ it("a day without meetings says so and offers to create one for that date", () =
   const html = day(true);
   expect(html).toContain("No hay reuniones este día");
   expect(html).toContain("+ Crear reunión para el 18 de octubre");
-  expect(html).toContain('href="/cronograma/nueva?date=2026-10-18"');
+  expect(html).toContain(
+    'href="/cronograma/nueva?date=2026-10-18&amp;volver=calendario"',
+  );
 });
 
 it("someone who cannot create sees the empty day but no create button", () => {

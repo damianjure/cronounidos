@@ -1021,6 +1021,9 @@ Decidido por el propietario. En la zona «Ahora» de Inicio (`ahoraKind` en `src
 ## Inicio: los pedidos sin responder cuentan en «Te piden una respuesta» — 25/11/2026
 Decidido por el propietario. Hoy Inicio no muestra pedidos: solo llegan por la campana y por «Notas y pedidos» en «Más». Los pedidos sin responder dirigidos a la persona (o a un área donde puede responderlos, según las reglas vigentes de pedidos) se suman al conteo de «Te piden una respuesta» en «Ahora», con enlace directo al pedido. Para el Pastor cubre su tarea más concreta (por ejemplo, los versículos que le pide Multimedia) sin un estado propio: si no tiene pedidos, «Ahora» le muestra la próxima reunión. No se amplía quién puede leer un pedido: Inicio muestra solo los que la persona ya puede leer hoy; el cambio pasa por `rls-reviewer` y lleva test de visibilidad. Aún no está en el código.
 
+## Alta de reunión de equipo sin «¿Desde dónde?» — 04/12/2026
+Aprobado por el propietario sobre boceto. La reunión de equipo pregunta solo cuándo y a quién invitar, sin numeración (el primer paso no dejaba elegir nada); con más de un equipo liderado queda el selector «Equipo». La reunión general conserva sus tres preguntas. Ajusta lo decidido el 25/11/2026.
+
 ## Crear una reunión en 3 preguntas — 25/11/2026
 Decidido por el propietario tras compararlo con el asistente de Tecnoiglesia. «Nueva reunión» deja de ser un formulario largo con cuatro selectores de partida (Tipo, Plantilla, Reunión habitual, Serie) y pasa a tres preguntas, una por pantalla y con progreso:
 1. **«¿Desde dónde arrancás?»** con cuatro tarjetas para tocar: «Copiar la anterior», «Reunión habitual», «Plantilla» y «En blanco», cada una con una línea que explica qué copia. «Reunión habitual» y «Plantilla» abren debajo la lista para elegir; las reuniones habituales se listan todas, con nombre, días y hora (por ejemplo «Culto dominical · dom 10:00»).

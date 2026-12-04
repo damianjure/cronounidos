@@ -156,7 +156,7 @@ describe("«Ensayo de mi equipo» crea la reunión del equipo", () => {
     rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
     const result = await createTeamRehearsal({ message: "" }, rehearsal());
     expect(result.message).toBe(
-      "Solo el Responsable de un equipo crea sus ensayos.",
+      "Solo el Responsable de un equipo crea sus reuniones.",
     );
     expect(m.redirect).not.toHaveBeenCalled();
   });

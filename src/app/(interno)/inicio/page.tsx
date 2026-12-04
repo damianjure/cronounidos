@@ -737,7 +737,7 @@ export default async function Dashboard({
         </div>
         {(canEdit || canAdmin) && (
           <Button asChild variant="outline">
-            <Link href="/cronograma/nueva">Crear reunión</Link>
+            <Link href="/cronograma/nueva?volver=inicio">Crear reunión</Link>
           </Button>
         )}
       </div>
@@ -816,7 +816,9 @@ export default async function Dashboard({
             <div className="panel home-step">
               <h3>Prepará la próxima reunión</h3>
               <Button asChild>
-                <Link href="/cronograma/nueva">Preparar una reunión</Link>
+                <Link href="/cronograma/nueva?volver=inicio">
+                  Preparar una reunión
+                </Link>
               </Button>
             </div>
           )}

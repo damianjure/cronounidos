@@ -287,7 +287,7 @@ export function CalendarMonth({
                     <Link
                       className="calendar-add"
                       aria-label={`Crear reunión el ${day}`}
-                      href={`/cronograma/nueva?date=${day}`}
+                      href={`/cronograma/nueva?date=${day}&volver=calendario`}
                     >
                       +
                     </Link>
@@ -361,7 +361,7 @@ export function CalendarMonth({
         {canCreate && (
           <Link
             className="button button-outline"
-            href={`/cronograma/nueva?date=${selected}`}
+            href={`/cronograma/nueva?date=${selected}&volver=calendario`}
           >
             + Crear reunión para el {dayLabel(selected)}
           </Link>

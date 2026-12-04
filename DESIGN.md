@@ -223,6 +223,10 @@ Pedido del propietario tras Equipo, la ficha de persona y Ajustes de reuniones. 
 6. **Permisos.** Quién ve la entrada, quién entra y quién puede cada acción: tienen que coincidir (nada que termine en «no encontrado» o «sin permiso»). Manda la base, no la pantalla. Si un permiso se otorga o se explica en dos lugares, se unifica.
 7. **Nombres.** La misma cosa se llama igual en todas las pantallas (`scripts/mapa/check.mjs`).
 
+**«Nueva reunión» (04/12/2026):** quien edita reuniones y además lidera un equipo elige con chips «General» / «De mi equipo» (un formulario por vez, abre «General»). Arriba, «‹ destino» según el origen (`?volver=inicio|calendario`, si no Cronograma). A la vista, una frase; lo demás en «Cómo funciona» al pie.
+
+**Cuando el propietario pide revisar el flujo de trabajo (regla del 04/12/2026)** se recorren los siete puntos completos, y como mínimo se contesta por escrito: **de dónde viene** cada entrada y cada dato (y a dónde se vuelve), qué **se repite en otras páginas**, y qué **callejones sin salida** hay (sin vuelta, vacíos sin acción, enlaces a «no encontrado» o «sin permiso»). Con un punto sin mirar, la revisión se informa como parcial; no se da por hecha. Además, la página se **prueba en la app con cada rol** (Admin, Coordinación, Responsable de equipo, Integrante y Pastor): qué ve, qué puede hacer y qué le pasa si entra por un enlace que no le corresponde; se informa rol por rol.
+
 **Entregable antes de cambiar código:** hallazgos con su propuesta, boceto si cambia la disposición y tabla de textos antes/después; se dice qué no se verificó. Se cambia lo aprobado y se cierra midiendo la pantalla entera.
 
 ## Ajustes de reuniones (`/cronograma/catalogos`) — 03/12/2026
@@ -310,7 +314,7 @@ Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eter
 - Equipos: con pocos (≤ 12) basta el `<select>` o las pills; si crecen, el mismo componente.
 
 Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi área › tarea (asignados + quién cierra). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
-- Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), `editor/new-meeting-form` (equipos).
+- Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), (`editor/new-meeting-form` migrado el 04/12/2026).
 - Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder y reemplazo), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
 

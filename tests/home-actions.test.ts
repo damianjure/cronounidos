@@ -63,7 +63,7 @@ it("planner gets creation CTA only through existing permission RPC", async () =>
   m.rpc.mockResolvedValue({ data: true, error: null });
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Preparar una reunión");
-  expect(html).toContain('href="/cronograma/nueva"');
+  expect(html).toContain('href="/cronograma/nueva?volver=inicio"');
   expect(m.rpc).toHaveBeenCalledWith("can_edit_meetings", { p_org: "org" });
   expect(html).not.toContain("base de Crono");
 });
