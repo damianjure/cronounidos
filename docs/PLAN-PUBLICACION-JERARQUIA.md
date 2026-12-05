@@ -34,7 +34,7 @@ La compatibilidad de la columna derecha sale de leer las migraciones; no se ensa
 1. ~~**Verificar la rama.**~~ Hecho el 05/12/2026, ver abajo.
 2. ~~**Ensayar el upgrade en local.**~~ Hecho en memoria el 05/12/2026, ver abajo.
 3. ~~**Respaldar producción.**~~ Hecho el 05/12/2026, ver abajo.
-4. **Subir la rama y abrir el PR** contra `main`. Antes de subir, confirmar a qué base apunta el Preview de Vercel (sin verificar).
+4. **Subir la rama y abrir el PR** contra `main`. **El Preview de Vercel apunta a la base de producción** (visto el 05/12/2026 en `vercel env ls`: `NEXT_PUBLIC_SUPABASE_URL` sin rama es `ivmhgizuof…`); no entrar a operar en él antes de aplicar las migraciones.
 5. **Ventana:** aplicar las 8 migraciones y, enseguida, fusionar. Vercel despliega `main`. Primero la base: la app nueva necesita datos que la base vieja no devuelve. `apply_migration` registra la fecha del día; corregir cada versión a la del archivo.
 6. **Comprobar:** despliegue Ready; entrar como Admin y como Responsable; Inicio, Mi área (marcar «Lista» con una tarea pendiente), Equipo; un ensayo privado no se ve desde afuera. Revisar advisors de Supabase.
 
