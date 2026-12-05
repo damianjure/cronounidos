@@ -1,11 +1,18 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ rpc: vi.fn(), revalidate: vi.fn() }));
+const m = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  revalidate: vi.fn(),
+  bases: vi.fn(),
+}));
 vi.mock("@/lib/auth", () => ({
   requireAccess: async () => ({
     state: "approved",
     orgId: "org",
-    client: { rpc: m.rpc },
+    client: {
+      rpc: m.rpc,
+      from: () => ({ select: () => ({ eq: m.bases }) }),
+    },
   }),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
@@ -37,6 +44,27 @@ const valid = {
 beforeEach(() => {
   vi.resetAllMocks();
   m.rpc.mockResolvedValue({ error: null });
+  m.bases.mockResolvedValue({ data: [], error: null });
+});
+
+it("refuses a habitual meeting the team already has", async () => {
+  m.bases.mockResolvedValue({
+    data: [
+      {
+        id: BASE,
+        name: "ensayo",
+        team_id: TEAM,
+        weekdays: [4],
+        start_local_time: "20:00:00",
+        archived_at: null,
+      },
+    ],
+    error: null,
+  });
+  await expect(saveTeamMeetingBase(form(valid))).rejects.toThrow(
+    `redirect:/mi-area/equipo?area=${TEAM}&error=repetida`,
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
 });
 
 it("saves the team's habitual meeting and returns to that team", async () => {

@@ -14,6 +14,8 @@ import {
 import { loadNavContext } from "@/lib/nav-context";
 import { dateLabel } from "@/lib/date-label";
 import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
+import { KeepForm } from "@/components/keep-form";
+import { DropFlags } from "@/components/drop-flags";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { z } from "zod";
 import { SubmitButton } from "@/components/submit-button";
@@ -38,7 +40,6 @@ import {
 } from "./actions";
 
 const messages: Record<string, string> = {
-  campos: "Revisá el nombre y los campos del tipo.",
   datos: "Los datos enviados no son válidos.",
   confirmar: "Confirmá el cambio para continuar.",
   conflicto: "Otro cambio modificó este registro. Recargá e intentá de nuevo.",
@@ -46,7 +47,6 @@ const messages: Record<string, string> = {
   uso: "No se puede eliminar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
   permiso: "No tenés permiso para este cambio.",
-  nombre: "Ya hay un tipo con ese nombre. Elegí otro.",
 };
 // CRONO-13: page size of the meeting list below; the page says when it cut it.
 const MEETINGS_LIMIT = 100;
@@ -64,6 +64,7 @@ export default async function Catalogos({
     base?: string;
     serie?: string;
     vista?: string;
+    volver?: string;
   }>;
 }) {
   let a: Awaited<ReturnType<typeof editorContext>>;
@@ -143,10 +144,9 @@ export default async function Catalogos({
   const meetingList = (meetings.data ?? []).slice(0, MEETINGS_LIMIT);
   const meetingsCut = (meetings.data?.length ?? 0) > MEETINGS_LIMIT;
   // Saving or deleting an activity type comes back to its own tab.
-  const view =
-    params.vista === "tipos" || params.tipo || params.error === "campos"
-      ? "tipos"
-      : "reuniones";
+  const view = params.vista === "tipos" || params.tipo ? "tipos" : "reuniones";
+  // Closed list: «Nueva reunión» is the only other screen that sends here.
+  const fromNew = params.volver === "nueva";
   const meetingOptions = meetingList.map((meeting) => (
     <option key={meeting.id} value={meeting.id}>
       {dateLabel(meeting.date)} · {meeting.title}
@@ -165,7 +165,7 @@ export default async function Catalogos({
     detail: templateSummaryLabel(row.definition_json),
     content: (
       <>
-        <form action={renameTemplate} className="field-grid">
+        <KeepForm action={renameTemplate} className="field-grid">
           <RequiredLegend />
           <input type="hidden" name="id" value={row.id} />
           <input type="hidden" name="version" value={row.definition_version} />
@@ -180,7 +180,7 @@ export default async function Catalogos({
             />
           </label>
           <SubmitButton variant="outline">Renombrar</SubmitButton>
-        </form>
+        </KeepForm>
         <ConfirmForm
           action={replaceTemplateDefinition}
           className="field-grid"
@@ -208,7 +208,7 @@ export default async function Catalogos({
         </ConfirmForm>
         <details>
           <summary>Aplicar a reuniones existentes</summary>
-          <form action={applyTemplateSelected} className="field-grid">
+          <KeepForm action={applyTemplateSelected} className="field-grid">
             <input type="hidden" name="id" value={row.id} />
             <input
               type="hidden"
@@ -237,7 +237,7 @@ export default async function Catalogos({
               <RequiredMark />
             </label>
             <SubmitButton variant="outline">Crear borradores</SubmitButton>
-          </form>
+          </KeepForm>
         </details>
         <ConfirmForm
           action={deleteTemplate}
@@ -255,7 +255,7 @@ export default async function Catalogos({
     ),
   }));
   const typeNameForm = (row?: { id: string; name: string }) => (
-    <form action={saveMeetingType} className="field-grid">
+    <KeepForm action={saveMeetingType} className="field-grid">
       <RequiredLegend />
       {row && <input type="hidden" name="id" value={row.id} />}
       <label className="field">
@@ -271,7 +271,7 @@ export default async function Catalogos({
       <SubmitButton variant="outline">
         {row ? "Renombrar" : "Crear tipo de reunión"}
       </SubmitButton>
-    </form>
+    </KeepForm>
   );
   const meetingTypeRows: SheetRow[] = [
     ...(meetingTypes.data ?? []).map((row) => ({
@@ -312,6 +312,7 @@ export default async function Catalogos({
       action={saveMeetingBase}
       base={base}
       scope={{ general: generalBases, teams: baseTeams }}
+      from={fromNew ? "nueva" : undefined}
     />
   );
   const baseRows: SheetRow[] = (bases.data ?? []).map((b) => {
@@ -422,9 +423,12 @@ export default async function Catalogos({
   );
   return (
     <>
-      <Link className="back-link" href="/cronograma">
+      <Link
+        className="back-link"
+        href={fromNew ? "/cronograma/nueva" : "/cronograma"}
+      >
         <ChevronLeft size={18} aria-hidden="true" />
-        Cronograma
+        {fromNew ? "Nueva reunión" : "Cronograma"}
       </Link>
       <div className="page-heading">
         <div>
@@ -433,13 +437,13 @@ export default async function Catalogos({
       </div>
       <nav className="admin-tabs" aria-label="Ajustes de reuniones">
         <Link
-          href="/cronograma/catalogos"
+          href={`/cronograma/catalogos${fromNew ? "?volver=nueva" : ""}`}
           aria-current={view === "reuniones" ? "page" : undefined}
         >
           Reuniones
         </Link>
         <Link
-          href="/cronograma/catalogos?vista=tipos"
+          href={`/cronograma/catalogos?vista=tipos${fromNew ? "&volver=nueva" : ""}`}
           aria-current={view === "tipos" ? "page" : undefined}
         >
           Tipos de actividad
@@ -460,9 +464,15 @@ export default async function Catalogos({
         params.plantilla ||
         params.tipoReunion ||
         params.base) && (
-        <p className="notice" role="status">
-          Cambio guardado.
-        </p>
+        <>
+          <p className="notice" role="status">
+            Cambio guardado.
+          </p>
+          <DropFlags
+            names={["tipo", "plantilla", "tipoReunion", "base"]}
+            keep={view === "tipos" ? { vista: "tipos" } : {}}
+          />
+        </>
       )}
       {view === "reuniones" && (
         <>

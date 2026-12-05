@@ -1,6 +1,6 @@
 # Ajustes de reuniones (`/cronograma/catalogos`): prueba de funcionamiento por rol (04/12/2026)
 
-Probada en local, con datos ficticios, a 360 px. **Las dos fallas graves se corrigieron el 04/12/2026**; el texto de abajo describe lo que se encontró. El resto sigue.
+Probada en local, con datos ficticios, a 360 px. **Las dos fallas graves se corrigieron el 04/12/2026**; el texto de abajo describe lo que se encontró. **Las medias y menores (3 a 8) se corrigieron el 05/12/2026** y se probaron en pantalla como Admin. Quedan «Textos» (salvo decir qué dato falta) y «Sin probar».
 
 ## Quién entra
 

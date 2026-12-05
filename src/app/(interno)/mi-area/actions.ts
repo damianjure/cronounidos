@@ -12,6 +12,7 @@ import {
 } from "@/lib/area-prep";
 import { facultyChanges } from "@/lib/member-faculties";
 import { meetingBaseInput } from "@/lib/meeting-base-input";
+import { isRepeatedBase } from "@/lib/repeated-meeting-base";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
@@ -585,6 +586,8 @@ export async function saveTeamMeetingBase(form: FormData) {
   const { id, team, name, weekdays, start } = input.data;
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");
+  if (await isRepeatedBase(a.client, a.orgId, input.data))
+    redirect(`/mi-area/equipo?area=${team}&error=repetida`);
   const { error } = await a.client.rpc("save_meeting_base", {
     p_org: a.orgId,
     p_id: id || null,

@@ -21,6 +21,7 @@ import { loadTeamReadyMeetings } from "@/lib/team-ready";
 import { TeamFormations } from "@/components/team/team-formations";
 import { TeamAvailability } from "@/components/team/team-availability";
 import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
+import { REPEATED_BASE_MESSAGE } from "@/lib/repeated-meeting-base";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
@@ -161,9 +162,11 @@ export default async function AreaTeam({
                 ? "Revisá el nombre, los días y la hora de la reunión habitual."
                 : params.error === "habitual"
                   ? "No se pudo guardar la reunión habitual."
-                  : params.error === "facultades-parcial"
-                    ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-                    : "No se pudo completar el cambio.")}
+                  : params.error === "repetida"
+                    ? REPEATED_BASE_MESSAGE
+                    : params.error === "facultades-parcial"
+                      ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                      : "No se pudo completar el cambio.")}
         </p>
       )}
     </>

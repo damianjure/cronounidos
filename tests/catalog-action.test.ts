@@ -109,6 +109,8 @@ import {
   saveBlockType,
   saveMeetingBase,
   saveMeetingType,
+  applyTemplateSelected,
+  deleteBlockTemplate,
 } from "../src/app/(interno)/cronograma/catalogos/actions";
 const form = (values: Record<string, string | string[]>) => {
   const f = new FormData();
@@ -145,9 +147,11 @@ it("creating a meeting type inserts it for the organization and refreshes «Nuev
 it("a meeting type needs a real name and deleting one in use is reported", async () => {
   const insert = vi.fn();
   m.from.mockReturnValue({ insert });
-  expect(
-    await redirected(() => saveMeetingType(form({ name: "x" }))),
-  ).toContain("error=datos");
+  // The sheet stays open with what was typed: the error is returned, not a
+  // redirect (role test of «Ajustes», faults 3 to 5).
+  expect(await saveMeetingType(form({ name: "x" }))).toEqual({
+    message: "Escribí un nombre de al menos 2 letras.",
+  });
   expect(insert).not.toHaveBeenCalled();
   const maybeSingle = vi
     .fn()
@@ -166,6 +170,7 @@ it("a meeting type needs a real name and deleting one in use is reported", async
   ).toContain("error=uso");
 });
 it("a base is saved through the RPC with its weekdays and time", async () => {
+  m.from.mockReturnValue(names([]));
   m.rpc.mockResolvedValue({ data: "id", error: null });
   const to = await redirected(() =>
     saveMeetingBase(
@@ -182,10 +187,11 @@ it("a base is saved through the RPC with its weekdays and time", async () => {
   });
   expect(to).toContain("base=1");
   expect(
-    await redirected(() =>
-      saveMeetingBase(form({ name: "Sin días", start: "10:00" })),
-    ),
-  ).toContain("error=datos");
+    await saveMeetingBase(form({ name: "Sin días", start: "10:00" })),
+  ).toEqual({ message: "Elegí al menos un día." });
+  expect(
+    await saveMeetingBase(form({ name: "  ", weekday: ["0"], start: "10:00" })),
+  ).toEqual({ message: "Escribí un nombre." });
 });
 it("renaming a whole series that includes private meetings points to Administración", async () => {
   m.rpc.mockResolvedValue({
@@ -279,7 +285,9 @@ it.each([
   const insert = vi.fn();
   const update = vi.fn();
   m.from.mockReturnValue({ ...names(existing), insert, update });
-  expect(await redirected(run)).toContain("error=nombre");
+  expect(await run()).toEqual({
+    message: "Ya hay un tipo con ese nombre. Elegí otro.",
+  });
   expect(insert).not.toHaveBeenCalled();
   expect(update).not.toHaveBeenCalled();
 });
@@ -294,4 +302,48 @@ it("still saves a type that keeps a name already repeated", async () => {
     await redirected(() => saveMeetingType(form({ id: OWN, name: "Oración" }))),
   ).toContain("tipoReunion=1");
   expect(update).toHaveBeenCalled();
+});
+
+it("refuses a habitual meeting repeated in name, days, time and scope", async () => {
+  const row = {
+    id: "00000000-0000-4000-8000-0000000000f1",
+    name: "Domingo",
+    team_id: null,
+    weekdays: [3, 0],
+    start_local_time: "10:00:00",
+    archived_at: null,
+  };
+  m.from.mockReturnValue(names([row] as never));
+  const values = { name: " domingo ", weekday: ["0", "3"], start: "10:00" };
+  expect(await saveMeetingBase(form(values))).toEqual({
+    message: "Ya hay una reunión habitual con ese nombre, días y hora.",
+  });
+  expect(m.rpc).not.toHaveBeenCalled();
+  // keeping its own data, or another time, is allowed
+  m.rpc.mockResolvedValue({ data: "id", error: null });
+  await redirected(() => saveMeetingBase(form({ ...values, id: row.id })));
+  await redirected(() => saveMeetingBase(form({ ...values, start: "18:00" })));
+  expect(m.rpc).toHaveBeenCalledTimes(2);
+});
+
+it("says what is missing when applying a template", async () => {
+  const id = "00000000-0000-4000-8000-0000000000f1";
+  const base = { id, version: "1", confirm: "yes" };
+  expect(await applyTemplateSelected(form(base))).toEqual({
+    message: "Elegí una reunión.",
+  });
+  expect(
+    await applyTemplateSelected(
+      form({ id, version: "1", targets: [`${id}:1`] }),
+    ),
+  ).toEqual({ message: "Confirmá el cambio para continuar." });
+  expect(m.rpc).not.toHaveBeenCalled();
+});
+it("returns to the activity types tab after deleting a block template", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
+  const f = form({ id: "00000000-0000-4000-8000-0000000000f1" });
+  f.set("confirmed", "1");
+  expect(await redirected(() => deleteBlockTemplate(f))).toContain(
+    "vista=tipos&error=guardar",
+  );
 });

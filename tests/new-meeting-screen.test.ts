@@ -152,7 +152,7 @@ describe("short texts", () => {
     const html = renderToStaticMarkup(
       h(NewMeetingForm, { types: [], series: [], templates: [] }),
     );
-    expect(html).toContain('href="/cronograma/catalogos"');
+    expect(html).toContain('href="/cronograma/catalogos?volver=nueva"');
   });
 });
 

@@ -21,4 +21,13 @@ export function meetingBaseInput(form: FormData) {
     });
 }
 
+/** What to tell the person about the first field that failed. */
+export function meetingBaseProblem(input: ReturnType<typeof meetingBaseInput>) {
+  const field = input.error?.issues[0]?.path[0];
+  if (field === "name") return "Escribí un nombre.";
+  if (field === "weekdays") return "Elegí al menos un día.";
+  if (field === "start") return "Elegí una hora de inicio.";
+  return "Los datos enviados no son válidos.";
+}
+
 export const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];

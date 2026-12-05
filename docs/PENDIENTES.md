@@ -782,7 +782,10 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [x] ~~Grave: «Actualizar plantilla» la reemplaza sin confirmar.~~ Ahora pide confirmación (04/12/2026).
   - [x] ~~Grave: un campo escrito y no agregado se pierde al crear el tipo de actividad.~~ Ahora no guarda y lo dice (04/12/2026).
   - [ ] Los campos propios de una actividad, en el editor: revisar si un campo escrito y no agregado también se pierde (origen: arreglo del 04/12/2026).
-  - [ ] Medias 3 a 6 y menores 7 y 8 del informe, y textos (sin decidir).
+  - [x] ~~Medias 3 a 6 y menores 7 y 8 del informe.~~ Corregidas el 05/12/2026.
+  - [ ] Textos propuestos en el informe (sin decidir).
+  - [ ] Dos habituales idénticas guardadas a la vez, o antes del arreglo, siguen siendo posibles: la regla la controla la app, no la base (origen: arreglo del 05/12/2026).
+  - [ ] Sin probar en pantalla: «Renombrar» y «Crear borradores» dentro de una plantilla con error (cubierto por pruebas de la acción).
   - [ ] Sin probar: aplicar una plantilla sin actividades (el código vacía la reunión) y eliminar un tipo de actividad en uso.
 - [x] ~~Equipo (`/mi-area/equipo`): agregar persona, reuniones habituales, gestión y disponibilidad.~~ 05/12/2026, informe en [11-equipo.md](auditoria-pantallas/11-equipo.md).
   - [x] ~~Grave: «Quitar como Responsable» no confirma y deja a la persona sin acceso al equipo.~~ Corregido el 05/12/2026 (sin commit): pregunta antes y la persona queda como Integrante.
@@ -819,7 +822,6 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [ ] `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja).
   - [ ] Aplicar al Supabase real `20261229090000_task_offers_and_close_match.sql` junto con el deploy (con OK del propietario).
   - [ ] Después de editar o cerrar una tarea la pantalla vuelve arriba (la 7 se corrigió solo para indicaciones).
-  - [ ] Sin probar: bandeja de borradores por aprobar, Colaborador de Programa, reunión pasada, escritorio y celular real.
 
 
 - [ ] Retirar del todo «Aún no lo sé» (origen: pedido del 04/12/2026): el botón ya no se ofrece, pero quedan el estado `unsure`, sus pastillas, recordatorios y textos para respuestas anteriores. Decidir si pasan a «Pendiente».

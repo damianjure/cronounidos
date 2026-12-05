@@ -193,7 +193,7 @@ export function NewMeetingForm({
               <small>No hay reuniones habituales cargadas.</small>
               <Link
                 className="button button-outline"
-                href="/cronograma/catalogos"
+                href="/cronograma/catalogos?volver=nueva"
               >
                 Crear una en Ajustes de reuniones
               </Link>

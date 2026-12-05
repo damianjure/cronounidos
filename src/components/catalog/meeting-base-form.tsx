@@ -1,3 +1,4 @@
+import { KeepForm, type FormResult } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
@@ -11,14 +12,18 @@ export function MeetingBaseForm({
   base,
   teamId,
   scope,
+  from,
 }: {
-  action: (form: FormData) => void | Promise<void>;
+  action: (form: FormData) => Promise<FormResult | void> | void;
   base?: { id: string; name: string; weekdays: number[]; start: string };
   teamId?: string;
   scope?: { general: boolean; teams: { id: string; name: string }[] };
+  /** Screen that sent the person here, to keep its «‹ back» after saving. */
+  from?: string;
 }) {
   return (
-    <form action={action} className="field-grid">
+    <KeepForm action={action} className="field-grid">
+      {from && <input type="hidden" name="volver" value={from} />}
       <RequiredLegend />
       {base && <input type="hidden" name="id" value={base.id} />}
       {teamId && <input type="hidden" name="teamId" value={teamId} />}
@@ -67,6 +72,6 @@ export function MeetingBaseForm({
       <SubmitButton variant="outline">
         {base ? "Guardar cambios" : "Crear"}
       </SubmitButton>
-    </form>
+    </KeepForm>
   );
 }
