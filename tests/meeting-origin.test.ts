@@ -1,0 +1,73 @@
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+
+vi.mock("next/link", () => ({
+  default: ({
+    children,
+    replace,
+    ...props
+  }: React.ComponentProps<"a"> & { replace?: boolean }) =>
+    React.createElement(
+      "a",
+      { ...props, "data-replace": replace || undefined },
+      children,
+    ),
+}));
+vi.mock("@/lib/auth", () => ({ requireAccess: vi.fn() }));
+
+import { MeetingMoments } from "@/components/meeting/meeting-nav";
+import { backTo, originQuery } from "@/lib/back-to";
+import { visibleMoments, type MeetingNav } from "@/lib/meeting-nav";
+
+const nav: MeetingNav = {
+  title: "Culto ficticio",
+  date: "2026-12-13",
+  status: "published",
+  published: true,
+  canPlan: true,
+  canEdit: false,
+  canShare: true,
+  canStaff: true,
+  teams: [],
+};
+const draw = (over: Partial<MeetingNav>, extra: object = {}) =>
+  renderToStaticMarkup(
+    React.createElement(MeetingMoments, {
+      id: "m1",
+      nav: { ...nav, ...over },
+      moment: "preparar",
+      sub: "programa",
+      ...extra,
+    }),
+  );
+
+it("goes back to Puestos on its month and meeting, or to Notificaciones", () => {
+  expect(backTo("puestos", "2026-12-13", "m1")).toEqual({
+    href: "/cobertura?month=2026-12&reunion=m1",
+    label: "Puestos",
+  });
+  expect(backTo("notificaciones")).toEqual({
+    href: "/avisos",
+    label: "Notificaciones",
+  });
+  expect(originQuery("puestos")).toBe("?volver=puestos");
+  expect(originQuery("https://example.com")).toBe("");
+});
+it("keeps the origin on every tab and adds no history, except the live one", () => {
+  const html = draw({}, { volver: "inicio" });
+  expect(html).toMatch(
+    /href="\/cronograma\/m1\/personas\?volver=inicio"[^>]*data-replace/,
+  );
+  expect(html).toContain('href="/cronograma/m1/cierre?volver=inicio"');
+  expect(html).toContain('href="/cronograma/m1/en-vivo?volver=inicio"');
+});
+it("offers neither En vivo nor Cierre on a cancelled meeting", () => {
+  expect(visibleMoments({ ...nav, status: "cancelled" })).toEqual(["preparar"]);
+  expect(draw({ status: "cancelled" })).not.toContain("Momentos de la reunión");
+});
+it("leaves date and Compartir to the screen that already has them", () => {
+  const html = draw({}, { bare: true });
+  expect(html).not.toContain("Compartir");
+  expect(html).not.toContain("reunion-date");
+});

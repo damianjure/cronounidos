@@ -36,7 +36,7 @@ describe("el ensayo se abre en la pantalla de la reunión", () => {
     const consult = read("src/app/(interno)/cronograma/[id]/ver/page.tsx");
     expect(consult).toMatch(/rehearsal\.label/);
     // El Responsable del equipo llega desde acá al editor de su ensayo.
-    expect(consult).toMatch(/Editar el ensayo/);
+    expect(consult).toMatch(/rehearsal\?\.manages && !rehearsal\.closed/);
   });
 
   it("el editor tiene el modo simple del Responsable", () => {

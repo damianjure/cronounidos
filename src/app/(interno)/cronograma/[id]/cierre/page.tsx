@@ -13,7 +13,9 @@ import {
 import { CierreTeams, NonTeamFailure } from "@/components/cierre/teams";
 import { ErrorState } from "@/components/error-state";
 import { renderLoadProblem } from "@/components/load-state";
+import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { meetingOrigin } from "@/lib/meeting-origin";
 import { MeetingRecap } from "@/components/meeting/meeting-recap";
 import { requireAccess } from "@/lib/auth";
 import { readMeetingObservations } from "@/lib/cierre-observations";
@@ -59,10 +61,11 @@ export default async function Cierre({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{ asistencia?: string }>;
+  searchParams?: Promise<{ asistencia?: string; volver?: string }>;
 }) {
   const { id } = await params;
   const query = (await searchParams) ?? {};
+  const volver = await meetingOrigin(id, query.volver);
   const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
     visibleMoments(nav).includes("cierre"),
   );
@@ -93,13 +96,14 @@ export default async function Cierre({
     ]);
   return (
     <>
+      <MeetingBack id={id} volver={volver} date={nav.date} />
       <div className="page-heading">
         <div>
           <h1>{nav.title}</h1>
           <p className="muted">Cuando termina la reunión.</p>
         </div>
       </div>
-      <MeetingNav id={id} moment="cierre" />
+      <MeetingNav id={id} moment="cierre" volver={volver} />
       {query.asistencia && (
         <AttendanceNotice
           ok={query.asistencia === "ok"}

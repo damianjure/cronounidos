@@ -1,7 +1,9 @@
 import { unstable_rethrow } from "next/navigation";
 import { EnsayoInvitations } from "@/components/editor/ensayo-invitations";
 import { renderLoadProblem } from "@/components/load-state";
+import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { meetingOrigin } from "@/lib/meeting-origin";
 import { BackField } from "@/components/meeting/personas-back";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
 import { PersonasParticipants } from "@/components/meeting/personas-participants";
@@ -67,6 +69,7 @@ type Query = {
   ver?: string;
   /** Plan 4.3: resultado de invitar, cancelar o retirar un equipo del ensayo. */
   ensayo?: string;
+  volver?: string;
 };
 
 // Preparar · Personas: the whole staffing of one meeting in one screen.
@@ -97,6 +100,7 @@ export default async function Personas({
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const access = await requireAccess();
+  const volver = await meetingOrigin(id, query.volver);
   // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
   // no puede ver contenido, la fila simplemente no lo dice.
   // Se reusa el cliente de la sesión: sin sesión no hay nada que preguntar.
@@ -160,6 +164,7 @@ export default async function Personas({
   const base = `/cronograma/${id}/personas`;
   const href = (estado: TallyKey | null, ver = showAll) => {
     const params = new URLSearchParams();
+    if (volver) params.set("volver", volver);
     if (estado) params.set("estado", estado);
     if (ver) params.set("ver", "todos");
     const text = params.toString();
@@ -177,6 +182,7 @@ export default async function Personas({
   )?.id;
   return (
     <div className="vista-personas-reunion">
+      <MeetingBack id={id} volver={volver} date={nav.date} />
       <div className="page-heading">
         <div>
           <h1>{nav.title}</h1>
@@ -185,7 +191,7 @@ export default async function Personas({
           </p>
         </div>
       </div>
-      <MeetingNav id={id} moment="preparar" sub="personas" />
+      <MeetingNav id={id} moment="preparar" sub="personas" volver={volver} />
       {rehearsal && rehearsalInvites && (
         <EnsayoInvitations
           meetingId={id}
@@ -229,7 +235,7 @@ export default async function Personas({
             ready={ready}
           />
           <details className="page-help">
-            <summary>Cómo se actualizan los puestos y su cobertura</summary>
+            <summary>Cómo funciona</summary>
             <p>
               Los puestos y su cobertura son operativos: se actualizan
               inmediatamente. No modifican las actividades publicadas. Cada

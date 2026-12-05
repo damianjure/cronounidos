@@ -217,8 +217,9 @@ export type Moment = "preparar" | "envivo" | "cierre";
 /** Which of the three moments this person gets (same visibility as before). */
 export function visibleMoments(nav: MeetingNav): Moment[] {
   const moments: Moment[] = ["preparar"];
-  if ((nav.published && nav.status !== "cancelled") || nav.canPlan)
-    moments.push("envivo");
+  // A cancelled meeting never started: there is nothing to run or to close.
+  if (nav.status === "cancelled") return moments;
+  if (nav.published || nav.canPlan) moments.push("envivo");
   if (nav.canPlan || nav.status === "finished") moments.push("cierre");
   return moments;
 }

@@ -69,7 +69,7 @@ export default async function Positions({
         pendingLeaders={board.pendingLeaders}
       />
       <details className="page-help">
-        <summary>Cómo se actualizan los puestos y su cobertura</summary>
+        <summary>Cómo funciona</summary>
         <p>
           Los puestos y su cobertura son operativos: se actualizan
           inmediatamente. No modifican las actividades publicadas. Cada

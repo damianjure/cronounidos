@@ -85,6 +85,7 @@ export default async function RepertoirePage({
 }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{
+    volver?: string;
     q?: string;
     ok?: string;
     error?: string;
@@ -163,7 +164,12 @@ export default async function RepertoirePage({
   if (data.scope === "music")
     return (
       <>
-        <MeetingNav id={id} moment="preparar" sub="musica" />
+        <MeetingNav
+          id={id}
+          moment="preparar"
+          sub="musica"
+          volver={query.volver}
+        />
         <MusicScreen
           id={id}
           data={data}
@@ -181,7 +187,12 @@ export default async function RepertoirePage({
     data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
   return (
     <>
-      <MeetingNav id={id} moment="preparar" sub="musica" />
+      <MeetingNav
+        id={id}
+        moment="preparar"
+        sub="musica"
+        volver={query.volver}
+      />
       <div className="page-heading">
         <div>
           <h1>Repertorio</h1>

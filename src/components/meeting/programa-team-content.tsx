@@ -7,7 +7,8 @@ import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
 /**
  * «Contenido por equipo» on the Programa tabs (editor and consult view): one row
  * per team of this person with its blocks, linking to the team's own page where
- * notes, fields, links and responsibles are edited. Moved from Personas
+ * notes, fields, links and responsibles are edited. Teams without blocks stay
+ * folded so the list is only as long as the content. Moved from Personas
  * (02/12/2026): it is about the content of the meeting, not about who serves.
  * A read that does not answer for a team leaves that row out.
  */
@@ -30,25 +31,43 @@ export async function ProgramaTeamContent({ id }: { id: string }) {
       row !== null,
   );
   if (rows.length === 0) return null;
+  const filled = rows.filter((row) => row.blocks > 0);
+  const empty = rows.filter((row) => row.blocks === 0);
+  const list = (items: typeof rows) => (
+    <ul className="team-content-list">
+      {items.map(({ team, blocks }) => (
+        <li key={team.id}>
+          <Link
+            className="team-content-link"
+            href={`/cronograma/${id}/equipos/${team.id}`}
+          >
+            <span>{team.name}</span>
+            <span className="muted">
+              {blocks} {blocks === 1 ? "bloque" : "bloques"}
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  const foldTitle = filled.length
+    ? empty.length === 1
+      ? "Ver el otro equipo"
+      : `Ver los otros ${empty.length} equipos`
+    : empty.length === 1
+      ? "Ver el equipo"
+      : `Ver los ${empty.length} equipos`;
   return (
     <section className="panel" aria-labelledby="programa-contenido-equipo">
       <h2 id="programa-contenido-equipo">Contenido por equipo</h2>
-      <ul className="team-content-list">
-        {rows.map(({ team, blocks }) => (
-          <li key={team.id}>
-            <Link
-              className="team-content-link"
-              href={`/cronograma/${id}/equipos/${team.id}`}
-            >
-              <span>{team.name}</span>
-              <span className="muted">
-                {blocks} {blocks === 1 ? "bloque" : "bloques"}
-              </span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {filled.length > 0 && list(filled)}
+      {empty.length > 0 && (
+        <details className="team-content-more">
+          <summary>{foldTitle}</summary>
+          {list(empty)}
+        </details>
+      )}
     </section>
   );
 }

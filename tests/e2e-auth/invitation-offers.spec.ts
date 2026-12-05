@@ -86,6 +86,7 @@ test("invitación a dos equipos: acepta uno y Administración cancela el otro", 
     .filter({ hasText: `Equipo Uno ${suffix}` })
     .getByRole("button", { name: "Aceptar" })
     .click();
+  await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio\?oferta=aceptada$/);
   expect(
     sql(

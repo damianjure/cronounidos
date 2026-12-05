@@ -89,6 +89,7 @@ const roles: RoleCase[] = [
       "/recursos",
       "/notas",
       "/personas",
+      "/administracion/historial",
       "/administracion/reportes",
       "/cuenta",
     ],

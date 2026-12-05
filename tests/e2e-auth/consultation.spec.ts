@@ -94,7 +94,7 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
     page.getByText("Hay cambios sin publicar.", { exact: false }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Editar cronograma", exact: true }),
+    page.getByRole("link", { name: "Editar", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Actividad secreta sin publicar")).toHaveCount(0);
   await page.getByRole("button", { name: /Alabanza publicada/ }).click();
@@ -161,7 +161,7 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
     expect(html).not.toContain(`Nota borrador ${suffix}`);
     expect(html).not.toContain(`Borrador secreto ${suffix}`);
     await expect(
-      page.getByRole("link", { name: "Editar cronograma", exact: true }),
+      page.getByRole("link", { name: "Editar", exact: true }),
     ).toHaveCount(0);
     await page.getByRole("button", { name: /Alabanza publicada/ }).click();
     await expect(

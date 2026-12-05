@@ -1,8 +1,14 @@
 import Link from "next/link";
-import { Library, ListMusic, type LucideIcon } from "lucide-react";
+import {
+  EllipsisVertical,
+  Library,
+  ListMusic,
+  type LucideIcon,
+} from "lucide-react";
 import { renderLoadProblem } from "@/components/load-state";
 import { loadTeToca, TeTocaCard } from "@/components/meeting/te-toca";
 import { navIcons } from "@/components/nav-icons";
+import { originQuery } from "@/lib/back-to";
 import { dateLabel } from "@/lib/date-label";
 import {
   canShareProgram,
@@ -42,8 +48,8 @@ const MOMENT_LABEL: Record<Moment, string> = {
 };
 
 /**
- * Header shared by every screen of one meeting: the date with «Compartir», the
- * three moments and, inside Preparar, Programa | Personas. Pure: the data comes
+ * Header shared by every screen of one meeting: the date with «⋮» (Compartir),
+ * the three moments and, inside Preparar, Programa | Personas. Pure: the data comes
  * from `MeetingNav`, so it renders the same for the same facts.
  */
 export function MeetingMoments({
@@ -52,6 +58,9 @@ export function MeetingMoments({
   moment,
   sub,
   contents = [],
+  volver,
+  bare = false,
+  share = true,
 }: {
   id: string;
   nav: Nav;
@@ -59,48 +68,72 @@ export function MeetingMoments({
   sub?: Sub;
   /** Música and Material, in order: empty when no team of the person has content. */
   contents?: readonly ContenidoTab[];
+  /** Where «‹» goes: kept on every tab. */
+  volver?: string;
+  /** The screen already says the date and has its own «⋮». */
+  bare?: boolean;
+  /** False when the screen already has a «⋮» with «Compartir programa». */
+  share?: boolean;
 }) {
   const moments = visibleMoments(nav);
   const ProgramaIcon = PREPARAR_ICONS.programa;
   const PersonasIcon = PREPARAR_ICONS.personas;
   const subs = hasPersonas(nav) || contents.length > 0;
+  const origin = originQuery(volver);
+  const programa = `${programaHref(id, nav)}${origin}`;
   const hrefs: Record<Moment, string> = {
-    preparar: programaHref(id, nav),
-    envivo: `/cronograma/${id}/en-vivo`,
-    cierre: `/cronograma/${id}/cierre`,
+    preparar: programa,
+    envivo: `/cronograma/${id}/en-vivo${origin}`,
+    cierre: `/cronograma/${id}/cierre${origin}`,
   };
   return (
     <div className="reunion-moments" data-sub={sub}>
-      <div className="reunion-head">
-        {nav.date && (
-          <p className="muted reunion-date">
-            <time dateTime={nav.date}>{dateLabel(nav.date)}</time>
-          </p>
-        )}
-        {canShareProgram(nav) && (
-          <Link
-            className="button button-outline reunion-share"
-            href={`/cronograma/${id}/compartir`}
-          >
-            Compartir
-          </Link>
-        )}
-      </div>
-      <nav className="reunion-tabs" aria-label="Momentos de la reunión">
-        {moments.map((m) => (
-          <Link
-            key={m}
-            href={hrefs[m]}
-            aria-current={m === moment ? "page" : undefined}
-          >
-            {MOMENT_LABEL[m]}
-          </Link>
-        ))}
-      </nav>
+      {!bare && (
+        <div className="reunion-head">
+          {nav.date && (
+            <p className="muted reunion-date">
+              <time dateTime={nav.date}>{dateLabel(nav.date)}</time>
+            </p>
+          )}
+          {share && canShareProgram(nav) && (
+            <details className="consult-share reunion-share">
+              <summary
+                className="button button-outline consult-more"
+                aria-label="Más acciones"
+              >
+                <EllipsisVertical size={20} aria-hidden="true" />
+              </summary>
+              <div className="consult-share-menu">
+                <Link
+                  className="button button-outline"
+                  href={`/cronograma/${id}/compartir`}
+                >
+                  Compartir programa
+                </Link>
+              </div>
+            </details>
+          )}
+        </div>
+      )}
+      {nav.status !== "cancelled" && (
+        <nav className="reunion-tabs" aria-label="Momentos de la reunión">
+          {moments.map((m) => (
+            <Link
+              key={m}
+              replace
+              href={hrefs[m]}
+              aria-current={m === moment ? "page" : undefined}
+            >
+              {MOMENT_LABEL[m]}
+            </Link>
+          ))}
+        </nav>
+      )}
       {moment === "preparar" && subs && (
         <nav className="reunion-sub" aria-label="Preparar">
           <Link
-            href={programaHref(id, nav)}
+            replace
+            href={programa}
             aria-current={sub === "programa" ? "page" : undefined}
           >
             <ProgramaIcon size={18} aria-hidden="true" />
@@ -108,7 +141,8 @@ export function MeetingMoments({
           </Link>
           {hasPersonas(nav) && (
             <Link
-              href={`/cronograma/${id}/personas`}
+              replace
+              href={`/cronograma/${id}/personas${origin}`}
               aria-current={sub === "personas" ? "page" : undefined}
             >
               <PersonasIcon size={18} aria-hidden="true" />
@@ -120,7 +154,8 @@ export function MeetingMoments({
             return (
               <Link
                 key={tab}
-                href={CONTENIDO_HREF[tab](id)}
+                replace
+                href={`${CONTENIDO_HREF[tab](id)}${origin}`}
                 aria-current={sub === tab ? "page" : undefined}
               >
                 <Icon size={18} aria-hidden="true" />
@@ -139,10 +174,16 @@ export async function MeetingNav({
   id,
   moment,
   sub,
+  volver,
+  bare,
+  share,
 }: {
   id: string;
   moment: Moment;
   sub?: Sub;
+  volver?: string;
+  bare?: boolean;
+  share?: boolean;
 }) {
   const outcome = await loadMeetingNav(id);
   if (outcome.kind === "failure") return renderLoadProblem(outcome, false);
@@ -162,6 +203,9 @@ export async function MeetingNav({
         moment={moment}
         sub={sub}
         contents={contents.tabs}
+        volver={volver}
+        bare={bare}
+        share={share}
       />
     </>
   );

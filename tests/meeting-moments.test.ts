@@ -122,10 +122,20 @@ it("cada rol conserva lo que ya veía: momentos según publicación, estado y pe
   ).toEqual(["preparar", "envivo", "cierre"]);
 });
 
-it("Compartir es un solo botón del encabezado y sigue la regla de «Compartir programa»", () => {
+it("el editor no repite el «⋮»: comparte desde el de su barra", () => {
+  const editor = readFileSync(
+    "src/app/(interno)/cronograma/[id]/editor-content.tsx",
+    "utf8",
+  );
+  expect(editor.match(/share=\{false\}/g)).toHaveLength(2);
+  expect(editor.match(/<ShareProgramLink id=\{id\} \/>/g)).toHaveLength(2);
+});
+
+it("«Compartir programa» va dentro de «⋮» en el encabezado, con su regla de permiso", () => {
   const html = draw(planner, "preparar", "programa");
-  expect(html.match(/>Compartir</g)).toHaveLength(1);
-  expect(html).not.toContain("Compartir programa");
+  expect(html).toContain('aria-label="Más acciones"');
+  expect(html).toMatch(/class="consult-share-menu">.*?>Compartir programa</);
+  expect(html.match(/Compartir/g)).toHaveLength(1);
   expect(html).toContain(`href="/cronograma/${id}/compartir"`);
   expect(canShareProgram(planner)).toBe(true);
   expect(
@@ -136,6 +146,10 @@ it("Compartir es un solo botón del encabezado y sigue la regla de «Compartir p
   expect(
     draw({ ...planner, canShare: false }, "preparar", "programa"),
   ).not.toContain("Compartir");
+  // Without anything to offer there is no «⋮».
+  expect(
+    draw({ ...planner, canShare: false }, "preparar", "programa"),
+  ).not.toContain("Más acciones");
 });
 
 it("Preparar tiene Programa y Personas; los otros momentos no", () => {
@@ -424,20 +438,24 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
     "cierre/page.tsx": 'moment="cierre"',
   };
   for (const [file, props] of Object.entries(expected))
-    expect(page(file), file).toContain(`<MeetingNav id={id} ${props}`);
+    // Prettier may wrap the tag: compare without the line breaks.
+    expect(page(file).replace(/\s+/g, " "), file).toContain(
+      `<MeetingNav id={id} ${props}`,
+    );
 });
 
-it("la consulta ya no suelta once acciones: quedan Editar, imprimir y WhatsApp", () => {
+it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compartir", () => {
   const ver = page("ver/page.tsx");
+  // «Compartir» vive en «⋮», junto a PDF y WhatsApp (04/12/2026).
+  expect(ver).toContain("Compartir programa");
   for (const gone of [
-    "Compartir programa",
     "Enviar una observación",
     "/resumen",
     "/participacion",
     "/en-vivo/",
   ])
     expect(ver).not.toContain(gone);
-  expect(ver).toContain("Editar cronograma");
+  expect(ver).toMatch(/>\s*Editar\s*<\/Link>/);
   expect(ver).toContain("<PrintButton />");
   expect(ver).toContain("<ShareWhatsApp");
 });

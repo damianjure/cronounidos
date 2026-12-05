@@ -344,7 +344,9 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
             b.bottom <= a.top,
         ).toBe(true);
       }
-    await expect(row.locator(".drag-handle")).toHaveCSS("min-width", "44px");
+    // Two bare lines: narrow, but still 44px tall for the finger.
+    await expect(row.locator(".drag-handle")).toHaveCSS("min-width", "28px");
+    await expect(row.locator(".drag-handle")).toHaveCSS("min-height", "44px");
     expect(
       (await row.locator(".duration-field").boundingBox())!.width,
     ).toBeLessThanOrEqual(64);

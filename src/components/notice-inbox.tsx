@@ -185,7 +185,7 @@ export function NoticeInbox({
         {canRespond(notice.kind) && (
           <Link
             className="touch-link"
-            href={`/cronograma/${notice.meeting_id}/ver`}
+            href={`/cronograma/${notice.meeting_id}/ver?volver=notificaciones`}
           >
             Ver reunión
           </Link>
@@ -214,7 +214,9 @@ export function NoticeInbox({
     const href = isPlannerNotice(notice.kind)
       ? `/cronograma/${notice.meeting_id}/puestos`
       : (link?.href ??
-        (notice.meeting_id ? `/cronograma/${notice.meeting_id}/ver` : null));
+        (notice.meeting_id
+          ? `/cronograma/${notice.meeting_id}/ver?volver=notificaciones`
+          : null));
     const body = (
       <>
         {!notice.read_at ? (

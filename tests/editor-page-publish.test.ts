@@ -23,7 +23,10 @@ vi.mock("@/components/editor/meeting-editor", () => ({
 }));
 vi.mock("@/lib/editor/server", async (original) => ({
   ...(await original<typeof import("@/lib/editor/server")>()),
-  loadSnapshot: vi.fn(async () => ({ meetingId: "m" })),
+  loadSnapshot: vi.fn(async () => ({
+    meetingId: "m",
+    metadata: { date: "2026-11-22" },
+  })),
   loadCatalog: vi.fn(async () => ({})),
 }));
 import { EditorContent as Editor } from "../src/app/(interno)/cronograma/[id]/editor-content";

@@ -11,7 +11,10 @@ import {
 } from "@/lib/editor/server";
 import { emptyCatalog } from "@/lib/editor/model";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
+import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { ShareProgramLink } from "@/components/meeting/share-program-link";
+import { meetingOrigin } from "@/lib/meeting-origin";
 import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
@@ -32,6 +35,7 @@ export type EditorQuery = {
   plantilla?: string;
   guardada?: string;
   ensayo?: string;
+  volver?: string;
 };
 
 export async function EditorContent({
@@ -44,6 +48,7 @@ export async function EditorContent({
   // Plan 4.3 (DECISIONS 25/11/2026, «Ensayos unificados con la reunión»): el
   // Responsable del equipo dueño abre el ensayo en la pantalla de la reunión,
   // con la etiqueta del equipo y el editor en modo simple.
+  const volver = await meetingOrigin(id, query.volver);
   if (!(await canEditMeetings())) {
     // Una lectura fallida del ensayo no se disfraza de «no existe», pero tampoco
     // se convierte en una pantalla vacía: se resuelve como reunión no visible.
@@ -66,6 +71,7 @@ export async function EditorContent({
     }
     return (
       <>
+        <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
         <p className="muted meeting-series">{rehearsal.label}</p>
         {query.creada === "1" && <FlashToast message="Ensayo creado" />}
         {query.ensayo === "invitaciones" && (
@@ -76,7 +82,16 @@ export async function EditorContent({
         )}
         <MeetingEditor
           simple
-          tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
+          tabs={
+            <MeetingNav
+              id={id}
+              moment="preparar"
+              sub="programa"
+              volver={volver}
+              share={false}
+            />
+          }
+          shareAction={<ShareProgramLink id={id} />}
           initial={snapshot}
           catalog={emptyCatalog}
           canCreatePerson={false}
@@ -218,6 +233,7 @@ export async function EditorContent({
       : null;
   return (
     <>
+      <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
       {seriesTitle && (
         <p className="muted meeting-series">
           Serie: {seriesTitle}
@@ -249,7 +265,16 @@ export async function EditorContent({
       )}
       <WorshipViewProvider value={worship}>
         <MeetingEditor
-          tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
+          tabs={
+            <MeetingNav
+              id={id}
+              moment="preparar"
+              sub="programa"
+              volver={volver}
+              share={false}
+            />
+          }
+          shareAction={<ShareProgramLink id={id} />}
           initial={snapshot}
           catalog={catalog}
           initialBlock={query.block}

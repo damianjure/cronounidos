@@ -66,4 +66,38 @@ describe("Programa: contenido por equipo", () => {
     expect(html).toContain("Música");
     expect(html).not.toContain("Sonido");
   });
+
+  it("keeps teams with blocks in sight and folds the empty ones", async () => {
+    m.nav.mockResolvedValue(
+      loaded([
+        { id: musica, name: "Música" },
+        { id: sonido, name: "Sonido" },
+      ]),
+    );
+    m.notes.mockImplementation(async (_a, _id, team: string) => ({
+      snapshot: { blocks: team === musica ? [{}] : [] },
+    }));
+    const [seen, folded] = (await draw()).split("<details");
+    expect(seen).toContain("Música");
+    expect(seen).not.toContain("Sonido");
+    expect(folded).toContain("Ver el otro equipo");
+    expect(folded).toContain(`href="/cronograma/${id}/equipos/${sonido}"`);
+  });
+
+  it("names the fold by how many teams it holds", async () => {
+    m.nav.mockResolvedValue(
+      loaded([
+        { id: musica, name: "Música" },
+        { id: sonido, name: "Sonido" },
+      ]),
+    );
+    m.notes.mockResolvedValue({ snapshot: { blocks: [] } });
+    expect(await draw()).toContain("Ver los 2 equipos");
+  });
+
+  it("draws no fold when every team has blocks", async () => {
+    m.nav.mockResolvedValue(loaded([{ id: musica, name: "Música" }]));
+    m.notes.mockResolvedValue({ snapshot: { blocks: [{}] } });
+    expect(await draw()).not.toContain("<details");
+  });
 });

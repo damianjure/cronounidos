@@ -32,7 +32,7 @@ export default async function Material({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; volver?: string }>;
 }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
@@ -67,7 +67,12 @@ export default async function Material({
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
-      <MeetingNav id={id} moment="preparar" sub="material" />
+      <MeetingNav
+        id={id}
+        moment="preparar"
+        sub="material"
+        volver={query.volver}
+      />
       <div className="page-heading">
         <div>
           <h1>Material de Multimedia</h1>
