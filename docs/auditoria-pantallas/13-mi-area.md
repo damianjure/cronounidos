@@ -45,5 +45,21 @@ Solo se llega desde Inicio: no está en «Más» ni en «Mi servicio».
 - Contraste claro y oscuro sin fallas (Responsable e Integrante). Aire: 16 bajo el título, 32 antes de la reunión, 8 entre tarjetas.
 - Chequeo de diseño: sin fallas como Responsable; como Integrante marca «Sin personas asignadas» como vacío fuera de formato.
 
+## Segunda pasada (05/12/2026): lo que faltaba
+
+Local, datos ficticios restaurados al terminar. Borrador creado por un Colaborador de Programa ficticio.
+
+**Funcionó**
+- Enviar a revisión, bandeja «Borradores esperando aprobación» (Admin y Coordinación; Música no la ve), devolver con motivo (el autor lo ve en el editor y en Notificaciones), reenviar y publicar desde la bandeja, que queda vacía.
+- Falla al guardar la fecha límite: avisa, conserva lo escrito y reintentar no duplica la tarea.
+- Recordatorios: uno la víspera desde las 17 h y uno al vencer, sin repetir.
+- Escritorio (1280): sin desborde. Aire en celular: 16 / 32 / 8.
+
+**Fallas nuevas (sin corregir)**
+1. Media: un Colaborador de Programa no tiene cómo proponer tareas a otros equipos. Mi área solo le muestra su equipo y la base le niega los demás.
+2. Menor: quien aprueba no ve en Inicio que hay un borrador esperando; Coordinación recibe una notificación y Admin ninguna, solo la bandeja de Mi área.
+3. Menor: una reunión terminada no está en Mi área y su enlace dice «No encontramos esa reunión o no tenés permiso para abrirla.».
+4. Menor: la notificación de tarea vencida muestra la fecha límite pegada al nombre de la reunión y parece la fecha de la reunión.
+
 ## Sin probar
-Bandeja de borradores por aprobar, Colaborador de Programa, reunión pasada, error al guardar la fecha límite, recordatorios, escritorio y celular real.
+Celular real.

@@ -807,6 +807,10 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [x] ~~Grave: «Marcar Listo · Coordinación» (y su «Reabrir») se ofrece en tareas sin persona que cierre y la base lo rechaza.~~ Corregido el 05/12/2026 (sin commit).
   - [x] ~~Medias 2, 3, 4 y 6 y menores 7 a 11 del informe.~~ Corregidas el 05/12/2026 (sin commit).
   - [x] ~~Media 5: decidir si «Lista» se acepta con tareas necesarias sin hacer.~~ No se acepta (05/12/2026).
+  - [x] ~~Probar bandeja de borradores, Colaborador de Programa, reunión pasada, fecha límite, recordatorios y escritorio.~~ 05/12/2026 (13-mi-area.md, segunda pasada).
+  - [ ] Media: el Colaborador de Programa no puede proponer tareas a otros equipos (origen: segunda pasada de Mi área, 05/12/2026).
+  - [ ] Menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida.
+  - [ ] Mi área en celular real (necesita el Samsung del propietario).
   - [ ] Aplicar al Supabase real `20261229110000_ready_needs_required_done.sql` y `20261229120000_state_follows_released_and_copied_tasks.sql` junto con el deploy (con OK del propietario).
   - [x] ~~**Alta, anterior:** `list_area_prep`, `get_team_block_notes` y `share_repertoire` sin la puerta de ensayos privados.~~ Cerrado el 05/12/2026 (sin commit). Las funciones de notas y de participación no estaban expuestas.
   - [ ] Aplicar al Supabase real `20261229100000_restore_rehearsal_gates.sql` (con OK del propietario): si producción ya tiene las redefiniciones, la fuga sigue allá (sin verificar).

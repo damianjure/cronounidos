@@ -14,9 +14,9 @@ Out of scope until asked: the «Textos (propuesta)» and «Pantalla» sections o
 
 ## Tasks
 
-- [ ] T0 · close Mi área fixes and rehearsal gates (suites, review, commit) · inline
-- [ ] T1 · S1 · inline
-- [ ] T2 · S2 · inline
+- [x] T0 · close Mi área fixes and rehearsal gates · inline · 11de072, e279bd8, 33ed426 · vitest 5557 passed, E2E 177 passed · review approved (review-b5ce484675d06f3a)
+- [x] T1 · S1 · inline · 5e1f256 · RED then GREEN, integration 1990 passed, rls-reviewer: no security findings; its release/copy gap fixed
+- [x] T2 · S2 · inline · tested locally, data restored (checksum equal); report in 13-mi-area.md, 1 medium + 3 minor new faults, real phone untested
 - [ ] T3 · S3 · inline
 - [ ] T4 · S4 · inline
 - [ ] T5 · S5 · inline
@@ -24,3 +24,5 @@ Out of scope until asked: the «Textos (propuesta)» and «Pantalla» sections o
 ## Log
 
 - L1 (05/12/2026): «Bueno, cuando termine eso, probá lo que falta en mi área. Si hay algún borrador que hay que habilitar, decime. Y las decisiones mías, las fallas medias y menores en nueva reunión, ajustes y equipo, hacelas. Y marcar lista con tareas sin hacer. Explícame qué es lo que necesitas ahí. No, un equipo no puede marcar lista si no tiene todo terminado.»
+- 05/12/2026: review of 669ff2c..33ed426 approved. One advisory (R3-001, `canCancel` vs `proposable`): both use `private.can_manage_faculties`, so no change; deploy order (migration before page) is already recorded.
+- 05/12/2026: delivery strategy (chain) will be asked when something is going to be published; nothing is pushed now.
