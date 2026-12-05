@@ -91,9 +91,9 @@ describe("Puestos: vuelve a Personas solo cuando el formulario lo pide", () => {
     ).toBe(`${personas}?error=confirmar`);
     expect(m.rpc).not.toHaveBeenCalled();
   });
-  it("sin back sigue volviendo a Puestos (comportamiento previo)", async () => {
+  it("sin back vuelve a Personas (Puestos se cerró el 05/12/2026)", async () => {
     expect(await lands(() => setParticipationLead(form(lead)))).toBe(
-      `/cronograma/${meeting}/puestos?ok=1`,
+      personas + "?ok=1",
     );
   });
   it("un valor de back desconocido no cambia el destino", async () => {
@@ -101,7 +101,7 @@ describe("Puestos: vuelve a Personas solo cuando el formulario lo pide", () => {
       await lands(() =>
         setParticipationLead(form({ ...lead, back: "https://evil.test" })),
       ),
-    ).toBe(`/cronograma/${meeting}/puestos?ok=1`);
+    ).toBe(personas + "?ok=1");
   });
   it("un id de reunión inválido no llega a ninguna pantalla de la reunión", async () => {
     expect(
@@ -130,11 +130,10 @@ describe("Puestos: vuelve a Personas solo cuando el formulario lo pide", () => {
       ),
     ).toBe(`${personas}?disp=ok`);
   });
-  it("revalida Personas además de Puestos", async () => {
+  it("revalida Personas", async () => {
     await lands(() => setParticipationLead(form(lead)));
     const paths = m.revalidate.mock.calls.map((c) => c[0]);
     expect(paths).toContain(personas);
-    expect(paths).toContain(`/cronograma/${meeting}/puestos`);
   });
 });
 

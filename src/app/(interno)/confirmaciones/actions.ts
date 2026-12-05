@@ -83,7 +83,6 @@ export async function respondAssignments(form: FormData) {
     "/cronograma",
     "/calendario",
     "/cobertura",
-    `/cronograma/${value.meetingId}/puestos`,
     `/cronograma/${value.meetingId}/personas`,
   ])
     revalidatePath(path);
@@ -128,7 +127,7 @@ async function noteDestination(form: FormData, meetingId: string) {
   const team = z.uuid().safeParse(form.get("teamId"));
   switch (form.get("back")) {
     case "puestos":
-      return { path: `/cronograma/${meetingId}/puestos`, ok: "ok=1" };
+      return { path: `/cronograma/${meetingId}/personas`, ok: "ok=1" };
     case "personas":
       return {
         path: `/cronograma/${meetingId}/personas`,

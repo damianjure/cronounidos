@@ -29,12 +29,12 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ data: null, error: null });
 });
 
-it("elige por la función de la base y vuelve a Puestos", async () => {
+it("elige por la función de la base y vuelve a Personas", async () => {
   await expect(
     setParticipationLead(
       form({ meetingId: meeting, teamId: team, personId: person }),
     ),
-  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/puestos?ok=1`);
+  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/personas?ok=1`);
   expect(m.rpc).toHaveBeenCalledWith("set_participation_lead", {
     p_meeting: meeting,
     p_team: team,
@@ -60,6 +60,6 @@ it("datos inválidos no llaman a la base", async () => {
     setParticipationLead(
       form({ meetingId: meeting, teamId: "x", personId: person }),
     ),
-  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/puestos?error=datos`);
+  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/personas?error=datos`);
   expect(m.rpc).not.toHaveBeenCalled();
 });

@@ -108,7 +108,7 @@ describe("TeamPositions", () => {
     expect(html).toContain("Sin asignar");
     expect(html).toContain("(opcional)");
     expect(html).toContain(
-      `href="/cronograma/${meeting}/puestos#puesto-${uid(104)}"`,
+      `href="/cronograma/${meeting}/personas?equipo=${team}#puesto-${uid(104)}"`,
     );
     expect(html).toContain(">Reemplazar<");
     // Luces es de otro equipo.

@@ -6,7 +6,6 @@ import { join } from "node:path";
 // otro filtro. Un listado nuevo sin criterio hace fallar esta prueba.
 const REVIEWED: Record<string, string> = {
   "src/app/(interno)/cronograma/[id]/participantes/page.tsx": "por id",
-  "src/app/(interno)/cronograma/[id]/puestos/page.tsx": "por id",
   "src/lib/meeting-nav.ts": "por id",
   "src/app/(interno)/cronograma/actions.ts":
     "por id (publicada de una reunión)",

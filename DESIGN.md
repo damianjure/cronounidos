@@ -401,6 +401,15 @@ Cada regla objetiva del Estándar de pantalla se mide en el DOM de cada pantalla
 - **Campo con caja visible:** todo `input`, `textarea` y `select` tiene borde o relleno con contraste 3:1 o más contra su fondo. Falla típica: un `label` que envuelve un campo sin la clase `field` y deja un hueco en blanco.
 - **Estado vacío estándar:** un texto «Todavía no hay…», «Sin…» o «No hay…» va dentro de `EmptyState` (título 20/700, una línea gris, acción como botón de contorno), nunca suelto, en una tarjeta de énfasis ni con un enlace subrayado.
 
+## Puestos de la reunión se cierra — 05/12/2026
+
+Aprobado por el propietario tras la Revisión de flujo de `/cronograma/[id]/puestos`: era una copia más vieja de «Puestos por equipo» de Personas (los mismos componentes) con 12,2 pantallas de largo, sin «‹ origen» y sin acceso para Coordinación.
+
+- `/cronograma/[id]/puestos` ahora redirige a `/personas` y conserva `volver`, `ok`, `error` y `disp`. La ruta queda solo para enlaces y marcadores viejos.
+- Todos los enlaces («Gestionar puestos» de Confirmaciones y Avisos, «Ver puestos» de Resumen, «Asignar» de Disponibilidad, «Revisar cruces» de Participantes) y la vuelta de cada acción de asignar apuntan a Personas.
+- «Asignar» de Mi equipo abre Personas con ese equipo desplegado (`?equipo=<id>`) y el puesto a la vista (`#puesto-<id>`).
+- El aviso «N responsables de actividades por confirmar. Ver responsables» pasó a Personas (aparece si no hay puestos requeridos).
+
 ## Alcance y excepciones del Estándar — 03/12/2026
 
 Aprobado por el propietario sobre [el informe de la auditoría](docs/auditoria-pantallas/05-informe-final.md). Define qué se va a corregir; las pantallas todavía no cambiaron.

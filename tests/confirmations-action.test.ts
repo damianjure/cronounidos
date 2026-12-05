@@ -200,11 +200,11 @@ it("si la base rechaza la nota (sin permiso o reunión cerrada) lo dice sin guar
   );
 });
 
-it("la nota escrita desde Puestos o desde el editor del equipo vuelve a esa pantalla", async () => {
+it("la nota escrita desde Personas (antes Puestos) o desde el editor del equipo vuelve a esa pantalla", async () => {
   const team = "40000000-0000-4000-8000-000000000001";
   await runNote(noteForm({ note: "Traé el trípode", back: "puestos" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/cronograma/${meeting}/puestos?ok=1`,
+    `/cronograma/${meeting}/personas?ok=1`,
   );
   await runNote(
     noteForm({ note: "Traé el trípode", back: "equipo", teamId: team }),

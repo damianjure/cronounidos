@@ -67,6 +67,8 @@ type Query = {
   guardada?: string;
   estado?: string;
   ver?: string;
+  /** Equipo que arranca abierto (enlace «Asignar» de Mi equipo). */
+  equipo?: string;
   /** Plan 4.3: resultado de invitar, cancelar o retirar un equipo del ensayo. */
   ensayo?: string;
   volver?: string;
@@ -175,6 +177,7 @@ export default async function Personas({
   const tally = board ? positionTally(board.view) : null;
   const unlinked = board?.unlinkedAvailability ?? 0;
   // Accordion: only the first team with unconfirmed required posts starts open.
+  const linkedTeam = z.uuid().safeParse(query.equipo);
   const firstOpenTeamId = board?.view.teams.find((t) =>
     t.positions.some(
       (p) => p.priority !== "optional" && p.assignment?.status !== "confirmed",
@@ -234,6 +237,14 @@ export default async function Personas({
             content={contentByTeam}
             ready={ready}
           />
+          {board.coverage.total === 0 && board.pendingLeaders > 0 && (
+            <p>
+              {board.pendingLeaders === 1
+                ? "1 responsable de actividad por confirmar"
+                : `${board.pendingLeaders} responsables de actividades por confirmar`}
+              . <a href="#responsables-actividades">Ver responsables</a>
+            </p>
+          )}
           <details className="page-help">
             <summary>Cómo funciona</summary>
             <p>
@@ -273,7 +284,13 @@ export default async function Personas({
               teamId={team.id}
               back={back}
               only={selected}
-              expanded={team.id === firstOpenTeamId}
+              expanded={
+                team.id ===
+                (linkedTeam.success &&
+                board.view.teams.some((t) => t.id === linkedTeam.data)
+                  ? linkedTeam.data
+                  : firstOpenTeamId)
+              }
             />
           ))}
           <PositionsReplacements id={id} board={board} back={back} />

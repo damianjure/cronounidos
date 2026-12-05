@@ -212,7 +212,7 @@ export default async function Confirmations({
               Participantes
             </Link>
             {canStaff && (
-              <Link href={`/cronograma/${snapshot.meetingId}/puestos`}>
+              <Link href={`/cronograma/${snapshot.meetingId}/personas`}>
                 Gestionar puestos
               </Link>
             )}

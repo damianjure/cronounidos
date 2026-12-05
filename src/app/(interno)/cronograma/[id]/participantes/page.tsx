@@ -63,7 +63,7 @@ export default async function Participants({
       {query.ok && (
         <p role="status">
           Cambios guardados.{" "}
-          <Link href={`/cronograma/${id}/puestos`}>
+          <Link href={`/cronograma/${id}/personas`}>
             Revisar cruces y justificar excepciones
           </Link>
         </p>

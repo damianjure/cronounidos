@@ -16,7 +16,7 @@ type Client = {
 /**
  * «Puestos 3/5» in Mi equipo (UI celular, 24/11/2026): who holds each post of
  * this team in the meeting and how they answered. Assigning is not repeated
- * here: «Asignar» opens the meeting's Puestos screen at that post, which reads
+ * here: «Asignar» opens the meeting's Personas screen at that post (its team open), which reads
  * with the same permission (assign + read_people on the team), so whoever sees
  * this card can also use the link. Nothing is drawn when the person cannot
  * staff the team or the team has no posts in this meeting.
@@ -46,7 +46,7 @@ export async function TeamPositions({
   const card = teamPositions(parsed.data, team);
   if (!card) return null;
   const href = (position: string) =>
-    `/cronograma/${meeting}/puestos#puesto-${position}`;
+    `/cronograma/${meeting}/personas?equipo=${team}#puesto-${position}`;
   return (
     <section className="panel" aria-labelledby="positions-title">
       <h2 id="positions-title">

@@ -1,4 +1,4 @@
-import { isValidElement, type ReactNode } from "react";
+import { Fragment, createElement, isValidElement, type ReactNode } from "react";
 import { PositionActions } from "@/components/editor/position-actions";
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -23,7 +23,11 @@ vi.mock("@/components/submit-button", async () => {
       React.createElement("button", null, children),
   };
 });
-import Positions from "../src/app/(interno)/cronograma/[id]/puestos/page";
+import { PositionsLeaders } from "@/components/meeting/positions-leaders";
+import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
+import { PositionsReplacements } from "@/components/meeting/positions-replacements";
+import { PositionsTeam } from "@/components/meeting/positions-team";
+import { loadPositionsBoard } from "@/lib/staffing/board";
 
 const id = "10000000-0000-4000-8000-000000000001";
 const uid = (n: number) =>
@@ -115,35 +119,31 @@ const mount = (
     },
   });
 };
-const render = async () =>
-  renderToStaticMarkup(
-    await Positions({
-      params: Promise.resolve({ id }),
-      searchParams: Promise.resolve({}),
-    }),
+// «Puestos» se cerró el 05/12/2026: sus piezas viven en «Personas». Se prueban
+// las mismas piezas, sin el marco de la pantalla.
+const render = async () => {
+  const access = await m.access();
+  const board = await loadPositionsBoard(access, id, "2026-11-01");
+  if (!board) throw new Error("no board");
+  return renderToStaticMarkup(
+    createElement(
+      Fragment,
+      null,
+      createElement(PositionsReplacements, { id, board }),
+      createElement(PositionsOverlaps, { id, board }),
+      createElement(PositionsLeaders, { id, board }),
+      ...board.view.teams.map((team) =>
+        createElement(PositionsTeam, {
+          key: team.id,
+          id,
+          board,
+          teamId: team.id,
+        }),
+      ),
+    ),
   );
+};
 beforeEach(() => vi.resetAllMocks());
-
-it("shows the meeting header under Preparar · Personas", async () => {
-  mount([position(1, "Guitarra", "required", "confirmed")]);
-  const html = await render();
-  expect(html).toContain('data-moment="preparar" data-sub="personas"');
-});
-
-it("leads with the coverage count, a bar and the state in words", async () => {
-  mount([
-    position(1, "Guitarra", "critical", "confirmed"),
-    position(2, "Batería", "required", "pending"),
-    position(3, "Bajo", "required", null),
-    position(4, "Coro", "optional", "confirmed"),
-  ]);
-  const html = await render();
-  expect(html).toContain("1 de 3");
-  expect(html).toContain("puestos requeridos confirmados");
-  expect(html).toContain('data-state="red"');
-  expect(html).toContain("Cobertura baja");
-  expect(html.indexOf("coverage-summary")).toBeLessThan(html.indexOf("Música"));
-});
 
 it("keeps green behind every critical post being confirmed", () => {
   const row = (
@@ -177,13 +177,6 @@ it("keeps green behind every critical post being confirmed", () => {
   });
 });
 
-it("says so when nothing is required yet", async () => {
-  mount([]);
-  const html = await render();
-  expect(html).toContain('data-state="gray"');
-  expect(html).toContain("Sin puestos requeridos");
-});
-
 it("renders one card per post with who holds it and Reemplazar in view", async () => {
   mount([
     position(1, "Guitarra", "critical", "confirmed"),
@@ -201,8 +194,6 @@ it("renders one card per post with who holds it and Reemplazar in view", async (
 it("offers no change actions on a closed meeting", async () => {
   mount([position(1, "Guitarra", "required", "confirmed")], true);
   const html = await render();
-  expect(html).toContain("Reunión cerrada · solo lectura.");
-  expect(html).toContain("ya no admiten cambios");
   expect(html).not.toContain(">Reemplazar</button>");
   expect(html).not.toContain("se guardan en el borrador");
   expect(html).not.toContain("Se compara el borrador");
@@ -214,19 +205,6 @@ it("keeps the draft guidance on an open meeting", async () => {
   expect(html).toContain("Se compara el borrador");
   expect(html).toContain("se guardan en el borrador");
   expect(html).not.toContain("solo lectura");
-});
-
-it("moves Participantes and Confirmaciones into the overflow menu", async () => {
-  mount([position(1, "Guitarra", "required", "confirmed")]);
-  const html = await render();
-  const menu = html.indexOf('class="overflow-menu"');
-  expect(menu).toBeGreaterThan(-1);
-  for (const href of [
-    `/cronograma/${id}/participantes`,
-    `/confirmaciones?meeting=${id}`,
-  ])
-    expect(html.indexOf(`href="${href}"`)).toBeGreaterThan(menu);
-  expect(html).not.toContain("Volver al cronograma");
 });
 
 it("separates priority shapes from assignment status and hides action forms until opened", async () => {
@@ -247,10 +225,20 @@ it("separates priority shapes from assignment status and hides action forms unti
 it("keeps concurrency guards and acknowledgment in the server-provided assignment sheet", async () => {
   const post = position(1, "Guitarra", "required", "confirmed");
   mount([post]);
-  const tree = await Positions({
-    params: Promise.resolve({ id }),
-    searchParams: Promise.resolve({}),
-  });
+  const board = await loadPositionsBoard(await m.access(), id, "2026-11-01");
+  if (!board) throw new Error("no board");
+  const tree = createElement(
+    Fragment,
+    null,
+    ...board.view.teams.map((team) =>
+      createElement(PositionsTeam, {
+        key: team.id,
+        id,
+        board,
+        teamId: team.id,
+      }),
+    ),
+  );
   let slot: ReactNode;
   // Function components of the page are expanded so the walk reaches the cards.
   function visit(node: ReactNode) {
@@ -295,27 +283,9 @@ it("names the add-positions form «Agregar puestos» and explains crítico, requ
   expect(html).toContain("Opcional: suma, pero no cuenta para la cobertura.");
 });
 
-it("with no required posts but pending activity leads, the summary says so and links to them", async () => {
-  mount([], false, [
-    block(1, "pending"),
-    block(2, "pending"),
-    block(3, "confirmed"),
-  ]);
-  const html = await render();
-  expect(html).toContain("0 de 0");
-  expect(html).toContain("2 responsables de actividades por confirmar");
-  expect(html).toContain('href="#responsables-actividades"');
-  expect(html).toContain('id="responsables-actividades"');
-});
-it("does not add that line when there are required posts or nothing pending", async () => {
-  mount([position(1, "Guitarra", "required", "pending")], false, [
-    block(1, "pending"),
-  ]);
-  expect(await render()).not.toContain("por confirmar");
-  mount([], false, [block(1, "confirmed")]);
-  expect(await render()).not.toContain("responsables de actividades por");
-  mount([]);
-  expect(await render()).not.toContain("responsables de actividades por");
+it("lists the activity leads to confirm under their own anchor", async () => {
+  mount([], false, [block(1, "pending"), block(2, "pending")]);
+  expect(await render()).toContain('id="responsables-actividades"');
 });
 
 const missingLead = {

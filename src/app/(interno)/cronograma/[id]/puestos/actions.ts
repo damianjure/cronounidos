@@ -91,7 +91,7 @@ async function invalid(form: FormData, code: string) {
   const id = String(form.get("meetingId") ?? "");
   redirect(
     /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id)
-      ? `${await staffingPage(form, id)}?error=${code}`
+      ? `${staffingPage(id)}?error=${code}`
       : "/cronograma",
   );
 }
@@ -101,7 +101,6 @@ function revalidateStaffing(id: string) {
     "/cobertura",
     "/confirmaciones",
     "/cronograma",
-    `/cronograma/${id}/puestos`,
     `/cronograma/${id}/personas`,
   ])
     revalidatePath(path);
@@ -118,12 +117,12 @@ async function finishInForm(
 ): Promise<FormResult> {
   if (error) return inForm(errorCode(error));
   revalidateStaffing(id);
-  return redirect(`${await staffingPage(form, id)}?ok=1`);
+  return redirect(`${staffingPage(id)}?ok=1`);
 }
 async function finish(form: FormData, id: string, error?: string) {
   revalidateStaffing(id);
   redirect(
-    `${await staffingPage(form, id)}${error ? `?error=${errorCode(error)}` : "?ok=1"}`,
+    `${staffingPage(id)}${error ? `?error=${errorCode(error)}` : "?ok=1"}`,
   );
 }
 
@@ -303,6 +302,6 @@ export async function retryAvailabilityLink(form: FormData) {
     ? (data[0] as { pending?: number })?.pending
     : 0;
   redirect(
-    `${await staffingPage(form, meetingId)}?${error ? "error=guardar" : left ? "disp=parcial" : "disp=ok"}`,
+    `${staffingPage(meetingId)}?${error ? "error=guardar" : left ? "disp=parcial" : "disp=ok"}`,
   );
 }

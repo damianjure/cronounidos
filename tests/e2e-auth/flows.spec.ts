@@ -1094,7 +1094,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   expect(published.error).toBeNull();
   meeting = snapshotSchema.parse(published.data);
   await login(page);
-  await page.goto(`/cronograma/${meeting.meetingId}/puestos`);
+  await page.goto(`/cronograma/${meeting.meetingId}/personas`);
   await expect(
     page.getByRole("heading", { name: "Solapamientos", exact: true }),
   ).toBeVisible();
@@ -1253,7 +1253,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       } else {
         await expect(tab.getByText("Todo confirmado.")).toBeVisible();
       }
-      await tab.goto(`/cronograma/${meeting.meetingId}/puestos`);
+      await tab.goto(`/cronograma/${meeting.meetingId}/personas`);
       if (identity.kind === "member")
         await expect(
           // Desde el 04/11/2026 la ruta sin permiso responde el 404 unificado.

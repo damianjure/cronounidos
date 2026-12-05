@@ -18,7 +18,7 @@ Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-in
 
 - [ ] `/ver` — Ver el programa
 - [ ] `/personas` — Personas (ya tiene diseño propio, fue el modelo)
-- [ ] `/puestos` — Puestos
+- [x] ~~`/puestos` — Puestos~~ Cerrada el 05/12/2026: redirige a `/personas` (ver `DESIGN.md › Puestos de la reunión se cierra`).
 - [ ] `/participantes` — Participantes
 - [ ] `/participacion` — Participación
 - [ ] `/resumen` — Resumen (visto: «Crítico», «Requerido» y «Pendiente» en verde; pastillas de 30 px)
@@ -524,7 +524,7 @@ Los 35 ítems originales se verificaron en el código el 05/12/2026: 5 estaban h
 - [x] ~~**Descripción del rol al elegirlo**~~ — Hecho (verificado en `main` 05/12/2026): `role-description.tsx` con «Ver todo lo que puede» _(h:400)_
 - [x] ~~**Etapa 1: cablear «Ahora» y «Sigue» en `src/app/globals.css`**~~ — Hecho (verificado en `main` 05/12/2026): `.live-now` y los comentarios «Ahora = énfasis; Sigue = tarjeta sobria» ya están en `globals.css` _(h:422)_
 - [ ] **Etapa 2: menciones de Feedback** — No encontré «Menciones» en `src`; sin verificar _(h:426)_
-- [ ] **Etapa 3.1: borrar las rutas viejas** — Obsoleto probable: `puestos`, `participantes`, `equipos/[teamId]` y `confirmaciones` siguen existiendo y hoy son pantallas vigentes (ver «Revisión a ojo de las subrutas»). Confirmar con el propietario si se cierra este ítem _(h:433)_
+- [ ] **Etapa 3.1: borrar las rutas viejas** — Parcial: `puestos` ya se cerró (05/12/2026, redirige a `/personas`). Queda `participantes`, `equipos/[teamId]` y `confirmaciones` siguen existiendo y hoy son pantallas vigentes (ver «Revisión a ojo de las subrutas»). Confirmar con el propietario si se cierra este ítem _(h:433)_
 - [ ] **Etapa 3.1: la pestaña «Personas» del encabezado no aparece para quien solo confirma por terceros** — Sin verificar: `loadMeetingNav` existe (`meeting-nav.ts:39`) _(h:434)_
 - [ ] **Etapa 3.2: «Te toca» vuelve a Respuestas** — Probablemente resuelto: `confirmaciones/actions.ts` maneja `volver=personas`, `aqui` y `respuestas`. Falta verlo en pantalla a 375 px, en oscuro y con letra grande _(h:435)_
 - [ ] **Etapa 3.5: dos avisos de la revisión** — Sigue: los tests de `meeting-summary-team` no cubren `meeting_live_state` ni `rehearsal_ok` (verificado 05/12/2026) _(h:437)_
@@ -576,6 +576,15 @@ Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/au
 - [ ] Fase 3b · mirada a lo que el chequeo marque + muestra de las que pasen.
 - [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar.
 
+## Cierre de `/puestos` (05/12/2026)
+
+Origen: Revisión de flujo de `/puestos`, aprobada por el propietario. Hecho: la ruta redirige a `/personas`, se movieron los enlaces y la vuelta de las acciones, se borró `PositionsCoverage` y el aviso de responsables por confirmar pasó a Personas.
+
+- [ ] Correr los e2e con sesión que tocaban `/puestos` (`availability.spec.ts`, `flows.spec.ts`): se cambiaron a `/personas` sin poder correrlos.
+- [ ] Probar en la app «Asignar» de Mi equipo (`?equipo=<id>#puesto-<id>`): que el equipo quede abierto y el puesto a la vista, y la vuelta tras asignar.
+- [ ] Decidir si `/participantes` se cierra igual (misma situación; ver ítem 3.1).
+- [ ] Borrar la ruta `/puestos` del todo cuando no queden enlaces ni marcadores (hoy solo redirige).
+
 ## Correcciones de la auditoría de pantallas
 
 Origen: [informe](auditoria-pantallas/05-informe-final.md), 03/12/2026.
@@ -589,7 +598,7 @@ Origen: [informe](auditoria-pantallas/05-informe-final.md), 03/12/2026.
 - [ ] Tarjeta dentro de tarjeta.
 - [ ] Selectores largos de personas (`PillPicker`).
 - [ ] El chequeo automático solo reconoce «volver» con «←»; el decidido es «‹».
-- [ ] Verificar si es intencional que Coordinación vea «No encontramos esta reunión» en Puestos y Participantes.
+- [ ] Verificar si es intencional que Coordinación vea «No encontramos esta reunión» en Participantes (en Puestos ya no aplica: la ruta redirige a Personas, que sí abre).
 - [ ] Revisar en `/cronograma` los puntos de estado que quedan sueltos bajo las caras.
 
 ## Observaciones del propietario sobre las capturas (03/12/2026)

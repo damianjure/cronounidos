@@ -401,7 +401,11 @@ it("shows the team's posts card from the meeting's staffing read", async () => {
   const html = await render();
   expect(html).toMatch(/Estado del equipo[\s\S]*Puestos[\s\S]*Tareas/);
   expect(html).toContain("0/1");
-  expect(html).toContain(`/cronograma/${uid(1)}/puestos#puesto-${uid(50)}`);
+  expect(html).toMatch(
+    new RegExp(
+      `/cronograma/${uid(1)}/personas\\?equipo=[0-9a-f-]+#puesto-${uid(50)}`,
+    ),
+  );
 });
 
 // E18 T13: a person who left the team waits «en revisión» on a restored task.
