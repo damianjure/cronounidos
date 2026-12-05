@@ -122,13 +122,27 @@ it("names and removes a Responsable through the database function", async () => 
   await expect(
     setTeamResponsible(form({ team, user, enabled: "on" })),
   ).rejects.toThrow(`REDIRECT /mi-area/equipo?area=${team}&ok=responsable`);
-  await expect(setTeamResponsible(form({ team, user }))).rejects.toThrow(
-    "ok=responsable",
-  );
+  await expect(
+    setTeamResponsible(form({ team, user, confirmed: "1" })),
+  ).rejects.toThrow(`REDIRECT /mi-area/equipo?area=${team}&ok=sin-responsable`);
   expect(m.calls.map((c) => [c.name, c.args.p_enabled])).toEqual([
     ["set_team_responsible", true],
     ["set_team_responsible", false],
   ]);
+});
+
+it("does not remove a Responsable without confirmation", async () => {
+  await expect(setTeamResponsible(form({ team, user }))).rejects.toThrow(
+    `REDIRECT /mi-area/equipo?area=${team}&error=confirmar`,
+  );
+  expect(m.calls).toHaveLength(0);
+});
+
+it("withdraws a pending proposal without asking for confirmation", async () => {
+  await expect(
+    setTeamResponsible(form({ team, user, retire: "1" })),
+  ).rejects.toThrow("ok=propuesta-retirada");
+  expect(m.calls.map((c) => c.args.p_enabled)).toEqual([false]);
 });
 
 it("authorizes a team for Programa and revokes it", async () => {

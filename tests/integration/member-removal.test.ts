@@ -159,14 +159,14 @@ describe("retirar a un Integrante", () => {
     expect(r.rows).toHaveLength(0);
   });
 
-  it("la API ya no borra la nómina directo, y quien solo asigna no toca el acceso de la cuenta", async () => {
+  it("la API ya no borra la nómina directo, y quien retira también quita el acceso de la cuenta", async () => {
     await expect(
       w.as(
         U.musicResp,
         `delete from public.team_memberships where team_id='${w.teams.music}' and person_id='${ids.other}'`,
       ),
     ).rejects.toThrow(/permission denied/);
-    // Integrante con la facultad «asignar»: puede retirar de la nómina, pero no cambia niveles ajenos.
+    // Integrante con la facultad «asignar»: al retirar de la nómina se va también el acceso (05/12/2026).
     await w.save(U.plain, null, [
       { team: w.teams.music, level: "collaborator" },
     ]);
@@ -185,7 +185,7 @@ describe("retirar a un Integrante", () => {
     const still = await w.db.query(
       `select 1 from public.area_roles where team_id='${w.teams.music}' and user_id='${id(U.soundCollab)}'`,
     );
-    expect(still.rows).toHaveLength(1);
+    expect(still.rows).toHaveLength(0);
   });
 
   it("una reunión de hoy que ya empezó o una finalizada no se toca", async () => {

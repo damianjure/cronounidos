@@ -24,6 +24,7 @@ import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmForm } from "@/components/confirm-form";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
 import { SheetMenu } from "@/components/ui/sheet-menu";
 import {
@@ -59,6 +60,8 @@ const messages: Record<string, string> = {
   responsable:
     "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
   "propuesta-retirada": "Propuesta retirada. El equipo sigue como estaba.",
+  "sin-responsable":
+    "Ya no es Responsable. Sigue en el equipo como Integrante.",
   autorizado: "Autorización de Coordinación actualizada.",
   formacion: "Formación guardada.",
   "formacion-quitada": "Formación quitada.",
@@ -152,13 +155,15 @@ export default async function AreaTeam({
       {params.error && (
         <p role="alert" className="notice error">
           {formationErrors[params.error] ??
-            (params.error === "dias"
-              ? "Revisá el nombre, los días y la hora de la reunión habitual."
-              : params.error === "habitual"
-                ? "No se pudo guardar la reunión habitual."
-                : params.error === "facultades-parcial"
-                  ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-                  : "No se pudo completar el cambio.")}
+            (params.error === "confirmar"
+              ? "Confirmá el cambio para continuar."
+              : params.error === "dias"
+                ? "Revisá el nombre, los días y la hora de la reunión habitual."
+                : params.error === "habitual"
+                  ? "No se pudo guardar la reunión habitual."
+                  : params.error === "facultades-parcial"
+                    ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                    : "No se pudo completar el cambio.")}
         </p>
       )}
     </>
@@ -442,34 +447,41 @@ export default async function AreaTeam({
                       <SubmitButton variant="outline">Guardar</SubmitButton>
                     </form>
                     {t.canManageMembers && (
-                      <details className="member-remove">
-                        <summary>Quitar del equipo</summary>
-                        <p className="muted">
-                          Deja de ver el equipo. Su historial se conserva.
-                        </p>
-                        <form action={removeAreaMember}>
-                          <input
-                            type="hidden"
-                            name="team"
-                            value={area.teamId}
-                          />
-                          <input type="hidden" name="user" value={m.userId} />
-                          <SubmitButton variant="outline">
-                            Quitar a {m.name.split(" ")[0]}
-                          </SubmitButton>
-                        </form>
-                      </details>
+                      <ConfirmForm
+                        action={removeAreaMember}
+                        className="member-remove"
+                        confirm={{
+                          title: `¿Quitar a ${m.name.split(" ")[0]} del equipo?`,
+                          description:
+                            "Pierde el acceso y se quitan sus asignaciones futuras de este equipo. Su historial se conserva.",
+                          confirmLabel: "Quitar del equipo",
+                        }}
+                      >
+                        <input type="hidden" name="team" value={area.teamId} />
+                        <input type="hidden" name="user" value={m.userId} />
+                        <SubmitButton variant="outline">
+                          Quitar del equipo
+                        </SubmitButton>
+                      </ConfirmForm>
                     )}
                   </>
                 )}
                 {responsible && (
-                  <form action={setTeamResponsible}>
+                  <ConfirmForm
+                    action={setTeamResponsible}
+                    confirm={{
+                      title: `¿Quitar a ${m.name.split(" ")[0]} como Responsable?`,
+                      description:
+                        "Sigue en el equipo como Integrante y deja de gestionarlo.",
+                      confirmLabel: "Quitar",
+                    }}
+                  >
                     <input type="hidden" name="team" value={area.teamId} />
                     <input type="hidden" name="user" value={m.userId} />
                     <SubmitButton variant="ghost" className="mi-area-ghost">
                       Quitar como Responsable
                     </SubmitButton>
-                  </form>
+                  </ConfirmForm>
                 )}
               </details>
             )}

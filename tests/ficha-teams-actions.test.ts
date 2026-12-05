@@ -3,7 +3,6 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   requireAccess: vi.fn(),
   rpc: vi.fn(),
-  insert: vi.fn(),
   rows: {} as Record<string, unknown>,
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.requireAccess }));
@@ -45,7 +44,6 @@ function client() {
         data: m.rows[table] ?? null,
         error: null,
       });
-      c.insert = async (row: unknown) => m.insert(table, row);
       return c;
     },
   };
@@ -78,11 +76,10 @@ beforeEach(() => {
     client: client(),
   });
   m.rpc.mockResolvedValue({ data: { removed: true }, error: null });
-  m.insert.mockResolvedValue({ error: null });
 });
 
 it("sets one team's role and keeps the other roles", async () => {
-  await expect(setPersonTeamRole(form())).rejects.toThrow(`${ficha}?ok=ficha`);
+  await expect(setPersonTeamRole(form())).rejects.toThrow(`${ficha}?ok=rol`);
   expect(m.rpc).toHaveBeenCalledWith("save_member_access_checked", {
     p_org: org,
     p_user: user,
@@ -99,7 +96,7 @@ it("sets one team's role and keeps the other roles", async () => {
 
 it("keeps the special role the account already has", async () => {
   m.rows.special_roles = { role: "admin" };
-  await expect(setPersonTeamRole(form())).rejects.toThrow("ok=ficha");
+  await expect(setPersonTeamRole(form())).rejects.toThrow("ok=rol");
   expect(m.rpc.mock.calls[0][1].p_special).toBe("admin");
 });
 
@@ -121,31 +118,30 @@ it("refuses an account that belongs to another person", async () => {
   expect(m.rpc).not.toHaveBeenCalled();
 });
 
-it("adds the person to the team and then gives the role", async () => {
-  await expect(addPersonToTeam(form())).rejects.toThrow("ok=ficha");
-  expect(m.insert).toHaveBeenCalledWith("team_memberships", {
-    org_id: org,
-    team_id: team,
-    person_id: person,
+it("adds through the database function and then raises the role", async () => {
+  await expect(addPersonToTeam(form())).rejects.toThrow("ok=sumada");
+  expect(m.rpc.mock.calls[0]).toEqual([
+    "add_team_members",
+    { p_org: org, p_team: team, p_people: [person] },
+  ]);
+  expect(m.rpc.mock.calls[1][0]).toBe("save_member_access_checked");
+  expect(m.rpc.mock.calls[1][1].p_expected).toEqual({
+    [other]: "collaborator",
+    [team]: "collaborator",
   });
-  expect(m.rpc).toHaveBeenCalledWith(
-    "save_member_access_checked",
-    expect.anything(),
-  );
 });
 
-it("adds to the team without a role when the person has no account", async () => {
+it("needs no second write to add a member: the function already gives access", async () => {
   await expect(
-    addPersonToTeam(form({ userId: "", level: "" })),
-  ).rejects.toThrow(`${ficha}?ok=ficha`);
-  expect(m.insert).toHaveBeenCalled();
-  expect(m.rpc).not.toHaveBeenCalled();
+    addPersonToTeam(form({ level: "collaborator" })),
+  ).rejects.toThrow("ok=sumada");
+  expect(m.rpc.mock.calls.map((c) => c[0])).toEqual(["add_team_members"]);
 });
 
 it("does not give a role when joining the team failed", async () => {
-  m.insert.mockResolvedValue({ error: { message: "x" } });
+  m.rpc.mockResolvedValue({ data: null, error: { message: "x" } });
   await expect(addPersonToTeam(form())).rejects.toThrow("error=guardar");
-  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.rpc).toHaveBeenCalledOnce();
 });
 
 it("asks for confirmation before removing from a team", async () => {
@@ -153,52 +149,50 @@ it("asks for confirmation before removing from a team", async () => {
   expect(m.rpc).not.toHaveBeenCalled();
 });
 
-it("takes the role away without leaving the team", async () => {
+it("takes the role away without leaving the team, once confirmed", async () => {
+  const fields = {
+    level: "",
+    expected: JSON.stringify({ [team]: "responsible" }),
+  };
+  await expect(setPersonTeamRole(form(fields))).rejects.toThrow(
+    "error=confirmar",
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
   await expect(
-    setPersonTeamRole(
-      form({ level: "", expected: JSON.stringify({ [team]: "responsible" }) }),
-    ),
-  ).rejects.toThrow("ok=ficha");
+    setPersonTeamRole(form({ ...fields, confirmed: "1" })),
+  ).rejects.toThrow("ok=rol");
   expect(m.rpc).toHaveBeenCalledWith(
     "save_member_access_checked",
     expect.objectContaining({ p_areas: [] }),
   );
 });
 
-it("drops the Responsable role read now, not the one the page loaded", async () => {
-  m.rows.area_roles = [
-    { team_id: team, level: "responsible" },
-    { team_id: other, level: "collaborator" },
-  ];
-  await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
-    "ok=ficha",
-  );
-  expect(m.rpc.mock.calls[0][0]).toBe("remove_team_member");
-  expect(m.rpc).toHaveBeenCalledWith(
-    "save_member_access_checked",
-    expect.objectContaining({
-      p_expected: { [team]: "responsible", [other]: "collaborator" },
-      p_areas: [{ team: other, level: "collaborator" }],
-    }),
-  );
+it("says there was nothing to save and writes nothing", async () => {
+  await expect(
+    setPersonTeamRole(
+      form({ expected: JSON.stringify({ [team]: "responsible" }) }),
+    ),
+  ).rejects.toThrow("ok=sin-cambios");
+  expect(m.rpc).not.toHaveBeenCalled();
 });
 
-// A suspended account takes no role change, but the person can still be removed
-// from the team, as before this screen.
-it("removes a suspended Responsable from the team without touching the role", async () => {
-  m.rows.area_roles = [{ team_id: team, level: "responsible" }];
-  m.rows.memberships = { status: "suspended" };
+it("removes with one database call, which also takes the access", async () => {
   await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
-    "ok=ficha",
+    `${ficha}?ok=quitada`,
   );
   expect(m.rpc.mock.calls.map((c) => c[0])).toEqual(["remove_team_member"]);
 });
 
-it("removes nothing when the account belongs to another person", async () => {
-  m.rows.area_roles = [{ team_id: team, level: "responsible" }];
-  m.rows.profiles = { person_id: other };
+it("explains that a Responsible cannot be removed by this person", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "Responsible" } });
   await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
-    "error=ficha",
+    "error=responsable",
   );
-  expect(m.rpc).not.toHaveBeenCalled();
+});
+
+it("returns to the list when the removed person is no longer visible", async () => {
+  m.rows.people = undefined;
+  await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
+    "redirect:/personas?view=personas&ok=quitada",
+  );
 });

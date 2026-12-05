@@ -139,6 +139,8 @@ export function DirectoryForm({
 // compete with the inline result of the current form.
 export function DirectoryNotice() {
   const params = useSearchParams();
+  // «responsable» is explained by PersonasNotices.
+  if (params.get("error") === "responsable") return null;
   if (params.get("error"))
     return (
       <p className="notice error" role="alert">
@@ -155,7 +157,8 @@ export function DirectoryNotice() {
                   : "No se pudo guardar. Revisá si ya existe o está en uso."}
       </p>
     );
-  return params.get("ok") ? (
+  // Other flags carry their own notice (PersonasNotices): never show two.
+  return params.get("ok") === "1" ? (
     <p className="notice" role="status">
       Directorio actualizado.
     </p>

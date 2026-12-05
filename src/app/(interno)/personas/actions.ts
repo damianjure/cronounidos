@@ -191,9 +191,10 @@ export async function addTeamMember(form: FormData) {
     .eq("active", true)
     .maybeSingle();
   if (person.error || !person.data) fail("datos");
-  const { error } = await a.client.from("team_memberships").insert({
-    ...values.data,
-    org_id: a.orgId,
+  const { error } = await a.client.rpc("add_team_members", {
+    p_org: a.orgId,
+    p_team: values.data.team_id,
+    p_people: [values.data.person_id],
   });
   if (error) fail("guardar");
   done("equipos", values.data.team_id);
@@ -214,19 +215,14 @@ export async function addTeamMembers(form: FormData) {
     .eq("active", true)
     .in("id", personIds);
   if (people.error || people.data?.length !== personIds.length) fail("datos");
-  // One INSERT statement is atomic. A duplicate, stale selection, RLS failure or
-  // invalid FK rejects the whole selection; never report partial success.
-  const result = await a.client
-    .from("team_memberships")
-    .insert(
-      personIds.map((person_id) => ({
-        org_id: a.orgId,
-        team_id: teamId,
-        person_id,
-      })),
-    )
-    .select("id");
-  if (result.error || result.data?.length !== personIds.length) fail("guardar");
+  // The database adds them in one statement (a duplicate or stale selection
+  // rejects the whole selection) and gives access to those with an account.
+  const result = await a.client.rpc("add_team_members", {
+    p_org: a.orgId,
+    p_team: teamId,
+    p_people: personIds,
+  });
+  if (result.error) fail("guardar");
   done("equipos", teamId);
 }
 
@@ -275,7 +271,8 @@ export async function removeTeamMember(form: FormData) {
     p_team: teamId.data,
     p_person: row.person_id as string,
   });
-  if (error) fail("guardar");
+  if (error)
+    fail(error.message.includes("Responsible") ? "responsable" : "guardar");
   done("equipos", teamId.data);
 }
 

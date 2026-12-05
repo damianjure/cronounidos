@@ -2,7 +2,6 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   access: vi.fn(),
   rpc: vi.fn(),
-  insert: vi.fn(),
   person: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -33,20 +32,22 @@ beforeEach(() => {
     orgId: "org",
     client: {
       rpc: m.rpc,
-      from: (table: string) =>
-        table === "people" ? chain : { insert: m.insert },
+      from: (table: string) => (table === "people" ? chain : {}),
     },
   });
   m.rpc.mockResolvedValue({ data: true, error: null });
-  m.insert.mockResolvedValue({ error: null });
 });
 it("una persona inactiva no se agrega a un equipo (ADM-12)", async () => {
   m.person.mockResolvedValue({ data: null, error: null });
   await expect(addTeamMember(form())).rejects.toThrow(/redirect:.*datos/);
-  expect(m.insert).not.toHaveBeenCalled();
+  expect(m.rpc).not.toHaveBeenCalledWith("add_team_members", expect.anything());
 });
 it("una persona activa se agrega como siempre", async () => {
   m.person.mockResolvedValue({ data: { id: uuid(2) }, error: null });
   await expect(addTeamMember(form())).rejects.toThrow(/redirect:/);
-  expect(m.insert).toHaveBeenCalledOnce();
+  expect(m.rpc).toHaveBeenCalledWith("add_team_members", {
+    p_org: "org",
+    p_team: uuid(1),
+    p_people: [uuid(2)],
+  });
 });

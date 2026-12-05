@@ -133,83 +133,70 @@ async function writeRole(
     );
 }
 
-// The account's roles as they are now. Only an Admin can read them (RLS): for
-// anyone else the list comes back empty and no role is touched.
-async function currentRoles(a: Approved, data: Input) {
-  const rows = await a.client
-    .from("area_roles")
-    .select("team_id,level")
-    .eq("org_id", a.orgId)
-    .eq("user_id", data.userId);
-  if (rows.error) back(data, "error=guardar");
-  return Object.fromEntries(
-    (rows.data ?? []).map((r) => [r.team_id as string, r.level as string]),
-  );
-}
-
-async function isSuspended(
-  a: Awaited<ReturnType<typeof context>>,
-  data: ReturnType<typeof read>,
-) {
-  const { data: member } = await a.client
-    .from("memberships")
-    .select("status")
-    .eq("org_id", a.orgId)
-    .eq("user_id", data.userId)
-    .maybeSingle();
-  return member?.status === "suspended";
-}
-
 export async function setPersonTeamRole(form: FormData) {
   const data = read(form);
+  const expected = expectedRoles(form);
+  const current = expected?.[data.teamId] ?? "";
+  if (expected && current === data.level) back(data, "ok=sin-cambios");
+  // Taking the Responsable role away asks first.
+  if (current === "responsible" && !isConfirmed(form))
+    back(data, "error=confirmar");
   // An empty level takes the role away and keeps the person in the team.
-  await writeRole(data, expectedRoles(form), data.level);
-  back(data, "ok=ficha");
+  await writeRole(data, expected, data.level);
+  back(data, "ok=rol");
 }
 
 export async function addPersonToTeam(form: FormData) {
   const data = read(form);
   const a = await context(data, "assign");
-  // Same rule as the team list (ADM-12): an inactive person is not added.
-  const person = await a.client
-    .from("people")
-    .select("id")
-    .eq("org_id", a.orgId)
-    .eq("id", data.personId)
-    .eq("active", true)
-    .maybeSingle();
-  if (person.error || !person.data) back(data, "error=datos");
-  const { error } = await a.client.from("team_memberships").insert({
-    org_id: a.orgId,
-    team_id: data.teamId,
-    person_id: data.personId,
+  // The database adds to the list and, with an account, gives member access.
+  const { error } = await a.client.rpc("add_team_members", {
+    p_org: a.orgId,
+    p_team: data.teamId,
+    p_people: [data.personId],
   });
   if (error) back(data, "error=guardar");
-  // Two writes: if the role fails the person stays in the team without one,
-  // which the ficha shows and lets the Admin retry.
-  if (data.level && data.userId)
-    await writeRole(data, expectedRoles(form), data.level);
-  back(data, "ok=ficha");
+  // Two writes: if raising the role fails the person stays as a member, which
+  // the ficha shows and lets the Admin retry.
+  const expected = expectedRoles(form);
+  if (data.level === "responsible" && data.userId)
+    await writeRole(
+      data,
+      expected && { [data.teamId]: "collaborator", ...expected },
+      data.level,
+    );
+  back(data, "ok=sumada");
 }
 
 export async function removePersonFromTeam(form: FormData) {
   const data = read(form);
   if (!isConfirmed(form)) back(data, "error=confirmar");
   const a = await context(data, "assign");
-  // The database only drops the Integrante role. A Responsable would stay as such
-  // in a team they left, so an Admin removes that too, and nothing is removed if
-  // that second step could not be done. A suspended account takes no role change:
-  // it only leaves the team and the ficha keeps showing the role.
-  const roles = data.userId ? await currentRoles(a, data) : {};
-  const lead =
-    roles[data.teamId] === "responsible" && !(await isSuspended(a, data));
-  if (lead) await roleTarget(a, data);
+  // One call: the database takes the person off the list and takes the access
+  // away, and refuses to remove a Responsable the viewer may not unname.
   const { error } = await a.client.rpc("remove_team_member", {
     p_org: a.orgId,
     p_team: data.teamId,
     p_person: data.personId,
   });
-  if (error) back(data, "error=guardar");
-  if (lead) await writeRole(data, roles, "");
-  back(data, "ok=ficha");
+  if (error)
+    back(
+      data,
+      error.message.includes("Responsible")
+        ? "error=responsable"
+        : "error=guardar",
+    );
+  // A person without account may no longer be visible once out of the team.
+  const still = await a.client
+    .from("people")
+    .select("id")
+    .eq("org_id", a.orgId)
+    .eq("id", data.personId)
+    .maybeSingle();
+  if (!still.error && !still.data) {
+    revalidatePath("/personas");
+    revalidatePath("/cronograma");
+    redirect("/personas?view=personas&ok=quitada");
+  }
+  back(data, "ok=quitada");
 }

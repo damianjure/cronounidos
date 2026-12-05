@@ -125,14 +125,41 @@ describe("nombrar Responsable es una propuesta", () => {
 });
 
 describe("rechazo, reemplazo y salida", () => {
-  it("quitar al Responsable devuelve la gestión a Programa y avisa a los Integrantes", async () => {
+  it("quitar al Responsable lo deja como Integrante, devuelve la gestión a Programa y avisa a los Integrantes", async () => {
     const before = (await notices(U.plain, "team_manager_changed")).length;
     await naming(U.programResp, U.musicCollab, false);
-    expect(await level(U.musicCollab)).toBeNull();
+    expect(await level(U.musicCollab)).toBe("collaborator");
+    expect(
+      (
+        await w.db.query(
+          `select 1 from public.permission_grants where team_id='${team}' and subject_user_id='${id(U.musicCollab)}' and source='area_role'`,
+        )
+      ).rows,
+    ).toHaveLength(0);
     await faculty(U.programResp, U.plain, "confirm");
     expect((await notices(U.plain, "team_manager_changed")).length).toBe(
       before + 1,
     );
+    // As a member they manage nothing on the team any more.
+    await expect(faculty(U.musicCollab, U.plain, "assign")).rejects.toThrow(
+      /Forbidden/,
+    );
+    await expect(
+      w.as(
+        U.musicCollab,
+        `select public.save_area_member('${team}','${id(U.plain)}','viewer')`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
+    await expect(naming(U.musicCollab, U.plain, true)).rejects.toThrow(
+      /Forbidden/,
+    );
+    expect(
+      (
+        await w.db.query<{ ok: boolean }>(
+          `select has_function_privilege('anon','public.set_team_responsible(uuid,uuid,boolean)','execute') as ok`,
+        )
+      ).rows[0].ok,
+    ).toBe(false);
   });
 
   it("rechazar no cambia nada y avisa a quien propuso", async () => {

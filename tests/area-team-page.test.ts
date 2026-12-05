@@ -192,9 +192,9 @@ it("R-13: «Quitar del equipo» asks first and says what changes", async () => {
   mount(teamData());
   const html = await render();
   expect(html).toContain("Ana Ficticia");
+  expect(html).toMatch(/class="member-remove"/);
+  expect(html).toContain('name="confirmed"');
   expect(html).toContain("Quitar del equipo");
-  expect(html).toContain("Quitar a Ana</");
-  expect(html).toContain("Deja de ver el equipo. Su historial se conserva.");
 });
 
 // Approved 03/12/2026: one row per person, one open at a time, short texts.

@@ -1,6 +1,7 @@
 "use server";
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { isConfirmed } from "@/lib/confirmed";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import {
@@ -435,25 +436,34 @@ export async function createProgramTeam(form: FormData) {
   redirect(`/mi-area/equipo?area=${id.data}&ok=equipo-creado`);
 }
 
-/** Names (`enabled=on`) or removes the Responsable of a team. */
+/** Names (`enabled=on`) or removes the Responsable of a team, or withdraws a
+ *  pending proposal (`retire=1`). Removing needs confirmation; the person stays
+ *  on the team as a member. */
 export async function setTeamResponsible(form: FormData) {
   const parsed = facultiesInput.safeParse({
     team: form.get("team"),
     user: form.get("user"),
   });
   if (!parsed.success) redirect("/mi-area/equipo?error=datos");
+  const base = `/mi-area/equipo?area=${parsed.data.team}`;
+  const naming = form.get("enabled") === "on";
+  const retiring = form.get("retire") === "1";
+  if (!naming && !retiring && !isConfirmed(form))
+    redirect(`${base}&error=confirmar`);
   const client = await context();
   const { error } = await client.rpc("set_team_responsible", {
     p_team: parsed.data.team,
     p_user: parsed.data.user,
-    p_enabled: form.get("enabled") === "on",
+    p_enabled: naming,
   });
-  const base = `/mi-area/equipo?area=${parsed.data.team}`;
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
-  redirect(
-    `${base}&ok=${form.get("retire") === "1" ? "propuesta-retirada" : "responsable"}`,
-  );
+  const done = retiring
+    ? "propuesta-retirada"
+    : naming
+      ? "responsable"
+      : "sin-responsable";
+  redirect(`${base}&ok=${done}`);
 }
 
 /** Admin only: lets Programa manage a team that has no Responsable. */
@@ -477,12 +487,13 @@ export async function removeAreaMember(form: FormData) {
     user: form.get("user"),
   });
   if (!parsed.success) redirect("/mi-area/equipo?error=datos");
+  const base = `/mi-area/equipo?area=${parsed.data.team}`;
+  if (!isConfirmed(form)) redirect(`${base}&error=confirmar`);
   const client = await context();
   const { error } = await client.rpc("remove_area_member", {
     p_team: parsed.data.team,
     p_user: parsed.data.user,
   });
-  const base = `/mi-area/equipo?area=${parsed.data.team}`;
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
   redirect(`${base}&ok=quitada`);

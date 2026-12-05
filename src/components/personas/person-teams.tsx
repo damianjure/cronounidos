@@ -19,7 +19,7 @@ import {
 import { RoleSelect } from "./role-select";
 
 const REMOVE_FROM_TEAM_NOTE =
-  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Si es Responsable, deja de serlo. Conserva su cuenta y sus otros equipos.";
+  "Pierde el acceso al equipo, se quitan sus asignaciones futuras y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 export type PersonAccount = {
   userId: string;
@@ -89,6 +89,20 @@ export function PersonTeams({
       description: describeRole(levelRoleKey(level, areaKey)),
     }));
 
+  const roleFields = (team: Team, level: string, inTeam: boolean) => (
+    <>
+      {hidden(team.id)}
+      <RoleSelect
+        name="level"
+        label="Rol"
+        emptyLabel={inTeam ? "Solo participa" : "Quitar el rol"}
+        defaultValue={level}
+        options={options(team.area_key)}
+      />
+      <SubmitButton>Guardar rol</SubmitButton>
+    </>
+  );
+
   const rows = mine.map((team) => {
     const level = roleOf(team.id);
     const inTeam = member.has(team.id);
@@ -116,22 +130,29 @@ export function PersonTeams({
       content:
         editRole || manage ? (
           <>
-            {editRole && (
-              <form action={setPersonTeamRole} className="editor-fields">
-                {hidden(team.id)}
-                <RoleSelect
-                  name="level"
-                  label="Rol"
-                  emptyLabel={inTeam ? "Solo participa" : "Quitar el rol"}
-                  defaultValue={level}
-                  options={options(team.area_key)}
-                />
-                <SubmitButton>Guardar rol</SubmitButton>
-              </form>
-            )}
+            {editRole &&
+              (level === "responsible" ? (
+                <ConfirmForm
+                  action={setPersonTeamRole}
+                  className="editor-fields"
+                  confirm={{
+                    title: "¿Guardar el rol?",
+                    description:
+                      "Si deja de ser Responsable, ya no gestiona el equipo.",
+                    confirmLabel: "Guardar rol",
+                  }}
+                >
+                  {roleFields(team, level, inTeam)}
+                </ConfirmForm>
+              ) : (
+                <form action={setPersonTeamRole} className="editor-fields">
+                  {roleFields(team, level, inTeam)}
+                </form>
+              ))}
             {manage && inTeam && (
               <>
                 <TeamFunctionsForm
+                  secondary={editRole}
                   teamId={team.id}
                   personId={personId}
                   roles={roles.filter(
@@ -143,12 +164,14 @@ export function PersonTeams({
                   action={removePersonFromTeam}
                   confirm={{
                     title: "¿Quitar del equipo?",
-                    // A suspended account keeps its role until it is
-                    // approved again.
+                    // A suspended account keeps its Responsable role until
+                    // it is approved again.
                     description:
                       level === "responsible" && !account?.editable
                         ? "Sale del equipo, pero conserva el rol de Responsable."
-                        : REMOVE_FROM_TEAM_NOTE,
+                        : level === "responsible"
+                          ? `Deja de ser Responsable. ${REMOVE_FROM_TEAM_NOTE}`
+                          : REMOVE_FROM_TEAM_NOTE,
                     confirmLabel: "Quitar del equipo",
                   }}
                 >

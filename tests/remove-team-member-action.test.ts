@@ -76,3 +76,14 @@ it("si la fila no existe o la base falla, vuelve con error", async () => {
     removeTeamMember(form({ id: membership, teamId: team, confirmed: "1" })),
   ).rejects.toThrow("REDIRECT /personas?error=guardar");
 });
+
+it("explica cuando quien retira no puede quitar a un Responsable", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : { data: null, error: { message: "Responsible" } },
+  );
+  await expect(
+    removeTeamMember(form({ id: membership, teamId: team, confirmed: "1" })),
+  ).rejects.toThrow("REDIRECT /personas?error=responsable");
+});
