@@ -4,7 +4,7 @@
 
 ## Qué se publica
 
-Datos de las referencias locales, sin `git fetch`.
+Datos de git de las referencias locales, sin `git fetch`.
 
 - 109 commits sobre `origin/main` (`869e45e`); 18 todavía no están en `origin/feat/jerarquia-piloto`. Más el commit de este plan.
 - 341 archivos, +18107 / −4691. `main` es ancestro de la rama: no hay conflictos con lo conocido.
@@ -30,7 +30,7 @@ La compatibilidad de la columna derecha sale de leer las migraciones; no se ensa
 
 ## Pasos
 
-0. **Relevar producción (solo lectura).** Lista de migraciones aplicadas y definiciones de las funciones que cambian. Confirma las 8 pendientes y dice si la fuga de ensayos privados existe hoy.
+0. ~~**Relevar producción (solo lectura).**~~ Hecho el 05/12/2026, ver abajo.
 1. **Verificar la rama.** `npm run verify -- --e2e-auth`. Último resultado (`c9a27b2`): Vitest 5589, build y E2E en verde; `verify` completo (cobertura y auditoría) no se corrió.
 2. **Ensayar el upgrade en local** sobre una base con las migraciones aplicadas en producción: aplicar las 8 como upgrade, sin reset.
 3. **Respaldar producción** y guardar las definiciones actuales de las funciones que cambian.
@@ -38,7 +38,15 @@ La compatibilidad de la columna derecha sale de leer las migraciones; no se ensa
 5. **Ventana:** aplicar las 8 migraciones y, enseguida, fusionar. Vercel despliega `main`. Primero la base: la app nueva necesita datos que la base vieja no devuelve. `apply_migration` registra la fecha del día; corregir cada versión a la del archivo.
 6. **Comprobar:** despliegue Ready; entrar como Admin y como Responsable; Inicio, Mi área (marcar «Lista» con una tarea pendiente), Equipo; un ensayo privado no se ve desde afuera. Revisar advisors de Supabase.
 
-Si el paso 0 confirma la fuga, la migración 6 puede aplicarse sola y antes: no depende de las otras pendientes (sin ensayar por separado).
+La migración 6 puede aplicarse sola y antes: no depende de las otras pendientes (sin ensayar por separado).
+
+## Resultado del paso 0 (05/12/2026, solo lectura)
+
+- Producción tiene 346 migraciones, hasta `20261225090000`; con las 8 pendientes son las 354 del repositorio.
+- Los textos que buscan las migraciones 5 a 8 están en las funciones vigentes.
+- **El hueco de privacidad existe:** `list_area_prep`, `get_team_block_notes` y `share_repertoire` no controlan `private.rehearsal_ok`.
+- **Hoy no se vio ningún dato expuesto por ahí:** de 7 reuniones, ninguna es ensayo de equipo; la única paralela está en borrador, sin publicar, sin tareas ni repertorio. El hueco importa en cuanto se cree un ensayo de equipo.
+- No se compararon las definiciones completas de las funciones que las migraciones 1 a 4 reemplazan.
 
 ## Vuelta atrás
 

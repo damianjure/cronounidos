@@ -820,7 +820,7 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [ ] Mi área en celular real (necesita el Samsung del propietario).
   - [ ] Aplicar al Supabase real `20261229110000_ready_needs_required_done.sql` y `20261229120000_state_follows_released_and_copied_tasks.sql` junto con el deploy (con OK del propietario).
   - [x] ~~**Alta, anterior:** `list_area_prep`, `get_team_block_notes` y `share_repertoire` sin la puerta de ensayos privados.~~ Cerrado el 05/12/2026 (sin commit). Las funciones de notas y de participación no estaban expuestas.
-  - [ ] Aplicar al Supabase real `20261229100000_restore_rehearsal_gates.sql` (con OK del propietario): si producción ya tiene las redefiniciones, la fuga sigue allá (sin verificar).
+  - [ ] Aplicar al Supabase real `20261229100000_restore_rehearsal_gates.sql` (con OK del propietario): el hueco existe en producción (verificado el 05/12/2026, solo lectura); hoy sin datos expuestos porque no hay ensayos de equipo.
   - [ ] Programas paralelos: en una reunión hija sin publicar, quien no tiene `plan` (p. ej. el líder de Música) deja de abrir tareas, notas y compartir; confirmar que es lo buscado.
   - [ ] Se puede asignar una tarea de ensayo a alguien que no puede abrirla; la ve en sus pendientes (origen: revisión de permisos del 05/12/2026).
   - [ ] `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja).
