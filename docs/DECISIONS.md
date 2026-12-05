@@ -1243,4 +1243,4 @@ Pedido del propietario: no se descargan archivos. Cada persona elige Google Cale
 - «Listo · Coordinación» se ofrece solo como lo acepta la base (A35: hay quien cierra la tarea y no tiene cuenta).
 - El encargo de una tarea solo se propone a quien tiene cuenta aprobada.
 - Los ensayos privados vuelven a cerrarse en tareas, notas de equipo y compartir repertorio (`private.rehearsal_ok`).
-- Pendiente de decidir: si el equipo puede marcarse «Lista» con tareas necesarias sin hacer (hoy sí).
+- **Decidido por el propietario, 05/12/2026:** un equipo no puede marcarse «Lista» con tareas necesarias sin hacer («un equipo no puede marcar lista si no tiene todo terminado»), tampoco Admin. Las opcionales no bloquean; «Pendiente» y «No interviene» siguen disponibles. Migración `20261229110000_ready_needs_required_done.sql`; no reescribe estados ya guardados. `20261229120000` recalcula además el estado al soltar una tarea tomada y al copiar tareas de plantilla, que lo dejaban en «Lista».

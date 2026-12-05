@@ -364,6 +364,7 @@ async function Preparation({
     proposable,
   } = parsed.data;
   const progress = areaProgress(tasks);
+  const missing = progress.required - progress.done;
   // «Tu próximo paso» is the viewer's own work, never a teammate's.
   const mine = tasks.filter((t) => t.assignees.some((x) => x.personId === me));
   const nextTask =
@@ -433,19 +434,33 @@ async function Preparation({
               role="group"
               aria-label="Cambiar estado"
             >
-              {areaStates.map((s) => (
-                <SubmitButton
-                  key={s}
-                  name="state"
-                  value={s}
-                  variant={s === state ? "default" : "outline"}
-                  aria-pressed={s === state}
-                  disabled={s === state}
-                >
-                  {stateLabel(s)}
-                </SubmitButton>
-              ))}
+              {areaStates.map((s) => {
+                // The database rejects «Lista» with necesaria tasks pending.
+                const blocked = s === "ready" && s !== state && missing > 0;
+                return (
+                  <SubmitButton
+                    key={s}
+                    name="state"
+                    value={s}
+                    variant={s === state ? "default" : "outline"}
+                    aria-pressed={s === state}
+                    disabled={s === state || blocked}
+                    data-blocked={blocked || undefined}
+                    aria-describedby={blocked ? "state-blocked" : undefined}
+                  >
+                    {stateLabel(s)}
+                  </SubmitButton>
+                );
+              })}
             </div>
+            {state !== "ready" && missing > 0 && (
+              <p className="muted" id="state-blocked">
+                Para marcarlo «Lista»{" "}
+                {missing === 1
+                  ? "falta 1 tarea necesaria."
+                  : `faltan ${missing} tareas necesarias.`}
+              </p>
+            )}
           </form>
         ) : (
           <p className="muted">

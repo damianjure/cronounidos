@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### «Lista» exige las tareas necesarias hechas — 05/12/2026
+
+Decisión del propietario. La base rechaza «Lista» y Mi área atenúa el botón y dice cuántas faltan. Soltar una tarea tomada y copiar tareas de plantilla ahora recalculan el estado. Migraciones `20261229110000_ready_needs_required_done.sql` y `20261229120000_state_follows_released_and_copied_tasks.sql` **sin aplicar** al Supabase real.
+
 ### Ensayos privados: puertas restauradas — 05/12/2026 (sin commit)
 
 Tres funciones habían perdido el control de ensayos privados al redefinirse. Migración `20261229100000_restore_rehearsal_gates.sql` **sin aplicar** al Supabase real: si producción ya tiene las redefiniciones, la fuga sigue allá (sin verificar).

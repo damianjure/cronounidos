@@ -12,8 +12,20 @@ vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
-    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
-      React.createElement("button", null, children),
+    SubmitButton: ({
+      children,
+      disabled,
+      ...rest
+    }: {
+      children: import("react").ReactNode;
+      disabled?: boolean;
+      "data-blocked"?: boolean;
+    }) =>
+      React.createElement(
+        "button",
+        rest["data-blocked"] ? { disabled, "data-blocked": true } : null,
+        children,
+      ),
   };
 });
 vi.mock("@/components/area/task-form", () => ({ TaskForm: () => null }));
@@ -431,4 +443,29 @@ it("who cannot manage the team's tasks sees the notice but no buttons", async ()
   const html = await render();
   expect(html).toContain("salió del equipo: revisar");
   expect(html).not.toContain("Quitar de la tarea");
+});
+
+it.each([
+  [1, "Para marcarlo «Lista» falta 1 tarea necesaria."],
+  [2, "Para marcarlo «Lista» faltan 2 tareas necesarias."],
+])("blocks «Lista» with %i necesaria tasks pending", async (n, copy) => {
+  withPrep(() =>
+    prepFor(
+      Array.from({ length: n }, (_, i) => task(20 + i, { required: true })),
+      { canManage: true },
+    ),
+  );
+  const html = await render();
+  expect(html).toContain(copy);
+  expect(html).toMatch(/<button disabled="" data-blocked="true">Lista</);
+});
+it("leaves «Lista» available when only optional tasks are pending", async () => {
+  withPrep(() =>
+    prepFor([task(20, { required: true, done: true }), task(21, {})], {
+      canManage: true,
+    }),
+  );
+  const html = await render();
+  expect(html).not.toContain("Para marcarlo «Lista»");
+  expect(html).toContain("<button>Lista</button>");
 });

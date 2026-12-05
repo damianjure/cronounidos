@@ -2,7 +2,7 @@
 
 Probada en local, con datos ficticios, a 360 px, sobre «Culto de prueba publicado» y el equipo Música. La prueba no corrigió nada. Los datos de prueba se restauraron al terminar.
 
-**Corregido el 05/12/2026** (sin commit): fallas 1 a 4 y 6 a 11 (la 7, solo para indicaciones). La 5 espera decisión. Migración `20261229090000_task_offers_and_close_match.sql`, no aplicada al Supabase real.
+**Corregido el 05/12/2026** (sin commit): fallas 1 a 4 y 6 a 11 (la 7, solo para indicaciones). La 5 se corrigió después, por decisión del propietario: «Lista» no se acepta con tareas necesarias sin hacer (migración `20261229110000_ready_needs_required_done.sql`). Migración `20261229090000_task_offers_and_close_match.sql`, no aplicada al Supabase real.
 
 ## Quién entra
 

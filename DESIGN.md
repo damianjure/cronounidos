@@ -366,6 +366,7 @@ Pantalla revisada de arriba a abajo contra el Estándar de pantalla (antes solo 
 - «Proponer a» abre sin nadie elegido y lista solo a quien tiene cuenta; si no hay nadie, lo dice.
 - Guardar una indicación vuelve a su bloque, abierto, con el aviso adentro. Ninguna acción suma pasos al «Atrás».
 - Un formulario rechazado oculta el aviso de la acción anterior.
+- Un equipo no se marca «Lista» con tareas necesarias sin hacer: el botón queda atenuado y abajo dice «Para marcarlo «Lista» falta 1 tarea necesaria.» (o «faltan N tareas necesarias.»). Las opcionales, canceladas o eliminadas no frenan.
 - Equipos del selector: los propios primero y después por el nombre que se ve.
 
 ## Elegir personas y equipos — 02/12/2026

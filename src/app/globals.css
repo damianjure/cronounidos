@@ -3049,6 +3049,7 @@ h3 {
 /* A rejected form hides the previous action's «saved» notice. */
 .main:has([aria-invalid="true"]) .mi-area-flash { display: none; }
 .area-state-choice > button:disabled { opacity: 1; }
+.area-state-choice > button[data-blocked]:disabled { opacity: 0.45; }
 .home-next > * + * { margin-top: var(--space-2); }
 .home-next-areas { font-weight: var(--weight-strong); }
 .home-progress {
