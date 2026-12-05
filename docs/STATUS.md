@@ -8,7 +8,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Plan de publicación preparado — 05/12/2026
 
-[PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md): 8 migraciones pendientes en el Supabase real, orden, comprobaciones y vuelta atrás. Hecho solo el relevamiento de producción (lectura): el hueco de ensayos privados existe allá, hoy sin datos expuestos. No se escribió nada en la base. Pasos 1 y 2 (verificación completa y upgrade ensayado en PGlite) en verde. Paso 3: respaldo cifrado de producción hecho (sin probar restauración).
+[PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md): 8 migraciones pendientes en el Supabase real, orden, comprobaciones y vuelta atrás. Hecho solo el relevamiento de producción (lectura): el hueco de ensayos privados existe allá, hoy sin datos expuestos. No se escribió nada en la base. Pasos 1 y 2 (verificación completa y upgrade ensayado en PGlite) en verde. Paso 3: respaldo cifrado de producción hecho (sin probar restauración). Paso 4: PR [#314](https://github.com/damianjure/cronounidos/pull/314) abierto, sin fusionar; faltan las migraciones y la fusión.
 
 ### Nueva reunión: avisos antes de crear — 05/12/2026
 
