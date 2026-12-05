@@ -17,7 +17,7 @@ Out of scope until asked: the «Textos (propuesta)» and «Pantalla» sections o
 - [x] T0 · close Mi área fixes and rehearsal gates · inline · 11de072, e279bd8, 33ed426 · vitest 5557 passed, E2E 177 passed · review approved (review-b5ce484675d06f3a)
 - [x] T1 · S1 · inline · 5e1f256 · RED then GREEN, integration 1990 passed, rls-reviewer: no security findings; its release/copy gap fixed
 - [x] T2 · S2 · inline · tested locally, data restored (checksum equal); report in 13-mi-area.md, 1 medium + 3 minor new faults, real phone untested
-- [ ] T3 · S3 · inline
+- [x] T3 · S3 · inline · RED then GREEN (137 related tests), checked on screen as Admin and Responsable
 - [ ] T4 · S4 · inline
 - [ ] T5 · S5 · inline
 

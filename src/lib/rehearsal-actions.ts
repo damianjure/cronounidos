@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { answerBack } from "@/lib/answer-back";
+import {
+  PAST_DATE_WARNING,
+  confirmWarnings,
+  isPastDate,
+} from "@/lib/new-meeting-warnings";
 import { requireAccess } from "@/lib/auth";
 import { DEFAULT_TIMEZONE } from "@/lib/editor/model";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
@@ -77,6 +82,30 @@ export async function createTeamRehearsal(
         inviteTeamIds: "El equipo de la reunión no se invita a sí mismo.",
       },
     };
+  if (form.get("ack") !== "yes") {
+    const warnings = isPastDate(parsed.data.date) ? [PAST_DATE_WARNING] : [];
+    // The team's own meetings only: the general overlap check needs `plan`.
+    const found = await c
+      .from("meetings")
+      .select("id")
+      .eq("owner_team_id", parsed.data.teamId)
+      .eq("date", parsed.data.date)
+      .eq("start_local_time", parsed.data.startLocalTime)
+      .neq("status", "cancelled")
+      .limit(1);
+    if (found.error)
+      return {
+        message:
+          "No pudimos comprobar si hay otra reunión a esa hora. Reintentá en unos segundos.",
+      };
+    const see = found.data?.[0]?.id as string | undefined;
+    if (see) warnings.push("Tu equipo ya tiene una reunión a esa hora.");
+    if (warnings.length)
+      return {
+        message: confirmWarnings(warnings),
+        fieldErrors: { overlap: "overlap", ...(see ? { see } : {}) },
+      };
+  }
   const { data: created, error } = await c.rpc("create_team_rehearsal", {
     p_team: parsed.data.teamId,
     p_metadata: {

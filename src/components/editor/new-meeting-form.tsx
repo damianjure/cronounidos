@@ -333,6 +333,25 @@ export function NewMeetingForm({
           </datalist>
           {fieldError("seriesName")}
         </label>
+        {/* The only zone is Buenos Aires: sent as a fixed value, not asked. */}
+        <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
+        <label className="field">
+          Repetir cada semana hasta (opcional)
+          <input
+            type="date"
+            aria-label="Repetir cada semana hasta (opcional)"
+            name="repeatUntil"
+            min={values.date || undefined}
+            {...input("repeatUntil")}
+          />
+          {fieldError("repeatUntil")}
+          <small>Hasta 12, una por semana.</small>
+        </label>
+        {state.message && (
+          <p className="form-message error" role="alert" tabIndex={-1}>
+            {state.message}
+          </p>
+        )}
         {state.fieldErrors?.pastDue && (
           <fieldset className="field">
             <legend>Plazos de la plantilla que ya pasaron</legend>
@@ -388,31 +407,7 @@ export function NewMeetingForm({
             </small>
           </fieldset>
         )}
-        {state.fieldErrors?.overlap && (
-          <label className="field">
-            <input type="checkbox" name="ack" value="yes" disabled={pending} />{" "}
-            Crear igual
-          </label>
-        )}
-        {/* The only zone is Buenos Aires: sent as a fixed value, not asked. */}
-        <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
-        <label className="field">
-          Repetir cada semana hasta (opcional)
-          <input
-            type="date"
-            aria-label="Repetir cada semana hasta (opcional)"
-            name="repeatUntil"
-            min={values.date || undefined}
-            {...input("repeatUntil")}
-          />
-          {fieldError("repeatUntil")}
-          <small>Hasta 12, una por semana.</small>
-        </label>
-        {state.message && (
-          <p className="form-message error" role="alert" tabIndex={-1}>
-            {state.message}
-          </p>
-        )}
+        <WarningChoice fieldErrors={state.fieldErrors} pending={pending} />
         <Button disabled={pending}>
           {pending ? "Creando…" : "Crear borrador"}
         </Button>
@@ -434,6 +429,33 @@ export function NewMeetingForm({
         </dl>
       </details>
     </section>
+  );
+}
+
+/** What «Crear igual» confirms, with a link to the meeting already there. */
+function WarningChoice({
+  fieldErrors,
+  pending,
+}: {
+  fieldErrors?: Record<string, string>;
+  pending: boolean;
+}) {
+  if (!fieldErrors?.overlap) return null;
+  return (
+    <div className="field">
+      {fieldErrors.see && (
+        <Link
+          className="button button-outline"
+          href={`/cronograma/${fieldErrors.see}`}
+        >
+          Ver
+        </Link>
+      )}
+      <label>
+        <input type="checkbox" name="ack" value="yes" disabled={pending} />{" "}
+        Crear igual
+      </label>
+    </div>
   );
 }
 
@@ -613,6 +635,7 @@ export function NewRehearsalForm({
             {state.message}
           </p>
         )}
+        <WarningChoice fieldErrors={state.fieldErrors} pending={pending} />
         <Button disabled={pending}>
           {pending ? "Creando…" : "Crear reunión de equipo"}
         </Button>

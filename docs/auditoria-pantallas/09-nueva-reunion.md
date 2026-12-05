@@ -1,6 +1,6 @@
 # Nueva reunión (`/cronograma/nueva`): prueba de funcionamiento por rol (04/12/2026)
 
-Probada en local, con datos ficticios, a 360 px. **Las tres fallas graves se corrigieron el 04/12/2026**; el texto de abajo describe lo que se encontró. Las menores siguen. Lo marcado **confirmado** se verificó en la base o en lo que el navegador envió.
+Probada en local, con datos ficticios, a 360 px. **Las tres fallas graves se corrigieron el 04/12/2026 y las menores 4 a 7 el 05/12/2026**; el texto de abajo describe lo que se encontró. Lo marcado **confirmado** se verificó en la base o en lo que el navegador envió.
 
 ## Quién entra
 

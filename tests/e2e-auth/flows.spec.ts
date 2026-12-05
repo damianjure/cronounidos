@@ -1793,9 +1793,7 @@ test("new meeting: usual meeting fills its time and survives a rejected submit",
     await fill();
     await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
     await fill();
-    await expect(
-      page.getByText("Ya hay una reunión con el mismo inicio"),
-    ).toBeVisible();
+    await expect(page.getByText("Ya hay una reunión a esa hora")).toBeVisible();
     await expect(chosen).toHaveValue(baseId);
     await page.getByLabel("Crear igual").check();
     await page.getByRole("button", { name: "Crear borrador" }).click();

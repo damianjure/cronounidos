@@ -141,3 +141,45 @@ it("review actions: bad input and unreadable answers are values", async () => {
   reply({ get_meeting_review: { data: "???", error: null } });
   await expect(submitForReview(id, 1)).resolves.toMatchObject({ ok: false });
 });
+
+// Role test of «Nueva reunión» (09, faults 5 and 6).
+const other = {
+  id: "66666666-6666-4666-8666-666666666666",
+  title: "Otra",
+  starts_at: "10:00:00",
+  kind: "identical",
+};
+it("warns about a past date and creates nothing until confirmed", async () => {
+  reply({ meeting_time_overlaps: { data: [], error: null } });
+  const result = await createMeeting(
+    { message: "" },
+    form({ date: "2020-01-05" }),
+  );
+  expect(result.message).toBe(
+    "Esa fecha ya pasó. Marcá «Crear igual» para continuar.",
+  );
+  expect(result.fieldErrors).toEqual({ overlap: "overlap" });
+  expect(call("create_editor_meeting")).toBe(0);
+  await createMeeting(
+    { message: "" },
+    form({ date: "2020-01-05", ack: "yes" }),
+  );
+  expect(call("create_editor_meeting")).toBe(1);
+});
+it("also warns about a past date for a weekly series", async () => {
+  reply({});
+  const result = await createMeeting(
+    { message: "" },
+    form({ date: "2020-01-05", repeatUntil: "2020-01-19" }),
+  );
+  expect(result.message).toMatch(/Esa fecha ya pasó/);
+  expect(call("create_meeting_series")).toBe(0);
+});
+it("the same-start warning links to that meeting", async () => {
+  reply({ meeting_time_overlaps: { data: [other], error: null } });
+  const result = await createMeeting({ message: "" }, form());
+  expect(result.message).toBe(
+    "Ya hay una reunión a esa hora: «Otra» (10:00). Marcá «Crear igual» para continuar.",
+  );
+  expect(result.fieldErrors).toEqual({ overlap: "overlap", see: other.id });
+});

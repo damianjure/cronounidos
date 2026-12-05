@@ -777,7 +777,7 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [x] ~~Grave: «Repetir cada semana» ignora la reunión habitual sin avisar.~~ Ahora lo rechaza y lo explica (04/12/2026).
   - [ ] Que una serie semanal pueda salir de una reunión habitual: necesita migración (origen: arreglo del 04/12/2026; hoy se rechaza la combinación).
   - [ ] Sin probar en pantalla: «Equipo» de «Nueva reunión de equipo» tras un error, con más de un equipo propio.
-  - [ ] Menores 4 a 7 del informe (sin decidir).
+  - [x] ~~Menores 4 a 7 del informe.~~ Corregidas el 05/12/2026.
 - [x] ~~Ajustes de reuniones (`/cronograma/catalogos`): cada fila y su hoja.~~ 04/12/2026, informe en [10-ajustes-reuniones.md](auditoria-pantallas/10-ajustes-reuniones.md).
   - [x] ~~Grave: «Actualizar plantilla» la reemplaza sin confirmar.~~ Ahora pide confirmación (04/12/2026).
   - [x] ~~Grave: un campo escrito y no agregado se pierde al crear el tipo de actividad.~~ Ahora no guarda y lo dice (04/12/2026).

@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Nueva reunión: avisos antes de crear — 05/12/2026
+
+Fecha pasada y reunión de equipo repetida avisan y se confirman con «Crear igual»; el aviso de mismo inicio trae «Ver»; el aviso y sus opciones van arriba del botón. Sin migración. Probado en local con Admin y Responsable.
+
 ### «Lista» exige las tareas necesarias hechas — 05/12/2026
 
 Decisión del propietario. La base rechaza «Lista» y Mi área atenúa el botón y dice cuántas faltan. Soltar una tarea tomada y copiar tareas de plantilla ahora recalculan el estado. Migraciones `20261229110000_ready_needs_required_done.sql` y `20261229120000_state_follows_released_and_copied_tasks.sql` **sin aplicar** al Supabase real.
