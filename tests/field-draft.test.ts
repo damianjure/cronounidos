@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseFieldDraft, parseFieldOptions } from "@/lib/editor/field-draft";
+import {
+  emptyFieldDraft,
+  hasPendingField,
+  parseFieldDraft,
+  parseFieldOptions,
+} from "@/lib/editor/field-draft";
 
 const base = {
   key: "campo_a",
@@ -29,5 +34,17 @@ describe("parseFieldDraft", () => {
   it("devuelve el primer error de fieldDefinition", () => {
     const r = parseFieldDraft({ ...base, label: "" }, []);
     expect(r.ok).toBe(false);
+  });
+});
+
+// A field typed but not added would be dropped on save without notice.
+describe("hasPendingField", () => {
+  it("is false for an untouched draft, even with another type chosen", () => {
+    expect(hasPendingField(emptyFieldDraft)).toBe(false);
+    expect(hasPendingField({ ...emptyFieldDraft, type: "date" })).toBe(false);
+    expect(hasPendingField({ ...emptyFieldDraft, key: "  " })).toBe(false);
+  });
+  it.each(["key", "label", "options"])("is true with %s written", (name) => {
+    expect(hasPendingField({ ...emptyFieldDraft, [name]: "x" })).toBe(true);
   });
 });

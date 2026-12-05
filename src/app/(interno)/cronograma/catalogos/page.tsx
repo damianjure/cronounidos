@@ -40,7 +40,7 @@ import {
 const messages: Record<string, string> = {
   campos: "Revisá el nombre y los campos del tipo.",
   datos: "Los datos enviados no son válidos.",
-  confirmar: "Confirmá la eliminación para continuar.",
+  confirmar: "Confirmá el cambio para continuar.",
   conflicto: "Otro cambio modificó este registro. Recargá e intentá de nuevo.",
   guardar: "No se pudo guardar el cambio.",
   uso: "No se puede eliminar: puede estar en uso por una reunión.",
@@ -181,7 +181,16 @@ export default async function Catalogos({
           </label>
           <SubmitButton variant="outline">Renombrar</SubmitButton>
         </form>
-        <form action={replaceTemplateDefinition} className="field-grid">
+        <ConfirmForm
+          action={replaceTemplateDefinition}
+          className="field-grid"
+          confirm={{
+            title: "¿Reemplazar el contenido de la plantilla?",
+            description:
+              "Las actividades guardadas se cambian por las de la reunión elegida. No se puede deshacer.",
+            confirmLabel: "Reemplazar",
+          }}
+        >
           <input type="hidden" name="id" value={row.id} />
           <input type="hidden" name="version" value={row.definition_version} />
           <label className="field">
@@ -196,7 +205,7 @@ export default async function Catalogos({
           <SubmitButton variant="outline" className="catalog-template-action">
             Actualizar plantilla
           </SubmitButton>
-        </form>
+        </ConfirmForm>
         <details>
           <summary>Aplicar a reuniones existentes</summary>
           <form action={applyTemplateSelected} className="field-grid">

@@ -424,6 +424,15 @@ export async function createMeeting(
           "Los equipos se guardan en una sola reunión. Quitá «Repetir cada semana» o no elijas equipos.",
       },
     };
+  // A series ignores the usual meeting: reject it instead of dropping it.
+  if (until && form.get("baseId"))
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: {
+        baseId:
+          "La reunión habitual se usa en una sola fecha. Quitá «Repetir cada semana» o elegí «Sin reunión habitual».",
+      },
+    };
   if (until) {
     let dates: string[];
     try {

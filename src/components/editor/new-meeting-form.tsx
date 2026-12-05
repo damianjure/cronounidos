@@ -121,11 +121,26 @@ export function NewMeetingForm({
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setValues((v) => ({ ...v, [name]: e.target.value })),
   });
+  // The usual meeting brings its start time; it stays editable afterwards.
+  function chooseBase(id: string) {
+    const time = bases.find((b) => b.id === id)?.startLocalTime;
+    setValues((v) => ({
+      ...v,
+      baseId: id,
+      startLocalTime: time ?? v.startLocalTime,
+    }));
+  }
   return (
     <section className="panel auth-form">
       {/* La reunión se arma en tres preguntas: de dónde sale, cuándo es y qué
           equipos participan. Lo demás sigue disponible, pero no es la pregunta. */}
-      <form action={action} ref={formRef}>
+      <form
+        action={action}
+        ref={formRef}
+        // React resets the form after the action: the selects would fall back to
+        // «Sin…» on screen and the next submit would send them empty.
+        onReset={(e) => e.preventDefault()}
+      >
         <RequiredLegend />
         <fieldset className="field">
           <legend>1 · ¿Desde dónde?</legend>
@@ -135,6 +150,7 @@ export function NewMeetingForm({
                 aria-label="Reunión habitual"
                 name="baseId"
                 {...input("baseId")}
+                onChange={(e) => chooseBase(e.target.value)}
               >
                 <option value="">Sin reunión habitual</option>
                 {bases.map((b) => (
@@ -481,7 +497,13 @@ export function NewRehearsalForm({
   return (
     <section className="panel auth-form" aria-label="Reunión de mi equipo">
       <p className="meta-line muted">Armá una reunión para tu equipo.</p>
-      <form action={action} ref={formRef}>
+      <form
+        action={action}
+        ref={formRef}
+        // React resets the form after the action: the selects would fall back to
+        // «Sin…» on screen and the next submit would send them empty.
+        onReset={(e) => e.preventDefault()}
+      >
         <RequiredLegend />
         {teams.length > 1 ? (
           <label className="field">

@@ -52,7 +52,7 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
     .getByRole("button", { name: "Eliminar tipo", exact: true })
     .click();
   await expect(page.locator(".notice.error")).toContainText(
-    "Confirmá la eliminación para continuar.",
+    "Confirmá el cambio para continuar.",
   );
   // El aviso de error vuelve a la pestaña de reuniones (el redirect no arrastra
   // `vista=tipos`), así que se vuelve a los tipos para ver que siguen ahí.

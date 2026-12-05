@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {
   emptyFieldDraft,
+  hasPendingField,
   parseFieldDraft,
   type FieldDraft,
 } from "@/lib/editor/field-draft";
@@ -26,5 +27,16 @@ export function useFieldDraft() {
     setError("");
     return result.field;
   };
-  return { draft, set, error, submit };
+  /**
+   * For a form that saves the whole list: refuses to continue while a typed
+   * field is still outside it.
+   */
+  const blockPending = (): boolean => {
+    if (!hasPendingField(draft)) return false;
+    setError(
+      "Falta agregar el campo: tocá «Agregar campo al tipo» o borrá lo escrito.",
+    );
+    return true;
+  };
+  return { draft, set, error, submit, blockPending };
 }

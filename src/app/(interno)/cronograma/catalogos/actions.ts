@@ -174,6 +174,7 @@ export async function renameTemplate(form: FormData) {
 }
 
 export async function replaceTemplateDefinition(form: FormData) {
+  if (!isConfirmed(form)) redirect("/cronograma/catalogos?error=confirmar");
   const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   const meetingId = idSchema.safeParse(form.get("meetingId"));

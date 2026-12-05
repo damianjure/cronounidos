@@ -14,6 +14,11 @@ export const emptyFieldDraft: FieldDraft = {
   options: "",
 };
 
+/** Something was typed in the add-field inputs and is not in the list yet. */
+export function hasPendingField(draft: FieldDraft): boolean {
+  return [draft.key, draft.label, draft.options].some((v) => v.trim() !== "");
+}
+
 /** Opciones escritas separadas por coma → lista sin vacíos. */
 export function parseFieldOptions(raw: string): string[] {
   return raw

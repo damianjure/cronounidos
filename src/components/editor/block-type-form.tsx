@@ -19,9 +19,15 @@ export function BlockTypeForm({
   };
 }) {
   const [fields, setFields] = useState(initial?.fields ?? []);
-  const { draft, set, error, submit } = useFieldDraft();
+  const { draft, set, error, submit, blockPending } = useFieldDraft();
   return (
-    <form action={saveBlockType} className="editor-fields">
+    <form
+      action={saveBlockType}
+      className="editor-fields"
+      onSubmit={(event) => {
+        if (blockPending()) event.preventDefault();
+      }}
+    >
       <RequiredLegend />
       <input type="hidden" name="id" value={initial?.id ?? ""} />
       <input type="hidden" name="version" value={initial?.version ?? ""} />

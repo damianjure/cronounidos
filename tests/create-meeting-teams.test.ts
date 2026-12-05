@@ -164,3 +164,21 @@ it("si falla el guardado de equipos, la reunión existe y el mensaje lo dice", a
   expect(result.message).toMatch(/equipos/);
   expect(m.redirect).not.toHaveBeenCalled();
 });
+
+// A series is created without a usual meeting: say so instead of dropping the
+// choice, and create nothing.
+it("rejects a usual meeting combined with weekly repeat", async () => {
+  reply();
+  const result = await createMeeting(
+    { message: "" },
+    form({
+      baseId: "00000000-0000-4000-8000-0000000000b1",
+      repeatUntil: "2029-11-25",
+    }),
+  );
+  expect(result.fieldErrors).toHaveProperty("baseId");
+  expect(call("create_meeting_series")).toBe(0);
+  expect(call("create_meeting_from_base")).toBe(0);
+  expect(call("create_editor_meeting")).toBe(0);
+  expect(m.redirect).not.toHaveBeenCalled();
+});

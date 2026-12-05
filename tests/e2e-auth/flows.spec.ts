@@ -10,6 +10,7 @@ import {
   type Page,
 } from "../helpers/local-browser";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
 import AxeBuilder from "@axe-core/playwright";
@@ -435,6 +436,11 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await addType
     .getByRole("textbox", { name: "Etiqueta" })
     .fill("Referencia ficticia");
+  // A typed field that was not added blocks the save instead of being dropped.
+  await addType.getByRole("button", { name: "Crear tipo" }).click();
+  await expect(addType.getByRole("alert")).toContainText(
+    "Falta agregar el campo",
+  );
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
   // Guardar un tipo vuelve a «Reuniones»: la lista vive en la otra pestaña y
@@ -505,6 +511,19 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     actionFits.left >= actionFits.rowLeft &&
       actionFits.right <= actionFits.rowRight - 8,
   ).toBe(true);
+  // Replacing a template's content asks first; cancelling changes nothing.
+  await templateRow
+    .locator('select[name="meetingId"]')
+    .selectOption({ index: 1 });
+  await templateRow
+    .getByRole("button", { name: "Actualizar plantilla" })
+    .click();
+  const replace = page.getByRole("alertdialog", {
+    name: "¿Reemplazar el contenido de la plantilla?",
+  });
+  await expect(replace).toBeVisible();
+  await replace.getByRole("button", { name: "Cancelar" }).click();
+  await expect(replace).toHaveCount(0);
   // «Aplicar» es un pliegue dentro de la hoja de la plantilla.
   await templateRow
     .locator("summary", { hasText: "Aplicar a reuniones existentes" })
@@ -921,7 +940,10 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     page
       .getByRole("region", { name: "Agenda del día seleccionado" })
       .getByRole("link", { name: new RegExp(metadata.title) }),
-  ).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
+  ).toHaveAttribute(
+    "href",
+    `/cronograma/${meeting.meetingId}/ver?volver=calendario`,
+  );
   await page.screenshot({
     path: `/tmp/crono-calendar-${info.project.name}.png`,
     fullPage: true,
@@ -1319,7 +1341,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       page.getByRole("region", {
         name: "Cobertura de la reunión seleccionada",
       }),
-    ).toContainText("Sin puestos requeridos.");
+    ).toContainText("Sin puestos");
     await chooser.selectOption(meeting.meetingId);
   } else {
     await expect(
@@ -1732,6 +1754,56 @@ test("listado: próximas, historial, búsqueda literal y paginación sin perder 
     .getByRole("link", { name: "Historial", exact: true })
     .click();
   await expect(list.locator(".member-list > li")).toHaveCount(2);
-  await expect(page.getByText("Página 1", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/view=history/);
+  // Changing period goes back to page 1; one page shows no pager.
+  expect(new URL(page.url()).searchParams.get("page")).toBeNull();
+  await expect(
+    page.getByRole("navigation", { name: "Paginación de reuniones" }),
+  ).toHaveCount(0);
   await client.auth.signOut();
+});
+
+test("new meeting: usual meeting fills its time and survives a rejected submit", async ({
+  page,
+}, info) => {
+  const baseName = `Habitual ${info.project.name}-${Date.now()}`;
+  const sql = (command: string) =>
+    execFileSync(
+      "psql",
+      [process.env.E2E_DB_URL!, "-v", "ON_ERROR_STOP=1", "-qAt", "-c", command],
+      { encoding: "utf8" },
+    ).trim();
+  const baseId = sql(
+    `insert into public.meeting_bases(org_id,name,weekdays,start_local_time) select p.org_id,'${baseName}','{0}','20:30' from public.profiles p join auth.users u on u.id=p.user_id where u.email='${email}' returning id;`,
+  );
+  const date = freeDate(40);
+  const chosen = page.locator('select[name="baseId"]');
+  const fill = async () => {
+    await page.goto("/cronograma/nueva");
+    await chosen.selectOption(baseId);
+    await expect(page.locator('input[name="startLocalTime"]')).toHaveValue(
+      "20:30",
+    );
+    await page.locator('input[name="title"]').fill(baseName);
+    await page.locator('input[name="date"]').fill(date);
+    await page.getByRole("button", { name: "Crear borrador" }).click();
+  };
+  try {
+    await login(page);
+    await fill();
+    await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
+    await fill();
+    await expect(
+      page.getByText("Ya hay una reunión con el mismo inicio"),
+    ).toBeVisible();
+    await expect(chosen).toHaveValue(baseId);
+    await page.getByLabel("Crear igual").check();
+    await page.getByRole("button", { name: "Crear borrador" }).click();
+    await expect(page.getByText("Posible reunión duplicada")).toBeVisible();
+    await expect(chosen).toHaveValue(baseId);
+  } finally {
+    sql(
+      `update public.meeting_bases set archived_at=now() where id='${baseId}';`,
+    );
+  }
 });
