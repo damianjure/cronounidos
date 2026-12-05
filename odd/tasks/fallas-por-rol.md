@@ -18,8 +18,8 @@ Out of scope until asked: the «Textos (propuesta)» and «Pantalla» sections o
 - [x] T1 · S1 · inline · 5e1f256 · RED then GREEN, integration 1990 passed, rls-reviewer: no security findings; its release/copy gap fixed
 - [x] T2 · S2 · inline · tested locally, data restored (checksum equal); report in 13-mi-area.md, 1 medium + 3 minor new faults, real phone untested
 - [x] T3 · S3 · inline · RED then GREEN (137 related tests), checked on screen as Admin and Responsable
-- [ ] T4 · S4 · inline
-- [ ] T5 · S5 · inline
+- [x] T4 · S4 · inline · 95c5939 · RED then GREEN, full suite 5575 passed before the two new tests, checked on screen as Admin
+- [x] T5 · S5 · inline · 1ded347 · RED then GREEN, full suite 5589 passed, checked on screen as Admin, Coordinación and Responsable
 
 ## Log
 
