@@ -122,7 +122,7 @@ describe("task: I can't do it / needs a responsible", () => {
     expect(await propose(U.soundResp, t, P.musicResp)).toMatch(/Forbidden/);
     expect(await propose(U.musicResp, t, P.soundCollab)).toMatch(/Invalid/);
     expect(await propose(U.musicResp, t, P.musicResp)).toBe("ALLOWED");
-    expect(await propose(U.musicResp, t, P.noAccount)).toMatch(/pending/i);
+    expect(await propose(U.musicResp, t, P.musicCollab)).toMatch(/pending/i);
     expect(
       (await x.notices(U.musicResp, "task_responsible_offer")).length,
     ).toBe(1);

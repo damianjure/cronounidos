@@ -9,7 +9,10 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
-vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+vi.mock("next/navigation", () => ({
+  redirect: m.redirect,
+  RedirectType: { replace: "replace" },
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 import { saveAreaTask } from "../src/app/(interno)/mi-area/actions";
 import { TaskForm } from "@/components/area/task-form";
@@ -55,7 +58,11 @@ it("saves the one who closes as assigned and then goes back to the area", async 
     "save_area_task",
     expect.objectContaining({ p_assignees: [person], p_responsible: person }),
   );
-  expect(m.redirect).toHaveBeenCalledWith(expect.stringContaining("ok=tarea"));
+  // Replaced, so saving adds no «Atrás» step.
+  expect(m.redirect).toHaveBeenCalledWith(
+    expect.stringContaining("ok=tarea"),
+    "replace",
+  );
 });
 
 it("explains before sending that the one who closes is also assigned", () => {

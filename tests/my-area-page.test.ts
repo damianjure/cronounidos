@@ -146,23 +146,72 @@ const prep = (tasks: unknown[]) => ({
   },
   error: null,
 });
-it("the next step is the first unfinished required task", async () => {
+const mine = [
+  {
+    personId: uid(50),
+    name: "Ines Demo",
+    responsible: false,
+    hasAccount: true,
+  },
+];
+const prepFor = (tasks: unknown[], over: Record<string, unknown> = {}) => {
+  const base = prep(tasks);
+  return { ...base, data: { ...base.data, me: uid(50), ...over } };
+};
+it("the next step is the first unfinished required task of the viewer", async () => {
   withPrep(() =>
-    prep([
-      task(21, {}),
-      task(22, { required: true }),
-      task(23, { required: true, done: true }),
+    prepFor([
+      task(20, { required: true }),
+      task(21, { assignees: mine }),
+      task(22, { required: true, assignees: mine }),
+      task(23, { required: true, done: true, assignees: mine }),
     ]),
   );
   const html = await render();
   expect(html).toContain("Tu próximo paso");
-  expect(html).toMatch(/area-next-title">Tarea 22</);
+  expect(html).toMatch(/area-next-title"><a[^>]*>Tarea 22</);
+  expect(html).toContain(`href="#tarea-${uid(22)}"`);
+  expect(html).toContain(`id="tarea-${uid(22)}"`);
 });
-it("no next step remains when every task is done", async () => {
-  withPrep(() => prep([task(21, { done: true })]));
+it("shows no next step when nothing unfinished is the viewer's", async () => {
+  withPrep(() =>
+    prepFor([
+      task(20, { required: true }),
+      task(21, { done: true, assignees: mine }),
+    ]),
+  );
   expect(await render()).not.toContain("Tu próximo paso");
 });
-
+it("only someone with a task is told they mark their own", async () => {
+  withPrep(() => prepFor([task(21, { assignees: mine })]));
+  expect(await render()).toContain("vos marcás tus tareas");
+  withPrep(() => prepFor([task(21, {})]));
+  const html = await render();
+  expect(html).toContain("Lo cambia la persona responsable del equipo.");
+  expect(html).not.toContain("vos marcás tus tareas");
+});
+it("opens the block whose indication was just saved and says it there", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: (name: string) =>
+        Promise.resolve(
+          name === "list_area_prep"
+            ? prep([])
+            : name === "list_area_blocks"
+              ? { data: [{ blockKey: uid(60), name: "Alabanza" }], error: null }
+              : { data: [], error: null },
+        ),
+      from: () => chain(m.meetings),
+    },
+  });
+  const html = await render({ ok: "indicacion", bloque: uid(60) });
+  expect(html).toMatch(/<details open=""><summary><span>Alabanza/);
+  expect(html.match(/Indicación guardada\./g)).toHaveLength(1);
+});
 it("marks pending area state as pending, never as ready", async () => {
   withPrep(() => prep([]));
   const html = await render();
@@ -249,7 +298,7 @@ it("opens an administrator's own team first and explains why every area is liste
 it("says which area it opened (the picker is right below) when the privileged person has no team", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, []);
   const html = await render();
-  expect(html).toContain("<h1>Multimedia</h1>");
+  expect(html).toContain("<h1>Coordinación</h1>");
   expect(html).toContain(
     "Ves todos los equipos porque sos Coordinador de reunión",
   );

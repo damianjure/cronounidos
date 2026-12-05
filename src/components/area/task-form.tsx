@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { PillPicker } from "@/components/pick/pill-picker";
 import { SubmitButton } from "@/components/submit-button";
@@ -117,7 +118,10 @@ export function TaskForm({
       </label>
       {candidates.length === 0 ? (
         <p className="muted">
-          El equipo no tiene personas cargadas en el directorio.
+          El equipo no tiene personas cargadas en el directorio.{" "}
+          <Link className="link-action" href={`/mi-area/equipo?area=${team}`}>
+            Sumar personas
+          </Link>
         </p>
       ) : (
         <>

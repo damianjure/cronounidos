@@ -104,6 +104,9 @@ export const areaPrepSchema = z.object({
   teamId: z.string(),
   state: z.enum(areaStates),
   canManage: z.boolean(),
+  // Who is looking, and who may be asked to take a task over (has an account).
+  me: z.uuid().nullable().default(null),
+  proposable: z.array(z.uuid()).default([]),
   // Who may cancel or reactivate tasks (Responsable, Administración, or Programa
   // when the team has no Responsable).
   canCancel: z.boolean().default(false),

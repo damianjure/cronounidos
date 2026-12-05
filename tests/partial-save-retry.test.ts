@@ -14,6 +14,7 @@ vi.mock("@/lib/editor/server", () => ({ editorContext: m.context }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  RedirectType: { replace: "replace" },
   redirect: vi.fn((url: string) => {
     throw Error(`redirect:${url}`);
   }),

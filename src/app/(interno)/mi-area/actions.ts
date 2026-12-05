@@ -20,6 +20,11 @@ const ids = z.object({ meeting: z.uuid(), team: z.uuid() });
 const back = (meeting: string, team: string, flag: string) =>
   `/mi-area?meeting=${meeting}&area=${team}&${flag}`;
 
+// Replaces the history entry, so acting never adds an «Atrás» step.
+function leave(to: string): never {
+  redirect(to, RedirectType.replace);
+}
+
 async function context() {
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");
@@ -103,7 +108,7 @@ export async function saveAreaTask(
     };
   }
   revalidatePath("/mi-area");
-  redirect(back(meeting, team, "ok=tarea"));
+  leave(back(meeting, team, "ok=tarea"));
 }
 
 export async function deleteAreaTask(form: FormData) {
@@ -113,17 +118,19 @@ export async function deleteAreaTask(form: FormData) {
   });
   const task = z.uuid().safeParse(form.get("task"));
   if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  if (!isConfirmed(form))
+    leave(back(where.data.meeting, where.data.team, "error=confirmar"));
   const reason = taskReason.safeParse(form.get("reason"));
   if (!reason.success)
-    redirect(back(where.data.meeting, where.data.team, "error=motivo"));
+    leave(back(where.data.meeting, where.data.team, "error=motivo"));
   const client = await context();
   const { error } = await client.rpc("remove_area_task", {
     p_task: task.data,
     p_reason: reason.data,
   });
-  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  if (error) leave(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, "ok=borrada"));
+  leave(back(where.data.meeting, where.data.team, "ok=borrada"));
 }
 
 export async function restoreAreaTask(form: FormData) {
@@ -137,9 +144,9 @@ export async function restoreAreaTask(form: FormData) {
   const { error } = await client.rpc("restore_area_task", {
     p_task: task.data,
   });
-  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  if (error) leave(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, "ok=restaurada"));
+  leave(back(where.data.meeting, where.data.team, "ok=restaurada"));
 }
 
 export async function cancelAreaTask(form: FormData) {
@@ -149,17 +156,19 @@ export async function cancelAreaTask(form: FormData) {
   });
   const task = z.uuid().safeParse(form.get("task"));
   if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  if (!isConfirmed(form))
+    leave(back(where.data.meeting, where.data.team, "error=confirmar"));
   const reason = taskReason.safeParse(form.get("reason"));
   if (!reason.success)
-    redirect(back(where.data.meeting, where.data.team, "error=motivo"));
+    leave(back(where.data.meeting, where.data.team, "error=motivo"));
   const client = await context();
   const { error } = await client.rpc("cancel_area_task", {
     p_task: task.data,
     p_reason: reason.data,
   });
-  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  if (error) leave(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, "ok=cancelada"));
+  leave(back(where.data.meeting, where.data.team, "ok=cancelada"));
 }
 
 export async function reactivateAreaTask(form: FormData) {
@@ -173,9 +182,9 @@ export async function reactivateAreaTask(form: FormData) {
   const { error } = await client.rpc("reactivate_area_task", {
     p_task: task.data,
   });
-  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  if (error) leave(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, "ok=reactivada"));
+  leave(back(where.data.meeting, where.data.team, "ok=reactivada"));
 }
 
 // «En revisión» (E18 T13): a restored task keeps a person who left the team. The
@@ -193,7 +202,7 @@ export async function resolveTaskReview(form: FormData) {
     redirect("/mi-area?error=datos");
   // «Reasignar» without choosing someone is a mistake, not a removal.
   if (form.get("intent") === "reassign" && !replacement.success)
-    redirect(back(where.data.meeting, where.data.team, "error=revision"));
+    leave(back(where.data.meeting, where.data.team, "error=revision"));
   const client = await context();
   const swap = form.get("intent") === "reassign" && replacement.success;
   const { error } = await client.rpc("resolve_task_review", {
@@ -201,9 +210,9 @@ export async function resolveTaskReview(form: FormData) {
     p_person: person.data,
     p_replacement: swap ? replacement.data : null,
   });
-  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  if (error) leave(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
-  redirect(
+  leave(
     back(
       where.data.meeting,
       where.data.team,
@@ -230,9 +239,9 @@ async function handoffAction(
   if (!where.success) redirect("/mi-area?error=datos");
   const client = await context();
   const { error } = await client.rpc(rpc, args);
-  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  if (error) leave(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, `ok=${ok}`));
+  leave(back(where.data.meeting, where.data.team, `ok=${ok}`));
 }
 
 export async function taskCantDo(form: FormData) {
@@ -297,12 +306,8 @@ export async function setAreaTaskDone(form: FormData) {
     p_task: task.data,
     p_done: done,
   });
-  // `replace`: one «Atrás» still leaves the page after acting on it.
   const to = (flag: string) =>
-    redirect(
-      back(where.data.meeting, where.data.team, flag),
-      RedirectType.replace,
-    );
+    leave(back(where.data.meeting, where.data.team, flag));
   if (error) to("error=cierre");
   revalidatePath("/mi-area");
   to(done ? "ok=lista" : "ok=reabierta");
@@ -321,10 +326,9 @@ export async function setAreaState(form: FormData) {
     p_team: where.data.team,
     p_state: state.data,
   });
-  if (error)
-    redirect(back(where.data.meeting, where.data.team, "error=estado"));
+  if (error) leave(back(where.data.meeting, where.data.team, "error=estado"));
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, "ok=estado"));
+  leave(back(where.data.meeting, where.data.team, "ok=estado"));
 }
 
 export async function saveAreaIndication(form: FormData) {
@@ -352,9 +356,11 @@ export async function saveAreaIndication(form: FormData) {
     p_body: body.data,
   });
   if (error)
-    redirect(back(where.data.meeting, where.data.team, "error=indicacion"));
+    leave(back(where.data.meeting, where.data.team, "error=indicacion"));
   revalidatePath("/mi-area");
-  redirect(back(where.data.meeting, where.data.team, "ok=indicacion"));
+  leave(
+    `${back(where.data.meeting, where.data.team, "ok=indicacion")}&bloque=${block.data}#bloque-${block.data}`,
+  );
 }
 
 const member = z.object({
