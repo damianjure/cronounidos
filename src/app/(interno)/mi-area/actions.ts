@@ -399,6 +399,13 @@ export async function saveMemberFaculties(form: FormData) {
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");
   const base = `/mi-area/equipo?area=${parsed.data.team}`;
+  const had = form.get("had");
+  const sorted = (list: string[]) => list.filter(Boolean).sort().join();
+  if (
+    typeof had === "string" &&
+    sorted(had.split(",")) === sorted(form.getAll("faculty").map(String))
+  )
+    redirect(`${base}&ok=sin-cambios`);
   const changes = facultyChanges(
     form.getAll("faculty").map(String),
     form.get("program") === "1",
@@ -427,10 +434,20 @@ export async function saveMemberFaculties(form: FormData) {
 }
 
 const teamName = z.object({ name: z.string().trim().min(1).max(60) });
+function teamProblem(message = "") {
+  if (message.includes("duplicate key"))
+    return "Ya hay un equipo con ese nombre.";
+  if (message.includes("Invalid name"))
+    return "Ese nombre está reservado. Elegí otro.";
+  if (message.includes("Forbidden"))
+    return "No tenés permiso para este cambio.";
+  return "No se pudo crear el equipo. Intentá de nuevo.";
+}
+
 /** Programa (or Admin) creates a team; the database marks it as Programa-run. */
 export async function createProgramTeam(form: FormData) {
   const parsed = teamName.safeParse({ name: form.get("name") ?? "" });
-  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
+  if (!parsed.success) return { message: "Escribí un nombre." };
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");
   const { data, error } = await a.client.rpc("create_team", {
@@ -438,7 +455,7 @@ export async function createProgramTeam(form: FormData) {
     p_name: parsed.data.name,
   });
   const id = z.uuid().safeParse(data);
-  if (error || !id.success) redirect("/mi-area/equipo?error=equipo");
+  if (error || !id.success) return { message: teamProblem(error?.message) };
   revalidatePath("/mi-area/equipo");
   redirect(`/mi-area/equipo?area=${id.data}&ok=equipo-creado`);
 }

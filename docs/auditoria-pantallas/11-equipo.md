@@ -2,6 +2,8 @@
 
 Probada en local, con datos ficticios, a 360 px. La prueba no corrigió nada; lo corregido después está marcado en cada falla. Los datos de prueba se restauraron al terminar.
 
+**Las medias y menores (3 a 10) se corrigieron el 05/12/2026** y se probaron en pantalla como Admin, Coordinación y Responsable de Música (el envío de invitaciones falla en local: se vio con el aviso de error). «Pantalla» y «Textos» siguen.
+
 ## Quién entra
 
 | Rol | Qué ve | Cómo llega |

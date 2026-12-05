@@ -22,6 +22,8 @@ import { TeamFormations } from "@/components/team/team-formations";
 import { TeamAvailability } from "@/components/team/team-availability";
 import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
 import { REPEATED_BASE_MESSAGE } from "@/lib/repeated-meeting-base";
+import { formationErrors } from "@/lib/formation-messages";
+import { KeepForm } from "@/components/keep-form";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
@@ -57,6 +59,7 @@ const messages: Record<string, string> = {
   habitual: "Reunión habitual guardada.",
   quitada: "Persona quitada del equipo.",
   facultades: "Facultades guardadas.",
+  "sin-cambios": "No cambiaste ninguna facultad.",
   "equipo-creado": "Equipo creado.",
   responsable:
     "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
@@ -67,17 +70,6 @@ const messages: Record<string, string> = {
   formacion: "Formación guardada.",
   "formacion-quitada": "Formación quitada.",
   listo: "Listo. Al Coordinador le llegó el aviso.",
-};
-
-const formationErrors: Record<string, string> = {
-  "formacion-nombre": "Poné un nombre de 1 a 60 letras.",
-  "formacion-grande": "Una formación admite hasta 40 personas.",
-  "formacion-existe": "Ya tenés una formación con ese nombre en el equipo.",
-  "formacion-invalida":
-    "Revisá las personas y sus funciones: alguna no es del equipo.",
-  permiso: "Solo el Responsable del equipo puede cambiar las formaciones.",
-  cerrada: "La reunión ya está cerrada.",
-  guardar: "No se pudo guardar. Intentá de nuevo.",
 };
 
 export const metadata = { title: "Equipo" };
@@ -173,7 +165,17 @@ export default async function AreaTeam({
   );
   if (tab === "disponibilidad") {
     // Another team's board is never titled with this one's name.
-    const titled = area && (!shown || shown === area.teamId) ? area : null;
+    const own = area && (!shown || shown === area.teamId) ? area : null;
+    // Consulting a team that is not managed here: name it, and leave out the
+    // tabs, which would silently go back to one's own team.
+    const other =
+      !own && shown
+        ? (
+            ((await a.client.rpc("list_askable_teams", { p_org: a.orgId }))
+              .data as { teamId: string; name: string }[] | null) ?? []
+          ).find((x) => x.teamId === shown)
+        : undefined;
+    const titled = own ? teamLabel(own) : other?.name;
     // La disponibilidad del equipo llegó acá desde /disponibilidad/equipo. La
     // puerta es la de la consulta de disponibilidad, no la de gestión del
     // equipo: el Coordinador también entra, aunque no administre sus personas.
@@ -188,15 +190,13 @@ export default async function AreaTeam({
         <div className="page-heading">
           <div>
             <h1>
-              {titled
-                ? `Equipo · ${teamLabel(titled)}`
-                : "Disponibilidad del equipo"}
+              {titled ? `Equipo · ${titled}` : "Disponibilidad del equipo"}
             </h1>
             <p className="muted">«Disponible» no es una asignación.</p>
           </div>
         </div>
-        {notices}
-        {area && tabBar}
+        {/* Its refusals are said once, by TeamAvailability. */}
+        {area && !other && tabBar}
         <TeamAvailability
           access={a}
           teamId={params.equipo ?? area?.teamId}
@@ -428,6 +428,14 @@ export default async function AreaTeam({
                     <form action={saveMemberFaculties}>
                       <input type="hidden" name="team" value={area.teamId} />
                       <input type="hidden" name="user" value={m.userId} />
+                      <input
+                        type="hidden"
+                        name="had"
+                        value={faculties
+                          .filter((f) => m.faculties.includes(f.key))
+                          .map((f) => f.key)
+                          .join(",")}
+                      />
                       {t.isProgramTeam && (
                         <input type="hidden" name="program" value="1" />
                       )}
@@ -703,13 +711,13 @@ export default async function AreaTeam({
             label: "Crear un equipo",
             title: "Crear un equipo",
             content: (
-              <form action={createProgramTeam} className="editor-fields">
+              <KeepForm action={createProgramTeam} className="editor-fields">
                 <label className="field">
                   Nombre del equipo
                   <input name="name" required maxLength={60} />
                 </label>
                 <SubmitButton>Crear equipo</SubmitButton>
-              </form>
+              </KeepForm>
             ),
           },
         ]

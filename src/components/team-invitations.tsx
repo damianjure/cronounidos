@@ -14,6 +14,7 @@ import {
   createTeamPerson,
   retryTeamInvitation,
 } from "@/app/(interno)/mi-area/invitaciones-actions";
+import { cancelDirectoryInvitation } from "@/app/(interno)/administracion/inline-actions";
 import type { FormResult } from "@/lib/ux-forms";
 import { SHARE_NOTE, shareInvitation } from "@/lib/share";
 import {
@@ -67,9 +68,12 @@ export function InviteByEmail({
     id: string;
     email?: string;
   } | null>(null);
+  // Stays mounted once offered, to show the answer to the last invitation.
+  const [offered, setOffered] = useState(invitable.length > 0);
+  if (!offered && invitable.length > 0) setOffered(true);
   return (
     <>
-      {invitable.length === 0 ? (
+      {invitable.length === 0 && !offered ? (
         <p className="muted">
           {roster.length === 0
             ? "Primero agregá a la persona."
@@ -205,6 +209,9 @@ export function InvitationList({
             {r.state === "draft" && r.status !== "draft" && (
               <RetryForm id={r.id} />
             )}
+            {r.state === "draft" && r.status !== "sending" && (
+              <CancelDraftForm id={r.id} />
+            )}
           </li>
         ))}
         {links.map((l) => (
@@ -239,6 +246,22 @@ function RetryForm({ id }: { id: string }) {
     </form>
   );
 }
+/** An invitation that never left can be dropped, not only retried. */
+function CancelDraftForm({ id }: { id: string }) {
+  const [state, action, pending] = useActionState(cancelDirectoryInvitation, {
+    message: "",
+  });
+  return (
+    <form action={action}>
+      <input type="hidden" name="requestId" value={id} />
+      <Button type="submit" variant="outline" disabled={pending}>
+        Cancelar invitación
+      </Button>
+      {notice(state)}
+    </form>
+  );
+}
+
 function CancelLinkForm({ id }: { id: string }) {
   const [state, action, pending] = useActionState(cancelTeamLink, {
     message: "",

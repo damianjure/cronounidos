@@ -84,6 +84,9 @@ Primer enlace del teléfono sin confirmación, mismo título de reunión de equi
 
 Corregido el error al abrir como Integrante el borrador de la reunión del equipo (sin migración). Toda la fila abre la reunión, las acciones van en «⋯», la reunión vuelve a donde se abrió, Calendario se titula «Calendario» y los enlaces quedan plegados bajo el mes. Probado el funcionamiento con los cinco roles a 360 px. El borrador de equipo ya figura en el mes para su equipo: migración `20261224090000_calendar_team_drafts.sql`, aplicada solo en local (falta el Supabase real, con OK). Hallazgos menores en PENDIENTES.
 
+### Equipo: fallas medias y menores — 05/12/2026 (rama `feat/jerarquia-piloto`)
+Invitar a la última persona confirma; un solo aviso al consultar sin fechas; formaciones y «Crear un equipo» dicen qué falló sin perder lo cargado, y no se guarda una formación sin personas; al consultar otro equipo el título lo nombra y no aparecen sus pestañas; una invitación sin enviar se puede cancelar; guardar facultades sin cambios lo dice. Probado en pantalla en local. Sin migraciones, sin publicar.
+
 ### Ajustes de reuniones: fallas medias y menores — 05/12/2026 (rama `feat/jerarquia-piloto`)
 Un error deja el panel abierto, con lo escrito y diciendo qué falta; no se repiten habituales (también en Equipo); los errores de «Tipos de actividad» quedan en su pestaña; «Cambio guardado» no vuelve al recargar; desde «Nueva reunión» la vuelta dice «‹ Nueva reunión». Probado en pantalla como Admin. Sin migraciones, sin publicar.
 

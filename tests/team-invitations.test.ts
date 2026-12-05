@@ -78,3 +78,19 @@ it("el panel le dice al QR si el equipo es Coordinación", () => {
     /areaKey=\{teamName === "Coordinación" \? "program" : null\}/,
   );
 });
+
+it("an invitation that never left can be cancelled, not only retried", () => {
+  const row = (status: string): InvitationRow => ({
+    id: "r",
+    name: "Ana Ficticia",
+    email: "ana@example.invalid",
+    state: "draft",
+    status,
+    until: null,
+  });
+  const failed = list([row("needs_review")], []);
+  expect(failed).toContain("Reintentar envío");
+  expect(failed).toContain("Cancelar invitación");
+  expect(list([row("draft")], [])).toContain("Cancelar invitación");
+  expect(list([row("sending")], [])).not.toContain("Cancelar invitación");
+});

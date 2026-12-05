@@ -121,6 +121,7 @@ function mount(
   tables: Record<string, unknown[]> = {},
   accountRows: unknown[] | null = [],
   editsMeetings = false,
+  askable: { teamId: string; name: string }[] = [],
 ) {
   m.nav.mockResolvedValue({ admin: true, areas: [] });
   m.access.mockResolvedValue({
@@ -153,7 +154,9 @@ function mount(
                     ]
                   : name === "list_area_team"
                     ? team
-                    : [],
+                    : name === "list_askable_teams"
+                      ? askable
+                      : [],
         }),
       from: (table: string) =>
         chain(
@@ -303,7 +306,23 @@ it("titles Disponibilidad with the team being shown", async () => {
   expect(html).toContain(`AVAIL ${uid(2)} titled=true`);
 });
 
-it("keeps tabs and does not claim another team's name for an unmanaged one", async () => {
+it("names an unmanaged team being consulted and offers none of the other tabs", async () => {
+  mount(teamData(), [], undefined, [], {}, [], false, [
+    { teamId: uid(9), name: "Alabanza" },
+  ]);
+  const html = await render({ tab: "disponibilidad", equipo: uid(9) });
+  expect(html).toContain("<h1>Equipo · Alabanza</h1>");
+  expect(html).toContain(`AVAIL ${uid(9)} titled=true`);
+  expect(html).not.toContain("Secciones del equipo");
+});
+
+it("shows one notice only for a refused availability request", async () => {
+  mount(teamData());
+  const html = await render({ tab: "disponibilidad", error: "fechas" });
+  expect(html).not.toContain("No se pudo completar el cambio");
+});
+
+it("keeps tabs and a neutral title when the team cannot be named", async () => {
   mount(teamData());
   const html = await render({ tab: "disponibilidad", equipo: uid(9) });
   expect(html).toContain("<h1>Disponibilidad del equipo</h1>");

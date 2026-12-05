@@ -794,7 +794,11 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [x] ~~Coordinación no puede quitar del equipo el acceso de un Integrante en equipos que gestiona (origen: revisión de permisos del 05/12/2026; decidir junto con sumar y quitar).~~ Corregido el 05/12/2026 (sin commit).
   - [x] ~~Grave: sumar y quitar del equipo solo cambian el acceso, no quién lo integra (decisión del propietario).~~ Corregido el 05/12/2026 (sin commit).
   - [ ] Admin no tiene ningún enlace a Equipo (decidir si se agrega).
-  - [ ] Medias 3 a 8, menores 9 y 10, pantalla y textos del informe (sin decidir).
+  - [x] ~~Medias 3 a 8, menores 9 y 10 del informe.~~ Corregidas el 05/12/2026.
+  - [ ] Pantalla y textos del informe (sin decidir).
+  - [ ] Formaciones: el «Formación guardada.» anterior sigue arriba cuando el intento siguiente se rechaza (origen: arreglo del 05/12/2026).
+  - [ ] Al cancelar una invitación no se muestra confirmación: la fila cambia de estado (origen: arreglo del 05/12/2026).
+  - [ ] Después de «Agregar al equipo» desde «Invitar por correo» sigue «Podés invitarla ahora» aunque ya se invitó (origen: arreglo del 05/12/2026).
 - [x] ~~Ficha de persona › Equipos: rol, funciones, quitar y agregar equipo.~~ 05/12/2026, informe en [12-ficha-equipos.md](auditoria-pantallas/12-ficha-equipos.md).
   - [x] ~~Grave: quitar del equipo a un Responsable como Coordinación o a sí mismo lo deja siendo Responsable.~~ Corregido el 05/12/2026 (sin commit).
   - [x] ~~Grave: Coordinación quita a un Integrante y le queda el acceso (decidir junto con sumar y quitar de Equipo).~~ Corregido el 05/12/2026 (sin commit).

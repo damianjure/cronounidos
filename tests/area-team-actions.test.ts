@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   calls: [] as { name: string; args: Record<string, unknown> }[],
   fail: false,
+  error: "",
   failFrom: Infinity,
   newTeam: "40000000-0000-4000-8000-000000000009",
 }));
@@ -27,6 +28,7 @@ const user = "40000000-0000-4000-8000-000000000003";
 beforeEach(() => {
   m.calls.length = 0;
   m.fail = false;
+  m.error = "";
   m.failFrom = Infinity;
   m.access.mockResolvedValue({
     state: "approved",
@@ -36,8 +38,9 @@ beforeEach(() => {
         m.calls.push({ name, args });
         return Promise.resolve({
           data: name === "create_team" ? m.newTeam : null,
-          error:
-            m.fail || m.calls.length > m.failFrom
+          error: m.error
+            ? { message: m.error }
+            : m.fail || m.calls.length > m.failFrom
               ? { message: "Forbidden" }
               : null,
         });
@@ -112,10 +115,42 @@ it("creates a team and lands on it", async () => {
 });
 
 it("refuses an empty team name without calling the database", async () => {
-  await expect(createProgramTeam(form({ name: "  " }))).rejects.toThrow(
-    "REDIRECT /mi-area/equipo?error=datos",
-  );
+  expect(await createProgramTeam(form({ name: "  " }))).toEqual({
+    message: "Escribí un nombre.",
+  });
   expect(m.calls).toHaveLength(0);
+});
+
+it.each([
+  [
+    'duplicate key value violates unique constraint "teams_org_id_name_key"',
+    "Ya hay un equipo con ese nombre.",
+  ],
+  ["Invalid name", "Ese nombre está reservado. Elegí otro."],
+  ["Forbidden", "No tenés permiso para este cambio."],
+  ["boom", "No se pudo crear el equipo. Intentá de nuevo."],
+])("says why a team was not created (%s)", async (error, message) => {
+  m.error = error;
+  expect(await createProgramTeam(form({ name: "Jóvenes" }))).toEqual({
+    message,
+  });
+});
+
+it("does not claim to save faculties that did not change", async () => {
+  await expect(
+    saveMemberFaculties(
+      form({
+        team,
+        user,
+        had: "assign,confirm",
+        faculty: ["confirm", "assign"],
+      }),
+    ),
+  ).rejects.toThrow(`REDIRECT /mi-area/equipo?area=${team}&ok=sin-cambios`);
+  expect(m.calls).toHaveLength(0);
+  await expect(
+    saveMemberFaculties(form({ team, user, had: "", faculty: ["assign"] })),
+  ).rejects.toThrow("ok=facultades");
 });
 
 it("names and removes a Responsable through the database function", async () => {

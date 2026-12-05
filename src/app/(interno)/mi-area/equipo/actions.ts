@@ -11,6 +11,7 @@ import {
   formationName,
   loadFormationCandidates,
 } from "@/lib/formations";
+import { formationErrors } from "@/lib/formation-messages";
 
 /**
  * Plan 6.1 (DECISIONS 25/11/2026): «Formaciones» y «Equipo listo» de «Mi
@@ -50,30 +51,25 @@ export async function saveFormation(form: FormData) {
   if (formation && !formation.success)
     return redirect(back(team.data, "formaciones", "error", "guardar"));
   const name = formationName.safeParse(form.get("name"));
-  if (!name.success)
-    return redirect(
-      back(team.data, "formaciones", "error", "formacion-nombre"),
-    );
+  // Answered to the form (see KeepForm), so what was loaded stays.
+  const refused = (code: string) => ({ message: formationErrors[code] });
+  if (!name.success) return refused("formacion-nombre");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   // Las personas y sus funciones se leen acá, del equipo: el formulario no
   // decide quiénes son ni qué función tienen.
   const candidates = await loadFormationCandidates(access, team.data);
   const members = formationMembers(candidates, (field) => form.get(field));
+  if (members.length === 0) return refused("formacion-vacia");
   if (members.length > MAX_FORMATION_MEMBERS)
-    return redirect(
-      back(team.data, "formaciones", "error", "formacion-grande"),
-    );
+    return refused("formacion-grande");
   const { error } = await access.client.rpc("save_team_formation", {
     p_team: team.data,
     p_formation: formation?.success ? formation.data : null,
     p_name: name.data,
     p_members: members,
   });
-  if (error)
-    return redirect(
-      back(team.data, "formaciones", "error", formationError(error.message)),
-    );
+  if (error) return refused(formationError(error.message));
   refresh(team.data);
   return redirect(back(team.data, "formaciones", "ok", "formacion"));
 }

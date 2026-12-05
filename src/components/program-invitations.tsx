@@ -34,6 +34,22 @@ export function ProgramInvitations({
   });
   const { ref, attrs, error } = useFormFeedback(state);
   const only = options.length === 1 ? options[0] : null;
+  // In a sheet, inviting the last person leaves nobody to pick: the answer to
+  // that invitation still has to be read.
+  if (bare && people.length === 0)
+    return (
+      <>
+        {state.message && (
+          <p
+            className={state.ok ? "form-message" : "form-message error"}
+            role={state.ok ? "status" : "alert"}
+          >
+            {state.message}
+          </p>
+        )}
+        <p className="muted">Nadie del equipo queda sin cuenta o invitación.</p>
+      </>
+    );
   const body = (
     <>
       <p className="muted">
