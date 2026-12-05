@@ -8,7 +8,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Plan de publicación preparado — 05/12/2026
 
-[PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md): 8 migraciones pendientes en el Supabase real, orden, comprobaciones y vuelta atrás. Hecho solo el relevamiento de producción (lectura): el hueco de ensayos privados existe allá, hoy sin datos expuestos. No se escribió nada en la base. Pasos 1 y 2 (verificación completa y upgrade ensayado en PGlite) en verde.
+[PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md): 8 migraciones pendientes en el Supabase real, orden, comprobaciones y vuelta atrás. Hecho solo el relevamiento de producción (lectura): el hueco de ensayos privados existe allá, hoy sin datos expuestos. No se escribió nada en la base. Pasos 1 y 2 (verificación completa y upgrade ensayado en PGlite) en verde. Paso 3: respaldo cifrado de producción hecho (sin probar restauración).
 
 ### Nueva reunión: avisos antes de crear — 05/12/2026
 

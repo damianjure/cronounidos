@@ -33,7 +33,7 @@ La compatibilidad de la columna derecha sale de leer las migraciones; no se ensa
 0. ~~**Relevar producción (solo lectura).**~~ Hecho el 05/12/2026, ver abajo.
 1. ~~**Verificar la rama.**~~ Hecho el 05/12/2026, ver abajo.
 2. ~~**Ensayar el upgrade en local.**~~ Hecho en memoria el 05/12/2026, ver abajo.
-3. **Respaldar producción** y guardar las definiciones actuales de las funciones que cambian.
+3. ~~**Respaldar producción.**~~ Hecho el 05/12/2026, ver abajo.
 4. **Subir la rama y abrir el PR** contra `main`. Antes de subir, confirmar a qué base apunta el Preview de Vercel (sin verificar).
 5. **Ventana:** aplicar las 8 migraciones y, enseguida, fusionar. Vercel despliega `main`. Primero la base: la app nueva necesita datos que la base vieja no devuelve. `apply_migration` registra la fecha del día; corregir cada versión a la del archivo.
 6. **Comprobar:** despliegue Ready; entrar como Admin y como Responsable; Inicio, Mi área (marcar «Lista» con una tarea pendiente), Equipo; un ensayo privado no se ve desde afuera. Revisar advisors de Supabase.
@@ -55,6 +55,15 @@ La migración 6 puede aplicarse sola y antes: no depende de las otras pendientes
 - La migración 6 aplicada sola y antes deja las 622 funciones iguales (definición y permisos) que el orden normal.
 - Límite: PGlite no es Supabase real y los datos son mínimos. La base descartable en Docker no arrancó porque el disco de Docker está lleno (20 de 20 GB).
 - Sigue sin ensayarse la app publicada contra la base nueva.
+
+## Resultado del paso 3 (05/12/2026)
+
+- Copia de solo lectura de `public`, `private`, `supabase_migrations`, `auth` y `storage`, más las 12 definiciones vigentes de las funciones que cambian (`functions-before.sql` dentro del archivo).
+- Las filas de las 173 tablas (1461) coinciden entre la copia y producción.
+- Cifrada en `~/.local/share/crono-us/releases/2026-12-05/crono-us-production-20261205.tar.gz.enc`; descifrado de prueba idéntico. Manifiesto en la misma carpeta.
+- Clave: Infisical, Desarrollo IA, `prod`, `/crono-unidos/production`, `RELEASE_BACKUP_KEY_20261205`.
+- No incluye archivos de Storage, secretos de Vault, jobs de `pg_cron` ni configuración de Auth. No se probó restaurarla.
+- Si la publicación se demora y hay datos nuevos, repetir la copia antes de aplicar las migraciones.
 
 ## Vuelta atrás
 
