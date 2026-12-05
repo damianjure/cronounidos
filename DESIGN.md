@@ -359,6 +359,15 @@ Pantalla revisada de arriba a abajo contra el Estándar de pantalla (antes solo 
 
 **Puestos, propuestas e indicaciones (decidido 02/12/2026).** «Indicaciones por bloque» es un pliegue de 44 px por bloque (contenido repetido va en acordeón; los 10 bloques de un domingo pasaron de unos 2000 px a unos 500), con una pastilla gris «Con indicación» si el equipo ya dejó una. En «Puestos», el contador «0/2» y las respuestas «Pendiente» y «Confirmado» van en gris; solo «No puede» conserva el rojo. En «Propuestas de Coordinación», «Aceptar» y «Rechazar» son de contorno, la pastilla «Necesaria» es gris y el aviso de cómo funciona va en un pliegue. Medido en Domingo completo (Multimedia) a 360 px: 3253 → 2056 px con una propuesta, sin desborde, contraste AA sin fallas en claro y oscuro.
 
+**Prueba por rol (05/12/2026).**
+- «Tu próximo paso» es solo una tarea de quien mira (primero las necesarias) y su título lleva a la tarea; sin tareas propias no hay tarjeta.
+- «vos marcás tus tareas» solo a quien tiene alguna.
+- «Cancelar tarea» y «Eliminar tarea» preguntan antes.
+- «Proponer a» abre sin nadie elegido y lista solo a quien tiene cuenta; si no hay nadie, lo dice.
+- Guardar una indicación vuelve a su bloque, abierto, con el aviso adentro. Ninguna acción suma pasos al «Atrás».
+- Un formulario rechazado oculta el aviso de la acción anterior.
+- Equipos del selector: los propios primero y después por el nombre que se ve.
+
 ## Elegir personas y equipos — 02/12/2026
 
 Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eterno para elegir personas o equipos.** Lo elegido se ve como pills (`.team-pill`, mismo estilo que `.folder-pills a`: contorno, relleno al activarse, 44 px de alto); para sumar o cambiar se escribe y aparecen las coincidencias (por inicio de palabra, sin tildes: «ga» encuentra a Gabriela, no a Quiroga). Componente único: `src/components/pick/pill-picker.tsx` (`PillPicker`, controlado; con `name` emite un hidden por elegido, así sirve dentro de `<form action>`).

@@ -803,7 +803,18 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [ ] Quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar.
   - [ ] Cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan.
 - [ ] Prueba intermitente: `offline-theme.spec.ts` «system light» falló una vez en la suite completa (ya había datos sin conexión guardados) y pasó sola, 8 de 8 (05/12/2026).
-- [ ] Mi área (`/mi-area`): tareas, puestos, propuestas e indicaciones.
+- [x] ~~Mi área (`/mi-area`): tareas, puestos, propuestas e indicaciones.~~ 05/12/2026, informe en [13-mi-area.md](auditoria-pantallas/13-mi-area.md).
+  - [x] ~~Grave: «Marcar Listo · Coordinación» (y su «Reabrir») se ofrece en tareas sin persona que cierre y la base lo rechaza.~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Medias 2, 3, 4 y 6 y menores 7 a 11 del informe.~~ Corregidas el 05/12/2026 (sin commit).
+  - [ ] Media 5: decidir si «Lista» se acepta con tareas necesarias sin hacer.
+  - [x] ~~**Alta, anterior:** `list_area_prep`, `get_team_block_notes` y `share_repertoire` sin la puerta de ensayos privados.~~ Cerrado el 05/12/2026 (sin commit). Las funciones de notas y de participación no estaban expuestas.
+  - [ ] Aplicar al Supabase real `20261229100000_restore_rehearsal_gates.sql` (con OK del propietario): si producción ya tiene las redefiniciones, la fuga sigue allá (sin verificar).
+  - [ ] Programas paralelos: en una reunión hija sin publicar, quien no tiene `plan` (p. ej. el líder de Música) deja de abrir tareas, notas y compartir; confirmar que es lo buscado.
+  - [ ] Se puede asignar una tarea de ensayo a alguien que no puede abrirla; la ve en sus pendientes (origen: revisión de permisos del 05/12/2026).
+  - [ ] `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja).
+  - [ ] Aplicar al Supabase real `20261229090000_task_offers_and_close_match.sql` junto con el deploy (con OK del propietario).
+  - [ ] Después de editar o cerrar una tarea la pantalla vuelve arriba (la 7 se corrigió solo para indicaciones).
+  - [ ] Sin probar: bandeja de borradores por aprobar, Colaborador de Programa, reunión pasada, escritorio y celular real.
 
 
 - [ ] Retirar del todo «Aún no lo sé» (origen: pedido del 04/12/2026): el botón ya no se ofrece, pero quedan el estado `unsure`, sus pastillas, recordatorios y textos para respuestas anteriores. Decidir si pasan a «Pendiente».

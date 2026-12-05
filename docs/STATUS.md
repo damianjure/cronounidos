@@ -6,6 +6,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Ensayos privados: puertas restauradas — 05/12/2026 (sin commit)
+
+Tres funciones habían perdido el control de ensayos privados al redefinirse. Migración `20261229100000_restore_rehearsal_gates.sql` **sin aplicar** al Supabase real: si producción ya tiene las redefiniciones, la fuga sigue allá (sin verificar).
+
+### Mi área: correcciones de la prueba por rol — 05/12/2026 (sin commit)
+
+Fallas 1 a 4 y 6 a 11 de [13-mi-area.md](auditoria-pantallas/13-mi-area.md) (la 7, solo para indicaciones). Falta decidir la 5 (marcar «Lista» con tareas sin hacer). Migración `20261229090000_task_offers_and_close_match.sql` **sin aplicar** al Supabase real: va junto con el deploy, con OK del propietario.
+
 ### Equipos: «estar en el equipo» y «tener acceso» van juntos — 05/12/2026 (sin commit)
 
 Decisión del propietario. Quitar saca de la lista y el acceso; sumar con cuenta da acceso de Integrante (ficha, Personas › Equipos y Equipo). A un Responsable solo lo quita Admin, o Coordinación en un equipo que gestiona. Migración `20261228090000_team_list_and_access_together.sql`, aplicada solo a la base local; **no aplicada al Supabase real**, y tiene que ir junto con el deploy. `rls-reviewer` encontró que quien solo asigna podía sumarse a Música o Multimedia y ganar escritura: corregido.

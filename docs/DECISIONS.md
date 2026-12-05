@@ -1237,3 +1237,10 @@ El propietario decidió: si quien manda un pedido es la única persona del equip
 ## «Agregar a mi calendario» sin descargas — 04/12/2026
 
 Pedido del propietario: no se descargan archivos. Cada persona elige Google Calendar (también Android), Calendario de Apple o dejarlo solo en la app. Google y Apple usan el enlace privado de suscripción del 25/11 (se muestra una vez; crear otro apaga el anterior, por eso se pregunta). Reemplaza la descarga `.ics` en Inicio y Notificaciones.
+
+## 05/12/2026 — Mi área, después de la prueba por rol
+
+- «Listo · Coordinación» se ofrece solo como lo acepta la base (A35: hay quien cierra la tarea y no tiene cuenta).
+- El encargo de una tarea solo se propone a quien tiene cuenta aprobada.
+- Los ensayos privados vuelven a cerrarse en tareas, notas de equipo y compartir repertorio (`private.rehearsal_ok`).
+- Pendiente de decidir: si el equipo puede marcarse «Lista» con tareas necesarias sin hacer (hoy sí).
