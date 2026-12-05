@@ -6,6 +6,30 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Equipos: «estar en el equipo» y «tener acceso» van juntos — 05/12/2026 (sin commit)
+
+Decisión del propietario. Quitar saca de la lista y el acceso; sumar con cuenta da acceso de Integrante (ficha, Personas › Equipos y Equipo). A un Responsable solo lo quita Admin, o Coordinación en un equipo que gestiona. Migración `20261228090000_team_list_and_access_together.sql`, aplicada solo a la base local; **no aplicada al Supabase real**, y tiene que ir junto con el deploy. `rls-reviewer` encontró que quien solo asigna podía sumarse a Música o Multimedia y ganar escritura: corregido.
+
+### «Quitar como Responsable» pregunta y deja a la persona como Integrante — 05/12/2026 (sin commit)
+
+Antes quitaba a la persona sin preguntar, la dejaba sin ningún acceso al equipo y mostraba el aviso de nombrar. Ahora pide confirmación, queda como Integrante sin permisos de gestión y avisa «Ya no es Responsable. Sigue en el equipo como Integrante.». Migración nueva `20261227090000_responsible_stays_member.sql`, aplicada solo a la base local; **no aplicada al Supabase real**. Probado en local como Admin (cancelar y confirmar) y revisado por `rls-reviewer` sin bloqueos.
+
+### «Compartir programa» dentro de «⋮» en toda la reunión — 04/12/2026 (sin commit)
+
+Probado a 360 px con Admin, Responsable e Integrante: aparece solo a quien puede compartir y hay un solo «⋮» por pantalla. Suite E2E autenticada con el cambio: 175 pasan / 21 omitidas / 0 fallan.
+
+### La reunión y Puestos: equipos plegados y «Sin puestos» en una fila — 04/12/2026 (sin commit)
+
+Aprobado con boceto. «Contenido por equipo» deja a la vista solo los equipos con bloques; Puestos sin puestos es una fila que abre la reunión. Medido a 360 px, contraste sin fallas. Build y suite E2E autenticada con el cambio: 175 pasan / 21 omitidas / 0 fallan.
+
+### La reunión y Puestos: cambios aprobados, construidos — 04/12/2026 (rama `feat/jerarquia-piloto`, sin commit)
+
+«‹ origen» y volver de una vez, «Para atender» a Personas (al Responsable ya no le sale «No encontramos esta reunión»), «Tus tareas», «Compartir» en «⋮», sin En vivo ni Cierre en canceladas, Puestos en la próxima reunión con su estado, textos y aire. Probado en local con los cinco roles a 360 px; contraste sin fallas en claro y oscuro. Sin probar: gesto de Android en el Samsung, «Me encargo»/«Terminar», PDF y WhatsApp, asignar desde Puestos, «Ver las N» con más de 5 reuniones. Suite E2E autenticada con estos cambios: 175 pasan / 21 omitidas / 0 fallan.
+
+### E2E autenticada al día — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+**175 pasan / 21 omitidas / 0 fallan** (13 min). La primera corrida sobre `a84986a` tenía 6 pruebas atrasadas respecto de cambios hechos a propósito; se actualizaron solo las pruebas, sin tocar la app.
+
 ### «Agregar a mi calendario» sin descargas — 04/12/2026 (rama `feat/jerarquia-piloto`)
 
 Hoja con Google, Apple o «Solo en Crono US», en Inicio y Notificaciones. Probada en local a 360 px (Coordinación e Integrante): confirma antes de reemplazar, cierra con ✕ y con Atrás, cero descargas. No probado con una cuenta real de Google ni en un iPhone.
@@ -43,6 +67,12 @@ Primer enlace del teléfono sin confirmación, mismo título de reunión de equi
 ### Cronograma y Calendario: revisión de flujo aplicada — 04/12/2026 (rama `feat/jerarquia-piloto`)
 
 Corregido el error al abrir como Integrante el borrador de la reunión del equipo (sin migración). Toda la fila abre la reunión, las acciones van en «⋯», la reunión vuelve a donde se abrió, Calendario se titula «Calendario» y los enlaces quedan plegados bajo el mes. Probado el funcionamiento con los cinco roles a 360 px. El borrador de equipo ya figura en el mes para su equipo: migración `20261224090000_calendar_team_drafts.sql`, aplicada solo en local (falta el Supabase real, con OK). Hallazgos menores en PENDIENTES.
+
+### Ajustes de reuniones: dos fallas graves corregidas — 04/12/2026 (rama `feat/jerarquia-piloto`)
+«Actualizar plantilla» confirma antes de reemplazar (el servidor lo exige) y un campo escrito sin agregar frena el guardado del tipo. El aviso sin confirmación pasa a «Confirmá el cambio para continuar.». 5525 unitarios en verde y suite del navegador en verde (177, 21 saltados) en la segunda corrida; la primera tuvo 7 fallas y tardó 1,1 h, causa no confirmada. Sin migraciones, sin commit ni publicación.
+
+### «Nueva reunión»: tres fallas graves corregidas — 04/12/2026 (rama `feat/jerarquia-piloto`)
+Un error ya no borra «Reunión habitual», «Tipo» ni «Plantilla»; la habitual pone su horario; habitual + «Repetir cada semana» se rechaza antes de crear (antes se ignoraba). 5520 unitarios y 177 E2E en verde (21 saltados); «Tipo» y «Plantilla» no tienen prueba propia (mismo formulario y arreglo que la habitual). Sin migraciones, sin commit ni publicación.
 
 ### «Nueva reunión»: pestañas, vuelta, textos e invitados — 04/12/2026 (rama `feat/jerarquia-piloto`)
 Un formulario por vez («General» / «De mi equipo»), «‹ destino» según de dónde se vino, textos a «Cómo funciona», «Título» en las dos altas y mensajes sin «ensayo». Arreglado un callejón previo: «¿A quién invitás?» salía vacío porque solo listaba los equipos que la persona lidera. Los equipos se eligen con chips (`PillPicker`) en las dos altas. Probado en la app como Admin, Coordinación, Responsable de Música, Integrante y Pastor (los dos últimos no entran ni tienen enlaces); aire dentro de regla. Sin migraciones, sin publicar; E2E no corridas.

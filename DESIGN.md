@@ -223,7 +223,7 @@ Pedido del propietario tras Equipo, la ficha de persona y Ajustes de reuniones. 
 6. **Permisos.** Quién ve la entrada, quién entra y quién puede cada acción: tienen que coincidir (nada que termine en «no encontrado» o «sin permiso»). Manda la base, no la pantalla. Si un permiso se otorga o se explica en dos lugares, se unifica.
 7. **Nombres.** La misma cosa se llama igual en todas las pantallas (`scripts/mapa/check.mjs`).
 
-**«Nueva reunión» (04/12/2026):** quien edita reuniones y además lidera un equipo elige con chips «General» / «De mi equipo» (un formulario por vez, abre «General»). Arriba, «‹ destino» según el origen (`?volver=inicio|calendario`, si no Cronograma). A la vista, una frase; lo demás en «Cómo funciona» al pie.
+**«Nueva reunión» (04/12/2026):** quien edita reuniones y además lidera un equipo elige con chips «General» / «De mi equipo» (un formulario por vez, abre «General»). Arriba, «‹ destino» según el origen (`?volver=inicio|calendario`, si no Cronograma). A la vista, una frase; lo demás en «Cómo funciona» al pie. Un rechazo no borra lo elegido; elegir la reunión habitual pone su horario (editable); con «Repetir cada semana» se rechaza, porque una serie no la guarda.
 
 **Cuando el propietario pide revisar el flujo de trabajo (regla del 04/12/2026)** se recorren los siete puntos completos, y como mínimo se contesta por escrito: **de dónde viene** cada entrada y cada dato (y a dónde se vuelve), qué **se repite en otras páginas**, y qué **callejones sin salida** hay (sin vuelta, vacíos sin acción, enlaces a «no encontrado» o «sin permiso»). Con un punto sin mirar, la revisión se informa como parcial; no se da por hecha. Además, la página se **prueba en la app con cada rol** (Admin, Coordinación, Responsable de equipo, Integrante y Pastor): qué ve, qué puede hacer y qué le pasa si entra por un enlace que no le corresponde; se informa rol por rol.
 
@@ -244,8 +244,28 @@ Aprobado con boceto y Revisión de flujo; reemplaza lo anterior donde choque.
 
 ## Ajustes de reuniones (`/cronograma/catalogos`) — 03/12/2026
 
-Aprobado con boceto y Revisión de flujo. Chip «‹ Cronograma». Cada plantilla, tipo, reunión habitual y plantilla de bloque es una fila que abre una hoja con sus acciones; las altas son filas «+ …». Un solo «Cómo funciona» por pestaña. Series se gestiona solo en Recursos › Contenidos (con «Archivar»). Una reunión habitual se edita desde su hoja y solo se ofrece a quien la base deja. «Plantillas de bloque» y «N campos» solo si hay. Los días de la semana van en fila que envuelve (`.weekday-row`). «Guardar como plantilla» deja a la persona en el editor. Medido como Admin a 360 px: 2085 → 968 y 1488 → 890 px, sin desborde ni fallas de contraste en claro y oscuro.
+Aprobado con boceto y Revisión de flujo. «Actualizar plantilla» pide confirmación antes de reemplazar; un tipo de actividad no se guarda con un campo escrito sin agregar. Chip «‹ Cronograma». Cada plantilla, tipo, reunión habitual y plantilla de bloque es una fila que abre una hoja con sus acciones; las altas son filas «+ …». Un solo «Cómo funciona» por pestaña. Series se gestiona solo en Recursos › Contenidos (con «Archivar»). Una reunión habitual se edita desde su hoja y solo se ofrece a quien la base deja. «Plantillas de bloque» y «N campos» solo si hay. Los días de la semana van en fila que envuelve (`.weekday-row`). «Guardar como plantilla» deja a la persona en el editor. Medido como Admin a 360 px: 2085 → 968 y 1488 → 890 px, sin desborde ni fallas de contraste en claro y oscuro.
 
+
+## La reunión y Puestos — 04/12/2026
+
+Aprobado punto por punto por el propietario.
+
+**La reunión (`/cronograma/[id]`)**
+- «‹ origen» (Inicio, Calendario, Puestos, Notificaciones; si no, Cronograma) en Programa, Personas, editor y Cierre, y se mantiene al cambiar de pestaña. En vivo no lo lleva.
+- Cambiar de pestaña reemplaza la entrada del historial: el gesto de volver de Android sale de la reunión de una vez.
+- Cabecera: «13/12 · Publicada» (o «Borrador», «Cancelada», «Finalizada»), botón «Editar» y «⋮» con Compartir programa, PDF y WhatsApp. En las demás pantallas de la reunión «Compartir programa» también va dentro de «⋮»; en el editor, en el «⋮» de la barra de abajo, para no tener dos.
+- Una reunión cancelada no tiene «En vivo» ni «Cierre».
+- Las tareas van siempre en el pliegue «Tus tareas»: abierto si hay pendientes, cerrado con «todo hecho», sin pliegue si no hay.
+- Sin título «Cronograma» sobre la lista ni aviso de «Filtro activo»: la pestaña y el filtro marcado ya lo dicen. Los tres filtros van en una línea a 360 px.
+
+**Puestos (`/cobertura`)**
+- Se abre en la próxima reunión del mes, aunque no le falte nada o no tenga puestos; recuerda la elegida al recargar o volver.
+- Estado de la reunión: «Completo» con reborde verde, «Falta 1» / «Faltan N» en amarillo, «Sin puestos» en gris. Los opcionales no cuentan.
+- «Para atender» abre la pestaña Personas de la reunión; muestra 5 y el resto en «Ver las N».
+- El título de las tres pestañas es «Calendario», igual que el menú.
+- Sin puestos no hay tarjeta con etiqueta y botón: una sola fila «Sin puestos · Abrir reunión» que se toca entera.
+- «Contenido por equipo» (vista y editor) muestra los equipos con bloques; el resto va en «Ver los otros N equipos».
 
 ## Estándar de pantalla — 02/12/2026
 
@@ -384,7 +404,7 @@ Aprobado por el propietario sobre [el informe de la auditoría](docs/auditoria-p
   - Reborde verde sin relleno, con ✓ (`data-tone="success"`, `.st` `ok`, puesto confirmado): está bien, solo informa.
   - Gris (`.pill` sin tono, `--status-neutral-*`): es un dato, no un estado (BPM, equipo, cargo).
 - **Nada ensancha la pantalla al abrirse (aplicado 03/12/2026):** el panel «···» se corre hacia adentro si se sale por un costado; un botón dentro de un pliegue parte en dos líneas; los selectores de «Avanzado» no pasan su columna.
-- **Personas del equipo (aprobado 03/12/2026):** una fila por persona con lo que puede hacer («Solo participa» si no tiene nada extra); se abre una a la vez; adentro, casillas de nombre corto, «Guardar» y «Quitar del equipo»; las explicaciones van una sola vez en «Cómo funciona»; con más de 12 personas aparece un buscador.
+- **Personas del equipo (aprobado 03/12/2026):** una fila por persona con lo que puede hacer («Solo participa» si no tiene nada extra); se abre una a la vez; adentro, casillas de nombre corto, «Guardar» y «Quitar del equipo» (que pregunta antes); las explicaciones van una sola vez en «Cómo funciona»; con más de 12 personas aparece un buscador.
 - **Cobertura en porcentaje:** rojo para lo incompleto; 100 % en gris.
 
 ## Typography
@@ -697,7 +717,9 @@ Pedido y aprobado por el propietario. Al tocar «Iniciar reunión», si la reuni
 
 ## Ficha de persona: «Equipos» — 03/12/2026
 
-Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre una hoja con «Rol», funciones, «Quitar del equipo» y «Ver el equipo»; la última fila es «Agregar equipo». No se listan los equipos sin relación con la persona. Una confirmación abierta desde una hoja se dibuja **dentro** de la hoja.
+Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre una hoja con «Rol», funciones, «Quitar del equipo» y «Ver el equipo»; la última fila es «Agregar equipo». No se listan los equipos sin relación con la persona.
+
+Aprobado el 05/12/2026: «estar en el equipo» y «tener acceso» van juntos. «Quitar del equipo» saca de la lista y también el acceso; sumar a alguien con cuenta le da acceso de Integrante (aquí y en Equipo). Un Responsable solo lo puede quitar quien puede sacarle el rol, y la pantalla lo dice. Cambiar el rol de un Responsable pregunta antes. Cada acción tiene su aviso («Rol guardado.», «Persona sumada al equipo.», «Persona quitada del equipo.», «No había cambios para guardar.»). La hoja de un equipo tiene un solo botón principal. Una confirmación abierta desde una hoja se dibuja **dentro** de la hoja.
 
 ## Equipo (`/mi-area/equipo`) — 03/12/2026
 
@@ -707,3 +729,4 @@ Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre un
 - «Reuniones habituales» es una fila de «Gestión del equipo» para quien gestiona el equipo y no puede abrir Ajustes de reuniones: solo las de su equipo, sin elegir alcance (aprobado el 03/12; formulario compartido `MeetingBaseForm`).
 - «Gestión del equipo»: lo poco frecuente como filas que abren una hoja. Lo vacío no se dibuja y una sola opción no se pregunta.
 - Disponibilidad: un solo formulario «Consultar fechas»; el origen de las fechas son pastillas y «Para qué función» va plegado.
+- «Quitar como Responsable» pregunta antes («¿Quitar a … como Responsable?», «Quitar»); la persona queda en el equipo como Integrante y el aviso lo dice (aprobado el 05/12).

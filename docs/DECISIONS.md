@@ -389,6 +389,10 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
 - Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
 
+## Equipos: lista y acceso van juntos — 05/12/2026
+
+Decisión del propietario: «Quitar del equipo» saca a la persona de la lista y le quita el acceso; sumar a alguien con cuenta le da acceso de Integrante. Se mantiene que un Responsable no quita Responsables ni se quita a sí mismo. Sumarse a uno mismo asignando no da acceso.
+
 ## Paso 5 — repertorio compartido, material y pedidos — 28/10/2026
 
 Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de producto nuevas):

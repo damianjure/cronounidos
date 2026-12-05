@@ -28,6 +28,32 @@ Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-in
 - [ ] `/compartir` — Compartir (visto: «Volver» pegado al título)
 - [ ] `/equipos/[teamId]` — Contenido por equipo (visto: explicación larga a la vista)
 
+## La reunión y Puestos: cambios aprobados, construidos (04/12/2026)
+
+Origen: [la reunión](auditoria-pantallas/07-reunion.md) y [Puestos](auditoria-pantallas/08-puestos.md), probadas en la app. El propietario aprobó punto por punto; al construir, registrar en `DESIGN.md`.
+
+- [x] ~~«Para atender» abre la reunión en la pestaña Personas (hoy al Responsable le sale «No encontramos esta reunión»).~~
+- [x] ~~«‹ origen» (Inicio, Calendario, Puestos, Notificaciones, si no Cronograma) en Programa, Personas, editor y Cierre; se mantiene al cambiar de pestaña. En vivo no lo lleva.~~
+- [x] ~~Cambiar de pestaña no suma historial: el gesto de Android y «‹» vuelven de una vez al origen. Con una hoja abierta, el primer gesto la cierra. Probar en el Samsung.~~
+- [x] ~~Tareas de la reunión siempre a la vista, en un pliegue «Tus tareas»: abierto si hay pendientes, «todo hecho» cerrado, oculto si no hay. Sin cambiar quién ve qué.~~
+- [x] ~~Puestos abre siempre en la próxima reunión; completa: reborde verde «✓ Completo»; sin puestos: «Sin puestos» en gris. Recuerda la elegida; el nombre sale una vez.~~
+- [x] ~~«Compartir» pasa al «⋮», junto a PDF y WhatsApp.~~
+- [x] ~~Sin pestañas «En vivo» ni «Cierre» en una reunión cancelada.~~
+- [x] ~~Textos: «13/12 · Publicada»; «Borrador»; «Editar»; se borran el título «Cronograma», el aviso de «Filtro activo» y «Se actualiza al elegir otra reunión.»; «Cómo funciona» en ambas; título «Calendario»; «Abrir reunión»; «Los opcionales no cuentan. Con un crítico pendiente no hay verde.»~~
+- [x] ~~Reglas ya aprobadas: aire 16/8, etiqueta «Mi equipo» de 24 px, filtros en una línea, estados vacíos estándar.~~
+- [x] ~~«Para atender» muestra 5; el resto en «Ver las N» (decidido y construido el 04/12/2026).~~
+- [ ] Sin probar: gesto de Android en el Samsung, «Me encargo» y «Terminar», PDF y WhatsApp, En vivo y Cierre, asignar desde Puestos, «Ver las N» con más de 5.
+- [x] ~~«Compartir programa» dentro de «⋮» en toda la reunión; en el editor, en el «⋮» de la barra de abajo (04/12/2026).~~
+- [ ] El editor muestra en desarrollo un aviso de hidratación (`DndDescribedBy`, arrastrar actividades), visto el 04/12/2026.
+- [ ] Después de guardar en Personas, el gesto de volver puede mostrar primero la pantalla anterior al guardado.
+- [x] ~~«Contenido por equipo» con los equipos vacíos plegados y «Sin puestos» en una sola fila (04/12/2026).~~
+- [ ] Asignar desde Calendario › Personas lleva a otra pantalla, sin vuelta al mes.
+- [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado».
+- [ ] Un mes sin reuniones no ofrece ninguna acción.
+- [ ] Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver».
+- [ ] La misma cosa se llama «Cronograma», «Programa» y «Vista del cronograma».
+- [ ] Una reunión con puestos solo opcionales dice «Sin puestos» y debajo los lista.
+
 ## Inicio y Avisos: lo que quedó de la revisión (04/12/2026)
 
 Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya están arreglados.
@@ -745,10 +771,38 @@ Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probar
 
 Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y Calendario ya tienen la prueba.
 
-- [ ] Nueva reunión (`/cronograma/nueva`): cada acción por rol, no solo que abra.
-- [ ] Ajustes de reuniones (`/cronograma/catalogos`): cada fila y su hoja.
-- [ ] Equipo (`/mi-area/equipo`): agregar persona, reuniones habituales, gestión y disponibilidad.
-- [ ] Ficha de persona › Equipos: rol, funciones, quitar y agregar equipo.
+- [x] ~~Nueva reunión (`/cronograma/nueva`): cada acción por rol~~ 04/12/2026, informe en [09-nueva-reunion.md](auditoria-pantallas/09-nueva-reunion.md).
+  - [x] ~~Grave: un error borra «Reunión habitual», «Tipo» y «Plantilla», y la reunión se crea sin ellos.~~ Corregido el 04/12/2026.
+  - [x] ~~Grave: la reunión habitual no trae su horario.~~ Corregido el 04/12/2026.
+  - [x] ~~Grave: «Repetir cada semana» ignora la reunión habitual sin avisar.~~ Ahora lo rechaza y lo explica (04/12/2026).
+  - [ ] Que una serie semanal pueda salir de una reunión habitual: necesita migración (origen: arreglo del 04/12/2026; hoy se rechaza la combinación).
+  - [ ] Sin probar en pantalla: «Equipo» de «Nueva reunión de equipo» tras un error, con más de un equipo propio.
+  - [ ] Menores 4 a 7 del informe (sin decidir).
+- [x] ~~Ajustes de reuniones (`/cronograma/catalogos`): cada fila y su hoja.~~ 04/12/2026, informe en [10-ajustes-reuniones.md](auditoria-pantallas/10-ajustes-reuniones.md).
+  - [x] ~~Grave: «Actualizar plantilla» la reemplaza sin confirmar.~~ Ahora pide confirmación (04/12/2026).
+  - [x] ~~Grave: un campo escrito y no agregado se pierde al crear el tipo de actividad.~~ Ahora no guarda y lo dice (04/12/2026).
+  - [ ] Los campos propios de una actividad, en el editor: revisar si un campo escrito y no agregado también se pierde (origen: arreglo del 04/12/2026).
+  - [ ] Medias 3 a 6 y menores 7 y 8 del informe, y textos (sin decidir).
+  - [ ] Sin probar: aplicar una plantilla sin actividades (el código vacía la reunión) y eliminar un tipo de actividad en uso.
+- [x] ~~Equipo (`/mi-area/equipo`): agregar persona, reuniones habituales, gestión y disponibilidad.~~ 05/12/2026, informe en [11-equipo.md](auditoria-pantallas/11-equipo.md).
+  - [x] ~~Grave: «Quitar como Responsable» no confirma y deja a la persona sin acceso al equipo.~~ Corregido el 05/12/2026 (sin commit): pregunta antes y la persona queda como Integrante.
+  - [ ] Aplicar al Supabase real `20261227090000_responsible_stays_member.sql` (con OK del propietario); hasta entonces producción sigue sacando a la persona.
+  - [ ] «Retirar la propuesta» quita el cargo sin preguntar si la persona aceptó con la pantalla ya abierta (origen: revisión de permisos del 05/12/2026).
+  - [x] ~~Coordinación no puede quitar del equipo el acceso de un Integrante en equipos que gestiona (origen: revisión de permisos del 05/12/2026; decidir junto con sumar y quitar).~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Grave: sumar y quitar del equipo solo cambian el acceso, no quién lo integra (decisión del propietario).~~ Corregido el 05/12/2026 (sin commit).
+  - [ ] Admin no tiene ningún enlace a Equipo (decidir si se agrega).
+  - [ ] Medias 3 a 8, menores 9 y 10, pantalla y textos del informe (sin decidir).
+- [x] ~~Ficha de persona › Equipos: rol, funciones, quitar y agregar equipo.~~ 05/12/2026, informe en [12-ficha-equipos.md](auditoria-pantallas/12-ficha-equipos.md).
+  - [x] ~~Grave: quitar del equipo a un Responsable como Coordinación o a sí mismo lo deja siendo Responsable.~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Grave: Coordinación quita a un Integrante y le queda el acceso (decidir junto con sumar y quitar de Equipo).~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Medias 3 a 6 y menores 7 y 8 del informe.~~ Corregido el 05/12/2026 (sin commit).
+  - [ ] Aplicar al Supabase real `20261228090000_team_list_and_access_together.sql` junto con el deploy (con OK del propietario).
+  - [ ] Al guardar el rol de un Responsable (con confirmación) la hoja queda abierta y el aviso queda detrás (origen: arreglo del 05/12/2026).
+  - [ ] «Solo participa» sigue dejando a alguien en la lista y sin acceso: decidir si se mantiene.
+  - [ ] Un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin.
+  - [ ] Quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar.
+  - [ ] Cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan.
+- [ ] Prueba intermitente: `offline-theme.spec.ts` «system light» falló una vez en la suite completa (ya había datos sin conexión guardados) y pasó sola, 8 de 8 (05/12/2026).
 - [ ] Mi área (`/mi-area`): tareas, puestos, propuestas e indicaciones.
 
 
