@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Plan de publicación preparado — 05/12/2026
+
+[PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md): 8 migraciones pendientes en el Supabase real, orden, comprobaciones y vuelta atrás. No se ejecutó ningún paso.
+
 ### Nueva reunión: avisos antes de crear — 05/12/2026
 
 Fecha pasada y reunión de equipo repetida avisan y se confirman con «Crear igual»; el aviso de mismo inicio trae «Ver»; el aviso y sus opciones van arriba del botón. Sin migración. Probado en local con Admin y Responsable.
