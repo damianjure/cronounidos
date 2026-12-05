@@ -1,8 +1,8 @@
 # Pendientes — Crono US
 
-Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
+Revisado contra el código de `main` el 05/12/2026 (commit `c1bb284`); ese día se verificaron en el código los 35 ítems de «Probablemente pendiente». Quedan solo los ítems que faltan, están a medias, esperan decisión o requieren comprobación manual. Lo ya hecho se quitó. El texto completo y el historial anterior están en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md); cada entrada cita su línea original (`h:N`).
 
-**Resumen:** 239 abiertos (30/11/2026, tras la Tanda 1) (30/11/2026: «Puestos 3/5» construido, #287). Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
+**Resumen:** 333 abiertos (recuento del 05/12/2026 sobre este archivo). Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver `docs/DECISIONS.md`); lo que generaron quedó en «Falta construir».
 
 **Hecho el 29/11/2026:** clave estable de «Letras» (`role_code`, migración `20261217110000_roles_code_letras.sql`), aplicada a producción el mismo día y revisada con `review-risk` (aprobada). Producción no tenía ninguna función «Letras» ni código cargado, así que el relleno no marcó nada: al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso).
 
@@ -76,8 +76,7 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 - [x] ~~Con un pedido sin responder, Inicio lo pide y Avisos no lo muestra.~~ (04/12/2026: Avisos › Confirmar lo lista y se contesta en Pedidos)
 - [x] ~~A confirmar: borrador visible para un integrante sin cargo (queda visible) y modal para aceptar invitaciones (sí, modal).~~ (decidido 04/12/2026)
 
-## Falta construir o corregir (66)
-
+## Falta construir o corregir (58)
 
 ### 3. Lo que el acta pide y hoy falta o está a medias
 
@@ -115,7 +114,7 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 - [ ] **H6. Objetivos táctiles: quedan separaciones de 4 px y enlaces de texto chicos** — Separaciones y enlaces chicos sin cambios verificados _(h:577)_
 - [ ] **Los toasts quedan debajo de cualquier `<dialog>` abierto con `showModal()`** — Hecho para los 2 avisos del panel de detalle (salen dentro del panel si hay un diálogo abierto); sin verlo en navegador. Los demás avisos ya escriben dentro del diálogo _(h:583)_
 - [ ] **Formularios sin aviso de cambios sin guardar** — Solo meeting-editor y person-create-panel avisan _(h:584)_
-- [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_ **Avance 30/11/2026:** 12 pantallas con esqueleto propio (#297); `cronograma/[id]` queda sin él a propósito (lo prohíbe `editor-skeleton.test.ts`).
+- [ ] **18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_ **Avance 30/11/2026:** 12 pantallas con esqueleto propio (#297); recuento del 05/12/2026: 14 `loading.tsx` en `(interno)`; `cronograma/[id]` queda sin él a propósito (lo prohíbe `editor-skeleton.test.ts`).
 - [x] ~~**Teclado: `enterKeyHint` y `autoCapitalize`**~~ — Hecho el 30/11/2026 (#297). _(h:588)_
 - [ ] **Limpieza sin UX** — ui/calendar.tsx sin importadores **Nota 29/11:** borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). _(h:590)_
 - [ ] **Tercera pasada de lectura del informe (§9)** — Lectura pendiente sin entregable _(h:591)_
@@ -161,13 +160,13 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 
 ### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
 
-- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** — meeting-editor.tsx:244 _(h:776)_
+- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** — meeting-editor.tsx:248 _(h:776)_
 
 ### Verificación contra el código (20/11/2026)
 
 - [ ] **Datos y permisos** — ownMembership sin org (baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, falta aplicar a producción) _(h:788)_
 - [ ] **Canciones y Confirmaciones** — «Sacar de archivadas» ya está en la lista de notas (carpeta Archivadas, vuelve a la misma carpeta); el historial de Puestos ahora dice por quién fue reemplazado, con enlace a la ficha (migración 20261221130000, aplicada). Falta la tarjeta «Te reemplazó X» en Respuestas para la persona reemplazada: hoy esa lectura devuelve Forbidden cuando no queda nada vigente, hay que decidir cómo cambiarlo _(h:791)_
-- [ ] **Móvil y editor** — sin viewportFit; 3 window.confirm _(h:793)_
+- [ ] **Móvil y editor** — sin viewportFit; 2 window.confirm (`person-create-panel.tsx:65`, `meeting-editor.tsx:248`; verificado 05/12/2026) _(h:793)_
 - [ ] **Otros** — mi-area/equipo/page.tsx:337; calendar.tsx sin uso; config.toml de la pasada _(h:795)_
 - [ ] **Documentos** — DECISIONS 21.4 sin anotar _(h:796)_
 
@@ -208,8 +207,7 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 - [ ] **E2E de la carga de Alabanza desde Música y de la oferta del borrador** — Se hará más adelante, dentro de un recorrido completo de la aplicación (decisión del 29/11/2026); no se hace como spec suelto. _(h:1003)_
 - [ ] **Guardar una letra desde el panel de salida** — actions.ts:57 _(h:1010)_
 
-## A medias (49)
-
+## A medias (44)
 
 ### 1. Próximo a terminar: dejar usable lo que ya está en producción
 
@@ -311,74 +309,11 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 
 - [x] ~~**Código sin uso que dejó knip**~~ — Hecho el 30/11/2026: `adminInput` y su test retirados. _(h:899)_
 
-### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
-
-
 ## Esperan una decisión del propietario (0)
 
-
-### 0. Decisiones del propietario que desbloquean trabajo
-
-
-### 2. Defectos y pulido ya identificados
-
-
-### 3. Lo que el acta pide y hoy falta o está a medias
-
-
-### Pendientes nuevos de E20 (13/11/2026)
-
-
-### Pendientes de la pasada en Android (14/11/2026)
-
-
-### Arreglos tras recorrer producción (18/11/2026)
-
-
-### Auditoría de sensación nativa (18/11/2026)
-
-
-### Preparación de la pasada sin celular (18/11/2026)
-
-
-### Pasada F2 (18/11/2026)
-
-
-### Arreglos antes de seguir con el teléfono (18/11/2026)
-
-
-### Pasada F5+F6 (19/11/2026)
-
-
-### Pasada F8 y F9 (19/11/2026)
-
-
-### Para una próxima actualización (pedido del propietario, 19/11/2026)
-
-
-### Idea para una versión superadora (propietario, 19/11/2026)
-
-
-### Correcciones de la revisión crítica de la ola 1 (rama `claude/fix-ola1-correcciones`, 19/11/2026)
-
-
-### Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
-
-
-### UI en el celular: lo elegido el 24/11/2026
-
-
-### Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo» (27/11/2026)
-
-
-### Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026)
-
-
-### Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026) — CONSTRUIDO el 27/11/2026
-
+Ninguna (05/12/2026). Las dudas que sí necesitan al propietario están dentro de cada sección, marcadas «decidir» o «confirmar».
 
 ## Falta comprobar a mano (celular, producción, cuenta real, migraciones) (98)
-
 
 - [ ] **Censo de modales, toasts y `?error=`:** se hace en el recorrido del celular, no como spec. Decisión 29/11. _(h:601)_
 ### 1. Próximo a terminar: dejar usable lo que ya está en producción
@@ -559,55 +494,56 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 - [ ] **Ver en pantalla real** — sin evidencia _(h:1002)_
 - [ ] **Revisión nativa** — sin evidencia _(h:1005)_
 
-## Probablemente pendiente, sin confirmar en código (35)
+## Probablemente pendiente, sin confirmar en código (30)
 
+Los 35 ítems originales se verificaron en el código el 05/12/2026: 5 estaban hechos y se tacharon; los demás dicen qué falta. Debajo, en «Estándar de pantalla» y siguientes, están las secciones nuevas de diciembre, con sus propios ítems.
 
 ### Pendientes nuevos de E20 (13/11/2026)
 
-- [ ] **E20-c** — E20-c sin E2E de observación (no verificado) _(h:281)_
-- [ ] **E20-d** — E20-d reenvío email feedback (no verificado) _(h:282)_
-- [ ] **E20-e** — E20-e actividad de observación texto libre (no verificado) _(h:283)_
+- [ ] **E20-c** — Sin e2e de observación en ningún spec de `tests/e2e-auth`; sigue abierto (verificado en `main` 05/12/2026) _(h:281)_
+- [ ] **E20-d** — Existe `sendFeedbackEmail` (`src/lib/feedback/email.ts`); no pude verificar el reenvío al reabrir; sin verificar _(h:282)_
+- [ ] **E20-e** — No encontré el campo «actividad» en la acción ni en el componente de observación; sin verificar _(h:283)_
 
 ### Defectos del recorrido en navegador (13/11/2026)
 
-- [ ] **R-14 · «Equipo del área» · sev. 1** — R-14 textos Admin título vacío (no verificado) _(h:304)_
-- [ ] **R-16 · Mi equipo · sev. 1** — R-16 etiqueta Vencida (no verificado) _(h:306)_
-- [ ] **R-23 · Personas con aviso · sev. 1** — R-23 nodo Cargando contenido Personas (no verificado) _(h:313)_
+- [ ] **R-14 · «Equipo del área» · sev. 1** — Parte (b) hecha («Todavía no hay personas en el equipo», `mi-area/equipo/page.tsx:775`). Parte (a) sigue: la línea 802 dice «eso lo hace Admin» en vez de «Administración» (verificado 05/12/2026) _(h:304)_
+- [ ] **R-16 · Mi equipo · sev. 1** — Hecho: el formulario avisa que la tarea va a quedar «Vencida» (`area-prep.ts:223`). Falta comprobar si «Vencida» se distingue de «Necesaria» (sin clase propia en `globals.css`) (verificado 05/12/2026) _(h:306)_
+- [ ] **R-23 · Personas con aviso · sev. 1** — Solo comprobable con lector de pantalla o navegador: el nodo viene de `loading-region.tsx` y `page-skeleton.tsx` _(h:313)_
 
 ### Pendientes de la pasada en Android (14/11/2026)
 
-- [ ] **4. [ ] **Datos sin conexión y cierres de sesión** (E9, subido a seguridad): auditar qué guarda `src/lib/offlin** — IndexedDB borrado al cerrar sesión (no verificado) _(h:355)_
-- [ ] **5. [ ] **Pruebas RLS del directorio de personas**: para un Integrante, con «ver personas» encendido y apagado,** — Pruebas RLS directorio Integrante (no encontradas) _(h:356)_
-- [ ] **6. [ ] **Vivo robusto** (un solo paquete, E7)** — Vivo robusto (no verificado) _(h:357)_
-- [ ] **9. [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear programa paralelo, preguntar si copiar persona** — Paralelo plantilla duplicar E4 (no verificado) _(h:367)_
-- [ ] **10. [ ] **Persona en uso** (M9): «Eliminar» da un error genérico; decir dónde se usa** — Persona en uso mensaje (no verificado) _(h:368)_
-- [ ] **Confirmaciones: tras «No disponible», enlazar el reemplazo** — Enlazar reemplazo tras No disponible (no verificado) _(h:375)_
-- [ ] **Inicio: tu asignación antes que el equipo** — Asignación propia antes que equipo Inicio (no hallado) _(h:378)_
-- [ ] **Renombrar «Programa» a «Coordinación»** — Renombrar Programa a Coordinación (teams.name sigue Programa) _(h:393)_
-- [ ] **Formaciones del Responsable y «Equipo listo»** — Formaciones y Equipo listo (no verificado; PENDIENTES línea 903 dice construido) _(h:398)_
-- [ ] **Descripción del rol al elegirlo** — Descripción del rol al elegirlo (no verificado) _(h:400)_
-- [ ] **Etapa 1: cablear «Ahora» y «Sigue» en `src/app/globals.css`** — Cablear Ahora/Sigue globals.css (no hallado) _(h:422)_
-- [ ] **Etapa 2: menciones de Feedback** — Menciones Feedback nombre de área (no verificado) _(h:426)_
-- [ ] **Etapa 3.1: borrar las rutas viejas** — Borrar rutas viejas 3.1 (referencias según doc) _(h:433)_
-- [ ] **Etapa 3.1: la pestaña «Personas» del encabezado no aparece para quien solo confirma por terceros** — Pestaña Personas confirma por terceros (no verificado) _(h:434)_
-- [ ] **Etapa 3.2: «Te toca» vuelve a Respuestas** — Te toca vuelve a Respuestas (no verificado) _(h:435)_
-- [ ] **Etapa 3.5: dos avisos de la revisión** — Dos avisos revisión meeting_summary (tests faltan) _(h:437)_
-- [ ] **Etapa 3.6: dos avisos de la revisión** — Dos avisos revisión 3.6 (no verificado) _(h:440)_
-- [ ] **Etapa 3.6 (sin equipo): aviso de la revisión** — Aviso participation_excluded (no verificado) _(h:442)_
-- [ ] **Etapa 3.4: borrar las rutas viejas** — Borrar rutas viejas 3.4 (según doc) _(h:443)_
-- [ ] **Etapa 4.1: cuatro avisos de la revisión** — Cuatro avisos revisión 4.1 (no verificado) _(h:446)_
-- [ ] **`tests/integration/assignment-card.test.ts` falla después de las 21:00 locales** — assignment-card.test fecha local (según doc) _(h:447)_
-- [ ] **Specs `tests/e2e-auth/demo/editor-desktop.spec.ts:184` omitido sin condición** — Demo editor-desktop.spec omitido _(h:448)_
-- [ ] **Historial y diagnóstico** — Historial y diagnóstico lenguaje claro _(h:451)_
-- [ ] **Accesibilidad** — Accesibilidad E10 _(h:452)_
-- [ ] **Notas** — Notas filtros y homónimos _(h:453)_
-- [ ] **Ficha de persona** — Ficha persona retirar de equipo _(h:454)_
-- [ ] **Bajas del informe sin ítem propio** — Bajas del informe _(h:455)_
-- [ ] **Pruebas que faltan** — Pruebas que faltan informe 7 _(h:457)_
+- [ ] **4. [ ] **Datos sin conexión y cierres de sesión** (E9, subido a seguridad): auditar qué guarda `src/lib/offlin** — Hecho al salir: `logout-cleanup.tsx` borra la base offline y se revocan las cookies. Falta comprobar cuenta suspendida o eliminada y cambio de usuario en un teléfono compartido (verificado 05/12/2026) _(h:355)_
+- [ ] **5. [ ] **Pruebas RLS del directorio de personas**: para un Integrante, con «ver personas» encendido y apagado,** — Existe `tests/integration/collaborator-people-directory.test.ts` (cubre `person_contacts`). Falta confirmar `person_birthdays`, `person_notes` y «ver personas» encendido y apagado (verificado 05/12/2026) _(h:356)_
+- [ ] **6. [ ] **Vivo robusto** (un solo paquete, E7)** — Texto vacío en el historial («un solo paquete, E7:» sin detalle): reescribir con su alcance o quitar (05/12/2026) _(h:357)_
+- [ ] **9. [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear programa paralelo, preguntar si copiar persona** — Existen «Agregar programa paralelo» y «Duplicar reunión»; no hay aviso al crear el programa paralelo, ni pregunta de copiar personas, ni pedido de fecha al duplicar (verificado 05/12/2026) _(h:367)_
+- [ ] **10. [ ] **Persona en uso** (M9): «Eliminar» da un error genérico; decir dónde se usa** — El mensaje mejoró («El registro está en uso o no se puede eliminar», `delete-form.tsx`) pero no dice dónde se usa (verificado 05/12/2026) _(h:368)_
+- [ ] **Confirmaciones: tras «No disponible», enlazar el reemplazo** — No encontré el enlace de reemplazo en la tarjeta tras «No puedo»; el «Reemplazar» de `respuestas/confirm-tab.tsx` es otro flujo; sin confirmar _(h:375)_
+- [x] ~~**Inicio: tu asignación antes que el equipo**~~ — Hecho (verificado en `main` 05/12/2026): la asignación propia va antes que el equipo (`home-groups.ts`) y «Te piden una respuesta» existe (`response-card.tsx`) _(h:378)_
+- [ ] **Renombrar «Programa» a «Coordinación»** — Parcial: solo cambia la etiqueta en algunos lugares (`program-invites.ts:25`); `teams.name` sigue «Programa» en las migraciones (verificado 05/12/2026) _(h:393)_
+- [x] ~~**Formaciones del Responsable y «Equipo listo»**~~ — Hecho (verificado en `main` 05/12/2026): construido (`personas/page.tsx:141` y `mi-area/equipo/actions.ts`) _(h:398)_
+- [x] ~~**Descripción del rol al elegirlo**~~ — Hecho (verificado en `main` 05/12/2026): `role-description.tsx` con «Ver todo lo que puede» _(h:400)_
+- [x] ~~**Etapa 1: cablear «Ahora» y «Sigue» en `src/app/globals.css`**~~ — Hecho (verificado en `main` 05/12/2026): `.live-now` y los comentarios «Ahora = énfasis; Sigue = tarjeta sobria» ya están en `globals.css` _(h:422)_
+- [ ] **Etapa 2: menciones de Feedback** — No encontré «Menciones» en `src`; sin verificar _(h:426)_
+- [ ] **Etapa 3.1: borrar las rutas viejas** — Obsoleto probable: `puestos`, `participantes`, `equipos/[teamId]` y `confirmaciones` siguen existiendo y hoy son pantallas vigentes (ver «Revisión a ojo de las subrutas»). Confirmar con el propietario si se cierra este ítem _(h:433)_
+- [ ] **Etapa 3.1: la pestaña «Personas» del encabezado no aparece para quien solo confirma por terceros** — Sin verificar: `loadMeetingNav` existe (`meeting-nav.ts:39`) _(h:434)_
+- [ ] **Etapa 3.2: «Te toca» vuelve a Respuestas** — Probablemente resuelto: `confirmaciones/actions.ts` maneja `volver=personas`, `aqui` y `respuestas`. Falta verlo en pantalla a 375 px, en oscuro y con letra grande _(h:435)_
+- [ ] **Etapa 3.5: dos avisos de la revisión** — Sigue: los tests de `meeting-summary-team` no cubren `meeting_live_state` ni `rehearsal_ok` (verificado 05/12/2026) _(h:437)_
+- [ ] **Etapa 3.6: dos avisos de la revisión** — Sigue: los tests cubren membresía pendiente; no vi el caso sin `approved_at` ni el de revisión viva contra publicada (verificado 05/12/2026) _(h:440)_
+- [ ] **Etapa 3.6 (sin equipo): aviso de la revisión** — Sigue: `participation_excluded` solo se define en `20261126110000`, sin migración posterior (verificado 05/12/2026) _(h:442)_
+- [ ] **Etapa 3.4: borrar las rutas viejas** — Obsoleto probable: `resumen`, `participacion`, `observacion` y `feedback/admin` siguen existiendo y hoy son pantallas vigentes. Confirmar con el propietario si se cierra este ítem _(h:443)_
+- [ ] **Etapa 4.1: cuatro avisos de la revisión** — Sigue: `meeting-teams.test.ts` prueba «Invalid team» pero no hay caso de 201 UUID (verificado 05/12/2026) _(h:446)_
+- [x] ~~**`tests/integration/assignment-card.test.ts` falla después de las 21:00 locales**~~ — Hecho (verificado en `main` 05/12/2026): la prueba ya usa la fecha local de la iglesia (`America/Argentina/Buenos_Aires`) _(h:447)_
+- [ ] **Specs `tests/e2e-auth/demo/editor-desktop.spec.ts:184` omitido sin condición** — Sigue: el `test.skip` incondicional está ahora en la línea 198 (verificado 05/12/2026) _(h:448)_
+- [ ] **Historial y diagnóstico** — Sigue: «p95» y «ms» siguen en `administracion/diagnostico/page.tsx`; «Instalar app» ya depende de `beforeinstallprompt` (verificado 05/12/2026) _(h:451)_
+- [ ] **Accesibilidad** — Sin verificar: no hallé un nombre accesible propio de la campana de avisos _(h:452)_
+- [ ] **Notas** — Hecho: «Sacar de archivadas» en la lista (`notas/page.tsx:165`). Sigue sin evidencia: filtrar «Mencionar a» por equipos y distinguir homónimos _(h:453)_
+- [ ] **Ficha de persona** — Hecho el 03/12/2026 (bloque «Equipos» único y «Quitar del equipo»). Falta distinguir homónimos _(h:454)_
+- [ ] **Bajas del informe sin ítem propio** — Sigue: un «Guardar» por bloque en Mi área (`mi-area/page.tsx:978`). El resto sin verificar _(h:455)_
+- [ ] **Pruebas que faltan** — Parcial: `tests/concurrency/real-postgres.test.ts` cubre aceptar contra cancelar la cesión. Falta dos personas con «puedo» sobre un puesto y el recorrido en navegador _(h:457)_
 
 ### Pasada en Android físico del 16/11/2026 (hallazgos)
 
-- [ ] **A7** — A7 pruebas no hechas _(h:505)_
+- [ ] **A7** — Requiere celular. A7b y A7c ya pasaron; queda la barra de Puestos del editor, el error de validación de «Nueva reunión» y «mensaje + predicador» _(h:505)_
 
 ### Estándar de pantalla · tanda 3 (02/12/2026)
 
@@ -618,8 +554,6 @@ Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya está
 - [x] ~~Aplicar `20261222100000`, `20261222100100` y `20261222100200` al Supabase real~~ 04/12/2026, con OK; job `crono-unidos-lyrics-reminders` activo.
 - [x] Recordatorio de letras ahora avisa solo a quien guardó el repertorio (`meeting_repertoire.updated_by`); si no hay autor o ya no es de Música, a los Responsables de Música (migración `20261222100200`, local). Sigue pendiente decidir si se repite (hoy una sola vez).
 
-
-
 - [x] `/mi-area` revisada entera (02/12/2026): acentos, textos explicativos en pliegue, huecos 16/32/8 medidos, sin desborde, contraste 0 fallas. Puestos, propuestas e indicaciones por bloque revisados (02/12/2026). Falta probarla con roles Colaborador y Solo ve en una reunión con tareas.
 
 ### Elegir personas y equipos con pills (02/12/2026)
@@ -628,7 +562,7 @@ Regla y lista de lugares en `DESIGN.md › Elegir personas y equipos`. Component
 
 - [x] Componente `PillPicker` creado y aplicado en «Equipo del día» (Alabanza).
 - [x] `area/task-form` (asignados y quién cierra) migrado a pills; medido a 360 px, sin desborde (02/12/2026).
-- [ ] Migrar de uno en uno, midiendo cada pantalla: `directory/add-members`, `editor/new-meeting-form` (equipos), `directory/person-create-panel` (equipos).
+- [ ] Migrar de uno en uno, midiendo cada pantalla: `directory/person-create-panel` (equipos; todavía 2 `<select>`). `editor/new-meeting-form` ya usa `PillPicker` y `directory/add-members` ya no tiene `<select>` (verificado 05/12/2026).
 - [ ] Migrar los `<select>` de una persona: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team`, `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (3 sitios), `personas/access-block`.
 - [ ] Revisar los `<select>` de equipo solo si la lista crece de 12.
 ### Auditoría de pantallas (02/12/2026)
@@ -826,7 +760,6 @@ Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y C
   - [ ] `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja).
   - [ ] Aplicar al Supabase real `20261229090000_task_offers_and_close_match.sql` junto con el deploy (con OK del propietario).
   - [ ] Después de editar o cerrar una tarea la pantalla vuelve arriba (la 7 se corrigió solo para indicaciones).
-
 
 - [ ] Retirar del todo «Aún no lo sé» (origen: pedido del 04/12/2026): el botón ya no se ofrece, pero quedan el estado `unsure`, sus pastillas, recordatorios y textos para respuestas anteriores. Decidir si pasan a «Pendiente».
 - [ ] Responder desde la reunión no muestra «Respuesta guardada»: la tarjeta «Te toca» desaparece (origen: modal del 04/12/2026).
