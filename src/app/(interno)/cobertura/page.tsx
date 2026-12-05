@@ -17,12 +17,12 @@ import { TapList, TapRow } from "@/components/tap-row";
 import { coverageChip } from "@/lib/status-chip";
 import { CoverageMatrix } from "@/components/coverage-matrix";
 import { CoverageMonthNav, CoverageTabs } from "@/components/coverage-tabs";
-export const metadata = { title: "Cobertura" };
+export const metadata = { title: "Calendario · Puestos" };
 
 export default async function Coverage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string; reunion?: string }>;
 }) {
   const query = await searchParams;
   const month =
@@ -41,11 +41,12 @@ export default async function Coverage({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const args = { p_org: access.orgId, p_from: range.from, p_to: range.to };
-  const [calendar, matrix, participants, planner] = await Promise.all([
+  const [calendar, matrix, participants, planner, scope] = await Promise.all([
     access.client.rpc("calendar_overview", args),
     access.client.rpc("coverage_matrix", args),
     access.client.rpc("participant_coverage", args),
     access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+    access.client.rpc("coverage_scope", { p_org: access.orgId }),
   ]);
   if (calendar.error || matrix.error) {
     if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
@@ -74,10 +75,27 @@ export default async function Coverage({
     timeZone: "UTC",
   }).format(new Date(`${month}-01T12:00:00Z`));
   const chip = criticalChip(stats.criticalOpen);
+  const attentionRow = (m: (typeof stats.attention)[number]) => (
+    <TapRow
+      key={m.id}
+      href={`/cronograma/${m.id}/personas?volver=puestos`}
+      lead={<DateTile date={m.date} kind="weekday" />}
+      title={m.title}
+      detail={attentionDetail(m)}
+      trail={
+        <ChipPill
+          chip={coverageChip(
+            m.percent ?? 0,
+            coverageColor(m.total - m.missing, m.total, m.criticalMissing > 0),
+          )}
+        />
+      }
+    />
+  );
   return (
     <>
       <div className="page-heading">
-        <h1>Cobertura</h1>
+        <h1>Calendario</h1>
       </div>
       <CoverageTabs
         current="puestos"
@@ -107,7 +125,9 @@ export default async function Coverage({
                     : `${stats.percent} % confirmado`}
                 </strong>
                 <p className="muted">
-                  {stats.confirmed} de {stats.total} puestos · {stats.meetings}{" "}
+                  {stats.confirmed} de {stats.total} puestos
+                  {scope.data === "team" ? " de tu equipo" : ""} ·{" "}
+                  {stats.meetings}{" "}
                   {stats.meetings === 1 ? "reunión" : "reuniones"}
                 </p>
               </div>
@@ -133,36 +153,32 @@ export default async function Coverage({
           <div>
             <h2 className="inicio-group-title">Para atender</h2>
             {stats.attention.length ? (
-              <TapList>
-                {stats.attention.slice(0, 5).map((m) => (
-                  <TapRow
-                    key={m.id}
-                    href={`/cronograma/${m.id}`}
-                    lead={<DateTile date={m.date} kind="weekday" />}
-                    title={m.title}
-                    detail={attentionDetail(m)}
-                    trail={
-                      <ChipPill
-                        chip={coverageChip(
-                          m.percent ?? 0,
-                          coverageColor(
-                            m.total - m.missing,
-                            m.total,
-                            m.criticalMissing > 0,
-                          ),
-                        )}
-                      />
-                    }
-                  />
-                ))}
-              </TapList>
+              <>
+                <TapList>
+                  {stats.attention.slice(0, 5).map(attentionRow)}
+                </TapList>
+                {stats.attention.length > 5 && (
+                  <details className="attention-more">
+                    <summary>Ver las {stats.attention.length}</summary>
+                    <TapList>
+                      {stats.attention.slice(5).map(attentionRow)}
+                    </TapList>
+                  </details>
+                )}
+              </>
             ) : (
               <p className="muted">Todo confirmado.</p>
             )}
           </div>
         </section>
       )}
-      <CoverageMatrix key={month} meetings={meetings} rows={rows} />
+      <CoverageMatrix
+        key={month}
+        meetings={meetings}
+        rows={rows}
+        today={today}
+        wanted={query.reunion}
+      />
     </>
   );
 }

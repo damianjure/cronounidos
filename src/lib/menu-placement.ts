@@ -22,6 +22,19 @@ export function decideMenuPlacement(input: MenuPlacementInput): MenuPlacement {
   return above > below ? "up" : "down";
 }
 
+/** Pixels to move the panel sideways so it stays inside the screen. */
+export function horizontalShift(input: {
+  left: number;
+  right: number;
+  viewportWidth: number;
+  margin: number;
+}): number {
+  const over = input.right - (input.viewportWidth - input.margin);
+  if (over > 0) return -Math.ceil(over);
+  const under = input.margin - input.left;
+  return under > 0 ? Math.ceil(under) : 0;
+}
+
 /**
  * Pixels covered at the bottom of the viewport by fixed bars, given each
  * bar's rect. A bar hidden with `display:none` reports an all-zero rect and

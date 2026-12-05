@@ -40,7 +40,7 @@ export default async function TeamNotes({
           <Link href="/cronograma">Volver al cronograma</Link>
         </Button>
       </div>
-      <MeetingNav id={id} moment="preparar" sub="personas" />
+      <MeetingNav id={id} moment="preparar" sub="programa" />
       {query.error && (
         <p className="notice error" role="alert">
           {query.error === "conflicto"

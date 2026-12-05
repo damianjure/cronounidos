@@ -33,6 +33,14 @@ const meeting = "44444444-4444-4444-8444-444444444444";
 const invitation = "55555555-5555-4555-8555-555555555555";
 
 let rpc: ReturnType<typeof vi.fn>;
+// Meetings the team already has at that date and time.
+let same: { data: unknown; error: unknown };
+const from = () => {
+  const query: Record<string, unknown> = {};
+  for (const k of ["select", "eq", "neq"]) query[k] = () => query;
+  query.limit = () => Promise.resolve(same);
+  return query;
+};
 const calls = () => rpc.mock.calls.map(([name, args]) => [name, args]);
 
 function form(values: Record<string, string>, multiple: string[][] = []) {
@@ -57,6 +65,7 @@ const rehearsal = (extra: Record<string, string> = {}, invite: string[] = []) =>
 beforeEach(() => {
   m.redirect.mockReset();
   m.revalidate.mockReset();
+  same = { data: [], error: null };
   rpc = vi.fn((name: string) =>
     Promise.resolve(
       name === "create_team_rehearsal"
@@ -67,7 +76,7 @@ beforeEach(() => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: org,
-    client: { rpc },
+    client: { rpc, from },
   });
 });
 
@@ -156,9 +165,42 @@ describe("«Ensayo de mi equipo» crea la reunión del equipo", () => {
     rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
     const result = await createTeamRehearsal({ message: "" }, rehearsal());
     expect(result.message).toBe(
-      "Solo el Responsable de un equipo crea sus ensayos.",
+      "Solo el Responsable de un equipo crea sus reuniones.",
     );
     expect(m.redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe("avisos antes de crear la reunión de equipo", () => {
+  it("avisa que el equipo ya tiene una reunión a esa hora, con enlace", async () => {
+    same = { data: [{ id: invitation }], error: null };
+    const result = await createTeamRehearsal({ message: "" }, rehearsal());
+    expect(result).toEqual({
+      message:
+        "Tu equipo ya tiene una reunión a esa hora. Marcá «Crear igual» para continuar.",
+      fieldErrors: { overlap: "overlap", see: invitation },
+    });
+    expect(rpc).not.toHaveBeenCalled();
+    await createTeamRehearsal({ message: "" }, rehearsal({ ack: "yes" }));
+    expect(calls()[0][0]).toBe("create_team_rehearsal");
+  });
+
+  it("avisa que la fecha ya pasó", async () => {
+    const result = await createTeamRehearsal(
+      { message: "" },
+      rehearsal({ date: "2020-01-05" }),
+    );
+    expect(result.message).toBe(
+      "Esa fecha ya pasó. Marcá «Crear igual» para continuar.",
+    );
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("una lectura fallida no crea nada", async () => {
+    same = { data: null, error: { message: "boom" } };
+    const result = await createTeamRehearsal({ message: "" }, rehearsal());
+    expect(result.message).toMatch(/Reintentá/);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 

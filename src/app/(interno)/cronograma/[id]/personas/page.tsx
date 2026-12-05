@@ -1,17 +1,17 @@
 import { unstable_rethrow } from "next/navigation";
 import { EnsayoInvitations } from "@/components/editor/ensayo-invitations";
 import { renderLoadProblem } from "@/components/load-state";
+import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { meetingOrigin } from "@/lib/meeting-origin";
 import { BackField } from "@/components/meeting/personas-back";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
 import { PersonasParticipants } from "@/components/meeting/personas-participants";
 import { PersonasSummary } from "@/components/meeting/personas-summary";
-import { PersonasTeamNotes } from "@/components/meeting/personas-team-notes";
 import { PositionsLeaders } from "@/components/meeting/positions-leaders";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsReplacements } from "@/components/meeting/positions-replacements";
 import { PositionsTeam } from "@/components/meeting/positions-team";
-import { TeamReadyStrip } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
 import { compactDate } from "@/lib/editor/presentation";
@@ -40,7 +40,6 @@ import {
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
-import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
 import { retryAvailabilityLink } from "../puestos/actions";
@@ -70,6 +69,7 @@ type Query = {
   ver?: string;
   /** Plan 4.3: resultado de invitar, cancelar o retirar un equipo del ensayo. */
   ensayo?: string;
+  volver?: string;
 };
 
 // Preparar · Personas: the whole staffing of one meeting in one screen.
@@ -100,6 +100,7 @@ export default async function Personas({
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const access = await requireAccess();
+  const volver = await meetingOrigin(id, query.volver);
   // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
   // no puede ver contenido, la fila simplemente no lo dice.
   // Se reusa el cliente de la sesión: sin sesión no hay nada que preguntar.
@@ -123,7 +124,6 @@ export default async function Personas({
   const [
     boardRead,
     participantsRead,
-    teamReads,
     confirmationsRead,
     proposals,
     rehearsalInvitesRead,
@@ -133,12 +133,6 @@ export default async function Personas({
     attempt(() =>
       loadParticipantsBoard(access, id, async () => ({
         revisionId: nav.revisionId,
-      })),
-    ),
-    Promise.all(
-      nav.teams.map(async (team) => ({
-        team,
-        read: await attempt(() => loadTeamNotes(access, id, team.id)),
       })),
     ),
     nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
@@ -153,10 +147,6 @@ export default async function Personas({
   const confirmations = valueOf(confirmationsRead);
   const rehearsalInvites = valueOf(rehearsalInvitesRead);
   const ready = valueOf(readyRead) ?? [];
-  const teamContent = teamReads.map(({ team, read }) => ({
-    team,
-    notes: valueOf(read),
-  }));
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
     "failed" in participantsRead && "los participantes",
@@ -164,9 +154,6 @@ export default async function Personas({
     rehearsalInvitesRead &&
       "failed" in rehearsalInvitesRead &&
       "las invitaciones del ensayo",
-    ...teamReads.map(
-      ({ team, read }) => "failed" in read && `el contenido de ${team.name}`,
-    ),
   ].filter((name): name is string => typeof name === "string");
   const selected = parseTally(query.estado);
   const showAll = query.ver === "todos";
@@ -177,6 +164,7 @@ export default async function Personas({
   const base = `/cronograma/${id}/personas`;
   const href = (estado: TallyKey | null, ver = showAll) => {
     const params = new URLSearchParams();
+    if (volver) params.set("volver", volver);
     if (estado) params.set("estado", estado);
     if (ver) params.set("ver", "todos");
     const text = params.toString();
@@ -186,8 +174,15 @@ export default async function Personas({
   const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
   const tally = board ? positionTally(board.view) : null;
   const unlinked = board?.unlinkedAvailability ?? 0;
+  // Accordion: only the first team with unconfirmed required posts starts open.
+  const firstOpenTeamId = board?.view.teams.find((t) =>
+    t.positions.some(
+      (p) => p.priority !== "optional" && p.assignment?.status !== "confirmed",
+    ),
+  )?.id;
   return (
-    <>
+    <div className="vista-personas-reunion">
+      <MeetingBack id={id} volver={volver} date={nav.date} />
       <div className="page-heading">
         <div>
           <h1>{nav.title}</h1>
@@ -196,7 +191,7 @@ export default async function Personas({
           </p>
         </div>
       </div>
-      <MeetingNav id={id} moment="preparar" sub="personas" />
+      <MeetingNav id={id} moment="preparar" sub="personas" volver={volver} />
       {rehearsal && rehearsalInvites && (
         <EnsayoInvitations
           meetingId={id}
@@ -222,7 +217,6 @@ export default async function Personas({
       {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
       {board && tally && (
         <>
-          <TeamReadyStrip rows={ready} />
           <PersonasSummary
             summary={positionsSummary(board.view)}
             critical={criticalOpen(board.view)}
@@ -238,9 +232,10 @@ export default async function Personas({
             }}
             teams={teamCoverage(board.view, id)}
             content={contentByTeam}
+            ready={ready}
           />
           <details className="page-help">
-            <summary>Cómo se actualizan los puestos y su cobertura</summary>
+            <summary>Cómo funciona</summary>
             <p>
               Los puestos y su cobertura son operativos: se actualizan
               inmediatamente. No modifican las actividades publicadas. Cada
@@ -278,6 +273,7 @@ export default async function Personas({
               teamId={team.id}
               back={back}
               only={selected}
+              expanded={team.id === firstOpenTeamId}
             />
           ))}
           <PositionsReplacements id={id} board={board} back={back} />
@@ -298,28 +294,6 @@ export default async function Personas({
           }}
         />
       )}
-      {teamContent.some((entry) => entry.notes) && (
-        <section aria-labelledby="reunion-equipos">
-          <h2 id="reunion-equipos" className="reunion-kicker">
-            Contenido por equipo
-          </h2>
-          {teamContent.map(
-            ({ team, notes }) =>
-              notes && (
-                <PersonasTeamNotes
-                  key={team.id}
-                  id={id}
-                  teamId={team.id}
-                  notes={notes}
-                  heading={team.name}
-                  level={3}
-                  availabilityException={query.error === "disponibilidad"}
-                  back={back}
-                />
-              ),
-          )}
-        </section>
-      )}
       {participants && (
         <section aria-labelledby="reunion-participantes">
           <h2 id="reunion-participantes" className="reunion-kicker">
@@ -328,6 +302,6 @@ export default async function Personas({
           <PersonasParticipants id={id} board={participants} back={back} />
         </section>
       )}
-    </>
+    </div>
   );
 }

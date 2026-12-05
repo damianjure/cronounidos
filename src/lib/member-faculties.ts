@@ -6,10 +6,10 @@ import { z } from "zod";
 type Faculty = "assign" | "confirm" | "edit_roles" | "operate_live";
 
 const all: { key: Faculty; label: string }[] = [
-  { key: "assign", label: "Puede asignar" },
-  { key: "confirm", label: "Puede confirmar a otros" },
-  { key: "edit_roles", label: "Puede editar funciones" },
-  { key: "operate_live", label: "Puede controlar el vivo" },
+  { key: "assign", label: "Asignar puestos" },
+  { key: "confirm", label: "Confirmar por otros" },
+  { key: "edit_roles", label: "Editar funciones" },
+  { key: "operate_live", label: "Controlar el vivo" },
 ];
 
 /** The live control exists only in the Programa team. */
@@ -30,13 +30,10 @@ export function facultyChanges(checked: string[], programTeam: boolean) {
 }
 
 const help: Record<Faculty, string> = {
-  assign:
-    "Permite asignar personas a los puestos de las reuniones de este equipo.",
-  confirm:
-    "Permite confirmar o desconfirmar la participación de otras personas del equipo.",
-  edit_roles: "Permite crear y editar las funciones (roles) del equipo.",
-  operate_live:
-    "Permite controlar el vivo de las reuniones: avanzar, pausar y cerrar.",
+  assign: "Pone personas en los puestos de las reuniones.",
+  confirm: "Confirma o desconfirma a alguien del equipo.",
+  edit_roles: "Crea y cambia las funciones del equipo.",
+  operate_live: "Avanza, pausa y cierra el vivo.",
 };
 
 /** What a faculty allows, shown before turning it on. */

@@ -12,8 +12,20 @@ vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
-    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
-      React.createElement("button", null, children),
+    SubmitButton: ({
+      children,
+      disabled,
+      ...rest
+    }: {
+      children: import("react").ReactNode;
+      disabled?: boolean;
+      "data-blocked"?: boolean;
+    }) =>
+      React.createElement(
+        "button",
+        rest["data-blocked"] ? { disabled, "data-blocked": true } : null,
+        children,
+      ),
   };
 });
 vi.mock("@/components/area/task-form", () => ({ TaskForm: () => null }));
@@ -87,7 +99,7 @@ it("marks the current area and meeting as selected", async () => {
   const html = await render({ area: uid(11), meeting: uid(2) });
   expect(html).toMatch(new RegExp(`<option value="${uid(11)}" selected`));
   expect(html).toMatch(new RegExp(`<option value="${uid(2)}" selected`));
-  expect(html).toContain("Equipo · Multimedia");
+  expect(html).toContain("<h1>Multimedia</h1>");
 });
 
 it("shows no area select when there is a single area", async () => {
@@ -146,28 +158,77 @@ const prep = (tasks: unknown[]) => ({
   },
   error: null,
 });
-it("the next step is the first unfinished required task", async () => {
+const mine = [
+  {
+    personId: uid(50),
+    name: "Ines Demo",
+    responsible: false,
+    hasAccount: true,
+  },
+];
+const prepFor = (tasks: unknown[], over: Record<string, unknown> = {}) => {
+  const base = prep(tasks);
+  return { ...base, data: { ...base.data, me: uid(50), ...over } };
+};
+it("the next step is the first unfinished required task of the viewer", async () => {
   withPrep(() =>
-    prep([
-      task(21, {}),
-      task(22, { required: true }),
-      task(23, { required: true, done: true }),
+    prepFor([
+      task(20, { required: true }),
+      task(21, { assignees: mine }),
+      task(22, { required: true, assignees: mine }),
+      task(23, { required: true, done: true, assignees: mine }),
     ]),
   );
   const html = await render();
   expect(html).toContain("Tu próximo paso");
-  expect(html).toMatch(/area-next-title">Tarea 22</);
+  expect(html).toMatch(/area-next-title"><a[^>]*>Tarea 22</);
+  expect(html).toContain(`href="#tarea-${uid(22)}"`);
+  expect(html).toContain(`id="tarea-${uid(22)}"`);
 });
-it("no next step remains when every task is done", async () => {
-  withPrep(() => prep([task(21, { done: true })]));
+it("shows no next step when nothing unfinished is the viewer's", async () => {
+  withPrep(() =>
+    prepFor([
+      task(20, { required: true }),
+      task(21, { done: true, assignees: mine }),
+    ]),
+  );
   expect(await render()).not.toContain("Tu próximo paso");
 });
-
+it("only someone with a task is told they mark their own", async () => {
+  withPrep(() => prepFor([task(21, { assignees: mine })]));
+  expect(await render()).toContain("vos marcás tus tareas");
+  withPrep(() => prepFor([task(21, {})]));
+  const html = await render();
+  expect(html).toContain("Lo cambia la persona responsable del equipo.");
+  expect(html).not.toContain("vos marcás tus tareas");
+});
+it("opens the block whose indication was just saved and says it there", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: (name: string) =>
+        Promise.resolve(
+          name === "list_area_prep"
+            ? prep([])
+            : name === "list_area_blocks"
+              ? { data: [{ blockKey: uid(60), name: "Alabanza" }], error: null }
+              : { data: [], error: null },
+        ),
+      from: () => chain(m.meetings),
+    },
+  });
+  const html = await render({ ok: "indicacion", bloque: uid(60) });
+  expect(html).toMatch(/<details open=""><summary><span>Alabanza/);
+  expect(html.match(/Indicación guardada\./g)).toHaveLength(1);
+});
 it("marks pending area state as pending, never as ready", async () => {
   withPrep(() => prep([]));
   const html = await render();
   expect(html).toMatch(
-    /class="pill" data-tone="pending"[^>]*>.*Pendiente<\/span>/,
+    /class="pill" data-tone="neutral"[^>]*>.*Pendiente<\/span>/,
   );
 });
 
@@ -242,25 +303,25 @@ it("opens an administrator's own team first and explains why every area is liste
     { teamId: uid(10), name: "Música", level: "collaborator" },
   ]);
   const html = await render();
-  expect(html).toContain("Equipo · Música");
+  expect(html).toContain("<h1>Música</h1>");
   expect(html).toContain("Ves todos los equipos porque sos Admin");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
-it("says which area it opened and how to change it when the privileged person has no team", async () => {
+it("says which area it opened (the picker is right below) when the privileged person has no team", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, []);
   const html = await render();
-  expect(html).toContain("Equipo · Multimedia");
+  expect(html).toContain("<h1>Coordinación</h1>");
   expect(html).toContain(
     "Ves todos los equipos porque sos Coordinador de reunión",
   );
-  expect(html).toContain("Elegí otra en «Equipo»");
+  expect(html).toMatch(/<select[^>]*name="area"/);
 });
 it("displays the program area as Coordinación by key without changing its link", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, [
     { teamId: uid(12), name: "Programa", level: "responsible" },
   ]);
   const html = await render();
-  expect(html).toContain("Equipo · Coordinación");
+  expect(html).toContain("<h1>Coordinación</h1>");
   expect(html).toContain(`href="/mi-area/equipo?area=${uid(12)}"`);
 });
 
@@ -382,4 +443,29 @@ it("who cannot manage the team's tasks sees the notice but no buttons", async ()
   const html = await render();
   expect(html).toContain("salió del equipo: revisar");
   expect(html).not.toContain("Quitar de la tarea");
+});
+
+it.each([
+  [1, "Para marcarlo «Lista» falta 1 tarea necesaria."],
+  [2, "Para marcarlo «Lista» faltan 2 tareas necesarias."],
+])("blocks «Lista» with %i necesaria tasks pending", async (n, copy) => {
+  withPrep(() =>
+    prepFor(
+      Array.from({ length: n }, (_, i) => task(20 + i, { required: true })),
+      { canManage: true },
+    ),
+  );
+  const html = await render();
+  expect(html).toContain(copy);
+  expect(html).toMatch(/<button disabled="" data-blocked="true">Lista</);
+});
+it("leaves «Lista» available when only optional tasks are pending", async () => {
+  withPrep(() =>
+    prepFor([task(20, { required: true, done: true }), task(21, {})], {
+      canManage: true,
+    }),
+  );
+  const html = await render();
+  expect(html).not.toContain("Para marcarlo «Lista»");
+  expect(html).toContain("<button>Lista</button>");
 });

@@ -1,8 +1,10 @@
+import { Fragment } from "react";
+import { MemberSearch } from "@/components/area/member-search";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { CrossTeamRequest } from "@/components/cross-team-request";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
@@ -18,10 +20,20 @@ import { loadFormationCandidates, loadTeamFormations } from "@/lib/formations";
 import { loadTeamReadyMeetings } from "@/lib/team-ready";
 import { TeamFormations } from "@/components/team/team-formations";
 import { TeamAvailability } from "@/components/team/team-availability";
+import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
+import { REPEATED_BASE_MESSAGE } from "@/lib/repeated-meeting-base";
+import { formationErrors } from "@/lib/formation-messages";
+import { KeepForm } from "@/components/keep-form";
+import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmForm } from "@/components/confirm-form";
+import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
+import { SheetMenu } from "@/components/ui/sheet-menu";
 import {
-  TeamInvitations,
+  InvitationList,
+  InviteByEmail,
+  InviteLink,
   type InvitationRow,
   type LinkRow,
   type RosterPerson,
@@ -35,6 +47,8 @@ import {
   authorizeProgramTeam,
   createProgramTeam,
   removeAreaMember,
+  saveTeamMeetingBase,
+  setTeamMeetingBaseArchived,
   saveAreaMember,
   saveMemberFaculties,
   setTeamResponsible,
@@ -42,27 +56,20 @@ import {
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
+  habitual: "Reunión habitual guardada.",
   quitada: "Persona quitada del equipo.",
   facultades: "Facultades guardadas.",
+  "sin-cambios": "No cambiaste ninguna facultad.",
   "equipo-creado": "Equipo creado.",
   responsable:
     "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
   "propuesta-retirada": "Propuesta retirada. El equipo sigue como estaba.",
+  "sin-responsable":
+    "Ya no es Responsable. Sigue en el equipo como Integrante.",
   autorizado: "Autorización de Coordinación actualizada.",
   formacion: "Formación guardada.",
   "formacion-quitada": "Formación quitada.",
   listo: "Listo. Al Coordinador le llegó el aviso.",
-};
-
-const formationErrors: Record<string, string> = {
-  "formacion-nombre": "Poné un nombre de 1 a 60 letras.",
-  "formacion-grande": "Una formación admite hasta 40 personas.",
-  "formacion-existe": "Ya tenés una formación con ese nombre en el equipo.",
-  "formacion-invalida":
-    "Revisá las personas y sus funciones: alguna no es del equipo.",
-  permiso: "Solo el Responsable del equipo puede cambiar las formaciones.",
-  cerrada: "La reunión ya está cerrada.",
-  guardar: "No se pudo guardar. Intentá de nuevo.",
 };
 
 export const metadata = { title: "Equipo" };
@@ -88,9 +95,12 @@ export default async function AreaTeam({
   const managed = listed.success ? listed.data : [];
   const canCreateTeams =
     Boolean(ctx?.admin) || ctx?.programLevel === "responsible";
+  // Asking for availability comes back with only «equipo»: follow it when it is
+  // a managed team.
+  const shown = params.tab === "disponibilidad" ? params.equipo : undefined;
   const area = params.area
     ? managed.find((x) => x.teamId === params.area)
-    : managed[0];
+    : (managed.find((x) => x.teamId === shown) ?? managed[0]);
   // Plan 6.1: «Equipo» tiene tres pestañas; la disponibilidad del equipo llegó
   // acá desde /disponibilidad/equipo, que ahora redirige.
   const tab: TeamTab =
@@ -138,48 +148,64 @@ export default async function AreaTeam({
       {params.error && (
         <p role="alert" className="notice error">
           {formationErrors[params.error] ??
-            (params.error === "facultades-parcial"
-              ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-              : "No se pudo completar el cambio.")}
+            (params.error === "confirmar"
+              ? "Confirmá el cambio para continuar."
+              : params.error === "dias"
+                ? "Revisá el nombre, los días y la hora de la reunión habitual."
+                : params.error === "habitual"
+                  ? "No se pudo guardar la reunión habitual."
+                  : params.error === "repetida"
+                    ? REPEATED_BASE_MESSAGE
+                    : params.error === "facultades-parcial"
+                      ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                      : "No se pudo completar el cambio.")}
         </p>
       )}
     </>
   );
   if (tab === "disponibilidad") {
+    // Another team's board is never titled with this one's name.
+    const own = area && (!shown || shown === area.teamId) ? area : null;
+    // Consulting a team that is not managed here: name it, and leave out the
+    // tabs, which would silently go back to one's own team.
+    const other =
+      !own && shown
+        ? (
+            ((await a.client.rpc("list_askable_teams", { p_org: a.orgId }))
+              .data as { teamId: string; name: string }[] | null) ?? []
+          ).find((x) => x.teamId === shown)
+        : undefined;
+    const titled = own ? teamLabel(own) : other?.name;
     // La disponibilidad del equipo llegó acá desde /disponibilidad/equipo. La
     // puerta es la de la consulta de disponibilidad, no la de gestión del
     // equipo: el Coordinador también entra, aunque no administre sus personas.
     return (
       <>
+        {area && (
+          <Link className="back-link" href={`/mi-area?area=${area.teamId}`}>
+            <ChevronLeft size={18} aria-hidden="true" />
+            Mi equipo
+          </Link>
+        )}
         <div className="page-heading">
           <div>
             <h1>
-              {area
-                ? `Equipo · ${teamLabel(area)}`
-                : "Disponibilidad del equipo"}
+              {titled ? `Equipo · ${titled}` : "Disponibilidad del equipo"}
             </h1>
-            <p className="muted">
-              Consultá varias fechas y mirá quién puede cada una antes de armar
-              el equipo. «Disponible» no es una asignación.
-            </p>
+            <p className="muted">«Disponible» no es una asignación.</p>
           </div>
-          {area && (
-            <Link
-              className="button button-outline"
-              href={`/mi-area?area=${area.teamId}`}
-            >
-              Volver a Mi equipo
-            </Link>
-          )}
         </div>
-        {notices}
-        {area && tabBar}
+        {/* Its refusals are said once, by TeamAvailability. */}
+        {area && !other && tabBar}
         <TeamAvailability
           access={a}
           teamId={params.equipo ?? area?.teamId}
           formations={isResponsible ? formations : []}
           ok={params.ok}
           error={params.error}
+          titled={Boolean(titled)}
+          from={params.desde}
+          programTeamId={managed.find((x) => x.areaKey === "program")?.teamId}
         />
       </>
     );
@@ -279,6 +305,31 @@ export default async function AreaTeam({
     .filter((m) => !busy.has(m.person_id as string))
     .map((m) => ({ id: m.person_id as string, name: fullName(m.people) }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  // No email invitation for whoever already has an account: a member of this
+  // team has nothing to receive, and an outside account is added directly by
+  // whoever can. If the read fails, everyone stays listed.
+  const accounts = await a.client.rpc("team_invite_accounts", {
+    p_team: area.teamId,
+  });
+  const withAccount = new Set(
+    ((accounts.data ?? []) as { person_id: string; is_member: boolean }[])
+      .filter((x) => x.is_member || t.canManageMembers)
+      .map((x) => x.person_id),
+  );
+  const invitable = roster.filter((p) => !withAccount.has(p.id));
+  // Team people with no account are part of the team too: they are listed
+  // without actions. If the account read fails, nobody is labelled.
+  const hasAccount = new Set(
+    ((accounts.data ?? []) as { person_id: string }[]).map((x) => x.person_id),
+  );
+  const unlinked = (accounts.data ? (rosterRead.data ?? []) : [])
+    .filter((m) => !hasAccount.has(m.person_id as string))
+    .map((m) => ({
+      id: m.person_id as string,
+      name: fullName(m.people),
+      invited: busy.has(m.person_id as string),
+    }))
+    .sort((x, y) => x.name.localeCompare(y.name, "es"));
   const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
     id: l.id as string,
     state: memberLinkState(
@@ -312,6 +363,28 @@ export default async function AreaTeam({
   const pendingProposal =
     ((proposalRead.data ?? []) as { id: string; user_id: string }[])[0] ?? null;
   const faculties = facultiesFor(t.isProgramTeam);
+  // Whoever cannot open Ajustes de reuniones manages the team's own habitual
+  // meetings here.
+  const editsMeetings = t.canManageMembers
+    ? (await a.client.rpc("can_edit_meetings", { p_org: a.orgId })).data ===
+      true
+    : false;
+  const basesRead =
+    t.canManageMembers && !editsMeetings
+      ? await a.client
+          .from("meeting_bases")
+          .select("id,name,weekdays,start_local_time,archived_at")
+          .eq("org_id", a.orgId)
+          .eq("team_id", area.teamId)
+          .order("name")
+      : null;
+  const habitual = (basesRead?.data ?? []).map((b) => ({
+    id: b.id as string,
+    name: b.name as string,
+    weekdays: b.weekdays as number[],
+    start: String(b.start_local_time).slice(0, 5),
+    archived: Boolean(b.archived_at),
+  }));
   const namable = [
     ...t.members.filter((m) => m.level === "collaborator"),
     ...t.candidates,
@@ -321,104 +394,54 @@ export default async function AreaTeam({
         (x) => x.userId === pendingProposal.user_id,
       )?.name ?? "Una persona")
     : null;
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <h1>
-            Equipo · {area.areaKey === "program" ? "Coordinación" : area.name}
-          </h1>
-          <p className="muted">
-            {t.canManageMembers
-              ? "Podés sumar, cambiar o quitar personas que ya tienen cuenta y decidir qué puede hacer cada Integrante."
-              : "Este equipo no tiene Responsable: desde acá decidís qué puede hacer cada Integrante y nombrás a su Responsable."}{" "}
-            {t.canNameResponsible
-              ? "No podés crear cuentas."
-              : "No podés crear cuentas ni nombrar responsables: eso lo hace Admin."}
-          </p>
-        </div>
-        <Link
-          className="button button-outline"
-          href={`/mi-area?area=${area.teamId}`}
-        >
-          Volver a Mi equipo
-        </Link>
-      </div>
-      {notices}
-      {tabBar}
-      {managed.length > 1 && (
-        <nav aria-label="Equipos">
-          <ul className="area-team-list">
-            {managed.map((x) => (
-              <li key={x.teamId}>
-                <Link
-                  href={`/mi-area/equipo?area=${x.teamId}&tab=${tab}`}
-                  className="area-team-link"
-                  aria-current={x.teamId === area.teamId ? "page" : undefined}
-                >
-                  {x.areaKey === "program" ? "Coordinación" : x.name}
-                  <ChevronRight size={18} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      {tab === "formaciones" ? (
-        isResponsible ? (
-          <TeamFormations
-            team={area.teamId}
-            teamName={teamLabel(area)}
-            candidates={candidates}
-            formations={formations}
-          />
-        ) : (
-          <section className="panel" aria-labelledby="formations-none">
-            <h2 id="formations-none">Formaciones</h2>
-            <p className="muted">
-              Las formaciones las guarda el Responsable del equipo. Podés sumar,
-              cambiar o quitar personas en la pestaña Personas.
-            </p>
-          </section>
-        )
-      ) : (
-        <>
-          <TeamRequestInbox {...teamRequests} />
-          <CrossTeamRequest people={roster} teams={otherTeams} />
-          <TeamInvitations
-            team={area.teamId}
-            teamName={area.areaKey === "program" ? "Coordinación" : area.name}
-            roster={roster}
-            invitations={invitations}
-            links={links}
-            canLink
-          />
-          <section className="panel" aria-labelledby="members-title">
-            <h2 id="members-title">Personas del equipo</h2>
-            {t.members.length === 0 && (
-              <p className="muted">Todavía no hay personas en el equipo.</p>
+  const rows = (
+    <ul className="member-list team-members">
+      {t.members.map((m) => {
+        const responsible = m.level === "responsible";
+        const can = faculties
+          .filter((f) => m.faculties.includes(f.key))
+          .map((f) => f.label)
+          .join(" · ");
+        const who = (
+          <span className="member-who">
+            <strong>{m.name}</strong>
+            {responsible ? (
+              <span className="pill">
+                {area.areaKey === "program"
+                  ? "Coordinador de reunión"
+                  : levelLabel(m.level)}
+              </span>
+            ) : (
+              <span className="muted">{can || "Solo participa"}</span>
             )}
-            <ul className="member-list">
-              {t.members.map((m) => (
-                <li key={m.userId}>
-                  <strong>{m.name}</strong>{" "}
-                  <span className="pill">
-                    {area.areaKey === "program"
-                      ? m.level === "responsible"
-                        ? "Coordinador de reunión"
-                        : "Integrante de Coordinación"
-                      : levelLabel(m.level)}
-                  </span>
-                  {m.level === "collaborator" && (
+          </span>
+        );
+        return (
+          <li key={m.userId} data-name={m.name}>
+            {responsible && !t.canNameResponsible ? (
+              <div className="member-still">{who}</div>
+            ) : (
+              <details className="member-fold" name="team-member">
+                <summary>{who}</summary>
+                {m.level === "collaborator" && (
+                  <>
                     <form action={saveMemberFaculties}>
                       <input type="hidden" name="team" value={area.teamId} />
                       <input type="hidden" name="user" value={m.userId} />
+                      <input
+                        type="hidden"
+                        name="had"
+                        value={faculties
+                          .filter((f) => m.faculties.includes(f.key))
+                          .map((f) => f.key)
+                          .join(",")}
+                      />
                       {t.isProgramTeam && (
                         <input type="hidden" name="program" value="1" />
                       )}
                       <fieldset>
-                        <legend className="muted">
-                          Qué puede hacer además
+                        <legend className="sr-only">
+                          Qué puede hacer además {m.name}
                         </legend>
                         {faculties.map((f) => (
                           <label key={f.key} className="check-row">
@@ -429,80 +452,381 @@ export default async function AreaTeam({
                               defaultChecked={m.faculties.includes(f.key)}
                             />{" "}
                             {f.label}
-                            <span className="muted">
-                              {" "}
-                              — {facultyHelp(f.key)}
-                            </span>
                           </label>
                         ))}
                       </fieldset>
-                      <SubmitButton variant="outline">
-                        Guardar facultades
-                      </SubmitButton>
+                      <SubmitButton variant="outline">Guardar</SubmitButton>
                     </form>
-                  )}
-                  {m.level === "collaborator" && t.canManageMembers && (
-                    <details>
-                      <summary>Quitar del equipo</summary>
-                      <p className="muted">
-                        {m.name} deja de ver el equipo y pierde{" "}
-                        {m.faculties.length === 1
-                          ? "su facultad activa"
-                          : `sus ${m.faculties.length} facultades activas`}
-                        . No se borran sus asignaciones ni su historial, y puede
-                        volver a sumarse cuando quieras.
-                      </p>
-                      <form action={removeAreaMember}>
+                    {t.canManageMembers && (
+                      <ConfirmForm
+                        action={removeAreaMember}
+                        className="member-remove"
+                        confirm={{
+                          title: `¿Quitar a ${m.name.split(" ")[0]} del equipo?`,
+                          description:
+                            "Pierde el acceso y se quitan sus asignaciones futuras de este equipo. Su historial se conserva.",
+                          confirmLabel: "Quitar del equipo",
+                        }}
+                      >
                         <input type="hidden" name="team" value={area.teamId} />
                         <input type="hidden" name="user" value={m.userId} />
                         <SubmitButton variant="outline">
-                          Confirmar: quitar a {m.name} del equipo
+                          Quitar del equipo
                         </SubmitButton>
-                      </form>
-                    </details>
-                  )}
-                  {m.level === "responsible" && t.canNameResponsible && (
-                    <form action={setTeamResponsible}>
+                      </ConfirmForm>
+                    )}
+                  </>
+                )}
+                {responsible && (
+                  <ConfirmForm
+                    action={setTeamResponsible}
+                    confirm={{
+                      title: `¿Quitar a ${m.name.split(" ")[0]} como Responsable?`,
+                      description:
+                        "Sigue en el equipo como Integrante y deja de gestionarlo.",
+                      confirmLabel: "Quitar",
+                    }}
+                  >
+                    <input type="hidden" name="team" value={area.teamId} />
+                    <input type="hidden" name="user" value={m.userId} />
+                    <SubmitButton variant="ghost" className="mi-area-ghost">
+                      Quitar como Responsable
+                    </SubmitButton>
+                  </ConfirmForm>
+                )}
+              </details>
+            )}
+          </li>
+        );
+      })}
+      {unlinked.map((p) => (
+        <li key={p.id} data-name={p.name} data-account="no">
+          <div className="member-still">
+            <span className="member-who">
+              <strong>{p.name}</strong>
+              <span className="muted">
+                {p.invited ? "Sin cuenta · invitación pendiente" : "Sin cuenta"}
+              </span>
+            </span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+  const people = t.members.length + unlinked.length;
+  const memberRows = people > 12 ? <MemberSearch>{rows}</MemberSearch> : rows;
+  const teamName = teamLabel(area);
+  const hasResponsible = t.members.some((m) => m.level === "responsible");
+  const addOptions = [
+    ...(t.canManageMembers && t.candidates.length > 0
+      ? [
+          {
+            id: "cuenta",
+            label: "Ya tiene cuenta",
+            content: (
+              <form action={saveAreaMember} className="editor-fields">
+                <input type="hidden" name="team" value={area.teamId} />
+                <label className="field">
+                  Persona
+                  <select name="user" required defaultValue="">
+                    <option value="" disabled>
+                      Elegí una persona
+                    </option>
+                    {t.candidates.map((c) => (
+                      <option key={c.userId} value={c.userId}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <input type="hidden" name="level" value="collaborator" />
+                <SubmitButton>Sumar al equipo</SubmitButton>
+              </form>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "correo",
+      label: "Invitar por correo",
+      content: (
+        <InviteByEmail
+          team={area.teamId}
+          teamName={teamName}
+          roster={roster}
+          invitable={invitable}
+        />
+      ),
+    },
+    {
+      id: "enlace",
+      label: "Enlace o QR",
+      content: <InviteLink team={area.teamId} teamName={teamName} />,
+    },
+  ];
+  const management = [
+    ...(t.canNameResponsible
+      ? [
+          {
+            id: "responsable",
+            label: "Nombrar Responsable",
+            title: "Nombrar Responsable",
+            content: (
+              <>
+                <p className="muted">Tiene que aceptar.</p>
+                <form action={setTeamResponsible} className="editor-fields">
+                  <input type="hidden" name="team" value={area.teamId} />
+                  <input type="hidden" name="enabled" value="on" />
+                  <label className="field">
+                    Persona
+                    <select name="user" required defaultValue="">
+                      <option value="" disabled>
+                        Elegí una persona
+                      </option>
+                      {namable.map((c) => (
+                        <option key={c.userId} value={c.userId}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <SubmitButton>Nombrar Responsable</SubmitButton>
+                </form>
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(roster.length > 0 && otherTeams.length > 0
+      ? [
+          {
+            id: "otro-equipo",
+            label: "Pedir para otro equipo",
+            title: "Pedir para otro equipo",
+            content: <CrossTeamRequest people={roster} teams={otherTeams} />,
+          },
+        ]
+      : []),
+    ...(basesRead && !basesRead.error
+      ? [
+          {
+            id: "habituales",
+            label: "Reuniones habituales",
+            title: "Reuniones habituales",
+            content: (
+              <>
+                {habitual.map((b) => (
+                  <details key={b.id} className="panel">
+                    <summary>
+                      {[
+                        b.name,
+                        b.weekdays.map((d) => WEEKDAYS[d]).join(", "),
+                        b.start,
+                        b.archived ? "Archivada" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </summary>
+                    <MeetingBaseForm
+                      action={saveTeamMeetingBase}
+                      base={b}
+                      teamId={area.teamId}
+                    />
+                    <form action={setTeamMeetingBaseArchived}>
+                      <input type="hidden" name="id" value={b.id} />
                       <input type="hidden" name="team" value={area.teamId} />
-                      <input type="hidden" name="user" value={m.userId} />
-                      <SubmitButton variant="ghost" className="mi-area-ghost">
-                        Quitar como Responsable
+                      <input
+                        type="hidden"
+                        name="archived"
+                        value={b.archived ? "no" : "yes"}
+                      />
+                      <SubmitButton variant="outline">
+                        {b.archived ? "Reactivar" : "Archivar"}
                       </SubmitButton>
                     </form>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-          {isResponsible && (
-            <TeamReadyList teamId={area.teamId} meetings={readyMeetings} />
-          )}
-          <section className="panel" aria-labelledby="history-title">
-            <h2 id="history-title">Historial de facultades</h2>
-            {history.length === 0 ? (
-              <p className="muted">Todavía no se activó ninguna facultad.</p>
-            ) : (
+                  </details>
+                ))}
+                <details className="panel">
+                  <summary>+ Nueva reunión habitual</summary>
+                  <MeetingBaseForm
+                    action={saveTeamMeetingBase}
+                    teamId={area.teamId}
+                  />
+                </details>
+              </>
+            ),
+          },
+        ]
+      : []),
+    // Only matters while nobody is Responsable; stays to switch it off.
+    ...(ctx?.admin &&
+    !t.isProgramTeam &&
+    (!hasResponsible || area.programManaged)
+      ? [
+          {
+            id: "coordinacion",
+            label: "Gestión de Coordinación",
+            title: "Gestión de Coordinación",
+            detail: area.programManaged ? "Activada" : "Desactivada",
+            content: (
+              <>
+                <p className="muted">Solo aplica si no hay Responsable.</p>
+                <form action={authorizeProgramTeam} className="editor-fields">
+                  <input type="hidden" name="team" value={area.teamId} />
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      name="enabled"
+                      defaultChecked={area.programManaged}
+                    />{" "}
+                    Coordinación gestiona este equipo
+                  </label>
+                  <SubmitButton>Guardar</SubmitButton>
+                </form>
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(history.length > 0
+      ? [
+          {
+            id: "historial",
+            label: "Historial de facultades",
+            title: "Historial de facultades",
+            content: (
               <ul className="member-list">
                 {history.map((e, i) => (
                   <li key={i}>{facultyEventLine(e)}</li>
                 ))}
               </ul>
-            )}
+            ),
+          },
+        ]
+      : []),
+    ...(canCreateTeams
+      ? [
+          {
+            id: "crear",
+            label: "Crear un equipo",
+            title: "Crear un equipo",
+            content: (
+              <KeepForm action={createProgramTeam} className="editor-fields">
+                <label className="field">
+                  Nombre del equipo
+                  <input name="name" required maxLength={60} />
+                </label>
+                <SubmitButton>Crear equipo</SubmitButton>
+              </KeepForm>
+            ),
+          },
+        ]
+      : []),
+  ];
+  return (
+    <>
+      <Link className="back-link" href={`/mi-area?area=${area.teamId}`}>
+        <ChevronLeft size={18} aria-hidden="true" />
+        Mi equipo
+      </Link>
+      <div className="page-heading">
+        <h1>Equipo · {teamName}</h1>
+      </div>
+      {notices}
+      {tabBar}
+      {managed.length > 1 && (
+        <nav aria-label="Equipos">
+          <ul className="team-pills">
+            {managed.map((x) => (
+              <li key={x.teamId}>
+                <Link
+                  href={`/mi-area/equipo?area=${x.teamId}&tab=${tab}`}
+                  aria-current={x.teamId === area.teamId ? "page" : undefined}
+                >
+                  {teamLabel(x)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {tab === "formaciones" ? (
+        isResponsible ? (
+          <TeamFormations
+            team={area.teamId}
+            teamName={teamName}
+            candidates={candidates}
+            formations={formations}
+          />
+        ) : (
+          <section className="panel" aria-labelledby="formations-none">
+            <h2 id="formations-none">Formaciones</h2>
+            <p className="muted">Las guarda el Responsable del equipo.</p>
           </section>
-          {t.canNameResponsible && (
-            <section className="panel" aria-labelledby="responsible-title">
-              <h2 id="responsible-title">Nombrar Responsable</h2>
+        )
+      ) : (
+        <>
+          {(teamRequests.error || (teamRequests.rows?.length ?? 0) > 0) && (
+            <TeamRequestInbox {...teamRequests} />
+          )}
+          <section className="panel" aria-labelledby="members-title">
+            <h2 id="members-title">Personas del equipo</h2>
+            {people === 0 && (
+              <p className="muted">Todavía no hay personas en el equipo.</p>
+            )}
+            <details className="page-help">
+              <summary>Cómo funciona</summary>
               <p className="muted">
-                La persona recibe un aviso y tiene que aceptar. Hasta que
-                acepte, el equipo se gestiona como hasta ahora; al aceptar pasa
-                a ser autónomo y conserva las facultades de sus Integrantes.
+                Cada Integrante participa. Además le podés sumar:
               </p>
-              {pendingProposal && (
+              <dl className="facts">
+                {faculties.map((f) => (
+                  <Fragment key={f.key}>
+                    <dt>{f.label}</dt>
+                    <dd>{facultyHelp(f.key)}</dd>
+                  </Fragment>
+                ))}
+                {unlinked.length > 0 && (
+                  <>
+                    <dt>Sin cuenta</dt>
+                    <dd>
+                      Está en el equipo pero no entra a la app. Invitala desde
+                      «Agregar persona».
+                    </dd>
+                  </>
+                )}
+                <dt>Cuentas</dt>
+                <dd>
+                  {t.canNameResponsible
+                    ? "Desde acá no se crean cuentas."
+                    : "No podés crear cuentas ni nombrar responsables: eso lo hace Admin."}
+                </dd>
+                {t.canNameResponsible && (
+                  <>
+                    <dt>Responsable</dt>
+                    <dd>
+                      Al aceptar, el equipo se gestiona solo y cada Integrante
+                      conserva lo que puede hacer.
+                    </dd>
+                  </>
+                )}
+              </dl>
+            </details>
+            {memberRows}
+            <SheetMenu label="Agregar persona" options={addOptions} />
+          </section>
+          <InvitationList invitations={invitations} links={links} />
+          {isResponsible && (
+            <TeamReadyList teamId={area.teamId} meetings={readyMeetings} />
+          )}
+          {(management.length > 0 || pendingProposal) && (
+            <section className="panel" aria-labelledby="manage-title">
+              <h2 id="manage-title">Gestión del equipo</h2>
+              {pendingProposal && t.canNameResponsible && (
                 <div className="notice" role="status">
                   <p>
                     Propuesta pendiente: <strong>{proposedName}</strong>.
-                    Todavía no respondió; hasta entonces el equipo sigue como
-                    estaba.
+                    Todavía no respondió.
                   </p>
                   <form action={setTeamResponsible}>
                     <input type="hidden" name="team" value={area.teamId} />
@@ -518,86 +842,7 @@ export default async function AreaTeam({
                   </form>
                 </div>
               )}
-              <form action={setTeamResponsible}>
-                <input type="hidden" name="team" value={area.teamId} />
-                <input type="hidden" name="enabled" value="on" />
-                <label className="field">
-                  Persona
-                  <select name="user" required defaultValue="">
-                    <option value="" disabled>
-                      Elegí una persona
-                    </option>
-                    {namable.map((c) => (
-                      <option key={c.userId} value={c.userId}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <SubmitButton>Nombrar Responsable</SubmitButton>
-              </form>
-            </section>
-          )}
-          {t.canManageMembers && (
-            <section className="panel" aria-labelledby="add-title">
-              <h2 id="add-title">Sumar a alguien con cuenta</h2>
-              {t.candidates.length === 0 ? (
-                <p className="muted">
-                  No hay más cuentas aprobadas para sumar.
-                </p>
-              ) : (
-                <form action={saveAreaMember}>
-                  <input type="hidden" name="team" value={area.teamId} />
-                  <label className="field">
-                    Persona
-                    <select name="user" required defaultValue="">
-                      <option value="" disabled>
-                        Elegí una persona
-                      </option>
-                      {t.candidates.map((c) => (
-                        <option key={c.userId} value={c.userId}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <input type="hidden" name="level" value="collaborator" />
-                  <SubmitButton>Sumar al equipo</SubmitButton>
-                </form>
-              )}
-            </section>
-          )}
-          {ctx?.admin && !t.isProgramTeam && (
-            <section className="panel" aria-labelledby="authorize-title">
-              <h2 id="authorize-title">Gestión de Coordinación</h2>
-              <p className="muted">
-                Si este equipo no tiene Responsable, Coordinación puede
-                gestionar sus facultades y nombrarle uno.
-              </p>
-              <form action={authorizeProgramTeam}>
-                <input type="hidden" name="team" value={area.teamId} />
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    name="enabled"
-                    defaultChecked={area.programManaged}
-                  />{" "}
-                  Coordinación gestiona este equipo
-                </label>
-                <SubmitButton variant="outline">Guardar</SubmitButton>
-              </form>
-            </section>
-          )}
-          {canCreateTeams && (
-            <section className="panel" aria-labelledby="create-title">
-              <h2 id="create-title">Crear un equipo</h2>
-              <form action={createProgramTeam}>
-                <label className="field">
-                  Nombre del equipo
-                  <input name="name" required maxLength={60} />
-                </label>
-                <SubmitButton>Crear equipo</SubmitButton>
-              </form>
+              <PersonSheetRows rows={management} />
             </section>
           )}
         </>

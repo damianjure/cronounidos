@@ -1,6 +1,5 @@
 "use client";
 import { useId, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import {
   claimTask,
@@ -41,12 +40,14 @@ export function ScopedAgenda({
   personalized,
   tasks,
   meetingId,
+  volver,
 }: {
   blocks: AgendaBlock[];
   editHref?: string;
   personalized: boolean;
   tasks?: ViewTasks;
   meetingId?: string;
+  volver?: string;
 }) {
   const [scope, setScope] = useState<AgendaScope>("all");
   // A shared literal name joins every copy in the document into one radio
@@ -54,7 +55,12 @@ export function ScopedAgenda({
   // copy unchecks the other behind React's back.
   const group = useId();
   if (!personalized) return <AgendaView blocks={blocks} editHref={editHref} />;
-  const { visible, hidden } = scopeAgenda(blocks, scope);
+  const { visible } = scopeAgenda(blocks, scope);
+  const listed = tasks ? (scope === "mine" ? tasks.mine : tasks.team) : [];
+  const pending = listed.filter((t) => !t.done).length;
+  const origin = volver ? (
+    <input type="hidden" name="volver" value={volver} />
+  ) : null;
   const count = (s: AgendaScope) => scopeAgenda(blocks, s).visible.length;
   return (
     <>
@@ -72,17 +78,6 @@ export function ScopedAgenda({
           </label>
         ))}
       </fieldset>
-      {scope !== "all" && (
-        <p className="notice" role="status">
-          Filtro activo: {LABELS[scope]}.{" "}
-          {hidden > 0
-            ? `${hidden} actividad${hidden === 1 ? " queda plegada" : "es quedan plegadas"} en una línea para conservar el orden.`
-            : "No se pliega ninguna actividad."}{" "}
-          <Button variant="outline" onClick={() => setScope("all")}>
-            Volver a General
-          </Button>
-        </p>
-      )}
       {scope !== "all" && !visible.length && (
         <p className="empty muted">
           {scope === "mine"
@@ -105,17 +100,23 @@ export function ScopedAgenda({
               }
         }
       />
-      {tasks && scope !== "all" && (
-        <section aria-labelledby="view-tasks-title">
-          <h3 id="view-tasks-title">Tareas de la reunión</h3>
+      {tasks && (tasks.failed || listed.length > 0) && (
+        <details className="view-tasks" open={tasks.failed || pending > 0}>
+          <summary>
+            {tasks.failed
+              ? "Tus tareas"
+              : pending
+                ? `Tus tareas · ${pending} pendiente${pending === 1 ? "" : "s"}`
+                : "Tus tareas · todo hecho"}
+          </summary>
           {tasks.failed ? (
             <p className="notice error" role="alert">
               No se pudieron cargar las tareas. Volvé a abrir la reunión para
               reintentar.
             </p>
-          ) : (scope === "mine" ? tasks.mine : tasks.team).length ? (
+          ) : (
             <ul className="member-list">
-              {(scope === "mine" ? tasks.mine : tasks.team).map((t) => (
+              {listed.map((t) => (
                 <li key={t.id} className="home-assignment">
                   <div>
                     <strong>{t.title}</strong>
@@ -132,6 +133,7 @@ export function ScopedAgenda({
                     <div>
                       {t.claimable && (
                         <form action={claimTask}>
+                          {origin}
                           <input
                             type="hidden"
                             name="meetingId"
@@ -146,6 +148,7 @@ export function ScopedAgenda({
                       {t.mine && !t.done && (
                         <>
                           <form action={finishTask}>
+                            {origin}
                             <input
                               type="hidden"
                               name="meetingId"
@@ -157,6 +160,7 @@ export function ScopedAgenda({
                             </SubmitButton>
                           </form>
                           <form action={releaseTask}>
+                            {origin}
                             <input
                               type="hidden"
                               name="meetingId"
@@ -177,14 +181,8 @@ export function ScopedAgenda({
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="muted">
-              {scope === "mine"
-                ? "No tenés tareas en esta reunión."
-                : "No hay tareas para tu equipo en esta reunión."}
-            </p>
           )}
-        </section>
+        </details>
       )}
     </>
   );

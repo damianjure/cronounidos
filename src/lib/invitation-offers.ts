@@ -89,6 +89,18 @@ export function responsibleResultMessage(code: string | undefined) {
       text: "Rechazaste la propuesta. El equipo sigue como estaba y se avisó a quien te propuso.",
       links: [],
     };
+  if (code === "sin-efecto")
+    return {
+      ok: false,
+      text: "Esa propuesta ya no vale: quien te propuso no puede nombrar Responsables. No cambió nada.",
+      links: [],
+    };
+  if (code === "sin-confirmar")
+    return {
+      ok: false,
+      text: "No pudimos confirmar el resultado. Revisá tu equipo antes de volver a intentar.",
+      links: [{ href: "/mi-area/equipo", label: "Revisar en Equipo" }],
+    };
   if (code === "limite")
     return {
       ok: false,

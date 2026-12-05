@@ -90,11 +90,22 @@ function setup(opts: {
   availability?: unknown[];
   feedback?: unknown[];
   person?: string | null;
+  offers?: unknown[];
+  requests?: unknown[];
+  failing?: string[];
 }) {
   const meetings = opts.meetings ?? {};
   m.rpc.mockImplementation(
     async (name: string, args?: { p_meeting?: string }) => {
+      if (opts.failing?.includes(name))
+        return { data: null, error: { message: "down" } };
       switch (name) {
+        case "list_requests":
+          return { data: opts.requests ?? [], error: null };
+        case "my_invitation_offers":
+          return { data: opts.offers ?? [], error: null };
+        case "my_rehearsal_invitations":
+          return { data: [], error: null };
         case "confirmation_meetings":
           return {
             data: Object.values(meetings).map((s) => ({
@@ -140,7 +151,8 @@ function setup(opts: {
         error: null,
       }),
     };
-    for (const k of ["select", "eq", "order"]) q[k] = () => q;
+    for (const k of ["select", "eq", "order", "in"]) q[k] = () => q;
+    q.then = (done: (v: unknown) => unknown) => done({ data: [], error: null });
     return q;
   };
   m.access.mockResolvedValue({
@@ -219,7 +231,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   });
   const html = await render({ tab: "confirmar" });
   expect(html.match(/>Confirmar<\/button>/g)).toHaveLength(2);
-  expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
+  expect(html.match(/>No puedo<\/button>/g)).toHaveLength(2);
   expect(
     html.match(
       /Si no podés, tu puesto queda libre y Coordinación busca a otra persona\./g,
@@ -228,11 +240,9 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html).not.toContain("¿Qué pasa si digo que no puedo?");
   expect(html).not.toContain("Participantes");
   expect(html).not.toContain("Gestionar puestos");
-  // The reason is optional (owner decision 16/11/2026).
-  expect(html).not.toContain("mínimo 3 caracteres");
-  expect(html).toContain("Motivo (opcional)");
-  expect(html).toContain("Confirmar que no puedo");
-  expect(html).not.toMatch(/name="reason"[^>]*required/);
+  // «No puedo» asks in place before answering (owner decision 04/12/2026).
+  expect(html).toMatch(/<button[^>]*type="button"[^>]*>No puedo</);
+  expect(html).not.toContain("Motivo (opcional)");
   expect(html).toContain('name="volver" value="respuestas"');
 });
 it("Confirmar: what is already answered goes under «Ya respondidas»", async () => {
@@ -455,7 +465,7 @@ it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado
   expect(html).toContain("Cuenta eliminada, 20 nov");
   expect(html).not.toContain("Cuenta eliminada, encargado");
 });
-it("«Aún no lo sé»: a third button next to Confirmar and No puedo, on each card", async () => {
+it("each card offers only «Confirmar» and «No puedo», stacked", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -467,13 +477,14 @@ it("«Aún no lo sé»: a third button next to Confirmar and No puedo, on each c
     },
   });
   const html = await render({ tab: "confirmar" });
+  // Owner, 04/12/2026: «Aún no lo sé» is no longer offered.
+  expect(html).not.toContain('value="unsure"');
+  expect(html).not.toContain("Aún no lo sé");
+  expect(html.match(/class="request-actions answer-stack"/g)).toHaveLength(2);
   expect(
-    html.match(/<button value="unsure" name="status">Aún no lo sé<\/button>/g),
+    html.match(/<button[^>]*type="button"[^>]*>Confirmar<\/button>/g),
   ).toHaveLength(2);
-  expect(
-    html.match(/<button value="confirmed" name="status">Confirmar<\/button>/g),
-  ).toHaveLength(2);
-  expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
+  expect(html.match(/>No puedo<\/button>/g)).toHaveLength(2);
 });
 it("«Aún no lo sé» still counts as pending: same number, still under the pending cards, and it can change", async () => {
   setup({
@@ -495,16 +506,14 @@ it("«Aún no lo sé» still counts as pending: same number, still under the pen
   expect(html.indexOf("Culto del domingo")).toBeLessThan(
     html.indexOf("Ya respondidas"),
   );
-  expect(html).toContain("? Aún no lo sé");
-  expect(html).toContain('aria-label="Estado actual: Aún no lo sé"');
+  expect(html).toContain("Aún no lo sé");
+  expect(html).not.toContain('value="unsure"');
   expect(html).toContain("Te vamos a recordar 7 y 2 días antes de la reunión.");
   // It does not promise something nobody does: Programa is not pushed a notice.
   expect(html).not.toContain("Le avisamos a Programa");
   // The person can still confirm or say «No puedo» whenever they want.
-  expect(html).toContain(
-    '<button value="confirmed" name="status">Confirmar</button>',
-  );
-  expect(html).toContain("<summary>No puedo</summary>");
+  expect(html).toContain(">Confirmar</button>");
+  expect(html).toContain(">No puedo</button>");
   // The manager's third-person wording never shows on the person's own card.
   expect(html).not.toContain("Aún no sabe");
 });
@@ -536,7 +545,7 @@ it("«Aún no lo sé» con un solo puesto dice el estado una vez en la tarjeta",
   });
   const html = await render({ tab: "confirmar" });
   expect(html.match(/<strong>Aún no lo sé<\/strong>/g)).toBeNull();
-  expect(html).toContain("? Aún no lo sé");
+  expect(html).toContain("Aún no lo sé");
 });
 it("con dos puestos la tarjeta sigue diciendo el estado de cada uno", async () => {
   setup({
@@ -570,4 +579,87 @@ it("el aviso de guardado va en singular con un puesto y en plural con varios", a
   expect(
     await render({ tab: "confirmar", ok: "1", meeting: ensayo }),
   ).toContain("Respuestas guardadas.");
+});
+
+it("an invitation Inicio asks about is also answerable in Avisos", async () => {
+  setup({
+    offers: [
+      {
+        id: "88888888-8888-4888-8888-888888888881",
+        team_id: "50000000-0000-4000-8000-000000000001",
+        team: "Multimedia",
+        level: "collaborator",
+        expires_at: "2099-12-01T00:00:00Z",
+        invited_by: "Ana Ficticia",
+      },
+    ],
+  });
+  const html = await render();
+  expect(html).not.toContain("Estás al día");
+  expect(html).toContain("Ana Ficticia te invitó a Multimedia");
+  expect(html).toContain('name="volver" value="avisos"');
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
+  );
+});
+
+it("a failed assignments read never says «Estás al día»", async () => {
+  setup({ failing: ["confirmation_meetings"] });
+  for (const html of [await render(), await render({ tab: "confirmar" })]) {
+    expect(html).toContain("No pudimos cargar todas tus asignaciones");
+    expect(html).not.toContain("Estás al día");
+  }
+});
+
+it("a failed feedback read stays inside the tab, with the tabs still there", async () => {
+  setup({ failing: ["my_feedback_requests"] });
+  const html = await render({ tab: "feedback" });
+  expect(html).toContain("<h1>Avisos</h1>");
+  expect(html).toContain("No pudimos cargar tu feedback");
+  expect(html).not.toContain("Estás al día");
+  expect(await render()).not.toContain("Estás al día");
+});
+
+// Owner, 04/12/2026: what Inicio asks, Avisos lists too; a request opens in
+// Pedidos, where it is answered.
+const pending = {
+  id: "99999999-0000-4000-8000-000000000001",
+  meetingId: culto,
+  meetingTitle: "Culto del domingo",
+  date: "2099-11-22",
+  body: "¿Podés sumar una luz?",
+  state: "pending",
+  answer: null,
+  createdAt: "2026-12-01T12:00:00Z",
+  answeredAt: null,
+  sender: "Ana Ficticia",
+  senderKind: "team",
+  to: "Sonido",
+  answeredBy: null,
+  canAnswer: true,
+};
+
+it("a pending request is listed, counted and opens in Pedidos", async () => {
+  setup({ requests: [pending] });
+  const html = await render();
+  expect(html).toContain("¿Podés sumar una luz?");
+  expect(html).toContain(`href="/pedidos?ver=me-piden#pedido-${pending.id}"`);
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
+  );
+  expect(html).not.toContain("Estás al día");
+});
+
+it("my own request with others able to answer is not listed", async () => {
+  setup({ requests: [{ ...pending, mine: true, alone: false }] });
+  const html = await render({ tab: "confirmar" });
+  expect(html).not.toContain("¿Podés sumar una luz?");
+  expect(html).toContain("Estás al día");
+});
+
+it("a failed requests read is said, never «Estás al día»", async () => {
+  setup({ failing: ["list_requests"] });
+  const html = await render();
+  expect(html).toContain("No pudimos cargar tus pedidos");
+  expect(html).not.toContain("Estás al día");
 });

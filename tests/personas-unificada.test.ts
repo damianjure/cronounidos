@@ -470,28 +470,50 @@ describe("the ficha", () => {
     const html = await render();
     expect(html).toContain("Contacto");
     expect(html).toContain("ana@x.test");
-    expect(html).toContain("Equipos y rol");
-    expect(html).toContain("El rol no da permisos.");
-    expect(html).not.toContain("Permisos finos");
+    expect(html).toContain('aria-label="Equipos"');
+    // The long explanations live once, folded, under «Cómo funciona».
+    expect(html).toContain("Cómo funciona");
+    expect(html).toContain("no dan permisos");
+    expect(html).not.toContain("El rol no da permisos.");
+    expect(html).toContain("Sin funciones");
+    expect(html).toMatch(
+      /class="back-link"[^>]*href="\/personas\?view=personas"/,
+    );
+    expect(html).not.toContain("Volver a personas");
+    expect(html).not.toContain("Permisos extra");
     expect(html).not.toContain("Eliminar cuenta");
     expect(html).not.toContain("Persona del directorio");
   });
-  it("shows Acceso to Admin, with «Permisos finos» and «Eliminar cuenta» folded under «Avanzado»", async () => {
+  it("shows Acceso to Admin, with «Permisos extra» and «Eliminar cuenta» folded under «Avanzado»", async () => {
     mount({ view: true, admin: true, account: true });
     const html = await render();
     expect(html).toContain('aria-label="Acceso"');
     const advanced = html.indexOf("<summary>Avanzado</summary>");
     expect(advanced).toBeGreaterThan(-1);
     for (const text of [
-      "Permisos finos",
+      "Permisos extra",
+      "Suman una acción sin cambiar el nivel.",
       "Agregar permiso",
       "Entiendo que es definitivo",
     ])
       expect(html.indexOf(text)).toBeGreaterThan(advanced);
-    // Approving, the levels and the special role stay in view, before the fold.
-    expect(html.indexOf("Nivel en cada equipo")).toBeLessThan(advanced);
+    // The roles live in «Equipos»; this block only keeps Admin and Pastor.
+    expect(html).not.toContain("Nivel en cada equipo");
+    expect(html).not.toContain("Puede publicar");
+    expect(html).toContain('name="special" value="admin"');
+    expect(html).toContain("Solo participa");
+    for (const text of ["Cuenta vinculada", "Persona del directorio"])
+      expect(html.indexOf(text)).toBeGreaterThan(advanced);
     expect(html.indexOf("Guardar acceso")).toBeLessThan(advanced);
     expect(html).toContain("Pastor");
+    // Short texts only: no constant «Hasta cuándo», one help for the sheet.
+    expect(html).not.toContain("Hasta cuándo");
+    expect(html).toContain("No borra la cuenta ni la persona.");
+    expect(html).toContain(
+      "No se puede deshacer. El directorio y el historial se conservan.",
+    );
+    expect(html.match(/Cómo funciona/g)).toHaveLength(1);
+    expect(html).toContain("fecha de nacimiento");
   });
   it("a person without account says so", async () => {
     mount({ view: true, admin: true, account: false });

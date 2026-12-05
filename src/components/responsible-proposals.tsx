@@ -1,5 +1,5 @@
 import { respondResponsible } from "@/app/(interno)/responsible-proposal-actions";
-import { SubmitButton } from "@/components/submit-button";
+import { AskButton } from "@/components/confirmations/answer-button";
 
 export type ResponsibleProposal = {
   id: string;
@@ -13,8 +13,10 @@ export type ResponsibleProposal = {
  */
 export function ResponsibleProposals({
   proposals,
+  volver,
 }: {
   proposals: ResponsibleProposal[];
+  volver?: "avisos";
 }) {
   if (!proposals.length) return null;
   return (
@@ -33,19 +35,25 @@ export function ResponsibleProposals({
               vas a poder gestionar sus facultades y recibirás un resumen para
               revisarlas.
             </div>
-            <form action={respondResponsible} className="inline-form">
+            <form action={respondResponsible} className="answer-stack">
               <input type="hidden" name="proposal" value={p.id} />
-              <SubmitButton name="accept" value="si" pendingText="Enviando…">
+              {volver && <input type="hidden" name="volver" value={volver} />}
+              <AskButton
+                name="accept"
+                value="si"
+
+                question={`¿Aceptás ser Responsable de ${p.team}?`}
+              >
                 Aceptar
-              </SubmitButton>
-              <SubmitButton
+              </AskButton>
+              <AskButton
                 variant="outline"
                 name="accept"
                 value="no"
-                pendingText="Enviando…"
+                question={`¿Rechazás ser Responsable de ${p.team}?`}
               >
                 Rechazar
-              </SubmitButton>
+              </AskButton>
             </form>
           </li>
         ))}

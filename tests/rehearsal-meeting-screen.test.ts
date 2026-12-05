@@ -17,8 +17,10 @@ describe("las pantallas propias del ensayo se borraron", () => {
     expect(existsSync(path)).toBe(false);
   });
 
-  it("el filtro «Ensayos» de Crono sigue (etapa 4.2)", () => {
-    expect(read("src/lib/cronograma-header.ts")).toMatch(/label: "Ensayos"/);
+  it("el filtro «Ensayos» de Crono se retiró (decisión del 02/12/2026)", () => {
+    expect(read("src/lib/cronograma-header.ts")).not.toMatch(
+      /label: "Ensayos"/,
+    );
   });
 });
 
@@ -34,7 +36,7 @@ describe("el ensayo se abre en la pantalla de la reunión", () => {
     const consult = read("src/app/(interno)/cronograma/[id]/ver/page.tsx");
     expect(consult).toMatch(/rehearsal\.label/);
     // El Responsable del equipo llega desde acá al editor de su ensayo.
-    expect(consult).toMatch(/Editar el ensayo/);
+    expect(consult).toMatch(/rehearsal\?\.manages && !rehearsal\.closed/);
   });
 
   it("el editor tiene el modo simple del Responsable", () => {
@@ -72,7 +74,10 @@ describe("invitar equipos vive en «Personas» de la reunión", () => {
   });
 
   it("Inicio responde la invitación con la acción de la reunión", () => {
-    const home = read("src/app/(interno)/inicio/page.tsx");
+    expect(read("src/app/(interno)/inicio/page.tsx")).toMatch(
+      /<RehearsalInvites/,
+    );
+    const home = read("src/components/rehearsal-invites.tsx");
     expect(home).toMatch(/from "@\/lib\/rehearsal-actions"/);
     expect(home).toMatch(/respondRehearsalInvitation/);
   });
@@ -86,15 +91,11 @@ describe("«Nueva reunión» ofrece la tarjeta del ensayo", () => {
     expect(page).toMatch(/canEditMeetings/);
   });
 
-  it("la tarjeta hace las mismas tres preguntas", () => {
+  it("la tarjeta pregunta cuándo y a quién invitar", () => {
     const form = read("src/components/editor/new-meeting-form.tsx");
-    for (const question of [
-      "1 · ¿Desde dónde?",
-      "2 · ¿Cuándo?",
-      "3 · ¿Qué equipos participan?",
-    ])
+    for (const question of ["¿Cuándo?", "¿A quién invitás?"])
       expect(form).toMatch(new RegExp(question.replace(/[¿?]/g, "\\$&")));
-    expect(form).toMatch(/Ensayo de mi equipo/);
+    expect(form).toMatch(/Reunión de mi equipo/);
     expect(form).toMatch(/createTeamRehearsal/);
   });
 });

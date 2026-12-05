@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { bottomInsetFromBars, decideMenuPlacement } from "@/lib/menu-placement";
+import {
+  bottomInsetFromBars,
+  decideMenuPlacement,
+  horizontalShift,
+} from "@/lib/menu-placement";
 import {
   menuHistoryReducer,
   stampSeq,
@@ -50,12 +54,14 @@ export function MenuDismiss() {
       }
     };
     // The panel is absolutely positioned: when it would be cut by the viewport
-    // or covered by a fixed bar, flip it above the trigger.
+    // or covered by a fixed bar, flip it above the trigger; when it would run
+    // past a side, move it back inside.
     const place = (menu: HTMLDetailsElement) => {
       const panel = menu.querySelector<HTMLElement>(".overflow-menu-panel");
       const trigger = menu.querySelector<HTMLElement>("summary");
       if (!panel || !trigger) return;
       menu.removeAttribute("data-placement");
+      panel.style.translate = "";
       const rect = trigger.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
       const topbar = document.querySelector(".topbar");
@@ -77,6 +83,14 @@ export function MenuDismiss() {
           gap: 8,
         }),
       );
+      const box = panel.getBoundingClientRect();
+      const dx = horizontalShift({
+        left: box.left,
+        right: box.right,
+        viewportWidth: document.documentElement.clientWidth,
+        margin: 8,
+      });
+      if (dx) panel.style.translate = `${dx}px`;
     };
     // One handler: position first (up/down), then the history entry.
     const onToggle = (event: Event) => {

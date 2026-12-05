@@ -14,12 +14,15 @@ async function login(page: Page) {
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
+const row = (page: Page, name: string) =>
+  page.getByRole("button", { name: new RegExp(name) });
 async function createType(page: Page, name: string) {
   await page.goto("/cronograma/catalogos?vista=tipos");
-  await page.locator("summary", { hasText: "Crear tipo de actividad" }).click();
-  await page.getByLabel("Nombre del tipo").first().fill(name);
-  await page.getByRole("button", { name: "Crear tipo", exact: true }).click();
-  await expect(page.getByText(name).first()).toBeVisible();
+  await row(page, "Nuevo tipo de actividad").click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Nombre del tipo").fill(name);
+  await sheet.getByRole("button", { name: "Crear tipo", exact: true }).click();
+  await expect(page.getByText("Cambio guardado.")).toBeVisible();
 }
 test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", async ({
   page,
@@ -32,8 +35,7 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
 
   // Sin el campo (como un envío sin JavaScript): rechazado y el tipo sigue.
   await page.goto("/cronograma/catalogos?vista=tipos");
-  const item = page.locator("li.catalog-item", { hasText: keep });
-  await item.locator(`summary[aria-label="Más acciones de ${keep}"]`).click();
+  await row(page, keep).click();
   // Se quita el campo del formulario: aunque se acepte el diálogo, el envío
   // llega sin confirmed=1, igual que sin JavaScript.
   await page
@@ -50,7 +52,7 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
     .getByRole("button", { name: "Eliminar tipo", exact: true })
     .click();
   await expect(page.locator(".notice.error")).toContainText(
-    "Confirmá la eliminación para continuar.",
+    "Confirmá el cambio para continuar.",
   );
   // El aviso de error vuelve a la pestaña de reuniones (el redirect no arrastra
   // `vista=tipos`), así que se vuelve a los tipos para ver que siguen ahí.
@@ -59,8 +61,7 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
 
   // Con el diálogo: «Sí» manda confirmed=1 y se elimina.
   await page.goto("/cronograma/catalogos?vista=tipos");
-  const target = page.locator("li.catalog-item", { hasText: gone });
-  await target.locator(`summary[aria-label="Más acciones de ${gone}"]`).click();
+  await row(page, gone).click();
   await page
     .getByRole("button", { name: "Eliminar tipo", exact: true })
     .click();
@@ -75,20 +76,16 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
 
 test("COMP-6: el menú ⋯ cierra con Escape y al tocar fuera", async ({
   page,
-}, info) => {
+}) => {
   await login(page);
-  const name = `Tipo menú ${info.project.name}-${Date.now()}`;
-  await createType(page, name);
-  await page.goto("/cronograma/catalogos?vista=tipos");
-  const menu = page
-    .locator("li.catalog-item", { hasText: name })
-    .locator("details.overflow-menu");
+  await page.goto("/cronograma");
+  const menu = page.locator("details.overflow-menu").first();
   await menu.locator("summary").click();
   await expect(menu).toHaveAttribute("open", "");
   await page.keyboard.press("Escape");
   await expect(menu).not.toHaveAttribute("open", "");
   await menu.locator("summary").click();
   await expect(menu).toHaveAttribute("open", "");
-  await page.getByRole("heading", { name: "Tipos de actividad" }).click();
+  await page.getByRole("heading", { level: 1 }).click();
   await expect(menu).not.toHaveAttribute("open", "");
 });

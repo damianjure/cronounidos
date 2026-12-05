@@ -19,7 +19,6 @@ export type AhoraKind =
   | "respond"
   | "team"
   | "participation"
-  | "welcome"
   | "preparing"
   | "prepare-new"
   | "permissions-failed"
@@ -27,10 +26,10 @@ export type AhoraKind =
 
 /**
  * The one card of «Ahora»: the first that applies, in this order — meeting in
- * progress, something that asks for an answer (invitations, proposals and
- * pending requests), the person's assignment to confirm, the team's staffing,
- * the account's first entry, the next meeting, then «Estás al día». Never
- * «Estás al día» above a pending list or when a required read failed.
+ * progress, the person's own assignment to confirm, something that asks for an
+ * answer (invitations, proposals and pending requests), the team's staffing,
+ * the next meeting, then «Estás al día». Never «Estás al día» above a pending
+ * list or when a required read failed.
  */
 export function ahoraKind(input: {
   live: boolean;
@@ -39,7 +38,6 @@ export function ahoraKind(input: {
   showsAssignment: boolean;
   /** A team Responsable with the team's staffing for the next meeting. */
   teamStaffing?: boolean;
-  welcome: boolean;
   /** Next meeting for those who edit, follow area progress or serve as Pastor. */
   preparing: boolean;
   canEdit: boolean;
@@ -49,10 +47,9 @@ export function ahoraKind(input: {
   readFailed: boolean;
 }): AhoraKind | null {
   if (input.live) return "live";
-  if (input.responses > 0) return "respond";
   if (input.showsAssignment) return "participation";
+  if (input.responses > 0) return "respond";
   if (input.teamStaffing) return "team";
-  if (input.welcome) return "welcome";
   if (input.preparing) return "preparing";
   if (input.permissionsFailed) return "permissions-failed";
   if (input.canEdit) return "prepare-new";

@@ -237,3 +237,28 @@ export function monthCoverageStats(
     attention,
   };
 }
+
+/** The meeting «Puestos» shows: the chosen one, else the next, else the last. */
+export function selectedMeetingId(
+  meetings: { id: string; date: string }[],
+  today: string,
+  wanted?: string,
+) {
+  if (wanted && meetings.some((m) => m.id === wanted)) return wanted;
+  const next = meetings.find((m) => m.date >= today);
+  return (next ?? meetings.at(-1))?.id ?? "";
+}
+
+/** One meeting in a word: no required posts, all confirmed, or how many are left. */
+export function meetingCoverageState(
+  rows: MatrixRow[],
+):
+  | { kind: "none" }
+  | { kind: "complete" }
+  | { kind: "missing"; missing: number } {
+  const { total, confirmed } = requiredStats(rows);
+  if (!total) return { kind: "none" };
+  return confirmed === total
+    ? { kind: "complete" }
+    : { kind: "missing", missing: total - confirmed };
+}

@@ -149,7 +149,7 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
         return undefined;
       };
       expect(find(cal[0].j)?.pending).toBe(1);
-      // The people matrix reads «Asignado sin responder» for it too.
+      // The people matrix reads «Pendiente» for it too.
       const matrix = (await x.rows(
         U.admin,
         `select public.people_matrix('${s.m}') j`,

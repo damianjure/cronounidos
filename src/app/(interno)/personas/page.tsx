@@ -1,3 +1,4 @@
+import { UserPlus } from "lucide-react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { teamPermissions } from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
@@ -313,6 +314,24 @@ export default async function People({
         <div>
           <h1>Personas y equipos</h1>
         </div>
+        {view === "personas" && mayAssign && (
+          <div className="directory-add">
+            <PersonCreatePanel
+              label="Agregar persona"
+              icon={<UserPlus size={20} aria-hidden="true" />}
+              teams={teams}
+              roles={roles}
+              canContact={mayEditContacts}
+              canAdmin={canAdmin}
+              canPrivate={canAdmin}
+              people={people.map((person) => ({
+                id: person.id,
+                name: `${person.first_name} ${person.last_name}`,
+                email: contactOf.get(person.id)?.email ?? null,
+              }))}
+            />
+          </div>
+        )}
       </div>
       <PersonasTabs
         tabs={tabs}
@@ -643,22 +662,7 @@ export default async function People({
                 />
               ),
             }))}
-            addPerson={
-              mayAssign ? (
-                <PersonCreatePanel
-                  teams={teams}
-                  roles={roles}
-                  canContact={mayEditContacts}
-                  canAdmin={canAdmin}
-                  canPrivate={canAdmin}
-                  people={people.map((person) => ({
-                    id: person.id,
-                    name: `${person.first_name} ${person.last_name}`,
-                    email: contactOf.get(person.id)?.email ?? null,
-                  }))}
-                />
-              ) : null
-            }
+            addPerson={null}
             addTeam={
               mayEditTeams ? (
                 <details>

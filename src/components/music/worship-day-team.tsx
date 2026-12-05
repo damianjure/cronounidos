@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { PillPicker, type PickOption } from "@/components/pick/pill-picker";
 import { SubmitButton } from "@/components/submit-button";
 import { saveWorshipTeam } from "@/app/(interno)/repertorio/[id]/actions";
 import {
@@ -30,14 +31,21 @@ export function WorshipDayTeam({
     day.candidates.find((candidate) => candidate.personId === id) ??
     day.team.find((member) => member.personId === id);
   const nameOf = (id: string) => person(id)?.name ?? "Integrante de Música";
-  const toggle = (id: string) =>
-    setSelected((before) => {
-      if (before.includes(id)) {
-        if (leader === id) setLeader("");
-        return before.filter((each) => each !== id);
-      }
-      return [...before, id];
-    });
+  // Quien lidera se escribe y se elige entre todo el equipo de Música: si no
+  // estaba marcado, se suma solo.
+  const options: PickOption[] = day.candidates.map((candidate) => ({
+    id: candidate.personId,
+    name: candidate.name ?? "Integrante de Música",
+  }));
+  const setTeam = (next: string[]) => {
+    setSelected(next);
+    if (leader && !next.includes(leader)) setLeader("");
+  };
+  const setLeaderId = (next: string[]) => {
+    const id = next[0] ?? "";
+    setLeader(id);
+    if (id && !selected.includes(id)) setSelected([...selected, id]);
+  };
   const leaderName = current.leader ? nameOf(current.leader) : null;
 
   if (!editable)
@@ -55,17 +63,21 @@ export function WorshipDayTeam({
       </section>
     );
 
+  const summary = selected.length
+    ? `${selected.length} ${selected.length === 1 ? "persona" : "personas"}${
+        leader ? ` · Lidera ${nameOf(leader)}` : " · Sin líder marcado"
+      }`
+    : "Todavía no elegiste a nadie.";
   return (
     <section className="panel" data-worship-team="true">
       <h2>Equipo del día</h2>
-      <p className="muted">
-        {current.people.length
-          ? `${current.people.length} ${current.people.length === 1 ? "persona" : "personas"}${
-              leaderName ? ` · Lidera ${leaderName}` : " · Sin líder marcado"
-            }`
-          : "Todavía no elegiste a nadie. El equipo del día es opcional."}
+      <p className="muted" aria-live="polite">
+        {summary}
       </p>
-      <p className="muted">{TEAM_LATER_HINT}</p>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <p className="muted">{TEAM_LATER_HINT}</p>
+      </details>
       {day.candidates.length === 0 ? (
         <p className="muted">
           No hay integrantes en el equipo de Música: cuando los haya, aparecen
@@ -74,41 +86,26 @@ export function WorshipDayTeam({
       ) : (
         <form action={saveWorshipTeam} className="stack">
           <input type="hidden" name="meetingId" value={meetingId} />
-          {selected.map((id) => (
-            <input key={id} type="hidden" name="person" value={id} />
-          ))}
-          <fieldset
-            className="stack"
-            style={{ border: 0, padding: 0, margin: 0 }}
-          >
-            <legend className="muted">Quiénes van a estar ese día</legend>
-            {day.candidates.map((candidate) => (
-              <label key={candidate.personId} className="field">
-                <input
-                  type="checkbox"
-                  checked={selected.includes(candidate.personId)}
-                  onChange={() => toggle(candidate.personId)}
-                />
-                {candidate.name ?? "Integrante de Música"}
-                {candidate.personId === current.leader ? " · Lidera" : ""}
-              </label>
-            ))}
-          </fieldset>
-          <label className="field">
-            Quién lidera
-            <select
-              name="leader"
-              value={leader}
-              onChange={(event) => setLeader(event.target.value)}
-            >
-              <option value="">Sin líder marcado</option>
-              {selected.map((id) => (
-                <option key={id} value={id}>
-                  {nameOf(id)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <input type="hidden" name="leader" value={leader} />
+          <PillPicker
+            options={options}
+            value={selected}
+            onChange={setTeam}
+            name="person"
+            legend="Quiénes van a estar ese día"
+            marked={leader}
+            markedLabel="Lidera"
+          />
+          <PillPicker
+            mode="single"
+            options={options}
+            value={leader ? [leader] : []}
+            onChange={setLeaderId}
+            legend="Quién lidera"
+            searchLabel="Escribí para elegir quién lidera"
+            noMatch="Nadie del equipo de Música coincide."
+            addHint="suma al equipo"
+          />
           <SubmitButton variant="outline">Guardar equipo del día</SubmitButton>
         </form>
       )}

@@ -32,7 +32,7 @@ export default async function Material({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; volver?: string }>;
 }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
@@ -67,7 +67,12 @@ export default async function Material({
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
-      <MeetingNav id={id} moment="preparar" sub="material" />
+      <MeetingNav
+        id={id}
+        moment="preparar"
+        sub="material"
+        volver={query.volver}
+      />
       <div className="page-heading">
         <div>
           <h1>Material de Multimedia</h1>
@@ -76,7 +81,9 @@ export default async function Material({
             preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
           </p>
         </div>
-        <Link href="/recursos?tab=materiales">← Materiales</Link>
+        <Link className="back-link" href="/recursos?tab=materiales">
+          ← Materiales
+        </Link>
       </div>
       {query.ok && okText[query.ok] && (
         <p className="notice" role="status">
@@ -100,7 +107,8 @@ export default async function Material({
                     Para revisar
                   </span>
                 ) : (
-                  <span className="pill">
+                  <span className="pill" data-tone="success">
+                    <span aria-hidden="true">✓ </span>
                     {r.via === "propresenter"
                       ? "Actualizada en ProPresenter"
                       : "Revisada"}
@@ -140,8 +148,9 @@ export default async function Material({
           <div className="editor-toolbar">
             <span
               className="pill"
-              data-tone={b.state === "prepared" ? undefined : "pending"}
+              data-tone={b.state === "prepared" ? "success" : "pending"}
             >
+              {b.state === "prepared" && <span aria-hidden="true">✓ </span>}
               {b.state === "prepared" ? "Preparado" : "Nuevo"}
             </span>
           </div>

@@ -5,8 +5,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 // Etapa 4.2 · encabezado de Crono: «+» redondo, «Ajustes de reuniones»,
 // contadores tocables, «Mis reuniones · Todas · Ensayos» y caras en la tarjeta.
 // Sin pantalla real: el HTML se mide a mano, con una base falsa.
-const m = vi.hoisted(() => ({ access: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  leaderTeams: vi.fn(async () => [] as { id: string; name: string }[]),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/rehearsal-meeting", () => ({
+  loadMyResponsibleTeams: m.leaderTeams,
+}));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
   readMeetingState: vi.fn(),
@@ -17,9 +23,7 @@ vi.mock("next/navigation", () => ({
 import Schedule from "../src/app/(interno)/cronograma/page";
 import {
   faceSummary,
-  proximasLabel,
   scopeFrom,
-  tocanLabel,
   withScope,
 } from "../src/lib/cronograma-header";
 
@@ -185,32 +189,28 @@ const anchor = (html: string, href: string) =>
   html.match(new RegExp(`<a [^>]*href="${href}"[^>]*>`))?.[0] ?? "";
 const pills = (html: string) =>
   html.match(/<nav class="folder-pills"[\s\S]*?<\/nav>/)?.[0] ?? "";
-const counters = (html: string) =>
-  html.match(/<nav class="crono-counters"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
 
 describe("encabezado de quien coordina", () => {
-  it("«+» redondo a Nueva reunión y «Ajustes de reuniones» como ícono; el «⋯» conserva Contenidos", async () => {
+  it("«+ Crear» a Nueva reunión; «Ajustes de reuniones» y Contenidos van en el «⋯»", async () => {
     setup({ canEdit: true, rows: [row()] });
     const html = await render();
     const bar = heading(html);
-    const plus = anchor(bar, "/cronograma/nueva");
-    expect(plus).toContain("icon-button-round");
-    expect(plus).toContain('aria-label="Nueva reunión"');
-    const settings = anchor(bar, "/cronograma/catalogos");
-    expect(settings).toContain('aria-label="Ajustes de reuniones"');
+    const create = anchor(bar, "/cronograma/nueva");
+    expect(create).toContain("button-primary");
+    expect(bar).toContain("Crear</a>");
     expect(html).not.toContain("+ Nueva reunión");
     expect(html).not.toContain("Tipos y plantillas");
     const menu =
       bar.match(/<details class="overflow-menu"[\s\S]*?<\/details>/)?.[0] ?? "";
+    expect(menu).toContain('href="/cronograma/catalogos"');
+    expect(menu).toContain("Ajustes de reuniones");
     // 7.1: «Contenidos reutilizables» es una pestaña de «Recursos».
     expect(menu).toContain('href="/recursos?tab=contenidos"');
     expect(menu).toContain("Contenidos");
-    expect(menu).not.toContain("catalogos");
-    expect(html).toContain("Preparar no cambia lo que ya está publicado");
   });
 
   it("quien no coordina no ve «+», «Ajustes» ni Contenidos (la base sigue decidiendo)", async () => {
@@ -236,8 +236,8 @@ describe("encabezado de quien coordina", () => {
   });
 });
 
-describe("contadores tocables", () => {
-  it("«N próximas · N te tocan» son enlaces que filtran", async () => {
+describe("la cuenta va dentro de las píldoras", () => {
+  it("«Mis reuniones» y «Todas» llevan su número y siguen filtrando", async () => {
     setup({
       canEdit: true,
       rows: [row()],
@@ -246,49 +246,91 @@ describe("contadores tocables", () => {
       mineTotal: 2,
     });
     const html = await render();
-    const bar = counters(html);
+    const bar = pills(html);
     expect(bar).toMatch(
-      /<a[^>]*href="\/cronograma\?view=upcoming"[^>]*>[\s\S]*5 próximas/,
+      /<a[^>]*href="\/cronograma\?view=upcoming&amp;scope=mine"[^>]*>Mis reuniones<span class="folder-pill-count">2<\/span>/,
     );
     expect(bar).toMatch(
-      /<a[^>]*href="\/cronograma\?view=upcoming&amp;scope=mine"[^>]*>[\s\S]*2 te tocan/,
+      /<a[^>]*href="\/cronograma\?view=upcoming"[^>]*>Todas<span class="folder-pill-count">5<\/span>/,
     );
+    expect(html).not.toContain("crono-counters");
   });
 
-  it("singular en uno y sin número cuando la lectura no responde (nunca un 0 inventado)", async () => {
-    setup({ canEdit: true, rows: [row()], mine: [A], total: 1, mineTotal: 1 });
-    const one = counters(await render());
-    expect(one).toContain("1 próxima");
-    expect(one).toContain("1 te toca");
+  it("sin número cuando la lectura no responde (nunca un 0 inventado)", async () => {
     setup({ canEdit: true, rows: [row()], mine: [A] });
-    const unknown = counters(await render());
-    expect(unknown).not.toMatch(/\d+ próxima/);
-    expect(unknown).not.toMatch(/\d+ te toca/);
+    const bar = pills(await render());
+    expect(bar).not.toContain("folder-pill-count");
   });
 
-  it("el historial no ofrece «te tocan» (no hay lectura de asignaciones pasadas)", async () => {
+  it("el historial no ofrece «Mis reuniones» ni números (no hay lectura de asignaciones pasadas)", async () => {
     setup({ canEdit: true, rows: [row({ status: "finished" })], total: 4 });
     const html = await render({ view: "history" });
-    expect(html).not.toContain("te toca");
     expect(pills(html)).not.toContain("Mis reuniones");
     expect(pills(html)).toContain("Todas");
-    expect(pills(html)).toContain("Ensayos");
+    expect(pills(html)).not.toContain("Ensayos");
+    expect(pills(html)).not.toContain("folder-pill-count");
   });
 });
 
-describe("píldoras Mis reuniones · Todas · Ensayos", () => {
+describe("píldoras Mis reuniones · Todas", () => {
   it("en ese orden, «Todas» marcada por defecto y la lista sin filtro de ids", async () => {
     const { calls } = setup({ canEdit: true, rows: [row()], mine: [A] });
     const html = await render();
     const bar = pills(html);
     expect(bar.indexOf("Mis reuniones")).toBeLessThan(bar.indexOf("Todas"));
-    expect(bar.indexOf("Todas")).toBeLessThan(bar.indexOf("Ensayos"));
+    expect(bar).not.toContain("Ensayos");
     expect(bar).toMatch(
       /aria-current="page"[^>]*href="\/cronograma\?view=upcoming"[^>]*>Todas|href="\/cronograma\?view=upcoming"[^>]*aria-current="page"[^>]*>Todas/,
     );
     const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
     expect(list.ops.some(([n, a]) => n === "in" && a[0] === "id")).toBe(false);
-    expect(calls.some((c) => c.table === "meetings")).toBe(false);
+  });
+
+  it("«Mis reuniones» suma mis asignaciones y los ensayos de mis equipos (sin programas paralelos)", async () => {
+    const { calls } = setup({
+      canEdit: false,
+      rows: [
+        row(),
+        row({ id: B, title: "Otra" }),
+        row({ id: C, title: "Ensayo" }),
+      ],
+      mine: [B],
+      ensayos: [C],
+    });
+    const html = await render({ scope: "mine" });
+    expect(html).toContain("Otra");
+    expect(html).toContain("Ensayo");
+    expect(html).not.toContain("Reunión general");
+    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
+    expect(list.ops).toContainEqual(["in", ["id", [B, C]]]);
+    const ensayos = calls.find((c) => c.table === "meetings")!;
+    expect(ensayos.ops).toContainEqual(["is", ["parent_meeting_id", null]]);
+    expect(ensayos.ops).toContainEqual(["not", ["owner_team_id", "is", null]]);
+  });
+
+  it("un Responsable que no planifica ve «Reunión de equipo»; quien no responde ningún equipo, nada", async () => {
+    setup({ canEdit: false, rows: [row()] });
+    m.leaderTeams.mockResolvedValueOnce([{ id: "t", name: "Multimedia" }]);
+    const withTeam = await render();
+    expect(withTeam).toContain('href="/cronograma/nueva"');
+    expect(withTeam).toContain("Reunión de equipo");
+    setup({ canEdit: false, rows: [row()] });
+    expect(await render()).not.toContain('href="/cronograma/nueva"');
+    setup({ canEdit: false, rows: [row()] });
+    m.leaderTeams.mockRejectedValueOnce(new Error("boom"));
+    expect(await render()).not.toContain('href="/cronograma/nueva"');
+  });
+
+  it("un ensayo que ya estaba entre mis asignaciones no se cuenta dos veces", async () => {
+    const { calls } = setup({
+      canEdit: false,
+      rows: [row({ id: B, title: "Otra" })],
+      mine: [B],
+      ensayos: [B],
+    });
+    await render({ scope: "mine" });
+    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
+    expect(list.ops).toContainEqual(["in", ["id", [B]]]);
   });
 
   it("«Mis reuniones» filtra por las reuniones de my_assignment_calendar", async () => {
@@ -322,43 +364,12 @@ describe("píldoras Mis reuniones · Todas · Ensayos", () => {
     await expect(render({ scope: "mine" })).rejects.toThrow();
   });
 
-  it("«Ensayos» lee las reuniones de equipo con las reglas de la persona y filtra por ellas", async () => {
-    const { calls } = setup({
-      canEdit: true,
-      rows: [row(), row({ id: C, title: "Ensayo de Música" })],
-      ensayos: [C],
-    });
-    const html = await render({ scope: "ensayos" });
-    expect(html).toContain("Ensayo de Música");
-    expect(html).not.toContain("Reunión general");
-    const owned = calls.find((c) => c.table === "meetings")!;
-    expect(owned.ops).toContainEqual(["not", ["owner_team_id", "is", null]]);
-    // Un programa paralelo nunca se cuenta como ensayo.
-    expect(owned.ops).toContainEqual(["is", ["parent_meeting_id", null]]);
-    const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
-    expect(list.ops).toContainEqual(["in", ["id", [C]]]);
-  });
-
-  it("sin ensayos visibles: mensaje propio", async () => {
-    setup({ canEdit: true, rows: [row()], ensayos: [] });
-    const html = await render({ scope: "ensayos" });
-    expect(html).toContain("No hay ensayos");
-    expect(html).not.toContain("Reunión general");
-  });
-
   it("el período, la paginación y la búsqueda conservan la píldora elegida", async () => {
-    setup({ canEdit: true, rows: [row()], mine: [A], ensayos: [A] });
+    setup({ canEdit: true, rows: [row()], mine: [A] });
     const mine = await render({ scope: "mine" });
     expect(mine).toContain('<input type="hidden" name="scope" value="mine"/>');
     // El historial no tiene «Mis reuniones»: ese enlace vuelve a «Todas».
     expect(mine).toContain('href="/cronograma?view=history"');
-    const ensayos = await render({ scope: "ensayos" });
-    expect(ensayos).toContain(
-      'href="/cronograma?view=history&amp;scope=ensayos"',
-    );
-    expect(ensayos).toContain(
-      '<input type="hidden" name="scope" value="ensayos"/>',
-    );
   });
 });
 
@@ -430,7 +441,7 @@ describe("piezas puras", () => {
     expect(scopeFrom({}, "upcoming")).toBe("all");
     expect(scopeFrom({ scope: "mine" }, "upcoming")).toBe("mine");
     expect(scopeFrom({ scope: "mine" }, "history")).toBe("all");
-    expect(scopeFrom({ scope: "ensayos" }, "history")).toBe("ensayos");
+    expect(scopeFrom({ scope: "ensayos" }, "upcoming")).toBe("all");
     expect(scopeFrom({ scope: "x" }, "upcoming")).toBe("all");
     expect(scopeFrom({ scope: ["mine"] }, "upcoming")).toBe("all");
   });
@@ -441,13 +452,6 @@ describe("piezas puras", () => {
     expect(withScope("/cronograma?view=upcoming", "mine")).toBe(
       "/cronograma?view=upcoming&scope=mine",
     );
-  });
-  it("etiquetas de los contadores con singular y plural", () => {
-    expect(proximasLabel(1)).toBe("1 próxima");
-    expect(proximasLabel(3)).toBe("3 próximas");
-    expect(proximasLabel(0)).toBe("0 próximas");
-    expect(tocanLabel(1)).toBe("1 te toca");
-    expect(tocanLabel(2)).toBe("2 te tocan");
   });
   it("faceSummary: una cara por persona con su peor respuesta, lo pendiente primero; vacío es null", () => {
     expect(faceSummary([])).toBeNull();

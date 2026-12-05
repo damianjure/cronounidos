@@ -164,3 +164,71 @@ it("ninguna función con p_meeting y más argumentos responde por un ensayo ajen
   }
   expect(leaks).toEqual([]);
 });
+
+// The sweep above leaves the team empty, so a function that checks the team
+// first never reaches its meeting lookup. Ask again with real teams, as the
+// Programa Responsible too: role test of 05/12/2026 found list_area_prep and
+// get_team_block_notes answering after a redefinition dropped their gate.
+it("tampoco responde cuando se le pasa un equipo real", async () => {
+  await db.exec(
+    `insert into public.teams(id,org_id,name,area_key) values('${id(203)}','${org}','Programa','program');
+     insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(3)}','${id(203)}','responsible')`,
+  );
+  rehearsal = (
+    (await as(4, rehearsalSql(musica))).rows[0] as unknown as { id: string }
+  ).id;
+  const fns = (
+    await db.query(`
+    select p.proname, p.proargnames names,
+      (select array_agg(format_type(t, null) order by o)
+         from unnest(string_to_array(p.proargtypes::text,' ')::oid[]) with ordinality u(t,o)) types
+    from pg_proc p
+    where p.pronamespace='public'::regnamespace and p.prokind='f'
+      and has_function_privilege('authenticated',p.oid,'execute')
+      and p.proargnames @> array['p_team']
+      and exists (select 1 from unnest(p.proargnames) n
+                  where n in ('p_meeting','p_meeting_id','p_target_meeting'))
+    order by 1`)
+  ).rows as { proname: string; names: string[]; types: string[] }[];
+  const answered: string[] = [];
+  for (const f of fns)
+    for (const [u, team] of [
+      [3, musica],
+      [3, sonido],
+      [6, sonido],
+      [8, sonido],
+    ] as const) {
+      const args = f.names
+        .slice(0, f.types.length)
+        .map((n, i) => {
+          if (n === "p_team") return `'${team}'::uuid`;
+          if (["p_meeting", "p_meeting_id", "p_target_meeting"].includes(n))
+            return `'${rehearsal}'::uuid`;
+          const t = f.types[i];
+          if (t === "text") return "''::text";
+          if (t === "boolean") return "false";
+          if (t === "uuid[]") return "array[]::uuid[]";
+          return `null::${t}`;
+        })
+        .join(",");
+      const res = await as(u, `select public.${f.proname}(${args}) v`).catch(
+        () => null,
+      );
+      if (res && !nothing(res.rows))
+        answered.push(`${f.proname} (usuario ${u})`);
+    }
+  expect([...new Set(answered)]).toEqual([]);
+});
+
+// Same hole on a write: a Music lead could go on to share the repertoire of a
+// rehearsal that is not theirs (only its empty list stopped the probe).
+it("un líder de música no comparte el repertorio de un ensayo ajeno", async () => {
+  const other = (
+    (await as(6, rehearsalSql(sonido, "Ensayo de Sonido"))).rows[0] as {
+      id: string;
+    }
+  ).id;
+  await expect(
+    as(4, `select public.share_repertoire('${other}'::uuid)`),
+  ).rejects.toThrow(/Forbidden/);
+});

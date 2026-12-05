@@ -134,7 +134,7 @@ const matrix = async (u: string | null, meeting: string) =>
 const stateOf = (rows: PersonRow[], p: string) =>
   rows.find((r) => r.personId === p)?.state;
 
-it("classifies every person: Confirmó, Asignado sin responder, No disponible, Libre, No asignado", async () => {
+it("classifies every person: Confirmado, Pendiente, No puede, Libre, No asignado", async () => {
   const { m } = await staffed();
   const rows = await matrix(production, m.meetingId);
   expect(stateOf(rows, pSelf)).toBe("confirmed");

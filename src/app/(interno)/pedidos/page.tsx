@@ -11,6 +11,7 @@ import {
   defaultRequestFolder,
   loadTabs,
   requestFolder,
+  asksMe,
   requestsIn,
   type RequestFolder,
 } from "@/lib/entre-equipos";
@@ -144,7 +145,7 @@ export default async function Requests({
                 <p>{r.answer}</p>
               </div>
             )}
-            {r.canAnswer && (
+            {asksMe(r) && (
               <form action={answerRequest} className="stack">
                 <input type="hidden" name="requestId" value={r.id} />
                 <label className="field">

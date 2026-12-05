@@ -32,6 +32,8 @@ const ratio = (a: string, b: string) => {
 };
 const pairs = [
   ["status-green", "wash"],
+  ["status-neutral-fg", "status-neutral-bg"],
+  ["coverage-green-fg", "coverage-green-bg"],
   ["coverage-yellow-fg", "coverage-yellow-bg"],
   ["status-gray", "panel"],
   ["coverage-red-fg", "coverage-red-bg"],

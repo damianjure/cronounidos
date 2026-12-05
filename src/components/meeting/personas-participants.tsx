@@ -48,55 +48,6 @@ export function PersonasParticipants({
         </p>
       </details>
       <section className="panel">
-        <h2>Agregar al bloque</h2>
-        <form action={addParticipant} className="auth-form">
-          <input type="hidden" name="meetingId" value={id} />
-          <BackField back={back} />
-          <label className="field">
-            Bloque
-            <select name="blockKey" required>
-              {blocks.map((b) => (
-                <option key={b.client_key} value={b.client_key}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <ParticipantTarget
-            people={people.map((p) => ({
-              id: p.id,
-              label: `${p.first_name} ${p.last_name}`,
-            }))}
-            groups={groups.map((g) => ({ id: g.id, label: g.name }))}
-          />
-          <SubmitButton>Agregar participante o grupo</SubmitButton>
-        </form>
-        <details>
-          <summary>Crear un grupo (coro, quinteto…)</summary>
-          <form action={createGroup} className="auth-form">
-            <input type="hidden" name="meetingId" value={id} />
-            <BackField back={back} />
-            <label className="field">
-              Nombre
-              <input name="name" maxLength={80} required />
-            </label>
-            <label className="field">
-              Referente (opcional)
-              <select name="referentId" defaultValue="">
-                <option value="">Sin referente</option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.first_name} {p.last_name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <SubmitButton>Crear grupo</SubmitButton>
-          </form>
-        </details>
-      </section>
-
-      <section className="panel" style={{ marginTop: 24 }}>
         <h2>En esta reunión</h2>
         {!rows.length && <p className="muted">Todavía no hay participantes.</p>}
         <ul className="position-list">
@@ -109,6 +60,9 @@ export function PersonasParticipants({
                   <div className="position-head">
                     <h3>{name}</h3>
                     <span className="pill" data-state={r.status}>
+                      {r.status === "confirmed" && (
+                        <span aria-hidden="true">✓ </span>
+                      )}
                       {STATUS_LABEL[r.status]}
                     </span>
                   </div>
@@ -190,6 +144,55 @@ export function PersonasParticipants({
             );
           })}
         </ul>
+      </section>
+
+      <section className="panel">
+        <h2>Agregar al bloque</h2>
+        <form action={addParticipant} className="auth-form">
+          <input type="hidden" name="meetingId" value={id} />
+          <BackField back={back} />
+          <label className="field">
+            Bloque
+            <select name="blockKey" required>
+              {blocks.map((b) => (
+                <option key={b.client_key} value={b.client_key}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ParticipantTarget
+            people={people.map((p) => ({
+              id: p.id,
+              label: `${p.first_name} ${p.last_name}`,
+            }))}
+            groups={groups.map((g) => ({ id: g.id, label: g.name }))}
+          />
+          <SubmitButton>Agregar participante o grupo</SubmitButton>
+        </form>
+        <details>
+          <summary>Crear un grupo (coro, quinteto…)</summary>
+          <form action={createGroup} className="auth-form">
+            <input type="hidden" name="meetingId" value={id} />
+            <BackField back={back} />
+            <label className="field">
+              Nombre
+              <input name="name" maxLength={80} required />
+            </label>
+            <label className="field">
+              Referente (opcional)
+              <select name="referentId" defaultValue="">
+                <option value="">Sin referente</option>
+                {people.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.first_name} {p.last_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SubmitButton>Crear grupo</SubmitButton>
+          </form>
+        </details>
       </section>
     </>
   );

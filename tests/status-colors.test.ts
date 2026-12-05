@@ -19,6 +19,34 @@ describe("status colours", () => {
     expect(gray).not.toContain("--wash");
   });
 
+  // 03/12/2026: a pill with no tone said «done» (green) for «Pendiente» or
+  // «Inactiva». Gray is the default; colour has to be asked for.
+  it("renders a pill with no tone in neutral gray", () => {
+    const base = css.match(/^\.pill \{([^}]*)\}/m)?.[1] ?? "";
+    expect(base).toContain("background: var(--status-neutral-bg)");
+    expect(base).toContain("color: var(--status-neutral-fg)");
+  });
+
+  // Approved 03/12/2026: fill = something to attend to; green outline = fine,
+  // informative only; gray = plain data.
+  it("draws every green status as an outline, never a fill", () => {
+    const outline = css.match(
+      /\.pill\[data-tone="success"\],[^{]*\.st\[data-tone="ok"\][^{]*\{([^}]*)\}/,
+    )?.[1];
+    expect(outline).toContain("background: transparent");
+    expect(outline).toContain("color: var(--coverage-green-fg)");
+    expect(outline).toContain("box-shadow: inset 0 0 0 1px currentColor");
+    expect(css).not.toMatch(
+      /background: var\(--coverage-green-bg\);\s*color: var\(--coverage-green-fg\)[^}]*\}\s*\.st/,
+    );
+  });
+
+  it("marks Crítico and Requerido as urgency in the meeting summary", () => {
+    const page = read("src/components/cierre/summary.tsx");
+    expect(page).toMatch(/critical: "alert"/);
+    expect(page).toMatch(/required: "pending"/);
+  });
+
   it("gives pending pills the warning pair and declines the danger pair", () => {
     expect(rule('\\.pill\\[data-tone="pending"\\]')).toContain(
       "--coverage-yellow-bg",

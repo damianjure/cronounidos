@@ -11,7 +11,8 @@ let t: Record<string, string>;
 const person = (n: number) => id(2000 + n);
 const user = (n: number) => id(3000 + n);
 const mail = (n: number) => `u${n}@example.invalid`;
-const EXPIRY = "2026-12-01T12:00:00Z";
+// Relative: a fixed date turns these offers into expired ones once it passes.
+const EXPIRY = new Date(Date.now() + 30 * 86_400_000).toISOString();
 
 async function seedPending(n: number, areas: [string, string][]) {
   await w.db.exec(

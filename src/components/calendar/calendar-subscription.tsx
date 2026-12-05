@@ -16,6 +16,11 @@ const since = (iso: string) =>
     timeZone: "America/Argentina/Buenos_Aires",
   }).format(new Date(iso));
 
+// There is something to replace only once a link exists.
+export function replacesLink(status: FeedStatus, url: string | undefined) {
+  return status !== null || url !== undefined;
+}
+
 // Una tarjeta por enlace. El token se muestra una sola vez, en la respuesta de
 // esta visita: la base guarda solo el hash. El enlace nunca se corta a la
 // vista. Regenerar y quitar piden confirmación (la falla de Tecnoiglesia que el
@@ -44,24 +49,27 @@ function FeedCard({
   };
   const url = result?.ok && result.kind === kind ? result.url : undefined;
   const request = async (what: "regenerate" | "revoke") => {
-    const ok = await confirm(
-      what === "regenerate"
-        ? {
-            title: `¿Regenerar ${title.toLowerCase()}?`,
-            description:
-              "El enlace anterior deja de funcionar en el acto. Quien lo tuviera agregado a su calendario tendrá que agregar el nuevo.",
-            confirmLabel: "Regenerar enlace",
-            cancelLabel: "Volver",
-          }
-        : {
-            title: `¿Quitar ${title.toLowerCase()}?`,
-            description:
-              "El enlace deja de existir. Quien lo tuviera agregado dejará de recibir novedades. No se puede deshacer.",
-            confirmLabel: "Quitar enlace",
-            cancelLabel: "Volver",
-            destructive: true,
-          },
-    );
+    const ok =
+      what === "regenerate" && !replacesLink(status, url)
+        ? true
+        : await confirm(
+            what === "regenerate"
+              ? {
+                  title: `¿Regenerar ${title.toLowerCase()}?`,
+                  description:
+                    "El enlace anterior deja de funcionar en el acto. Quien lo tuviera agregado a su calendario tendrá que agregar el nuevo.",
+                  confirmLabel: "Regenerar enlace",
+                  cancelLabel: "Volver",
+                }
+              : {
+                  title: `¿Quitar ${title.toLowerCase()}?`,
+                  description:
+                    "El enlace deja de existir. Quien lo tuviera agregado dejará de recibir novedades. No se puede deshacer.",
+                  confirmLabel: "Quitar enlace",
+                  cancelLabel: "Volver",
+                  destructive: true,
+                },
+          );
     if (!ok) return;
     setCopied(false);
     startTransition(async () => {
@@ -104,26 +112,26 @@ function FeedCard({
           </p>
           <p className="muted" role="status">
             {copied
-              ? "Enlace completo copiado: pegalo en Outlook o en la app que uses. "
-              : "«Añadir a Outlook u otro» copia el enlace completo para pegarlo donde quieras. "}
-            Se muestra una sola vez en esta visita.
+              ? "Enlace copiado: pegalo en tu app de calendario."
+              : "Copialo ahora: no se vuelve a mostrar."}
           </p>
         </div>
       ) : (
         <p className="muted" role="status">
           {status
-            ? `Enlace activo desde el ${since(status.createdAt)}. Por seguridad no se vuelve a mostrar: regeneralo si lo perdiste.`
-            : "Todavía no hay un enlace. Generalo para suscribir tu calendario."}
+            ? `Enlace activo desde el ${since(status.createdAt)}.`
+            : "Todavía no hay un enlace."}
         </p>
       )}
       {canManage && (
         <p>
           <Button
             type="button"
+            variant={kind === "personal" ? undefined : "outline"}
             disabled={pending}
             onClick={() => void request("regenerate")}
           >
-            Regenerar enlace
+            {status ? "Regenerar enlace" : "Generar enlace"}
           </Button>{" "}
           {status && (
             <Button
@@ -164,22 +172,36 @@ export function CalendarSubscription({
       <FeedCard
         kind="personal"
         title="Mi calendario"
-        description="Un enlace privado para que tu teléfono vea tus asignaciones todo el tiempo. Las que todavía no respondiste aparecen como tentativas."
+        description="Tus asignaciones en el calendario de tu teléfono."
         status={personal}
         canManage
       />
       <FeedCard
         kind="church"
         title="Calendario de la iglesia"
-        description="Las reuniones publicadas, para compartir con el equipo. Sin borradores, sin ensayos privados y sin nombres de personas."
+        description="Las reuniones publicadas, para compartir con el equipo."
         status={church}
         canManage={canChurch}
       />
-      {!canChurch && (
-        <p className="muted">
-          El enlace de la iglesia lo regenera Admin o el Coordinador de reunión.
-        </p>
-      )}
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <dl className="facts">
+          <dt>Mi calendario</dt>
+          <dd>Solo tuyo. Lo que no respondiste figura como tentativo.</dd>
+          <dt>De la iglesia</dt>
+          <dd>Sin borradores, reuniones de equipo ni nombres.</dd>
+          <dt>El enlace</dt>
+          <dd>
+            Se muestra una vez. Si generás otro, el anterior deja de andar.
+          </dd>
+          {!canChurch && (
+            <>
+              <dt>Quién renueva el de la iglesia</dt>
+              <dd>Admin o el Coordinador de reunión.</dd>
+            </>
+          )}
+        </dl>
+      </details>
     </>
   );
 }

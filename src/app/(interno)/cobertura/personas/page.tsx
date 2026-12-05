@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/empty-state";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { CoverageMeetingPicker } from "@/components/coverage-meeting-picker";
@@ -16,7 +17,7 @@ import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists
 // the people available for it; assigning goes through the existing flow.
-export const metadata = { title: "Cobertura · Personas" };
+export const metadata = { title: "Calendario · Personas" };
 
 export default async function PeopleMatrix({
   searchParams,
@@ -75,7 +76,7 @@ export default async function PeopleMatrix({
     if (!canPlan) notFound();
     return (
       <>
-        <h1>Cobertura</h1>
+        <h1>Calendario</h1>
         {tabs}
         <p className="panel empty">No hay reuniones en este mes.</p>
       </>
@@ -136,7 +137,7 @@ export default async function PeopleMatrix({
   return (
     <>
       <div className="page-heading">
-        <h1>Cobertura</h1>
+        <h1>Calendario</h1>
       </div>
       {tabs}
       <CoverageMeetingPicker
@@ -144,7 +145,6 @@ export default async function PeopleMatrix({
         selected={selected.id}
         meetings={meetings}
       />
-      <p className="muted">{selected.title}</p>
       <div className="grid">
         {groups.map((g) => (
           <section className="panel" key={g.state} data-state={g.state}>
@@ -168,51 +168,62 @@ export default async function PeopleMatrix({
           </section>
         ))}
       </div>
-      <section className="panel" style={{ marginTop: 24 }}>
-        <h2>Puestos vacíos</h2>
-        {!empty.length && <p className="muted">No hay puestos vacíos.</p>}
-        {hiddenEmpty > 0 && (
-          <p className="muted" role="status">
-            Se muestran los primeros {empty.length}; faltan{" "}
-            {hiddenEmpty === 1
-              ? "1 puesto vacío más"
-              : `${hiddenEmpty} puestos vacíos más`}
-            . Usá la cobertura por equipo para ver el resto.
-          </p>
-        )}
-        <ul className="member-list">
-          {empty.map((p) => (
-            <li key={p.id}>
-              <details>
-                <summary>
-                  {p.team} · {p.role}
-                </summary>
-                {(byPosition.get(p.id) ?? []).length === 0 && (
-                  <p className="muted">Nadie disponible para este puesto.</p>
-                )}
-                {(byPosition.get(p.id) ?? []).map((c) => (
-                  <ActionForm
-                    action={staffPosition}
-                    className="editor-toolbar"
-                    key={c.personId}
-                  >
-                    <input type="hidden" name="meetingId" value={selected.id} />
-                    <input type="hidden" name="version" value={view.version} />
-                    <input type="hidden" name="positionId" value={p.id} />
-                    <input type="hidden" name="personId" value={c.personId} />
-                    <input type="hidden" name="ack" value="yes" />
-                    <span>
-                      {c.name}
-                      {c.busy ? " · ya tiene otra tarea en esta reunión" : ""}
-                    </span>
-                    <button className="button button-outline">Asignar</button>
-                  </ActionForm>
-                ))}
-              </details>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {!empty.length ? (
+        <EmptyState framed title="No hay puestos vacíos." />
+      ) : (
+        <section className="panel">
+          <h2>Puestos vacíos</h2>
+          {hiddenEmpty > 0 && (
+            <p className="muted" role="status">
+              Se muestran los primeros {empty.length}; faltan{" "}
+              {hiddenEmpty === 1
+                ? "1 puesto vacío más"
+                : `${hiddenEmpty} puestos vacíos más`}
+              . Usá la cobertura por equipo para ver el resto.
+            </p>
+          )}
+          <ul className="member-list">
+            {empty.map((p) => (
+              <li key={p.id}>
+                <details>
+                  <summary>
+                    {p.team} · {p.role}
+                  </summary>
+                  {(byPosition.get(p.id) ?? []).length === 0 && (
+                    <p className="muted">Nadie disponible para este puesto.</p>
+                  )}
+                  {(byPosition.get(p.id) ?? []).map((c) => (
+                    <ActionForm
+                      action={staffPosition}
+                      className="editor-toolbar"
+                      key={c.personId}
+                    >
+                      <input
+                        type="hidden"
+                        name="meetingId"
+                        value={selected.id}
+                      />
+                      <input
+                        type="hidden"
+                        name="version"
+                        value={view.version}
+                      />
+                      <input type="hidden" name="positionId" value={p.id} />
+                      <input type="hidden" name="personId" value={c.personId} />
+                      <input type="hidden" name="ack" value="yes" />
+                      <span>
+                        {c.name}
+                        {c.busy ? " · ya tiene otra tarea en esta reunión" : ""}
+                      </span>
+                      <button className="button button-outline">Asignar</button>
+                    </ActionForm>
+                  ))}
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

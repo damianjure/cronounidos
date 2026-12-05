@@ -78,12 +78,15 @@ export default async function Reports({
       <div className="page-heading">
         <div>
           <h1>Reportes</h1>
-          <p className="muted">
-            Reuniones publicadas o finalizadas del {dateLabel(from)} al{" "}
-            {dateLabel(to)}. Solo para administración.
-          </p>
         </div>
       </div>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <p className="muted">
+          Reuniones publicadas o finalizadas del {dateLabel(from)} al{" "}
+          {dateLabel(to)}. Solo para administración.
+        </p>
+      </details>
       <AdminTabs current="reportes" />
       <form
         className="editor-toolbar report-range"
@@ -155,7 +158,7 @@ export default async function Reports({
                 <tr>
                   <th scope="col">Persona</th>
                   <th scope="col">Asignaciones</th>
-                  <th scope="col">Respondió «No disponible»</th>
+                  <th scope="col">Respondió «No puede»</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +177,7 @@ export default async function Reports({
           </details>
         </>
       )}
-      <section className="panel report-table" style={{ marginTop: 20 }}>
+      <section className="panel report-table">
         <h2>Puntualidad</h2>
         <p className="muted">
           Reuniones cerradas desde el modo en vivo: horario previsto contra el

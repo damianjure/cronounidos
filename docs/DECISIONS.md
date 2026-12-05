@@ -389,6 +389,10 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
 - Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
 
+## Equipos: lista y acceso van juntos — 05/12/2026
+
+Decisión del propietario: «Quitar del equipo» saca a la persona de la lista y le quita el acceso; sumar a alguien con cuenta le da acceso de Integrante. Se mantiene que un Responsable no quita Responsables ni se quita a sí mismo. Sumarse a uno mismo asignando no da acceso.
+
 ## Paso 5 — repertorio compartido, material y pedidos — 28/10/2026
 
 Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de producto nuevas):
@@ -1021,6 +1025,9 @@ Decidido por el propietario. En la zona «Ahora» de Inicio (`ahoraKind` en `src
 ## Inicio: los pedidos sin responder cuentan en «Te piden una respuesta» — 25/11/2026
 Decidido por el propietario. Hoy Inicio no muestra pedidos: solo llegan por la campana y por «Notas y pedidos» en «Más». Los pedidos sin responder dirigidos a la persona (o a un área donde puede responderlos, según las reglas vigentes de pedidos) se suman al conteo de «Te piden una respuesta» en «Ahora», con enlace directo al pedido. Para el Pastor cubre su tarea más concreta (por ejemplo, los versículos que le pide Multimedia) sin un estado propio: si no tiene pedidos, «Ahora» le muestra la próxima reunión. No se amplía quién puede leer un pedido: Inicio muestra solo los que la persona ya puede leer hoy; el cambio pasa por `rls-reviewer` y lleva test de visibilidad. Aún no está en el código.
 
+## Alta de reunión de equipo sin «¿Desde dónde?» — 04/12/2026
+Aprobado por el propietario sobre boceto. La reunión de equipo pregunta solo cuándo y a quién invitar, sin numeración (el primer paso no dejaba elegir nada); con más de un equipo liderado queda el selector «Equipo». La reunión general conserva sus tres preguntas. Ajusta lo decidido el 25/11/2026.
+
 ## Crear una reunión en 3 preguntas — 25/11/2026
 Decidido por el propietario tras compararlo con el asistente de Tecnoiglesia. «Nueva reunión» deja de ser un formulario largo con cuatro selectores de partida (Tipo, Plantilla, Reunión habitual, Serie) y pasa a tres preguntas, una por pantalla y con progreso:
 1. **«¿Desde dónde arrancás?»** con cuatro tarjetas para tocar: «Copiar la anterior», «Reunión habitual», «Plantilla» y «En blanco», cada una con una línea que explica qué copia. «Reunión habitual» y «Plantilla» abren debajo la lista para elegir; las reuniones habituales se listan todas, con nombre, días y hora (por ejemplo «Culto dominical · dom 10:00»).
@@ -1185,3 +1192,55 @@ Respondidas por el propietario. **Ya resueltas por documentos o código** (se ci
 - **Alabanza:** el título del borrador sigue la regla actual; **la hora del borrador pasa a 11:00**; el aviso de «alabanza habilitada» va a Responsables de Multimedia y «Letras»; **el líder de Música y el responsable de la actividad se mantienen separados**; el desempate de pestañas es Música primero; **un bloque con solo enlaces cuenta como material**.
 - **Resto:** una reunión cerrada no permite eliminar ni restaurar tareas; «Base» es el tipo de reunión; los pasos de «Crear reunión» quedan como línea de texto; se confirma el formato del cifrado (`#` para secciones, acorde sin corchetes es letra); el censo de modales, toasts y `?error=` se hace en el recorrido del celular; el aviso de tarea usa solo fecha; Inicio no muestra avisos; Spotify y YouTube solo con enlaces; se agrega en Inicio el acceso directo «Crear reunión» para Coordinador y Admin; no se carga por texto ni Telegram; la barra inferior pasa a solo íconos desde 150 % de letra; sin teléfono ni correo en las filas del directorio para quien no es Admin; la agenda pública suma «Agendar» y «Cómo llegar».
 - **Migraciones escritas y APLICADAS a producción (29/11/2026, con el OK del propietario; verificadas con lecturas: funciones presentes, `security definer`, `search_path` vacío, `execute` solo para `authenticated` en las dos públicas y sin grants en `person_label`, y el borrador de Alabanza a las 11:00):** `20261218090000_my_participation_count.sql` (participación real), `20261218100000_person_label_display_name.sql` (nombre real de quien actuó) y `20261218110000_worship_draft_hour.sql` (borrador de Alabanza a las 11:00). Quedan solo en el repositorio, con tests locales; falta aplicarlas con OK del propietario.
+
+## Quién lee y quién carga la biblioteca de canciones — 03/12/2026
+
+- Todos los **Responsables de equipo** pueden abrir la biblioteca (solo lectura).
+- **Todo Multimedia** (Responsable e integrantes) la lee y además carga canciones y letras, porque trabaja con las letras. Amplía «Cargan canciones el responsable y quienes tienen «Colabora» en Música» (27/10/2026).
+- Siguen siendo solo de Música: cifrados, notas privadas, repertorio de la reunión y «Compartir». (Límite fijado al construir; el propietario puede cambiarlo.)
+- **Inicio del vivo otro día:** no se bloquea; la confirmación avisa la fecha y que no se puede volver atrás.
+
+### Ficha de persona: un solo bloque «Equipos» — 03/12/2026
+
+Pedido y aprobado por el propietario con boceto. **Reemplaza** los tres bloques del 16/11/2026 («Contacto, Equipos y rol, Acceso») para las cuentas aprobadas: participación y rol por equipo van juntos, una fila por equipo; «Acceso» queda con Admin, Pastor, guardar y suspender; «Persona del directorio» y «Eliminar persona» pasan a «Avanzado»; se va el resumen «Puede ver / publicar / conducir». Sin migraciones ni permisos nuevos. «Quitar del equipo» hecho por Admin retira también el rol de Responsable de ese equipo. Cuentas pendientes, suspendidas o sin persona conservan el formulario de aprobación (guardar un rol aprobaría la cuenta).
+
+## Cronograma lista, Calendario mes — 04/12/2026
+
+El propietario aprobó aplicar la revisión de flujo: «Próximas reuniones» sale de Calendario (la lista vive en Cronograma, enlazada con la fila «Ver como lista»), la fila entera abre la reunión y las demás acciones van en «⋯».
+
+## Quién ve la cobertura — 04/12/2026
+
+Decisión del propietario: Admin y Coordinación de reunión ven toda; el Responsable, solo la de su equipo; Integrante y Pastor, ninguna, y los números no les llegan (migración `20261225090000_coverage_by_team.sql`, función `coverage_scope`). Producción cuenta como Coordinación.
+
+Integrante con facultades delegadas (confirmar, asignar o ver personas): sigue leyendo los puestos y asignaciones que necesita para esa tarea (04/12/2026).
+
+## «No puedo» sin motivo — 04/12/2026
+
+Decidido por el propietario: al responder una asignación ya no se pide motivo. «No puedo» es un botón; el primer toque ofrece «Confirmar que no puedo» y «Volver», sin modal. Reemplaza el motivo opcional del 17/11/2026. La base lo sigue aceptando y muestra los motivos ya guardados; las respuestas nuevas se leen «Sin motivo».
+
+## Botones apilados, modal y sin «Aún no lo sé» — 04/12/2026
+
+El propietario pidió «Confirmar» arriba y «No puedo» abajo en toda la app, sacar «Aún no lo sé», y que los dos pregunten en un modal («¿Confirmás que…?») que se cierra con la ✕ o tocando afuera; al confirmar se queda en la misma página. Descartó la pregunta dentro de la tarjeta y el botón de dos toques. La base sigue aceptando `unsure`: no se borra ningún dato ni se cambian los recordatorios de lo ya respondido.
+
+## Invitaciones también en Avisos y errores a la vista — 04/12/2026
+
+El propietario pidió arreglar las fallas de la segunda pasada. Las invitaciones (a equipo, a ensayo y a ser Responsable) se contestan en Inicio o en Avisos › Confirmar y se vuelve a la misma pantalla. Una lectura fallida se dice y nunca se muestra «Estás al día» encima; cambia R-15, que dejaba Inicio sin aviso cuando fallaban las tareas. En vivo, quien no edita entra a seguir la reunión desde Inicio. El éxito de «ser Responsable» solo se anuncia si la base quedó en aceptada.
+
+## Borrador visible e invitaciones en modal — 04/12/2026
+
+El propietario decidió: un integrante sin cargo puede ver una reunión en borrador de su equipo (sin cambios), y las invitaciones (equipo, ensayo, Responsable) se aceptan o rechazan en un modal, como los turnos, en lugar de crear una página nueva.
+
+## Tu propio pedido — 04/12/2026
+
+El propietario decidió: si quien manda un pedido es la única persona del equipo destinatario, la app se lo pide; si hay más gente en ese equipo, no le aparece. Cuenta quien tiene cargo de Responsable o Integrante en el equipo con la cuenta aprobada.
+
+## «Agregar a mi calendario» sin descargas — 04/12/2026
+
+Pedido del propietario: no se descargan archivos. Cada persona elige Google Calendar (también Android), Calendario de Apple o dejarlo solo en la app. Google y Apple usan el enlace privado de suscripción del 25/11 (se muestra una vez; crear otro apaga el anterior, por eso se pregunta). Reemplaza la descarga `.ics` en Inicio y Notificaciones.
+
+## 05/12/2026 — Mi área, después de la prueba por rol
+
+- «Listo · Coordinación» se ofrece solo como lo acepta la base (A35: hay quien cierra la tarea y no tiene cuenta).
+- El encargo de una tarea solo se propone a quien tiene cuenta aprobada.
+- Los ensayos privados vuelven a cerrarse en tareas, notas de equipo y compartir repertorio (`private.rehearsal_ok`).
+- **Decidido por el propietario, 05/12/2026:** un equipo no puede marcarse «Lista» con tareas necesarias sin hacer («un equipo no puede marcar lista si no tiene todo terminado»), tampoco Admin. Las opcionales no bloquean; «Pendiente» y «No interviene» siguen disponibles. Migración `20261229110000_ready_needs_required_done.sql`; no reescribe estados ya guardados. `20261229120000` recalcula además el estado al soltar una tarea tomada y al copiar tareas de plantilla, que lo dejaban en «Lista».

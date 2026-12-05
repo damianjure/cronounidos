@@ -16,12 +16,8 @@ export function CrossTeamRequest({
   const [state, action] = useActionState(requestTeamForPerson, {});
   if (!people.length || !teams.length) return null;
   return (
-    <section className="panel" aria-labelledby="cross-team-title">
-      <h2 id="cross-team-title">Pedir que se sume a otro equipo</h2>
-      <p className="muted">
-        No le das el acceso: lo resuelve el Responsable del otro equipo y la
-        persona tiene que aceptar.
-      </p>
+    <>
+      <p className="muted">Decide el otro Responsable y la persona acepta.</p>
       <form action={action} className="auth-form">
         <UnsavedFields
           title="¿Salir sin enviar el pedido?"
@@ -70,6 +66,6 @@ export function CrossTeamRequest({
           {state.success}
         </p>
       ) : null}
-    </section>
+    </>
   );
 }

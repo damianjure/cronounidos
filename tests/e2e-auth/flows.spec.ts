@@ -10,6 +10,7 @@ import {
   type Page,
 } from "../helpers/local-browser";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
 import AxeBuilder from "@axe-core/playwright";
@@ -424,10 +425,8 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   const meetingName = `Base ${suffix}`;
   const templateName = `Plantilla ${suffix}`;
   await page.goto("/cronograma/catalogos?vista=tipos");
-  const addType = page.locator("details").filter({
-    has: page.locator("summary", { hasText: "Crear tipo de actividad" }),
-  });
-  await addType.locator("summary").click();
+  await page.getByRole("button", { name: "+ Nuevo tipo de actividad" }).click();
+  const addType = page.getByRole("dialog");
   await addType
     .getByRole("textbox", { name: "Nombre del tipo" })
     .fill(typeName);
@@ -437,30 +436,23 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await addType
     .getByRole("textbox", { name: "Etiqueta" })
     .fill("Referencia ficticia");
+  // A typed field that was not added blocks the save instead of being dropped.
+  await addType.getByRole("button", { name: "Crear tipo" }).click();
+  await expect(addType.getByRole("alert")).toContainText(
+    "Falta agregar el campo",
+  );
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
-  // Guardar un tipo vuelve a la pestaña «Reuniones»: la lista de tipos vive en
-  // «Tipos». Cada tipo es un <li> cuyo resumen lleva el nombre y la cantidad de
-  // campos; la versión quedó adentro del desplegable (el pill «v1» ya no existe).
+  // Guardar un tipo vuelve a «Reuniones»: la lista vive en la otra pestaña y
+  // cada fila abre su hoja.
   await page.goto("/cronograma/catalogos?vista=tipos");
-  const typeRow = page
-    .locator("li.catalog-item")
-    .filter({ has: page.locator("summary", { hasText: typeName }) });
-  const editType = typeRow.locator("details").first();
-  await editType.locator("summary").click();
-  await expect(editType).toContainText("Versión 1.");
-  await editType
-    .getByRole("textbox", { name: "Nombre del tipo" })
-    .fill(typeName);
-  await editType
+  const row = page.getByRole("button", { name: new RegExp(typeName) });
+  await row.click();
+  const sheet = page.getByRole("dialog");
+  await sheet
     .getByRole("button", { name: "Guardar nueva versión del tipo" })
     .click();
-  await page.goto("/cronograma/catalogos?vista=tipos");
-  const updatedType = page
-    .locator("li.catalog-item")
-    .filter({ has: page.locator("summary", { hasText: typeName }) });
-  await updatedType.locator("details").first().locator("summary").click();
-  await expect(updatedType).toContainText("Versión 2.");
+  await expect(page.getByText("Cambio guardado.")).toBeVisible();
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(meetingName);
@@ -485,9 +477,10 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .getByRole("textbox", { name: "Nombre de la plantilla" })
     .fill(templateName);
   await page.getByRole("button", { name: "Guardar como plantilla" }).click();
-  await expect(
-    page.locator("summary", { hasText: templateName }),
-  ).toBeVisible();
+  // Saving a template keeps the person in the editor.
+  await expect(page).toHaveURL(
+    /\/cronograma\/[0-9a-f-]{36}\?guardada=plantilla$/,
+  );
 
   const selectedName = `Seleccionada ${suffix}`;
   await page.goto("/cronograma/nueva");
@@ -499,9 +492,8 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await page.goto("/cronograma/catalogos");
-  const templateRow = page
-    .locator("li.catalog-item")
-    .filter({ has: page.locator("summary", { hasText: templateName }) });
+  await page.getByRole("button", { name: new RegExp(templateName) }).click();
+  const templateRow = page.getByRole("dialog");
   const actionFits = await templateRow.evaluate((row) => {
     const button = row.querySelector<HTMLButtonElement>(
       ".catalog-template-action",
@@ -519,22 +511,29 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     actionFits.left >= actionFits.rowLeft &&
       actionFits.right <= actionFits.rowRight - 8,
   ).toBe(true);
-  // La plantilla es un desplegable que contiene otro: se toma el más interno.
-  const selective = templateRow
-    .locator("details")
-    .filter({
-      has: page.locator("summary", {
-        hasText: "Aplicar v1 a reuniones existentes",
-      }),
-    })
-    .last();
-  await templateRow.locator("summary").first().click();
-  await selective.locator("summary").click();
-  await selective.getByLabel(new RegExp(selectedName)).check();
-  await selective.locator('input[name="confirm"]').check();
-  await selective
-    .getByRole("button", { name: "Crear borradores desde esta plantilla" })
+  // Replacing a template's content asks first; cancelling changes nothing.
+  await templateRow
+    .locator('select[name="meetingId"]')
+    .selectOption({ index: 1 });
+  await templateRow
+    .getByRole("button", { name: "Actualizar plantilla" })
     .click();
+  const replace = page.getByRole("alertdialog", {
+    name: "¿Reemplazar el contenido de la plantilla?",
+  });
+  await expect(replace).toBeVisible();
+  await replace.getByRole("button", { name: "Cancelar" }).click();
+  await expect(replace).toHaveCount(0);
+  // «Aplicar» es un pliegue dentro de la hoja de la plantilla.
+  await templateRow
+    .locator("summary", { hasText: "Aplicar a reuniones existentes" })
+    .click();
+  await templateRow
+    .getByRole("group", { name: "Reuniones para actualizar" })
+    .getByLabel(new RegExp(selectedName))
+    .check();
+  await templateRow.locator('input[name="confirm"]').check();
+  await templateRow.getByRole("button", { name: "Crear borradores" }).click();
   await expect(page.getByRole("status")).toContainText("Cambio guardado");
 });
 
@@ -831,6 +830,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .locator(".person-actions")
     .getByRole("button", { name: "Confirmar", exact: true })
     .click();
+  await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(group.locator("li > p > strong")).toHaveText([
     "Confirmado",
@@ -841,16 +841,11 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   const first = group.locator("li").filter({
     has: page.getByRole("heading", { name: "Primer rol ficticio" }),
   });
-  // The decline reason is optional now; the form still carries it.
-  await first.locator("summary", { hasText: /^No puedo$/ }).click();
-  await first.getByLabel("Motivo (opcional)").fill("Viaje por trabajo");
-  await first
-    .getByRole("button", { name: "Confirmar que no puedo", exact: true })
-    .click();
+  // «No puedo» asks to confirm in place, with no reason.
+  await first.getByRole("button", { name: "No puedo", exact: true }).click();
+  await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuesta guardada");
-  await expect(first.locator(":scope > p > strong")).toHaveText(
-    "No disponible",
-  );
+  await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
   await expect(
     group
       .locator("li")
@@ -868,9 +863,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     "Alguien cambió esta respuesta",
   );
   await page.reload();
-  await expect(first.locator(":scope > p > strong")).toHaveText(
-    "No disponible",
-  );
+  await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
   await expect(
     group
       .locator("li")
@@ -879,7 +872,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       })
       .locator(":scope > p > strong"),
   ).toHaveText("Confirmado");
-  await expect(first).toContainText("Motivo: Viaje por trabajo");
+  await expect(first).not.toContainText("Motivo");
   const history = first.locator("details", {
     hasText: "Historial de respuestas",
   });
@@ -947,7 +940,10 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     page
       .getByRole("region", { name: "Agenda del día seleccionado" })
       .getByRole("link", { name: new RegExp(metadata.title) }),
-  ).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
+  ).toHaveAttribute(
+    "href",
+    `/cronograma/${meeting.meetingId}/ver?volver=calendario`,
+  );
   await page.screenshot({
     path: `/tmp/crono-calendar-${info.project.name}.png`,
     fullPage: true,
@@ -972,13 +968,9 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(
     page.getByRole("link", { name: "Mes siguiente" }),
   ).toHaveAttribute("href", "/calendario?month=2026-12");
-  // The org is shared, so which and how many upcoming meetings show depends
-  // on the other specs: assert the list is not empty and the cap of three.
-  const upcoming = page
-    .getByRole("region", { name: "Próximas reuniones" })
-    .locator(".tap-row");
-  await expect(upcoming.first()).toBeVisible();
-  expect(await upcoming.count()).toBeLessThanOrEqual(3);
+  await expect(
+    page.getByRole("link", { name: "Ver como lista" }),
+  ).toHaveAttribute("href", "/cronograma");
   expect(
     (
       await new AxeBuilder({ page })
@@ -1130,8 +1122,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     .locator("details")
     .filter({
       has: page.locator("summary", { hasText: "Agregar puestos" }),
-    });
-  await add.locator("summary").click();
+    })
+    .last();
+  await add.locator("summary", { hasText: "Agregar puestos" }).click();
   await add.locator('select[name="roleId"]').selectOption(role.data!.id);
   await add.locator('select[name="priority"]').selectOption("critical");
   await add
@@ -1236,6 +1229,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .locator(":scope > .request-actions")
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
+        await tab
+          .getByRole("button", { name: "Sí, confirmo", exact: true })
+          .click();
         await expect(tab.getByRole("status")).toContainText(
           "Respuestas guardadas.",
         );
@@ -1243,6 +1239,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .getByRole("listitem")
           .filter({ hasText: "Actividad de prueba" })
           .getByRole("button", { name: "Confirmar", exact: true })
+          .click();
+        await tab
+          .getByRole("button", { name: "Sí, confirmo", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(
           "Respuestas guardadas.",
@@ -1342,7 +1341,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       page.getByRole("region", {
         name: "Cobertura de la reunión seleccionada",
       }),
-    ).toContainText("Sin puestos requeridos.");
+    ).toContainText("Sin puestos");
     await chooser.selectOption(meeting.meetingId);
   } else {
     await expect(
@@ -1356,7 +1355,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     "≥90% y críticos confirmados",
   );
   await expect(
-    page.getByRole("heading", { name: "Cobertura", exact: true, level: 1 }),
+    page.getByRole("heading", { name: "Calendario", exact: true, level: 1 }),
   ).toBeVisible();
   expect(
     (
@@ -1755,6 +1754,54 @@ test("listado: próximas, historial, búsqueda literal y paginación sin perder 
     .getByRole("link", { name: "Historial", exact: true })
     .click();
   await expect(list.locator(".member-list > li")).toHaveCount(2);
-  await expect(page.getByText("Página 1", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/view=history/);
+  // Changing period goes back to page 1; one page shows no pager.
+  expect(new URL(page.url()).searchParams.get("page")).toBeNull();
+  await expect(
+    page.getByRole("navigation", { name: "Paginación de reuniones" }),
+  ).toHaveCount(0);
   await client.auth.signOut();
+});
+
+test("new meeting: usual meeting fills its time and survives a rejected submit", async ({
+  page,
+}, info) => {
+  const baseName = `Habitual ${info.project.name}-${Date.now()}`;
+  const sql = (command: string) =>
+    execFileSync(
+      "psql",
+      [process.env.E2E_DB_URL!, "-v", "ON_ERROR_STOP=1", "-qAt", "-c", command],
+      { encoding: "utf8" },
+    ).trim();
+  const baseId = sql(
+    `insert into public.meeting_bases(org_id,name,weekdays,start_local_time) select p.org_id,'${baseName}','{0}','20:30' from public.profiles p join auth.users u on u.id=p.user_id where u.email='${email}' returning id;`,
+  );
+  const date = freeDate(40);
+  const chosen = page.locator('select[name="baseId"]');
+  const fill = async () => {
+    await page.goto("/cronograma/nueva");
+    await chosen.selectOption(baseId);
+    await expect(page.locator('input[name="startLocalTime"]')).toHaveValue(
+      "20:30",
+    );
+    await page.locator('input[name="title"]').fill(baseName);
+    await page.locator('input[name="date"]').fill(date);
+    await page.getByRole("button", { name: "Crear borrador" }).click();
+  };
+  try {
+    await login(page);
+    await fill();
+    await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
+    await fill();
+    await expect(page.getByText("Ya hay una reunión a esa hora")).toBeVisible();
+    await expect(chosen).toHaveValue(baseId);
+    await page.getByLabel("Crear igual").check();
+    await page.getByRole("button", { name: "Crear borrador" }).click();
+    await expect(page.getByText("Posible reunión duplicada")).toBeVisible();
+    await expect(chosen).toHaveValue(baseId);
+  } finally {
+    sql(
+      `update public.meeting_bases set archived_at=now() where id='${baseId}';`,
+    );
+  }
 });

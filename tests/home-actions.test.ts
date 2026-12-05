@@ -63,7 +63,7 @@ it("planner gets creation CTA only through existing permission RPC", async () =>
   m.rpc.mockResolvedValue({ data: true, error: null });
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Preparar una reunión");
-  expect(html).toContain('href="/cronograma/nueva"');
+  expect(html).toContain('href="/cronograma/nueva?volver=inicio"');
   expect(m.rpc).toHaveBeenCalledWith("can_edit_meetings", { p_org: "org" });
   expect(html).not.toContain("base de Crono");
 });
@@ -334,7 +334,8 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/>Ver y avisar que no puedo</g)).toHaveLength(1);
   expect(html).not.toContain(">Confirmar<");
-  expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
+  // Decide first, schedule later (owner, 04/12/2026).
+  expect(html).not.toContain("Agregar a mi calendario");
   expect(html).not.toContain("Tus próximas fechas");
   expect(html).not.toContain("Respondé tus asignaciones");
   expect(html).not.toContain("1 asignación por responder");
@@ -356,7 +357,9 @@ it("with three assignments the first is the step and the other two are «Otras a
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
   expect(dates.match(/Encuentro B/g)).toHaveLength(1);
+  // Only under the list, never on the card that still waits for an answer.
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
+  expect(dates).toContain("Agregar a mi calendario");
 });
 
 it("the big next-meeting card is not repeated when it is the assigned meeting", async () => {
@@ -451,7 +454,11 @@ it("an Integrante confirms or declines from Inicio without opening Confirmacione
   expect(html).toContain('name="expected"');
   expect(html).toContain(ASSIGNMENT);
   expect(html).toContain(">Confirmar<");
-  expect(html).toContain("<summary>No puedo</summary>");
+  // A plain button that asks before answering (owner, 04/12/2026).
+  expect(html).toMatch(/<button[^>]*type="button"[^>]*>No puedo</);
+  // The only submit is the hidden one the modal presses.
+  expect(html).toMatch(/<button type="submit" class="answer-submit"/);
+  expect(html).not.toContain("<summary>No puedo</summary>");
   expect(html).not.toContain(">Ver y confirmar<");
 });
 it("falls back to the links when the person or the snapshot is unknown", async () => {

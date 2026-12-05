@@ -14,7 +14,7 @@ const input = z.object({
   artist: z.string().trim().max(200).optional(),
   tag: z.enum(["choir", "music", "both"]),
 });
-// Música Responsable/Colabora add to the shared library; add_library_song
+// Música and Multimedia add to the shared library; add_library_song
 // records who added it and returns the existing song instead of duplicating.
 export async function addLibrarySong(form: FormData) {
   const p = input.safeParse({
@@ -40,7 +40,7 @@ const lyricsInput = z.object({
   songId: z.uuid(),
   lyrics: z.string().trim().min(1).max(MAX_LYRICS),
 });
-// Only music writers can save lyrics: the database function enforces it and
+// Only Música and Multimedia save lyrics: the database function enforces it and
 // the correction reaches every meeting that uses the song.
 export async function saveSongLyrics(form: FormData) {
   const p = lyricsInput.safeParse({

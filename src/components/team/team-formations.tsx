@@ -1,4 +1,5 @@
 import { ConfirmForm } from "@/components/confirm-form";
+import { KeepForm } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
 import {
   MAX_FORMATION_MEMBERS,
@@ -120,7 +121,7 @@ function FormationForm({
     ]),
   );
   return (
-    <form action={saveFormation}>
+    <KeepForm action={saveFormation}>
       <input type="hidden" name="team" value={team} />
       {formation && (
         <input type="hidden" name="formation" value={formation.id} />
@@ -179,6 +180,6 @@ function FormationForm({
       <SubmitButton>
         {formation ? "Guardar formación" : "Crear formación"}
       </SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

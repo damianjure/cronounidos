@@ -18,6 +18,7 @@ import { PendingReviews } from "@/components/area/pending-reviews";
 import { SubmitButton } from "@/components/submit-button";
 import { TeamPositions } from "@/components/area/team-positions";
 import { TaskForm } from "@/components/area/task-form";
+import { ConfirmForm } from "@/components/confirm-form";
 import {
   cancelAreaTask,
   decideAreaProposal,
@@ -45,7 +46,8 @@ const messages: Record<string, string> = {
     "Tarea restaurada: vuelve a pendiente para revisar su estado.",
   "ok=cancelada": "Tarea cancelada. Se avisó a quienes la tenían.",
   "ok=reactivada": "Tarea reactivada. Se avisó a quienes la tenían.",
-  "ok=cierre": "Cierre actualizado.",
+  "ok=lista": "Tarea marcada como lista.",
+  "ok=reabierta": "La tarea volvió a pendiente.",
   "ok=revision-quitada": "Quitamos a la persona de la tarea.",
   "ok=revision-cambio": "Cambiamos a la persona y le avisamos.",
   "ok=no-puedo":
@@ -113,11 +115,15 @@ export default async function MyArea({
   const areas = (
     mine.length && !privileged
       ? mine.map((x) => ({ id: x.teamId, name: x.name }))
-      : [
-          ...teams.filter((t) => ownIds.has(t.id)),
-          ...teams.filter((t) => !ownIds.has(t.id)),
-        ].map((t) => ({ id: t.id, name: t.name as string }))
-  ).map((t) => (t.id === programTeamId ? { ...t, name: "Coordinación" } : t));
+      : teams.map((t) => ({ id: t.id, name: t.name as string }))
+  )
+    .map((t) => (t.id === programTeamId ? { ...t, name: "Coordinación" } : t))
+    // Own teams first, then the rest, each group by the name on screen.
+    .sort(
+      (x, y) =>
+        Number(ownIds.has(y.id)) - Number(ownIds.has(x.id)) ||
+        x.name.localeCompare(y.name, "es"),
+    );
   if (areas.length === 0)
     return (
       <section className="panel">
@@ -171,22 +177,22 @@ export default async function MyArea({
     ),
   )}`;
   // CONF-15: a direct look-up; only the app's own messages are ever shown.
+  // A saved indication is reported inside its own block, which opens.
   const flagKey = `ok=${params.ok}`;
-  const flag = Object.hasOwn(messages, flagKey) ? flagKey : undefined;
+  const flag =
+    Object.hasOwn(messages, flagKey) &&
+    !(params.ok === "indicacion" && params.bloque)
+      ? flagKey
+      : undefined;
   return (
     <>
       <div className="page-heading">
         <div>
-          <h1>Equipo · {area.name}</h1>
+          <h1>{area.name}</h1>
           {privileged && (
             <p className="muted">
               Ves todos los equipos porque sos{" "}
-              {ctx?.admin ? "Admin" : "Coordinador de reunión"}.{" "}
-              {ownIds.has(area.id)
-                ? "Abrimos tu equipo; podés cambiar de equipo abajo."
-                : params.area
-                  ? "Cambiá de equipo en «Equipo»."
-                  : "Abrimos la primera de la lista. Elegí otra en «Equipo»."}
+              {ctx?.admin ? "Admin" : "Coordinador de reunión"}.
             </p>
           )}
         </div>
@@ -200,7 +206,7 @@ export default async function MyArea({
         )}
       </div>
       {flag && (
-        <p role="status" className="notice">
+        <p role="status" className="notice mi-area-flash">
           {messages[flag]}
         </p>
       )}
@@ -210,7 +216,9 @@ export default async function MyArea({
             ? "Escribí el motivo (hasta 300 letras)."
             : params.error === "revision"
               ? "Elegí a quién reasignar la tarea, o usá «Quitar de la tarea»."
-              : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
+              : params.error === "confirmar"
+                ? "Confirmá el cambio para continuar."
+                : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
         </p>
       )}
       {inboxFailed && (
@@ -230,26 +238,28 @@ export default async function MyArea({
           </Link>
         </section>
       ) : meetings.length === 0 && !requestedMissing && !requestedFailed ? (
-        <section className="panel">
+        <>
           <EmptyState title="No hay próximas reuniones para preparar" />
           {areas.length > 1 && (
-            <nav aria-label="Equipos">
-              <ul className="area-team-list">
-                {areas.map((x) => (
-                  <li key={x.id}>
-                    <Link
-                      href={`/mi-area?area=${x.id}`}
-                      className="area-team-link"
-                      aria-current={x.id === area.id ? "page" : undefined}
-                    >
-                      {x.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <section className="panel area-team-panel">
+              <nav aria-label="Equipos">
+                <ul className="area-team-list">
+                  {areas.map((x) => (
+                    <li key={x.id}>
+                      <Link
+                        href={`/mi-area?area=${x.id}`}
+                        className="area-team-link"
+                        aria-current={x.id === area.id ? "page" : undefined}
+                      >
+                        {x.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </section>
           )}
-        </section>
+        </>
       ) : (
         <>
           {requestedMissing && (
@@ -280,6 +290,9 @@ export default async function MyArea({
               team={area.id}
               production={ctx?.programLevel === "responsible"}
               canPropose={canPropose && area.id !== programTeamId}
+              savedBlock={
+                params.ok === "indicacion" ? params.bloque : undefined
+              }
             />
           )}
         </>
@@ -295,6 +308,7 @@ async function Preparation({
   team,
   production,
   canPropose,
+  savedBlock,
 }: {
   client: Awaited<ReturnType<typeof requireAccess>> extends infer T
     ? T extends { client: infer C }
@@ -306,6 +320,7 @@ async function Preparation({
   team: string;
   production: boolean;
   canPropose: boolean;
+  savedBlock?: string;
 }) {
   const prep = await client.rpc("list_area_prep", {
     p_meeting: meeting,
@@ -326,21 +341,34 @@ async function Preparation({
     );
   if (!parsed.success)
     return (
-      <section className="panel home-step">
-        <p className="home-next-kicker">Tu próximo paso</p>
-        <p className="empty" role="status">
-          Sin tareas en esta reunión. Solo ves lo asignado a vos.
-        </p>
-        <Link className="link-action" href="/inicio">
-          Ver mis asignaciones
-        </Link>
-      </section>
+      <EmptyState
+        framed
+        title="Sin tareas en esta reunión"
+        hint="Solo ves lo asignado a vos."
+        action={
+          <Link className="button button-outline" href="/inicio">
+            Ver mis asignaciones
+          </Link>
+        }
+      />
     );
-  const { tasks, state, canManage, canCancel, proposals, cancelled, deleted } =
-    parsed.data;
+  const {
+    tasks,
+    state,
+    canManage,
+    canCancel,
+    proposals,
+    cancelled,
+    deleted,
+    me,
+    proposable,
+  } = parsed.data;
   const progress = areaProgress(tasks);
+  const missing = progress.required - progress.done;
+  // «Tu próximo paso» is the viewer's own work, never a teammate's.
+  const mine = tasks.filter((t) => t.assignees.some((x) => x.personId === me));
   const nextTask =
-    tasks.find((t) => t.required && !t.done) ?? tasks.find((t) => !t.done);
+    mine.find((t) => t.required && !t.done) ?? mine.find((t) => !t.done);
   const [blocksResult, indicationsResult, peopleResult] = await Promise.all([
     client.rpc("list_area_blocks", { p_meeting: meeting, p_team: team }),
     client.rpc("list_block_indications", { p_meeting: meeting }),
@@ -375,14 +403,15 @@ async function Preparation({
       {nextTask && (
         <section className="panel home-step" aria-labelledby="area-next-title">
           <p className="home-next-kicker">Tu próximo paso</p>
-          <h2 id="area-next-title">{nextTask.title}</h2>
-          <p className="muted">{progress.label}</p>
+          <h2 id="area-next-title">
+            <a href={`#tarea-${nextTask.id}`}>{nextTask.title}</a>
+          </h2>
         </section>
       )}
       <section className="panel area-state" aria-labelledby="state-title">
         <h2 id="state-title">
           Estado del equipo{" "}
-          <span className="pill" data-tone={stateTone(state)}>
+          <span className="pill" data-tone="neutral">
             <span aria-hidden="true">
               {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
             </span>
@@ -405,47 +434,61 @@ async function Preparation({
               role="group"
               aria-label="Cambiar estado"
             >
-              {areaStates.map((s) => (
-                <SubmitButton
-                  key={s}
-                  name="state"
-                  value={s}
-                  variant={s === state ? "default" : "outline"}
-                  aria-pressed={s === state}
-                  disabled={s === state}
-                >
-                  {stateLabel(s)}
-                </SubmitButton>
-              ))}
+              {areaStates.map((s) => {
+                // The database rejects «Lista» with necesaria tasks pending.
+                const blocked = s === "ready" && s !== state && missing > 0;
+                return (
+                  <SubmitButton
+                    key={s}
+                    name="state"
+                    value={s}
+                    variant={s === state ? "default" : "outline"}
+                    aria-pressed={s === state}
+                    disabled={s === state || blocked}
+                    data-blocked={blocked || undefined}
+                    aria-describedby={blocked ? "state-blocked" : undefined}
+                  >
+                    {stateLabel(s)}
+                  </SubmitButton>
+                );
+              })}
             </div>
+            {state !== "ready" && missing > 0 && (
+              <p className="muted" id="state-blocked">
+                Para marcarlo «Lista»{" "}
+                {missing === 1
+                  ? "falta 1 tarea necesaria."
+                  : `faltan ${missing} tareas necesarias.`}
+              </p>
+            )}
           </form>
         ) : (
           <p className="muted">
-            Lo cambia la persona responsable del equipo; vos marcás tus tareas.
+            {mine.length
+              ? "Lo cambia la persona responsable del equipo; vos marcás tus tareas."
+              : "Lo cambia la persona responsable del equipo."}
           </p>
         )}
       </section>
       <TeamPositions client={client} meeting={meeting} team={team} />
-      <section className="panel" aria-labelledby="tasks-title">
+      <section className="panel area-tasks" aria-labelledby="tasks-title">
         <h2 id="tasks-title">Tareas</h2>
-        {tasks.length === 0 && (
-          <p className="muted">
-            Todavía no hay tareas. Acá va lo que el equipo tiene que preparar
-            antes de la reunión (ensayo, letras, equipos).
-          </p>
-        )}
+        {tasks.length === 0 && <p className="muted">Todavía no hay tareas.</p>}
         <ul className="member-list">
           {tasks.map((task) => (
-            <li key={task.id}>
+            <li key={task.id} id={`tarea-${task.id}`}>
               <h3>
                 {task.title}{" "}
-                <span className="pill">
+                <span className="pill" data-tone="neutral">
                   {task.required ? "Necesaria" : "Opcional"}
                 </span>{" "}
                 <span
                   className="pill"
-                  data-tone={!task.done && task.overdue ? "alert" : undefined}
+                  data-tone={
+                    task.done ? "success" : task.overdue ? "alert" : "neutral"
+                  }
                 >
+                  {task.done && <span aria-hidden="true">✓ </span>}
                   {task.done
                     ? task.doneByProduction
                       ? "Listo · Coordinación"
@@ -582,24 +625,34 @@ async function Preparation({
                       )}
                     </>
                   ) : (
-                    canCancel && (
+                    canCancel &&
+                    (proposable.length ? (
                       <form action={proposeTaskResponsible}>
                         <input type="hidden" name="meeting" value={meeting} />
                         <input type="hidden" name="team" value={team} />
                         <input type="hidden" name="task" value={task.id} />
                         <label>
                           Proponer a
-                          <select name="person" required>
-                            {candidates.map((c) => (
-                              <option key={c.personId} value={c.personId}>
-                                {c.name}
-                              </option>
-                            ))}
+                          <select name="person" required defaultValue="">
+                            <option value="" disabled>
+                              Elegí una persona
+                            </option>
+                            {candidates
+                              .filter((c) => proposable.includes(c.personId))
+                              .map((c) => (
+                                <option key={c.personId} value={c.personId}>
+                                  {c.name}
+                                </option>
+                              ))}
                           </select>
                         </label>
                         <SubmitButton variant="outline">Proponer</SubmitButton>
                       </form>
-                    )
+                    ) : (
+                      <p className="muted">
+                        Nadie del equipo tiene cuenta para recibir la propuesta.
+                      </p>
+                    ))
                   )}
                 </div>
               )}
@@ -635,59 +688,81 @@ async function Preparation({
                   </SubmitButton>
                 </form>
               )}
-              {canManage && (
-                <details>
-                  <summary>Editar</summary>
-                  <TaskForm
-                    meeting={meeting}
-                    team={team}
-                    candidates={candidates}
-                    task={task}
-                  />
-                  <p className="muted">
-                    Cambiar el texto, la nota o las personas de una tarea lista
-                    la vuelve a pendiente y avisa a las asignadas.
-                  </p>
-                  <form action={deleteAreaTask}>
-                    <input type="hidden" name="meeting" value={meeting} />
-                    <input type="hidden" name="team" value={team} />
-                    <input type="hidden" name="task" value={task.id} />
+              {(canManage || canCancel) && (
+                <details className="task-fold">
+                  <summary>
+                    {canManage && canCancel
+                      ? "Editar o cancelar"
+                      : canManage
+                        ? "Editar"
+                        : "Cancelar tarea"}
+                  </summary>
+                  {canManage && (
+                    <TaskForm
+                      meeting={meeting}
+                      team={team}
+                      candidates={candidates}
+                      task={task}
+                    />
+                  )}
+                  {canCancel && (
+                    <ConfirmForm
+                      action={cancelAreaTask}
+                      className="task-fold-block"
+                      confirm={{
+                        title: "¿Cancelar la tarea?",
+                        description:
+                          "Sale de la preparación y se avisa a quienes la tenían. Queda en el historial.",
+                        confirmLabel: "Cancelar tarea",
+                      }}
+                    >
+                      <h4>Cancelar tarea</h4>
+                      <input type="hidden" name="meeting" value={meeting} />
+                      <input type="hidden" name="team" value={team} />
+                      <input type="hidden" name="task" value={task.id} />
+                      <label className="field">
+                        Motivo
+                        <input name="reason" required maxLength={300} />
+                      </label>
+                      <SubmitButton variant="outline">
+                        Cancelar tarea
+                      </SubmitButton>
+                    </ConfirmForm>
+                  )}
+                  {canManage && (
+                    <ConfirmForm
+                      action={deleteAreaTask}
+                      className="task-fold-block"
+                      confirm={{
+                        title: "¿Eliminar la tarea?",
+                        description:
+                          "Es para tareas creadas por error. Solo Admin puede restaurarla.",
+                        confirmLabel: "Eliminar tarea",
+                      }}
+                    >
+                      <h4>Eliminar tarea</h4>
+                      <input type="hidden" name="meeting" value={meeting} />
+                      <input type="hidden" name="team" value={team} />
+                      <input type="hidden" name="task" value={task.id} />
+                      <label className="field">
+                        Motivo
+                        <input name="reason" required maxLength={300} />
+                      </label>
+                      <SubmitButton variant="outline">
+                        Eliminar tarea
+                      </SubmitButton>
+                    </ConfirmForm>
+                  )}
+                  <details className="page-help">
+                    <summary>Cómo funciona</summary>
                     <p className="muted">
-                      Eliminar es para tareas creadas por error: desaparece de
-                      la lista y el historial guarda quién la eliminó y cuándo.
-                      Si ya no hace falta pero pasó algo real, usá «Cancelar
-                      tarea».
+                      Cambiar el texto, la nota o las personas de una tarea
+                      lista la vuelve a pendiente y avisa a las asignadas.
+                      Cancelar la saca de la preparación y de los recordatorios,
+                      y queda en el historial; se avisa a quienes la tenían.
+                      Eliminar es para tareas creadas por error.
                     </p>
-                    <label>
-                      Motivo
-                      <input name="reason" required maxLength={300} />
-                    </label>
-                    <SubmitButton variant="ghost" className="mi-area-ghost">
-                      Eliminar tarea
-                    </SubmitButton>
-                  </form>
-                </details>
-              )}
-              {canCancel && (
-                <details>
-                  <summary>Cancelar tarea</summary>
-                  <p className="muted">
-                    La tarea deja de contar para la preparación y de dar
-                    recordatorios; queda en el historial como «Cancelada» y se
-                    avisa a quienes la tenían.
-                  </p>
-                  <form action={cancelAreaTask}>
-                    <input type="hidden" name="meeting" value={meeting} />
-                    <input type="hidden" name="team" value={team} />
-                    <input type="hidden" name="task" value={task.id} />
-                    <label>
-                      Motivo
-                      <input name="reason" required maxLength={300} />
-                    </label>
-                    <SubmitButton variant="ghost" className="mi-area-ghost">
-                      Cancelar tarea
-                    </SubmitButton>
-                  </form>
+                  </details>
                 </details>
               )}
             </li>
@@ -749,7 +824,10 @@ async function Preparation({
         )}
       </section>
       {(proposals.length > 0 || canPropose) && (
-        <section className="panel" aria-labelledby="proposals-title">
+        <section
+          className="panel area-tasks area-proposals"
+          aria-labelledby="proposals-title"
+        >
           <h2 id="proposals-title">Propuestas de Coordinación</h2>
           {proposals.length === 0 && (
             <p className="muted">No hay propuestas en espera.</p>
@@ -759,7 +837,7 @@ async function Preparation({
               <li key={proposal.id}>
                 <h3>
                   {proposal.title}{" "}
-                  <span className="pill">
+                  <span className="pill" data-tone="neutral">
                     {proposal.required ? "Necesaria" : "Opcional"}
                   </span>
                 </h3>
@@ -772,7 +850,11 @@ async function Preparation({
                     <input type="hidden" name="meeting" value={meeting} />
                     <input type="hidden" name="team" value={team} />
                     <input type="hidden" name="task" value={proposal.id} />
-                    <SubmitButton name="decision" value="accept">
+                    <SubmitButton
+                      name="decision"
+                      value="accept"
+                      variant="outline"
+                    >
                       Aceptar
                     </SubmitButton>
                     <SubmitButton
@@ -806,25 +888,25 @@ async function Preparation({
                   Nota (opcional)
                   <textarea name="note" maxLength={1000} rows={3} />
                 </label>
-                <label>
-                  <input type="checkbox" name="required" defaultChecked />{" "}
-                  Necesaria
+                <label className="check-row">
+                  <input type="checkbox" name="required" defaultChecked />
+                  <span>Necesaria</span>
                 </label>
                 <SubmitButton variant="outline">Enviar propuesta</SubmitButton>
               </form>
-              <p className="muted">
-                Queda como propuesta hasta que el Responsable del equipo la
-                acepte; no cuenta para la cobertura ni avisa a nadie.
-              </p>
+              <details className="page-help">
+                <summary>Cómo funciona</summary>
+                <p className="muted">
+                  Queda como propuesta hasta que el Responsable del equipo la
+                  acepte; no cuenta para la cobertura ni avisa a nadie.
+                </p>
+              </details>
             </details>
           )}
         </section>
       )}
-      <section className="panel" aria-labelledby="ind-title">
+      <section className="panel area-blocks" aria-labelledby="ind-title">
         <h2 id="ind-title">Indicaciones por bloque</h2>
-        <p className="muted">
-          Ves la indicación general y la de tu equipo (hasta 140 caracteres).
-        </p>
         {!blocks.success || !indications.success ? (
           <p className="muted" role="status">
             No pudimos cargar las indicaciones.
@@ -839,60 +921,78 @@ async function Preparation({
                 (i) => i.blockKey === block.blockKey && i.teamId === team,
               );
               return (
-                <li key={block.blockKey}>
-                  <h3>{block.name}</h3>
-                  <p>
-                    <strong>General:</strong>{" "}
-                    {general ? (
-                      <>
-                        {general.body}{" "}
-                        <small className="muted">
-                          · {general.updatedByName ?? "autor sin registrar"}
-                        </small>
-                      </>
-                    ) : (
-                      <span className="muted">Sin indicación</span>
-                    )}
-                  </p>
-                  {canManage ? (
-                    <form action={saveAreaIndication}>
-                      <input type="hidden" name="meeting" value={meeting} />
-                      <input type="hidden" name="team" value={team} />
-                      <input
-                        type="hidden"
-                        name="block"
-                        value={block.blockKey}
-                      />
-                      <label className="field">
-                        Indicación de tu equipo
-                        <input
-                          name="body"
-                          maxLength={140}
-                          defaultValue={own?.body ?? ""}
-                        />
-                      </label>
+                <li
+                  key={block.blockKey}
+                  id={`bloque-${block.blockKey}`}
+                  className="block-fold"
+                >
+                  <details open={block.blockKey === savedBlock || undefined}>
+                    <summary>
+                      <span>{block.name}</span>
                       {own && (
-                        <small className="muted">
-                          Editada por {own.updatedByName ?? "—"}
-                        </small>
+                        <span className="pill" data-tone="neutral">
+                          Con indicación
+                        </span>
                       )}
-                      <SubmitButton variant="outline">Guardar</SubmitButton>
-                    </form>
-                  ) : (
+                    </summary>
+                    {block.blockKey === savedBlock && (
+                      <p role="status" className="notice">
+                        {messages["ok=indicacion"]}
+                      </p>
+                    )}
                     <p>
-                      <strong>Tu equipo:</strong>{" "}
-                      {own ? (
+                      <strong>General:</strong>{" "}
+                      {general ? (
                         <>
-                          {own.body}{" "}
+                          {general.body}{" "}
                           <small className="muted">
-                            · {own.updatedByName ?? "—"}
+                            · {general.updatedByName ?? "autor sin registrar"}
                           </small>
                         </>
                       ) : (
                         <span className="muted">Sin indicación</span>
                       )}
                     </p>
-                  )}
+                    {canManage ? (
+                      <form action={saveAreaIndication}>
+                        <input type="hidden" name="meeting" value={meeting} />
+                        <input type="hidden" name="team" value={team} />
+                        <input
+                          type="hidden"
+                          name="block"
+                          value={block.blockKey}
+                        />
+                        <label className="field">
+                          Indicación de tu equipo
+                          <input
+                            name="body"
+                            maxLength={140}
+                            defaultValue={own?.body ?? ""}
+                          />
+                        </label>
+                        {own && (
+                          <small className="muted">
+                            Editada por {own.updatedByName ?? "—"}
+                          </small>
+                        )}
+                        <SubmitButton variant="outline">Guardar</SubmitButton>
+                      </form>
+                    ) : (
+                      <p>
+                        <strong>Tu equipo:</strong>{" "}
+                        {own ? (
+                          <>
+                            {own.body}{" "}
+                            <small className="muted">
+                              · {own.updatedByName ?? "—"}
+                            </small>
+                          </>
+                        ) : (
+                          <span className="muted">Sin indicación</span>
+                        )}
+                      </p>
+                    )}
+                  </details>
                 </li>
               );
             })}

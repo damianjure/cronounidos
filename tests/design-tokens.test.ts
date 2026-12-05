@@ -131,7 +131,7 @@ const palettes = {
     scope: ".dark",
     nextViolet: 0.18,
     colors: {
-      bg: "#0f141b",
+      bg: "#0b1017",
       panel: "#18202b",
       text: "#e6ebf2",
       muted: "#a3adbb",
@@ -187,8 +187,8 @@ describe.each(Object.entries(palettes))("Tinta y celeste: %s", (_, palette) => {
   it("preserves the separate emphasis colors consumed by Inicio", () => {
     const expected =
       scope === ":root"
-        ? ["#3d5a28", "#fdf8ea", "#d9e3c8"]
-        : ["#3b5342", "#eef3ea", "#c9d8cc"];
+        ? ["#243b6b", "#fdf8ea", "#cfd8ec"]
+        : ["#b4c2d6", "#0f141b", "#2b3646"];
     expect(["emphasis-bg", "emphasis-fg", "emphasis-muted"].map(get)).toEqual(
       expected,
     );

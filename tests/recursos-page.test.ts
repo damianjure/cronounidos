@@ -43,7 +43,7 @@ it("una sola pantalla con las tres pestañas para quien coordina", async () => {
   expect(html).toContain("<h1>Recursos</h1>");
   expect(html).toContain(">Canciones<");
   expect(html).toContain(">Materiales<");
-  expect(html).toContain(">Contenidos reutilizables<");
+  expect(html).toContain(">Contenidos<");
   // Sin pestaña elegida abre Canciones.
   expect(html).toContain("tab-canciones");
 });
@@ -58,7 +58,7 @@ it("`?tab=` abre la pestaña pedida sin duplicar pantallas", async () => {
 it("quien no coordina no ve Contenidos reutilizables ni puede abrirlo por dirección", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   const html = await render({ tab: "contenidos" });
-  expect(html).not.toContain("Contenidos reutilizables");
+  expect(html).not.toContain(">Contenidos<");
   expect(html).not.toContain("tab-contenidos");
   expect(html).toContain("tab-canciones");
 });

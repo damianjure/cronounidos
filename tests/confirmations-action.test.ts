@@ -93,6 +93,17 @@ it("ignora cualquier otro valor de «volver»", async () => {
   );
 });
 
+it("answering from the meeting stays on that page; a failure goes where it can be read", async () => {
+  m.redirect.mockClear();
+  await run(form({ volver: "aqui" }));
+  expect(m.redirect).not.toHaveBeenCalled();
+  m.rpc.mockResolvedValue({ error: { message: "boom" } });
+  await run(form({ volver: "aqui" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
+  );
+});
+
 it("responder desde Respuestas vuelve a la pestaña Confirmar, en éxito y en error", async () => {
   await run(form({ volver: "respuestas" }));
   expect(m.redirect).toHaveBeenLastCalledWith(

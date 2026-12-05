@@ -128,25 +128,15 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText("Actividad mía");
   await expect(rows.nth(1)).toContainText("no participás");
-  await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Filtro activo: Mi programa",
-  );
-  await expect(page.locator("p.notice[role=status]")).toContainText(
-    "3 actividades quedan plegadas",
-  );
 
   await group.getByRole("radio", { name: /^Mi equipo \(2\)/ }).check();
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("Actividad mía");
   await expect(rows.nth(1)).toContainText("fuera de tu equipo");
   await expect(rows.nth(2)).toContainText("Actividad de mi equipo");
-  await expect(page.locator("p.notice[role=status]")).toContainText(
-    "2 actividades quedan plegadas",
-  );
 
-  await page.getByRole("button", { name: "Volver a General" }).click();
+  await group.getByRole("radio", { name: /^General/ }).check();
   await expect(rows).toHaveCount(4);
-  await expect(page.locator("p.notice[role=status]")).toHaveCount(0);
   // The choice never reaches the URL.
   expect(page.url()).not.toMatch(/mio|equipo|scope/i);
   const axe = await new AxeBuilder({ page })

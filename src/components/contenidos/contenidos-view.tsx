@@ -15,7 +15,10 @@ import {
   EditorPermissionDeniedError,
 } from "@/lib/editor/server";
 import type { CatalogKind } from "@/lib/editor/catalog-input";
-import { deleteCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
+import {
+  deleteCatalogItem,
+  setSeriesArchived,
+} from "@/app/(interno)/cronograma/contenidos/actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { shortDateLabel } from "@/lib/date-label";
 import { loadContentsByMeeting } from "@/lib/contents/load";
@@ -53,6 +56,20 @@ export type ContentsQuery = {
   periodo?: string;
   filtro?: string;
 };
+
+/**
+ * A series' own count beats the dated list, which only covers a window of
+ * meetings and none the person cannot see. Null keeps the usual label.
+ */
+function seriesUsage(
+  hasPrivate: boolean,
+  total: number | undefined,
+  dates: string[] | undefined,
+) {
+  if (hasPrivate) return "Usada en reuniones privadas";
+  if (!total || dates?.length) return null;
+  return `Usada en ${total} ${total === 1 ? "reunión" : "reuniones"}`;
+}
 
 /**
  * Pestaña «Contenidos reutilizables» de «Recursos»: la misma pantalla que vivía
@@ -114,12 +131,19 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
   // CRONO-7: the member count the person saw when opening the form; the rename
   // guard compares it with the live count, so it must come from here.
   const seriesCounts = new Map<string, number>();
+  // Series the person may not rename: it includes meetings they cannot see.
+  const lockedSeries = new Set<string>();
   await Promise.all(
     (rows[0].data ?? []).map(async (row) => {
       const summary = await a.client.rpc("series_summary", {
         p_series: row.id,
       });
-      const value = summary.data as { count?: number } | null;
+      const value = summary.data as {
+        count?: number;
+        canRename?: boolean;
+      } | null;
+      if (!summary.error && value?.canRename === false)
+        lockedSeries.add(row.id);
       if (!summary.error && typeof value?.count === "number")
         seriesCounts.set(row.id, value.count);
     }),
@@ -184,12 +208,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
       )}
       {view === "catalogo" &&
         sections.map(({ kind, label }, index) => (
-          <section
-            id={kind}
-            className="panel"
-            style={{ marginBottom: 24 }}
-            key={kind}
-          >
+          <section id={kind} className="panel" key={kind}>
             <h2>{label}</h2>
             {kind === "songs" && (
               <p>
@@ -233,12 +252,21 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
               {(rows[index].data ?? []).map((item) => (
                 <li key={item.id}>
                   <h3>{item.title}</h3>
+                  {kind === "series" && Boolean(item.archived_at) && (
+                    <p className="muted">Archivada</p>
+                  )}
                   <p className="muted enlaces-usage">
-                    {usageText(
-                      usage[kind]?.get(item.id) ?? [],
-                      today,
-                      shortDateLabel,
-                    )}
+                    {(kind === "series" &&
+                      seriesUsage(
+                        lockedSeries.has(item.id),
+                        seriesCounts.get(item.id),
+                        usage[kind]?.get(item.id),
+                      )) ||
+                      usageText(
+                        usage[kind]?.get(item.id) ?? [],
+                        today,
+                        shortDateLabel,
+                      )}
                   </p>
                   {kind === "messages" &&
                     typeof item.slides_url === "string" &&
@@ -369,6 +397,15 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                     <>
                       <details>
                         <summary>Editar</summary>
+                        {kind === "series" && (
+                          <p className="muted">
+                            {lockedSeries.has(item.id)
+                              ? "Para cambiar esta serie completa, contactá a Admin."
+                              : seriesCounts.get(item.id) === 1
+                                ? "El nombre cambia en la única reunión de la serie, aunque ya esté terminada."
+                                : `El nombre cambia en las ${seriesCounts.get(item.id) ?? 0} reuniones de la serie, también las terminadas.`}
+                          </p>
+                        )}
                         <ItemForm
                           kind={kind}
                           expectedCount={seriesCounts.get(item.id)}
@@ -406,19 +443,37 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                           }}
                         />
                       </details>
-                      <ConfirmForm
-                        action={deleteCatalogItem}
-                        confirm={{
-                          title: "¿Eliminar este elemento?",
-                          description:
-                            "Se borra de la biblioteca y no se puede deshacer.",
-                          confirmLabel: "Eliminar",
-                        }}
-                      >
-                        <input type="hidden" name="kind" value={kind} />
-                        <input type="hidden" name="id" value={item.id} />
-                        <SubmitButton variant="danger">Eliminar</SubmitButton>
-                      </ConfirmForm>
+                      {kind === "series" && (
+                        <form action={setSeriesArchived}>
+                          <input type="hidden" name="id" value={item.id} />
+                          <input
+                            type="hidden"
+                            name="archived"
+                            value={item.archived_at ? "no" : "yes"}
+                          />
+                          <SubmitButton variant="outline">
+                            {item.archived_at ? "Reactivar" : "Archivar"}
+                          </SubmitButton>
+                        </form>
+                      )}
+                      {/* The database only deletes an empty series. */}
+                      {(kind !== "series" ||
+                        (!lockedSeries.has(item.id) &&
+                          seriesCounts.get(item.id) === 0)) && (
+                        <ConfirmForm
+                          action={deleteCatalogItem}
+                          confirm={{
+                            title: "¿Eliminar este elemento?",
+                            description:
+                              "Se borra de la biblioteca y no se puede deshacer.",
+                            confirmLabel: "Eliminar",
+                          }}
+                        >
+                          <input type="hidden" name="kind" value={kind} />
+                          <input type="hidden" name="id" value={item.id} />
+                          <SubmitButton variant="danger">Eliminar</SubmitButton>
+                        </ConfirmForm>
+                      )}
                     </>
                   )}
                 </li>

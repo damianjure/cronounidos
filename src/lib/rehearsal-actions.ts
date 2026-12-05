@@ -2,6 +2,12 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { answerBack } from "@/lib/answer-back";
+import {
+  PAST_DATE_WARNING,
+  confirmWarnings,
+  isPastDate,
+} from "@/lib/new-meeting-warnings";
 import { requireAccess } from "@/lib/auth";
 import { DEFAULT_TIMEZONE } from "@/lib/editor/model";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
@@ -28,7 +34,7 @@ const rehearsalCreateForm = z.object({
 });
 
 /**
- * «Ensayo de mi equipo»: las mismas tres preguntas del alta, con el equipo que
+ * «Reunión de mi equipo»: las mismas tres preguntas del alta, con el equipo que
  * lo posee. Los equipos invitados en la pregunta 3 se invitan después del alta,
  * porque la invitación necesita la reunión ya creada; si una falla, la reunión
  * queda creada y se avisa desde la misma pantalla.
@@ -60,7 +66,7 @@ export async function createTeamRehearsal(
         parsed.error.issues,
         Object.fromEntries(
           [
-            ["teamId", "Elegí el equipo del ensayo."],
+            ["teamId", "Elegí el equipo de la reunión."],
             ["title", "Ingresá un nombre de hasta 200 caracteres."],
             ["date", "Ingresá una fecha válida."],
             ["startLocalTime", "Ingresá una hora válida."],
@@ -73,9 +79,33 @@ export async function createTeamRehearsal(
     return {
       message: "Revisá los campos indicados.",
       fieldErrors: {
-        inviteTeamIds: "El equipo del ensayo no se invita a sí mismo.",
+        inviteTeamIds: "El equipo de la reunión no se invita a sí mismo.",
       },
     };
+  if (form.get("ack") !== "yes") {
+    const warnings = isPastDate(parsed.data.date) ? [PAST_DATE_WARNING] : [];
+    // The team's own meetings only: the general overlap check needs `plan`.
+    const found = await c
+      .from("meetings")
+      .select("id")
+      .eq("owner_team_id", parsed.data.teamId)
+      .eq("date", parsed.data.date)
+      .eq("start_local_time", parsed.data.startLocalTime)
+      .neq("status", "cancelled")
+      .limit(1);
+    if (found.error)
+      return {
+        message:
+          "No pudimos comprobar si hay otra reunión a esa hora. Reintentá en unos segundos.",
+      };
+    const see = found.data?.[0]?.id as string | undefined;
+    if (see) warnings.push("Tu equipo ya tiene una reunión a esa hora.");
+    if (warnings.length)
+      return {
+        message: confirmWarnings(warnings),
+        fieldErrors: { overlap: "overlap", ...(see ? { see } : {}) },
+      };
+  }
   const { data: created, error } = await c.rpc("create_team_rehearsal", {
     p_team: parsed.data.teamId,
     p_metadata: {
@@ -89,8 +119,8 @@ export async function createTeamRehearsal(
   if (error || !id.success)
     return {
       message: error?.message.includes("Forbidden")
-        ? "Solo el Responsable de un equipo crea sus ensayos."
-        : "No se pudo crear el ensayo. Intentá de nuevo.",
+        ? "Solo el Responsable de un equipo crea sus reuniones."
+        : "No se pudo crear la reunión. Intentá de nuevo.",
     };
   let invited = 0;
   for (const team of invitees) {
@@ -174,7 +204,7 @@ export async function withdrawRehearsalTeam(form: FormData): Promise<never> {
   );
 }
 
-/** La respuesta del Responsable del equipo invitado, desde Inicio. */
+/** La respuesta del Responsable del equipo invitado, desde Inicio o Avisos. */
 export async function respondRehearsalInvitation(
   form: FormData,
 ): Promise<never> {
@@ -192,7 +222,8 @@ export async function respondRehearsalInvitation(
     p_accept: parsed.data.accept === "si",
   });
   revalidatePath("/inicio");
+  revalidatePath("/respuestas");
   return redirect(
-    `/inicio?ensayo=${error ? "error" : parsed.data.accept === "si" ? "aceptado" : "rechazado"}`,
+    `${answerBack(form)}ensayo=${error ? "error" : parsed.data.accept === "si" ? "aceptado" : "rechazado"}`,
   );
 }

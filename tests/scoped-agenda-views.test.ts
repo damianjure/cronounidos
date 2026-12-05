@@ -62,15 +62,19 @@ it("las tres vistas se llaman General, Mi equipo y Mi programa, en ese orden", a
   expect(labels).toEqual(["General", "Mi equipo", "Mi programa"]);
   expect(out).not.toContain("Todo (");
 });
-it("Mi equipo muestra las tareas del equipo y Mi programa las propias", async () => {
-  const team = await html("team", { tasks });
-  expect(team).toContain("Tareas de la reunión");
-  expect(team).toContain("Revisar micrófonos");
-  expect(team).not.toContain("Probar transmisión");
+it("las tareas están siempre a la vista: General y Mi equipo las del equipo, Mi programa las propias", async () => {
+  for (const scope of ["all", "team"]) {
+    const out = await html(scope, { tasks });
+    expect(out).toContain("Tus tareas · 1 pendiente");
+    expect(out).toContain("Revisar micrófonos");
+    expect(out).not.toContain("Probar transmisión");
+    expect(out).toMatch(/<details class="view-tasks" open="">/);
+  }
   const mine = await html("mine", { tasks });
+  expect(mine).toContain("Tus tareas · todo hecho");
   expect(mine).toContain("Probar transmisión");
   expect(mine).not.toContain("Revisar micrófonos");
-  expect(await html("all", { tasks })).not.toContain("Tareas de la reunión");
+  expect(mine).toContain('<details class="view-tasks">');
 });
 it("una lectura fallida de tareas se dice, nunca parece «sin tareas»", async () => {
   const out = await html("mine", {
@@ -79,11 +83,12 @@ it("una lectura fallida de tareas se dice, nunca parece «sin tareas»", async (
   expect(out).toContain("No se pudieron cargar las tareas");
   expect(out).not.toContain("No tenés tareas");
 });
-it("sin tareas lo dice claro", async () => {
+it("sin tareas no se dibuja el pliegue, ni el aviso de filtro", async () => {
   const out = await html("team", {
     tasks: { failed: false, team: [], mine: [] },
   });
-  expect(out).toContain("No hay tareas para tu equipo");
+  expect(out).not.toContain("Tus tareas");
+  expect(out).not.toContain("Filtro activo");
 });
 
 it("en Mi equipo y Mi programa lo ajeno se pliega en una línea y no se pierde el orden", async () => {

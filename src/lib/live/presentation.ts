@@ -31,3 +31,30 @@ export function substituteCandidates<
 >(candidates: T[], currentName: string | null | undefined) {
   return candidates.filter((c) => c.name && c.name !== currentName);
 }
+
+// Starting cannot be undone, so the confirmation says when the meeting is for
+// another day. Days are compared in the church's time zone.
+export function otherDayStartWarning(
+  plannedStart: string | undefined,
+  now: number,
+  timeZone: string,
+) {
+  if (!plannedStart) return null;
+  const planned = new Date(plannedStart);
+  const day = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  if (day.format(planned) === day.format(now)) return null;
+  const label = new Intl.DateTimeFormat("es-AR", {
+    timeZone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  })
+    .format(planned)
+    .replace(",", "");
+  return `Esta reunión es del ${label}, no de hoy. Una vez iniciada no se puede volver atrás.`;
+}

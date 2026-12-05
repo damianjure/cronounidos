@@ -169,7 +169,7 @@ describe("el equipo del día y quién lidera", () => {
     expect(html).toContain("Guardar equipo del día");
   });
 
-  it("con equipo elegido marca quién lidera y ofrece solo esas personas", () => {
+  it("el equipo son pills: las elegidas quedan marcadas y quien lidera lleva la estrella", () => {
     const html = render(
       h(WorshipDayTeam, {
         meetingId: meeting,
@@ -182,11 +182,29 @@ describe("el equipo del día y quién lidera", () => {
         }),
       }),
     );
+    // Todas las personas de Música son pills; las dos elegidas están marcadas.
     expect(html).toContain("Ana Martínez");
-    const leader = html.slice(html.indexOf('name="leader"'));
-    expect(leader).toContain("Ana Martínez");
-    expect(leader.slice(0, leader.indexOf("<button"))).toContain("Luis Pérez");
+    expect(html).toContain("Luis Pérez");
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
     expect(html).toContain("Lidera");
+    expect(html).toContain("★");
+    // El formulario manda las elegidas y quién lidera.
+    expect(html).toContain(`name="person" value="${uid(2)}"`);
+    expect(html).toContain(`name="person" value="${uid(1)}"`);
+    expect(html).toContain(`name="leader" value="${uid(1)}"`);
+    // Con líder marcado se puede cambiar, no se pide escribirlo de nuevo.
+    expect(html).toContain("Cambiar");
+    expect(html).not.toContain('role="combobox"');
+  });
+
+  it("sin líder marcado se escribe el nombre y no hay nada obligatorio", () => {
+    const html = render(
+      h(WorshipDayTeam, { meetingId: meeting, day: day(), editable: true }),
+    );
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('name="leader" value=""');
+    expect(html).not.toContain("★");
+    expect(html).toContain("Todavía no elegiste a nadie.");
   });
 
   it("quien no escribe no ve el formulario", () => {
@@ -283,13 +301,16 @@ describe("la pantalla del repertorio arma la carga en su orden", () => {
       expect(page).toContain(kept);
   });
 
-  it("el resumen de letras queda arriba del listado y no plegado", () => {
+  it("el cierre «Revisar y compartir» va al final de la carga y no plegado", () => {
     const summary = page.indexOf("<WorshipSummary");
     expect(summary).toBeGreaterThan(0);
-    // Antes de las canciones y fuera de cualquier desplegable: la llamada de
-    // atención por falta de letra no se esconde.
-    expect(summary).toBeLessThan(page.indexOf("{data.items.map("));
-    expect(summary).toBeLessThan(page.indexOf("<details"));
+    // Después de las canciones y de los pliegues, y fuera de cualquier
+    // desplegable: Música no termina sin ver qué falta y sin poder compartir.
+    expect(summary).toBeGreaterThan(page.indexOf("{data.items.map("));
+    expect(summary).toBeGreaterThan(page.lastIndexOf("<details"));
+    expect(page.indexOf("<WorshipDayTeam")).toBeLessThan(
+      page.indexOf("{data.items.map("),
+    );
   });
 
   it("no duplica el orden de las canciones ni el «Compartir» de siempre", () => {
@@ -299,8 +320,11 @@ describe("la pantalla del repertorio arma la carga en su orden", () => {
     expect(page.match(/action=\{moveSong\}/g)).toHaveLength(1);
   });
 
-  it("la salida y el resumen se piden desde el final del listado", () => {
-    expect(page).toContain('href="#resumen-alabanza"');
-    expect(page).toContain("Ver el resumen de letras y enlaces antes de salir");
+  it("la playlist y «Compartir» viven dentro del cierre, no en pliegues aparte", () => {
+    const summary = page.indexOf("<WorshipSummary");
+    expect(page.indexOf("action={shareRepertoire}")).toBeGreaterThan(summary);
+    expect(page.indexOf("action={savePlaylist}")).toBeGreaterThan(summary);
+    // El enlace de salto de antes ya no hace falta: el cierre es lo último.
+    expect(page).not.toContain('href="#resumen-alabanza"');
   });
 });

@@ -1,9 +1,8 @@
+import { AnswerButton } from "@/components/confirmations/answer-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
-import { CalendarPlus } from "lucide-react";
-import { OverflowMenu } from "@/components/overflow-menu";
+import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { TapList, TapRow } from "@/components/tap-row";
-import { appPath } from "@/lib/app-path";
 import { SubmitButton } from "@/components/submit-button";
 import { NoticeCountSync } from "@/components/notice-bell";
 import { dateTimeLabel } from "@/lib/date-label";
@@ -94,28 +93,24 @@ export function NoticeInbox({
           </time>
         </p>
         {newest && current && isWaiting(current) ? (
-          <form action={respondFromNotice} className="editor-toolbar">
+          <form
+            action={respondFromNotice}
+            className="editor-toolbar answer-stack"
+          >
             <input type="hidden" name="noticeId" value={notice.id} />
-            <SubmitButton
-              name="status"
-              value="confirmed"
-              formNoValidate
-              aria-describedby={titleId}
-            >
+            {filter === "todos" && (
+              <input type="hidden" name="ver" value="todos" />
+            )}
+            <AnswerButton status="confirmed" describedBy={titleId}>
               Confirmar
-            </SubmitButton>
-            <label>
-              Motivo (opcional)
-              <input type="text" name="reason" maxLength={300} />
-            </label>
-            <SubmitButton
-              name="status"
-              value="unavailable"
+            </AnswerButton>
+            <AnswerButton
+              status="unavailable"
               variant="outline"
-              aria-describedby={titleId}
+              describedBy={titleId}
             >
               No puedo
-            </SubmitButton>
+            </AnswerButton>
           </form>
         ) : newest && current ? (
           <p>
@@ -190,7 +185,7 @@ export function NoticeInbox({
         {canRespond(notice.kind) && (
           <Link
             className="touch-link"
-            href={`/cronograma/${notice.meeting_id}/ver`}
+            href={`/cronograma/${notice.meeting_id}/ver?volver=notificaciones`}
           >
             Ver reunión
           </Link>
@@ -219,7 +214,9 @@ export function NoticeInbox({
     const href = isPlannerNotice(notice.kind)
       ? `/cronograma/${notice.meeting_id}/puestos`
       : (link?.href ??
-        (notice.meeting_id ? `/cronograma/${notice.meeting_id}/ver` : null));
+        (notice.meeting_id
+          ? `/cronograma/${notice.meeting_id}/ver?volver=notificaciones`
+          : null));
     const body = (
       <>
         {!notice.read_at ? (
@@ -309,12 +306,8 @@ export function NoticeInbox({
             Todos
           </Link>
         </nav>
-        <OverflowMenu label="Más opciones de avisos">
-          <a href={appPath("/api/calendario/mis-asignaciones")} download>
-            <CalendarPlus size={18} aria-hidden="true" /> Agregar a mi
-            calendario
-          </a>
-        </OverflowMenu>
+        {/* A button, not a menu: a sheet opened from a menu closes with it. */}
+        <AddToCalendar as="icon" />
       </div>
       {ok && (
         <p className="notice" role="status">

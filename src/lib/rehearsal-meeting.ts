@@ -11,7 +11,7 @@ import { rehearsalLabel } from "@/lib/rehearsal";
 // `can_edit_rehearsal`); acá solo se lee lo que ya está permitido.
 
 export type RehearsalInfo = {
-  /** Nombre del equipo dueño: la etiqueta «Ensayo · <equipo>». */
+  /** Nombre del equipo dueño: la etiqueta «Reunión · <equipo>». */
   teamName: string;
   label: string;
   /** El Responsable de ese equipo (o Administración): edita e invita. */
@@ -166,3 +166,21 @@ export const loadMyResponsibleTeams = cache(async () => {
     if (!unique.has(team.id)) unique.set(team.id, team.name);
   return [...unique].map(([id, name]) => ({ id, name }));
 });
+
+// Teams a team meeting can invite: every active one of the church, not only the
+// ones the person leads.
+export async function loadActiveTeams() {
+  const access = await requireAccess();
+  if (access.state !== "approved") return [];
+  const teams = await access.client
+    .from("teams")
+    .select("id,name")
+    .eq("org_id", access.orgId)
+    .eq("active", true)
+    .order("name");
+  if (teams.error) throw new Error("No se pudieron consultar los equipos.");
+  return (teams.data ?? []).map((t) => ({
+    id: String(t.id),
+    name: String(t.name),
+  }));
+}

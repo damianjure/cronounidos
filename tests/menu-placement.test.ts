@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bottomInsetFromBars, decideMenuPlacement } from "@/lib/menu-placement";
+import {
+  bottomInsetFromBars,
+  decideMenuPlacement,
+  horizontalShift,
+} from "@/lib/menu-placement";
 
 const base = {
   triggerTop: 100,
@@ -127,6 +131,40 @@ describe("bottomInsetFromBars", () => {
     expect(source.match(/const onToggle/g)).toHaveLength(1);
     expect(source.indexOf("place(menu)")).toBeLessThan(
       source.indexOf('type: "menu-open"'),
+    );
+  });
+});
+
+// 03/12/2026: the «···» panel in Cronograma ran past a 360 px screen.
+describe("horizontalShift", () => {
+  const input = { viewportWidth: 360, margin: 8 };
+
+  it("does not move a panel that fits", () => {
+    expect(horizontalShift({ ...input, left: 100, right: 320 })).toBe(0);
+  });
+
+  it("pulls a panel cut on the right back inside", () => {
+    expect(horizontalShift({ ...input, left: 191, right: 393 })).toBe(-41);
+  });
+
+  it("pushes a panel cut on the left back inside", () => {
+    expect(horizontalShift({ ...input, left: -30, right: 172 })).toBe(38);
+  });
+});
+
+// Same audit: two more things widened the page when opened.
+describe("open disclosures stay inside the screen", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+
+  it("lets a long button inside a disclosure wrap", () => {
+    expect(css).toMatch(
+      /details > form \.button \{[^}]*white-space: normal;[^}]*max-width: 100%;/,
+    );
+  });
+
+  it("keeps the selects under «Avanzado» within their column", () => {
+    expect(css).toMatch(
+      /\.personas-advanced select \{[^}]*width: 100%;[^}]*min-width: 0;/,
     );
   });
 });

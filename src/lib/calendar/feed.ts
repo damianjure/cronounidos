@@ -43,6 +43,10 @@ export function googleCalendarUrl(subscription: string) {
   const webcal = subscription.replace(/^https?:\/\//, "webcal://");
   return `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
 }
+/** iPhone, iPad and Mac offer to subscribe when they open a webcal link. */
+export function appleCalendarUrl(subscription: string) {
+  return subscription.replace(/^https?:\/\//, "webcal://");
+}
 export function outlookCalendarUrl(subscription: string, name: string) {
   return `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(subscription)}&name=${encodeURIComponent(name)}`;
 }

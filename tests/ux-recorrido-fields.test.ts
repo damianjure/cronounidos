@@ -14,15 +14,16 @@ it("fields in .field-group get the same visible control border as .field", () =>
 
 it("the person's file wraps its selects in .field and its checkboxes in .check-row so both are aligned controls", () => {
   const src = readFileSync("src/components/personas/access-block.tsx", "utf8");
-  // Two of the three selects moved into RoleSelect (stage 6.2), same wrapper.
-  expect(src.match(/<label className="field">/g)).toHaveLength(1);
+  // Two selects moved into RoleSelect (stage 6.2), same wrapper. Left here: the
+  // directory person plus «Permiso» and «Dónde» of «Permisos extra».
+  expect(src.match(/<label className="field">/g)).toHaveLength(3);
   const roleSelect = readFileSync(
     "src/components/personas/role-select.tsx",
     "utf8",
   );
   expect(roleSelect.match(/<label className="field">/g)).toHaveLength(1);
-  // «Pastor» y la confirmación de «Eliminar cuenta»: la caja junto a su texto.
-  expect(src.match(/<label className="check-row">/g)).toHaveLength(2);
+  // «Admin», «Pastor» y la confirmación de «Eliminar cuenta»: la caja junto a su texto.
+  expect(src.match(/<label className="check-row">/g)).toHaveLength(3);
   expect(src).not.toMatch(/<label>\s*(Vincular|Rol especial|\{t\.name\})/);
 });
 
@@ -31,7 +32,7 @@ it("the coverage table's sticky cells cannot widen the document", () => {
 });
 
 it("«Ocultar» of the welcome is an outline button, not a second filled one", () => {
-  const src = readFileSync("src/app/(interno)/inicio/page.tsx", "utf8");
+  const src = readFileSync("src/components/inicio/after-folds.tsx", "utf8");
   expect(src).toContain(
     '<SubmitButton variant="outline">Ocultar</SubmitButton>',
   );

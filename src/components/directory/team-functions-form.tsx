@@ -7,11 +7,14 @@ export function TeamFunctionsForm({
   personId,
   roles,
   selected,
+  secondary = false,
 }: {
   teamId: string;
   personId: string;
   roles: { id: string; name: string; active: boolean }[];
   selected: string[];
+  /** True when the sheet already has a primary button. */
+  secondary?: boolean;
 }) {
   const [values, setValues] = useState(selected);
   const [expected, setExpected] = useState(selected);
@@ -67,7 +70,11 @@ export function TeamFunctionsForm({
           {state.message}
         </p>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button
+        type="submit"
+        variant={secondary ? "outline" : "default"}
+        disabled={pending}
+      >
         {pending ? "Guardando…" : "Guardar funciones"}
       </Button>
     </form>

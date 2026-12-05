@@ -3,8 +3,8 @@ import { TeamAttendanceForms } from "@/components/cierre/attendance";
 import type { CierreTeamsData } from "@/lib/cierre-teams";
 
 const STATUS = {
-  confirmed: "Confirmó",
-  pending: "Por confirmar",
+  confirmed: "Confirmado",
+  pending: "Pendiente",
   unavailable: "No puede",
   unsure: "Aún no sabe",
 } as const;

@@ -28,7 +28,7 @@ export function CoverageMeetingPicker({
         <select
           name="reunion"
           defaultValue={selected}
-          aria-describedby={hint}
+          aria-describedby={enhanced ? undefined : hint}
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         >
           {meetings.map((m) => (
@@ -38,11 +38,11 @@ export function CoverageMeetingPicker({
           ))}
         </select>
       </label>
-      <span id={hint} className="muted">
-        {enhanced
-          ? "Se actualiza al elegir otra reunión."
-          : "Elegí una reunión y tocá Ver."}
-      </span>
+      {!enhanced && (
+        <span id={hint} className="muted">
+          Elegí una reunión y tocá Ver.
+        </span>
+      )}
       {!enhanced && <button className="button button-outline">Ver</button>}
     </form>
   );

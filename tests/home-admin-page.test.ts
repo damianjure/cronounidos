@@ -165,16 +165,15 @@ it("offers no completion button when every area is ready", async () => {
   expect(await render()).not.toContain("Completar equipos pendientes");
 });
 
-it("«Para vos» lists pending areas and unanswered feedback with an action each", async () => {
+it("«Para vos» lists the feedback and never repeats the pending teams", async () => {
   m.notifications = 1;
   const html = await render();
   expect(html).not.toContain("Para hacer");
   const section = html.slice(html.indexOf("Para vos"));
-  expect(plain(section)).toContain("1 equipo pendiente");
+  // Owner, 04/12/2026: the card and the «Equipos» fold already say it.
+  expect(plain(html)).not.toContain("equipo pendiente");
   expect(plain(section)).toContain("1 feedback sin responder");
   expect(html).toContain('href="/respuestas?tab=feedback"');
-  // «Áreas» is folded under «Después», so the row goes straight to the work.
-  expect(html).toMatch(/href="\/mi-area\?area=[^"]+&amp;meeting=[^"]+"/);
   // Two items fit under the cap: no «Ver los N pendientes» link.
   expect(html).not.toContain("pendientes ›");
 });
@@ -185,7 +184,10 @@ it("lists the areas as chips with done over required, never «Sin tareas necesar
   expect(html).toContain("Música · 3/3");
   expect(html).not.toContain("Sin tareas necesarias");
   expect(html).not.toContain("Preparación por área");
-  expect(html).toMatch(/<h3 id="areas-title">Equipos<\/h3>/);
+  expect(html).toMatch(/<h3 id="areas-title">Equipos · 1 de 2 listos<\/h3>/);
+  const fold = plain(html.slice(html.indexOf('id="areas-title"')));
+  expect(fold).toMatch(/Anfitriones · 0\/3 .*Pendiente/);
+  expect(fold).toMatch(/Música · 3\/3 .*Listo/);
 });
 
 it("«Próximas reuniones» lists the meetings after the main one", async () => {
@@ -212,7 +214,8 @@ it("a Responsable without admin rights gets a link to Mi equipo", async () => {
     areas: [{ teamId: T1, name: "Anfitriones", level: "responsible" }],
   });
   const html = await render();
-  expect(html).toContain('href="/mi-area">Mi equipo</a>');
+  expect(html).toContain('href="/mi-area"');
+  expect(html).toContain("<strong>Mi equipo</strong>");
   // Not an admin: no area overview, no completion button.
   expect(html).not.toContain("Completar equipos pendientes");
 });
@@ -223,7 +226,7 @@ it("an Integrante does not get that link", async () => {
     special: null,
     areas: [{ teamId: T1, name: "Anfitriones", level: "collaborator" }],
   });
-  expect(await render()).not.toContain('href="/mi-area">Mi equipo</a>');
+  expect(await render()).not.toContain('href="/mi-area"');
 });
 
 it("with the meeting running, the primary action is «Abrir en vivo» and the areas link stays secondary", async () => {
@@ -243,8 +246,19 @@ it("without a running meeting there is no «Abrir en vivo»", async () => {
   expect(await render()).not.toContain("Abrir en vivo");
 });
 
-it("the pending-teams row in «Para vos» carries the pending chip like the others", async () => {
+// Owner, 04/12/2026: with several teams pending the button opens the list, like
+// the «Para vos» row, instead of picking the first one.
+it("with several pending teams the button opens the whole list", async () => {
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "area_overview"
+      ? {
+          data: [areaRow(T1, "Anfitriones"), areaRow(T2, "Música")],
+          error: null,
+        }
+      : base(name),
+  );
   const html = await render();
-  const section = plain(html.slice(html.indexOf("Para vos")));
-  expect(section).toMatch(/1 equipo pendiente\s*Equipos\s*Pendiente/);
+  const button = html.match(/<a[^>]*>Completar equipos pendientes<\/a>/)?.[0];
+  expect(button).toContain('href="/inicio?equipos=1#areas-title"');
 });

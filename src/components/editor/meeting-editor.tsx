@@ -110,6 +110,7 @@ export function MeetingEditor({
   canPublish = true,
   initialReview = null,
   tabs,
+  shareAction,
   userId = null,
   simple = false,
 }: {
@@ -124,6 +125,8 @@ export function MeetingEditor({
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
   tabs?: React.ReactNode;
+  // «Compartir programa» inside «Más acciones», when the person can share.
+  shareAction?: React.ReactNode;
   // Signed-in person: keys the local copy of unsaved changes. Null in the demo.
   userId?: string | null;
   // Marked days of people the session can assign (dates only, no notes).
@@ -800,6 +803,7 @@ export function MeetingEditor({
   }
   const secondaryActions = (
     <div className="secondary-content">
+      {shareAction}
       {!demo && (
         <Link
           className="button button-ghost"

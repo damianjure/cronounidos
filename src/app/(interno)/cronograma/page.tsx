@@ -1,9 +1,10 @@
-import { Plus, Settings, SlidersHorizontal } from "lucide-react";
+import { CalendarDays, Plus, SlidersHorizontal } from "lucide-react";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { appPath } from "@/lib/app-path";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import {
@@ -11,7 +12,7 @@ import {
   listHref,
   escapeSearch,
   statusLabel,
-  stateHint,
+  statusesFor,
   titleHasDate,
   liveLabel,
 } from "@/lib/schedule-list";
@@ -24,12 +25,9 @@ import {
 import {
   SCOPES,
   countUpcoming,
-  loadEnsayoIds,
   loadFaces,
   loadMineIds,
-  proximasLabel,
   scopeFrom,
-  tocanLabel,
   withScope,
 } from "@/lib/cronograma-header";
 export const metadata = { title: "Cronograma" };
@@ -44,18 +42,14 @@ export default async function Schedule({
   const params = await searchParams;
   const filters = listFilters(params);
   const pageSize = 25;
-  // Stage 4.2: the pill «Mis reuniones · Todas · Ensayos». The ids come from
-  // reads the person already has (their own assignments, the team meetings
-  // their rules let them see); a failed read is never taken as «none».
+  // The pill «Mis reuniones · Todas». The ids come from reads the person
+  // already has (their own assignments); a failed read is never «none».
   const scope = scopeFrom(params, filters.view);
-  const [mineIds, ensayoIds] = await Promise.all([
-    filters.view === "upcoming" ? loadMineIds(a.client) : Promise.resolve(null),
-    scope === "ensayos"
-      ? loadEnsayoIds(a.client, a.orgId, filters.view, filters.today)
-      : Promise.resolve(null),
-  ]);
-  const scopeIds =
-    scope === "mine" ? mineIds : scope === "ensayos" ? ensayoIds : undefined;
+  const mineIds =
+    filters.view === "upcoming"
+      ? await loadMineIds(a.client, a.orgId, filters.today, a.user?.id ?? "")
+      : null;
+  const scopeIds = scope === "mine" ? mineIds : undefined;
   if (scopeIds === null) throw new Error("No se pudo consultar el cronograma.");
   let query = a.client
     .from("meeting_list")
@@ -89,6 +83,14 @@ export default async function Schedule({
     ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
+  // Quien no planifica pero responde un equipo crea la reunión de su equipo
+  // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
+  const teamLeader =
+    !permission.data &&
+    (await loadMyResponsibleTeams().then(
+      (teams) => teams.length > 0,
+      () => false,
+    ));
   const editableTeams = z
     .array(z.object({ id: z.uuid(), name: z.string() }))
     .parse(noteTeams.data ?? []);
@@ -134,31 +136,21 @@ export default async function Schedule({
       <div className="page-heading">
         <div>
           <h1>Cronograma</h1>
-          {permission.data && (
-            <p className="muted">
-              Preparar no cambia lo que ya está publicado.
-            </p>
-          )}
         </div>
+        {teamLeader && (
+          <div className="editor-toolbar">
+            <Link className="button button-primary" href="/cronograma/nueva">
+              <Plus size={18} aria-hidden="true" /> Reunión de equipo
+            </Link>
+          </div>
+        )}
         {permission.data && (
           <div className="editor-toolbar">
-            <Link
-              className="icon-button icon-button-round"
-              href="/cronograma/nueva"
-              aria-label="Nueva reunión"
-              title="Nueva reunión"
-            >
-              <Plus size={22} aria-hidden="true" />
-            </Link>
-            <Link
-              className="icon-button"
-              href="/cronograma/catalogos"
-              aria-label="Ajustes de reuniones"
-              title="Ajustes de reuniones"
-            >
-              <Settings size={20} aria-hidden="true" />
+            <Link className="button button-primary" href="/cronograma/nueva">
+              <Plus size={18} aria-hidden="true" /> Crear
             </Link>
             <OverflowMenu label="Más opciones del cronograma">
+              <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
               <Link href="/recursos?tab=contenidos">Contenidos</Link>
             </OverflowMenu>
           </div>
@@ -183,34 +175,6 @@ export default async function Schedule({
         </p>
       )}
       <section className="panel" aria-label="Listado de reuniones">
-        {(upcomingCount !== null || mineCount !== null) && (
-          <nav className="crono-counters" aria-label="Resumen de reuniones">
-            {upcomingCount !== null && (
-              <Link
-                aria-current={
-                  filters.view === "upcoming" && scope === "all"
-                    ? "page"
-                    : undefined
-                }
-                href="/cronograma?view=upcoming"
-              >
-                {proximasLabel(upcomingCount)}
-              </Link>
-            )}
-            {mineCount !== null && (
-              <Link
-                aria-current={
-                  filters.view === "upcoming" && scope === "mine"
-                    ? "page"
-                    : undefined
-                }
-                href="/cronograma?view=upcoming&scope=mine"
-              >
-                {tocanLabel(mineCount)}
-              </Link>
-            )}
-          </nav>
-        )}
         <nav className="folder-pills" aria-label="Qué reuniones ver">
           {SCOPES.filter(
             (option) => option.key !== "mine" || filters.view === "upcoming",
@@ -221,26 +185,38 @@ export default async function Schedule({
               href={withScope(listHref(filters), option.key)}
             >
               {option.label}
+              {filters.view === "upcoming" &&
+                (option.key === "mine" ? mineCount : upcomingCount) !==
+                  null && (
+                  <span className="folder-pill-count">
+                    {option.key === "mine" ? mineCount : upcomingCount}
+                  </span>
+                )}
             </Link>
           ))}
         </nav>
         <div className="schedule-bar">
-          <nav className="schedule-periods" aria-label="Período de reuniones">
-            <Link
-              className="button button-outline"
-              aria-current={filters.view === "upcoming" ? "page" : undefined}
-              href={href({ view: "upcoming" })}
-            >
-              Próximas
+          <div className="schedule-periods-row">
+            <nav className="schedule-periods" aria-label="Período de reuniones">
+              <Link
+                className="button button-outline"
+                aria-current={filters.view === "upcoming" ? "page" : undefined}
+                href={href({ view: "upcoming" })}
+              >
+                Próximas
+              </Link>
+              <Link
+                className="button button-outline"
+                aria-current={filters.view === "history" ? "page" : undefined}
+                href={href({ view: "history" })}
+              >
+                Historial
+              </Link>
+            </nav>
+            <Link className="button button-outline" href="/calendario">
+              <CalendarDays size={18} aria-hidden="true" /> Calendario
             </Link>
-            <Link
-              className="button button-outline"
-              aria-current={filters.view === "history" ? "page" : undefined}
-              href={href({ view: "history" })}
-            >
-              Historial
-            </Link>
-          </nav>
+          </div>
           <form className="schedule-filters" action={appPath("/cronograma")}>
             <input type="hidden" name="view" value={filters.view} />
             {scope !== "all" && (
@@ -265,10 +241,11 @@ export default async function Schedule({
                   Estado
                   <select name="status" defaultValue={filters.status}>
                     <option value="all">Todos los estados</option>
-                    <option value="draft">Borrador</option>
-                    <option value="published">Publicada</option>
-                    <option value="finished">Finalizada</option>
-                    <option value="cancelled">Cancelada</option>
+                    {statusesFor(filters.view).map((status) => (
+                      <option key={status} value={status}>
+                        {statusLabel(status)}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <Button type="submit">Ver reuniones</Button>
@@ -290,6 +267,11 @@ export default async function Schedule({
             const cancelled = m.status === "cancelled";
             const open = !cancelled && m.status !== "finished";
             const cancellable = open && !startedLive.has(m.id);
+            const live = m.published_revision_id && !cancelled;
+            const teamContent = open && !permission.data ? editableTeams : [];
+            const hasMenu = permission.data
+              ? open || live || cancellable
+              : teamContent.length > 0 || live;
             return (
               <li key={m.id} data-state={m.status}>
                 <div className="schedule-row">
@@ -309,9 +291,14 @@ export default async function Schedule({
                             ? "pending"
                             : m.status === "cancelled"
                               ? "alert"
-                              : undefined
+                              : m.status === "published"
+                                ? "success"
+                                : undefined
                         }
                       >
+                        {m.status === "published" && (
+                          <span aria-hidden="true">✓ </span>
+                        )}
                         {statusLabel(m.status)}
                       </span>
                       {interruptedLive.has(m.id) && (
@@ -323,58 +310,35 @@ export default async function Schedule({
                         ? " · Con cambios sin publicar"
                         : ""}
                     </p>
-                    <p className="schedule-state-hint">{stateHint(m.status)}</p>
                     {faces.get(m.id) && (
                       <CronogramaFaces summary={faces.get(m.id)!} />
                     )}
                   </div>
-                  <div className="meeting-row-actions">
-                    {open && permission.data && (
-                      <Button asChild variant="outline">
-                        <Link href={`/cronograma/${m.id}`}>Abrir editor</Link>
-                      </Button>
-                    )}
-                    {!permission.data && (
-                      <Button asChild variant="outline">
-                        <Link href={`/cronograma/${m.id}/ver`}>
-                          Ver cronograma
-                        </Link>
-                      </Button>
-                    )}
-                    {open &&
-                      !permission.data &&
-                      editableTeams.map((team) => (
-                        <Button asChild variant="outline" key={team.id}>
-                          <Link href={`/cronograma/${m.id}/equipos/${team.id}`}>
+                  {hasMenu && (
+                    <div className="meeting-row-actions">
+                      <OverflowMenu label={`Más opciones de ${m.title}`}>
+                        {open && permission.data && (
+                          <Link href={`/cronograma/${m.id}`}>Abrir editor</Link>
+                        )}
+                        {teamContent.map((team) => (
+                          <Link
+                            key={team.id}
+                            href={`/cronograma/${m.id}/equipos/${team.id}`}
+                          >
                             Contenido de {team.name}
                           </Link>
-                        </Button>
-                      ))}
-                    {!permission.data &&
-                      m.published_revision_id &&
-                      !cancelled && (
-                        <Button asChild variant="outline">
-                          <Link href={`/en-vivo/${m.id}`}>
-                            {liveLabel(m.status)}
-                          </Link>
-                        </Button>
-                      )}
-                    {permission.data && (
-                      <OverflowMenu label={`Más opciones de ${m.title}`}>
-                        <Link href={`/cronograma/${m.id}/ver`}>
-                          Ver cronograma
-                        </Link>
-                        {m.published_revision_id && !cancelled && (
+                        ))}
+                        {live && (
                           <Link href={`/en-vivo/${m.id}`}>
                             {liveLabel(m.status)}
                           </Link>
                         )}
-                        {cancellable && (
+                        {permission.data && cancellable && (
                           <CancelMeetingForm id={m.id} version={m.version} />
                         )}
                       </OverflowMenu>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </li>
             );
@@ -417,19 +381,6 @@ export default async function Schedule({
                 </Link>
               }
             />
-          ) : scope === "ensayos" ? (
-            <EmptyState
-              title="No hay ensayos"
-              hint="Acá van a aparecer los ensayos de equipo que puedas ver."
-              action={
-                <Link
-                  className="button button-outline"
-                  href={withScope(listHref(filters), "all")}
-                >
-                  Ver todas
-                </Link>
-              }
-            />
           ) : filters.view === "upcoming" ? (
             <EmptyState
               title="Todavía no hay reuniones próximas"
@@ -439,21 +390,12 @@ export default async function Schedule({
                   : "Cuando se publique una, la vas a ver acá."
               }
               action={
-                permission.data ? (
-                  <Link
-                    className="button button-primary"
-                    href="/cronograma/nueva"
-                  >
-                    Crear reunión
-                  </Link>
-                ) : (
-                  <Link
-                    className="button button-outline"
-                    href={href({ view: "history" })}
-                  >
-                    Ver historial
-                  </Link>
-                )
+                <Link
+                  className="button button-outline"
+                  href={href({ view: "history" })}
+                >
+                  Ver historial
+                </Link>
               }
             />
           ) : (
@@ -462,28 +404,30 @@ export default async function Schedule({
               hint="Acá van a aparecer las reuniones que ya pasaron."
             />
           ))}
-        <nav
-          className="schedule-pagination"
-          aria-label="Paginación de reuniones"
-        >
-          {filters.page > 1 && (
-            <Link
-              className="button button-outline"
-              href={href({}, filters.page - 1)}
-            >
-              Página anterior
-            </Link>
-          )}
-          <span>Página {filters.page}</span>
-          {(rows.data?.length ?? 0) > pageSize && (
-            <Link
-              className="button button-outline"
-              href={href({}, filters.page + 1)}
-            >
-              Página siguiente
-            </Link>
-          )}
-        </nav>
+        {(filters.page > 1 || (rows.data?.length ?? 0) > pageSize) && (
+          <nav
+            className="schedule-pagination"
+            aria-label="Paginación de reuniones"
+          >
+            {filters.page > 1 && (
+              <Link
+                className="button button-outline"
+                href={href({}, filters.page - 1)}
+              >
+                Página anterior
+              </Link>
+            )}
+            <span>Página {filters.page}</span>
+            {(rows.data?.length ?? 0) > pageSize && (
+              <Link
+                className="button button-outline"
+                href={href({}, filters.page + 1)}
+              >
+                Página siguiente
+              </Link>
+            )}
+          </nav>
+        )}
       </section>
     </>
   );

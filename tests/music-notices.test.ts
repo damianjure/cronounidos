@@ -88,6 +88,22 @@ describe("avisos de repertorio, material y pedidos", () => {
       label: "Ver repertorio",
     });
   });
+  it("el recordatorio de letras dice cuántas faltan y lleva a cargarlas", () => {
+    const many = noticeText(
+      parse("lyrics_missing_reminder", { songsCount: 5, lyricsMissing: 3 }),
+    );
+    expect(many.title).toBe("Faltan letras para la reunión");
+    expect(many.detail).toContain("3 canciones sin letra");
+    expect(many.detail).toContain("1 de noviembre de 2026");
+    const one = noticeText(
+      parse("lyrics_missing_reminder", { songsCount: 5, lyricsMissing: 1 }),
+    );
+    expect(one.detail).toContain("1 canción sin letra");
+    expect(noticeLink("lyrics_missing_reminder", base.meeting_id)).toEqual({
+      href: `/repertorio/${base.meeting_id}`,
+      label: "Cargar letras",
+    });
+  });
   it("material nuevo o modificado para Multimedia", () => {
     expect(
       noticeText(

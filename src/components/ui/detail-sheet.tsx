@@ -253,6 +253,8 @@ export function DetailSheet({
       aria-label={label}
       aria-labelledby={label ? undefined : heading}
       onCancel={(event) => {
+        // React bubbles the «cancel» of a dialog opened inside this one.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         (onBack ?? onClose)();
       }}

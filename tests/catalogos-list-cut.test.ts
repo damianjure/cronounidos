@@ -6,13 +6,8 @@ const src = readFileSync(
   "src/app/(interno)/cronograma/catalogos/page.tsx",
   "utf8",
 );
-it("CRONO-13: pide una fila de más y avisa cuando recorta series y reuniones", () => {
-  expect(src).toMatch(/\.limit\(SERIES_LIMIT \+ 1\)/);
+it("CRONO-13: pide una fila de más y avisa cuando recorta las reuniones", () => {
   expect(src).toMatch(/\.limit\(MEETINGS_LIMIT \+ 1\)/);
-  expect(src).toContain("seriesCut &&");
   expect(src).toContain("meetingsCut &&");
-  // Los resúmenes por serie y las listas usan la lista ya recortada.
-  expect(src).toMatch(/seriesList\.map\(async/);
   expect(src).not.toMatch(/meetings\.data\?\.map/);
-  expect(src).not.toMatch(/seriesRows\.data\?\.map/);
 });

@@ -2,7 +2,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState } from "react";
-import { GripVertical } from "lucide-react";
+import { Equal } from "lucide-react";
 import { BlockIcon } from "./block-icon";
 import { SongProviderIcon } from "@/components/song-provider-icon";
 import { BlockMoveMenu } from "./block-move-menu";
@@ -203,7 +203,7 @@ export function SortableBlock({
           }
         }}
       >
-        <GripVertical size={21} />
+        <Equal size={22} aria-hidden="true" />
       </button>
       <span className="planned-time">
         {time.label}

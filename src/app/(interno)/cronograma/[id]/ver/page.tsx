@@ -1,15 +1,20 @@
-import { ChevronLeft, EllipsisVertical } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { noteList } from "@/lib/team-notes";
 import { loadAgenda } from "@/lib/agenda/server";
+import { originQuery } from "@/lib/back-to";
+import { MeetingBack } from "@/components/meeting/meeting-back";
+import { canShareProgram, loadMeetingNav } from "@/lib/meeting-nav";
+import { meetingOrigin } from "@/lib/meeting-origin";
 import { requireAccess } from "@/lib/auth";
 import {
   ScopedAgenda,
   type ViewTasks,
 } from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
+import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
@@ -38,11 +43,14 @@ export default async function Consultation({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tarea?: string }>;
+  searchParams: Promise<{ tarea?: string; volver?: string }>;
 }) {
   const { id } = await params;
-  const { tarea } = await searchParams;
+  const query = await searchParams;
+  const { tarea } = query;
   if (!z.uuid().safeParse(id).success) notFound();
+  const volver = await meetingOrigin(id, query.volver);
+  const origin = originQuery(volver);
   const agenda = await loadAgenda(id);
   const access = await requireAccess();
   // CRONO-10: the two reads below do not depend on each other.
@@ -85,41 +93,47 @@ export default async function Consultation({
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
     : [];
   // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
-  // lleva la etiqueta «Ensayo · <equipo>». El Responsable del equipo lo edita
+  // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
   // desde acá (modo simple); el resto lo ve como agenda publicada.
   const rehearsal = await loadRehearsalInfo(id).catch(() => null);
+  const navRead = await loadMeetingNav(id);
+  const canShare = navRead.kind === "loaded" && canShareProgram(navRead.data);
   const state =
     agenda.status === "cancelled"
       ? "Cancelada"
       : agenda.status === "finished"
         ? "Finalizada"
         : agenda.draft
-          ? "Borrador · No publicado"
-          : "Publicado";
+          ? "Borrador"
+          : "Publicada";
   return (
     <>
-      <Link className="back-link" href="/cronograma">
-        <ChevronLeft size={18} aria-hidden="true" />
-        Crono
-      </Link>
+      <MeetingBack id={id} volver={volver} date={agenda.date} />
       <div className="page-heading">
         <div>
           <h1>{agenda.title}</h1>
           {rehearsal && <p className="rehearsal-private">{rehearsal.label}</p>}
           <p className="muted">
-            {agenda.date.split("-").reverse().join("/")} · {state} · Modo
-            consulta
+            {agenda.date.slice(8, 10)}/{agenda.date.slice(5, 7)} · {state}
           </p>
         </div>
         <div className="editor-toolbar consult-actions">
           {agenda.canEdit && (
-            <Link className="button button-primary" href={`/cronograma/${id}`}>
-              Editar cronograma
+            <Link
+              replace
+              className="button button-primary"
+              href={`/cronograma/${id}${origin}`}
+            >
+              Editar
             </Link>
           )}
           {!agenda.canEdit && rehearsal?.manages && !rehearsal.closed && (
-            <Link className="button button-primary" href={`/cronograma/${id}`}>
-              Editar el ensayo
+            <Link
+              replace
+              className="button button-primary"
+              href={`/cronograma/${id}${origin}`}
+            >
+              Editar
             </Link>
           )}
           <details className="consult-share">
@@ -130,6 +144,14 @@ export default async function Consultation({
               <EllipsisVertical size={20} aria-hidden="true" />
             </summary>
             <div className="consult-share-menu">
+              {canShare && (
+                <Link
+                  className="button button-outline"
+                  href={`/cronograma/${id}/compartir`}
+                >
+                  Compartir programa
+                </Link>
+              )}
               <PrintButton />
               {!agenda.draft && agenda.status === "published" && (
                 <ShareWhatsApp
@@ -142,17 +164,19 @@ export default async function Consultation({
           </details>
         </div>
       </div>
-      <MeetingNav id={id} moment="preparar" sub="programa" />
+      <MeetingNav
+        id={id}
+        moment="preparar"
+        sub="programa"
+        volver={volver}
+        bare
+      />
       <PrintSheet
         title={agenda.title}
         date={agenda.date}
         blocks={agenda.blocks}
       />
-      {agenda.hasDraft && (
-        <p className="muted">
-          Hay cambios sin publicar. Podés revisarlos desde Editar cronograma.
-        </p>
-      )}
+      {agenda.hasDraft && <p className="muted">Hay cambios sin publicar.</p>}
       {tarea && taskMessages[tarea] && (
         <p
           className={`notice${["tomada", "permiso", "cerrada", "guardar"].includes(tarea) ? " error" : ""}`}
@@ -161,16 +185,17 @@ export default async function Consultation({
           {taskMessages[tarea]}
         </p>
       )}
-      <section className="panel">
-        <h2>Cronograma</h2>
+      <section className="panel" aria-label="Actividades">
         <ScopedAgenda
           blocks={agenda.blocks}
-          editHref={agenda.canEdit ? `/cronograma/${id}` : undefined}
+          editHref={agenda.canEdit ? `/cronograma/${id}${origin}` : undefined}
           personalized={!!agenda.viewer}
           tasks={tasks}
           meetingId={id}
+          volver={volver}
         />
       </section>
+      <ProgramaTeamContent id={id} />
       {meetingNotes.length > 0 && (
         <section className="panel" aria-labelledby="meeting-notes-title">
           <h2 id="meeting-notes-title">Notas entre equipos</h2>

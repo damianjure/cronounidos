@@ -1,9 +1,16 @@
 "use client";
 
+import { TapList, TapRow } from "@/components/tap-row";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { CircleCheck, CircleAlert, CircleMinus } from "lucide-react";
-import { matrixSummary, type MatrixRow } from "@/lib/staffing/coverage";
+import { StatusPill } from "@/components/status-pill";
+import {
+  matrixSummary,
+  meetingCoverageState,
+  selectedMeetingId,
+  type MatrixRow,
+} from "@/lib/staffing/coverage";
 
 type Meeting = { id: string; title: string; date: string };
 const day = (date: string) =>
@@ -43,15 +50,44 @@ function CoverageDot({ rows }: { rows: MatrixRow[] }) {
   );
 }
 
+function MeetingState({ rows }: { rows: MatrixRow[] }) {
+  const state = meetingCoverageState(rows);
+  if (state.kind === "none") return <span className="pill">Sin puestos</span>;
+  return state.kind === "complete" ? (
+    <StatusPill tone="ok" icon="check">
+      Completo
+    </StatusPill>
+  ) : (
+    <StatusPill tone="warn" icon="alert">
+      {state.missing === 1 ? "Falta 1" : `Faltan ${state.missing}`}
+    </StatusPill>
+  );
+}
+
 export function CoverageMatrix({
   meetings,
   rows,
+  today = "",
+  wanted,
 }: {
   meetings: Meeting[];
   rows: MatrixRow[];
+  /** ISO date: the screen opens on the first meeting from this day on. */
+  today?: string;
+  /** `?reunion=`: the one chosen before, kept on reload and on return. */
+  wanted?: string;
 }) {
   const meetingSelectId = useId();
-  const [meetingId, setMeetingId] = useState(meetings[0]?.id ?? "");
+  const [meetingId, setMeetingId] = useState(() =>
+    selectedMeetingId(meetings, today, wanted),
+  );
+  // The choice lives in the address, without adding a step to the history.
+  const choose = (id: string) => {
+    setMeetingId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("reunion", id);
+    window.history.replaceState(window.history.state, "", url);
+  };
   const selected = meetings.find((m) => m.id === meetingId) ?? meetings[0];
   // Index once; rendering a large monthly grid must not rescan every assignment per cell.
   const cells = new Map<string, MatrixRow[]>();
@@ -96,7 +132,9 @@ export function CoverageMatrix({
                 <th scope="col">Equipo y rol</th>
                 {meetings.map((m) => (
                   <th scope="col" key={m.id}>
-                    <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
+                    <Link href={`/cronograma/${m.id}/ver?volver=puestos`}>
+                      {m.title}
+                    </Link>
                     <span className="coverage-date">{day(m.date)}</span>
                   </th>
                 ))}
@@ -138,7 +176,7 @@ export function CoverageMatrix({
           <select
             id={meetingSelectId}
             value={selected?.id ?? ""}
-            onChange={(e) => setMeetingId(e.target.value)}
+            onChange={(e) => choose(e.target.value)}
           >
             {meetings.map((m) => (
               <option key={m.id} value={m.id}>
@@ -147,16 +185,30 @@ export function CoverageMatrix({
             ))}
           </select>
         </div>
-        {selected && (
+        {selected && !rows.some((r) => r.meetingId === selected.id) && (
+          <section
+            className="coverage-empty"
+            aria-label="Cobertura de la reunión seleccionada"
+            aria-live="polite"
+          >
+            <TapList>
+              <TapRow
+                href={`/cronograma/${selected.id}/ver?volver=puestos`}
+                title="Sin puestos"
+                detail="Abrir reunión"
+              />
+            </TapList>
+          </section>
+        )}
+        {selected && rows.some((r) => r.meetingId === selected.id) && (
           <section
             className="panel coverage-meeting"
             aria-label="Cobertura de la reunión seleccionada"
             aria-live="polite"
           >
-            <header>
-              <h2>{selected.title}</h2>
-              <p className="muted">{day(selected.date)}</p>
-            </header>
+            <MeetingState
+              rows={rows.filter((r) => r.meetingId === selected.id)}
+            />
             <ul className="coverage-role-list">
               {roles.map(([key, r]) => {
                 const matching = cells.get(`${selected.id}:${key}`) ?? [];
@@ -179,20 +231,17 @@ export function CoverageMatrix({
                 );
               })}
             </ul>
-            {!rows.some((r) => r.meetingId === selected.id) && (
-              <p>Sin puestos requeridos.</p>
-            )}
             <Link
               className="button button-outline"
-              href={`/cronograma/${selected.id}/ver`}
+              href={`/cronograma/${selected.id}/ver?volver=puestos`}
             >
-              Ver cronograma
+              Abrir reunión
             </Link>
           </section>
         )}
       </div>
-      <details className="panel coverage-how">
-        <summary>Cómo se calcula</summary>
+      <details className="panel page-help coverage-how">
+        <summary>Cómo funciona</summary>
         <div className="coverage-legend" aria-label="Referencias de cobertura">
           <span className="coverage-badge" data-coverage="red">
             Menos de 60%
@@ -208,9 +257,7 @@ export function CoverageMatrix({
           </span>
         </div>
         <p className="muted">
-          Los opcionales no cuentan en el denominador. Un crítico pendiente
-          impide el verde, aunque el porcentaje sea alto. No se muestran nombres
-          ni notas privadas.
+          Los opcionales no cuentan. Con un crítico pendiente no hay verde.
         </p>
       </details>
     </>

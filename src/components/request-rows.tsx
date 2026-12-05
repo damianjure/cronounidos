@@ -1,0 +1,25 @@
+import { DateTile } from "@/components/date-tile";
+import { TapList, TapRow } from "@/components/tap-row";
+import type { requestList } from "@/lib/music/repertoire";
+
+/** Requests waiting for an answer: each row opens it in Pedidos. */
+export function RequestRows({
+  requests,
+}: {
+  requests: ReturnType<typeof requestList.parse>;
+}) {
+  if (!requests.length) return null;
+  return (
+    <TapList label="Pedidos sin responder">
+      {requests.map((request) => (
+        <TapRow
+          key={request.id}
+          href={`/pedidos?ver=me-piden#pedido-${request.id}`}
+          lead={<DateTile date={request.date} kind="weekday" />}
+          title={request.body}
+          detail={request.meetingTitle}
+        />
+      ))}
+    </TapList>
+  );
+}

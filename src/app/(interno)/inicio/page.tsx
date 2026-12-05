@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Avatar } from "@/components/avatar";
-import { initials } from "@/lib/avatar";
-import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
 import {
   AlertTriangle,
@@ -23,7 +20,6 @@ import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel } from "@/lib/date-label";
 import { argentinaDate, listFilters } from "@/lib/schedule-list";
-import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { resumeMemberLink } from "@/lib/auth-pages";
@@ -34,13 +30,7 @@ import { ahoraKind, forYou } from "@/lib/home-groups";
 import { z } from "zod";
 import { logEvent } from "@/lib/log";
 import { participationMeetings } from "@/lib/home-participation";
-import {
-  LEVEL_LABEL,
-  SPECIAL_LABEL,
-  showWelcome,
-  welcome,
-} from "@/lib/welcome";
-import { acknowledgeWelcome } from "./actions";
+import { showWelcome, welcome } from "@/lib/welcome";
 import {
   AssignmentCard,
   AssignmentDates,
@@ -50,10 +40,13 @@ import {
   TeamStaffingCard,
 } from "@/components/inicio/meeting-cards";
 import { ResponseCard } from "@/components/inicio/response-card";
+import { InvitationResults } from "@/components/invitation-results";
+import { RehearsalInvites } from "@/components/rehearsal-invites";
+import { loadInvitations } from "@/lib/my-invitations";
 import {
   FirstStepsFold,
   MyTasksFold,
-  SetupSteps,
+  WelcomeFold,
   TeamsFold,
 } from "@/components/inicio/after-folds";
 import {
@@ -62,15 +55,8 @@ import {
   isWaiting,
   topActionRows,
 } from "@/lib/confirmations/model";
-import { respondRehearsalInvitation } from "@/lib/rehearsal-actions";
 import { requestsIn } from "@/lib/entre-equipos";
 import { requestList } from "@/lib/music/repertoire";
-import {
-  offerList,
-  offerResultMessage,
-  rehearsalResultMessage,
-  responsibleResultMessage,
-} from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { contenidoLinks, loadMeetingContents } from "@/lib/meeting-nav";
 import { isProducer } from "@/lib/nav";
@@ -90,13 +76,11 @@ export default async function Dashboard({
     responsable?: string;
     ensayo?: string;
     pendientes?: string;
+    equipos?: string;
   }>;
 }) {
   const query = await searchParams;
   const showingAll = query?.pendientes === "1";
-  const offerResult = offerResultMessage(query?.oferta);
-  const responsibleResult = responsibleResultMessage(query?.responsable);
-  const rehearsalResult = rehearsalResultMessage(query?.ensayo);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -163,7 +147,6 @@ export default async function Dashboard({
   // or migration pending) never blocks.
   if (profileCompletion(profile.data) === false) redirect("/completar-perfil");
   const greeting = firstName(profile.data?.display_name);
-  // Decoration: no photo (or a failed link) shows the initials.
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
@@ -183,19 +166,15 @@ export default async function Dashboard({
   // more round instead of ~10 in series. Each keeps its own failure handling:
   // errors come back as values and the thrown ones are caught per read.
   const [
-    greetingPhotos,
     roles,
     nextLive,
     onboardingRead,
     dismissalRead,
     summary,
     myTasksRaw,
-    rehearsalRaw,
-    offersRaw,
-    proposalRowsRead,
+    invitations,
     requestsRead,
   ] = await Promise.all([
-    avatarUrls(access.client, [profile.data?.avatar_path]),
     loadNavContext(access.client, access.orgId, access.user.id),
     // A failed read just keeps the planned label.
     nextMeeting
@@ -221,20 +200,13 @@ export default async function Dashboard({
       ? access.client.rpc("meeting_summary", { p_meeting: nextMeeting.id })
       : null,
     access.client.rpc("my_open_tasks", { p_org: access.orgId }),
-    access.client.rpc("my_rehearsal_invitations"),
-    access.client.rpc("my_invitation_offers"),
-    access.client
-      .from("team_responsible_proposals")
-      .select("id,team_id,proposed_by")
-      .eq("user_id", access.user.id)
-      .eq("status", "pending"),
+    loadInvitations(access.client, access.user.id),
     showingAll
       ? null
       : Promise.resolve()
           .then(() => access.client.rpc("list_requests"))
           .catch(() => null),
   ]);
-  const greetingPhoto = greetingPhotos.get(profile.data?.avatar_path ?? "");
   // Producción / Admin: how each area is preparing the next meeting, apart from
   // staffing coverage. Degrades on its own like every other card.
   const seesAreas = !!roles && isProducer(roles);
@@ -347,18 +319,26 @@ export default async function Dashboard({
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
   const { ready: readyAreas, total: totalAreas } = areasReady(areas);
   const firstPending = nextPendingArea(areas);
+  // The card button. One team: straight to the work. Several: the whole list,
+  // opened.
+  const pendingTeamsHref =
+    pendingAreas > 1
+      ? "/inicio?equipos=1#areas-title"
+      : firstPending && nextMeeting
+        ? `/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`
+        : undefined;
   const responsibleArea = !!roles?.areas.some((a) => a.level === "responsible");
   // What needs the person now; each line has one action that goes where it
   // gets done.
-  // Don't let a later assignment displace the staffing card for this meeting.
-  // Otherwise keep offering non-editors their first pending assignment.
+  // The person's own assignment goes first. Whoever staffs or edits only gets
+  // it for the next meeting, so a later date never hides that meeting's work.
   const stepAssignment = permissionsFailed
     ? undefined
-    : staffing
+    : staffing || canEdit
       ? ownMeetings.find(
           (meeting) => meeting.pending && meeting.id === nextMeeting?.id,
         )
-      : !canEdit && assignments[0]?.pending
+      : assignments[0]?.pending
         ? assignments[0]
         : undefined;
   // Answer from here when the person's own rows can be read; otherwise the
@@ -423,6 +403,7 @@ export default async function Dashboard({
   };
   const askedFailed = !!asked.error;
   const pendingDates = askedPending ?? 0;
+  const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
   const todoBase = [
     ...(summaryFailed && nextMeeting
       ? [
@@ -442,6 +423,20 @@ export default async function Dashboard({
       description: `Ver ${a.label}`,
       href: `/cronograma/${nextMeeting?.id}/resumen`,
     })),
+    !!myTasksRaw.error && {
+      tag: "Tarea",
+      label: "No pudimos leer tus tareas",
+      action: "Ver",
+      description: "Ver tus tareas",
+      href: "/mi-area",
+    },
+    !!notifications.error && {
+      tag: "Feedback",
+      label: "No pudimos leer tu feedback",
+      action: "Ver",
+      description: "Ver tu feedback",
+      href: "/respuestas?tab=feedback",
+    },
     askedFailed && {
       tag: "Disponibilidad",
       label: "No pudimos leer tus consultas de disponibilidad",
@@ -470,80 +465,18 @@ export default async function Dashboard({
         description: "Ver asignaciones por responder",
         href: "#assignments-title",
       },
-    pendingAreas > 0 && {
-      tag: "Equipos",
-      label: `${pendingAreas} ${
-        pendingAreas === 1 ? "equipo pendiente" : "equipos pendientes"
-      }`,
-      action: "Ver",
-      chip: answerChip("pending"),
-      description: "Ver equipos pendientes",
-      // «Áreas» now sits folded under «Después»: go straight to the work.
-      href:
-        firstPending && nextMeeting
-          ? `/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`
-          : "#areas-title",
-    },
   ].filter(Boolean) as TodoEntry[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
   // R-15: a task assigned to me counts as something pending; a failed read
-  // leaves Inicio exactly as it was.
-  const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
+  // is listed in «Para vos» and never reads as nothing pending.
   const myTasks = myTasksRead.success ? myTasksRead.data : [];
   const nothingPending =
     !assignmentsFailed &&
     !upcomingFailed &&
     !assignments.length &&
     !myTasks.length;
-  // V2 · etapa 5: invitaciones a ensayos de otros equipos (solo ve las suyas el
-  // Responsable del equipo invitado). Una lectura fallida no bloquea el Inicio.
-  const rehearsalInvites = z
-    .array(
-      z.object({
-        invitation_id: z.uuid(),
-        title: z.string(),
-        date: z.string(),
-        start_local_time: z.string(),
-        owner_team_name: z.string(),
-        team_name: z.string(),
-      }),
-    )
-    .safeParse(rehearsalRaw.data ?? []);
-  // E16: the teams of an invitation are offers; one block, each team apart.
-  const offers = offerList.safeParse(offersRaw.data ?? []);
-  // E17 T3: pending proposals to be Responsable of a team (RLS: only mine).
-  const proposalRows = proposalRowsRead.data ?? [];
-  const proposalTeams = proposalRows.length
-    ? ((
-        await access.client
-          .from("teams")
-          .select("id,name")
-          .in(
-            "id",
-            proposalRows.map((r) => r.team_id as string),
-          )
-      ).data ?? [])
-    : [];
-  const proposals = proposalRows.map((r) => ({
-    id: r.id as string,
-    team:
-      (proposalTeams.find((t) => t.id === r.team_id)?.name as string) ??
-      "un equipo",
-    proposedBy: null as string | null,
-  }));
-  const heldTeams =
-    offers.success && offers.data.length > 0
-      ? ((
-          await access.client
-            .from("area_roles")
-            .select("team_id")
-            .eq("user_id", access.user.id)
-        ).data ?? [])
-      : [];
-  const invitationCount =
-    proposals.length +
-    (offers.success ? offers.data.length : 0) +
-    (rehearsalInvites.success ? rehearsalInvites.data.length : 0);
+  // Invitations to a rehearsal, to a team and to be its Responsable.
+  const { proposals, offers, accepted, count: invitationCount } = invitations;
   const requestsFailed = !showingAll && (!requestsRead || !!requestsRead.error);
   // Same authenticated list and «Me piden» filter as Pedidos: only the caller's
   // visible pending rows that the RPC says they can answer.
@@ -599,7 +532,6 @@ export default async function Dashboard({
     live: !!nextCard?.live,
     responses: invitationCount + pendingRequests.length,
     showsAssignment: !!stepAssignment,
-    welcome: !!welcomeCard,
     preparing,
     canEdit,
     permissionsFailed,
@@ -634,58 +566,32 @@ export default async function Dashboard({
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = setup.length > 0 && !welcomeCard;
   const showAreas = seesAreas && !!nextMeeting;
-  const showAfter = !quiet || showSetup || showAreas || myTasks.length > 0;
-  const rehearsalBlock =
-    rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
-      <section
-        className="panel rehearsal-invite"
-        aria-labelledby="rehearsal-inv-title"
+  const showAfter =
+    !quiet || showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
+  // Under «Ahora» another card keeps what asks for an answer reachable.
+  const responses =
+    ahora === "respond" ||
+    (ahora === "participation" &&
+      invitationCount + pendingRequests.length > 0) ? (
+      <ResponseCard
+        invitationCount={invitationCount}
+        proposals={proposals}
+        offers={offers}
+        accepted={accepted}
+        requests={pendingRequests}
       >
-        <h2 id="rehearsal-inv-title">Invitación a ensayo</h2>
-        <ul className="member-list">
-          {rehearsalInvites.data.map((i) => (
-            <li key={i.invitation_id}>
-              <strong>
-                {i.owner_team_name} invita a {i.team_name}
-              </strong>
-              <div className="muted">
-                {i.title} · {dateLabel(i.date)} ·{" "}
-                {i.start_local_time.slice(0, 5)}
-              </div>
-              <p className="muted">
-                Si aceptás, {i.team_name} verá este ensayo y podrás asignar
-                personas.
-              </p>
-              <form action={respondRehearsalInvitation} className="inline-form">
-                <input
-                  type="hidden"
-                  name="invitation"
-                  value={i.invitation_id}
-                />
-                <SubmitButton name="accept" value="si" pendingText="Aceptando…">
-                  Aceptar
-                </SubmitButton>
-                <SubmitButton
-                  variant="outline"
-                  name="accept"
-                  value="no"
-                  pendingText="Rechazando…"
-                >
-                  Rechazar
-                </SubmitButton>
-              </form>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <RehearsalInvites invites={invitations.rehearsals} />
+      </ResponseCard>
     ) : null;
   if (showingAll) {
     return (
       <>
-        <p className="list-action">
-          <Link href="/inicio">‹ Inicio</Link>
+        <p>
+          <Link className="back-link" href="/inicio">
+            ‹ Inicio
+          </Link>
         </p>
-        <div className="page-heading">
+        <div className="page-heading pendientes-heading">
           <h1>
             Pendientes
             <span className="inicio-count">{forYouAll.length}</span>
@@ -703,55 +609,18 @@ export default async function Dashboard({
     );
   }
   return (
-    <>
-      {responsibleResult ? (
-        <div
-          className={`notice${responsibleResult.ok ? "" : " error"}`}
-          role="status"
-        >
-          <p>{responsibleResult.text}</p>
-          {responsibleResult.links.map((l) => (
-            <p key={l.href}>
-              <Link className="link-action" href={l.href}>
-                {l.label}
-              </Link>
-            </p>
-          ))}
-        </div>
-      ) : null}
-      {rehearsalResult ? (
-        <p
-          className={`notice${rehearsalResult.ok ? "" : " error"}`}
-          role="status"
-        >
-          {rehearsalResult.text}
-        </p>
-      ) : null}
-      {offerResult ? (
-        <p
-          className={`notice${/^Acept|^Rechaz/.test(offerResult) ? "" : " error"}`}
-          role="status"
-        >
-          {offerResult}
-        </p>
-      ) : null}
+    <div className="vista-inicio">
+      <InvitationResults query={query} />
       <div className="page-heading">
         <div>
           {greeting && (
-            <p className="muted profile-summary">
-              <Avatar
-                url={greetingPhoto}
-                initials={initials("", "", profile.data?.display_name ?? "")}
-                size="sm"
-              />
-              Hola, {greeting}
-            </p>
+            <p className="muted inicio-greeting">Hola, {greeting}</p>
           )}
           <h1>Inicio</h1>
         </div>
         {(canEdit || canAdmin) && (
           <Button asChild variant="outline">
-            <Link href="/cronograma/nueva">Crear reunión</Link>
+            <Link href="/cronograma/nueva?volver=inicio">Crear reunión</Link>
           </Button>
         )}
       </div>
@@ -767,25 +636,14 @@ export default async function Dashboard({
               canEdit={canEdit}
               readyAreas={readyAreas}
               totalAreas={totalAreas}
-              firstPendingTeamId={firstPending?.teamId}
+              pendingTeamsHref={pendingTeamsHref}
             />
           )}
-          {ahora === "respond" && (
-            <ResponseCard
-              invitationCount={invitationCount}
-              proposals={proposals}
-              offers={offers.success ? offers.data : null}
-              accepted={heldTeams.length}
-              requests={pendingRequests}
-            >
-              {rehearsalBlock}
-            </ResponseCard>
-          )}
+          {ahora === "respond" && responses}
           {shownAssignment && (
             <AssignmentCard
               assignment={shownAssignment}
               inline={inline}
-              showCalendar={!assignmentsFailed}
               links={contenidoLinks(shownAssignment.id, assignmentContents)}
             />
           )}
@@ -796,41 +654,13 @@ export default async function Dashboard({
               teamId={firstResponsible?.teamId}
             />
           )}
-          {ahora === "welcome" && welcomeCard && (
-            <div className="panel home-step" aria-labelledby="welcome-title">
-              <p className="home-next-kicker" id="welcome-title">
-                Tu cuenta está lista
-              </p>
-              {welcomeCard.special && (
-                <h3>Rol: {SPECIAL_LABEL[welcomeCard.special]}</h3>
-              )}
-              {welcomeCard.areas.length > 0 ? (
-                <ul className="welcome-areas">
-                  {welcomeCard.areas.map((a) => (
-                    <li key={a.team} className="pill">
-                      {a.team} · {LEVEL_LABEL[a.level]}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">Sin equipo asignado.</p>
-              )}
-              {setup.length > 0 && (
-                <>
-                  <p className="muted">Primeros pasos</p>
-                  <SetupSteps steps={setup} />
-                </>
-              )}
-              <form action={acknowledgeWelcome}>
-                <SubmitButton variant="outline">Ocultar</SubmitButton>
-              </form>
-            </div>
-          )}
           {ahora === "prepare-new" && (
             <div className="panel home-step">
               <h3>Prepará la próxima reunión</h3>
               <Button asChild>
-                <Link href="/cronograma/nueva">Preparar una reunión</Link>
+                <Link href="/cronograma/nueva?volver=inicio">
+                  Preparar una reunión
+                </Link>
               </Button>
             </div>
           )}
@@ -856,6 +686,14 @@ export default async function Dashboard({
           )}
         </section>
       )}
+      {ahora === "participation" && responses && (
+        <section className="inicio-group" aria-labelledby="also-asked-title">
+          <h2 id="also-asked-title" className="inicio-group-title">
+            También te piden
+          </h2>
+          {responses}
+        </section>
+      )}
       {requestsFailed && (
         <section className="panel empty" role="alert">
           <h2>No se pudo cargar</h2>
@@ -873,8 +711,11 @@ export default async function Dashboard({
           <ForYouRows entries={forYouList.shown} />
           {forYouList.more > 0 && (
             <p className="list-action">
-              <Link href="/inicio?pendientes=1">
-                Ver los {forYouList.total} pendientes ›
+              <Link
+                className="button button-outline"
+                href="/inicio?pendientes=1"
+              >
+                Ver los {forYouList.total} pendientes
               </Link>
             </p>
           )}
@@ -888,7 +729,7 @@ export default async function Dashboard({
       {listedAssignments.length > 0 && (
         <AssignmentDates
           assignments={listedAssignments}
-          showCalendar={!assignmentsFailed && !shownAssignment}
+          showCalendar={!assignmentsFailed}
         />
       )}
       {showAfter && (
@@ -914,36 +755,38 @@ export default async function Dashboard({
                     un rato.
                   </p>
                 ) : foldedMeetings.length ? (
-                  <ul className="member-list">
+                  <TapList label="Próximas reuniones">
                     {foldedMeetings.map((meeting) => (
-                      <li key={meeting.id} className="home-meeting-item">
-                        <DateTile date={meeting.date} />
-                        <div>
-                          <Link
-                            className="touch-link"
-                            href={`/cronograma/${meeting.id}/ver`}
-                          >
-                            {meeting.title}
-                          </Link>
-                          <p className="muted">
-                            <time dateTime={meeting.date}>
-                              {dateLabel(meeting.date)}
-                            </time>{" "}
-                            ·{" "}
+                      <TapRow
+                        key={meeting.id}
+                        href={`/cronograma/${meeting.id}/ver?volver=inicio`}
+                        lead={<DateTile date={meeting.date} />}
+                        title={meeting.title}
+                        // The tile shows the day; the full date is read once.
+                        detail={
+                          <>
                             {meeting.status === "draft"
                               ? "Borrador"
                               : "Publicado"}
-                          </p>
-                        </div>
-                      </li>
+                            <time
+                              className="visually-hidden"
+                              dateTime={meeting.date}
+                            >
+                              {" "}
+                              {dateLabel(meeting.date)}
+                            </time>
+                          </>
+                        }
+                      />
                     ))}
-                  </ul>
+                  </TapList>
                 ) : (
                   <p className="muted">No hay más reuniones próximas.</p>
                 )}
               </details>
             </section>
           )}
+          {welcomeCard && <WelcomeFold card={welcomeCard} steps={setup} />}
           {showSetup && (
             <FirstStepsFold
               steps={setup}
@@ -952,17 +795,29 @@ export default async function Dashboard({
             />
           )}
           {showAreas && (
-            <TeamsFold areas={overview?.success ? overview.data : null} />
+            <TeamsFold
+              areas={overview?.success ? overview.data : null}
+              meetingId={nextMeeting?.id}
+              open={query?.equipos === "1"}
+            />
           )}
           {myTasks.length > 0 && <MyTasksFold myTasks={myTasks} />}
         </section>
       )}
       {responsibleArea && (
-        <p>
-          <Link href="/mi-area">Mi equipo</Link>
-        </p>
+        <TapList label="Mi equipo">
+          <TapRow
+            href="/mi-area"
+            lead={
+              <span className="tap-row-icon" aria-hidden="true">
+                <Users size={18} />
+              </span>
+            }
+            title="Mi equipo"
+          />
+        </TapList>
       )}
-    </>
+    </div>
   );
 }
 

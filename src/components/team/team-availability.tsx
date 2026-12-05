@@ -79,6 +79,9 @@ export async function TeamAvailability({
   formations,
   ok,
   error,
+  titled,
+  programTeamId,
+  from,
 }: {
   access: ApprovedAccess;
   /** Equipo pedido; si falta, se usa el primero que la persona puede consultar. */
@@ -87,6 +90,12 @@ export async function TeamAvailability({
   formations: TeamFormation[];
   ok?: string;
   error?: string;
+  /** The page title already names the team. */
+  titled?: boolean;
+  /** Shown as «Coordinación», its name everywhere else. */
+  programTeamId?: string;
+  /** Habitual meeting whose days are offered; without it, Sundays. */
+  from?: string;
 }) {
   const listed = teams.safeParse(
     (await access.client.rpc("list_askable_teams", { p_org: access.orgId }))
@@ -139,12 +148,12 @@ export async function TeamAvailability({
     askPeople.set(r.person_id, entry);
   }
   const functionPicks = (
-    <fieldset className="field">
-      <legend>Para qué función</legend>
+    <details className="page-help">
+      <summary>Para qué función</summary>
       {[...askPeople.entries()]
         .filter(([, p]) => p.roles.length > 0)
         .map(([id, p]) => (
-          <label key={id}>
+          <label key={id} className="field">
             {p.name}
             <select
               name={`fn-${id}`}
@@ -159,7 +168,7 @@ export async function TeamAvailability({
             </select>
           </label>
         ))}
-    </fieldset>
+    </details>
   );
   const hasPicks = [...askPeople.values()].some((p) => p.roles.length > 0);
   // Días que las personas ofrecieron por su cuenta. Un complemento: si falla, el
@@ -197,33 +206,38 @@ export async function TeamAvailability({
   const usableBases = (bases.success ? bases.data : []).filter(
     (b) => b.team_id === null || b.team_id === team.teamId,
   );
+  const base = usableBases.find((b) => b.id === from);
+  const days = base
+    ? baseDates(base.weekdays, today, 6)
+    : upcomingSundays(today);
+  const sources = [
+    { id: undefined, label: "Domingos" },
+    ...usableBases.map((b) => ({
+      id: b.id,
+      label: `${b.name} · ${b.start_local_time.slice(0, 5)}`,
+    })),
+  ];
   const byDate = new Map<string, z.infer<typeof board>>();
   for (const r of rows.success ? rows.data : [])
     byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
   const wholeTeam = formations.filter((f) => f.members.length > 0);
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h2>Disponibilidad de {team.name}</h2>
-          <p className="muted">
-            Consultá varias fechas y mirá quién puede cada una antes de armar el
-            equipo. «Disponible» no es una asignación.
-          </p>
-        </div>
-      </div>
+      {!titled && <h2>Disponibilidad de {team.name}</h2>}
       {managed.length > 1 && (
-        <nav className="editor-toolbar" aria-label="Equipo">
-          {managed.map((t) => (
-            <Link
-              key={t.teamId}
-              className={`button ${t.teamId === team.teamId ? "" : "button-outline"}`}
-              aria-current={t.teamId === team.teamId ? "page" : undefined}
-              href={href(t.teamId)}
-            >
-              {t.name}
-            </Link>
-          ))}
+        <nav aria-label="Equipos">
+          <ul className="team-pills">
+            {managed.map((t) => (
+              <li key={t.teamId}>
+                <Link
+                  aria-current={t.teamId === team.teamId ? "page" : undefined}
+                  href={href(t.teamId)}
+                >
+                  {t.teamId === programTeamId ? "Coordinación" : t.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
       )}
       {ok && okMessages[ok] && (
@@ -238,20 +252,48 @@ export async function TeamAvailability({
       )}
       <section className="panel" aria-labelledby="ask-title">
         <h2 id="ask-title">Consultar fechas</h2>
-        <form action={requestAvailability} className="field-grid">
+        {usableBases.length > 0 && (
+          <nav aria-label="Fechas de">
+            <ul className="team-pills">
+              {sources.map((x) => (
+                <li key={x.id ?? "domingos"}>
+                  <Link
+                    aria-current={x.id === base?.id ? "true" : undefined}
+                    href={
+                      x.id
+                        ? `${href(team.teamId)}&desde=${x.id}`
+                        : href(team.teamId)
+                    }
+                  >
+                    {x.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {base && <p className="muted">Consultar no crea la reunión.</p>}
+        <form
+          key={base?.id ?? "domingos"}
+          action={base ? requestAvailabilityFromBase : requestAvailability}
+          className="field-grid"
+        >
           <input type="hidden" name="teamId" value={team.teamId} />
+          {base && <input type="hidden" name="baseId" value={base.id} />}
           <fieldset className="field">
-            <legend>Domingos</legend>
-            {upcomingSundays(today).map((d) => (
+            <legend className="sr-only">Fechas</legend>
+            {days.map((d) => (
               <label key={d}>
                 <input type="checkbox" name="dates" value={d} /> {dateLabel(d)}
               </label>
             ))}
           </fieldset>
-          <label className="field">
-            Otra fecha (opcional)
-            <input type="date" name="extra" min={today} />
-          </label>
+          {!base && (
+            <label className="field">
+              Otra fecha (opcional)
+              <input type="date" name="extra" min={today} />
+            </label>
+          )}
           {hasPicks && functionPicks}
           <div>
             <SubmitButton pendingText="Consultando…">
@@ -304,42 +346,6 @@ export async function TeamAvailability({
           </form>
         </section>
       )}
-      {usableBases.length > 0 && (
-        <section className="panel" aria-labelledby="base-title">
-          <h2 id="base-title">Consultar desde una reunión habitual</h2>
-          <p className="muted">
-            Consultar no crea reuniones ni borradores: las respuestas se
-            vinculan cuando una persona autorizada crea la reunión.
-          </p>
-          {usableBases.map((b) => (
-            <form
-              key={b.id}
-              action={requestAvailabilityFromBase}
-              className="field-grid"
-            >
-              <input type="hidden" name="teamId" value={team.teamId} />
-              <input type="hidden" name="baseId" value={b.id} />
-              <fieldset className="field">
-                <legend>
-                  {b.name} · {b.start_local_time.slice(0, 5)}
-                </legend>
-                {baseDates(b.weekdays, today, 6).map((d) => (
-                  <label key={d}>
-                    <input type="checkbox" name="dates" value={d} />{" "}
-                    {dateLabel(d)}
-                  </label>
-                ))}
-              </fieldset>
-              {hasPicks && functionPicks}
-              <div>
-                <SubmitButton pendingText="Consultando…">
-                  Consultar a todo el equipo
-                </SubmitButton>
-              </div>
-            </form>
-          ))}
-        </section>
-      )}
       {offeredByDate.size > 0 && (
         <section className="panel" aria-labelledby="offered-title">
           <h2 id="offered-title">Se ofrecieron</h2>
@@ -375,8 +381,6 @@ export async function TeamAvailability({
           No se pudieron cargar las respuestas. Las demás pantallas siguen al
           día. <Link href={href(team.teamId)}>Reintentar</Link>
         </p>
-      ) : byDate.size === 0 ? (
-        <p className="muted">Todavía no consultaste ninguna fecha.</p>
       ) : (
         [...byDate.entries()].map(([date, people]) => {
           const count = (a: string) =>
@@ -386,11 +390,13 @@ export async function TeamAvailability({
               className="panel"
               key={date}
               aria-labelledby={`fecha-${date}`}
-              style={{ marginTop: 20 }}
             >
               <h2 id={`fecha-${date}`}>{dateLabel(date)}</h2>
               <p>
-                <span className="pill">Disponibles {count("can")}</span>{" "}
+                <span className="pill" data-tone="success">
+                  <span aria-hidden="true">✓ </span>
+                  Disponibles {count("can")}
+                </span>{" "}
                 <span className="pill" data-tone="pending">
                   Sin responder {count("pending")}
                 </span>{" "}

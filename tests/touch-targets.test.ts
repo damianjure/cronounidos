@@ -16,11 +16,17 @@ it("gives standalone text links a 44px touch target", () => {
   expect(css).toMatch(
     /\.touch-link,\s*\.check-row\s*\{[^}]*min-height:\s*44px/,
   );
+  // Inicio and Avisos have no loose underlined link left (screen standard,
+  // 04/12/2026): they are whole rows, buttons or the back chip.
   for (const file of [
     "src/app/(interno)/inicio/page.tsx",
     "src/components/respuestas/feedback-view.tsx",
-  ])
-    expect(read(file)).toContain('className="touch-link"');
+    "src/components/inicio/after-folds.tsx",
+  ]) {
+    expect(read(file)).not.toContain('className="touch-link"');
+    expect(read(file)).not.toContain('className="link-action"');
+  }
+  expect(css).toMatch(/\.main \.tap-row > a[^{]*\{[^}]*min-height:\s*44px/);
 });
 it("gives checkbox rows a 44px touch target", () => {
   expect(css).toMatch(

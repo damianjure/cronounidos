@@ -1,23 +1,32 @@
+import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { backTo } from "@/lib/back-to";
 import {
   EditorPermissionDeniedError,
   canEditMeetings,
   editorContext,
   loadCatalog,
 } from "@/lib/editor/server";
-import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
+import {
+  loadActiveTeams,
+  loadMyResponsibleTeams,
+} from "@/lib/rehearsal-meeting";
 import {
   NewMeetingForm,
   NewRehearsalForm,
 } from "@/components/editor/new-meeting-form";
 export const metadata = { title: "Nueva reunión" };
 
+type Params = { date?: string; tipo?: string; volver?: string };
+
+// Where the person came from, from a closed list: never a URL taken as sent.
 export default async function NewMeeting({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<Params>;
 }) {
-  const { date } = await searchParams;
+  const { date, tipo, volver } = await searchParams;
   const defaultDate =
     date &&
     /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -25,6 +34,13 @@ export default async function NewMeeting({
     new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) === date
       ? date
       : undefined;
+  const back = backTo(volver, defaultDate);
+  const backLink = (
+    <Link className="back-link" href={back.href}>
+      <ChevronLeft size={18} aria-hidden="true" />
+      {back.label}
+    </Link>
+  );
   // Plan 4.3 (DECISIONS 25/11/2026): el Responsable no necesita permiso de
   // planificación para crear el ensayo de su equipo, así que la puerta del
   // editor no es la única. Quien no edita reuniones y no responde ningún equipo
@@ -39,13 +55,24 @@ export default async function NewMeeting({
     if (!canEdit) throw error;
   }
   if (!canEdit && rehearsalTeams.length === 0) notFound();
+  // A failed read is said on screen: the meeting can still be created and the
+  // teams invited later from «Personas».
+  const invitable = rehearsalTeams.length
+    ? await loadActiveTeams().catch(() => null)
+    : [];
   if (!canEdit)
     return (
       <>
+        {backLink}
         <div className="page-heading">
-          <h1>Nueva reunión</h1>
+          <h1>Nueva reunión de equipo</h1>
         </div>
-        <NewRehearsalForm teams={rehearsalTeams} defaultDate={defaultDate} />
+        <NewRehearsalForm
+          teams={rehearsalTeams}
+          invitable={invitable ?? []}
+          invitableFailed={invitable === null}
+          defaultDate={defaultDate}
+        />
       </>
     );
   let a: Awaited<ReturnType<typeof editorContext>>;
@@ -85,22 +112,58 @@ export default async function NewMeeting({
     id: String(t.id),
     name: String(t.name),
   }));
+  // Someone who edits meetings and also leads a team picks one form at a time.
+  const both = rehearsalTeams.length > 0;
+  const forTeam = both && tipo === "equipo";
+  const query = new URLSearchParams();
+  if (defaultDate) query.set("date", defaultDate);
+  if (volver) query.set("volver", volver);
+  const hrefFor = (kind: "general" | "equipo") => {
+    const next = new URLSearchParams(query);
+    if (kind === "equipo") next.set("tipo", kind);
+    const text = next.toString();
+    return text ? `/cronograma/nueva?${text}` : "/cronograma/nueva";
+  };
   return (
     <>
-      {/* Un Responsable que además edita reuniones ve la tarjeta de su ensayo
-          antes del alta común: es la misma pantalla (flujo del 25/11/2026). */}
-      {rehearsalTeams.length > 0 && (
-        <NewRehearsalForm teams={rehearsalTeams} defaultDate={defaultDate} />
+      {backLink}
+      <div className="page-heading">
+        <h1>Nueva reunión</h1>
+      </div>
+      {both && (
+        <nav className="folder-pills" aria-label="Qué reunión crear">
+          <Link
+            href={hrefFor("general")}
+            aria-current={forTeam ? undefined : "page"}
+          >
+            General
+          </Link>
+          <Link
+            href={hrefFor("equipo")}
+            aria-current={forTeam ? "page" : undefined}
+          >
+            De mi equipo
+          </Link>
+        </nav>
       )}
-      <NewMeetingForm
-        defaultDate={defaultDate}
-        types={catalog.meetingTypes}
-        series={catalog.series}
-        templates={result.data ?? []}
-        bases={bases}
-        teams={teams}
-        teamsFailed={Boolean(teamRows.error)}
-      />
+      {forTeam ? (
+        <NewRehearsalForm
+          teams={rehearsalTeams}
+          invitable={invitable ?? []}
+          invitableFailed={invitable === null}
+          defaultDate={defaultDate}
+        />
+      ) : (
+        <NewMeetingForm
+          defaultDate={defaultDate}
+          types={catalog.meetingTypes}
+          series={catalog.series}
+          templates={result.data ?? []}
+          bases={bases}
+          teams={teams}
+          teamsFailed={Boolean(teamRows.error)}
+        />
+      )}
     </>
   );
 }

@@ -274,7 +274,37 @@ it("Ahora · Responsable confirma lo suyo antes de completar los puestos de esa 
   expect(team).not.toContain("next-step-title");
 });
 
+it("Ahora · own assignment goes before a request, which stays answerable below", async () => {
+  m.person = T2;
+  m.upcoming = [{ ...upcoming[0], status: "published" }, upcoming[1]];
+  extra.my_assignment_calendar = [
+    { ...ROW(1, upcoming[0].title, upcoming[0].date), meeting_id: M1 },
+  ];
+  extra.my_invitation_offers = [OFFER];
+  const html = await render();
+  const ahora = section(html, "Ahora", "Te piden una respuesta");
+  expect(ahora).toContain('id="next-step-title"');
+  const asked = html.slice(html.indexOf("Te piden una respuesta"));
+  expect(asked).toContain("Tenés una invitación");
+  expect(asked).toContain(">Aceptar<");
+});
+
+it("several pending teams: the row opens the whole list, each team with its link", async () => {
+  extra.area_overview = [areaRow(T1, "Anfitriones"), areaRow(T2, "Música")];
+  const html = await render();
+  expect(html).toContain('href="/inicio?equipos=1#areas-title"');
+  const opened = renderToStaticMarkup(
+    await Dashboard({ searchParams: Promise.resolve({ equipos: "1" }) }),
+  );
+  expect(opened).toMatch(
+    /<details open="">\s*<summary>\s*<h3 id="areas-title"/,
+  );
+  for (const team of [T1, T2])
+    expect(opened).toContain(`href="/mi-area?area=${team}&amp;meeting=${M1}"`);
+});
+
 it("Ahora · preparing: the meeting with its progress, the pending areas and no «Para atender»", async () => {
+  m.notifications = 1;
   const html = await render();
   const ahora = section(html, "Ahora", "Para vos");
   expect(plain(ahora)).toContain("Equipos listos 1 de 2");
@@ -284,7 +314,7 @@ it("Ahora · preparing: the meeting with its progress, the pending areas and no 
   expect(html.indexOf("Para vos")).toBeLessThan(html.indexOf("Después"));
 });
 
-it("Ahora · welcome: «Tu cuenta está lista» with the first steps and «Ocultar»", async () => {
+it("the welcome folds under «Después», never in «Ahora», with its steps and «Ocultar»", async () => {
   m.upcoming = [];
   m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
   extra.has_permission = false;
@@ -297,11 +327,14 @@ it("Ahora · welcome: «Tu cuenta está lista» with the first steps and «Ocult
     next: null,
   };
   const html = await render();
-  const ahora = section(html, "Ahora", "Para vos");
-  expect(ahora).toContain("Tu cuenta está lista");
-  expect(ahora).toContain("Rol: Admin");
-  expect(ahora).toContain("Multimedia · Integrante");
-  expect(ahora).toContain(">Ocultar<");
+  expect(section(html, "Ahora", "Para vos")).not.toContain(
+    "Tu cuenta está lista",
+  );
+  const after = section(html, "Después");
+  expect(after).toContain("Tu cuenta está lista");
+  expect(after).toContain("Rol: Admin");
+  expect(after).toContain("Multimedia · Integrante");
+  expect(after).toContain(">Ocultar<");
   expect(html).not.toContain("Estás al día");
   // The first steps are not repeated below.
   expect(html.match(/class="setup-steps"/g)).toHaveLength(1);
@@ -332,12 +365,12 @@ it("Para vos: at most 3 pendientes, the total beside the title and «Ver los N p
   };
   const html = await render();
   const forYouHtml = section(html, "Para vos", "Después");
-  // 4 asuntos + 1 equipo pendiente + feedback = 6.
-  expect(forYouHtml).toContain('<span class="inicio-count">6</span>');
+  // 4 asuntos + feedback = 5.
+  expect(forYouHtml).toContain('<span class="inicio-count">5</span>');
   expect(forYouHtml.match(/class="tap-row"/g)).toHaveLength(3);
   expect(forYouHtml).toContain("Falta puesto 3");
   expect(forYouHtml).not.toContain("Falta puesto 4");
-  expect(plain(forYouHtml)).toContain("Ver los 6 pendientes ›");
+  expect(plain(forYouHtml)).toContain("Ver los 5 pendientes");
   expect(forYouHtml).toContain('href="/inicio?pendientes=1"');
 });
 
@@ -350,8 +383,8 @@ it("la lista de pendientes trae todo lo de «Para vos», sin el tope de 3", asyn
     })),
   };
   const html = await renderAll();
-  expect(html).toContain('<span class="inicio-count">6</span>');
-  expect(html.match(/class="tap-row"/g)).toHaveLength(6);
+  expect(html).toContain('<span class="inicio-count">5</span>');
+  expect(html.match(/class="tap-row"/g)).toHaveLength(5);
   expect(html).toContain("Falta puesto 4");
   expect(html).toContain('href="/inicio"');
   expect(html).not.toContain("Después");
@@ -361,8 +394,8 @@ it("Para vos: three or fewer show no «Ver los N pendientes» link", async () =>
   m.notifications = 1;
   const html = await render();
   const forYouHtml = section(html, "Para vos", "Después");
-  expect(forYouHtml).toContain('<span class="inicio-count">2</span>');
-  expect(plain(forYouHtml)).not.toContain("pendientes ›");
+  expect(forYouHtml).toContain('<span class="inicio-count">1</span>');
+  expect(plain(forYouHtml)).not.toContain("Ver los");
 });
 
 it("Para vos: assignments and tasks that wait for this person are pendientes too", async () => {
@@ -386,7 +419,8 @@ it("Después: folded, and it keeps meetings, tasks, assignments, areas and their
   expect(after).toContain("Reunión siguiente");
   expect(after).toContain("Tus tareas · 1");
   expect(after).toContain("Armar letra de cierre");
-  expect(after).toContain("Ver la tarea");
+  // The whole row opens the task.
+  expect(after).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
   // The assignments left «Después»: they are «Tus próximas fechas».
   expect(after).not.toContain("Tus asignaciones");
   const dates = section(html, "Tus próximas fechas", "Después");
@@ -423,7 +457,7 @@ it("the old filler lines are gone", async () => {
 });
 
 it("shows «Crear reunión» to whoever can edit meetings or administer, and only to them", async () => {
-  const link = 'href="/cronograma/nueva"';
+  const link = 'href="/cronograma/nueva?volver=inicio"';
   extra.has_permission = false;
   extra.can_edit_meetings = false;
   expect(await render()).not.toContain(link);
@@ -434,4 +468,27 @@ it("shows «Crear reunión» to whoever can edit meetings or administer, and onl
   extra.can_edit_meetings = false;
   extra.has_permission = true;
   expect(await render()).toContain(link);
+});
+
+it("a failed read of my tasks or my feedback is said, never «Estás al día»", async () => {
+  const base = m.rpc.getMockImplementation()!;
+  m.upcoming = [];
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_open_tasks"
+      ? { data: null, error: { message: "down" } }
+      : base(name),
+  );
+  const html = await render();
+  expect(plain(html)).toContain("No pudimos leer tus tareas");
+  expect(html).not.toContain("Estás al día");
+});
+
+it("En vivo: whoever does not edit gets a direct link to follow it", async () => {
+  m.live = "running";
+  m.upcoming = [{ ...upcoming[0], status: "published" }];
+  extra.can_edit_meetings = false;
+  extra.has_permission = false;
+  const html = await render();
+  expect(html).toContain(`href="/cronograma/${M1}/en-vivo"`);
+  expect(plain(html)).toContain("Ver en vivo");
 });

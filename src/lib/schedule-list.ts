@@ -1,6 +1,10 @@
 import { dateLabel } from "@/lib/date-label";
 const statuses = ["draft", "published", "finished", "cancelled"] as const;
 type MeetingStatus = (typeof statuses)[number];
+/** The states a period can actually list. */
+export function statusesFor(view: "upcoming" | "history") {
+  return view === "history" ? [...statuses] : statuses.slice(0, 2);
+}
 type Params = Record<string, string | string[] | undefined>;
 /** ADM-13: the one place that names the organisation's time zone. */
 export const ARGENTINA_ZONE = "America/Argentina/Buenos_Aires";
@@ -20,12 +24,15 @@ export function listFilters(params: Params, now = new Date()) {
     typeof params.page === "string" && /^[1-9]\d{0,2}$/.test(params.page)
       ? Number(params.page)
       : 1;
+  const view =
+    params.view === "history" ? ("history" as const) : ("upcoming" as const);
   return {
-    view:
-      params.view === "history" ? ("history" as const) : ("upcoming" as const),
+    view,
+    // «Próximas» never holds a finished or cancelled meeting: those two states
+    // would only ever answer with an empty list.
     status:
       typeof params.status === "string" &&
-      statuses.includes(params.status as MeetingStatus)
+      statusesFor(view).includes(params.status as MeetingStatus)
         ? (params.status as MeetingStatus)
         : ("all" as const),
     q: typeof params.q === "string" ? params.q.trim().slice(0, 100) : "",
@@ -58,16 +65,6 @@ export function statusLabel(status: string) {
 export function liveLabel(status: string) {
   return status === "finished" ? "Ver ejecución" : "Modo en vivo";
 }
-export function stateHint(status: string) {
-  return status === "published"
-    ? "Visible para el equipo."
-    : status === "cancelled"
-      ? "No se va a realizar."
-      : status === "finished"
-        ? "Ya se realizó."
-        : "Solo la ven quienes la editan.";
-}
-
 // The title often already carries the date ("ENP 2026 · Viernes 6 de
 // noviembre"); repeating it below reads as a duplicate.
 export function titleHasDate(title: string, date: string) {

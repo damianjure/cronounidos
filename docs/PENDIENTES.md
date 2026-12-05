@@ -12,6 +12,70 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y, en Puestos, el selector de «Persona del equipo» marca «· ofreció este día» a quienes ofrecieron (hecho, #283; sin botón aparte, decidido el 30/11/2026). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
+## Revisión a ojo de las subrutas de la reunión (11)
+
+Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-informe-final.md)). Revisar una por una con el propietario y ver si hay que cambiar algo; el alcance aprobado está en `DESIGN.md › Alcance y excepciones del Estándar`. Todas cuelgan de `/cronograma/[id]`.
+
+- [ ] `/ver` — Ver el programa
+- [ ] `/personas` — Personas (ya tiene diseño propio, fue el modelo)
+- [ ] `/puestos` — Puestos
+- [ ] `/participantes` — Participantes
+- [ ] `/participacion` — Participación
+- [ ] `/resumen` — Resumen (visto: «Crítico», «Requerido» y «Pendiente» en verde; pastillas de 30 px)
+- [ ] `/cierre` — Cierre
+- [ ] `/en-vivo` — Momento «En vivo» de la reunión (no es la consola `/en-vivo/[id]`)
+- [ ] `/observacion` — Observación
+- [ ] `/compartir` — Compartir (visto: «Volver» pegado al título)
+- [ ] `/equipos/[teamId]` — Contenido por equipo (visto: explicación larga a la vista)
+
+## La reunión y Puestos: cambios aprobados, construidos (04/12/2026)
+
+Origen: [la reunión](auditoria-pantallas/07-reunion.md) y [Puestos](auditoria-pantallas/08-puestos.md), probadas en la app. El propietario aprobó punto por punto; al construir, registrar en `DESIGN.md`.
+
+- [x] ~~«Para atender» abre la reunión en la pestaña Personas (hoy al Responsable le sale «No encontramos esta reunión»).~~
+- [x] ~~«‹ origen» (Inicio, Calendario, Puestos, Notificaciones, si no Cronograma) en Programa, Personas, editor y Cierre; se mantiene al cambiar de pestaña. En vivo no lo lleva.~~
+- [x] ~~Cambiar de pestaña no suma historial: el gesto de Android y «‹» vuelven de una vez al origen. Con una hoja abierta, el primer gesto la cierra. Probar en el Samsung.~~
+- [x] ~~Tareas de la reunión siempre a la vista, en un pliegue «Tus tareas»: abierto si hay pendientes, «todo hecho» cerrado, oculto si no hay. Sin cambiar quién ve qué.~~
+- [x] ~~Puestos abre siempre en la próxima reunión; completa: reborde verde «✓ Completo»; sin puestos: «Sin puestos» en gris. Recuerda la elegida; el nombre sale una vez.~~
+- [x] ~~«Compartir» pasa al «⋮», junto a PDF y WhatsApp.~~
+- [x] ~~Sin pestañas «En vivo» ni «Cierre» en una reunión cancelada.~~
+- [x] ~~Textos: «13/12 · Publicada»; «Borrador»; «Editar»; se borran el título «Cronograma», el aviso de «Filtro activo» y «Se actualiza al elegir otra reunión.»; «Cómo funciona» en ambas; título «Calendario»; «Abrir reunión»; «Los opcionales no cuentan. Con un crítico pendiente no hay verde.»~~
+- [x] ~~Reglas ya aprobadas: aire 16/8, etiqueta «Mi equipo» de 24 px, filtros en una línea, estados vacíos estándar.~~
+- [x] ~~«Para atender» muestra 5; el resto en «Ver las N» (decidido y construido el 04/12/2026).~~
+- [ ] Sin probar: gesto de Android en el Samsung, «Me encargo» y «Terminar», PDF y WhatsApp, En vivo y Cierre, asignar desde Puestos, «Ver las N» con más de 5.
+- [x] ~~«Compartir programa» dentro de «⋮» en toda la reunión; en el editor, en el «⋮» de la barra de abajo (04/12/2026).~~
+- [ ] El editor muestra en desarrollo un aviso de hidratación (`DndDescribedBy`, arrastrar actividades), visto el 04/12/2026.
+- [ ] Después de guardar en Personas, el gesto de volver puede mostrar primero la pantalla anterior al guardado.
+- [x] ~~«Contenido por equipo» con los equipos vacíos plegados y «Sin puestos» en una sola fila (04/12/2026).~~
+- [ ] Asignar desde Calendario › Personas lleva a otra pantalla, sin vuelta al mes.
+- [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado».
+- [ ] Un mes sin reuniones no ofrece ninguna acción.
+- [ ] Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver».
+- [ ] La misma cosa se llama «Cronograma», «Programa» y «Vista del cronograma».
+- [ ] Una reunión con puestos solo opcionales dice «Sin puestos» y debajo los lista.
+
+## Inicio y Avisos: lo que quedó de la revisión (04/12/2026)
+
+Origen: `docs/auditoria-pantallas/06-inicio-avisos.md`; los seis fallos ya están arreglados.
+
+- Boceto y tabla de textos sin aprobar; repetidos y nombres (§2) sin tocar.
+- ~~Estándar (§3): enlaces subrayados, huecos de 0 px en Avisos y 24 px en Pendientes, caja del feedback, fila de 32 px, contador cortado.~~ (04/12/2026)
+- Inicio: «Próximas reuniones» sin ninguna igual se muestra y abre «No hay más reuniones próximas» (el informe proponía ocultarlo); a decidir.
+- Calendario: probar la suscripción con Google real y en iPhone; sumar el botón de Apple a «Ver en el calendario del teléfono»; la ruta de descarga `api/calendario/mis-asignaciones` quedó sin uso (¿se borra?). (04/12/2026)
+- Título de la tarjeta destacada: mide 20 px (nivel de tarjeta) y §3 pedía 28; sin cambiar, a decidir.
+- ~~Quienes lideran siguen leyendo «Motivo: Sin motivo».~~ (04/12/2026: «Motivo» aparece solo si hay uno escrito)
+- ~~«Completar equipos pendientes» sigue abriendo el primer equipo pendiente.~~ (04/12/2026: con varios abre la lista)
+- ~~«Pedidos» sigue contando y listando en «Me piden» el pedido que uno mismo mandó.~~ (04/12/2026: solo aparece si no hay nadie más en ese equipo; migración 20261226100000 sin aplicar en producción)
+- Sin probar: lo listado en §7 y un integrante sin ningún cargo.
+
+- [x] ~~Propuesta de Responsable: éxito falso cuando quien propuso ya no puede nombrar (origen: segunda pasada, §8.1).~~ (04/12/2026)
+- [x] ~~Avisos no muestra invitaciones ni propuestas pendientes que Inicio sí pide (§8.2).~~ (04/12/2026)
+- [x] ~~Errores de lectura: «Estás al día» junto al error en Confirmar; tareas y feedback se omiten en Inicio; Feedback tira la página (§8.3 y 8.4).~~ (04/12/2026)
+- [x] ~~En vivo: quien no edita llega a la preparación desde Inicio (§8.5).~~ (04/12/2026)
+- [x] ~~Mi área: mensaje «Cierre actualizado» al marcar una tarea y dos «Atrás» para volver (§8.6 y 8.7).~~ (04/12/2026)
+- [x] ~~Con un pedido sin responder, Inicio lo pide y Avisos no lo muestra.~~ (04/12/2026: Avisos › Confirmar lo lista y se contesta en Pedidos)
+- [x] ~~A confirmar: borrador visible para un integrante sin cargo (queda visible) y modal para aceptar invitaciones (sí, modal).~~ (decidido 04/12/2026)
+
 ## Falta construir o corregir (66)
 
 
@@ -545,3 +609,224 @@ Revisado contra el código de `main` el 29/11/2026 (commit `bd5be00`). Quedan so
 
 - [ ] **A7** — A7 pruebas no hechas _(h:505)_
 
+### Estándar de pantalla · tanda 3 (02/12/2026)
+
+- [x] `/repertorio/[id]` migrada al estándar (medida en 3 anchos, claro y oscuro, 3 roles; contraste 0 fallas).
+- [ ] Sin migrar: `/cronograma/[id]/*` (resumen, cierre, personas, puestos), `/notas/[id]`, `/material/[id]`, `/reuniones/[id]`.
+- [x] Repertorio: equipo del día en pills, líder con buscador, marcas de letra y enlaces por canción y tarjeta «Revisar y compartir» al final (02/12/2026; medida en 3 anchos, claro y oscuro; build OK).
+- [x] Recordatorio de letras: 48 h antes de la reunión (también en borrador), Música (Responsables y Colaboradores aprobados) recibe «Faltan letras para la reunión» con cuántas faltan; una vez por persona y reunión; cada 15 min por `pg_cron`. Migraciones `20261222100000` y `20261222100100`, **aplicadas solo a la base local**.
+- [x] ~~Aplicar `20261222100000`, `20261222100100` y `20261222100200` al Supabase real~~ 04/12/2026, con OK; job `crono-unidos-lyrics-reminders` activo.
+- [x] Recordatorio de letras ahora avisa solo a quien guardó el repertorio (`meeting_repertoire.updated_by`); si no hay autor o ya no es de Música, a los Responsables de Música (migración `20261222100200`, local). Sigue pendiente decidir si se repite (hoy una sola vez).
+
+
+
+- [x] `/mi-area` revisada entera (02/12/2026): acentos, textos explicativos en pliegue, huecos 16/32/8 medidos, sin desborde, contraste 0 fallas. Puestos, propuestas e indicaciones por bloque revisados (02/12/2026). Falta probarla con roles Colaborador y Solo ve en una reunión con tareas.
+
+### Elegir personas y equipos con pills (02/12/2026)
+
+Regla y lista de lugares en `DESIGN.md › Elegir personas y equipos`. Componente: `src/components/pick/pill-picker.tsx`.
+
+- [x] Componente `PillPicker` creado y aplicado en «Equipo del día» (Alabanza).
+- [x] `area/task-form` (asignados y quién cierra) migrado a pills; medido a 360 px, sin desborde (02/12/2026).
+- [ ] Migrar de uno en uno, midiendo cada pantalla: `directory/add-members`, `editor/new-meeting-form` (equipos), `directory/person-create-panel` (equipos).
+- [ ] Migrar los `<select>` de una persona: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team`, `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (3 sitios), `personas/access-block`.
+- [ ] Revisar los `<select>` de equipo solo si la lista crece de 12.
+### Auditoría de pantallas (02/12/2026)
+
+Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/auditoria-pantallas/`.
+
+- [x] Fase 1 · inventario de las 60 rutas (`01-inventario.md`).
+- [ ] Fase 2 · medición con evidencia cruda (`02-medicion.md`, `evidencia/f2/`), en curso.
+- [ ] Fase 2 · **línea base del largo** de cada pantalla (`03-largo-pantallas.md`, `scripts/medir-largo.mjs`): anotar las que pasan de 3 pantallas a 360 px y **revisarlas una a una**; después de corregir, volver a medir y comparar contra la línea base.
+- [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver».
+- [ ] Fase 3b · mirada a lo que el chequeo marque + muestra de las que pasen.
+- [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar.
+
+## Correcciones de la auditoría de pantallas
+
+Origen: [informe](auditoria-pantallas/05-informe-final.md), 03/12/2026.
+
+- [x] ~~Pastillas sin tono en verde (`.pill`): ahora grises; «Crítico»/«Requerido» con su color en Resumen y Cierre.~~
+- [x] ~~Tres niveles de pastilla (relleno = atender, reborde verde = bien, gris = dato), aprobado 03/12/2026.~~
+- [ ] Acento: pantallas que todavía mezclan familias (por ejemplo `/cronograma/[id]/personas` y `/confirmaciones`); volver a medir.
+- [ ] Campos sin caja visible.
+- [x] ~~Desbordes horizontales (menú «···» de Cronograma, «Quitar del equipo», ficha de persona).~~
+- [ ] Enlaces subrayados sueltos.
+- [ ] Tarjeta dentro de tarjeta.
+- [ ] Selectores largos de personas (`PillPicker`).
+- [ ] El chequeo automático solo reconoce «volver» con «←»; el decidido es «‹».
+- [ ] Verificar si es intencional que Coordinación vea «No encontramos esta reunión» en Puestos y Participantes.
+- [ ] Revisar en `/cronograma` los puntos de estado que quedan sueltos bajo las caras.
+
+## Observaciones del propietario sobre las capturas (03/12/2026)
+
+- [ ] `/cronograma`: el aire alrededor de «Cómo funciona» y de «Mis reuniones / Todas», y entre esas pastillas y «Próximas», se ve demasiado grande. Medir con `scripts/medir-aire.mjs` y ajustar al Estándar.
+- [x] ~~`/mi-area/equipo`: listado de roles largo; filas que se abren y textos cortos (aprobado y hecho 03/12/2026).~~
+- [ ] `/mi-area/equipo`, «Nombrar Responsable»: explicación larga a la vista y el botón queda pegado al selector.
+- [ ] Ficha de persona › «Avanzado» (permisos finos): revisar los textos y si la sección queda muy larga.
+
+## Auditoría de flujos por rol (03/12/2026)
+
+Origen y evidencia: [auditoria-flujos/README.md](auditoria-flujos/README.md). H1 y H2 corregidos; el resto sin aprobar.
+
+- [x] ~~H1 (A): Responsable de Multimedia no abre Canciones.~~ Resuelto en local el 03/12/2026 (Responsables leen; Multimedia lee y carga).
+- [x] H1: migración `20261223090000_library_team_leads.sql` aplicada al Supabase real el 03/12/2026 con OK del propietario (versión alineada con la del archivo).
+- [x] ~~H2 (A): el vivo se puede iniciar otro día sin aviso en la confirmación.~~ Resuelto en local el 03/12/2026.
+- [x] ~~Previo, sin relación: falla `tests/integration/invitation-offers.test.ts` (1 caso) y `format:check` en 3 archivos (visto el 03/12/2026).~~ Resuelto en `13b796b`.
+- [ ] H3 (B): repetir el resumen de respuestas al confirmar el inicio; separar «Cerrar reunión».
+- [x] ~~H4 (B): «Nueva reunión» del Coordinador muestra primero la reunión de equipo.~~ 04/12/2026: abre «General».
+- [ ] H5 (B): acciones sin confirmación (suspender, quitar Responsable, quitar participante/enlace/tarea).
+- [ ] H6 (B): «hacelo desde Accesos» apunta a una sección que no existe.
+- [ ] H7–H10 (C): botón Publicar sin permiso, orden de Repertorio, pantallas largas, texto de «Completá tus datos».
+- [ ] Sin probar todavía: envío de formularios de alta, invitaciones/QR, cesión y suplente del vivo, sin conexión.
+
+## Textos largos — regla en `DESIGN.md › Cómo compactar un texto largo` (03/12/2026)
+
+- [x] Ficha de persona (`/personas/[id]`): todos los textos compactados, «Cómo funciona» único, «Avanzado» con aire. Origen: pedido del propietario.
+- [ ] Aplicar la regla, una por una y con antes/después, en este orden (`/mi-area/equipo` hecho el 03/12; medido como Admin, pliegues cerrados, datos de prueba, frases de más de 60 caracteres): `/mi-area/equipo` (6 frases, 827 caracteres) · `/cronograma/catalogos` (416) · `/respuestas` (376) · `/repertorio/[id]` (325) · `/cronograma/[id]/observacion` (204) y `/participacion` (191) · `/administracion/reportes` (207) · `/disponibilidad` de una persona (177).
+- [ ] En cada una de esas pantallas, hacer primero la `DESIGN.md › Revisión de flujo` (aprobada el 03/12). Origen: pedido del propietario.
+- [ ] Medir los textos también como Integrante, Responsable, Coordinación y Pastor.
+- [x] ~~`/cronograma/nueva`: sin la Revisión de flujo ni la regla de textos largos.~~ Hecho el 04/12/2026 (ver STATUS).
+- [x] ~~«Nueva reunión»: la lista de equipos usa filas altas.~~ Pasada a chips el 04/12/2026.
+- [ ] «Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo).
+- [ ] El Responsable de equipo no tiene entrada a «Nueva reunión» desde Calendario ni Inicio, solo desde Cronograma: decidir si se agrega.
+- [ ] «Nueva reunión» general: sin medir como Coordinación con reuniones habituales y plantillas cargadas.
+- `/administracion/historial` (3082) y `/avisos` (436) son listas de datos, no explicaciones: van con el largo de pantallas.
+
+## E2E autenticado 03/12/2026: 172 pasan, 3 fallan, 21 saltadas
+
+- [ ] `demo/editor-desktop.spec.ts:315` espera el control de arrastre de 44 px; desde `aeba081` mide 28 px de ancho. Actualizar la prueba o la regla.
+- [ ] `recorrido-roles.spec.ts` (Admin, escritorio y móvil): el menú trae `/administracion/historial` y la prueba no lo espera. Actualizar la prueba o el menú.
+
+## Equipo simplificado (03/12/2026, `odd/tasks/equipo-simplificado.md`)
+
+- [x] Personas: de 3974 a 1137 px a 360; «Agregar persona», «Gestión del equipo», nada vacío ni repetido. Disponibilidad: sin título ni frase repetidos y equipos como pastillas.
+- [x] Cerrar el QR hacía retroceder la hoja de abajo.
+- [x] Disponibilidad: un solo formulario; «Domingos» o la reunión habitual se eligen con pastillas (1419 px).
+- [x] «Invitar por correo» ya no ofrece a quien tiene cuenta (si la lectura de perfiles no está permitida, lista a todos).
+- [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario.
+- [x] ~~«Invitar por correo» filtrado solo para Admin~~ → `team_invite_accounts` (migración `20261223100000`) lo resuelve para quien gestiona el equipo.
+- [x] ~~Aplicar `20261223100000_team_invite_accounts` al Supabase real~~ 04/12/2026, con OK.
+- [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir.
+
+## Ficha de persona unificada (03/12/2026, `odd/tasks/ficha-equipos-unificados.md`)
+
+- [x] Bloque «Equipos» único, «Acceso» y «Avanzado» simplificados.
+- [x] La confirmación dentro de una hoja quedaba detrás y no se podía tocar («Quitar del equipo»).
+- [ ] Aprobación de cuentas pendientes y cuentas sin persona: siguen con la lista de equipos «Sin rol». Decidir si usan «Agregar equipo».
+- [ ] «Persona del directorio» sigue siendo un selector de 32 opciones (ahora en «Avanzado»).
+- [ ] Concurrencia mínima: al guardar el rol de un equipo, `special` se lee antes del guardado y `save_member_access_checked` solo compara `area_roles`; una revocación simultánea de Admin podría revertirse. Pide migración.
+- [ ] Integración: un no Admin con `assign` no lee roles ajenos ni los guarda; `remove_team_member` sobre un Responsable.
+
+## Sin verificar (03/12/2026)
+
+Pedido del propietario: dejar anotado lo que no se comprobó. Se tacha al probarlo.
+
+- [x] ~~Ajustes de reuniones: qué ve y qué puede cada rol en la app (los hallazgos de la Revisión de flujo salen de leer el código; solo se miró como Admin).~~ Probado en local (03/12, cuentas ficticias): entran Admin y Coordinación; Responsable de equipo, Integrante y Pastor ven «No encontramos esta página». Coordinación solo puede editar las habituales generales.
+- [x] ~~Reuniones habituales: decidir si el Responsable de un equipo debe poder entrar.~~ Decidido: las gestiona desde Equipo › Gestión del equipo; Ajustes sigue cerrada.
+- [x] ~~«Invitar por correo» con `team_invite_accounts`: probado con pruebas, no en el navegador.~~ Probado en el navegador como Responsable de Música (lista solo a quien no tiene cuenta), Coordinación y Admin.
+- [x] ~~Equipo y Disponibilidad como Integrante, Responsable, Coordinación y Pastor: sin medir.~~ Equipo medido como Responsable y Coordinación, Disponibilidad como Responsable, Integrante y Pastor: contraste sin fallas en claro y oscuro; ver abajo el hueco de Disponibilidad.
+- [ ] Las 3 fallas E2E del 03/12: atribuidas a pruebas desactualizadas, sin correrlas sobre la versión base.
+- [ ] Revisión nativa del trabajo del 03/12: hecha el 04/12 solo para `cb47308`, `dd2db65` y `b66ba15` (aprobados). El resto de los commits sigue sin revisión.
+- [x] ~~Ajustes de reuniones: verificar en app, medir y E2E~~ (03/12).
+- [ ] Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin.
+- [x] ~~Ajustes de reuniones: sin ver en la app ni con prueba el aviso de «Editar» una serie en Recursos › Contenidos (incluida la serie bloqueada), los avisos «Plantilla guardada» / «No se guardó la plantilla» del editor y un guardado que falla dentro de una hoja.~~ Vistos: aviso de serie (también bloqueada), «Plantilla guardada», «No se guardó la plantilla» y un guardado que falla (la hoja se cierra y se ve el aviso).
+
+### Hallazgos de la pasada por rol (03/12/2026, local)
+
+- [x] ~~Tipos de reunión y tipos de actividad aceptan nombres repetidos y avisan «Cambio guardado» (no hay índice único).~~ La acción ahora los rechaza (sin índice único; lo ya repetido no se toca).
+- [x] ~~Contenidos como Coordinación: una serie con reuniones privadas figura «Sin usar todavía» y ofrece «Eliminar»; no se probó qué hace ese botón.~~ La base ya impedía borrarla; ahora dice «Usada en reuniones privadas» y no ofrece «Eliminar».
+- [x] ~~«Invitar por correo» sin nadie para invitar: dice «Quienes están en la lista ya tienen cuenta» y «¿No está en la lista?», pero no se ve ninguna lista.~~ Texto sin referencias a una lista y «Agregar a alguien nuevo».
+- [x] ~~Una persona del equipo sin cuenta no aparece en «Personas del equipo», solo en «Invitar por correo»; confirmar si es lo buscado.~~ El propietario decidió mostrarlas: aparecen como «Sin cuenta».
+- [x] ~~Disponibilidad: la medición da 0 px entre una sección y el panel siguiente; mirar si es un hueco real.~~ Era real (el rango plegado tocaba «Días marcados»): ahora 8 px.
+- [x] Base local: tenía migraciones aplicadas a mano sin registrar; se reseteó el 03/12 con OK del propietario.
+- [ ] Disponibilidad ofrece dos formas de marcar días (casillas de domingos y calendario): revisar el flujo.
+
+## Cobertura menor señalada por la revisión nativa (04/12/2026)
+
+- [ ] Probar `setTeamMeetingBaseArchived` con dato inválido y con error de la base.
+- [ ] Probar `saveTeamMeetingBase` al editar con `id`.
+
+## Cronograma y Calendario: revisión de flujo (04/12/2026), aplicada
+
+- [x] Integrante abre el borrador de la reunión de su equipo (antes, error de página).
+- [x] Frase de estado engañosa, filtros siempre vacíos, vuelta a la reunión, título «Cobertura», tarjetas de enlaces sobre el mes y repetidos.
+- [x] Borrador de equipo en el mes del Calendario para su equipo (migración `20261224090000`).
+- [ ] La vuelta «‹ Calendario» / «‹ Inicio» se pierde al pasar a otra pestaña de la reunión.
+- [x] Calendario: el día elegido es una tarjeta dentro de otra y repite «Sin reuniones» y «No hay reuniones este día».
+- [x] Calendario: el pliegue de enlaces tiene dos «Cómo funciona» (el Estándar pide uno).
+- [ ] Calendario a 768/1280: leyenda de 180 caracteres a la vista y selector de día con 31 opciones (dudas del chequeo).
+- [x] Prueba de funcionamiento con los cinco roles (04/12/2026).
+- [ ] Falta la prueba RLS de una persona de otro equipo asignada a un borrador de equipo (el mismo filtro la cubre, no está reproducida).
+- [x] ~~Generar el primer enlace del teléfono pregunta «¿Regenerar…? El enlace anterior deja de funcionar» aunque no exista ninguno.~~ 04/12/2026.
+- [x] ~~La reunión de equipo se llama distinto: su título en Cronograma, «Reunión de equipo · X» en Calendario.~~ 04/12/2026.
+- [x] ~~«Mis reuniones» cuenta como propias todas las reuniones de equipo que se pueden leer (también para Admin).~~ 04/12/2026.
+- [x] ~~El día del Calendario muestra «Sin tipo» y la cobertura a quien no tiene la pestaña Puestos.~~ 04/12/2026.
+- [x] ~~Aplicar `20261224090000` y `20261225090000` al Supabase real~~ 04/12/2026, con OK.
+- [x] ~~Integrante con facultades delegadas y datos de cobertura~~ 04/12/2026, decisión del propietario: los sigue viendo.
+- [ ] «Mis reuniones» de Admin no incluye una reunión de equipo donde su equipo es solo invitado (salvo que tenga puesto). Origen: revisión de datos de `dbf0afe`.
+- [ ] Sin probar: aviso de permiso denegado del Calendario y el contenido de Puestos y Personas.
+
+## Prueba de funcionamiento por rol en pantallas ya reestructuradas (pedida el 04/12/2026, a pedido del propietario)
+
+Con los cinco roles y datos ficticios, informe antes de corregir. Cronograma y Calendario ya tienen la prueba.
+
+- [x] ~~Nueva reunión (`/cronograma/nueva`): cada acción por rol~~ 04/12/2026, informe en [09-nueva-reunion.md](auditoria-pantallas/09-nueva-reunion.md).
+  - [x] ~~Grave: un error borra «Reunión habitual», «Tipo» y «Plantilla», y la reunión se crea sin ellos.~~ Corregido el 04/12/2026.
+  - [x] ~~Grave: la reunión habitual no trae su horario.~~ Corregido el 04/12/2026.
+  - [x] ~~Grave: «Repetir cada semana» ignora la reunión habitual sin avisar.~~ Ahora lo rechaza y lo explica (04/12/2026).
+  - [ ] Que una serie semanal pueda salir de una reunión habitual: necesita migración (origen: arreglo del 04/12/2026; hoy se rechaza la combinación).
+  - [ ] Sin probar en pantalla: «Equipo» de «Nueva reunión de equipo» tras un error, con más de un equipo propio.
+  - [x] ~~Menores 4 a 7 del informe.~~ Corregidas el 05/12/2026.
+- [x] ~~Ajustes de reuniones (`/cronograma/catalogos`): cada fila y su hoja.~~ 04/12/2026, informe en [10-ajustes-reuniones.md](auditoria-pantallas/10-ajustes-reuniones.md).
+  - [x] ~~Grave: «Actualizar plantilla» la reemplaza sin confirmar.~~ Ahora pide confirmación (04/12/2026).
+  - [x] ~~Grave: un campo escrito y no agregado se pierde al crear el tipo de actividad.~~ Ahora no guarda y lo dice (04/12/2026).
+  - [ ] Los campos propios de una actividad, en el editor: revisar si un campo escrito y no agregado también se pierde (origen: arreglo del 04/12/2026).
+  - [x] ~~Medias 3 a 6 y menores 7 y 8 del informe.~~ Corregidas el 05/12/2026.
+  - [ ] Textos propuestos en el informe (sin decidir).
+  - [ ] Dos habituales idénticas guardadas a la vez, o antes del arreglo, siguen siendo posibles: la regla la controla la app, no la base (origen: arreglo del 05/12/2026).
+  - [ ] Sin probar en pantalla: «Renombrar» y «Crear borradores» dentro de una plantilla con error (cubierto por pruebas de la acción).
+  - [ ] Sin probar: aplicar una plantilla sin actividades (el código vacía la reunión) y eliminar un tipo de actividad en uso.
+- [x] ~~Equipo (`/mi-area/equipo`): agregar persona, reuniones habituales, gestión y disponibilidad.~~ 05/12/2026, informe en [11-equipo.md](auditoria-pantallas/11-equipo.md).
+  - [x] ~~Grave: «Quitar como Responsable» no confirma y deja a la persona sin acceso al equipo.~~ Corregido el 05/12/2026 (sin commit): pregunta antes y la persona queda como Integrante.
+  - [ ] Aplicar al Supabase real `20261227090000_responsible_stays_member.sql` (con OK del propietario); hasta entonces producción sigue sacando a la persona.
+  - [ ] «Retirar la propuesta» quita el cargo sin preguntar si la persona aceptó con la pantalla ya abierta (origen: revisión de permisos del 05/12/2026).
+  - [x] ~~Coordinación no puede quitar del equipo el acceso de un Integrante en equipos que gestiona (origen: revisión de permisos del 05/12/2026; decidir junto con sumar y quitar).~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Grave: sumar y quitar del equipo solo cambian el acceso, no quién lo integra (decisión del propietario).~~ Corregido el 05/12/2026 (sin commit).
+  - [ ] Admin no tiene ningún enlace a Equipo (decidir si se agrega).
+  - [x] ~~Medias 3 a 8, menores 9 y 10 del informe.~~ Corregidas el 05/12/2026.
+  - [ ] Pantalla y textos del informe (sin decidir).
+  - [ ] Formaciones: el «Formación guardada.» anterior sigue arriba cuando el intento siguiente se rechaza (origen: arreglo del 05/12/2026).
+  - [ ] Al cancelar una invitación no se muestra confirmación: la fila cambia de estado (origen: arreglo del 05/12/2026).
+  - [ ] Después de «Agregar al equipo» desde «Invitar por correo» sigue «Podés invitarla ahora» aunque ya se invitó (origen: arreglo del 05/12/2026).
+- [x] ~~Ficha de persona › Equipos: rol, funciones, quitar y agregar equipo.~~ 05/12/2026, informe en [12-ficha-equipos.md](auditoria-pantallas/12-ficha-equipos.md).
+  - [x] ~~Grave: quitar del equipo a un Responsable como Coordinación o a sí mismo lo deja siendo Responsable.~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Grave: Coordinación quita a un Integrante y le queda el acceso (decidir junto con sumar y quitar de Equipo).~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Medias 3 a 6 y menores 7 y 8 del informe.~~ Corregido el 05/12/2026 (sin commit).
+  - [ ] Aplicar al Supabase real `20261228090000_team_list_and_access_together.sql` junto con el deploy (con OK del propietario).
+  - [ ] Al guardar el rol de un Responsable (con confirmación) la hoja queda abierta y el aviso queda detrás (origen: arreglo del 05/12/2026).
+  - [ ] «Solo participa» sigue dejando a alguien en la lista y sin acceso: decidir si se mantiene.
+  - [ ] Un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin.
+  - [ ] Quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar.
+  - [ ] Cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan.
+- [ ] Prueba intermitente: `offline-theme.spec.ts` «system light» falló una vez en la suite completa (ya había datos sin conexión guardados) y pasó sola, 8 de 8 (05/12/2026).
+- [x] ~~Mi área (`/mi-area`): tareas, puestos, propuestas e indicaciones.~~ 05/12/2026, informe en [13-mi-area.md](auditoria-pantallas/13-mi-area.md).
+  - [x] ~~Grave: «Marcar Listo · Coordinación» (y su «Reabrir») se ofrece en tareas sin persona que cierre y la base lo rechaza.~~ Corregido el 05/12/2026 (sin commit).
+  - [x] ~~Medias 2, 3, 4 y 6 y menores 7 a 11 del informe.~~ Corregidas el 05/12/2026 (sin commit).
+  - [x] ~~Media 5: decidir si «Lista» se acepta con tareas necesarias sin hacer.~~ No se acepta (05/12/2026).
+  - [x] ~~Probar bandeja de borradores, Colaborador de Programa, reunión pasada, fecha límite, recordatorios y escritorio.~~ 05/12/2026 (13-mi-area.md, segunda pasada).
+  - [ ] Media: el Colaborador de Programa no puede proponer tareas a otros equipos (origen: segunda pasada de Mi área, 05/12/2026).
+  - [ ] Menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida.
+  - [ ] Mi área en celular real (necesita el Samsung del propietario).
+  - [ ] Aplicar al Supabase real `20261229110000_ready_needs_required_done.sql` y `20261229120000_state_follows_released_and_copied_tasks.sql` junto con el deploy (con OK del propietario).
+  - [x] ~~**Alta, anterior:** `list_area_prep`, `get_team_block_notes` y `share_repertoire` sin la puerta de ensayos privados.~~ Cerrado el 05/12/2026 (sin commit). Las funciones de notas y de participación no estaban expuestas.
+  - [ ] Aplicar al Supabase real `20261229100000_restore_rehearsal_gates.sql` (con OK del propietario): el hueco existe en producción (verificado el 05/12/2026, solo lectura); hoy sin datos expuestos porque no hay ensayos de equipo.
+  - [ ] Programas paralelos: en una reunión hija sin publicar, quien no tiene `plan` (p. ej. el líder de Música) deja de abrir tareas, notas y compartir; confirmar que es lo buscado.
+  - [ ] Se puede asignar una tarea de ensayo a alguien que no puede abrirla; la ve en sus pendientes (origen: revisión de permisos del 05/12/2026).
+  - [ ] `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja).
+  - [ ] Aplicar al Supabase real `20261229090000_task_offers_and_close_match.sql` junto con el deploy (con OK del propietario).
+  - [ ] Después de editar o cerrar una tarea la pantalla vuelve arriba (la 7 se corrigió solo para indicaciones).
+
+
+- [ ] Retirar del todo «Aún no lo sé» (origen: pedido del 04/12/2026): el botón ya no se ofrece, pero quedan el estado `unsure`, sus pastillas, recordatorios y textos para respuestas anteriores. Decidir si pasan a «Pendiente».
+- [ ] Responder desde la reunión no muestra «Respuesta guardada»: la tarjeta «Te toca» desaparece (origen: modal del 04/12/2026).

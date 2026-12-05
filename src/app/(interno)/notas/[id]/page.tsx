@@ -32,7 +32,9 @@ export default async function NotePage({
       <div className="page-heading">
         <div>
           <p className="muted">
-            <Link href="/notas">← Entre equipos</Link>
+            <Link className="back-link" href="/notas">
+              ← Entre equipos
+            </Link>
           </p>
           <h1>Nota para {n.teams.join(", ")}</h1>
           <p className="muted">

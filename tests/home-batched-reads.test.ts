@@ -10,15 +10,12 @@ it("CONF-10: las lecturas independientes de Inicio van en un solo Promise.all", 
   const end = src.indexOf("]);", start);
   const batch = src.slice(start, end);
   for (const call of [
-    "avatarUrls(",
     "loadNavContext(",
     '"meeting_live_state"',
     '"onboarding_counts"',
     '"meeting_summary"',
     '"my_open_tasks"',
-    '"my_rehearsal_invitations"',
-    '"my_invitation_offers"',
-    '"team_responsible_proposals"',
+    "loadInvitations(",
   ])
     expect(batch).toContain(call);
   // Ya no quedan esperas sueltas de esas lecturas fuera del lote.
@@ -29,4 +26,16 @@ it("CONF-10: las lecturas independientes de Inicio van en un solo Promise.all", 
     'await access.client.rpc("meeting_summary"',
   ])
     expect(rest).not.toContain(call);
+  // The three invitation reads stay in one round inside the shared loader.
+  const loader = readFileSync("src/lib/my-invitations.ts", "utf8");
+  const reads = loader.slice(
+    loader.indexOf("Promise.all(["),
+    loader.indexOf("]);"),
+  );
+  for (const call of [
+    '"my_rehearsal_invitations"',
+    '"my_invitation_offers"',
+    '"team_responsible_proposals"',
+  ])
+    expect(reads).toContain(call);
 });

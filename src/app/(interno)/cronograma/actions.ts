@@ -1,4 +1,9 @@
 "use server";
+import {
+  PAST_DATE_WARNING,
+  confirmWarnings,
+  isPastDate,
+} from "@/lib/new-meeting-warnings";
 import { redirect } from "next/navigation";
 import { weeklyDates } from "@/lib/editor/series";
 import { revalidatePath } from "next/cache";
@@ -372,34 +377,47 @@ export async function createMeeting(
         };
     }
   }
-  if (!until && form.get("ack") !== "yes") {
-    const found = await a.client.rpc("meeting_time_overlaps", {
-      p_org: a.orgId,
-      p_date: parsed.data.date,
-      p_start: parsed.data.startLocalTime,
-    });
-    // A failed read is not «no overlaps»: the warning must not be skipped.
-    if (found.error || !Array.isArray(found.data))
-      return {
-        message:
-          "No pudimos comprobar si hay otra reunión a esa hora. Reintentá en unos segundos.",
-      };
-    const rows = found.data as {
-      title: string;
-      starts_at: string;
-      kind: "identical" | "partial";
-    }[];
-    if (rows.length) {
-      const names = rows
-        .map((r) => `«${r.title}» (${r.starts_at.slice(0, 5)})`)
-        .join(", ");
-      return {
-        message: rows.some((r) => r.kind === "identical")
-          ? `Ya hay una reunión con el mismo inicio: ${names}. Elegí una: abrila desde Cronograma o marcá «Crear igual».`
-          : `Esta reunión empieza dentro de otra: ${names}. Se pueden crear ambas; marcá «Crear igual» para continuar.`,
-        fieldErrors: { overlap: "overlap" },
-      };
+  // A past date or a meeting already at that time is allowed, but only after
+  // «Crear igual»; every warning is said at once.
+  if (form.get("ack") !== "yes") {
+    const warnings = isPastDate(parsed.data.date) ? [PAST_DATE_WARNING] : [];
+    let see: string | undefined;
+    if (!until) {
+      const found = await a.client.rpc("meeting_time_overlaps", {
+        p_org: a.orgId,
+        p_date: parsed.data.date,
+        p_start: parsed.data.startLocalTime,
+      });
+      // A failed read is not «no overlaps»: the warning must not be skipped.
+      if (found.error || !Array.isArray(found.data))
+        return {
+          message:
+            "No pudimos comprobar si hay otra reunión a esa hora. Reintentá en unos segundos.",
+        };
+      const rows = found.data as {
+        id: string;
+        title: string;
+        starts_at: string;
+        kind: "identical" | "partial";
+      }[];
+      if (rows.length) {
+        const names = rows
+          .map((r) => `«${r.title}» (${r.starts_at.slice(0, 5)})`)
+          .join(", ");
+        const same = rows.find((r) => r.kind === "identical");
+        warnings.push(
+          same
+            ? `Ya hay una reunión a esa hora: ${names}.`
+            : `Esta reunión empieza dentro de otra: ${names}.`,
+        );
+        see = (same ?? rows[0]).id;
+      }
     }
+    if (warnings.length)
+      return {
+        message: confirmWarnings(warnings),
+        fieldErrors: { overlap: "overlap", ...(see ? { see } : {}) },
+      };
   }
   // Plan 4.1: qué equipos participan. Se valida antes de crear nada, para que
   // un equipo inválido no deje una reunión a medias; el RPC los guarda después
@@ -422,6 +440,15 @@ export async function createMeeting(
       fieldErrors: {
         teamIds:
           "Los equipos se guardan en una sola reunión. Quitá «Repetir cada semana» o no elijas equipos.",
+      },
+    };
+  // A series ignores the usual meeting: reject it instead of dropping it.
+  if (until && form.get("baseId"))
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: {
+        baseId:
+          "La reunión habitual se usa en una sola fecha. Quitá «Repetir cada semana» o elegí «Sin reunión habitual».",
       },
     };
   if (until) {

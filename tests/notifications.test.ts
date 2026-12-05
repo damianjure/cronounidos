@@ -136,7 +136,7 @@ it("reminders invite an answer; planning notices name the person and point to Pu
   ).toEqual({
     title: "Ana Ficticia respondió que no puede",
     detail:
-      "Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media · Motivo: Sin motivo",
+      "Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
   });
   expect(
     noticeText(
@@ -151,11 +151,12 @@ it("reminders invite an answer; planning notices name the person and point to Pu
       }),
     ).detail,
   ).toContain("Motivo: Viajo ese día");
+  // No reason written: no «Motivo» line at all (owner, 04/12/2026).
   expect(
     noticeText(
       notice("planner_unavailable_response", { person: "Ana Ficticia" }),
     ).detail,
-  ).toContain("Motivo: Sin motivo");
+  ).not.toContain("Motivo");
   expect(canRespond("planner_unavailable_response")).toBe(false);
   expect(isPlannerNotice("planner_unavailability_conflict")).toBe(true);
   expect(isPlannerNotice("assigned")).toBe(false);
@@ -498,4 +499,14 @@ it("the assignment notice carries the manager's note, and the «Aún no lo sé»
       .detail,
   ).toContain("falta 1 día");
   expect(canRespond("reminder_pending")).toBe(true);
+});
+
+it("no screen invents a reason when none was written", () => {
+  for (const file of [
+    "src/app/(interno)/confirmaciones/page.tsx",
+    "src/components/respuestas/confirm-tab.tsx",
+    "src/components/meeting/personas-confirmations.tsx",
+    "src/lib/notifications/model.ts",
+  ])
+    expect(readFileSync(file, "utf8")).not.toContain("Sin motivo");
 });

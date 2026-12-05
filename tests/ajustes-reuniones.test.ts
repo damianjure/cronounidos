@@ -1,0 +1,221 @@
+import { readFileSync } from "node:fs";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
+import { beforeEach, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({ editor: vi.fn(), nav: vi.fn() }));
+vi.mock("@/lib/editor/server", () => ({
+  editorContext: m.editor,
+  EditorPermissionDeniedError: class extends Error {},
+}));
+vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
+vi.mock("@/app/(interno)/cronograma/actions", () => ({
+  createMeeting: vi.fn(),
+}));
+vi.mock("@/lib/auth", () => ({
+  accessContext: vi.fn(),
+  requireAccess: vi.fn(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`);
+  },
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+// The sheets only draw their content once opened: draw it all to read it.
+vi.mock("@/components/directory/person-sheet-rows", async () => {
+  const React = await import("react");
+  return {
+    PersonSheetRows: ({
+      rows,
+    }: {
+      rows: {
+        id: string;
+        label: string;
+        detail?: string;
+        content?: React.ReactNode;
+      }[];
+    }) =>
+      rows.map((r) =>
+        React.createElement(
+          "div",
+          { key: r.id },
+          `[${r.label}|${r.detail ?? ""}|${r.content ? "abre" : "fija"}]`,
+          r.content,
+        ),
+      ),
+  };
+});
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: React.ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+import Catalogos from "../src/app/(interno)/cronograma/catalogos/page";
+import { saveTemplate } from "../src/app/(interno)/cronograma/catalogos/actions";
+import { NewMeetingForm } from "@/components/editor/new-meeting-form";
+
+const SOUND = "60000000-0000-4000-8000-000000000001";
+const MUSIC = "60000000-0000-4000-8000-000000000002";
+const tables: Record<string, unknown[]> = {
+  meeting_types: [{ id: "t1", name: "Culto" }],
+  meeting_bases: [
+    {
+      id: "b1",
+      name: "Jueves",
+      team_id: null,
+      weekdays: [4],
+      start_local_time: "20:00:00",
+      archived_at: null,
+    },
+    {
+      id: "b2",
+      name: "Ensayo sonido",
+      team_id: SOUND,
+      weekdays: [6],
+      start_local_time: "10:00:00",
+      archived_at: null,
+    },
+  ],
+  teams: [
+    { id: SOUND, name: "Sonido" },
+    { id: MUSIC, name: "Música" },
+  ],
+  block_types: [
+    { id: "k1", name: "Anuncios", version: 1, field_schema_json: [] },
+  ],
+};
+const table = (rows: unknown[]) => {
+  const c: Record<string, unknown> = {};
+  for (const k of ["select", "eq", "order", "is"]) c[k] = () => c;
+  c.limit = () => Promise.resolve({ data: rows, error: null });
+  c.then = (ok: (v: unknown) => unknown) =>
+    Promise.resolve({ data: rows, error: null }).then(ok);
+  return c;
+};
+const render = async (params: Record<string, string> = {}) => {
+  const { prelude } = await prerender(
+    await Catalogos({ searchParams: Promise.resolve(params) }),
+  );
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
+const as = (nav: Record<string, unknown>) =>
+  m.nav.mockResolvedValue({
+    admin: false,
+    programLevel: null,
+    areas: [],
+    ...nav,
+  });
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.editor.mockResolvedValue({
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      from: (name: string) => table(tables[name] ?? []),
+      rpc: async () => ({ data: null, error: null }),
+    },
+  });
+  as({ admin: true });
+});
+
+it("goes back with a chip and no longer manages series here", async () => {
+  const html = await render();
+  expect(html).toMatch(/class="back-link"[^>]*href="\/cronograma"/);
+  expect(html).not.toContain("Volver al cronograma");
+  expect(html).not.toContain("Series</h2>");
+  expect(html.match(/Cómo funciona/g)).toHaveLength(1);
+});
+
+it("lists each item as a row that opens its actions", async () => {
+  const html = await render();
+  expect(html).toContain("[Culto||abre]");
+  expect(html).toContain("[Jueves|Jue · 20:00 · General|abre]");
+  expect(html).toContain("[+ Nuevo tipo||abre]");
+});
+
+it("lets Admin edit a habitual meeting without changing its scope", async () => {
+  const html = await render();
+  expect(html).toMatch(/name="id" value="b1"/);
+  expect(html).toMatch(/name="name"[^>]*value="Jueves"/);
+  expect(html).toContain("Guardar cambios");
+});
+
+it("offers a team Responsable only their own team", async () => {
+  as({ areas: [{ teamId: SOUND, name: "Sonido", level: "responsible" }] });
+  const html = await render();
+  expect(html).toContain("[Jueves|Jue · 20:00 · General|fija]");
+  expect(html).toContain("[Ensayo sonido|Sáb · 10:00 · Solo Sonido|abre]");
+  expect(html).toContain("Solo Sonido</option>");
+  expect(html).not.toContain("Solo Música</option>");
+  expect(html).not.toContain("General (todo el programa)");
+});
+
+it("offers no habitual actions to whoever may not use them", async () => {
+  as({});
+  const html = await render();
+  expect(html).toContain("[Jueves|Jue · 20:00 · General|fija]");
+  expect(html).not.toContain("Nueva reunión habitual");
+});
+
+it("hides «0 campos» and empty block templates", async () => {
+  const html = await render({ vista: "tipos" });
+  expect(html).toContain("[Anuncios||abre]");
+  expect(html).not.toContain("0 campos");
+  expect(html).not.toContain("Plantillas de bloque</h2>");
+});
+
+it("saving a template returns to the editor it came from", async () => {
+  const meetingId = "70000000-0000-4000-8000-000000000001";
+  const form = new FormData();
+  form.set("meetingId", meetingId);
+  form.set("version", "1");
+  form.set("name", "Plantilla ficticia");
+  m.editor.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: async () => ({ data: null, error: { message: "x" } }) },
+  });
+  await expect(saveTemplate(form)).rejects.toThrow(
+    `REDIRECT /cronograma/${meetingId}?guardada=error`,
+  );
+});
+
+it("does not send to catalogs that cannot create a template", () => {
+  const html = renderToStaticMarkup(
+    h(NewMeetingForm, {
+      types: [],
+      series: [],
+      templates: [],
+      // With a habitual meeting, so the only catalog link left would be for templates.
+      bases: [
+        { id: "b", name: "Culto", weekdays: [0], startLocalTime: "10:00" },
+      ],
+    } as never),
+  );
+  expect(html).toContain("Todavía no hay plantillas.");
+  expect(html).not.toContain("/cronograma/catalogos");
+});
+
+it("keeps series archiving and its specific errors in Contenidos", () => {
+  const view = readFileSync(
+    "src/components/contenidos/contenidos-view.tsx",
+    "utf8",
+  );
+  const actions = readFileSync(
+    "src/app/(interno)/cronograma/contenidos/actions.ts",
+    "utf8",
+  );
+  expect(view).toContain("setSeriesArchived");
+  expect(actions).toContain("export async function setSeriesArchived");
+  expect(actions).toContain("Ya existe otra serie con ese nombre.");
+  expect(actions).toContain(
+    "Para cambiar esta serie completa, contactá a Admin.",
+  );
+});

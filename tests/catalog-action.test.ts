@@ -13,7 +13,10 @@ vi.mock("next/navigation", () => ({
     throw Error(`redirect:${url}`);
   }),
 }));
-import { saveCatalogItem } from "../src/app/(interno)/cronograma/contenidos/actions";
+import {
+  saveCatalogItem,
+  setSeriesArchived,
+} from "../src/app/(interno)/cronograma/contenidos/actions";
 function song() {
   const f = new FormData();
   f.set("kind", "songs");
@@ -103,9 +106,11 @@ it("keeps guarded RPC for URL resource edits and returns its failure", async () 
 
 import {
   deleteMeetingType,
-  renameSeries,
+  saveBlockType,
   saveMeetingBase,
   saveMeetingType,
+  applyTemplateSelected,
+  deleteBlockTemplate,
 } from "../src/app/(interno)/cronograma/catalogos/actions";
 const form = (values: Record<string, string | string[]>) => {
   const f = new FormData();
@@ -113,6 +118,9 @@ const form = (values: Record<string, string | string[]>) => {
     for (const one of Array.isArray(v) ? v : [v]) f.append(k, one);
   return f;
 };
+const names = (rows: { id: string; name: string }[]) => ({
+  select: () => ({ eq: async () => ({ data: rows, error: null }) }),
+});
 const redirected = async (run: () => Promise<unknown>) => {
   try {
     await run();
@@ -123,7 +131,7 @@ const redirected = async (run: () => Promise<unknown>) => {
 };
 it("creating a meeting type inserts it for the organization and refreshes «Nueva reunión»", async () => {
   const insert = vi.fn().mockResolvedValue({ error: null });
-  m.from.mockReturnValue({ insert });
+  m.from.mockReturnValue({ ...names([]), insert });
   const to = await redirected(() => saveMeetingType(form({ name: "Culto" })));
   expect(m.from).toHaveBeenCalledWith("meeting_types");
   expect(insert).toHaveBeenCalledWith(
@@ -139,9 +147,11 @@ it("creating a meeting type inserts it for the organization and refreshes «Nuev
 it("a meeting type needs a real name and deleting one in use is reported", async () => {
   const insert = vi.fn();
   m.from.mockReturnValue({ insert });
-  expect(
-    await redirected(() => saveMeetingType(form({ name: "x" }))),
-  ).toContain("error=datos");
+  // The sheet stays open with what was typed: the error is returned, not a
+  // redirect (role test of «Ajustes», faults 3 to 5).
+  expect(await saveMeetingType(form({ name: "x" }))).toEqual({
+    message: "Escribí un nombre de al menos 2 letras.",
+  });
   expect(insert).not.toHaveBeenCalled();
   const maybeSingle = vi
     .fn()
@@ -160,6 +170,7 @@ it("a meeting type needs a real name and deleting one in use is reported", async
   ).toContain("error=uso");
 });
 it("a base is saved through the RPC with its weekdays and time", async () => {
+  m.from.mockReturnValue(names([]));
   m.rpc.mockResolvedValue({ data: "id", error: null });
   const to = await redirected(() =>
     saveMeetingBase(
@@ -176,27 +187,25 @@ it("a base is saved through the RPC with its weekdays and time", async () => {
   });
   expect(to).toContain("base=1");
   expect(
-    await redirected(() =>
-      saveMeetingBase(form({ name: "Sin días", start: "10:00" })),
-    ),
-  ).toContain("error=datos");
+    await saveMeetingBase(form({ name: "Sin días", start: "10:00" })),
+  ).toEqual({ message: "Elegí al menos un día." });
+  expect(
+    await saveMeetingBase(form({ name: "  ", weekday: ["0"], start: "10:00" })),
+  ).toEqual({ message: "Escribí un nombre." });
 });
 it("renaming a whole series that includes private meetings points to Administración", async () => {
   m.rpc.mockResolvedValue({
     data: null,
     error: { message: "Series has private meetings" },
   });
-  expect(
-    await redirected(() =>
-      renameSeries(
-        form({
-          id: "00000000-0000-4000-8000-0000000000e2",
-          name: "Nueva",
-          count: "3",
-        }),
-      ),
-    ),
-  ).toContain("error=serieprivada");
+  const f = new FormData();
+  f.set("kind", "series");
+  f.set("id", "00000000-0000-4000-8000-0000000000e2");
+  f.set("title", "Nueva");
+  f.set("expectedCount", "3");
+  expect(await saveCatalogItem({ message: "" }, f)).toMatchObject({
+    message: "Para cambiar esta serie completa, contactá a Admin.",
+  });
 });
 it("renombrar una serie desde Contenidos usa el conteo que vio la persona, no uno releído (CRONO-7)", async () => {
   m.rpc.mockResolvedValue({ data: null, error: null });
@@ -220,4 +229,121 @@ it("sin el conteo visto, renombrar una serie falla cerrado y no llama a la base 
   const result = await saveCatalogItem({ message: "" }, f);
   expect(result.message).toMatch(/abrir la serie/);
   expect(m.rpc).not.toHaveBeenCalled();
+});
+
+const seriesForm = () => {
+  const f = new FormData();
+  f.set("kind", "series");
+  f.set("id", "00000000-0000-4000-8000-0000000000e4");
+  f.set("title", "Serie");
+  f.set("expectedCount", "2");
+  return f;
+};
+it.each([
+  ["Series name taken", "Ya existe otra serie con ese nombre."],
+  ["Series changed", "La serie cambió. Recargá la página y probá de nuevo."],
+])("a refused series rename says why (%s)", async (error, message) => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: error } });
+  expect(await saveCatalogItem({ message: "" }, seriesForm())).toMatchObject({
+    message,
+  });
+});
+it("archives a series through the RPC and reports a refusal as permission", async () => {
+  const id = "00000000-0000-4000-8000-0000000000e4";
+  m.rpc.mockResolvedValue({ data: null, error: null });
+  expect(
+    await redirected(() => setSeriesArchived(form({ id, archived: "yes" }))),
+  ).toContain("ok=1");
+  expect(m.rpc).toHaveBeenCalledWith("set_series_archived", {
+    p_series: id,
+    p_archived: true,
+  });
+  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  expect(
+    await redirected(() => setSeriesArchived(form({ id, archived: "no" }))),
+  ).toContain("error=permiso");
+});
+
+const OWN = "00000000-0000-4000-8000-0000000000f1";
+const OTHER = "00000000-0000-4000-8000-0000000000f2";
+const existing = [
+  { id: OWN, name: "Oración" },
+  { id: OTHER, name: "Culto" },
+];
+it.each([
+  ["meeting type", () => saveMeetingType(form({ name: " culto " }))],
+  [
+    "renamed meeting type",
+    () => saveMeetingType(form({ id: OWN, name: "CULTO" })),
+  ],
+  ["activity type", () => saveBlockType(form({ name: "Culto" }))],
+  [
+    "renamed activity type",
+    () => saveBlockType(form({ id: OWN, name: "culto", version: "1" })),
+  ],
+])("refuses a repeated name for a %s", async (_label, run) => {
+  const insert = vi.fn();
+  const update = vi.fn();
+  m.from.mockReturnValue({ ...names(existing), insert, update });
+  expect(await run()).toEqual({
+    message: "Ya hay un tipo con ese nombre. Elegí otro.",
+  });
+  expect(insert).not.toHaveBeenCalled();
+  expect(update).not.toHaveBeenCalled();
+});
+it("still saves a type that keeps a name already repeated", async () => {
+  const done = { eq: () => ({ eq: async () => ({ error: null }) }) };
+  const update = vi.fn(() => done);
+  m.from.mockReturnValue({
+    ...names([...existing, { id: OTHER + "x", name: "Oración" }]),
+    update,
+  });
+  expect(
+    await redirected(() => saveMeetingType(form({ id: OWN, name: "Oración" }))),
+  ).toContain("tipoReunion=1");
+  expect(update).toHaveBeenCalled();
+});
+
+it("refuses a habitual meeting repeated in name, days, time and scope", async () => {
+  const row = {
+    id: "00000000-0000-4000-8000-0000000000f1",
+    name: "Domingo",
+    team_id: null,
+    weekdays: [3, 0],
+    start_local_time: "10:00:00",
+    archived_at: null,
+  };
+  m.from.mockReturnValue(names([row] as never));
+  const values = { name: " domingo ", weekday: ["0", "3"], start: "10:00" };
+  expect(await saveMeetingBase(form(values))).toEqual({
+    message: "Ya hay una reunión habitual con ese nombre, días y hora.",
+  });
+  expect(m.rpc).not.toHaveBeenCalled();
+  // keeping its own data, or another time, is allowed
+  m.rpc.mockResolvedValue({ data: "id", error: null });
+  await redirected(() => saveMeetingBase(form({ ...values, id: row.id })));
+  await redirected(() => saveMeetingBase(form({ ...values, start: "18:00" })));
+  expect(m.rpc).toHaveBeenCalledTimes(2);
+});
+
+it("says what is missing when applying a template", async () => {
+  const id = "00000000-0000-4000-8000-0000000000f1";
+  const base = { id, version: "1", confirm: "yes" };
+  expect(await applyTemplateSelected(form(base))).toEqual({
+    message: "Elegí una reunión.",
+  });
+  expect(
+    await applyTemplateSelected(
+      form({ id, version: "1", targets: [`${id}:1`] }),
+    ),
+  ).toEqual({ message: "Confirmá el cambio para continuar." });
+  expect(m.rpc).not.toHaveBeenCalled();
+});
+it("returns to the activity types tab after deleting a block template", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
+  const f = form({ id: "00000000-0000-4000-8000-0000000000f1" });
+  f.set("confirmed", "1");
+  expect(await redirected(() => deleteBlockTemplate(f))).toContain(
+    "vista=tipos&error=guardar",
+  );
 });

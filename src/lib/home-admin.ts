@@ -34,10 +34,9 @@ export function areasReady(areas: OverviewArea[]) {
   };
 }
 
-/** «Anfitriones · 0/3»; no required tasks means nothing to count. */
+/** «Anfitriones · 0/3»; nothing to count when it has no tasks or stays out. */
 export function areaChip(area: OverviewArea) {
-  if (area.state === "not_involved") return `${area.name} · No interviene`;
-  return area.required > 0
+  return area.state !== "not_involved" && area.required > 0
     ? `${area.name} · ${area.requiredDone}/${area.required}`
     : area.name;
 }

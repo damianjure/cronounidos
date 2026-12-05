@@ -5,7 +5,6 @@ const none = {
   live: false,
   responses: 0,
   showsAssignment: false,
-  welcome: false,
   preparing: false,
   canEdit: false,
   permissionsFailed: false,
@@ -22,24 +21,20 @@ it("«Para vos» shows at most 3, with the total and how many are left", () => {
   expect(forYou([1, 2]).more).toBe(0);
 });
 
-it("«Ahora» takes the first that applies: live, answer, assignment, welcome, preparing", () => {
+it("«Ahora» takes the first that applies: live, own assignment, answer, preparing", () => {
   const all = {
     ...none,
     live: true,
     responses: 2,
     showsAssignment: true,
-    welcome: true,
     preparing: true,
     canEdit: true,
   };
   expect(ahoraKind(all)).toBe("live");
-  expect(ahoraKind({ ...all, live: false })).toBe("respond");
-  expect(ahoraKind({ ...all, live: false, responses: 0 })).toBe(
-    "participation",
+  expect(ahoraKind({ ...all, live: false })).toBe("participation");
+  expect(ahoraKind({ ...all, live: false, showsAssignment: false })).toBe(
+    "respond",
   );
-  expect(
-    ahoraKind({ ...all, live: false, responses: 0, showsAssignment: false }),
-  ).toBe("welcome");
   expect(ahoraKind({ ...none, preparing: true, canEdit: true })).toBe(
     "preparing",
   );
@@ -62,7 +57,7 @@ it("Ahora: a Responsable's own pending assignment precedes staffing for their te
   const team = { ...none, teamStaffing: true, showsAssignment: true };
   expect(ahoraKind(team)).toBe("participation");
   expect(ahoraKind({ ...team, showsAssignment: false })).toBe("team");
-  // A live meeting, invitation or request to answer still goes first.
+  // Only a live meeting goes before the person's own assignment.
   expect(ahoraKind({ ...team, live: true, responses: 1 })).toBe("live");
-  expect(ahoraKind({ ...team, responses: 1 })).toBe("respond");
+  expect(ahoraKind({ ...team, responses: 1 })).toBe("participation");
 });

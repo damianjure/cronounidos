@@ -41,11 +41,11 @@ it("el mes se escribe una vez, entre las flechas", () => {
   expect(html.match(/noviembre de 2026/g)).toHaveLength(1);
   expect(html).toContain("/cobertura?month=2026-10");
 });
-it("la leyenda y la aclaración quedan plegadas en «Cómo se calcula»", () => {
+it("la leyenda y la aclaración quedan plegadas en «Cómo funciona»", () => {
   const html = renderToStaticMarkup(
     React.createElement(CoverageMatrix, { meetings: [], rows: [] }),
   );
-  expect(html).not.toContain("Cómo se calcula"); // sin reuniones no hay nada que explicar
+  expect(html).not.toContain("Cómo funciona"); // sin reuniones no hay nada que explicar
   const row: MatrixRow = {
     meetingId: "m1",
     teamId: "t1",
@@ -61,8 +61,10 @@ it("la leyenda y la aclaración quedan plegadas en «Cómo se calcula»", () => 
       rows: [row],
     }),
   );
-  expect(full).toMatch(/<details[^>]*>\s*<summary>Cómo se calcula/);
-  expect(full).toContain("Los opcionales no cuentan en el denominador");
+  expect(full).toMatch(/<details[^>]*>\s*<summary>Cómo funciona/);
+  expect(full).toContain(
+    "Los opcionales no cuentan. Con un crítico pendiente no hay verde.",
+  );
 });
 it("«Para atender» trae el porcentaje de cada reunión sin cambiar el cálculo", () => {
   const mk = (status: MatrixRow["status"], priority: MatrixRow["priority"]) =>

@@ -2,10 +2,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { answerBack } from "@/lib/answer-back";
 import { requireAccess } from "@/lib/auth";
 
 // E17 T3: la regla vive en `respond_team_responsible`; acá solo se valida la
-// forma y se vuelve a Inicio con el resultado.
+// forma y se vuelve con el resultado a la pantalla desde la que se respondió.
 const form = z.object({ proposal: z.uuid(), accept: z.enum(["si", "no"]) });
 export async function respondResponsible(data: FormData) {
   const p = form.safeParse({
@@ -20,12 +21,24 @@ export async function respondResponsible(data: FormData) {
     p_accept: p.data.accept === "si",
   });
   revalidatePath("/inicio");
-  const out = error
+  revalidatePath("/respuestas");
+  let out = error
     ? error.message.includes("Too many responsibles")
       ? "limite"
       : "error"
     : p.data.accept === "si"
       ? "aceptada"
       : "rechazada";
-  return redirect(`/inicio?responsable=${out}`);
+  // The function cancels without an error when whoever proposed can no longer
+  // name a Responsable: only the stored status says that the role was given.
+  if (out === "aceptada") {
+    const read = await access.client
+      .from("team_responsible_proposals")
+      .select("status")
+      .eq("id", p.data.proposal)
+      .maybeSingle();
+    if (read.data?.status !== "accepted")
+      out = read.data ? "sin-efecto" : "sin-confirmar";
+  }
+  return redirect(`${answerBack(data)}responsable=${out}`);
 }

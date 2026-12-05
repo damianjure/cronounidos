@@ -112,3 +112,53 @@ it("si no se puede leer al predicador, la agenda sigue sin nombre", async () => 
   expect(out).not.toContain(WITNESS);
   expect(out).toContain("Fe y obras");
 });
+
+// 04/12/2026: the draft of a team meeting is visible to that team, but the
+// relevance function refuses drafts to whoever does not plan.
+function asTeamMember(published: string | null, message: string) {
+  const meetings = {
+    data: {
+      ...(tables.meetings as { data: object }).data,
+      published_revision_id: published,
+      draft_revision_id: published ? null : rev,
+      status: published ? "published" : "draft",
+    },
+    error: null,
+  };
+  const local: Record<string, unknown> = {
+    ...tables,
+    meetings,
+    profiles: { data: { person_id: person }, error: null },
+    team_memberships: { data: [], error: null },
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      from: (t: string) => q(local[t]),
+      rpc: (name: string) =>
+        Promise.resolve(
+          name === "get_agenda_relevance"
+            ? { data: null, error: { message } }
+            : name === "message_preachers"
+              ? { data: [], error: null }
+              : { data: false, error: null },
+        ),
+    },
+  });
+}
+
+it("opens a draft without «mine» when relevance is refused", async () => {
+  asTeamMember(null, "Forbidden");
+  const agenda = await loadAgenda(mid);
+  expect(agenda.blocks).toHaveLength(1);
+  expect(agenda.viewer).toBeNull();
+});
+
+it("still fails on any other relevance error", async () => {
+  asTeamMember(null, "timeout");
+  await expect(loadAgenda(mid)).rejects.toThrow("actividades son tuyas");
+  asTeamMember(rev, "Forbidden");
+  await expect(loadAgenda(mid)).rejects.toThrow("actividades son tuyas");
+});

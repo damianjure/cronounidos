@@ -82,10 +82,9 @@ describe("areaChip", () => {
     expect(chip).toBe("Anfitriones");
     expect(chip).not.toContain("Sin tareas necesarias");
   });
-  it("says when an area does not take part", () => {
-    expect(areaChip(area({ state: "not_involved", required: 0 }))).toBe(
-      "Anfitriones · No interviene",
-    );
+  it("keeps only the name for an area that does not take part", () => {
+    // «No interviene» sits at the end of the row, like the other states.
+    expect(areaChip(area({ state: "not_involved" }))).toBe("Anfitriones");
   });
 });
 

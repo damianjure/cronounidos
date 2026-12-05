@@ -231,6 +231,10 @@ export const requestList = z.array(
     to: z.string(),
     answeredBy: nullableText,
     canAnswer: z.boolean(),
+    /** The reader sent it. */
+    mine: z.boolean().optional(),
+    /** Nobody else of the addressed team could answer it. */
+    alone: z.boolean().optional(),
   }),
 );
 

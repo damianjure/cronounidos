@@ -3,6 +3,7 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { KeepForm } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
 import type { FieldDefinition } from "@/lib/editor/model";
 import { useFieldDraft } from "./use-field-draft";
@@ -19,9 +20,15 @@ export function BlockTypeForm({
   };
 }) {
   const [fields, setFields] = useState(initial?.fields ?? []);
-  const { draft, set, error, submit } = useFieldDraft();
+  const { draft, set, error, submit, blockPending } = useFieldDraft();
   return (
-    <form action={saveBlockType} className="editor-fields">
+    <KeepForm
+      action={saveBlockType}
+      className="editor-fields"
+      onSubmit={(event) => {
+        if (blockPending()) event.preventDefault();
+      }}
+    >
       <RequiredLegend />
       <input type="hidden" name="id" value={initial?.id ?? ""} />
       <input type="hidden" name="version" value={initial?.version ?? ""} />
@@ -114,6 +121,6 @@ export function BlockTypeForm({
       <SubmitButton pendingText="Guardando…">
         {initial ? "Guardar nueva versión del tipo" : "Crear tipo"}
       </SubmitButton>
-    </form>
+    </KeepForm>
   );
 }

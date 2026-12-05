@@ -6,6 +6,118 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Plan de publicación preparado — 05/12/2026
+
+[PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md): 8 migraciones pendientes en el Supabase real, orden, comprobaciones y vuelta atrás. Hecho solo el relevamiento de producción (lectura): el hueco de ensayos privados existe allá, hoy sin datos expuestos. No se escribió nada en la base. Pasos 1 y 2 (verificación completa y upgrade ensayado en PGlite) en verde. Paso 3: respaldo cifrado de producción hecho (sin probar restauración). Paso 4: PR [#314](https://github.com/damianjure/cronounidos/pull/314) abierto, sin fusionar; faltan las migraciones y la fusión.
+
+### Nueva reunión: avisos antes de crear — 05/12/2026
+
+Fecha pasada y reunión de equipo repetida avisan y se confirman con «Crear igual»; el aviso de mismo inicio trae «Ver»; el aviso y sus opciones van arriba del botón. Sin migración. Probado en local con Admin y Responsable.
+
+### «Lista» exige las tareas necesarias hechas — 05/12/2026
+
+Decisión del propietario. La base rechaza «Lista» y Mi área atenúa el botón y dice cuántas faltan. Soltar una tarea tomada y copiar tareas de plantilla ahora recalculan el estado. Migraciones `20261229110000_ready_needs_required_done.sql` y `20261229120000_state_follows_released_and_copied_tasks.sql` **sin aplicar** al Supabase real.
+
+### Ensayos privados: puertas restauradas — 05/12/2026 (sin commit)
+
+Tres funciones habían perdido el control de ensayos privados al redefinirse. Migración `20261229100000_restore_rehearsal_gates.sql` **sin aplicar** al Supabase real: si producción ya tiene las redefiniciones, la fuga sigue allá (sin verificar).
+
+### Mi área: correcciones de la prueba por rol — 05/12/2026 (sin commit)
+
+Fallas 1 a 4 y 6 a 11 de [13-mi-area.md](auditoria-pantallas/13-mi-area.md) (la 7, solo para indicaciones). Falta decidir la 5 (marcar «Lista» con tareas sin hacer). Migración `20261229090000_task_offers_and_close_match.sql` **sin aplicar** al Supabase real: va junto con el deploy, con OK del propietario.
+
+### Equipos: «estar en el equipo» y «tener acceso» van juntos — 05/12/2026 (sin commit)
+
+Decisión del propietario. Quitar saca de la lista y el acceso; sumar con cuenta da acceso de Integrante (ficha, Personas › Equipos y Equipo). A un Responsable solo lo quita Admin, o Coordinación en un equipo que gestiona. Migración `20261228090000_team_list_and_access_together.sql`, aplicada solo a la base local; **no aplicada al Supabase real**, y tiene que ir junto con el deploy. `rls-reviewer` encontró que quien solo asigna podía sumarse a Música o Multimedia y ganar escritura: corregido.
+
+### «Quitar como Responsable» pregunta y deja a la persona como Integrante — 05/12/2026 (sin commit)
+
+Antes quitaba a la persona sin preguntar, la dejaba sin ningún acceso al equipo y mostraba el aviso de nombrar. Ahora pide confirmación, queda como Integrante sin permisos de gestión y avisa «Ya no es Responsable. Sigue en el equipo como Integrante.». Migración nueva `20261227090000_responsible_stays_member.sql`, aplicada solo a la base local; **no aplicada al Supabase real**. Probado en local como Admin (cancelar y confirmar) y revisado por `rls-reviewer` sin bloqueos.
+
+### «Compartir programa» dentro de «⋮» en toda la reunión — 04/12/2026 (sin commit)
+
+Probado a 360 px con Admin, Responsable e Integrante: aparece solo a quien puede compartir y hay un solo «⋮» por pantalla. Suite E2E autenticada con el cambio: 175 pasan / 21 omitidas / 0 fallan.
+
+### La reunión y Puestos: equipos plegados y «Sin puestos» en una fila — 04/12/2026 (sin commit)
+
+Aprobado con boceto. «Contenido por equipo» deja a la vista solo los equipos con bloques; Puestos sin puestos es una fila que abre la reunión. Medido a 360 px, contraste sin fallas. Build y suite E2E autenticada con el cambio: 175 pasan / 21 omitidas / 0 fallan.
+
+### La reunión y Puestos: cambios aprobados, construidos — 04/12/2026 (rama `feat/jerarquia-piloto`, sin commit)
+
+«‹ origen» y volver de una vez, «Para atender» a Personas (al Responsable ya no le sale «No encontramos esta reunión»), «Tus tareas», «Compartir» en «⋮», sin En vivo ni Cierre en canceladas, Puestos en la próxima reunión con su estado, textos y aire. Probado en local con los cinco roles a 360 px; contraste sin fallas en claro y oscuro. Sin probar: gesto de Android en el Samsung, «Me encargo»/«Terminar», PDF y WhatsApp, asignar desde Puestos, «Ver las N» con más de 5 reuniones. Suite E2E autenticada con estos cambios: 175 pasan / 21 omitidas / 0 fallan.
+
+### E2E autenticada al día — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+**175 pasan / 21 omitidas / 0 fallan** (13 min). La primera corrida sobre `a84986a` tenía 6 pruebas atrasadas respecto de cambios hechos a propósito; se actualizaron solo las pruebas, sin tocar la app.
+
+### «Agregar a mi calendario» sin descargas — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Hoja con Google, Apple o «Solo en Crono US», en Inicio y Notificaciones. Probada en local a 360 px (Coordinación e Integrante): confirma antes de reemplazar, cierra con ✕ y con Atrás, cero descargas. No probado con una cuenta real de Google ni en un iPhone.
+
+### Inicio: recorte de equipos — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Aprobado con boceto: se quitó «N equipos pendientes» de «Para vos»; el pliegue dice «Equipos · N de M listos» y cada fila «Pendiente», «Listo» o «No interviene». «Agregar a mi calendario» salió de la tarjeta sin responder. De paso se corrigió el estado que tapaba el nombre en filas sin icono (equipos y tareas vencidas). Medido a 360 px (claro y oscuro) y 320 px.
+
+### Inicio y Avisos: cierre uno por uno — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+«Motivo» solo si se escribió; «Completar equipos pendientes» abre la lista cuando hay varios; el pedido propio se pregunta solo si sos la única persona del equipo; los pedidos también se responden en Avisos › Confirmar; detalles del Estándar de pantalla corregidos y medidos (360, claro y oscuro). Vitest 5499, build, lint y formato en verde; E2E sin correr. Falta aplicar al Supabase real `20261226090000_request_mine.sql` y `20261226100000_request_alone.sql`.
+
+### Inicio y Avisos: fallas de la segunda pasada — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Corregidas: éxito falso al aceptar ser Responsable, invitaciones que Avisos no mostraba, errores de lectura silenciosos o contradictorios, acceso a la vista en vivo para quien no edita y el mensaje y el «Atrás» al marcar una tarea. Las invitaciones se contestan en el modal (decisión del mismo día). Sin migraciones. Lint, tipos, formato, 5489 pruebas y build en verde; E2E sin correr. Sin commit ni push.
+
+### Inicio y Avisos: seis arreglos — 04/12/2026
+
+Hechos en `feat/jerarquia-piloto`, probados en local con datos ficticios. Falta aplicar al Supabase real `20261226090000_request_mine.sql` (sin ella, Inicio sigue mostrando los pedidos propios). Revisión completa y lo no probado: `docs/auditoria-pantallas/06-inicio-avisos.md`.
+
+Responder un turno: «Confirmar» sobre «No puedo» en toda la app, sin «Aún no lo sé» ni motivo; los dos botones abren un modal que pide confirmar y al responder se queda en la misma página (también desde la reunión, que antes iba a Avisos). Recorridos E2E actualizados pero sin correr.
+
+### Migraciones al día en el Supabase real — 04/12/2026
+
+Aplicadas con OK del propietario las seis que faltaban (`20261222100000` a `20261225090000`); reemplaza las menciones de «sin aplicar» de más abajo. Funciones verificadas idénticas a los archivos y job del recordatorio de letras activo. El código publicado (`main`) todavía no incluye esta rama.
+
+### Cobertura según el rol — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Admin y Coordinación ven toda; el Responsable solo la de su equipo; al resto no le llegan los números. Migración `20261225090000`. Probado con los cinco roles en local.
+
+### Cuatro fallas menores de Cronograma y Calendario — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Primer enlace del teléfono sin confirmación, mismo título de reunión de equipo en Calendario, «Mis reuniones» de Admin solo con sus equipos y cobertura del día solo para quien tiene «Puestos». Probado con los cinco roles en local. Sin migraciones.
+
+### Cronograma y Calendario: revisión de flujo aplicada — 04/12/2026 (rama `feat/jerarquia-piloto`)
+
+Corregido el error al abrir como Integrante el borrador de la reunión del equipo (sin migración). Toda la fila abre la reunión, las acciones van en «⋯», la reunión vuelve a donde se abrió, Calendario se titula «Calendario» y los enlaces quedan plegados bajo el mes. Probado el funcionamiento con los cinco roles a 360 px. El borrador de equipo ya figura en el mes para su equipo: migración `20261224090000_calendar_team_drafts.sql`, aplicada solo en local (falta el Supabase real, con OK). Hallazgos menores en PENDIENTES.
+
+### Equipo: fallas medias y menores — 05/12/2026 (rama `feat/jerarquia-piloto`)
+Invitar a la última persona confirma; un solo aviso al consultar sin fechas; formaciones y «Crear un equipo» dicen qué falló sin perder lo cargado, y no se guarda una formación sin personas; al consultar otro equipo el título lo nombra y no aparecen sus pestañas; una invitación sin enviar se puede cancelar; guardar facultades sin cambios lo dice. Probado en pantalla en local. Sin migraciones, sin publicar.
+
+### Ajustes de reuniones: fallas medias y menores — 05/12/2026 (rama `feat/jerarquia-piloto`)
+Un error deja el panel abierto, con lo escrito y diciendo qué falta; no se repiten habituales (también en Equipo); los errores de «Tipos de actividad» quedan en su pestaña; «Cambio guardado» no vuelve al recargar; desde «Nueva reunión» la vuelta dice «‹ Nueva reunión». Probado en pantalla como Admin. Sin migraciones, sin publicar.
+
+### Ajustes de reuniones: dos fallas graves corregidas — 04/12/2026 (rama `feat/jerarquia-piloto`)
+«Actualizar plantilla» confirma antes de reemplazar (el servidor lo exige) y un campo escrito sin agregar frena el guardado del tipo. El aviso sin confirmación pasa a «Confirmá el cambio para continuar.». 5525 unitarios en verde y suite del navegador en verde (177, 21 saltados) en la segunda corrida; la primera tuvo 7 fallas y tardó 1,1 h, causa no confirmada. Sin migraciones, sin commit ni publicación.
+
+### «Nueva reunión»: tres fallas graves corregidas — 04/12/2026 (rama `feat/jerarquia-piloto`)
+Un error ya no borra «Reunión habitual», «Tipo» ni «Plantilla»; la habitual pone su horario; habitual + «Repetir cada semana» se rechaza antes de crear (antes se ignoraba). 5520 unitarios y 177 E2E en verde (21 saltados); «Tipo» y «Plantilla» no tienen prueba propia (mismo formulario y arreglo que la habitual). Sin migraciones, sin commit ni publicación.
+
+### «Nueva reunión»: pestañas, vuelta, textos e invitados — 04/12/2026 (rama `feat/jerarquia-piloto`)
+Un formulario por vez («General» / «De mi equipo»), «‹ destino» según de dónde se vino, textos a «Cómo funciona», «Título» en las dos altas y mensajes sin «ensayo». Arreglado un callejón previo: «¿A quién invitás?» salía vacío porque solo listaba los equipos que la persona lidera. Los equipos se eligen con chips (`PillPicker`) en las dos altas. Probado en la app como Admin, Coordinación, Responsable de Música, Integrante y Pastor (los dos últimos no entran ni tienen enlaces); aire dentro de regla. Sin migraciones, sin publicar; E2E no corridas.
+
+### Revisión nativa de los cambios de permisos — 04/12/2026 (rama `feat/jerarquia-piloto`)
+Revisados por separado, con riesgo y confiabilidad: `cb47308` (biblioteca), `dd2db65` (invitaciones) y `b66ba15` (reuniones habituales). Los tres aprobados, sin bloqueos. Única advertencia (archivar una reunión habitual depende de la base): comprobada, `set_meeting_base_archived` exige `can_edit_base` sobre el equipo de la propia fila. Los revisores leyeron código, no corrieron pruebas. Los otros commits del 03/12 no tienen revisión nativa: el rango completo supera el límite de la herramienta.
+
+### Hallazgos de la pasada por rol — 03/12/2026 (rama `feat/jerarquia-piloto`)
+Series con reuniones sin «Eliminar», nombres de tipos sin repetidos, textos de «Invitar por correo» y hueco de Disponibilidad. Sin migraciones ni publicación. El Responsable gestiona las reuniones habituales de su equipo desde Equipo. Quien está en el equipo sin cuenta ahora se lista como «Sin cuenta» (usa `team_invite_accounts`; sin esa migración no se marca a nadie).
+
+### Invitar por correo sin cuentas repetidas — 03/12/2026 (rama `feat/jerarquia-piloto`)
+`team_invite_accounts` dice a quien gestiona el equipo quién ya tiene cuenta, así el filtro también funciona para Responsables. Migración `20261223100000` probada en PGlite; **sin aplicar al Supabase real**.
+
+### Ajustes de reuniones simplificado — 03/12/2026 (rama `feat/jerarquia-piloto`)
+`/cronograma/catalogos` pasa a filas con hoja, Series se maneja en Recursos › Contenidos y las reuniones habituales se pueden editar. Sin migraciones ni publicación; lo no comprobado está en `PENDIENTES.md › Sin verificar`.
+
+### Biblioteca de canciones y aviso al iniciar el vivo — 03/12/2026 (rama `feat/jerarquia-piloto`)
+Responsables de equipo leen la biblioteca; Multimedia la lee y carga canciones y letras (migración `20261223090000`, aplicada en local y, el 03/12 con OK del propietario, en el Supabase real; la pantalla todavía sin publicar). La confirmación de inicio avisa si la reunión no es de hoy. Tests: 616 archivos pasan; falla solo `invitation-offers`, que ya fallaba sin este cambio.
+
 ### Suite E2E autenticada al día — 28/11/2026 (rama `codex/alabanza`)
 El propietario pidió actualizar la suite completa antes de fusionar, porque estaba roja por cambios previos de UI y no por el trabajo en curso. Tracker: `odd/tasks/e2e-suite-actualizada.md`.
 

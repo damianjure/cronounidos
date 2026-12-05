@@ -1782,7 +1782,17 @@ it("calendario interno proyecta cobertura agregada, excluye opcionales y conserv
     upcoming: unknown[];
   };
   const args = [org, "2029-02-01", "2029-03-01"];
-  const visible = (await rpc(member, "calendar_overview", args)) as Calendar;
+  // Coverage figures reach only whoever coordinates (04/12/2026): a plain
+  // member lists the meeting with zeros.
+  const plain = (await rpc(member, "calendar_overview", args)) as Calendar;
+  expect(plain.meetings).toHaveLength(1);
+  expect(plain.meetings[0]).toMatchObject({
+    total: 0,
+    confirmed: 0,
+    unavailable: 0,
+    criticalMissing: false,
+  });
+  const visible = (await rpc(admin, "calendar_overview", args)) as Calendar;
   expect(visible.meetings).toHaveLength(1);
   expect(visible.meetings[0]).toMatchObject({
     total: 10,

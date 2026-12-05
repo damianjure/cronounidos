@@ -11,7 +11,7 @@ export const confirmationStatus = z.enum([
 export const confirmationLabels = {
   pending: "Pendiente",
   confirmed: "Confirmado",
-  unavailable: "No disponible",
+  unavailable: "No puede",
   unsure: "Aún no sabe",
 } as const;
 // First person: what the assigned person reads on their own card.

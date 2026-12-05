@@ -1,8 +1,17 @@
 const ERRORS: Record<string, string> = {
   derivado:
     "Ese permiso viene del cargo de la persona en el equipo. Cambialo en su ficha, no acá.",
+  confirmar: "Confirmá el cambio para continuar.",
+  responsable: "Es Responsable de este equipo: lo puede quitar un Admin.",
   "ultimo-admin":
     "No se puede quitar el último permiso de Admin: dejá a otra persona aprobada como Admin y volvé a intentar.",
+};
+
+const DONE: Record<string, string> = {
+  rol: "Rol guardado.",
+  sumada: "Persona sumada al equipo.",
+  quitada: "Persona quitada del equipo.",
+  "sin-cambios": "No había cambios para guardar.",
 };
 
 // The notices that the account actions (approve, suspend, permissions) leave in
@@ -32,7 +41,7 @@ export function PersonasNotices({
       )}
       {ok && ok !== "1" && ok !== "eliminada" && (
         <p role="status" className="notice">
-          Operación completada.
+          {DONE[ok] ?? "Operación completada."}
         </p>
       )}
     </>

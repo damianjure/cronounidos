@@ -4,6 +4,7 @@ import {
   startOffsetLabel,
   closingOffsetLabel,
   substituteCandidates,
+  otherDayStartWarning,
 } from "@/lib/live/presentation";
 import { liveFocus, liveSnapshot, liveTiming } from "@/lib/live/model";
 const initial = liveSnapshot.parse({
@@ -80,4 +81,28 @@ it("does not repeat the current substitute in the list of candidates", () => {
     "a",
     "b",
   ]);
+});
+
+const zone = "America/Argentina/Buenos_Aires";
+it("warns before starting a meeting planned for another day", () => {
+  const text = otherDayStartWarning(
+    "2026-12-06T13:00:00Z",
+    Date.parse("2026-12-03T15:00:00Z"),
+    zone,
+  );
+  expect(text).toBe(
+    "Esta reunión es del domingo 6 de diciembre, no de hoy. Una vez iniciada no se puede volver atrás.",
+  );
+});
+
+it("says nothing on the meeting's own day, judged in the church's time zone", () => {
+  // 01:00 UTC on the 7th is still the 6th at 22:00 in Buenos Aires.
+  expect(
+    otherDayStartWarning(
+      "2026-12-06T13:00:00Z",
+      Date.parse("2026-12-07T01:00:00Z"),
+      zone,
+    ),
+  ).toBeNull();
+  expect(otherDayStartWarning(undefined, Date.now(), zone)).toBeNull();
 });

@@ -258,7 +258,7 @@ describe("el tono lo elige la reunión", () => {
 });
 
 describe("lo que ya funcionaba sigue igual", () => {
-  it("la biblioteca y la letra no cambian de dueño", async () => {
+  it("la biblioteca la cargan Música y Multimedia, nadie más", async () => {
     for (const u of [U.musicResp, U.musicCollab]) {
       const found = await w.as<{ id: string }>(
         u,
@@ -267,11 +267,14 @@ describe("lo que ya funcionaba sigue igual", () => {
       expect(found.rows.map((r) => r.id)).toContain(song);
     }
     await expect(
-      w.as(MM, `select public.add_library_song('${org}','Otra','X','music')`),
+      w.as(
+        STREAM,
+        `select public.add_library_song('${org}','Otra','X','music')`,
+      ),
     ).rejects.toThrow(/Forbidden/);
   });
 
-  it("guardar la letra sigue siendo de Música y no toca el cifrado", async () => {
+  it("guardar la letra no toca el cifrado y no la guarda cualquiera", async () => {
     await save(U.musicResp, song, chart, "C");
     await w.as(
       U.musicCollab,
@@ -279,7 +282,7 @@ describe("lo que ya funcionaba sigue igual", () => {
     );
     expect((await read(U.musicResp, song)).rows[0].chords).toBe(chart);
     await expect(
-      w.as(MM, `select public.save_song_lyrics('${org}','${song}','x')`),
+      w.as(STREAM, `select public.save_song_lyrics('${org}','${song}','x')`),
     ).rejects.toThrow(/Forbidden/);
   });
 });

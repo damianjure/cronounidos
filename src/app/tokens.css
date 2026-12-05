@@ -104,13 +104,14 @@
   --status-neutral-fg: var(--muted);
 
   /* Emphasis card (direction H): the single dark card per screen. Values from
-     design/wireframes/v2. AA contrast measured 2026-11-12: fg/bg 7.35, muted/bg 5.86,
-     btn-fg/btn-bg 8.77 (light); fg/bg 7.45, muted/bg 5.67, btn-fg/btn-bg 8.35 (dark). */
-  --emphasis-bg: #3d5a28;
+     design/wireframes/v2. Light recolored to marino 2026-12-02: fg/bg 10.3, muted/bg 8.2, btn 10.3; dark unchanged: fg/bg 7.45, muted/bg 5.67, btn-fg/btn-bg 8.35. */
+  /* Card border: light keeps the 45% control mix; dark uses a fixed 3:1 edge. */
+  --card-edge: color-mix(in srgb, var(--control) 45%, var(--line));
+  --emphasis-bg: #243b6b;
   --emphasis-fg: #fdf8ea;
-  --emphasis-muted: #d9e3c8;
+  --emphasis-muted: #cfd8ec;
   --emphasis-btn-bg: #fdf8ea;
-  --emphasis-btn-fg: #2f4f1c;
+  --emphasis-btn-fg: #243b6b;
 
   /* Browser toolbar color before the theme is known (mirrored in TS). */
   --browser-chrome: #f4f5f7;
@@ -163,7 +164,7 @@
   color-scheme: light;
 }
 .dark {
-  --bg: #0f141b;
+  --bg: #0b1017;
   --panel: #18202b;
   --text: #e6ebf2;
   --muted: #a3adbb;
@@ -187,10 +188,11 @@
   --coverage-red-bg: #2a2a33;
   --coverage-yellow-bg: #4a3a14;
   --coverage-green-bg: #1e2b32;
-  --emphasis-bg: #3b5342;
-  --emphasis-fg: #eef3ea;
-  --emphasis-muted: #c9d8cc;
-  --emphasis-btn-bg: #7cc4ea;
-  --emphasis-btn-fg: #1d2227;
+  --card-edge: #5f6b7d;
+  --emphasis-bg: #b4c2d6;
+  --emphasis-fg: #0f141b;
+  --emphasis-muted: #2b3646;
+  --emphasis-btn-bg: #243b6b;
+  --emphasis-btn-fg: #fdf8ea;
   color-scheme: dark;
 }

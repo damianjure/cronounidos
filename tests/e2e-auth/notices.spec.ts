@@ -122,6 +122,7 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     .analyze();
   expect(axe.violations).toEqual([]);
   await item.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
     "Confirmaste la asignación.",
   );

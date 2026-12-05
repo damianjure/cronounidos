@@ -129,15 +129,15 @@ it("arriba de la reunión: «Te toca» con el puesto propio, hora y Confirmar / 
   expect(html).toContain("Culto del domingo");
   expect(html).toContain("<time");
   expect(html).toContain(">Confirmar</button>");
-  expect(html).toContain("<summary>No puedo</summary>");
+  expect(html).toContain(">No puedo</button>");
   expect(html).toContain('name="personId" value="' + me + '"');
   expect(html).toContain('name="meetingId" value="' + id + '"');
   // Va arriba de los momentos de la reunión.
   expect(html.indexOf("Te toca")).toBeLessThan(
     html.indexOf('aria-label="Momentos de la reunión"'),
   );
-  // Responde desde acá y vuelve a una pantalla que existe para quien sirve.
-  expect(html).toContain('name="volver" value="respuestas"');
+  // Answers from here and stays here (owner, 04/12/2026).
+  expect(html).toContain('name="volver" value="aqui"');
   expect(html).not.toContain('name="volver" value="inicio"');
 });
 
@@ -229,7 +229,6 @@ it("PRESERVE · Inicio: la tarjeta de «Ahora» sigue volviendo a Inicio por def
         status: "pending",
       },
       inline: { personId: me, expected: [] },
-      showCalendar: false,
     }),
   );
   expect(html).toContain('name="volver" value="inicio"');

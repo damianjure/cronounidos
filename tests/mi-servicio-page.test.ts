@@ -201,14 +201,10 @@ it("lists only own current dates and confirmed past ones, and shows the particip
   expect(html).toContain("Música");
   expect(html).toContain("Multimedia");
   expect(html).toContain("Función principal");
-  expect(html).toContain("<dt>Veces este año</dt><dd>1</dd>");
-  expect(html).toContain(
-    "<dt>Última fecha</dt><dd>23 de noviembre de 2026</dd>",
-  );
-  expect(html).toContain(
-    "<dt>Próxima fecha</dt><dd>24 de noviembre de 2026</dd>",
-  );
-  expect(html).toContain("Reuniones en las que participaste");
+  expect(html).toContain("<dt>Este año</dt><dd>1</dd>");
+  expect(html).toContain("<dt>Última</dt><dd>23 de noviembre de 2026</dd>");
+  expect(html).toContain("<dt>Próxima</dt><dd>24 de noviembre de 2026</dd>");
+  expect(html).toContain("Cuentan las reuniones pasadas donde participaste");
   expect(rpc).toHaveBeenCalledWith("my_participation_count", {
     p_org: org,
     p_year: 2026,
@@ -243,9 +239,9 @@ it("shows Te falta only for a real unanswered query and links to the answer", as
   expect(html).toContain("Te falta");
   expect(html).toContain("1 consulta de disponibilidad por responder");
   expect(html).toContain('href="/respuestas?tab=disponibilidad"');
-  expect(html).toContain("<dt>Veces este año</dt><dd>0</dd>");
-  expect(html).toContain("<dt>Última fecha</dt><dd>—</dd>");
-  expect(html).toContain("<dt>Próxima fecha</dt><dd>—</dd>");
+  expect(html).toContain("<dt>Este año</dt><dd>0</dd>");
+  expect(html).toContain("<dt>Última</dt><dd>—</dd>");
+  expect(html).toContain("<dt>Próxima</dt><dd>—</dd>");
 });
 
 it("Disponibilidad keeps only the personal controls and never honors a persona override", async () => {
@@ -294,16 +290,16 @@ it("keeps a failed history read distinct from zero assignments", async () => {
   const html = await render();
   expect(html).toContain("No se pudo cargar");
   expect(html).toContain("Reintentar");
-  expect(html).not.toContain("<dt>Veces este año</dt><dd>0</dd>");
+  expect(html).not.toContain("<dt>Este año</dt><dd>0</dd>");
 });
 
 it("fails only the count cell when the participation read fails, never as zero", async () => {
   setup({ participationFailed: true });
   const html = await render();
-  expect(html).toContain("<dt>Veces este año</dt><dd>No se pudo cargar</dd>");
-  expect(html).toContain("Próxima fecha");
-  expect(html).toContain("Última fecha");
-  expect(html).not.toContain("<dt>Veces este año</dt><dd>0</dd>");
+  expect(html).toContain("<dt>Este año</dt><dd>No se pudo cargar</dd>");
+  expect(html).toContain("Próxima");
+  expect(html).toContain("Última");
+  expect(html).not.toContain("<dt>Este año</dt><dd>0</dd>");
   expect(html).not.toContain("Reintentar");
 });
 

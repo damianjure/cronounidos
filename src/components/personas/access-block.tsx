@@ -1,7 +1,6 @@
 import { SubmitButton } from "@/components/submit-button";
 import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
 import {
-  accessSummary,
   describeRole,
   levelRoleKey,
   selectableLevels,
@@ -41,12 +40,15 @@ export async function AccessBlock({
   viewerId,
   userId,
   returnTo,
+  deletePerson,
 }: {
   client: SupabaseClient;
   orgId: string;
   viewerId: string;
   userId: string;
   returnTo?: string;
+  /** «Eliminar persona», shown next to «Eliminar cuenta» in the unified ficha. */
+  deletePerson?: React.ReactNode;
 }) {
   const [member, people, teams, areaRoles, special, pastor, grants] =
     await Promise.all([
@@ -139,21 +141,52 @@ export async function AccessBlock({
     areaRoles.data?.find((r) => r.team_id === team)?.level ?? "";
   const currentSpecial =
     (special.data?.role as SpecialRole | undefined) ?? null;
-  const summary = accessSummary(grants.data ?? [], activeTeams);
+  // Approved and linked: the roles are edited in «Equipos», so this form only
+  // carries them along. Pending, suspended or unlinked accounts keep the full
+  // approval form.
+  const unified = status === "approved" && Boolean(profile?.person_id);
+  const accessForm = `access-${userId}`;
+  const personSelect = (
+    <label className="field">
+      Persona del directorio
+      <select
+        name="personId"
+        form={accessForm}
+        defaultValue={profile?.person_id ?? ""}
+      >
+        <option value="">Sin vincular</option>
+        {people.data?.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.first_name} {p.last_name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
   return (
     <section className="panel personas-block" aria-label="Acceso">
       <h2>Acceso</h2>
-      <p className="muted">
-        <span className="pill">
-          {pending
-            ? "Por aprobar"
-            : status === "suspended"
-              ? "Suspendido"
-              : "Con acceso"}
-        </span>{" "}
-        {profile?.email || "Correo no disponible"}
-      </p>
-      <form action={saveMemberAccess}>
+      {!unified && (
+        <p className="muted">
+          <span
+            className="pill"
+            data-tone={
+              pending || status === "suspended" ? "neutral" : "success"
+            }
+          >
+            {!pending && status !== "suspended" && (
+              <span aria-hidden="true">✓ </span>
+            )}
+            {pending
+              ? "Por aprobar"
+              : status === "suspended"
+                ? "Suspendido"
+                : "Con acceso"}
+          </span>{" "}
+          {profile?.email || "Correo no disponible"}
+        </p>
+      )}
+      <form id={accessForm} action={saveMemberAccess}>
         <input type="hidden" name="orgId" value={orgId} />
         <input type="hidden" name="userId" value={userId} />
         <input
@@ -165,46 +198,51 @@ export async function AccessBlock({
             ),
           )}
         />
-        <label className="field">
-          Persona del directorio
-          <select name="personId" defaultValue={profile?.person_id ?? ""}>
-            <option value="">Sin vincular</option>
-            {people.data?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.first_name} {p.last_name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <h3>Nivel en cada equipo</h3>
-        <ul className="member-list">
-          {activeTeams.map((t) => (
-            <li key={t.id}>
-              <RoleSelect
-                name={`area:${t.id}`}
-                label={t.name}
-                emptyLabel="Sin rol en este equipo"
-                defaultValue={levelOf(t.id)}
-                options={selectableLevels().map((l) => ({
-                  value: l,
-                  label: levelChoiceLabel(l),
-                  description: describeRole(levelRoleKey(l, t.area_key)),
-                }))}
+        {!unified && personSelect}
+        {unified ? (
+          (areaRoles.data ?? [])
+            .filter((r) => !archivedRoles.some((t) => t.id === r.team_id))
+            .map((r) => (
+              <input
+                key={r.team_id}
+                type="hidden"
+                name={`area:${r.team_id}`}
+                value={r.level}
               />
-            </li>
-          ))}
-        </ul>
-        {archivedRoles.length > 0 && (
-          <p className="muted">
-            Cargos en equipos archivados (se conservan al guardar):{" "}
-            {archivedRoles
-              .map(
-                (t) =>
-                  `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
-              )
-              .join(", ")}
-            .
-          </p>
+            ))
+        ) : (
+          <>
+            <h3>Nivel en cada equipo</h3>
+            <ul className="member-list">
+              {activeTeams.map((t) => (
+                <li key={t.id}>
+                  <RoleSelect
+                    name={`area:${t.id}`}
+                    label={t.name}
+                    emptyLabel="Sin rol en este equipo"
+                    defaultValue={levelOf(t.id)}
+                    options={selectableLevels().map((l) => ({
+                      value: l,
+                      label: levelChoiceLabel(l),
+                      description: describeRole(levelRoleKey(l, t.area_key)),
+                    }))}
+                  />
+                </li>
+              ))}
+            </ul>
+            {archivedRoles.length > 0 && (
+              <p className="muted">
+                Cargos en equipos archivados (se conservan al guardar):{" "}
+                {archivedRoles
+                  .map(
+                    (t) =>
+                      `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
+                  )
+                  .join(", ")}
+                .
+              </p>
+            )}
+          </>
         )}
         {archivedRoles.map((t) => (
           <input
@@ -214,17 +252,29 @@ export async function AccessBlock({
             value={t.level}
           />
         ))}
-        <RoleSelect
-          name="special"
-          label="Rol especial"
-          emptyLabel={specialRoleLabel(null)}
-          defaultValue={currentSpecial ?? ""}
-          options={assignableSpecialRoles.map((r) => ({
-            value: r,
-            label: specialRoleLabel(r),
-            description: describeRole("admin"),
-          }))}
-        />
+        {unified ? (
+          <label className="check-row">
+            <input
+              type="checkbox"
+              name="special"
+              value="admin"
+              defaultChecked={currentSpecial === "admin"}
+            />
+            Admin
+          </label>
+        ) : (
+          <RoleSelect
+            name="special"
+            label="Rol especial"
+            emptyLabel={specialRoleLabel(null)}
+            defaultValue={currentSpecial ?? ""}
+            options={assignableSpecialRoles.map((r) => ({
+              value: r,
+              label: specialRoleLabel(r),
+              description: describeRole("admin"),
+            }))}
+          />
+        )}
         <label className="check-row">
           <input
             type="checkbox"
@@ -243,11 +293,7 @@ export async function AccessBlock({
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="ret" value={ret} />
           <SubmitButton variant="outline">Suspender acceso</SubmitButton>
-          <p className="muted">
-            Sus asignaciones futuras se conservan para revisión pero no cuentan
-            como confirmadas mientras dure la suspensión; se avisa a los
-            Responsables y a Coordinación. No borra la cuenta ni la persona.
-          </p>
+          <p className="muted">No borra la cuenta ni la persona.</p>
         </form>
       )}
       {status === "suspended" && (
@@ -257,35 +303,19 @@ export async function AccessBlock({
           <input type="hidden" name="role" value="member" />
           <input type="hidden" name="ret" value={ret} />
           <SubmitButton variant="outline">Reaprobar acceso</SubmitButton>
-          <p className="muted">
-            Los puestos que otra persona ya cubrió no se devuelven.
-          </p>
+          <p className="muted">No recupera puestos ya cubiertos.</p>
         </form>
       )}
       <details className="personas-advanced">
         <summary>Avanzado</summary>
-        <h3>Permisos finos</h3>
-        <p className="muted">
-          Agregan o quitan una acción suelta, para un equipo o para toda la
-          organización, sin cambiar el nivel de la persona. Lo que viene del
-          cargo en el equipo se cambia arriba, no acá.
-        </p>
-        <dl className="facts">
-          <dt>Puede ver</dt>
-          <dd>{summary.view.join(", ")}</dd>
-          <dt>Puede publicar</dt>
-          <dd>{summary.publish ? "Sí" : "No"}</dd>
-          <dt>Puede conducir</dt>
-          <dd>{summary.conduct ? "Sí" : "No"}</dd>
-          <dt>Hasta cuándo</dt>
-          <dd>{summary.until}</dd>
-        </dl>
-        <form action={grantPermission}>
+        <h3>Permisos extra</h3>
+        <p className="muted">Suman una acción sin cambiar el nivel.</p>
+        <form action={grantPermission} className="permission-add">
           <input type="hidden" name="orgId" value={orgId} />
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="ret" value={ret} />
-          <label>
-            Acción{" "}
+          <label className="field">
+            Permiso
             <select name="permission">
               {PERMISSION_OPTIONS.map(([value, label]) => (
                 <option key={value} value={value}>
@@ -294,8 +324,8 @@ export async function AccessBlock({
               ))}
             </select>
           </label>
-          <label>
-            Ámbito{" "}
+          <label className="field">
+            Dónde
             <select name="teamId">
               <option value="">Toda la organización</option>
               {activeTeams.map((t) => (
@@ -308,7 +338,11 @@ export async function AccessBlock({
           <SubmitButton variant="outline">Agregar permiso</SubmitButton>
         </form>
         {(grants.data ?? []).map((g) => (
-          <form key={g.id} action={revokePermission}>
+          <form
+            key={g.id}
+            action={revokePermission}
+            className="permission-grant"
+          >
             <input type="hidden" name="orgId" value={orgId} />
             <input type="hidden" name="grantId" value={g.id} />
             <input type="hidden" name="ret" value={ret} />
@@ -318,14 +352,26 @@ export async function AccessBlock({
                 "Organización"}
             </span>
             {g.source === "area_role" ? (
-              <span className="muted">
-                Viene del cargo en el equipo: se cambia arriba.
-              </span>
+              <span className="muted">Por su cargo</span>
             ) : (
-              <SubmitButton variant="ghost">Revocar</SubmitButton>
+              <SubmitButton variant="outline">Quitar</SubmitButton>
             )}
           </form>
         ))}
+        {unified && (
+          <>
+            <h3>Cuenta vinculada</h3>
+            <p className="muted">{profile?.email || "Correo no disponible"}</p>
+            {personSelect}
+            <button
+              type="submit"
+              form={accessForm}
+              className="button button-outline"
+            >
+              Guardar vínculo
+            </button>
+          </>
+        )}
         {userId !== viewerId && (
           <>
             <h3>Eliminar cuenta</h3>
@@ -338,12 +384,10 @@ export async function AccessBlock({
             ) : (
               <>
                 <p className="muted">
-                  Es definitivo y no se puede deshacer.{" "}
-                  {effects.shared_account
-                    ? "Esta cuenta también pertenece a otra organización: solo sale de esta; su ingreso y sus datos de perfil no se tocan."
-                    : "La persona deja de poder ingresar, se quitan sus formas de ingreso y se borran sus datos de perfil (correo, teléfono, fecha de nacimiento, foto y nombre de la cuenta)."}{" "}
-                  La persona en el directorio, sus asignaciones y su historial
-                  se conservan.
+                  No se puede deshacer. El directorio y el historial se
+                  conservan.
+                  {effects.shared_account &&
+                    " Solo sale de esta organización: su ingreso y su perfil no se tocan."}
                 </p>
                 <ul className="effects">
                   {effects.removes_login && (
@@ -376,17 +420,23 @@ export async function AccessBlock({
                   <input type="hidden" name="orgId" value={orgId} />
                   <input type="hidden" name="userId" value={userId} />
                   <label className="check-row">
-                    <input type="checkbox" name="confirm" />
-                    Entiendo que es definitivo: se quita el ingreso y se borran
-                    los datos de perfil
+                    <input type="checkbox" name="confirm" required />
+                    Entiendo que es definitivo
                   </label>
-                  <SubmitButton>
+                  <SubmitButton variant="danger">
                     Eliminar cuenta
                     {profile?.display_name ? ` de ${profile.display_name}` : ""}
                   </SubmitButton>
                 </form>
               </>
             )}
+          </>
+        )}
+        {deletePerson && (
+          <>
+            <h3>Eliminar persona del directorio</h3>
+            <p className="muted">Quita sus datos del directorio.</p>
+            {deletePerson}
           </>
         )}
       </details>

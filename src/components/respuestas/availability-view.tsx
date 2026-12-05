@@ -388,11 +388,7 @@ export async function AvailabilityView({
           />
         </details>
       </section>
-      <section
-        className="panel"
-        aria-labelledby="days-title"
-        style={{ marginTop: 20 }}
-      >
+      <section className="panel" aria-labelledby="days-title">
         <h2 id="days-title">Días marcados</h2>
         {days.data.length ? (
           <ul className="member-list">

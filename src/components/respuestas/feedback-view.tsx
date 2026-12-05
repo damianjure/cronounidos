@@ -28,14 +28,18 @@ export async function FeedbackView({
   const result = await access.client.rpc("my_feedback_requests", {
     p_org: access.orgId,
   });
-  if (result.error)
-    throw new Error("No se pudieron consultar tus solicitudes de feedback.");
-  // Unanswered requests first; the sort is stable, so the server order holds inside each group.
-  const requests = ownFeedbackRequests
-    .parse(result.data)
-    .sort(
-      (a, b) => Number(a.submittedAt !== null) - Number(b.submittedAt !== null),
+  const read = ownFeedbackRequests.safeParse(result.data);
+  // Said inside the tab, so the header and the other tabs stay usable.
+  if (result.error || !read.success)
+    return (
+      <p role="alert" className="notice error">
+        No pudimos cargar tu feedback. Volvé a intentar.
+      </p>
     );
+  // Unanswered requests first; the sort is stable, so the server order holds inside each group.
+  const requests = read.data.sort(
+    (a, b) => Number(a.submittedAt !== null) - Number(b.submittedAt !== null),
+  );
   const open = requests.filter((r) => !r.submittedAt);
   const sent = requests.filter((r) => r.submittedAt);
   // R-20: each open request offers only the teams that worked in its own
@@ -64,13 +68,11 @@ export async function FeedbackView({
     p_permission: "administer",
     p_team: null,
   });
-  if (admin.error)
-    throw new Error("No se pudieron verificar los permisos de feedback.");
   return (
     <>
-      {admin.data && (
+      {!admin.error && admin.data && (
         <p className="page-action">
-          <Link className="touch-link" href="/feedback/admin">
+          <Link className="button button-outline" href="/feedback/admin">
             Panel de feedback
           </Link>
         </p>

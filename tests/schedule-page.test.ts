@@ -8,6 +8,9 @@ const m = vi.hoisted(() => ({
   live: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/rehearsal-meeting", () => ({
+  loadMyResponsibleTeams: async () => [],
+}));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
   readMeetingState: vi.fn(),
@@ -78,8 +81,15 @@ beforeEach(() => {
           "in",
           "ilike",
           "order",
+          "is",
+          "not",
+          "limit",
         ])
           chain[method] = () => chain;
+        // The rehearsals read of «Mis reuniones» is awaited as it stands.
+        if (table === "meetings")
+          chain.then = (resolve: (v: unknown) => unknown) =>
+            Promise.resolve({ data: [], error: null }).then(resolve);
         chain.range = m.rows;
         return chain;
       },
@@ -87,35 +97,57 @@ beforeEach(() => {
   });
 });
 
-it("editor: el «+» redondo y «Ajustes de reuniones» van en el encabezado y Contenidos queda en el «⋯»", async () => {
+it("editor: «+ Crear» va en el encabezado; Ajustes y Contenidos quedan en el «⋯»", async () => {
   setup(true, [row()]);
   const html = await render();
   const [bar] = menus(html);
-  expect(html).toContain('aria-label="Nueva reunión"');
-  expect(html).toContain("Ajustes de reuniones");
-  expect(html).toContain('href="/cronograma/catalogos"');
-  expect(html.indexOf('aria-label="Nueva reunión"')).toBeLessThan(
+  expect(html).toContain('href="/cronograma/nueva"');
+  expect(html.indexOf('href="/cronograma/nueva"')).toBeLessThan(
     html.indexOf(bar),
   );
+  expect(bar).toContain("Ajustes de reuniones");
+  expect(bar).toContain('href="/cronograma/catalogos"');
   expect(bar).toContain("Contenidos");
   expect(bar).toContain('href="/recursos?tab=contenidos"');
-  expect(html).toContain("Preparar no cambia lo que ya está publicado");
-  // Fuera del menú no queda ningún enlace suelto a Contenidos.
+  expect(html).toMatch(/<a class="button button-outline" href="\/calendario">/);
+  // Fuera del menú no queda ningún enlace suelto a Contenidos ni a Ajustes.
   expect(html.replace(bar, "")).not.toContain("Contenidos");
+  expect(html.replace(bar, "")).not.toContain("Ajustes de reuniones");
 });
 
-it("quien no edita no ve la bajada de preparación ni los accesos de edición", async () => {
+it("quien no edita no ve los accesos de edición", async () => {
   setup(false, [row({ status: "published", published_revision_id: "p" })]);
   const html = await render();
-  expect(html).not.toContain("Preparar no cambia lo que ya está publicado");
   expect(html).not.toContain("Nueva reunión");
   expect(html).not.toContain("Tipos y plantillas");
   expect(html).not.toContain("Abrir editor");
   expect(html).not.toContain("Cancelar reunión");
-  expect(html).toContain("Ver cronograma");
+  expect(html).not.toContain("Ver cronograma");
+  expect(menus(html)[0]).toContain(
+    'href="/en-vivo/11111111-1111-4111-8111-111111111111"',
+  );
 });
 
-it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» a la vista; cancelar dentro del «⋯»", async () => {
+it("sin acciones propias la fila no dibuja un «⋯»: se abre tocando el nombre", async () => {
+  setup(false, [row()]);
+  const html = await render();
+  expect(menus(html)).toHaveLength(0);
+  expect(html).toContain(
+    'href="/cronograma/11111111-1111-4111-8111-111111111111/ver"',
+  );
+});
+
+it("«Próximas» solo ofrece los estados que puede listar y la paginación aparece si hace falta", async () => {
+  setup(true, [row()]);
+  const html = await render({ status: "finished" });
+  expect(html).not.toContain('value="finished"');
+  expect(html).not.toContain('value="cancelled"');
+  expect(html).not.toContain("Filtros · 1");
+  expect(html).not.toContain("Página 1");
+  expect(await render({ view: "history" })).toContain('value="finished"');
+});
+
+it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cancelar dentro del «⋯»", async () => {
   setup(true, [row()]);
   const html = await render();
   const [, rowMenu] = menus(html);
@@ -123,12 +155,11 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» a la vi
   expect(html).toMatch(
     /<span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
-  expect(html).toContain("Solo la ven quienes la editan.");
-  expect(html).toContain("Abrir editor");
+  expect(html).not.toContain("Solo la ven quienes la editan.");
+  expect(rowMenu).toContain("Abrir editor");
   expect(rowMenu).toContain("Cancelar reunión");
-  expect(rowMenu).toContain("Ver cronograma");
+  expect(html).not.toContain("Ver cronograma");
   expect(html.replace(rowMenu, "")).not.toContain("Cancelar reunión");
-  expect(html.replace(rowMenu, "")).not.toContain("Ver cronograma");
 });
 
 it("la fila conserva el acceso al vivo y a lo publicado sin cambiar permisos", async () => {

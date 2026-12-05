@@ -45,6 +45,8 @@ const mount = ({
   songs = [] as Song[],
   write = true,
   read = true,
+  leads = false,
+  library = false,
   suggestions = [] as unknown[],
   lyrics = {} as Record<string, string>,
   history = [] as unknown[],
@@ -55,6 +57,8 @@ const mount = ({
     if (name === "has_permission") return { data: read, error: null };
     if (name === "can_edit_meetings") return { data: true, error: null };
     if (name === "can_write_music") return { data: write, error: null };
+    if (name === "can_read_song_library") return { data: leads, error: null };
+    if (name === "can_write_library") return { data: library, error: null };
     if (name === "suggest_library_songs")
       return { data: suggestions, error: null };
     if (name === "search_song_library") return { data: songs, error: null };
@@ -425,4 +429,39 @@ it("sin permiso para escribir música, o sin reunión editable, no hay botón", 
   mount({ songs: [s] });
   m.next.mockResolvedValue(null);
   expect(await render()).not.toContain("Elegir otra reunión");
+});
+
+it("shows the library to a team Responsable without general read access", async () => {
+  mount({
+    songs: [song(1, "Cuán grande es Él")],
+    read: false,
+    write: false,
+    leads: true,
+  });
+  const html = await render();
+  expect(html).toContain("Cuán grande es Él");
+  expect(html).not.toContain("La biblioteca es para");
+});
+
+it("keeps the notice for someone who leads no team", async () => {
+  mount({ read: false, write: false });
+  expect(await render()).toContain("La biblioteca es para");
+});
+
+it("lets Multimedia add songs and lyrics, without chords or music actions", async () => {
+  mount({
+    songs: [song(1, "Cuán grande es Él")],
+    read: false,
+    write: false,
+    leads: true,
+    library: true,
+  });
+  const html = await render();
+  expect(html).toContain("+ Agregar");
+  expect(html).toContain("Cuán grande es Él");
+  const sheet = await render({ song: song(1, "x").id });
+  expect(sheet).toContain("Guardar letra");
+  expect(m.next).not.toHaveBeenCalled();
+  const chords = await render({ song: song(1, "x").id, ficha: "acordes" });
+  expect(chords).not.toContain("Guardar cifrado");
 });

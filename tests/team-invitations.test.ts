@@ -26,7 +26,8 @@ vi.mock("@/app/(interno)/administracion/inline-actions", () => ({
   renewDirectoryInvitation: vi.fn(),
 }));
 import {
-  TeamInvitations,
+  InvitationList,
+  InviteLink,
   type InvitationRow,
   type LinkRow,
 } from "@/components/team-invitations";
@@ -34,51 +35,62 @@ import {
 const T = "11111111-1111-4111-8111-111111111111";
 const read = (path: string) => readFileSync(path, "utf8");
 
-function panel(
-  props: Partial<{
-    teamName: string;
-    roster: { id: string; name: string }[];
-    invitations: InvitationRow[];
-    links: LinkRow[];
-    canLink: boolean;
-  }> = {},
-) {
-  return renderToStaticMarkup(
-    createElement(TeamInvitations, {
-      team: T,
-      teamName: "Sonido",
-      roster: [],
-      invitations: [],
-      links: [],
-      canLink: true,
-      ...props,
-    }),
-  );
-}
+const list = (invitations: InvitationRow[], links: LinkRow[]) =>
+  renderToStaticMarkup(createElement(InvitationList, { invitations, links }));
 
-it("«Mostrar QR» está junto al «Enlace para Integrantes»", () => {
-  const html = panel();
-  expect(html).toContain("Enlace para Integrantes");
-  expect(html).toContain("Mostrar QR");
-  // En ese orden: primero el enlace de siempre, después el código.
-  expect(html.indexOf("Enlace para Integrantes")).toBeLessThan(
-    html.indexOf("Mostrar QR"),
+it("«Mostrar QR» está junto al enlace", () => {
+  const html = renderToStaticMarkup(
+    createElement(InviteLink, { team: T, teamName: "Sonido" }),
   );
+  expect(html.indexOf("Crear enlace")).toBeGreaterThan(-1);
+  // En ese orden: primero el enlace de siempre, después el código.
+  expect(html.indexOf("Crear enlace")).toBeLessThan(html.indexOf("Mostrar QR"));
   // El botón trae su diálogo modal.
   expect(html).toMatch(/<dialog[^>]*aria-modal="true"/);
 });
 
-it("sin permiso para el enlace tampoco se ofrece el QR", () => {
-  const html = panel({ canLink: false });
-  expect(html).not.toContain("Enlace para Integrantes");
-  expect(html).not.toContain("Mostrar QR");
+it("sin invitaciones ni enlaces no dibuja el bloque", () => {
+  expect(list([], [])).toBe("");
+});
+
+it("lista juntas las invitaciones y los enlaces", () => {
+  const html = list(
+    [],
+    [
+      {
+        id: "l",
+        state: "pending",
+        createdAt: "01/12/2026",
+        until: "31/12/2026",
+        reference: "Prueba",
+      },
+    ],
+  );
+  expect(html).toContain("Invitaciones");
+  expect(html).toContain("Enlace creado el 01/12/2026");
+  expect(html).toContain("Cancelar enlace");
 });
 
 it("el panel le dice al QR si el equipo es Coordinación", () => {
   // El nombre del equipo de Coordinación se muestra «Coordinación» en toda la
-  // app; de ahí sale el área para nombrar «Coordinador de reunión». No se toca
-  // la pantalla del equipo (fuera de la superficie de esta tarea).
+  // app; de ahí sale el área para nombrar «Coordinador de reunión».
   expect(read("src/components/team-invitations.tsx")).toMatch(
     /areaKey=\{teamName === "Coordinación" \? "program" : null\}/,
   );
+});
+
+it("an invitation that never left can be cancelled, not only retried", () => {
+  const row = (status: string): InvitationRow => ({
+    id: "r",
+    name: "Ana Ficticia",
+    email: "ana@example.invalid",
+    state: "draft",
+    status,
+    until: null,
+  });
+  const failed = list([row("needs_review")], []);
+  expect(failed).toContain("Reintentar envío");
+  expect(failed).toContain("Cancelar invitación");
+  expect(list([row("draft")], [])).toContain("Cancelar invitación");
+  expect(list([row("sending")], [])).not.toContain("Cancelar invitación");
 });
