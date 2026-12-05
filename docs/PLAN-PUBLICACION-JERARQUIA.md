@@ -31,8 +31,8 @@ La compatibilidad de la columna derecha sale de leer las migraciones; no se ensa
 ## Pasos
 
 0. ~~**Relevar producción (solo lectura).**~~ Hecho el 05/12/2026, ver abajo.
-1. **Verificar la rama.** `npm run verify -- --e2e-auth`. Último resultado (`c9a27b2`): Vitest 5589, build y E2E en verde; `verify` completo (cobertura y auditoría) no se corrió.
-2. **Ensayar el upgrade en local** sobre una base con las migraciones aplicadas en producción: aplicar las 8 como upgrade, sin reset.
+1. ~~**Verificar la rama.**~~ Hecho el 05/12/2026, ver abajo.
+2. ~~**Ensayar el upgrade en local.**~~ Hecho en memoria el 05/12/2026, ver abajo.
 3. **Respaldar producción** y guardar las definiciones actuales de las funciones que cambian.
 4. **Subir la rama y abrir el PR** contra `main`. Antes de subir, confirmar a qué base apunta el Preview de Vercel (sin verificar).
 5. **Ventana:** aplicar las 8 migraciones y, enseguida, fusionar. Vercel despliega `main`. Primero la base: la app nueva necesita datos que la base vieja no devuelve. `apply_migration` registra la fecha del día; corregir cada versión a la del archivo.
@@ -47,6 +47,14 @@ La migración 6 puede aplicarse sola y antes: no depende de las otras pendientes
 - **El hueco de privacidad existe:** `list_area_prep`, `get_team_block_notes` y `share_repertoire` no controlan `private.rehearsal_ok`.
 - **Hoy no se vio ningún dato expuesto por ahí:** de 7 reuniones, ninguna es ensayo de equipo; la única paralela está en borrador, sin publicar, sin tareas ni repertorio. El hueco importa en cuanto se cree un ensayo de equipo.
 - No se compararon las definiciones completas de las funciones que las migraciones 1 a 4 reemplazan.
+
+## Resultado de los pasos 1 y 2 (05/12/2026, local)
+
+- `npm run verify -- --e2e-auth` sobre `775d7f4`: lint, tipos, formato, 5589 pruebas con cobertura (13 saltadas), build, auditoría sin vulnerabilidades y 177 E2E autenticados (21 saltados). El comando sale con error solo porque `docs/auditoria-pantallas/evidencia/` está sin commitear. Los E2E sin sesión no se corrieron.
+- Upgrade en PGlite desde las 346 migraciones de producción, con datos ficticios: las 8 aplican, y las filas de las 137 tablas de `public` y `private` quedan idénticas.
+- La migración 6 aplicada sola y antes deja las 622 funciones iguales (definición y permisos) que el orden normal.
+- Límite: PGlite no es Supabase real y los datos son mínimos. La base descartable en Docker no arrancó porque el disco de Docker está lleno (20 de 20 GB).
+- Sigue sin ensayarse la app publicada contra la base nueva.
 
 ## Vuelta atrás
 
