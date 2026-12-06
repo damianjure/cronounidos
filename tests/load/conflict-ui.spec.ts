@@ -152,8 +152,7 @@ test("confirmaciones: la misma persona responde desde dos pestañas", async ({
   const [a, b] = await Promise.all(
     [1, 2].map(() => pageAs(browser, member, baseURL!)),
   );
-  for (const p of [a, b])
-    await p.goto(`/cronograma/${m.meetingId}/personas`);
+  for (const p of [a, b]) await p.goto(`/cronograma/${m.meetingId}/personas`);
   await a.getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(a).toHaveURL(/ok=1/);
   await b.getByRole("button", { name: "No puedo", exact: true }).click();

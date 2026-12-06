@@ -7580,6 +7580,11 @@ details > form .button {
 .main .back-link + .page-heading {
   margin-top: var(--space-2);
 }
+/* `main > a:first-child` (32 px) must not shrink the back chip below 44. */
+.main > a.back-link:first-child { min-height: 44px; }
+/* Sections folded inside a FoldPanel are not cards of their own. */
+.fold-block + .fold-block { margin-top: var(--space-4); }
+.fold-block > h2 { margin-top: var(--space-3); }
 
 /* Seven weekdays wrap in a row instead of seven full-width lines. */
 .weekday-row { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }

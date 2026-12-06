@@ -859,8 +859,9 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .getByRole("button", { name: "Volver a pendiente", exact: true })
     .first()
     .click();
-  await expect(stale.locator("p.notice.error[role=alert]")).toContainText(
-    "Alguien cambió esta respuesta",
+  // Personas dice el conflicto arriba de la pantalla, con su propio texto.
+  await expect(stale.locator("p.error[role=alert]").first()).toContainText(
+    "La reunión cambió",
   );
   await page.reload();
   await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
@@ -1098,6 +1099,13 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await expect(
     page.getByRole("heading", { name: "Solapamientos", exact: true }),
   ).toBeVisible();
+  // Desde T4a el bloque viene plegado: se abre desde su fila.
+  await page
+    .locator("summary")
+    .filter({
+      has: page.getByRole("heading", { name: "Solapamientos", exact: true }),
+    })
+    .click();
   // La excepción vive en un desplegable «Registrar excepción con motivo».
   await page.getByText("Registrar excepción con motivo").first().click();
   const exception = page
@@ -1111,6 +1119,17 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await expect(
     page.getByText("Excepción registrada:", { exact: false }),
   ).toBeVisible();
+  // Los equipos vienen plegados salvo el primero con huecos: abrir el de esta prueba.
+  await page
+    .locator("details.team-accordion")
+    .filter({
+      has: page.getByRole("heading", {
+        name: `Equipo puestos ${suffix}`,
+        exact: true,
+      }),
+    })
+    .first()
+    .evaluate((d) => ((d as HTMLDetailsElement).open = true));
   const add = page
     .locator("section.panel")
     .filter({
@@ -1218,7 +1237,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         // Quien solo responde por sí mismo ya no ve «Confirmaciones»: esa
         // pantalla lo manda a «Respuestas» (confirmaciones/page.tsx:88-97),
         // donde la tarjeta usa «request-actions» en vez de «person-actions».
-        await expect(tab).toHaveURL(/\/respuestas\?tab=confirmar/);
+        await expect(tab).toHaveURL(/\/respuestas\?.*tab=confirmar/);
         const card = tab.getByRole("region", {
           name: `Asignaciones en ${metadata.title}`,
         });
@@ -1251,6 +1270,8 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           card.getByRole("button", { name: "Estado actual: Confirmado" }),
         ).toHaveCount(2);
       } else {
+        // Quien gestiona responde por otras personas desde «Personas».
+        await tab.goto(`/cronograma/${meeting.meetingId}/personas`);
         await expect(tab.getByText("Todo confirmado.")).toBeVisible();
       }
       await tab.goto(`/cronograma/${meeting.meetingId}/personas`);
