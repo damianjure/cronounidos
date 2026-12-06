@@ -1,0 +1,7 @@
+{"route":"/confirmaciones","width":360,"theme":"light","status":200,"final":"/respuestas","alto":2912,"pantallas":3.6,"altoAbierto":3234,"larga":true}
+{"route":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/personas","width":360,"theme":"light","status":200,"final":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/personas","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/puestos","width":360,"theme":"light","status":200,"final":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/puestos","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/mi-area/equipo","width":360,"theme":"light","status":200,"final":"/mi-area/equipo","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/personas","width":360,"theme":"light","status":200,"final":"/personas","alto":2504,"pantallas":3.1,"altoAbierto":2681,"larga":true}
+{"route":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/participacion","width":360,"theme":"light","status":200,"final":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/participacion","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/cierre","width":360,"theme":"light","status":200,"final":"/cronograma/9b5bd0f0-6b78-4bca-b96a-39fedb95e8d5/cierre","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}

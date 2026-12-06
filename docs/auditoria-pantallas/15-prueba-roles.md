@@ -6,7 +6,7 @@ Fecha: 06/12/2026 · rama `claude/pasada-roles-1` (desde `origin/main` 8d34ab0) 
 
 - **Método:** Next en modo desarrollo (`npm run dev`, 127.0.0.1:3000) contra Supabase local (354 migraciones). Un recorrido automático (Playwright, Chrome, 360 px) con la sesión de cada rol abrió 63 rutas × 6 roles en claro y 63 × 6 en oscuro. Se anotó destino final, título, estado 404/«sin acceso», alto, botones primarios, acciones visibles, enlaces de vuelta y textos largos. Después `medir-largo.mjs` (6 roles) y `auditar-diseno.mjs --abrir-pliegues` (6 roles claro, 3 oscuro). Crudos en el scratchpad de la sesión; capturas en `evidencia/f15/<rol>/` (claro, parte alta; Admin e Integrante también en oscuro).
 - **Roles (usuarios ficticios locales):** Admin = `rol-admin`; Coordinación = `rol-coordinacion` (Programa, permisos plan/publish/assign/confirm…); Responsable = `rol-responsable` (equipo Media); Integrante = `rol-colabora` (Media); Pastor = `rol-consulta` (rol especial «consulta»); Solo ve = `rol-solo-ve`.
-- **La org «Iglesia Demo Pasada» ya no existe** en esta base; los datos son los de la «Organización de demostración»: 8 reuniones (1 publicada con 1 bloque, 1 finalizada, 1 cancelada y borradores **vacíos**), 5 canciones, 14 personas, 12 asignaciones, 0 notas, 1 pedido. Por eso **los largos de hoy no son comparables en valor absoluto con los del 03/12** (que usaban 60 canciones y 20 reuniones).
+- **La org «Iglesia Demo Pasada» ya no existe** en esta base; los datos son los de la «Organización de demostración»: 8 reuniones (1 publicada con 1 bloque, 1 finalizada, 1 cancelada y borradores **vacíos**), 5 canciones, 14 personas, 12 asignaciones, 0 notas, 1 pedido. Por eso **los largos de las secciones 1 a 4 no son comparables en valor absoluto con los del 03/12** (que usaban 60 canciones y 20 reuniones); la re-medición con datos del tamaño de Pasada está en §4.1.
 - **NO probado:** (1) ninguna acción de escritura (guardar, publicar, confirmar, mover, asignar): era solo lectura; «puede» sale de los botones visibles, no de pulsarlos. (2) `/notas/[id]` (no hay notas) y `/cronograma/[id]` editor. (3) Borrador **con contenido**: los borradores locales están vacíos; «Reunión al límite», reemplazos activos, solapamientos y confirmaciones pendientes no existen en esta base (por eso «Te proponen un reemplazo ahora» no apareció; el repetido se confirma por código). (4) Pestañas y filtros internos (`/personas?view=equipos`, `/recursos?tab=materiales|contenidos`, filtros de `/administracion/historial`) solo se abrieron en su estado inicial. (5) Oscuro con capturas solo para Admin e Integrante; `auditar-diseno` oscuro solo Admin, Integrante y Pastor. (6) 768 y 1280 px. (7) `/respuestas` y `/mi-servicio` con datos propios de cada persona (los usuarios `rol-*` casi no tienen asignaciones). (8) Estados de error de carga y sin conexión. (9) Pastor con pedidos de otras personas. (10) Estas rutas tuvieron datos pero con dev server: el indicador «N» de Next aparece en las capturas encima de la barra inferior; no es de la app.
 
 ## 1. Tabla pantalla × rol (360 px, claro)
@@ -196,7 +196,29 @@ Sin errores de carga, sin redirecciones a login y sin desbordes horizontales a 3
 
 Claro y oscuro dan el mismo alto en 378 de 378 combinaciones ruta × rol (diferencia > 40 px en 0).
 
-**Cómo leerlo:** el «antes» es la línea base del 03/12 (`03-largo-pantallas.md`, org Pasada con 60 canciones y 20 reuniones, commit `1a56152`). El «ahora» es esta base chica; que baje no prueba que la pantalla esté mejor. Lo que sí es comparable: `/cronograma/PUB/personas` sigue siendo la más larga (7,6 p cerrada y **17005 px con pliegues abiertos**, 2,8 veces lo cerrado), seguida de `/puestos` (11658 abierta) y `/cierre` de la finalizada para Admin (5,3 p). El «42 botones primarios» ahora es 1 en `personas` y 2 en el borrador privado de Música, pero esta base no tiene 13 puestos ni 21 asignaciones: **no se puede decir si se corrigió o solo falta dato**. Con el mismo dato habría que re-medir con la org Pasada. Claro y oscuro dan el mismo alto en todas las combinaciones.
+**Cómo leerlo:** el «antes» es la línea base del 03/12 (`03-largo-pantallas.md`, org Pasada con 60 canciones y 20 reuniones, commit `1a56152`). El «ahora» es esta base chica; que baje no prueba que la pantalla esté mejor. Lo que sí es comparable: `/cronograma/PUB/personas` sigue siendo la más larga (7,6 p cerrada y **17005 px con pliegues abiertos**, 2,8 veces lo cerrado), seguida de `/puestos` (11658 abierta) y `/cierre` de la finalizada para Admin (5,3 p). El «42 botones primarios» ahora es 1 en `personas` y 2 en el borrador privado de Música, pero esta base no tiene 13 puestos ni 21 asignaciones: **con esta base no se puede decir si se corrigió o solo falta dato**; §4.1 lo resuelve: no se corrigió. Claro y oscuro dan el mismo alto en todas las combinaciones.
+
+### 4.1 Re-medición con una org del tamaño de Pasada (06/12/2026)
+
+Se rehízo la medición cargando en el Supabase **local** la org ficticia «Iglesia Demo Pasada» con `scripts/fixtures/pasada-android.mjs` (tras `supabase db reset --local`): 21 cuentas, 8 personas sin cuenta, 60 canciones, 8 reuniones del plan (Domingo completo, Cambios, encuentro de 2 días, «al límite», etc.). Mismo tamaño de datos que la línea base, pero **no es la misma base**: son ids nuevos y el fixture se rehízo desde cero, así que ±5 % es ruido esperable. Dos pasos del fixture se omitieron solos (`reply_team_note` y `set_participation_lead`, por permisos), sin efecto en estas rutas. Mismo método: `medir-largo.mjs`, 360 px, claro; oscuro y 1280 solo en `personas` y `puestos`. Admin; Coordinación de Programa (`rprog`) da lo mismo ±3 % (`personas` 14973, `puestos` 9739).
+
+| Ruta (Admin, 360 px claro) | 03/12 | 06/12 con Pasada | Diferencia | Abierto 03/12 → 06/12 |
+|---|---|---|---|---|
+| `/cronograma/<Domingo completo>/personas` | 14261 px (17,8 p) | **14737 px (18,4 p)** | +3 % | 42984 → 36881 |
+| `/cronograma/<Domingo completo>/puestos` | 9732 px (12,2 p) | **9473 px (11,8 p)** | −3 % | 23409 → 22501 |
+| `/confirmaciones?meeting=<Domingo completo>` | 8220 px (10,3 p) | **9075 px (11,3 p)**; 10196 con «Todos» | +10 % | 19534 → 14103 |
+| `/recursos` | 5025 px (6,3 p) | **5025 px (6,3 p)** | 0 | 45622 → 45622 |
+| `/cronograma` | 3581 px (4,5 p) | 2909 px (3,6 p) | −19 % | 3667 → 2962 |
+| `/cronograma/<Domingo completo>` | 3377 px (Coord-I) | 3138 px (Admin) | −7 % | 4898 → 4793 |
+
+- **Claro y oscuro dan el mismo alto** (`personas` 14737/14737, `puestos` 9473/9473). A 1280 px: `personas` 14777 (antes 13447) y `puestos` 9276 (antes 9513): **a 1280 px no es más corta que a 360**, la lista sigue en una columna.
+- **Conclusión: los largos del 03/12 NO se corrigieron.** Con datos de tamaño Pasada, `personas`, `puestos`, `confirmaciones` y `recursos` miden lo mismo que entonces (±10 %). Mi lectura del §4 («1 botón primario, 7,6 p») era un efecto de la base vacía, no una mejora. Queda corregida la lectura anterior.
+- Botones primarios en `personas`: **22** con el selector `button/a[class*=primary]` (118 `<details>`, 192 botones en `<main>`). El «42» del 03/12 se contó con un criterio que no está documentado, así que no se compara el número.
+- **`/confirmaciones` cambió de forma:** ahora muestra **una reunión por vez** (franja de fechas arriba, «Pendientes» / «Todos» abajo) y por defecto abre la próxima. La pantalla del 03/12 listaba 21 personas de golpe. Con la reunión por defecto del fixture (el ensayo de mañana, 1 persona) mide solo 1068 px; por eso la comparación justa es la del Domingo completo. El largo ahora depende de **qué reunión abre primero**, no del tamaño de la org.
+- `/recursos` midió **exactamente** 5025 / 45622 px, igual que el 03/12: 0 commits la tocaron y la lista sigue sin paginar (60 canciones, 51 pliegues).
+- Otros roles con Pasada: Integrante de Música (`imus`) ve `/confirmaciones` → `/respuestas` (2912 px) y `/personas` 2504 px; el resto de rutas de reunión le da 404 de 800 px (un panel corto). Pastor: todo 800 px (404 o redirección). Coordinación de Programa: `/mi-area/equipo` 1362 px, `/personas` 3413 px, `/cierre` 3394 px.
+
+Evidencia: `evidencia/f15/pasada/` (una línea JSON por ruta: `admin-light.jsonl`, `rprog-light.jsonl`, `imus-light.jsonl`, `pastor-light.jsonl`, `admin-conf.jsonl`).
 
 ## 5. Repetidos: confirmados
 
@@ -282,5 +304,6 @@ Nombres inconsistentes vistos en la app:
 ## 11. Cierre
 
 - Probado: 63 rutas × 6 roles × claro y oscuro, a 360 px, solo lectura, sin errores de carga ni desbordes.
-- No probado: escrituras, borrador con contenido, notas, reemplazos, pestañas internas, 768/1280, huecos con `medir-aire`, org Pasada (lista en §0).
-- Próximo paso sugerido: re-medir `/cronograma/<id>/personas`, `/confirmaciones` y `/recursos` con datos del tamaño de Pasada antes de dar por corregidos los largos del 03/12.
+- No probado: escrituras, borrador con contenido, notas, reemplazos, pestañas internas, 768/1280, huecos con `medir-aire`, org Pasada solo en 360 px y solo en lectura de largo (lista en §0 y §4.1).
+- Hecho el 06/12 (§4.1): re-medición con datos del tamaño de Pasada. Los largos del 03/12 **siguen igual** en `personas` (14737 px), `puestos` (9473), `confirmaciones` (9075 el Domingo completo) y `recursos` (5025).
+- Próximo paso sugerido: decidir cómo acortar esas cuatro pantallas (están en `PENDIENTES › Textos largos` / Estándar de pantalla).
