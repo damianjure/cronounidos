@@ -30,12 +30,17 @@ import { SongChart } from "@/components/songs/song-chart";
 import { chartSections } from "@/lib/chords";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 
+/** Canciones que se ven sin abrir «Ver las N». */
+const VISIBLE = 10;
+
 export type SongsQuery = {
   q?: string;
   page?: string;
   nuevo?: string;
   agregar?: string;
   etiqueta?: string;
+  letra?: string;
+  interprete?: string;
   ok?: string;
   error?: string;
   /** La canción cuya ficha está abierta y qué pestaña de ella (7.4). */
@@ -175,28 +180,43 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       </>
     );
   const q = (query.q ?? "").slice(0, 200);
-  const tag = ["music", "choir", "both"].includes(query.etiqueta ?? "")
+  const tag = ["music", "choir"].includes(query.etiqueta ?? "")
     ? query.etiqueta!
     : null;
+  const lyricsFilter = ["con", "sin"].includes(query.letra ?? "")
+    ? query.letra!
+    : null;
+  const artistFilter = (query.interprete ?? "").trim().slice(0, 200) || null;
+  const filtering = Boolean(tag || lyricsFilter || artistFilter);
   const page = Math.max(
     1,
     Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1),
   );
-  const search = (withTag: boolean) =>
+  const search = (withFilters: boolean) =>
     a.client.rpc("search_song_library", {
       p_org: a.orgId,
       p_query: q,
       p_page: page,
-      // Sent only when a tag is chosen, so a database without the tag-filter
-      // migration keeps answering the plain search.
-      ...(withTag && tag ? { p_tag: tag } : {}),
+      // Sent only when a filter is chosen, so a database without the filter
+      // migration keeps answering the plain search. A song tagged «both»
+      // belongs to Música and to Coro.
+      ...(withFilters && tag ? { p_tags: [tag, "both"] } : {}),
+      ...(withFilters && lyricsFilter
+        ? { p_lyrics: lyricsFilter === "con" ? "with" : "without" }
+        : {}),
+      ...(withFilters && artistFilter ? { p_artist: artistFilter } : {}),
     });
-  const [first, { data: canEdit, error: editError }] = await Promise.all([
-    search(true),
-    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-  ]);
-  // Filter not available yet (migration pending): show the full list and say so.
-  const tagUnavailable = Boolean(tag) && Boolean(first.error);
+  const [first, { data: canEdit, error: editError }, artistsRes] =
+    await Promise.all([
+      search(true),
+      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+      a.client.rpc("library_song_artists", { p_org: a.orgId }),
+    ]);
+  const artists = ((artistsRes.data ?? []) as { artist: string }[]).map(
+    (r) => r.artist,
+  );
+  // Filters not available yet (migration pending): show the full list and say so.
+  const tagUnavailable = filtering && Boolean(first.error);
   const { data: songs, error } = tagUnavailable ? await search(false) : first;
   if (error || editError)
     throw new Error("No se pudo cargar la biblioteca de canciones.");
@@ -271,27 +291,268 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       (row) => [row.song_id, row.last_played],
     ),
   );
+  const filterParams = (over: {
+    etiqueta?: string | null;
+    letra?: string | null;
+    interprete?: string | null;
+  }) => {
+    const f = {
+      etiqueta: tag,
+      letra: lyricsFilter,
+      interprete: artistFilter,
+      ...over,
+    };
+    return {
+      ...(q ? { q } : {}),
+      ...(f.etiqueta ? { etiqueta: f.etiqueta } : {}),
+      ...(f.letra ? { letra: f.letra } : {}),
+      ...(f.interprete ? { interprete: f.interprete } : {}),
+    };
+  };
   const pageLink = (n: number) =>
-    recursosHref("canciones", {
-      ...(q ? { q } : {}),
-      page: String(n),
-      ...(tag ? { etiqueta: tag } : {}),
-    });
-  const tagLink = (value: string | null) =>
-    recursosHref("canciones", {
-      ...(q ? { q } : {}),
-      ...(value ? { etiqueta: value } : {}),
-    });
+    recursosHref("canciones", { ...filterParams({}), page: String(n) });
+  const filterLink = (over: Parameters<typeof filterParams>[0]) =>
+    recursosHref("canciones", filterParams(over));
   // Lo que la ficha conserva al cambiar de pestaña: la búsqueda, el filtro y la página.
   const fichaBase: Record<string, string> = {
     ...(q ? { q } : {}),
-    ...(tag ? { etiqueta: tag } : {}),
+    ...filterParams({}),
     ...(page > 1 ? { page: String(page) } : {}),
   };
   // La ficha abierta (7.4): `?song=` elige la canción y `?ficha=` la pestaña.
   const openSong = filtered.some((s) => s.id === query.song)
     ? query.song
     : undefined;
+  const foldOpen = filtered.slice(VISIBLE).some((s) => s.id === openSong);
+  const activeFilters = [
+    tag ? (tag === "music" ? "Música" : "Coro") : null,
+    lyricsFilter ? (lyricsFilter === "con" ? "Con letra" : "Sin letra") : null,
+    artistFilter,
+  ].filter(Boolean) as string[];
+  const rowOf = (s: (typeof filtered)[number]) => {
+    const links = songLinks({
+      spotifyUrl: s.spotify_url,
+      youtubeUrl: s.youtube_url,
+    });
+    const lyrics = (extra.get(s.id)?.lyrics ?? "").trim();
+    const bpm = extra.get(s.id)?.bpm;
+    const addedBy = metaById.get(s.id)?.added_by_name;
+    const played = lastPlayed.get(s.id);
+    const chords = privateById.get(s.id)?.chords ?? null;
+    const chordsKey = privateById.get(s.id)?.chords_key ?? null;
+    const open = openSong === s.id;
+    // Las pestañas solo cambian en la ficha abierta; las demás siguen en Letra.
+    const tab = open ? fichaTab(query) : "letra";
+    const chips = fichaChips({
+      chordsKey,
+      bpm,
+      tag: metaById.get(s.id)?.area_tag,
+    });
+    const uses = history.get(s.id) ?? [];
+    return (
+      <li className="song-row" key={s.id}>
+        <details open={open || undefined}>
+          <summary>
+            <span className="song-cover" aria-hidden="true">
+              <Music size={20} />
+            </span>
+            <span className="song-row-text">
+              <strong>{s.title}</strong>
+              <small>
+                {s.artist ?? "Sin artista"}
+                {bpm ? ` · ${bpm} BPM` : ""}
+                {played ? ` · usada ${shortDateLabel(played)}` : " · nunca"}
+              </small>
+              {(!s.active || !lyrics) && (
+                <span className="song-flags">
+                  {!s.active && <span className="pill">Inactiva</span>}
+                  {!lyrics && (
+                    <span className="pill" data-tone="pending">
+                      Sin letra
+                    </span>
+                  )}
+                </span>
+              )}
+            </span>
+          </summary>
+          <div className="song-open">
+            {chips.length > 0 && (
+              <p className="song-flags">
+                {chips.map((chip) => (
+                  <span className="pill" key={chip.label}>
+                    {chip.label}: {chip.text}
+                  </span>
+                ))}
+              </p>
+            )}
+            {nextMeeting && (
+              <div className="song-add-meeting">
+                {nextMeeting.songIds.has(s.id) ? (
+                  <span className="pill">Ya está en {nextMeeting.title}</span>
+                ) : (
+                  <form action={addSongToNextMeeting}>
+                    <input type="hidden" name="songId" value={s.id} />
+                    <SubmitButton>
+                      Agregar a {nextMeeting.title} ·{" "}
+                      {shortDateLabel(nextMeeting.date)}
+                    </SubmitButton>
+                  </form>
+                )}
+                <p className="muted">
+                  Va al primer bloque de música.{" "}
+                  <Link href={recursosHref("materiales", {})}>
+                    Elegir otra reunión…
+                  </Link>
+                </p>
+              </div>
+            )}
+            <nav className="enlaces-tabs" aria-label={`Ficha de «${s.title}»`}>
+              {FICHA_TABS.map((name) => (
+                <Link
+                  key={name}
+                  href={fichaHref(name, {
+                    song: s.id,
+                    ...fichaBase,
+                  })}
+                  aria-current={tab === name ? "page" : undefined}
+                >
+                  {FICHA_TAB_LABEL[name]}
+                </Link>
+              ))}
+            </nav>
+            {tab === "letra" && (
+              <>
+                <p className="muted">
+                  {addedBy ? `La cargó ${addedBy} · ` : ""}
+                  {metaById.get(s.id)
+                    ? TAG_TEXT[metaById.get(s.id)!.area_tag]
+                    : ""}
+                </p>
+                {lyrics ? (
+                  <>
+                    <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
+                    <div className="editor-toolbar">
+                      <CopyLyricsButton
+                        lyrics={extra.get(s.id)!.lyrics!}
+                        title={s.title}
+                      />
+                    </div>
+                    {canLoad && (
+                      <LyricsForm
+                        songId={s.id}
+                        initial={extra.get(s.id)!.lyrics!}
+                        label="Editar letra"
+                      />
+                    )}
+                  </>
+                ) : canLoad ? (
+                  <LyricsForm songId={s.id} initial="" label="Guardar letra" />
+                ) : (
+                  <p className="muted">Música tiene que cargarla.</p>
+                )}
+              </>
+            )}
+            {tab === "acordes" && (
+              <>
+                {chords ? (
+                  <>
+                    <SongChart sections={chartSections(chords)} notice={null} />
+                    <p className="muted">
+                      Se guarda una sola vez para todas las reuniones; en cada
+                      reunión se elige el tono.
+                    </p>
+                    {canWrite && (
+                      <SongChordsForm
+                        songId={s.id}
+                        initial={chords}
+                        initialKey={chordsKey}
+                        label="Editar cifrado"
+                      />
+                    )}
+                  </>
+                ) : canWrite ? (
+                  <SongChordsForm
+                    songId={s.id}
+                    initial=""
+                    initialKey={null}
+                    label="Guardar cifrado"
+                  />
+                ) : (
+                  <p className="muted">Los acordes son de Música.</p>
+                )}
+              </>
+            )}
+            {tab === "video" && (
+              <>
+                <div className="editor-toolbar">
+                  {links.map((l) => (
+                    <a
+                      key={l.label}
+                      className="button button-outline"
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${l.label} (se abre en otra pestaña)`}
+                    >
+                      {l.label} ↗
+                    </a>
+                  ))}
+                  {extra.get(s.id)?.lyrics_url && (
+                    <a
+                      className="button button-outline"
+                      href={extra.get(s.id)!.lyrics_url!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Acordes ↗
+                    </a>
+                  )}
+                </div>
+                {!links.length && !extra.get(s.id)?.lyrics_url && (
+                  <p className="muted">
+                    Música todavía no cargó un video ni un enlace.
+                  </p>
+                )}
+              </>
+            )}
+            {tab === "historial" &&
+              (uses.length > 0 ? (
+                <section aria-label={`Historial de «${s.title}»`}>
+                  <h3>Historial</h3>
+                  <ul className="song-history">
+                    {uses.map((use) => (
+                      <li key={use.meetingId}>
+                        <Link href={`/cronograma/${use.meetingId}/ver`}>
+                          {use.title}
+                        </Link>{" "}
+                        <span className="muted">
+                          · {shortDateLabel(use.date)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : (
+                <p className="muted">
+                  Todavía no se usó en ninguna reunión publicada.
+                </p>
+              ))}
+          </div>
+        </details>
+        {links[0] && (
+          <a
+            className="song-play"
+            href={links[0].href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Escuchar «${s.title}» en ${links[0].label} (se abre en otra pestaña)`}
+          >
+            <Play size={18} aria-hidden="true" />
+          </a>
+        )}
+      </li>
+    );
+  };
   return (
     <>
       <div className="page-heading page-heading-row">
@@ -321,275 +582,108 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
           aria-label="Buscar por título o artista"
         />
         {tag && <input type="hidden" name="etiqueta" value={tag} />}
+        {lyricsFilter && (
+          <input type="hidden" name="letra" value={lyricsFilter} />
+        )}
+        {artistFilter && (
+          <input type="hidden" name="interprete" value={artistFilter} />
+        )}
         <button className="sr-only">Buscar</button>
       </form>
-      <nav className="folder-pills" aria-label="Filtrar por etiqueta">
-        {(
-          [
-            [null, "Todas"],
-            ["music", "Música"],
-            ["choir", "Coro"],
-            ["both", "Coro y Música"],
-          ] as const
-        ).map(([value, label]) => (
-          <Link
-            key={label}
-            href={tagLink(value)}
-            aria-current={tag === value ? "page" : undefined}
+      <details className="panel song-filters" open={filtering}>
+        <summary>
+          <h3>Filtros</h3>
+          <span className="muted">
+            {activeFilters.length ? activeFilters.join(" · ") : "Ninguno"}
+          </span>
+        </summary>
+        <p className="song-filter-label muted">Etiqueta</p>
+        <nav className="folder-pills" aria-label="Filtrar por etiqueta">
+          {(
+            [
+              [null, "Todas"],
+              ["music", "Música"],
+              ["choir", "Coro"],
+            ] as const
+          ).map(([value, label]) => (
+            <Link
+              key={label}
+              href={filterLink({ etiqueta: value })}
+              aria-current={tag === value ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <p className="song-filter-label muted">Letra</p>
+        <nav className="folder-pills" aria-label="Filtrar por letra">
+          {(
+            [
+              [null, "Todas"],
+              ["con", "Con letra"],
+              ["sin", "Sin letra"],
+            ] as const
+          ).map(([value, label]) => (
+            <Link
+              key={label}
+              href={filterLink({ letra: value })}
+              aria-current={lyricsFilter === value ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        {artists.length > 0 && (
+          <form
+            className="song-filter-artist"
+            action={appPath("/recursos")}
+            aria-label="Filtrar por intérprete"
           >
-            {label}
+            <input type="hidden" name="tab" value="canciones" />
+            {q && <input type="hidden" name="q" value={q} />}
+            {tag && <input type="hidden" name="etiqueta" value={tag} />}
+            {lyricsFilter && (
+              <input type="hidden" name="letra" value={lyricsFilter} />
+            )}
+            <label htmlFor="song-artist">Intérprete</label>
+            <select
+              id="song-artist"
+              name="interprete"
+              defaultValue={artistFilter ?? ""}
+            >
+              <option value="">Todos</option>
+              {artists.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <button className="button button-outline">Aplicar</button>
+          </form>
+        )}
+        {filtering && (
+          <Link
+            className="button button-outline"
+            href={recursosHref("canciones", q ? { q } : {})}
+          >
+            Limpiar filtros
           </Link>
-        ))}
-      </nav>
+        )}
+      </details>
       {tagUnavailable && (
         <p className="notice" role="status">
-          El filtro por etiqueta todavía no está disponible. Te mostramos todas
-          las canciones.
+          Los filtros todavía no están disponibles. Te mostramos todas las
+          canciones.
         </p>
       )}
       {addPanel}
-      <ul className="song-list">
-        {filtered.map((s) => {
-          const links = songLinks({
-            spotifyUrl: s.spotify_url,
-            youtubeUrl: s.youtube_url,
-          });
-          const lyrics = (extra.get(s.id)?.lyrics ?? "").trim();
-          const bpm = extra.get(s.id)?.bpm;
-          const addedBy = metaById.get(s.id)?.added_by_name;
-          const played = lastPlayed.get(s.id);
-          const chords = privateById.get(s.id)?.chords ?? null;
-          const chordsKey = privateById.get(s.id)?.chords_key ?? null;
-          const open = openSong === s.id;
-          // Las pestañas solo cambian en la ficha abierta; las demás siguen en Letra.
-          const tab = open ? fichaTab(query) : "letra";
-          const chips = fichaChips({
-            chordsKey,
-            bpm,
-            tag: metaById.get(s.id)?.area_tag,
-          });
-          const uses = history.get(s.id) ?? [];
-          return (
-            <li className="song-row" key={s.id}>
-              <details open={open || undefined}>
-                <summary>
-                  <span className="song-cover" aria-hidden="true">
-                    <Music size={20} />
-                  </span>
-                  <span className="song-row-text">
-                    <strong>{s.title}</strong>
-                    <small>
-                      {s.artist ?? "Sin artista"}
-                      {bpm ? ` · ${bpm} BPM` : ""}
-                      {played
-                        ? ` · usada ${shortDateLabel(played)}`
-                        : " · nunca"}
-                    </small>
-                    {(!s.active || !lyrics) && (
-                      <span className="song-flags">
-                        {!s.active && <span className="pill">Inactiva</span>}
-                        {!lyrics && (
-                          <span className="pill" data-tone="pending">
-                            Sin letra
-                          </span>
-                        )}
-                      </span>
-                    )}
-                  </span>
-                </summary>
-                <div className="song-open">
-                  {chips.length > 0 && (
-                    <p className="song-flags">
-                      {chips.map((chip) => (
-                        <span className="pill" key={chip.label}>
-                          {chip.label}: {chip.text}
-                        </span>
-                      ))}
-                    </p>
-                  )}
-                  {nextMeeting && (
-                    <div className="song-add-meeting">
-                      {nextMeeting.songIds.has(s.id) ? (
-                        <span className="pill">
-                          Ya está en {nextMeeting.title}
-                        </span>
-                      ) : (
-                        <form action={addSongToNextMeeting}>
-                          <input type="hidden" name="songId" value={s.id} />
-                          <SubmitButton>
-                            Agregar a {nextMeeting.title} ·{" "}
-                            {shortDateLabel(nextMeeting.date)}
-                          </SubmitButton>
-                        </form>
-                      )}
-                      <p className="muted">
-                        Va al primer bloque de música.{" "}
-                        <Link href={recursosHref("materiales", {})}>
-                          Elegir otra reunión…
-                        </Link>
-                      </p>
-                    </div>
-                  )}
-                  <nav
-                    className="enlaces-tabs"
-                    aria-label={`Ficha de «${s.title}»`}
-                  >
-                    {FICHA_TABS.map((name) => (
-                      <Link
-                        key={name}
-                        href={fichaHref(name, {
-                          song: s.id,
-                          ...fichaBase,
-                        })}
-                        aria-current={tab === name ? "page" : undefined}
-                      >
-                        {FICHA_TAB_LABEL[name]}
-                      </Link>
-                    ))}
-                  </nav>
-                  {tab === "letra" && (
-                    <>
-                      <p className="muted">
-                        {addedBy ? `La cargó ${addedBy} · ` : ""}
-                        {metaById.get(s.id)
-                          ? TAG_TEXT[metaById.get(s.id)!.area_tag]
-                          : ""}
-                      </p>
-                      {lyrics ? (
-                        <>
-                          <p className="lyrics-text">
-                            {extra.get(s.id)!.lyrics}
-                          </p>
-                          <div className="editor-toolbar">
-                            <CopyLyricsButton
-                              lyrics={extra.get(s.id)!.lyrics!}
-                              title={s.title}
-                            />
-                          </div>
-                          {canLoad && (
-                            <LyricsForm
-                              songId={s.id}
-                              initial={extra.get(s.id)!.lyrics!}
-                              label="Editar letra"
-                            />
-                          )}
-                        </>
-                      ) : canLoad ? (
-                        <LyricsForm
-                          songId={s.id}
-                          initial=""
-                          label="Guardar letra"
-                        />
-                      ) : (
-                        <p className="muted">Música tiene que cargarla.</p>
-                      )}
-                    </>
-                  )}
-                  {tab === "acordes" && (
-                    <>
-                      {chords ? (
-                        <>
-                          <SongChart
-                            sections={chartSections(chords)}
-                            notice={null}
-                          />
-                          <p className="muted">
-                            Se guarda una sola vez para todas las reuniones; en
-                            cada reunión se elige el tono.
-                          </p>
-                          {canWrite && (
-                            <SongChordsForm
-                              songId={s.id}
-                              initial={chords}
-                              initialKey={chordsKey}
-                              label="Editar cifrado"
-                            />
-                          )}
-                        </>
-                      ) : canWrite ? (
-                        <SongChordsForm
-                          songId={s.id}
-                          initial=""
-                          initialKey={null}
-                          label="Guardar cifrado"
-                        />
-                      ) : (
-                        <p className="muted">Los acordes son de Música.</p>
-                      )}
-                    </>
-                  )}
-                  {tab === "video" && (
-                    <>
-                      <div className="editor-toolbar">
-                        {links.map((l) => (
-                          <a
-                            key={l.label}
-                            className="button button-outline"
-                            href={l.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${l.label} (se abre en otra pestaña)`}
-                          >
-                            {l.label} ↗
-                          </a>
-                        ))}
-                        {extra.get(s.id)?.lyrics_url && (
-                          <a
-                            className="button button-outline"
-                            href={extra.get(s.id)!.lyrics_url!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Acordes ↗
-                          </a>
-                        )}
-                      </div>
-                      {!links.length && !extra.get(s.id)?.lyrics_url && (
-                        <p className="muted">
-                          Música todavía no cargó un video ni un enlace.
-                        </p>
-                      )}
-                    </>
-                  )}
-                  {tab === "historial" &&
-                    (uses.length > 0 ? (
-                      <section aria-label={`Historial de «${s.title}»`}>
-                        <h3>Historial</h3>
-                        <ul className="song-history">
-                          {uses.map((use) => (
-                            <li key={use.meetingId}>
-                              <Link href={`/cronograma/${use.meetingId}/ver`}>
-                                {use.title}
-                              </Link>{" "}
-                              <span className="muted">
-                                · {shortDateLabel(use.date)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
-                    ) : (
-                      <p className="muted">
-                        Todavía no se usó en ninguna reunión publicada.
-                      </p>
-                    ))}
-                </div>
-              </details>
-              {links[0] && (
-                <a
-                  className="song-play"
-                  href={links[0].href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Escuchar «${s.title}» en ${links[0].label} (se abre en otra pestaña)`}
-                >
-                  <Play size={18} aria-hidden="true" />
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <ul className="song-list">{filtered.slice(0, VISIBLE).map(rowOf)}</ul>
+      {filtered.length > VISIBLE && (
+        <details className="attention-more" open={foldOpen}>
+          <summary>Ver las {filtered.length} canciones</summary>
+          <ul className="song-list">{filtered.slice(VISIBLE).map(rowOf)}</ul>
+        </details>
+      )}
       {(page > 1 || rows.length > 50) && (
         <nav
           aria-label="Páginas de canciones"
@@ -635,6 +729,11 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                 </Link>
               ) : undefined
             }
+          />
+        ) : filtering ? (
+          <EmptyState
+            title="Ninguna canción cumple esos filtros."
+            hint="Probá con menos filtros."
           />
         ) : canLoad ? (
           <EmptyState

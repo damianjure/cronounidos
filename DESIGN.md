@@ -742,3 +742,7 @@ Aprobado el 05/12/2026: «estar en el equipo» y «tener acceso» van juntos. «
 - «Gestión del equipo»: lo poco frecuente como filas que abren una hoja. Lo vacío no se dibuja y una sola opción no se pregunta.
 - Disponibilidad: un solo formulario «Consultar fechas»; el origen de las fechas son pastillas y «Para qué función» va plegado.
 - «Quitar como Responsable» pregunta antes («¿Quitar a … como Responsable?», «Quitar»); la persona queda en el equipo como Integrante y el aviso lo dice (aprobado el 05/12).
+
+### Recursos › Canciones: filtros (aprobado 06/12/2026)
+
+Bajo el buscador va un pliegue «Filtros» (resumen de lo activo o «Ninguno»; abierto si hay filtros) con tres grupos: **Etiqueta** (Todas · Música · Coro), **Letra** (Todas · Con letra · Sin letra) e **Intérprete** (selector + «Aplicar»), y «Limpiar filtros» a ancho completo. No existe la pastilla «Coro y Música»: una canción con ambas etiquetas aparece en Música y en Coro. Las pastillas van centradas; etiqueta de grupo a 16 de lo anterior y 8 de sus pastillas; filtros a 8 del buscador y 16 de la lista. La lista muestra 10 canciones y el resto va en «Ver las N canciones» (se abre sola si la ficha abierta está dentro); la paginación de 50 se mantiene.

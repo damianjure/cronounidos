@@ -252,6 +252,42 @@ describe("filtering the library by tag", () => {
     expect(await titles("both")).toEqual(["Etiqueta ambas"]);
     expect(await titles("nope")).toEqual([]);
   });
+  it("p_tags includes both-tagged songs, p_lyrics and p_artist narrow the list, and p_tag still means exactly one tag", async () => {
+    const q = (args: string) =>
+      as(
+        db,
+        U.admin,
+        `select title from public.search_song_library('${org}','Etiqueta',1,${args}) order by title`,
+      ).then((r) => r.rows.map((x) => x.title as string));
+    expect(await q("null,array['music','both']")).toEqual([
+      "Etiqueta ambas",
+      "Etiqueta música",
+    ]);
+    expect(await q("null,array['choir','both']")).toEqual([
+      "Etiqueta ambas",
+      "Etiqueta coro",
+    ]);
+    expect(await q("'music'")).toEqual(["Etiqueta música"]);
+    expect(await q("null,null,'with'")).toEqual([]);
+    expect(await q("null,null,'without'")).toEqual([
+      "Etiqueta ambas",
+      "Etiqueta coro",
+      "Etiqueta música",
+    ]);
+    expect(await q("null,null,null,'nadie'")).toEqual([]);
+    const artists = await as(
+      db,
+      U.admin,
+      `select artist from public.library_song_artists('${org}')`,
+    );
+    expect(Array.isArray(artists.rows)).toBe(true);
+    const denied = await as(
+      db,
+      U.plain,
+      `select artist from public.library_song_artists('${org}')`,
+    );
+    expect(denied.rows).toHaveLength(0);
+  });
   it("lets Música Responsable and Colabora read songs through the library and RLS only", async () => {
     const song = (await add(U.musicResp, "Lectura de equipo", "music")).rows[0]
       .song;

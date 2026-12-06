@@ -6520,6 +6520,21 @@ a.directory-person-link,
 /* Canciones (pantalla 12, mezcla): una fila por canción con ▶ y despliegue con los enlaces. */
 .song-search { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); margin-block: var(--space-3) 0; background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius); color: var(--muted); }
 .song-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; outline-offset: 2px; }
+.song-search + .song-filters { margin-top: var(--space-2); }
+.song-filters { margin-bottom: var(--space-2); }
+.song-filters + .add-song + .song-list, .song-filters + .song-list { margin-top: var(--space-4); }
+.song-list + .attention-more, .attention-more + .editor-toolbar { margin-top: var(--space-4); }
+.song-filters > summary { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; list-style: none; min-height: 44px; }
+.song-filters .folder-pills { margin-block: var(--space-2) 0; }
+.song-filters .folder-pills a { justify-content: center; }
+.song-filter-label { margin: var(--space-4) 0 0; font-size: var(--text-sm); }
+.song-filters > summary + .song-filter-label { margin-top: var(--space-2); }
+.song-filter-artist { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
+.song-filter-artist label { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--muted); }
+.song-filter-artist select { min-width: 0; min-height: 44px; }
+.song-filters > .button { display: flex; justify-content: center; width: 100%; margin-top: var(--space-4); }
+.song-filters > summary::-webkit-details-marker { display: none; }
+.song-filters > summary h3 { margin: 0; }
 .song-list { list-style: none; margin: 0 0 var(--space-4); padding: 0 var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .song-row { position: relative; }
 .song-row + .song-row { border-top: 1px solid var(--line); }
