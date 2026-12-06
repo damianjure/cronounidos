@@ -1,0 +1,62 @@
+{
+ "alturas": {
+  "personas-ahora-light": 14737,
+  "personas-despues-light": 3762,
+  "puestos-ahora-light": 9473,
+  "puestos-despues-light": 2404,
+  "confirmaciones-ahora-light": 9075,
+  "confirmaciones-despues-light": 1950,
+  "recursos-ahora-light": 5025,
+  "recursos-despues-light": 1599,
+  "personas-ahora-dark": 14737,
+  "personas-despues-dark": 3762,
+  "puestos-ahora-dark": 9473,
+  "puestos-despues-dark": 2404,
+  "confirmaciones-ahora-dark": 9075,
+  "confirmaciones-despues-dark": 1950,
+  "recursos-ahora-dark": 5025,
+  "recursos-despues-dark": 1599
+ },
+ "marcas": {
+  "personas-ahora": {
+   "Estado por": 624,
+   "Puestos por": 1177,
+   "Multimedia": 1233,
+   "Música": 2156,
+   "Reemplazos durante": 2467,
+   "Solapamientos": 2669,
+   "Responsables de": 3295,
+   "Respuestas": 5468,
+   "Participantes": 13763
+  },
+  "personas-despues": {
+   "Estado por": 624,
+   "Puestos por": 1177,
+   "Multimedia": 1233,
+   "Música": 2156,
+   "Reemplazos": 2466,
+   "Solapamientos": 2528,
+   "Responsables de": 2579,
+   "Respuestas": 2662,
+   "Participantes": 3609
+  },
+  "puestos-ahora": {
+   "Reemplazos durante": 597,
+   "Solapamientos": 815,
+   "Responsables de": 1473,
+   "Multimedia": 3681,
+   "Música": 4623
+  },
+  "puestos-despues": {
+   "Reemplazos": 608,
+   "Solapamientos": 694,
+   "Responsables de": 769,
+   "Multimedia": 884,
+   "Música": 1825
+  },
+  "confirmaciones-ahora": {},
+  "confirmaciones-despues": {},
+  "recursos-ahora": {},
+  "recursos-despues": {}
+ }
+}

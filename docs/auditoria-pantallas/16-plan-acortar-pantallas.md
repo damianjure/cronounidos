@@ -8,7 +8,7 @@ Cuatro pantallas de trabajo diario miden entre 6 y 18 pantallas a 360 px con una
 
 | Pantalla (Admin, 360 px) | Hoy | Meta propuesta |
 |---|---|---|
-| `/cronograma/<id>/personas` | 14737 px (18,4 p) | ≤ 4000 px |
+| `/cronograma/<id>/personas` | 14737 px (18,4 p) | ≤ 4000 px (maqueta ≈ 3 760) |
 | `/cronograma/<id>/puestos` | 9473 px (11,8 p) | ≤ 4000 px |
 | `/confirmaciones?meeting=<id>` | 9075 px (11,3 p) | ≤ 4000 px |
 | `/recursos` | 5025 px (6,3 p) | ≤ 2400 px |
@@ -17,29 +17,31 @@ Las metas son propuestas: 2400 px es el umbral de «larga» de `medir-largo.mjs`
 
 ## Qué cambiaría
 
-### 1. `personas` de la reunión: dejar de repetir otras tres pantallas (el mayor ahorro)
+### 1. `personas` de la reunión: mismas secciones, cada una más corta
 
-Por el código (`personas/page.tsx`), esta pantalla apila **cuatro cosas que ya existen como pantalla propia**: el resumen de cobertura, «Puestos por equipo» (lo mismo que `/puestos`), las respuestas de confirmación (lo mismo que `/confirmaciones`) y «Participantes» (lo mismo que `/participantes`). Por eso mide más que `puestos` y `confirmaciones` por separado. `15-prueba-roles.md §5` ya confirmó esos repetidos.
+**Corrección (06/12, después de revisar `DESIGN.md`):** la primera versión de este plan proponía sacar «Respuestas» y «Participantes» a filas que llevan a otra pantalla. **Eso contradice lo decidido el 25/11** («Preparar · Personas en una pantalla»: una sola pantalla con secciones, que reemplazó la «puerta» de enlaces). Se retira. También estaba ya hecho que **los equipos queden plegados** (uno abierto, el resto de 54 px): Personas lo cumple; lo que sobra está en otros bloques.
 
-- **Dejar:** resumen de cobertura + la lista de lo que falta resolver (vacantes y pendientes), con la acción a un toque.
-- **Cambiar:** «Respuestas» y «Participantes» pasan a una fila que lleva a su pantalla («Respuestas · 3 pendientes ›», «Participantes · 29 ›»), con «‹ origen» de vuelta. «Puestos por equipo» queda abierto solo para el equipo que tiene huecos (ya existe `firstOpenTeamId`).
-- **Ahorro esperado:** el grueso de los 14737 px, sin perder función. Es la estimación a confirmar: hay que medir cuánto aporta cada bloque antes de decidir.
-- **Riesgo:** quien hoy resuelve todo en una sola pantalla pasa a dar un toque más. Se mide en la Revisión de flujo (toques para la tarea frecuente: cubrir un puesto vacío).
+Desglose medido de los 14737 px: encabezado, resumen y «Estado por equipo» ~1100 · «Puestos por equipo» ~1300 (ya plegado) · Reemplazos 194 + Solapamientos 618 + **Responsables de actividades 2158** · **Respuestas 8263 (56 %)** · Participantes 859.
 
-### 2. `puestos`: abierto solo lo que tiene problema
+- **Se mantiene:** el orden y las secciones decididas el 25/11.
+- **Cambia:** Reemplazos, Solapamientos y Responsables pasan a una fila plegada con su conteo (como un equipo cerrado). Respuestas pasa de una tarjeta de ~450 px por persona a **una fila por persona** que se abre de a una (patrón aprobado el 03/12 en «Personas del equipo»), 5 a la vista y «Ver las N» (patrón del 04/12 en «Para atender»). Participantes queda plegado.
+- **Maqueta:** ≈ 3 760 px (de 14 737). Ver `docs/wireframes/acortar-pantallas/index.html`.
+- **Riesgo:** quien hoy ve todas las respuestas apiladas pasa a abrir una fila por persona. Se mide en la Revisión de flujo (toques para confirmar a una persona).
 
-Ya se aplicó la pantalla aprobada (`57fb088`) y sigue en 9473 px: lo largo no es el diseño, son las filas con su formulario ya montado (85 botones, 83 campos, 66 pliegues cerrados).
+### 2. `puestos`: la regla de Personas, que acá no se aplicó
 
-- Un equipo = una fila con su estado («Música · 2 vacantes»); abierto solo el que tiene huecos, los demás cerrados con su resumen.
-- Dentro del equipo, una fila por puesto (nombre, estado, un botón); el formulario de reemplazo o cambio **dentro de un pliegue** que solo se monta al abrirlo.
-- «Responsables de actividades» (~2380 px) y «Música» (~1900 px) se revisan aparte: son los dos bloques más pesados.
-- **Riesgo:** esconder un puesto vacío. Regla: un puesto vacío o pendiente nunca queda cerrado.
+**Corrección:** la primera versión decía que la pantalla aprobada ya estaba aplicada (`57fb088`). Es falso para esta ruta: ese commit tocó Calendario › Puestos (`/cobertura`) y solo 2 líneas de `/cronograma/<id>/puestos`. Esta pantalla **no** tiene lo de Personas: tiene **los seis equipos abiertos** (5 400 px) y los tres bloques de Reemplazos, Solapamientos y Responsables sin plegar (~3 000 px).
+
+- Un equipo abierto (el que tiene huecos), los demás plegados, y los tres bloques en filas plegadas. Un puesto vacío o pendiente nunca queda cerrado.
+- **Maqueta:** ≈ 2 400 px (de 9 473).
+- **Decidir antes:** `DESIGN.md` dice que esta ruta sobrevive «hasta que no queden referencias». Hoy la enlazan Resumen («Ver puestos») y Confirmaciones («Gestionar puestos»). Si se la retira hacia Personas, este cambio sobra.
 
 ### 3. `confirmaciones`: una fila por persona
 
 Hoy es una tarjeta (430–760 px) por persona con sus botones y formulario a la vista. Aun en «Pendientes» mide 9075 px porque en el Domingo completo casi todos están pendientes.
 
-- Una fila por persona: nombre, qué puesto, estado y un botón «Confirmar». «No puedo», «Dejar una nota» e «Historial de respuestas» detrás de un pliegue por fila.
+- La misma fila por persona que en Personas (acá se muestran todas, es la lista): nombre, puesto, estado; abierta de a una con «Confirmar» / «No puedo», «Dejar una nota» e «Historial». Si se arregla el componente de Respuestas, esta pantalla lo hereda.
+- **Maqueta:** ≈ 1 950 px (de 9 075).
 - Agrupar por equipo cuando hay muchas filas.
 - **Pendiente de decidir (ver pregunta final):** qué reunión se abre por defecto. Hoy abre la próxima, y por eso el largo cambia entre 1068 y 9075 px según la reunión; con una reunión chica la pantalla mide poco aunque la org sea grande.
 
@@ -47,13 +49,13 @@ Hoy es una tarjeta (430–760 px) por persona con sus botones y formulario a la 
 
 60 canciones = 4400 px; con 600 serían 44000. Ningún rediseño de fila lo arregla (60 filas de 56 px siguen siendo 3360 px).
 
-- Mostrar las primeras 10 más recientes, buscador arriba y «Ver las 60» al final. Alternativa: paginar de a 20. Con «Ver todas» el largo vuelve, pero solo si la persona lo pide.
+- Mostrar las primeras 10 más recientes, buscador arriba y «Ver las 60» al final (maqueta ≈ 1 600 px, de 5 025). Alternativa: paginar de a 20. Con «Ver todas» el largo vuelve, pero solo si la persona lo pide.
 - Los 51 pliegues por canción pasan a abrirse en la ficha (`/repertorio/<id>`), no en la lista.
 - **Riesgo:** quien hoy ubica una canción scrolleando pasa a buscar; se mide con la tarea «encontrar una canción».
 
 ## Cómo se aplica (una pantalla por vez, regla del proyecto)
 
-Orden propuesto: **1. `personas`** → 2. `puestos` → 3. `confirmaciones` → 4. `recursos`. Primero la que repite pantallas, porque su cambio condiciona el de las otras dos (si `personas` deja de mostrar respuestas y participantes, hay que revisar que `confirmaciones` y `participantes` queden bien como destino).
+Orden propuesto: **1. `personas`** → 3. `confirmaciones` → 4. `recursos` → 2. `puestos` (al final, porque primero hay que decidir si la ruta se retira). Personas va primero porque la fila de Respuestas se reutiliza en Confirmaciones.
 
 Por cada pantalla, en este orden y mostrando antes de tocar código:
 
@@ -65,6 +67,10 @@ Por cada pantalla, en este orden y mostrando antes de tocar código:
 6. `STATUS.md` y `PENDIENTES.md` al día.
 
 **Para medir igual que hoy:** `supabase db reset --local` y `node scripts/fixtures/pasada-android.mjs` (tarda unos segundos); usuarios en `~/.cache/cronounidos/pasada-android-creds.json` (`admin`, `rprog`, `imus`, `pastor`). Misma reunión («Domingo completo») y mismo comando de `medir-largo.mjs` que en `15-prueba-roles.md §4.1`; resultados en `evidencia/f15/pasada/` como línea base.
+
+## Wireframes
+
+`docs/wireframes/acortar-pantallas/index.html`: capturas reales «ahora» y maqueta «después» (misma página real con las secciones reemplazadas), claro y oscuro, a escala y en acercamientos. Se regeneran con `generar.mjs` y `lamina.mjs` de esa carpeta.
 
 ## Qué no cubre este plan
 
