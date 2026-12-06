@@ -111,6 +111,7 @@ export function MeetingEditor({
   initialReview = null,
   tabs,
   shareAction,
+  statusLine,
   userId = null,
   simple = false,
 }: {
@@ -127,6 +128,8 @@ export function MeetingEditor({
   tabs?: React.ReactNode;
   // «Compartir programa» inside «Más acciones», when the person can share.
   shareAction?: React.ReactNode;
+  /** «Qué falta»: the coverage line under the title (Preparar › Programa). */
+  statusLine?: React.ReactNode;
   // Signed-in person: keys the local copy of unsaved changes. Null in the demo.
   userId?: string | null;
   // Marked days of people the session can assign (dates only, no notes).
@@ -1091,6 +1094,7 @@ export function MeetingEditor({
             {publishNote}
             {reviewNode}
           </div>
+          {statusLine}
           {tabs}
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
@@ -1173,6 +1177,7 @@ export function MeetingEditor({
               </details>
             </div>
           </div>
+          {statusLine}
         </>
       )}
       {mobile && initialBlock && (

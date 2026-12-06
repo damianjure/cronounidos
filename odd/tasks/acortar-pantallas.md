@@ -19,7 +19,7 @@ Objetivo: acortar las pantallas largas y retirar rutas duplicadas, **con evidenc
 - [x] **T2** · S5 · inline · sacar las acciones compartidas de `puestos`, `confirmaciones`, `participantes` y `en-vivo/[id]` a un lugar neutro, sin cambiar ninguna pantalla.
 - [x] **T3** · S2, S4, S5 · inline · retirar `participantes` (2 enlaces) con redirección.
 - [x] **T4a** · S6 · Personas: filas, pliegues con estado y «Ver las N» (maqueta `docs/wireframes/acortar-pantallas`; diseño aprobado 06/12/2026).
-- [ ] **T4b** · S6 · La línea de estado (maqueta `docs/wireframes/estado-reunion`), en Programa y Personas.
+- [x] **T4b** · S6 · La línea de estado (maqueta `docs/wireframes/estado-reunion`), en Programa y Personas.
 - [ ] **T5** · S6 · Confirmaciones, Recursos, Puestos (uno por vez, cada uno con su Revisión de flujo mostrada antes de código).
 - [ ] **T6** · S2, S4 · retirar `puestos` y `confirmaciones` tras migrar sus ~14 enlaces.
 
@@ -57,4 +57,6 @@ Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hac
 - **Risk (T3):** item 3 (se quitó una ruta pública): mitigado con redirección, test guardián y comparación por rol; sin cambios de datos ni permisos. Cambio de comportamiento aceptado: el destino por defecto de las acciones de participantes es Personas.
 - **L11 (T4a observado):** Personas pasa de 15 246 a 3 945 px (Admin, 360 px). Lint, typecheck, build y 5593 tests; 12 roles con los mismos formularios, personas y botones que el código anterior; confirmar y dejar nota de verdad. Defecto propio hallado y corregido: el acordeón exclusivo (`name`) cerraba la fila recién guardada. Detalle: `evidencia/f17/t4b-personas.md`.
 - **Risk (T4a):** item 3 mitigado: `PositionsReplacements/Overlaps/Leaders` son compartidos con Puestos; `folded` es opcional y Puestos no cambia; sin datos, permisos ni migraciones. Cambio de comportamiento aceptado: filas cerradas por defecto (los formularios siguen en la página).
+- **L12 (T4b observado):** línea «Qué falta» en Programa y hoja con enlaces a Personas. Misma cuenta que Personas. 12 roles: solo Admin y Responsable de programa la ven; el resto de la pantalla, idéntico. Lint, typecheck, build y 5599 tests. Detalle: `evidencia/f17/t4c-linea-estado.md`.
+- **Risk (T4b):** item 3 mitigado: lectura nueva en Programa (`get_meeting_staffing`) con los permisos de la base (Forbidden esconde la línea); `statusLine` opcional en el editor; sin datos, permisos ni migraciones. Recomendados y reemplazos de la hoja quedan fuera.
 
