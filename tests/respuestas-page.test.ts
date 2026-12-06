@@ -284,7 +284,7 @@ it("Confirmar: someone who answers for others gets a link to the management view
     },
   });
   const html = await render({ tab: "confirmar" });
-  expect(html).toContain(`href="/confirmaciones?meeting=${culto}"`);
+  expect(html).toContain(`href="/cronograma/${culto}/personas"`);
   expect(html).toContain("Responder por otras personas");
   // Others' answers are not this person's to give here.
   expect(html).not.toContain("Ana Ficticia");

@@ -31,7 +31,33 @@ it.each([
   });
 });
 
-it.each(["participacion", "participantes"])(
+it("puestos redirige a personas conservando la consulta", async () => {
+  vi.stubEnv("APP_URL", "");
+  const config = (await import("../next.config")).default;
+  const rules = await config.redirects!();
+  expect(rules).toContainEqual({
+    source: "/cronograma/:id/puestos",
+    destination: "/cronograma/:id/personas",
+    permanent: false,
+  });
+});
+
+it("confirmaciones redirige a Respuestas (la consulta viaja con ella)", async () => {
+  vi.stubEnv("APP_URL", "");
+  const config = (await import("../next.config")).default;
+  const rules = (await config.redirects!()).filter(
+    (r) => r.source === "/confirmaciones",
+  );
+  expect(rules).toEqual([
+    {
+      source: "/confirmaciones",
+      destination: "/respuestas?tab=confirmar",
+      permanent: false,
+    },
+  ]);
+});
+
+it.each(["participacion", "participantes", "puestos", "confirmaciones"])(
   "ningún archivo de src enlaza a la ruta retirada %s",
   (old) => {
     const pattern = new RegExp(`/${old}(?![a-z])`);

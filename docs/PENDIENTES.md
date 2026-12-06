@@ -18,7 +18,7 @@ Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-in
 
 - [ ] `/ver` — Ver el programa
 - [ ] `/personas` — Personas (ya tiene diseño propio, fue el modelo)
-- [ ] `/puestos` — Puestos
+- [x] `/puestos` — Puestos (retirada el 06/12/2026: redirige a Personas)
 - [ ] `/participantes` — Participantes
 - [ ] `/participacion` — Participación
 - [ ] `/resumen` — Resumen (visto: «Crítico», «Requerido» y «Pendiente» en verde; pastillas de 30 px)

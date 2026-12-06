@@ -62,7 +62,7 @@ export function PositionsLeaders({
                 meetingId={id}
                 assignmentId={a.id}
                 note={a.note}
-                back={back ?? "puestos"}
+                back={back ?? "personas"}
               />
             )}
             {!view.closed && (

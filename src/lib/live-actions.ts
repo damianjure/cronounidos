@@ -97,12 +97,7 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
       denied,
     };
   }
-  for (const path of [
-    "/cronograma",
-    "/calendario",
-    "/confirmaciones",
-    `/en-vivo/${p.meetingId}`,
-  ])
+  for (const path of ["/cronograma", "/calendario", `/en-vivo/${p.meetingId}`])
     revalidatePath(path);
   // The transition is already committed: a snapshot we cannot read must not
   // throw (the screen would show nothing); ask to re-sync instead.

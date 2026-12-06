@@ -1099,7 +1099,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </span>
           <Link
             className="button button-outline"
-            href={`/confirmaciones?meeting=${snapshot.meetingId}`}
+            href={`/cronograma/${snapshot.meetingId}/personas`}
           >
             Ver respuestas
           </Link>

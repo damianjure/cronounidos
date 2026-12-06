@@ -99,9 +99,7 @@ function revalidateStaffing(id: string) {
   for (const path of [
     "/calendario",
     "/cobertura",
-    "/confirmaciones",
     "/cronograma",
-    `/cronograma/${id}/puestos`,
     `/cronograma/${id}/personas`,
   ])
     revalidatePath(path);

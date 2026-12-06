@@ -134,7 +134,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   try {
     const p = await planner.newPage();
     await login(p, "e2e-admin@cronounidos.invalid");
-    await p.goto(`/cronograma/${meeting.meetingId}/puestos`);
+    await p.goto(`/cronograma/${meeting.meetingId}/personas`);
     // «Asignar» abre una hoja de detalle (diálogo), ya no un desplegable.
     await p
       .getByRole("button", { name: "Asignar", exact: true })
@@ -222,7 +222,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     await expect(notice).toBeVisible();
     await expect(notice).toHaveAttribute(
       "href",
-      `/cronograma/${meeting.meetingId}/puestos`,
+      `/cronograma/${meeting.meetingId}/personas`,
     );
   } finally {
     await planning.close();

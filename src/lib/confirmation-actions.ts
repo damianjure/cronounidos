@@ -38,14 +38,14 @@ export async function respondAssignments(form: FormData) {
   // «aqui» (the card on a meeting page) stays on that page: no redirect on
   // success, and a failure goes to «Respuestas», which can say what happened.
   const stays = form.get("volver") === "aqui";
-  const toRespuestas = stays || form.get("volver") === "respuestas";
-  // From «Personas» it returns to that meeting; the path is built from the id.
+  // From «Personas» it returns to that meeting (the path is built from the id);
+  // anything else goes back to «Respuestas».
   const personasId = personasMeeting(form);
+  const toRespuestas =
+    stays || form.get("volver") === "respuestas" || !personasId;
   const listPath = toRespuestas
     ? "/respuestas?tab=confirmar"
-    : personasId
-      ? `/cronograma/${personasId}/personas?`
-      : "/confirmaciones?";
+    : `/cronograma/${personasId}/personas?`;
   const sep = toRespuestas ? "&" : "";
   if (!parsed.success)
     redirect(
@@ -60,9 +60,7 @@ export async function respondAssignments(form: FormData) {
   const showAll = form.get("ver") === "todos";
   const url = toRespuestas
     ? `/respuestas?tab=confirmar&meeting=${value.meetingId}`
-    : personasId
-      ? `/cronograma/${value.meetingId}/personas?ver=${showAll ? "todos" : "pendientes"}`
-      : `/confirmaciones?meeting=${value.meetingId}${showAll ? "&ver=todos" : ""}`;
+    : `/cronograma/${value.meetingId}/personas?ver=${showAll ? "todos" : "pendientes"}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const { error } = await access.client.rpc("respond_assignments", {
@@ -77,13 +75,11 @@ export async function respondAssignments(form: FormData) {
       `${url}&error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`,
     );
   for (const path of [
-    "/confirmaciones",
     "/respuestas",
     "/inicio",
     "/cronograma",
     "/calendario",
     "/cobertura",
-    `/cronograma/${value.meetingId}/puestos`,
     `/cronograma/${value.meetingId}/personas`,
   ])
     revalidatePath(path);
@@ -103,11 +99,9 @@ export async function answerLiveReplacement(form: FormData) {
     .safeParse(Object.fromEntries(form));
   const personasId = personasMeeting(form);
   const back =
-    form.get("volver") === "respuestas"
-      ? "/respuestas?tab=confirmar&"
-      : personasId
-        ? `/cronograma/${personasId}/personas?`
-        : "/confirmaciones?";
+    form.get("volver") !== "respuestas" && personasId
+      ? `/cronograma/${personasId}/personas?`
+      : "/respuestas?tab=confirmar&";
   if (!value.success) redirect(`${back}error=guardar`);
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -115,7 +109,6 @@ export async function answerLiveReplacement(form: FormData) {
     p_request: value.data.request,
     p_accept: value.data.accept === "yes",
   });
-  revalidatePath("/confirmaciones");
   revalidatePath("/respuestas");
   if (personasId) revalidatePath(`/cronograma/${personasId}/personas`);
   redirect(error ? `${back}error=conflicto` : `${back}ok=1`);
@@ -127,8 +120,6 @@ export async function answerLiveReplacement(form: FormData) {
 async function noteDestination(form: FormData, meetingId: string) {
   const team = z.uuid().safeParse(form.get("teamId"));
   switch (form.get("back")) {
-    case "puestos":
-      return { path: `/cronograma/${meetingId}/puestos`, ok: "ok=1" };
     case "personas":
       return {
         path: `/cronograma/${meetingId}/personas`,
@@ -148,7 +139,10 @@ async function noteDestination(form: FormData, meetingId: string) {
           }
         : null;
     default:
-      return { path: `/confirmaciones?meeting=${meetingId}`, ok: "ok=nota" };
+      return {
+        path: `/respuestas?tab=confirmar&meeting=${meetingId}`,
+        ok: "ok=nota",
+      };
   }
 }
 /**
@@ -168,12 +162,12 @@ export async function setAssignmentNote(form: FormData) {
     redirect(
       back
         ? `${back.path}${back.path.includes("?") ? "&" : "?"}error=nota`
-        : "/confirmaciones",
+        : "/respuestas?tab=confirmar",
     );
   }
   const value = parsed.data;
   const dest = await noteDestination(form, value.meetingId);
-  if (!dest) redirect("/confirmaciones");
+  if (!dest) redirect("/respuestas?tab=confirmar");
   const join = dest.path.includes("?") ? "&" : "?";
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -185,8 +179,7 @@ export async function setAssignmentNote(form: FormData) {
     redirect(
       `${dest.path}${join}error=${error.message.includes("closed") ? "cerrada" : "guardar"}`,
     );
-  for (const path of ["/confirmaciones", "/respuestas", "/inicio"])
-    revalidatePath(path);
+  for (const path of ["/respuestas", "/inicio"]) revalidatePath(path);
   revalidatePath(dest.path.split("?")[0]);
   redirect(`${dest.path}${join}${dest.ok}`);
 }

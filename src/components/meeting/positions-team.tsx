@@ -219,7 +219,7 @@ export function PositionsTeam({
                     meetingId={id}
                     assignmentId={p.assignment.id}
                     note={p.assignment.note}
-                    back={back ?? "puestos"}
+                    back={back ?? "personas"}
                   />
                 )}
                 <PositionActions

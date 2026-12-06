@@ -46,7 +46,7 @@ export async function TeamPositions({
   const card = teamPositions(parsed.data, team);
   if (!card) return null;
   const href = (position: string) =>
-    `/cronograma/${meeting}/puestos#puesto-${position}`;
+    `/cronograma/${meeting}/personas#puesto-${position}`;
   return (
     <section className="panel" aria-labelledby="positions-title">
       <h2 id="positions-title">

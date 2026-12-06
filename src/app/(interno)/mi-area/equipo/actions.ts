@@ -164,6 +164,6 @@ export async function markTeamReady(form: FormData) {
   }
   refresh(team.data);
   revalidatePath(`/cronograma/${meeting.data}/personas`);
-  revalidatePath(`/cronograma/${meeting.data}/puestos`);
+  revalidatePath(`/cronograma/${meeting.data}/personas`);
   return redirect(back(team.data, "personas", "ok", "listo"));
 }

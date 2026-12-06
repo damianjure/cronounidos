@@ -59,6 +59,20 @@ const config: NextConfig = {
         destination: "/cronograma/:id/personas",
         permanent: false,
       },
+      // Puestos and Confirmaciones live in «Personas» (acortar-pantallas T6).
+      // Confirmaciones sends everyone to «Respuestas» (where a person answers for
+      // themself and managers find «Responder por otras personas»). The query
+      // string (meeting, ok, error) travels with it; the browser keeps the #anchor.
+      {
+        source: "/cronograma/:id/puestos",
+        destination: "/cronograma/:id/personas",
+        permanent: false,
+      },
+      {
+        source: "/confirmaciones",
+        destination: "/respuestas?tab=confirmar",
+        permanent: false,
+      },
     ];
     // Root is free today. Route it temporarily to this app without claiming
     // any other path, so a future unidos.digital website can replace it.

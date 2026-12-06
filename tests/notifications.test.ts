@@ -503,7 +503,6 @@ it("the assignment notice carries the manager's note, and the «Aún no lo sé»
 
 it("no screen invents a reason when none was written", () => {
   for (const file of [
-    "src/app/(interno)/confirmaciones/page.tsx",
     "src/components/respuestas/confirm-tab.tsx",
     "src/components/meeting/personas-confirmations.tsx",
     "src/lib/notifications/model.ts",

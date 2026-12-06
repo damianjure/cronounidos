@@ -80,7 +80,7 @@ export default async function MeetingSummary({
           {!team && (
             <Link
               className="button button-outline"
-              href={`/cronograma/${id}/puestos`}
+              href={`/cronograma/${id}/personas#puestos`}
             >
               Ver puestos
             </Link>

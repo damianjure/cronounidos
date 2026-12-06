@@ -106,7 +106,7 @@ it("raíz libre redirige a la app solo en build prefijado y con URL canónica", 
   vi.resetModules();
   const { default: config } = await import("../next.config");
   const onlyRoot = async (c: typeof config) =>
-    (await c.redirects!()).filter((rule) => !rule.source.includes(":id"));
+    (await c.redirects!()).filter((rule) => rule.source === "/");
   expect(await onlyRoot(config)).toEqual([
     {
       source: "/",

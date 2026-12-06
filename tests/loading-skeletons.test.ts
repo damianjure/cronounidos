@@ -22,7 +22,6 @@ const routes = [
     "mi-area",
     "calendario",
     "cobertura",
-    "confirmaciones",
   ].map((folder) => `src/app/(interno)/${folder}`),
 ];
 

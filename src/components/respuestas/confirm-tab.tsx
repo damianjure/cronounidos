@@ -266,7 +266,7 @@ export function ConfirmTab({
         <p>
           <Link
             className="button button-outline"
-            href={`/confirmaciones?meeting=${manages.meetingId}`}
+            href={`/cronograma/${manages.meetingId}/personas`}
           >
             Responder por otras personas
           </Link>

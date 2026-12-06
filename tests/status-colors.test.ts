@@ -56,9 +56,9 @@ describe("status colours", () => {
     );
   });
 
-  it("marks a person's pending and declined answers in Confirmaciones", () => {
-    // The row is shared with Personas; Confirmaciones draws it.
-    expect(read("src/app/(interno)/confirmaciones/page.tsx")).toContain(
+  it("marks a person's pending and declined answers in Personas", () => {
+    // The row is a shared component; Personas draws it.
+    expect(read("src/components/meeting/personas-confirmations.tsx")).toContain(
       "<PersonResponseRow",
     );
     const row = read("src/components/confirmations/person-response-row.tsx");

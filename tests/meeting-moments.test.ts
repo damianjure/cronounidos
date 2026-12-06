@@ -427,7 +427,6 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
   const expected: Record<string, string> = {
     "page.tsx": 'moment="preparar" sub="programa"',
     "ver/page.tsx": 'moment="preparar" sub="programa"',
-    "puestos/page.tsx": 'moment="preparar" sub="personas"',
     "equipos/[teamId]/page.tsx": 'moment="preparar" sub="programa"',
     "personas/page.tsx": 'moment="preparar" sub="personas"',
     "en-vivo/page.tsx": 'moment="envivo"',
@@ -458,10 +457,7 @@ it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compart
   expect(ver).toContain("<ShareWhatsApp");
 });
 
-it("Confirmaciones sale de la reunión: Puestos dice «Ver respuestas» y el vivo vuelve a la reunión", () => {
-  const puestos = page("puestos/page.tsx");
-  expect(puestos).toContain("Ver respuestas</Link>");
-  expect(puestos).not.toMatch(/>\s*Confirmaciones\s*</);
+it("el vivo vuelve a la reunión", () => {
   const live = readFileSync("src/components/live/live-console.tsx", "utf8");
   expect(live).toContain("href={`/cronograma/${snapshot.meetingId}/en-vivo`}");
 });
