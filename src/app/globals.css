@@ -6782,6 +6782,16 @@ a.directory-person-link,
   margin: 0;
 }
 
+/* Acortar pantallas (06/12/2026): a folded row says its state in a pill that
+   never breaks in two; the name gives way instead. */
+.vista-personas-reunion .team-accordion > summary .pill {
+  flex: none;
+  white-space: nowrap;
+}
+.vista-personas-reunion .team-accordion > summary > div {
+  min-width: 0;
+}
+
 /* Pilot (02/12/2026): spacing rhythm. 8 between cards of one group, 12 under a
    group title, 32 between groups. */
 .vista-personas-reunion .reunion-kicker {

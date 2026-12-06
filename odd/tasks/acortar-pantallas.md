@@ -18,7 +18,8 @@ Objetivo: acortar las pantallas largas y retirar rutas duplicadas, **con evidenc
 - [x] **T1** · S2, S4, S5 · inline · retirar `cronograma/[id]/participacion` (0 enlaces): mover/limpiar su `actions.ts`, quitar la variante `legacy` de asistencia, redirección a Cierre, actualizar los 4 tests que la nombran.
 - [x] **T2** · S5 · inline · sacar las acciones compartidas de `puestos`, `confirmaciones`, `participantes` y `en-vivo/[id]` a un lugar neutro, sin cambiar ninguna pantalla.
 - [x] **T3** · S2, S4, S5 · inline · retirar `participantes` (2 enlaces) con redirección.
-- [ ] **T4** · S6 · Personas: filas, pliegues con estado y «Ver las N» (maqueta `docs/wireframes/acortar-pantallas`), más la línea de estado.
+- [x] **T4a** · S6 · Personas: filas, pliegues con estado y «Ver las N» (maqueta `docs/wireframes/acortar-pantallas`; diseño aprobado 06/12/2026).
+- [ ] **T4b** · S6 · La línea de estado (maqueta `docs/wireframes/estado-reunion`), en Programa y Personas.
 - [ ] **T5** · S6 · Confirmaciones, Recursos, Puestos (uno por vez, cada uno con su Revisión de flujo mostrada antes de código).
 - [ ] **T6** · S2, S4 · retirar `puestos` y `confirmaciones` tras migrar sus ~14 enlaces.
 
@@ -37,7 +38,7 @@ Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hac
 - [ ] Residuos fuera de `meeting_id` (notificaciones y similares) tras las pasadas de acciones: contarlos contra una base recién restaurada.
 - [ ] Residuos de la pasada de T2 en la base local: asignación `pending` en un puesto de «Domingo completo» y asignación `confirmed` en otra reunión.
 - [x] `npm run test:rls` (182 archivos, 1990 tests) y `npm run test:e2e` (16 pasan; 6 fallos de entorno en `foundation.spec.ts`): ver `evidencia/f17/t3-rls-e2e.md`.
-- [ ] Cada unidad nueva (T4 a T6) repite lo suyo: base antes/después, 12 roles y acciones reales.
+- [ ] Cada unidad nueva (T4b a T6) repite lo suyo: base antes/después, 12 roles y acciones reales.
 
 ## Log
 
@@ -54,4 +55,6 @@ Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hac
 - **L9 (pasada completa T1+T2):** 12 roles × 7 pantallas sin errores; con una reunión terminada, el código base y el nuevo muestran la misma cantidad de formularios de asistencia en los 12 roles; `setCierreParticipation` y `setNonTeamParticipation` corridas de verdad; acciones de En vivo, grupos y participantes probadas. Quedan sin probar interrumpir/cerrar la jornada, reemplazos, 768/1280 px, oscuro, `test:rls` y `test:e2e`. Detalle en `evidencia/f17/t3-pasada-completa.md`.
 - **L10 (T3 observado):** `participantes` retirada (página, redirección a Personas, destino por defecto de las acciones y 2 enlaces). Lint, typecheck, 5591 tests y build igual que antes; con 12 roles solo admin y rprog abrían la pantalla vieja y ven el mismo formulario en Personas; nadie pierde acceso. Acciones reales con y sin `back`. Detalle: `evidencia/f17/t4-participantes.md`.
 - **Risk (T3):** item 3 (se quitó una ruta pública): mitigado con redirección, test guardián y comparación por rol; sin cambios de datos ni permisos. Cambio de comportamiento aceptado: el destino por defecto de las acciones de participantes es Personas.
+- **L11 (T4a observado):** Personas pasa de 15 246 a 3 945 px (Admin, 360 px). Lint, typecheck, build y 5593 tests; 12 roles con los mismos formularios, personas y botones que el código anterior; confirmar y dejar nota de verdad. Defecto propio hallado y corregido: el acordeón exclusivo (`name`) cerraba la fila recién guardada. Detalle: `evidencia/f17/t4b-personas.md`.
+- **Risk (T4a):** item 3 mitigado: `PositionsReplacements/Overlaps/Leaders` son compartidos con Puestos; `folded` es opcional y Puestos no cambia; sin datos, permisos ni migraciones. Cambio de comportamiento aceptado: filas cerradas por defecto (los formularios siguen en la página).
 

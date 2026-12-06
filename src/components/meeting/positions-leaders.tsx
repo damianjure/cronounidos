@@ -10,6 +10,7 @@ import {
 import { confirmationLabels } from "@/lib/confirmations/model";
 import type { PositionsBoard } from "@/lib/staffing/board";
 import { replaceBlockPerson } from "@/lib/staffing-actions";
+import { FoldPanel } from "./fold-panel";
 import { BackField, type Back } from "./personas-back";
 
 /** Who leads each activity, with the draft replacement. */
@@ -18,16 +19,21 @@ export function PositionsLeaders({
   board,
   back,
   style,
+  folded = false,
 }: {
   id: string;
   board: PositionsBoard;
   back?: Back;
   style?: React.CSSProperties;
+  /** Personas: a closed row that says how many are not confirmed. */
+  folded?: boolean;
 }) {
   const { view, blockPeople, unscopedPeople, unavailable, personLabel } = board;
-  return (
-    <section className="panel" id="responsables-actividades" style={style}>
-      <h2>Responsables de actividades</h2>
+  const unconfirmed = blockPeople.filter(
+    (a) => a.status !== "confirmed",
+  ).length;
+  const body = (
+    <>
       <details className="page-help">
         <summary>Cómo se guardan los cambios</summary>
         {view.closed ? (
@@ -123,6 +129,31 @@ export function PositionsLeaders({
           </li>
         ))}
       </ul>
+    </>
+  );
+  if (folded)
+    return (
+      <FoldPanel
+        id="responsables-actividades"
+        title="Responsables de actividades"
+        tone={
+          !blockPeople.length ? "neutral" : unconfirmed ? "pending" : "success"
+        }
+        state={
+          !blockPeople.length
+            ? "ninguno"
+            : unconfirmed
+              ? `${unconfirmed} sin confirmar`
+              : "todos confirmados"
+        }
+      >
+        {body}
+      </FoldPanel>
+    );
+  return (
+    <section className="panel" id="responsables-actividades" style={style}>
+      <h2>Responsables de actividades</h2>
+      {body}
     </section>
   );
 }
