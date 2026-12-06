@@ -22,6 +22,23 @@ Objetivo: acortar las pantallas largas y retirar rutas duplicadas, **con evidenc
 - [ ] **T5** · S6 · Confirmaciones, Recursos, Puestos (uno por vez, cada uno con su Revisión de flujo mostrada antes de código).
 - [ ] **T6** · S2, S4 · retirar `puestos` y `confirmaciones` tras migrar sus ~14 enlaces.
 
+- [ ] **T7** · S3 · al final de todo (después de T6) · pasada de lo no probado, detallada en `## Pendiente de probar` más abajo; cada ítem se cierra con evidencia en `evidencia/f17/`.
+
+## Pendiente de probar
+
+Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hacelo al final»). Se hace al cerrar T6, con la base local y la copia de «Domingo completo» (`snap/`, método en `evidencia/f17/t3-pasada-completa.md`).
+
+- [ ] En vivo, acciones irreversibles o que avisan a todas las personas asignadas: interrumpir y reanudar la jornada (`interruptLive`, `resumeLive`, `closeInterruptedLive`), ceder y tomar el control (`handOverLive`, `answerLiveHandover`, `controlLive`), suplente (`setLiveSubstitute`), `dismissControlLoss` y cerrar la reunión. Hacerlo sobre una reunión descartable, no sobre «Domingo completo».
+- [ ] Reemplazos y conflictos de puestos: `justifyConflict`, `replaceBlockPerson`, `liveReplacement`, `respondLiveReplacement`, `answerLiveReplacement`, `retryAvailabilityLink`.
+- [ ] Anchos 768 y 1280 px de Cierre (pliegue «Cómo funciona»), Personas, Puestos, Confirmaciones y En vivo.
+- [ ] Modo oscuro de las mismas pantallas, y `node scripts/medir-aire.mjs` y `auditar-diseno.mjs` sobre Cierre con asistencia (la regla de DESIGN.md pide medir, no mirar).
+- [ ] Captura de Cierre a 360 px con asistencia real para ver el pliegue «Cómo funciona» (hoy solo se midió, +108 px).
+- [ ] Roles «consulta», «colabora» y «solo-ve»: no existen en la base Pasada; crearlos en el fixture o probar con sus equivalentes y decirlo.
+- [ ] Residuos fuera de `meeting_id` (notificaciones y similares) tras las pasadas de acciones: contarlos contra una base recién restaurada.
+- [ ] Residuos de la pasada de T2 en la base local: asignación `pending` en un puesto de «Domingo completo» y asignación `confirmed` en otra reunión.
+- [ ] `npm run test:e2e` si no corre bien tras RLS (ver Log).
+- [ ] Cada unidad nueva (T3 a T6) repite lo suyo: base antes/después, 12 roles y acciones reales.
+
 ## Log
 
 - **L1 (06/12/2026, pedido original del tema):** «Hablo más que nada por la mantención de la app.» (sobre la cantidad de rutas).
