@@ -4,7 +4,7 @@ import {
   PersonActions,
   ResponseForm,
 } from "@/components/confirmations/response-forms";
-import { answerLiveReplacement } from "@/app/(interno)/confirmaciones/actions";
+import { answerLiveReplacement } from "@/lib/confirmation-actions";
 import { RequestCard } from "@/components/request-card";
 import { ChipPill } from "@/components/status-pill";
 import { answerChip } from "@/lib/status-chip";

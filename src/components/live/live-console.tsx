@@ -86,7 +86,7 @@ import {
   setLiveSubstitute,
   type LiveCandidate,
   type LiveResult,
-} from "@/app/(interno)/en-vivo/[id]/actions";
+} from "@/lib/live-actions";
 // Reads go straight from the browser to Supabase (RPC under RLS), not through
 // Vercel: many devices behind one church Wi-Fi IP polling a Vercel function
 // can trip Vercel's automatic bot mitigation mid-meeting. See

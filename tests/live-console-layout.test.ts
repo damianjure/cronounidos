@@ -7,7 +7,7 @@ vi.mock("@/components/live/use-wake-lock", () => ({
   useWakeLock: (enabled: boolean) => enabled,
 }));
 vi.mock("@/lib/supabase/browser", () => ({ browserClient: () => null }));
-vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+vi.mock("@/lib/live-actions", () => ({
   operateLive: vi.fn(),
   readLive: vi.fn(),
   loadLiveControl: vi.fn(),

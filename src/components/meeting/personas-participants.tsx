@@ -8,7 +8,7 @@ import {
   confirmParticipant,
   createGroup,
   removeParticipant,
-} from "@/app/(interno)/cronograma/[id]/participantes/actions";
+} from "@/lib/participant-actions";
 import { BackField, type Back } from "./personas-back";
 
 /**

@@ -12,7 +12,7 @@ import { PositionsLeaders } from "@/components/meeting/positions-leaders";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsReplacements } from "@/components/meeting/positions-replacements";
 import { PositionsTeam } from "@/components/meeting/positions-team";
-import { retryAvailabilityLink } from "./actions";
+import { retryAvailabilityLink } from "@/lib/staffing-actions";
 
 export const metadata = { title: "Puestos" };
 

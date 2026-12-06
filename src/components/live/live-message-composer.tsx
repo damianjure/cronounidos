@@ -2,10 +2,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { QUICK_MESSAGES } from "@/lib/live/model";
-import {
-  clearLiveMessage,
-  sendLiveMessage,
-} from "@/app/(interno)/en-vivo/[id]/actions";
+import { clearLiveMessage, sendLiveMessage } from "@/lib/live-actions";
 type Team = { id: string; name: string };
 // Messages from the live console: to the stage view, to every assigned
 // team, or to one team. Only rendered for operators.

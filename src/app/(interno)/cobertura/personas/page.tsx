@@ -12,7 +12,7 @@ import {
   groupByState,
   peopleMatrix,
 } from "@/lib/staffing/people-matrix";
-import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
+import { staffPosition } from "@/lib/staffing-actions";
 
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists

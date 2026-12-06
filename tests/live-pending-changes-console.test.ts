@@ -7,7 +7,7 @@ import { pendingChangesView } from "@/lib/live/pending-changes";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
-vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+vi.mock("@/lib/live-actions", () => ({
   sendLiveChanges: vi.fn(),
 }));
 import { LiveChangesPanel } from "@/components/live/live-changes-panel";

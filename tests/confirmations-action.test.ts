@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 import {
   respondAssignments,
   setAssignmentNote,
-} from "@/app/(interno)/confirmaciones/actions";
+} from "@/lib/confirmation-actions";
 
 const meeting = "10000000-0000-4000-8000-000000000001";
 const person = "20000000-0000-4000-8000-000000000001";

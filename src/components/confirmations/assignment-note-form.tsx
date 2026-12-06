@@ -1,5 +1,5 @@
 import { SubmitButton } from "@/components/submit-button";
-import { setAssignmentNote } from "@/app/(interno)/confirmaciones/actions";
+import { setAssignmentNote } from "@/lib/confirmation-actions";
 import { MAX_NOTE } from "@/lib/confirmations/model";
 
 /**

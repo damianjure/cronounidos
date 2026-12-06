@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
-import { readLive } from "@/app/(interno)/en-vivo/[id]/actions";
+import { readLive } from "@/lib/live-actions";
 import { integranteView } from "@/lib/live/now-next";
 import { loadBlockSongTitles, loadMyLiveBlocks } from "@/lib/live/mine";
 import { LiveFollow } from "@/components/live/live-follow";

@@ -5,10 +5,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "user-agent": "Mozilla/5.0 (iPhone)" }),
 }));
-import {
-  answerLiveHandover,
-  controlLive,
-} from "@/app/(interno)/en-vivo/[id]/actions";
+import { answerLiveHandover, controlLive } from "@/lib/live-actions";
 
 const meetingId = "11111111-1111-4111-8111-111111111111";
 let rpc: ReturnType<typeof vi.fn>;

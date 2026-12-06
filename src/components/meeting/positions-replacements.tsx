@@ -1,6 +1,6 @@
 import { SubmitButton } from "@/components/submit-button";
 import type { PositionsBoard } from "@/lib/staffing/board";
-import { liveReplacement } from "@/app/(interno)/cronograma/[id]/puestos/actions";
+import { liveReplacement } from "@/lib/staffing-actions";
 import { BackField, type Back } from "./personas-back";
 
 type Candidates = { id: string; name: string }[];

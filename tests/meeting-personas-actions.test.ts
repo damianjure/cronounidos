@@ -24,13 +24,13 @@ vi.mock("next/navigation", () => ({
 import {
   confirmParticipant,
   removeParticipant,
-} from "../src/app/(interno)/cronograma/[id]/participantes/actions";
+} from "../src/lib/participant-actions";
 import {
   adjustPosition,
   liveReplacement,
   retryAvailabilityLink,
   setParticipationLead,
-} from "../src/app/(interno)/cronograma/[id]/puestos/actions";
+} from "../src/lib/staffing-actions";
 import {
   addTeamLink,
   editTeamResponsible,
@@ -40,7 +40,7 @@ import {
   answerLiveReplacement,
   respondAssignments,
   setAssignmentNote,
-} from "../src/app/(interno)/confirmaciones/actions";
+} from "../src/lib/confirmation-actions";
 
 const meeting = "70000000-0000-4000-8000-000000000001";
 const team = "70000000-0000-4000-8000-000000000002";

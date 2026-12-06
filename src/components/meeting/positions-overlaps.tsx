@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { dateTimeLabel } from "@/lib/date-label";
 import type { PositionsBoard } from "@/lib/staffing/board";
-import { justifyConflict } from "@/app/(interno)/cronograma/[id]/puestos/actions";
+import { justifyConflict } from "@/lib/staffing-actions";
 import { BackField, type Back } from "./personas-back";
 
 /** Double bookings against other meetings, with the exception with a reason. */

@@ -42,7 +42,7 @@ import {
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
-import { retryAvailabilityLink } from "../puestos/actions";
+import { retryAvailabilityLink } from "@/lib/staffing-actions";
 
 export const metadata = { title: "Personas de la reunión" };
 

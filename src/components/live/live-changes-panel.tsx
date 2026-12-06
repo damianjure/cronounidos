@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { dateTimeLabel } from "@/lib/date-label";
-import { sendLiveChanges } from "@/app/(interno)/en-vivo/[id]/actions";
+import { sendLiveChanges } from "@/lib/live-actions";
 import {
   type LiveChangeHistory,
   type LivePendingChanges,

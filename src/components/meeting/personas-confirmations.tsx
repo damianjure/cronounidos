@@ -21,7 +21,7 @@ import {
   type confirmationSnapshot,
 } from "@/lib/confirmations/model";
 import type { ReplacementProposal } from "@/lib/staffing/proposals";
-import { answerLiveReplacement } from "@/app/(interno)/confirmaciones/actions";
+import { answerLiveReplacement } from "@/lib/confirmation-actions";
 import type { z } from "zod";
 
 type Snapshot = z.infer<typeof confirmationSnapshot>;

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
-import { readLive } from "./actions";
+import { readLive } from "@/lib/live-actions";
 import { LiveConsole } from "@/components/live/live-console";
 export const metadata = { title: "En vivo" };
 

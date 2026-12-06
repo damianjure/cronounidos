@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 vi.mock("@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions", () => ({
   editTeamResponsible: vi.fn(),
 }));
-vi.mock("@/app/(interno)/confirmaciones/actions", () => ({
+vi.mock("@/lib/confirmation-actions", () => ({
   setAssignmentNote: vi.fn(),
 }));
 vi.mock("@/components/submit-button", () => ({

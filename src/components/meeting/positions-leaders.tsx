@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/required";
 import { confirmationLabels } from "@/lib/confirmations/model";
 import type { PositionsBoard } from "@/lib/staffing/board";
-import { replaceBlockPerson } from "@/app/(interno)/cronograma/[id]/puestos/actions";
+import { replaceBlockPerson } from "@/lib/staffing-actions";
 import { BackField, type Back } from "./personas-back";
 
 /** Who leads each activity, with the draft replacement. */

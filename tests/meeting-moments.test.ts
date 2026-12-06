@@ -21,7 +21,7 @@ vi.mock("@/components/meeting/meeting-nav", async (original) => ({
   ...(await original<typeof import("@/components/meeting/meeting-nav")>()),
   MeetingNav: () => null,
 }));
-vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+vi.mock("@/lib/live-actions", () => ({
   readLive: m.live,
 }));
 vi.mock("@/lib/meeting-nav", async (original) => ({

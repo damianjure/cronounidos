@@ -25,7 +25,7 @@ import {
   rolesLabel,
 } from "@/components/confirmations/response-forms";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
-import { answerLiveReplacement } from "./actions";
+import { answerLiveReplacement } from "@/lib/confirmation-actions";
 import { SubmitButton } from "@/components/submit-button";
 
 function tabHref(meetingId: string, showAll: boolean) {

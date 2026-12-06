@@ -17,7 +17,7 @@ import {
   configurePosition,
   setParticipationLead,
   staffPosition,
-} from "@/app/(interno)/cronograma/[id]/puestos/actions";
+} from "@/lib/staffing-actions";
 import { BackField, type Back } from "./personas-back";
 import { TeamFaces } from "./team-faces";
 

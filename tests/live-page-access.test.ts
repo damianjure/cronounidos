@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ readLive: vi.fn() }));
-vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+vi.mock("@/lib/live-actions", () => ({
   readLive: m.readLive,
 }));
 vi.mock("next/navigation", () => ({

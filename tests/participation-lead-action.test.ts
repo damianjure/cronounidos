@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
-import { setParticipationLead } from "../src/app/(interno)/cronograma/[id]/puestos/actions";
+import { setParticipationLead } from "../src/lib/staffing-actions";
 
 const meeting = "70000000-0000-4000-8000-000000000001";
 const team = "70000000-0000-4000-8000-000000000002";

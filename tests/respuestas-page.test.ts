@@ -5,7 +5,7 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
-vi.mock("@/app/(interno)/confirmaciones/actions", () => ({
+vi.mock("@/lib/confirmation-actions", () => ({
   respondAssignments: vi.fn(),
   answerLiveReplacement: vi.fn(),
 }));
