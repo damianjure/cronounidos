@@ -40,4 +40,6 @@ La app tiene **60 páginas y 11 endpoints** (los «63» del informe 15 eran ruta
 - Qué ve cada rol en `puestos` y `confirmaciones` frente a Personas: la migración exige repetir la prueba con los seis roles.
 - Cuántos de los 13 + 15 + 8 + 4 archivos de test cubren solo la página y cuántos prueban reglas que seguirán en Personas.
 
+**06/12/2026 (T3):** `participantes` retirada; redirige a Personas; evidencia en `evidencia/f17/t4-participantes.md`.
+
 **06/12/2026:** las acciones de `puestos`, `participantes`, `confirmaciones` y `en-vivo/[id]` ya viven en `src/lib/*-actions.ts`; retirar esas rutas ya no arrastra lógica compartida.

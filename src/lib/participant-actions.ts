@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { justifyUnavailableAssignment } from "@/lib/justify-unavailable";
-import { returnsToPersonas } from "@/lib/staffing/return-to";
 import {
   addParticipantInput,
   cleanForm,
@@ -14,8 +13,8 @@ import {
 } from "@/lib/program/participants";
 
 const meetingOf = (form: FormData) => String(form.get("meetingId") ?? "");
-// Back to the page the form came from: «Personas» when it says so, else
-// Participantes. The destination is built from the validated id.
+// Back to «Personas», where participants live. The destination is built from
+// the validated id.
 const back = async (
   form: FormData,
   flag: "ok" | "error",
@@ -24,7 +23,7 @@ const back = async (
   const id = meetingOf(form);
   return redirect(
     z.uuid().safeParse(id).success
-      ? `${(await returnsToPersonas(form, id)) ? `/cronograma/${id}/personas` : `/cronograma/${id}/participantes`}?${flag}=${code}`
+      ? `/cronograma/${id}/personas?${flag}=${code}`
       : "/cronograma?error=datos",
   );
 };
@@ -60,7 +59,6 @@ async function run(
                 : "guardar",
     );
   }
-  revalidatePath(`/cronograma/${id}/participantes`);
   revalidatePath(`/cronograma/${id}/personas`);
   revalidatePath("/calendario");
   return back(form, "ok");

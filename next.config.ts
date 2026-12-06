@@ -54,6 +54,11 @@ const config: NextConfig = {
         destination: "/cronograma/:id/cierre",
         permanent: false,
       },
+      {
+        source: "/cronograma/:id/participantes",
+        destination: "/cronograma/:id/personas",
+        permanent: false,
+      },
     ];
     // Root is free today. Route it temporarily to this app without claiming
     // any other path, so a future unidos.digital website can replace it.

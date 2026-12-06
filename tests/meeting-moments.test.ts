@@ -428,7 +428,6 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
     "page.tsx": 'moment="preparar" sub="programa"',
     "ver/page.tsx": 'moment="preparar" sub="programa"',
     "puestos/page.tsx": 'moment="preparar" sub="personas"',
-    "participantes/page.tsx": 'moment="preparar" sub="personas"',
     "equipos/[teamId]/page.tsx": 'moment="preparar" sub="programa"',
     "personas/page.tsx": 'moment="preparar" sub="personas"',
     "en-vivo/page.tsx": 'moment="envivo"',

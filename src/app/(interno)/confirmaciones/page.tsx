@@ -208,8 +208,8 @@ export default async function Confirmations({
             {!titleIncludesDate && ` · ${longDate}`}
           </h2>
           <nav className="page-links" aria-label="Acciones de la reunión">
-            <Link href={`/cronograma/${snapshot.meetingId}/participantes`}>
-              Participantes
+            <Link href={`/cronograma/${snapshot.meetingId}/personas`}>
+              Personas
             </Link>
             {canStaff && (
               <Link href={`/cronograma/${snapshot.meetingId}/puestos`}>

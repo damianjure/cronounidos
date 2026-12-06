@@ -216,13 +216,13 @@ it("keeps the draft guidance on an open meeting", async () => {
   expect(html).not.toContain("solo lectura");
 });
 
-it("moves Participantes and Confirmaciones into the overflow menu", async () => {
+it("moves Personas and Confirmaciones into the overflow menu", async () => {
   mount([position(1, "Guitarra", "required", "confirmed")]);
   const html = await render();
   const menu = html.indexOf('class="overflow-menu"');
   expect(menu).toBeGreaterThan(-1);
   for (const href of [
-    `/cronograma/${id}/participantes`,
+    `/cronograma/${id}/personas`,
     `/confirmaciones?meeting=${id}`,
   ])
     expect(html.indexOf(`href="${href}"`)).toBeGreaterThan(menu);

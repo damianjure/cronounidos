@@ -166,9 +166,9 @@ describe("Participantes", () => {
       ),
     ).toBe(`${personas}?error=datos`);
   });
-  it("sin back sigue en Participantes", async () => {
+  it("sin back también vuelve a Personas", async () => {
     expect(await lands(() => confirmParticipant(form(answer)))).toBe(
-      `/cronograma/${meeting}/participantes?ok=1`,
+      `/cronograma/${meeting}/personas?ok=1`,
     );
   });
 });

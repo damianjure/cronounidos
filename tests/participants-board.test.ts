@@ -1,17 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { notFound } from "next/navigation";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({ access: vi.fn() }));
-vi.mock("@/components/meeting/meeting-nav", async () => {
-  const React = await import("react");
-  return {
-    MeetingNav: (p: { moment: string; sub?: string }) =>
-      React.createElement("nav", {
-        "data-moment": p.moment,
-        "data-sub": p.sub,
-      }),
-  };
-});
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -20,9 +12,30 @@ vi.mock("@/components/submit-button", async () => {
       React.createElement("button", null, children),
   };
 });
-import Participants from "../src/app/(interno)/cronograma/[id]/participantes/page";
+import { PersonasParticipants } from "../src/components/meeting/personas-participants";
+import { loadParticipantsBoard } from "../src/lib/staffing/participants-board";
 
 const id = "10000000-0000-4000-8000-000000000001";
+
+/** What the Personas page does with participants: load the board, draw it. */
+async function Participants({ params }: { params: Promise<{ id: string }> }) {
+  const { id: meetingId } = await params;
+  const access = await m.access();
+  const board = await loadParticipantsBoard(access, meetingId, async () => {
+    const meeting = await access.client
+      .from("meetings")
+      .select("title,draft_revision_id,published_revision_id")
+      .eq("id", meetingId)
+      .maybeSingle();
+    return {
+      title: meeting.data?.title,
+      revisionId:
+        meeting.data?.draft_revision_id ?? meeting.data?.published_revision_id,
+    };
+  });
+  if (!board) notFound();
+  return createElement(PersonasParticipants, { id: meetingId, board });
+}
 const uid = (n: number) =>
   `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const row = (n: number, over: Record<string, unknown> = {}) => ({
@@ -74,16 +87,10 @@ const render = async (rows: unknown[]) => {
   return renderToStaticMarkup(
     await Participants({
       params: Promise.resolve({ id }),
-      searchParams: Promise.resolve({}),
     }),
   );
 };
 beforeEach(() => vi.resetAllMocks());
-
-it("shows the meeting header under Preparar · Personas", async () => {
-  const html = await render([row(1)]);
-  expect(html).toContain('data-moment="preparar" data-sub="personas"');
-});
 
 it("renders one card per participant with the answer in words", async () => {
   const html = await render([
@@ -125,7 +132,6 @@ it.each(["Forbidden", "permission denied"])(
     await expect(
       Participants({
         params: Promise.resolve({ id }),
-        searchParams: Promise.resolve({}),
       }),
     ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
     expect(rpc).toHaveBeenCalledTimes(1);
@@ -146,7 +152,6 @@ it("does not disguise a groups transport failure as an empty page", async () => 
   await expect(
     Participants({
       params: Promise.resolve({ id }),
-      searchParams: Promise.resolve({}),
     }),
   ).rejects.toThrow("No se pudieron verificar los permisos de participantes.");
 });

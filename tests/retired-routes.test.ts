@@ -17,20 +17,27 @@ afterEach(() => {
   vi.resetModules();
 });
 
-it("la ruta retirada de Participación redirige a Cierre sin APP_URL", async () => {
+it.each([
+  ["participacion", "cierre"],
+  ["participantes", "personas"],
+])("la ruta retirada %s redirige a %s sin APP_URL", async (old, now) => {
   vi.stubEnv("APP_URL", "");
   const config = (await import("../next.config")).default;
   const rules = await config.redirects!();
   expect(rules).toContainEqual({
-    source: "/cronograma/:id/participacion",
-    destination: "/cronograma/:id/cierre",
+    source: `/cronograma/:id/${old}`,
+    destination: `/cronograma/:id/${now}`,
     permanent: false,
   });
 });
 
-it("ningún archivo de src enlaza a la ruta retirada de Participación", () => {
-  const offenders = sources(join(root, "src")).filter((file) =>
-    /\/participacion(?![a-z])/.test(readFileSync(file, "utf8")),
-  );
-  expect(offenders).toEqual([]);
-});
+it.each(["participacion", "participantes"])(
+  "ningún archivo de src enlaza a la ruta retirada %s",
+  (old) => {
+    const pattern = new RegExp(`/${old}(?![a-z])`);
+    const offenders = sources(join(root, "src")).filter((file) =>
+      pattern.test(readFileSync(file, "utf8")),
+    );
+    expect(offenders).toEqual([]);
+  },
+);
