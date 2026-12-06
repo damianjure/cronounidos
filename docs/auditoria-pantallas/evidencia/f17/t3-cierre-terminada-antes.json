@@ -1,0 +1,338 @@
+[
+ {
+  "rol": "admin",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Por equipo",
+   "Participantes e invitado",
+   "Vivo",
+   "Observaciones recibidas",
+   "Feedback del equipo"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 9,
+  "alto": 6098
+ },
+ {
+  "rol": "admin",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [
+   "Multimedia",
+   "Música",
+   "Sonido",
+   "Transmisión"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 9,
+  "alto": 3509
+ },
+ {
+  "rol": "rprog",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Por equipo",
+   "Participantes e invitado",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 3050
+ },
+ {
+  "rol": "rprog",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "imus",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "imus",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "pastor",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "pastor",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprog",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprog",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "suplente",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "suplente",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 2,
+  "alto": 1516
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [
+   "Sonido"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 2,
+  "alto": 1158
+ },
+ {
+  "rol": "rmus",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 4,
+  "alto": 2125
+ },
+ {
+  "rol": "rmus",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [
+   "Música"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 4,
+  "alto": 1767
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 2,
+  "alto": 1516
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [
+   "Multimedia"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 2,
+  "alto": 1158
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "participacion",
+  "errs": [],
+  "h1": "Participación",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ }
+]
