@@ -1,0 +1,32 @@
+{
+ "alturas": {
+  "programa-ahora-light": 3138,
+  "programa-linea-light": 3223,
+  "programa-hoja-light": 3223,
+  "programa-lista-light": 3245,
+  "personas-ahora-light": 14747,
+  "personas-pliegues-light": 11128,
+  "programa-ahora-dark": 3138,
+  "programa-linea-dark": 3223,
+  "programa-hoja-dark": 3223,
+  "programa-lista-dark": 3245,
+  "personas-ahora-dark": 14747,
+  "personas-pliegues-dark": 11128
+ },
+ "marca": {
+  "personas-ahora": {
+   "Estado": 624,
+   "Reemplazos": 2467,
+   "Solapamientos": 2669,
+   "Responsables": 3295,
+   "Participantes": 13763
+  },
+  "personas-pliegues": {
+   "Estado": 624,
+   "Reemplazos": 2466,
+   "Solapamientos": 2528,
+   "Responsables": 2579,
+   "Participantes": 10965
+  }
+ }
+}
