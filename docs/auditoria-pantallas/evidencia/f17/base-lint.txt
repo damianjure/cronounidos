@@ -1,0 +1,78 @@
+
+> cronounidos@0.1.0 lint
+> eslint .
+
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/docs/wireframes/acortar-pantallas/generar.mjs
+  48:9  warning  'pill' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/docs/wireframes/acortar-pantallas/lamina.mjs
+  23:7  warning  'pie' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/src/app/(interno)/mi-area/page.tsx
+  14:3  warning  'stateTone' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/src/app/(interno)/personas/page.tsx
+  46:3  warning  'setTeamResponsibleForPerson' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/src/components/editor/use-unsaved-changes.ts
+  75:6  warning  React Hook useEffect has missing dependencies: 'labels.confirmLabel', 'labels.description', and 'labels.title'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/e19-recorrido-fixes.test.ts
+  48:8  warning  'Catalogos' is defined but never used       @typescript-eslint/no-unused-vars
+  59:7  warning  'table' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  67:7  warning  'text' is assigned a value but never used   @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/area-task-claim.test.ts
+  33:7  warning  'add' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/availability-dates.test.ts
+  33:7  warning  'add' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/calendar-subscription.test.ts
+  31:7  warning  'rehearsal' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  32:7  warning  'child' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  34:7  warning  'past' is assigned a value but never used       @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/cross-org-gaps.test.ts
+  15:27  warning  'alabanza' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/live-interruption.test.ts
+  45:7   warning  'relay' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  47:7   warning  'beat' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  50:7   warning  'claim' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  54:16  warning  'silence' is defined but never used         @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/live-pending-changes.test.ts
+  44:7   warning  'relay' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  46:7   warning  'beat' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  49:7   warning  'claim' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  53:16  warning  'silence' is defined but never used         @typescript-eslint/no-unused-vars
+  93:16  warning  'running' is defined but never used         @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/live-resume.test.ts
+  44:7   warning  'relay' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  46:7   warning  'beat' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  49:7   warning  'claim' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  53:16  warning  'silence' is defined but never used         @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/meeting-content-by-team.test.ts
+  13:7  warning  'blockA' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  14:7  warning  'blockB' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/meeting-summary.test.ts
+  33:7  warning  'add' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/parallel-live.test.ts
+  44:7   warning  'beat' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  47:7   warning  'claim' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  51:16  warning  'silence' is defined but never used         @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/integration/team-rehearsals-live-gate.test.ts
+  60:7  warning  'visible' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/damian/Documents/ChatGPT/Crono Unidos/tests/nav.test.ts
+  50:7  warning  'recursos' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 35 problems (0 errors, 35 warnings)
+

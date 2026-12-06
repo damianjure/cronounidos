@@ -1,5 +1,8 @@
 import { ErrorState } from "@/components/error-state";
-import { TeamAttendanceForms } from "@/components/cierre/attendance";
+import {
+  AttendanceHelp,
+  TeamAttendanceForms,
+} from "@/components/cierre/attendance";
 import type { CierreTeamsData } from "@/lib/cierre-teams";
 
 const STATUS = {
@@ -56,6 +59,15 @@ export function CierreTeams({
             : "el detalle de puestos"}
           . Reintentá en un rato.
         </p>
+      )}
+      {shown.some(
+        (team) =>
+          team.attendance?.kind === "loaded" && team.attendance.data.length > 0,
+      ) && (
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <AttendanceHelp />
+        </details>
       )}
       {shown.map((team) => (
         <section

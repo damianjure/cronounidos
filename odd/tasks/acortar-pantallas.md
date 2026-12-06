@@ -1,0 +1,33 @@
+# acortar-pantallas
+
+Objetivo: acortar las pantallas largas y retirar rutas duplicadas, **con evidencia de que nada se rompe**. Rama `feat/acortar-pantallas` (desde `claude/pasada-roles-1`, que solo agrega docs a `origin/main` 8d34ab0). Delivery: `ask-on-risk`. Runner: `vitest` (`npm test`), `tsc` (`npm run typecheck`), `eslint`, `next build --webpack`, Playwright (`npm run test:e2e`, de a una).
+
+## Specs
+
+- **S1.** «cheques con evidencia demostrable que los cambios no van a afectar el buen desarrollo y uso de la aplicación». Cada tarea compara antes/después con el mismo método y deja la salida en `docs/auditoria-pantallas/evidencia/f17/`.
+- **S2.** «que las cosas que saques tengan una justificación». Cada ruta o bloque que se retira figura en `docs/auditoria-pantallas/17-rutas-candidatas-a-retirar.md` con quién la enlazaba, qué la reemplaza y qué se pierde (nada, o se dice).
+- **S3.** «que realices pruebas para ver que no se rompió nada». Antes: línea base de lint, tipos, tests, build. Después: los mismos, más los tests de lo tocado, más recorrida por rol con `recorrer.mjs` (seis roles, mismas rutas) sin diferencias no pedidas en estado HTTP, destino ni título.
+- **S4.** Las rutas que se retiran dejan una redirección (`next.config.ts › redirects()`), no un 404: los avisos ya enviados pueden traer esos enlaces.
+- **S5.** Antes de borrar una ruta: ningún enlace de `src/` la nombra (se agrega un test que lo vigila) y sus acciones compartidas ya no viven en su carpeta.
+- **S6.** Orden de pantallas (plan 16): Personas → Confirmaciones → Recursos → Puestos. La línea de estado se suma después de Personas.
+- **S7.** Sin cambios de permisos, datos ni migraciones. Colores solo en `tokens.css`. Si se toca UI aprobada, registrar en `DESIGN.md` en el mismo cambio.
+
+## Tasks
+
+- [x] **T0** · S3 · inline · línea base: `npm run lint`, `typecheck`, `npm test`, `npm run build` sobre `357f6c3`; fallos previos anotados, no arreglados.
+- [x] **T1** · S2, S4, S5 · inline · retirar `cronograma/[id]/participacion` (0 enlaces): mover/limpiar su `actions.ts`, quitar la variante `legacy` de asistencia, redirección a Cierre, actualizar los 4 tests que la nombran.
+- [ ] **T2** · S5 · inline · sacar las acciones compartidas de `puestos`, `confirmaciones`, `participantes` y `en-vivo/[id]` a un lugar neutro, sin cambiar ninguna pantalla.
+- [ ] **T3** · S2, S4, S5 · inline · retirar `participantes` (2 enlaces) con redirección.
+- [ ] **T4** · S6 · Personas: filas, pliegues con estado y «Ver las N» (maqueta `docs/wireframes/acortar-pantallas`), más la línea de estado.
+- [ ] **T5** · S6 · Confirmaciones, Recursos, Puestos (uno por vez, cada uno con su Revisión de flujo mostrada antes de código).
+- [ ] **T6** · S2, S4 · retirar `puestos` y `confirmaciones` tras migrar sus ~14 enlaces.
+
+## Log
+
+- **L1 (06/12/2026, pedido original del tema):** «Hablo más que nada por la mantención de la app.» (sobre la cantidad de rutas).
+- **L2 (06/12/2026):** «Ok, lo único que te pido es que cheques con evidencia demostrable que los cambios no van a afectar el buen desarrollo y uso de la aplicación, que las cosas que saques tengan una justificación y que realices pruebas para ver que no se rompió nada.»
+- **L3:** `docs/PENDIENTES.md` ya tenía «Etapa 3.1» y «Etapa 3.4: borrar las rutas viejas» (puestos, participantes, equipos/[teamId], confirmaciones; resumen, participacion, observacion, feedback/admin), marcadas «Obsoleto probable… Confirmar con el propietario». L2 se toma como esa confirmación **solo para lo que quedó demostrado en `17-…`** (participacion, participantes, puestos, confirmaciones); `equipos/[teamId]`, `resumen`, `observacion` y `feedback/admin` quedan fuera: siguen enlazadas o son vigentes.
+- **L4:** supuesto: «Ok» responde a «¿Sumo la línea de estado al plan…?» como aprobación del plan 16 con esa condición de pruebas. Si no, se frena en T4.
+- **L5 (06/12/2026, T0/T1 observados):** base `evidencia/f17/base-*` (lint 0 errores/35 avisos; typecheck OK; 638 archivos y 5589 tests; build OK). Tras T1 (`t1-*`): lint igual; typecheck OK; 639 archivos y 5589 tests (+2 archivos nuevos `retired-routes` y `cierre-teams-help`, −1 test heredado de la variante `legacy`); build OK y la tabla de rutas difiere solo en `/cronograma/[id]/participacion` (quitada). Dos ajustes de tests por el cambio buscado: `app-path` (la config ahora trae también la regla retirada; la de la raíz sigue idéntica) y `e20-actions` (el error vuelve a Cierre como `?asistencia=datos`). Typecheck falló una vez por tipos generados viejos en `.next*/types` (ignorados por git); se regeneraron.
+- **L6 (T1 por rol, 360 px, base local con Pasada):** admin y responsable de programa: Cierre 200 y la URL vieja llega a Cierre (200). Imus y pastor: «No tenés acceso a esto» en ambas (la redirección no ensancha permisos). Cierre del responsable de programa mide 3394 px antes y después, con las mismas secciones. Antes, la URL vieja medía 800 px para esos tres roles. **No probado:** consulta, colabora y solo-ve (sus sesiones guardadas son de otra base y terminan en `/ingresar`); el pliegue «Cómo funciona» con asistencia real (la reunión de prueba no terminó, no hay registros) se cubre con un test de render.
+- **Risk (T1):** item 3 (se quitó una ruta pública: mitigado con redirección y test; sin enlaces internos, `grep` y test guardián) y ninguna otra; sin cambios de datos, permisos ni migraciones.

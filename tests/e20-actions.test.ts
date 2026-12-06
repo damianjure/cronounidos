@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 import { sendObservation } from "@/app/(interno)/cronograma/[id]/observacion/actions";
-import { setParticipation } from "@/app/(interno)/cronograma/[id]/participacion/actions";
+import { setCierreParticipation as setParticipation } from "@/app/(interno)/cronograma/[id]/cierre/attendance-actions";
 const meeting = "11111111-1111-4111-8111-111111111111";
 const team = "22222222-2222-4222-8222-222222222222";
 const person = "33333333-3333-4333-8333-333333333333";
@@ -68,7 +68,7 @@ it("registra la participación con nota opcional", async () => {
         note: " Se retiró ",
       }),
     ),
-  ).rejects.toThrow(`/cronograma/${meeting}/participacion?ok=1`);
+  ).rejects.toThrow(`/cronograma/${meeting}/cierre?asistencia=ok`);
   expect(m.rpc).toHaveBeenCalledWith("set_participation", {
     p_meeting: meeting,
     p_team: team,
@@ -87,6 +87,6 @@ it("solo acepta los tres estados", async () => {
         state: "otro",
       }),
     ),
-  ).rejects.toThrow("error=datos");
+  ).rejects.toThrow("asistencia=datos");
   expect(m.rpc).not.toHaveBeenCalled();
 });

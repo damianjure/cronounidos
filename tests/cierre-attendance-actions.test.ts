@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import * as actions from "@/app/(interno)/cronograma/[id]/participacion/actions";
+import * as actions from "@/app/(interno)/cronograma/[id]/cierre/attendance-actions";
 
 const m = vi.hoisted(() => ({
   access: vi.fn(),
@@ -18,7 +18,6 @@ const meetingId = "11111111-1111-4111-8111-111111111111";
 const teamId = "22222222-2222-4222-8222-222222222222";
 const personId = "33333333-3333-4333-8333-333333333333";
 const cierre = `/cronograma/${meetingId}/cierre`;
-const old = `/cronograma/${meetingId}/participacion`;
 const team = {
   meetingId,
   teamId,
@@ -44,7 +43,7 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ error: null });
 });
 
-it("el formulario por equipo vuelve a Cierre y mantiene vigente la ruta anterior", async () => {
+it("el formulario por equipo vuelve a Cierre", async () => {
   expect(actions).toHaveProperty("setCierreParticipation");
   const setCierreParticipation = Reflect.get(actions, "setCierreParticipation");
   await expect(setCierreParticipation(form(team))).rejects.toThrow(
@@ -57,7 +56,7 @@ it("el formulario por equipo vuelve a Cierre y mantiene vigente la ruta anterior
     p_state: "partial",
     p_note: "Se retiró",
   });
-  expect(m.revalidate.mock.calls).toEqual([[old], [cierre]]);
+  expect(m.revalidate.mock.calls).toEqual([[cierre]]);
 });
 
 it.each(["participant", "guest"])(
@@ -119,21 +118,3 @@ it.each(["setCierreParticipation", "setNonTeamParticipation"])(
     expect(m.revalidate).not.toHaveBeenCalled();
   },
 );
-
-it("la pantalla histórica conserva su destino de éxito y su permiso en la base", async () => {
-  await expect(actions.setParticipation(form(team))).rejects.toThrow(
-    `${old}?ok=1`,
-  );
-  expect(m.rpc).toHaveBeenCalledExactlyOnceWith("set_participation", {
-    p_meeting: meetingId,
-    p_team: teamId,
-    p_person: personId,
-    p_state: "partial",
-    p_note: "Se retiró",
-  });
-  m.rpc.mockResolvedValueOnce({ error: { message: "Forbidden" } });
-  await expect(actions.setParticipation(form(team))).rejects.toThrow(
-    `${old}?error=permiso`,
-  );
-  expect(m.revalidate).toHaveBeenCalledWith(old);
-});

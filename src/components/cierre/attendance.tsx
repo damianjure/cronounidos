@@ -9,10 +9,9 @@ import {
 import {
   setCierreParticipation,
   setNonTeamParticipation,
-  setParticipation,
-} from "@/app/(interno)/cronograma/[id]/participacion/actions";
+} from "@/app/(interno)/cronograma/[id]/cierre/attendance-actions";
 
-const legacyErrors: Record<string, string> = {
+const errors: Record<string, string> = {
   datos: "Elegí un estado válido y una nota de hasta 200 caracteres.",
   permiso: "Solo el Responsable del equipo o Admin registra la participación.",
   guardar: "No se pudo guardar. Intentá de nuevo.",
@@ -21,11 +20,9 @@ const legacyErrors: Record<string, string> = {
 export function AttendanceNotice({
   ok,
   error,
-  legacy = false,
 }: {
   ok?: boolean;
   error?: string;
-  legacy?: boolean;
 }) {
   if (ok)
     return (
@@ -35,9 +32,9 @@ export function AttendanceNotice({
     );
   if (!error) return null;
   const message =
-    error === "permiso" && !legacy
+    error === "permiso"
       ? "No tenés permiso para corregir esta participación."
-      : (legacyErrors[error] ?? legacyErrors.guardar);
+      : (errors[error] ?? errors.guardar);
   return (
     <p className="notice error" role="alert">
       {message}
@@ -124,25 +121,20 @@ export function TeamAttendanceForms({
   id,
   teamId,
   rows,
-  legacy = false,
 }: {
   id: string;
   teamId: string;
   rows: TeamAttendance[];
-  legacy?: boolean;
 }) {
   return rows.map((row) => (
     <div key={row.personId}>
-      <form
-        action={legacy ? setParticipation : setCierreParticipation}
-        className="editor-toolbar"
-      >
+      <form action={setCierreParticipation} className="editor-toolbar">
         <input type="hidden" name="meetingId" value={id} />
         <input type="hidden" name="teamId" value={teamId} />
         <input type="hidden" name="personId" value={row.personId} />
         <AttendanceFields row={row} />
       </form>
-      {!legacy && <AttendanceHistory row={row} />}
+      <AttendanceHistory row={row} />
     </div>
   ));
 }

@@ -573,7 +573,7 @@ Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/au
 - [ ] Fase 2 · medición con evidencia cruda (`02-medicion.md`, `evidencia/f2/`), en curso.
 - [ ] Fase 2 · **línea base del largo** de cada pantalla (`03-largo-pantallas.md`, `scripts/medir-largo.mjs`): anotar las que pasan de 3 pantallas a 360 px y **revisarlas una a una**; después de corregir, volver a medir y comparar contra la línea base.
   - Re-medido el 06/12/2026 con datos del tamaño de Pasada: **no se corrigió ninguna** (`personas` 14737 px, `puestos` 9473, `confirmaciones` 9075, `recursos` 5025). Plan propuesto, sin aplicar: `docs/auditoria-pantallas/16-plan-acortar-pantallas.md` (origen: `15-prueba-roles.md §4.1`). Espera la aprobación del propietario, pantalla por pantalla.
-  - Rutas: `docs/auditoria-pantallas/17-rutas-candidatas-a-retirar.md` (4 páginas retirables: `participacion` ya, `participantes`, `puestos` y `confirmaciones` tras migrar sus enlaces; antes, mover las acciones compartidas fuera de las carpetas de rutas).
+  - Rutas: `docs/auditoria-pantallas/17-rutas-candidatas-a-retirar.md` (4 páginas retirables: `participacion` (hecho 06/12/2026), `participantes`, `puestos` y `confirmaciones` tras migrar sus enlaces; antes, mover las acciones compartidas fuera de las carpetas de rutas).
 - [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver».
 - [ ] Fase 3b · mirada a lo que el chequeo marque + muestra de las que pasen.
 - [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar.

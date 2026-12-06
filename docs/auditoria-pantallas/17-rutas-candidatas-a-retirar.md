@@ -10,7 +10,7 @@ La app tiene **60 páginas y 11 endpoints** (los «63» del informe 15 eran ruta
 
 | Ruta | Quién la enlaza hoy | Tests que la nombran | Veredicto |
 |---|---|---|---|
-| `cronograma/[id]/participacion` | **Nadie** (0 enlaces en `src/`). Su `actions` lo importa `components/cierre/attendance.tsx`. | 4 | **Retirar ya.** Mover las acciones y borrar la página. |
+| `cronograma/[id]/participacion` | **Nadie** (0 enlaces en `src/`). Su `actions` lo importa `components/cierre/attendance.tsx`. | 4 | **Hecho (06/12/2026).** Acciones movidas a `cierre/attendance-actions.ts`, página borrada y redirección a Cierre; evidencia en `evidencia/f17/` (T1). |
 | `cronograma/[id]/participantes` | 2 sitios: el encabezado de `puestos/page.tsx:62` y `confirmaciones/page.tsx:211`. Personas ya tiene «Participantes» (`personas-participants.tsx` importa sus acciones). | 8 | **Retirar cuando se saquen esos 2 enlaces.** |
 | `cronograma/[id]/puestos` | ~10 sitios: `notice-inbox.tsx` ×2, `area/team-positions.tsx` (con ancla `#puesto-…`), `team/team-availability.tsx`, `resumen/page.tsx`, `confirmaciones/page.tsx`, `lib/staffing/return-to.ts`, más `revalidatePath` en `avisos`, `confirmaciones` y `mi-area/equipo`. Sus acciones las importan Personas y `cobertura/personas`. | 13 | **Migración real.** Personas tiene que absorber las anclas y las vueltas. |
 | `confirmaciones` | 4 sitios: `notice-inbox.tsx`, `respuestas/confirm-tab.tsx`, `live/live-console.tsx`, `puestos/page.tsx`. Sus acciones las importan Inicio, `confirmations/response-forms`, `personas-confirmations` y Respuestas. | 15 | **Migración real**, después de `puestos`. |

@@ -19,7 +19,6 @@ const nonTeamInput = common.extend({
   kind: participationTarget,
   attendeeId: z.uuid(),
 });
-const legacyPath = (id: string) => `/cronograma/${id}/participacion`;
 const cierrePath = (id: string) => `/cronograma/${id}/cierre`;
 
 function attendanceFields(form: FormData) {
@@ -30,27 +29,23 @@ function attendanceFields(form: FormData) {
   };
 }
 
-function errorPath(meetingId: unknown, code: string, cierre: boolean) {
+function errorPath(meetingId: unknown, code: string) {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return "/cronograma?error=datos";
-  return cierre
-    ? `${cierrePath(id.data)}?asistencia=${code}`
-    : `${legacyPath(id.data)}?error=${code}`;
+  return `${cierrePath(id.data)}?asistencia=${code}`;
 }
 
 const writeError = (message: string) =>
   message.includes("Forbidden") ? "permiso" : "guardar";
 
-// Both surfaces keep the same validation and the RPC's permission check.
-async function saveTeamParticipation(form: FormData, cierre: boolean) {
+export async function setCierreParticipation(form: FormData) {
   const fields = attendanceFields(form);
   const parsed = teamInput.safeParse({
     ...fields,
     teamId: form.get("teamId"),
     personId: form.get("personId"),
   });
-  if (!parsed.success)
-    return redirect(errorPath(fields.meetingId, "datos", cierre));
+  if (!parsed.success) return redirect(errorPath(fields.meetingId, "datos"));
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { meetingId, teamId, personId, state, note } = parsed.data;
@@ -61,21 +56,10 @@ async function saveTeamParticipation(form: FormData, cierre: boolean) {
     p_state: state,
     p_note: note ?? null,
   });
-  if (error)
-    return redirect(errorPath(meetingId, writeError(error.message), cierre));
-  const old = legacyPath(meetingId);
-  revalidatePath(old);
+  if (error) return redirect(errorPath(meetingId, writeError(error.message)));
   const base = cierrePath(meetingId);
   revalidatePath(base);
-  return redirect(cierre ? `${base}?asistencia=ok` : `${old}?ok=1`);
-}
-
-export async function setParticipation(form: FormData) {
-  return saveTeamParticipation(form, false);
-}
-
-export async function setCierreParticipation(form: FormData) {
-  return saveTeamParticipation(form, true);
+  return redirect(`${base}?asistencia=ok`);
 }
 
 export async function setNonTeamParticipation(form: FormData) {
@@ -85,8 +69,7 @@ export async function setNonTeamParticipation(form: FormData) {
     kind: form.get("kind"),
     attendeeId: form.get("attendeeId"),
   });
-  if (!parsed.success)
-    return redirect(errorPath(fields.meetingId, "datos", true));
+  if (!parsed.success) return redirect(errorPath(fields.meetingId, "datos"));
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { meetingId, kind, attendeeId, state, note } = parsed.data;
@@ -97,8 +80,7 @@ export async function setNonTeamParticipation(form: FormData) {
     p_state: state,
     p_note: note ?? null,
   });
-  if (error)
-    return redirect(errorPath(meetingId, writeError(error.message), true));
+  if (error) return redirect(errorPath(meetingId, writeError(error.message)));
   const base = cierrePath(meetingId);
   revalidatePath(base);
   return redirect(`${base}?asistencia=ok`);

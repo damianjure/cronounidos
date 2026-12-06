@@ -434,7 +434,6 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
     "en-vivo/page.tsx": 'moment="envivo"',
     "observacion/page.tsx": 'moment="envivo"',
     "resumen/page.tsx": 'moment="cierre"',
-    "participacion/page.tsx": 'moment="cierre"',
     "cierre/page.tsx": 'moment="cierre"',
   };
   for (const [file, props] of Object.entries(expected))
