@@ -4023,7 +4023,14 @@ main p > a:only-child {
   margin-block: var(--space-4);
 }
 .person-card {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-2);
+}
+.main > .person-card + .person-card {
+  margin-top: 0;
+}
+/* Confirmaciones (06/12/2026): 16 under the heading, as the Estándar says. */
+.page-heading:has(+ .meeting-tabs) {
+  margin-bottom: var(--space-4);
 }
 .person-head {
   display: flex;
@@ -6789,6 +6796,14 @@ a.directory-person-link,
 .vista-personas-reunion .team-accordion > summary h2 {
   margin: 0;
 }
+
+/* Acortar pantallas (06/12/2026): the answer row of a person is shared by
+   Personas and Confirmaciones, so its look does not depend on the screen. */
+.person-row > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; cursor: pointer; }
+.person-row > summary .pill { flex: none; white-space: nowrap; }
+.person-row > summary > div { min-width: 0; }
+.person-row > summary h3 { margin: 0; }
+.panel:has(> .person-row:not([open])) { padding-block: var(--space-1); }
 
 /* Acortar pantallas (06/12/2026): a folded row says its state in a pill that
    never breaks in two; the name gives way instead. */

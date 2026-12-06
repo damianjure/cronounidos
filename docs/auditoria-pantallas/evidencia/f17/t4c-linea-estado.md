@@ -13,7 +13,7 @@ Maqueta `docs/wireframes/estado-reunion` (aprobada al sumarla al plan; el pedido
 |---|---|
 | Lint | 0 errores, 35 avisos (igual) |
 | Typecheck | OK |
-| Tests | 641 archivos pasan, 5599 tests (+9 nuevos: `meeting-pending`, `status-line`) |
+| Tests | 641 archivos pasan, 5599 tests (+6 nuevos de `meeting-pending`). Corrección posterior (T5): `status-line.test.tsx` no corría porque vitest solo toma `.ts`; se renombró a `.test.ts` y sus 3 tests pasan |
 | Build | OK |
 | `medir-aire` Programa, claro y oscuro | 16 bajo el encabezado y 16 sobre las pestañas; sin huecos fuera de regla |
 | Altura Programa, Admin, 360 px | 3 138 → 3 253 px (+115, la línea) |

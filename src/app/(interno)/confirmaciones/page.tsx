@@ -1,30 +1,18 @@
-import { SavedNotice } from "@/components/confirmations/saved-notice";
 import Link from "next/link";
-import { dateLabel, dateTimeLabel, shortDateLabel } from "@/lib/date-label";
+import { dateLabel, shortDateLabel } from "@/lib/date-label";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { defaultConfirmationMeeting } from "@/lib/confirmations/default-meeting";
 import { argentinaDate } from "@/lib/schedule-list";
 import {
-  confirmationLabels,
   confirmationMeetingList,
   confirmationSnapshot,
   groupByPerson,
-  isWaiting,
   needsResponse,
-  personStatus,
-  MEETING_POST,
-  splitRows,
   summarize,
 } from "@/lib/confirmations/model";
-import {
-  PersonActions,
-  ResponseForm,
-  activitiesLabel,
-  rolesLabel,
-} from "@/components/confirmations/response-forms";
-import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
+import { PersonResponseRow } from "@/components/confirmations/person-response-row";
 import { answerLiveReplacement } from "@/lib/confirmation-actions";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -266,110 +254,15 @@ export default async function Confirmations({
               </Link>
             </section>
           )}
-          {people.map((person) => (
-            <section
+          {people.map((person, index) => (
+            <PersonResponseRow
               key={person.personId}
-              id={`respuesta-${person.personId}`}
-              className="panel person-card"
-              aria-label={`Asignaciones de ${person.name}`}
-            >
-              {person.personId === savedPerson && <SavedNotice />}
-              <div className="person-head">
-                <div>
-                  <h3>{person.name}</h3>
-                  <p className="muted">
-                    {rolesLabel(person.rows)},{" "}
-                    {activitiesLabel(person.rows.length)}
-                  </p>
-                </div>
-                <span
-                  className="pill"
-                  data-tone={
-                    isWaiting(personStatus(person.rows))
-                      ? "pending"
-                      : personStatus(person.rows) === "unavailable"
-                        ? "alert"
-                        : "success"
-                  }
-                >
-                  <span aria-hidden="true">
-                    {personStatus(person.rows) === "pending"
-                      ? "◷"
-                      : personStatus(person.rows) === "unsure"
-                        ? "?"
-                        : personStatus(person.rows) === "unavailable"
-                          ? "!"
-                          : "✓"}
-                  </span>{" "}
-                  {confirmationLabels[personStatus(person.rows)]}
-                </span>
-              </div>
-              <PersonActions
-                meetingId={snapshot.meetingId}
-                person={person}
-                showAll={showAll}
-              />
-              <ul className="member-list">
-                {person.rows.map((row) => (
-                  <li key={row.id}>
-                    <h4>{row.activity}</h4>
-                    <p>
-                      {row.teamName ?? "Sin equipo"},{" "}
-                      {row.roleName ?? "Sin rol"},{" "}
-                      <strong>{confirmationLabels[row.status]}</strong>
-                    </p>
-                    {row.status === "unavailable" && row.declineReason && (
-                      <p className="muted">Motivo: {row.declineReason}</p>
-                    )}
-                    {row.note && (
-                      <p className="muted">Nota para la persona: {row.note}</p>
-                    )}
-                    {row.canEditNote && (
-                      <AssignmentNoteForm
-                        meetingId={snapshot.meetingId}
-                        assignmentId={row.id}
-                        note={row.note}
-                      />
-                    )}
-                    {person.rows.length > 1 &&
-                      !(
-                        splitRows(person.rows) && row.activity === MEETING_POST
-                      ) && (
-                        <ResponseForm
-                          meetingId={snapshot.meetingId}
-                          personId={person.personId}
-                          rows={[row]}
-                          showAll={showAll}
-                        />
-                      )}
-                    <details>
-                      <summary>Historial de respuestas</summary>
-                      <ol>
-                        {row.history.map((event, index) => (
-                          <li key={`${event.at}-${index}`}>
-                            {dateTimeLabel(
-                              event.at,
-                              "America/Argentina/Buenos_Aires",
-                            )}
-                            {" · "}
-                            {event.status
-                              ? confirmationLabels[event.status]
-                              : event.event === "removed_from_published_plan"
-                                ? "Ya no está en el programa"
-                                : "Cambio registrado"}
-                            {event.previousStatus &&
-                              ` (antes: ${confirmationLabels[event.previousStatus]})`}
-                            {event.status === "unavailable" &&
-                              event.reason &&
-                              ` · Motivo: ${event.reason}`}
-                          </li>
-                        ))}
-                      </ol>
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              meetingId={snapshot.meetingId}
+              person={person}
+              showAll={showAll}
+              saved={person.personId === savedPerson}
+              open={person.personId === savedPerson || index === 0}
+            />
           ))}
         </>
       )}
