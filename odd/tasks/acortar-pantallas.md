@@ -36,7 +36,7 @@ Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hac
 - [ ] Roles «consulta», «colabora» y «solo-ve»: no existen en la base Pasada; crearlos en el fixture o probar con sus equivalentes y decirlo.
 - [ ] Residuos fuera de `meeting_id` (notificaciones y similares) tras las pasadas de acciones: contarlos contra una base recién restaurada.
 - [ ] Residuos de la pasada de T2 en la base local: asignación `pending` en un puesto de «Domingo completo» y asignación `confirmed` en otra reunión.
-- [ ] `npm run test:e2e` si no corre bien tras RLS (ver Log).
+- [x] `npm run test:rls` (182 archivos, 1990 tests) y `npm run test:e2e` (16 pasan; 6 fallos de entorno en `foundation.spec.ts`): ver `evidencia/f17/t3-rls-e2e.md`.
 - [ ] Cada unidad nueva (T3 a T6) repite lo suyo: base antes/después, 12 roles y acciones reales.
 
 ## Log
