@@ -71,3 +71,6 @@ Cierre del 06/12/2026: `evidencia/f17/t7-pasada-final.md`. Quedan sin marcar los
 - **Risk (T7):** item 2 (permisos): sin cambios de RLS; la guarda es la RPC que ya existía; `rls-reviewer` PASS y prueba RLS nueva.
 - **L17 (07/12/2026):** pedido «Pasar cierre con las 3 reglas que dijimos. Ver el tema de la demora, a ver si lo podemos achicar, y cuando se termine eso, subir todo.» Demora: el aviso de interrupción no se transmitía y solo lo veía la consulta de respaldo (45 s); migración `20261231100000_live_interruption_broadcast.sql` (solo local), llega en menos de 10 s; `rls-reviewer` PASS, RLS 1993/1993, e2e 12/12. Concurrencia (`tests/load`): 3 casos de la prueba estaban viejos, corregidos; 5/5 pasan. Cierre: hallazgos y boceto en `evidencia/f17/t8-cierre-revision.md`, esperan aprobación.
 - **Risk (L17):** item 4 (concurrencia): disparador nuevo con error atrapado, probado que un envío fallido no deshace la escritura.
+- **L18 (07/12/2026):** el propietario aprobó «Sí, todo»; Cierre rehecho. Evidencia: `evidencia/f17/t8-cierre-revision.md`.
+- **Risk (L18):** item 3 mitigado: las acciones de asistencia responden en la hoja en vez de redirigir; `canSendObservation` y `/resumen` cambian para reuniones terminadas. Sin datos, permisos ni migraciones.
+

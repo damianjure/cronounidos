@@ -1,6 +1,6 @@
 # Cierre: revisión con las tres reglas (07/12/2026)
 
-Estado: hallazgos y boceto presentados; **sin cambios de código** hasta que el propietario apruebe.
+Estado: aprobado («Sí, todo») y aplicado el 07/12/2026; el resultado está al final.
 
 Datos: reunión ficticia local «Domingo completo», con el vivo iniciado y cerrado por RPC y una observación. 360 px.
 
@@ -74,3 +74,12 @@ Cada equipo es un pliegue; adentro, una fila por persona («Hugo Medina · Bater
 | Todavía no hay solicitudes… Las solicitudes se generan a partir de diez minutos después del cierre de la reunión. | Los pedidos salen 10 minutos después del cierre. |
 | Ver resumen › | Ver cierre › (solo a quien tiene algo que ver) |
 | Puestos Sin asignar 1 · Pendientes 2 · Confirmados 3 de 6 / Tareas Necesarias hechas 0 de 0 · Sin encargado 0 | 3 de 6 puestos confirmados (tareas solo si hay) |
+
+## Resultado
+
+- Las 5 fallas corregidas y el boceto aplicado.
+- Probado con 10 cuentas: reunión terminada, borrador, publicada, cancelada y cerrada sin datos. Guardar desde la hoja como Responsable, Admin y Coordinación: la pantalla no se mueve y reabrir muestra lo guardado.
+- Altura a 360 px: Admin 9854 → 1906, Coordinación 4896 → 1631, Responsable de Música 3147 → 1151.
+- `auditar-diseno.mjs` con pliegues abiertos, claro y oscuro: 0 fallas, 0 dudas. `medir-aire.mjs`: 8/16/16/16/16/8/8.
+- Encontrado y corregido durante la prueba: la hoja reabierta ofrecía el estado anterior; Coordinación podía ver solo el título; la lista de feedback armaba tarjetas dentro de tarjeta; las notas pegaban contra el borde.
+- No verificado: feedback con respuestas cargadas en pantalla (sí en prueba automática), participantes de grupo y reunión interrumpida; celular real.

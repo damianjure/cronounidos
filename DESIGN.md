@@ -694,9 +694,19 @@ Reemplaza las descripciones de Personas como «puerta» o lista de enlaces (lín
 
 **Caras.** En Personas, cada equipo muestra `Avatar sm` con iniciales y `.face-dot` con el tono de `answerChip` (verde confirmó, amarillo pendiente, rojo no puede), un chip «N por confirmar» (cuenta personas) y la leyenda con texto; el punto nunca va solo. Reglas nuevas al final de `globals.css` con los tokens existentes (`--dot-size`, `--status-*`, `--panel`). Derivado: el propietario debe confirmarlo (dónde va «Te toca», vuelta a Respuestas, solo iniciales, ícono de Material).
 
-## Cierre en una pantalla — etapa 3.4 (26/11/2026)
+## Cierre — etapa 3.4 (26/11/2026), rehecho el 07/12/2026
 
-Cierre reúne, en este orden: recap (reunión terminada), «Necesitan atención», «Por equipo» (puestos, tareas y participación), «Participantes e invitados», «Vivo», «Observaciones recibidas» y «Feedback del equipo» (solo Admin). Cada sección se dibuja solo si su lectura responde; un «Forbidden» no es un error ni «nadie asistió», y no se sustituye por confirmaciones. El Responsable ve «Recap de tu equipo»: solo los conteos autorizados de puestos y tareas, la atención, el vivo y la asistencia de su equipo, sin duración ni desvíos de toda la reunión. Los formularios de asistencia (por equipo, participantes e invitados) aparecen después de leer la lista y vuelven a Cierre; observaciones y feedback son de solo lectura. Sin colores ni tokens nuevos; reutiliza panel, member-list, notice y las clases del recap. Derivado: el propietario debe confirmarlo. **Participación (06/12/2026):** la pantalla suelta `/cronograma/[id]/participacion` se retiró (nadie enlazaba a ella); su dirección vieja redirige a Cierre. Las reglas de asistencia («Cómo funciona») pasaron a un pliegue cerrado bajo «Por equipo», que aparece solo cuando hay filas de asistencia.
+Aprobado con Revisión de flujo y boceto. Reemplaza el diseño anterior.
+
+- **Reunión terminada**, en este orden: «Cerró X» bajo el título (solo quien lee toda la reunión), recap (duración, actividades, servidores), «Se pasó de tiempo» y «Para la próxima reunión» si hay, «Participación», «Observaciones recibidas» si hay, «Feedback del equipo» (solo Admin) y el pliegue «Cómo funciona».
+- **«Participación»:** una frase («Los confirmados cuentan como presentes. Corregí lo que fue distinto.») y un pliegue cerrado por equipo, más «Participantes» e «Invitados» solo si hay. El pliegue dice cuántas personas y cuántas corregidas. Una fila por persona («puesto · estado») abre una hoja con Estado, Nota, Guardar e Historial. Guardar cierra la hoja, marca «Guardado» en la fila y no mueve la pantalla; un rechazo queda dentro de la hoja (`KeepForm`). Quien no puede registrar ve en el pliegue los puestos, sin formulario.
+- **No se muestra al terminar:** «Necesitan atención», «Vivo» ni los bloques vacíos. El Responsable ve «Recap de tu equipo» en una o dos líneas y «Participación de tu equipo» abierto.
+- **Antes de terminar** (solo quien planifica): «Necesitan atención», «Por equipo» y «Vivo».
+- **Servidores:** solo a quien lee toda la reunión; para el resto el número sería el de los nombres que ve.
+- **Sin nada para leer:** «No hay datos de cierre para mostrar» con «Ver el programa».
+- **Feedback:** sin tarjetas dentro de la tarjeta; respuestas en lista y los pendientes en «Sin responder (N)».
+- **Un solo cierre:** «Ver cierre ›» desde la pestaña En vivo; `/resumen` de una reunión terminada y la vieja `/participacion` llevan a Cierre. Una reunión terminada no ofrece enviar observaciones.
+- Cada sección se dibuja solo si su lectura responde; un «Forbidden» no es un error ni «nadie asistió».
 
 ## Crono: encabezado, contadores y filtros — etapa 4.2 (26/11/2026)
 
