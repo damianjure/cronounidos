@@ -13,7 +13,8 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - S6 (E2, option 14): centered empty states with an icon in a soft circle, an 18/800 title, a hint and an action where there is a next step; skeletons with the shape of the real rows (Inicio). Mi servicio › Próximas offers «Marcar días que puedo».
 - S7 (E2→E6, option 5): grouped list, built together with Avisos in E6 so it is not left as a pattern with no use.
 - S8 (option 15): the owner chose «En el lugar de la tarjeta (Recomendado)»: after answering from Inicio, a line with the saved answer and «Cambiar respuesta» stands where the card was.
-- S9–S15: stages E3–E9 of the plan (pending).
+- S9 (E3, options 1 and 11, owner «Sí, así» 07/12/2026): Inicio's emphasis card shows the next meeting with «Tu próxima reunión · hoy/mañana/en N días», title, «Dom 13/12 · 10:00» and «Te toca»; no arrival time and no end time; «Confirmar» / «No puedo» while pending, «Abrir reunión» once answered. «Para vos» + «También te piden» become «Para hacer · N» with a dot per row; «Próximas» shows 3 with «Ver las N»; section titles 20/800 in sentence case.
+- S10–S15: stages E4–E9 of the plan (pending).
 
 ## Tasks
 
@@ -26,6 +27,7 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 | T5 | S6 | inline | done (RED→GREEN) | E2 commit |
 | T6 | S7 | inline | moved to E6 | |
 | T7 | S8 | inline | done (RED→GREEN) | E2 commit 2 |
+| T8 | S9 | inline | done (RED→GREEN) | E3 commit |
 
 ## Log
 
@@ -40,3 +42,5 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - L9 (07/12/2026, owner): «Ok, arregla a las 7, 8 y 9. Y de las 3 a las 6 preguntame lo que me querés decir y lo resolvemos.» Fixed: «Todavía no hay participantes» and «Sin cuenta vinculada» now use EmptyState (no trailing period, as EmptyState titles), and Mi servicio's pending queries link sits inside a <p>. RED 3, GREEN; two old expectations dropped the period. Suite: 5637 passed. Not remeasured in the browser (stack was off); the screens reuse the EmptyState already measured.
 - L10 (07/12/2026, owner): «Subirlos a 20 px». Findings 3-5: the three section titles on the meeting people screen are now 20/700 sentence case (scoped to .vista-personas-reunion; other reunion-kicker uses unchanged). RED 1, GREEN. DESIGN.md updated with the measurement round.
 - L11 (07/12/2026, owner): «Sí, cambialo». Finding 6: ParticipantTarget picks the person with PillPicker (single, required, hidden personId) instead of a 30-option select; groups keep their short select. The server schema already rejects a submit with no person. RED 2, GREEN.
+- L12 (07/12/2026, owner): «Sí, seguí con E3». Flow review found the arrival time and the end time do not exist as reliable data, and «Abrir reunión» clashes with answering. L13 (owner): «Sí, así».
+- L14: E3 built. RED: tests/visual-e3.test.ts (module missing, then CSS and audit). Page tests added in inicio-groups (answered card, «Ver las N», asks inside «Para hacer»); 11 old expectations renamed («Para vos» → «Para hacer», h3 → h2, meetings out of «Después»). «Para hacer» was renamed «Falta resolver» in October 2026 because rows had no verb; it returns because rows are whole links now and the owner approved option 1. Correction: the own-assignment feed does carry ends_at (start + block durations, 2 h fallback when there is no program); not shown, to avoid an invented time. Measured at 360 light/dark (admin, imus, nueva): 0 gaps; audit found «Ver las 4» at 19 px and «1 pedido» h3 at 20 px, both fixed; then 0 failures. The audit now accepts weight 800 and no longer exempts .inicio-group-title. 1280: the «Te toca» line was capped by a paragraph max-width, fixed (not re-shot); full-width buttons on desktop go to E9. Suite: 5654 passed.

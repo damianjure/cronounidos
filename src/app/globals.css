@@ -7042,9 +7042,81 @@ a.directory-person-link,
   flex: none;
 }
 
+/* Rule 11 (E3, 07/12/2026): section titles 20/800 in sentence case, with the
+   count or action on the right. */
 .vista-inicio .inicio-group-title {
+  justify-content: space-between;
   margin-bottom: var(--space-2);
-  font-weight: var(--weight-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+.vista-inicio .inicio-group-title .title-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+/* Option 1 (E3): the emphasis card says when, what you do and where to go. */
+.vista-inicio .emphasis-card h2,
+.vista-inicio .inicio-respond > h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+}
+/* Option 1 shows the label the other cards keep for screen readers only:
+   the one uppercase line on the screen (rule 11). */
+.vista-inicio .emphasis-card > .home-next-kicker {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  color: var(--emphasis-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.emphasis-when {
+  margin: 0;
+  color: var(--emphasis-muted);
+  font-variant-numeric: tabular-nums;
+}
+.emphasis-turn {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid color-mix(in srgb, var(--emphasis-fg) 25%, transparent);
+}
+.emphasis-turn > span {
+  color: var(--emphasis-muted);
+  font-size: var(--text-xs);
+}
+/* «Para hacer» rows lead with a 10 px dot: how urgent, not what kind. */
+.todo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.todo-dot[data-tone="warn"] { background: var(--coverage-yellow-fg); }
+.todo-dot[data-tone="bad"] { background: var(--coverage-red-fg); }
+.todo-dot[data-tone="ok"] { background: var(--coverage-green-fg); }
+.emphasis-turn > strong {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
 }
 
 .vista-inicio .home-next h3,

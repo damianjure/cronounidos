@@ -283,7 +283,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 **Texto**
 - Escala: 14 detalle (siempre en color atenuado) · 16 texto · 20 título de tarjeta o sección · 28 título de pantalla. Pesos 400 y 600/700; el 13 px lo rechaza `tests/design-tokens.test.ts` (mínimo 14).
 - Título de pantalla 28/700, título de tarjeta 20/700, subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
-- Rótulos de grupo (AHORA, PARA VOS, DESPUÉS): 14, mayúsculas, 600, atenuado.
+- Títulos de grupo: 20/800 (`--text-lg`, `--weight-heavy`) en minúscula, con el total o la acción a la derecha (Inicio desde el 07/12/2026, regla 11). Las pantallas que todavía no migraron conservan el rótulo de 14, mayúsculas y 600 atenuado. La mayúscula queda solo para el rótulo de la tarjeta de énfasis y el vivo.
 - Formularios (decidido 02/12/2026): las preguntas de una tarjeta (`legend`) van en 16/600; la etiqueta de cada campo («Fecha», «Título») en 14/600; la pista debajo, en 14/400 atenuado.
 - Texto de ayuda largo no va a la vista: va en `details.page-help` cerrado. Primero el estado vacío o la acción, después la explicación.
 
@@ -512,7 +512,7 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 
 | Pantalla | Manda | Acompaña |
 |---|---|---|
-| Inicio | «Ahora»: una sola tarjeta con lo más urgente (en vivo, una respuesta que piden, tu participación, la reunión que se prepara o «Estás al día») | «Para vos» (máx. 3 pendientes, total junto al título, «Ver todo» a Respuestas) y «Después» plegado (Próximas reuniones, Primeros pasos, Áreas, Tus tareas, Tus asignaciones). Títulos de grupo `.inicio-group-title` (14/600, mayúsculas) y total `.inicio-count`. Detalle y medidas: «Estándar de pantalla» |
+| Inicio | Una sola tarjeta de énfasis con lo más urgente (en vivo, una respuesta que piden, tu participación, tu próxima reunión ya respondida, la reunión que se prepara o «Estás al día»); el título «Ahora» queda solo para lectores de pantalla | «Para hacer» (lo que te piden y hasta 3 pendientes, un punto de color por urgencia, total junto al título), «Próximas» (3 reuniones y «Ver las N» al cronograma) y «Después» plegado (Primeros pasos, Equipos, Tus tareas). Títulos de grupo `.inicio-group-title` (20/800, minúscula) y total `.inicio-count`. Detalle y medidas: «Estándar de pantalla» |
 | Calendario | Mes (20/600) y grilla | Bajada de 14 px y enlace a la matriz en la cabecera |
 | Matriz de cobertura | «Confirmados» a ancho completo | Reuniones, sin responder, no pueden; «Críticos sin confirmar» pasa a alerta con ⚠ cuando es mayor que 0 |
 | Mi área | Título de la reunión elegida (20/700) | El selector sin leyenda cuando se aplica solo; con «Ver» y leyenda si no hay JavaScript |
@@ -784,4 +784,12 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **Esqueletos con forma real:** `SkeletonTapList` copia la fila `.tap-list > .tap-row` (fecha de 48 × 52 y dos líneas). Inicio carga con la tarjeta de énfasis y las filas de fechas, no con paneles genéricos.
 - **La respuesta en el lugar de la tarjeta (opción 15, elegida el 07/12/2026):** al responder un turno desde Inicio, la app vuelve con `?respondido=<reunión>` y, donde estaba «Te toca», muestra una fila verde suave con «✓ Confirmaste · <reunión>» o «Avisaste que no podés · <reunión>» y «Cambiar respuesta» (a Respuestas). El estado sale de lo guardado, no de la dirección; si la reunión todavía espera respuesta, no se muestra. El diálogo «¿Confirmás que vas?» no cambia.
 - **Medición del 07/12/2026 (aprobada por el propietario):** una lista de fechas vacía en Mi servicio conserva su título («Pasadas») y el primer título bajo las pestañas queda a 16, no a 32. En Personas de la reunión, «Estado por equipo», «Puestos por equipo» y «Respuestas» son títulos de sección de 20/700 en minúscula normal, no etiquetas de 14 en mayúsculas (`reunion-kicker` sigue chico en las demás pantallas). «Todavía no hay participantes» y «Sin cuenta vinculada» van con `EmptyState`, y un enlace subrayado va siempre dentro de un párrafo. Para sumar un participante, la persona se elige con el buscador `PillPicker` (modo single), no con un desplegable del directorio entero.
+
+## Mejoras visuales, etapa E3 (Inicio) — 07/12/2026
+
+- **Tarjeta de énfasis (opción 1):** muestra tu próxima reunión con el rótulo «Tu próxima reunión · hoy / mañana / en N días» (días contados en Buenos Aires), el título en 20/800, «Dom 13/12 · 10:00» en números tabulares (`.emphasis-when`) y, bajo una línea, «Te toca» con el puesto (`.emphasis-turn`). Sin la ficha de fecha. Mientras falta responder, conserva «Confirmar» y «No puedo»; ya respondida, ofrece «Abrir reunión» (a `/cronograma/<id>/ver?volver=inicio`) y ocupa el lugar de «Estás al día». En la reunión, «Te toca» sigue con su forma anterior.
+- **Sin hora de llegada ni de fin (decidido por el propietario el 07/12/2026):** la reunión no guarda hora de llegada, y el fin de las asignaciones propias usa 2 h por defecto cuando no hay programa; para no mostrar un dato inventado, la tarjeta dice solo la hora de inicio.
+- **«Para hacer»:** junta lo que antes eran «Para vos» y «También te piden». Cada fila empieza con un punto de 10 px (`.todo-dot`) según la urgencia: rojo vencido o crítico, amarillo pendiente, verde listo y azul el resto; el tipo («Tarea», «Asignación») queda como detalle.
+- **«Próximas»:** sale de «Después» y muestra las tres primeras reuniones abiertas, con «Ver las N» a la derecha del título cuando hay más.
+- **Auditoría:** `scripts/lib/auditar-diseno-reglas.mjs` acepta el peso 800 (`--weight-heavy`), aprobado para títulos y vacíos.
 

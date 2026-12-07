@@ -65,10 +65,9 @@ export function evaluar(foto) {
   // 1. Texto
   for (const t of foto.textos ?? []) {
     if (t.size < 14) F("texto-minimo", t, `${t.size}px`, ">= 14px");
-    if (![400, 600, 700].includes(t.weight))
-      F("texto-peso", t, String(t.weight), "400, 600 o 700");
-    // Rótulo de grupo de Inicio: 14/600 mayúsculas por diseño (DESIGN.md).
-    const exento = /inicio-group-title/.test(t.sel);
+    // 800 is --weight-heavy, approved for titles and empty states (07/12/2026).
+    if (![400, 600, 700, 800].includes(t.weight))
+      F("texto-peso", t, String(t.weight), "400, 600, 700 o 800");
     const esperado =
       t.tag === "h1"
         ? ancho >= 768
@@ -79,7 +78,7 @@ export function evaluar(foto) {
           : t.tag === "h3"
             ? [16]
             : null;
-    if (esperado && !exento && !esperado.some((e) => Math.abs(t.size - e) <= 1))
+    if (esperado && !esperado.some((e) => Math.abs(t.size - e) <= 1))
       F("texto-titulo", t, `${t.tag} ${t.size}px`, `${esperado.join(" o ")}px`);
     if ((t.tag === "h1" || t.tag === "h2") && t.weight === 600)
       D("texto-peso-titulo", t, `${t.tag} 600`, "700");

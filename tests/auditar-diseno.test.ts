@@ -15,15 +15,20 @@ const foto = (extra: Record<string, unknown> = {}) => ({
 const reglas = (r: { regla: string }[]) => r.map((h) => h.regla);
 
 describe("auditar-diseno · reglas", () => {
-  it("1 el rótulo de grupo de Inicio (h2 14 px) está exento del tamaño de título", () => {
+  it("1 el título de grupo de Inicio ya no está exento: 20/800 pasa, 14 falla (E3)", () => {
     const g = {
       sel: "section > h2.inicio-group-title",
       recorte: "x",
       tag: "h2",
-      size: 14,
-      weight: 600,
+      size: 20,
+      weight: 800,
     };
     expect(evaluar(foto({ textos: [g] })).fallas).toEqual([]);
+    expect(
+      reglas(
+        evaluar(foto({ textos: [{ ...g, size: 14, weight: 600 }] })).fallas,
+      ),
+    ).toContain("texto-titulo");
   });
 
   it("1 texto bajo 14 px falla; 14 pasa", () => {

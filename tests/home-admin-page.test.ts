@@ -165,11 +165,11 @@ it("offers no completion button when every area is ready", async () => {
   expect(await render()).not.toContain("Completar equipos pendientes");
 });
 
-it("«Para vos» lists the feedback and never repeats the pending teams", async () => {
+it("«Para hacer» lists the feedback and never repeats the pending teams", async () => {
   m.notifications = 1;
   const html = await render();
-  expect(html).not.toContain("Para hacer");
-  const section = html.slice(html.indexOf("Para vos"));
+  // «Para hacer» came back on 07/12/2026 (option 1): rows are whole links now.
+  const section = html.slice(html.indexOf("Para hacer"));
   // Owner, 04/12/2026: the card and the «Equipos» fold already say it.
   expect(plain(html)).not.toContain("equipo pendiente");
   expect(plain(section)).toContain("1 feedback sin responder");
@@ -247,7 +247,7 @@ it("without a running meeting there is no «Abrir en vivo»", async () => {
 });
 
 // Owner, 04/12/2026: with several teams pending the button opens the list, like
-// the «Para vos» row, instead of picking the first one.
+// the «Para hacer» row, instead of picking the first one.
 it("with several pending teams the button opens the whole list", async () => {
   const base = m.rpc.getMockImplementation()!;
   m.rpc.mockImplementation(async (name: string) =>
