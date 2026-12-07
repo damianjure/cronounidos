@@ -658,6 +658,11 @@ form.auth-form {
 .field {
   min-width: 0;
 }
+/* A people search inside a form reads like any other field label (14/600). */
+.team-fieldset > legend.field-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
 .field input[type="date"],
 .field input[type="time"],
 .field input[type="week"],

@@ -52,7 +52,7 @@ export function ParticipantTarget({
             onChange={setPerson}
             name="personId"
             legend="Persona"
-            legendClassName=""
+            legendClassName="field-label"
             searchLabel="Buscar a la persona"
             required
           />

@@ -77,16 +77,21 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 - Medido en el stack local (Iglesia Demo Pasada) a 360 px, claro y oscuro, con admin, imus y nueva: `/inicio`, `/mi-servicio`, `/cronograma`, `/personas/<id>`, `/cronograma/<id>/personas`. Sin huecos fuera de regla y sin fallas de auditoría en Inicio (las de las otras pantallas se midieron antes de sus arreglos; ver abajo).
 - Capturas revisadas: Mi servicio (vacíos) e Inicio a 360 claro/oscuro y a 1280.
 
-### Falta comprobar (primer paso al retomar, antes de E4)
+- Ronda de verificación del 07/12/2026, con la app compilada:
+  - `/cronograma/<id>/personas`, `/personas/<id>` y `/mi-servicio` a 360 px claro y oscuro: 0 huecos fuera de regla y 0 fallas de auditoría.
+  - Buscador de participante de punta a punta: enviar vacío no deja; buscar «Cam», elegir y enviar guarda la fila y la lista la muestra. Se encontró la leyenda «Persona» en 16/400; quedó en 14/600 como las demás etiquetas (con test, y visto en el navegador).
+  - Opción 15: «Confirmar» desde la tarjeta de Inicio abre «¿Confirmás que vas?» y, con «Sí, confirmo», queda «Confirmaste · Ensayo de mañana» con «Cambiar respuesta»; la base guarda «confirmed».
+  - Inicio a 1280: la línea «Te toca» ocupa todo el ancho de la tarjeta.
+  - Los datos de prueba se devolvieron a la semilla.
 
-1. Ver en el navegador los arreglos hechos con el stack apagado: «Todavía no hay participantes» y «Sin cuenta vinculada» con `EmptyState`, el enlace de consultas de Mi servicio, los títulos de 20 px y el buscador de participante en `/cronograma/<id>/personas` (abrir el formulario, buscar, elegir, enviar). Volver a correr `medir-aire` y `auditar-diseno` en esas rutas.
-2. La tarjeta de Inicio ya respondida («Abrir reunión»): ningún usuario de la semilla tiene ese caso; confirmar una asignación con imus y mirar Inicio.
-3. La opción 15 de punta a punta: responder desde Inicio y ver la línea «Confirmaste · …» con «Cambiar respuesta».
-4. Inicio a 1280 después del arreglo de la línea de «Te toca» (no se volvió a sacar la captura).
-5. La e2e completa no se corrió: queda para E9, como dice el plan.
+### Falta comprobar
+
+1. La tarjeta ya respondida («Abrir reunión») solo está cubierta por tests. En el navegador no aparece aunque todos los turnos estén respondidos, porque solo sale cuando «Para hacer» está vacío, y imus tiene disponibilidad y feedback pendientes. Hay que decidir si debe salir también con «Para hacer» lleno (ver «Siguiente»).
+2. La e2e completa no se corrió: queda para E9, como dice el plan.
 
 ### Siguiente
 
+- **Decisión antes de E4:** ¿la tarjeta respondida («Abrir reunión») sale también cuando «Para hacer» tiene cosas? Hoy, si quedan pedidos, Inicio no muestra ninguna tarjeta arriba.
 - **E4 · La reunión:** primero la 6 (una fila de pestañas, filtros en chips, menú inferior con la sección activa). Antes de tocar código, preguntar la decisión abierta 3 y hacer la Revisión de flujo por rol. Después la 2 (cabecera) y la 3 (programa como línea de tiempo).
 - Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
 - En escritorio los botones de la tarjeta de énfasis ocupan todo el ancho: va en E9.

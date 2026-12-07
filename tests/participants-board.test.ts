@@ -179,3 +179,17 @@ it("picks the person with the people search, never a long dropdown", async () =>
     /data-pill-picker="single"[\s\S]*role="combobox"[^>]*required/,
   );
 });
+
+it("the person search is labeled like the other fields (14/600)", async () => {
+  const html = await render([]);
+  expect(html).toMatch(
+    /data-pill-picker="single"><legend class="field-label">Persona<\/legend>/,
+  );
+  const css = (await import("node:fs")).readFileSync(
+    "src/app/globals.css",
+    "utf8",
+  );
+  expect(css).toMatch(
+    /\.team-fieldset > legend\.field-label \{\s*font-size: var\(--text-sm\);\s*font-weight: var\(--weight-strong\);/,
+  );
+});
