@@ -3,6 +3,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { readLive } from "@/lib/live-actions";
 import { LiveConsole } from "@/components/live/live-console";
+import { hasPersonasScreen, loadPersonasNav } from "@/lib/meeting-nav";
 export const metadata = { title: "En vivo" };
 
 export default async function LivePage({
@@ -34,7 +35,18 @@ export default async function LivePage({
         </nav>
       </>
     );
+  // «Ver respuestas»: operating the live meeting does not open «Personas», so
+  // whoever cannot open it keeps going to their own answers.
+  const nav = result.snapshot.confirmations ? await loadPersonasNav(id) : null;
+  const answersHref =
+    nav?.kind === "loaded" && !hasPersonasScreen(nav.data)
+      ? `/respuestas?tab=confirmar&meeting=${id}`
+      : `/cronograma/${id}/personas`;
   return (
-    <LiveConsole key={result.snapshot.meetingId} initial={result.snapshot} />
+    <LiveConsole
+      key={result.snapshot.meetingId}
+      initial={result.snapshot}
+      answersHref={answersHref}
+    />
   );
 }
