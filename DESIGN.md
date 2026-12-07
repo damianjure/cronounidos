@@ -339,6 +339,18 @@ Aprobado con wireframes (`docs/auditoria-pantallas/wireframes-pantallas-largas/`
 - **Recursos › Contenidos › Catálogo:** chips Series · Anuncios · Mensajes · Recursos en una fila (un tipo por vez, abre Anuncios), cantidad y «+ tipo» en el mismo renglón, las primeras 20 filas y «Ver N más».
 - **Canciones se edita solo en Recursos › Canciones:** «Datos de la canción» dentro de la canción abierta, con «Eliminar canción», para quien ya podía editar el catálogo.
 
+## Escritorio — 07/12/2026
+
+Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html` (capturas reales del antes y después, y wireframes). Todo se limita al escritorio (≥1024 px con puntero fino); en el celular no cambia nada.
+
+**Vigente:**
+- **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
+- **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora). «2 reuniones» corta entre palabras.
+- **Calendario sin salto:** el mes junto al día elegido y el selector «Día seleccionado» dependen de la media query de escritorio (`.shell:not([data-preview="mobile"])`), no del modo que se calcula en el navegador. Antes se dibujaba como celular y se acomodaba después (CLS 0,17 → 0).
+- **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).
+
+**Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): Personas en filas compactas; Calendario sin el selector «Día seleccionado»; Puestos con ruta «Calendario › Puestos», flechas al borde y tabla desplazable dentro de su caja; editor de reunión con el estado una sola vez, botones que bajan de línea y textos de escritorio («Clic para cambiar»); Cronograma y Recursos como tabla compacta (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
+
 ## Inicio y Avisos: seis arreglos — 04/12/2026
 
 Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde choque.

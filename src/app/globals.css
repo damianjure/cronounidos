@@ -2154,7 +2154,11 @@ a.directory-chip {
     grid-column: 1/-1;
   }
   .directory-person {
-    grid-template-columns: minmax(220px, 1fr) minmax(150px, 1fr) auto;
+    grid-template-columns: minmax(220px, 1fr) minmax(150px, 1fr);
+  }
+  /* The letter heads the row; in a column of its own it pushed the person aside. */
+  .directory-letter {
+    grid-column: 1 / -1;
   }
   .directory-team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2614,9 +2618,9 @@ h3 {
 .meeting-row-actions > details { flex-basis: 100%; }
 .calendar-month-layout { display: grid; gap: var(--space-5); align-items: start; }
 .calendar-month-layout > * { min-width: 0; }
-@media (min-width: 1200px) {
- .calendar-month-layout:not(.calendar-month-mobile) { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
- .calendar-month-layout:not(.calendar-month-mobile) .calendar-selected-day { margin-top: var(--space-4); border-top: 0; border-left: 1px solid var(--control); padding: 0 0 0 var(--space-5); }
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+ .shell:not([data-preview="mobile"]) .calendar-month-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
+ .shell:not([data-preview="mobile"]) .calendar-month-layout .calendar-selected-day { margin-top: var(--space-4); border-top: 0; border-left: 1px solid var(--control); padding: 0 0 0 var(--space-5); }
 }
 
 /* Editor mobile compacto: actividades en la primera pantalla y acciones fijas
@@ -4845,10 +4849,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   .shell:not([data-preview="mobile"]) .main form:has(.field):not(.schedule-filters) {
     max-width: 720px;
   }
-  .calendar-month-layout:not(.calendar-month-mobile) {
+  .shell:not([data-preview="mobile"]) .calendar-month-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .calendar-month-layout:not(.calendar-month-mobile) .calendar-selected-day {
+  .shell:not([data-preview="mobile"]) .calendar-month-layout .calendar-selected-day {
     margin-top: 0;
     padding-left: 0;
     border-left: 0;
@@ -5012,12 +5016,33 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   min-height: 44px;
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  /* Month cells: two lines of name, one of state, instead of broken words. */
+  /* Month cells: time on its own line, then two lines of name and one of
+     state. The type dot moves to the corner so the text gets the card's width. */
+  .calendar-day .calendar-meeting {
+    position: relative;
+    padding-block: var(--space-1);
+  }
+  .calendar-day .calendar-meeting .calendar-indicator {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    width: 8px;
+    height: 8px;
+  }
   .calendar-day .calendar-meeting strong {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     overflow: hidden;
+    font-size: var(--text-xs);
+  }
+  .calendar-day .calendar-meeting strong time {
+    display: block;
+  }
+  /* «2 reuniones» wraps between words, never inside one. */
+  .calendar-day summary {
+    overflow-wrap: normal;
+    word-break: normal;
     font-size: var(--text-xs);
   }
   .calendar-day .calendar-meeting small {
@@ -5281,12 +5306,14 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 
 /* Wide desktop: the selected day sits beside the month grid (the ≥1024px rule above stacks it). */
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
-  .calendar-month-layout:not(.calendar-month-mobile) {
+  .shell:not([data-preview="mobile"]) .calendar-month-layout {
     grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
   }
-  .calendar-month-layout:not(.calendar-month-mobile) .calendar-selected-day {
+  .shell:not([data-preview="mobile"]) .calendar-month-layout .calendar-selected-day {
     margin-top: var(--space-4);
+    padding-top: 0;
     padding-left: var(--space-5);
+    border-top: 0;
     border-left: 1px solid var(--control);
   }
 }
@@ -6372,6 +6399,15 @@ a.directory-person-link,
 .calendar-day-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
 .calendar-day-head h3 { margin: 0; }
 .calendar-selected-day > .button { margin-top: var(--space-3); width: 100%; }
+/* The day picker is for desktop; CSS decides from the first paint. */
+.calendar-selected-day > .field {
+  display: none;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .calendar-selected-day > .field {
+    display: grid;
+  }
+}
 .calendar-month-mobile .calendar-selected-day { padding: var(--space-4) 0 0; border-top: 1px solid var(--line); }
 
 /* Editor (24/11/2026): la duración de la fila es texto; se edita en el detalle.

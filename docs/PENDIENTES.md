@@ -14,17 +14,24 @@ Revisado contra el código de `main` el 05/12/2026 (commit `c1bb284`); ese día 
 
 ## Revisión del escritorio (07/12/2026)
 
-Medido con build de producción local a 1280/1920 px, 5 roles, 21 pantallas. **Hecho en `perf/escritorio`:** el menú lateral llega armado desde el servidor (antes aparecía después de cargar y corría la página 248 px: CLS 0,13–0,18 → 0 en todas menos Calendario) y los «+» de cada día del Calendario ya no precargan «Nueva reunión» (~30 pedidos menos por visita). Costo: el primer byte espera las consultas del menú (~15 → ~50 ms en local).
+Medido con build de producción local a 1280/1920 px, 5 roles, 21 pantallas. **Hecho y fusionado (PR #320):** el menú lateral llega armado desde el servidor (antes aparecía después de cargar y corría la página 248 px: CLS 0,13–0,18 → 0; Calendario quedó en 0 con el punto 2 del rediseño) y los «+» de cada día del Calendario ya no precargan «Nueva reunión» (~30 pedidos menos por visita). Costo: el primer byte espera las consultas del menú (~15 → ~50 ms en local).
 
-- [ ] Calendario como Admin todavía salta (CLS 0,17): `useMobileLayout` decide celular o escritorio en el navegador y el panel «Día seleccionado» aparece después. Resolverlo con CSS en vez de JS.
 - [ ] Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()` (red a Supabase Auth). Evaluar `auth.getClaims()` de `@supabase/ssr` (necesita claves de firma asimétricas en el proyecto). Toca autenticación: revisión aparte.
 - [ ] ~300 KB comprimidos de JS por página; Supabase (53 KB) y zod (27 KB) entran en todas. Zod se usa en muchos componentes del navegador, así que sacarlo no es un cambio chico.
-- [ ] Recursos dibuja 4.001 elementos: los formularios de edición de cada canción se arman aunque estén cerrados.
-- [ ] Personas en escritorio: las letras separadoras ocupan una columna y corren filas a la derecha; filas de ~120 px.
-- [ ] Calendario: las reuniones muestran solo «23:30 · …»; «2 reunione s» se corta; el panel del día repite la fecha en un desplegable.
-- [ ] Puestos: la ruta dice «Calendario › Detalle»; flechas pegadas a la etiqueta; la tabla de abajo es más ancha que la pantalla.
-- [ ] Editor de reunión: estado repetido 3 veces, fila de botones cortada («Blo…»), textos de celular («Tocá para cambiar», «Arrastrá desde el handle…»).
-- [ ] Escritorio en una sola columna estirada (984–1.292 px): Inicio a dos columnas; Cronograma y Recursos como tabla compacta (Table de shadcn).
+
+## Rediseño de escritorio — EN PAUSA (07/12/2026)
+
+**Para retomar:** cuando el propietario diga «seguí con el rediseño de desktop», arrancar por el 3 sin volver a preguntar: todo está aprobado. Wireframes: `docs/informes/wireframes-escritorio/index.html`. Reglas: `DESIGN.md` › «Escritorio — 07/12/2026». Solo escritorio (≥1024 px con puntero fino); en el celular nada cambia. Medir a 1280 px y 360 px, claro y oscuro, con salto de diseño en 0.
+
+- [x] 1. Personas: la letra ya no corre las filas.
+- [x] 2. Calendario: hora en su línea, nombre visible, «2 reuniones» sin cortar y sin salto al cargar.
+- [ ] 3. Personas en filas compactas: contacto en una línea gris a la derecha (~56 px por fila).
+- [ ] 4. Calendario: quitar el selector «Día seleccionado».
+- [ ] 5. Puestos: ruta «Calendario › Puestos», flechas al borde, tabla de confirmados desplazable dentro de su caja.
+- [ ] 6. Editor de reunión: estado una sola vez («Publicada · todo guardado»), botones de agregar que bajan de línea, textos «Clic para cambiar» y «Arrastrá para ordenar, o usá las flechas».
+- [ ] 7. Cronograma como tabla compacta (fecha, reunión, estado, confirmados, ⋯) con la Table de shadcn.
+- [ ] 8. Recursos: búsqueda, Filtros y Agregar en una barra; canciones en tabla; formularios de edición armados recién al abrir (hoy 4.001 elementos).
+- [ ] 9. Inicio en dos columnas: Ahora y Para vos a la izquierda, Después a la derecha.
 
 ## Análisis después de publicar (07/12/2026)
 

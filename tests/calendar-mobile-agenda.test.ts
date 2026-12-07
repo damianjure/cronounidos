@@ -24,7 +24,10 @@ const css = readFileSync("src/app/globals.css", "utf8");
 
 it("on a phone the day is chosen from the grid only, with no duplicate native select", () => {
   const html = render(true);
-  expect(html).not.toContain('aria-label="Día seleccionado"');
+  // The select is in the markup but hidden by CSS outside desktop, so the
+  // layout is right from the first paint (display: none hides it from
+  // assistive technology too).
+  expect(css).toMatch(/\.calendar-selected-day > \.field \{\s*display: none;/);
   expect(html).toContain("Agenda del día seleccionado");
   expect(html).toContain("Ver reuniones del 13 de noviembre");
   expect(html).toContain("+ Crear reunión para el 13 de noviembre");

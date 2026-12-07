@@ -1,0 +1,196 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Escritorio: cambios hechos y propuestos</title><style>
+  :root{--page:#0e1114;--bg:#262c33;--panel:#313843;--line:#434d59;--text:#d5dae0;--muted:#a3adb6;--ink:#eef1f3;--accent:#7ec3ea;--on-accent:#10202b;--ok:#8fd4a0;--warn:#f0cf5c;--bad:#e0a15c;--chip:#2a3038;--side:#1f242a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 system-ui,"Avenir Next","Segoe UI",sans-serif;padding:24px 16px 64px}
+  h1,h2,h3,p,ul{margin:0}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:28px;line-height:1.15;color:var(--ink)}
+  .lead{margin-top:8px;color:var(--muted);font-size:14px;max-width:72ch}
+  .part{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:56px 0 0;font-weight:700}
+  h2{font-size:20px;line-height:1.3;color:var(--ink);margin:32px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:72ch}
+  .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:24px;align-items:start}
+  .tag{font-size:14px;font-weight:600;margin-bottom:8px}
+  .b .tag{color:var(--bad)}.a .tag{color:var(--ok)}
+  .shot{width:100%;border:1px solid var(--line);border-radius:12px;display:block}
+  ol.why{margin:16px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+  /* desktop frame */
+  .desk{display:grid;grid-template-columns:120px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);font-size:13px;min-height:300px}
+  .side{background:var(--side);padding:12px 8px;display:grid;align-content:start;gap:6px;color:var(--muted);font-size:12px}
+  .side b{color:var(--ink);font-size:13px;margin-bottom:6px}.side .cur{color:var(--accent);font-weight:600}
+  .main{padding:14px 16px;min-width:0}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .top h3{font-size:18px;color:var(--ink)}
+  .crumb{font-size:12px;color:var(--muted);margin-bottom:6px}.crumb b{color:var(--ink)}
+  .btn{display:inline-block;padding:6px 12px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:12px;white-space:nowrap}
+  .btn.o{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:400}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .grow{flex:1;min-width:0}
+  .row small,.muted{color:var(--muted);font-size:12px}
+  .av{width:28px;height:28px;border-radius:50%;background:var(--line);flex:none;display:grid;place-items:center;font-size:11px;color:var(--ink)}
+  .letter{font-size:11px;font-weight:700;color:var(--muted);padding:6px 0 0}
+  .pill{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--chip);border:1px solid var(--line);white-space:nowrap}
+  .pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+  .chev{color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  .card:has(table){overflow-x:auto}
+  td:last-child,th:last-child{padding-right:4px}
+  th{text-align:left;color:var(--muted);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td.n{color:var(--ink);font-weight:600}
+  .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .input{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted);background:var(--chip)}
+  .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+  .gt{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}
+  .new{outline:2px solid var(--ok);outline-offset:2px;border-radius:8px;padding-inline:8px}
+  .pill{padding:2px 8px}
+  .gone{opacity:.45;text-decoration:line-through}
+  .q{margin-top:48px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 24px}
+  .q ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+  .legend{margin-top:8px;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border:2px solid var(--ok);border-radius:3px;vertical-align:-1px;margin-right:6px}
+</style></head><body><div class="wrap">
+<h1>Escritorio: lo que cambié y lo que propongo</h1>
+<p class="lead">Medido a 1280 px como Admin, con datos de prueba. Arriba van capturas reales del antes y el después de lo que ya está hecho, pero sin commitear. Abajo, wireframes de lo que propongo; ninguno está construido. Para cada uno, «Hoy» es una captura real y «Propuesta» es el wireframe.</p>
+<p class="legend"><i></i>Lo que cambia en cada propuesta va marcado con borde verde.</p>
+
+<p class="part">Hecho · falta tu visto bueno</p>
+
+<h2>1. Personas: la letra ya no corre las filas</h2>
+<p class="sub">La letra separadora («A», «C») ocupaba la primera columna de la grilla, así que esas filas se corrían a la mitad de la pantalla. Ahora la letra encabeza la fila y todas las personas quedan alineadas.</p>
+<div class="pair">
+  <div class="b"><p class="tag">Antes</p><img class="shot" src="personas-antes.png" alt="Personas antes: filas corridas a la derecha"></div>
+  <div class="a"><p class="tag">Después</p><img class="shot" src="personas-despues.png" alt="Personas después: filas alineadas"></div>
+</div>
+
+<h2>2. Calendario: se lee el nombre y la pantalla no salta</h2>
+<p class="sub">La hora va en su propia línea, el punto del tipo de reunión pasa a la esquina y el nombre gana dos líneas («Ensayo de…», «Encuentro…»). «2 reuniones» ya no se parte en «reunione s». Además, el mes y el panel del día salen bien desde el primer momento: antes la pantalla se dibujaba como celular y después se acomodaba (el salto bajó de 0,17 a 0).</p>
+<div class="pair">
+  <div class="b"><p class="tag">Antes</p><img class="shot" src="calendario-antes.png" alt="Calendario antes: solo «23:30 · …»"></div>
+  <div class="a"><p class="tag">Después</p><img class="shot" src="calendario-despues.png" alt="Calendario después: hora y nombre visibles"></div>
+</div>
+
+<p class="part">Propuesto · nada construido</p>
+
+<h2>3. Personas: filas compactas</h2>
+<p class="sub">Cada fila mide unos 120 px porque el correo y el teléfono van en dos líneas separadas. Propuesta: el contacto en una sola línea gris a la derecha, así cada fila queda en unos 56 px y entran el doble de personas por pantalla.</p>
+<div class="pair">
+  <div class="b"><p class="tag">Hoy</p><img class="shot" src="personas-despues.png" alt="Personas hoy"></div>
+  <div class="a"><p class="tag">Propuesta</p>
+  <div class="desk"><div class="side"><b>Crono US</b><span>Inicio</span><span>Cronograma</span><span class="cur">Personas</span></div><div class="main">
+    <div class="top"><h3>Personas y equipos</h3><span class="btn">+</span></div>
+    <div class="bar"><span class="input">Buscar persona…</span></div>
+    <div class="card">
+      <p class="letter">A</p>
+      <div class="row new"><span class="av">AP</span><span class="grow"><b>Alma Pereyra</b><br><small style="color:var(--warn)">Sin equipo</small></span><small>nueva@… · Sin teléfono</small><span class="chev">›</span></div>
+      <div class="row new"><span class="av">AM</span><span class="grow"><b>Andrés Molina</b><br><small>Multimedia · Proyección · Responsable</small></span><small>rmulti@… · Sin teléfono</small><span class="chev">›</span></div>
+      <p class="letter">C</p>
+      <div class="row new"><span class="av">CA</span><span class="grow"><b>Camila Acosta</b><br><small>Multimedia · Sonido · Letras</small></span><small>idos@… · Sin teléfono</small><span class="chev">›</span></div>
+      <div class="row new"><span class="av">CD</span><span class="grow"><b>Carla Domínguez</b><br><small>Música · Dirección musical · Voz</small></span><small>rmus@… · Sin teléfono</small><span class="chev">›</span></div>
+    </div>
+  </div></div></div>
+</div>
+
+<h2>4. Calendario: sacar el desplegable «Día seleccionado»</h2>
+<p class="sub">En escritorio, el día se elige tocándolo en la grilla, así que el desplegable con la fecha repite lo mismo. Propuesta: quitarlo y que el panel empiece directo con el día.</p>
+<div class="pair">
+  <div class="b"><p class="tag">Hoy</p>
+  <div class="card" style="max-width:300px"><p class="muted">Día seleccionado</p><p class="input" style="margin:6px 0 10px">07/12/2026 ▾</p><p><b>Lunes, 7 de diciembre</b><br><small class="muted">1 reunión</small></p></div></div>
+  <div class="a"><p class="tag">Propuesta</p>
+  <div class="card" style="max-width:300px"><p class="gone muted">Día seleccionado · 07/12/2026 ▾</p><p class="new" style="margin-top:6px;padding:4px"><b>Lunes, 7 de diciembre</b><br><small class="muted">1 reunión</small></p></div></div>
+</div>
+
+<h2>5. Puestos: ruta correcta, flechas al borde y tabla que entra</h2>
+<p class="sub">Tres arreglos chicos. La ruta de arriba dice «Calendario › Detalle» y tendría que decir «Calendario › Puestos». Las flechas quedan pegadas al porcentaje en lugar de ir al borde. Y la tabla de abajo es más ancha que la pantalla: que se desplace dentro de su propia caja.</p>
+<div class="pair">
+  <div class="b"><p class="tag">Hoy</p><img class="shot" src="hoy-cobertura.png" alt="Puestos hoy"></div>
+  <div class="a"><p class="tag">Propuesta</p>
+  <div class="desk"><div class="side"><b>Crono US</b><span>Cronograma</span><span class="cur">Calendario</span></div><div class="main">
+    <p class="crumb new" style="display:inline-block;padding:2px 4px">Calendario › <b>Puestos</b></p>
+    <div class="top"><h3>Calendario</h3></div>
+    <p class="gt">Para atender</p>
+    <div class="card">
+      <div class="row"><span class="av">7</span><span class="grow"><b>Ensayo de mañana</b><br><small>Falta 1</small></span><span class="pill bad">0 %</span><span class="chev new">›</span></div>
+      <div class="row"><span class="av">8</span><span class="grow"><b>Ensayo a 2 días</b><br><small>Falta 1</small></span><span class="pill bad">0 %</span><span class="chev new">›</span></div>
+      <div class="row"><span class="av">18</span><span class="grow"><b>Ensayo con «No puedo»</b><br><small>Falta 1 · 1 no puede</small></span><span class="pill bad">0 %</span><span class="chev new">›</span></div>
+    </div>
+    <div class="card new" style="overflow:hidden"><p class="muted">Confirmados / requeridos · 9 reuniones <span style="float:right">⇆ se desplaza acá adentro</span></p></div>
+  </div></div></div>
+</div>
+
+<h2>6. Editor de reunión: el estado una sola vez, botones que no se cortan, textos de escritorio</h2>
+<p class="sub">Hoy el estado aparece tres veces: «Publicada · sin cambios pendientes», «Publicada · todo guardado» y el botón «Guardado ✓». La fila de «Agregar actividad / Tiempo libre / Encabezado / Bloque» se corta en «Blo…». Y aparecen textos pensados para el celular («Tocá para cambiar», «Arrastrá desde el handle…»).</p>
+<div class="pair">
+  <div class="b"><p class="tag">Hoy</p><img class="shot" src="hoy-cronograma_ID.png" alt="Editor hoy"></div>
+  <div class="a"><p class="tag">Propuesta</p>
+  <div class="desk"><div class="side"><b>Crono US</b><span class="cur">Cronograma</span></div><div class="main">
+    <div class="top"><span><h3>Ensayo de mañana</h3><span class="pill ok new">Publicada · todo guardado</span></span><span><span class="btn o">Publicar</span> <span class="btn o">Más acciones</span></span></div>
+    <div class="card"><b>07/12/2026 · 23:30–00:00 · 30 min</b> <small class="muted new">Clic para cambiar</small></div>
+    <div class="grid2"><div class="card"><b>Actividades</b>
+      <div class="new" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:2px"><span class="btn">+ Actividad</span><span class="btn o">+ Tiempo libre</span><span class="btn o">+ Encabezado</span><span class="btn o">+ Bloque</span></div>
+      <small class="muted new">Arrastrá para ordenar, o usá las flechas.</small>
+      <div class="card" style="margin-top:8px">23:30 <b>Ensayo corto</b> <span class="muted" style="float:right">30 min</span></div></div>
+      <div class="card"><b>Detalle de actividad</b><p class="muted">Datos · Personas · Canciones · Más</p></div></div>
+  </div></div></div>
+</div>
+
+<h2>7. Cronograma: tabla compacta</h2>
+<p class="sub">Hoy cada reunión ocupa unos 165 px y en la pantalla entran 4. Propuesta: una tabla con una fila por reunión (fecha, nombre, estado y confirmados), donde entran unas 12. Se usa la tabla de shadcn, que ya está configurado en el proyecto. En celular queda igual que ahora.</p>
+<div class="pair">
+  <div class="b"><p class="tag">Hoy</p><img class="shot" src="hoy-cronograma.png" alt="Cronograma hoy"></div>
+  <div class="a"><p class="tag">Propuesta</p>
+  <div class="desk"><div class="side"><b>Crono US</b><span>Inicio</span><span class="cur">Cronograma</span><span>Calendario</span></div><div class="main">
+    <div class="top"><h3>Cronograma</h3><span class="btn">+ Crear</span></div>
+    <div class="bar"><span class="pill">Mis reuniones 0</span><span class="pill ok">Todas 10</span><span class="input">Buscar reunión…</span><span class="btn o">Filtros</span><span class="btn o">Calendario</span></div>
+    <div class="card new"><table><tr><th>Fecha</th><th>Reunión</th><th>Estado</th><th>Confirmados</th><th></th></tr>
+      <tr><td>lun 7 dic</td><td class="n">Ensayo de mañana</td><td><span class="pill ok">Publicada</span></td><td><span class="pill warn">0/1</span></td><td>⋮</td></tr>
+      <tr><td>mar 8 dic</td><td class="n">Ensayo a 2 días</td><td><span class="pill ok">Publicada</span></td><td><span class="pill warn">0/1</span></td><td>⋮</td></tr>
+      <tr><td>jue 10 dic</td><td class="n">Ensayo del jueves</td><td><span class="pill warn">Borrador</span></td><td class="muted">—</td><td>⋮</td></tr>
+      <tr><td>dom 13 dic</td><td class="n">Ensayo a 7 días</td><td><span class="pill ok">Publicada</span></td><td><span class="pill warn">0/1</span></td><td>⋮</td></tr>
+      <tr><td>mié 16 dic</td><td class="n">Ensayo confirmado</td><td><span class="pill ok">Publicada</span></td><td><span class="pill ok">1/1</span></td><td>⋮</td></tr>
+      <tr><td>vie 18 dic</td><td class="n">Ensayo con «No puedo»</td><td><span class="pill ok">Publicada</span></td><td><span class="pill bad">0/1</span></td><td>⋮</td></tr></table></div>
+  </div></div></div>
+</div>
+
+<h2>8. Recursos: barra en una línea y tabla de canciones</h2>
+<p class="sub">«Filtros» y «+ Agregar» son acordeones a lo ancho de toda la pantalla, y cada canción es una tarjeta alta. Propuesta: búsqueda, Filtros y Agregar en una sola barra, y las canciones en tabla. De paso se arregla el peso: hoy la página tiene 4.001 elementos porque los formularios de edición se arman aunque estén cerrados; pasarían a armarse recién al abrir una canción.</p>
+<div class="pair">
+  <div class="b"><p class="tag">Hoy</p><img class="shot" src="hoy-recursos.png" alt="Recursos hoy"></div>
+  <div class="a"><p class="tag">Propuesta</p>
+  <div class="desk"><div class="side"><b>Crono US</b><span class="cur">Recursos</span></div><div class="main">
+    <div class="top"><h3>Recursos</h3></div>
+    <p class="muted" style="margin-bottom:8px"><b style="color:var(--ink)">Canciones</b> · Materiales · Contenidos</p>
+    <div class="bar new"><span class="input">Título o artista</span><span class="btn o">Filtros ▾</span><span class="btn">+ Agregar</span></div>
+    <div class="card new"><table><tr><th>Canción</th><th>Artista</th><th>BPM</th><th>Última vez</th><th></th><th></th></tr>
+      <tr><td class="n">Camino abierto</td><td>Banda de prueba</td><td>115</td><td>30 nov</td><td><span class="pill warn">Sin letra</span></td><td>▷</td></tr>
+      <tr><td class="n">Camino de gloria</td><td>Artista ficticio</td><td>91</td><td>30 nov</td><td><span class="pill warn">Sin letra</span></td><td>▷</td></tr>
+      <tr><td class="n">Camino de paz</td><td class="muted">Sin artista</td><td>67</td><td>30 nov</td><td><span class="pill warn">Sin letra</span></td><td>▷</td></tr>
+      <tr><td class="n">Camino del valle</td><td>Coro de ejemplo</td><td>73</td><td>30 nov</td><td></td><td>▷</td></tr>
+      <tr><td class="n">Camino eterno</td><td>Grupo Demo</td><td>139</td><td>30 nov</td><td></td><td>▷</td></tr>
+      <tr><td class="n">Casa de la mañana</td><td>Banda de prueba</td><td>90</td><td class="muted">nunca</td><td></td><td>▷</td></tr></table></div>
+  </div></div></div>
+</div>
+
+<h2>9. Inicio: dos columnas</h2>
+<p class="sub">Hoy es una sola columna estirada de 984 px (1.292 px en un monitor grande). Propuesta: lo urgente a la izquierda («Ahora» y «Para vos») y lo que viene a la derecha («Después»). En celular queda igual que ahora.</p>
+<div class="pair">
+  <div class="b"><p class="tag">Hoy</p><img class="shot" src="hoy-inicio.png" alt="Inicio hoy"></div>
+  <div class="a"><p class="tag">Propuesta</p>
+  <div class="desk"><div class="side"><b>Crono US</b><span class="cur">Inicio</span><span>Avisos</span><span>Cronograma</span></div><div class="main">
+    <div class="top"><span><small class="muted">Hola, Laura</small><h3>Inicio</h3></span><span class="btn o">Crear reunión</span></div>
+    <div class="grid2 new"><div>
+      <p class="gt">Ahora</p><div class="card"><b>1 pedido</b><br><small class="muted">DOM 13 · Necesitamos un micrófono extra…</small></div>
+      <p class="gt">Para vos · 4</p><div class="card"><div class="row"><span class="grow">Guitarra · Música · por confirmar <span class="pill warn">Requerido</span></span>›</div><div class="row"><span class="grow">Tarea con víspera</span>›</div><div class="row"><span class="grow">Tarea vencida</span>›</div></div>
+    </div><div>
+      <p class="gt">Después</p><div class="card"><b>Próximas reuniones · 4</b><div class="row"><small>lun 7 · Ensayo de mañana</small></div><div class="row"><small>mar 8 · Ensayo a 2 días</small></div></div>
+      <div class="card"><b>Equipos · 0 de 6 listos</b></div>
+    </div></div>
+  </div></div></div>
+</div>
+
+<div class="q"><b style="color:var(--ink)">Qué te pido</b>
+<ol><li>¿Aprobás lo hecho en 1 y 2? Si es así, lo registro en DESIGN.md y lo commiteo.</li>
+<li>De las propuestas 3 a 9, ¿cuáles hago? Todas se limitan al escritorio: en el celular no cambia nada.</li></ol></div>
+</div></body></html>
