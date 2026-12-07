@@ -86,12 +86,11 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 
 ### Falta comprobar
 
-1. La tarjeta ya respondida («Abrir reunión») solo está cubierta por tests. En el navegador no aparece aunque todos los turnos estén respondidos, porque solo sale cuando «Para hacer» está vacío, y imus tiene disponibilidad y feedback pendientes. Hay que decidir si debe salir también con «Para hacer» lleno (ver «Siguiente»).
+1. La tarjeta ya respondida («Abrir reunión»): el propietario decidió el 07/12/2026 «Sí, siempre». Sale aunque «Para hacer» tenga cosas; está cubierta por tests y falta verla en el navegador con imus (confirmar sus turnos pendientes y mirar Inicio).
 2. La e2e completa no se corrió: queda para E9, como dice el plan.
 
 ### Siguiente
 
-- **Decisión antes de E4:** ¿la tarjeta respondida («Abrir reunión») sale también cuando «Para hacer» tiene cosas? Hoy, si quedan pedidos, Inicio no muestra ninguna tarjeta arriba.
 - **E4 · La reunión:** primero la 6 (una fila de pestañas, filtros en chips, menú inferior con la sección activa). Antes de tocar código, preguntar la decisión abierta 3 y hacer la Revisión de flujo por rol. Después la 2 (cabecera) y la 3 (programa como línea de tiempo).
 - Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
 - En escritorio los botones de la tarjeta de énfasis ocupan todo el ancho: va en E9.

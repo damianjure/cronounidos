@@ -526,6 +526,7 @@ export default async function Dashboard({
         ]
       : []),
   ];
+  const readFailed = assignmentsFailed || upcomingFailed || requestsFailed;
   const ahora = ahoraKind({
     live: !!nextCard?.live,
     responses: invitationCount + pendingRequests.length,
@@ -535,7 +536,7 @@ export default async function Dashboard({
     permissionsFailed,
     forYouTotal: forYouAll.length,
     teamStaffing: !!staffing && !seesAreas,
-    readFailed: assignmentsFailed || upcomingFailed || requestsFailed,
+    readFailed,
   });
   // The assignment that «Ahora» already shows is not repeated below it.
   const shownAssignment =
@@ -558,10 +559,11 @@ export default async function Dashboard({
     : ahora === "participation" && nextIsAssigned
       ? following
       : (upcoming.data ?? []);
-  // Option 1: with nothing pending, the emphasis card still shows your next
-  // confirmed meeting and opens it (unless the answer line just said it).
+  // Option 1: when «Ahora» has nothing else to show (even with «Para hacer»
+  // full, owner 07/12/2026), the emphasis card shows your next confirmed
+  // meeting and opens it (unless the answer line just said it).
   const answeredNext =
-    ahora === "up-to-date" && !answered
+    (ahora === "up-to-date" || (ahora === null && !readFailed)) && !answered
       ? ownMeetings.find((meeting) => meeting.status === "confirmed")
       : undefined;
   const emphasized = shownAssignment ?? answeredNext;
@@ -637,7 +639,7 @@ export default async function Dashboard({
         )}
       </div>
       {answered && <AnsweredLine meeting={answered} />}
-      {ahora && (
+      {(ahora || answeredNext) && (
         <section className="inicio-group" aria-labelledby="ahora-title">
           <h2 id="ahora-title" className="visually-hidden">
             Ahora

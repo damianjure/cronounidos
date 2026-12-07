@@ -517,6 +517,22 @@ describe("E3 · option 1 on Inicio", () => {
     // Shown once: not repeated in «Tus próximas fechas».
     expect(html.match(/Ensayo general/g)).toHaveLength(1);
   });
+  // Owner, 07/12/2026: «Sí, siempre» — the card shows even with «Para hacer» full.
+  it("with «Para hacer» full, the card still shows your next confirmed meeting", async () => {
+    m.upcoming = [];
+    member();
+    extra.list_my_availability_requests = [{ answer: "pending" }];
+    extra.my_assignment_calendar = [
+      { ...ROW(1, "Ensayo general", "2099-11-25"), status: "confirmed" },
+    ];
+    const html = await render();
+    expect(html).toContain('<h2 id="next-step-title">Ensayo general</h2>');
+    expect(html).toMatch(
+      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Abrir reunión/,
+    );
+    expect(plain(section(html, "Para hacer"))).toContain("disponibilidad");
+    expect(html).not.toContain("Estás al día");
+  });
   it("«Próximas» lists three and «Ver las N» opens the whole schedule", async () => {
     member();
     m.upcoming = [1, 2, 3, 4, 5].map((n) => ({
