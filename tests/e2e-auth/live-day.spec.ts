@@ -315,19 +315,19 @@ commit;`,
       const asked = page.getByTestId("live-interruption-pending");
       await asked
         .getByRole("button", { name: "Terminó", exact: true })
-        .click({ timeout: 30000 });
+        // The database announces interruptions: both sides learn them well
+        // before the 45 s safety poll.
+        .click({ timeout: 10000 });
       await expect(other.getByTestId("live-interruption-answer")).toContainText(
         "Terminó",
-        // Answers are not broadcast: the requester learns it on the safety
-        // poll (45 s with Realtime up).
-        { timeout: 60000 },
+        { timeout: 10000 },
       );
       await shot(other, "live-interruption-answered");
       await other
         .getByTestId("live-interruption-pending")
         .getByRole("button", { name: "Cancelar la solicitud" })
         .click();
-      await expect(asked).toHaveCount(0, { timeout: 60000 });
+      await expect(asked).toHaveCount(0, { timeout: 10000 });
       expect(
         sql(
           `select status||':'||answer from private.live_interruptions where meeting_id='${meetingId}'`,
@@ -410,6 +410,15 @@ commit;`,
       await context.close();
     }
   } finally {
+    // Free the Programa seat first: a left-over responsible hits the limit and
+    // breaks the next specs of the same run.
+    await client.rpc("save_member_access", {
+      p_org: orgId,
+      p_user: operatorId,
+      p_person: null,
+      p_special: null,
+      p_areas: [],
+    });
     await service.auth.admin.deleteUser(operatorId);
   }
 });
