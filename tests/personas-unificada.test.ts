@@ -517,7 +517,7 @@ describe("the ficha", () => {
   });
   it("a person without account says so", async () => {
     mount({ view: true, admin: true, account: false });
-    expect(await render()).toContain("Sin cuenta vinculada.");
+    expect(await render()).toContain("Sin cuenta vinculada");
   });
   it("an unlinked account opens only for Admin", async () => {
     mount({ view: true, admin: false });

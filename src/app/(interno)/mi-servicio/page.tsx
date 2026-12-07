@@ -99,11 +99,13 @@ export default async function MiServicio({
       {!!pending && (
         <section className="panel" aria-labelledby="service-pending-title">
           <h2 id="service-pending-title">Te falta</h2>
-          <Link href={queriesHref}>
-            {pending === 1
-              ? "1 consulta de disponibilidad por responder"
-              : `${pending} consultas de disponibilidad por responder`}
-          </Link>
+          <p>
+            <Link href={queriesHref}>
+              {pending === 1
+                ? "1 consulta de disponibilidad por responder"
+                : `${pending} consultas de disponibilidad por responder`}
+            </Link>
+          </p>
         </section>
       )}
       {!dates && <ErrorState title="No se pudo cargar" />}

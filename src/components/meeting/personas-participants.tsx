@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/empty-state";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { ParticipantTarget } from "@/components/participant-target";
 import { SubmitButton } from "@/components/submit-button";
@@ -49,7 +50,7 @@ export function PersonasParticipants({
       </details>
       <section className="fold-block">
         <h2>En esta reunión</h2>
-        {!rows.length && <p className="muted">Todavía no hay participantes.</p>}
+        {!rows.length && <EmptyState title="Todavía no hay participantes" />}
         <ul className="position-list">
           {rows.map((r) => {
             const name =

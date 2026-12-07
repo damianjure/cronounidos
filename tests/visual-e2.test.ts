@@ -120,3 +120,23 @@ describe("measured gaps inside a view wrapper", () => {
     );
   });
 });
+
+describe("pre-existing audit findings 7, 8 and 9 (07/12/2026)", () => {
+  const src = (p: string) => readFileSync(p, "utf8");
+  it("a meeting with no participants says so with the empty state", () => {
+    const file = src("src/components/meeting/personas-participants.tsx");
+    expect(file).toMatch(/<EmptyState\s+title="Todavía no hay participantes"/);
+    expect(file).not.toContain('<p className="muted">Todavía no hay');
+  });
+  it("a person with no account says so with the empty state", () => {
+    const file = src("src/app/(interno)/personas/[id]/page.tsx");
+    expect(file).toMatch(/<EmptyState[\s\S]*?title="Sin cuenta vinculada"/);
+    expect(file).not.toContain('<p className="muted">Sin cuenta vinculada');
+  });
+  it("Mi servicio's pending queries link sits inside a paragraph", () => {
+    const file = src("src/app/(interno)/mi-servicio/page.tsx");
+    expect(file).toMatch(
+      /<h2 id="service-pending-title">Te falta<\/h2>\s*<p>\s*<Link href=\{queriesHref\}>/,
+    );
+  });
+});

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, UserX } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -342,7 +343,10 @@ export default async function Ficha({
         ) : (
           <section className="panel personas-block" aria-label="Acceso">
             <h2>Acceso</h2>
-            <p className="muted">Sin cuenta vinculada.</p>
+            <EmptyState
+              title="Sin cuenta vinculada"
+              icon={<UserX size={26} />}
+            />
           </section>
         ))}
       <SheetHelp account={canAdmin && Boolean(account)} />
