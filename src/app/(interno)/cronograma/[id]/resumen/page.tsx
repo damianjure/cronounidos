@@ -1,6 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import {
@@ -47,6 +47,8 @@ export default async function MeetingSummary({
       </>
     );
   const s = result.data;
+  // A finished meeting has one closing screen: Cierre.
+  if (s.status === "finished") redirect(`/cronograma/${id}/cierre`);
   const team = s.scope === "team";
   const over = summaryIsOver(s.status);
   const missingLeads =

@@ -35,9 +35,9 @@ export function LiveFollow({
         {showSummary && (
           <Link
             className="list-action"
-            href={`/cronograma/${meetingId}/resumen`}
+            href={`/cronograma/${meetingId}/cierre`}
           >
-            Ver resumen ›
+            Ver cierre ›
           </Link>
         )}
       </section>

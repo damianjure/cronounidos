@@ -7,13 +7,25 @@ import {
 
 export function AdminFeedbackResults({
   data: { rows, people, profiles },
+  compact = false,
 }: {
   data: AdminFeedbackData;
+  /** Inside Cierre's own panel: no second card and one short sentence. */
+  compact?: boolean;
 }) {
   const totals = feedbackTotals(rows);
+  const name = (row: AdminFeedbackData["rows"][number]) =>
+    (row.personId && people.get(row.personId)) ||
+    (row.userId && profiles.get(row.userId)) ||
+    `Participante ${row.userId ?? row.personId ?? row.requestId}`;
+  const pending = rows.filter((row) => !row.submittedAt);
   return (
     <>
-      {rows.length === 0 ? (
+      {rows.length === 0 && compact ? (
+        <p className="muted">
+          Los pedidos salen 10 minutos después del cierre.
+        </p>
+      ) : rows.length === 0 ? (
         <section className="panel empty">
           <h3>Todavía no hay solicitudes para esta reunión.</h3>
           <p className="muted">
@@ -26,47 +38,77 @@ export function AdminFeedbackResults({
           <p className="notice">
             {totals.submitted} respuesta{totals.submitted === 1 ? "" : "s"} de{" "}
             {totals.requested} solicitud{totals.requested === 1 ? "" : "es"}.
-            Las solicitudes se generan a partir de diez minutos del cierre
-            efectivo.
+            {!compact &&
+              " Las solicitudes se generan a partir de diez minutos del cierre efectivo."}
           </p>
-          <ul>
-            {feedbackCategory.options.map((category) => (
-              <li key={category}>
-                {feedbackLabels[category]}: {totals.categories[category]}
-              </li>
-            ))}
-          </ul>
+          {totals.submitted > 0 && (
+            <ul>
+              {feedbackCategory.options.map((category) => (
+                <li key={category}>
+                  {feedbackLabels[category]}: {totals.categories[category]}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
-      {rows.map((row) => (
-        <article key={row.requestId} className="panel feedback-card">
-          <h3>
-            {(row.personId && people.get(row.personId)) ||
-              (row.userId && profiles.get(row.userId)) ||
-              `Participante ${row.userId ?? row.personId ?? row.requestId}`}
-          </h3>
-          <p className="muted">
-            {row.userId ? "Cuenta vinculada" : "Sin cuenta vinculada"} ·{" "}
-            {row.submittedAt ? "Respuesta recibida" : "Pendiente"}
-          </p>
-          {row.category && (
-            <p>
-              <strong>{feedbackLabels[row.category]}</strong>
-            </p>
+      {compact ? (
+        <>
+          {pending.length < rows.length && (
+            <ul className="member-list">
+              {rows
+                .filter((row) => row.submittedAt)
+                .map((row) => (
+                  <li key={row.requestId}>
+                    <strong>{name(row)}</strong>
+                    {row.category && ` · ${feedbackLabels[row.category]}`}
+                    {row.comment && (
+                      <p className="feedback-comment">{row.comment}</p>
+                    )}
+                  </li>
+                ))}
+            </ul>
           )}
-          {row.comment && <p className="feedback-comment">{row.comment}</p>}
-        </article>
-      ))}
+          {pending.length > 0 && (
+            <details className="page-help">
+              <summary>Sin responder ({pending.length})</summary>
+              <ul className="member-list">
+                {pending.map((row) => (
+                  <li key={row.requestId}>{name(row)}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      ) : (
+        rows.map((row) => (
+          <article key={row.requestId} className="panel feedback-card">
+            <h3>{name(row)}</h3>
+            <p className="muted">
+              {row.userId ? "Cuenta vinculada" : "Sin cuenta vinculada"} ·{" "}
+              {row.submittedAt ? "Respuesta recibida" : "Pendiente"}
+            </p>
+            {row.category && (
+              <p>
+                <strong>{feedbackLabels[row.category]}</strong>
+              </p>
+            )}
+            {row.comment && <p className="feedback-comment">{row.comment}</p>}
+          </article>
+        ))
+      )}
     </>
   );
 }
 
 export function CierreFeedback({ data }: { data: AdminFeedbackData }) {
   return (
-    <section className="panel stack" aria-labelledby="cierre-feedback">
+    <section
+      className="panel stack cierre-feedback"
+      aria-labelledby="cierre-feedback"
+    >
       <h2 id="cierre-feedback">Feedback del equipo</h2>
-      <p className="muted">Respuestas identificadas.</p>
-      <AdminFeedbackResults data={data} />
+      <AdminFeedbackResults data={data} compact />
     </section>
   );
 }

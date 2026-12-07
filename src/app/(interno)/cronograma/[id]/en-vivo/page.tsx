@@ -63,7 +63,7 @@ export default async function EnVivo({
           {live.message}
         </p>
       )}
-      {canSendObservation(nav) && (
+      {canSendObservation(nav) && !finished && (
         <>
           <Link
             className="button button-primary reunion-observe"
@@ -77,7 +77,7 @@ export default async function EnVivo({
           </p>
         </>
       )}
-      {nav.canPlan && (
+      {nav.canPlan && !finished && (
         <Link
           className="button button-outline reunion-observe"
           href={`/cronograma/${id}/observacion`}

@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { FormResult } from "@/components/keep-form";
 import { requireAccess } from "@/lib/auth";
 import {
   participationNote,
@@ -29,23 +30,26 @@ function attendanceFields(form: FormData) {
   };
 }
 
-function errorPath(meetingId: unknown, code: string) {
-  const id = z.uuid().safeParse(meetingId);
-  if (!id.success) return "/cronograma?error=datos";
-  return `${cierrePath(id.data)}?asistencia=${code}`;
-}
+// A refusal stays inside the sheet and a save leaves the person where they
+// were: neither one navigates.
+const invalid = {
+  message: "Elegí un estado válido y una nota de hasta 200 caracteres.",
+};
+const writeError = (message: string) => ({
+  message: message.includes("Forbidden")
+    ? "No tenés permiso para corregir esta participación."
+    : "No se pudo guardar. Intentá de nuevo.",
+});
 
-const writeError = (message: string) =>
-  message.includes("Forbidden") ? "permiso" : "guardar";
-
-export async function setCierreParticipation(form: FormData) {
-  const fields = attendanceFields(form);
+export async function setCierreParticipation(
+  form: FormData,
+): Promise<FormResult> {
   const parsed = teamInput.safeParse({
-    ...fields,
+    ...attendanceFields(form),
     teamId: form.get("teamId"),
     personId: form.get("personId"),
   });
-  if (!parsed.success) return redirect(errorPath(fields.meetingId, "datos"));
+  if (!parsed.success) return invalid;
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { meetingId, teamId, personId, state, note } = parsed.data;
@@ -56,20 +60,20 @@ export async function setCierreParticipation(form: FormData) {
     p_state: state,
     p_note: note ?? null,
   });
-  if (error) return redirect(errorPath(meetingId, writeError(error.message)));
-  const base = cierrePath(meetingId);
-  revalidatePath(base);
-  return redirect(`${base}?asistencia=ok`);
+  if (error) return writeError(error.message);
+  revalidatePath(cierrePath(meetingId));
+  return { message: "" };
 }
 
-export async function setNonTeamParticipation(form: FormData) {
-  const fields = attendanceFields(form);
+export async function setNonTeamParticipation(
+  form: FormData,
+): Promise<FormResult> {
   const parsed = nonTeamInput.safeParse({
-    ...fields,
+    ...attendanceFields(form),
     kind: form.get("kind"),
     attendeeId: form.get("attendeeId"),
   });
-  if (!parsed.success) return redirect(errorPath(fields.meetingId, "datos"));
+  if (!parsed.success) return invalid;
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { meetingId, kind, attendeeId, state, note } = parsed.data;
@@ -80,8 +84,7 @@ export async function setNonTeamParticipation(form: FormData) {
     p_state: state,
     p_note: note ?? null,
   });
-  if (error) return redirect(errorPath(meetingId, writeError(error.message)));
-  const base = cierrePath(meetingId);
-  revalidatePath(base);
-  return redirect(`${base}?asistencia=ok`);
+  if (error) return writeError(error.message);
+  revalidatePath(cierrePath(meetingId));
+  return { message: "" };
 }

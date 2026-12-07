@@ -85,7 +85,7 @@ export function MeetingRecap({
       )}
       {notes.length > 0 && (
         <section aria-labelledby="recap-next">
-          <h2 id="recap-next">Para el próximo domingo</h2>
+          <h2 id="recap-next">Para la próxima reunión</h2>
           <ul className="recap-list recap-notes panel">
             {notes.slice(0, NOTE_LIMIT).map((n) => (
               <li key={n.id}>

@@ -284,7 +284,7 @@ export function canShareProgram(nav: MeetingNav): boolean {
 
 /** Who may send an observation: anyone with access, except in a cancelled meeting. */
 export function canSendObservation(nav: MeetingNav): boolean {
-  return nav.status !== "cancelled";
+  return nav.status !== "cancelled" && nav.status !== "finished";
 }
 
 /** «Programa» opens the editor for who edits, the consult view otherwise. */

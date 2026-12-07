@@ -1,8 +1,5 @@
+import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import {
-  AttendanceNotice,
-  NonTeamAttendanceForms,
-} from "@/components/cierre/attendance";
 import { CierreFeedback } from "@/components/cierre/feedback";
 import { ReceivedObservations } from "@/components/cierre/observations";
 import {
@@ -11,6 +8,7 @@ import {
   TeamRecap,
 } from "@/components/cierre/summary";
 import { CierreTeams, NonTeamFailure } from "@/components/cierre/teams";
+import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingBack } from "@/components/meeting/meeting-back";
@@ -61,7 +59,7 @@ export default async function Cierre({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{ asistencia?: string; volver?: string }>;
+  searchParams?: Promise<{ volver?: string }>;
 }) {
   const { id } = await params;
   const query = (await searchParams) ?? {};
@@ -94,26 +92,52 @@ export default async function Cierre({
       full ? readMeetingObservations(access, id) : null,
       finished && full ? readFeedback(access, id) : null,
     ]);
+  const others = nonTeam?.kind === "loaded" ? nonTeam.data : null;
+  const received =
+    observations?.kind === "loaded" && observations.data.length > 0
+      ? observations.data
+      : null;
+  const recorded =
+    Boolean(others?.participants.length || others?.guests.length) ||
+    teams.teams.some(
+      (team) =>
+        team.attendance?.kind === "loaded" && team.attendance.data.length > 0,
+    );
+  // Never a bare title: a person with nothing to read here is told so.
+  const nothing =
+    !recap &&
+    !teamSummary &&
+    !(summary && !over) &&
+    !recorded &&
+    !teams.teams.some(
+      (team) =>
+        team.positions.length > 0 ||
+        (team.tasks?.kind === "loaded" && team.tasks.data.tasks.length > 0),
+    ) &&
+    !received &&
+    !feedback &&
+    summaryRead.kind !== "failure" &&
+    nonTeam?.kind !== "failure" &&
+    !teams.directoryFailed &&
+    !teams.teams.some((team) => team.attendance?.kind === "failure");
   return (
     <>
       <MeetingBack id={id} volver={volver} date={nav.date} />
       <div className="page-heading">
         <div>
           <h1>{nav.title}</h1>
-          <p className="muted">Cuando termina la reunión.</p>
+          {fullSummary?.closedBy && (
+            <p className="muted">Cerró {fullSummary.closedBy}</p>
+          )}
         </div>
       </div>
       <MeetingNav id={id} moment="cierre" volver={volver} />
-      {query.asistencia && (
-        <AttendanceNotice
-          ok={query.asistencia === "ok"}
-          error={query.asistencia}
-        />
-      )}
       {recap && (
         <MeetingRecap
           heading={recapHeading(nav.date, nav.title)}
-          recap={recap.recap}
+          // Only who reads the whole meeting reads every name: for anyone
+          // else the count would be of the names they happen to see.
+          recap={full ? recap.recap : { ...recap.recap, people: 0 }}
           notes={recap.notes}
         />
       )}
@@ -127,23 +151,49 @@ export default async function Cierre({
         />
       )}
       {teamSummary && <TeamRecap summary={teamSummary} />}
-      {summary && <SummaryAttention summary={summary} missingLeads={leads} />}
-      <CierreTeams id={id} data={teams} team={scoped} />
-      {nonTeam?.kind === "loaded" && (
-        <NonTeamAttendanceForms id={id} attendance={nonTeam.data} />
+      {summary && !over && (
+        <SummaryAttention summary={summary} missingLeads={leads} />
       )}
+      <CierreTeams
+        id={id}
+        data={teams}
+        team={scoped}
+        finished={finished}
+        nonTeam={others}
+      />
       {nonTeam?.kind === "failure" && <NonTeamFailure />}
-      {fullSummary && (
+      {fullSummary && !over && (
         <section className="panel" aria-labelledby="cierre-live">
           <h2 id="cierre-live">Vivo</h2>
           <SummaryLive summary={fullSummary} href={`/en-vivo/${id}`} />
         </section>
       )}
-      {observations?.kind === "loaded" && (
-        <ReceivedObservations rows={observations.data} />
-      )}
+      {received && <ReceivedObservations rows={received} />}
       {feedback?.data && <CierreFeedback data={feedback.data} />}
       {feedback?.failed && <ErrorState title="No se pudo cargar el feedback" />}
+      {recorded && (
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <p className="muted">
+            Quien trabajó parte de la reunión también recibe el pedido de
+            feedback. Se puede corregir después del cierre.
+          </p>
+        </details>
+      )}
+      {nothing && (
+        <EmptyState
+          framed
+          title="No hay datos de cierre para mostrar"
+          action={
+            <Link
+              className="button button-outline"
+              href={`/cronograma/${id}/ver`}
+            >
+              Ver el programa
+            </Link>
+          }
+        />
+      )}
     </>
   );
 }

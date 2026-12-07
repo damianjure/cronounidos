@@ -6636,7 +6636,13 @@ a.directory-person-link,
 .recap-stats > div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
 .recap-stats dt { font-size: var(--text-sm); color: var(--muted); }
 .recap-stats dd { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
-.meeting-recap h2 { font-size: var(--text-sm); color: var(--muted); font-weight: var(--weight-strong); margin-bottom: var(--space-2); }
+.meeting-recap h2 { margin-bottom: var(--space-2); }
+.person-row .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.cierre-teams { margin-bottom: var(--space-4); gap: var(--space-2); }
+.cierre-teams .person-row > summary { width: 100%; }
+.recap-list.panel { padding: var(--space-3) var(--space-4); }
+.cierre-feedback { gap: var(--space-2); }
+.cierre-feedback > .notice, .cierre-feedback > .page-help { margin: 0; }
 .recap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .recap-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .recap-list p { margin: var(--space-1) 0 0; }

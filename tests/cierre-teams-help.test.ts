@@ -39,27 +39,33 @@ const row = {
   history: [],
 };
 
-it("con asistencia cargada, Cierre explica cómo funciona en un pliegue cerrado", () => {
-  const html = renderToStaticMarkup(
+const render = (rows: unknown[], finished = true) =>
+  renderToStaticMarkup(
     createElement(CierreTeams, {
       id: meeting,
       team: false,
-      data: data({ kind: "loaded", data: [row] }),
+      finished,
+      data: data({ kind: "loaded", data: rows }),
     }),
   );
-  expect(html).toContain('<details class="page-help"><summary>Cómo funciona');
-  expect(html).not.toContain("<details open");
+
+it("lists one row per person in a closed fold, with the form in its sheet", () => {
+  const html = render([row]);
+  expect(html).toContain("1 persona");
+  expect(html).toContain("Los confirmados cuentan como presentes.");
+  expect(html).not.toMatch(/<details[^>]* open/);
+  expect(html).toContain('aria-haspopup="dialog"');
+  expect(html).toContain("<dialog");
   expect(html).toContain(`value="${meeting}"`);
   expect(html).toContain("Carla Domínguez");
 });
 
-it("sin filas de asistencia no se ofrece la ayuda", () => {
-  const html = renderToStaticMarkup(
-    createElement(CierreTeams, {
-      id: meeting,
-      team: false,
-      data: data({ kind: "loaded", data: [] }),
-    }),
-  );
-  expect(html).not.toContain("Cómo funciona");
+it("says how many were corrected on the closed fold", () => {
+  expect(
+    render([{ ...row, state: "partial", effective: "partial" }]),
+  ).toContain("1 persona · 1 corregida");
+});
+
+it("draws nothing without attendance rows, posts or tasks", () => {
+  expect(render([])).toBe("");
 });

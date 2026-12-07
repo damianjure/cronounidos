@@ -179,6 +179,7 @@ it("la observación la envía cualquiera, también quien edita (y no en una reun
   expect(canSendObservation(planner)).toBe(true);
   expect(canSendObservation({ ...planner, status: "cancelled" })).toBe(false);
   expect(canSendObservation({ ...base, status: "cancelled" })).toBe(false);
+  expect(canSendObservation({ ...base, status: "finished" })).toBe(false);
 });
 
 const OLD_ROUTES = [
@@ -394,10 +395,11 @@ it("En vivo: una reunión terminada ofrece ver la ejecución", async () => {
     await EnVivo({ params: Promise.resolve({ id }) }),
   );
   // Closed meeting = a closing message (never a connection error) and the way
-  // to the summary.
+  // to Cierre, with nothing left to send.
   expect(html).toContain("Esta reunión terminó");
   expect(html).toContain("Gracias por servir.");
-  expect(html).toContain(`href="/cronograma/${id}/resumen"`);
+  expect(html).toContain(`href="/cronograma/${id}/cierre"`);
+  expect(html).not.toContain("/observacion");
   expect(html).not.toContain("No se pudo");
   expect(html).not.toContain("Ver todo el programa");
 });

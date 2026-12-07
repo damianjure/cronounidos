@@ -237,7 +237,7 @@ it("a finished meeting opens with the recap: real time, activities, what ran ove
   expect(html).toContain("Se pasó de tiempo");
   expect(html).toContain("Alabanza");
   expect(html).toContain("+6 min");
-  expect(html).toContain("Para el próximo domingo");
+  expect(html).toContain("Para la próxima reunión");
   // Only the open notes of this meeting.
   expect(html).toContain("Revisar el micrófono 5");
   expect(html).not.toContain("Revisar el micrófono 6");
@@ -252,18 +252,21 @@ it("unifica las lecturas de Coordinación en el orden decidido y no enlaza las r
   const html = await page();
   const order = [
     "duración real",
-    "Necesitan atención",
-    "Por equipo",
-    "Participantes e invitados",
-    ">Vivo<",
+    ">Participación<",
+    ">Música<",
+    ">Invitados<",
     "Observaciones recibidas",
+    "Cómo funciona",
   ];
   const offsets = order.map((heading) => html.indexOf(heading));
   expect(offsets[0]).toBeGreaterThan(0);
   for (let i = 1; i < offsets.length; i++)
     expect(offsets[i]).toBeGreaterThan(offsets[i - 1]);
-  expect(html).toContain("Piano");
+  expect(html).toContain("1 puesto quedó sin cubrir");
   expect(html).toContain("Revisar atril");
+  // A finished meeting has nothing left to attend to nor a live to open.
+  expect(html).not.toContain("Necesitan atención");
+  expect(html).not.toContain(">Vivo<");
   expect(html).toContain("Coro visitante");
   expect(html).toContain("Invitado visitante");
   expect(html).toContain("Lectura invitada");
@@ -330,16 +333,16 @@ it("Admin lee como última sección las respuestas identificadas de esta reunió
     "1 respuesta de 2 solicitudes",
     "Todo bien: 1",
     "Comentario privado",
-    "Sin cuenta vinculada · Pendiente",
+    "Sin responder (1)",
   ])
     expect(html).toContain(text);
   expect(m.rpc).toHaveBeenCalledWith("admin_meeting_feedback", {
     p_org: "org",
     p_meeting: id,
   });
-  expect(html.slice(html.indexOf("Feedback del equipo"))).not.toContain(
-    "<form",
-  );
+  const feedback = html.slice(html.indexOf("Feedback del equipo"));
+  expect(feedback).not.toContain("<form");
+  expect(feedback).not.toContain("Respuestas identificadas");
 });
 
 it("si falla la lectura del recap, quien no planifica ve «No se pudo cargar el resumen del equipo»", async () => {
@@ -370,9 +373,8 @@ it("el Responsable ve solo el recap y la asistencia autorizados, aun sin los cam
   const html = await page();
   for (const text of [
     "Recap de tu equipo",
-    "Confirmados 2 de 5",
-    "Necesarias hechas 1 de 1",
-    "Reunión terminada",
+    "2 de 5 puestos confirmados",
+    "1 de 1 tareas necesarias hechas",
     "Ana de Música",
     "Participación parcial",
     "Llegó tarde",
@@ -453,7 +455,44 @@ it("conserva las otras secciones cuando la lectura del vivo está denegada", asy
   m.rpc.mockImplementation(replies({ get_live_snapshot: forbidden }));
   const html = await page();
   expect(html).not.toContain("duración real");
-  expect(html).toContain("Por equipo");
+  expect(html).toContain(">Participación<");
+});
+
+it("a meeting that is not over keeps what needs attention and the live state", async () => {
+  m.nav.mockResolvedValue(loaded({ ...nav, status: "published" }));
+  m.rpc.mockImplementation(
+    replies({
+      meeting_summary: ok({ ...summary, status: "published", live: "ready" }),
+      list_meeting_observations: ok([]),
+    }),
+  );
+  const html = await page();
+  expect(html).toContain("Necesitan atención");
+  expect(html).toContain(">Por equipo<");
+  expect(html).toContain(">Vivo<");
+  expect(html).not.toContain("Observaciones recibidas");
+  expect(html).not.toContain("<form");
+});
+
+it("who plans also gets a way out when a finished meeting left nothing", async () => {
+  m.rpc.mockImplementation((name: string) =>
+    Promise.resolve(
+      name === "meeting_summary"
+        ? ok(summary)
+        : name === "has_permission"
+          ? ok(false)
+          : forbidden,
+    ),
+  );
+  expect(await page()).toContain("No hay datos de cierre para mostrar");
+});
+
+it("a person with nothing to read gets a way out instead of a bare title", async () => {
+  m.nav.mockResolvedValue(loaded({ ...nav, canPlan: false }));
+  m.rpc.mockImplementation(() => Promise.resolve(forbidden));
+  const html = await page();
+  expect(html).toContain("No hay datos de cierre para mostrar");
+  expect(html).toContain(`href="/cronograma/${id}/ver"`);
 });
 
 it("sin permisos de resumen una cuenta aprobada conserva el recap del vivo al terminar", async () => {

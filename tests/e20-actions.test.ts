@@ -68,7 +68,7 @@ it("registra la participación con nota opcional", async () => {
         note: " Se retiró ",
       }),
     ),
-  ).rejects.toThrow(`/cronograma/${meeting}/cierre?asistencia=ok`);
+  ).resolves.toEqual({ message: "" });
   expect(m.rpc).toHaveBeenCalledWith("set_participation", {
     p_meeting: meeting,
     p_team: team,
@@ -87,6 +87,6 @@ it("solo acepta los tres estados", async () => {
         state: "otro",
       }),
     ),
-  ).rejects.toThrow("asistencia=datos");
+  ).resolves.toMatchObject({ message: expect.stringContaining("estado") });
   expect(m.rpc).not.toHaveBeenCalled();
 });

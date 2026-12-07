@@ -43,12 +43,12 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ error: null });
 });
 
-it("el formulario por equipo vuelve a Cierre", async () => {
+it("saves a team row without leaving the place", async () => {
   expect(actions).toHaveProperty("setCierreParticipation");
   const setCierreParticipation = Reflect.get(actions, "setCierreParticipation");
-  await expect(setCierreParticipation(form(team))).rejects.toThrow(
-    `${cierre}?asistencia=ok`,
-  );
+  await expect(setCierreParticipation(form(team))).resolves.toEqual({
+    message: "",
+  });
   expect(m.rpc).toHaveBeenCalledExactlyOnceWith("set_participation", {
     p_meeting: meetingId,
     p_team: teamId,
@@ -60,7 +60,7 @@ it("el formulario por equipo vuelve a Cierre", async () => {
 });
 
 it.each(["participant", "guest"])(
-  "registra %s con el contrato no-equipo y vuelve a Cierre",
+  "saves a %s with the non-team contract",
   async (kind) => {
     expect(actions).toHaveProperty("setNonTeamParticipation");
     const setNonTeamParticipation = Reflect.get(
@@ -69,7 +69,7 @@ it.each(["participant", "guest"])(
     );
     await expect(
       setNonTeamParticipation(form({ ...nonTeam, kind })),
-    ).rejects.toThrow(`${cierre}?asistencia=ok`);
+    ).resolves.toEqual({ message: "" });
     expect(m.rpc).toHaveBeenCalledExactlyOnceWith(
       "set_non_team_participation",
       {
@@ -98,21 +98,19 @@ it.each(["setCierreParticipation", "setNonTeamParticipation"])(
         ? { ...team, teamId: "bad" }
         : { ...nonTeam, kind: "person" },
     ])
-      await expect(save(form(values))).rejects.toThrow(
-        `${cierre}?asistencia=datos`,
-      );
+      await expect(save(form(values))).resolves.toEqual({
+        message: "Elegí un estado válido y una nota de hasta 200 caracteres.",
+      });
     expect(m.rpc).not.toHaveBeenCalled();
     m.access.mockResolvedValueOnce({ state: "pending" });
     await expect(save(form(initial))).rejects.toThrow("/ingresar");
     expect(m.rpc).not.toHaveBeenCalled();
     for (const [message, code] of [
-      ["Forbidden", "permiso"],
-      ["timeout", "guardar"],
+      ["Forbidden", "No tenés permiso para corregir esta participación."],
+      ["timeout", "No se pudo guardar. Intentá de nuevo."],
     ]) {
       m.rpc.mockResolvedValueOnce({ error: { message } });
-      await expect(save(form(initial))).rejects.toThrow(
-        `${cierre}?asistencia=${code}`,
-      );
+      await expect(save(form(initial))).resolves.toEqual({ message: code });
     }
     expect(m.rpc).toHaveBeenCalledTimes(2);
     expect(m.revalidate).not.toHaveBeenCalled();
