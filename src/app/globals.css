@@ -6930,6 +6930,17 @@ a.directory-person-link,
   margin-bottom: var(--space-3);
 }
 
+/* Audit 07/12/2026 (owner): «Estado por equipo», «Puestos por equipo» and
+   «Respuestas» are section titles here, so 20/700 like any h2, not 14 px kickers. */
+.main .vista-personas-reunion h2.reunion-kicker {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
 .vista-personas-reunion .panel + .panel {
   margin-top: var(--space-2);
 }
