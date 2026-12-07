@@ -1,4 +1,5 @@
 import { EllipsisVertical } from "lucide-react";
+import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -98,72 +99,68 @@ export default async function Consultation({
   const rehearsal = await loadRehearsalInfo(id).catch(() => null);
   const navRead = await loadMeetingNav(id);
   const canShare = navRead.kind === "loaded" && canShareProgram(navRead.data);
-  const state =
-    agenda.status === "cancelled"
-      ? "Cancelada"
-      : agenda.status === "finished"
-        ? "Finalizada"
-        : agenda.draft
-          ? "Borrador"
-          : "Publicada";
   return (
     <>
       <MeetingBack id={id} volver={volver} date={agenda.date} />
-      <div className="page-heading">
-        <div>
-          <h1>{agenda.title}</h1>
-          {rehearsal && <p className="rehearsal-private">{rehearsal.label}</p>}
-          <p className="muted">
-            {agenda.date.slice(8, 10)}/{agenda.date.slice(5, 7)} · {state}
-          </p>
-        </div>
-        <div className="editor-toolbar consult-actions">
-          {agenda.canEdit && (
-            <Link
-              replace
-              className="button button-primary"
-              href={`/cronograma/${id}${origin}`}
-            >
-              Editar
-            </Link>
-          )}
-          {!agenda.canEdit && rehearsal?.manages && !rehearsal.closed && (
-            <Link
-              replace
-              className="button button-primary"
-              href={`/cronograma/${id}${origin}`}
-            >
-              Editar
-            </Link>
-          )}
-          <details className="consult-share">
-            <summary
-              className="button button-outline consult-more"
-              aria-label="Más acciones"
-            >
-              <EllipsisVertical size={20} aria-hidden="true" />
-            </summary>
-            <div className="consult-share-menu">
-              {canShare && (
-                <Link
-                  className="button button-outline"
-                  href={`/cronograma/${id}/compartir`}
-                >
-                  Compartir programa
-                </Link>
-              )}
-              <PrintButton />
-              {!agenda.draft && agenda.status === "published" && (
-                <ShareWhatsApp
-                  meetingId={id}
-                  title={agenda.title}
-                  date={agenda.date}
-                />
-              )}
-            </div>
-          </details>
-        </div>
-      </div>
+      <MeetingHeading
+        nav={{
+          title: agenda.title,
+          date: agenda.date,
+          time: navRead.kind === "loaded" ? navRead.data.time : "",
+          status: agenda.status,
+          published: !agenda.draft,
+        }}
+        actions={
+          <>
+            {agenda.canEdit && (
+              <Link
+                replace
+                className="button button-primary"
+                href={`/cronograma/${id}${origin}`}
+              >
+                Editar
+              </Link>
+            )}
+            {!agenda.canEdit && rehearsal?.manages && !rehearsal.closed && (
+              <Link
+                replace
+                className="button button-primary"
+                href={`/cronograma/${id}${origin}`}
+              >
+                Editar
+              </Link>
+            )}
+            <details className="consult-share">
+              <summary
+                className="button button-outline consult-more"
+                aria-label="Más acciones"
+              >
+                <EllipsisVertical size={20} aria-hidden="true" />
+              </summary>
+              <div className="consult-share-menu">
+                {canShare && (
+                  <Link
+                    className="button button-outline"
+                    href={`/cronograma/${id}/compartir`}
+                  >
+                    Compartir programa
+                  </Link>
+                )}
+                <PrintButton />
+                {!agenda.draft && agenda.status === "published" && (
+                  <ShareWhatsApp
+                    meetingId={id}
+                    title={agenda.title}
+                    date={agenda.date}
+                  />
+                )}
+              </div>
+            </details>
+          </>
+        }
+      >
+        {rehearsal && <p className="rehearsal-private">{rehearsal.label}</p>}
+      </MeetingHeading>
       <MeetingNav
         id={id}
         moment="preparar"

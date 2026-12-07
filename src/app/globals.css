@@ -7866,3 +7866,15 @@ details > form .button {
 .main .catalog-add > summary::-webkit-details-marker { display: none; }
 .main .catalog-add > summary::after { content: none; }
 .main .song-data { margin-top: var(--space-4); }
+
+/* E4 · option 2: one meeting header — title 30/800 (owner: «30»), «Dom 13/12 · 10:00» in
+   tabular numbers, the state with a dot, and the actions in the title row. */
+.main .meeting-heading { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.meeting-heading h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-heavy); line-height: 1.15; }
+.meeting-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meeting-state { display: inline-flex; align-items: center; gap: var(--space-1); }
+.meeting-state .state-dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--muted); }
+.meeting-state[data-tone="ok"] .state-dot { background: var(--coverage-green-fg); }
+.meeting-state[data-tone="bad"] .state-dot { background: var(--coverage-red-fg); }
+.meeting-heading-actions { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+

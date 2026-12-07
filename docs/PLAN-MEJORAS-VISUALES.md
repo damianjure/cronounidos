@@ -92,12 +92,13 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 ### E4 en curso (07/12/2026)
 
 - Hecha la opción 6. Decisión abierta 3: «Sí, ocultarlas». Hay una sola fila de pestañas, «Programa · Personas · Música · Material · En vivo · Cierre», y cada una sale solo si tiene algo; los filtros de Personas pasan a chips. Medido a 360 px en claro y oscuro con admin e imus: 0 fallas de auditoría. Se arreglaron dos cosas: «Cierre» quedaba cortado a 360 px y había 24 px entre el título y «Te toca». Visto también a 1280.
-- Falta en E4: la 2 (cabecera; hoy el «⋮» queda solo en su propia línea) y la 3 (programa como línea de tiempo). Además, el filtro «General · Mi equipo · Mi programa» del programa todavía es un control segmentado: pasarlo a chips junto con la 3.
+- Hecha la opción 2: una sola cabecera para Ver, Personas, En vivo y Cierre. El título va a 30/800 (decisión del propietario: «30», excepción a los 28 de la regla), seguido de «Lun 07/12 · 23:30» y el estado con punto, con el «⋮» en la fila del título. Medido a 360 px en claro y oscuro: 0 huecos fuera de regla y 0 fallas de auditoría; visto también a 1280.
+- Falta en E4: la 3 (programa como línea de tiempo). Además, el filtro «General · Mi equipo · Mi programa» del programa todavía es un control segmentado: pasarlo a chips junto con la 3.
 - Falta de la 6: marcar la sección activa en el menú de abajo. Hoy solo se marca para quien tiene «Crono» en la barra.
 
 ### Siguiente
 
-- **E4 · La reunión:** seguir con el menú de abajo (resto de la 6), la 2 y la 3 (ver «E4 en curso»).
+- **E4 · La reunión:** seguir con la 3 y el menú de abajo (resto de la 6) (ver «E4 en curso»).
 - Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
 - En escritorio los botones de la tarjeta de énfasis ocupan todo el ancho: va en E9.
 

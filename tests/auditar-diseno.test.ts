@@ -69,6 +69,27 @@ describe("auditar-diseno · reglas", () => {
     ).toEqual([]);
   });
 
+  // Owner, 07/12/2026: the meeting title is 30 px («30»), an exception to 28.
+  it("1 el título de la reunión va a 30 px; 28 o 32 son falla", () => {
+    const meeting = (size: number) =>
+      evaluar(
+        foto({
+          textos: [
+            {
+              ...it0,
+              tag: "h1",
+              size,
+              weight: 800,
+              sel: "div.page-heading.meeting-heading > div > h1",
+            },
+          ],
+        }),
+      ).fallas;
+    expect(meeting(30)).toEqual([]);
+    expect(reglas(meeting(32))).toEqual(["texto-titulo"]);
+    expect(reglas(meeting(28))).toEqual(["texto-titulo"]);
+  });
+
   it("1 título de pantalla en 600 es duda, no falla", () => {
     const r = evaluar(
       foto({ textos: [{ ...it0, tag: "h1", size: 28, weight: 600 }] }),

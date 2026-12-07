@@ -68,8 +68,11 @@ export function evaluar(foto) {
     // 800 is --weight-heavy, approved for titles and empty states (07/12/2026).
     if (![400, 600, 700, 800].includes(t.weight))
       F("texto-peso", t, String(t.weight), "400, 600, 700 o 800");
-    const esperado =
-      t.tag === "h1"
+    // The meeting title is 30 px at every width (owner, 07/12/2026).
+    const meetingTitle = t.tag === "h1" && /meeting-heading/.test(t.sel ?? "");
+    const esperado = meetingTitle
+      ? [30]
+      : t.tag === "h1"
         ? ancho >= 768
           ? [28, 36]
           : [28]

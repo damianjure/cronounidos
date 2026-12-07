@@ -31,6 +31,7 @@ const meeting = {
   date: "2026-11-22",
   status: "published",
   published_revision_id: id,
+  start_local_time: "10:00:00",
 };
 const ok = (data: unknown) => ({ data, error: null });
 
@@ -56,6 +57,8 @@ it("mantiene los datos autorizados y busca solo en la iglesia actual", async () 
     data: {
       title: meeting.title,
       date: meeting.date,
+      // E4 option 2: the header shows the start time as HH:MM.
+      time: "10:00",
       status: meeting.status,
       published: true,
       canPlan: true,
@@ -240,6 +243,8 @@ describe("loadPersonasNav", () => {
       data: {
         title: "Título del borrador",
         date: "2026-11-29",
+        // No start time in the fixture: the header shows only the day.
+        time: "",
         status: "draft",
         published: false,
         canPlan: false,
