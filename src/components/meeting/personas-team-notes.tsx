@@ -38,15 +38,15 @@ export function PersonasTeamNotes({
   id,
   teamId,
   notes,
-  openBlock,
+  openMoment,
   availabilityException = false,
   back,
 }: {
   id: string;
   teamId: string;
   notes: TeamNotes;
-  /** The block to leave open: the one just saved. */
-  openBlock?: string;
+  /** Position of the block to leave open: the one just saved. */
+  openMoment?: string;
   availabilityException?: boolean;
   back?: Back;
 }) {
@@ -60,12 +60,12 @@ export function PersonasTeamNotes({
     );
   return (
     <div className="fold-list" id={`contenido-${teamId}`}>
-      {snapshot.blocks.map((block) => (
+      {snapshot.blocks.map((block, moment) => (
         <details
           className="fold-row"
           name="team-block"
           key={block.id}
-          open={snapshot.blocks.length === 1 || openBlock === block.id}
+          open={snapshot.blocks.length === 1 || openMoment === String(moment)}
         >
           <summary>
             <strong>{block.name}</strong>
@@ -84,6 +84,7 @@ export function PersonasTeamNotes({
                 <BackField back={back} />
                 <input type="hidden" name="teamId" value={teamId} />
                 <input type="hidden" name="blockId" value={block.id} />
+                <input type="hidden" name="moment" value={moment} />
                 <input type="hidden" name="version" value={snapshot.version} />
                 <label className="field">
                   Nota interna
@@ -110,6 +111,7 @@ export function PersonasTeamNotes({
                 meetingId={id}
                 teamId={teamId}
                 blockId={block.id}
+                moment={moment}
                 version={snapshot.version}
                 schema={block.fieldSchema}
                 initialValues={block.customFields}
@@ -120,6 +122,7 @@ export function PersonasTeamNotes({
                 meetingId={id}
                 teamId={teamId}
                 blockId={block.id}
+                moment={moment}
                 data={responsibles}
                 availabilityException={availabilityException}
               />
@@ -159,6 +162,7 @@ export function PersonasTeamNotes({
                             name="blockId"
                             value={block.id}
                           />
+                          <input type="hidden" name="moment" value={moment} />
                           <input
                             type="hidden"
                             name="resourceId"
@@ -186,6 +190,7 @@ export function PersonasTeamNotes({
                     <BackField back={back} />
                     <input type="hidden" name="teamId" value={teamId} />
                     <input type="hidden" name="blockId" value={block.id} />
+                    <input type="hidden" name="moment" value={moment} />
                     <input
                       type="hidden"
                       name="version"

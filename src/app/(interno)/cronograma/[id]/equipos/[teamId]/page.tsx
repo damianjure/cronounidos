@@ -14,7 +14,7 @@ export default async function TeamNotes({
   searchParams,
 }: {
   params: Promise<{ id: string; teamId: string }>;
-  searchParams: Promise<{ error?: string; ok?: string; bloque?: string }>;
+  searchParams: Promise<{ error?: string; ok?: string; momento?: string }>;
 }) {
   const [{ id, teamId }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(teamId).success)
@@ -75,7 +75,7 @@ export default async function TeamNotes({
         id={id}
         teamId={teamId}
         notes={notes}
-        openBlock={query.bloque}
+        openMoment={query.momento}
         availabilityException={query.error === "disponibilidad"}
       />
       {snapshot.canEdit && (

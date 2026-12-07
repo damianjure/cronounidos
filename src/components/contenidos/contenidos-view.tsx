@@ -415,7 +415,10 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
       )}
       {view === "catalogo" && (
         <>
-          <nav className="enlaces-filter" aria-label="Tipo de contenido">
+          <nav
+            className="enlaces-filter catalog-types"
+            aria-label="Tipo de contenido"
+          >
             {sections.map((section) => (
               <Link
                 key={section.kind}
@@ -430,21 +433,23 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
             ))}
           </nav>
           <section id={kind} aria-label={label}>
-            <p className="catalog-count">
-              {items.length} {items.length === 1 ? one : many}
-            </p>
-            <details className="catalog-add">
-              <summary>+ {one[0].toUpperCase() + one.slice(1)}</summary>
-              <div className="panel">
-                <ItemForm
-                  key={kind}
-                  kind={kind}
-                  series={series}
-                  people={people}
-                  preacher={{ canSee: true, canHide: controls.canHide }}
-                />
-              </div>
-            </details>
+            <div className="catalog-head">
+              <p className="catalog-count">
+                {items.length} {items.length === 1 ? one : many}
+              </p>
+              <details className="catalog-add">
+                <summary>+ {one[0].toUpperCase() + one.slice(1)}</summary>
+                <div className="panel">
+                  <ItemForm
+                    key={kind}
+                    kind={kind}
+                    series={series}
+                    people={people}
+                    preacher={{ canSee: true, canHide: controls.canHide }}
+                  />
+                </div>
+              </details>
+            </div>
             {kind === "resources" && (
               <details>
                 <summary>Subir archivo privado</summary>

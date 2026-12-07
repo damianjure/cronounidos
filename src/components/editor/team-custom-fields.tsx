@@ -10,6 +10,7 @@ export function TeamCustomFields({
   meetingId,
   teamId,
   blockId,
+  moment,
   version,
   schema,
   initialValues,
@@ -17,6 +18,7 @@ export function TeamCustomFields({
   meetingId: string;
   teamId: string;
   blockId: string;
+  moment?: number;
   version: number;
   schema: FieldDefinition[];
   initialValues: EditorBlock["customFields"];
@@ -28,6 +30,7 @@ export function TeamCustomFields({
       <input type="hidden" name="meetingId" value={meetingId} />
       <input type="hidden" name="teamId" value={teamId} />
       <input type="hidden" name="blockId" value={blockId} />
+      <input type="hidden" name="moment" value={moment} />
       <input type="hidden" name="version" value={version} />
       <input type="hidden" name="values" value={JSON.stringify(values)} />
       <CustomFields

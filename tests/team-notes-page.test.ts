@@ -111,7 +111,7 @@ it("lists each moment closed, saying what it already has", async () => {
 });
 it("opens the moment that was just saved, and the only one there is", async () => {
   withBlocks([block(1), block(2)]);
-  const saved = await render({ ok: "1", bloque: block(2).id });
+  const saved = await render({ ok: "1", momento: "1" });
   expect(saved.match(/<details[^>]*open=""[^>]*>/g)).toHaveLength(1);
   expect(saved).toMatch(/open=""[^>]*><summary><strong>Momento 2/);
   withBlocks([block(1)]);

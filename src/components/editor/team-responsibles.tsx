@@ -32,12 +32,14 @@ export function TeamResponsibles({
   meetingId,
   teamId,
   blockId,
+  moment,
   data,
   availabilityException = false,
 }: {
   meetingId: string;
   teamId: string;
   blockId: string;
+  moment?: number;
   data: Data;
   availabilityException?: boolean;
 }) {
@@ -48,6 +50,7 @@ export function TeamResponsibles({
       <input type="hidden" name="meetingId" value={meetingId} />
       <input type="hidden" name="teamId" value={teamId} />
       <input type="hidden" name="blockId" value={blockId} />
+      <input type="hidden" name="moment" value={moment} />
       <input type="hidden" name="version" value={data.version} />
     </>
   );
@@ -68,7 +71,7 @@ export function TeamResponsibles({
               note={assignment.note}
               back="equipo"
               teamId={teamId}
-              blockId={blockId}
+              moment={moment}
             />
             <details>
               <summary>

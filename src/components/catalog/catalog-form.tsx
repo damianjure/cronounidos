@@ -319,7 +319,12 @@ export function CatalogForm({
           {state.message}
         </p>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button
+        type="submit"
+        // Editing repeats once per row, so only adding is the primary action.
+        variant={item ? "outline" : "default"}
+        disabled={pending}
+      >
         {pending
           ? "Guardando…"
           : item
