@@ -3739,6 +3739,11 @@ h3 {
 }
 .skeleton-subtitle { height: 1.25rem; margin-bottom: var(--space-2); }
 .skeleton-meta { margin-top: var(--space-2); }
+/* Inicio y listas de fechas: misma forma que la fila real (07/12/2026). */
+.skeleton-date { width: 48px; height: 52px; flex: none; border-radius: var(--radius-sm); }
+.skeleton-row { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; }
+.skeleton-row .tap-row-text { flex: 1; }
+.skeleton-card { height: 200px; margin-bottom: var(--space-5); border-radius: 16px; }
 .skeleton-lead { margin-top: var(--space-3); }
 /* 44 px = .button min-height, so the real button does not push the page. */
 .skeleton-button { width: 140px; height: 44px; border-radius: var(--radius-sm); flex-shrink: 0; }
@@ -4407,6 +4412,45 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   color: var(--muted);
   font-size: var(--text-sm);
 }
+/* EmptyState (07/12/2026, mejoras visuales E2): centrado, ícono en círculo
+   suave, título 18/800, pista 14 y la acción debajo. Las `.empty` sueltas
+   (avisos de error, párrafos) siguen con la fila punteada de arriba. */
+.empty.empty-state {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border: 0;
+  color: var(--muted);
+}
+.panel.empty.empty-state { border: 1px solid var(--card-edge); }
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--wash);
+}
+/* Sobre el fondo de la página el círculo es panel con borde; dentro de una
+   tarjeta, el tinte --wash. */
+.main > .empty-state .empty-icon,
+section:not(.panel) > .empty-state .empty-icon {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.empty-state .empty-icon svg { color: var(--accent); }
+.empty-state > h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-snug);
+  color: var(--text);
+}
+.empty-state > p { margin: 0; font-size: var(--text-sm); }
+.empty-state > :is(a, button, form, .button) { margin-top: var(--space-2); }
 .home-empty-line {
   margin: 0;
 }

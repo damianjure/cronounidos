@@ -25,7 +25,7 @@ it("renders the empty state with title, hint and one action", () => {
 });
 it("omits the hint when none is given", () => {
   const html = renderToStaticMarkup(h(EmptyState, { title: "Sin avisos" }));
-  expect(html).not.toContain("<p");
+  expect(html).not.toMatch(/<p[ >]/);
 });
 it("renders the error state as an alert with a retry button and no jargon", async () => {
   const { ErrorState } = await import("@/components/error-state");
@@ -83,11 +83,11 @@ it("the Cronograma list uses the shared empty state with distinct first-use and 
 });
 it("draws its own panel only when asked, so it never nests a panel in a panel", () => {
   expect(renderToStaticMarkup(h(EmptyState, { title: "a" }))).toContain(
-    'class="empty"',
+    'class="empty empty-state"',
   );
   expect(
     renderToStaticMarkup(h(EmptyState, { title: "a", framed: true })),
-  ).toContain('class="panel empty"');
+  ).toContain('class="panel empty empty-state"');
 });
 
 it("dates the offline copy: «hoy 18:40» the same day, the date otherwise", async () => {

@@ -9,12 +9,30 @@ export function ServiceDates({
   title,
   dates,
   empty,
+  emptyHint,
+  emptyAction,
 }: {
   title: string;
   dates: ServiceDate[];
   empty: string;
+  emptyHint?: string;
+  /** The next step when there is nothing yet (e.g. mark availability). */
+  emptyAction?: { href: string; label: string };
 }) {
-  if (!dates.length) return <EmptyState title={empty} />;
+  if (!dates.length)
+    return (
+      <EmptyState
+        title={empty}
+        hint={emptyHint}
+        action={
+          emptyAction && (
+            <Link className="button button-outline" href={emptyAction.href}>
+              {emptyAction.label}
+            </Link>
+          )
+        }
+      />
+    );
   return (
     <section aria-label={title}>
       <h2 className="section-heading">{title}</h2>

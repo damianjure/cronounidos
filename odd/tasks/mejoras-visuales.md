@@ -10,7 +10,10 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - S3 (E1, option 13): each person gets one soft tone out of six, computed from their initials (always the same one), with dark text of that same tone (≥ 4.5:1). A photo replaces it; «··» (vacant) stays neutral.
 - S4 (E1, option 4, tokens only): six `--team-*` tones for light and dark. Assigning them to teams is decided in E5.
 - S5 (E1, option 11): DESIGN.md rule: section titles in 18/800, not in uppercase; uppercase only for the label inside the emphasis card and in live mode.
-- S6–S15: stages E2–E9 of the plan (pending).
+- S6 (E2, option 14): centered empty states with an icon in a soft circle, an 18/800 title, a hint and an action where there is a next step; skeletons with the shape of the real rows (Inicio). Mi servicio › Próximas offers «Marcar días que puedo».
+- S7 (E2→E6, option 5): grouped list, built together with Avisos in E6 so it is not left as a pattern with no use.
+- S8 (option 15): the answer where the finger is. Open decision: see L6.
+- S9–S15: stages E3–E9 of the plan (pending).
 
 ## Tasks
 
@@ -20,6 +23,9 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 | T2 | S2 | inline | done (RED→GREEN) | E1 commit |
 | T3 | S3 | inline | done (RED→GREEN) | E1 commit |
 | T4 | S4, S5 | inline | done (RED→GREEN) | E1 commit |
+| T5 | S6 | inline | done (RED→GREEN) | E2 commit |
+| T6 | S7 | inline | moved to E6 | |
+| T7 | S8 | inline | blocked: owner decision | |
 
 ## Log
 
@@ -27,3 +33,5 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - L2: E1 does not ask decision 1 (team colors): it only defines the tokens; assigning them goes to E5, where they are first used.
 - L3 (07/12/2026): E1 done. RED: 44 tests in tests/visual-base-e1.test.ts plus the dark emphasis expectation failed; GREEN after implementing. `npm run check`: 5621 passed, build OK. Visual check in a harness page with the real tokens.css/globals.css, in light and dark. medir-aire was not run (no local stack; E1 does not change any block's height).
 - L4: review assess for E1 (base 2420f34, committed-only, untracked excluded): risk medium, review_due false (under_budget); the slice stays pending until a later commit reaches the budget.
+- L5 (07/12/2026): E2 option 14 done. RED 7 tests (tests/visual-e2.test.ts), GREEN. npm run check: 5628 passed, 35 lint warnings (same as before). Harness check: the icon circle was invisible on the light background; fixed with a panel surface plus a border on the page background.
+- L6 (07/12/2026): finding on option 15. Confirming from Inicio goes back to /inicio with no message (respondAssignments → redirect("/inicio")) and the card disappears, so the «✓ Confirmado» button never gets drawn. It needs a decision on where the confirmation is shown.
