@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { usesPageStandard } from "@/lib/pantalla-estandar";
 import { Clock, EllipsisVertical } from "lucide-react";
 import { Button } from "./ui/button";
@@ -15,6 +16,7 @@ import {
   bottomLabel,
   menuGroups,
   navCrumbs,
+  bottomCurrent,
   navigationFor,
   ownsPath,
 } from "@/lib/nav";
@@ -32,6 +34,22 @@ const LiveMessageBanner = dynamic(
       .catch(() => () => null),
   { ssr: false },
 );
+// «?volver=» of the current address, read without the search-params hook: that
+// one needs a Suspense boundary around the whole shell. A new path re-renders the shell,
+// and the back and forward buttons fire popstate.
+const onHistory = (change: () => void) => {
+  window.addEventListener("popstate", change);
+  return () => window.removeEventListener("popstate", change);
+};
+function useVolver() {
+  const search = useSyncExternalStore(
+    onHistory,
+    () => window.location.search,
+    () => "",
+  );
+  return new URLSearchParams(search).get("volver") ?? undefined;
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
@@ -46,6 +64,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const active = (href: string) =>
     href === owner ? ("page" as const) : undefined;
+  const volver = useVolver();
+  const bottomOwner = bottomCurrent(navigation, path, volver);
   const authPage = [
     "/ingresar",
     "/registro",
@@ -215,7 +235,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link
               key={href}
               href={href}
-              aria-current={active(href)}
+              aria-current={href === bottomOwner ? "page" : undefined}
               aria-label={label}
               data-live-link={live ? "" : undefined}
             >

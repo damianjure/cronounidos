@@ -809,3 +809,5 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
   - Debajo, «Lun 07/12 · 23:30» en números tabulares y el estado con un punto: verde «Publicada», gris «Borrador» o «Finalizada», rojo «Cancelada». Sin hora, solo el día.
   - Las acciones de la pantalla («Editar», «⋮») van en la fila del título, a la derecha. Ya no hay un «⋮» suelto en su propia línea.
   - La hora sale de `start_local_time`: la de la versión publicada y, si no hay, la de la reunión.
+- **Menú de abajo dentro de una reunión** (resto de la opción 6): queda marcada la sección desde la que se abrió la reunión, la misma a la que vuelve «‹» (`?volver=`); sin origen, la de Cronograma. Si esa sección no está en la barra, se marca «Más». Fuera de una reunión, el menú no cambió.
+
