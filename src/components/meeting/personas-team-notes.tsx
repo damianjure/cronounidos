@@ -1,7 +1,7 @@
 import { TeamCustomFields } from "@/components/editor/team-custom-fields";
 import { TeamResponsibles } from "@/components/editor/team-responsibles";
 import { SubmitButton } from "@/components/submit-button";
-import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import { RequiredLabel } from "@/components/ui/required";
 import { safeUrl } from "@/lib/editor/model";
 import type { TeamNotes } from "@/lib/staffing/team-notes-board";
 import {
@@ -9,183 +9,189 @@ import {
   removeTeamLink,
   saveTeamNotes,
 } from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions";
+import { MomentFold } from "./moment-fold";
 import { BackField, type Back } from "./personas-back";
 
+type Block = TeamNotes["snapshot"]["blocks"][number];
+
+/** What the closed row says the moment already has. */
+function loaded(block: Block, people: number) {
+  const parts = [
+    block.notes.trim() ? "Nota cargada" : null,
+    Object.values(block.customFields).some((v) => v !== null && v !== "")
+      ? "campos cargados"
+      : null,
+    people
+      ? `${people} ${people === 1 ? "responsable" : "responsables"}`
+      : null,
+    block.resources.length
+      ? `${block.resources.length} ${block.resources.length === 1 ? "enlace" : "enlaces"}`
+      : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "Sin cargar";
+}
+
 /**
- * The blocks of one team in a meeting: internal note, custom fields,
- * responsibles (only for who may assign) and links. Saving makes a draft.
+ * The blocks of one team in a meeting, one fold each: internal note, custom
+ * fields, responsibles (only for who may assign) and links. Saving makes a draft.
  */
 export function PersonasTeamNotes({
   id,
   teamId,
   notes,
-  heading,
-  level = 2,
+  openMoment,
   availabilityException = false,
   back,
 }: {
   id: string;
   teamId: string;
   notes: TeamNotes;
-  heading: string;
-  level?: 2 | 3;
+  /** Position of the block to leave open: the one just saved. */
+  openMoment?: string;
   availabilityException?: boolean;
   back?: Back;
 }) {
   const { snapshot, responsibles } = notes;
   const canEdit = snapshot.canEdit;
-  const Heading = level === 2 ? "h2" : "h3";
-  const Sub = level === 2 ? "h3" : "h4";
-  // Personas screen (level 3): one collapsible row per team; closed unless the
-  // availability error came back, so the message is not hidden.
-  const accordion = level === 3;
-  const Wrap: React.ElementType = accordion ? "details" : "div";
+  if (!snapshot.blocks.length)
+    return (
+      <p className="muted">
+        Esta reunión no tiene bloques asignados a tu equipo.
+      </p>
+    );
   return (
-    <section className="panel" id={`contenido-${teamId}`}>
-      <Wrap
-        {...(accordion
-          ? { className: "team-accordion", open: availabilityException }
-          : {})}
-      >
-        {accordion ? (
+    <div className="fold-list" id={`contenido-${teamId}`}>
+      {snapshot.blocks.map((block, moment) => (
+        <MomentFold
+          key={block.id}
+          startOpen={
+            snapshot.blocks.length === 1 || openMoment === String(moment)
+          }
+        >
           <summary>
-            <Heading>{heading}</Heading>
-            <span className="muted">
-              {snapshot.blocks.length}{" "}
-              {snapshot.blocks.length === 1 ? "bloque" : "bloques"}
-            </span>
+            <strong>{block.name}</strong>
+            <small>
+              {loaded(
+                block,
+                responsibles?.blocks.find((b) => b.id === block.id)
+                  ?.responsibles.length ?? 0,
+              )}
+            </small>
           </summary>
-        ) : (
-          <Heading>{heading}</Heading>
-        )}
-        {!snapshot.blocks.length && (
-          <p className="muted">
-            Esta reunión no tiene bloques asignados a tu equipo.
-          </p>
-        )}
-        {!canEdit && snapshot.blocks.length > 0 && (
-          <p className="muted">
-            Solo lectura: el contenido de este equipo lo edita su Responsable.
-          </p>
-        )}
-        <ul className="member-list">
-          {snapshot.blocks.map((block) => (
-            <li key={block.id}>
-              <Sub>{block.name}</Sub>
-              {canEdit ? (
-                <form action={saveTeamNotes} className="editor-fields">
-                  <input type="hidden" name="meetingId" value={id} />
-                  <BackField back={back} />
-                  <input type="hidden" name="teamId" value={teamId} />
-                  <input type="hidden" name="blockId" value={block.id} />
-                  <input
-                    type="hidden"
-                    name="version"
-                    value={snapshot.version}
+          <div className="fold-body">
+            {canEdit ? (
+              <form action={saveTeamNotes} className="editor-fields">
+                <input type="hidden" name="meetingId" value={id} />
+                <BackField back={back} />
+                <input type="hidden" name="teamId" value={teamId} />
+                <input type="hidden" name="blockId" value={block.id} />
+                <input type="hidden" name="moment" value={moment} />
+                <input type="hidden" name="version" value={snapshot.version} />
+                <label className="field">
+                  Nota interna
+                  <textarea
+                    name="notes"
+                    defaultValue={block.notes}
+                    maxLength={12000}
+                    rows={4}
                   />
-                  <label className="field">
-                    Nota interna
-                    <textarea
-                      name="notes"
-                      defaultValue={block.notes}
-                      maxLength={12000}
-                      rows={4}
-                    />
-                  </label>
-                  <SubmitButton variant="outline">Guardar nota</SubmitButton>
-                </form>
-              ) : (
-                <div className="editor-fields">
-                  <h4>Nota interna</h4>
-                  <p className="muted">
-                    {block.notes || "Sin nota interna cargada."}
-                  </p>
-                </div>
-              )}
-              {canEdit && (
-                <TeamCustomFields
-                  key={`${block.id}-${snapshot.version}`}
-                  meetingId={id}
-                  teamId={teamId}
-                  blockId={block.id}
-                  version={snapshot.version}
-                  schema={block.fieldSchema}
-                  initialValues={block.customFields}
-                />
-              )}
-              {canEdit && responsibles && (
-                <TeamResponsibles
-                  meetingId={id}
-                  teamId={teamId}
-                  blockId={block.id}
-                  data={responsibles}
-                  availabilityException={availabilityException}
-                />
-              )}
+                </label>
+                <SubmitButton variant="outline">Guardar nota</SubmitButton>
+              </form>
+            ) : (
               <div className="editor-fields">
-                <h4>Recursos y enlaces</h4>
-                {!block.resources.length && (
-                  <p className="muted">
-                    No hay recursos vinculados a este bloque.
-                  </p>
-                )}
-                <ul className="member-list">
-                  {block.resources.map((resource) => (
-                    <li key={resource.id}>
-                      {resource.url &&
-                      safeUrl.safeParse(resource.url).success ? (
-                        <a
-                          href={resource.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {resource.title}
-                        </a>
-                      ) : (
-                        <span>{resource.title} (archivo privado)</span>
-                      )}
-                      {canEdit && (
-                        <details>
-                          <summary>Desvincular {resource.title}</summary>
-                          <p className="muted">
-                            Se quita solo del borrador de este bloque; el
-                            recurso y la versión publicada se conservan.
-                          </p>
-                          <form action={removeTeamLink}>
-                            <input type="hidden" name="meetingId" value={id} />
-                            <BackField back={back} />
-                            <input type="hidden" name="teamId" value={teamId} />
-                            <input
-                              type="hidden"
-                              name="blockId"
-                              value={block.id}
-                            />
-                            <input
-                              type="hidden"
-                              name="resourceId"
-                              value={resource.id}
-                            />
-                            <input
-                              type="hidden"
-                              name="version"
-                              value={snapshot.version}
-                            />
-                            <SubmitButton variant="outline">
-                              Confirmar desvinculación
-                            </SubmitButton>
-                          </form>
-                        </details>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                {canEdit && (
+                <h3>Nota interna</h3>
+                <p className="muted">
+                  {block.notes || "Sin nota interna cargada."}
+                </p>
+              </div>
+            )}
+            {canEdit && (
+              <TeamCustomFields
+                key={`${block.id}-${snapshot.version}`}
+                meetingId={id}
+                teamId={teamId}
+                blockId={block.id}
+                moment={moment}
+                version={snapshot.version}
+                schema={block.fieldSchema}
+                initialValues={block.customFields}
+              />
+            )}
+            {canEdit && responsibles && (
+              <TeamResponsibles
+                meetingId={id}
+                teamId={teamId}
+                blockId={block.id}
+                moment={moment}
+                data={responsibles}
+                availabilityException={availabilityException}
+              />
+            )}
+            <div className="editor-fields">
+              <h3>Enlaces</h3>
+              {!block.resources.length && <p className="muted">Sin enlaces.</p>}
+              <ul className="member-list">
+                {block.resources.map((resource) => (
+                  <li key={resource.id}>
+                    {resource.url && safeUrl.safeParse(resource.url).success ? (
+                      <a
+                        href={resource.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {resource.title}
+                      </a>
+                    ) : (
+                      <span>{resource.title} (archivo privado)</span>
+                    )}
+                    {canEdit && (
+                      <details>
+                        <summary>
+                          Quitar
+                          <span className="visually-hidden">
+                            {" "}
+                            {resource.title}
+                          </span>
+                        </summary>
+                        <form action={removeTeamLink}>
+                          <input type="hidden" name="meetingId" value={id} />
+                          <BackField back={back} />
+                          <input type="hidden" name="teamId" value={teamId} />
+                          <input
+                            type="hidden"
+                            name="blockId"
+                            value={block.id}
+                          />
+                          <input type="hidden" name="moment" value={moment} />
+                          <input
+                            type="hidden"
+                            name="resourceId"
+                            value={resource.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="version"
+                            value={snapshot.version}
+                          />
+                          <SubmitButton variant="outline">
+                            Confirmar quitar enlace
+                          </SubmitButton>
+                        </form>
+                      </details>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {canEdit && (
+                <details>
+                  <summary>+ Enlace</summary>
                   <form action={addTeamLink} className="editor-fields">
-                    <RequiredLegend />
                     <input type="hidden" name="meetingId" value={id} />
                     <BackField back={back} />
                     <input type="hidden" name="teamId" value={teamId} />
                     <input type="hidden" name="blockId" value={block.id} />
+                    <input type="hidden" name="moment" value={moment} />
                     <input
                       type="hidden"
                       name="version"
@@ -209,12 +215,12 @@ export function PersonasTeamNotes({
                       Agregar enlace
                     </SubmitButton>
                   </form>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Wrap>
-    </section>
+                </details>
+              )}
+            </div>
+          </div>
+        </MomentFold>
+      ))}
+    </div>
   );
 }

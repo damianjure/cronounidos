@@ -64,7 +64,9 @@ async function seriesSection(summary: { count: number; canRename: boolean }) {
     },
   });
   const { prelude } = await prerender(
-    await ContenidosView({ query: { vista: "catalogo" } }),
+    await ContenidosView({
+      query: { vista: "catalogo", tipo: "series" },
+    }),
   );
   const html = await new Response(prelude).text();
   const start = html.indexOf('id="series"');

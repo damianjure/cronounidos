@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { openMoment } from "@/lib/open-moment";
 import { requireAccess } from "@/lib/auth";
 import { returnsToPersonas } from "@/lib/staffing/return-to";
 import {
@@ -135,7 +136,7 @@ async function noteDestination(form: FormData, meetingId: string) {
       return team.success
         ? {
             path: `/cronograma/${meetingId}/equipos/${team.data}`,
-            ok: "ok=nota-asignacion",
+            ok: `ok=nota-asignacion${openMoment(form)}`,
           }
         : null;
     default:

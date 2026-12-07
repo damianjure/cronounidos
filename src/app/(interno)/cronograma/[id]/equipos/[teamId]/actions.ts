@@ -6,14 +6,19 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { safeUrl } from "@/lib/editor/model";
+import { openMoment } from "@/lib/open-moment";
 import { returnsToPersonas } from "@/lib/staffing/return-to";
 
 // The team page, or «Personas» when the form came from there (the destination
 // is built from the validated ids, never from the form).
+// `open` keeps the moment that was being edited unfolded on the way back.
 async function teamPage(form: FormData, meeting: string, team: string) {
   return (await returnsToPersonas(form, meeting))
-    ? `/cronograma/${meeting}/personas`
-    : `/cronograma/${meeting}/equipos/${team}`;
+    ? { path: `/cronograma/${meeting}/personas`, open: "" }
+    : {
+        path: `/cronograma/${meeting}/equipos/${team}`,
+        open: openMoment(form),
+      };
 }
 
 export async function editTeamResponsible(form: FormData) {
@@ -40,7 +45,7 @@ export async function editTeamResponsible(form: FormData) {
     });
   if (!parsed.success) redirect("/cronograma?error=datos");
   const value = parsed.data;
-  const path = await teamPage(form, value.meetingId, value.teamId);
+  const { path, open } = await teamPage(form, value.meetingId, value.teamId);
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/pendiente");
   // Optional reason to add someone who marked the meeting day as unavailable.
@@ -53,7 +58,7 @@ export async function editTeamResponsible(form: FormData) {
     );
     if (rejected)
       redirect(
-        `${path}?error=${rejected.message === "Invalid reason" ? "motivo" : "guardar"}`,
+        `${path}?error=${rejected.message === "Invalid reason" ? "motivo" : "guardar"}${open}`,
       );
   }
   const { error } = await a.client.rpc("edit_team_block_responsible", {
@@ -68,11 +73,11 @@ export async function editTeamResponsible(form: FormData) {
   });
   if (error)
     redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : error.message.includes("Person unavailable") ? "disponibilidad" : "guardar"}`,
+      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : error.message.includes("Person unavailable") ? "disponibilidad" : "guardar"}${open}`,
     );
   revalidatePath(path);
   revalidatePath("/cronograma");
-  redirect(`${path}?ok=responsables`);
+  redirect(`${path}?ok=responsables${open}`);
 }
 
 type TeamBlockIds = {
@@ -90,7 +95,7 @@ async function callTeamBlockRpc(
   args: Record<string, unknown>,
   ok: string,
 ): Promise<never> {
-  const path = await teamPage(form, ids.meeting, ids.team);
+  const { path, open } = await teamPage(form, ids.meeting, ids.team);
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/pendiente");
   const { error } = await a.client.rpc(rpc, {
@@ -102,11 +107,11 @@ async function callTeamBlockRpc(
   });
   if (error)
     redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}`,
+      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}${open}`,
     );
   revalidatePath(path);
   revalidatePath("/cronograma");
-  redirect(`${path}?ok=${ok}`);
+  redirect(`${path}?ok=${ok}${open}`);
 }
 
 export async function saveTeamNotes(form: FormData) {

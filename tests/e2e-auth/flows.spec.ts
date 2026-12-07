@@ -196,35 +196,39 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   page,
 }, info) => {
   await login(page);
-  await page.goto("/recursos?tab=contenidos&vista=catalogo");
   const suffix = `${info.project.name}-${Date.now()}`;
   const songName = `Canción ${suffix}`;
   const fileName = `Imagen ${suffix}`;
-  const addSong = page
-    .locator("details")
-    .filter({ has: page.locator("summary", { hasText: "Agregar canciones" }) });
-  await addSong.locator("summary").click();
+  // A row of the catalog: one fold per item, opened before using it.
+  const rowNamed = (name: string) =>
+    page.locator("details.fold-row").filter({
+      has: page.locator("summary > strong", { hasText: name }),
+    });
+  const openRow = async (name: string) => {
+    const row = rowNamed(name);
+    if ((await row.getAttribute("open")) === null)
+      await row.locator(":scope > summary").click();
+    return row;
+  };
+  // Songs are added and edited in «Canciones».
+  await page.goto("/recursos?tab=canciones&agregar=1");
+  const addSong = page.locator("details.add-song form.stack");
   await addSong.locator('input[name="title"]').fill(songName);
-  await addSong
+  await addSong.getByRole("button", { name: "Agregar" }).click();
+  await expect(page).toHaveURL(/ok=agregada/);
+  await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(songName));
+  const added = page.locator("li.song-row").filter({ hasText: songName });
+  await added.locator("summary").first().click();
+  const data = added.locator("details.song-data");
+  await data.locator("summary").click();
+  await data
     .locator('input[name="spotifyUrl"]')
     .fill("https://open.spotify.com/track/1234567890123456789012?si=test");
-  await addSong
+  await data
     .locator('input[name="youtubeUrl"]')
     .fill("https://youtu.be/abcdefghijk?t=30");
-  await addSong.getByRole("button", { name: "Agregar al catálogo" }).click();
-  await expect(page.getByRole("heading", { name: songName })).toBeVisible();
-  const songRow = page.locator("li").filter({
-    has: page.getByRole("heading", { name: songName, exact: true }),
-  });
-  await expect(
-    songRow.getByRole("link", { name: "Abrir en Spotify ↗", exact: true }),
-  ).toHaveAttribute(
-    "href",
-    "https://open.spotify.com/track/1234567890123456789012",
-  );
-  await expect(
-    songRow.getByRole("link", { name: "Abrir en YouTube ↗", exact: true }),
-  ).toHaveAttribute("href", "https://www.youtube.com/watch?v=abcdefghijk");
+  await data.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(data.getByRole("status")).toHaveText("Catálogo actualizado.");
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(songName));
   // Pestaña Canciones: cada fila es un <li class="song-row"> con el título en
   // <strong> dentro del <summary>, no un encabezado (songs-library.tsx:346-353).
@@ -244,7 +248,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     "https://open.spotify.com/track/1234567890123456789012",
   );
   // Los dos servicios viven en la ficha, pestaña «Video».
-  await libraryRow.locator("summary").click();
+  await libraryRow.locator("summary").first().click();
   await libraryRow.getByRole("link", { name: "Video", exact: true }).click();
   for (const [service, href] of [
     ["Spotify", "https://open.spotify.com/track/1234567890123456789012"],
@@ -257,16 +261,14 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     await expect(serviceLink).toHaveAttribute("href", href);
     await expect(serviceLink).toHaveAttribute("target", "_blank");
   }
-  await page.goto("/recursos?tab=contenidos&vista=catalogo");
+  await page.goto("/recursos?tab=contenidos&vista=catalogo&tipo=resources");
   for (const [provider, url] of [
     ["Google Drive", "https://drive.google.com/file/d/ficticio/view"],
     ["Canva", "https://www.canva.com/design/ficticio/view"],
   ]) {
-    const addResource = page.locator("details").filter({
-      has: page.locator("summary", { hasText: "Agregar recursos" }),
-    });
+    const addResource = page.locator("details.catalog-add");
     if ((await addResource.getAttribute("open")) === null)
-      await addResource.locator("summary").click();
+      await addResource.locator(":scope > summary").click();
     await addResource
       .locator('input[name="title"]')
       .fill(provider + " " + suffix);
@@ -274,12 +276,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     await addResource
       .getByRole("button", { name: "Agregar al catálogo", exact: true })
       .click();
-    const resource = page.locator("li").filter({
-      has: page.getByRole("heading", {
-        name: provider + " " + suffix,
-        exact: true,
-      }),
-    });
+    const resource = await openRow(provider + " " + suffix);
     await expect(
       resource.getByRole("link", {
         name: "Abrir " + provider + " ↗",
@@ -303,9 +300,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     .locator('input[type="file"]')
     .setInputFiles(path.resolve("public/icons/icon-192.png"));
   await upload.getByRole("button", { name: "Subir recurso" }).click();
-  const row = page
-    .locator("li")
-    .filter({ has: page.getByRole("heading", { name: fileName }) });
+  const row = await openRow(fileName);
   const link = row.getByRole("link", { name: "Abrir archivo privado" });
   await expect(link).toBeVisible();
   const resourceUrl = await link.getAttribute("href");
@@ -371,18 +366,11 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await replacement.getByRole("button", { name: "Reemplazar archivo" }).click();
   await expect
     .poll(() =>
-      page
-        .locator("li")
-        .filter({ has: page.getByRole("heading", { name: fileName }) })
-        .locator('input[name="oldPath"]')
-        .first()
-        .inputValue(),
+      rowNamed(fileName).locator('input[name="oldPath"]').first().inputValue(),
     )
     .not.toBe(previousPath);
   await expect(page.getByRole("status")).toContainText("Catálogo actualizado");
-  const newPath = await page
-    .locator("li")
-    .filter({ has: page.getByRole("heading", { name: fileName }) })
+  const newPath = await rowNamed(fileName)
     .locator('input[name="oldPath"]')
     .first()
     .inputValue();
@@ -392,9 +380,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     .context()
     .request.get(resourceUrl!, { maxRedirects: 0 });
   expect(replaced.status()).toBe(307);
-  const updatedRow = page
-    .locator("li")
-    .filter({ has: page.getByRole("heading", { name: fileName }) });
+  const updatedRow = await openRow(fileName);
   const deletion = updatedRow.locator("details").filter({
     has: page.locator("summary", { hasText: "Eliminar archivo privado" }),
   });
@@ -403,11 +389,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await deletion
     .getByRole("button", { name: "Eliminar archivo privado" })
     .click();
-  await expect(
-    page
-      .locator("li")
-      .filter({ has: page.getByRole("heading", { name: fileName }) }),
-  ).toHaveCount(0);
+  await expect(rowNamed(fileName)).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText("Catálogo actualizado");
   const removed = await page
     .context()
@@ -680,7 +662,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
   await expect(
-    page.getByRole("heading", { name: "Bloques de tu equipo" }),
+    page.getByRole("heading", { name: /^Contenido · / }),
   ).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
     "Nota de mi equipo",
@@ -709,6 +691,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(
     page.getByRole("textbox", { name: "Guion del equipo" }),
   ).toHaveValue("https://example.invalid/nuevo");
+  await page.getByText("+ Enlace", { exact: true }).click();
   await page
     .getByRole("textbox", { name: "Nombre del enlace" })
     .fill("Plan del equipo");
@@ -722,14 +705,15 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(
     page.getByRole("link", { name: "Plan del equipo" }),
   ).toHaveAttribute("href", "https://example.invalid/plan");
-  await page.getByText("Desvincular Plan del equipo").click();
-  await page.getByRole("button", { name: "Confirmar desvinculación" }).click();
+  await page.getByText("Quitar Plan del equipo").click();
+  await page.getByRole("button", { name: "Confirmar quitar enlace" }).click();
   await expect(page.getByRole("status")).toContainText(
     "Recurso desvinculado del borrador",
   );
   await expect(page.getByRole("link", { name: "Plan del equipo" })).toHaveCount(
     0,
   );
+  await page.getByText("+ Persona", { exact: true }).click();
   await page
     .getByRole("combobox", { name: "Persona del equipo" })
     .selectOption({ label: `${personName} Ficticio` });
@@ -744,16 +728,14 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   });
   await expect(assignments).toContainText(`${personName} Ficticio`);
   await expect(assignments).toContainText("Pendiente");
-  await assignments
-    .getByText(`Quitar ${personName} Ficticio del borrador`)
-    .click();
+  await assignments.getByText(`Quitar ${personName} Ficticio`).click();
   await assignments
     .getByRole("button", { name: "Confirmar quitar responsable" })
     .click();
   await expect(page.getByRole("status")).toContainText(
     "Responsables actualizados en borrador",
   );
-  await expect(assignments).toContainText("No hay responsables de este equipo");
+  await expect(assignments).toContainText("Sin responsables.");
 });
 
 test("confirmaciones: lote por persona, rechazo individual e historial sin sobrescribir respuesta obsoleta", async ({

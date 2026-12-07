@@ -12,6 +12,7 @@ export function AssignmentNoteForm({
   note,
   back,
   teamId,
+  moment,
 }: {
   meetingId: string;
   assignmentId: string;
@@ -19,6 +20,8 @@ export function AssignmentNoteForm({
   /** Where to return after saving; «Respuestas» when omitted. */
   back?: "equipo" | "personas";
   teamId?: string;
+  /** Team page only: the moment to leave open after saving. */
+  moment?: number;
 }) {
   return (
     <details className="tarjeta-note-form">
@@ -28,6 +31,9 @@ export function AssignmentNoteForm({
         <input type="hidden" name="assignmentId" value={assignmentId} />
         {back && <input type="hidden" name="back" value={back} />}
         {teamId && <input type="hidden" name="teamId" value={teamId} />}
+        {moment !== undefined && (
+          <input type="hidden" name="moment" value={moment} />
+        )}
         <label className="field">
           Nota para la persona (opcional)
           <textarea

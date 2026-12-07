@@ -25,6 +25,9 @@ import {
   fichaHref,
   fichaTab,
 } from "@/components/songs/ficha";
+import { CatalogForm } from "@/components/catalog/catalog-form";
+import { ConfirmForm } from "@/components/confirm-form";
+import { deleteCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
 import { SongChordsForm } from "@/components/songs/song-chords-form";
 import { SongChart } from "@/components/songs/song-chart";
 import { chartSections } from "@/lib/chords";
@@ -76,6 +79,13 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     p_org: a.orgId,
   });
   const canLoad = Boolean(canWrite) || libraryWrite === true;
+  // The song's own data and its removal belong to who edits meetings, as when
+  // they lived in the content catalog.
+  const { data: canEdit, error: editError } = await a.client.rpc(
+    "can_edit_meetings",
+    { p_org: a.orgId },
+  );
+  const canAdd = canLoad || canEdit === true;
   const nuevo = (query.nuevo ?? "").slice(0, 200);
   const suggestions =
     canLoad && nuevo.trim().length >= 2
@@ -135,6 +145,11 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         <SubmitButton>Agregar</SubmitButton>
       </form>
     </details>
+  ) : canEdit === true ? (
+    <details className="panel add-song" open={addOpen || undefined}>
+      <summary>+ Agregar</summary>
+      <CatalogForm kind="songs" series={[]} people={[]} />
+    </details>
   ) : null;
   const flash = (
     <>
@@ -147,7 +162,9 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                 ? "Cifrado guardado"
                 : query.ok === "agregada-reunion"
                   ? "Agregada a la reunión"
-                  : "Canción agregada"
+                  : query.ok === "eliminada"
+                    ? "Canción eliminada"
+                    : "Canción agregada"
           }
           description={
             query.ok === "letra"
@@ -156,13 +173,17 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                 ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
                 : query.ok === "agregada-reunion"
                   ? "Quedó en el primer bloque de música de la próxima reunión."
-                  : "Quedó en la biblioteca."
+                  : query.ok === "eliminada"
+                    ? "Ya no está en la biblioteca."
+                    : "Quedó en la biblioteca."
           }
         />
       )}
       {query.error && (
         <p className="notice" role="alert">
-          {errorText[query.error] ?? errorText.datos}
+          {query.error === "uso"
+            ? "La canción está en uso: quitala primero de sus reuniones."
+            : (errorText[query.error] ?? errorText.datos)}
         </p>
       )}
     </>
@@ -206,12 +227,10 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         : {}),
       ...(withFilters && artistFilter ? { p_artist: artistFilter } : {}),
     });
-  const [first, { data: canEdit, error: editError }, artistsRes] =
-    await Promise.all([
-      search(true),
-      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-      a.client.rpc("library_song_artists", { p_org: a.orgId }),
-    ]);
+  const [first, artistsRes] = await Promise.all([
+    search(true),
+    a.client.rpc("library_song_artists", { p_org: a.orgId }),
+  ]);
   const artists = ((artistsRes.data ?? []) as { artist: string }[]).map(
     (r) => r.artist,
   );
@@ -537,6 +556,46 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                   Todavía no se usó en ninguna reunión publicada.
                 </p>
               ))}
+            {canEdit === true && (
+              <details className="song-data">
+                <summary>Datos de la canción</summary>
+                <CatalogForm
+                  kind="songs"
+                  series={[]}
+                  people={[]}
+                  item={{
+                    id: s.id,
+                    title: s.title,
+                    artist: s.artist ?? "",
+                    spotifyUrl: s.spotify_url ?? "",
+                    youtubeUrl: s.youtube_url ?? "",
+                    bpm: bpm == null ? "" : String(bpm),
+                    lyricsUrl: extra.get(s.id)?.lyrics_url ?? "",
+                    active: s.active,
+                    description: "",
+                    seriesId: "",
+                    preacherPersonId: "",
+                    url: "",
+                    resourceType: "link",
+                    slidesUrl: "",
+                    note: "",
+                  }}
+                />
+                <ConfirmForm
+                  action={deleteCatalogItem}
+                  confirm={{
+                    title: "¿Eliminar esta canción?",
+                    description:
+                      "Se borra de la biblioteca y no se puede deshacer.",
+                    confirmLabel: "Eliminar",
+                  }}
+                >
+                  <input type="hidden" name="kind" value="songs" />
+                  <input type="hidden" name="id" value={s.id} />
+                  <SubmitButton variant="danger">Eliminar canción</SubmitButton>
+                </ConfirmForm>
+              </details>
+            )}
           </div>
         </details>
         {links[0] && (
@@ -559,14 +618,6 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         <div>
           <h2>Canciones</h2>
         </div>
-        {canEdit && (
-          <Link
-            className="button button-outline"
-            href={`${recursosHref("contenidos")}#songs`}
-          >
-            Gestionar
-          </Link>
-        )}
       </div>
       {flash}
       <form className="song-search" role="search" action={appPath("/recursos")}>
@@ -713,14 +764,14 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       {!filtered.length &&
         (q ? (
           <EmptyState
-            title={`No encontramos “${q}”.${canLoad ? " ¿La agregás?" : ""}`}
+            title={`No encontramos “${q}”.${canAdd ? " ¿La agregás?" : ""}`}
             hint={
-              canLoad
+              canAdd
                 ? undefined
                 : "Probá con otra búsqueda o pedí a Coordinación que la agregue."
             }
             action={
-              canLoad ? (
+              canAdd ? (
                 <Link
                   className="button button-outline"
                   href={recursosHref("canciones", { nuevo: q })}
@@ -735,7 +786,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
             title="Ninguna canción cumple esos filtros."
             hint="Probá con menos filtros."
           />
-        ) : canLoad ? (
+        ) : canAdd ? (
           <EmptyState
             title="Todavía no cargaste canciones"
             hint="Agregá las que usan en las reuniones y quedan listas para armar el repertorio."

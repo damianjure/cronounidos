@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), team: vi.fn() }));
 vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/editor/server", () => ({ canEditMeetings: async () => false }));
 vi.mock("@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions", () => ({
   addTeamLink: vi.fn(),
   removeTeamLink: vi.fn(),
@@ -13,12 +14,36 @@ vi.mock("@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions", () => ({
 import TeamNotes from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/page";
 const id = "10000000-0000-4000-8000-000000000001";
 const teamId = "20000000-0000-4000-8000-000000000001";
-const render = async () =>
+const render = async (query: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await TeamNotes({
       params: Promise.resolve({ id, teamId }),
-      searchParams: Promise.resolve({}),
+      searchParams: Promise.resolve(query),
     }),
+  );
+const block = (n: number, over: Record<string, unknown> = {}) => ({
+  id: `30000000-0000-4000-8000-00000000000${n}`,
+  name: `Momento ${n}`,
+  notes: "",
+  fieldSchema: [],
+  customFields: {},
+  resources: [],
+  ...over,
+});
+const withBlocks = (blocks: unknown[], canEdit = true) =>
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_team_block_notes"
+      ? {
+          data: {
+            meetingId: id,
+            version: 1,
+            title: "Reunión ficticia",
+            canEdit,
+            blocks,
+          },
+          error: null,
+        }
+      : { data: false, error: null },
   );
 beforeEach(() => {
   vi.resetAllMocks();
@@ -64,13 +89,45 @@ it("names the authorized team and retains its empty state", async () => {
   expect(html).toContain("Contenido · Sonido");
   expect(html).toContain("Esta reunión no tiene bloques asignados a tu equipo");
   expect(html).toContain(
-    '<details class="page-help"><summary>Guardar crea un borrador',
+    '<details class="page-help"><summary>Cómo funciona</summary>',
   );
+});
+it("lists each moment closed, saying what it already has", async () => {
+  withBlocks([
+    block(1, {
+      notes: "Entrar con piano",
+      resources: [{ id: teamId, title: "Playlist", url: null }],
+    }),
+    block(2),
+  ]);
+  const html = await render();
+  expect(html).toContain("Nota cargada · 1 enlace");
+  expect(html).toContain("Sin cargar");
+  expect(html).not.toMatch(/<details[^>]*class="fold-row"[^>]*open/);
+  // Adding a link is one more tap, not a form that is always there.
+  expect(html).toContain("<summary>+ Enlace</summary>");
+  expect(html.match(/Cómo funciona/g)).toHaveLength(1);
+  expect(html).not.toContain("son obligatorios");
+});
+it("opens the moment that was just saved, and the only one there is", async () => {
+  withBlocks([block(1), block(2)]);
+  const saved = await render({ ok: "1", momento: "1" });
+  expect(saved.match(/<details[^>]*open=""[^>]*>/g)).toHaveLength(1);
+  expect(saved).toMatch(/open=""[^>]*><summary><strong>Momento 2/);
+  withBlocks([block(1)]);
+  expect(await render()).toMatch(/open=""[^>]*><summary><strong>Momento 1/);
+});
+it("goes back to the meeting, not to the list", async () => {
+  withBlocks([block(1)]);
+  const html = await render();
+  expect(html).toContain(`href="/cronograma/${id}/ver"`);
+  expect(html).toContain("Reunión ficticia");
+  expect(html).not.toContain("Volver al cronograma");
 });
 it("en consulta (canEdit: false) no ofrece guardar y lo dice", async () => {
   const html = await render();
   expect(html).toContain("Estás viendo el contenido publicado");
-  expect(html).not.toContain("Guardar crea un borrador");
+  expect(html).not.toContain("Cómo funciona");
 });
 it("does not query the team name when the scoped RPC denies access", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });

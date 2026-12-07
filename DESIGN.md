@@ -331,6 +331,14 @@ Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite d
 
 Medido hasta ahora: Personas 11 152 → 3 343 px a 360 px (botón 51→45, pastilla 30→24); Inicio sin scroll horizontal a 360/768/1280, filas de reuniones 91→69 px. Contraste AA sin fallas en 203 textos de Personas, claro y oscuro (oscuro aproximado). Inicio: no medí contraste ni oscuro formalmente.
 
+## Listas plegadas: catálogo y contenido de un equipo — 07/12/2026
+
+Aprobado con wireframes (`docs/auditoria-pantallas/wireframes-pantallas-largas/`). Patrón `.fold-list` / `.fold-row`: una sola tarjeta con filas cerradas (nombre y, en gris, qué tiene cargado o dónde se usa), de a una abierta; si hay una sola, abierta. Después de guardar queda abierta la misma fila. El «Guardar» de una fila va en contorno; el botón primario queda para agregar.
+
+- **Contenido de un equipo** (`/cronograma/[id]/equipos/[teamId]`, ya en el Estándar): «‹ reunión», un pliegue por momento; adentro Nota interna, campos, «Responsables» con «+ Persona» plegado y «Enlaces» con «+ Enlace» plegado. Las explicaciones van una sola vez, en «Cómo funciona» al pie. Conserva las pestañas de la reunión.
+- **Recursos › Contenidos › Catálogo:** chips Series · Anuncios · Mensajes · Recursos en una fila (un tipo por vez, abre Anuncios), cantidad y «+ tipo» en el mismo renglón, las primeras 20 filas y «Ver N más».
+- **Canciones se edita solo en Recursos › Canciones:** «Datos de la canción» dentro de la canción abierta, con «Eliminar canción», para quien ya podía editar el catálogo.
+
 ## Inicio y Avisos: seis arreglos — 04/12/2026
 
 Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde choque.
