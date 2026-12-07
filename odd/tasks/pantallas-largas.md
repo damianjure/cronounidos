@@ -12,11 +12,13 @@ Rama `feat/pantallas-largas`. Entrega: un PR. Tests: `npm test`, E2E autenticado
 
 ## Tasks
 
-- T1 (S1–S3) inline — hecho; RED/GREEN en `team-notes-page`, suite 5585 ok; E2E pendiente
-- T2 (S4–S5) inline — pendiente
-- T3 Roles, medición a 360 claro/oscuro, E2E, DESIGN/PENDIENTES/STATUS — pendiente
+- T1 (S1–S3) inline — hecho, `10d360a`
+- T2 (S4–S5) inline — hecho, `f115d56`
+- T3 Roles, medición a 360 claro/oscuro, E2E, DESIGN/PENDIENTES/STATUS — hecho, `0bd39c3`, `a78b361` y el commit de documentación
 
 ## Log
 
 - L1 (07/12/2026) Pedido: «Después seguí con las pantallas largas» → «Dame wireframes de alta fidelidad para verlo.» → «Aprobados».
 - L2 Wireframes mostrados con la pregunta «¿Los apruebo así y los programo, o querés cambios?»; incluyen mover la edición de canciones a «Canciones».
+- L3 La prueba en la app mostró que guardar en un borrador crea ids de bloque nuevos: el momento abierto se recuerda por posición (`?momento=`).
+- L4 E2E: la lista duplicada durante la carga en streaming hacía que el navegador quitara `open`; `MomentFold` lo reaplica. Final: unitarias 5589, e2e 185 pasan / 21 omitidas / 0 fallan.

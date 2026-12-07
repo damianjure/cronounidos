@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Pantallas largas: catálogo y contenido de un equipo — 07/12/2026
+
+Rama `feat/pantallas-largas`, sin publicar. Catálogo de contenidos por tipo, canciones editadas en Recursos › Canciones y contenido de un equipo con un pliegue por momento. En la prueba apareció y se corrigió que, al guardar en un borrador, el momento editado se cerraba (cada guardado crea ids nuevos; ahora se recuerda la posición). Probado en local a 360 px con Admin, Pastor, Programa Responsable e Integrante, Música Responsable e Integrante y Multimedia Responsable; sin probar en un celular real. Las pruebas de punta a punta destaparon además que en escritorio un momento podía quedar cerrado al cargar la página (corregido). Verificación: unitarias 5589 pasan (13 omitidas), build y auditoría de dependencias sin fallas, e2e con sesión 185 pasan, 21 omitidas, 0 fallan.
+
 ### Dos callejones sin salida arreglados — 07/12/2026
 
 El editor ofrece «Ver agenda pública publicada» solo si la agenda pública responde (no en reuniones terminadas, canceladas, ensayos ni programas paralelos), y Recursos › Materiales muestra «Repertorio» solo a quien puede abrirlo. Verificado en local: `npm test` (5582 pasan, 13 omitidos), lint sin errores, typecheck, formato, build y recorrido con Admin, Pastor e Integrante de Programa. E2E autenticados sobre una base nueva: 185 pasan, 21 omitidos (con la base local usada fallaban 7 por datos acumulados). No se probó en celular.

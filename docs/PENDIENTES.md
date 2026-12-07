@@ -18,7 +18,9 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 
 - [x] ~~«Ver agenda pública publicada» en reunión terminada o cancelada lleva a «no encontrada».~~ Arreglado el 07/12/2026.
 - [x] ~~Recursos › Materiales muestra «Repertorio» a quien no tiene acceso.~~ Arreglado el 07/12/2026.
-- [ ] Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).
+- [x] ~~Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).~~ Hecho el 07/12/2026 (rama `feat/pantallas-largas`, sin publicar).
+- [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026.
+- [ ] Recursos › Canciones: el buscador no pasa el chequeo `campo-sin-caja` (anterior a este cambio). Origen: auditoría del 07/12/2026.
 - [ ] Borrar código sin uso (`respondLiveReplacement` duplicado, `positions-coverage.tsx`, `positionRows`, `TeamReadyStrip`, `linkPerson`).
 - [ ] 25 fallas de diseño en 15 pantallas.
 - [ ] Cerrar el PR #316 si #317 lo reemplaza.
@@ -42,7 +44,7 @@ Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-in
 - [ ] `/en-vivo` — Momento «En vivo» de la reunión (no es la consola `/en-vivo/[id]`)
 - [ ] `/observacion` — Observación
 - [ ] `/compartir` — Compartir (visto: «Volver» pegado al título)
-- [ ] `/equipos/[teamId]` — Contenido por equipo (visto: explicación larga a la vista)
+- [x] ~~`/equipos/[teamId]` — Contenido por equipo (visto: explicación larga a la vista)~~ 07/12/2026.
 
 ## La reunión y Puestos: cambios aprobados, construidos (04/12/2026)
 
