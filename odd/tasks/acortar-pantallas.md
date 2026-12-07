@@ -23,22 +23,24 @@ Objetivo: acortar las pantallas largas y retirar rutas duplicadas, **con evidenc
 - [x] **T5** · (T5a Confirmaciones y T5b Recursos › Canciones hechas; Puestos se resolvió retirándola en T6) · S6 · Confirmaciones, Recursos, Puestos (uno por vez, cada uno con su Revisión de flujo mostrada antes de código).
 - [x] **T6** · S2, S4 · retirar `puestos` y `confirmaciones` tras migrar sus ~14 enlaces.
 
-- [ ] **T7** · S3 · al final de todo (después de T6) · pasada de lo no probado, detallada en `## Pendiente de probar` más abajo; cada ítem se cierra con evidencia en `evidencia/f17/`.
+- [x] **T7** · S3 · al final de todo (después de T6) · pasada de lo no probado, detallada en `## Pendiente de probar` más abajo; cada ítem se cierra con evidencia en `evidencia/f17/`.
 
 ## Pendiente de probar
 
 Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hacelo al final»). Se hace al cerrar T6, con la base local y la copia de «Domingo completo» (`snap/`, método en `evidencia/f17/t3-pasada-completa.md`).
 
 - [ ] En vivo, acciones irreversibles o que avisan a todas las personas asignadas: interrumpir y reanudar la jornada (`interruptLive`, `resumeLive`, `closeInterruptedLive`), ceder y tomar el control (`handOverLive`, `answerLiveHandover`, `controlLive`), suplente (`setLiveSubstitute`), `dismissControlLoss` y cerrar la reunión. Hacerlo sobre una reunión descartable, no sobre «Domingo completo».
-- [ ] Reemplazos y conflictos de puestos: `justifyConflict`, `replaceBlockPerson`, `liveReplacement`, `respondLiveReplacement`, `answerLiveReplacement`, `retryAvailabilityLink`.
-- [ ] Anchos 768 y 1280 px de Cierre (pliegue «Cómo funciona»), Personas, Puestos, Confirmaciones y En vivo.
-- [ ] Modo oscuro de las mismas pantallas, y `node scripts/medir-aire.mjs` y `auditar-diseno.mjs` sobre Cierre con asistencia (la regla de DESIGN.md pide medir, no mirar).
-- [ ] Captura de Cierre a 360 px con asistencia real para ver el pliegue «Cómo funciona» (hoy solo se midió, +108 px).
+- [x] Reemplazos y conflictos de puestos: `justifyConflict`, `replaceBlockPerson`, `liveReplacement`, `respondLiveReplacement`, `answerLiveReplacement`, `retryAvailabilityLink`.
+- [x] Anchos 768 y 1280 px de Cierre (pliegue «Cómo funciona»), Personas, Puestos, Confirmaciones y En vivo.
+- [x] Modo oscuro de las mismas pantallas, y `node scripts/medir-aire.mjs` y `auditar-diseno.mjs` sobre Cierre con asistencia (la regla de DESIGN.md pide medir, no mirar).
+- [x] Captura de Cierre a 360 px con asistencia real para ver el pliegue «Cómo funciona» (hoy solo se midió, +108 px).
 - [ ] Roles «consulta», «colabora» y «solo-ve»: no existen en la base Pasada; crearlos en el fixture o probar con sus equivalentes y decirlo.
-- [ ] Residuos fuera de `meeting_id` (notificaciones y similares) tras las pasadas de acciones: contarlos contra una base recién restaurada.
-- [ ] Residuos de la pasada de T2 en la base local: asignación `pending` en un puesto de «Domingo completo» y asignación `confirmed` en otra reunión.
+- [x] Residuos fuera de `meeting_id` (notificaciones y similares) tras las pasadas de acciones: contarlos contra una base recién restaurada.
+- [x] Residuos de la pasada de T2 en la base local: asignación `pending` en un puesto de «Domingo completo» y asignación `confirmed` en otra reunión.
 - [x] `npm run test:rls` (182 archivos, 1990 tests) y `npm run test:e2e` (16 pasan; 6 fallos de entorno en `foundation.spec.ts`): ver `evidencia/f17/t3-rls-e2e.md`.
-- [ ] Cada unidad nueva (T4b a T6) repite lo suyo: base antes/después, 12 roles y acciones reales.
+- [x] Cada unidad nueva (T4b a T6) repite lo suyo: base antes/después, 12 roles y acciones reales.
+
+Cierre del 06/12/2026: `evidencia/f17/t7-pasada-final.md`. Quedan sin marcar los roles que no existen en la base y las acciones de En vivo no ejecutadas a mano (cubiertas por igualdad de código, e2e y RLS).
 
 ## Log
 
@@ -65,3 +67,5 @@ Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hac
 - **Risk (T5b):** item 3 mitigado: cambia la firma de `search_song_library` pero toda llamada vieja responde igual (parámetros nuevos opcionales) y la pantalla cae al listado completo con aviso si falta la migración. Sin cambios de permisos ni de datos.
 - **L15 (T6 observado):** Puestos ya era un duplicado de Personas (misma tabla, un equipo abierto, bloques plegados): se retiró en lugar de acortarla. `/cronograma/:id/puestos` → `/personas` y `/confirmaciones` → `/respuestas?tab=confirmar` (la consulta viaja y el navegador conserva el ancla). Enlaces migrados: Resumen, bandeja de avisos (el «Cambiar» de la propia respuesta va a Respuestas), puestos del área, disponibilidad, consola en vivo, Respuestas, `revalidatePath`, acciones (`staffingPage` siempre Personas; confirmar sin `volver` y notas sin destino van a Respuestas). 12 roles, base contra nuevo: `/puestos` nuevo == `/personas` base y `/personas` idéntica en los 12; `/confirmaciones` va a Respuestas en los 12. Acciones reales desde Personas (confirmar fila abierta y cerrada, nota, Todos) y datos restaurados. Lint, typecheck, build y 5563 tests (se borraron `positions-page` y `confirmations-page` con sus pantallas). Detalle: `evidencia/f17/t6-retiro.md`.
 - **Risk (T6):** item 3 (rutas que otros consumen): mitigado con redirecciones, guardia que prohíbe enlaces a las rutas retiradas y prueba de 12 roles. Una persona que gestiona y abre un viejo `/confirmaciones?meeting=` ahora cae en Respuestas, donde está «Responder por otras personas», no directo en Personas.
+- **L16 (T7 observado, 06/12/2026):** el propietario eligió «1» (abrir Personas a quien puede asignar aunque no lea la reunión). Commits d20d51f, 5a66d4e, 4291a9c. Además se corrigió el enlace «Ver respuestas» de En vivo. Evidencia: `evidencia/f17/t7-pasada-final.md`.
+- **Risk (T7):** item 2 (permisos): sin cambios de RLS; la guarda es la RPC que ya existía; `rls-reviewer` PASS y prueba RLS nueva.

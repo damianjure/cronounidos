@@ -581,6 +581,8 @@ Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/au
 
 ## Correcciones de la auditoría de pantallas
 
+- [ ] Cierre con asistencia: los formularios por persona están todos abiertos (hasta 4 iguales en un equipo; `repetido-con-form`), «Feedback» tiene tarjeta dentro de tarjeta y dos vacíos van fuera de `EmptyState`. Origen: T7 de acortar pantallas, 06/12/2026 (`evidencia/f17/t7-pasada-final.md`).
+
 Origen: [informe](auditoria-pantallas/05-informe-final.md), 03/12/2026.
 
 - [x] ~~Pastillas sin tono en verde (`.pill`): ahora grises; «Crítico»/«Requerido» con su color en Resumen y Cierre.~~
