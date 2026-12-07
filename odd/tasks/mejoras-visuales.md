@@ -12,7 +12,7 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - S5 (E1, option 11): DESIGN.md rule: section titles in 18/800, not in uppercase; uppercase only for the label inside the emphasis card and in live mode.
 - S6 (E2, option 14): centered empty states with an icon in a soft circle, an 18/800 title, a hint and an action where there is a next step; skeletons with the shape of the real rows (Inicio). Mi servicio › Próximas offers «Marcar días que puedo».
 - S7 (E2→E6, option 5): grouped list, built together with Avisos in E6 so it is not left as a pattern with no use.
-- S8 (option 15): the answer where the finger is. Open decision: see L6.
+- S8 (option 15): the owner chose «En el lugar de la tarjeta (Recomendado)»: after answering from Inicio, a line with the saved answer and «Cambiar respuesta» stands where the card was.
 - S9–S15: stages E3–E9 of the plan (pending).
 
 ## Tasks
@@ -25,7 +25,7 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 | T4 | S4, S5 | inline | done (RED→GREEN) | E1 commit |
 | T5 | S6 | inline | done (RED→GREEN) | E2 commit |
 | T6 | S7 | inline | moved to E6 | |
-| T7 | S8 | inline | blocked: owner decision | |
+| T7 | S8 | inline | done (RED→GREEN) | E2 commit 2 |
 
 ## Log
 
@@ -35,3 +35,4 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - L4: review assess for E1 (base 2420f34, committed-only, untracked excluded): risk medium, review_due false (under_budget); the slice stays pending until a later commit reaches the budget.
 - L5 (07/12/2026): E2 option 14 done. RED 7 tests (tests/visual-e2.test.ts), GREEN. npm run check: 5628 passed, 35 lint warnings (same as before). Harness check: the icon circle was invisible on the light background; fixed with a panel surface plus a border on the page background.
 - L6 (07/12/2026): finding on option 15. Confirming from Inicio goes back to /inicio with no message (respondAssignments → redirect("/inicio")) and the card disappears, so the «✓ Confirmado» button never gets drawn. It needs a decision on where the confirmation is shown.
+- L7 (07/12/2026, owner): «En el lugar de la tarjeta (Recomendado)». Implemented: redirect to /inicio?respondido=<id>, AnsweredLine reads the status from ownMeetings.

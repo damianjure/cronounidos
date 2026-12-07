@@ -27,6 +27,7 @@ import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
 import { ahoraKind, forYou } from "@/lib/home-groups";
+import { AnsweredLine } from "@/components/inicio/answered-line";
 import { z } from "zod";
 import { logEvent } from "@/lib/log";
 import { participationMeetings } from "@/lib/home-participation";
@@ -77,6 +78,8 @@ export default async function Dashboard({
     ensayo?: string;
     pendientes?: string;
     equipos?: string;
+    /** The meeting just answered from «Te toca» (see AnsweredLine). */
+    respondido?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -315,6 +318,9 @@ export default async function Dashboard({
       )
     : [];
   const assignments = ownMeetings.slice(0, 3);
+  const answered = ownMeetings.find(
+    (meeting) => meeting.id === query?.respondido && !meeting.pending,
+  );
   const areas = seesAreas && overview?.success ? overview.data : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
   const { ready: readyAreas, total: totalAreas } = areasReady(areas);
@@ -624,6 +630,7 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
+      {answered && <AnsweredLine meeting={answered} />}
       {ahora && (
         <section className="inicio-group" aria-labelledby="ahora-title">
           <h2 id="ahora-title" className="inicio-group-title">
