@@ -86,8 +86,37 @@ describe("Mi servicio: an empty «Próximas» says what to do next", () => {
     );
     expect(past).not.toContain("<a");
   });
+  it("an empty list keeps its heading, so «Pasadas» never floats untitled", async () => {
+    const { ServiceDates } = await import("@/components/mi-servicio/dates");
+    const past = renderToStaticMarkup(
+      h(ServiceDates, {
+        title: "Pasadas",
+        dates: [],
+        empty: "No tenés fechas pasadas confirmadas",
+      }),
+    );
+    expect(past).toMatch(
+      /^<section[^>]*><h2 class="section-heading">Pasadas<\/h2><section class="empty empty-state"/,
+    );
+  });
+  it("the first heading under the tabs sits 16 below them, not 32", () => {
+    expect(
+      rule(".main > .admin-tabs + section > .section-heading:first-child"),
+    ).toMatch(/margin-top:\s*var\(--space-4\)/);
+  });
   it("the page wires the action to the availability tab", () => {
     const page = readFileSync("src/app/(interno)/mi-servicio/page.tsx", "utf8");
     expect(page).toContain('label: "Marcar días que puedo"');
+  });
+});
+
+describe("measured gaps inside a view wrapper", () => {
+  it("the meeting people screen keeps 16 around the moment tabs", () => {
+    expect(css).toMatch(
+      /\.vista-personas-reunion > \.page-heading:has\(\+ \.reunion-moments\)[^{]*\{\s*margin-bottom:\s*0/,
+    );
+    expect(css).toMatch(
+      /\.vista-personas-reunion > \.page-heading \+ \.reunion-moments[^{]*\{\s*margin-block:\s*var\(--space-4\)/,
+    );
   });
 });

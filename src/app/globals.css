@@ -6259,6 +6259,10 @@ a.directory-person-link,
   margin-top: var(--space-6);
   margin-bottom: var(--space-3);
 }
+/* Right under the screen tabs the first heading keeps the tabs' 16, not 32. */
+.main > .admin-tabs + section > .section-heading:first-child {
+  margin-top: var(--space-4);
+}
 /* An action that closes a list sits 16px under it. */
 .list-action {
   margin-top: var(--space-4);
@@ -7722,8 +7726,10 @@ details > form .button {
 
 /* La reunión (04/12/2026): 16 around the moment tabs, 8 between cards, 24 px tag
    and the three filters on one line at 360. */
-.main > .page-heading:has(+ .reunion-moments) { margin-bottom: 0; }
-.main > .page-heading + .reunion-moments { margin-block: var(--space-4); }
+.main > .page-heading:has(+ .reunion-moments),
+.vista-personas-reunion > .page-heading:has(+ .reunion-moments) { margin-bottom: 0; }
+.main > .page-heading + .reunion-moments,
+.vista-personas-reunion > .page-heading + .reunion-moments { margin-block: var(--space-4); }
 .main > .reunion-moments ~ .panel { margin-block: 0; }
 .main > .reunion-moments ~ :is(.panel, .notice, details) + :is(.panel, .notice, details) { margin-top: var(--space-2); }
 .main .agenda-tag { display: inline-flex; align-items: center; min-height: 24px; height: 24px; padding-block: 0; }
