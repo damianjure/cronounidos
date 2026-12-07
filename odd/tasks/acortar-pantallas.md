@@ -29,12 +29,12 @@ Objetivo: acortar las pantallas largas y retirar rutas duplicadas, **con evidenc
 
 Anotado el 06/12/2026 a pedido del propietario («anota lo que no probaste y hacelo al final»). Se hace al cerrar T6, con la base local y la copia de «Domingo completo» (`snap/`, método en `evidencia/f17/t3-pasada-completa.md`).
 
-- [ ] En vivo, acciones irreversibles o que avisan a todas las personas asignadas: interrumpir y reanudar la jornada (`interruptLive`, `resumeLive`, `closeInterruptedLive`), ceder y tomar el control (`handOverLive`, `answerLiveHandover`, `controlLive`), suplente (`setLiveSubstitute`), `dismissControlLoss` y cerrar la reunión. Hacerlo sobre una reunión descartable, no sobre «Domingo completo».
+- [x] En vivo, acciones irreversibles o que avisan a todas las personas asignadas: interrumpir y reanudar la jornada (`interruptLive`, `resumeLive`, `closeInterruptedLive`), ceder y tomar el control (`handOverLive`, `answerLiveHandover`, `controlLive`), suplente (`setLiveSubstitute`), `dismissControlLoss` y cerrar la reunión. Hacerlo sobre una reunión descartable, no sobre «Domingo completo».
 - [x] Reemplazos y conflictos de puestos: `justifyConflict`, `replaceBlockPerson`, `liveReplacement`, `respondLiveReplacement`, `answerLiveReplacement`, `retryAvailabilityLink`.
 - [x] Anchos 768 y 1280 px de Cierre (pliegue «Cómo funciona»), Personas, Puestos, Confirmaciones y En vivo.
 - [x] Modo oscuro de las mismas pantallas, y `node scripts/medir-aire.mjs` y `auditar-diseno.mjs` sobre Cierre con asistencia (la regla de DESIGN.md pide medir, no mirar).
 - [x] Captura de Cierre a 360 px con asistencia real para ver el pliegue «Cómo funciona» (hoy solo se midió, +108 px).
-- [ ] Roles «consulta», «colabora» y «solo-ve»: no existen en la base Pasada; crearlos en el fixture o probar con sus equivalentes y decirlo.
+- [x] Roles «consulta», «colabora» y «solo-ve»: «consulta» es hoy Pastor y «colabora» Integrante (cubiertos); «solo ve» está retirado y queda fijado por `tests/e2e-auth/view-only.spec.ts`.
 - [x] Residuos fuera de `meeting_id` (notificaciones y similares) tras las pasadas de acciones: contarlos contra una base recién restaurada.
 - [x] Residuos de la pasada de T2 en la base local: asignación `pending` en un puesto de «Domingo completo» y asignación `confirmed` en otra reunión.
 - [x] `npm run test:rls` (182 archivos, 1990 tests) y `npm run test:e2e` (16 pasan; 6 fallos de entorno en `foundation.spec.ts`): ver `evidencia/f17/t3-rls-e2e.md`.
@@ -69,3 +69,5 @@ Cierre del 06/12/2026: `evidencia/f17/t7-pasada-final.md`. Quedan sin marcar los
 - **Risk (T6):** item 3 (rutas que otros consumen): mitigado con redirecciones, guardia que prohíbe enlaces a las rutas retiradas y prueba de 12 roles. Una persona que gestiona y abre un viejo `/confirmaciones?meeting=` ahora cae en Respuestas, donde está «Responder por otras personas», no directo en Personas.
 - **L16 (T7 observado, 06/12/2026):** el propietario eligió «1» (abrir Personas a quien puede asignar aunque no lea la reunión). Commits d20d51f, 5a66d4e, 4291a9c. Además se corrigió el enlace «Ver respuestas» de En vivo. Evidencia: `evidencia/f17/t7-pasada-final.md`.
 - **Risk (T7):** item 2 (permisos): sin cambios de RLS; la guarda es la RPC que ya existía; `rls-reviewer` PASS y prueba RLS nueva.
+- **L17 (07/12/2026):** pedido «Pasar cierre con las 3 reglas que dijimos. Ver el tema de la demora, a ver si lo podemos achicar, y cuando se termine eso, subir todo.» Demora: el aviso de interrupción no se transmitía y solo lo veía la consulta de respaldo (45 s); migración `20261231100000_live_interruption_broadcast.sql` (solo local), llega en menos de 10 s; `rls-reviewer` PASS, RLS 1993/1993, e2e 12/12. Concurrencia (`tests/load`): 3 casos de la prueba estaban viejos, corregidos; 5/5 pasan. Cierre: hallazgos y boceto en `evidencia/f17/t8-cierre-revision.md`, esperan aprobación.
+- **Risk (L17):** item 4 (concurrencia): disparador nuevo con error atrapado, probado que un envío fallido no deshace la escritura.

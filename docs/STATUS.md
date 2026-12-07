@@ -10,6 +10,8 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 `/cronograma/[id]/puestos` redirige a `/personas` (Personas ya tenía todo, con un equipo abierto y los bloques plegados) y `/confirmaciones` redirige a `/respuestas?tab=confirmar`; los ~14 enlaces y las vueltas de las acciones apuntan a Personas o a Respuestas. Recursos › Canciones tiene filtros de Etiqueta, Letra e Intérprete (migración `20261230100000`, ya en el Supabase real). Detalle: `odd/tasks/acortar-pantallas.md` (T5b, T6) y `docs/auditoria-pantallas/evidencia/f17/t6-retiro.md`. Falta T7 (pasada de lo no probado); los specs e2e y de carga se actualizaron a las rutas nuevas pero no se corrieron.
 
+07/12/2026: la interrupción del vivo se avisa al instante (migración `20261231100000`, **solo local**; falta el OK para el Supabase real). Pruebas de concurrencia al día (5/5). Revisión de Cierre hecha, esperando aprobación; la rama no está subida.
+
 Pasada final (T7): quien tiene solo permisos de equipo para asignar sigue pudiendo abrir Personas (solo puestos y respuestas) y «Ver respuestas» de En vivo va adonde la persona puede entrar. RLS 1992/1992, unitarias 5570, e2e 15/15. Sin publicar.
 
 ### Plan de publicación preparado — 05/12/2026

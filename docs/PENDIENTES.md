@@ -12,6 +12,18 @@ Revisado contra el código de `main` el 05/12/2026 (commit `c1bb284`); ese día 
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y, en Puestos, el selector de «Persona del equipo» marca «· ofreció este día» a quienes ofrecieron (hecho, #283; sin botón aparte, decidido el 30/11/2026). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
+## Cierre: hallazgos de la revisión del 07/12/2026 (esperan aprobación)
+
+Origen: [revisión con las tres reglas](auditoria-pantallas/evidencia/f17/t8-cierre-revision.md).
+
+- [ ] «Ver resumen» lleva a Integrante y Pastor a «No encontramos esta reunión»
+- [ ] «Enviar una observación» se ofrece con la reunión terminada
+- [ ] «Servidores» cuenta solo los nombres visibles para quien mira
+- [ ] Reunión terminada sin datos del vivo: Integrante y Pastor ven solo el título
+- [ ] Guardar una asistencia salta arriba; formularios todos abiertos
+- [ ] Aplicar el boceto y la tabla de textos
+- [ ] Aplicar `20261231100000_live_interruption_broadcast.sql` al Supabase real (pedir OK)
+
 ## Revisión a ojo de las subrutas de la reunión (11)
 
 Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-informe-final.md)). Revisar una por una con el propietario y ver si hay que cambiar algo; el alcance aprobado está en `DESIGN.md › Alcance y excepciones del Estándar`. Todas cuelgan de `/cronograma/[id]`.
