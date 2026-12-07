@@ -114,6 +114,7 @@ export function MeetingEditor({
   statusLine,
   userId = null,
   simple = false,
+  publicAgenda = null,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -140,8 +141,13 @@ export function MeetingEditor({
    * y minutos; sin catálogo, personas, canciones ni revisiones.
    */
   simple?: boolean;
+  // Whether /reuniones/[id] has something to show. Null: this meeting never has
+  // a public agenda (rehearsal or parallel program).
+  publicAgenda?: boolean | null;
 }) {
   const mobile = useMobileLayout();
+  // A publish in this visit replaces what the server answered on load.
+  const [publishedPublic, setPublishedPublic] = useState<boolean | null>(null);
   // People created from the editor join the catalog without a reload.
   const [createdPeople, setCreatedPeople] = useState<CatalogItem[]>([]);
   // Index of the guest being turned into a directory person.
@@ -557,8 +563,14 @@ export function MeetingEditor({
     if (result.ok) {
       setLastSaved(result.snapshot);
       // Publishing the draft closes its pending review (the database clears it).
-      if (publish) setReview(null);
-      else setReview(reviewAfterSave);
+      if (publish) {
+        setReview(null);
+        setPublishedPublic(
+          result.snapshot.blocks.some(
+            (b) => b.visibility === "public" && !isHeaderBlock(b),
+          ),
+        );
+      } else setReview(reviewAfterSave);
       // Success is transient; errors stay inline next to the work. The silent
       // autosave only updates the status next to the title.
       if (!silent)
@@ -1555,7 +1567,7 @@ export function MeetingEditor({
           {demo ? "Simular duplicación" : "Duplicar como borrador"}
         </Button>
       </details>
-      {!demo && snapshot.publishedRevisionId && (
+      {!demo && publicAgenda !== null && (publishedPublic ?? publicAgenda) && (
         <Link
           className="button button-ghost"
           href={`/reuniones/${snapshot.meetingId}`}

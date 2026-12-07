@@ -140,3 +140,40 @@ it("puts «Programas paralelos» after the editor, not above the title", async (
   expect(editor).toBeGreaterThan(-1);
   expect(parallel).toBeGreaterThan(editor);
 });
+
+// The link to the public agenda follows what the anonymous reader would get.
+const agendaSession = (rows: unknown[], main = true) => {
+  session({ data: true, error: null });
+  const rpc = vi.fn(async (name: string) => {
+    if (name === "parallel_programs")
+      return main
+        ? { data: { programs: [], others: 0 }, error: null }
+        : { data: null, error: { message: "Forbidden" } };
+    if (name === "public_agenda") return { data: rows, error: null };
+    return { data: true, error: null };
+  });
+  const query = {
+    select: () => query,
+    gte: async () => ({ data: [], error: null }),
+    eq: () => query,
+    maybeSingle: async () => ({ data: null, error: null }),
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    user: { id: "user-1" },
+    orgId: "org",
+    client: { rpc, from: () => query },
+  });
+};
+
+it.each([
+  ["a meeting with a public agenda", [{ activity: "Alabanza" }], true, true],
+  ["a finished or cancelled meeting", [], true, false],
+  ["a parallel program", [], false, null],
+])("tells the editor about %s", async (_name, rows, main, expected) => {
+  agendaSession(rows, main);
+  await render();
+  expect(m.props).toHaveBeenCalledWith(
+    expect.objectContaining({ publicAgenda: expected }),
+  );
+});
