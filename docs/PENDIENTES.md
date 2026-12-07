@@ -14,7 +14,6 @@ Revisado contra el código de `main` el 05/12/2026 (commit `c1bb284`); ese día 
 
 ## Después de la revisión de Cierre (07/12/2026)
 
-- [ ] Aplicar `20261231100000_live_interruption_broadcast.sql` al Supabase real (pedir OK)
 - [ ] Al terminar el vivo en `/en-vivo/[id]` no hay un enlace directo a Cierre (hoy: Reunión › En vivo › «Ver cierre») _(no estaba en lo aprobado)_
 - [ ] Ver Cierre en el celular real
 

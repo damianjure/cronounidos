@@ -10,7 +10,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 `/cronograma/[id]/puestos` redirige a `/personas` (Personas ya tenía todo, con un equipo abierto y los bloques plegados) y `/confirmaciones` redirige a `/respuestas?tab=confirmar`; los ~14 enlaces y las vueltas de las acciones apuntan a Personas o a Respuestas. Recursos › Canciones tiene filtros de Etiqueta, Letra e Intérprete (migración `20261230100000`, ya en el Supabase real). Detalle: `odd/tasks/acortar-pantallas.md` (T5b, T6) y `docs/auditoria-pantallas/evidencia/f17/t6-retiro.md`. Falta T7 (pasada de lo no probado); los specs e2e y de carga se actualizaron a las rutas nuevas pero no se corrieron.
 
-07/12/2026: la interrupción del vivo se avisa al instante (migración `20261231100000`, **solo local**; falta el OK para el Supabase real). Pruebas de concurrencia al día (5/5). Cierre rehecho con lo aprobado (5 fallas corregidas; Admin a 360 px: 9854 → ~1900 px); detalle en `docs/auditoria-pantallas/evidencia/f17/t8-cierre-revision.md`.
+07/12/2026, publicado con el PR [#317](https://github.com/damianjure/cronounidos/pull/317): la interrupción del vivo se avisa al instante (migración `20261231100000`, aplicada al Supabase real; 356 migraciones, igual que el repositorio). Batería con sesión: 185 pasan, 21 omitidas, 0 fallan. Pruebas de concurrencia al día (5/5). Cierre rehecho con lo aprobado (5 fallas corregidas; Admin a 360 px: 9854 → ~1900 px); detalle en `docs/auditoria-pantallas/evidencia/f17/t8-cierre-revision.md`.
 
 Pasada final (T7): quien tiene solo permisos de equipo para asignar sigue pudiendo abrir Personas (solo puestos y respuestas) y «Ver respuestas» de En vivo va adonde la persona puede entrar. RLS 1992/1992, unitarias 5570, e2e 15/15. Sin publicar.
 

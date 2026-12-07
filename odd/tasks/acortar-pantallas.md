@@ -73,4 +73,4 @@ Cierre del 06/12/2026: `evidencia/f17/t7-pasada-final.md`. Quedan sin marcar los
 - **Risk (L17):** item 4 (concurrencia): disparador nuevo con error atrapado, probado que un envío fallido no deshace la escritura.
 - **L18 (07/12/2026):** el propietario aprobó «Sí, todo»; Cierre rehecho. Evidencia: `evidencia/f17/t8-cierre-revision.md`.
 - **Risk (L18):** item 3 mitigado: las acciones de asistencia responden en la hoja en vez de redirigir; `canSendObservation` y `/resumen` cambian para reuniones terminadas. Sin datos, permisos ni migraciones.
-
+- **L19 (07/12/2026):** pedido «subilo, abrí el PR y hacer merge y que quede todo en producción. Y si hay que migrar algo […] hacerlas también.» Batería con sesión 185/0; migración `20261231100000` aplicada al Supabase real con su versión corregida; PR #317.
