@@ -318,3 +318,35 @@ it("E15 T3: dos confirmaciones a la vez dejan una sola ganadora y las tablas no 
   );
   expect(r.rows[0]).toEqual({ rls: true, a: false, u: false });
 });
+
+it("announces every interruption change on the meeting's private topic, and a failed send never undoes it", async () => {
+  await db.exec(
+    `create schema if not exists realtime;create table realtime.sent(payload jsonb,event text,topic text,is_private boolean);create or replace function realtime.send(payload jsonb,event text,topic text,private boolean default true) returns void language sql as $$insert into realtime.sent values(payload,event,topic,private)$$;`,
+  );
+  const { id: m } = await running();
+  const announced = async () =>
+    (
+      await db.query(
+        "select payload,event,topic,is_private from realtime.sent where topic=$1 and payload->>'interruption'='true'",
+        [`meeting-live:${m}`],
+      )
+    ).rows;
+  await rpc(ana, "request_live_interruption", [m]);
+  expect(await announced()).toEqual([
+    {
+      payload: { interruption: true },
+      event: "live_control",
+      topic: `meeting-live:${m}`,
+      is_private: true,
+    },
+  ]);
+  await rpc(ana, "confirm_live_interruption", [m, "finish"]);
+  expect(await announced()).toHaveLength(2);
+
+  await db.exec(
+    `create or replace function realtime.send(payload jsonb,event text,topic text,private boolean default true) returns void language plpgsql as $$begin raise exception 'realtime down';end$$;`,
+  );
+  const { id: other } = await running();
+  await rpc(ana, "request_live_interruption", [other]);
+  expect((await state(ana, other)).pending).toBe(true);
+});
