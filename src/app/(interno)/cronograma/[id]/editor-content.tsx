@@ -11,6 +11,9 @@ import {
 } from "@/lib/editor/server";
 import { emptyCatalog } from "@/lib/editor/model";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
+import { StatusLine } from "@/components/meeting/status-line";
+import { staffing } from "@/lib/staffing/model";
+import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { ShareProgramLink } from "@/components/meeting/share-program-link";
@@ -123,6 +126,12 @@ export async function EditorContent({
       notFound();
     throw error;
   }
+  // «Qué falta»: the coverage line under the title. It answers only to who the
+  // database lets read the staffing; a failed or forbidden read hides it.
+  const staffingRead =
+    access.state === "approved"
+      ? access.client.rpc("get_meeting_staffing", { p_meeting: id })
+      : null;
   // Future marked days only; RLS limits rows to people this session can assign.
   const away =
     access.state === "approved"
@@ -231,6 +240,14 @@ export async function EditorContent({
           (await access.client.rpc("get_worship_view", { p_meeting: id })).data,
         )
       : null;
+  const staffingResult = staffingRead ? await staffingRead : null;
+  const staffingView =
+    staffingResult && !staffingResult.error
+      ? staffing.safeParse(staffingResult.data)
+      : null;
+  const pending = staffingView?.success
+    ? meetingPending(staffingView.data, id, volver)
+    : null;
   return (
     <>
       <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
@@ -275,6 +292,7 @@ export async function EditorContent({
             />
           }
           shareAction={<ShareProgramLink id={id} />}
+          statusLine={pending ? <StatusLine pending={pending} /> : null}
           initial={snapshot}
           catalog={catalog}
           initialBlock={query.block}

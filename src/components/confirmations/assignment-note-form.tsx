@@ -1,5 +1,5 @@
 import { SubmitButton } from "@/components/submit-button";
-import { setAssignmentNote } from "@/app/(interno)/confirmaciones/actions";
+import { setAssignmentNote } from "@/lib/confirmation-actions";
 import { MAX_NOTE } from "@/lib/confirmations/model";
 
 /**
@@ -16,8 +16,8 @@ export function AssignmentNoteForm({
   meetingId: string;
   assignmentId: string;
   note: string | null | undefined;
-  /** Where to return after saving; Confirmaciones when omitted. */
-  back?: "puestos" | "equipo" | "personas";
+  /** Where to return after saving; «Respuestas» when omitted. */
+  back?: "equipo" | "personas";
   teamId?: string;
 }) {
   return (

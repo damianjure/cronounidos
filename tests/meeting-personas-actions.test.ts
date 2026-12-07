@@ -24,13 +24,13 @@ vi.mock("next/navigation", () => ({
 import {
   confirmParticipant,
   removeParticipant,
-} from "../src/app/(interno)/cronograma/[id]/participantes/actions";
+} from "../src/lib/participant-actions";
 import {
   adjustPosition,
   liveReplacement,
   retryAvailabilityLink,
   setParticipationLead,
-} from "../src/app/(interno)/cronograma/[id]/puestos/actions";
+} from "../src/lib/staffing-actions";
 import {
   addTeamLink,
   editTeamResponsible,
@@ -40,7 +40,7 @@ import {
   answerLiveReplacement,
   respondAssignments,
   setAssignmentNote,
-} from "../src/app/(interno)/confirmaciones/actions";
+} from "../src/lib/confirmation-actions";
 
 const meeting = "70000000-0000-4000-8000-000000000001";
 const team = "70000000-0000-4000-8000-000000000002";
@@ -91,9 +91,9 @@ describe("Puestos: vuelve a Personas solo cuando el formulario lo pide", () => {
     ).toBe(`${personas}?error=confirmar`);
     expect(m.rpc).not.toHaveBeenCalled();
   });
-  it("sin back sigue volviendo a Puestos (comportamiento previo)", async () => {
+  it("sin back vuelve a Personas (Puestos se retiró)", async () => {
     expect(await lands(() => setParticipationLead(form(lead)))).toBe(
-      `/cronograma/${meeting}/puestos?ok=1`,
+      `/cronograma/${meeting}/personas?ok=1`,
     );
   });
   it("un valor de back desconocido no cambia el destino", async () => {
@@ -101,7 +101,7 @@ describe("Puestos: vuelve a Personas solo cuando el formulario lo pide", () => {
       await lands(() =>
         setParticipationLead(form({ ...lead, back: "https://evil.test" })),
       ),
-    ).toBe(`/cronograma/${meeting}/puestos?ok=1`);
+    ).toBe(`/cronograma/${meeting}/personas?ok=1`);
   });
   it("un id de reunión inválido no llega a ninguna pantalla de la reunión", async () => {
     expect(
@@ -130,11 +130,11 @@ describe("Puestos: vuelve a Personas solo cuando el formulario lo pide", () => {
       ),
     ).toBe(`${personas}?disp=ok`);
   });
-  it("revalida Personas además de Puestos", async () => {
+  it("revalida Personas", async () => {
     await lands(() => setParticipationLead(form(lead)));
     const paths = m.revalidate.mock.calls.map((c) => c[0]);
     expect(paths).toContain(personas);
-    expect(paths).toContain(`/cronograma/${meeting}/puestos`);
+    expect(paths).toContain(`/cronograma/${meeting}/personas`);
   });
 });
 
@@ -166,9 +166,9 @@ describe("Participantes", () => {
       ),
     ).toBe(`${personas}?error=datos`);
   });
-  it("sin back sigue en Participantes", async () => {
+  it("sin back también vuelve a Personas", async () => {
     expect(await lands(() => confirmParticipant(form(answer)))).toBe(
-      `/cronograma/${meeting}/participantes?ok=1`,
+      `/cronograma/${meeting}/personas?ok=1`,
     );
   });
 });
@@ -216,9 +216,7 @@ describe("Contenido de equipo", () => {
       `${personas}?ok=responsables`,
     );
     // Otra página de la misma reunión, o ninguna: la página del equipo.
-    m.referer.mockReturnValue(
-      `https://crono.test/cronograma/${meeting}/puestos`,
-    );
+    m.referer.mockReturnValue(`https://crono.test/cronograma/${meeting}/ver`);
     expect(await lands(() => editTeamResponsible(form(responsible)))).toBe(
       `/cronograma/${meeting}/equipos/${team}?ok=responsables`,
     );
@@ -273,12 +271,12 @@ describe("Respuestas de personas", () => {
       ),
     ).toBe(`${personas}?error=motivo`);
   });
-  it("sin volver sigue yendo a Confirmaciones", async () => {
+  it("sin volver va a Respuestas", async () => {
     const legacy = Object.fromEntries(
       Object.entries(answer).filter(([key]) => key !== "volver"),
     );
     expect(await lands(() => respondAssignments(form(legacy)))).toBe(
-      `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
+      `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
     );
   });
   it("el reemplazo propuesto responde y vuelve a Personas", async () => {
@@ -319,7 +317,7 @@ describe("Respuestas de personas", () => {
           }),
         ),
       ),
-    ).toBe("/confirmaciones?error=conflicto");
+    ).toBe("/respuestas?tab=confirmar&error=conflicto");
   });
   it("la nota de quien asigna vuelve a Personas, también desde el editor del equipo", async () => {
     const note = { meetingId: meeting, assignmentId: row, note: "Llegá 9:30" };
@@ -339,7 +337,7 @@ describe("Respuestas de personas", () => {
       ),
     ).toBe(`/cronograma/${meeting}/equipos/${team}?ok=nota-asignacion`);
     expect(await lands(() => setAssignmentNote(form(note)))).toBe(
-      `/confirmaciones?meeting=${meeting}&ok=nota`,
+      `/respuestas?tab=confirmar&meeting=${meeting}&ok=nota`,
     );
   });
 });

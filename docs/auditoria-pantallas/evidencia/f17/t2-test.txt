@@ -1,0 +1,16 @@
+
+> cronounidos@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/damian/Documents/ChatGPT/Crono Unidos
+
+
+ Test Files  640 passed | 1 skipped (641)
+      Tests  5591 passed | 13 skipped (5604)
+   Start at  16:08:48
+   Duration  299.42s (tests 94%, import 5%, transform 1%)
+
+    Isolate  641 workers spawned · ~156ms startup each (spawn + environment, per file)
+             at least ~14.10s faster with isolate: false — reuses workers across files instead of one per file
+

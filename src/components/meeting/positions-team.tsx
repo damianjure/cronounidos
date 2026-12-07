@@ -17,7 +17,7 @@ import {
   configurePosition,
   setParticipationLead,
   staffPosition,
-} from "@/app/(interno)/cronograma/[id]/puestos/actions";
+} from "@/lib/staffing-actions";
 import { BackField, type Back } from "./personas-back";
 import { TeamFaces } from "./team-faces";
 
@@ -219,7 +219,7 @@ export function PositionsTeam({
                     meetingId={id}
                     assignmentId={p.assignment.id}
                     note={p.assignment.note}
-                    back={back ?? "puestos"}
+                    back={back ?? "personas"}
                   />
                 )}
                 <PositionActions

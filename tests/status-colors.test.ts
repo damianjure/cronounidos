@@ -56,10 +56,14 @@ describe("status colours", () => {
     );
   });
 
-  it("marks a person's pending and declined answers in Confirmaciones", () => {
-    const page = read("src/app/(interno)/confirmaciones/page.tsx");
-    expect(page).toContain('"pending"');
-    expect(page).toMatch(/data-tone=\{[\s\S]*"alert"/);
+  it("marks a person's pending and declined answers in Personas", () => {
+    // The row is a shared component; Personas draws it.
+    expect(read("src/components/meeting/personas-confirmations.tsx")).toContain(
+      "<PersonResponseRow",
+    );
+    const row = read("src/components/confirmations/person-response-row.tsx");
+    expect(row).toContain('"pending"');
+    expect(row).toMatch(/data-tone=\{[\s\S]*"alert"/);
   });
 
   it("marks the «Para atender» tags on Inicio with an icon status pill", () => {

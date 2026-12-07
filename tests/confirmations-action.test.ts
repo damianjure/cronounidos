@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 import {
   respondAssignments,
   setAssignmentNote,
-} from "@/app/(interno)/confirmaciones/actions";
+} from "@/lib/confirmation-actions";
 
 const meeting = "10000000-0000-4000-8000-000000000001";
 const person = "20000000-0000-4000-8000-000000000001";
@@ -44,29 +44,29 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ error: null });
 });
 
-it("sin filtro explícito vuelve a la reunión como antes", async () => {
+it("sin «volver» vuelve a Respuestas con la reunión", async () => {
   await run(form());
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
   );
 });
 
 it("conserva la vista «Todos» al guardar y al fallar", async () => {
-  await run(form({ ver: "todos" }));
+  await run(form({ ver: "todos", volver: "personas" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ver=todos&ok=1&guardada=${person}#respuesta-${person}`,
+    `/cronograma/${meeting}/personas?ver=todos&ok=1&guardada=${person}#respuesta-${person}`,
   );
   m.rpc.mockResolvedValue({ error: { message: "boom" } });
-  await run(form({ ver: "todos" }));
+  await run(form({ ver: "todos", volver: "personas" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ver=todos&error=guardar`,
+    `/cronograma/${meeting}/personas?ver=todos&error=guardar`,
   );
 });
 
 it("ignora cualquier otro valor del filtro y no cambia lo que se envía al RPC", async () => {
   await run(form({ ver: "//evil" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
   );
   expect(m.rpc).toHaveBeenCalledWith("respond_assignments", {
     p_meeting: meeting,
@@ -77,19 +77,19 @@ it("ignora cualquier otro valor del filtro y no cambia lo que se envía al RPC",
   });
 });
 
-it("responder desde Inicio vuelve a Inicio; si falla, muestra el error en Confirmaciones", async () => {
+it("responder desde Inicio vuelve a Inicio; si falla, muestra el error en Respuestas", async () => {
   await run(form({ volver: "inicio" }));
   expect(m.redirect).toHaveBeenLastCalledWith("/inicio");
   m.rpc.mockResolvedValue({ error: { message: "boom" } });
   await run(form({ volver: "inicio" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&error=guardar`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
   );
 });
 it("ignora cualquier otro valor de «volver»", async () => {
   await run(form({ volver: "//evil" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
   );
 });
 
@@ -169,7 +169,7 @@ it("la nota se guarda recortada y vuelve a la reunión", async () => {
     p_note: "Llegá a las 9:30",
   });
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ok=nota`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=nota`,
   );
 });
 
@@ -183,7 +183,7 @@ it("una nota vacía la borra (null) y una de más de 300 caracteres no llega a l
   await runNote(noteForm({ note: "a".repeat(301) }));
   expect(m.rpc).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&error=nota`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&error=nota`,
   );
 });
 
@@ -191,20 +191,20 @@ it("si la base rechaza la nota (sin permiso o reunión cerrada) lo dice sin guar
   m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
   await runNote(noteForm());
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&error=guardar`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
   );
   m.rpc.mockResolvedValue({ error: { message: "Meeting closed" } });
   await runNote(noteForm());
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&error=cerrada`,
+    `/respuestas?tab=confirmar&meeting=${meeting}&error=cerrada`,
   );
 });
 
-it("la nota escrita desde Puestos o desde el editor del equipo vuelve a esa pantalla", async () => {
+it("la nota escrita desde Personas o desde el editor del equipo vuelve a esa pantalla", async () => {
   const team = "40000000-0000-4000-8000-000000000001";
-  await runNote(noteForm({ note: "Traé el trípode", back: "puestos" }));
+  await runNote(noteForm({ note: "Traé el trípode", back: "personas" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/cronograma/${meeting}/puestos?ok=1`,
+    `/cronograma/${meeting}/personas?ok=nota-asignacion`,
   );
   await runNote(
     noteForm({ note: "Traé el trípode", back: "equipo", teamId: team }),
@@ -216,5 +216,5 @@ it("la nota escrita desde Puestos o desde el editor del equipo vuelve a esa pant
   m.rpc.mockClear();
   await runNote(noteForm({ note: "x", back: "equipo", teamId: "nope" }));
   expect(m.rpc).not.toHaveBeenCalled();
-  expect(m.redirect).toHaveBeenLastCalledWith("/confirmaciones");
+  expect(m.redirect).toHaveBeenLastCalledWith("/respuestas?tab=confirmar");
 });

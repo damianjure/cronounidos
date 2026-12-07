@@ -86,7 +86,7 @@ import {
   setLiveSubstitute,
   type LiveCandidate,
   type LiveResult,
-} from "@/app/(interno)/en-vivo/[id]/actions";
+} from "@/lib/live-actions";
 // Reads go straight from the browser to Supabase (RPC under RLS), not through
 // Vercel: many devices behind one church Wi-Fi IP polling a Vercel function
 // can trip Vercel's automatic bot mitigation mid-meeting. See
@@ -97,7 +97,13 @@ const REALTIME_JITTER_MS = 2500;
 // Broadcast has no per-subscriber authorization cost, so a short spread is enough.
 const BROADCAST_JITTER_MS = 400;
 type Command = "start" | "next" | "next_part" | "finish_block" | "close";
-export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
+export function LiveConsole({
+  initial,
+  answersHref = `/cronograma/${initial.meetingId}/personas`,
+}: {
+  initial: LiveSnapshot;
+  answersHref?: string;
+}) {
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(initial);
   const [now, setNow] = useState(Date.parse(initial.serverNow));
   const [message, setMessage] = useState("");
@@ -1097,10 +1103,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               .filter(Boolean)
               .join(" · ")}
           </span>
-          <Link
-            className="button button-outline"
-            href={`/confirmaciones?meeting=${snapshot.meetingId}`}
-          >
+          <Link className="button button-outline" href={answersHref}>
             Ver respuestas
           </Link>
         </p>

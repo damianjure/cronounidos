@@ -6,6 +6,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Acortar pantallas: Puestos y Confirmaciones retiradas, filtros en Canciones — 06/12/2026
+
+`/cronograma/[id]/puestos` redirige a `/personas` (Personas ya tenía todo, con un equipo abierto y los bloques plegados) y `/confirmaciones` redirige a `/respuestas?tab=confirmar`; los ~14 enlaces y las vueltas de las acciones apuntan a Personas o a Respuestas. Recursos › Canciones tiene filtros de Etiqueta, Letra e Intérprete (migración `20261230100000`, ya en el Supabase real). Detalle: `odd/tasks/acortar-pantallas.md` (T5b, T6) y `docs/auditoria-pantallas/evidencia/f17/t6-retiro.md`. Falta T7 (pasada de lo no probado); los specs e2e y de carga se actualizaron a las rutas nuevas pero no se corrieron.
+
+07/12/2026, publicado con el PR [#317](https://github.com/damianjure/cronounidos/pull/317): la interrupción del vivo se avisa al instante (migración `20261231100000`, aplicada al Supabase real; 356 migraciones, igual que el repositorio). Batería con sesión: 185 pasan, 21 omitidas, 0 fallan. Pruebas de concurrencia al día (5/5). Cierre rehecho con lo aprobado (5 fallas corregidas; Admin a 360 px: 9854 → ~1900 px); detalle en `docs/auditoria-pantallas/evidencia/f17/t8-cierre-revision.md`.
+
+Pasada final (T7): quien tiene solo permisos de equipo para asignar sigue pudiendo abrir Personas (solo puestos y respuestas) y «Ver respuestas» de En vivo va adonde la persona puede entrar. RLS 1992/1992, unitarias 5570, e2e 15/15. Sin publicar.
+
 ### Plan de publicación preparado — 05/12/2026
 
 [PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md): 8 migraciones pendientes en el Supabase real, orden, comprobaciones y vuelta atrás. Hecho solo el relevamiento de producción (lectura): el hueco de ensayos privados existe allá, hoy sin datos expuestos. No se escribió nada en la base. Pasos 1 y 2 (verificación completa y upgrade ensayado en PGlite) en verde. Paso 3: respaldo cifrado de producción hecho (sin probar restauración). Paso 4: PR [#314](https://github.com/damianjure/cronounidos/pull/314) abierto, sin fusionar; faltan las migraciones y la fusión.

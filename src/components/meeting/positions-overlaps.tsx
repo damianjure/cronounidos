@@ -3,7 +3,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { dateTimeLabel } from "@/lib/date-label";
 import type { PositionsBoard } from "@/lib/staffing/board";
-import { justifyConflict } from "@/app/(interno)/cronograma/[id]/puestos/actions";
+import { justifyConflict } from "@/lib/staffing-actions";
+import { FoldPanel } from "./fold-panel";
 import { BackField, type Back } from "./personas-back";
 
 /** Double bookings against other meetings, with the exception with a reason. */
@@ -11,15 +12,18 @@ export function PositionsOverlaps({
   id,
   board,
   back,
+  folded = false,
 }: {
   id: string;
   board: PositionsBoard;
   back?: Back;
+  /** Personas: a closed row that says how many are left to review. */
+  folded?: boolean;
 }) {
   const { view, overlaps } = board;
-  return (
-    <section className="panel">
-      <h2>Solapamientos</h2>
+  const toReview = overlaps.filter((c) => !c.justification).length;
+  const body = (
+    <>
       {!overlaps.length && <p>Sin solapamientos detectados.</p>}
       <details className="page-help">
         <summary>Cómo se detectan</summary>
@@ -80,6 +84,28 @@ export function PositionsOverlaps({
           </li>
         ))}
       </ul>
+    </>
+  );
+  if (folded)
+    return (
+      <FoldPanel
+        title="Solapamientos"
+        tone={toReview ? "pending" : "success"}
+        state={
+          toReview
+            ? `${toReview} por revisar`
+            : overlaps.length
+              ? `${overlaps.length} con excepción`
+              : "ninguno"
+        }
+      >
+        {body}
+      </FoldPanel>
+    );
+  return (
+    <section className="panel">
+      <h2>Solapamientos</h2>
+      {body}
     </section>
   );
 }

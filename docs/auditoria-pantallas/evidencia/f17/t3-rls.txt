@@ -1,0 +1,14 @@
+
+> cronounidos@0.1.0 test:rls
+> vitest run tests/integration
+
+
+ RUN  v5.0.5 /Users/damian/Documents/ChatGPT/Crono Unidos
+
+
+ Test Files  182 passed (182)
+      Tests  1990 passed (1990)
+   Start at  16:46:13
+   Duration  353.10s (tests 99%, import 1%)
+
+rls exit 0

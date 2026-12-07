@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import * as actions from "@/app/(interno)/cronograma/[id]/participacion/actions";
+import * as actions from "@/app/(interno)/cronograma/[id]/cierre/attendance-actions";
 
 const m = vi.hoisted(() => ({
   access: vi.fn(),
@@ -18,7 +18,6 @@ const meetingId = "11111111-1111-4111-8111-111111111111";
 const teamId = "22222222-2222-4222-8222-222222222222";
 const personId = "33333333-3333-4333-8333-333333333333";
 const cierre = `/cronograma/${meetingId}/cierre`;
-const old = `/cronograma/${meetingId}/participacion`;
 const team = {
   meetingId,
   teamId,
@@ -44,12 +43,12 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ error: null });
 });
 
-it("el formulario por equipo vuelve a Cierre y mantiene vigente la ruta anterior", async () => {
+it("saves a team row without leaving the place", async () => {
   expect(actions).toHaveProperty("setCierreParticipation");
   const setCierreParticipation = Reflect.get(actions, "setCierreParticipation");
-  await expect(setCierreParticipation(form(team))).rejects.toThrow(
-    `${cierre}?asistencia=ok`,
-  );
+  await expect(setCierreParticipation(form(team))).resolves.toEqual({
+    message: "",
+  });
   expect(m.rpc).toHaveBeenCalledExactlyOnceWith("set_participation", {
     p_meeting: meetingId,
     p_team: teamId,
@@ -57,11 +56,11 @@ it("el formulario por equipo vuelve a Cierre y mantiene vigente la ruta anterior
     p_state: "partial",
     p_note: "Se retiró",
   });
-  expect(m.revalidate.mock.calls).toEqual([[old], [cierre]]);
+  expect(m.revalidate.mock.calls).toEqual([[cierre]]);
 });
 
 it.each(["participant", "guest"])(
-  "registra %s con el contrato no-equipo y vuelve a Cierre",
+  "saves a %s with the non-team contract",
   async (kind) => {
     expect(actions).toHaveProperty("setNonTeamParticipation");
     const setNonTeamParticipation = Reflect.get(
@@ -70,7 +69,7 @@ it.each(["participant", "guest"])(
     );
     await expect(
       setNonTeamParticipation(form({ ...nonTeam, kind })),
-    ).rejects.toThrow(`${cierre}?asistencia=ok`);
+    ).resolves.toEqual({ message: "" });
     expect(m.rpc).toHaveBeenCalledExactlyOnceWith(
       "set_non_team_participation",
       {
@@ -99,41 +98,21 @@ it.each(["setCierreParticipation", "setNonTeamParticipation"])(
         ? { ...team, teamId: "bad" }
         : { ...nonTeam, kind: "person" },
     ])
-      await expect(save(form(values))).rejects.toThrow(
-        `${cierre}?asistencia=datos`,
-      );
+      await expect(save(form(values))).resolves.toEqual({
+        message: "Elegí un estado válido y una nota de hasta 200 caracteres.",
+      });
     expect(m.rpc).not.toHaveBeenCalled();
     m.access.mockResolvedValueOnce({ state: "pending" });
     await expect(save(form(initial))).rejects.toThrow("/ingresar");
     expect(m.rpc).not.toHaveBeenCalled();
     for (const [message, code] of [
-      ["Forbidden", "permiso"],
-      ["timeout", "guardar"],
+      ["Forbidden", "No tenés permiso para corregir esta participación."],
+      ["timeout", "No se pudo guardar. Intentá de nuevo."],
     ]) {
       m.rpc.mockResolvedValueOnce({ error: { message } });
-      await expect(save(form(initial))).rejects.toThrow(
-        `${cierre}?asistencia=${code}`,
-      );
+      await expect(save(form(initial))).resolves.toEqual({ message: code });
     }
     expect(m.rpc).toHaveBeenCalledTimes(2);
     expect(m.revalidate).not.toHaveBeenCalled();
   },
 );
-
-it("la pantalla histórica conserva su destino de éxito y su permiso en la base", async () => {
-  await expect(actions.setParticipation(form(team))).rejects.toThrow(
-    `${old}?ok=1`,
-  );
-  expect(m.rpc).toHaveBeenCalledExactlyOnceWith("set_participation", {
-    p_meeting: meetingId,
-    p_team: teamId,
-    p_person: personId,
-    p_state: "partial",
-    p_note: "Se retiró",
-  });
-  m.rpc.mockResolvedValueOnce({ error: { message: "Forbidden" } });
-  await expect(actions.setParticipation(form(team))).rejects.toThrow(
-    `${old}?error=permiso`,
-  );
-  expect(m.revalidate).toHaveBeenCalledWith(old);
-});

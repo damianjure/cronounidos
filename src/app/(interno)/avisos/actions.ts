@@ -59,9 +59,8 @@ async function loadNotice(
   return { ...notice.data, assignment_id: notice.data.assignment_id };
 }
 function refresh(meetingId?: string) {
-  for (const path of ["/avisos", "/inicio", "/confirmaciones"])
-    revalidatePath(path);
-  if (meetingId) revalidatePath(`/cronograma/${meetingId}/puestos`);
+  for (const path of ["/avisos", "/inicio"]) revalidatePath(path);
+  if (meetingId) revalidatePath(`/cronograma/${meetingId}/personas`);
 }
 // Answers one assignment from its notice through the same contract as
 // Confirmaciones: the server reads the current row and sends its version.

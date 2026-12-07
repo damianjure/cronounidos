@@ -1,7 +1,15 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-const m = vi.hoisted(() => ({ readLive: vi.fn() }));
-vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+const m = vi.hoisted(() => ({ readLive: vi.fn(), nav: vi.fn() }));
+vi.mock("@/lib/meeting-nav", () => ({
+  loadPersonasNav: m.nav,
+  hasPersonasScreen: (nav: { manages: boolean }) => nav.manages,
+}));
+vi.mock("@/components/live/live-console", () => ({
+  LiveConsole: ({ answersHref }: { answersHref?: string }) =>
+    String(answersHref),
+}));
+vi.mock("@/lib/live-actions", () => ({
   readLive: m.readLive,
 }));
 vi.mock("next/navigation", () => ({
@@ -49,3 +57,24 @@ it("keeps invalid live IDs as not found rather than access denied", async () => 
   ).rejects.toThrow("404");
   expect(m.readLive).not.toHaveBeenCalled();
 });
+
+const meetingId = "11111111-1111-4111-8111-111111111111";
+const answersLink = async () =>
+  renderToStaticMarkup(
+    await LivePage({ params: Promise.resolve({ id: meetingId }) }),
+  );
+
+it.each([
+  [true, `/cronograma/${meetingId}/personas`],
+  [false, `/respuestas?tab=confirmar&amp;meeting=${meetingId}`],
+])(
+  "sends «Ver respuestas» where the person can open it (manages: %s)",
+  async (manages, href) => {
+    m.readLive.mockResolvedValue({
+      ok: true,
+      snapshot: { meetingId, confirmations: { pending: 1, unavailable: 0 } },
+    });
+    m.nav.mockResolvedValue({ kind: "loaded", data: { manages } });
+    expect(await answersLink()).toBe(href);
+  },
+);

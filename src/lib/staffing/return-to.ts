@@ -24,9 +24,7 @@ export async function returnsToPersonas(
   }
 }
 
-/** The page a staffing form returns to: Personas when asked, else Puestos. */
-export async function staffingPage(form: FormData, meetingId: string) {
-  return (await returnsToPersonas(form, meetingId))
-    ? `/cronograma/${meetingId}/personas`
-    : `/cronograma/${meetingId}/puestos`;
+/** The page a staffing form returns to: always «Personas» (Puestos was retired). */
+export async function staffingPage(_form: FormData, meetingId: string) {
+  return `/cronograma/${meetingId}/personas`;
 }

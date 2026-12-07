@@ -1,6 +1,7 @@
 import { SubmitButton } from "@/components/submit-button";
 import type { PositionsBoard } from "@/lib/staffing/board";
-import { liveReplacement } from "@/app/(interno)/cronograma/[id]/puestos/actions";
+import { liveReplacement } from "@/lib/staffing-actions";
+import { FoldPanel } from "./fold-panel";
 import { BackField, type Back } from "./personas-back";
 
 type Candidates = { id: string; name: string }[];
@@ -34,10 +35,13 @@ export function PositionsReplacements({
   id,
   board,
   back,
+  folded = false,
 }: {
   id: string;
   board: PositionsBoard;
   back?: Back;
+  /** Personas: a closed row that says how many are open. */
+  folded?: boolean;
 }) {
   const { view, replacements, positionLabel, staffNames } = board;
   if (!replacements.length && view.closed) return null;
@@ -49,9 +53,11 @@ export function PositionsReplacements({
       <input name="target" type="hidden" value={target} />
     </>
   );
-  return (
-    <section className="panel" id="reemplazos">
-      <h2>Reemplazos durante la reunión</h2>
+  const open = replacements.filter(
+    (r) => r.status === "needed" || r.status === "proposed",
+  ).length;
+  const body = (
+    <>
       {!replacements.length && <p>Sin pedidos de reemplazo abiertos.</p>}
       <details className="page-help">
         <summary>Cómo funcionan los reemplazos</summary>
@@ -160,6 +166,27 @@ export function PositionsReplacements({
           </form>
         </details>
       )}
+    </>
+  );
+  if (folded)
+    return (
+      <FoldPanel
+        id="reemplazos"
+        title="Reemplazos"
+        tone={open ? "pending" : "success"}
+        state={
+          open
+            ? `${open} ${open === 1 ? "abierto" : "abiertos"}`
+            : "ninguno abierto"
+        }
+      >
+        {body}
+      </FoldPanel>
+    );
+  return (
+    <section className="panel" id="reemplazos">
+      <h2>Reemplazos durante la reunión</h2>
+      {body}
     </section>
   );
 }

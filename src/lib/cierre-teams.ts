@@ -16,7 +16,7 @@ const positions = z.object({
         staffingPosition.pick({ id: true, role: true, priority: true }).extend({
           assignment: staffingPosition.shape.assignment
             .unwrap()
-            .pick({ personName: true, status: true })
+            .pick({ personId: true, personName: true, status: true })
             .nullable(),
         }),
       ),

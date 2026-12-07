@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acortar las cuatro pantallas largas · antes y después</title>
+<style>
+:root{--bg:#f3f4f6;--tx:#10151c;--mu:#4a5565;--line:#dee0e4;--ac:#1d4ed8;--ok:#0b7a3b;--card:#fff}
+body.oscuro{--bg:#10151c;--tx:#e8edf3;--mu:#a3adbb;--line:#2b3644;--ac:#6cb6ff;--card:#18202b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Nunito Sans","Avenir Next","Segoe UI",sans-serif}
+.w{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:22px;margin:48px 0 8px}h3{margin:0}
+.mu{color:var(--mu)}.top{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:8px;min-height:44px;padding:0 16px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:700}
+.tiras-fila{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin:16px 0}
+.tiras{position:relative;display:flex;gap:6px;align-items:flex-start;padding-top:28px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 159px,#c2410c66 159px,#c2410c66 160px);background-size:100% 100%;background-position:0 28px}
+.tiras h3{position:absolute;top:0;left:0;font-size:14px;white-space:nowrap}
+.tira{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu)}.tira img{display:block;border:1px solid var(--line)}
+.par{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:16px 0}
+.crop{margin:0;width:362px}.crop figcaption{font-size:14px;font-weight:700;margin-bottom:6px}
+.vista{overflow:hidden;width:362px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.vista img{display:block;width:360px;max-width:none}
+.corte{font-size:13px;color:var(--mu);margin:4px 0 0}
+.cab{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.nota{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.leyenda{font-size:14px;color:var(--mu)}
+</style></head>
+<body><div class="w">
+<div class="top"><button id="t">Ver en oscuro</button></div>
+<h1>Acortar las cuatro pantallas largas: ahora y después</h1>
+<p class="mu">06/12/2026 · propuesta, <b>sin aplicar</b>. Cada captura es la pantalla real a 360 px con la org ficticia «Iglesia Demo Pasada» (60 canciones, reunión «Domingo completo»), rol Admin. «Ahora» es la app tal cual. «Después» es <b>la misma página real con las secciones afectadas reemplazadas por la propuesta</b> (mismo CSS, mismas fuentes y datos); lo que no cambia es idéntico. Plan y razones: <code>docs/auditoria-pantallas/16-plan-acortar-pantallas.md</code>.</p>
+<p class="nota"><b>Qué es y qué no es:</b> las alturas «después» son de una maqueta hecha sobre el DOM real, no de código construido; la pantalla final puede medir algo más o menos. Las filas nuevas usan solo tokens y clases que ya existen, sin colores nuevos. No se aprobó nada de esto: es para decidir.</p>
+
+<h2>Resumen (360 px, claro)</h2>
+<table><thead><tr><th>Pantalla</th><th class="n">Ahora</th><th class="n">Después (maqueta)</th><th class="n">Meta del plan</th></tr></thead><tbody>
+<tr><td>Personas de la reunión</td><td class="n">14.737 px · 18,4 p</td><td class="n ok">3.762 px · 4,7 p</td><td class="n">≤ 4.000 px</td></tr><tr><td>Puestos de la reunión</td><td class="n">9.473 px · 11,8 p</td><td class="n ok">2.404 px · 3,0 p</td><td class="n">≤ 4.000 px</td></tr><tr><td>Confirmaciones</td><td class="n">9.075 px · 11,3 p</td><td class="n ok">1.950 px · 2,4 p</td><td class="n">≤ 4.000 px</td></tr><tr><td>Recursos › Canciones</td><td class="n">5.025 px · 6,3 p</td><td class="n ok">1.599 px · 2,0 p</td><td class="n">≤ 2.400 px</td></tr>
+</tbody></table>
+<p class="leyenda">p = pantallas de 800 px. Las líneas naranjas de abajo marcan una pantalla cada una.</p>
+
+<h2>Todo a escala (1 : 5)</h2>
+<div class="tiras-fila"><div class="tiras" style="min-height:2947px"><div class="tira"><img data-img="personas-ahora" style="width:72px" alt=""><span>Ahora</span></div><div class="tira"><img data-img="personas-despues" style="width:72px" alt=""><span>Después</span></div><h3>Personas de la reunión</h3></div><div class="tiras" style="min-height:1895px"><div class="tira"><img data-img="puestos-ahora" style="width:72px" alt=""><span>Ahora</span></div><div class="tira"><img data-img="puestos-despues" style="width:72px" alt=""><span>Después</span></div><h3>Puestos de la reunión</h3></div><div class="tiras" style="min-height:1815px"><div class="tira"><img data-img="confirmaciones-ahora" style="width:72px" alt=""><span>Ahora</span></div><div class="tira"><img data-img="confirmaciones-despues" style="width:72px" alt=""><span>Después</span></div><h3>Confirmaciones</h3></div><div class="tiras" style="min-height:1005px"><div class="tira"><img data-img="recursos-ahora" style="width:72px" alt=""><span>Ahora</span></div><div class="tira"><img data-img="recursos-despues" style="width:72px" alt=""><span>Después</span></div><h3>Recursos › Canciones</h3></div></div>
+
+<h2 id="personas">1 · Personas de la reunión</h2>
+<div class="cab"><b>Ahora 14.737 px</b> → <b class="ok">después ≈ 3.762 px</b></div>
+<p><b>Qué se mantiene (decidido el 25/11, DESIGN.md «Preparar · Personas en una pantalla»):</b> una sola pantalla con las mismas secciones y en el mismo orden: resumen, tres números, Estado por equipo, Puestos por equipo, Respuestas y Participantes. <b>Los equipos ya estaban plegados</b> (uno abierto, el resto de 54 px): eso no cambia.</p>
+      <p><b>Qué cambia:</b> «Reemplazos», «Solapamientos» y «Responsables de actividades» (3 000 px) pasan a una fila plegada con su conteo. «Respuestas» (8 263 px, el 56 % de la pantalla) pasa de una tarjeta por persona a <b>una fila por persona</b>: la primera abierta, las otras cerradas, 5 a la vista y «Ver las N». «Participantes» queda plegado.</p>
+<div class="par"><figure class="crop"><figcaption>Ahora · Reemplazos, Solapamientos y Responsables</figcaption>
+    <div class="vista" style="height:1500px"><img data-img="personas-ahora" alt="Personas de la reunión, ahora" style="margin-top:-2397px"></div></figure><figure class="crop"><figcaption>Después · tres filas plegadas y Respuestas</figcaption>
+    <div class="vista" style="height:1100px"><img data-img="personas-despues" alt="Personas de la reunión, despues" style="margin-top:-2396px"></div></figure></div><div class="par"><figure class="crop"><figcaption>Ahora · Respuestas: una tarjeta de ~450 px por persona</figcaption>
+    <div class="vista" style="height:1300px"><img data-img="personas-ahora" alt="Personas de la reunión, ahora" style="margin-top:-5444px"></div></figure><figure class="crop"><figcaption>Después · una fila por persona, una abierta</figcaption>
+    <div class="vista" style="height:1124px"><img data-img="personas-despues" alt="Personas de la reunión, despues" style="margin-top:-2638px"></div></figure></div>
+<h2 id="puestos">2 · Puestos de la reunión</h2>
+<div class="cab"><b>Ahora 9.473 px</b> → <b class="ok">después ≈ 2.404 px</b></div>
+<p><b>Lo que ya estaba hecho en Personas y acá no:</b> en Personas un solo equipo queda abierto; en esta pantalla <b>los seis equipos están abiertos</b> (5 400 px) y los bloques de Reemplazos, Solapamientos y Responsables ocupan otros 3 000 px.</p>
+      <p><b>Qué cambia:</b> la misma regla que en Personas: un equipo abierto (el que tiene huecos), los demás plegados, y los tres bloques en filas plegadas. Un puesto vacío o pendiente no queda cerrado.</p>
+      <p class="nota">Ojo: según DESIGN.md esta ruta sobrevive «hasta que no queden referencias» a ella; hoy la enlazan Resumen («Ver puestos») y Confirmaciones. Si se la retira, este cambio sobra.</p>
+<div class="par"><figure class="crop"><figcaption>Ahora (primeros 2 400 px)</figcaption>
+    <div class="vista" style="height:2400px"><img data-img="puestos-ahora" alt="Puestos de la reunión, ahora" style="margin-top:-85px"></div></figure><figure class="crop"><figcaption>Después (pantalla completa)</figcaption>
+    <div class="vista" style="height:2319px"><img data-img="puestos-despues" alt="Puestos de la reunión, despues" style="margin-top:-85px"></div></figure></div>
+<h2 id="confirmaciones">3 · Confirmaciones</h2>
+<div class="cab"><b>Ahora 9.075 px</b> → <b class="ok">después ≈ 1.950 px</b></div>
+<p><b>Qué se mantiene:</b> la franja de reuniones, el resumen «5 de 20 confirmados», «Pendientes · Todos» y los botones «Confirmar» / «No puedo» con el modal de confirmación (decidido el 04/12).</p>
+      <p><b>Qué cambia:</b> la misma fila por persona que en Personas (acá se muestran todas, porque esta pantalla es la lista). La primera queda abierta como ejemplo; «Dejar una nota» e «Historial» quedan dentro de la fila abierta.</p>
+<div class="par"><figure class="crop"><figcaption>Ahora (primeros 1 900 px)</figcaption>
+    <div class="vista" style="height:1900px"><img data-img="confirmaciones-ahora" alt="Confirmaciones, ahora" style="margin-top:-85px"></div></figure><figure class="crop"><figcaption>Después (pantalla completa)</figcaption>
+    <div class="vista" style="height:1865px"><img data-img="confirmaciones-despues" alt="Confirmaciones, despues" style="margin-top:-85px"></div></figure></div>
+<h2 id="recursos">4 · Recursos › Canciones</h2>
+<div class="cab"><b>Ahora 5.025 px</b> → <b class="ok">después ≈ 1.599 px</b></div>
+<p><b>Qué se mantiene (DESIGN.md, «Biblioteca › Canciones»):</b> título, «Gestionar», buscador, pastillas y una canción por fila.</p>
+      <p><b>Qué cambia:</b> la lista muestra las 10 más recientes y «Ver las 60 canciones»; el buscador y las pastillas siguen filtrando todas. Es el mismo patrón «5 a la vista y Ver las N» que ya usa «Para atender» (04/12).</p>
+<div class="par"><figure class="crop"><figcaption>Ahora (primeros 1 600 px)</figcaption>
+    <div class="vista" style="height:1600px"><img data-img="recursos-ahora" alt="Recursos › Canciones, ahora" style="margin-top:-85px"></div></figure><figure class="crop"><figcaption>Después (pantalla completa)</figcaption>
+    <div class="vista" style="height:1514px"><img data-img="recursos-despues" alt="Recursos › Canciones, despues" style="margin-top:-85px"></div></figure></div>
+</div>
+<script>
+const body=document.body,btn=document.getElementById('t');
+function pintar(){document.querySelectorAll('img[data-img]').forEach(i=>{i.src='img/'+i.dataset.img+'-'+(body.classList.contains('oscuro')?'dark':'light')+'.png'});btn.textContent=body.classList.contains('oscuro')?'Ver en claro':'Ver en oscuro'}
+btn.onclick=()=>{body.classList.toggle('oscuro');pintar()};pintar();
+</script></body></html>

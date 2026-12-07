@@ -1,0 +1,242 @@
+[
+ {
+  "rol": "admin",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 15246,
+  "h2": [
+   "Reemplazos durante la reunión",
+   "Solapamientos",
+   "Responsables de actividades"
+  ],
+  "forms": 124,
+  "firmaForms": 5830,
+  "firmaHash": 3070182422,
+  "personas": [
+   "Camila Acosta",
+   "Carla Domínguez",
+   "Hugo Medina",
+   "Juan Pérez",
+   "Juan Pérez",
+   "Julieta Romero",
+   "Marcos Silva",
+   "Martín Giménez",
+   "Pablo Ferreyra",
+   "Paula Gómez",
+   "Rocío Luna",
+   "Sofía Navarro",
+   "Tomás Benítez",
+   "Valeria Ortiz"
+  ],
+  "confirmar": 36
+ },
+ {
+  "rol": "rprog",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 15482,
+  "h2": [
+   "Reemplazos durante la reunión",
+   "Solapamientos",
+   "Responsables de actividades"
+  ],
+  "forms": 126,
+  "firmaForms": 5928,
+  "firmaHash": 1708413142,
+  "personas": [
+   "Camila Acosta",
+   "Carla Domínguez",
+   "Hugo Medina",
+   "Juan Pérez",
+   "Juan Pérez",
+   "Julieta Romero",
+   "Marcos Silva",
+   "Martín Giménez",
+   "Pablo Ferreyra",
+   "Paula Gómez",
+   "Rocío Luna",
+   "Sofía Navarro",
+   "Tomás Benítez",
+   "Valeria Ortiz"
+  ],
+  "confirmar": 38
+ },
+ {
+  "rol": "imus",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "No tenés acceso a esto",
+  "alto": 800,
+  "h2": [],
+  "forms": 0,
+  "firmaForms": 0,
+  "firmaHash": 7,
+  "personas": [],
+  "confirmar": 0
+ },
+ {
+  "rol": "pastor",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "No tenés acceso a esto",
+  "alto": 800,
+  "h2": [],
+  "forms": 0,
+  "firmaForms": 0,
+  "firmaHash": 7,
+  "personas": [],
+  "confirmar": 0
+ },
+ {
+  "rol": "iprog",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 800,
+  "h2": [],
+  "forms": 2,
+  "firmaForms": 97,
+  "firmaHash": 4071774485,
+  "personas": [],
+  "confirmar": 2
+ },
+ {
+  "rol": "iprogvivo",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 800,
+  "h2": [],
+  "forms": 0,
+  "firmaForms": 0,
+  "firmaHash": 7,
+  "personas": [],
+  "confirmar": 0
+ },
+ {
+  "rol": "suplente",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 800,
+  "h2": [],
+  "forms": 2,
+  "firmaForms": 97,
+  "firmaHash": 4071774485,
+  "personas": [],
+  "confirmar": 2
+ },
+ {
+  "rol": "rsonido",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 3449,
+  "h2": [
+   "Reemplazos durante la reunión",
+   "Solapamientos",
+   "Responsables de actividades"
+  ],
+  "forms": 19,
+  "firmaForms": 851,
+  "firmaHash": 1333695058,
+  "personas": [
+   "Juan Pérez",
+   "Pablo Ferreyra"
+  ],
+  "confirmar": 5
+ },
+ {
+  "rol": "rmus",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 9647,
+  "h2": [
+   "Reemplazos durante la reunión",
+   "Solapamientos",
+   "Responsables de actividades"
+  ],
+  "forms": 60,
+  "firmaForms": 2759,
+  "firmaHash": 4064552990,
+  "personas": [
+   "Carla Domínguez",
+   "Hugo Medina",
+   "Juan Pérez",
+   "Julieta Romero",
+   "Marcos Silva",
+   "Paula Gómez",
+   "Tomás Benítez"
+  ],
+  "confirmar": 19
+ },
+ {
+  "rol": "imusfac",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 5078,
+  "h2": [],
+  "forms": 38,
+  "firmaForms": 1701,
+  "firmaHash": 1698317655,
+  "personas": [
+   "Julieta Romero",
+   "Persona asignada",
+   "Persona asignada",
+   "Persona asignada",
+   "Persona asignada",
+   "Persona asignada",
+   "Persona asignada"
+  ],
+  "confirmar": 19
+ },
+ {
+  "rol": "rmulti",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "Domingo completo",
+  "alto": 3442,
+  "h2": [
+   "Reemplazos durante la reunión",
+   "Solapamientos",
+   "Responsables de actividades"
+  ],
+  "forms": 12,
+  "firmaForms": 523,
+  "firmaHash": 3119852823,
+  "personas": [
+   "Camila Acosta",
+   "Rocío Luna"
+  ],
+  "confirmar": 4
+ },
+ {
+  "rol": "pastormus",
+  "status": 200,
+  "final": "personas",
+  "errs": [],
+  "h1": "No tenés acceso a esto",
+  "alto": 800,
+  "h2": [],
+  "forms": 0,
+  "firmaForms": 0,
+  "firmaHash": 7,
+  "personas": [],
+  "confirmar": 0
+ }
+]

@@ -1,0 +1,380 @@
+[
+ {
+  "rol": "admin",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Por equipo",
+   "Participantes e invitado",
+   "Vivo",
+   "Observaciones recibidas",
+   "Feedback del equipo"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 9,
+  "alto": 6206
+ },
+ {
+  "rol": "admin",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Por equipo",
+   "Participantes e invitado",
+   "Vivo",
+   "Observaciones recibidas",
+   "Feedback del equipo"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 9,
+  "alto": 6206
+ },
+ {
+  "rol": "rprog",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Por equipo",
+   "Participantes e invitado",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 3050
+ },
+ {
+  "rol": "rprog",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Por equipo",
+   "Participantes e invitado",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 3050
+ },
+ {
+  "rol": "imus",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "imus",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "pastor",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "pastor",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprog",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprog",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "suplente",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "suplente",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Necesitan atención",
+   "Vivo",
+   "Observaciones recibidas"
+  ],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 2,
+  "alto": 1624
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 2,
+  "alto": 1624
+ },
+ {
+  "rol": "rmus",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 4,
+  "alto": 2233
+ },
+ {
+  "rol": "rmus",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 4,
+  "alto": 2233
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 2,
+  "alto": 1624
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [
+   "Recap de tu equipo",
+   "Necesitan atención",
+   "Participación de tu equi"
+  ],
+  "pliegue": [
+   "Cómo funciona"
+  ],
+  "formsAsistencia": 2,
+  "alto": 1624
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "cierre",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "participacion",
+  "status": 200,
+  "final": "cierre",
+  "errs": [],
+  "h1": "Domingo completo",
+  "h2": [],
+  "pliegue": [],
+  "formsAsistencia": 0,
+  "alto": 800
+ }
+]

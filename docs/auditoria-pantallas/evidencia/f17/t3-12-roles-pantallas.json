@@ -1,0 +1,842 @@
+[
+ {
+  "rol": "admin",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "admin",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "admin",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "admin",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "Puestos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "admin",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/confirmaciones",
+  "h1": "Confirmaciones",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "admin",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "admin",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "Puestos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/confirmaciones",
+  "h1": "Confirmaciones",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imus",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imus",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imus",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imus",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "No encontramos esta reunión",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imus",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/respuestas",
+  "h1": "Avisos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imus",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imus",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "No encontramos esta reunión",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/respuestas",
+  "h1": "Avisos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprog",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprog",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprog",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprog",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "No encontramos esta reunión",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprog",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/respuestas",
+  "h1": "Avisos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprog",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprog",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "No encontramos esta reunión",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/respuestas",
+  "h1": "Avisos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "iprogvivo",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "suplente",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "suplente",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "suplente",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "suplente",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "No encontramos esta reunión",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "suplente",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/respuestas",
+  "h1": "Avisos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "suplente",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "suplente",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "Puestos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/confirmaciones",
+  "h1": "Confirmaciones",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rsonido",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmus",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmus",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmus",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmus",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "Puestos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmus",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/confirmaciones",
+  "h1": "Confirmaciones",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmus",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmus",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "No encontramos esta reunión",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/confirmaciones",
+  "h1": "Confirmaciones",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "imusfac",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "Puestos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/confirmaciones",
+  "h1": "Confirmaciones",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "rmulti",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "/cronograma/:id/personas",
+  "status": 200,
+  "final": "/cronograma/:id/personas",
+  "h1": "No tenés acceso a esto",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "/cronograma/:id/puestos",
+  "status": 200,
+  "final": "/cronograma/:id/puestos",
+  "h1": "No encontramos esta reunión",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "/confirmaciones",
+  "status": 200,
+  "final": "/respuestas",
+  "h1": "Avisos",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "/cronograma/:id/en-vivo",
+  "status": 200,
+  "final": "/cronograma/:id/en-vivo",
+  "h1": "Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ },
+ {
+  "rol": "pastormus",
+  "ruta": "/en-vivo/:id",
+  "status": 200,
+  "final": "/en-vivo/:id",
+  "h1": "En vivo · Domingo completo",
+  "malo": false,
+  "desborde": false,
+  "errs": []
+ }
+]

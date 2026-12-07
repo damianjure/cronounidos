@@ -105,7 +105,9 @@ it("raíz libre redirige a la app solo en build prefijado y con URL canónica", 
   vi.stubEnv("APP_URL", "https://unidos.example.invalid/crono");
   vi.resetModules();
   const { default: config } = await import("../next.config");
-  expect(await config.redirects!()).toEqual([
+  const onlyRoot = async (c: typeof config) =>
+    (await c.redirects!()).filter((rule) => rule.source === "/");
+  expect(await onlyRoot(config)).toEqual([
     {
       source: "/",
       destination: "https://unidos.example.invalid/crono/",
@@ -118,5 +120,5 @@ it("raíz libre redirige a la app solo en build prefijado y con URL canónica", 
   vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
   vi.resetModules();
   const { default: root } = await import("../next.config");
-  expect(await root.redirects!()).toEqual([]);
+  expect(await onlyRoot(root)).toEqual([]);
 });

@@ -153,10 +153,18 @@ test("confirmaciones: la misma persona responde desde dos pestañas", async ({
     [1, 2].map(() => pageAs(browser, member, baseURL!)),
   );
   for (const p of [a, b])
-    await p.goto(`/confirmaciones?meeting=${m.meetingId}`);
-  await a.getByRole("button", { name: "Confirmar", exact: true }).click();
+    await p.goto(`/respuestas?tab=confirmar&meeting=${m.meetingId}`);
+  // Earlier runs leave pending rows for this member: act on this meeting's only.
+  const answer = async (p: Page, name: string) => {
+    await p
+      .locator(`#respuesta-${m.meetingId}`)
+      .getByRole("button", { name, exact: true })
+      .click();
+    await p.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
+  };
+  await answer(a, "Confirmar");
   await expect(a).toHaveURL(/ok=1/);
-  await b.getByRole("button", { name: "No puedo", exact: true }).click();
+  await answer(b, "No puedo");
   await expect(b).toHaveURL(/[?&](error|ok)=/);
   // Next.js also renders an empty role=alert route announcer; read the notice.
   const alert = b.locator("p.notice[role=alert]");
@@ -171,7 +179,7 @@ test("confirmaciones: la misma persona responde desde dos pestañas", async ({
   };
 });
 
-test("en vivo: dos operadores presionan avanzar casi a la vez", async ({
+test("en vivo: dos pantallas de quien controla avanzan casi a la vez", async ({
   browser,
   baseURL,
 }) => {
@@ -184,15 +192,15 @@ test("en vivo: dos operadores presionan avanzar casi a la vez", async ({
     6,
     [],
   );
-  const op = rpcClient(stack, mintToken(stack, fx.users[ROLE.operators[0]]));
-  await call(op, "transition_live", {
+  // Only Admin or the Programa lead starts, and only the holder advances.
+  await call(admin, "transition_live", {
     p_meeting: m.meetingId,
     p_version: 0,
     p_request: randomUUID(),
     p_command: "start",
   });
   const [a, b] = await Promise.all(
-    ROLE.operators.map((i) => pageAs(browser, fx.users[i], baseURL!)),
+    [1, 2].map(() => pageAs(browser, fx.users[ROLE.admin], baseURL!)),
   );
   for (const p of [a, b]) await p.goto(`/en-vivo/${m.meetingId}`);
   const press = (p: Page) =>
@@ -237,7 +245,7 @@ test("editor: duplicar después de perder el permiso muestra el motivo", async (
     await expect(notice).toBeVisible({ timeout: 15_000 });
     // Regression: production hid this behind "Minified React error #441".
     // The access check (editorContext) answers before the RPC does.
-    await expect(notice).toContainText("Necesitás el rol Producción o Admin");
+    await expect(notice).toContainText("Necesitás un perfil Editor");
     observed.duplicarSinPermiso = {
       message: (await notice.textContent())?.trim(),
     };

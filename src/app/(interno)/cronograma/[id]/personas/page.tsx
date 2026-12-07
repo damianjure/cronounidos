@@ -5,6 +5,7 @@ import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { BackField } from "@/components/meeting/personas-back";
+import { FoldPanel } from "@/components/meeting/fold-panel";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
 import { PersonasParticipants } from "@/components/meeting/personas-participants";
 import { PersonasSummary } from "@/components/meeting/personas-summary";
@@ -40,9 +41,10 @@ import {
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
+import { participantCoverage } from "@/lib/program/participants";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
-import { retryAvailabilityLink } from "../puestos/actions";
+import { retryAvailabilityLink } from "@/lib/staffing-actions";
 
 export const metadata = { title: "Personas de la reunión" };
 
@@ -104,9 +106,11 @@ export default async function Personas({
   // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
   // no puede ver contenido, la fila simplemente no lo dice.
   // Se reusa el cliente de la sesión: sin sesión no hay nada que preguntar.
-  const contentRows = access.client
-    ? await access.client.rpc("meeting_content_by_team", { p_meeting: id })
-    : { data: [] as unknown };
+  // Staffing-only never had this line: it is not asked for.
+  const contentRows =
+    access.client && !nav.staffingOnly
+      ? await access.client.rpc("meeting_content_by_team", { p_meeting: id })
+      : { data: [] as unknown };
   const contentByTeam = new Map<string, { songs: number; material: string }>();
   if (Array.isArray(contentRows.data))
     for (const row of contentRows.data as {
@@ -130,11 +134,15 @@ export default async function Personas({
     readyRead,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
-    attempt(() =>
-      loadParticipantsBoard(access, id, async () => ({
-        revisionId: nav.revisionId,
-      })),
-    ),
+    // Without the meeting there are no blocks to read: an empty list would
+    // claim there are no participants, so the section is not drawn.
+    nav.staffingOnly
+      ? null
+      : attempt(() =>
+          loadParticipantsBoard(access, id, async () => ({
+            revisionId: nav.revisionId,
+          })),
+        ),
     nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
     nav.canConfirm ? loadReplacementProposals(access) : [],
     rehearsal ? attempt(() => loadRehearsalInvitations(id)) : null,
@@ -149,7 +157,7 @@ export default async function Personas({
   const ready = valueOf(readyRead) ?? [];
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
-    "failed" in participantsRead && "los participantes",
+    participantsRead && "failed" in participantsRead && "los participantes",
     confirmationsRead && "failed" in confirmationsRead && "las respuestas",
     rehearsalInvitesRead &&
       "failed" in rehearsalInvitesRead &&
@@ -170,6 +178,7 @@ export default async function Personas({
     const text = params.toString();
     return `${base}${text ? `?${text}` : ""}`;
   };
+  const participantsState = participantCoverage(participants?.rows ?? []);
   const error = personasError(query.error);
   const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
   const tally = board ? positionTally(board.view) : null;
@@ -276,9 +285,9 @@ export default async function Personas({
               expanded={team.id === firstOpenTeamId}
             />
           ))}
-          <PositionsReplacements id={id} board={board} back={back} />
-          <PositionsOverlaps id={id} board={board} back={back} />
-          <PositionsLeaders id={id} board={board} back={back} />
+          <PositionsReplacements id={id} board={board} back={back} folded />
+          <PositionsOverlaps id={id} board={board} back={back} folded />
+          <PositionsLeaders id={id} board={board} back={back} folded />
         </>
       )}
       {confirmations?.snapshot && confirmations.manages && (
@@ -295,12 +304,26 @@ export default async function Personas({
         />
       )}
       {participants && (
-        <section aria-labelledby="reunion-participantes">
-          <h2 id="reunion-participantes" className="reunion-kicker">
-            Participantes
-          </h2>
+        <FoldPanel
+          id="reunion-participantes"
+          title="Participantes"
+          tone={
+            !participantsState.total
+              ? "neutral"
+              : participantsState.confirmed < participantsState.total
+                ? "pending"
+                : "success"
+          }
+          state={
+            !participantsState.total
+              ? "ninguno todavía"
+              : participantsState.confirmed < participantsState.total
+                ? `${participantsState.total - participantsState.confirmed} sin confirmar`
+                : "todos confirmados"
+          }
+        >
           <PersonasParticipants id={id} board={participants} back={back} />
-        </section>
+        </FoldPanel>
       )}
     </div>
   );

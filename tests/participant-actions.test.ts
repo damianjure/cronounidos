@@ -16,7 +16,7 @@ import {
   addParticipant,
   confirmParticipant,
   removeParticipant,
-} from "@/app/(interno)/cronograma/[id]/participantes/actions";
+} from "@/lib/participant-actions";
 
 const meetingId = "11111111-1111-4111-8111-111111111111";
 const participantId = "22222222-2222-4222-8222-222222222222";

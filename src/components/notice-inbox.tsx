@@ -116,8 +116,10 @@ export function NoticeInbox({
           <p>
             Tu respuesta: <strong>{ownConfirmationLabels[current]}</strong>
             {" · "}
-            <Link href={`/confirmaciones?meeting=${notice.meeting_id}`}>
-              Cambiar en Confirmaciones
+            <Link
+              href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}`}
+            >
+              Cambiar en Respuestas
             </Link>
           </p>
         ) : null}
@@ -198,7 +200,7 @@ export function NoticeInbox({
         {isPlannerNotice(notice.kind) && (
           <Link
             className="touch-link"
-            href={`/cronograma/${notice.meeting_id}/puestos`}
+            href={`/cronograma/${notice.meeting_id}/personas`}
           >
             Gestionar puestos
           </Link>
@@ -212,7 +214,7 @@ export function NoticeInbox({
     const text = noticeText(notice);
     const link = noticeLink(notice.kind, notice.meeting_id);
     const href = isPlannerNotice(notice.kind)
-      ? `/cronograma/${notice.meeting_id}/puestos`
+      ? `/cronograma/${notice.meeting_id}/personas`
       : (link?.href ??
         (notice.meeting_id
           ? `/cronograma/${notice.meeting_id}/ver?volver=notificaciones`

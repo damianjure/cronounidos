@@ -46,9 +46,37 @@ const config: NextConfig = {
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async redirects() {
+    // Pantallas retiradas: sus enlaces viejos (avisos ya enviados, marcadores)
+    // siguen llegando a la pantalla que las absorbió.
+    const retired = [
+      {
+        source: "/cronograma/:id/participacion",
+        destination: "/cronograma/:id/cierre",
+        permanent: false,
+      },
+      {
+        source: "/cronograma/:id/participantes",
+        destination: "/cronograma/:id/personas",
+        permanent: false,
+      },
+      // Puestos and Confirmaciones live in «Personas» (acortar-pantallas T6).
+      // Confirmaciones sends everyone to «Respuestas» (where a person answers for
+      // themself and managers find «Responder por otras personas»). The query
+      // string (meeting, ok, error) travels with it; the browser keeps the #anchor.
+      {
+        source: "/cronograma/:id/puestos",
+        destination: "/cronograma/:id/personas",
+        permanent: false,
+      },
+      {
+        source: "/confirmaciones",
+        destination: "/respuestas?tab=confirmar",
+        permanent: false,
+      },
+    ];
     // Root is free today. Route it temporarily to this app without claiming
     // any other path, so a future unidos.digital website can replace it.
-    if (!basePath || !process.env.APP_URL) return [];
+    if (!basePath || !process.env.APP_URL) return retired;
     const url = new URL(process.env.APP_URL);
     if (
       url.username ||
@@ -64,6 +92,7 @@ const config: NextConfig = {
     )
       throw new Error("APP_URL no coincide con el despliegue bajo /crono.");
     return [
+      ...retired,
       {
         source: "/",
         destination: `${url.origin}${basePath}/`,

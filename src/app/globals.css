@@ -4023,7 +4023,14 @@ main p > a:only-child {
   margin-block: var(--space-4);
 }
 .person-card {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-2);
+}
+.main > .person-card + .person-card {
+  margin-top: 0;
+}
+/* Confirmaciones (06/12/2026): 16 under the heading, as the Estándar says. */
+.page-heading:has(+ .meeting-tabs) {
+  margin-bottom: var(--space-4);
 }
 .person-head {
   display: flex;
@@ -6381,6 +6388,14 @@ a.directory-person-link,
    respuesta y «+ Asignar persona» al pie. */
 .people-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .people-summary small { display: block; color: var(--muted); font-size: var(--text-sm); }
+/* Qué falta (06/12/2026): the summary card of Personas as a button under the
+   title of Programa; the sheet lists what is left with a link to each row. */
+.status-line { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+.status-line > span:first-child { flex: 1; min-width: 0; }
+.status-line > svg { flex: none; color: var(--muted); }
+.status-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; }
+.status-action { flex: none; white-space: nowrap; font-weight: 600; color: var(--accent); }
+.status-item small { display: block; color: var(--muted); font-size: var(--text-sm); }
 .people-list { margin-bottom: var(--space-3); }
 .people-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding-block: var(--space-2); }
 .people-row + .people-row { border-top: 1px solid var(--line); }
@@ -6505,6 +6520,21 @@ a.directory-person-link,
 /* Canciones (pantalla 12, mezcla): una fila por canción con ▶ y despliegue con los enlaces. */
 .song-search { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); margin-block: var(--space-3) 0; background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius); color: var(--muted); }
 .song-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; outline-offset: 2px; }
+.song-search + .song-filters { margin-top: var(--space-2); }
+.song-filters { margin-bottom: var(--space-2); }
+.song-filters + .add-song + .song-list, .song-filters + .song-list { margin-top: var(--space-4); }
+.song-list + .attention-more, .attention-more + .editor-toolbar { margin-top: var(--space-4); }
+.song-filters > summary { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; list-style: none; min-height: 44px; }
+.song-filters .folder-pills { margin-block: var(--space-2) 0; }
+.song-filters .folder-pills a { justify-content: center; }
+.song-filter-label { margin: var(--space-4) 0 0; font-size: var(--text-sm); }
+.song-filters > summary + .song-filter-label { margin-top: var(--space-2); }
+.song-filter-artist { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
+.song-filter-artist label { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--muted); }
+.song-filter-artist select { min-width: 0; min-height: 44px; }
+.song-filters > .button { display: flex; justify-content: center; width: 100%; margin-top: var(--space-4); }
+.song-filters > summary::-webkit-details-marker { display: none; }
+.song-filters > summary h3 { margin: 0; }
 .song-list { list-style: none; margin: 0 0 var(--space-4); padding: 0 var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .song-row { position: relative; }
 .song-row + .song-row { border-top: 1px solid var(--line); }
@@ -6606,7 +6636,13 @@ a.directory-person-link,
 .recap-stats > div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
 .recap-stats dt { font-size: var(--text-sm); color: var(--muted); }
 .recap-stats dd { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
-.meeting-recap h2 { font-size: var(--text-sm); color: var(--muted); font-weight: var(--weight-strong); margin-bottom: var(--space-2); }
+.meeting-recap h2 { margin-bottom: var(--space-2); }
+.person-row .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.cierre-teams { margin-bottom: var(--space-4); gap: var(--space-2); }
+.cierre-teams .person-row > summary { width: 100%; }
+.recap-list.panel { padding: var(--space-3) var(--space-4); }
+.cierre-feedback { gap: var(--space-2); }
+.cierre-feedback > .notice, .cierre-feedback > .page-help { margin: 0; }
 .recap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .recap-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .recap-list p { margin: var(--space-1) 0 0; }
@@ -6780,6 +6816,24 @@ a.directory-person-link,
 
 .vista-personas-reunion .team-accordion > summary h2 {
   margin: 0;
+}
+
+/* Acortar pantallas (06/12/2026): the answer row of a person is shared by
+   Personas and Confirmaciones, so its look does not depend on the screen. */
+.person-row > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; cursor: pointer; }
+.person-row > summary .pill { flex: none; white-space: nowrap; }
+.person-row > summary > div { min-width: 0; }
+.person-row > summary h3 { margin: 0; }
+.panel:has(> .person-row:not([open])) { padding-block: var(--space-1); }
+
+/* Acortar pantallas (06/12/2026): a folded row says its state in a pill that
+   never breaks in two; the name gives way instead. */
+.vista-personas-reunion .team-accordion > summary .pill {
+  flex: none;
+  white-space: nowrap;
+}
+.vista-personas-reunion .team-accordion > summary > div {
+  min-width: 0;
 }
 
 /* Pilot (02/12/2026): spacing rhythm. 8 between cards of one group, 12 under a
@@ -7532,6 +7586,11 @@ details > form .button {
 .main .back-link + .page-heading {
   margin-top: var(--space-2);
 }
+/* `main > a:first-child` (32 px) must not shrink the back chip below 44. */
+.main > a.back-link:first-child { min-height: 44px; }
+/* Sections folded inside a FoldPanel are not cards of their own. */
+.fold-block + .fold-block { margin-top: var(--space-4); }
+.fold-block > h2 { margin-top: var(--space-3); }
 
 /* Seven weekdays wrap in a row instead of seven full-width lines. */
 .weekday-row { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }

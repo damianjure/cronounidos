@@ -1,0 +1,156 @@
+[
+ {
+  "rol": "admin",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "admin",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "rprog",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "Domingo completo",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "imus",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "imus",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "pastor",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/cronograma/:id/cierre",
+  "h1": "No tenés acceso a esto",
+  "plegableAyuda": [],
+  "formsAsistencia": 1,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/ingresar",
+  "h1": "Entrá a tu equipo",
+  "plegableAyuda": [],
+  "formsAsistencia": 0,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "consulta",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/ingresar",
+  "h1": "Entrá a tu equipo",
+  "plegableAyuda": [],
+  "formsAsistencia": 0,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "colabora",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/ingresar",
+  "h1": "Entrá a tu equipo",
+  "plegableAyuda": [],
+  "formsAsistencia": 0,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "colabora",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/ingresar",
+  "h1": "Entrá a tu equipo",
+  "plegableAyuda": [],
+  "formsAsistencia": 0,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "solo-ve",
+  "ruta": "/cronograma/:id/cierre",
+  "status": 200,
+  "final": "/ingresar",
+  "h1": "Entrá a tu equipo",
+  "plegableAyuda": [],
+  "formsAsistencia": 0,
+  "error": false,
+  "desborde": false
+ },
+ {
+  "rol": "solo-ve",
+  "ruta": "/cronograma/:id/participacion",
+  "status": 200,
+  "final": "/ingresar",
+  "h1": "Entrá a tu equipo",
+  "plegableAyuda": [],
+  "formsAsistencia": 0,
+  "error": false,
+  "desborde": false
+ }
+]

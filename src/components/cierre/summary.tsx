@@ -120,15 +120,32 @@ export function SummaryProgramLinks({
 }
 
 export function TeamRecap({ summary }: { summary: MeetingSummaryData }) {
+  const over = summaryIsOver(summary.status);
+  const { positions: p, tasks: t } = summary;
   return (
     <section className="panel" aria-labelledby="team-recap-title">
       <h2 id="team-recap-title">Recap de tu equipo</h2>
-      <h3>Puestos</h3>
-      <SummaryPositions positions={summary.positions} />
-      <h3>Tareas</h3>
-      <SummaryTasks tasks={summary.tasks} />
-      <h3>Vivo</h3>
-      <SummaryLive summary={summary} />
+      {over ? (
+        <>
+          <p>
+            {p.confirmed} de {p.total} puestos confirmados
+          </p>
+          {t.required > 0 && (
+            <p>
+              {t.requiredDone} de {t.required} tareas necesarias hechas
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <h3>Puestos</h3>
+          <SummaryPositions positions={p} />
+          <h3>Tareas</h3>
+          <SummaryTasks tasks={t} />
+          <h3>Vivo</h3>
+          <SummaryLive summary={summary} />
+        </>
+      )}
     </section>
   );
 }

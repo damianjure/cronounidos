@@ -21,7 +21,7 @@ vi.mock("@/components/meeting/meeting-nav", async (original) => ({
   ...(await original<typeof import("@/components/meeting/meeting-nav")>()),
   MeetingNav: () => null,
 }));
-vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+vi.mock("@/lib/live-actions", () => ({
   readLive: m.live,
 }));
 vi.mock("@/lib/meeting-nav", async (original) => ({
@@ -179,6 +179,7 @@ it("la observación la envía cualquiera, también quien edita (y no en una reun
   expect(canSendObservation(planner)).toBe(true);
   expect(canSendObservation({ ...planner, status: "cancelled" })).toBe(false);
   expect(canSendObservation({ ...base, status: "cancelled" })).toBe(false);
+  expect(canSendObservation({ ...base, status: "finished" })).toBe(false);
 });
 
 const OLD_ROUTES = [
@@ -394,10 +395,11 @@ it("En vivo: una reunión terminada ofrece ver la ejecución", async () => {
     await EnVivo({ params: Promise.resolve({ id }) }),
   );
   // Closed meeting = a closing message (never a connection error) and the way
-  // to the summary.
+  // to Cierre, with nothing left to send.
   expect(html).toContain("Esta reunión terminó");
   expect(html).toContain("Gracias por servir.");
-  expect(html).toContain(`href="/cronograma/${id}/resumen"`);
+  expect(html).toContain(`href="/cronograma/${id}/cierre"`);
+  expect(html).not.toContain("/observacion");
   expect(html).not.toContain("No se pudo");
   expect(html).not.toContain("Ver todo el programa");
 });
@@ -427,14 +429,11 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
   const expected: Record<string, string> = {
     "page.tsx": 'moment="preparar" sub="programa"',
     "ver/page.tsx": 'moment="preparar" sub="programa"',
-    "puestos/page.tsx": 'moment="preparar" sub="personas"',
-    "participantes/page.tsx": 'moment="preparar" sub="personas"',
     "equipos/[teamId]/page.tsx": 'moment="preparar" sub="programa"',
     "personas/page.tsx": 'moment="preparar" sub="personas"',
     "en-vivo/page.tsx": 'moment="envivo"',
     "observacion/page.tsx": 'moment="envivo"',
     "resumen/page.tsx": 'moment="cierre"',
-    "participacion/page.tsx": 'moment="cierre"',
     "cierre/page.tsx": 'moment="cierre"',
   };
   for (const [file, props] of Object.entries(expected))
@@ -460,10 +459,7 @@ it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compart
   expect(ver).toContain("<ShareWhatsApp");
 });
 
-it("Confirmaciones sale de la reunión: Puestos dice «Ver respuestas» y el vivo vuelve a la reunión", () => {
-  const puestos = page("puestos/page.tsx");
-  expect(puestos).toContain("Ver respuestas</Link>");
-  expect(puestos).not.toMatch(/>\s*Confirmaciones\s*</);
+it("el vivo vuelve a la reunión", () => {
   const live = readFileSync("src/components/live/live-console.tsx", "utf8");
   expect(live).toContain("href={`/cronograma/${snapshot.meetingId}/en-vivo`}");
 });

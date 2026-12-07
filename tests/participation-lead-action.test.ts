@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
-import { setParticipationLead } from "../src/app/(interno)/cronograma/[id]/puestos/actions";
+import { setParticipationLead } from "../src/lib/staffing-actions";
 
 const meeting = "70000000-0000-4000-8000-000000000001";
 const team = "70000000-0000-4000-8000-000000000002";
@@ -34,7 +34,7 @@ it("elige por la función de la base y vuelve a Puestos", async () => {
     setParticipationLead(
       form({ meetingId: meeting, teamId: team, personId: person }),
     ),
-  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/puestos?ok=1`);
+  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/personas?ok=1`);
   expect(m.rpc).toHaveBeenCalledWith("set_participation_lead", {
     p_meeting: meeting,
     p_team: team,
@@ -60,6 +60,6 @@ it("datos inválidos no llaman a la base", async () => {
     setParticipationLead(
       form({ meetingId: meeting, teamId: "x", personId: person }),
     ),
-  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/puestos?error=datos`);
+  ).rejects.toThrow(`REDIRECT /cronograma/${meeting}/personas?error=datos`);
   expect(m.rpc).not.toHaveBeenCalled();
 });

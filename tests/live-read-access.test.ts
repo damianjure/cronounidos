@@ -3,7 +3,7 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/diagnostics", () => ({ recordDiagnostic: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
-import { readLive } from "../src/app/(interno)/en-vivo/[id]/actions";
+import { readLive } from "../src/lib/live-actions";
 
 beforeEach(() => {
   vi.resetAllMocks();

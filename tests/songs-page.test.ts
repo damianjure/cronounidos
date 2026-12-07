@@ -190,7 +190,7 @@ it("someone who cannot write never sees add affordances", async () => {
   expect(found).toContain("No encontramos");
 });
 
-it("offers Todas · Música · Coro · Coro y Música and filters in the query", async () => {
+it("offers Todas · Música · Coro (no «Coro y Música») and filters in the query", async () => {
   mount({ songs: [song(1, "Cuán grande es Él")] });
   const html = await render({ q: "grande", etiqueta: "choir" });
   const nav = html.match(
@@ -198,7 +198,7 @@ it("offers Todas · Música · Coro · Coro y Música and filters in the query",
   );
   expect(nav).not.toBeNull();
   const labels = [...nav![1].matchAll(/<a [^>]*>([^<]+)</g)].map((x) => x[1]);
-  expect(labels).toEqual(["Todas", "Música", "Coro", "Coro y Música"]);
+  expect(labels).toEqual(["Todas", "Música", "Coro"]);
   expect(nav![1]).toMatch(/<a [^>]*aria-current="page"[^>]*>Coro</);
   expect(nav![1]).toContain("etiqueta=music");
   // Searching keeps the chosen tag.
@@ -210,8 +210,45 @@ it("offers Todas · Música · Coro · Coro y Música and filters in the query",
     p_org: "org",
     p_query: "grande",
     p_page: 1,
-    p_tag: "choir",
+    p_tags: ["choir", "both"],
   });
+});
+
+it("sends the lyrics and performer filters, keeps them in links and shows the summary", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")] });
+  const html = await render({
+    letra: "sin",
+    interprete: "Hillsong",
+    etiqueta: "music",
+  });
+  const call = m.rpc.mock.calls.find((c) => c[0] === "search_song_library")!;
+  expect(call[1]).toMatchObject({
+    p_tags: ["music", "both"],
+    p_lyrics: "without",
+    p_artist: "Hillsong",
+  });
+  expect(html).toContain("Música · Sin letra · Hillsong");
+  expect(html).toContain("Limpiar filtros");
+  expect(html).toContain("letra=sin");
+  expect(html).toContain("interprete=Hillsong");
+});
+
+it("ignores an unknown lyrics value instead of sending it", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")] });
+  await render({ letra: "raro" });
+  const call = m.rpc.mock.calls.find((c) => c[0] === "search_song_library")!;
+  expect(call[1]).not.toHaveProperty("p_lyrics");
+});
+
+it("folds the songs after the first 10 behind «Ver las N canciones»", async () => {
+  mount({
+    songs: Array.from({ length: 14 }, (_, i) =>
+      song(i + 1, `Canción ${i + 1}`),
+    ),
+  });
+  const html = await render();
+  expect(html).toContain("Ver las 14 canciones");
+  expect(html).toContain("Canción 14");
 });
 
 it("ignores an unknown tag instead of sending it", async () => {
@@ -222,9 +259,11 @@ it("ignores an unknown tag instead of sending it", async () => {
     p_query: "",
     p_page: 1,
   });
-  // No p_tag key at all: a database without the tag-filter migration still answers.
+  // No filter keys at all: a database without the tag-filter migration still answers.
   const call = m.rpc.mock.calls.find((c) => c[0] === "search_song_library")!;
-  expect(call[1]).not.toHaveProperty("p_tag");
+  expect(call[1]).not.toHaveProperty("p_tags");
+  expect(call[1]).not.toHaveProperty("p_lyrics");
+  expect(call[1]).not.toHaveProperty("p_artist");
 });
 
 it("a tag filter on a database without the migration falls back to the full list with a notice", async () => {
@@ -232,13 +271,13 @@ it("a tag filter on a database without the migration falls back to the full list
   const base = m.rpc.getMockImplementation()!;
   m.rpc.mockImplementation(
     async (name: string, args: Record<string, unknown>) =>
-      name === "search_song_library" && "p_tag" in args
+      name === "search_song_library" && "p_tags" in args
         ? { data: null, error: { message: "Could not find the function" } }
         : base(name, args),
   );
   const html = await render({ etiqueta: "choir" });
   expect(html).toContain("Cuán grande es Él");
-  expect(html).toContain("El filtro por etiqueta todavía no está disponible");
+  expect(html).toContain("Los filtros todavía no están disponibles");
 });
 
 it("shows the library to a Música collaborator who may write but lacks org-wide read_content", async () => {
@@ -281,7 +320,8 @@ it("shows ▶ and the Spotify/YouTube buttons only for the links that exist", as
 it("marks only what is missing and unfolds the lyrics in the row", async () => {
   const s = song(1, "Cuán grande es Él");
   mount({ songs: [s], lyrics: { [s.id]: "Señor, mi Dios" } });
-  const html = await render();
+  const full = await render();
+  const html = full.slice(full.indexOf('<ul class="song-list">'));
   expect(html).not.toContain("Sin letra");
   expect(html).not.toContain("Con letra");
   expect(html).toContain("Señor, mi Dios");

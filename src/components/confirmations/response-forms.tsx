@@ -6,7 +6,7 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { OverflowMenu } from "@/components/overflow-menu";
-import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
+import { respondAssignments } from "@/lib/confirmation-actions";
 
 export function ResponseForm({
   meetingId,

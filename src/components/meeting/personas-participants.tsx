@@ -8,7 +8,7 @@ import {
   confirmParticipant,
   createGroup,
   removeParticipant,
-} from "@/app/(interno)/cronograma/[id]/participantes/actions";
+} from "@/lib/participant-actions";
 import { BackField, type Back } from "./personas-back";
 
 /**
@@ -47,7 +47,7 @@ export function PersonasParticipants({
           invitados de una vez no están acá: siguen en el editor.
         </p>
       </details>
-      <section className="panel">
+      <section className="fold-block">
         <h2>En esta reunión</h2>
         {!rows.length && <p className="muted">Todavía no hay participantes.</p>}
         <ul className="position-list">
@@ -146,7 +146,7 @@ export function PersonasParticipants({
         </ul>
       </section>
 
-      <section className="panel">
+      <section className="fold-block">
         <h2>Agregar al bloque</h2>
         <form action={addParticipant} className="auth-form">
           <input type="hidden" name="meetingId" value={id} />

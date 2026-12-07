@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
+import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
 import { DateTile } from "@/components/date-tile";

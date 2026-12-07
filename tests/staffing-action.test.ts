@@ -14,10 +14,10 @@ import {
   justifyConflict,
   replaceBlockPerson,
   staffPosition,
-} from "@/app/(interno)/cronograma/[id]/puestos/actions";
+} from "@/lib/staffing-actions";
 const meeting = "00000000-0000-4000-8000-000000000001",
   position = "00000000-0000-4000-8000-000000000002";
-const back = `/cronograma/${meeting}/puestos`;
+const back = `/cronograma/${meeting}/personas`;
 function form(values: Record<string, string>) {
   const f = new FormData();
   for (const [k, v] of Object.entries(values)) f.set(k, v);

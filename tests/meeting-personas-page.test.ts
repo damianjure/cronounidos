@@ -101,8 +101,9 @@ const base = {
   canStaff: true,
   teams: [] as { id: string; name: string }[],
   canConfirm: false,
-  revisionId: uid(700),
-  day: "2099-11-22",
+  revisionId: uid(700) as string | null,
+  day: "2099-11-22" as string | null,
+  staffingOnly: false,
 };
 const loaded = (data: Partial<typeof base>) => ({
   kind: "loaded",
@@ -367,11 +368,30 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
   it("agregar y ajustar puestos, responsables y reemplazos también vuelven a Personas", async () => {
     const html = await draw();
     expect(html).toContain("<summary>Agregar puestos</summary>");
-    expect(html).toContain("Reemplazos durante la reunión");
-    expect(html).toContain("Solapamientos");
-    expect(html).toContain("Responsables de actividades");
+    expect(html).toContain("<h2>Reemplazos</h2>");
+    expect(html).toContain("<h2>Solapamientos</h2>");
+    expect(html).toContain("<h2>Responsables de actividades</h2>");
     const backs = html.match(/name="back" value="personas"/g) ?? [];
     expect(backs.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("los tres bloques y Participantes son filas plegadas que dicen su estado", async () => {
+    const html = await draw();
+    for (const [title, state] of [
+      ["Reemplazos", "ninguno abierto"],
+      ["Solapamientos", "ninguno"],
+      ["Responsables de actividades", "ninguno"],
+      ["Participantes", "ninguno todavía"],
+    ])
+      expect(html).toMatch(
+        new RegExp(
+          `<details class="team-accordion"><summary><h2>${title}</h2><span class="pill"[^>]*>(?:<span[^>]*>[^<]*</span>)? ${state}</span>`,
+        ),
+      );
+    // Cerrados por defecto: lo que dicen está en la fila, no escondido adentro.
+    expect(html).not.toMatch(
+      /<h2>(Reemplazos|Solapamientos|Responsables de actividades|Participantes)<\/h2>[^]*?<details class="team-accordion" open/,
+    );
   });
 
   it("una reunión cerrada es de solo lectura", async () => {
@@ -384,6 +404,24 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
 });
 
 describe("accesos que ya existían", () => {
+  it("with staffing but no meeting read, it draws the posts and claims nothing about participants", async () => {
+    m.nav.mockResolvedValue(
+      loaded({
+        canPlan: false,
+        canEdit: false,
+        date: "",
+        revisionId: null,
+        day: null,
+        staffingOnly: true,
+      }),
+    );
+    const html = await draw();
+    expect(html).toContain("Puestos por equipo");
+    expect(html).toContain("Solapamientos");
+    expect(html).not.toContain("Participantes");
+    expect(html).not.toContain("No se pudo cargar");
+  });
+
   it("responder por terceros no pide permiso de asignar: solo Respuestas, sin leer puestos", async () => {
     m.nav.mockResolvedValue(
       loaded({ canStaff: false, canPlan: false, canConfirm: true }),
@@ -404,6 +442,32 @@ describe("accesos que ya existían", () => {
       "get_meeting_staffing",
       expect.anything(),
     );
+  });
+
+  it("Respuestas: una fila por persona, solo la primera abierta, 5 a la vista y «Ver las N»", async () => {
+    m.nav.mockResolvedValue(loaded({ canStaff: false, canConfirm: true }));
+    const many = {
+      ...snapshot,
+      assignments: [1, 2, 3, 4, 5, 6, 7].map((n) =>
+        confirmation(n, uid(100 + n), "pending"),
+      ),
+    };
+    m.scope.mockResolvedValue({
+      snapshot: many,
+      manages: true,
+      ownPersonId: null,
+    });
+    const html = await draw();
+    expect(html.match(/class="team-accordion person-row"/g)).toHaveLength(7);
+    expect(
+      html.match(/class="team-accordion person-row" open=""/g),
+    ).toHaveLength(1);
+    expect(html).toContain("<summary>Ver las 7</summary>");
+    const before = html.split("<summary>Ver las 7</summary>")[0];
+    expect(before.match(/class="team-accordion person-row"/g)).toHaveLength(5);
+    // Con 5 o menos no hay «Ver las N».
+    m.scope.mockResolvedValue({ snapshot, manages: true, ownPersonId: null });
+    expect(await draw()).not.toContain("Ver las");
   });
 
   it("«Pendientes» muestra solo a quien falta; «Todos», a todos; las notas y los enlaces vuelven a Personas", async () => {

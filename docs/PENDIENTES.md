@@ -12,17 +12,22 @@ Revisado contra el código de `main` el 05/12/2026 (commit `c1bb284`); ese día 
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y, en Puestos, el selector de «Persona del equipo» marca «· ofreció este día» a quienes ofrecieron (hecho, #283; sin botón aparte, decidido el 30/11/2026). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
+## Después de la revisión de Cierre (07/12/2026)
+
+- [ ] Al terminar el vivo en `/en-vivo/[id]` no hay un enlace directo a Cierre (hoy: Reunión › En vivo › «Ver cierre») _(no estaba en lo aprobado)_
+- [ ] Ver Cierre en el celular real
+
 ## Revisión a ojo de las subrutas de la reunión (11)
 
 Origen: auditoría de pantallas, 03/12/2026 ([informe](auditoria-pantallas/05-informe-final.md)). Revisar una por una con el propietario y ver si hay que cambiar algo; el alcance aprobado está en `DESIGN.md › Alcance y excepciones del Estándar`. Todas cuelgan de `/cronograma/[id]`.
 
 - [ ] `/ver` — Ver el programa
 - [ ] `/personas` — Personas (ya tiene diseño propio, fue el modelo)
-- [ ] `/puestos` — Puestos
+- [x] `/puestos` — Puestos (retirada el 06/12/2026: redirige a Personas)
 - [ ] `/participantes` — Participantes
-- [ ] `/participacion` — Participación
+- [x] `/participacion` — Participación (retirada: redirige a Cierre)
 - [ ] `/resumen` — Resumen (visto: «Crítico», «Requerido» y «Pendiente» en verde; pastillas de 30 px)
-- [ ] `/cierre` — Cierre
+- [x] `/cierre` — Cierre (revisada y rehecha el 07/12/2026)
 - [ ] `/en-vivo` — Momento «En vivo» de la reunión (no es la consola `/en-vivo/[id]`)
 - [ ] `/observacion` — Observación
 - [ ] `/compartir` — Compartir (visto: «Volver» pegado al título)
@@ -572,11 +577,16 @@ Plan en 5 fases, cada una en su propia sesión; informes y evidencia en `docs/au
 - [x] Fase 1 · inventario de las 60 rutas (`01-inventario.md`).
 - [ ] Fase 2 · medición con evidencia cruda (`02-medicion.md`, `evidencia/f2/`), en curso.
 - [ ] Fase 2 · **línea base del largo** de cada pantalla (`03-largo-pantallas.md`, `scripts/medir-largo.mjs`): anotar las que pasan de 3 pantallas a 360 px y **revisarlas una a una**; después de corregir, volver a medir y comparar contra la línea base.
+  - Re-medido el 06/12/2026 con datos del tamaño de Pasada: **no se corrigió ninguna** (`personas` 14737 px, `puestos` 9473, `confirmaciones` 9075, `recursos` 5025). Plan propuesto, sin aplicar: `docs/auditoria-pantallas/16-plan-acortar-pantallas.md` (origen: `15-prueba-roles.md §4.1`). Espera la aprobación del propietario, pantalla por pantalla. **Personas hecha el 06/12/2026 (T4a, 3 945 px)**; línea de estado «Qué falta» hecha (T4b); Confirmaciones hecha (T5a, 1 970 px); sigue Recursos y Puestos. Pendiente de la línea: «Recomendados» y reemplazos en la hoja.
+  - Rutas: `docs/auditoria-pantallas/17-rutas-candidatas-a-retirar.md` (4 páginas retirables: `participacion` y `participantes` (hechas 06/12/2026), `puestos` y `confirmaciones` tras migrar sus enlaces; antes, mover las acciones compartidas fuera de las carpetas de rutas).
+  - Pasada final de lo no probado (acortar pantallas), al cerrar T6: acciones de En vivo irreversibles, reemplazos y conflictos, 768/1280 px, modo oscuro y medición, roles consulta/colabora/solo-ve, residuos de la base local. Lista completa en `odd/tasks/acortar-pantallas.md › Pendiente de probar`.
 - [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver».
 - [ ] Fase 3b · mirada a lo que el chequeo marque + muestra de las que pasen.
 - [ ] Informe final con evidencia, dudas y pantallas de formato distinto (las de `01-inventario.md` sección 5); decisión del propietario sobre si entran al Estándar.
 
 ## Correcciones de la auditoría de pantallas
+
+- [ ] Cierre con asistencia: los formularios por persona están todos abiertos (hasta 4 iguales en un equipo; `repetido-con-form`), «Feedback» tiene tarjeta dentro de tarjeta y dos vacíos van fuera de `EmptyState`. Origen: T7 de acortar pantallas, 06/12/2026 (`evidencia/f17/t7-pasada-final.md`).
 
 Origen: [informe](auditoria-pantallas/05-informe-final.md), 03/12/2026.
 

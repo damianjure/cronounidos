@@ -5,7 +5,7 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
-vi.mock("@/app/(interno)/confirmaciones/actions", () => ({
+vi.mock("@/lib/confirmation-actions", () => ({
   respondAssignments: vi.fn(),
   answerLiveReplacement: vi.fn(),
 }));
@@ -284,7 +284,7 @@ it("Confirmar: someone who answers for others gets a link to the management view
     },
   });
   const html = await render({ tab: "confirmar" });
-  expect(html).toContain(`href="/confirmaciones?meeting=${culto}"`);
+  expect(html).toContain(`href="/cronograma/${culto}/personas"`);
   expect(html).toContain("Responder por otras personas");
   // Others' answers are not this person's to give here.
   expect(html).not.toContain("Ana Ficticia");

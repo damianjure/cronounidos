@@ -431,7 +431,7 @@ export async function TeamAvailability({
                     {p.answer === "can" && !p.assigned && p.meeting_id && (
                       <Link
                         className="button button-outline"
-                        href={`/cronograma/${p.meeting_id}/puestos`}
+                        href={`/cronograma/${p.meeting_id}/personas`}
                       >
                         Asignar
                       </Link>
