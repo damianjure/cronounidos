@@ -1315,6 +1315,17 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     }
   }
   await page.reload();
+  // With everything confirmed the team comes folded: open it again.
+  await page
+    .locator("details.team-accordion")
+    .filter({
+      has: page.getByRole("heading", {
+        name: `Equipo puestos ${suffix}`,
+        exact: true,
+      }),
+    })
+    .first()
+    .evaluate((d) => ((d as HTMLDetailsElement).open = true));
   // Reemplazar abre una hoja de detalle; el historial está en «Más opciones».
   await position
     .getByRole("button", { name: "Reemplazar", exact: true })

@@ -106,9 +106,11 @@ export default async function Personas({
   // Estado de contenido por equipo (opción C). Si la lectura falla o esta persona
   // no puede ver contenido, la fila simplemente no lo dice.
   // Se reusa el cliente de la sesión: sin sesión no hay nada que preguntar.
-  const contentRows = access.client
-    ? await access.client.rpc("meeting_content_by_team", { p_meeting: id })
-    : { data: [] as unknown };
+  // Staffing-only never had this line: it is not asked for.
+  const contentRows =
+    access.client && !nav.staffingOnly
+      ? await access.client.rpc("meeting_content_by_team", { p_meeting: id })
+      : { data: [] as unknown };
   const contentByTeam = new Map<string, { songs: number; material: string }>();
   if (Array.isArray(contentRows.data))
     for (const row of contentRows.data as {
@@ -132,11 +134,15 @@ export default async function Personas({
     readyRead,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
-    attempt(() =>
-      loadParticipantsBoard(access, id, async () => ({
-        revisionId: nav.revisionId,
-      })),
-    ),
+    // Without the meeting there are no blocks to read: an empty list would
+    // claim there are no participants, so the section is not drawn.
+    nav.staffingOnly
+      ? null
+      : attempt(() =>
+          loadParticipantsBoard(access, id, async () => ({
+            revisionId: nav.revisionId,
+          })),
+        ),
     nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
     nav.canConfirm ? loadReplacementProposals(access) : [],
     rehearsal ? attempt(() => loadRehearsalInvitations(id)) : null,
@@ -151,7 +157,7 @@ export default async function Personas({
   const ready = valueOf(readyRead) ?? [];
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
-    "failed" in participantsRead && "los participantes",
+    participantsRead && "failed" in participantsRead && "los participantes",
     confirmationsRead && "failed" in confirmationsRead && "las respuestas",
     rehearsalInvitesRead &&
       "failed" in rehearsalInvitesRead &&

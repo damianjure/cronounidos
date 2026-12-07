@@ -310,9 +310,10 @@ describe("loadPersonasNav", () => {
   });
 
   it.each([null, { ...parallel, org_id: otherOrg }])(
-    "una reunión inexistente, de otra iglesia u oculta por RLS es «no encontrada» y no consulta más (%j)",
+    "una reunión inexistente, de otra iglesia u oculta por RLS es «no encontrada» (%j)",
     async (data) => {
       tables.meetings = data;
+      rpcs.get_meeting_staffing = new Error("Forbidden");
       const spy = vi.fn();
       const client = (await access()).client;
       access.mockResolvedValue({
@@ -328,7 +329,10 @@ describe("loadPersonasNav", () => {
         },
       });
       expect(await loadPersonasNav(id)).toEqual({ kind: "not-found" });
-      expect(spy).not.toHaveBeenCalled();
+      // A hidden row asks the staffing guard and nothing else.
+      expect(spy.mock.calls.map((call) => call[0])).toEqual(
+        data === null ? ["get_meeting_staffing"] : [],
+      );
     },
   );
 
@@ -351,5 +355,54 @@ describe("loadPersonasNav", () => {
     tables.profiles = new Error("timeout");
     const outcome = await loadPersonasNav(id);
     expect(outcome).toEqual({ kind: "failure" });
+  });
+
+  // A team grant to assign does not include reading the meeting: the staffing
+  // RPC is what authorizes this person, as it did for the old «Puestos» screen.
+  describe("without permission to read the meeting row", () => {
+    const board = {
+      meetingId: id,
+      title: "Reunión ficticia",
+      version: 1,
+      closed: false,
+      teams: [],
+    };
+    const answer = (staffing: unknown) => {
+      delete tables.meetings;
+      rpcs.get_meeting_staffing = staffing;
+      rpcs.get_meeting_confirmations = new Error("Forbidden");
+    };
+
+    it("opens with staffing only when the database authorizes it", async () => {
+      answer(board);
+      expect(await loadPersonasNav(id)).toEqual({
+        kind: "loaded",
+        data: {
+          title: "Reunión ficticia",
+          date: "",
+          status: "draft",
+          published: false,
+          canPlan: false,
+          canEdit: false,
+          canShare: false,
+          canStaff: true,
+          teams: [],
+          canConfirm: false,
+          revisionId: null,
+          day: null,
+          staffingOnly: true,
+        },
+      });
+    });
+
+    it("stays not found when the database forbids the staffing", async () => {
+      answer(new Error("Forbidden"));
+      expect(await loadPersonasNav(id)).toEqual({ kind: "not-found" });
+    });
+
+    it("reports a failure instead of hiding it as not found", async () => {
+      answer(new Error("boom"));
+      expect((await loadPersonasNav(id)).kind).toBe("failure");
+    });
   });
 });

@@ -1969,6 +1969,31 @@ it("puestos: permisos, cantidades, concurrencia y reemplazo sin transferir respu
   await db.exec("rollback");
 });
 
+// The Personas screen opens for this account with posts only, on the strength
+// of this RPC: it must stay limited to the granted team and the own church.
+it("team staffing grants answer the staffing RPC without reading the meeting", async () => {
+  const lead = id(9801);
+  await db.exec(
+    `insert into auth.users(id,email,raw_user_meta_data) values('${lead}','lead-grants@example.invalid','{}');update public.profiles set approved_at=now(),org_id='${org}' where user_id='${lead}';insert into public.memberships(org_id,user_id,status) values('${org}','${lead}','approved');insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${lead}','assign','${id(201)}'),('${org}','${lead}','read_people','${id(201)}')`,
+  );
+  const s = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  const hidden = await actor(
+    lead,
+    "select id result from public.meetings where id=$1",
+    [s.meetingId],
+  );
+  expect(hidden.rows).toHaveLength(0);
+  const view = (await rpc(lead, "get_meeting_staffing", [s.meetingId])) as {
+    teams: { id: string }[];
+  };
+  expect(view.teams.map((team) => team.id)).toEqual([id(201)]);
+  await expect(
+    rpc(otherAdmin, "get_meeting_staffing", [s.meetingId]),
+  ).rejects.toThrow(/Forbidden/);
+});
+
 it("plantillas copian requisitos solo a nuevas reuniones y matriz no expone personas", async () => {
   const s = snapshotSchema.parse(
     await rpc(admin, "create_editor_meeting", [org, metadata, null]),

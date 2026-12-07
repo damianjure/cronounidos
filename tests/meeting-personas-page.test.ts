@@ -101,8 +101,9 @@ const base = {
   canStaff: true,
   teams: [] as { id: string; name: string }[],
   canConfirm: false,
-  revisionId: uid(700),
-  day: "2099-11-22",
+  revisionId: uid(700) as string | null,
+  day: "2099-11-22" as string | null,
+  staffingOnly: false,
 };
 const loaded = (data: Partial<typeof base>) => ({
   kind: "loaded",
@@ -403,6 +404,24 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
 });
 
 describe("accesos que ya existían", () => {
+  it("with staffing but no meeting read, it draws the posts and claims nothing about participants", async () => {
+    m.nav.mockResolvedValue(
+      loaded({
+        canPlan: false,
+        canEdit: false,
+        date: "",
+        revisionId: null,
+        day: null,
+        staffingOnly: true,
+      }),
+    );
+    const html = await draw();
+    expect(html).toContain("Puestos por equipo");
+    expect(html).toContain("Solapamientos");
+    expect(html).not.toContain("Participantes");
+    expect(html).not.toContain("No se pudo cargar");
+  });
+
   it("responder por terceros no pide permiso de asignar: solo Respuestas, sin leer puestos", async () => {
     m.nav.mockResolvedValue(
       loaded({ canStaff: false, canPlan: false, canConfirm: true }),

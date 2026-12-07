@@ -91,6 +91,8 @@ export type PersonasNav = MeetingNav & {
   revisionId: string | null;
   /** The day the database checks availability against (draft, else published). */
   day: string | null;
+  /** May staff the meeting but not read it: only posts and answers are drawn. */
+  staffingOnly?: boolean;
 };
 
 const scopeRow = z.object({
@@ -101,6 +103,43 @@ const scopeRow = z.object({
   published_revision_id: z.string().nullable(),
   draft_revision_id: z.string().nullable(),
 });
+const staffedRow = z.object({ title: z.string(), closed: z.boolean() });
+
+/**
+ * A team grant to assign does not include reading the meeting row. The staffing
+ * RPC is the guard (the one the retired «Puestos» screen relied on): it answers
+ * with the title or says «Forbidden», which stays a plain «not found».
+ */
+async function loadStaffingOnlyNav(
+  a: { client: Awaited<ReturnType<typeof requireAccess>>["client"] },
+  id: string,
+): Promise<PersonasNav | null> {
+  const { data, error } = await a.client!.rpc("get_meeting_staffing", {
+    p_meeting: id,
+  });
+  if (error) {
+    if (error.message.includes("Forbidden")) return null;
+    throw error;
+  }
+  const staffed = staffedRow.parse(data);
+  const confirmations = await loadConfirmationScope(id);
+  return {
+    title: staffed.title,
+    date: "",
+    status: staffed.closed ? "finished" : "draft",
+    published: false,
+    canPlan: false,
+    canEdit: false,
+    canShare: false,
+    canStaff: true,
+    teams: [],
+    canConfirm: confirmations.manages,
+    revisionId: null,
+    day: null,
+    staffingOnly: true,
+  };
+}
+
 const revisionRows = z.array(
   z.object({
     id: z.string(),
@@ -156,7 +195,7 @@ export const loadPersonasNav = cache((id: string) =>
       .eq("org_id", a.orgId)
       .maybeSingle();
     if (meeting.error) throw meeting.error;
-    if (meeting.data === null) return null;
+    if (meeting.data === null) return loadStaffingOnlyNav(a, id);
     const parsed = scopeRow.parse(meeting.data);
     if (parsed.org_id !== a.orgId) return null;
 
