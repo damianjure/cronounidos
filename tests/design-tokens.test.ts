@@ -188,7 +188,7 @@ describe.each(Object.entries(palettes))("Tinta y celeste: %s", (_, palette) => {
     const expected =
       scope === ":root"
         ? ["#243b6b", "#fdf8ea", "#cfd8ec"]
-        : ["#b4c2d6", "#0f141b", "#2b3646"];
+        : ["#1e3157", "#fdf8ea", "#cfd8ec"];
     expect(["emphasis-bg", "emphasis-fg", "emphasis-muted"].map(get)).toEqual(
       expected,
     );

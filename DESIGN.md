@@ -52,6 +52,9 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 | «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#ffffff` / `#ede5fa` | `#c4a5ff` / `#0b1220` / `#21243b` |
 | «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#ede5fa` / `#6d28d9` / `#6d28d9` | `#373851` / `#c4a5ff` / `#c4a5ff` |
 | «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#1c2430` / `#ffffff` | `#e6ebf2` / `#0b1220` |
+| Tarjeta de énfasis (fondo/texto/borde) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-edge` | `#243b6b` / `#fdf8ea` / igual al fondo | `#1e3157` / `#fdf8ea` / `#4a6299` |
+| Tono de persona N (0–5, fondo/texto) | `--avatar-N-bg` / `--avatar-N-fg` | tintes suaves con texto del mismo tono | tintes oscuros con texto claro del mismo tono |
+| Tono de equipo N (0–5, texto/tinte) | `--team-N` / `--team-N-bg` | ámbar, verde azulado, azul, rosa, oliva, ciruela | los mismos, aclarados |
 
 - **Derivación del vivo:** mezclas sRGB redondeadas a 8 bits. El secundario de «Ahora» usa 88 % del texto sobre su fondo. «Sigue» usa 12 % (claro) o 18 % (oscuro) del violeta sobre `--panel`. La entrada «En vivo» usa `--live-nav`, alias del mismo violeta.
 - **Estados y lateral:** `--danger` y `--sync-offline` son alias de `--status-red`; `--sync-online`, de `--status-green`. Las rayas `--coverage-stripe-*` y los primeros planos de los chips reutilizan los `--status-*` correspondientes. El lateral no tiene una barra de otro color y conserva la separación con `--line`.
@@ -311,7 +314,7 @@ Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite d
 **Estructura**
 - Cabecera: «Hola, {nombre}» chico y gris, debajo el título, y la acción principal a la derecha del título, también a 360 px. Sin avatar repetido.
 - Tarjeta: fondo `--panel`, borde mezcla de `--control` 45 % y `--line`, radio `--radius`. Una lista de filas es una sola tarjeta con filas separadas por línea fina, nunca tarjeta dentro de tarjeta.
-- **Volver:** chip de contorno `.back-link` con «‹ destino» (ver «Reglas medibles»).
+- **Volver:** botón de texto `.back-link` con «‹ destino», en el acento y sin caja (07/12/2026; antes chip de contorno). Ver «Reglas medibles».
 - Un enlace suelto subrayado no es una acción y no se deja así: se convierte en fila de lista (`TapRow`, ícono + título + flecha), en botón o en chip (mismo trazo que los chips de filtro: contorno, píldora, activo relleno), según lo que haga. Subrayado solo dentro de un párrafo de texto. Si no se sabe cuál corresponde, se pregunta antes de aplicarlo.
 - Contenido repetido por equipo o por día va en acordeón (`details`): abre solo el primero con algo pendiente.
 - Una fecha completa no se repite si el recuadro de día ya la muestra; queda solo para lectores de pantalla.
@@ -403,7 +406,7 @@ Cada regla objetiva del Estándar de pantalla se mide en el DOM de cada pantalla
 - **Botón primario (decidido 02/12/2026):** uno solo fuera de un formulario abierto; las acciones que se repiten por fila van de contorno.
 - **Texto explicativo (decidido 02/12/2026):** un párrafo gris de más de 100 caracteres fuera de un pliegue, por tarjeta, se marca como duda (no como falla); se decide caso por caso.
 - **Acento (decidido 03/12/2026):** cuentan solo los rellenos rojo y amarillo, y una pantalla usa uno (salvo la urgencia, ver abajo). El reborde verde y el gris no cuentan.
-- **Volver (decidido 02/12/2026):** todo «‹ destino» es el chip de contorno `.back-link` (pill, 44 px, flecha «‹» y nombre del destino, mismo trazo que los chips de filtro); nunca un enlace subrayado suelto. Va encima del título o a la derecha de la cabecera, no dentro de un párrafo. Falla si un enlace de volver no lleva `.back-link` (el chequeo automático todavía solo reconoce «←»).
+- **Volver (decidido 02/12/2026, estilo cambiado el 07/12/2026):** todo «‹ destino» lleva `.back-link`: botón de texto en el acento, 16/600, sin borde ni fondo, 44 px de alto, flecha «‹» y nombre del destino; nunca un enlace subrayado suelto. Va encima del título o a la derecha de la cabecera, no dentro de un párrafo. Falla si un enlace de volver no lleva `.back-link` (el chequeo automático todavía solo reconoce «←»).
 - **Elegir personas o equipos:** más de 12 casillas o un `<select>` de personas = falla; ver «Elegir personas y equipos».
 - **Contenido repetido:** más de 3 bloques iguales con formulario abierto = falla; va en acordeón.
 - **Campo con caja visible:** todo `input`, `textarea` y `select` tiene borde o relleno con contraste 3:1 o más contra su fondo. Falla típica: un `label` que envuelve un campo sin la clase `field` y deja un hueco en blanco.
@@ -764,3 +767,14 @@ Aprobado el 05/12/2026: «estar en el equipo» y «tener acceso» van juntos. «
 ### Recursos › Canciones: filtros (aprobado 06/12/2026)
 
 Bajo el buscador va un pliegue «Filtros» (resumen de lo activo o «Ninguno»; abierto si hay filtros) con tres grupos: **Etiqueta** (Todas · Música · Coro), **Letra** (Todas · Con letra · Sin letra) e **Intérprete** (selector + «Aplicar»), y «Limpiar filtros» a ancho completo. No existe la pastilla «Coro y Música»: una canción con ambas etiquetas aparece en Música y en Coro. Las pastillas van centradas; etiqueta de grupo a 16 de lo anterior y 8 de sus pastillas; filtros a 8 del buscador y 16 de la lista. La lista muestra 10 canciones y el resto va en «Ver las N canciones» (se abre sola si la ficha abierta está dentro); la paginación de 50 se mantiene.
+
+## Mejoras visuales, etapa E1 — 07/12/2026
+
+Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (plan: [docs/PLAN-MEJORAS-VISUALES.md](docs/PLAN-MEJORAS-VISUALES.md)).
+
+- **Tarjeta de énfasis en oscuro:** marino `#1e3157` con borde `--emphasis-edge` (3:1 sobre el fondo), letra y botón crema. Reemplaza a la tarjeta clara `#b4c2d6`, que encandilaba de noche. En claro no cambia.
+- **Tres niveles de botón:** principal (`button-primary`, uno por pantalla), secundario (`button-outline`) y de texto (`button-text`, en el acento, sin caja: «Ver más», «Cancelar» al lado de una acción real). `button-ghost` y `button-danger` siguen para sus casos. «Volver» (`.back-link`) es de texto.
+- **Tono por persona:** sin foto, cada cara toma uno de seis tonos suaves (`--avatar-N-*`), calculado a partir de sus iniciales (`avatarTone` en `src/lib/avatar.ts`): siempre el mismo para la misma persona. El texto es del mismo tono, ≥ 6:1. Un lugar vacío («··») queda neutro. La foto lo reemplaza.
+- **Tonos de equipo:** seis pares `--team-N` / `--team-N-bg` (≥ 4,5:1 sobre panel, fondo y su tinte, en claro y oscuro). Siempre van junto al nombre del equipo, nunca solos. Cómo se asignan a cada equipo se decide en la etapa E5; hasta entonces no se usan.
+- **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 18/800, en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
+

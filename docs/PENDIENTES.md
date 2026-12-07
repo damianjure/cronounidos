@@ -19,6 +19,8 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [x] ~~«Ver agenda pública publicada» en reunión terminada o cancelada lleva a «no encontrada».~~ Arreglado el 07/12/2026.
 - [x] ~~Recursos › Materiales muestra «Repertorio» a quien no tiene acceso.~~ Arreglado el 07/12/2026.
 - [x] ~~Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).~~ Publicado el 07/12/2026 (PR #319).
+- [ ] Mejoras visuales aprobadas (15 de 16, en 9 etapas): ver [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md). Van antes de la revisión final en el celular. E1 (base) hecha el 07/12/2026. Origen: pedido del propietario, 07/12/2026.
+- [ ] Marca propia (logo, nombre único «Crono Unidos», ícono): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026.
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026.
 - [ ] Recursos › Canciones: el buscador no pasa el chequeo `campo-sin-caja` (anterior a este cambio). Origen: auditoría del 07/12/2026.
 - [ ] Borrar código sin uso (`respondLiveReplacement` duplicado, `positions-coverage.tsx`, `positionRows`, `TeamReadyStrip`, `linkPerson`).

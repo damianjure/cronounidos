@@ -1,0 +1,29 @@
+# mejoras-visuales
+
+Objective: apply the 15 approved visual improvements from docs/PLAN-MEJORAS-VISUALES.md, stage by stage.
+Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`npm test`), checks `npm run check`.
+
+## Specs
+
+- S1 (E1, option 10): in dark mode the emphasis card is navy with a border, cream text and a cream button, instead of `#b4c2d6`. All emphasis pairs stay ≥ 4.5:1.
+- S2 (E1, option 12): three button levels: primary, secondary and text. «Volver» (`.back-link`) is always a text link, with no pill or border, and keeps its 44 px target.
+- S3 (E1, option 13): each person gets one soft tone out of six, computed from their initials (always the same one), with dark text of that same tone (≥ 4.5:1). A photo replaces it; «··» (vacant) stays neutral.
+- S4 (E1, option 4, tokens only): six `--team-*` tones for light and dark. Assigning them to teams is decided in E5.
+- S5 (E1, option 11): DESIGN.md rule: section titles in 18/800, not in uppercase; uppercase only for the label inside the emphasis card and in live mode.
+- S6–S15: stages E2–E9 of the plan (pending).
+
+## Tasks
+
+| ID | Specs | Route | Status | Commit |
+|---|---|---|---|---|
+| T1 | S1 | inline | done (RED→GREEN) | E1 commit |
+| T2 | S2 | inline | done (RED→GREEN) | E1 commit |
+| T3 | S3 | inline | done (RED→GREEN) | E1 commit |
+| T4 | S4, S5 | inline | done (RED→GREEN) | E1 commit |
+
+## Log
+
+- L1 (07/12/2026, owner): «Sí, empezá E1».
+- L2: E1 does not ask decision 1 (team colors): it only defines the tokens; assigning them goes to E5, where they are first used.
+- L3 (07/12/2026): E1 done. RED: 44 tests in tests/visual-base-e1.test.ts plus the dark emphasis expectation failed; GREEN after implementing. `npm run check`: 5621 passed, build OK. Visual check in a harness page with the real tokens.css/globals.css, in light and dark. medir-aire was not run (no local stack; E1 does not change any block's height).
+- L4: review assess for E1 (base 2420f34, committed-only, untracked excluded): risk medium, review_due false (under_budget); the slice stays pending until a later commit reaches the budget.
