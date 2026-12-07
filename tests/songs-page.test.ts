@@ -12,6 +12,16 @@ vi.mock("@/app/(interno)/canciones/actions", () => ({
   saveSongLyrics: vi.fn(),
   addSongToNextMeeting: vi.fn(),
 }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
+  usePathname: () => "/recursos",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock("@/app/(interno)/cronograma/contenidos/actions", () => ({
+  saveCatalogItem: vi.fn(),
+  deleteCatalogItem: vi.fn(),
+}));
 vi.mock("@/lib/music/next-meeting", () => ({ findNextMusicMeeting: m.next }));
 vi.mock("@/components/copy-lyrics-button", () => ({
   CopyLyricsButton: () => null,
@@ -47,6 +57,7 @@ const mount = ({
   read = true,
   leads = false,
   library = false,
+  edit = true,
   suggestions = [] as unknown[],
   lyrics = {} as Record<string, string>,
   history = [] as unknown[],
@@ -55,7 +66,7 @@ const mount = ({
 } = {}) => {
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
-    if (name === "can_edit_meetings") return { data: true, error: null };
+    if (name === "can_edit_meetings") return { data: edit, error: null };
     if (name === "can_write_music") return { data: write, error: null };
     if (name === "can_read_song_library") return { data: leads, error: null };
     if (name === "can_write_library") return { data: library, error: null };
@@ -180,7 +191,7 @@ it("a search without results is a different state and offers to add it", async (
 });
 
 it("someone who cannot write never sees add affordances", async () => {
-  mount({ write: false });
+  mount({ write: false, edit: false });
   const html = await render();
   expect(html).not.toContain("+ Agregar");
   expect(html).not.toContain("Agregar la primera canción");
@@ -504,4 +515,23 @@ it("lets Multimedia add songs and lyrics, without chords or music actions", asyn
   expect(m.next).not.toHaveBeenCalled();
   const chords = await render({ song: song(1, "x").id, ficha: "acordes" });
   expect(chords).not.toContain("Guardar cifrado");
+});
+
+it("keeps the song's data and its removal on the song, for who edits meetings", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")] });
+  const html = await render();
+  expect(html).toContain("Datos de la canción");
+  expect(html).toContain("Eliminar canción");
+  expect(html).not.toContain("Gestionar");
+  mount({ songs: [song(1, "Cuán grande es Él")], edit: false });
+  const reader = await render();
+  expect(reader).not.toContain("Datos de la canción");
+  expect(reader).not.toContain("Eliminar canción");
+});
+
+it("still lets who edits meetings add a song without writing music", async () => {
+  mount({ write: false, library: false });
+  expect(await render()).toContain("Agregar al catálogo");
+  mount({ write: false, library: false, edit: false });
+  expect(await render()).not.toContain("Agregar al catálogo");
 });

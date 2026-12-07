@@ -5,7 +5,6 @@ import {
   RequiredLegend,
   RequiredMark,
 } from "@/components/ui/required";
-import { SongLinks } from "@/components/song-links";
 import { externalService } from "@/lib/media-links";
 import { safeUrl } from "@/lib/editor/model";
 import Link from "next/link";
@@ -36,17 +35,22 @@ import {
 } from "@/app/(interno)/cronograma/contenidos/upload";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 
-function valueOrNull(value: unknown) {
-  return typeof value === "string" ? value : null;
-}
 type Item = Record<string, unknown> & { id: string; title: string };
-const sections: { kind: CatalogKind; label: string }[] = [
-  { kind: "series", label: "Series" },
-  { kind: "songs", label: "Canciones" },
-  { kind: "announcements", label: "Anuncios" },
-  { kind: "messages", label: "Mensajes" },
-  { kind: "resources", label: "Recursos" },
+// Songs are not here: they are edited in «Canciones».
+type Kind = Exclude<CatalogKind, "songs">;
+const sections: { kind: Kind; label: string; one: string; many: string }[] = [
+  { kind: "series", label: "Series", one: "serie", many: "series" },
+  {
+    kind: "announcements",
+    label: "Anuncios",
+    one: "anuncio",
+    many: "anuncios",
+  },
+  { kind: "messages", label: "Mensajes", one: "mensaje", many: "mensajes" },
+  { kind: "resources", label: "Recursos", one: "recurso", many: "recursos" },
 ];
+/** Rows shown before «Ver N más». */
+const VISIBLE = 20;
 
 export type ContentsQuery = {
   error?: string;
@@ -55,6 +59,7 @@ export type ContentsQuery = {
   vista?: string;
   periodo?: string;
   filtro?: string;
+  tipo?: string;
 };
 
 /**
@@ -100,11 +105,11 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
     a.client.rpc("preacher_controls", { p_org: a.orgId }),
   ]);
   const preacherRows = (
-    Array.isArray((queries[7] as { data: unknown }).data)
-      ? (queries[7] as { data: unknown[] }).data
+    Array.isArray((queries[6] as { data: unknown }).data)
+      ? (queries[6] as { data: unknown[] }).data
       : []
   ) as { messageId: string; hidden: boolean; personId: string | null }[];
-  const controls = ((queries[8] as { data: unknown }).data ?? {
+  const controls = ((queries[7] as { data: unknown }).data ?? {
     canSee: false,
     canHide: false,
   }) as {
@@ -115,13 +120,14 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
   // Saving or deleting happens in the catalog, so those redirects land there.
   const view =
     params.vista === "catalogo" ||
-    (!params.vista && (params.ok || params.error || params.cleanup))
+    (!params.vista &&
+      (params.ok || params.error || params.cleanup || params.tipo))
       ? "catalogo"
       : "reunion";
-  if (queries.slice(0, 6).some((result) => "error" in result && result.error))
+  if (queries.slice(0, 5).some((result) => "error" in result && result.error))
     throw new Error("No se pudieron cargar los contenidos.");
-  const rows = queries.slice(0, 5) as { data: Item[] | null }[];
-  const peopleResult = queries[5] as {
+  const rows = queries.slice(0, 4) as { data: Item[] | null }[];
+  const peopleResult = queries[4] as {
     data: { id: string; first_name: string; last_name: string }[] | null;
   };
   const series = (rows[0].data ?? []).map((entry) => ({
@@ -167,6 +173,207 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
     preacherNames,
   );
   const usage = contents.usage as Record<CatalogKind, Map<string, string[]>>;
+  const found = sections.findIndex((s) => s.kind === params.tipo);
+  const index = found >= 0 ? found : 1;
+  const { kind, label, one, many } = sections[index];
+  const items = rows[index].data ?? [];
+  const rowOf = (item: Item) => (
+    <details className="fold-row" name="catalog-row" key={item.id}>
+      <summary>
+        <strong>{item.title}</strong>
+        <small>
+          {kind === "series" && item.archived_at ? "Archivada · " : ""}
+          {(kind === "series" &&
+            seriesUsage(
+              lockedSeries.has(item.id),
+              seriesCounts.get(item.id),
+              usage[kind]?.get(item.id),
+            )) ||
+            usageText(usage[kind]?.get(item.id) ?? [], today, shortDateLabel)}
+        </small>
+      </summary>
+      <div className="fold-body">
+        {kind === "messages" &&
+          typeof item.slides_url === "string" &&
+          safeUrl.safeParse(item.slides_url).success && (
+            <p>
+              <a
+                href={item.slides_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir diapositivas ↗
+              </a>
+            </p>
+          )}
+        {kind === "resources" && typeof item.note === "string" && (
+          <p className="muted">{item.note}</p>
+        )}
+        {kind === "resources" &&
+          typeof item.url === "string" &&
+          safeUrl.safeParse(item.url).success && (
+            <>
+              <a
+                className="button button-outline"
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir {externalService(item.url)} ↗
+              </a>
+              <p className="muted">{new URL(item.url).hostname}</p>
+            </>
+          )}
+
+        {kind === "resources" && item.storage_path ? (
+          <>
+            <p>
+              <Link href={`/recursos/${item.id}`}>Abrir archivo privado</Link>
+            </p>
+            <details>
+              <summary>Reemplazar archivo privado</summary>
+              <p className="muted">
+                Solo si el recurso aún no está vinculado a ninguna actividad o
+                anuncio. El nuevo archivo usa otra ruta privada; el anterior se
+                limpia después de confirmar el cambio.
+              </p>
+              <form action={replaceResourceFile} className="editor-fields">
+                <RequiredLegend />
+                <input type="hidden" name="id" value={item.id} />
+                <input
+                  type="hidden"
+                  name="oldPath"
+                  value={String(item.storage_path)}
+                />
+                <label className="field">
+                  <RequiredLabel>Título</RequiredLabel>
+                  <input
+                    name="title"
+                    defaultValue={item.title}
+                    required
+                    maxLength={200}
+                  />
+                </label>
+                <label className="field">
+                  <RequiredLabel>Archivo nuevo (máximo 5 MB)</RequiredLabel>
+                  <input
+                    name="file"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,application/pdf"
+                    required
+                  />
+                </label>
+                <SubmitButton variant="outline">
+                  Reemplazar archivo
+                </SubmitButton>
+              </form>
+            </details>
+            <details>
+              <summary>Eliminar archivo privado</summary>
+              <p className="muted">
+                Solo si no está en uso. Se quitará del catálogo y se limpiará el
+                archivo.
+              </p>
+              <form action={deleteResourceFile} className="editor-fields">
+                <input type="hidden" name="id" value={item.id} />
+                <input
+                  type="hidden"
+                  name="oldPath"
+                  value={String(item.storage_path)}
+                />
+                <label>
+                  <input type="checkbox" name="confirm" value="yes" required />{" "}
+                  Confirmo que quiero eliminar este recurso
+                  <RequiredMark />
+                </label>
+                <SubmitButton variant="danger">
+                  Eliminar archivo privado
+                </SubmitButton>
+              </form>
+            </details>
+          </>
+        ) : (
+          <>
+            {kind === "series" && (
+              <p className="muted">
+                {lockedSeries.has(item.id)
+                  ? "Para cambiar esta serie completa, contactá a Admin."
+                  : seriesCounts.get(item.id) === 1
+                    ? "El nombre cambia en la única reunión de la serie, aunque ya esté terminada."
+                    : `El nombre cambia en las ${seriesCounts.get(item.id) ?? 0} reuniones de la serie, también las terminadas.`}
+              </p>
+            )}
+            <ItemForm
+              kind={kind}
+              expectedCount={seriesCounts.get(item.id)}
+              item={{
+                id: item.id,
+                title: item.title,
+                artist: String(item.artist ?? ""),
+                spotifyUrl: String(item.spotify_url ?? ""),
+                youtubeUrl: String(item.youtube_url ?? ""),
+                bpm: item.bpm == null ? "" : String(item.bpm),
+                lyricsUrl: String(item.lyrics_url ?? ""),
+                description: String(item.description ?? ""),
+                seriesId: String(item.series_id ?? ""),
+                preacherPersonId: String(
+                  preacherRows.find((r) => r.messageId === item.id)?.personId ??
+                    "",
+                ),
+                preacherHidden:
+                  preacherRows.find((r) => r.messageId === item.id)?.hidden ??
+                  false,
+                url: String(item.url ?? ""),
+                resourceType: String(item.resource_type ?? "link"),
+                slidesUrl: String(item.slides_url ?? ""),
+                note: String(item.note ?? ""),
+                active: item.active === true,
+              }}
+              series={series}
+              people={people}
+              preacher={{
+                canSee:
+                  controls.canSee ||
+                  !preacherRows.find((r) => r.messageId === item.id)?.hidden,
+                canHide: controls.canHide,
+              }}
+            />
+            {kind === "series" && (
+              <form action={setSeriesArchived}>
+                <input type="hidden" name="id" value={item.id} />
+                <input
+                  type="hidden"
+                  name="archived"
+                  value={item.archived_at ? "no" : "yes"}
+                />
+                <SubmitButton variant="outline">
+                  {item.archived_at ? "Reactivar" : "Archivar"}
+                </SubmitButton>
+              </form>
+            )}
+            {/* The database only deletes an empty series. */}
+            {(kind !== "series" ||
+              (!lockedSeries.has(item.id) &&
+                seriesCounts.get(item.id) === 0)) && (
+              <ConfirmForm
+                action={deleteCatalogItem}
+                confirm={{
+                  title: "¿Eliminar este elemento?",
+                  description:
+                    "Se borra de la biblioteca y no se puede deshacer.",
+                  confirmLabel: "Eliminar",
+                }}
+              >
+                <input type="hidden" name="kind" value={kind} />
+                <input type="hidden" name="id" value={item.id} />
+                <SubmitButton variant="danger">Eliminar</SubmitButton>
+              </ConfirmForm>
+            )}
+          </>
+        )}
+      </div>
+    </details>
+  );
   return (
     <>
       <div className="page-heading page-heading-row">
@@ -206,25 +413,37 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
           onlyMissing={params.filtro === "faltantes"}
         />
       )}
-      {view === "catalogo" &&
-        sections.map(({ kind, label }, index) => (
-          <section id={kind} className="panel" key={kind}>
-            <h2>{label}</h2>
-            {kind === "songs" && (
-              <p>
-                <Link href={recursosHref("canciones")}>
-                  Ver biblioteca de canciones
-                </Link>
-              </p>
-            )}
-            <details>
-              <summary>Agregar {label.toLowerCase()}</summary>
-              <ItemForm
-                kind={kind}
-                series={series}
-                people={people}
-                preacher={{ canSee: true, canHide: controls.canHide }}
-              />
+      {view === "catalogo" && (
+        <>
+          <nav className="enlaces-filter" aria-label="Tipo de contenido">
+            {sections.map((section) => (
+              <Link
+                key={section.kind}
+                href={recursosHref("contenidos", {
+                  vista: "catalogo",
+                  tipo: section.kind,
+                })}
+                aria-current={section.kind === kind ? "true" : undefined}
+              >
+                {section.label}
+              </Link>
+            ))}
+          </nav>
+          <section id={kind} aria-label={label}>
+            <p className="catalog-count">
+              {items.length} {items.length === 1 ? one : many}
+            </p>
+            <details className="catalog-add">
+              <summary>+ {one[0].toUpperCase() + one.slice(1)}</summary>
+              <div className="panel">
+                <ItemForm
+                  key={kind}
+                  kind={kind}
+                  series={series}
+                  people={people}
+                  preacher={{ canSee: true, canHide: controls.canHide }}
+                />
+              </div>
             </details>
             {kind === "resources" && (
               <details>
@@ -248,242 +467,32 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
                 </form>
               </details>
             )}
-            <ul className="member-list">
-              {(rows[index].data ?? []).map((item) => (
-                <li key={item.id}>
-                  <h3>{item.title}</h3>
-                  {kind === "series" && Boolean(item.archived_at) && (
-                    <p className="muted">Archivada</p>
-                  )}
-                  <p className="muted enlaces-usage">
-                    {(kind === "series" &&
-                      seriesUsage(
-                        lockedSeries.has(item.id),
-                        seriesCounts.get(item.id),
-                        usage[kind]?.get(item.id),
-                      )) ||
-                      usageText(
-                        usage[kind]?.get(item.id) ?? [],
-                        today,
-                        shortDateLabel,
-                      )}
-                  </p>
-                  {kind === "messages" &&
-                    typeof item.slides_url === "string" &&
-                    safeUrl.safeParse(item.slides_url).success && (
-                      <p>
-                        <a
-                          href={item.slides_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Abrir diapositivas ↗
-                        </a>
-                      </p>
-                    )}
-                  {kind === "resources" && typeof item.note === "string" && (
-                    <p className="muted">{item.note}</p>
-                  )}
-                  {kind === "songs" && (
-                    <SongLinks
-                      spotifyUrl={valueOrNull(item.spotify_url)}
-                      youtubeUrl={valueOrNull(item.youtube_url)}
-                    />
-                  )}
-                  {kind === "resources" &&
-                    typeof item.url === "string" &&
-                    safeUrl.safeParse(item.url).success && (
-                      <>
-                        <a
-                          className="button button-outline"
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Abrir {externalService(item.url)} ↗
-                        </a>
-                        <p className="muted">
-                          {new URL(item.url).hostname} · El enlace no cambia los
-                          permisos del proveedor. Compartí el archivo con tu
-                          equipo desde Drive o Canva.
-                        </p>
-                      </>
-                    )}
-
-                  {kind === "resources" && item.storage_path ? (
-                    <>
-                      <p>
-                        <Link href={`/recursos/${item.id}`}>
-                          Abrir archivo privado
-                        </Link>
-                      </p>
-                      <details>
-                        <summary>Reemplazar archivo privado</summary>
-                        <p className="muted">
-                          Solo si el recurso aún no está vinculado a ninguna
-                          actividad o anuncio. El nuevo archivo usa otra ruta
-                          privada; el anterior se limpia después de confirmar el
-                          cambio.
-                        </p>
-                        <form
-                          action={replaceResourceFile}
-                          className="editor-fields"
-                        >
-                          <RequiredLegend />
-                          <input type="hidden" name="id" value={item.id} />
-                          <input
-                            type="hidden"
-                            name="oldPath"
-                            value={String(item.storage_path)}
-                          />
-                          <label className="field">
-                            <RequiredLabel>Título</RequiredLabel>
-                            <input
-                              name="title"
-                              defaultValue={item.title}
-                              required
-                              maxLength={200}
-                            />
-                          </label>
-                          <label className="field">
-                            <RequiredLabel>
-                              Archivo nuevo (máximo 5 MB)
-                            </RequiredLabel>
-                            <input
-                              name="file"
-                              type="file"
-                              accept="image/png,image/jpeg,image/webp,application/pdf"
-                              required
-                            />
-                          </label>
-                          <SubmitButton variant="outline">
-                            Reemplazar archivo
-                          </SubmitButton>
-                        </form>
-                      </details>
-                      <details>
-                        <summary>Eliminar archivo privado</summary>
-                        <p className="muted">
-                          Solo si no está en uso. Se quitará del catálogo y se
-                          limpiará el archivo.
-                        </p>
-                        <form
-                          action={deleteResourceFile}
-                          className="editor-fields"
-                        >
-                          <input type="hidden" name="id" value={item.id} />
-                          <input
-                            type="hidden"
-                            name="oldPath"
-                            value={String(item.storage_path)}
-                          />
-                          <label>
-                            <input
-                              type="checkbox"
-                              name="confirm"
-                              value="yes"
-                              required
-                            />{" "}
-                            Confirmo que quiero eliminar este recurso
-                            <RequiredMark />
-                          </label>
-                          <SubmitButton variant="danger">
-                            Eliminar archivo privado
-                          </SubmitButton>
-                        </form>
-                      </details>
-                    </>
-                  ) : (
-                    <>
-                      <details>
-                        <summary>Editar</summary>
-                        {kind === "series" && (
-                          <p className="muted">
-                            {lockedSeries.has(item.id)
-                              ? "Para cambiar esta serie completa, contactá a Admin."
-                              : seriesCounts.get(item.id) === 1
-                                ? "El nombre cambia en la única reunión de la serie, aunque ya esté terminada."
-                                : `El nombre cambia en las ${seriesCounts.get(item.id) ?? 0} reuniones de la serie, también las terminadas.`}
-                          </p>
-                        )}
-                        <ItemForm
-                          kind={kind}
-                          expectedCount={seriesCounts.get(item.id)}
-                          item={{
-                            id: item.id,
-                            title: item.title,
-                            artist: String(item.artist ?? ""),
-                            spotifyUrl: String(item.spotify_url ?? ""),
-                            youtubeUrl: String(item.youtube_url ?? ""),
-                            bpm: item.bpm == null ? "" : String(item.bpm),
-                            lyricsUrl: String(item.lyrics_url ?? ""),
-                            description: String(item.description ?? ""),
-                            seriesId: String(item.series_id ?? ""),
-                            preacherPersonId: String(
-                              preacherRows.find((r) => r.messageId === item.id)
-                                ?.personId ?? "",
-                            ),
-                            preacherHidden:
-                              preacherRows.find((r) => r.messageId === item.id)
-                                ?.hidden ?? false,
-                            url: String(item.url ?? ""),
-                            resourceType: String(item.resource_type ?? "link"),
-                            slidesUrl: String(item.slides_url ?? ""),
-                            note: String(item.note ?? ""),
-                            active: item.active === true,
-                          }}
-                          series={series}
-                          people={people}
-                          preacher={{
-                            canSee:
-                              controls.canSee ||
-                              !preacherRows.find((r) => r.messageId === item.id)
-                                ?.hidden,
-                            canHide: controls.canHide,
-                          }}
-                        />
-                      </details>
-                      {kind === "series" && (
-                        <form action={setSeriesArchived}>
-                          <input type="hidden" name="id" value={item.id} />
-                          <input
-                            type="hidden"
-                            name="archived"
-                            value={item.archived_at ? "no" : "yes"}
-                          />
-                          <SubmitButton variant="outline">
-                            {item.archived_at ? "Reactivar" : "Archivar"}
-                          </SubmitButton>
-                        </form>
-                      )}
-                      {/* The database only deletes an empty series. */}
-                      {(kind !== "series" ||
-                        (!lockedSeries.has(item.id) &&
-                          seriesCounts.get(item.id) === 0)) && (
-                        <ConfirmForm
-                          action={deleteCatalogItem}
-                          confirm={{
-                            title: "¿Eliminar este elemento?",
-                            description:
-                              "Se borra de la biblioteca y no se puede deshacer.",
-                            confirmLabel: "Eliminar",
-                          }}
-                        >
-                          <input type="hidden" name="kind" value={kind} />
-                          <input type="hidden" name="id" value={item.id} />
-                          <SubmitButton variant="danger">Eliminar</SubmitButton>
-                        </ConfirmForm>
-                      )}
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {!rows[index].data?.length && (
-              <p className="muted">Todavía no hay registros.</p>
+            {items.length > 0 && (
+              <div className="fold-list">
+                {items.slice(0, VISIBLE).map(rowOf)}
+              </div>
+            )}
+            {items.length > VISIBLE && (
+              <details className="attention-more">
+                <summary>Ver {items.length - VISIBLE} más</summary>
+                <div className="fold-list">
+                  {items.slice(VISIBLE).map(rowOf)}
+                </div>
+              </details>
+            )}
+            {!items.length && <p className="muted">Todavía no hay {many}.</p>}
+            {kind === "resources" && (
+              <details className="page-help">
+                <summary>Cómo funciona</summary>
+                <p>
+                  Un enlace no cambia los permisos del proveedor: compartí el
+                  archivo con tu equipo desde Drive o Canva.
+                </p>
+              </details>
             )}
           </section>
-        ))}
+        </>
+      )}
     </>
   );
 }

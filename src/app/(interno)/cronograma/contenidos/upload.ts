@@ -23,10 +23,10 @@ async function validatedFile(form: FormData) {
     file.size > 5 * 1024 * 1024 ||
     !isResourceMimeType(file.type)
   )
-    redirect("/cronograma/contenidos?error=archivo");
+    redirect("/cronograma/contenidos?tipo=resources&error=archivo");
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   if (!hasResourceSignature(file.type, bytes))
-    redirect("/cronograma/contenidos?error=archivo");
+    redirect("/cronograma/contenidos?tipo=resources&error=archivo");
   return { file, info: resourceMimeTypes[file.type] };
 }
 
@@ -94,12 +94,15 @@ async function discardUploaded(a: Context, path: string) {
 
 function finish(clean: boolean) {
   revalidatePath("/cronograma/contenidos");
-  redirect(`/cronograma/contenidos?${clean ? "ok" : "cleanup"}=1`);
+  redirect(
+    `/cronograma/contenidos?tipo=resources&${clean ? "ok" : "cleanup"}=1`,
+  );
 }
 
 export async function uploadResource(form: FormData) {
   const title = z.string().trim().min(1).max(200).safeParse(form.get("title"));
-  if (!title.success) redirect("/cronograma/contenidos?error=datos");
+  if (!title.success)
+    redirect("/cronograma/contenidos?tipo=resources&error=datos");
   const { file, info } = await validatedFile(form);
   const a = await editorContext();
   const path = `${a.orgId}/${crypto.randomUUID()}.${info.extension}`;
@@ -108,7 +111,8 @@ export async function uploadResource(form: FormData) {
     contentType: file.type,
     upsert: false,
   });
-  if (uploadError) redirect("/cronograma/contenidos?error=subida");
+  if (uploadError)
+    redirect("/cronograma/contenidos?tipo=resources&error=subida");
   const { error: insertError } = await a.client.from("resources").insert({
     org_id: a.orgId,
     title: title.data,
@@ -119,7 +123,7 @@ export async function uploadResource(form: FormData) {
   if (insertError) {
     const clean = await discardUploaded(a, path);
     redirect(
-      `/cronograma/contenidos?error=guardar${clean ? "" : "&cleanup=1"}`,
+      `/cronograma/contenidos?tipo=resources&error=guardar${clean ? "" : "&cleanup=1"}`,
     );
   }
   finish(true);
@@ -130,7 +134,7 @@ export async function replaceResourceFile(form: FormData) {
   const oldPath = resourcePath.safeParse(form.get("oldPath"));
   const title = z.string().trim().min(1).max(200).safeParse(form.get("title"));
   if (!id.success || !oldPath.success || !title.success)
-    redirect("/cronograma/contenidos?error=datos");
+    redirect("/cronograma/contenidos?tipo=resources&error=datos");
   const { file, info } = await validatedFile(form);
   const a = await editorContext();
   const path = `${a.orgId}/${crypto.randomUUID()}.${info.extension}`;
@@ -140,7 +144,8 @@ export async function replaceResourceFile(form: FormData) {
       contentType: file.type,
       upsert: false,
     });
-  if (uploadError) redirect("/cronograma/contenidos?error=subida");
+  if (uploadError)
+    redirect("/cronograma/contenidos?tipo=resources&error=subida");
   const { error } = await a.client.rpc("replace_unlinked_resource_file", {
     p_resource: id.data,
     p_old_path: oldPath.data,
@@ -156,7 +161,7 @@ export async function replaceResourceFile(form: FormData) {
         ? "conflicto"
         : "guardar";
     redirect(
-      `/cronograma/contenidos?error=${reason}${clean ? "" : "&cleanup=1"}`,
+      `/cronograma/contenidos?tipo=resources&error=${reason}${clean ? "" : "&cleanup=1"}`,
     );
   }
   revalidatePath(`/recursos/${id.data}`);
@@ -167,7 +172,7 @@ export async function deleteResourceFile(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const oldPath = resourcePath.safeParse(form.get("oldPath"));
   if (!id.success || !oldPath.success || form.get("confirm") !== "yes")
-    redirect("/cronograma/contenidos?error=datos");
+    redirect("/cronograma/contenidos?tipo=resources&error=datos");
   const a = await editorContext();
   const { error } = await a.client.rpc("delete_unlinked_resource_file", {
     p_resource: id.data,
@@ -179,7 +184,7 @@ export async function deleteResourceFile(form: FormData) {
       : /changed/i.test(error.message)
         ? "conflicto"
         : "guardar";
-    redirect(`/cronograma/contenidos?error=${reason}`);
+    redirect(`/cronograma/contenidos?tipo=resources&error=${reason}`);
   }
   revalidatePath(`/recursos/${id.data}`);
   finish(await drainCleanup(a));

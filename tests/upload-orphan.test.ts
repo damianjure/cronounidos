@@ -40,6 +40,6 @@ it("si falla guardar y tampoco se puede encolar el archivo, avisa cleanup=1 en v
     }),
   );
   await expect(uploadResource(form)).rejects.toThrow(
-    "redirect:/cronograma/contenidos?error=guardar&cleanup=1",
+    "redirect:/cronograma/contenidos?tipo=resources&error=guardar&cleanup=1",
   );
 });

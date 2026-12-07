@@ -16,21 +16,28 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   page,
 }, info) => {
   await login(page);
-  await page.goto("/recursos?tab=contenidos&vista=catalogo#songs");
-  const form = page.locator("details").filter({
-    has: page.locator("summary", { hasText: /^Agregar canciones$/ }),
-  });
-  await form.locator("summary").click();
   const title = `Canción recuperación QA ${info.project.name}-${Date.now()}`;
-  await form.getByLabel("Título", { exact: true }).fill(title);
-  await form.getByLabel("Artista", { exact: true }).fill("Grupo ficticio");
+  // Songs are added and edited in «Canciones».
+  await page.goto("/recursos?tab=canciones&agregar=1");
+  const add = page.locator("details.add-song form.stack");
+  await add.locator('input[name="title"]').fill(title);
+  await add.locator('input[name="artist"]').fill("Grupo ficticio");
+  await add.getByRole("button", { name: "Agregar" }).click();
+  await expect(page).toHaveURL(/ok=agregada/);
+  await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(title));
+  const row = page.locator("li.song-row").filter({ hasText: title });
+  await row.locator("summary").first().click();
+  const form = row.locator("details.song-data");
+  await form.locator("summary").click();
+  const save = form.getByRole("button", {
+    name: "Guardar cambios",
+    exact: true,
+  });
   await form.getByLabel("Activo en el catálogo", { exact: true }).uncheck();
   await form
     .locator("input[name=spotifyUrl]")
     .fill("https://example.invalid/spotify");
-  await form
-    .getByRole("button", { name: "Agregar al catálogo", exact: true })
-    .click();
+  await save.click();
   const spotify = form.locator("input[name=spotifyUrl]");
   await expect(spotify).toHaveAttribute("aria-invalid", "true");
   await expect(spotify).toBeFocused();
@@ -42,23 +49,16 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await expect(
     form.getByLabel("Activo en el catálogo", { exact: true }),
   ).not.toBeChecked();
-  // «Contenidos» es hoy la pestaña de «Recursos» (DECISIONS 25/11/2026); la
-  // dirección vieja solo redirige con la vista y el ancla.
-  await expect(page).toHaveURL(
-    /\/recursos\?tab=contenidos&vista=catalogo#songs$/,
-  );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
-    path: `/tmp/crono-followup-${info.project.name}-catalog.png`,
+    path: `/tmp/crono-followup-${info.project.name}-song.png`,
     fullPage: false,
   });
   await spotify.fill("https://open.spotify.com/track/0000000000000000000000");
   await form
     .locator("input[name=youtubeUrl]")
     .fill("https://example.invalid/youtube");
-  await form
-    .getByRole("button", { name: "Agregar al catálogo", exact: true })
-    .click();
+  await save.click();
   await expect(form.locator("input[name=youtubeUrl]")).toBeFocused();
   await expect(spotify).toHaveValue(
     "https://open.spotify.com/track/0000000000000000000000",
@@ -66,36 +66,8 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await form
     .locator("input[name=youtubeUrl]")
     .fill("https://www.youtube.com/watch?v=abcdefghijk");
-  await form
-    .getByRole("button", { name: "Agregar al catálogo", exact: true })
-    .click();
+  await save.click();
   await expect(form.getByRole("status")).toHaveText("Catálogo actualizado.");
-  await expect(form.getByLabel("Título", { exact: true })).toHaveValue("");
-  await expect(
-    form.getByLabel("Activo en el catálogo", { exact: true }),
-  ).toBeChecked();
-  await expect(
-    page.getByRole("heading", { name: title, exact: true }),
-  ).toBeVisible();
-  const saved = page
-    .locator("li")
-    .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
-  await saved.locator("summary", { hasText: /^Editar$/ }).click();
-  const edit = saved.locator("form").filter({
-    has: page.getByRole("button", { name: "Guardar cambios", exact: true }),
-  });
-  await edit.getByLabel("Artista", { exact: true }).fill("Artista corregido");
-  await edit
-    .locator("input[name=youtubeUrl]")
-    .fill("https://example.invalid/no-video");
-  await edit
-    .getByRole("button", { name: "Guardar cambios", exact: true })
-    .click();
-  await expect(edit.locator("input[name=youtubeUrl]")).toBeFocused();
-  await expect(edit.getByLabel("Artista", { exact: true })).toHaveValue(
-    "Artista corregido",
-  );
-  await expect(edit.getByLabel("Título", { exact: true })).toHaveValue(title);
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(title));
   // La biblioteca muestra cada canción como fila con su título y sus enlaces:
   // el título va en negrita y el enlace de Spotify nombra la canción.
@@ -113,11 +85,9 @@ test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async (
   page,
 }) => {
   await login(page);
-  await page.goto("/recursos?tab=contenidos&vista=catalogo#resources");
-  const form = page.locator("details").filter({
-    has: page.locator("summary", { hasText: /^Agregar recursos$/ }),
-  });
-  await form.locator("summary").click();
+  await page.goto("/recursos?tab=contenidos&vista=catalogo&tipo=resources");
+  const form = page.locator("details.catalog-add");
+  await form.locator(":scope > summary").click();
   await form
     .getByLabel("Título", { exact: true })
     .fill("Documento ficticio a corregir");

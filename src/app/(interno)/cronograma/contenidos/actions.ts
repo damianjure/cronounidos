@@ -8,9 +8,18 @@ import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
 import { catalogKind, parseCatalogInput } from "@/lib/editor/catalog-input";
 
-function done() {
+// Back to the catalog on the type that was being edited. Songs live in
+// «Canciones», so they go back there.
+function catalogHref(kind: string, result: string) {
+  return kind === "songs"
+    ? `/recursos?tab=canciones&${result}`
+    : `/cronograma/contenidos?tipo=${kind}&${result}`;
+}
+
+function done(kind: string) {
   revalidatePath("/cronograma/contenidos");
-  redirect("/cronograma/contenidos?ok=1");
+  revalidatePath("/recursos");
+  redirect(catalogHref(kind, kind === "songs" ? "ok=eliminada" : "ok=1"));
 }
 
 function catalogSaveFailure(): FormResult {
@@ -36,13 +45,13 @@ function seriesFailure(message: string): FormResult {
 export async function setSeriesArchived(form: FormData) {
   const a = await editorContext();
   const id = z.uuid().safeParse(form.get("id"));
-  if (!id.success) redirect("/cronograma/contenidos?error=datos");
+  if (!id.success) redirect(catalogHref("series", "error=datos"));
   const { error } = await a.client.rpc("set_series_archived", {
     p_series: id.data,
     p_archived: form.get("archived") === "yes",
   });
-  if (error) redirect("/cronograma/contenidos?error=permiso");
-  done();
+  if (error) redirect(catalogHref("series", "error=permiso"));
+  done("series");
 }
 
 // The preacher is not a column of messages: it lives in message_preachers and
@@ -239,6 +248,7 @@ export async function saveCatalogItem(
   }
   revalidatePath("/cronograma/contenidos");
   revalidatePath("/canciones");
+  revalidatePath("/recursos");
   return { ok: true, message: "Catálogo actualizado." };
 }
 
@@ -247,18 +257,18 @@ export async function deleteCatalogItem(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   if (!kind.success || !id.success)
     redirect("/cronograma/contenidos?error=datos");
-  if (!isConfirmed(form)) redirect("/cronograma/contenidos?error=confirmar");
+  if (!isConfirmed(form)) redirect(catalogHref(kind.data, "error=confirmar"));
   const a = await editorContext();
   if (kind.data === "series") {
     const { error } = await a.client.rpc("delete_empty_series", {
       p_series: id.data,
     });
-    if (error) redirect("/cronograma/contenidos?error=uso");
+    if (error) redirect(catalogHref(kind.data, "error=uso"));
   } else if (kind.data === "resources") {
     const { error } = await a.client.rpc("delete_unlinked_url_resource", {
       p_resource: id.data,
     });
-    if (error) redirect("/cronograma/contenidos?error=uso");
+    if (error) redirect(catalogHref(kind.data, "error=uso"));
   } else {
     const { data, error } = await a.client
       .from(kind.data)
@@ -267,7 +277,7 @@ export async function deleteCatalogItem(form: FormData) {
       .eq("id", id.data)
       .select("id")
       .maybeSingle();
-    if (error || !data) redirect("/cronograma/contenidos?error=uso");
+    if (error || !data) redirect(catalogHref(kind.data, "error=uso"));
   }
-  done();
+  done(kind.data);
 }

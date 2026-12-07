@@ -7673,3 +7673,8 @@ details > form .button {
 .main .fold-body { display: grid; gap: var(--space-4); padding-bottom: var(--space-4); min-width: 0; }
 .main .fold-body h3 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-strong); }
 .main .fold-body .editor-fields { margin: 0; }
+.main .catalog-count { margin: var(--space-4) 0 var(--space-2); }
+.main .catalog-add > summary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: var(--space-4); border-radius: var(--radius-sm); background: var(--primary-bg); color: var(--primary-text); font-weight: var(--weight-strong); list-style: none; cursor: pointer; }
+.main .catalog-add > summary::-webkit-details-marker { display: none; }
+.main .catalog-add > summary::after { content: none; }
+.main .song-data { margin-top: var(--space-4); }
