@@ -1,4 +1,4 @@
-import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import { RequiredLabel } from "@/components/ui/required";
 import { z } from "zod";
 import { SubmitButton } from "@/components/submit-button";
 import { confirmationLabels } from "@/lib/confirmations/model";
@@ -53,12 +53,7 @@ export function TeamResponsibles({
   );
   return (
     <section className="editor-fields" aria-label="Responsables del equipo">
-      <h4>Responsables de tu equipo</h4>
-      <p className="muted">
-        Los cambios quedan en borrador. Agregar una persona crea una asignación
-        pendiente; quitarla no borra su respuesta ni el plan publicado. No es un
-        reemplazo ni una confirmación.
-      </p>
+      <h3>Responsables</h3>
       <ul className="member-list">
         {block.responsibles.map((assignment) => (
           <li key={assignment.assignmentId}>
@@ -73,9 +68,16 @@ export function TeamResponsibles({
               note={assignment.note}
               back="equipo"
               teamId={teamId}
+              blockId={blockId}
             />
             <details>
-              <summary>Quitar {assignment.personName} del borrador</summary>
+              <summary>
+                Quitar
+                <span className="visually-hidden">
+                  {" "}
+                  {assignment.personName}
+                </span>
+              </summary>
               <form action={editTeamResponsible}>
                 {fields}
                 <input type="hidden" name="action" value="remove" />
@@ -92,58 +94,56 @@ export function TeamResponsibles({
           </li>
         ))}
       </ul>
-      {!block.responsibles.length && (
-        <p className="muted">
-          No hay responsables de este equipo en el bloque.
-        </p>
-      )}
-      <form action={editTeamResponsible} className="editor-fields">
-        <RequiredLegend />
-        {fields}
-        <input type="hidden" name="action" value="add" />
-        <label className="field">
-          <RequiredLabel>Persona del equipo</RequiredLabel>
-          <select name="personId" required defaultValue="">
-            <option value="" disabled>
-              Elegí una persona
-            </option>
-            {data.people.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          Rol del responsable
-          <select name="roleId" defaultValue="">
-            <option value="">Sin rol</option>
-            {data.roles.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <details open={availabilityException}>
-          <summary>Excepción de disponibilidad</summary>
+      {!block.responsibles.length && <p className="muted">Sin responsables.</p>}
+      <details open={availabilityException}>
+        <summary>+ Persona</summary>
+        <form action={editTeamResponsible} className="editor-fields">
+          {fields}
+          <input type="hidden" name="action" value="add" />
           <label className="field">
-            Motivo, si la persona marcó que no está disponible ese día
-            <input name="unavailableReason" minLength={3} maxLength={300} />
+            <RequiredLabel>Persona del equipo</RequiredLabel>
+            <select name="personId" required defaultValue="">
+              <option value="" disabled>
+                Elegí una persona
+              </option>
+              {data.people.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name}
+                </option>
+              ))}
+            </select>
           </label>
-          <p className="muted">
-            Solo si acordaron la excepción. Entre 3 y 300 caracteres; queda
-            registrada para Coordinación.
-          </p>
-        </details>
-        <SubmitButton
-          variant="outline"
-          disabled={!data.people.length}
-          pendingText="Agregando…"
-        >
-          Agregar responsable del equipo
-        </SubmitButton>
-      </form>
+          <label className="field">
+            Rol del responsable
+            <select name="roleId" defaultValue="">
+              <option value="">Sin rol</option>
+              {data.roles.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <details open={availabilityException}>
+            <summary>Excepción de disponibilidad</summary>
+            <label className="field">
+              Motivo, si la persona marcó que no está disponible ese día
+              <input name="unavailableReason" minLength={3} maxLength={300} />
+            </label>
+            <p className="muted">
+              Solo si acordaron la excepción. Entre 3 y 300 caracteres; queda
+              registrada para Coordinación.
+            </p>
+          </details>
+          <SubmitButton
+            variant="outline"
+            disabled={!data.people.length}
+            pendingText="Agregando…"
+          >
+            Agregar responsable del equipo
+          </SubmitButton>
+        </form>
+      </details>
       {!data.people.length && (
         <p className="muted">
           Agregá integrantes activos a este equipo desde Personas antes de

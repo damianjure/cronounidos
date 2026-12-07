@@ -218,11 +218,11 @@ describe("Contenido de equipo", () => {
     // Otra página de la misma reunión, o ninguna: la página del equipo.
     m.referer.mockReturnValue(`https://crono.test/cronograma/${meeting}/ver`);
     expect(await lands(() => editTeamResponsible(form(responsible)))).toBe(
-      `/cronograma/${meeting}/equipos/${team}?ok=responsables`,
+      `/cronograma/${meeting}/equipos/${team}?ok=responsables&bloque=${block}`,
     );
     m.referer.mockReturnValue(null);
     expect(await lands(() => saveTeamNotes(form(notes)))).toBe(
-      `/cronograma/${meeting}/equipos/${team}?ok=1`,
+      `/cronograma/${meeting}/equipos/${team}?ok=1&bloque=${block}`,
     );
   });
   it("el referer de otra reunión no redirige a Personas", async () => {
@@ -230,7 +230,7 @@ describe("Contenido de equipo", () => {
       `https://crono.test/cronograma/${other}/personas`,
     );
     expect(await lands(() => saveTeamNotes(form(notes)))).toBe(
-      `/cronograma/${meeting}/equipos/${team}?ok=1`,
+      `/cronograma/${meeting}/equipos/${team}?ok=1&bloque=${block}`,
     );
   });
 });

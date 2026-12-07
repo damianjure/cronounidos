@@ -3,7 +3,7 @@ import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { PersonasTeamNotes } from "@/components/meeting/personas-team-notes";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+import { canEditMeetings } from "@/lib/editor/server";
 import { requireAccess } from "@/lib/auth";
 import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
 
@@ -14,7 +14,7 @@ export default async function TeamNotes({
   searchParams,
 }: {
   params: Promise<{ id: string; teamId: string }>;
-  searchParams: Promise<{ error?: string; ok?: string }>;
+  searchParams: Promise<{ error?: string; ok?: string; bloque?: string }>;
 }) {
   const [{ id, teamId }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(teamId).success)
@@ -24,21 +24,25 @@ export default async function TeamNotes({
   const notes = await loadTeamNotes(a, id, teamId);
   if (!notes) notFound();
   const { snapshot } = notes;
+  // Back to the meeting this content belongs to, in the view the person can open.
+  const meetingHref = (await canEditMeetings())
+    ? `/cronograma/${id}`
+    : `/cronograma/${id}/ver`;
   return (
     <>
+      <Link className="back-link" href={meetingHref}>
+        ‹ {snapshot.title}
+      </Link>
       <div className="page-heading">
         <div>
           <h1>Contenido · {notes.teamName}</h1>
-          <p className="muted">
-            {snapshot.title}.{" "}
-            {snapshot.canEdit
-              ? "Solo se muestran y editan las notas, campos, enlaces y responsables autorizados de los bloques de este equipo."
-              : "Estás viendo el contenido publicado de los bloques de tu equipo. Lo edita su Responsable."}
-          </p>
+          {!snapshot.canEdit && (
+            <p className="muted">
+              Estás viendo el contenido publicado de los bloques de tu equipo.
+              Lo edita su Responsable.
+            </p>
+          )}
         </div>
-        <Button asChild variant="outline">
-          <Link href="/cronograma">Volver al cronograma</Link>
-        </Button>
       </div>
       <MeetingNav id={id} moment="preparar" sub="programa" />
       {query.error && (
@@ -67,24 +71,32 @@ export default async function TeamNotes({
                     : "Nota guardada en borrador."}
         </p>
       )}
-      {snapshot.canEdit && (
-        <details className="page-help">
-          <summary>Guardar crea un borrador</summary>
-          <p>
-            Guardar crea un borrador nuevo; si la reunión está publicada, su
-            versión visible sigue intacta hasta que alguien con permiso global
-            publique los cambios. No se envían datos de otros equipos a esta
-            página.
-          </p>
-        </details>
-      )}
       <PersonasTeamNotes
         id={id}
         teamId={teamId}
         notes={notes}
-        heading="Bloques de tu equipo"
+        openBlock={query.bloque}
         availabilityException={query.error === "disponibilidad"}
       />
+      {snapshot.canEdit && (
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <dl className="facts">
+            <dt>Borrador</dt>
+            <dd>
+              Lo que guardás queda en borrador; la reunión publicada no cambia
+              hasta que se publique.
+            </dd>
+            <dt>Responsables</dt>
+            <dd>
+              Quien agregás queda pendiente de responder. Quitarlo no borra su
+              respuesta ni lo publicado.
+            </dd>
+            <dt>Enlaces</dt>
+            <dd>Quitar un enlace no borra el recurso.</dd>
+          </dl>
+        </details>
+      )}
     </>
   );
 }

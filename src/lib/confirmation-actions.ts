@@ -114,6 +114,12 @@ export async function answerLiveReplacement(form: FormData) {
   redirect(error ? `${back}error=conflicto` : `${back}ok=1`);
 }
 
+// The team page leaves the edited moment unfolded.
+function openBlock(form: FormData) {
+  const block = z.uuid().safeParse(form.get("blockId"));
+  return block.success ? `&bloque=${block.data}` : "";
+}
+
 // Where the note form was used: Confirmaciones (default), Puestos or the team
 // editor. The destination is built here from validated ids, never taken from
 // the form as a URL.
@@ -135,7 +141,7 @@ async function noteDestination(form: FormData, meetingId: string) {
       return team.success
         ? {
             path: `/cronograma/${meetingId}/equipos/${team.data}`,
-            ok: "ok=nota-asignacion",
+            ok: `ok=nota-asignacion${openBlock(form)}`,
           }
         : null;
     default:

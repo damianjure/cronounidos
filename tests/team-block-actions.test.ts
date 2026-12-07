@@ -86,7 +86,7 @@ const cases: [
 for (const [name, action, extra, rpc, ok] of cases) {
   it(`${name}: éxito llama a ${rpc}, revalida y redirige`, async () => {
     expect(await redirected(() => action(form(extra)))).toBe(
-      `redirect:${path}?${ok}`,
+      `redirect:${path}?${ok}&bloque=${B}`,
     );
     expect(m.rpc).toHaveBeenCalledWith(
       rpc,
@@ -103,11 +103,11 @@ for (const [name, action, extra, rpc, ok] of cases) {
   it(`${name}: conflicto y error genérico`, async () => {
     m.rpc.mockResolvedValue({ error: { message: "Version conflict" } });
     expect(await redirected(() => action(form(extra)))).toBe(
-      `redirect:${path}?error=conflicto`,
+      `redirect:${path}?error=conflicto&bloque=${B}`,
     );
     m.rpc.mockResolvedValue({ error: { message: "otra cosa" } });
     expect(await redirected(() => action(form(extra)))).toBe(
-      `redirect:${path}?error=guardar`,
+      `redirect:${path}?error=guardar&bloque=${B}`,
     );
     expect(m.revalidate).not.toHaveBeenCalled();
   });
@@ -128,7 +128,7 @@ it("editTeamResponsible: con motivo justifica y luego asigna", async () => {
     await redirected(() =>
       editTeamResponsible(form({ ...edit, unavailableReason: "motivo" })),
     ),
-  ).toBe(`redirect:${path}?ok=responsables`);
+  ).toBe(`redirect:${path}?ok=responsables&bloque=${B}`);
   expect(m.rpc.mock.calls.map((c) => c[0])).toEqual([
     "justify_unavailable_assignment",
     "edit_team_block_responsible",
@@ -140,13 +140,13 @@ it("editTeamResponsible: falla la justificación y no asigna", async () => {
     await redirected(() =>
       editTeamResponsible(form({ ...edit, unavailableReason: "motivo" })),
     ),
-  ).toBe(`redirect:${path}?error=guardar`);
+  ).toBe(`redirect:${path}?error=guardar&bloque=${B}`);
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });
 it("editTeamResponsible: indisponible y motivo demasiado largo", async () => {
   m.rpc.mockResolvedValue({ error: { message: "Person unavailable" } });
   expect(await redirected(() => editTeamResponsible(form(edit)))).toBe(
-    `redirect:${path}?error=disponibilidad`,
+    `redirect:${path}?error=disponibilidad&bloque=${B}`,
   );
   expect(
     await redirected(() =>
@@ -154,5 +154,5 @@ it("editTeamResponsible: indisponible y motivo demasiado largo", async () => {
         form({ ...edit, unavailableReason: "x".repeat(5000) }),
       ),
     ),
-  ).toBe(`redirect:${path}?error=motivo`);
+  ).toBe(`redirect:${path}?error=motivo&bloque=${B}`);
 });

@@ -680,7 +680,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
   await expect(
-    page.getByRole("heading", { name: "Bloques de tu equipo" }),
+    page.getByRole("heading", { name: /^Contenido · / }),
   ).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
     "Nota de mi equipo",
@@ -709,6 +709,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(
     page.getByRole("textbox", { name: "Guion del equipo" }),
   ).toHaveValue("https://example.invalid/nuevo");
+  await page.getByText("+ Enlace", { exact: true }).click();
   await page
     .getByRole("textbox", { name: "Nombre del enlace" })
     .fill("Plan del equipo");
@@ -722,14 +723,15 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(
     page.getByRole("link", { name: "Plan del equipo" }),
   ).toHaveAttribute("href", "https://example.invalid/plan");
-  await page.getByText("Desvincular Plan del equipo").click();
-  await page.getByRole("button", { name: "Confirmar desvinculación" }).click();
+  await page.getByText("Quitar Plan del equipo").click();
+  await page.getByRole("button", { name: "Confirmar quitar enlace" }).click();
   await expect(page.getByRole("status")).toContainText(
     "Recurso desvinculado del borrador",
   );
   await expect(page.getByRole("link", { name: "Plan del equipo" })).toHaveCount(
     0,
   );
+  await page.getByText("+ Persona", { exact: true }).click();
   await page
     .getByRole("combobox", { name: "Persona del equipo" })
     .selectOption({ label: `${personName} Ficticio` });
@@ -744,16 +746,14 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   });
   await expect(assignments).toContainText(`${personName} Ficticio`);
   await expect(assignments).toContainText("Pendiente");
-  await assignments
-    .getByText(`Quitar ${personName} Ficticio del borrador`)
-    .click();
+  await assignments.getByText(`Quitar ${personName} Ficticio`).click();
   await assignments
     .getByRole("button", { name: "Confirmar quitar responsable" })
     .click();
   await expect(page.getByRole("status")).toContainText(
     "Responsables actualizados en borrador",
   );
-  await expect(assignments).toContainText("No hay responsables de este equipo");
+  await expect(assignments).toContainText("Sin responsables.");
 });
 
 test("confirmaciones: lote por persona, rechazo individual e historial sin sobrescribir respuesta obsoleta", async ({
