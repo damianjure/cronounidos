@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Dos callejones sin salida arreglados — 07/12/2026
+
+El editor ofrece «Ver agenda pública publicada» solo si la agenda pública responde (no en reuniones terminadas, canceladas, ensayos ni programas paralelos), y Recursos › Materiales muestra «Repertorio» solo a quien puede abrirlo. Verificado en local: `npm test` (5582 pasan, 13 omitidos), lint sin errores, typecheck, formato, build y recorrido con Admin, Pastor e Integrante de Programa. E2E autenticados sobre una base nueva: 185 pasan, 21 omitidos (con la base local usada fallaban 7 por datos acumulados). No se probó en celular.
+
 ### Acortar pantallas: Puestos y Confirmaciones retiradas, filtros en Canciones — 06/12/2026
 
 `/cronograma/[id]/puestos` redirige a `/personas` (Personas ya tenía todo, con un equipo abierto y los bloques plegados) y `/confirmaciones` redirige a `/respuestas?tab=confirmar`; los ~14 enlaces y las vueltas de las acciones apuntan a Personas o a Respuestas. Recursos › Canciones tiene filtros de Etiqueta, Letra e Intérprete (migración `20261230100000`, ya en el Supabase real). Detalle: `odd/tasks/acortar-pantallas.md` (T5b, T6) y `docs/auditoria-pantallas/evidencia/f17/t6-retiro.md`. Falta T7 (pasada de lo no probado); los specs e2e y de carga se actualizaron a las rutas nuevas pero no se corrieron.
