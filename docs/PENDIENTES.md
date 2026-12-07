@@ -12,6 +12,17 @@ Revisado contra el código de `main` el 05/12/2026 (commit `c1bb284`); ese día 
 
 **Camino elegido para turnos (29/11/2026):** no se hace «turnos de equipo». Se extiende lo existente: calendario con nombres desde `team_offered_days` (hecho) y, en Puestos, el selector de «Persona del equipo» marca «· ofreció este día» a quienes ofrecieron (hecho, #283; sin botón aparte, decidido el 30/11/2026). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 
+## Análisis después de publicar (07/12/2026)
+
+Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
+
+- [x] ~~«Ver agenda pública publicada» en reunión terminada o cancelada lleva a «no encontrada».~~ Arreglado el 07/12/2026.
+- [x] ~~Recursos › Materiales muestra «Repertorio» a quien no tiene acceso.~~ Arreglado el 07/12/2026.
+- [ ] Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).
+- [ ] Borrar código sin uso (`respondLiveReplacement` duplicado, `positions-coverage.tsx`, `positionRows`, `TeamReadyStrip`, `linkPerson`).
+- [ ] 25 fallas de diseño en 15 pantallas.
+- [ ] Cerrar el PR #316 si #317 lo reemplaza.
+
 ## Después de la revisión de Cierre (07/12/2026)
 
 - [ ] Al terminar el vivo en `/en-vivo/[id]` no hay un enlace directo a Cierre (hoy: Reunión › En vivo › «Ver cierre») _(no estaba en lo aprobado)_

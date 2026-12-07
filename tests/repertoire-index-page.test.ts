@@ -87,3 +87,18 @@ it("each upcoming meeting shows how many songs its repertoire has", async () => 
     p_meetings: [uuid(1), uuid(2), uuid(3)],
   });
 });
+
+it("offers «Repertorio» only where the caller can open it", async () => {
+  mount({ [uuid(1)]: music(3), [uuid(2)]: music(0), [uuid(3)]: "error" });
+  const html = await render();
+  expect(html).toContain(`href="/repertorio/${uuid(1)}"`);
+  expect(html).toContain(`href="/repertorio/${uuid(2)}"`);
+  expect(html).not.toContain(`href="/repertorio/${uuid(3)}"`);
+  expect(html).toContain(`href="/material/${uuid(3)}"`);
+});
+
+it("keeps the links when the access lookup itself fails", async () => {
+  mount({});
+  m.rpc.mockResolvedValue({ data: null, error: { message: "offline" } });
+  expect(await render()).toContain(`href="/repertorio/${uuid(3)}"`);
+});

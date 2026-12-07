@@ -170,6 +170,15 @@ export async function EditorContent({
         p_team: null,
       })
     ).data === true;
+  // The public agenda link follows what an anonymous reader would actually get:
+  // a finished or cancelled meeting has none. Parallel programs never do.
+  const agenda =
+    isMain && access.state === "approved"
+      ? await access.client.rpc("public_agenda", { p_meeting: id })
+      : null;
+  const publicAgenda = agenda
+    ? Array.isArray(agenda.data) && agenda.data.length > 0
+    : null;
   // E15 T7: once the meeting is live, who leads it can send changes to the live.
   const liveRow =
     access.state === "approved"
@@ -300,6 +309,7 @@ export async function EditorContent({
           canCreatePerson={canCreatePerson}
           canPublish={canPublish}
           initialReview={review}
+          publicAgenda={publicAgenda}
           userId={access.state === "approved" ? access.user.id : null}
         />
       </WorshipViewProvider>

@@ -40,6 +40,11 @@ export async function MaterialsLibrary() {
       })
     : { data: [], error: null };
   const parsed = counted.error ? null : countRows.safeParse(counted.data);
+  // The meetings whose repertoire the caller can open. Null when the lookup
+  // failed: the link stays and the page itself answers.
+  const readable = parsed?.success
+    ? new Set(parsed.data.map((row) => row.meeting_id))
+    : null;
   const counts = new Map<string, string | null>(
     (parsed?.success ? parsed.data : []).map(
       (row) => [row.meeting_id, songCountText(row.songs, row.shared)] as const,
@@ -68,7 +73,9 @@ export async function MaterialsLibrary() {
               {counts.get(m.id) ? ` · ${counts.get(m.id)}` : ""}
             </p>
             <nav className="page-links" aria-label={`Contenido de ${m.title}`}>
-              <Link href={`/repertorio/${m.id}`}>Repertorio</Link>
+              {(readable?.has(m.id) ?? true) && (
+                <Link href={`/repertorio/${m.id}`}>Repertorio</Link>
+              )}
               <Link href={`/material/${m.id}`}>Material de Multimedia</Link>
             </nav>
           </li>
