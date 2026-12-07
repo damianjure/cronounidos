@@ -55,3 +55,48 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 ## 5. Fuera de este plan
 
 - 9 · Marca propia (logo, nombre «Crono Unidos» en todos lados, ícono de la app): la hace el propietario más adelante.
+
+## 6. Estado y cómo retomar (actualizado el 07/12/2026)
+
+**Frase para retomar:** «continuar con las mejoras visuales». Leer esta sección, después `odd/tasks/mejoras-visuales.md` hasta `## Log` y seguir con el primer paso pendiente de abajo.
+
+**Rama:** `feat/mejoras-visuales`, sin subir (push y PR quedan para cuando el propietario lo pida). Base: `2420f34`.
+
+### Hecho
+
+| Etapa | Commits | Qué quedó |
+|---|---|---|
+| E1 · Base | `dcd6816` | Tarjeta de énfasis oscura con borde, botón de texto y «Volver» como enlace, tonos de avatar, tokens `--team-*`, `--weight-heavy`, regla 11 en DESIGN.md |
+| E2 · Piezas compartidas | `312d6dd`, `38f506a` | Vacíos con ícono, pista y acción; esqueletos con forma real; la respuesta aparece donde estaba la tarjeta de turno (opción 15) |
+| Medición E1/E2 y auditoría | `fad805f`, `5280407`, `d9fc79b`, `ca9bb3e` | Huecos de Mi servicio y Personas de la reunión; fallas previas 3 a 9 de la auditoría (vacíos sueltos, enlace fuera de párrafo, títulos de 20 px, buscador `PillPicker` para elegir participante) |
+| E3 · Inicio | `fada220` | Tarjeta de énfasis (opción 1) sin hora de llegada ni de fin, «Para hacer», «Próximas» con «Ver las N», títulos 20/800; la auditoría acepta el peso 800 |
+
+### Verificado
+
+- Tests: 5654 pasan; typecheck, lint y formato limpios en lo tocado. `next build` compila.
+- Medido en el stack local (Iglesia Demo Pasada) a 360 px, claro y oscuro, con admin, imus y nueva: `/inicio`, `/mi-servicio`, `/cronograma`, `/personas/<id>`, `/cronograma/<id>/personas`. Sin huecos fuera de regla y sin fallas de auditoría en Inicio (las de las otras pantallas se midieron antes de sus arreglos; ver abajo).
+- Capturas revisadas: Mi servicio (vacíos) e Inicio a 360 claro/oscuro y a 1280.
+
+### Falta comprobar (primer paso al retomar, antes de E4)
+
+1. Ver en el navegador los arreglos hechos con el stack apagado: «Todavía no hay participantes» y «Sin cuenta vinculada» con `EmptyState`, el enlace de consultas de Mi servicio, los títulos de 20 px y el buscador de participante en `/cronograma/<id>/personas` (abrir el formulario, buscar, elegir, enviar). Volver a correr `medir-aire` y `auditar-diseno` en esas rutas.
+2. La tarjeta de Inicio ya respondida («Abrir reunión»): ningún usuario de la semilla tiene ese caso; confirmar una asignación con imus y mirar Inicio.
+3. La opción 15 de punta a punta: responder desde Inicio y ver la línea «Confirmaste · …» con «Cambiar respuesta».
+4. Inicio a 1280 después del arreglo de la línea de «Te toca» (no se volvió a sacar la captura).
+5. La e2e completa no se corrió: queda para E9, como dice el plan.
+
+### Siguiente
+
+- **E4 · La reunión:** primero la 6 (una fila de pestañas, filtros en chips, menú inferior con la sección activa). Antes de tocar código, preguntar la decisión abierta 3 y hacer la Revisión de flujo por rol. Después la 2 (cabecera) y la 3 (programa como línea de tiempo).
+- Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
+- En escritorio los botones de la tarjeta de énfasis ocupan todo el ancho: va en E9.
+
+### Cómo medir (receta probada)
+
+1. Tomar el lock compartido: `mkdir /tmp/crono-e2e.lock` (si existe, otra sesión está midiendo: esperar).
+2. `colima start`; `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock supabase start`.
+3. Construir y servir con el entorno de la pasada: `set -a; source ~/.cache/cronounidos/pasada-env.sh; set +a; unset NEXT_PUBLIC_BASE_PATH; export APP_URL=http://127.0.0.1:3160 NEXT_BUILD_DIR=.next-medir`, luego `npx next build` y `npx next start -p 3160 -H 127.0.0.1` en segundo plano.
+4. Sesiones de Playwright (admin, imus, nueva) a partir de las credenciales de semilla, sin imprimirlas; guardarlas fuera del repo.
+5. Chromium de Playwright no está descargado: usar Chrome con un `--import` que agregue `executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE` a `chromium.launch` (archivo en `node_modules/.cache/medir/`, que se borra al terminar).
+6. En zsh, pasar las rutas como arreglo (`R=(/inicio /mi-servicio)` y `"${R[@]}"`); una variable sin comillas no se parte.
+7. Al terminar: parar el servidor, `supabase stop`, `colima stop`, `rmdir /tmp/crono-e2e.lock`, borrar `.next-medir` y `node_modules/.cache/medir`.
