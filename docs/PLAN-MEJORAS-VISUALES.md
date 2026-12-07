@@ -86,7 +86,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 
 ### Falta comprobar
 
-1. La tarjeta ya respondida («Abrir reunión»): el propietario decidió el 07/12/2026 «Sí, siempre». Sale aunque «Para hacer» tenga cosas; está cubierta por tests y falta verla en el navegador con imus (confirmar sus turnos pendientes y mirar Inicio).
+1. La tarjeta ya respondida («Abrir reunión»): el propietario decidió el 07/12/2026 «Sí, siempre». Sale aunque «Para hacer» tenga cosas; verificada en el navegador con imus a 360 px: la tarjeta con «Abrir reunión» arriba y «Para hacer» debajo.
 2. La e2e completa no se corrió: queda para E9, como dice el plan.
 
 ### Siguiente
