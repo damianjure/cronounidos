@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PillPicker } from "@/components/pick/pill-picker";
 
 type Option = { id: string; label: string };
 
@@ -15,6 +16,7 @@ export function ParticipantTarget({
   groups: Option[];
 }) {
   const [kind, setKind] = useState<"person" | "group">("person");
+  const [person, setPerson] = useState<string[]>([]);
   return (
     <>
       <fieldset className="segmented">
@@ -42,17 +44,18 @@ export function ParticipantTarget({
       </fieldset>
       {kind === "person" ? (
         <>
-          <label className="field">
-            Persona
-            <select name="personId" defaultValue="" required>
-              <option value="">Elegí una persona</option>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          {/* The directory can be long: type to find, never a long dropdown. */}
+          <PillPicker
+            mode="single"
+            options={people.map((p) => ({ id: p.id, name: p.label }))}
+            value={person}
+            onChange={setPerson}
+            name="personId"
+            legend="Persona"
+            legendClassName=""
+            searchLabel="Buscar a la persona"
+            required
+          />
           <label className="field">
             Función (bienvenida, oración, cierre…)
             <input name="function" maxLength={80} />

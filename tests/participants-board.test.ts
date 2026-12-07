@@ -167,7 +167,15 @@ it("chooses Persona or Grupo once instead of two selects joined by «o»", async
   const html = await render([]);
   expect(html).toContain('name="targetKind" checked="" value="person"');
   expect(html).toContain('name="targetKind" value="group"');
-  expect(html).toContain('name="personId"');
+  expect(html).toContain('data-pill-picker="single"');
   expect(html).not.toContain('name="groupId"');
   expect(html).not.toContain("— o elegí un grupo —");
+});
+
+it("picks the person with the people search, never a long dropdown", async () => {
+  const html = await render([]);
+  expect(html).not.toContain('<select name="personId"');
+  expect(html).toMatch(
+    /data-pill-picker="single"[\s\S]*role="combobox"[^>]*required/,
+  );
 });
