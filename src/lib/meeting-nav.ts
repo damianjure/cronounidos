@@ -253,6 +253,32 @@ export const loadPersonasNav = cache((id: string) =>
 
 export type Moment = "preparar" | "envivo" | "cierre";
 
+/** Today as yyyy-mm-dd in Buenos Aires, where every church of the app is. */
+export function todayInBuenosAires(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(now);
+}
+
+/**
+ * En vivo and Cierre in the single row of tabs (owner, 07/12/2026: «Sí,
+ * ocultarlas»): a tab shows only when it has something to show. En vivo once
+ * the meeting is published; Cierre from the meeting day for those who plan, and
+ * once it is finished for everyone else. Only the row: page access still
+ * follows `visibleMoments`.
+ */
+export function meetingTabMoments(nav: MeetingNav, today: string): Moment[] {
+  if (nav.status === "cancelled") return [];
+  const allowed = visibleMoments(nav);
+  const tabs: Moment[] = [];
+  if (nav.published && allowed.includes("envivo")) tabs.push("envivo");
+  const started =
+    nav.status === "finished" ||
+    (nav.canPlan && !!nav.date && nav.date <= today);
+  if (started && allowed.includes("cierre")) tabs.push("cierre");
+  return tabs;
+}
+
 /** Which of the three moments this person gets (same visibility as before). */
 export function visibleMoments(nav: MeetingNav): Moment[] {
   const moments: Moment[] = ["preparar"];

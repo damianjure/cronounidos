@@ -76,14 +76,13 @@ export function PersonasSummary({
         )}
       </section>
       <nav
-        className="schedule-periods"
+        className="filter-chips"
         id="personas-estado"
         aria-label="Filtrar puestos por respuesta"
       >
         {COUNTED.map((key) => (
           <Link
             key={key}
-            className="button button-outline"
             href={hrefs[key]}
             aria-current={selected === key ? "page" : undefined}
           >

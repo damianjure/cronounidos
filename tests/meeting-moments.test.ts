@@ -90,10 +90,11 @@ beforeEach(() => {
   m.groups.mockResolvedValue({ data: [], error: null });
 });
 
-it("quien planifica ve los tres momentos; el actual queda marcado", () => {
+it("quien planifica ve En vivo y Cierre en la misma fila; el actual queda marcado", () => {
   const html = draw(planner, "envivo");
-  expect(labels(html, "Momentos de la reunión")).toEqual([
-    "Preparar",
+  expect(labels(html, "Secciones de la reunión")).toEqual([
+    "Programa",
+    "Personas",
     "En vivo",
     "Cierre",
   ]);
@@ -152,13 +153,18 @@ it("«Compartir programa» va dentro de «⋮» en el encabezado, con su regla d
   ).not.toContain("Más acciones");
 });
 
-it("Preparar tiene Programa y Personas; los otros momentos no", () => {
+it("una sola fila: Programa y Personas van con En vivo y Cierre", () => {
   const html = draw(planner, "preparar", "programa");
-  expect(labels(html, "Preparar")).toEqual(["Programa", "Personas"]);
+  expect(labels(html, "Secciones de la reunión")).toEqual([
+    "Programa",
+    "Personas",
+    "En vivo",
+    "Cierre",
+  ]);
   expect(html).toMatch(
     /aria-current="page" href="\/cronograma\/[^"]+">(<svg[^>]*>.*?<\/svg>)?Programa/,
   );
-  expect(draw(planner, "cierre")).not.toContain('aria-label="Preparar"');
+  expect(draw(planner, "cierre")).not.toContain("reunion-sub");
   // Sin nada que mostrar en Personas, la pestaña no aparece.
   expect(hasPersonas(base)).toBe(false);
   expect(draw(base, "preparar", "programa")).not.toContain("Personas");

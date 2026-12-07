@@ -538,7 +538,7 @@ Aprobados con [wireframe-enlaces](docs/informes/wireframe-enlaces.html) y [wiref
 
 Aprobada con [wireframe-reunion-por-momento](docs/informes/wireframe-reunion-por-momento.html). Sin colores nuevos: usa tokens existentes (bloque `.reunion-*` al final de `globals.css`).
 
-- **Encabezado común** de cada pantalla de una reunión: la fecha con un solo botón «Compartir» (antes «Compartir» y «Compartir programa»), tres momentos (`.reunion-tabs`, mismo trazo que las pestañas de Cobertura) y, solo dentro de Preparar, dos chips de 44 px: «Programa» y «Personas» (`.reunion-sub`).
+- **Encabezado común** de cada pantalla de una reunión: la fecha con un solo botón «Compartir» (antes «Compartir» y «Compartir programa»), tres momentos (`.reunion-tabs`, mismo trazo que las pestañas de Cobertura) y, solo dentro de Preparar, dos chips de 44 px: «Programa» y «Personas» (`.reunion-sub`). **Reemplazado el 07/12/2026 por la fila única de E4** (ver «Mejoras visuales, etapa E4»).
 - **Resumen en Puestos (18/11/2026):** la puerta «Cobertura de puestos» de Preparar · Personas dice «5 de 7 confirmados · Faltan Cámara 2 y Streaming» (sin contar lo opcional) para quien ve esa puerta; si la lectura falla, vuelve al texto fijo. El estado por equipo («Todo cargado», «Falta 1 canción») del wireframe queda pendiente.
 - **Preparar · Programa** es el editor (o la consulta para quien no edita). **Personas** es una puerta con tres secciones (Puestos con «Ver respuestas», Participantes y Contenido por equipo); cada fila aparece solo si la pantalla de destino respondería.
 - **En vivo** muestra «Ahora» y «Sigue», «Abrir en vivo» y, para quien no edita el programa, «Enviar una observación»; quien planifica ve «Ver observaciones recibidas». La consola en vivo vuelve con «Reunión».
@@ -793,3 +793,14 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **«Próximas»:** sale de «Después» y muestra las tres primeras reuniones abiertas, con «Ver las N» a la derecha del título cuando hay más.
 - **Auditoría:** `scripts/lib/auditar-diseno-reglas.mjs` acepta el peso 800 (`--weight-heavy`), aprobado para títulos y vacíos.
 
+## Mejoras visuales, etapa E4 (La reunión) — 07/12/2026
+
+- **Una sola fila de pestañas** (opción 6, `.reunion-tabs`, nombre accesible «Secciones de la reunión»): «Programa · Personas · Música · Material · En vivo · Cierre», solo texto, sin íconos, para que entre a 360 px. Si no entra, la fila se desliza de costado; ninguna pestaña se achica. Ya no hay fila de momentos ni fila de Preparar (`.reunion-sub`).
+- **Cada pestaña sale solo si tiene algo que mostrar** (decisión del propietario: «Sí, ocultarlas»):
+  - Personas, Música y Material siguen las reglas de antes.
+  - «En vivo», desde que la reunión se publica.
+  - «Cierre», desde el día de la reunión para quien planifica, y cuando terminó para el resto.
+  - En una reunión cancelada no sale ninguna de las dos.
+  - La pantalla en la que estás siempre aparece marcada, aunque se llegue por enlace.
+  - La regla solo decide la fila: quién puede entrar a En vivo y Cierre no cambia.
+- **Los filtros dentro de una pantalla son chips** (`.filter-chips`: contorno, píldora de 44 px, la activa rellena), no botones ni una segunda fila de pestañas. Se aplicó a los dos filtros de Personas («Confirman · Pendientes · No pueden» y «Pendientes · Todos»).

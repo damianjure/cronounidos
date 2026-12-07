@@ -87,7 +87,7 @@ it("no consulta la base para un id inválido", async () => {
 it("el encabezado conserva sus pestañas y deja el acceso a la página", async () => {
   const props = { id, moment: "cierre" } as const;
   const html = renderToStaticMarkup(await MeetingNav(props));
-  expect(html).toContain('aria-label="Momentos de la reunión"');
+  expect(html).toContain('aria-label="Secciones de la reunión"');
   expect(html).toContain(`aria-current="page" href="/cronograma/${id}/cierre"`);
   row.mockResolvedValue(ok(null));
   expect(await MeetingNav(props)).toBeNull();
@@ -96,7 +96,7 @@ it("el encabezado conserva sus pestañas y deja el acceso a la página", async (
   expect(error).toContain("<h2>No se pudo cargar</h2>");
   expect(error).toContain("Reintentar");
   expect(error).not.toContain("No tenés acceso");
-  expect(error).not.toContain('aria-label="Momentos de la reunión"');
+  expect(error).not.toContain('aria-label="Secciones de la reunión"');
 });
 
 describe("fallas de carga", () => {
