@@ -7,6 +7,7 @@ import {
   primaryMembership,
 } from "@/lib/nav-context";
 import type { NavAccess, NavContext } from "@/lib/nav";
+import type { InitialNav } from "@/lib/nav-initial";
 
 // The menu is only a view of permissions (pages and RPCs enforce them), so a
 // short reuse window avoids repeating these queries on every navigation.
@@ -14,16 +15,32 @@ const NAV_REUSE_MS = 60_000;
 let lastNav: { userId: string; at: number; context: NavContext | null } | null =
   null;
 
-export function useNavContext(path: string): {
+export function useNavContext(
+  path: string,
+  initial?: InitialNav,
+): {
   access: NavAccess;
   context: NavContext | null;
 } {
+  // The server's answer is the first state.
   const [state, setState] = useState<{
     access: NavAccess;
     context: NavContext | null;
-  }>({ access: "loading", context: null });
+  }>(
+    initial
+      ? { access: initial.access, context: initial.context }
+      : { access: "loading", context: null },
+  );
   useEffect(() => {
     let active = true;
+    // The browser reuses the server's answer instead of asking again for the
+    // next minute.
+    if (initial?.access === "approved" && initial.userId && !lastNav)
+      lastNav = {
+        userId: initial.userId,
+        at: Date.now(),
+        context: initial.context,
+      };
     (async () => {
       let signedIn = false;
       try {
@@ -89,6 +106,6 @@ export function useNavContext(path: string): {
     return () => {
       active = false;
     };
-  }, [path]);
+  }, [path, initial]);
   return state;
 }

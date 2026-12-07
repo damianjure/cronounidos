@@ -322,6 +322,9 @@ export function CalendarMonth({
                 {!rows.length &&
                   (canCreate ? (
                     <Link
+                      // One per empty day: prefetching each one asked the
+                      // server for «Nueva reunión» ~30 times per visit.
+                      prefetch={false}
                       className="calendar-add"
                       aria-label={`Crear reunión el ${day}`}
                       href={`/cronograma/nueva?date=${day}&volver=calendario`}
