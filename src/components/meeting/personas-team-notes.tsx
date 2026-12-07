@@ -9,6 +9,7 @@ import {
   removeTeamLink,
   saveTeamNotes,
 } from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions";
+import { MomentFold } from "./moment-fold";
 import { BackField, type Back } from "./personas-back";
 
 type Block = TeamNotes["snapshot"]["blocks"][number];
@@ -61,11 +62,11 @@ export function PersonasTeamNotes({
   return (
     <div className="fold-list" id={`contenido-${teamId}`}>
       {snapshot.blocks.map((block, moment) => (
-        <details
-          className="fold-row"
-          name="team-block"
+        <MomentFold
           key={block.id}
-          open={snapshot.blocks.length === 1 || openMoment === String(moment)}
+          startOpen={
+            snapshot.blocks.length === 1 || openMoment === String(moment)
+          }
         >
           <summary>
             <strong>{block.name}</strong>
@@ -218,7 +219,7 @@ export function PersonasTeamNotes({
               )}
             </div>
           </div>
-        </details>
+        </MomentFold>
       ))}
     </div>
   );
