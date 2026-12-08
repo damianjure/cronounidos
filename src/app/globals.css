@@ -8188,3 +8188,41 @@ details > form .button {
 .vista-personas-reunion .fold-block > h2 { font-weight: var(--weight-bold); }
 /* Review 08/12/2026: an empty state inside a Personas fold keeps the 800 title. */
 .vista-personas-reunion .empty-state > h2 { font-weight: var(--weight-heavy); }
+/* Participantes, owner 08/12/2026 («la variante 2»): one row per participant
+   that opens. The block leads in 16/700, the state sits beside the person and
+   turns into its symbol alone when the row is too narrow for the word. */
+.participant-list { list-style: none; margin: 0; padding: 0; }
+.participant-list > li + li { border-top: 1px solid var(--line); }
+.participant-row { container-type: inline-size; }
+/* details.… beats the global «details:not(…) > summary» flex row; the global
+   chevron stays, placed beside the block. */
+details.participant-row > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); padding-block: var(--space-3); }
+details.participant-row > summary::after { grid-area: 1 / 2; margin-inline-start: 0; }
+.participant-when time { margin-inline-end: var(--space-2); color: var(--muted); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.participant-row .participant-role { font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--text); }
+.participant-who { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); color: var(--muted); }
+.participant-who > span:first-child { min-width: 0; }
+.participant-who .pill { flex: none; white-space: nowrap; }
+.participant-who .pill[data-state="pending"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+.participant-who .pill[data-state="confirmed"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
+.participant-who .pill[data-state="unavailable"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
+.participant-row .pill-icon { margin-inline-end: var(--space-1); }
+.participant-row .pill:not([data-state="confirmed"]) .pill-icon { display: none; }
+.participant-body { display: grid; gap: var(--space-3); margin-block-end: var(--space-3); padding: var(--space-3); border-radius: var(--radius); background: var(--bg); }
+.participant-body p { margin: 0; }
+.participant-answer { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.participant-answer > p { grid-column: 1 / -1; }
+.participant-answer > button:only-of-type { grid-column: 1 / -1; }
+.participant-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+/* «Nota» and its arrow sit beside «Quitar»; open, the note takes the line. */
+.participant-note { flex: 0 1 auto; }
+.participant-note[open] { flex-basis: 100%; }
+details.participant-note > summary { display: inline-flex; }
+details.participant-note > summary::after { margin-inline-start: var(--space-1); }
+.participant-foot > form { margin-inline-start: auto; }
+.participant-remove { min-height: 44px; color: var(--danger); }
+@container (max-width: 15rem) {
+  .participant-row .pill-text { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
+  .participant-row .pill[data-state] .pill-icon { display: inline; margin: 0; }
+  .participant-answer { grid-template-columns: 1fr; }
+}

@@ -1,5 +1,4 @@
 import { EmptyState } from "@/components/empty-state";
-import { OverflowMenu } from "@/components/overflow-menu";
 import { ParticipantTarget } from "@/components/participant-target";
 import { ReferentPicker } from "@/components/meeting/referent-picker";
 import { SubmitButton } from "@/components/submit-button";
@@ -12,6 +11,25 @@ import {
   removeParticipant,
 } from "@/lib/participant-actions";
 import { BackField, type Back } from "./personas-back";
+
+const TZ = "America/Argentina/Buenos_Aires";
+// Owner, 08/12/2026: a symbol per state for when the words do not fit.
+const STATUS_ICON = {
+  pending: "⚠︎",
+  confirmed: "✓",
+  unavailable: "✕",
+} as const;
+const shortDate = (at: string) =>
+  new Date(at)
+    .toLocaleString("es-AR", {
+      timeZone: TZ,
+      day: "numeric",
+      month: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+    .replace(", ", " ");
 
 const sameText = (a: string, b: string) =>
   a.trim().localeCompare(b.trim(), "es", { sensitivity: "base" }) === 0;
@@ -31,6 +49,14 @@ export function PersonasParticipants({
 }) {
   const { rows, blocks, groups, people } = board;
   const summary = participantCoverage(rows);
+  // Same order as the program, so the list reads like the meeting.
+  const order = (key: string) => {
+    const i = blocks.findIndex((b) => b.client_key === key);
+    return i < 0 ? blocks.length : i;
+  };
+  const ordered = [...rows].sort(
+    (a, b) => order(a.blockKey) - order(b.blockKey),
+  );
   const blockName = (key: string) =>
     blocks.find((b) => b.client_key === key)?.name ?? "Bloque";
   const hidden = (participantId: string, version: number) => (
@@ -54,99 +80,174 @@ export function PersonasParticipants({
       <section className="fold-block">
         <h2>En esta reunión</h2>
         {!rows.length && <EmptyState title="Todavía no hay participantes" />}
-        <ul className="position-list">
-          {rows.map((r) => {
+        <ul className="participant-list">
+          {ordered.map((r) => {
             const name =
               r.kind === "group" ? r.label : (r.personName ?? "Persona");
+            const block = blocks.find((b) => b.client_key === r.blockKey);
+            const formId = `participant-${r.id}`;
+            const answered = [...r.history]
+              .reverse()
+              .find((h) => h.event === "responded");
+            const who = [
+              name,
+              r.kind === "person" &&
+              r.function &&
+              !sameText(r.function, blockName(r.blockKey))
+                ? r.function
+                : null,
+              r.referentName ? `Ref.: ${r.referentName}` : null,
+              r.kind === "person" && r.hasAccount === false
+                ? "sin cuenta"
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            const change =
+              r.status === "confirmed" ? "unavailable" : "confirmed";
             return (
               <li key={r.id}>
-                <article className="position-card" aria-label={name}>
-                  <div className="position-head">
-                    <h3>{name}</h3>
-                    <span className="pill" data-state={r.status}>
-                      {r.status === "confirmed" && (
-                        <span aria-hidden="true">✓ </span>
+                <details className="participant-row" aria-label={name}>
+                  <summary>
+                    <span className="participant-when">
+                      {block?.start && (
+                        <>
+                          <time>{block.start}</time>{" "}
+                        </>
                       )}
-                      {STATUS_LABEL[r.status]}
+                      <strong className="participant-role">
+                        {blockName(r.blockKey)}
+                      </strong>
                     </span>
-                  </div>
-                  <p className="muted">
-                    {blockName(r.blockKey)}
-                    {r.kind === "person" &&
-                    r.function &&
-                    !sameText(r.function, blockName(r.blockKey))
-                      ? ` · ${r.function}`
-                      : ""}
-                    {r.referentName ? ` · Referente: ${r.referentName}` : ""}
-                    {r.confirmedBy ? ` · Respondió ${r.confirmedBy}` : ""}
-                  </p>
-                  {r.note && <p className="muted">Nota: {r.note}</p>}
-                  {/* One line («Participación agregada») says nothing the
-                    pill does not: the history shows from the second answer. */}
-                  {r.history.length > 1 && (
-                    <details>
-                      <summary>Historial de respuestas</summary>
-                      <ul>
-                        {r.history.map((h, i) => (
-                          <li key={i}>
-                            {h.event === "baseline"
-                              ? "Estado al activar el historial"
-                              : h.event === "created"
-                                ? "Participación agregada"
-                                : "Respuesta guardada"}
-                            {h.status ? ` · ${STATUS_LABEL[h.status]}` : ""}
-                            {h.note ? ` · ${h.note}` : ""}
-                            {" · "}
-                            <time dateTime={h.at}>
-                              {new Date(h.at).toLocaleString("es-AR", {
-                                timeZone: "America/Argentina/Buenos_Aires",
-                              })}
-                            </time>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                  {r.kind === "person" && r.hasAccount === false && (
-                    <p className="muted">
-                      Sin cuenta: confirma el Coordinador de reunión.
-                    </p>
-                  )}
-                  {r.canConfirm && (
-                    <form
-                      action={confirmParticipant}
-                      className="editor-toolbar"
-                    >
-                      {hidden(r.id, r.version)}
-                      <label className="field">
-                        Nota (opcional)
-                        <input
-                          name="note"
-                          maxLength={200}
-                          defaultValue={r.note ?? ""}
-                        />
-                      </label>
-                      <SubmitButton name="status" value="confirmed">
-                        Confirmar
-                      </SubmitButton>
-                      <SubmitButton
-                        name="status"
-                        value="unavailable"
-                        variant="outline"
+                    <span className="participant-who">
+                      <span>{who}</span>
+                      <span className="pill" data-state={r.status}>
+                        <span className="pill-icon" aria-hidden="true">
+                          {STATUS_ICON[r.status]}
+                        </span>
+                        <span className="pill-text">
+                          {STATUS_LABEL[r.status]}
+                        </span>
+                      </span>
+                    </span>
+                  </summary>
+                  <div className="participant-body">
+                    {r.status !== "pending" && r.confirmedBy && (
+                      <p className="muted">
+                        {r.status === "confirmed" ? "Confirmó" : "Respondió"}{" "}
+                        {r.confirmedBy}
+                        {answered ? ` · ${shortDate(answered.at)}` : ""}
+                      </p>
+                    )}
+                    {r.kind === "person" && r.hasAccount === false && (
+                      <p className="muted">
+                        Sin cuenta: confirma el Coordinador de reunión.
+                      </p>
+                    )}
+                    {r.canConfirm && (
+                      <form
+                        id={formId}
+                        action={confirmParticipant}
+                        className="participant-answer"
                       >
-                        No puede
-                      </SubmitButton>
-                    </form>
-                  )}
-                  {r.canRemove && (
-                    <OverflowMenu label={`Más opciones de ${name}`}>
-                      <form action={removeParticipant}>
                         {hidden(r.id, r.version)}
-                        <SubmitButton variant="outline">Quitar</SubmitButton>
+                        {r.status === "pending" ? (
+                          <>
+                            <p className="muted">
+                              Responder por{" "}
+                              {r.kind === "person" ? name.split(" ")[0] : name}
+                            </p>
+                            <SubmitButton
+                              name="status"
+                              value="confirmed"
+                              variant="outline"
+                            >
+                              Confirmó
+                            </SubmitButton>
+                            <SubmitButton
+                              name="status"
+                              value="unavailable"
+                              variant="outline"
+                            >
+                              No puede
+                            </SubmitButton>
+                          </>
+                        ) : (
+                          <SubmitButton
+                            name="status"
+                            value={change}
+                            variant="outline"
+                          >
+                            Cambiar a «{STATUS_LABEL[change]}»
+                          </SubmitButton>
+                        )}
                       </form>
-                    </OverflowMenu>
-                  )}
-                </article>
+                    )}
+                    {!r.canConfirm && r.note && (
+                      <p className="muted">Nota: {r.note}</p>
+                    )}
+                    {/* One line («Participación agregada») says nothing the
+                      pill does not: the history shows from the second answer. */}
+                    {r.history.length > 1 && (
+                      <details>
+                        <summary>Historial de respuestas</summary>
+                        <ul>
+                          {r.history.map((h, i) => (
+                            <li key={i}>
+                              {h.event === "baseline"
+                                ? "Estado al activar el historial"
+                                : h.event === "created"
+                                  ? "Participación agregada"
+                                  : "Respuesta guardada"}
+                              {h.status ? ` · ${STATUS_LABEL[h.status]}` : ""}
+                              {h.note ? ` · ${h.note}` : ""}
+                              {" · "}
+                              <time dateTime={h.at}>
+                                {new Date(h.at).toLocaleString("es-AR", {
+                                  timeZone: TZ,
+                                })}
+                              </time>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    {(r.canConfirm || r.canRemove) && (
+                      <div className="participant-foot">
+                        {r.canConfirm && (
+                          <details
+                            className="participant-note"
+                            open={r.note ? true : undefined}
+                          >
+                            <summary>Nota</summary>
+                            <label className="field">
+                              <span className="sr-only">
+                                Nota (opcional, se guarda con la respuesta)
+                              </span>
+                              <input
+                                form={formId}
+                                name="note"
+                                maxLength={200}
+                                defaultValue={r.note ?? ""}
+                              />
+                            </label>
+                          </details>
+                        )}
+                        {r.canRemove && (
+                          <form action={removeParticipant}>
+                            {hidden(r.id, r.version)}
+                            <SubmitButton
+                              variant="text"
+                              className="participant-remove"
+                            >
+                              Quitar
+                            </SubmitButton>
+                          </form>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </details>
               </li>
             );
           })}

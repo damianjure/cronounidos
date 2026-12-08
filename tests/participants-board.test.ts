@@ -92,24 +92,26 @@ const render = async (rows: unknown[]) => {
 };
 beforeEach(() => vi.resetAllMocks());
 
-it("renders one card per participant with the answer in words", async () => {
+it("renders one row per participant with the answer in words", async () => {
   const html = await render([
     row(1, { status: "confirmed" }),
     row(2, { kind: "group", label: "Coro", personName: null }),
   ]);
-  expect(html.match(/class="position-card"/g)).toHaveLength(2);
+  expect(html.match(/class="participant-row"/g)).toHaveLength(2);
   expect(html).toContain('aria-label="Persona 1"');
   expect(html).toContain('aria-label="Coro"');
   expect(html).toContain(">Confirmado<");
   expect(html).toContain(">Pendiente<");
 });
 
-it("keeps Confirmar and No puede in view and tucks Quitar into the menu", async () => {
+// Owner 08/12/2026 (variant 2): the answers come first inside the open row
+// and «Quitar» closes it, beside the folded note.
+it("puts Confirmó and No puede before Quitar inside the row", async () => {
   const html = await render([row(1)]);
-  const menu = html.indexOf('class="overflow-menu"');
-  expect(menu).toBeGreaterThan(-1);
-  expect(html.indexOf(">Quitar<")).toBeGreaterThan(menu);
-  expect(html.indexOf(">Confirmar<")).toBeLessThan(menu);
+  const foot = html.indexOf('class="participant-foot"');
+  expect(foot).toBeGreaterThan(-1);
+  expect(html.indexOf(">Quitar<")).toBeGreaterThan(foot);
+  expect(html.indexOf(">Confirmó<")).toBeLessThan(foot);
   expect(html).toContain(">No puede<");
 });
 

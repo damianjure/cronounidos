@@ -78,7 +78,7 @@ describe("Participantes fold", () => {
     const out = await fold([row()]);
     expect(out).not.toContain("Bienvenida · Bienvenida");
     const other = await fold([row({ blockKey: "b2", function: "Oración" })]);
-    expect(other).toContain("Oración pastoral · Oración");
+    expect(other).toContain("Camila Acosta · Oración");
   });
 
   it("4 · shows the history only when there is more than one answer", async () => {
@@ -120,6 +120,141 @@ describe("Participantes fold", () => {
   it("8 · the empty title of the fold is 800 like every empty state", () => {
     expect(css).toContain(
       ".vista-personas-reunion .empty-state > h2 { font-weight: var(--weight-heavy); }",
+    );
+  });
+});
+
+// Owner, 08/12/2026: «que venga plegada por defecto nota», the block or
+// function «mucho más destacado», then «la variante 2» of the wireframe: each
+// participant is a row that opens, the state beside the person, and symbols
+// instead of words «cuando el ancho no dé».
+describe("Participant row (variant 2)", () => {
+  const answerable = row({ canConfirm: true, canRemove: true });
+  const timed = (rows: object[]) =>
+    html(
+      createElement(PersonasParticipants, {
+        id: "m1",
+        board: {
+          ...(board(rows) as object),
+          blocks: [
+            { client_key: "b1", name: "Bienvenida", start: "10:30" },
+            { client_key: "b2", name: "Oración pastoral", start: "11:00" },
+          ],
+        } as never,
+      }),
+    );
+
+  it("is a closed row whose summary leads with the time and the block", async () => {
+    const out = await timed([row()]);
+    expect(out).toContain(
+      '<details class="participant-row" aria-label="Camila Acosta">',
+    );
+    expect(out).not.toMatch(/<details class="participant-row"[^>]* open/);
+    expect(out).toMatch(
+      /<summary><span class="participant-when"><time>10:30<\/time> <strong class="participant-role">Bienvenida<\/strong><\/span>/,
+    );
+  });
+
+  it("puts the state beside the person, with the function after the name", async () => {
+    const out = await timed([row({ blockKey: "b2", function: "Oración" })]);
+    expect(out).toMatch(
+      /<span class="participant-who"><span>Camila Acosta · Oración<\/span><span class="pill" data-state="pending">/,
+    );
+  });
+
+  it("keeps a symbol for each state, so a narrow row can show only the symbol", async () => {
+    const out = await fold([
+      row(),
+      row({ id: "r2", status: "confirmed" }),
+      row({ id: "r3", status: "unavailable" }),
+    ]);
+    for (const [state, icon, text] of [
+      ["pending", "⚠︎", "Pendiente"],
+      ["confirmed", "✓", "Confirmado"],
+      ["unavailable", "✕", "No puede"],
+    ])
+      expect(out).toContain(
+        `<span class="pill" data-state="${state}"><span class="pill-icon" aria-hidden="true">${icon}</span><span class="pill-text">${text}</span></span>`,
+      );
+  });
+
+  it("swaps the words for the symbols only when the row is narrow", () => {
+    expect(css).toContain(".participant-row { container-type: inline-size; }");
+    expect(css).toMatch(
+      /@container \(max-width: 15rem\) \{\s*\.participant-row \.pill-text \{[^}]*clip-path: inset\(50%\);/,
+    );
+  });
+
+  it("stacks the two answers when the row is narrow, so nothing is cut", () => {
+    expect(css).toMatch(
+      /@container \(max-width: 15rem\) \{[^@]*\.participant-answer \{ grid-template-columns: 1fr; \}/,
+    );
+  });
+
+  it("orders the rows like the program", async () => {
+    const out = await timed([
+      row({ id: "r2", blockKey: "b2", personName: "Juan Pérez" }),
+      row(),
+    ]);
+    expect(out.indexOf("Camila Acosta")).toBeLessThan(
+      out.indexOf("Juan Pérez"),
+    );
+  });
+
+  it("answers a pending row with two outline buttons", async () => {
+    const out = await fold([answerable]);
+    expect(out).toContain("Responder por Camila");
+    expect(out).toMatch(/<form id="participant-r1"/);
+    expect(out).toMatch(
+      /button-outline"[^>]*value="confirmed" name="status">Confirmó</,
+    );
+    expect(out).toMatch(
+      /button-outline"[^>]*value="unavailable" name="status">No puede</,
+    );
+    // The only primary of the fold stays «Agregar persona».
+    expect(out.split("Agregar al bloque")[0]).not.toContain("button-primary");
+  });
+
+  it("offers one change on an answered row and says who answered", async () => {
+    const out = await fold([
+      {
+        ...answerable,
+        status: "confirmed",
+        confirmedBy: "Martín",
+        history: [
+          { event: "created", status: "pending", note: null, at },
+          { event: "responded", status: "confirmed", note: null, at },
+        ],
+      },
+    ]);
+    expect(out).toContain("Confirmó Martín · 8/12 09:00");
+    expect(out).toMatch(/value="unavailable"[^>]*>Cambiar a «No puede»</);
+    expect(out).not.toContain(">Confirmó<");
+    const no = await fold([{ ...answerable, status: "unavailable" }]);
+    expect(no).toMatch(/value="confirmed"[^>]*>Cambiar a «Confirmado»</);
+  });
+
+  it("folds the note beside «Quitar» and still sends it with the answer", async () => {
+    const out = await fold([answerable]);
+    expect(out).toMatch(
+      /<div class="participant-foot"><details class="participant-note"><summary>Nota<\/summary>/,
+    );
+    expect(out).not.toMatch(/<details class="participant-note" open/);
+    expect(out).toMatch(/<input form="participant-r1"[^>]*name="note"/);
+    expect(out).toMatch(
+      /<\/details><form[^>]*><input type="hidden"[\s\S]*?>Quitar<\/button>/,
+    );
+    expect(out).not.toContain('class="overflow-menu"');
+  });
+
+  it("opens the note when it already has one", async () => {
+    const out = await fold([{ ...answerable, note: "Llega tarde" }]);
+    expect(out).toMatch(/<details class="participant-note" open="">/);
+  });
+
+  it("draws the block at 16/700 in the text color", () => {
+    expect(css).toContain(
+      ".participant-row .participant-role { font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--text); }",
     );
   });
 });

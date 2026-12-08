@@ -149,6 +149,7 @@ export default async function Personas({
       : attempt(() =>
           loadParticipantsBoard(access, id, async () => ({
             revisionId: nav.revisionId,
+            time: nav.time,
           })),
         ),
     nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
