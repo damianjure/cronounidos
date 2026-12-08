@@ -342,6 +342,24 @@ Aprobado con wireframes (`docs/auditoria-pantallas/wireframes-pantallas-largas/`
 - **Recursos › Contenidos › Catálogo:** chips Series · Anuncios · Mensajes · Recursos en una fila (un tipo por vez, abre Anuncios), cantidad y «+ tipo» en el mismo renglón, las primeras 20 filas y «Ver N más».
 - **Canciones se edita solo en Recursos › Canciones:** «Datos de la canción» dentro de la canción abierta, con «Eliminar canción», para quien ya podía editar el catálogo.
 
+## Escritorio — 07/12/2026
+
+Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html` (capturas reales del antes y después, y wireframes). Todo se limita al escritorio (≥1024 px con puntero fino); en el celular no cambia nada.
+
+**Vigente:**
+- **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
+- **Personas, filas compactas:** el contacto es una sola línea gris a la derecha (correo · teléfono; si faltan los dos, «Sin correo ni teléfono») y el avatar de la fila mide 40 px. La fila queda en 60 px. «Sin correo ni teléfono» solo lo ve quien administra contactos: para el resto una ficha ausente puede ser una ficha oculta.
+- **Personas, fila entera:** toda la fila es el enlace, cambia de fondo al pasar el mouse y la flecha va al final. Los filtros de equipo bajan de línea en vez de cortarse.
+- **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora), partiendo con guion en vez de quedar cortado; si no entra, termina en «…». «Sin puestos» baja de línea. Con dos reuniones se ven las dos (hora y nombre); desde tres, el pliegue «3 reuniones».
+- **Calendario, leyenda y día elegido:** la leyenda larga va debajo del mes. Con el panel al costado (≥1200 px) queda fijo al desplazar, y su tarjeta de reunión tiene 8 y 12 px de relleno.
+- **Calendario sin salto:** el mes junto al día elegido depende de la media query de escritorio (`.shell:not([data-preview="mobile"])`), no del modo que se calcula en el navegador. Antes se dibujaba como celular y se acomodaba después (CLS 0,17 → 0).
+- **Calendario sin selector de día:** el día se elige solo tocando la grilla, en celular y en escritorio. El panel del día arranca a la altura de la grilla.
+- **Puestos:** la ruta dice «Calendario › Puestos» (y «› Personas»). Las filas de «Para atender» ocupan toda la lista, con la flecha al borde. La tabla se desplaza dentro de su caja con columnas de 128 px; el título, «Equipo y rol» y «Total de la reunión» quedan fijos.
+- **Editor de reunión:** el estado se dice una sola vez, en una pastilla bajo el título («Publicada · todo guardado»), igual que en el celular. Los botones de agregar bajan de línea dentro de su panel. Textos: «Clic para cambiar» y «Arrastrá para ordenar, o usá las flechas».
+- **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).
+
+**Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): Cronograma y Recursos como tabla compacta (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
+
 ## Inicio y Avisos: seis arreglos — 04/12/2026
 
 Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde choque.

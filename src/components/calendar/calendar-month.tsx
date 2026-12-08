@@ -190,7 +190,12 @@ export function MeetingLink({
       />
       <span>
         <strong>
-          {meeting.startLocalTime && <time>{meeting.startLocalTime} · </time>}
+          {meeting.startLocalTime && (
+            <time>
+              {meeting.startLocalTime}
+              <span className="calendar-time-sep"> · </span>
+            </time>
+          )}
           {title}
         </strong>{" "}
         {drawn && <small>{drawn}</small>}
@@ -293,7 +298,19 @@ export function CalendarMonth({
                     {rows.length}
                   </span>
                 )}
-                {rows.length > 1 ? (
+                {rows.length === 2 ? (
+                  <div className="calendar-day-pair">
+                    {rows.map((meeting) => (
+                      <MeetingLink
+                        key={meeting.id}
+                        meeting={meeting}
+                        showCoverage={showCoverage}
+                        ownTeam={ownTeam}
+                        compact
+                      />
+                    ))}
+                  </div>
+                ) : rows.length > 2 ? (
                   <details open={day === selected}>
                     <summary aria-label={`${rows.length} reuniones el ${day}`}>
                       {rows.length} reuniones
@@ -344,22 +361,6 @@ export function CalendarMonth({
         className="calendar-selected-day"
         aria-label="Agenda del día seleccionado"
       >
-        {!mobile && (
-          <label className="field">
-            Día seleccionado
-            <select
-              aria-label="Día seleccionado"
-              value={selected}
-              onChange={(event) => setSelected(event.target.value)}
-            >
-              {range.days.map((day) => (
-                <option value={day} key={day}>
-                  {day.split("-").reverse().join("/")}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <div aria-live="polite" aria-atomic="true">
           <div className="calendar-day-head">
             <DateTile date={selected} kind="weekday" />

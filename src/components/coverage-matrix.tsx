@@ -124,8 +124,10 @@ export function CoverageMatrix({
         >
           <table>
             <caption>
-              Confirmados / posiciones requeridas · {meetings.length}{" "}
-              reunión(es)
+              <span>
+                Confirmados / posiciones requeridas · {meetings.length}{" "}
+                {meetings.length === 1 ? "reunión" : "reuniones"}
+              </span>
             </caption>
             <thead>
               <tr>
