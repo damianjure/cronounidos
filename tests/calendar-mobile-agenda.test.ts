@@ -22,16 +22,16 @@ const render = (mobile: boolean) =>
   );
 const css = readFileSync("src/app/globals.css", "utf8");
 
-it("on a phone the day is chosen from the grid only, with no duplicate native select", () => {
-  const html = render(true);
-  expect(html).not.toContain('aria-label="Día seleccionado"');
-  expect(html).toContain("Agenda del día seleccionado");
-  expect(html).toContain("Ver reuniones del 13 de noviembre");
-  expect(html).toContain("+ Crear reunión para el 13 de noviembre");
-});
-
-it("on desktop the keyboard-friendly day select stays", () => {
-  expect(render(false)).toContain('aria-label="Día seleccionado"');
+it("the day is chosen from the grid only, on a phone and on desktop", () => {
+  for (const mobile of [true, false]) {
+    const html = render(mobile);
+    expect(html).not.toContain("<select");
+    expect(html).not.toContain("Día seleccionado");
+    expect(html).toContain("Agenda del día seleccionado");
+    expect(html).toContain("Ver reuniones del 13 de noviembre");
+    expect(html).toContain("+ Crear reunión para el 13 de noviembre");
+  }
+  expect(css).not.toContain(".calendar-selected-day > .field");
 });
 
 it("phone cells are 44px tall and keep the day button at least 44px", () => {
@@ -48,19 +48,20 @@ it("the agenda title keeps room above the bottom navigation when scrolled into v
 });
 
 it("the selected day's meetings dropdown arrives open", () => {
-  const two = [
+  const three = [
     { id: "a", title: "Uno", date: "2026-11-13", status: "published" },
     { id: "b", title: "Dos", date: "2026-11-13", status: "published" },
+    { id: "c", title: "Tres", date: "2026-11-13", status: "published" },
   ] as unknown as Parameters<typeof CalendarMonth>[0]["meetings"];
   const html = renderToStaticMarkup(
     h(CalendarMonth, {
-      meetings: two,
+      meetings: three,
       range,
       canCreate: false,
       initialDay: "2026-11-13",
     }),
   );
   expect(html).toMatch(
-    /<details open=""><summary aria-label="2 reuniones el 2026-11-13"/,
+    /<details open=""><summary aria-label="3 reuniones el 2026-11-13"/,
   );
 });

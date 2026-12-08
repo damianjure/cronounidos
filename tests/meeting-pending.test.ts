@@ -72,6 +72,13 @@ describe("meetingPending", () => {
     expect(p.open.length).toBe(3);
   });
 
+  it("says «Falta 1 requerido» in the singular", () => {
+    const one = view([
+      { name: "Música", positions: [post(6, "Guitarra", "required", null)] },
+    ]);
+    expect(meetingPending(one, id)!.headline).toBe("Falta 1 requerido");
+  });
+
   it("cada pendiente lleva a su fila de Personas con el filtro que abre su equipo", () => {
     const [crit, , vacant] = meetingPending(v, id, "inicio")!.open;
     expect(crit.action).toBe("Resolver");

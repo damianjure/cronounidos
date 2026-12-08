@@ -99,7 +99,10 @@ export function meetingPending(
   const roles = open.slice(0, 3).map((item) => item.title.split(" · ")[0]);
   const rest = open.length - roles.length;
   return {
-    headline: `Faltan ${open.length} ${open.length === 1 ? "requerido" : "requeridos"}`,
+    headline:
+      open.length === 1
+        ? "Falta 1 requerido"
+        : `Faltan ${open.length} requeridos`,
     detail: rest > 0 ? `${roles.join(", ")} y ${rest} más` : list(roles),
     critical,
     ready: false,

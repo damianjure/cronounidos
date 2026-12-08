@@ -882,7 +882,9 @@ export function MeetingEditor({
     <details className="panel editor-metadata">
       <summary>
         <strong>{headingSummary.schedule}</strong>
-        <span className="muted">Tocá para cambiar</span>
+        <span className="muted">
+          {mobile ? "Tocá para cambiar" : "Clic para cambiar"}
+        </span>
       </summary>
       <fieldset disabled={busy} className="field-grid">
         <label className="field">
@@ -1150,25 +1152,23 @@ export function MeetingEditor({
           <div className="page-heading editor-heading">
             <div>
               <h1>{snapshot.metadata.title}</h1>
-              <div className="editor-mobile-state">
-                <span className="editor-draft-badge">
-                  {headingSummary.draftBadge}
-                </span>
-                {headingSummary.publication && (
-                  <span className="muted">{headingSummary.publication}</span>
-                )}
+              <div className="editor-save-line" aria-live="polite">
+                <StatusPill
+                  tone={saveState.chip.tone}
+                  icon={saveState.chip.icon}
+                >
+                  {saveState.chip.label}
+                </StatusPill>
               </div>
+              {headingSummary.publication && (
+                <p className="editor-publication-note">
+                  {headingSummary.publication}
+                </p>
+              )}
               {publishNote}
               {reviewNode}
             </div>
             <div className="editor-toolbar">
-              <span
-                className="editor-save-state"
-                aria-live="polite"
-                data-dirty={dirty || undefined}
-              >
-                {saveState.chip.label}
-              </span>
               <Button
                 disabled={saveState.saveDisabled}
                 variant={dirty ? "default" : "outline"}

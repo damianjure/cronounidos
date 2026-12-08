@@ -212,6 +212,13 @@ export function ownsPath(entry: NavItem, path: string) {
     (base) => path === base || path.startsWith(`${base}/`),
   );
 }
+// Subpages that have a name of their own; the rest are a «Detalle».
+const CRUMB_LABELS: Record<string, string> = {
+  "/cronograma/nueva": "Nueva reunión",
+  "/cobertura": "Puestos",
+  "/cobertura/personas": "Personas",
+};
+
 /** The deepest destination that owns the path (the current section). */
 function deepestOwner(items: NavItem[], path: string) {
   return items
@@ -248,7 +255,7 @@ export function navCrumbs(items: NavItem[], path: string) {
   const crumbs = [{ label: section.label, href: section.href }];
   if (path !== section.href)
     crumbs.push({
-      label: path === "/cronograma/nueva" ? "Nueva reunión" : "Detalle",
+      label: CRUMB_LABELS[path] ?? "Detalle",
       href: path,
     });
   return crumbs;
