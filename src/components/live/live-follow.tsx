@@ -61,15 +61,28 @@ export function LiveFollow({
                 ? "Todavía no empezó"
                 : "Entre actividades"))}
         </h2>
+        {view.status === "ready" && view.startsAt !== null && (
+          <p className="follow-left muted">
+            Empieza a las {clock(view.startsAt)}
+          </p>
+        )}
         {view.now && view.status === "running" && (
-          <p className="follow-left">
+          <p className="follow-left muted">
+            Empezó {clock(view.now.startedAt)} ·{" "}
             {view.now.overtime
               ? "se pasó del tiempo previsto"
               : `quedan ${view.now.remainingMinutes} min`}
           </p>
         )}
+        {view.next &&
+          (view.status === "running" || view.status === "ready") && (
+            <p className="follow-next">
+              <strong>{view.status === "ready" ? "Primero:" : "Sigue:"}</strong>{" "}
+              {view.next.name} · {clock(view.next.at)}
+            </p>
+          )}
         <Link className="list-action" href={`/en-vivo/${meetingId}`}>
-          Abrir en vivo ›
+          {view.canOperate ? "Abrir el control ›" : "Pantalla completa ›"}
         </Link>
       </section>
       {view.turn && (
