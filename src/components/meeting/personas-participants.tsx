@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/empty-state";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { ParticipantTarget } from "@/components/participant-target";
+import { ReferentPicker } from "@/components/meeting/referent-picker";
 import { SubmitButton } from "@/components/submit-button";
 import { STATUS_LABEL, participantCoverage } from "@/lib/program/participants";
 import type { ParticipantsBoard } from "@/lib/staffing/participants-board";
@@ -180,17 +181,12 @@ export function PersonasParticipants({
               Nombre
               <input name="name" maxLength={80} required />
             </label>
-            <label className="field">
-              Referente (opcional)
-              <select name="referentId" defaultValue="">
-                <option value="">Sin referente</option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.first_name} {p.last_name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ReferentPicker
+              people={people.map((p) => ({
+                id: p.id,
+                label: `${p.first_name} ${p.last_name}`,
+              }))}
+            />
             <SubmitButton>Crear grupo</SubmitButton>
           </form>
         </details>

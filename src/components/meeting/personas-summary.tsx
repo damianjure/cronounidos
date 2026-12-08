@@ -4,7 +4,6 @@ import { Avatar } from "@/components/avatar";
 import { StatusPill } from "@/components/status-pill";
 import { initials } from "@/lib/avatar";
 import { missingLine } from "@/lib/home-team";
-import { teamTone } from "@/lib/team-tone";
 import { readyLabel, readyPill, type TeamReadyRow } from "@/lib/team-ready";
 import {
   coverageStateLabel,
@@ -39,11 +38,11 @@ function missingDetail(team: TeamRow) {
  * one dashed hole per open place. The count is also said in words; the faces
  * are decorative because the line above already says what is missing.
  */
-function CoverageRing({ team }: { team: TeamRow }) {
+function CoverageRing({ team, tone }: { team: TeamRow; tone: number }) {
   return (
     <span
       className="coverage-ring"
-      data-team={teamTone(team.id)}
+      data-team={tone}
       style={{ "--ring": `${team.percent}%` } as CSSProperties}
     >
       <span aria-hidden="true">
@@ -108,9 +107,6 @@ export function PersonasSummary({
   tally,
   selected,
   hrefs,
-  teams,
-  content,
-  ready,
 }: {
   summary: ReturnType<typeof positionsSummary>;
   critical: number;
@@ -118,13 +114,7 @@ export function PersonasSummary({
   selected: TallyKey | null;
   /** Where each number goes; the selected one goes back to the whole list. */
   hrefs: Record<TallyKey, string>;
-  teams: TeamRow[];
-  /** By team id; empty when this person cannot read the team's content. */
-  content?: Map<string, { songs: number; material: string }>;
-  /** «Equipo listo» by team: one pill per row instead of a second list. */
-  ready?: TeamReadyRow[];
 }) {
-  const readyByTeam = new Map((ready ?? []).map((row) => [row.teamId, row]));
   return (
     <>
       <section className="people-summary" aria-label="Resumen de puestos">
@@ -167,55 +157,49 @@ export function PersonasSummary({
           </Link>
         </p>
       )}
-      {teams.length > 0 && (
-        <section aria-labelledby="personas-equipos">
-          <h2 id="personas-equipos" className="reunion-kicker">
-            Estado por equipo
-          </h2>
-          {teams.map((team) => (
-            <a
-              key={team.id}
-              className="reunion-row coverage-row"
-              href={`#equipo-${team.id}`}
-              data-state={team.color}
-            >
-              <CoverageRing team={team} />
-              <span className="coverage-body">
-                <span className="coverage-name">
-                  {team.name}
-                  {readyByTeam.get(team.id) && (
-                    <>
-                      {" "}
-                      <StatusPill
-                        tone={readyPill(readyByTeam.get(team.id)!.state).tone}
-                        icon={readyPill(readyByTeam.get(team.id)!.state).icon}
-                      >
-                        {readyLabel(readyByTeam.get(team.id)!)}
-                      </StatusPill>
-                    </>
-                  )}
-                </span>
-                {/* The coverage color always comes with its words. */}
-                <span className="coverage-line">
-                  {coverageStateLabel(team)}
-                </span>
-                {(missingDetail(team) ||
-                  contentLabel(content?.get(team.id))) && (
-                  <small>
-                    {[missingDetail(team), contentLabel(content?.get(team.id))]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </small>
-                )}
-                <CoverageFaces team={team} />
-              </span>
-              <span className="reunion-go" aria-hidden="true">
-                ›
-              </span>
-            </a>
-          ))}
-        </section>
-      )}
     </>
+  );
+}
+
+/**
+ * Personas, 08/12/2026 (owner): one list of teams. This is the folded row of a
+ * team: the ring, the name as a pill in the team tone, «Equipo listo», the
+ * coverage in words, what is missing and the faces. Opening it shows the posts.
+ */
+export function TeamCoverageHead({
+  team,
+  tone,
+  ready,
+  content,
+}: {
+  team: TeamRow;
+  tone: number;
+  ready?: TeamReadyRow;
+  content?: { songs: number; material: string };
+}) {
+  const detail = [missingDetail(team), contentLabel(content)].filter(Boolean);
+  return (
+    <div className="coverage-row" data-state={team.color}>
+      <CoverageRing team={team} tone={tone} />
+      <div className="coverage-body">
+        <div className="coverage-name">
+          <h2 className="team-pill" data-team={tone}>
+            {team.name}
+          </h2>
+          {ready && (
+            <StatusPill
+              tone={readyPill(ready.state).tone}
+              icon={readyPill(ready.state).icon}
+            >
+              {readyLabel(ready)}
+            </StatusPill>
+          )}
+        </div>
+        {/* The coverage color always comes with its words. */}
+        <span className="coverage-line">{coverageStateLabel(team)}</span>
+        {detail.length > 0 && <small>{detail.join(" · ")}</small>}
+        <CoverageFaces team={team} />
+      </div>
+    </div>
   );
 }
