@@ -835,7 +835,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 
 - **«Ahora» en violeta (opción 8):** la actividad en curso usa los tokens `--live-now-*` en lugar del marino de énfasis (dentro de la tarjeta se redefinen las variables `--emphasis-*`, así todo lo que ya pintaba la tarjeta cambia junto). El tiempo que queda va a 64 px en un celular de 360 (`clamp(3rem, 17.8vw, 5rem)`), 800 y tabular; la línea de abajo y la barra no cambian de contenido.
 - **Sobretiempo:** la tarjeta conserva el fondo `--live-over-bg` y la letra pasa a `--text`, para que se lea sobre ese fondo claro.
-- **Pendiente:** la decisión abierta 2 del plan («Vivo siempre oscuro») no se aplicó: hay que probarla en el salón.
+- **Vivo siempre oscuro:** decidido por el propietario el 08/12/2026 («En vivo va siempre oscuro»); ver la sección de abajo.
 
 ## Mejoras visuales, etapa E8 (Agenda pública) — 07/12/2026
 
@@ -846,3 +846,13 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 ## Mejoras visuales, etapa E9 (Cierre) — 08/12/2026
 
 - En escritorio (≥1024 px), los botones de la tarjeta destacada de Inicio tienen su propio ancho, como mínimo 12rem, y no ocupan toda la tarjeta. En el celular siguen apilados a todo el ancho.
+
+## En vivo siempre oscuro — 08/12/2026
+
+Decisión del propietario: «En vivo va siempre oscuro».
+
+- Las dos pantallas de En vivo usan el tema oscuro aunque la app esté en claro. Son la de seguimiento (`/cronograma/<id>/en-vivo`) y la consola (`/en-vivo/<id>`).
+- El tema oscuro cubre la página entera: también la barra superior, el menú lateral y la barra de abajo.
+- Al salir de En vivo, la app vuelve al tema que eligió cada persona. El tema guardado no cambia.
+- Cómo funciona: la página lleva la marca `<ForceDarkTheme />`, y `tokens.css` le aplica los tokens de `.dark` con `:root:has([data-force-dark])`. No hay script ni parpadeo.
+- Medido con el tema claro activo, a 360 y a 1280 px, con admin e imus: el contraste da 0 fallas.

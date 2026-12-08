@@ -197,6 +197,9 @@
   --doc-shadow: rgb(0 0 0 / 0.15);
   color-scheme: light;
 }
+/* Live screens are always dark (owner decision 08/12/2026): a page holding
+   <ForceDarkTheme /> takes the dark tokens whatever the app theme is. */
+:root:has([data-force-dark]),
 .dark {
   --bg: #0b1017;
   --panel: #18202b;

@@ -49,7 +49,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 ## 4. Decisiones abiertas (se preguntan al llegar a la etapa)
 
 1. **Color de los equipos (E1).** Los equipos los crea cada iglesia y la tabla no tiene color. Recomendado: 6 tonos fijos asignados a partir del id del equipo, sin migración. Alternativa: que Admin elija el color, lo que requiere migración y pantalla.
-2. **Vivo siempre oscuro (E7).** El dibujo lo propone oscuro aunque la app esté en claro. Hay que confirmarlo con una prueba real en el salón.
+2. **Vivo siempre oscuro (E7).** El dibujo lo propone oscuro aunque la app esté en claro. Hay que confirmarlo con una prueba real en el salón. **Decidido el 08/12/2026 por el propietario: «En vivo va siempre oscuro».** Aplicado en `feat/vivo-oscuro`.
 3. **Reunión con una sola fila de pestañas (E4).** Preparar, En vivo y Cierre hoy son rutas. Juntarlas con Programa y Personas exige revisar qué ve cada rol, para no mostrar una pestaña vacía.
 
 ## 5. Fuera de este plan
@@ -126,7 +126,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 ### Siguiente
 
 - **E1–E9:** terminadas.
-- Decisión 2 (En vivo siempre oscuro): sigue abierta. E7 usa la tarjeta de énfasis en los dos temas.
+- Decisión 2 (En vivo siempre oscuro): decidida el 08/12/2026 («En vivo va siempre oscuro») y aplicada. El PR #321 se fusionó a `main` el 08/12/2026 a pedido del propietario.
 - Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
 
 ### Cómo medir (receta probada)
