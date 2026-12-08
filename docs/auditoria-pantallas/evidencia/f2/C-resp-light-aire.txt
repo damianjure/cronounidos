@@ -1,0 +1,13 @@
+/recursos
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → H2: 16
+  H2 → notice: 0
+/canciones
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → H2: 16
+  H2 → notice: 0
+/repertorio
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → empty: 16
+/cronograma/contenidos

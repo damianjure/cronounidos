@@ -1,0 +1,19 @@
+{"route":"/cuenta","width":360,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/mi-servicio","width":360,"status":200,"finalUrl":"/mi-servicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi servicio"}
+{"route":"/respuestas","width":360,"status":200,"finalUrl":"/respuestas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/avisos","width":360,"status":200,"finalUrl":"/avisos","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Notificaciones"}
+
+#STDERR
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'querySelectorAll')
+    at eval (eval at evaluate (:370:30), <anonymous>:5:29)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /private/tmp/claude-501/-Users-damian-Documents-ChatGPT-Crono-Unidos/5cdd70a6-4b9d-458b-b228-5597135e7f7b/scratchpad/extra.mjs:12:23 {
+  log: []
+}
+
+Node.js v24.22.1

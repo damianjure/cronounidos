@@ -1,0 +1,4 @@
+{"route":"/inicio","width":360,"theme":"light","status":200,"final":"/inicio","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/cronograma","width":360,"theme":"light","status":200,"final":"/cronograma","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/cronograma/nueva","width":360,"theme":"light","status":200,"final":"/cronograma/nueva","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/cronograma/catalogos","width":360,"theme":"light","status":200,"final":"/cronograma/catalogos","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}

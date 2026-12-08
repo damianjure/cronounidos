@@ -1,0 +1,8 @@
+{"route":"/personas","width":360,"theme":"light","status":200,"final":"/personas","alto":889,"pantallas":1.1,"altoAbierto":1066,"larga":false}
+{"route":"/mi-area","width":360,"theme":"light","status":200,"final":"/mi-area","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/mi-area/equipo","width":360,"theme":"light","status":200,"final":"/mi-area/equipo","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/disponibilidad","width":360,"theme":"light","status":200,"final":"/mi-servicio","alto":2077,"pantallas":2.6,"altoAbierto":2568,"larga":false}
+{"route":"/disponibilidad/equipo","width":360,"theme":"light","status":200,"final":"/mi-area/equipo","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/cobertura","width":360,"theme":"light","status":200,"final":"/cobertura","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/cobertura/personas","width":360,"theme":"light","status":200,"final":"/cobertura/personas","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/calendario","width":360,"theme":"light","status":200,"final":"/calendario","alto":1485,"pantallas":1.9,"altoAbierto":1952,"larga":false}

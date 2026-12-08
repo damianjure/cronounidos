@@ -856,3 +856,4 @@ Decisión del propietario: «En vivo va siempre oscuro».
 - Al salir de En vivo, la app vuelve al tema que eligió cada persona. El tema guardado no cambia.
 - Cómo funciona: la página lleva la marca `<ForceDarkTheme />`, y `tokens.css` le aplica los tokens de `.dark` con `:root:has([data-force-dark])`. No hay script ni parpadeo.
 - Medido con el tema claro activo, a 360 y a 1280 px, con admin e imus: el contraste da 0 fallas.
+- **Excepción a la regla de títulos:** en el celular, el título de la consola («En vivo · Domingo completo») mide 16 px y va en una línea que se corta con «…». La regla general pide 28 px. Lo decidió el propietario el 08/12/2026 (opción B): en el escenario, lo que importa es el reloj, y cada píxel arriba de él cuenta. `scripts/auditar-diseno.mjs` lo sigue marcando como `texto-titulo`; en esta pantalla no es una falla.

@@ -1,0 +1,10 @@
+/cuenta {"tag":"BUTTON","cls":"link-action","deco":"underline","texto":"Cambiar foto","h":44,"huecoAbajo":42,"sig":"UL.tap-list"}
+/cronograma/F/compartir {"tag":"A","cls":"back-link no-print","deco":"none","texto":"Volver al cronograma","h":44,"huecoAbajo":0,"sig":"DIV.page-heading no-print"}
+/cronograma/F/resumen {"tag":"A","cls":"back-link","deco":"none","texto":"Crono","h":44,"huecoAbajo":0,"sig":"DIV.page-heading"}
+/registro {"tag":"A","cls":"auth-back","deco":"none","texto":"Ingresar","h":44,"huecoAbajo":0,"sig":"H1."}
+/respuestas [{"t":"Confirmar","aria":null,"color":"rgb(74, 85, 101)","borde":"2px solid rgba(0, 0, 0, 0)"},{"t":"Disponibilidad","aria":null,"color":"rgb(74, 85, 101)","borde":"2px solid rgba(0, 0, 0, 0)"},{"t":"Feedback","aria":null,"color":"rgb(74, 85, 101)","borde":"2px solid rgba(0, 0, 0, 0)"}]
+/cronograma/F/resumen ["Crítico|tono=-|rgb(31, 122, 58)","Requerido|tono=-|rgb(31, 122, 58)","Requerido|tono=-|rgb(31, 122, 58)","Pendiente|tono=-|rgb(31, 122, 58)","Pendiente|tono=-|rgb(31, 122, 58)","Pendiente|tono=-|rgb(31, 122, 58)","Pendiente|tono=-|rgb(31, 122, 58)","Pendiente|tono=-|rgb(31, 122, 58)","Pendiente|tono=-|rgb(31, 122, 58)"]
+/pedidos {"hueco":0,"sig":"UL.request-cards"}
+/notas {"hueco":0,"sig":"UL.note-cards"}
+cronograma-id-ver []
+notas []

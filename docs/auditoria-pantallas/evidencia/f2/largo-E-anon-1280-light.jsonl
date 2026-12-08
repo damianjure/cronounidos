@@ -1,0 +1,9 @@
+{"route":"/ingresar","width":1280,"theme":"light","status":200,"final":"/ingresar","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/registro","width":1280,"theme":"light","status":200,"final":"/registro","alto":833,"pantallas":1,"altoAbierto":833,"larga":false}
+{"route":"/recuperar","width":1280,"theme":"light","status":200,"final":"/recuperar","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/actualizar-clave","width":1280,"theme":"light","status":200,"final":"/ingresar","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/confirmar-enlace","width":1280,"theme":"light","status":200,"final":"/ingresar","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/salida","width":1280,"theme":"light","status":200,"final":"/salida","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/unirse","width":1280,"theme":"light","status":200,"final":"/unirse","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/","width":1280,"theme":"light","status":200,"final":"/","alto":944,"pantallas":1.2,"altoAbierto":944,"larga":false}
+{"route":"/reuniones/f8ff3c35-bd1b-4ea8-aa53-134dfe536898","width":1280,"theme":"light","status":200,"final":"/reuniones/f8ff3c35-bd1b-4ea8-aa53-134dfe536898","alto":813,"pantallas":1,"altoAbierto":813,"larga":false}
