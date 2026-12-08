@@ -35,6 +35,7 @@ export function sessionCookie(
 ): Promise<string>;
 export function ensureFixture(stack: Stack, members?: number): Promise<Fixture>;
 export function block(name: string, minutes?: number): Record<string, unknown>;
+export function nextLoadDate(): string;
 export function meta(title: string, date?: string): Record<string, unknown>;
 export function call<T = Record<string, unknown>>(
   client: SupabaseClient,

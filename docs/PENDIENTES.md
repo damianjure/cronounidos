@@ -39,13 +39,13 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
   - ~~En vivo: el h1 mide 16 px~~: queda así como excepción, por decisión del propietario del 08/12/2026 (ver DESIGN.md, «En vivo siempre oscuro»).
   - ~~En vivo: el peso de «Planificado vs. real» no está en regla~~: pasó a 20/800 el 08/12/2026.
   - ~~Personas: `acento-familias` en el resumen~~: la auditoría pasó a contar el amarillo y el rojo como una sola familia (urgencia), el 08/12/2026.
-  - Avisos: «Confirmar» se repite como botón primario en cada tarjeta, y hay enlaces subrayados fuera de un párrafo.
-  - imus: el h1 de «No tenés acceso» mide 20 px.
+  - ~~Avisos: «Confirmar» se repite como botón primario en cada tarjeta, y hay enlaces subrayados fuera de un párrafo~~: desde el 08/12/2026 solo el pedido de la reunión más cercana va primero con «Confirmar» primario, y los enlaces de la tarjeta son botones de texto en una fila.
+  - ~~imus: el h1 de «No tenés acceso» mide 20 px~~: pasó al tamaño de un h1 de pantalla (28, 36 desde 768 px) el 08/12/2026; la tarjeta 404 sigue en 20.
   - Inicio: el espacio entre el encabezado y la agenda es de 24 px en vez de 16. Sale del margen común de `.page-heading` dentro de `.loading-region.stack`.
   - Inicio: las flechas de la lista «Después» no están alineadas.
-  - Respuestas no se agrupa por día, porque se ordena por reunión.
-  - Agenda pública: el nombre de la iglesia, el título y la serie necesitan cambiar la consulta anónima (RPC).
-  - La semilla tiene muchas reuniones «Domingo 10 de marzo».
+  - ~~Respuestas no se agrupa por día~~: desde el 08/12/2026 se corta por el día de la reunión («Hoy», «Ayer», la fecha), sin cambiar el orden.
+  - ~~Agenda pública: el nombre de la iglesia, el título y la serie necesitan cambiar la consulta anónima (RPC)~~: nueva lectura `public_meeting_header`, solo de reuniones publicadas, 08/12/2026.
+  - ~~La semilla tiene muchas reuniones «Domingo 10 de marzo»~~: venían de las pruebas de carga (`scripts/load`); desde el 08/12/2026 cada reunión toma el domingo siguiente. Las que ya están en la base local se van al rehacerla.
   Origen: medición de E5–E8, 08/12/2026.
 - [ ] Marca propia (logo, nombre único «Crono Unidos», ícono): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026.
 - [ ] Revisión final en el celular con todos los roles: ver [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md), aprobado; se corre cuando el propietario diga «hacer prueba con celular». Origen: pedido del propietario, 07/12/2026.

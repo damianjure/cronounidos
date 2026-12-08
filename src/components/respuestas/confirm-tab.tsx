@@ -19,6 +19,7 @@ import {
 import {
   isAnsweredCard,
   isPendingCard,
+  meetingsByDay,
   type ConfirmMeeting,
   type LiveProposal,
 } from "@/lib/respuestas";
@@ -253,14 +254,19 @@ export function ConfirmTab({
           <p className="muted">Nada para responder.</p>
         </section>
       )}
-      {pending.map((meeting, index) => (
-        <MeetingCard
-          key={meeting.meetingId}
-          meeting={meeting}
-          ownPersonId={ownPersonId!}
-          ownName={ownName}
-          note={index === 0}
-        />
+      {meetingsByDay(pending).map((day) => (
+        <div key={day.key} className="respuestas-day">
+          <h3 className="notice-day">{day.label}</h3>
+          {day.rows.map((meeting) => (
+            <MeetingCard
+              key={meeting.meetingId}
+              meeting={meeting}
+              ownPersonId={ownPersonId!}
+              ownName={ownName}
+              note={meeting === pending[0]}
+            />
+          ))}
+        </div>
       ))}
       {manages && (
         <p>
@@ -275,14 +281,19 @@ export function ConfirmTab({
       {answered.length > 0 && (
         <>
           <h2>Ya respondidas</h2>
-          {answered.map((meeting) => (
-            <MeetingCard
-              key={meeting.meetingId}
-              meeting={meeting}
-              ownPersonId={ownPersonId!}
-              ownName={ownName}
-              note={false}
-            />
+          {meetingsByDay(answered).map((day) => (
+            <div key={day.key} className="respuestas-day">
+              <h3 className="notice-day">{day.label}</h3>
+              {day.rows.map((meeting) => (
+                <MeetingCard
+                  key={meeting.meetingId}
+                  meeting={meeting}
+                  ownPersonId={ownPersonId!}
+                  ownName={ownName}
+                  note={false}
+                />
+              ))}
+            </div>
           ))}
         </>
       )}

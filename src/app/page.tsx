@@ -4,6 +4,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { SetupNotice } from "@/components/setup-notice";
 import { Button } from "@/components/ui/button";
 import { type PublicRow } from "@/components/public-agenda";
+import { parseMeetingHeader } from "@/lib/agenda/meeting-header";
 import { UpcomingMeetings } from "@/components/upcoming-meetings";
 import { accessContext } from "@/lib/auth";
 import { summarizeMeetings } from "@/lib/agenda/public-summary";
@@ -41,6 +42,12 @@ export default async function Home() {
       : null;
   const address =
     typeof place?.data === "string" && !place.error ? place.data : null;
+  // Church, title and series of the next meeting; a failed read just hides them.
+  const head =
+    client && next
+      ? await client.rpc("public_meeting_header", { p_meeting: next.id })
+      : null;
+  const header = parseMeetingHeader(head?.error ? null : head?.data);
   const guest = !(await signedIn());
   return (
     <>
@@ -61,6 +68,7 @@ export default async function Home() {
           next={next}
           later={later}
           address={address}
+          header={header}
           program={rows.filter((row) => row.meeting_id === next.id)}
         />
       ) : (

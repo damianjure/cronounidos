@@ -829,7 +829,8 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 
 - **Agrupados por día (opción 5):** en «Para saber», los avisos que solo informan se cortan por día con el calendario de Buenos Aires: «Hoy», «Ayer» y después la fecha (`groupRowsByDay`, el mismo corte del historial). El título del día (14/600, gris) suma «· N nuevos» si hay sin leer. Cada día es una sola superficie con separadores finos.
 - **La fila:** la hora va a la derecha en números tabulares (el día ya está en el título); solo el título de lo no leído va en negrita (800), con el punto y «Sin leer:» para el lector. Lo que pide una decisión sigue arriba, en tarjetas con sus botones.
-- **Respuestas** no se agrupa por día: está ordenada por reunión porque sirve para contestar.
+- **Un solo «Confirmar» primario (08/12/2026):** los pedidos que esperan respuesta se ordenan por la fecha de la reunión; el de la más cercana va primero y es el único con «Confirmar» primario, y los demás van con borde. «Ver reunión», «Gestionar puestos» y el enlace propio del aviso son botones de texto en una sola fila (`.notice-links`), sin subrayado.
+- **Respuestas por día (08/12/2026):** las tarjetas se cortan por el día de la reunión con el mismo título de día de Avisos («Hoy», «Ayer», la fecha; 16/600, gris), sin cambiar el orden por reunión. Reemplaza la nota anterior de que Respuestas no se agrupaba.
 
 ## Mejoras visuales, etapa E7 (Vivo) — 07/12/2026
 
@@ -841,7 +842,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 
 - **Cabecera (opción 16):** la próxima reunión va en la tarjeta de énfasis marino, con el rótulo «PRÓXIMA REUNIÓN» (mayúscula permitida dentro de la tarjeta de énfasis), el día, la hora de inicio y «Agendar» / «Cómo llegar» en la letra de la tarjeta. Sigue sin mostrar cuánto dura la reunión.
 - **«El programa» a la vista:** debajo, las actividades públicas de esa reunión con su hora (800, tabular), separadas por líneas finas, y «Ver horario completo» como botón de texto. Salen de la misma lectura pública de antes (`public_agenda`): ni personas ni notas internas. Las reuniones siguientes quedan en una fila cada una.
-- **Pendiente:** el nombre de la iglesia, el título de la reunión y la serie que muestra el dibujo no están en la lectura pública; sumarlos requiere cambiar lo que ve el anónimo en la base.
+- **Iglesia, título y serie (08/12/2026):** el rótulo dice «Próxima reunión · {iglesia}»; debajo va el título de la reunión en 20/800, con la serie en gris claro al lado («· Serie»). Salen de `public_meeting_header`, solo de reuniones publicadas; si la lectura falla, la tarjeta queda como antes. «Agendar» usa el título.
 
 ## Mejoras visuales, etapa E9 (Cierre) — 08/12/2026
 
