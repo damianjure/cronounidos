@@ -24,6 +24,9 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [ ] Marca propia (logo, nombre único «Crono Unidos», ícono): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026.
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026.
 - [ ] Recursos › Canciones: el buscador no pasa el chequeo `campo-sin-caja` (anterior a este cambio). Origen: auditoría del 07/12/2026.
+- [ ] Programa (`/cronograma/[id]/ver`): «Hay cambios sin publicar.» sale también en una reunión finalizada, donde nadie puede editar. Es un aviso sin acción posible. Origen: Revisión de flujo de la opción 3, 07/12/2026.
+- [ ] «Ver» y «Equipos» de una reunión abiertos desde Canciones y Mi servicio no llevan `?volver=`, así que «‹» vuelve a Cronograma (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`). Origen: Revisión de flujo de la opción 3, 07/12/2026.
+- [ ] Programa: un integrante no ve los responsables de las actividades de otros (la base no se los muestra), así que su vista «General» tampoco los muestra. Decidir si es lo buscado. Origen: medición de la opción 3, 07/12/2026.
 - [ ] Borrar código sin uso (`respondLiveReplacement` duplicado, `positions-coverage.tsx`, `positionRows`, `TeamReadyStrip`, `linkPerson`).
 - [ ] 25 fallas de diseño en 15 pantallas.
 - [ ] Cerrar el PR #316 si #317 lo reemplaza.

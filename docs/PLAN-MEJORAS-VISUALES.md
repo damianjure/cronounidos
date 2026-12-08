@@ -70,7 +70,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 | E2 · Piezas compartidas | `312d6dd`, `38f506a` | Vacíos con ícono, pista y acción; esqueletos con forma real; la respuesta aparece donde estaba la tarjeta de turno (opción 15) |
 | Medición E1/E2 y auditoría | `fad805f`, `5280407`, `d9fc79b`, `ca9bb3e` | Huecos de Mi servicio y Personas de la reunión; fallas previas 3 a 9 de la auditoría (vacíos sueltos, enlace fuera de párrafo, títulos de 20 px, buscador `PillPicker` para elegir participante) |
 | E3 · Inicio | `fada220` | Tarjeta de énfasis (opción 1) sin hora de llegada ni de fin, «Para hacer», «Próximas» con «Ver las N», títulos 20/800; la auditoría acepta el peso 800 |
-| E4 · La reunión (en curso) | `9fee9a7`, `5e30bf2`, `c1ebb24` | Una fila de pestañas que muestra solo lo que tiene contenido; filtros en chips; cabecera única con título de 30 px, hora y estado; menú de abajo marcado según el origen. Falta la opción 3 |
+| E4 · La reunión | `9fee9a7`, `5e30bf2`, `c1ebb24`, commit de la opción 3 | Una fila de pestañas que muestra solo lo que tiene contenido; filtros en chips; cabecera única con título de 30 px, hora y estado; menú de abajo marcado según el origen; programa como línea de tiempo con la barra «Armado» y el filtro en chips |
 
 ### Verificado
 
@@ -90,16 +90,23 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 1. La tarjeta ya respondida («Abrir reunión»): el propietario decidió el 07/12/2026 «Sí, siempre». Sale aunque «Para hacer» tenga cosas; verificada en el navegador con imus a 360 px: la tarjeta con «Abrir reunión» arriba y «Para hacer» debajo.
 2. La e2e completa no se corrió: queda para E9, como dice el plan.
 
-### E4 en curso (07/12/2026)
+### E4 (07/12/2026, terminada)
 
 - Hecha la opción 6. Decisión abierta 3: «Sí, ocultarlas». Hay una sola fila de pestañas, «Programa · Personas · Música · Material · En vivo · Cierre», y cada una sale solo si tiene algo; los filtros de Personas pasan a chips. Medido a 360 px en claro y oscuro con admin e imus: 0 fallas de auditoría. Se arreglaron dos cosas: «Cierre» quedaba cortado a 360 px y había 24 px entre el título y «Te toca». Visto también a 1280.
 - Hecha la opción 2: una sola cabecera para Ver, Personas, En vivo y Cierre. El título va a 30/800 (decisión del propietario: «30», excepción a los 28 de la regla), seguido de «Lun 07/12 · 23:30» y el estado con punto, con el «⋮» en la fila del título. Medido a 360 px en claro y oscuro: 0 huecos fuera de regla y 0 fallas de auditoría; visto también a 1280.
 - Hecho el resto de la 6. Dentro de una reunión, el menú de abajo marca la sección de origen (la misma de «‹») y, si no está en la barra, «Más». Visto en el navegador con imus (abierta desde Inicio, queda marcado Inicio también al cambiar de pestaña) y con admin. Detalle visto: el enlace de Inicio de admin a `/resumen` no lleva `?volver=inicio`, así que ahí se marca «Más»; ya era así con «‹ Crono».
-- **Lo próximo al retomar:** la opción 3, el programa como línea de tiempo (la altura de cada bloque según su duración y una barra que muestre cuánto está armado). Junto con ella, pasar a chips el filtro «General · Mi equipo · Mi programa». Antes de tocar código, hacer la Revisión de flujo del programa y mostrar los hallazgos.
+- Hecha la opción 3 (07/12/2026). Revisión de flujo hecha antes del código (parcial: código y auditoría). «Armado» = actividades con responsable (propietario: «A»).
+  - La altura sigue la duración: 3 px por minuto, entre 56 y 180 px. Con 2 px casi no se notaba.
+  - La barra «Armado» solo la ve quien edita: medido, imus y el pastor veían «0 de 9», porque la base les oculta los responsables de otros.
+  - Los chips del filtro no llevan números: con «(12)» no entraban a 360 px ni con el relleno mínimo. Es lo que mostraba el boceto de la auditoría.
+  - Arreglado de paso: «Editar actividad» armaba `?volver=inicio?block=` y perdía el bloque y el origen.
+  - Medido a 360 px en claro y oscuro con admin, rprog, imus y el pastor, en «Domingo completo» y «Encuentro · día 1»: 0 fallas de auditoría y aire en regla. A 1280, 2 fallas `espacio-44` en «Contenido por equipo» (`team-content-list`), que este cambio no toca. Los chips se probaron con clic y con teclado, y la dirección no cambia.
+  - Quedan en PENDIENTES: «Hay cambios sin publicar.» en reuniones finalizadas y el origen desde Canciones y Mi servicio.
+- **Lo próximo al retomar:** E5 · Personas y cobertura (opción 7: anillo de progreso, caras y huecos por lugar libre, con los colores de equipo de la 4). Antes de tocar código, hacer la Revisión de flujo de esas pantallas y mostrar los hallazgos.
 
 ### Siguiente
 
-- **E4 · La reunión:** seguir con la 3 (programa como línea de tiempo y el filtro del programa en chips) (ver «E4 en curso»).
+- **E4 · La reunión:** terminada. Sigue E5 · Personas y cobertura (opción 7).
 - Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
 - En escritorio los botones de la tarjeta de énfasis ocupan todo el ancho: va en E9.
 

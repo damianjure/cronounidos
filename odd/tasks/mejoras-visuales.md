@@ -28,6 +28,7 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 | T6 | S7 | inline | moved to E6 | |
 | T7 | S8 | inline | done (RED→GREEN) | E2 commit 2 |
 | T8 | S9 | inline | done (RED→GREEN) | E3 commit |
+| T9 | E4 option 3 | inline | done (RED→GREEN) | E4 option 3 commit |
 
 ## Log
 
@@ -51,3 +52,4 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - L20: Option 6 built. New `meetingTabMoments` (row only; `visibleMoments` still gates page access), one row of text tabs, and Personas filters as `.filter-chips`. RED: tests/visual-e4.test.ts. 14 old expectations updated to the single row. Measured at 360 light/dark (admin, imus): 0 audit failures. Fixed «Cierre» cut off at 360 (extra padding) and 24 px between title and «Te toca» (now 16). Suite: 5666 passed. Pending in E4: bottom menu active section, option 2 and option 3, and the programa segmented filter to chips.
 - L21 (07/12/2026, owner): «Sí, seguí» (option 2). Shared MeetingHeading for ver, personas, en-vivo and cierre. The time comes from start_local_time in both nav loaders. The audit flagged 32 px against the 28 rule; owner L22: «30». Token --text-title 1.875rem; the audit accepts 30 only for .meeting-heading h1. Measured at 360 in light and dark: 0 gaps, 0 failures. Suite: 5672 passed.
 - L23 (07/12/2026, owner): «Primero el menú». New bottomCurrent in src/lib/nav.ts: inside a meeting the bar marks the origin of ?volver=, the same as «‹», or «Más» when that origin is not in the bar; outside a meeting nothing changes. The shell reads ?volver= through useSyncExternalStore, because useSearchParams would need Suspense around the shell and would break 9 tests that mock navigation. RED → GREEN in tests/visual-e4-menu.test.ts. Seen in the browser (imus, admin). Suite: 5677 passed.
+- 07/12/2026 · E4 opción 3. Propietario sobre «Armado»: «A» (actividades con responsable). RED de `tests/visual-e4-timeline.test.ts` (8 fallas) → GREEN. Medido a 360 y 1280 con 4 roles; ajustes por medición: 3 px/min, la barra solo para quien edita y chips sin números. Suite: 5687 pasan.

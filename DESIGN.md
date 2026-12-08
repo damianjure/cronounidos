@@ -810,4 +810,8 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
   - Las acciones de la pantalla («Editar», «⋮») van en la fila del título, a la derecha. Ya no hay un «⋮» suelto en su propia línea.
   - La hora sale de `start_local_time`: la de la versión publicada y, si no hay, la de la reunión.
 - **Menú de abajo dentro de una reunión** (resto de la opción 6): queda marcada la sección desde la que se abrió la reunión, la misma a la que vuelve «‹» (`?volver=`); sin origen, la de Cronograma. Si esa sección no está en la barra, se marca «Más». Fuera de una reunión, el menú no cambió.
+- **Programa como línea de tiempo** (opción 3, aprobada el 07/12/2026):
+  - Cada actividad crece con su duración: 3 px por minuto, con un mínimo de 56 px y un tope de 180 px (`--block-minutes` en la fila). Los encabezados y lo plegado no cambian.
+  - Arriba de la lista, la barra «Armado» con «N de M con responsable». Cuenta las actividades con al menos un responsable; los encabezados y el tiempo libre no cuentan (propietario: «A»). Solo la ve quien puede editar la reunión, porque la base no le muestra a un integrante los responsables de otros y la cuenta le daría 0.
+  - El filtro «General · Mi equipo · Mi programa» usa chips en una fila (`.filter-chips.agenda-chips`, botones con `aria-pressed`). No lleva números, como el boceto de la auditoría, porque con números no entra a 360 px. La elección sigue sin pasar a la dirección.
 
