@@ -2160,6 +2160,17 @@ a.directory-chip {
   .directory-letter {
     grid-column: 1 / -1;
   }
+  /* One gray line on the right keeps each row near 56 px. */
+  .directory-contact {
+    margin: 0;
+    min-width: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .directory-team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5113,6 +5124,14 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   width: 56px;
   height: 56px;
   font-size: var(--text-md);
+}
+/* Desktop people rows are compact: the 56 px avatar alone filled the target height. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .directory-person .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--text-xs);
+  }
 }
 .avatar-lg {
   width: 72px;

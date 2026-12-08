@@ -345,11 +345,12 @@ Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html`
 
 **Vigente:**
 - **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
+- **Personas, filas compactas:** el contacto es una sola línea gris a la derecha (correo · teléfono; si faltan los dos, «Sin correo ni teléfono») y el avatar de la fila mide 40 px. La fila queda en 60 px.
 - **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora). «2 reuniones» corta entre palabras.
 - **Calendario sin salto:** el mes junto al día elegido y el selector «Día seleccionado» dependen de la media query de escritorio (`.shell:not([data-preview="mobile"])`), no del modo que se calcula en el navegador. Antes se dibujaba como celular y se acomodaba después (CLS 0,17 → 0).
 - **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).
 
-**Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): Personas en filas compactas; Calendario sin el selector «Día seleccionado»; Puestos con ruta «Calendario › Puestos», flechas al borde y tabla desplazable dentro de su caja; editor de reunión con el estado una sola vez, botones que bajan de línea y textos de escritorio («Clic para cambiar»); Cronograma y Recursos como tabla compacta (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
+**Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): Calendario sin el selector «Día seleccionado»; Puestos con ruta «Calendario › Puestos», flechas al borde y tabla desplazable dentro de su caja; editor de reunión con el estado una sola vez, botones que bajan de línea y textos de escritorio («Clic para cambiar»); Cronograma y Recursos como tabla compacta (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
 
 ## Inicio y Avisos: seis arreglos — 04/12/2026
 

@@ -399,13 +399,11 @@ export default async function People({
               contact: (() => {
                 const contact = contactOf.get(person.id);
                 return contact ? (
-                  <div
-                    className="editor-fields"
-                    style={{ overflowWrap: "anywhere" }}
-                  >
-                    <span>Correo: {contact.email ?? "Sin cargar"}</span>
-                    <span>Teléfono: {contact.phone ?? "Sin cargar"}</span>
-                  </div>
+                  <p className="directory-contact">
+                    {[contact.email, contact.phone]
+                      .filter(Boolean)
+                      .join(" · ") || "Sin correo ni teléfono"}
+                  </p>
                 ) : null;
               })(),
               account: canAdmin
