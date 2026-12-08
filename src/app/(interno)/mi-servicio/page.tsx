@@ -99,11 +99,13 @@ export default async function MiServicio({
       {!!pending && (
         <section className="panel" aria-labelledby="service-pending-title">
           <h2 id="service-pending-title">Te falta</h2>
-          <Link href={queriesHref}>
-            {pending === 1
-              ? "1 consulta de disponibilidad por responder"
-              : `${pending} consultas de disponibilidad por responder`}
-          </Link>
+          <p>
+            <Link href={queriesHref}>
+              {pending === 1
+                ? "1 consulta de disponibilidad por responder"
+                : `${pending} consultas de disponibilidad por responder`}
+            </Link>
+          </p>
         </section>
       )}
       {!dates && <ErrorState title="No se pudo cargar" />}
@@ -124,6 +126,11 @@ export default async function MiServicio({
             title="Próximas"
             dates={dates.upcoming}
             empty="No tenés fechas próximas"
+            emptyHint="Cuando te asignen, aparecen acá."
+            emptyAction={{
+              href: "/mi-servicio?tab=disponibilidad",
+              label: "Marcar días que puedo",
+            }}
           />
           <ServiceDates
             title="Pasadas"

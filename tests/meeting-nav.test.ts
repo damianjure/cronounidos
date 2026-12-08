@@ -31,6 +31,7 @@ const meeting = {
   date: "2026-11-22",
   status: "published",
   published_revision_id: id,
+  start_local_time: "10:00:00",
 };
 const ok = (data: unknown) => ({ data, error: null });
 
@@ -56,6 +57,8 @@ it("mantiene los datos autorizados y busca solo en la iglesia actual", async () 
     data: {
       title: meeting.title,
       date: meeting.date,
+      // E4 option 2: the header shows the start time as HH:MM.
+      time: "10:00",
       status: meeting.status,
       published: true,
       canPlan: true,
@@ -87,7 +90,7 @@ it("no consulta la base para un id inválido", async () => {
 it("el encabezado conserva sus pestañas y deja el acceso a la página", async () => {
   const props = { id, moment: "cierre" } as const;
   const html = renderToStaticMarkup(await MeetingNav(props));
-  expect(html).toContain('aria-label="Momentos de la reunión"');
+  expect(html).toContain('aria-label="Secciones de la reunión"');
   expect(html).toContain(`aria-current="page" href="/cronograma/${id}/cierre"`);
   row.mockResolvedValue(ok(null));
   expect(await MeetingNav(props)).toBeNull();
@@ -96,7 +99,7 @@ it("el encabezado conserva sus pestañas y deja el acceso a la página", async (
   expect(error).toContain("<h2>No se pudo cargar</h2>");
   expect(error).toContain("Reintentar");
   expect(error).not.toContain("No tenés acceso");
-  expect(error).not.toContain('aria-label="Momentos de la reunión"');
+  expect(error).not.toContain('aria-label="Secciones de la reunión"');
 });
 
 describe("fallas de carga", () => {
@@ -240,6 +243,8 @@ describe("loadPersonasNav", () => {
       data: {
         title: "Título del borrador",
         date: "2026-11-29",
+        // No start time in the fixture: the header shows only the day.
+        time: "",
         status: "draft",
         published: false,
         canPlan: false,

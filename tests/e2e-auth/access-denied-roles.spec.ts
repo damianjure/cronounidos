@@ -76,7 +76,7 @@ async function assertRoleDenied(page: Page, role: RoleCase) {
     localSql(`begin;
 insert into public.memberships(org_id,user_id,status)
   values('${orgId}'::uuid,'${userId}'::uuid,'approved');
-update public.profiles set approved_at=now() where user_id='${userId}'::uuid;
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${userId}'::uuid;
 ${teamId ? `insert into public.teams(id,org_id,name) values('${teamId}'::uuid,'${orgId}'::uuid,'E2E Integrante ${suffix}');` : ""}
 commit;`);
     const assigned = await admin.rpc("save_member_access", {

@@ -134,7 +134,7 @@ it("arriba de la reunión: «Te toca» con el puesto propio, hora y Confirmar / 
   expect(html).toContain('name="meetingId" value="' + id + '"');
   // Va arriba de los momentos de la reunión.
   expect(html.indexOf("Te toca")).toBeLessThan(
-    html.indexOf('aria-label="Momentos de la reunión"'),
+    html.indexOf('aria-label="Secciones de la reunión"'),
   );
   // Answers from here and stays here (owner, 04/12/2026).
   expect(html).toContain('name="volver" value="aqui"');
@@ -163,7 +163,7 @@ it("sin asignación pendiente en esta reunión no hay «Te toca» ni lecturas de
   const html = await draw();
   expect(html).not.toContain("Te toca");
   expect(html).not.toContain("No se pudo cargar");
-  expect(html).toContain('aria-label="Momentos de la reunión"');
+  expect(html).toContain('aria-label="Secciones de la reunión"');
   expect(called("get_meeting_confirmations")).toBe(0);
 });
 
@@ -213,7 +213,7 @@ it("si falla la lectura de la asignación lo dice y la reunión sigue visible", 
   expect(html).not.toContain("Te toca");
   expect(html).toContain("No se pudo cargar tu asignación");
   expect(html).toContain('role="status"');
-  expect(html).toContain('aria-label="Momentos de la reunión"');
+  expect(html).toContain('aria-label="Secciones de la reunión"');
 });
 
 it("PRESERVE · Inicio: la tarjeta de «Ahora» sigue volviendo a Inicio por defecto", () => {
@@ -350,11 +350,11 @@ it("con los dos equipos, primero la pestaña de la función principal", async ()
   expect(material).toBeLessThan(musi);
   // Y las pestañas de la reunión respetan el mismo orden.
   const sub = html.match(
-    /<nav[^>]*aria-label="Preparar"[^>]*>(.*?)<\/nav>/,
+    /<nav[^>]*aria-label="Secciones de la reunión"[^>]*>(.*?)<\/nav>/,
   )?.[1];
   const labels = [...(sub ?? "").matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((x) =>
     x[1].replace(/<[^>]*>/g, ""),
   );
   // Sin permiso de Personas en esta reunión, la fila es Programa + el contenido.
-  expect(labels).toEqual(["Programa", "Material", "Música"]);
+  expect(labels).toEqual(["Programa", "Material", "Música", "En vivo"]);
 });

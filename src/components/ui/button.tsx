@@ -8,6 +8,7 @@ const buttonVariants = cva("button", {
       default: "button-primary",
       outline: "button-outline",
       ghost: "button-ghost",
+      text: "button-text",
       danger: "button-danger",
     },
   },

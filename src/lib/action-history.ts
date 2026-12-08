@@ -212,13 +212,18 @@ const hour = (iso: string) =>
 export const historyHour = hour;
 
 // Rows are already newest first; they are cut into days of the Argentine
-// calendar («Hoy», «Ayer», then the date) keeping that order.
-export function groupByDay(rows: HistoryRow[], now = Date.now()) {
+// calendar («Hoy», «Ayer», then the date) keeping that order. Any list can be
+// cut this way (Avisos uses it too); `at` says when each row happened.
+export function groupRowsByDay<T>(
+  rows: T[],
+  at: (row: T) => string,
+  now = Date.now(),
+) {
   const today = dayKey(now);
   const yesterday = dayKey(now - 86_400_000);
-  const groups: { key: string; label: string; rows: HistoryRow[] }[] = [];
+  const groups: { key: string; label: string; rows: T[] }[] = [];
   for (const row of rows) {
-    const ms = Date.parse(row.at);
+    const ms = Date.parse(at(row));
     const key = dayKey(ms);
     let group = groups.at(-1);
     if (group?.key !== key) {
@@ -232,4 +237,8 @@ export function groupByDay(rows: HistoryRow[], now = Date.now()) {
     group.rows.push(row);
   }
   return groups;
+}
+
+export function groupByDay(rows: HistoryRow[], now = Date.now()) {
+  return groupRowsByDay(rows, (row) => row.at, now);
 }

@@ -18,6 +18,7 @@ import {
   setParticipationLead,
   staffPosition,
 } from "@/lib/staffing-actions";
+import { teamTone } from "@/lib/team-tone";
 import { BackField, type Back } from "./personas-back";
 import { TeamFaces } from "./team-faces";
 
@@ -69,6 +70,13 @@ export function PositionsTeam({
     <section className="panel" id={`equipo-${team.id}`} style={style}>
       <details className="team-accordion" open={open}>
         <summary>
+          {back === "personas" && (
+            <span
+              className="team-tone-dot"
+              data-team={teamTone(team.id)}
+              aria-hidden="true"
+            />
+          )}
           <h2>{team.name}</h2>
           {required.length > 0 && (
             <span className="muted">

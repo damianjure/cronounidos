@@ -51,6 +51,7 @@
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
   --text-2xl: 2.25rem;
+  --text-title: 1.875rem;
   /* Line height: display titles, item titles, compact UI text, reading text. */
   --leading-tight: 1.15;
   --leading-snug: 1.3;
@@ -63,6 +64,8 @@
   --weight-regular: 400;
   --weight-strong: 600;
   --weight-bold: 700;
+  /* Display weight for section and empty-state titles (07/12/2026). */
+  --weight-heavy: 800;
   /* Motion: only for occasional feedback; frequent actions stay instant. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-press: 140ms;
@@ -112,6 +115,37 @@
   --emphasis-muted: #cfd8ec;
   --emphasis-btn-bg: #fdf8ea;
   --emphasis-btn-fg: #243b6b;
+  /* Edge of the emphasis card: invisible in light, a 3:1 line in dark. */
+  --emphasis-edge: var(--emphasis-bg);
+
+  /* One soft tone per person (avatar.tsx picks it from the initials); text of
+     the same hue reaches at least 6:1. A photo replaces it. 07/12/2026. */
+  --avatar-0-bg: #fde7c8;
+  --avatar-0-fg: #7a4a00;
+  --avatar-1-bg: #dbeafe;
+  --avatar-1-fg: #1e40af;
+  --avatar-2-bg: #d1fae5;
+  --avatar-2-fg: #065f46;
+  --avatar-3-bg: #fce7f3;
+  --avatar-3-fg: #9d174d;
+  --avatar-4-bg: #ede9fe;
+  --avatar-4-fg: #5b21b6;
+  --avatar-5-bg: #e0f2fe;
+  --avatar-5-fg: #075985;
+  /* Team tones (always next to the team name, never alone): strong for text
+     and dots, -bg for tints. Assigned to teams in stage E5. 07/12/2026. */
+  --team-0: #a14a06;
+  --team-0-bg: #fdf1e3;
+  --team-1: #0f766e;
+  --team-1-bg: #e3f4f1;
+  --team-2: #1d4ed8;
+  --team-2-bg: #f1f4fd;
+  --team-3: #9d174d;
+  --team-3-bg: #fbe8ef;
+  --team-4: #446e0d;
+  --team-4-bg: #eef6e2;
+  --team-5: #86198f;
+  --team-5-bg: #f8e8fa;
 
   /* Browser toolbar color before the theme is known (mirrored in TS). */
   --browser-chrome: #f4f5f7;
@@ -189,10 +223,37 @@
   --coverage-yellow-bg: #4a3a14;
   --coverage-green-bg: #1e2b32;
   --card-edge: #5f6b7d;
-  --emphasis-bg: #b4c2d6;
-  --emphasis-fg: #0f141b;
-  --emphasis-muted: #2b3646;
-  --emphasis-btn-bg: #243b6b;
-  --emphasis-btn-fg: #fdf8ea;
+  /* Navy card with a 3:1 edge instead of a light card at night (07/12/2026):
+     fg/bg 12.1, muted/bg 9.0, btn 12.1. */
+  --emphasis-bg: #1e3157;
+  --emphasis-fg: #fdf8ea;
+  --emphasis-muted: #cfd8ec;
+  --emphasis-btn-bg: #fdf8ea;
+  --emphasis-btn-fg: #1e3157;
+  --emphasis-edge: #4a6299;
+  --avatar-0-bg: #3a2a12;
+  --avatar-0-fg: #f6c665;
+  --avatar-1-bg: #1e2b4a;
+  --avatar-1-fg: #a9c8ff;
+  --avatar-2-bg: #143027;
+  --avatar-2-fg: #7ddc9a;
+  --avatar-3-bg: #3a1a2a;
+  --avatar-3-fg: #f5a3c7;
+  --avatar-4-bg: #2a2148;
+  --avatar-4-fg: #c4a5ff;
+  --avatar-5-bg: #132c3d;
+  --avatar-5-fg: #8fd3ff;
+  --team-0: #f6b36b;
+  --team-0-bg: #33281c;
+  --team-1: #5fd4c4;
+  --team-1-bg: #13302d;
+  --team-2: #8fbaff;
+  --team-2-bg: #1d2938;
+  --team-3: #f5a3c7;
+  --team-3-bg: #36202b;
+  --team-4: #a6d96a;
+  --team-4-bg: #222e18;
+  --team-5: #f0abfc;
+  --team-5-bg: #33203a;
   color-scheme: dark;
 }

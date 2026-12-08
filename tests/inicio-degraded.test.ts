@@ -269,8 +269,8 @@ it("R-15: shows the assigned overdue task instead of «nada pendiente»", async 
   expect(html).toContain(
     'href="/mi-area?area=22222222-2222-4222-8222-222222222222&amp;meeting=11111111-1111-4111-8111-111111111111"',
   );
-  // The task is a pending in «Para vos», so Inicio is not «al día».
-  expect(html).toContain("Para vos");
+  // The task is a pending in «Para hacer», so Inicio is not «al día».
+  expect(html).toContain("Para hacer");
   expect(html).toContain("Tus tareas · 1");
   expect(html).not.toContain("Estás al día");
   expect(html).not.toContain("Nada pendiente");

@@ -15,8 +15,9 @@ import {
   hasPersonas,
   loadMeetingContents,
   loadMeetingNav,
+  meetingTabMoments,
   programaHref,
-  visibleMoments,
+  todayInBuenosAires,
   type ContenidoTab,
   type Moment,
   type MeetingNav as Nav,
@@ -41,16 +42,16 @@ const CONTENIDO_HREF: Record<ContenidoTab, (id: string) => string> = {
   musica: (id) => `/repertorio/${id}`,
   material: (id) => `/material/${id}`,
 };
-const MOMENT_LABEL: Record<Moment, string> = {
-  preparar: "Preparar",
+const MOMENT_LABEL: Record<Exclude<Moment, "preparar">, string> = {
   envivo: "En vivo",
   cierre: "Cierre",
 };
 
 /**
- * Header shared by every screen of one meeting: the date with «⋮» (Compartir),
- * the three moments and, inside Preparar, Programa | Personas. Pure: the data comes
- * from `MeetingNav`, so it renders the same for the same facts.
+ * Header shared by every screen of one meeting: the date with «⋮» (Compartir)
+ * and one row of tabs (E4, option 6): Programa, Personas, Música, Material,
+ * En vivo and Cierre, each only when it has something to show. Pure: the data
+ * comes from `MeetingNav`, so it renders the same for the same facts.
  */
 export function MeetingMoments({
   id,
@@ -61,6 +62,7 @@ export function MeetingMoments({
   volver,
   bare = false,
   share = true,
+  today = todayInBuenosAires(),
 }: {
   id: string;
   nav: Nav;
@@ -74,18 +76,22 @@ export function MeetingMoments({
   bare?: boolean;
   /** False when the screen already has a «⋮» with «Compartir programa». */
   share?: boolean;
+  /** yyyy-mm-dd, to decide Cierre; defaults to today in Buenos Aires. */
+  today?: string;
 }) {
-  const moments = visibleMoments(nav);
-  const ProgramaIcon = PREPARAR_ICONS.programa;
-  const PersonasIcon = PREPARAR_ICONS.personas;
-  const subs = hasPersonas(nav) || contents.length > 0;
+  const shown = meetingTabMoments(nav, today);
+  // The screen you are on is always in the row, so you see where you are.
+  const later = (["envivo", "cierre"] as const).filter(
+    (m) => shown.includes(m) || m === moment,
+  );
   const origin = originQuery(volver);
   const programa = `${programaHref(id, nav)}${origin}`;
-  const hrefs: Record<Moment, string> = {
-    preparar: programa,
+  const hrefs: Record<Exclude<Moment, "preparar">, string> = {
     envivo: `/cronograma/${id}/en-vivo${origin}`,
     cierre: `/cronograma/${id}/cierre${origin}`,
   };
+  const onPrograma =
+    moment === "preparar" && (sub ?? "programa") === "programa";
   return (
     <div className="reunion-moments" data-sub={sub}>
       {!bare && (
@@ -115,56 +121,48 @@ export function MeetingMoments({
           )}
         </div>
       )}
-      {nav.status !== "cancelled" && (
-        <nav className="reunion-tabs" aria-label="Momentos de la reunión">
-          {moments.map((m) => (
-            <Link
-              key={m}
-              replace
-              href={hrefs[m]}
-              aria-current={m === moment ? "page" : undefined}
-            >
-              {MOMENT_LABEL[m]}
-            </Link>
-          ))}
-        </nav>
-      )}
-      {moment === "preparar" && subs && (
-        <nav className="reunion-sub" aria-label="Preparar">
+      <nav className="reunion-tabs" aria-label="Secciones de la reunión">
+        <Link
+          replace
+          href={programa}
+          aria-current={onPrograma ? "page" : undefined}
+        >
+          Programa
+        </Link>
+        {hasPersonas(nav) && (
           <Link
             replace
-            href={programa}
-            aria-current={sub === "programa" ? "page" : undefined}
+            href={`/cronograma/${id}/personas${origin}`}
+            aria-current={
+              moment === "preparar" && sub === "personas" ? "page" : undefined
+            }
           >
-            <ProgramaIcon size={18} aria-hidden="true" />
-            Programa
+            Personas
           </Link>
-          {hasPersonas(nav) && (
-            <Link
-              replace
-              href={`/cronograma/${id}/personas${origin}`}
-              aria-current={sub === "personas" ? "page" : undefined}
-            >
-              <PersonasIcon size={18} aria-hidden="true" />
-              Personas
-            </Link>
-          )}
-          {contents.map((tab) => {
-            const Icon = PREPARAR_ICONS[tab];
-            return (
-              <Link
-                key={tab}
-                replace
-                href={`${CONTENIDO_HREF[tab](id)}${origin}`}
-                aria-current={sub === tab ? "page" : undefined}
-              >
-                <Icon size={18} aria-hidden="true" />
-                {CONTENIDO_LABEL[tab]}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
+        )}
+        {contents.map((tab) => (
+          <Link
+            key={tab}
+            replace
+            href={`${CONTENIDO_HREF[tab](id)}${origin}`}
+            aria-current={
+              moment === "preparar" && sub === tab ? "page" : undefined
+            }
+          >
+            {CONTENIDO_LABEL[tab]}
+          </Link>
+        ))}
+        {later.map((m) => (
+          <Link
+            key={m}
+            replace
+            href={hrefs[m]}
+            aria-current={m === moment ? "page" : undefined}
+          >
+            {MOMENT_LABEL[m]}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }
@@ -191,9 +189,10 @@ export async function MeetingNav({
   // «Te toca» goes on top of Preparar, where the person gets ready; the live
   // and closing moments have their own screens.
   const preparar = moment === "preparar";
-  const [teToca, contents] = preparar
-    ? await Promise.all([loadTeToca(id), loadMeetingContents(id)])
-    : [null, { tabs: [] as ContenidoTab[] }];
+  const [teToca, contents] = await Promise.all([
+    preparar ? loadTeToca(id) : null,
+    loadMeetingContents(id),
+  ]);
   return (
     <>
       {teToca && <TeTocaCard read={teToca} contents={contents.tabs} />}

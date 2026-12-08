@@ -141,6 +141,27 @@ export function teamCoverage(view: Staffing, meetingId: string) {
           status: position.assignment?.status ?? null,
         })),
       );
-      return { id: team.id, name: team.name, ...progress };
+      const required = team.positions.filter(
+        (position) => position.priority !== "optional",
+      );
+      // Who is confirmed (one face per person) and the places still open.
+      const faces = new Map<string, string>();
+      for (const { assignment } of required)
+        if (assignment?.status === "confirmed")
+          faces.set(assignment.personId, assignment.personName);
+      return {
+        id: team.id,
+        name: team.name,
+        ...progress,
+        faces: [...faces].map(([id, name]) => ({ id, name })),
+        // «Voz 1», «Voz 2» when a role has more than one post in the team.
+        open: required
+          .filter((position) => position.assignment?.status !== "confirmed")
+          .map((position) =>
+            team.positions.filter((p) => p.role === position.role).length > 1
+              ? `${position.role} ${position.index}`
+              : position.role,
+          ),
+      };
     });
 }

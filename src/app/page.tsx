@@ -57,7 +57,12 @@ export default async function Home() {
         </div>
       )}
       {next ? (
-        <UpcomingMeetings next={next} later={later} address={address} />
+        <UpcomingMeetings
+          next={next}
+          later={later}
+          address={address}
+          program={rows.filter((row) => row.meeting_id === next.id)}
+        />
       ) : (
         <section className="panel empty">
           <CalendarDays size={42} />

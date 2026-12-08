@@ -85,7 +85,7 @@ export async function respondAssignments(form: FormData) {
   ])
     revalidatePath(path);
   if (stays) return;
-  if (fromHome) redirect("/inicio");
+  if (fromHome) redirect(`/inicio?respondido=${value.meetingId}`);
   if (toRespuestas) redirect(`${url}&ok=1`);
   redirect(
     `${url}&ok=1&guardada=${value.personId}#respuesta-${value.personId}`,

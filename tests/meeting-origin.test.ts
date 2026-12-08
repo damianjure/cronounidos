@@ -55,7 +55,7 @@ it("goes back to Puestos on its month and meeting, or to Notificaciones", () => 
   expect(originQuery("https://example.com")).toBe("");
 });
 it("keeps the origin on every tab and adds no history, except the live one", () => {
-  const html = draw({}, { volver: "inicio" });
+  const html = draw({ date: "2026-12-01" }, { volver: "inicio" });
   expect(html).toMatch(
     /href="\/cronograma\/m1\/personas\?volver=inicio"[^>]*data-replace/,
   );
@@ -64,7 +64,9 @@ it("keeps the origin on every tab and adds no history, except the live one", () 
 });
 it("offers neither En vivo nor Cierre on a cancelled meeting", () => {
   expect(visibleMoments({ ...nav, status: "cancelled" })).toEqual(["preparar"]);
-  expect(draw({ status: "cancelled" })).not.toContain("Momentos de la reunión");
+  const cancelled = draw({ status: "cancelled" });
+  expect(cancelled).not.toContain("/en-vivo");
+  expect(cancelled).not.toContain("/cierre");
 });
 it("leaves date and Compartir to the screen that already has them", () => {
   const html = draw({}, { bare: true });

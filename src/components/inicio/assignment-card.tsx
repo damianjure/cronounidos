@@ -10,6 +10,7 @@ import type { expectedRows } from "@/lib/confirmations/model";
 import { timeLabel } from "@/lib/date-label";
 import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
+import { shortDayLabel } from "@/lib/home-emphasis";
 
 export type InlineAnswer = {
   personId: string;
@@ -29,13 +30,24 @@ export function AssignmentCard({
   inline,
   volver = "inicio",
   links = [],
+  emphasis,
+  answered = false,
 }: {
   assignment: ParticipationMeeting;
   inline: InlineAnswer | null;
   volver?: "inicio" | "aqui";
   /** «Ver la música», «Ver el material»: one touch to what the person's team has here. */
   links?: { key: string; href: string; label: string }[];
+  /** Inicio's emphasis card (option 1): kicker, big title, when and «Te toca». */
+  emphasis?: { kicker: string };
+  /** Already answered: the card opens the meeting instead of asking. */
+  answered?: boolean;
 }) {
+  const time = (
+    <time dateTime={assignment.startsAt}>
+      {timeLabel(assignment.startsAt, "America/Argentina/Buenos_Aires")}
+    </time>
+  );
   const hidden = inline && (
     <>
       <input type="hidden" name="volver" value={volver} />
@@ -49,21 +61,44 @@ export function AssignmentCard({
     </>
   );
   return (
-    <div className="panel home-step" aria-labelledby="next-step-title">
-      <div className="home-card-head">
-        <DateTile date={assignment.date} kind="weekday" />
-        <div>
-          <h3 id="next-step-title">{assignment.title}</h3>
-          <p className="muted">
-            <time dateTime={assignment.startsAt}>
-              {timeLabel(assignment.startsAt, "America/Argentina/Buenos_Aires")}
-            </time>
-            {assignment.post && ` · Te toca ${assignment.post}`}
+    <div
+      className={emphasis ? "panel home-step emphasis-card" : "panel home-step"}
+      aria-labelledby="next-step-title"
+    >
+      {emphasis ? (
+        <>
+          <p className="home-next-kicker">{emphasis.kicker}</p>
+          <h2 id="next-step-title">{assignment.title}</h2>
+          <p className="emphasis-when">
+            {shortDayLabel(assignment.date)} · {time}
           </p>
+          {assignment.post && (
+            <p className="emphasis-turn">
+              <span>Te toca</span>
+              <strong>{assignment.post}</strong>
+            </p>
+          )}
+        </>
+      ) : (
+        <div className="home-card-head">
+          <DateTile date={assignment.date} kind="weekday" />
+          <div>
+            <h3 id="next-step-title">{assignment.title}</h3>
+            <p className="muted">
+              {time}
+              {assignment.post && ` · Te toca ${assignment.post}`}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
       <div className="home-step-actions answer-stack">
-        {hidden ? (
+        {answered ? (
+          <Button asChild>
+            <Link href={`/cronograma/${assignment.id}/ver?volver=inicio`}>
+              Abrir reunión
+            </Link>
+          </Button>
+        ) : hidden ? (
           <>
             <form action={respondAssignments}>
               {hidden}

@@ -45,7 +45,7 @@ export class World {
     await w.db
       .exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','v2-acc'),('${otherOrg}','Otra','v2-otra');
  insert into auth.users(id) values ${users.map((n) => `('${id(n)}')`).join(",")};
- update public.profiles set approved_at=now();
+ update public.profiles set approved_at=now(),profile_completed_at=now();
  insert into public.memberships(org_id,user_id,status) values ${home.map((n) => `('${org}','${id(n)}','approved')`).join(",")},('${otherOrg}','${id(U.foreignAdmin)}','approved'),('${otherOrg}','${id(U.foreignResp)}','approved');
  insert into public.teams(id,org_id,name) values('${w.foreignTeam}','${otherOrg}','Foráneo');
  insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(U.admin)}','administer',null),('${otherOrg}','${id(U.foreignAdmin)}','administer',null);

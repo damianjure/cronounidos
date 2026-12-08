@@ -35,7 +35,9 @@ const planner: MeetingNav = {
 const draw = (nav: MeetingNav, sub: "programa" | "personas" = "programa") =>
   renderToStaticMarkup(h(MeetingMoments, { id, nav, moment: "preparar", sub }));
 const subNav = (html: string) =>
-  html.match(/<nav[^>]*aria-label="Preparar"[^>]*>(.*?)<\/nav>/)?.[1] ?? "";
+  html.match(
+    /<nav[^>]*aria-label="Secciones de la reunión"[^>]*>(.*?)<\/nav>/,
+  )?.[1] ?? "";
 const links = (html: string) =>
   [...subNav(html).matchAll(/<a ([^>]*)>(.*?)<\/a>/g)].map((x) => ({
     attrs: x[1],
@@ -43,16 +45,19 @@ const links = (html: string) =>
     text: x[2].replace(/<[^>]*>/g, ""),
   }));
 
-it("cada pestaña de Preparar lleva un ícono decorativo y conserva su nombre", () => {
+// E4 (07/12/2026): one row of tabs, text only, so it fits at 360 px.
+it("las pestañas de la fila única son solo texto y conservan su nombre", () => {
   const tabs = links(draw(planner));
-  expect(tabs.map((t) => t.text)).toEqual(["Programa", "Personas"]);
+  expect(tabs.map((t) => t.text)).toEqual([
+    "Programa",
+    "Personas",
+    "En vivo",
+    "Cierre",
+  ]);
   for (const tab of tabs) {
-    expect(tab.inner).toMatch(/^<svg[^>]*aria-hidden="true"/);
-    // El nombre accesible sigue siendo el texto: el ícono no lo reemplaza.
+    expect(tab.inner).not.toContain("<svg");
     expect(tab.attrs).not.toContain("aria-label");
   }
-  expect(tabs[0].inner).toContain("lucide-layout-list");
-  expect(tabs[1].inner).toContain("lucide-users");
 });
 
 it("los íconos son los que la app ya usa para esos destinos; Música y Material tienen el suyo", () => {
@@ -74,19 +79,19 @@ it("la pestaña actual sigue marcada y cada una conserva su destino", () => {
   expect(reader[0].attrs).toContain(`href="/cronograma/${id}/ver"`);
 });
 
-it("sin nada que mostrar en Personas, la fila de pestañas no aparece (misma regla de acceso)", () => {
-  expect(draw(base)).not.toContain('aria-label="Preparar"');
+it("sin nada que mostrar en Personas, la pestaña no aparece (misma regla de acceso)", () => {
+  expect(draw(base)).not.toContain("/personas");
   // Un equipo solo no abre Personas: su contenido vive en Programa.
   expect(draw({ ...base, teams: [{ id, name: "Sonido" }] })).not.toContain(
-    'aria-label="Preparar"',
+    "/personas",
   );
-  expect(draw({ ...base, canStaff: true })).toContain('aria-label="Preparar"');
+  expect(draw({ ...base, canStaff: true })).toContain("/personas");
 });
 
 it("los momentos de arriba no llevan ícono", () => {
   const html = draw(planner);
   const moments = html.match(
-    /<nav[^>]*aria-label="Momentos de la reunión"[^>]*>(.*?)<\/nav>/,
+    /<nav[^>]*aria-label="Secciones de la reunión"[^>]*>(.*?)<\/nav>/,
   )?.[1];
   expect(moments).toBeDefined();
   expect(moments).not.toContain("<svg");

@@ -61,8 +61,16 @@ it("shows the next meeting as a card and the others under «Después»", async (
   expect(html).toContain(`href="/reuniones/${B}"`);
 });
 
-it("no longer lists every block on the home page", async () => {
-  expect(await render()).not.toContain("Actividad 1");
+// E8 · option 16 (owner, 07/12/2026): the public program of the next meeting
+// is in view; the following meetings stay one row each, without their blocks.
+it("lists the public program of the next meeting only", async () => {
+  const html = await render();
+  const program = html.slice(html.indexOf('class="upcoming-program"'));
+  const items =
+    program.slice(0, program.indexOf("</ol>")).split("<li").length - 1;
+  expect(program).toContain("El programa");
+  expect(items).toBe(2);
+  expect(program).toContain("Actividad 1");
 });
 
 it("invites a visitor to sign in", async () => {
