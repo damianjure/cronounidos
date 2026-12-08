@@ -8158,3 +8158,8 @@ details > form .button {
 .loading-region.skeleton-inicio { gap: 0; }
 .loading-region.skeleton-inicio > .page-heading { margin-bottom: var(--space-4); }
 .loading-region.skeleton-inicio > .page-heading ~ * + * { margin-top: var(--space-6); }
+/* Design audit 08/12/2026: the editor's phone title is the screen h1 (28 px),
+   and the schedule in the metadata fold stays 800 instead of the 900 a
+   <strong> inside the bold summary computed to. */
+.main .editor-mobile-heading h1 { font-size: var(--text-xl); }
+.editor-metadata > summary strong { font-weight: var(--weight-heavy); }

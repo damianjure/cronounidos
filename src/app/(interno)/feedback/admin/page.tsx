@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { dateLabel } from "@/lib/date-label";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -39,7 +40,9 @@ export default async function AdminFeedback({
           <h1>Feedback del equipo</h1>
           <p className="muted">Respuestas identificadas.</p>
         </div>
-        <Link href="/respuestas?tab=feedback">Feedback</Link>
+        <Button asChild variant="outline">
+          <Link href="/respuestas?tab=feedback">Mi feedback</Link>
+        </Button>
       </div>
       <nav className="auth-links" aria-label="Reuniones con feedback">
         {meetings.map((m) => (

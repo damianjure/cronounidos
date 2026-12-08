@@ -324,6 +324,24 @@ describe("auditar-diseno · reglas", () => {
     const ok = { ...claro, borde: [118, 118, 118, 1] };
     expect(ratio([118, 118, 118], [255, 255, 255])).toBeGreaterThanOrEqual(3);
     expect(evaluar(foto({ campos: [ok] })).fallas).toEqual([]);
+    // A search bar draws the box on the wrapper that hugs the input.
+    const envuelto = {
+      ...campo,
+      envoltorio: {
+        anchoBorde: 1,
+        estiloBorde: "solid",
+        borde: [118, 118, 118, 1],
+        capasPadre: [BLANCO],
+      },
+    };
+    expect(evaluar(foto({ campos: [envuelto] })).fallas).toEqual([]);
+    const envueltoClaro = {
+      ...envuelto,
+      envoltorio: { ...envuelto.envoltorio, borde: [240, 240, 240, 1] },
+    };
+    expect(reglas(evaluar(foto({ campos: [envueltoClaro] })).fallas)).toEqual([
+      "campo-sin-caja",
+    ]);
   });
 
   it("10 vacío suelto, en énfasis o con enlace subrayado falla; estándar pasa", () => {
@@ -337,6 +355,14 @@ describe("auditar-diseno · reglas", () => {
     expect(
       reglas(evaluar(foto({ vacios: [{ ...v, enEmptyState: false }] })).fallas),
     ).toEqual(["vacio-suelto"]);
+    // DESIGN «Sección vacía»: a titled card with one grey line passes.
+    expect(
+      evaluar(
+        foto({
+          vacios: [{ ...v, enEmptyState: false, seccionConTitulo: true }],
+        }),
+      ).fallas,
+    ).toEqual([]);
     expect(
       reglas(evaluar(foto({ vacios: [{ ...v, enEnfasis: true }] })).fallas),
     ).toEqual(["vacio-enfasis"]);
