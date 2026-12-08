@@ -101,6 +101,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
   - Los chips del filtro no llevan números: con «(12)» no entraban a 360 px ni con el relleno mínimo. Es lo que mostraba el boceto de la auditoría.
   - Arreglado de paso: «Editar actividad» armaba `?volver=inicio?block=` y perdía el bloque y el origen.
   - Medido a 360 px en claro y oscuro con admin, rprog, imus y el pastor, en «Domingo completo» y «Encuentro · día 1»: 0 fallas de auditoría y aire en regla. A 1280, 2 fallas `espacio-44` en «Contenido por equipo» (`team-content-list`), que este cambio no toca. Los chips se probaron con clic y con teclado, y la dirección no cambia.
+  - Pedido del propietario: «Si hay algo que la persona debe ver pone un símbolo de atención» y «Solo si entra y no rompe todo». Hechos con datos que ya existían: nota sin leer («Sin leer» y «Abrir nota») y tareas pendientes. Medido a 360 px en claro y oscuro con el Responsable de sonido (nota) y el de Multimedia (tareas): 0 fallas mías. Quedan 2 `boton-primario-fila` en «Terminar / Soltar», que ya estaban.
   - Quedan en PENDIENTES: «Hay cambios sin publicar.» en reuniones finalizadas y el origen desde Canciones y Mi servicio.
 - **Lo próximo al retomar:** E5 · Personas y cobertura (opción 7: anillo de progreso, caras y huecos por lugar libre, con los colores de equipo de la 4). Antes de tocar código, hacer la Revisión de flujo de esas pantallas y mostrar los hallazgos.
 

@@ -27,6 +27,8 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [ ] Programa (`/cronograma/[id]/ver`): «Hay cambios sin publicar.» sale también en una reunión finalizada, donde nadie puede editar. Es un aviso sin acción posible. Origen: Revisión de flujo de la opción 3, 07/12/2026.
 - [ ] «Ver» y «Equipos» de una reunión abiertos desde Canciones y Mi servicio no llevan `?volver=`, así que «‹» vuelve a Cronograma (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`). Origen: Revisión de flujo de la opción 3, 07/12/2026.
 - [ ] Programa: un integrante no ve los responsables de las actividades de otros (la base no se los muestra), así que su vista «General» tampoco los muestra. Decidir si es lo buscado. Origen: medición de la opción 3, 07/12/2026.
+- [ ] Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026.
+- [ ] «Tus tareas» del programa: «Terminar» y «Soltar» marcan `boton-primario-fila` en la auditoría con los pliegues abiertos (anterior a este cambio). Origen: medición del 07/12/2026.
 - [ ] Borrar código sin uso (`respondLiveReplacement` duplicado, `positions-coverage.tsx`, `positionRows`, `TeamReadyStrip`, `linkPerson`).
 - [ ] 25 fallas de diseño en 15 pantallas.
 - [ ] Cerrar el PR #316 si #317 lo reemplaza.

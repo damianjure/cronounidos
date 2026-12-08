@@ -1,4 +1,5 @@
 import { EllipsisVertical } from "lucide-react";
+import { MeetingNotes } from "@/components/meeting/meeting-notes";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -193,21 +194,7 @@ export default async function Consultation({
         />
       </section>
       <ProgramaTeamContent id={id} />
-      {meetingNotes.length > 0 && (
-        <section className="panel" aria-labelledby="meeting-notes-title">
-          <h2 id="meeting-notes-title">Notas entre equipos</h2>
-          <ul className="meeting-notes">
-            {meetingNotes.map((n) => (
-              <li key={n.id} className="note-box">
-                <p className="note-to">
-                  Nota de {n.author} para {n.teams.join(", ")}
-                </p>
-                <p>{n.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <MeetingNotes notes={meetingNotes} />
     </>
   );
 }

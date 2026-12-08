@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import {
   claimTask,
@@ -97,6 +98,11 @@ export function ScopedAgenda({
       {tasks && (tasks.failed || listed.length > 0) && (
         <details className="view-tasks" open={tasks.failed || pending > 0}>
           <summary>
+            {(tasks.failed || pending > 0) && (
+              <span className="attention">
+                <AlertTriangle size={16} strokeWidth={2} aria-hidden="true" />
+              </span>
+            )}
             {tasks.failed
               ? "Tus tareas"
               : pending
