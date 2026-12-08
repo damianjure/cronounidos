@@ -1,0 +1,19 @@
+/personas
+/mi-area
+/mi-area/equipo
+/disponibilidad
+  page-heading → panel: 16
+  panel → admin-tabs: 16
+  admin-tabs → page-action: 16
+  page-action → SECTION: 16
+  SECTION → SECTION: 16
+  SECTION → panel: 0
+/disponibilidad/equipo
+/cobertura
+/cobertura/personas
+/calendario
+  page-heading → panel: 16
+  panel → panel: 8
+  panel → muted: 0
+  muted → panel: 0
+  panel → calendar-upcoming: 32

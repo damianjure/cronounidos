@@ -1,0 +1,15 @@
+/administracion/reportes
+/administracion/historial
+  page-heading → history-filters: 16
+  history-filters → muted: 12
+/administracion/diagnostico
+/administracion/iglesia
+/feedback/admin
+/notas
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → empty: 16
+/pedidos
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → empty: 16

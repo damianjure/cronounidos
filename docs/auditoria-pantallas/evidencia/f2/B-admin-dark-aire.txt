@@ -1,0 +1,55 @@
+/personas
+  page-heading → directory-tabs: 16
+  directory-tabs → directory: 16
+/personas/294a69b0-b3ad-4dc8-ab92-472428c83e07
+  page-heading → panel: 16
+  panel → panel: 8
+  panel → panel: 8
+/mi-area
+  page-heading → area-picker: 16
+  area-picker → section-heading: 32
+  section-heading → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+/mi-area/equipo
+  page-heading → admin-tabs: 16
+  admin-tabs → NAV: 16
+  NAV → panel: 16
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+/disponibilidad?persona=98952bbb-355b-49b7-ab88-da0d66a570f8
+  page-heading → SECTION: 24  ✗ debería ser 16
+  SECTION → SECTION: 16
+  SECTION → panel: 0
+/disponibilidad/equipo
+  page-heading → admin-tabs: 16
+  admin-tabs → page-heading: 16
+  page-heading → editor-toolbar: 16
+  editor-toolbar → panel: 0
+  panel → panel: 8
+  panel → muted: 0
+/cobertura
+  page-heading → coverage-tabs: 16
+  coverage-tabs → coverage-month-nav: 16
+  coverage-month-nav → coverage-overview: 16
+  coverage-overview → coverage-mobile: 24
+  coverage-mobile → panel: 16
+/cobertura/personas
+  page-heading → coverage-tabs: 16
+  coverage-tabs → coverage-month-nav: 16
+  coverage-month-nav → field: 16
+  field → muted: 16
+  muted → grid: 0
+  grid → panel: 0
+/calendario
+  page-heading → coverage-tabs: 16
+  coverage-tabs → panel: 16
+  panel → panel: 8
+  panel → panel: 8
+  panel → calendar-upcoming: 32

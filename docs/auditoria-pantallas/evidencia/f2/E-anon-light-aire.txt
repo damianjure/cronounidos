@@ -1,0 +1,15 @@
+/ingresar
+/registro
+/recuperar
+/actualizar-clave
+  notice → panel: 24
+/confirmar-enlace
+  notice → panel: 24
+/salida
+/unirse
+/
+  page-heading → upcoming: 24  ✗ debería ser 16
+  upcoming → agenda-signin: 24
+/reuniones/f8ff3c35-bd1b-4ea8-aa53-134dfe536898
+  button → page-heading: 0
+  page-heading → panel: 24  ✗ debería ser 16

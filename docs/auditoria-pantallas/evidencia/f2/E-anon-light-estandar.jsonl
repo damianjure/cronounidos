@@ -1,0 +1,27 @@
+{"route":"/ingresar","width":360,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/registro","width":360,"status":200,"title":"Crear cuenta · Crono US","est":false,"h1":"28/700","h2":"","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/recuperar","width":360,"status":200,"title":"Recuperar contraseña · Crono U","est":false,"h1":"28/700","h2":"","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/actualizar-clave","width":360,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/confirmar-enlace","width":360,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/salida","width":360,"status":200,"title":"Cerrar sesión · Crono US","est":false,"h1":"28/700","h2":"","pad":"12","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/unirse","width":360,"status":200,"title":"Unirme a un equipo · Crono US","est":false,"h1":"28/700","h2":"","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/","width":360,"status":200,"title":"Agenda","est":false,"h1":"28/700","h2":"20/700,14/600","pad":"","overflow":false,"smallBtn":[],"tiny":0,"gaps":["page-heading>upcoming:24!=16"]}
+{"route":"/reuniones/f8ff3c35-bd1b-4ea8-aa53-134dfe536898","width":360,"status":200,"title":"Agenda de la reunión · Crono U","est":false,"h1":"28/700","h2":"16/700","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":["page-heading>panel:24!=16"]}
+{"route":"/ingresar","width":768,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/registro","width":768,"status":200,"title":"Crear cuenta · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/recuperar","width":768,"status":200,"title":"Recuperar contraseña · Crono U","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/actualizar-clave","width":768,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/confirmar-enlace","width":768,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/salida","width":768,"status":200,"title":"Cerrar sesión · Crono US","est":false,"h1":"36/700","h2":"","pad":"12","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/unirse","width":768,"status":200,"title":"Unirme a un equipo · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/","width":768,"status":200,"title":"Agenda","est":false,"h1":"36/700","h2":"20/700,14/600","pad":"","overflow":false,"smallBtn":[],"tiny":0,"gaps":["page-heading>upcoming:24!=16"]}
+{"route":"/reuniones/f8ff3c35-bd1b-4ea8-aa53-134dfe536898","width":768,"status":200,"title":"Agenda de la reunión · Crono U","est":false,"h1":"36/700","h2":"16/700","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":["page-heading>panel:24!=16"]}
+{"route":"/ingresar","width":1280,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/registro","width":1280,"status":200,"title":"Crear cuenta · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/recuperar","width":1280,"status":200,"title":"Recuperar contraseña · Crono U","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/actualizar-clave","width":1280,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/confirmar-enlace","width":1280,"status":200,"title":"Ingresar · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/salida","width":1280,"status":200,"title":"Cerrar sesión · Crono US","est":false,"h1":"36/700","h2":"","pad":"12","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/unirse","width":1280,"status":200,"title":"Unirme a un equipo · Crono US","est":false,"h1":"28/700","h2":"","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/","width":1280,"status":200,"title":"Agenda","est":false,"h1":"36/700","h2":"20/700,14/600","pad":"","overflow":false,"smallBtn":[],"tiny":0,"gaps":["page-heading>upcoming:24!=16"]}
+{"route":"/reuniones/f8ff3c35-bd1b-4ea8-aa53-134dfe536898","width":1280,"status":200,"title":"Agenda de la reunión · Crono U","est":false,"h1":"36/700","h2":"16/700","pad":"24","overflow":false,"smallBtn":[],"tiny":0,"gaps":["page-heading>panel:24!=16"]}

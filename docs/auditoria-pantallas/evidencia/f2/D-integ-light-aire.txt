@@ -1,0 +1,12 @@
+/administracion/reportes
+/administracion/historial
+/administracion/diagnostico
+/administracion/iglesia
+/feedback/admin
+/notas
+  page-heading → folder-pills: 16
+  folder-pills → empty: 16
+/pedidos
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → empty: 16

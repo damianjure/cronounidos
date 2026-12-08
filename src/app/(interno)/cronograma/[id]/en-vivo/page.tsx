@@ -1,3 +1,4 @@
+import { ForceDarkTheme } from "@/components/force-dark-theme";
 import Link from "next/link";
 import {
   MeetingHeading,
@@ -41,6 +42,7 @@ export default async function EnVivo({
   const finished = view?.status === "finished" || nav.status === "finished";
   return (
     <>
+      <ForceDarkTheme />
       <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
       <MeetingNav id={id} moment="envivo" bare />
       {!nav.published && (

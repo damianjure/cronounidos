@@ -1,0 +1,5 @@
+/inicio
+/cronograma
+  page-heading → panel: 16
+/cronograma/nueva
+/cronograma/catalogos

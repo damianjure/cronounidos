@@ -1,0 +1,12 @@
+{"route":"/inicio","width":360,"status":200,"title":"Inicio · Crono US","est":false,"h1":"28/700","h2":"14/600","pad":"","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma","width":360,"status":200,"title":"Cronograma · Crono US","est":true,"h1":"28/700","h2":"20/700","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma/nueva","width":360,"status":200,"title":"Nueva reunión · Crono US","est":true,"h1":"28/700","h2":"20/700","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma/catalogos","width":360,"status":200,"title":"Ajustes de reuniones · Crono U","est":true,"h1":"20/700","h2":"","pad":"32","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/inicio","width":768,"status":200,"title":"Inicio · Crono US","est":false,"h1":"28/700","h2":"14/600","pad":"","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma","width":768,"status":200,"title":"Cronograma · Crono US","est":true,"h1":"28/700","h2":"20/700","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma/nueva","width":768,"status":200,"title":"Nueva reunión · Crono US","est":true,"h1":"28/700","h2":"20/700","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma/catalogos","width":768,"status":200,"title":"Ajustes de reuniones · Crono U","est":true,"h1":"20/700","h2":"","pad":"32","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/inicio","width":1280,"status":200,"title":"Inicio · Crono US","est":false,"h1":"28/700","h2":"14/600","pad":"","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma","width":1280,"status":200,"title":"Cronograma · Crono US","est":true,"h1":"28/700","h2":"20/700","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma/nueva","width":1280,"status":200,"title":"Nueva reunión · Crono US","est":true,"h1":"28/700","h2":"20/700","pad":"16","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}
+{"route":"/cronograma/catalogos","width":1280,"status":200,"title":"Ajustes de reuniones · Crono U","est":true,"h1":"20/700","h2":"","pad":"32","overflow":false,"smallBtn":[],"tiny":0,"gaps":[]}

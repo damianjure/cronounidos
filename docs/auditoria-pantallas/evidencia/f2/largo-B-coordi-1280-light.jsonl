@@ -1,0 +1,9 @@
+{"route":"/personas","width":1280,"theme":"light","status":200,"final":"/personas","alto":2691,"pantallas":3.4,"altoAbierto":2775,"larga":true}
+{"route":"/personas/294a69b0-b3ad-4dc8-ab92-472428c83e07","width":1280,"theme":"light","status":200,"final":"/personas/294a69b0-b3ad-4dc8-ab92-472428c83e07","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/mi-area","width":1280,"theme":"light","status":200,"final":"/mi-area","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/mi-area/equipo","width":1280,"theme":"light","status":200,"final":"/mi-area/equipo","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/disponibilidad?persona=98952bbb-355b-49b7-ab88-da0d66a570f8","width":1280,"theme":"light","status":200,"final":"/disponibilidad","alto":1559,"pantallas":1.9,"altoAbierto":1862,"larga":false}
+{"route":"/disponibilidad/equipo","width":1280,"theme":"light","status":200,"final":"/mi-area/equipo","alto":1448,"pantallas":1.8,"altoAbierto":1448,"larga":false}
+{"route":"/cobertura","width":1280,"theme":"light","status":200,"final":"/cobertura","alto":1507,"pantallas":1.9,"altoAbierto":1630,"larga":false}
+{"route":"/cobertura/personas","width":1280,"theme":"light","status":200,"final":"/cobertura/personas","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/calendario","width":1280,"theme":"light","status":200,"final":"/calendario","alto":1902,"pantallas":2.4,"altoAbierto":2229,"larga":false}

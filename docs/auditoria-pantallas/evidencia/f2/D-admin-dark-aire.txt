@@ -1,0 +1,43 @@
+/administracion/reportes
+  page-heading → page-help: 16
+  page-help → admin-tabs: 16
+  admin-tabs → editor-toolbar: 16
+  editor-toolbar → diag-figures: 0
+  diag-figures → panel: 16
+  panel → panel: 8
+  panel → panel: 8
+/administracion/historial
+  page-heading → admin-tabs: 16
+  admin-tabs → history-filters: 16
+  history-filters → history: 12
+/administracion/diagnostico
+  page-heading → admin-tabs: 16
+  admin-tabs → editor-toolbar: 16
+  editor-toolbar → diag-figures: 0
+  diag-figures → panel: 16
+  panel → panel: 8
+/administracion/iglesia
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+/feedback/admin
+  page-heading → auth-links: 24  ✗ debería ser 16
+  auth-links → H2: 0
+  H2 → notice: 0
+  notice → UL: 24
+  UL → panel: 24
+  panel → panel: 24  ✗ debería ser 8
+  panel → panel: 24  ✗ debería ser 8
+  panel → panel: 24  ✗ debería ser 8
+  panel → panel: 24  ✗ debería ser 8
+/notas
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → note-cards: 0  ✗ debería ser 16
+/notas/279e21d6-7d9f-4438-9dfc-338e9666b03f
+  page-heading → panel: 24  ✗ debería ser 16
+  panel → panel: 0  ✗ debería ser 8
+  panel → editor-toolbar: 0
+/pedidos
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → request-cards: 0  ✗ debería ser 16

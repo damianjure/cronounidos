@@ -1,0 +1,19 @@
+{"route":"/personas","width":360,"fallas":0,"items":[]}
+{"route":"/mi-area","width":360,"fallas":0,"items":[]}
+{"route":"/mi-area/equipo","width":360,"fallas":0,"items":[]}
+{"route":"/disponibilidad","width":360,"fallas":0,"items":[]}
+
+#STDERR
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Failed to execute 'createTreeWalker' on 'Document': parameter 1 is not of type 'Node'.
+    at eval (eval at evaluate (:370:30), <anonymous>:46:24)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /Users/damian/Documents/ChatGPT/Crono Unidos/scripts/medir-contraste.mjs:25:28 {
+  log: []
+}
+
+Node.js v24.22.1

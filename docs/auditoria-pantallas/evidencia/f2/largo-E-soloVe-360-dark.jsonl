@@ -1,0 +1,6 @@
+{"route":"/cuenta","width":360,"theme":"dark","status":200,"final":"/cuenta","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/mi-servicio","width":360,"theme":"dark","status":200,"final":"/mi-servicio","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/respuestas","width":360,"theme":"dark","status":200,"final":"/respuestas","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/avisos","width":360,"theme":"dark","status":200,"final":"/avisos","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/confirmaciones","width":360,"theme":"dark","status":200,"final":"/respuestas","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/mas","width":360,"theme":"dark","status":200,"final":"/mas","alto":806,"pantallas":1,"altoAbierto":806,"larga":false}

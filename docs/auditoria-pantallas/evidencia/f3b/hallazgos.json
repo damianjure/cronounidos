@@ -1,0 +1,2177 @@
+[
+ {
+  "pantalla": "/inicio",
+  "regla": "texto-titulo",
+  "selector": "section.inicio-group:nth-child(2) > div.home-next.inicio-respond:nth-child(2) > h3:nth-child(2)",
+  "medido": "h3 20px",
+  "recorte": "1 pedido ⟨<h3>1 pedido</h3>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 0,
+  "role": "admin",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "li.home-meeting-item:nth-child(1) > div:nth-child(2) > a.touch-link:nth-child(1)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Ensayo del jueves ⟨<a class=\"touch-link\" href=\"/cronograma/27b0ac01-baba-44ff-9bcf-38804fe950b7/ver\">Ensayo del jueves<⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 1,
+  "role": "admin",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "li.home-meeting-item:nth-child(2) > div:nth-child(2) > a.touch-link:nth-child(1)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Domingo completo ⟨<a class=\"touch-link\" href=\"/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/ver\">Domingo completo</⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 2,
+  "role": "admin",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "li.home-meeting-item:nth-child(3) > div:nth-child(2) > a.touch-link:nth-child(1)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Ensayo a 7 días ⟨<a class=\"touch-link\" href=\"/cronograma/b4488ade-437c-48d3-8d37-dadb34d5dc66/ver\">Ensayo a 7 días</a⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 3,
+  "role": "admin",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "li.home-meeting-item:nth-child(4) > div:nth-child(2) > a.touch-link:nth-child(1)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Ensayo confirmado ⟨<a class=\"touch-link\" href=\"/cronograma/746e857d-fa8c-4013-a42e-86af3818d65d/ver\">Ensayo confirmado<⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 4,
+  "role": "admin",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "acento-familias",
+  "selector": "li.tap-row:nth-child(1) > a:nth-child(1) > span.st:nth-child(3)",
+  "medido": "2 familias (amarillo, verde); esta: amarillo, 1 usos",
+  "recorte": "Pendiente ⟨<span class=\"st\" data-tone=\"warn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" vie⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 5,
+  "role": "admin",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "acento-familias",
+  "selector": "details:nth-child(1) > ul.home-chips:nth-child(2) > li.pill:nth-child(1)",
+  "medido": "2 familias (amarillo, verde); esta: verde, 6 usos",
+  "recorte": "Multimedia ⟨<li class=\"pill\">Multimedia</li>⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 6,
+  "role": "admin",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/cronograma",
+  "regla": "acento-familias",
+  "selector": "div.schedule-row-main:nth-child(1) > p.muted:nth-child(2) > span.pill.schedule-state:nth-child(2)",
+  "medido": "2 familias (amarillo, verde); esta: amarillo, 10 usos",
+  "recorte": "Borrador ⟨<span class=\"pill schedule-state\" data-state=\"draft\" data-tone=\"pending\">Borrador</span>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 7,
+  "role": "admin",
+  "url": "/cronograma"
+ },
+ {
+  "pantalla": "/cronograma",
+  "regla": "acento-familias",
+  "selector": "div.schedule-row-main:nth-child(1) > p.muted:nth-child(2) > span.pill.schedule-state:nth-child(2)",
+  "medido": "2 familias (amarillo, verde); esta: verde, 7 usos",
+  "recorte": "Publicada ⟨<span class=\"pill schedule-state\" data-state=\"published\">Publicada</span>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 8,
+  "role": "admin",
+  "url": "/cronograma"
+ },
+ {
+  "pantalla": "/cronograma",
+  "regla": "desborde",
+  "selector": "html",
+  "medido": "scrollWidth 402",
+  "recorte": "",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 9,
+  "role": "admin",
+  "url": "/cronograma"
+ },
+ {
+  "pantalla": "/cronograma/catalogos",
+  "regla": "texto-peso",
+  "selector": "summary.catalog-two-line:nth-child(1) > span:nth-child(1) > strong:nth-child(1)",
+  "medido": "900",
+  "recorte": "Auditoría local · Plantilla equipos ⟨<strong>Auditoría local · Plantilla equipos</strong>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 10,
+  "role": "admin",
+  "url": "/cronograma/catalogos"
+ },
+ {
+  "pantalla": "/cronograma/catalogos",
+  "regla": "campo-sin-caja",
+  "selector": "li.catalog-item:nth-child(1) > form.field-grid:nth-child(1) > input:nth-child(3)",
+  "medido": "1.00:1",
+  "recorte": " ⟨<input aria-label=\"Nombre de Culto dominical\" minlength=\"2\" maxlength=\"80\" name=\"name\" value=\"Culto ⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 11,
+  "role": "admin",
+  "url": "/cronograma/catalogos"
+ },
+ {
+  "pantalla": "/cronograma/catalogos",
+  "regla": "campo-sin-caja",
+  "selector": "li.catalog-item:nth-child(2) > form.field-grid:nth-child(1) > input:nth-child(3)",
+  "medido": "1.00:1",
+  "recorte": " ⟨<input aria-label=\"Nombre de Encuentro\" minlength=\"2\" maxlength=\"80\" name=\"name\" value=\"Encuentro\">⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 12,
+  "role": "admin",
+  "url": "/cronograma/catalogos"
+ },
+ {
+  "pantalla": "/cronograma/catalogos",
+  "regla": "campo-sin-caja",
+  "selector": "li.catalog-item:nth-child(3) > form.field-grid:nth-child(1) > input:nth-child(3)",
+  "medido": "1.00:1",
+  "recorte": " ⟨<input aria-label=\"Nombre de Reunión especial\" minlength=\"2\" maxlength=\"80\" name=\"name\" value=\"Reuni⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 13,
+  "role": "admin",
+  "url": "/cronograma/catalogos"
+ },
+ {
+  "pantalla": "/cronograma/catalogos",
+  "regla": "elegir-select",
+  "selector": "form.field-grid:nth-child(4) > label.field:nth-child(5) > select:nth-child(2)",
+  "medido": "20 opciones",
+  "recorte": "Elegí una reunión31 de diciembre de 2026 · Auditor ⟨<select name=\"meetingId\" required=\"\"><option value=\"\" disabled=\"\" selected=\"\">Elegí una reunión</opt⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 14,
+  "role": "admin",
+  "url": "/cronograma/catalogos"
+ },
+ {
+  "pantalla": "/cronograma/:id",
+  "regla": "texto-titulo",
+  "selector": "main.main:nth-child(4) > div.editor-mobile-heading:nth-child(2) > h1:nth-child(1)",
+  "medido": "h1 20px",
+  "recorte": "Domingo completo ⟨<h1>Domingo completo</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 15,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/cronograma/:id",
+  "regla": "texto-peso",
+  "selector": "details.panel.editor-metadata:nth-child(6) > summary:nth-child(1) > strong:nth-child(1)",
+  "medido": "900",
+  "recorte": "Dom 06/12 · 10:00–12:17 · 137 min ⟨<strong>Dom 06/12 · 10:00–12:17 · 137 min</strong>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 16,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/cronograma/:id",
+  "regla": "campo-sin-caja",
+  "selector": "li:nth-child(1) > label:nth-child(2) > select:nth-child(2)",
+  "medido": "1.00:1",
+  "recorte": "Sin voz principalPaula GómezHugo MedinaCarla Domín ⟨<select aria-label=\"Voz principal de Camino abierto\"><option value=\"\" selected=\"\">Sin voz principal<⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 17,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/cronograma/:id",
+  "regla": "campo-sin-caja",
+  "selector": "li:nth-child(2) > label:nth-child(2) > select:nth-child(2)",
+  "medido": "1.00:1",
+  "recorte": "Sin voz principalPaula GómezHugo MedinaCarla Domín ⟨<select aria-label=\"Voz principal de Camino de gloria\"><option value=\"\" selected=\"\">Sin voz principa⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 18,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/cronograma/:id",
+  "regla": "campo-sin-caja",
+  "selector": "li:nth-child(3) > label:nth-child(2) > select:nth-child(2)",
+  "medido": "1.00:1",
+  "recorte": "Sin voz principalPaula GómezHugo MedinaCarla Domín ⟨<select aria-label=\"Voz principal de Camino de paz\"><option value=\"\" selected=\"\">Sin voz principal</⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 19,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/cronograma/:id",
+  "regla": "campo-sin-caja",
+  "selector": "li:nth-child(4) > label:nth-child(2) > select:nth-child(2)",
+  "medido": "1.00:1",
+  "recorte": "Sin voz principalPaula GómezHugo MedinaCarla Domín ⟨<select aria-label=\"Voz principal de Camino del valle\"><option value=\"\" selected=\"\">Sin voz principa⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 20,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/cronograma/:id",
+  "regla": "campo-sin-caja",
+  "selector": "li:nth-child(5) > label:nth-child(2) > select:nth-child(2)",
+  "medido": "1.00:1",
+  "recorte": "Sin voz principalPaula GómezHugo MedinaCarla Domín ⟨<select aria-label=\"Voz principal de Camino eterno\"><option value=\"\" selected=\"\">Sin voz principal</⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 21,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "texto-titulo",
+  "selector": "div.vista-personas-reunion:nth-child(1) > section:nth-child(6) > h2.reunion-kicker:nth-child(1)",
+  "medido": "h2 14px",
+  "recorte": "Estado por equipo ⟨<h2 id=\"personas-equipos\" class=\"reunion-kicker\">Estado por equipo</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 22,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "texto-titulo",
+  "selector": "main.main:nth-child(4) > div.vista-personas-reunion:nth-child(1) > h2.reunion-kicker:nth-child(8)",
+  "medido": "h2 14px",
+  "recorte": "Puestos por equipo ⟨<h2 id=\"puestos\" class=\"reunion-kicker\">Puestos por equipo</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 23,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "texto-titulo",
+  "selector": "div.vista-personas-reunion:nth-child(1) > section:nth-child(18) > h2.reunion-kicker:nth-child(1)",
+  "medido": "h2 14px",
+  "recorte": "Respuestas ⟨<h2 id=\"personas-respuestas\" class=\"reunion-kicker\">Respuestas</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 24,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "texto-titulo",
+  "selector": "div.vista-personas-reunion:nth-child(1) > section:nth-child(19) > h2.reunion-kicker:nth-child(1)",
+  "medido": "h2 14px",
+  "recorte": "Participantes ⟨<h2 id=\"reunion-participantes\" class=\"reunion-kicker\">Participantes</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 25,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "acento-familias",
+  "selector": "div.vista-personas-reunion:nth-child(1) > section.people-summary:nth-child(3) > span.st:nth-child(2)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: rojo, 2 usos",
+  "recorte": "1 crítico ⟨<span class=\"st\" data-tone=\"bad\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" view⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 26,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "acento-familias",
+  "selector": "a.reunion-row:nth-child(2) > span:nth-child(1) > span.st:nth-child(1)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: amarillo, 19 usos",
+  "recorte": "Armando · 0 de 2 ⟨<span class=\"st\" data-tone=\"warn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" vie⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 27,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "acento-familias",
+  "selector": "div:nth-child(3) > p:nth-child(1) > span.pill:nth-child(1)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: verde, 5 usos",
+  "recorte": "Falta elegir responsable ⟨<span class=\"pill\">Falta elegir responsable</span>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 28,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "elegir-select",
+  "selector": "form.auth-form:nth-child(2) > label.field:nth-child(6) > select:nth-child(1)",
+  "medido": "32 opciones",
+  "recorte": "Elegí una personaAlma PereyraAndrés MolinaCamila A ⟨<select name=\"personId\" required=\"\"><option value=\"\" selected=\"\">Elegí una persona</option><option v⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 29,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "vacio-suelto",
+  "selector": "section:nth-child(19) > section.panel:nth-child(3) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "Todavía no hay participantes. ⟨<p class=\"muted\">Todavía no hay participantes.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 30,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "acento-familias",
+  "selector": "a.reunion-row:nth-child(2) > span:nth-child(1) > span.st:nth-child(1)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: amarillo, 21 usos",
+  "recorte": "Armando · 0 de 2 ⟨<span class=\"st\" data-tone=\"warn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" vie⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 31,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/personas",
+  "regla": "acento-familias",
+  "selector": "div:nth-child(3) > p:nth-child(1) > span.pill:nth-child(1)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: verde, 32 usos",
+  "recorte": "Falta elegir responsable ⟨<span class=\"pill\">Falta elegir responsable</span>⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 32,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas"
+ },
+ {
+  "pantalla": "/cronograma/:id/participantes",
+  "regla": "elegir-select",
+  "selector": "form.auth-form:nth-child(2) > label.field:nth-child(5) > select:nth-child(1)",
+  "medido": "32 opciones",
+  "recorte": "Elegí una personaAlma PereyraAndrés MolinaCamila A ⟨<select name=\"personId\" required=\"\"><option value=\"\" selected=\"\">Elegí una persona</option><option v⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 33,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/participantes"
+ },
+ {
+  "pantalla": "/cronograma/:id/participantes",
+  "regla": "vacio-suelto",
+  "selector": "main.main:nth-child(4) > section.panel:nth-child(4) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "Todavía no hay participantes. ⟨<p class=\"muted\">Todavía no hay participantes.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 34,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/participantes"
+ },
+ {
+  "pantalla": "/cronograma/:id/participacion",
+  "regla": "repetido-con-form",
+  "selector": "div.shell:nth-child(3) > main.main:nth-child(4) > section.panel.stack:nth-child(4)",
+  "medido": "4 bloques iguales con formulario abierto",
+  "recorte": "MultimediaCamila Acosta · Sin confirmarEstadoTraba ⟨<section class=\"panel stack\" aria-labelledby=\"t-543cdee1-afb4-4507-bde8-d37ce11ca8a5\"><h2 id=\"t-543c⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 35,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/participacion"
+ },
+ {
+  "pantalla": "/cronograma/:id/participacion",
+  "regla": "repetido-con-form",
+  "selector": "main.main:nth-child(4) > section.panel.stack:nth-child(5) > div:nth-child(2)",
+  "medido": "4 bloques iguales con formulario abierto",
+  "recorte": "Carla Domínguez · TrabajóEstadoTrabajóParticipació ⟨<div><form class=\"editor-toolbar\" action=\"\" enctype=\"multipart/form-data\" method=\"POST\"><input type=⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 36,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/participacion"
+ },
+ {
+  "pantalla": "/cronograma/:id/cierre",
+  "regla": "vacio-suelto",
+  "selector": "main.main:nth-child(4) > section.panel:nth-child(6) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "Todavía no hay observaciones. ⟨<p class=\"muted\">Todavía no hay observaciones.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 37,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/cierre"
+ },
+ {
+  "pantalla": "/cronograma/:id/observacion",
+  "regla": "vacio-suelto",
+  "selector": "main.main:nth-child(4) > section.panel:nth-child(5) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "Todavía no hay observaciones. ⟨<p class=\"muted\">Todavía no hay observaciones.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 38,
+  "role": "admin",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/observacion"
+ },
+ {
+  "pantalla": "/en-vivo/:id",
+  "regla": "texto-titulo",
+  "selector": "div.page-heading.live-heading:nth-child(1) > div:nth-child(1) > h1:nth-child(1)",
+  "medido": "h1 16px",
+  "recorte": "En vivo · Domingo completo ⟨<h1>En vivo · <!-- -->Domingo completo</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 39,
+  "role": "admin",
+  "url": "/en-vivo/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/en-vivo/:id",
+  "regla": "texto-titulo",
+  "selector": "div.live-columns:nth-child(1) > section.panel.live-card:nth-child(1) > h2:nth-child(4)",
+  "medido": "h2 24px",
+  "recorte": "Prueba de sonido ⟨<h2>Prueba de sonido</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 40,
+  "role": "admin",
+  "url": "/en-vivo/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/en-vivo/:id",
+  "regla": "texto-titulo",
+  "selector": "section.panel.live-card:nth-child(1) > div.live-people:nth-child(7) > h3:nth-child(1)",
+  "medido": "h3 14px",
+  "recorte": "Quiénes intervienen ⟨<h3>Quiénes intervienen</h3>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 41,
+  "role": "admin",
+  "url": "/en-vivo/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/en-vivo/:id",
+  "regla": "texto-titulo",
+  "selector": "div.live-columns:nth-child(1) > section.live-after-list:nth-child(2) > h2:nth-child(1)",
+  "medido": "h2 14px",
+  "recorte": "Después ⟨<h2>Después</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 42,
+  "role": "admin",
+  "url": "/en-vivo/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/en-vivo/:id",
+  "regla": "texto-peso",
+  "selector": "details.live-plan-fold:nth-child(1) > summary:nth-child(1) > strong:nth-child(1)",
+  "medido": "900",
+  "recorte": "Planificado vs. real ⟨<strong>Planificado vs. real</strong>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 43,
+  "role": "admin",
+  "url": "/en-vivo/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "acento-familias",
+  "selector": "section.home-next:nth-child(2) > p:nth-child(2) > span.st:nth-child(1)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: verde, 1 usos",
+  "recorte": "Publicado ⟨<span class=\"st\" data-tone=\"ok\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewB⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 44,
+  "role": "coordi",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "acento-familias",
+  "selector": "li.tap-row:nth-child(1) > a:nth-child(1) > span.st:nth-child(3)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: rojo, 1 usos",
+  "recorte": "Crítico ⟨<span class=\"st\" data-tone=\"bad\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" view⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 45,
+  "role": "coordi",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "acento-familias",
+  "selector": "li.tap-row:nth-child(2) > a:nth-child(1) > span.st:nth-child(3)",
+  "medido": "3 familias (amarillo, rojo, verde); esta: amarillo, 2 usos",
+  "recorte": "Requerido ⟨<span class=\"st\" data-tone=\"warn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" vie⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 46,
+  "role": "coordi",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/cronograma",
+  "regla": "acento-familias",
+  "selector": "div.schedule-row-main:nth-child(1) > p.muted:nth-child(2) > span.pill.schedule-state:nth-child(2)",
+  "medido": "2 familias (amarillo, verde); esta: verde, 6 usos",
+  "recorte": "Publicada ⟨<span class=\"pill schedule-state\" data-state=\"published\">Publicada</span>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 47,
+  "role": "coordi",
+  "url": "/cronograma"
+ },
+ {
+  "pantalla": "/cronograma",
+  "regla": "acento-familias",
+  "selector": "div.schedule-row-main:nth-child(1) > p.muted:nth-child(2) > span.pill.schedule-state:nth-child(2)",
+  "medido": "2 familias (amarillo, verde); esta: amarillo, 5 usos",
+  "recorte": "Borrador ⟨<span class=\"pill schedule-state\" data-state=\"draft\" data-tone=\"pending\">Borrador</span>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 48,
+  "role": "coordi",
+  "url": "/cronograma"
+ },
+ {
+  "pantalla": "/cronograma/catalogos",
+  "regla": "elegir-select",
+  "selector": "form.field-grid:nth-child(4) > label.field:nth-child(5) > select:nth-child(2)",
+  "medido": "19 opciones",
+  "recorte": "Elegí una reunión31 de diciembre de 2026 · Auditor ⟨<select name=\"meetingId\" required=\"\"><option value=\"\" disabled=\"\" selected=\"\">Elegí una reunión</opt⟩",
+  "plegado": true,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 49,
+  "role": "coordi",
+  "url": "/cronograma/catalogos"
+ },
+ {
+  "pantalla": "/cronograma/:id/puestos",
+  "regla": "texto-titulo",
+  "selector": "main.main:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta reunión ⟨<h1>No encontramos esta reunión</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 50,
+  "role": "coordi",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/puestos"
+ },
+ {
+  "pantalla": "/cronograma/:id/participantes",
+  "regla": "texto-titulo",
+  "selector": "main.main:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta reunión ⟨<h1>No encontramos esta reunión</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 51,
+  "role": "coordi",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/participantes"
+ },
+ {
+  "pantalla": "/cronograma/:id/cierre",
+  "regla": "vacio-suelto",
+  "selector": "main.main:nth-child(4) > section.panel:nth-child(5) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "Todavía no hay observaciones. ⟨<p class=\"muted\">Todavía no hay observaciones.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 52,
+  "role": "coordi",
+  "url": "/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/cierre"
+ },
+ {
+  "pantalla": "/cronograma/nueva",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 53,
+  "role": "integ",
+  "url": "/cronograma/nueva"
+ },
+ {
+  "pantalla": "/cronograma/catalogos",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "resp",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 54,
+  "role": "resp",
+  "url": "/cronograma/catalogos"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "texto-titulo",
+  "selector": "section.inicio-group:nth-child(2) > div.panel.home-step:nth-child(2) > h3:nth-child(2)",
+  "medido": "h3 20px",
+  "recorte": "Rol: Pastor ⟨<h3>Rol: <!-- -->Pastor</h3>⟩",
+  "plegado": false,
+  "roles": [
+   "pastor"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 55,
+  "role": "pastor",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/inicio",
+  "regla": "texto-titulo",
+  "selector": "section.inicio-group:nth-child(2) > div.panel.home-step:nth-child(2) > h3:nth-child(1)",
+  "medido": "h3 20px",
+  "recorte": "Estás al día ⟨<h3>Estás al día</h3>⟩",
+  "plegado": false,
+  "roles": [
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 56,
+  "role": "soloVe",
+  "url": "/inicio"
+ },
+ {
+  "pantalla": "/personas/:id",
+  "regla": "elegir-select",
+  "selector": "form:nth-child(3) > label.field:nth-child(5) > select:nth-child(1)",
+  "medido": "32 opciones",
+  "recorte": "Sin vincularCamila AcostaFlorencia AguirrePrueba A ⟨<select name=\"personId\"><option value=\"\">Sin vincular</option><option value=\"d0e6215e-36b6-409f-bb17⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 57,
+  "role": "admin",
+  "url": "/personas/294a69b0-b3ad-4dc8-ab92-472428c83e07"
+ },
+ {
+  "pantalla": "/personas/:id",
+  "regla": "campo-sin-caja",
+  "selector": "form:nth-child(5) > label:nth-child(5) > select:nth-child(1)",
+  "medido": "1.00:1",
+  "recorte": "Consultar agendaConsultar personasConsultar notas  ⟨<select name=\"permission\"><option value=\"read_agenda\">Consultar agenda</option><option value=\"read_p⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 58,
+  "role": "admin",
+  "url": "/personas/294a69b0-b3ad-4dc8-ab92-472428c83e07"
+ },
+ {
+  "pantalla": "/personas/:id",
+  "regla": "campo-sin-caja",
+  "selector": "form:nth-child(5) > label:nth-child(6) > select:nth-child(1)",
+  "medido": "1.00:1",
+  "recorte": "Toda la organizaciónMultimediaMúsicaProgramaSonido ⟨<select name=\"teamId\"><option value=\"\">Toda la organización</option><option value=\"543cdee1-afb4-450⟩",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 59,
+  "role": "admin",
+  "url": "/personas/294a69b0-b3ad-4dc8-ab92-472428c83e07"
+ },
+ {
+  "pantalla": "/personas/:id",
+  "regla": "desborde",
+  "selector": "html",
+  "medido": "scrollWidth 396",
+  "recorte": "",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 60,
+  "role": "admin",
+  "url": "/personas/294a69b0-b3ad-4dc8-ab92-472428c83e07"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(6) > details.panel:nth-child(2)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "Invitar con accesoInvitás como Integrante a alguie ⟨<details class=\"panel\" open=\"\"><summary>Invitar con acceso</summary><p class=\"muted\">Invitás como In⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 61,
+  "role": "admin",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(6) > details.panel:nth-child(3)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "¿No está en la lista?Agregás a la persona solo a e ⟨<details class=\"panel\"><summary>¿No está en la lista?</summary><p class=\"muted\">Agregás a la persona⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 62,
+  "role": "admin",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "elegir-select",
+  "selector": "form:nth-child(3) > label.field:nth-child(4) > select:nth-child(1)",
+  "medido": "22 opciones",
+  "recorte": "Elegí una personaAlma PereyraCamila AcostaCarla Do ⟨<select name=\"user\" required=\"\"><option value=\"\" disabled=\"\" selected=\"\">Elegí una persona</option><⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 63,
+  "role": "admin",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "elegir-select",
+  "selector": "form:nth-child(2) > label.field:nth-child(3) > select:nth-child(1)",
+  "medido": "20 opciones",
+  "recorte": "Elegí una personaAlma PereyraCarla DomínguezDiego  ⟨<select name=\"user\" required=\"\"><option value=\"\" disabled=\"\" selected=\"\">Elegí una persona</option><⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 64,
+  "role": "admin",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "vacio-suelto",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(4) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "No hay solicitudes pendientes. ⟨<p class=\"muted\">No hay solicitudes pendientes.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 65,
+  "role": "admin",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "desborde",
+  "selector": "html",
+  "medido": "scrollWidth 393",
+  "recorte": "",
+  "plegado": true,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 66,
+  "role": "admin",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/disponibilidad",
+  "regla": "vacio-suelto",
+  "selector": "main.main:nth-child(4) > section.panel:nth-child(4) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "No hay días marcados. ⟨<p class=\"muted\">No hay días marcados.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 67,
+  "role": "admin",
+  "url": "/disponibilidad?persona=98952bbb-355b-49b7-ab88-da0d66a570f8"
+ },
+ {
+  "pantalla": "/cobertura/personas",
+  "regla": "vacio-suelto",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(7) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "No hay puestos vacíos. ⟨<p class=\"muted\">No hay puestos vacíos.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 68,
+  "role": "admin",
+  "url": "/cobertura/personas"
+ },
+ {
+  "pantalla": "/calendario",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "section.calendar-upcoming:nth-child(6) > div.calendar-upcoming-head:nth-child(1) > a:nth-child(2)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Ver todas › ⟨<a href=\"/cronograma\">Ver todas ›</a>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 69,
+  "role": "admin",
+  "url": "/calendario"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 70,
+  "role": "coordi",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/calendario",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "section.calendar-upcoming:nth-child(7) > div.calendar-upcoming-head:nth-child(1) > a:nth-child(2)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Ver todas › ⟨<a href=\"/cronograma\">Ver todas ›</a>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi",
+   "resp"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 71,
+  "role": "coordi",
+  "url": "/calendario"
+ },
+ {
+  "pantalla": "/calendario",
+  "regla": "acento-familias",
+  "selector": "li.tap-row:nth-child(1) > a:nth-child(1) > span.st:nth-child(3)",
+  "medido": "2 familias (rojo, verde); esta: rojo, 2 usos",
+  "recorte": "41 % ⟨<span class=\"st\" data-tone=\"bad\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" view⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 72,
+  "role": "coordi",
+  "url": "/calendario"
+ },
+ {
+  "pantalla": "/calendario",
+  "regla": "acento-familias",
+  "selector": "li.tap-row:nth-child(3) > a:nth-child(1) > span.st:nth-child(3)",
+  "medido": "2 familias (rojo, verde); esta: verde, 1 usos",
+  "recorte": "100 % ⟨<span class=\"st\" data-tone=\"ok\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewB⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 73,
+  "role": "coordi",
+  "url": "/calendario"
+ },
+ {
+  "pantalla": "/mi-servicio",
+  "regla": "vacio-suelto",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(7) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "No hay días marcados. ⟨<p class=\"muted\">No hay días marcados.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 74,
+  "role": "integ",
+  "url": "/disponibilidad"
+ },
+ {
+  "pantalla": "/cobertura",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 75,
+  "role": "integ",
+  "url": "/cobertura"
+ },
+ {
+  "pantalla": "/cobertura/personas",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "resp",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 76,
+  "role": "resp",
+  "url": "/cobertura/personas"
+ },
+ {
+  "pantalla": "/personas",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 77,
+  "role": "pastor",
+  "url": "/personas"
+ },
+ {
+  "pantalla": "/mi-area",
+  "regla": "vacio-suelto",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(1) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "Sin equipo asignado. ⟨<p class=\"muted\">Sin equipo asignado.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 78,
+  "role": "pastor",
+  "url": "/mi-area"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(5) > details.panel:nth-child(2)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "Invitar con accesoInvitás como Integrante a alguie ⟨<details class=\"panel\" open=\"\"><summary>Invitar con acceso</summary><p class=\"muted\">Invitás como In⟩",
+  "plegado": false,
+  "roles": [
+   "resp"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 79,
+  "role": "resp",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(5) > details.panel:nth-child(3)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "¿No está en la lista?Agregás a la persona solo a e ⟨<details class=\"panel\"><summary>¿No está en la lista?</summary><p class=\"muted\">Agregás a la persona⟩",
+  "plegado": false,
+  "roles": [
+   "resp"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 80,
+  "role": "resp",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "vacio-suelto",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(3) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "No hay solicitudes pendientes. ⟨<p class=\"muted\">No hay solicitudes pendientes.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "resp"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 81,
+  "role": "resp",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-area/equipo",
+  "regla": "desborde",
+  "selector": "html",
+  "medido": "scrollWidth 377",
+  "recorte": "",
+  "plegado": true,
+  "roles": [
+   "resp"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 82,
+  "role": "resp",
+  "url": "/mi-area/equipo"
+ },
+ {
+  "pantalla": "/mi-servicio",
+  "regla": "vacio-suelto",
+  "selector": "main.main.estandar:nth-child(4) > section.panel:nth-child(8) > p.muted:nth-child(2)",
+  "medido": "texto de vacío fuera de EmptyState",
+  "recorte": "No hay días marcados. ⟨<p class=\"muted\">No hay días marcados.</p>⟩",
+  "plegado": false,
+  "roles": [
+   "resp"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 83,
+  "role": "resp",
+  "url": "/disponibilidad"
+ },
+ {
+  "pantalla": "/recursos",
+  "regla": "campo-sin-caja",
+  "selector": "main.main.estandar:nth-child(4) > form.song-search:nth-child(4) > input:nth-child(3)",
+  "medido": "1.00:1",
+  "recorte": " ⟨<input type=\"search\" enterkeyhint=\"search\" maxlength=\"200\" placeholder=\"Título o artista\" aria-label⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 84,
+  "role": "admin",
+  "url": "/recursos"
+ },
+ {
+  "pantalla": "/recursos",
+  "regla": "acento-familias",
+  "selector": "span.song-row-text:nth-child(2) > span.song-flags:nth-child(3) > span.pill:nth-child(1)",
+  "medido": "2 familias (amarillo, verde); esta: amarillo, 29 usos",
+  "recorte": "Sin letra ⟨<span class=\"pill\" data-tone=\"pending\">Sin letra</span>⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 85,
+  "role": "admin",
+  "url": "/recursos"
+ },
+ {
+  "pantalla": "/recursos",
+  "regla": "acento-familias",
+  "selector": "div.song-open:nth-child(2) > p.song-flags:nth-child(1) > span.pill:nth-child(1)",
+  "medido": "2 familias (amarillo, verde); esta: verde, 90 usos",
+  "recorte": "BPM: 115 ⟨<span class=\"pill\">BPM<!-- -->: <!-- -->115</span>⟩",
+  "plegado": true,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 86,
+  "role": "admin",
+  "url": "/recursos"
+ },
+ {
+  "pantalla": "/recursos",
+  "regla": "acento-familias",
+  "selector": "li.panel.enlaces-meeting:nth-child(1) > div.content-head:nth-child(1) > span.st:nth-child(3)",
+  "medido": "2 familias (amarillo, verde); esta: verde, 6 usos",
+  "recorte": "Completo ⟨<span class=\"st\" data-tone=\"ok\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewB⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 87,
+  "role": "admin",
+  "url": "/cronograma/contenidos"
+ },
+ {
+  "pantalla": "/recursos",
+  "regla": "acento-familias",
+  "selector": "li.panel.enlaces-meeting:nth-child(2) > div.content-head:nth-child(1) > span.st:nth-child(3)",
+  "medido": "2 familias (amarillo, verde); esta: amarillo, 7 usos",
+  "recorte": "Falta 1 ⟨<span class=\"st\" data-tone=\"warn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" vie⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 88,
+  "role": "admin",
+  "url": "/cronograma/contenidos"
+ },
+ {
+  "pantalla": "/repertorio/:id",
+  "regla": "acento-familias",
+  "selector": "li.panel:nth-child(1) > p.song-marks:nth-child(3) > span.pill:nth-child(1)",
+  "medido": "2 familias (amarillo, verde); esta: verde, 6 usos",
+  "recorte": "Letra ⟨<span class=\"pill\">Letra</span>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 89,
+  "role": "admin",
+  "url": "/repertorio/1d9fff92-3089-4ccd-a59c-b05c1a6f97d4"
+ },
+ {
+  "pantalla": "/repertorio/:id",
+  "regla": "acento-familias",
+  "selector": "li.panel:nth-child(3) > p.song-marks:nth-child(3) > span.pill:nth-child(1)",
+  "medido": "2 familias (amarillo, verde); esta: amarillo, 4 usos",
+  "recorte": "Sin letra ⟨<span class=\"pill\" data-tone=\"pending\">Sin letra</span>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 90,
+  "role": "admin",
+  "url": "/repertorio/1d9fff92-3089-4ccd-a59c-b05c1a6f97d4"
+ },
+ {
+  "pantalla": "/repertorio/:id",
+  "regla": "repetido-con-form",
+  "selector": "div.stack.repertoire-cards:nth-child(4) > ol.stack:nth-child(2) > li.panel:nth-child(1)",
+  "medido": "4 bloques iguales con formulario abierto",
+  "recorte": "Camino del vallePrevia · Sin tono elegidoLetra1 en ⟨<li class=\"panel\"><h2>Camino del valle</h2><p class=\"muted\">Previa<!-- --> · Sin tono elegido</p><p ⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 91,
+  "role": "admin",
+  "url": "/repertorio/1d9fff92-3089-4ccd-a59c-b05c1a6f97d4"
+ },
+ {
+  "pantalla": "/material/:id",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main:nth-child(4) > section.panel.stack:nth-child(3) > details.panel:nth-child(6)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "Cargar canción y letra de un grupo o especialCanci ⟨<details class=\"panel\"><summary>Cargar canción y letra de un grupo o especial</summary><form class=\"⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 92,
+  "role": "admin",
+  "url": "/material/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/material/:id",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main:nth-child(4) > section.panel.stack:nth-child(3) > details.panel:nth-child(7)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "Agregar enlace (Canva, Drive…)NombreEnlaceAgregar  ⟨<details class=\"panel\"><summary>Agregar enlace (Canva, Drive…)</summary><form class=\"stack\" action=\"⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 93,
+  "role": "admin",
+  "url": "/material/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/material/:id",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main:nth-child(4) > section.panel.stack:nth-child(4) > details.panel:nth-child(5)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "Cargar canción y letra de un grupo o especialCanci ⟨<details class=\"panel\"><summary>Cargar canción y letra de un grupo o especial</summary><form class=\"⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 94,
+  "role": "admin",
+  "url": "/material/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/material/:id",
+  "regla": "estructura-tarjeta-en-tarjeta",
+  "selector": "main.main:nth-child(4) > section.panel.stack:nth-child(4) > details.panel:nth-child(6)",
+  "medido": "tarjeta dentro de tarjeta",
+  "recorte": "Agregar enlace (Canva, Drive…)NombreEnlaceAgregar  ⟨<details class=\"panel\"><summary>Agregar enlace (Canva, Drive…)</summary><form class=\"stack\" action=\"⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 95,
+  "role": "admin",
+  "url": "/material/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/material/:id",
+  "regla": "boton-primario-unico",
+  "selector": "section.panel.stack:nth-child(4) > form:nth-child(4) > button.button.button-primary:nth-child(5)",
+  "medido": "2 primarios fuera de un formulario abierto",
+  "recorte": "Marcar como preparado ⟨<button class=\"button button-primary\" type=\"submit\">Marcar como preparado</button>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 96,
+  "role": "admin",
+  "url": "/material/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ },
+ {
+  "pantalla": "/recursos",
+  "regla": "acento-familias",
+  "selector": "li.panel.enlaces-meeting:nth-child(1) > div.content-head:nth-child(1) > span.st:nth-child(3)",
+  "medido": "2 familias (amarillo, verde); esta: amarillo, 7 usos",
+  "recorte": "Falta 1 ⟨<span class=\"st\" data-tone=\"warn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" vie⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 97,
+  "role": "coordi",
+  "url": "/cronograma/contenidos"
+ },
+ {
+  "pantalla": "/recursos",
+  "regla": "acento-familias",
+  "selector": "li.panel.enlaces-meeting:nth-child(2) > div.content-head:nth-child(1) > span.st:nth-child(3)",
+  "medido": "2 familias (amarillo, verde); esta: verde, 5 usos",
+  "recorte": "Completo ⟨<span class=\"st\" data-tone=\"ok\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewB⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 98,
+  "role": "coordi",
+  "url": "/cronograma/contenidos"
+ },
+ {
+  "pantalla": "/administracion/iglesia",
+  "regla": "campo-sin-caja",
+  "selector": "form.panel.stack:nth-child(3) > label:nth-child(3) > input:nth-child(1)",
+  "medido": "1.00:1",
+  "recorte": " ⟨<input maxlength=\"200\" autocomplete=\"street-address\" placeholder=\"Calle y número, ciudad\" name=\"addr⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 99,
+  "role": "admin",
+  "url": "/administracion/iglesia"
+ },
+ {
+  "pantalla": "/feedback/admin",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "main.main.estandar:nth-child(4) > div.page-heading:nth-child(1) > a:nth-child(2)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Feedback ⟨<a href=\"/respuestas?tab=feedback\">Feedback</a>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 100,
+  "role": "admin",
+  "url": "/feedback/admin"
+ },
+ {
+  "pantalla": "/administracion/reportes",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi",
+   "resp",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 101,
+  "role": "coordi",
+  "url": "/administracion/reportes"
+ },
+ {
+  "pantalla": "/administracion/historial",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 102,
+  "role": "coordi",
+  "url": "/administracion/historial"
+ },
+ {
+  "pantalla": "/administracion/diagnostico",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi",
+   "resp",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 103,
+  "role": "coordi",
+  "url": "/administracion/diagnostico"
+ },
+ {
+  "pantalla": "/administracion/iglesia",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi",
+   "resp",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 104,
+  "role": "coordi",
+  "url": "/administracion/iglesia"
+ },
+ {
+  "pantalla": "/feedback/admin",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi",
+   "resp",
+   "integ",
+   "pastor",
+   "soloVe"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 105,
+  "role": "coordi",
+  "url": "/feedback/admin"
+ },
+ {
+  "pantalla": "/notas/:id",
+  "regla": "texto-titulo",
+  "selector": "main.main:nth-child(4) > section.panel.empty:nth-child(1) > h1:nth-child(2)",
+  "medido": "h1 20px",
+  "recorte": "No encontramos esta página ⟨<h1>No encontramos esta página</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 106,
+  "role": "coordi",
+  "url": "/notas/279e21d6-7d9f-4438-9dfc-338e9666b03f"
+ },
+ {
+  "pantalla": "/avisos",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.notice-group:nth-child(3) > h2:nth-child(1)",
+  "medido": "h2 14px",
+  "recorte": "Necesitan tu decisión 1 ⟨<h2 id=\"avisos-decidir\">Necesitan tu decisión <span>1</span></h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi",
+   "integ"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 107,
+  "role": "admin",
+  "url": "/avisos"
+ },
+ {
+  "pantalla": "/avisos",
+  "regla": "texto-titulo",
+  "selector": "main.main.estandar:nth-child(4) > section.notice-group:nth-child(4) > h2:nth-child(1)",
+  "medido": "h2 14px",
+  "recorte": "Para saber 3 ⟨<h2 id=\"avisos-saber\">Para saber <span>3</span></h2>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 108,
+  "role": "admin",
+  "url": "/avisos"
+ },
+ {
+  "pantalla": "/avisos",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "ol.notice-list:nth-child(2) > li.panel.notice-item:nth-child(1) > a.touch-link:nth-child(5)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Gestionar puestos ⟨<a class=\"touch-link\" href=\"/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/puestos\">Gestionar pues⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 109,
+  "role": "admin",
+  "url": "/avisos"
+ },
+ {
+  "pantalla": "/confirmaciones",
+  "regla": "acento-familias",
+  "selector": "section.panel.person-card:nth-child(7) > div.person-head:nth-child(1) > span.pill:nth-child(2)",
+  "medido": "2 familias (amarillo, rojo); esta: amarillo, 14 usos",
+  "recorte": "◷ Pendiente ⟨<span class=\"pill\" data-tone=\"pending\"><span aria-hidden=\"true\">◷</span> <!-- -->Pendiente</span>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 110,
+  "role": "admin",
+  "url": "/confirmaciones"
+ },
+ {
+  "pantalla": "/confirmaciones",
+  "regla": "acento-familias",
+  "selector": "section.panel.person-card:nth-child(21) > div.person-head:nth-child(1) > span.pill:nth-child(2)",
+  "medido": "2 familias (amarillo, rojo); esta: rojo, 1 usos",
+  "recorte": "! No puede ⟨<span class=\"pill\" data-tone=\"alert\"><span aria-hidden=\"true\">!</span> <!-- -->No puede</span>⟩",
+  "plegado": false,
+  "roles": [
+   "admin"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 111,
+  "role": "admin",
+  "url": "/confirmaciones"
+ },
+ {
+  "pantalla": "/demo/editor",
+  "regla": "texto-titulo",
+  "selector": "main.main:nth-child(4) > div.editor-mobile-heading:nth-child(1) > h1:nth-child(1)",
+  "medido": "h1 20px",
+  "recorte": "Reunión ficticia de demostración ⟨<h1>Reunión ficticia de demostración</h1>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 112,
+  "role": "admin",
+  "url": "/demo/editor"
+ },
+ {
+  "pantalla": "/demo/editor",
+  "regla": "texto-peso",
+  "selector": "details.panel.editor-metadata:nth-child(5) > summary:nth-child(1) > strong:nth-child(1)",
+  "medido": "900",
+  "recorte": "Dom 18/10 · 10:00–11:05 · 65 min ⟨<strong>Dom 18/10 · 10:00–11:05 · 65 min</strong>⟩",
+  "plegado": false,
+  "roles": [
+   "admin",
+   "coordi"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 113,
+  "role": "admin",
+  "url": "/demo/editor"
+ },
+ {
+  "pantalla": "/ingresar",
+  "regla": "estructura-enlace-subrayado",
+  "selector": "div.auth-links:nth-child(3) > span.muted:nth-child(1) > a:nth-child(1)",
+  "medido": "subrayado fuera de <p>",
+  "recorte": "Crear cuenta ⟨<a href=\"/registro\">Crear cuenta</a>⟩",
+  "plegado": false,
+  "roles": [
+   "anon"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 114,
+  "role": "anon",
+  "url": "/ingresar"
+ },
+ {
+  "pantalla": "/",
+  "regla": "texto-titulo",
+  "selector": "div.upcoming:nth-child(2) > section:nth-child(2) > h2.upcoming-later-title:nth-child(1)",
+  "medido": "h2 14px",
+  "recorte": "Después ⟨<h2 class=\"upcoming-later-title\">Después</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "anon"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 115,
+  "role": "anon",
+  "url": "/"
+ },
+ {
+  "pantalla": "/reuniones/:id",
+  "regla": "texto-titulo",
+  "selector": "div.public-agenda:nth-child(1) > section:nth-child(1) > h2:nth-child(1)",
+  "medido": "h2 16px",
+  "recorte": "domingo, 6 de diciembre de 2026 ⟨<h2>domingo, 6 de diciembre de 2026</h2>⟩",
+  "plegado": false,
+  "roles": [
+   "anon"
+  ],
+  "themes": [
+   "dark",
+   "light"
+  ],
+  "id": 116,
+  "role": "anon",
+  "url": "/reuniones/f8ff3c35-bd1b-4ea8-aa53-134dfe536898"
+ }
+]
