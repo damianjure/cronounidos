@@ -345,8 +345,10 @@ Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html`
 
 **Vigente:**
 - **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
-- **Personas, filas compactas:** el contacto es una sola línea gris a la derecha (correo · teléfono; si faltan los dos, «Sin correo ni teléfono») y el avatar de la fila mide 40 px. La fila queda en 60 px.
-- **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora). «2 reuniones» corta entre palabras.
+- **Personas, filas compactas:** el contacto es una sola línea gris a la derecha (correo · teléfono; si faltan los dos, «Sin correo ni teléfono») y el avatar de la fila mide 40 px. La fila queda en 60 px. «Sin correo ni teléfono» solo lo ve quien administra contactos: para el resto una ficha ausente puede ser una ficha oculta.
+- **Personas, fila entera:** toda la fila es el enlace, cambia de fondo al pasar el mouse y la flecha va al final. Los filtros de equipo bajan de línea en vez de cortarse.
+- **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora), partiendo con guion en vez de quedar cortado; si no entra, termina en «…». «Sin puestos» baja de línea. Con dos reuniones se ven las dos (hora y nombre); desde tres, el pliegue «3 reuniones».
+- **Calendario, leyenda y día elegido:** la leyenda larga va debajo del mes. Con el panel al costado (≥1200 px) queda fijo al desplazar, y su tarjeta de reunión tiene 8 y 12 px de relleno.
 - **Calendario sin salto:** el mes junto al día elegido depende de la media query de escritorio (`.shell:not([data-preview="mobile"])`), no del modo que se calcula en el navegador. Antes se dibujaba como celular y se acomodaba después (CLS 0,17 → 0).
 - **Calendario sin selector de día:** el día se elige solo tocando la grilla, en celular y en escritorio. El panel del día arranca a la altura de la grilla.
 - **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).

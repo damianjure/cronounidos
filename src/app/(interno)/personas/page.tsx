@@ -398,9 +398,10 @@ export default async function People({
               ],
               contact: (() => {
                 const contact = contactOf.get(person.id);
-                return contact ? (
+                // Without that permission a missing row can just be hidden.
+                return contact || mayEditContacts ? (
                   <p className="directory-contact">
-                    {[contact.email, contact.phone]
+                    {[contact?.email, contact?.phone]
                       .filter(Boolean)
                       .join(" · ") || "Sin correo ni teléfono"}
                   </p>

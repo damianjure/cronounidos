@@ -190,7 +190,12 @@ export function MeetingLink({
       />
       <span>
         <strong>
-          {meeting.startLocalTime && <time>{meeting.startLocalTime} · </time>}
+          {meeting.startLocalTime && (
+            <time>
+              {meeting.startLocalTime}
+              <span className="calendar-time-sep"> · </span>
+            </time>
+          )}
           {title}
         </strong>{" "}
         {drawn && <small>{drawn}</small>}
@@ -293,7 +298,19 @@ export function CalendarMonth({
                     {rows.length}
                   </span>
                 )}
-                {rows.length > 1 ? (
+                {rows.length === 2 ? (
+                  <div className="calendar-day-pair">
+                    {rows.map((meeting) => (
+                      <MeetingLink
+                        key={meeting.id}
+                        meeting={meeting}
+                        showCoverage={showCoverage}
+                        ownTeam={ownTeam}
+                        compact
+                      />
+                    ))}
+                  </div>
+                ) : rows.length > 2 ? (
                   <details open={day === selected}>
                     <summary aria-label={`${rows.length} reuniones el ${day}`}>
                       {rows.length} reuniones

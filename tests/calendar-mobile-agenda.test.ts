@@ -48,19 +48,20 @@ it("the agenda title keeps room above the bottom navigation when scrolled into v
 });
 
 it("the selected day's meetings dropdown arrives open", () => {
-  const two = [
+  const three = [
     { id: "a", title: "Uno", date: "2026-11-13", status: "published" },
     { id: "b", title: "Dos", date: "2026-11-13", status: "published" },
+    { id: "c", title: "Tres", date: "2026-11-13", status: "published" },
   ] as unknown as Parameters<typeof CalendarMonth>[0]["meetings"];
   const html = renderToStaticMarkup(
     h(CalendarMonth, {
-      meetings: two,
+      meetings: three,
       range,
       canCreate: false,
       initialDay: "2026-11-13",
     }),
   );
   expect(html).toMatch(
-    /<details open=""><summary aria-label="2 reuniones el 2026-11-13"/,
+    /<details open=""><summary aria-label="3 reuniones el 2026-11-13"/,
   );
 });

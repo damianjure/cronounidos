@@ -2582,6 +2582,7 @@ h3 {
 .calendar-dots-more { font-size: var(--text-xs); line-height: 10px; color: var(--muted); }
 @media (max-width: 700px) {
   .calendar-day > details,
+  .calendar-day > .calendar-day-pair,
   .calendar-day > .calendar-meeting { display: none; }
   .calendar-day { position: relative; min-height: 44px; }
   .calendar-day-count { display: none; }
@@ -7723,3 +7724,95 @@ details > form .button {
 .main .catalog-add > summary::-webkit-details-marker { display: none; }
 .main .catalog-add > summary::after { content: none; }
 .main .song-data { margin-top: var(--space-4); }
+
+/* Desktop review 08/12/2026: person rows, month cells and the selected day. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* The link is the whole row; the contact sits over it and lets clicks through. */
+  .shell:not([data-preview="mobile"]) .directory-person {
+    row-gap: 0;
+  }
+  .shell:not([data-preview="mobile"]) .directory-person > a {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    border-radius: var(--radius-sm);
+  }
+  .shell:not([data-preview="mobile"]) .directory-person > a:hover {
+    background: var(--wash);
+  }
+  .shell:not([data-preview="mobile"]) .directory-person > a .tap-row-text {
+    margin-right: 50%;
+  }
+  .shell:not([data-preview="mobile"]) .directory-person > .directory-contact {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    margin-right: var(--space-6);
+    pointer-events: none;
+  }
+  .shell:not([data-preview="mobile"]) .directory-pills {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  /* The long color legend goes under the month, so the grid starts higher. */
+  .shell:not([data-preview="mobile"]) .calendar-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .shell:not([data-preview="mobile"]) .calendar-panel > .calendar-legend {
+    order: 1;
+    margin: var(--space-3) 0 0;
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day {
+    padding: var(--space-1);
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day h3 {
+    margin-bottom: var(--space-1);
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day .calendar-day-select {
+    min-height: 32px;
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day .calendar-meeting {
+    padding-inline: 3px;
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day .calendar-meeting strong {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day .calendar-meeting small {
+    white-space: normal;
+    line-height: var(--leading-snug);
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day .calendar-time-sep {
+    display: none;
+  }
+  /* Two meetings: time and name each; coverage stays on the border. */
+  .shell:not([data-preview="mobile"]) .calendar-day-pair .calendar-meeting strong {
+    -webkit-line-clamp: 2;
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day-pair .calendar-meeting strong time {
+    display: inline;
+    margin-right: var(--space-1);
+  }
+  .shell:not([data-preview="mobile"]) .calendar-day-pair .calendar-meeting small {
+    display: none;
+  }
+  .shell:not([data-preview="mobile"]) .calendar-selected-day .calendar-meeting {
+    padding: var(--space-2) var(--space-3);
+  }
+  .shell:not([data-preview="mobile"]) .calendar-selected-day .calendar-indicator {
+    flex-basis: 8px;
+    width: 8px;
+    height: 8px;
+  }
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .calendar-month-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 260px);
+    gap: var(--space-4);
+  }
+  .shell:not([data-preview="mobile"]) .calendar-month-layout .calendar-selected-day {
+    position: sticky;
+    top: calc(64px + var(--space-4));
+    padding-left: var(--space-4);
+  }
+}
