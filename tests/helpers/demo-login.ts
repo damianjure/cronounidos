@@ -37,7 +37,7 @@ async function signIn(page: Page) {
     "select id from public.organizations where slug='crono-e2e'",
   );
   sql(`insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
-update public.profiles set approved_at=now() where user_id='${userId}';`);
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${userId}';`);
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
   // The login is in two steps: the e-mail first, then the password.

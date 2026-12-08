@@ -47,7 +47,7 @@ test("intercambio: la persona propone un compañero y planificación aprueba des
   const userId = member.data.user!.id;
   const [personId, mateId, teamId, roleId] = uuid(
     sql(`insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
-update public.profiles set approved_at=now() where user_id='${userId}';
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${userId}';
 with p as (insert into public.people(org_id,first_name,last_name) values('${orgId}','Pide','Cambio ${suffix}') returning id),
 q as (insert into public.people(org_id,first_name,last_name) values('${orgId}','Cubre','Turno ${suffix}') returning id),
 t as (insert into public.teams(org_id,name) values('${orgId}','Equipo swap ${suffix}') returning id),

@@ -112,7 +112,7 @@ test("en vivo: el control se cede, lo toma otra persona y se recupera con confir
         "-c",
         `begin;
 insert into public.memberships(org_id,user_id,status) values('${orgId}'::uuid,'${operatorId}'::uuid,'approved') on conflict(org_id,user_id) do update set status='approved';
-update public.profiles set approved_at=now() where user_id='${operatorId}'::uuid;
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${operatorId}'::uuid;
 select private.ensure_base_teams('${orgId}'::uuid);
 commit;`,
       ],

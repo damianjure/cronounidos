@@ -48,7 +48,7 @@ test("cronograma: General / Mi equipo / Mi programa pliega lo ajeno sin perder e
   const userId = member.data.user!.id;
   const [personId, myTeam, otherTeam] = uuid(
     sql(`insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
-update public.profiles set approved_at=now() where user_id='${userId}';
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${userId}';
 insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${userId}','read_agenda');
 with p as (insert into public.people(org_id,first_name,last_name) values('${orgId}','Mía','Ficticia ${suffix}') returning id),
 t as (insert into public.teams(org_id,name) values('${orgId}','Mi equipo ${suffix}') returning id),

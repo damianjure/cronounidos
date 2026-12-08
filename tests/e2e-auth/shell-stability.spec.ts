@@ -22,12 +22,13 @@ test("resolver la navegación no reinicia la página ni lo ya escrito", async ({
     await route.continue();
   });
   await page.goto("/cronograma/nueva");
-  // Desde el 05/11 «Inicio» vive dentro del menú de cuenta: se espera el menú.
-  await expect(page.getByLabel("Menú de cuenta")).toHaveCount(0);
+  // Since 07/12/2026 the menu comes with the page (server-rendered sidebar), so
+  // it is already there; what must hold is that the held reads finishing later
+  // do not remount the page and wipe what was typed.
+  await expect(page.getByLabel("Menú de cuenta")).toBeVisible();
   const title = page.getByLabel("Título", { exact: true });
-  await title.fill("Escrito antes de cargar el menú");
-  await expect(page.getByLabel("Menú de cuenta")).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(title).toHaveValue("Escrito antes de cargar el menú");
+  await title.fill("Escrito antes de cargar los datos");
+  await page.waitForResponse(/\/rest\/v1\//, { timeout: 15_000 });
+  await page.waitForTimeout(1000);
+  await expect(title).toHaveValue("Escrito antes de cargar los datos");
 });
