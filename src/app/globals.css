@@ -7816,3 +7816,30 @@ details > form .button {
     padding-left: var(--space-4);
   }
 }
+
+/* Desktop Puestos 08/12/2026: full-width rows and a matrix that keeps its labels. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .coverage-overview .tap-row > a {
+    display: flex;
+    width: 100%;
+  }
+  .shell:not([data-preview="mobile"]) .coverage-overview .tap-row > a > .tap-row-text {
+    flex: 1;
+  }
+  .shell:not([data-preview="mobile"]) .coverage-table-scroll caption > span {
+    position: sticky;
+    left: var(--space-5);
+  }
+  .shell:not([data-preview="mobile"]) .coverage-table-scroll tfoot th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+  .shell:not([data-preview="mobile"]) .coverage-table-scroll th:first-child {
+    border-right: 1px solid var(--line);
+  }
+  .shell:not([data-preview="mobile"]) .coverage-table-scroll :is(thead th, td):not(:first-child) {
+    min-width: 128px;
+    padding-inline: var(--space-3);
+  }
+}

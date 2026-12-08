@@ -351,9 +351,10 @@ Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html`
 - **Calendario, leyenda y día elegido:** la leyenda larga va debajo del mes. Con el panel al costado (≥1200 px) queda fijo al desplazar, y su tarjeta de reunión tiene 8 y 12 px de relleno.
 - **Calendario sin salto:** el mes junto al día elegido depende de la media query de escritorio (`.shell:not([data-preview="mobile"])`), no del modo que se calcula en el navegador. Antes se dibujaba como celular y se acomodaba después (CLS 0,17 → 0).
 - **Calendario sin selector de día:** el día se elige solo tocando la grilla, en celular y en escritorio. El panel del día arranca a la altura de la grilla.
+- **Puestos:** la ruta dice «Calendario › Puestos» (y «› Personas»). Las filas de «Para atender» ocupan toda la lista, con la flecha al borde. La tabla se desplaza dentro de su caja con columnas de 128 px; el título, «Equipo y rol» y «Total de la reunión» quedan fijos.
 - **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).
 
-**Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): Puestos con ruta «Calendario › Puestos», flechas al borde y tabla desplazable dentro de su caja; editor de reunión con el estado una sola vez, botones que bajan de línea y textos de escritorio («Clic para cambiar»); Cronograma y Recursos como tabla compacta (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
+**Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): editor de reunión con el estado una sola vez, botones que bajan de línea y textos de escritorio («Clic para cambiar»); Cronograma y Recursos como tabla compacta (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
 
 ## Inicio y Avisos: seis arreglos — 04/12/2026
 
