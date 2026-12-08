@@ -60,7 +60,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 
 **Frase para retomar:** «continuar con las mejoras visuales». Leer esta sección, después `odd/tasks/mejoras-visuales.md` hasta `## Log` y seguir con el primer paso pendiente de abajo.
 
-**Rama:** `feat/mejoras-visuales`, sin subir (push y PR quedan para cuando el propietario lo pida). Base: `2420f34`.
+**Rama:** `feat/mejoras-visuales`. E1–E4 se publicaron a pedido del propietario el 07/12/2026 («Publicalo») en el PR #321, con `main` fusionado. Base: `2420f34`.
 
 ### Hecho
 
