@@ -40,13 +40,15 @@ const hallazgo = (regla, item, medido, umbral) => ({
 });
 
 // Only fills count as accent: a green outline and a toneless pill do not.
+// DESIGN.md: «Requerido» (amarillo) y «Crítico» (rojo) cuentan como un solo
+// acento, el de urgencia. Una familia nueva se agrega acá con su propio nombre.
 const TONOS = {
-  warn: "amarillo",
-  pending: "amarillo",
-  bad: "rojo",
-  alert: "rojo",
-  danger: "rojo",
-  error: "rojo",
+  warn: "urgencia",
+  pending: "urgencia",
+  bad: "urgencia",
+  alert: "urgencia",
+  danger: "urgencia",
+  error: "urgencia",
 };
 
 export function familiaDeTono(item) {
