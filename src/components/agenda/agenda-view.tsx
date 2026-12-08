@@ -37,7 +37,7 @@ function Node({ block }: { block: AgendaBlock }) {
       ? BookOpen
       : Circle;
   return (
-    <span className="agenda-node" aria-hidden="true">
+    <span className="agenda-node" data-tone={tone} aria-hidden="true">
       <Icon
         size={Icon === Circle ? 6 : 14}
         strokeWidth={2}

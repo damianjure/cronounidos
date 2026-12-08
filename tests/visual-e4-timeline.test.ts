@@ -137,3 +137,41 @@ describe("E4 · option 3, the programa filter as chips", () => {
     );
   });
 });
+
+describe("E4 · option 3, the timeline draws one line and nothing over the time", () => {
+  it("rows inside a section do not add a second vertical line", () => {
+    expect(css).toMatch(
+      /\.agenda-workspace \.agenda-list > li\[data-in-section\] \{ border-left: 0; \}/,
+    );
+  });
+  it("the colour of the kind moves from the dot to the node, so it never covers the time", async () => {
+    expect(css).toMatch(
+      /\.agenda-workspace \.agenda-row\[data-tone\]::before \{ content: none; \}/,
+    );
+    for (const t of ["music", "speaker", "forum", "rest"])
+      expect(css).toMatch(
+        new RegExp(
+          `\\.agenda-node\\[data-tone="${t}"\\] \\{ border-color: var\\(--`,
+        ),
+      );
+    const out = await text(
+      createElement(AgendaView, {
+        blocks: [
+          block("m", {
+            name: "Alabanza",
+            teams: [{ id: "t", name: "Música", people: [] }],
+          }),
+        ],
+      }),
+    );
+    expect(out).toMatch(/class="agenda-node" data-tone="music"/);
+  });
+});
+
+describe("E4 · five meeting tabs fit at 360 px", () => {
+  it("from the fifth tab on, the row uses 14 px text instead of cutting «Cierre»", () => {
+    expect(css).toMatch(
+      /\.reunion-tabs:has\(> a:nth-child\(5\)\) a \{ font-size: var\(--text-sm\); \}/,
+    );
+  });
+});

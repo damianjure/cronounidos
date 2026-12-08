@@ -6433,8 +6433,15 @@ a.directory-person-link,
 .agenda-ready-bar { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--wash); overflow: hidden; }
 .agenda-ready-bar > span { display: block; height: 100%; background: var(--accent); }
 .agenda-ready .muted { white-space: nowrap; }
+.agenda-workspace .agenda-list > li[data-in-section] { border-left: 0; }
+.agenda-workspace .agenda-row[data-tone]::before { content: none; }
+.agenda-node[data-tone="music"] { border-color: var(--coverage-stripe-yellow); color: var(--coverage-stripe-yellow); }
+.agenda-node[data-tone="speaker"] { border-color: var(--accent); color: var(--accent); }
+.agenda-node[data-tone="forum"] { border-color: var(--coverage-stripe-green); color: var(--coverage-stripe-green); }
+.agenda-node[data-tone="rest"] { border-color: var(--coverage-stripe-gray); color: var(--coverage-stripe-gray); }
 /* E4 · one row of tabs: tabs keep their width and the row scrolls if it must. */
 .reunion-tabs a { flex: 1 0 auto; }
+.reunion-tabs:has(> a:nth-child(5)) a { font-size: var(--text-sm); }
 .reunion-sub { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .reunion-sub a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text); text-decoration: none; }
 .reunion-sub a[aria-current="page"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: var(--weight-strong); }
