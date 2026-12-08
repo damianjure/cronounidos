@@ -7975,3 +7975,6 @@ details > form .button {
   .main .emphasis-card .home-step-actions.answer-stack > * { flex: 0 0 auto; }
   .main .emphasis-card .home-step-actions.answer-stack .button { width: auto; min-width: 12rem; padding-inline: var(--space-5); }
 }
+
+/* «Planificado vs. real» is a section title (rule 11): 20/800, not the 900 a <strong> inside the 600 summary computed to. */
+.live-plan-fold > summary > strong { font-size: var(--text-lg); font-weight: var(--weight-heavy); }

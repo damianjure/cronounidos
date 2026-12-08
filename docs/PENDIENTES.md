@@ -37,7 +37,7 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [x] Fallas previas de la auditoría de diseño a 360 px (medición de E1/E2, 07/12/2026): Personas de la reunión: el selector de 30 personas pasó al buscador `PillPicker` el 07/12/2026. Los títulos «Estado por equipo», «Puestos por equipo» y «Respuestas» pasaron a 20 px el 07/12/2026. Resueltas el 07/12/2026: «Todavía no hay participantes» y «Sin cuenta vinculada» con EmptyState, y el enlace de consultas de Mi servicio dentro de un párrafo. El título de la tarjeta de Inicio y «1 pedido» se resolvieron en E3. Origen: `scripts/auditar-diseno.mjs`, 07/12/2026.
 - [ ] Mejoras visuales E5–E8: lo que quedó, anterior a esos cambios (auditoría del 08/12/2026):
   - ~~En vivo: el h1 mide 16 px~~: queda así como excepción, por decisión del propietario del 08/12/2026 (ver DESIGN.md, «En vivo siempre oscuro»).
-  - En vivo: el peso de «Planificado vs. real» no está en regla.
+  - ~~En vivo: el peso de «Planificado vs. real» no está en regla~~: pasó a 20/800 el 08/12/2026.
   - Personas: `acento-familias` en el resumen.
   - Avisos: «Confirmar» se repite como botón primario en cada tarjeta, y hay enlaces subrayados fuera de un párrafo.
   - imus: el h1 de «No tenés acceso» mide 20 px.
