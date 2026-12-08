@@ -13,6 +13,9 @@ import {
 } from "@/lib/participant-actions";
 import { BackField, type Back } from "./personas-back";
 
+const sameText = (a: string, b: string) =>
+  a.trim().localeCompare(b.trim(), "es", { sensitivity: "base" }) === 0;
+
 /**
  * People and groups that take part in each activity without being a team post:
  * add, answer on their behalf (when allowed) and remove.
@@ -28,6 +31,8 @@ export function PersonasParticipants({
 }) {
   const { rows, blocks, groups, people } = board;
   const summary = participantCoverage(rows);
+  const blockName = (key: string) =>
+    blocks.find((b) => b.client_key === key)?.name ?? "Bloque";
   const hidden = (participantId: string, version: number) => (
     <>
       <input type="hidden" name="meetingId" value={id} />
@@ -39,10 +44,7 @@ export function PersonasParticipants({
   return (
     <>
       <details className="page-help">
-        <summary>
-          Cómo cuentan en la cobertura · {summary.confirmed}/{summary.total}{" "}
-          confirmados
-        </summary>
+        <summary>Cómo cuentan en la cobertura</summary>
         <p>
           Cada participante o grupo cuenta como un puesto requerido en la
           cobertura: {summary.confirmed}/{summary.total} confirmados. Los
@@ -69,16 +71,19 @@ export function PersonasParticipants({
                     </span>
                   </div>
                   <p className="muted">
-                    {blocks.find((b) => b.client_key === r.blockKey)?.name ??
-                      "Bloque"}
-                    {r.kind === "person" && r.function
+                    {blockName(r.blockKey)}
+                    {r.kind === "person" &&
+                    r.function &&
+                    !sameText(r.function, blockName(r.blockKey))
                       ? ` · ${r.function}`
                       : ""}
                     {r.referentName ? ` · Referente: ${r.referentName}` : ""}
                     {r.confirmedBy ? ` · Respondió ${r.confirmedBy}` : ""}
                   </p>
                   {r.note && <p className="muted">Nota: {r.note}</p>}
-                  {r.history.length > 0 && (
+                  {/* One line («Participación agregada») says nothing the
+                    pill does not: the history shows from the second answer. */}
+                  {r.history.length > 1 && (
                     <details>
                       <summary>Historial de respuestas</summary>
                       <ul>
@@ -170,7 +175,6 @@ export function PersonasParticipants({
             }))}
             groups={groups.map((g) => ({ id: g.id, label: g.name }))}
           />
-          <SubmitButton>Agregar participante o grupo</SubmitButton>
         </form>
         <details>
           <summary>Crear un grupo (coro, quinteto…)</summary>
@@ -187,7 +191,7 @@ export function PersonasParticipants({
                 label: `${p.first_name} ${p.last_name}`,
               }))}
             />
-            <SubmitButton>Crear grupo</SubmitButton>
+            <SubmitButton variant="outline">Crear grupo</SubmitButton>
           </form>
         </details>
       </section>

@@ -183,7 +183,7 @@ export function TeamCoverageHead({
       <CoverageRing team={team} tone={tone} />
       <div className="coverage-body">
         <div className="coverage-name">
-          <h2 className="team-pill" data-team={tone}>
+          <h2 className="team-tone-pill" data-team={tone}>
             {team.name}
           </h2>
           {ready && (

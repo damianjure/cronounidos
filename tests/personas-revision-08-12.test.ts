@@ -34,7 +34,9 @@ describe("Personas: one list of teams", () => {
   it("folds each team under its coverage head", () => {
     expect(page).toContain("head={");
     expect(page).toContain("<TeamCoverageHead");
-    expect(summary).toMatch(/<h2 className="team-pill" data-team=\{tone\}>/);
+    expect(summary).toMatch(
+      /<h2 className="team-tone-pill" data-team=\{tone\}>/,
+    );
   });
 
   it("puts the closed notice above the summary and «Cómo funciona» last", () => {
@@ -71,7 +73,7 @@ describe("Personas: labels and titles", () => {
   it("paints the team pill with its tone pair", () => {
     for (let i = 0; i < 6; i++)
       expect(css).toContain(
-        `.team-pill[data-team="${i}"] { background: var(--team-${i}-bg); color: var(--team-${i}); }`,
+        `.team-tone-pill[data-team="${i}"] { background: var(--team-${i}-bg); color: var(--team-${i}); }`,
       );
   });
 });

@@ -160,7 +160,7 @@ it("places the availability exception reason before submitting", async () => {
   const html = await render([]);
   const reason = html.indexOf('name="unavailableReason"');
   expect(reason).toBeGreaterThan(-1);
-  expect(reason).toBeLessThan(html.indexOf("Agregar participante"));
+  expect(reason).toBeLessThan(html.indexOf(">Agregar persona</button>"));
 });
 
 it("chooses Persona or Grupo once instead of two selects joined by «o»", async () => {

@@ -553,7 +553,7 @@ describe("contenido de equipo y participantes dentro de la pantalla", () => {
   it("los participantes se agregan y responden desde la misma pantalla", async () => {
     const html = await draw();
     expect(html).toContain("Participantes");
-    expect(html).toContain("Agregar participante o grupo");
+    expect(html).toContain(">Agregar persona</button>");
     expect(html).toContain("Todavía no hay participantes");
     expect(html).toContain('name="back" value="personas"');
   });

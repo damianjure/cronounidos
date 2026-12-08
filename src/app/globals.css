@@ -8170,13 +8170,13 @@ details > form .button {
 .vista-personas-reunion .team-accordion > summary.team-head { align-items: flex-start; }
 .team-head .coverage-row { display: flex; flex: 1; min-width: 0; gap: var(--space-3); }
 .team-head .coverage-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.team-pill { display: inline-block; margin: 0; padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 28px; background: var(--status-neutral-bg); color: var(--text); }
-.team-pill[data-team="0"] { background: var(--team-0-bg); color: var(--team-0); }
-.team-pill[data-team="1"] { background: var(--team-1-bg); color: var(--team-1); }
-.team-pill[data-team="2"] { background: var(--team-2-bg); color: var(--team-2); }
-.team-pill[data-team="3"] { background: var(--team-3-bg); color: var(--team-3); }
-.team-pill[data-team="4"] { background: var(--team-4-bg); color: var(--team-4); }
-.team-pill[data-team="5"] { background: var(--team-5-bg); color: var(--team-5); }
+.team-tone-pill { display: inline-block; margin: 0; padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 28px; background: var(--status-neutral-bg); color: var(--text); }
+.team-tone-pill[data-team="0"] { background: var(--team-0-bg); color: var(--team-0); }
+.team-tone-pill[data-team="1"] { background: var(--team-1-bg); color: var(--team-1); }
+.team-tone-pill[data-team="2"] { background: var(--team-2-bg); color: var(--team-2); }
+.team-tone-pill[data-team="3"] { background: var(--team-3-bg); color: var(--team-3); }
+.team-tone-pill[data-team="4"] { background: var(--team-4-bg); color: var(--team-4); }
+.team-tone-pill[data-team="5"] { background: var(--team-5-bg); color: var(--team-5); }
 /* «Crítico» and «Requerido» are labels, not buttons: 24 px, no border. */
 .position-head .pill[data-priority] { border: 0; background: var(--status-neutral-bg); line-height: 16px; padding-block: var(--space-1); }
 .position-head .pill[data-priority="required"] { font-weight: var(--weight-strong); }
@@ -8186,5 +8186,5 @@ details > form .button {
 .vista-personas-reunion .team-accordion > summary h2 { font-weight: var(--weight-bold); flex: 1 1 12em; }
 .vista-personas-reunion .team-accordion > summary.team-head h2 { flex: none; }
 .vista-personas-reunion .fold-block > h2 { font-weight: var(--weight-bold); }
-/* The team pill is a label: no button border or 44 px height from older summary rules. */
-.vista-personas-reunion .team-head .team-pill { border: 0; min-height: 0; height: auto; box-shadow: none; }
+/* Review 08/12/2026: an empty state inside a Personas fold keeps the 800 title. */
+.vista-personas-reunion .empty-state > h2 { font-weight: var(--weight-heavy); }
