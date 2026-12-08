@@ -344,20 +344,6 @@ export function CalendarMonth({
         className="calendar-selected-day"
         aria-label="Agenda del día seleccionado"
       >
-        <label className="field">
-          Día seleccionado
-          <select
-            aria-label="Día seleccionado"
-            value={selected}
-            onChange={(event) => setSelected(event.target.value)}
-          >
-            {range.days.map((day) => (
-              <option value={day} key={day}>
-                {day.split("-").reverse().join("/")}
-              </option>
-            ))}
-          </select>
-        </label>
         <div aria-live="polite" aria-atomic="true">
           <div className="calendar-day-head">
             <DateTile date={selected} kind="weekday" />

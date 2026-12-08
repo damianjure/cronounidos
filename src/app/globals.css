@@ -2547,10 +2547,6 @@ h3 {
   padding-top: var(--space-5);
   border-top: 1px solid var(--control);
 }
-.calendar-selected-day > .field {
-  max-width: 320px;
-  margin-bottom: var(--space-5);
-}
 .calendar-selected-day .calendar-meeting > span:last-child {
   display: block;
 }
@@ -6418,15 +6414,6 @@ a.directory-person-link,
 .calendar-day-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
 .calendar-day-head h3 { margin: 0; }
 .calendar-selected-day > .button { margin-top: var(--space-3); width: 100%; }
-/* The day picker is for desktop; CSS decides from the first paint. */
-.calendar-selected-day > .field {
-  display: none;
-}
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .shell:not([data-preview="mobile"]) .calendar-selected-day > .field {
-    display: grid;
-  }
-}
 .calendar-month-mobile .calendar-selected-day { padding: var(--space-4) 0 0; border-top: 1px solid var(--line); }
 
 /* Editor (24/11/2026): la duración de la fila es texto; se edita en el detalle.

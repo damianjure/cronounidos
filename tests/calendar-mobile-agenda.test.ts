@@ -22,19 +22,16 @@ const render = (mobile: boolean) =>
   );
 const css = readFileSync("src/app/globals.css", "utf8");
 
-it("on a phone the day is chosen from the grid only, with no duplicate native select", () => {
-  const html = render(true);
-  // The select is in the markup but hidden by CSS outside desktop, so the
-  // layout is right from the first paint (display: none hides it from
-  // assistive technology too).
-  expect(css).toMatch(/\.calendar-selected-day > \.field \{\s*display: none;/);
-  expect(html).toContain("Agenda del día seleccionado");
-  expect(html).toContain("Ver reuniones del 13 de noviembre");
-  expect(html).toContain("+ Crear reunión para el 13 de noviembre");
-});
-
-it("on desktop the keyboard-friendly day select stays", () => {
-  expect(render(false)).toContain('aria-label="Día seleccionado"');
+it("the day is chosen from the grid only, on a phone and on desktop", () => {
+  for (const mobile of [true, false]) {
+    const html = render(mobile);
+    expect(html).not.toContain("<select");
+    expect(html).not.toContain("Día seleccionado");
+    expect(html).toContain("Agenda del día seleccionado");
+    expect(html).toContain("Ver reuniones del 13 de noviembre");
+    expect(html).toContain("+ Crear reunión para el 13 de noviembre");
+  }
+  expect(css).not.toContain(".calendar-selected-day > .field");
 });
 
 it("phone cells are 44px tall and keep the day button at least 44px", () => {

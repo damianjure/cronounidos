@@ -21,17 +21,23 @@ Medido con build de producción local a 1280/1920 px, 5 roles, 21 pantallas. **H
 
 ## Rediseño de escritorio — EN PAUSA (07/12/2026)
 
-**Para retomar:** cuando el propietario diga «seguí con el rediseño de desktop», arrancar por el 4 sin volver a preguntar: todo está aprobado. Wireframes: `docs/informes/wireframes-escritorio/index.html`. Reglas: `DESIGN.md` › «Escritorio — 07/12/2026». Solo escritorio (≥1024 px con puntero fino); en el celular nada cambia. Medir a 1280 px y 360 px, claro y oscuro, con salto de diseño en 0.
+**Para retomar:** cuando el propietario diga «seguí con el rediseño de desktop», arrancar por el 5 sin volver a preguntar: todo está aprobado. Wireframes: `docs/informes/wireframes-escritorio/index.html`. Reglas: `DESIGN.md` › «Escritorio — 07/12/2026». Solo escritorio (≥1024 px con puntero fino); en el celular nada cambia. Medir a 1280 px y 360 px, claro y oscuro, con salto de diseño en 0.
 
 - [x] 1. Personas: la letra ya no corre las filas.
 - [x] 2. Calendario: hora en su línea, nombre visible, «2 reuniones» sin cortar y sin salto al cargar.
 - [x] 3. Personas en filas compactas: contacto en una línea gris a la derecha (60 px por fila).
-- [ ] 4. Calendario: quitar el selector «Día seleccionado».
+- [x] 4. Calendario: sin el selector «Día seleccionado»; el día se elige en la grilla.
 - [ ] 5. Puestos: ruta «Calendario › Puestos», flechas al borde, tabla de confirmados desplazable dentro de su caja.
 - [ ] 6. Editor de reunión: estado una sola vez («Publicada · todo guardado»), botones de agregar que bajan de línea, textos «Clic para cambiar» y «Arrastrá para ordenar, o usá las flechas».
 - [ ] 7. Cronograma como tabla compacta (fecha, reunión, estado, confirmados, ⋯) con la Table de shadcn.
 - [ ] 8. Recursos: búsqueda, Filtros y Agregar en una barra; canciones en tabla; formularios de edición armados recién al abrir (hoy 4.001 elementos).
 - [ ] 9. Inicio en dos columnas: Ahora y Para vos a la izquierda, Después a la derecha.
+
+Defectos anteriores vistos al medir el punto 4 (08/12/2026), sin aprobar:
+
+- [ ] Calendario: la leyenda de colores se reacomoda al cargar a 1280 px (salto 0,014 en el servidor de desarrollo; falta medirlo en el build).
+- [ ] Calendario, tarjeta de la reunión en el panel del día: texto pegado al borde de arriba y punto pegado al borde izquierdo.
+- [ ] Calendario, celdas del mes: «Sin puestos» se corta con puntos suspensivos.
 
 ## Análisis después de publicar (07/12/2026)
 

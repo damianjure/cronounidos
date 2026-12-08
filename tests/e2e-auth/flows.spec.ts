@@ -901,18 +901,12 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
         .evaluate((el) => el.getBoundingClientRect().height),
     ).toBeLessThan(700);
   }
-  // The day selector exists only on desktop; on phones each day cell is a button.
-  if (info.project.name === "desktop-auth")
-    await page
-      .getByLabel("Día seleccionado", { exact: true })
-      .selectOption("2026-11-20");
-  else
-    await page
-      .getByRole("button", {
-        name: "Ver reuniones del 20 de noviembre",
-        exact: true,
-      })
-      .click();
+  await page
+    .getByRole("button", {
+      name: "Ver reuniones del 20 de noviembre",
+      exact: true,
+    })
+    .click();
   await expect(
     page.getByRole("region", { name: "Agenda del día seleccionado" }),
   ).toContainText(metadata.title);
@@ -937,17 +931,12 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       exact: true,
     })
     .click();
-  if (info.project.name === "desktop-auth")
-    await expect(
-      page.getByLabel("Día seleccionado", { exact: true }),
-    ).toHaveValue("2026-11-01");
-  else
-    await expect(
-      page.getByRole("button", {
-        name: "Ver reuniones del 1 de noviembre",
-        exact: true,
-      }),
-    ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", {
+      name: "Ver reuniones del 1 de noviembre",
+      exact: true,
+    }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("link", { name: "Mes siguiente" }),
   ).toHaveAttribute("href", "/calendario?month=2026-12");
