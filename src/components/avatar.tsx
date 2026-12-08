@@ -1,3 +1,5 @@
+import { avatarTone } from "@/lib/avatar";
+
 // Round photo, or the person's initials when there is none (or it failed to load).
 // Signed links are short-lived and private, so a plain <img> is used.
 export function Avatar({
@@ -16,6 +18,7 @@ export function Avatar({
     <span
       className={`avatar avatar-${size}`}
       aria-hidden="true"
+      data-tone={url ? undefined : avatarTone(initials)}
       data-initials={cssInitials && !url ? initials : undefined}
     >
       {url ? (

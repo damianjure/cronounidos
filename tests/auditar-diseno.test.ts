@@ -15,15 +15,20 @@ const foto = (extra: Record<string, unknown> = {}) => ({
 const reglas = (r: { regla: string }[]) => r.map((h) => h.regla);
 
 describe("auditar-diseno · reglas", () => {
-  it("1 el rótulo de grupo de Inicio (h2 14 px) está exento del tamaño de título", () => {
+  it("1 el título de grupo de Inicio ya no está exento: 20/800 pasa, 14 falla (E3)", () => {
     const g = {
       sel: "section > h2.inicio-group-title",
       recorte: "x",
       tag: "h2",
-      size: 14,
-      weight: 600,
+      size: 20,
+      weight: 800,
     };
     expect(evaluar(foto({ textos: [g] })).fallas).toEqual([]);
+    expect(
+      reglas(
+        evaluar(foto({ textos: [{ ...g, size: 14, weight: 600 }] })).fallas,
+      ),
+    ).toContain("texto-titulo");
   });
 
   it("1 texto bajo 14 px falla; 14 pasa", () => {
@@ -62,6 +67,27 @@ describe("auditar-diseno · reglas", () => {
         }),
       ).fallas,
     ).toEqual([]);
+  });
+
+  // Owner, 07/12/2026: the meeting title is 30 px («30»), an exception to 28.
+  it("1 el título de la reunión va a 30 px; 28 o 32 son falla", () => {
+    const meeting = (size: number) =>
+      evaluar(
+        foto({
+          textos: [
+            {
+              ...it0,
+              tag: "h1",
+              size,
+              weight: 800,
+              sel: "div.page-heading.meeting-heading > div > h1",
+            },
+          ],
+        }),
+      ).fallas;
+    expect(meeting(30)).toEqual([]);
+    expect(reglas(meeting(32))).toEqual(["texto-titulo"]);
+    expect(reglas(meeting(28))).toEqual(["texto-titulo"]);
   });
 
   it("1 título de pantalla en 600 es duda, no falla", () => {
@@ -193,25 +219,17 @@ describe("auditar-diseno · reglas", () => {
     ).toEqual([]);
   });
 
-  it("6 más de una familia de estado falla e informa cuáles", () => {
-    const r = evaluar(
-      foto({
-        tonos: [
-          { ...it0, tono: "warn", esPill: false },
-          { ...it0, tono: "bad", esPill: true },
-          { ...it0, tono: "neutral", esPill: true },
-        ],
-      }),
-    );
-    expect(reglas(r.fallas)).toEqual(["acento-familias", "acento-familias"]);
-    expect(r.fallas[0].medido).toContain("amarillo, rojo");
+  it("6 amarillo y rojo son un solo acento, el de urgencia (DESIGN.md)", () => {
+    // «Requerido» (amarillo) y «Crítico» (rojo) cuentan como un solo acento.
     expect(
       evaluar(
         foto({
           tonos: [
-            { ...it0, tono: "warn" },
+            { ...it0, tono: "warn", esPill: false },
+            { ...it0, tono: "bad", esPill: true },
             { ...it0, tono: "pending" },
-            { ...it0, tono: "neutral" },
+            { ...it0, tono: "danger" },
+            { ...it0, tono: "neutral", esPill: true },
           ],
         }),
       ).fallas,

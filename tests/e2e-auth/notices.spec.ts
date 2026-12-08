@@ -59,7 +59,7 @@ test("avisos: campana, confirmar desde el aviso, cancelación y marcar leídos",
   const userId = member.data.user!.id;
   const ids = sql(
     `insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
-update public.profiles set approved_at=now() where user_id='${userId}';
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${userId}';
 with p as (insert into public.people(org_id,first_name,last_name) values('${orgId}','Avisos','Ficticio ${suffix}') returning id),
 t as (insert into public.teams(org_id,name) values('${orgId}','Equipo avisos ${suffix}') returning id),
 r as (insert into public.roles(org_id,team_id,name) select '${orgId}',t.id,'Operador avisos ${suffix}' from t returning id,team_id)

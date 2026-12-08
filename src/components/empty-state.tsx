@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { Inbox } from "lucide-react";
 
 // One shape for "nothing here": first use and "no results" differ only in copy.
+// Centered, with an icon in a soft circle and, when there is one, the next step.
 export function EmptyState({
   title,
   hint,
@@ -16,8 +18,12 @@ export function EmptyState({
   framed?: boolean;
 }) {
   return (
-    <section className={framed ? "panel empty" : "empty"}>
-      {icon}
+    <section
+      className={framed ? "panel empty empty-state" : "empty empty-state"}
+    >
+      <span className="empty-icon" aria-hidden="true">
+        {icon ?? <Inbox size={26} />}
+      </span>
       <h2>{title}</h2>
       {hint && <p className="muted">{hint}</p>}
       {action}

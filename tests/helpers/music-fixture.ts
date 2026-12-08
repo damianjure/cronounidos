@@ -56,7 +56,7 @@ export async function createWorld(stopBefore?: string): Promise<PGlite> {
   const mine = users.filter((n) => n !== U.foreignResp);
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','m-demo'),('${otherOrg}','Otra','m-otra');
  insert into auth.users(id) values ${users.map((n) => `('${id(n)}')`).join(",")};
- update public.profiles set approved_at=now();
+ update public.profiles set approved_at=now(),profile_completed_at=now();
  insert into public.memberships(org_id,user_id,status) values ${mine.map((n) => `('${org}','${id(n)}','approved')`).join(",")},('${otherOrg}','${id(U.foreignResp)}','approved');
  insert into public.teams(id,org_id,name) values('${music}','${org}','Música'),('${sound}','${org}','Sonido'),('${stream}','${org}','Stream'),('${multimedia}','${org}','Multimedia'),('${foreignMusic}','${otherOrg}','Música');
  insert into public.people(id,org_id,first_name,last_name) values ${users.map((n) => `('${id(n + 1000)}','${n === U.foreignResp ? otherOrg : org}','Persona','N${n}')`).join(",")};

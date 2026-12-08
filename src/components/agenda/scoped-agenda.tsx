@@ -1,5 +1,6 @@
 "use client";
-import { useId, useState } from "react";
+import { useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import {
   claimTask,
@@ -32,7 +33,8 @@ type ViewTask = {
 };
 export type ViewTasks = { failed: boolean; team: ViewTask[]; mine: ViewTask[] };
 
-// Todo / Mío / Mi equipo over the same schedule. The default is Todo: the
+// General / Mi equipo / Mi programa over the same schedule, as chips. The
+// default is General: the
 // choice is local to this screen and nothing about it goes into the URL.
 export function ScopedAgenda({
   blocks,
@@ -50,10 +52,6 @@ export function ScopedAgenda({
   volver?: string;
 }) {
   const [scope, setScope] = useState<AgendaScope>("all");
-  // A shared literal name joins every copy in the document into one radio
-  // group (e.g. the streamed copy before React swaps it in), and checking one
-  // copy unchecks the other behind React's back.
-  const group = useId();
   if (!personalized) return <AgendaView blocks={blocks} editHref={editHref} />;
   const { visible } = scopeAgenda(blocks, scope);
   const listed = tasks ? (scope === "mine" ? tasks.mine : tasks.team) : [];
@@ -61,23 +59,20 @@ export function ScopedAgenda({
   const origin = volver ? (
     <input type="hidden" name="volver" value={volver} />
   ) : null;
-  const count = (s: AgendaScope) => scopeAgenda(blocks, s).visible.length;
   return (
     <>
-      <fieldset className="agenda-scope">
-        <legend>Ver actividades</legend>
+      <div className="filter-chips agenda-chips" role="group" aria-label="Ver">
         {ORDER.map((s) => (
-          <label key={s}>
-            <input
-              type="radio"
-              name={group}
-              checked={scope === s}
-              onChange={() => setScope(s)}
-            />{" "}
-            {LABELS[s]} ({count(s)})
-          </label>
+          <button
+            key={s}
+            type="button"
+            aria-pressed={scope === s}
+            onClick={() => setScope(s)}
+          >
+            {LABELS[s]}
+          </button>
         ))}
-      </fieldset>
+      </div>
       {scope !== "all" && !visible.length && (
         <p className="empty muted">
           {scope === "mine"
@@ -103,6 +98,11 @@ export function ScopedAgenda({
       {tasks && (tasks.failed || listed.length > 0) && (
         <details className="view-tasks" open={tasks.failed || pending > 0}>
           <summary>
+            {(tasks.failed || pending > 0) && (
+              <span className="attention">
+                <AlertTriangle size={16} strokeWidth={2} aria-hidden="true" />
+              </span>
+            )}
             {tasks.failed
               ? "Tus tareas"
               : pending

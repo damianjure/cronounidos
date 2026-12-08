@@ -1,0 +1,6 @@
+{"route":"/cuenta","width":360,"theme":"light","status":200,"finalUrl":"/cuenta","titulo":"Mi cuenta · Crono US","fallas":[],"dudas":[]}
+{"route":"/mi-servicio","width":360,"theme":"light","status":200,"finalUrl":"/mi-servicio","titulo":"Mi servicio · Crono US","fallas":[],"dudas":[]}
+{"route":"/respuestas","width":360,"theme":"light","status":200,"finalUrl":"/respuestas","titulo":"Avisos · Crono US","fallas":[],"dudas":[]}
+{"route":"/avisos","width":360,"theme":"light","status":200,"finalUrl":"/avisos","titulo":"Notificaciones · Crono US","fallas":[{"regla":"texto-titulo","selector":"main.main.estandar:nth-child(4) > section.notice-group:nth-child(3) > h2:nth-child(1)","medido":"h2 14px","umbral":"20px","recorte":"Para saber 1 ⟨<h2 id=\"avisos-saber\">Para saber <span>1</span></h2>⟩"}],"dudas":[{"regla":"texto-peso-titulo","selector":"main.main.estandar:nth-child(4) > section.notice-group:nth-child(3) > h2:nth-child(1)","medido":"h2 600","umbral":"700","recorte":"Para saber 1 ⟨<h2 id=\"avisos-saber\">Para saber <span>1</span></h2>⟩"}]}
+{"route":"/confirmaciones","width":360,"theme":"light","status":200,"finalUrl":"/respuestas?tab=confirmar","titulo":"Avisos · Crono US","fallas":[],"dudas":[]}
+{"route":"/mas","width":360,"theme":"light","status":200,"finalUrl":"/mas","titulo":"Más · Crono US","fallas":[],"dudas":[]}

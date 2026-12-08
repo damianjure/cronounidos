@@ -1,3 +1,4 @@
+import { backTo } from "@/lib/back-to";
 import type { AreaLevel, SpecialRole } from "./area-roles";
 
 // The menu only chooses what to show. Each page and RPC still authorizes access.
@@ -217,6 +218,35 @@ const CRUMB_LABELS: Record<string, string> = {
   "/cobertura": "Puestos",
   "/cobertura/personas": "Personas",
 };
+
+/** The deepest destination that owns the path (the current section). */
+function deepestOwner(items: NavItem[], path: string) {
+  return items
+    .filter((entry) => ownsPath(entry, path))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
+
+const MEETING_PATH = /^\/(cronograma|repertorio|material)\/[0-9a-f-]{36}(\/|$)/;
+
+/**
+ * The item of the bottom bar to mark (E4, option 6). Inside a meeting it is the
+ * section you came from, the same one «‹» goes back to (`?volver=`, else the
+ * Cronograma); when that section is not in the bar, «Más». Elsewhere, the
+ * section that owns the path, as before.
+ */
+export function bottomCurrent(
+  navigation: { primary: NavItem[]; all: NavItem[] },
+  path: string,
+  volver?: string,
+): string | undefined {
+  if (!MEETING_PATH.test(path)) return deepestOwner(navigation.all, path);
+  const origin = backTo(volver).href.split("?")[0];
+  const owner = deepestOwner(navigation.all, origin);
+  return owner && navigation.primary.some((entry) => entry.href === owner)
+    ? owner
+    : "/mas";
+}
+
 export function navCrumbs(items: NavItem[], path: string) {
   const section = items
     .filter((entry) => ownsPath(entry, path))

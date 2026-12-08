@@ -3,6 +3,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { readLive } from "@/lib/live-actions";
 import { LiveConsole } from "@/components/live/live-console";
+import { ForceDarkTheme } from "@/components/force-dark-theme";
 import { hasPersonasScreen, loadPersonasNav } from "@/lib/meeting-nav";
 export const metadata = { title: "En vivo" };
 
@@ -19,6 +20,7 @@ export default async function LivePage({
   if (!result.ok)
     return (
       <>
+        <ForceDarkTheme />
         <h1>Modo en vivo</h1>
         {result.unavailable ? (
           <p className="notice" role="status">
@@ -43,10 +45,13 @@ export default async function LivePage({
       ? `/respuestas?tab=confirmar&meeting=${id}`
       : `/cronograma/${id}/personas`;
   return (
-    <LiveConsole
-      key={result.snapshot.meetingId}
-      initial={result.snapshot}
-      answersHref={answersHref}
-    />
+    <>
+      <ForceDarkTheme />
+      <LiveConsole
+        key={result.snapshot.meetingId}
+        initial={result.snapshot}
+        answersHref={answersHref}
+      />
+    </>
   );
 }

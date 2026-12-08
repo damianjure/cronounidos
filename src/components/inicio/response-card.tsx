@@ -28,7 +28,7 @@ export function ResponseCard({
   return (
     <div className="home-next inicio-respond">
       <p className="home-next-kicker">Te piden una respuesta</p>
-      <h3>{label}</h3>
+      <h2>{label}</h2>
       <ResponsibleProposals proposals={proposals} />
       {offers && <InvitationOffers offers={offers} accepted={accepted} />}
       {children}

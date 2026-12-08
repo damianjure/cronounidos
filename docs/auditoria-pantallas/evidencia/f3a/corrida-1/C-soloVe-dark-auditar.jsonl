@@ -1,0 +1,4 @@
+{"route":"/recursos","width":360,"theme":"dark","status":200,"finalUrl":"/recursos","titulo":"Recursos · Crono US","fallas":[],"dudas":[]}
+{"route":"/canciones","width":360,"theme":"dark","status":200,"finalUrl":"/recursos?tab=canciones","titulo":"Recursos · Crono US","fallas":[],"dudas":[]}
+{"route":"/repertorio","width":360,"theme":"dark","status":200,"finalUrl":"/recursos?tab=materiales","titulo":"Recursos · Crono US","fallas":[],"dudas":[]}
+{"route":"/cronograma/contenidos","width":360,"theme":"dark","status":200,"finalUrl":"/recursos?tab=contenidos","titulo":"Recursos · Crono US","fallas":[],"dudas":[]}

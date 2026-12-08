@@ -34,6 +34,26 @@ function SkeletonPanel({
   );
 }
 
+/** Rows of a `TapList` (date tile + two lines), for screens whose real rows
+ * are dates: same `.tap-list > .tap-row` markup as the content. */
+export function SkeletonTapList({ rows = 3 }: { rows?: number }) {
+  return (
+    <ul className="tap-list" aria-hidden="true">
+      {Array.from({ length: rows }, (_, row) => (
+        <li key={row} className="tap-row">
+          <span className="skeleton-row">
+            <Skeleton className="skeleton-date" />
+            <span className="tap-row-text">
+              <SkeletonText width={row % 2 ? "55%" : "70%"} />
+              <SkeletonText width="40%" className="skeleton-meta" />
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 type PageSkeletonProps = {
   /** Accessible label announced once while the page loads. */
   label?: string;

@@ -118,19 +118,14 @@ export function PersonasConfirmations({
             {totals.unavailable > 0 &&
               `, ${totals.unavailable} ${totals.unavailable === 1 ? "no puede" : "no pueden"}`}
           </p>
-          <nav className="schedule-periods" aria-label="Filtrar por respuesta">
+          <nav className="filter-chips" aria-label="Filtrar por respuesta">
             <Link
-              className="button button-outline"
               aria-current={showAll ? undefined : "page"}
               href={hrefs.pending}
             >
               Pendientes
             </Link>
-            <Link
-              className="button button-outline"
-              aria-current={showAll ? "page" : undefined}
-              href={hrefs.all}
-            >
+            <Link aria-current={showAll ? "page" : undefined} href={hrefs.all}>
               Todos
             </Link>
           </nav>

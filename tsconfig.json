@@ -43,7 +43,9 @@
     ".next-phone/types/**/*.ts",
     ".next-phone/dev/types/**/*.ts",
     ".next-ux-audit-terminal/types/**/*.ts",
-    ".next-ux-audit-terminal/dev/types/**/*.ts"
+    ".next-ux-audit-terminal/dev/types/**/*.ts",
+    ".next-medir/types/**/*.ts",
+    ".next-medir/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

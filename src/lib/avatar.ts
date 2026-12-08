@@ -72,3 +72,14 @@ export function initials(first: string, last: string, fallback = "") {
     .join("")
     .toUpperCase();
 }
+
+// One of six soft tones per person, always the same for the same initials
+// (tokens --avatar-N-*). A vacant place («··») or no letters stays neutral.
+export function avatarTone(initials: string): number | undefined {
+  const letters = initials.normalize("NFD").replace(/[^\p{L}]/gu, "");
+  if (!letters) return undefined;
+  let hash = 0;
+  for (const ch of letters.toUpperCase())
+    hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
+  return hash % 6;
+}

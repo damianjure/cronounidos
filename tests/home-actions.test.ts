@@ -160,7 +160,7 @@ it("assignments list only the caller's own meetings, once each, with a link to r
   );
   expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
   // «Tus próximas fechas» keeps every assignment as a whole-row link with its
-  // state chip; «Para vos» only summarizes them.
+  // state chip; «Para hacer» only summarizes them.
   const dates = html.slice(
     html.indexOf("Tus próximas fechas"),
     html.indexOf("Después"),
@@ -197,7 +197,7 @@ it("without assignments to answer it says so", async () => {
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Estás al día");
   expect(html).toContain("Nada pendiente.");
-  expect(html).not.toContain("Para vos");
+  expect(html).not.toContain("Para hacer");
 });
 it("assignment lookup failure is not shown as an empty list", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
@@ -328,7 +328,7 @@ const integrante = (ids: [string, string][], upcomingId?: string) => {
 it("an Integrante sees one assignment once, as the next step, with no list or repeated to-do", async () => {
   integrante([[A, "Encuentro A"]]);
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain('<h3 id="next-step-title">Encuentro A</h3>');
+  expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   expect(html).toContain(`href="/respuestas?tab=confirmar&amp;meeting=${A}"`);
   // They only open Confirmaciones, so they must not read like the answer.
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
@@ -348,10 +348,13 @@ it("with three assignments the first is the step and the other two are «Otras a
     [C, "Encuentro C"],
   ]);
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain('<h3 id="next-step-title">Encuentro A</h3>');
-  // «Para vos» summarizes the other two; «Tus próximas fechas» lists them.
-  const forYou = html.slice(html.indexOf("Para vos"), html.indexOf("Después"));
-  expect(forYou).toContain("Para vos<span");
+  expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
+  // «Para hacer» summarizes the other two; «Tus próximas fechas» lists them.
+  const forYou = html.slice(
+    html.indexOf("Para hacer"),
+    html.indexOf("Después"),
+  );
+  expect(forYou).toContain("Para hacer<span");
   const dates = html.slice(html.indexOf("Tus próximas fechas"));
   expect(dates.match(/class="tap-row"/g)).toHaveLength(2);
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
@@ -365,12 +368,12 @@ it("with three assignments the first is the step and the other two are «Otras a
 it("the big next-meeting card is not repeated when it is the assigned meeting", async () => {
   integrante([[A, "Encuentro A"]], A);
   const same = renderToStaticMarkup(await Dashboard({}));
-  expect(same).not.toContain("Próximas reuniones ·");
-  expect(same).toContain('<h3 id="next-step-title">Encuentro A</h3>');
+  expect(same).not.toContain('id="upcoming-title"');
+  expect(same).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   integrante([[A, "Encuentro A"]], "55555555-5555-4555-8555-555555555555");
   const other = renderToStaticMarkup(await Dashboard({}));
-  // A member not preparing it finds the next meeting under «Después».
-  expect(other).toContain("Próximas reuniones · 1");
+  // A member not preparing it finds the next meeting under «Próximas».
+  expect(other).toMatch(/id="upcoming-title"[^>]*>Próximas<\/h2>/);
 });
 
 const MEETING = "22222222-2222-4222-8222-222222222222";

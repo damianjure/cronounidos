@@ -9,6 +9,10 @@ vi.mock("@/components/live/live-console", () => ({
   LiveConsole: ({ answersHref }: { answersHref?: string }) =>
     String(answersHref),
 }));
+// The always-dark marker has its own test (live-always-dark.test.ts).
+vi.mock("@/components/force-dark-theme", () => ({
+  ForceDarkTheme: () => null,
+}));
 vi.mock("@/lib/live-actions", () => ({
   readLive: m.readLive,
 }));

@@ -85,6 +85,19 @@ export function scopeAgenda(blocks: AgendaBlock[], scope: AgendaScope) {
         );
   return { visible, hidden: blocks.length - visible.length };
 }
+// E4 · option 3: «Armado» counts activities that have a responsible. Section
+// headers and free time never carry people, so they do not count.
+export function agendaReadiness(blocks: AgendaBlock[]) {
+  const counted = blocks.filter((b) => !b.header && !b.free);
+  return {
+    done: counted.filter((b) => b.people.length > 0).length,
+    total: counted.length,
+  };
+}
+// The edit link may already carry ?volver=; the block joins it with &.
+export function blockEditHref(editHref: string, blockId: string) {
+  return `${editHref}${editHref.includes("?") ? "&" : "?"}block=${encodeURIComponent(blockId)}`;
+}
 export function consultationRevision(meeting: {
   published_revision_id: string | null;
   draft_revision_id: string | null;

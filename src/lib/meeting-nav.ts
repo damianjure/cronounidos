@@ -17,6 +17,8 @@ export type MeetingNav = {
   date: string;
   status: string;
   published: boolean;
+  /** Start time as HH:MM, or empty when the meeting has none. */
+  time?: string;
   /** can_edit_meetings, regardless of the meeting being over. */
   canPlan: boolean;
   /** Same rule the consult view used for «Editar cronograma». */
@@ -33,6 +35,7 @@ const row = z.object({
   date: z.string().nullable(),
   status: z.string(),
   published_revision_id: z.string().nullable(),
+  start_local_time: z.string().nullable().optional(),
 });
 const teams = z.array(z.object({ id: z.uuid(), name: z.string() }));
 
@@ -43,7 +46,7 @@ export const loadMeetingNav = cache((id: string) =>
     if (a.state !== "approved") throw new Error("Meeting access unavailable");
     const meeting = await a.client
       .from("meeting_list")
-      .select("org_id,title,date,status,published_revision_id")
+      .select("org_id,title,date,status,published_revision_id,start_local_time")
       .eq("id", id)
       .eq("org_id", a.orgId)
       .maybeSingle();
@@ -67,6 +70,7 @@ export const loadMeetingNav = cache((id: string) =>
     return {
       title: parsed.title,
       date: parsed.date ?? "",
+      time: parsed.start_local_time?.slice(0, 5) ?? "",
       status: parsed.status,
       published: parsed.published_revision_id !== null,
       canPlan,
@@ -102,6 +106,7 @@ const scopeRow = z.object({
   status: z.string(),
   published_revision_id: z.string().nullable(),
   draft_revision_id: z.string().nullable(),
+  start_local_time: z.string().nullable().optional(),
 });
 const staffedRow = z.object({ title: z.string(), closed: z.boolean() });
 
@@ -145,6 +150,7 @@ const revisionRows = z.array(
     id: z.string(),
     title: z.string(),
     local_date: z.string().nullable(),
+    start_local_time: z.string().nullable().optional(),
   }),
 );
 
@@ -189,7 +195,7 @@ export const loadPersonasNav = cache((id: string) =>
     const meeting = await a.client
       .from("meetings")
       .select(
-        "org_id,title,date,status,published_revision_id,draft_revision_id",
+        "org_id,title,date,status,published_revision_id,draft_revision_id,start_local_time",
       )
       .eq("id", id)
       .eq("org_id", a.orgId)
@@ -208,7 +214,7 @@ export const loadPersonasNav = cache((id: string) =>
         revisionIds.length
           ? a.client
               .from("meeting_revisions")
-              .select("id,title,local_date")
+              .select("id,title,local_date,start_local_time")
               .in("id", revisionIds)
           : { data: [], error: null },
         a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
@@ -236,6 +242,8 @@ export const loadPersonasNav = cache((id: string) =>
     return {
       title: shown?.title ?? parsed.title,
       date: shown?.local_date ?? parsed.date ?? "",
+      time:
+        (shown?.start_local_time ?? parsed.start_local_time)?.slice(0, 5) ?? "",
       status: parsed.status,
       published: parsed.published_revision_id !== null,
       canPlan,
@@ -252,6 +260,32 @@ export const loadPersonasNav = cache((id: string) =>
 );
 
 export type Moment = "preparar" | "envivo" | "cierre";
+
+/** Today as yyyy-mm-dd in Buenos Aires, where every church of the app is. */
+export function todayInBuenosAires(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(now);
+}
+
+/**
+ * En vivo and Cierre in the single row of tabs (owner, 07/12/2026: «Sí,
+ * ocultarlas»): a tab shows only when it has something to show. En vivo once
+ * the meeting is published; Cierre from the meeting day for those who plan, and
+ * once it is finished for everyone else. Only the row: page access still
+ * follows `visibleMoments`.
+ */
+export function meetingTabMoments(nav: MeetingNav, today: string): Moment[] {
+  if (nav.status === "cancelled") return [];
+  const allowed = visibleMoments(nav);
+  const tabs: Moment[] = [];
+  if (nav.published && allowed.includes("envivo")) tabs.push("envivo");
+  const started =
+    nav.status === "finished" ||
+    (nav.canPlan && !!nav.date && nav.date <= today);
+  if (started && allowed.includes("cierre")) tabs.push("cierre");
+  return tabs;
+}
 
 /** Which of the three moments this person gets (same visibility as before). */
 export function visibleMoments(nav: MeetingNav): Moment[] {

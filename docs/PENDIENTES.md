@@ -48,9 +48,30 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 
 - [x] ~~«Ver agenda pública publicada» en reunión terminada o cancelada lleva a «no encontrada».~~ Arreglado el 07/12/2026.
 - [x] ~~Recursos › Materiales muestra «Repertorio» a quien no tiene acceso.~~ Arreglado el 07/12/2026.
-- [x] ~~Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).~~ Hecho el 07/12/2026 (rama `feat/pantallas-largas`, sin publicar).
+- [x] ~~Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).~~ Publicado el 07/12/2026 (PR #319).
+- [x] Mejoras visuales aprobadas (15 de 16, en 9 etapas): ver [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md). Van antes de la revisión final en el celular. E1–E4 hechas el 07/12/2026 y E5–E9 el 08/12/2026: plan terminado. Origen: pedido del propietario, 07/12/2026.
+- [x] Fallas previas de la auditoría de diseño a 360 px (medición de E1/E2, 07/12/2026): Personas de la reunión: el selector de 30 personas pasó al buscador `PillPicker` el 07/12/2026. Los títulos «Estado por equipo», «Puestos por equipo» y «Respuestas» pasaron a 20 px el 07/12/2026. Resueltas el 07/12/2026: «Todavía no hay participantes» y «Sin cuenta vinculada» con EmptyState, y el enlace de consultas de Mi servicio dentro de un párrafo. El título de la tarjeta de Inicio y «1 pedido» se resolvieron en E3. Origen: `scripts/auditar-diseno.mjs`, 07/12/2026.
+- [ ] Mejoras visuales E5–E8: lo que quedó, anterior a esos cambios (auditoría del 08/12/2026):
+  - ~~En vivo: el h1 mide 16 px~~: queda así como excepción, por decisión del propietario del 08/12/2026 (ver DESIGN.md, «En vivo siempre oscuro»).
+  - ~~En vivo: el peso de «Planificado vs. real» no está en regla~~: pasó a 20/800 el 08/12/2026.
+  - ~~Personas: `acento-familias` en el resumen~~: la auditoría pasó a contar el amarillo y el rojo como una sola familia (urgencia), el 08/12/2026.
+  - Avisos: «Confirmar» se repite como botón primario en cada tarjeta, y hay enlaces subrayados fuera de un párrafo.
+  - imus: el h1 de «No tenés acceso» mide 20 px.
+  - Inicio: el espacio entre el encabezado y la agenda es de 24 px en vez de 16. Sale del margen común de `.page-heading` dentro de `.loading-region.stack`.
+  - Inicio: las flechas de la lista «Después» no están alineadas.
+  - Respuestas no se agrupa por día, porque se ordena por reunión.
+  - Agenda pública: el nombre de la iglesia, el título y la serie necesitan cambiar la consulta anónima (RPC).
+  - La semilla tiene muchas reuniones «Domingo 10 de marzo».
+  Origen: medición de E5–E8, 08/12/2026.
+- [ ] Marca propia (logo, nombre único «Crono Unidos», ícono): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026.
+- [ ] Revisión final en el celular con todos los roles: ver [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md), aprobado; se corre cuando el propietario diga «hacer prueba con celular». Origen: pedido del propietario, 07/12/2026.
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026.
 - [ ] Recursos › Canciones: el buscador no pasa el chequeo `campo-sin-caja` (anterior a este cambio). Origen: auditoría del 07/12/2026.
+- [ ] Programa (`/cronograma/[id]/ver`): «Hay cambios sin publicar.» sale también en una reunión finalizada, donde nadie puede editar. Es un aviso sin acción posible. Origen: Revisión de flujo de la opción 3, 07/12/2026.
+- [ ] «Ver» y «Equipos» de una reunión abiertos desde Canciones y Mi servicio no llevan `?volver=`, así que «‹» vuelve a Cronograma (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`). Origen: Revisión de flujo de la opción 3, 07/12/2026.
+- [ ] Programa: un integrante no ve los responsables de las actividades de otros (la base no se los muestra), así que su vista «General» tampoco los muestra. Decidir si es lo buscado. Origen: medición de la opción 3, 07/12/2026.
+- [ ] Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026.
+- [ ] «Tus tareas» del programa: «Terminar» y «Soltar» marcan `boton-primario-fila` en la auditoría con los pliegues abiertos (anterior a este cambio). Origen: medición del 07/12/2026.
 - [ ] Borrar código sin uso (`respondLiveReplacement` duplicado, `positions-coverage.tsx`, `positionRows`, `TeamReadyStrip`, `linkPerson`).
 - [ ] 25 fallas de diseño en 15 pantallas.
 - [ ] Cerrar el PR #316 si #317 lo reemplaza.

@@ -148,7 +148,7 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
         "ON_ERROR_STOP=1",
         "-q",
         "-c",
-        `begin;update public.profiles set approved_at=now() where user_id='${uid}';insert into public.memberships(org_id,user_id,status) values('${org}','${uid}','approved');insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${uid}','read_agenda');commit;`,
+        `begin;update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${uid}';insert into public.memberships(org_id,user_id,status) values('${org}','${uid}','approved');insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${uid}','read_agenda');commit;`,
       ],
       { stdio: "pipe" },
     );

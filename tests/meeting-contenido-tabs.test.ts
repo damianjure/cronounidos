@@ -147,7 +147,9 @@ const planner: MeetingNav = {
   teams: [],
 };
 const subLabels = (html: string) => {
-  const nav = html.match(/<nav[^>]*aria-label="Preparar"[^>]*>(.*?)<\/nav>/);
+  const nav = html.match(
+    /<nav[^>]*aria-label="Secciones de la reunión"[^>]*>(.*?)<\/nav>/,
+  );
   return nav
     ? [...nav[1].matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((x) =>
         x[1].replace(/<[^>]*>/g, ""),
@@ -164,7 +166,12 @@ it("las pestañas de la reunión son Programa · Personas y después Música y M
       sub: "programa" as const,
     }),
   );
-  expect(subLabels(base)).toEqual(["Programa", "Personas"]);
+  expect(subLabels(base)).toEqual([
+    "Programa",
+    "Personas",
+    "En vivo",
+    "Cierre",
+  ]);
   const withContents = renderToStaticMarkup(
     h(MeetingMoments, {
       id,
@@ -179,6 +186,8 @@ it("las pestañas de la reunión son Programa · Personas y después Música y M
     "Personas",
     "Música",
     "Material",
+    "En vivo",
+    "Cierre",
   ]);
   expect(withContents).toContain(`href="/repertorio/${id}"`);
   expect(withContents).toContain(`href="/material/${id}"`);
@@ -197,6 +206,11 @@ it("sin contenido en la reunión, Música y Material no se dibujan", () => {
       contents: [] as const,
     }),
   );
-  expect(subLabels(html)).toEqual(["Programa", "Personas"]);
+  expect(subLabels(html)).toEqual([
+    "Programa",
+    "Personas",
+    "En vivo",
+    "Cierre",
+  ]);
   expect(html).not.toContain(`/repertorio/${id}`);
 });

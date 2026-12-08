@@ -1,0 +1,64 @@
+/inicio
+/cronograma
+  page-heading → page-help: 16
+  page-help → panel: 8
+/cronograma/nueva
+  page-heading → panel: 16
+/cronograma/catalogos
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898
+  muted → editor-mobile-heading: 0
+  editor-mobile-heading → reunion-moments: 12
+  reunion-moments → editor-actionbar: 145
+  editor-actionbar → editor-layout: -198
+  editor-layout → panel: 0
+  panel → panel: 24  ✗ debería ser 8
+  panel → button: 0
+  button → panel: 0
+  panel → panel: 24  ✗ debería ser 8
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/ver
+  back-link → page-heading: 0
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → panel: 12
+  panel → panel: 24  ✗ debería ser 8
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/personas
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/puestos
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/participantes
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/participacion
+  H1 → reunion-moments: 12
+  reunion-moments → muted: 12
+  muted → notice: 0
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/resumen
+  back-link → page-heading: 0
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → stack: 12
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/cierre
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → panel: 12
+  panel → panel: 24  ✗ debería ser 8
+  panel → panel: 24  ✗ debería ser 8
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/en-vivo
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → follow-now: 12
+  follow-now → follow-program: 12
+  follow-program → button: 12
+  button → muted: 8
+  muted → button: 12
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/observacion
+  H1 → reunion-moments: 12
+  reunion-moments → muted: 12
+  muted → panel: 0
+  panel → panel: 24  ✗ debería ser 8
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/compartir
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/equipos/543cdee1-afb4-4507-bde8-d37ce11ca8a5
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → page-help: 16
+  page-help → panel: 16
+/en-vivo/f8ff3c35-bd1b-4ea8-aa53-134dfe536898
+  page-heading → live-prestart: 16
+  live-prestart → live-layout: 16
+  live-layout → live-actionbar: -533

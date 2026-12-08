@@ -40,13 +40,15 @@ const hallazgo = (regla, item, medido, umbral) => ({
 });
 
 // Only fills count as accent: a green outline and a toneless pill do not.
+// DESIGN.md: «Requerido» (amarillo) y «Crítico» (rojo) cuentan como un solo
+// acento, el de urgencia. Una familia nueva se agrega acá con su propio nombre.
 const TONOS = {
-  warn: "amarillo",
-  pending: "amarillo",
-  bad: "rojo",
-  alert: "rojo",
-  danger: "rojo",
-  error: "rojo",
+  warn: "urgencia",
+  pending: "urgencia",
+  bad: "urgencia",
+  alert: "urgencia",
+  danger: "urgencia",
+  error: "urgencia",
 };
 
 export function familiaDeTono(item) {
@@ -65,12 +67,14 @@ export function evaluar(foto) {
   // 1. Texto
   for (const t of foto.textos ?? []) {
     if (t.size < 14) F("texto-minimo", t, `${t.size}px`, ">= 14px");
-    if (![400, 600, 700].includes(t.weight))
-      F("texto-peso", t, String(t.weight), "400, 600 o 700");
-    // Rótulo de grupo de Inicio: 14/600 mayúsculas por diseño (DESIGN.md).
-    const exento = /inicio-group-title/.test(t.sel);
-    const esperado =
-      t.tag === "h1"
+    // 800 is --weight-heavy, approved for titles and empty states (07/12/2026).
+    if (![400, 600, 700, 800].includes(t.weight))
+      F("texto-peso", t, String(t.weight), "400, 600, 700 o 800");
+    // The meeting title is 30 px at every width (owner, 07/12/2026).
+    const meetingTitle = t.tag === "h1" && /meeting-heading/.test(t.sel ?? "");
+    const esperado = meetingTitle
+      ? [30]
+      : t.tag === "h1"
         ? ancho >= 768
           ? [28, 36]
           : [28]
@@ -79,7 +83,7 @@ export function evaluar(foto) {
           : t.tag === "h3"
             ? [16]
             : null;
-    if (esperado && !exento && !esperado.some((e) => Math.abs(t.size - e) <= 1))
+    if (esperado && !esperado.some((e) => Math.abs(t.size - e) <= 1))
       F("texto-titulo", t, `${t.tag} ${t.size}px`, `${esperado.join(" o ")}px`);
     if ((t.tag === "h1" || t.tag === "h2") && t.weight === 600)
       D("texto-peso-titulo", t, `${t.tag} 600`, "700");

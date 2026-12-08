@@ -1,0 +1,7 @@
+{"route":"/administracion/reportes","width":1280,"theme":"light","status":200,"final":"/administracion/reportes","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/administracion/historial","width":1280,"theme":"light","status":200,"final":"/administracion/historial","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/administracion/diagnostico","width":1280,"theme":"light","status":200,"final":"/administracion/diagnostico","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/administracion/iglesia","width":1280,"theme":"light","status":200,"final":"/administracion/iglesia","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/feedback/admin","width":1280,"theme":"light","status":200,"final":"/feedback/admin","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/notas","width":1280,"theme":"light","status":200,"final":"/notas","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/pedidos","width":1280,"theme":"light","status":200,"final":"/pedidos","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}

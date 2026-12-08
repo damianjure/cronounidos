@@ -56,9 +56,9 @@ const html = async (scope: string, extra: object = {}) => {
 
 it("las tres vistas se llaman General, Mi equipo y Mi programa, en ese orden", async () => {
   const out = await html("all");
-  const labels = [...out.matchAll(/<label><input[^>]*\/>\s*([^<(]+)/g)].map(
-    (x) => x[1].trim(),
-  );
+  const labels = [
+    ...out.matchAll(/<button type="button" aria-pressed="[^"]*">([^<(]+)/g),
+  ].map((x) => x[1].trim());
   expect(labels).toEqual(["General", "Mi equipo", "Mi programa"]);
   expect(out).not.toContain("Todo (");
 });

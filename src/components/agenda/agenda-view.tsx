@@ -15,6 +15,8 @@ import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   freeTimeLabel,
   agendaTone,
+  agendaReadiness,
+  blockEditHref,
   sectionRange,
   guestLabel,
   type AgendaBlock,
@@ -35,7 +37,7 @@ function Node({ block }: { block: AgendaBlock }) {
       ? BookOpen
       : Circle;
   return (
-    <span className="agenda-node" aria-hidden="true">
+    <span className="agenda-node" data-tone={tone} aria-hidden="true">
       <Icon
         size={Icon === Circle ? 6 : 14}
         strokeWidth={2}
@@ -68,85 +70,107 @@ export function AgendaView({
   const stack = useDetailStack<AgendaFrame>();
   const mobile = useMobileLayout();
   const side = !mobile;
+  // «Armado» is for whoever plans: the database hides other people's
+  // responsibles from members, so their count would read as empty.
+  const ready = agendaReadiness(blocks);
+  const showReady = !!(editHref || onEdit) && ready.total > 0;
   return (
-    <div
-      className={`agenda-workspace${side && stack.current ? " with-detail" : ""}`}
-    >
-      <ol className="agenda-list" aria-label="Actividades del cronograma">
-        {blocks.map((b, i) =>
-          b.header ? (
-            <li key={b.id} className="agenda-section">
-              <strong>{b.name}</strong>
-              <span className="muted">{sectionRange(blocks, i)}</span>
-            </li>
-          ) : folded?.ids.has(b.id) ? (
-            <li key={b.id} className="agenda-folded muted">
-              <time>{b.start}</time>
-              <span>
-                {b.free ? freeTimeLabel(b.name) : b.name} · {folded.note}
-              </span>
-            </li>
-          ) : (
-            <li
-              key={b.id}
-              data-in-section={
-                blocks.slice(0, i).some((x) => x.header) || undefined
-              }
-            >
-              <Node block={b} />
-              <button
-                type="button"
-                className={`agenda-row${b.free ? " is-free" : ""}`}
-                data-tone={agendaTone(b)}
-                aria-expanded={
-                  stack.root?.kind === "block" && stack.root.block.id === b.id
-                }
-                onClick={() => {
-                  onOpen?.(b.id);
-                  stack.openRoot({ kind: "block", block: b });
-                }}
-              >
+    <>
+      {showReady && (
+        <div className="agenda-ready">
+          <strong>Armado</strong>
+          <span className="agenda-ready-bar" aria-hidden="true">
+            <span style={{ width: `${(ready.done / ready.total) * 100}%` }} />
+          </span>
+          <span className="muted">
+            {ready.done} de {ready.total} con responsable
+          </span>
+        </div>
+      )}
+      <div
+        className={`agenda-workspace${side && stack.current ? " with-detail" : ""}`}
+      >
+        <ol className="agenda-list" aria-label="Actividades del cronograma">
+          {blocks.map((b, i) =>
+            b.header ? (
+              <li key={b.id} className="agenda-section">
+                <strong>{b.name}</strong>
+                <span className="muted">{sectionRange(blocks, i)}</span>
+              </li>
+            ) : folded?.ids.has(b.id) ? (
+              <li key={b.id} className="agenda-folded muted">
                 <time>{b.start}</time>
                 <span>
-                  <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
-                  {b.relevance && (
-                    <span className="pill agenda-tag">
-                      {b.relevance === "mine" ? "Participás" : "Mi equipo"}
-                    </span>
-                  )}
-                  <small>
-                    {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
-                    {minutesLabel(b.durationSeconds)}
-                    {b.guests?.length
-                      ? ` · Invitado: ${
-                          b.guests.length > 2
-                            ? `${b.guests.slice(0, 2).map(guestLabel).join(", ")} y ${b.guests.length - 2} más`
-                            : b.guests.map(guestLabel).join(", ")
-                        }`
-                      : ""}
-                    {b.teams.length
-                      ? ` · ${b.teams.map((t) => t.name).join(", ")}`
-                      : ""}
-                  </small>
+                  {b.free ? freeTimeLabel(b.name) : b.name} · {folded.note}
                 </span>
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            </li>
-          ),
+              </li>
+            ) : (
+              <li
+                key={b.id}
+                style={
+                  {
+                    "--block-minutes": Math.round(b.durationSeconds / 60),
+                  } as React.CSSProperties
+                }
+                data-in-section={
+                  blocks.slice(0, i).some((x) => x.header) || undefined
+                }
+              >
+                <Node block={b} />
+                <button
+                  type="button"
+                  className={`agenda-row${b.free ? " is-free" : ""}`}
+                  data-tone={agendaTone(b)}
+                  aria-expanded={
+                    stack.root?.kind === "block" && stack.root.block.id === b.id
+                  }
+                  onClick={() => {
+                    onOpen?.(b.id);
+                    stack.openRoot({ kind: "block", block: b });
+                  }}
+                >
+                  <time>{b.start}</time>
+                  <span>
+                    <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
+                    {b.relevance && (
+                      <span className="pill agenda-tag">
+                        {b.relevance === "mine" ? "Participás" : "Mi equipo"}
+                      </span>
+                    )}
+                    <small>
+                      {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
+                      {minutesLabel(b.durationSeconds)}
+                      {b.guests?.length
+                        ? ` · Invitado: ${
+                            b.guests.length > 2
+                              ? `${b.guests.slice(0, 2).map(guestLabel).join(", ")} y ${b.guests.length - 2} más`
+                              : b.guests.map(guestLabel).join(", ")
+                          }`
+                        : ""}
+                      {b.teams.length
+                        ? ` · ${b.teams.map((t) => t.name).join(", ")}`
+                        : ""}
+                    </small>
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </li>
+            ),
+          )}
+        </ol>
+        {!blocks.length && !hideEmpty && (
+          <p className="empty muted">
+            Todavía no hay actividades en este cronograma.
+          </p>
         )}
-      </ol>
-      {!blocks.length && !hideEmpty && (
-        <p className="empty muted">
-          Todavía no hay actividades en este cronograma.
-        </p>
-      )}
-      <AgendaDetails
-        stack={stack}
-        editHref={editHref}
-        onEdit={onEdit}
-        side={side}
-      />
-    </div>
+        <AgendaDetails
+          stack={stack}
+          editHref={editHref}
+          onEdit={onEdit}
+          side={side}
+        />
+      </div>
+    </>
   );
 }
 
@@ -261,7 +285,7 @@ export function AgendaDetails({
               {editHref && (
                 <Link
                   className="button button-primary"
-                  href={`${editHref}?block=${frame.block.id}`}
+                  href={blockEditHref(editHref, frame.block.id)}
                 >
                   Editar actividad
                 </Link>

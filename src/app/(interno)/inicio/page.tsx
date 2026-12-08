@@ -1,16 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { profileCompletion } from "@/lib/profile";
-import {
-  AlertTriangle,
-  CalendarCheck,
-  CalendarDays,
-  ClipboardList,
-  ListChecks,
-  MessageSquare,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { Users } from "lucide-react";
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
@@ -27,6 +18,8 @@ import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
 import { ahoraKind, forYou } from "@/lib/home-groups";
+import { AnsweredLine } from "@/components/inicio/answered-line";
+import { emphasisKicker } from "@/lib/home-emphasis";
 import { z } from "zod";
 import { logEvent } from "@/lib/log";
 import { participationMeetings } from "@/lib/home-participation";
@@ -77,6 +70,8 @@ export default async function Dashboard({
     ensayo?: string;
     pendientes?: string;
     equipos?: string;
+    /** The meeting just answered from «Te toca» (see AnsweredLine). */
+    respondido?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -315,6 +310,9 @@ export default async function Dashboard({
       )
     : [];
   const assignments = ownMeetings.slice(0, 3);
+  const answered = ownMeetings.find(
+    (meeting) => meeting.id === query?.respondido && !meeting.pending,
+  );
   const areas = seesAreas && overview?.success ? overview.data : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
   const { ready: readyAreas, total: totalAreas } = areasReady(areas);
@@ -528,6 +526,7 @@ export default async function Dashboard({
         ]
       : []),
   ];
+  const readFailed = assignmentsFailed || upcomingFailed || requestsFailed;
   const ahora = ahoraKind({
     live: !!nextCard?.live,
     responses: invitationCount + pendingRequests.length,
@@ -537,7 +536,7 @@ export default async function Dashboard({
     permissionsFailed,
     forYouTotal: forYouAll.length,
     teamStaffing: !!staffing && !seesAreas,
-    readFailed: assignmentsFailed || upcomingFailed || requestsFailed,
+    readFailed,
   });
   // The assignment that «Ahora» already shows is not repeated below it.
   const shownAssignment =
@@ -560,14 +559,29 @@ export default async function Dashboard({
     : ahora === "participation" && nextIsAssigned
       ? following
       : (upcoming.data ?? []);
-  const listedAssignments = shownAssignment
-    ? assignments.filter((meeting) => meeting.id !== shownAssignment.id)
+  // Option 1: when «Ahora» has nothing else to show (even with «Para hacer»
+  // full, owner 07/12/2026), the emphasis card shows your next confirmed
+  // meeting and opens it (unless the answer line just said it).
+  const answeredNext =
+    (ahora === "up-to-date" || (ahora === null && !readFailed)) && !answered
+      ? ownMeetings.find((meeting) => meeting.status === "confirmed")
+      : undefined;
+  const emphasized = shownAssignment ?? answeredNext;
+  const listedAssignments = emphasized
+    ? assignments.filter((meeting) => meeting.id !== emphasized.id)
     : assignments;
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = setup.length > 0 && !welcomeCard;
   const showAreas = seesAreas && !!nextMeeting;
   const showAfter =
-    !quiet || showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
+    showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
+  const showUpcoming = !quiet && (upcomingFailed || foldedMeetings.length > 0);
+  // «Para hacer» gathers «Para vos» and what others ask of you (option 1).
+  const asksInList =
+    ahora === "participation" && invitationCount + pendingRequests.length > 0;
+  const toDoTotal =
+    forYouList.total +
+    (asksInList ? invitationCount + pendingRequests.length : 0);
   // Under «Ahora» another card keeps what asks for an answer reachable.
   const responses =
     ahora === "respond" ||
@@ -624,9 +638,10 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
-      {ahora && (
+      {answered && <AnsweredLine meeting={answered} />}
+      {(ahora || answeredNext) && (
         <section className="inicio-group" aria-labelledby="ahora-title">
-          <h2 id="ahora-title" className="inicio-group-title">
+          <h2 id="ahora-title" className="visually-hidden">
             Ahora
           </h2>
           {nextInAhora && nextMeeting && nextCard && (
@@ -645,6 +660,19 @@ export default async function Dashboard({
               assignment={shownAssignment}
               inline={inline}
               links={contenidoLinks(shownAssignment.id, assignmentContents)}
+              emphasis={{
+                kicker: emphasisKicker(shownAssignment.date, new Date()),
+              }}
+            />
+          )}
+          {answeredNext && (
+            <AssignmentCard
+              assignment={answeredNext}
+              inline={null}
+              answered
+              emphasis={{
+                kicker: emphasisKicker(answeredNext.date, new Date()),
+              }}
             />
           )}
           {ahora === "team" && staffing && nextMeeting && (
@@ -671,7 +699,7 @@ export default async function Dashboard({
               </p>
             </div>
           )}
-          {ahora === "up-to-date" && (
+          {ahora === "up-to-date" && !answeredNext && (
             <div className="panel home-step">
               <h3>Estás al día</h3>
               <Button asChild variant="outline">
@@ -679,19 +707,11 @@ export default async function Dashboard({
               </Button>
             </div>
           )}
-          {ahora === "up-to-date" && quiet && (
+          {ahora === "up-to-date" && quiet && !answeredNext && (
             <p className="muted" role="status">
               Nada pendiente.
             </p>
           )}
-        </section>
-      )}
-      {ahora === "participation" && responses && (
-        <section className="inicio-group" aria-labelledby="also-asked-title">
-          <h2 id="also-asked-title" className="inicio-group-title">
-            También te piden
-          </h2>
-          {responses}
         </section>
       )}
       {requestsFailed && (
@@ -703,12 +723,13 @@ export default async function Dashboard({
           </form>
         </section>
       )}
-      {forYouList.total > 0 && (
+      {toDoTotal > 0 && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
           <h2 id="para-vos-title" className="inicio-group-title">
-            Para vos<span className="inicio-count">{forYouList.total}</span>
+            Para hacer<span className="inicio-count">{toDoTotal}</span>
           </h2>
-          <ForYouRows entries={forYouList.shown} />
+          {asksInList && responses}
+          {forYouList.total > 0 && <ForYouRows entries={forYouList.shown} />}
           {forYouList.more > 0 && (
             <p className="list-action">
               <Link
@@ -732,60 +753,50 @@ export default async function Dashboard({
           showCalendar={!assignmentsFailed}
         />
       )}
+      {showUpcoming && (
+        <section className="inicio-group" aria-labelledby="upcoming-title">
+          <h2 id="upcoming-title" className="inicio-group-title">
+            Próximas
+            {foldedMeetings.length > UPCOMING_SHOWN && (
+              <Link className="title-action" href="/cronograma">
+                Ver las {foldedMeetings.length}
+              </Link>
+            )}
+          </h2>
+          {upcomingFailed ? (
+            <p className="muted" role="status">
+              No pudimos cargar las próximas reuniones. Probá de nuevo en un
+              rato.
+            </p>
+          ) : (
+            <TapList label="Próximas reuniones">
+              {foldedMeetings.slice(0, UPCOMING_SHOWN).map((meeting) => (
+                <TapRow
+                  key={meeting.id}
+                  href={`/cronograma/${meeting.id}/ver?volver=inicio`}
+                  lead={<DateTile date={meeting.date} />}
+                  title={meeting.title}
+                  // The tile shows the day; the full date is read once.
+                  detail={
+                    <>
+                      {meeting.status === "draft" ? "Borrador" : "Publicado"}
+                      <time className="visually-hidden" dateTime={meeting.date}>
+                        {" "}
+                        {dateLabel(meeting.date)}
+                      </time>
+                    </>
+                  }
+                />
+              ))}
+            </TapList>
+          )}
+        </section>
+      )}
       {showAfter && (
         <section className="inicio-group" aria-labelledby="despues-title">
           <h2 id="despues-title" className="inicio-group-title">
             Después
           </h2>
-          {!quiet && (
-            <section
-              className="panel home-fold home-flat"
-              aria-labelledby="upcoming-title"
-            >
-              <details open={upcomingFailed || undefined}>
-                <summary>
-                  <h3 id="upcoming-title">
-                    Próximas reuniones
-                    {foldedMeetings.length ? ` · ${foldedMeetings.length}` : ""}
-                  </h3>
-                </summary>
-                {upcomingFailed ? (
-                  <p className="muted" role="status">
-                    No pudimos cargar las próximas reuniones. Probá de nuevo en
-                    un rato.
-                  </p>
-                ) : foldedMeetings.length ? (
-                  <TapList label="Próximas reuniones">
-                    {foldedMeetings.map((meeting) => (
-                      <TapRow
-                        key={meeting.id}
-                        href={`/cronograma/${meeting.id}/ver?volver=inicio`}
-                        lead={<DateTile date={meeting.date} />}
-                        title={meeting.title}
-                        // The tile shows the day; the full date is read once.
-                        detail={
-                          <>
-                            {meeting.status === "draft"
-                              ? "Borrador"
-                              : "Publicado"}
-                            <time
-                              className="visually-hidden"
-                              dateTime={meeting.date}
-                            >
-                              {" "}
-                              {dateLabel(meeting.date)}
-                            </time>
-                          </>
-                        }
-                      />
-                    ))}
-                  </TapList>
-                ) : (
-                  <p className="muted">No hay más reuniones próximas.</p>
-                )}
-              </details>
-            </section>
-          )}
           {welcomeCard && <WelcomeFold card={welcomeCard} steps={setup} />}
           {showSetup && (
             <FirstStepsFold
@@ -821,16 +832,8 @@ export default async function Dashboard({
   );
 }
 
-const TAG_ICON: Record<string, LucideIcon> = {
-  Asignación: CalendarCheck,
-  Tarea: ListChecks,
-  Feedback: MessageSquare,
-  Disponibilidad: CalendarDays,
-  Equipos: Users,
-  Programa: ClipboardList,
-  Crítico: AlertTriangle,
-  Requerido: AlertTriangle,
-};
+// «Próximas» shows the first three; «Ver las N» opens the whole list.
+const UPCOMING_SHOWN = 3;
 
 /** Every «Para vos» item as a whole-row link: icon by kind, state chip, arrow. */
 function ForYouRows({
@@ -847,16 +850,18 @@ function ForYouRows({
   return (
     <TapList>
       {entries.map((entry, index) => {
-        const Icon = TAG_ICON[entry.tag] ?? ClipboardList;
         const priority = entry.tag === "Crítico" || entry.tag === "Requerido";
         return (
           <TapRow
             key={`${entry.href}|${index}`}
             href={entry.href}
+            // Option 1: a colored dot says how urgent it is; the kind is the detail.
             lead={
-              <span className="tap-row-icon" aria-hidden="true">
-                <Icon size={18} />
-              </span>
+              <span
+                className="todo-dot"
+                data-tone={entry.chip?.tone ?? (priority ? "bad" : "neutral")}
+                aria-hidden="true"
+              />
             }
             title={entry.label}
             // The state pill already says «Requerido»/«Crítico»: don't repeat it.

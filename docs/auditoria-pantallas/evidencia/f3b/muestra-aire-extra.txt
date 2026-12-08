@@ -1,0 +1,13 @@
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/compartir
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/resumen
+  back-link → page-heading: 0
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → stack: 12
+/pedidos
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → request-cards: 0  ✗ debería ser 16
+/notas
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → note-cards: 0  ✗ debería ser 16

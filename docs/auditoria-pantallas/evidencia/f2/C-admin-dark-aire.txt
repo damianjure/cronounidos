@@ -1,0 +1,33 @@
+/recursos
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → song-search: 16
+  song-search → folder-pills: 16
+  folder-pills → panel: 16
+  panel → song-list: 0
+  song-list → editor-toolbar: 16
+/canciones
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → song-search: 16
+  song-search → folder-pills: 16
+  folder-pills → panel: 16
+  panel → song-list: 0
+  song-list → editor-toolbar: 16
+/repertorio
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → stack: 16
+/cronograma/contenidos
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → SECTION: 12
+/repertorio/1d9fff92-3089-4ccd-a59c-b05c1a6f97d4
+  reunion-moments → page-heading: 12
+  page-heading → panel: 16
+  panel → stack: 0
+/material/f8ff3c35-bd1b-4ea8-aa53-134dfe536898
+  reunion-moments → page-heading: 12
+  page-heading → panel: 24  ✗ debería ser 16
+  panel → panel: 24  ✗ debería ser 8

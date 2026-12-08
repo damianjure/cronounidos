@@ -1,0 +1,18 @@
+{"route":"/cuenta","width":360,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/mi-servicio","width":360,"status":200,"finalUrl":"/mi-servicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi servicio"}
+{"route":"/respuestas","width":360,"status":200,"finalUrl":"/respuestas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/avisos","width":360,"status":200,"finalUrl":"/avisos","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Notificaciones"}
+{"route":"/confirmaciones","width":360,"status":200,"finalUrl":"/respuestas?tab=confirmar","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/mas","width":360,"status":200,"finalUrl":"/mas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Más"}
+{"route":"/cuenta","width":768,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/mi-servicio","width":768,"status":200,"finalUrl":"/mi-servicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi servicio"}
+{"route":"/respuestas","width":768,"status":200,"finalUrl":"/respuestas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/avisos","width":768,"status":200,"finalUrl":"/avisos","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Notificaciones"}
+{"route":"/confirmaciones","width":768,"status":200,"finalUrl":"/respuestas?tab=confirmar","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/mas","width":768,"status":200,"finalUrl":"/mas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Más"}
+{"route":"/cuenta","width":1280,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/mi-servicio","width":1280,"status":200,"finalUrl":"/mi-servicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi servicio"}
+{"route":"/respuestas","width":1280,"status":200,"finalUrl":"/respuestas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/avisos","width":1280,"status":200,"finalUrl":"/avisos","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Notificaciones"}
+{"route":"/confirmaciones","width":1280,"status":200,"finalUrl":"/respuestas?tab=confirmar","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/mas","width":1280,"status":200,"finalUrl":"/mas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Más"}

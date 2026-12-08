@@ -1,0 +1,33 @@
+{"route":"/cuenta","width":360,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/mi-servicio","width":360,"status":200,"finalUrl":"/mi-servicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi servicio"}
+{"route":"/respuestas","width":360,"status":200,"finalUrl":"/respuestas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/avisos","width":360,"status":200,"finalUrl":"/avisos","primarios":1,"primariosTxt":["Aprobar cambio"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Notificaciones"}
+{"route":"/confirmaciones","width":360,"status":200,"finalUrl":"/confirmaciones","primarios":1,"primariosTxt":["Confirmar que no puedo"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Confirmaciones"}
+{"route":"/mas","width":360,"status":200,"finalUrl":"/mas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Más"}
+{"route":"/pendiente","width":360,"status":200,"finalUrl":"/inicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Inicio"}
+{"route":"/completar-perfil","width":360,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/demo/sistema","width":360,"status":200,"finalUrl":"/demo/sistema","primarios":2,"primariosTxt":["Principal","Deshabilitado"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Sistema de diseño"}
+{"route":"/demo/editor","width":360,"status":200,"finalUrl":"/demo/editor","primarios":1,"primariosTxt":["Simular publicación"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Reunión ficticia de demostración"}
+{"route":"/demo/cronograma","width":360,"status":200,"finalUrl":"/demo/cronograma","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Cronograma de demostración"}
+{"route":"/cuenta","width":768,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/mi-servicio","width":768,"status":200,"finalUrl":"/mi-servicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi servicio"}
+{"route":"/respuestas","width":768,"status":200,"finalUrl":"/respuestas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/avisos","width":768,"status":200,"finalUrl":"/avisos","primarios":1,"primariosTxt":["Aprobar cambio"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Notificaciones"}
+{"route":"/confirmaciones","width":768,"status":200,"finalUrl":"/confirmaciones","primarios":1,"primariosTxt":["Confirmar que no puedo"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Confirmaciones"}
+{"route":"/mas","width":768,"status":200,"finalUrl":"/mas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Más"}
+{"route":"/pendiente","width":768,"status":200,"finalUrl":"/inicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Inicio"}
+{"route":"/completar-perfil","width":768,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/demo/sistema","width":768,"status":200,"finalUrl":"/demo/sistema","primarios":2,"primariosTxt":["Principal","Deshabilitado"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Sistema de diseño"}
+{"route":"/demo/editor","width":768,"status":200,"finalUrl":"/demo/editor","primarios":1,"primariosTxt":["Simular publicación"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Reunión ficticia de demostración"}
+{"route":"/demo/cronograma","width":768,"status":200,"finalUrl":"/demo/cronograma","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Cronograma de demostración"}
+{"route":"/cuenta","width":1280,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/mi-servicio","width":1280,"status":200,"finalUrl":"/mi-servicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi servicio"}
+{"route":"/respuestas","width":1280,"status":200,"finalUrl":"/respuestas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Avisos"}
+{"route":"/avisos","width":1280,"status":200,"finalUrl":"/avisos","primarios":1,"primariosTxt":["Aprobar cambio"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Notificaciones"}
+{"route":"/confirmaciones","width":1280,"status":200,"finalUrl":"/confirmaciones","primarios":1,"primariosTxt":["Confirmar que no puedo"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Confirmaciones"}
+{"route":"/mas","width":1280,"status":200,"finalUrl":"/mas","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Más"}
+{"route":"/pendiente","width":1280,"status":200,"finalUrl":"/inicio","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Inicio"}
+{"route":"/completar-perfil","width":1280,"status":200,"finalUrl":"/cuenta","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Mi cuenta"}
+{"route":"/demo/sistema","width":1280,"status":200,"finalUrl":"/demo/sistema","primarios":2,"primariosTxt":["Principal","Deshabilitado"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Sistema de diseño"}
+{"route":"/demo/editor","width":1280,"status":200,"finalUrl":"/demo/editor","primarios":2,"primariosTxt":["Simular publicación","Agregar actividad"],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Reunión ficticia de demostración"}
+{"route":"/demo/cronograma","width":1280,"status":200,"finalUrl":"/demo/cronograma","primarios":0,"primariosTxt":[],"txtMenor14":0,"txtMenor12":0,"ejemplos14":[],"overflowX":false,"h1":"Cronograma de demostración"}

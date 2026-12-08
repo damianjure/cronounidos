@@ -1,0 +1,11 @@
+{"route":"/cuenta","width":360,"theme":"light","status":200,"final":"/cuenta","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/mi-servicio","width":360,"theme":"light","status":200,"final":"/mi-servicio","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/respuestas","width":360,"theme":"light","status":200,"final":"/respuestas","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/avisos","width":360,"theme":"light","status":200,"final":"/avisos","alto":980,"pantallas":1.2,"altoAbierto":980,"larga":false}
+{"route":"/confirmaciones","width":360,"theme":"light","status":200,"final":"/confirmaciones","alto":8220,"pantallas":10.3,"altoAbierto":19534,"larga":true}
+{"route":"/mas","width":360,"theme":"light","status":200,"final":"/mas","alto":1010,"pantallas":1.3,"altoAbierto":1010,"larga":false}
+{"route":"/pendiente","width":360,"theme":"light","status":200,"final":"/inicio","alto":800,"pantallas":1,"altoAbierto":1057,"larga":false}
+{"route":"/completar-perfil","width":360,"theme":"light","status":200,"final":"/cuenta","alto":800,"pantallas":1,"altoAbierto":800,"larga":false}
+{"route":"/demo/sistema","width":360,"theme":"light","status":200,"final":"/demo/sistema","alto":10073,"pantallas":12.6,"altoAbierto":10073,"larga":true}
+{"route":"/demo/editor","width":360,"theme":"light","status":200,"final":"/demo/editor","alto":1511,"pantallas":1.9,"altoAbierto":2579,"larga":false}
+{"route":"/demo/cronograma","width":360,"theme":"light","status":200,"final":"/demo/cronograma","alto":895,"pantallas":1.1,"altoAbierto":895,"larga":false}

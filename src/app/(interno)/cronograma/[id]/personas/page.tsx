@@ -1,4 +1,8 @@
 import { unstable_rethrow } from "next/navigation";
+import {
+  MeetingHeading,
+  MeetingMore,
+} from "@/components/meeting/meeting-heading";
 import { EnsayoInvitations } from "@/components/editor/ensayo-invitations";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingBack } from "@/components/meeting/meeting-back";
@@ -15,7 +19,6 @@ import { PositionsReplacements } from "@/components/meeting/positions-replacemen
 import { PositionsTeam } from "@/components/meeting/positions-team";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
-import { compactDate } from "@/lib/editor/presentation";
 import { withLoadPermission } from "@/lib/load-outcome";
 import {
   hasPersonasScreen,
@@ -192,15 +195,14 @@ export default async function Personas({
   return (
     <div className="vista-personas-reunion">
       <MeetingBack id={id} volver={volver} date={nav.date} />
-      <div className="page-heading">
-        <div>
-          <h1>{nav.title}</h1>
-          <p className="muted">
-            {nav.date ? compactDate(nav.date) : "Quién sirve en esta reunión."}
-          </p>
-        </div>
-      </div>
-      <MeetingNav id={id} moment="preparar" sub="personas" volver={volver} />
+      <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
+      <MeetingNav
+        id={id}
+        moment="preparar"
+        sub="personas"
+        volver={volver}
+        bare
+      />
       {rehearsal && rehearsalInvites && (
         <EnsayoInvitations
           meetingId={id}

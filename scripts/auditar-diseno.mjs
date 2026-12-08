@@ -20,7 +20,7 @@
 //  4 boton-primario-unico (>1 fuera de un formulario abierto) · boton-primario-fila
 //    (repetido por fila: falla; uno solo en fila: duda)
 //  5 explicativo-largo (párrafo gris >100 caracteres fuera de details, 1 por tarjeta: duda)
-//  6 acento-familias (>1 de rojo/amarillo/verde entre pastillas)
+//  6 acento-familias (>1 familia de estado; amarillo y rojo son una sola: urgencia)
 //  7 elegir-casillas / elegir-select (>12; falla si la etiqueta nombra personas o
 //    equipos, duda si no se puede saber)
 //  8 repetido-con-form (>3 hermanos iguales, cada uno con SU form a la vista; no se mide con --abrir-pliegues)

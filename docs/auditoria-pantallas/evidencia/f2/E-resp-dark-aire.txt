@@ -1,0 +1,26 @@
+/cuenta
+  page-heading → account-cover: 16
+  account-cover → tap-list: 8
+  tap-list → more-signout: 16
+/mi-servicio
+  page-heading → panel: 16
+  panel → admin-tabs: 16
+  admin-tabs → empty: 16
+  empty → empty: 8
+/respuestas
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+/avisos
+  page-heading → notice-filters: 16
+  notice-filters → panel: 16
+/confirmaciones
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+/mas
+  page-heading → more-me: 16
+  more-me → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-signout: 24

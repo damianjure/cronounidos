@@ -1,0 +1,6 @@
+{"route":"/cuenta","width":360,"theme":"dark","status":200,"finalUrl":"/cuenta","titulo":"Mi cuenta · Crono US","fallas":[],"dudas":[]}
+{"route":"/mi-servicio","width":360,"theme":"dark","status":200,"finalUrl":"/mi-servicio","titulo":"Mi servicio · Crono US","fallas":[],"dudas":[]}
+{"route":"/respuestas","width":360,"theme":"dark","status":200,"finalUrl":"/respuestas","titulo":"Avisos · Crono US","fallas":[],"dudas":[]}
+{"route":"/avisos","width":360,"theme":"dark","status":200,"finalUrl":"/avisos","titulo":"Notificaciones · Crono US","fallas":[],"dudas":[]}
+{"route":"/respuestas?tab=confirmar","width":360,"theme":"dark","status":200,"finalUrl":"/respuestas?tab=confirmar","titulo":"Avisos · Crono US","fallas":[],"dudas":[]}
+{"route":"/mas","width":360,"theme":"dark","status":200,"finalUrl":"/mas","titulo":"Más · Crono US","fallas":[],"dudas":[]}

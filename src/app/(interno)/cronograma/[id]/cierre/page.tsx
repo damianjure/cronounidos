@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  MeetingHeading,
+  MeetingMore,
+} from "@/components/meeting/meeting-heading";
 import { unstable_rethrow } from "next/navigation";
 import { CierreFeedback } from "@/components/cierre/feedback";
 import { ReceivedObservations } from "@/components/cierre/observations";
@@ -123,15 +127,12 @@ export default async function Cierre({
   return (
     <>
       <MeetingBack id={id} volver={volver} date={nav.date} />
-      <div className="page-heading">
-        <div>
-          <h1>{nav.title}</h1>
-          {fullSummary?.closedBy && (
-            <p className="muted">Cerró {fullSummary.closedBy}</p>
-          )}
-        </div>
-      </div>
-      <MeetingNav id={id} moment="cierre" volver={volver} />
+      <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />}>
+        {fullSummary?.closedBy && (
+          <p className="muted">Cerró {fullSummary.closedBy}</p>
+        )}
+      </MeetingHeading>
+      <MeetingNav id={id} moment="cierre" volver={volver} bare />
       {recap && (
         <MeetingRecap
           heading={recapHeading(nav.date, nav.title)}

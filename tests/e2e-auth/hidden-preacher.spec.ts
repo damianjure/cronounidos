@@ -63,7 +63,7 @@ test("predicador oculto: el nombre testigo no sale para una cuenta sin permiso y
       expect(r.error).toBeNull();
       const id = r.data.user!.id;
       sql(`insert into public.memberships(org_id,user_id,status) values('${orgId}','${id}','approved');
-update public.profiles set approved_at=now() where user_id='${id}';
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${id}';
 insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${id}','read_agenda');`);
       return { email, id };
     };

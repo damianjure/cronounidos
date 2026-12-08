@@ -1,4 +1,9 @@
+import { ForceDarkTheme } from "@/components/force-dark-theme";
 import Link from "next/link";
+import {
+  MeetingHeading,
+  MeetingMore,
+} from "@/components/meeting/meeting-heading";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { readLive } from "@/lib/live-actions";
@@ -37,12 +42,9 @@ export default async function EnVivo({
   const finished = view?.status === "finished" || nav.status === "finished";
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>{nav.title}</h1>
-        </div>
-      </div>
-      <MeetingNav id={id} moment="envivo" />
+      <ForceDarkTheme />
+      <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
+      <MeetingNav id={id} moment="envivo" bare />
       {!nav.published && (
         <p className="notice" role="status">
           Esta reunión todavía es un borrador. El modo en vivo se activa cuando

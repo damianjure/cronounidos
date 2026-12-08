@@ -12,7 +12,7 @@ const none = {
   readFailed: false,
 };
 
-it("«Para vos» shows at most 3, with the total and how many are left", () => {
+it("«Para hacer» shows at most 3, with the total and how many are left", () => {
   expect(FOR_YOU_LIMIT).toBe(3);
   const list = forYou([1, 2, 3, 4, 5]);
   expect(list.shown).toEqual([1, 2, 3]);

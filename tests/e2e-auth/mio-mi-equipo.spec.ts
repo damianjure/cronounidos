@@ -48,7 +48,7 @@ test("cronograma: General / Mi equipo / Mi programa pliega lo ajeno sin perder e
   const userId = member.data.user!.id;
   const [personId, myTeam, otherTeam] = uuid(
     sql(`insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
-update public.profiles set approved_at=now() where user_id='${userId}';
+update public.profiles set approved_at=now(),profile_completed_at=now() where user_id='${userId}';
 insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${userId}','read_agenda');
 with p as (insert into public.people(org_id,first_name,last_name) values('${orgId}','Mía','Ficticia ${suffix}') returning id),
 t as (insert into public.teams(org_id,name) values('${orgId}','Mi equipo ${suffix}') returning id),
@@ -114,28 +114,28 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
   const list = page.getByRole("list", { name: "Actividades del cronograma" });
   const rows = list.getByRole("listitem");
   await expect(rows).toHaveCount(4);
-  const group = page.getByRole("group", { name: "Ver actividades" });
+  const group = page.getByRole("group", { name: "Ver" });
   await expect(
-    group.getByRole("radio", { name: /^General \(4\)/ }),
-  ).toBeChecked();
+    group.getByRole("button", { name: "General", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   // Tags are written words, not only colour, and «Participás» wins over the team.
   await expect(rows.nth(0)).toContainText("Participás");
   await expect(rows.nth(2)).toContainText("Mi equipo");
   await expect(rows.nth(1)).not.toContainText("Participás");
   await expect(rows.nth(1)).not.toContainText("Mi equipo");
 
-  await group.getByRole("radio", { name: /^Mi programa \(1\)/ }).check();
+  await group.getByRole("button", { name: "Mi programa", exact: true }).click();
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText("Actividad mía");
   await expect(rows.nth(1)).toContainText("no participás");
 
-  await group.getByRole("radio", { name: /^Mi equipo \(2\)/ }).check();
+  await group.getByRole("button", { name: "Mi equipo", exact: true }).click();
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("Actividad mía");
   await expect(rows.nth(1)).toContainText("fuera de tu equipo");
   await expect(rows.nth(2)).toContainText("Actividad de mi equipo");
 
-  await group.getByRole("radio", { name: /^General/ }).check();
+  await group.getByRole("button", { name: "General", exact: true }).click();
   await expect(rows).toHaveCount(4);
   // The choice never reaches the URL.
   expect(page.url()).not.toMatch(/mio|equipo|scope/i);

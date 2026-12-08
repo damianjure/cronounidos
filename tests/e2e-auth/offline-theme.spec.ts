@@ -45,8 +45,9 @@ for (const [preference, system, dark] of [
       expect(
         await page.evaluate(() => getComputedStyle(document.body).fontSize),
       ).toBe("16px");
+      // Empty either way: no snapshot yet, or a synced snapshot with no assignments.
       await expect(page.locator("#offline-data")).toContainText(
-        "No hay datos guardados",
+        /No hay datos guardados|No tenés asignaciones guardadas/,
       );
       const retry = page.getByRole("link", { name: "Volver a intentar" });
       expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(44);

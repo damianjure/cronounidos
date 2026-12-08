@@ -1,0 +1,100 @@
+### aire light estado-pasada-admin.json
+/cuenta
+  page-heading → account-cover: 16
+  account-cover → tap-list: 8
+  tap-list → more-signout: 16
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/compartir
+exit=0
+### contraste light estado-pasada-admin.json
+{"route":"/cuenta","width":360,"fallas":0,"items":[]}
+{"route":"/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/compartir","width":360,"fallas":0,"items":[]}
+exit=0
+### aire light estado-rol-responsable.json
+/mas
+  page-heading → more-me: 16
+  more-me → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-signout: 24
+exit=0
+### contraste light estado-rol-responsable.json
+{"route":"/mas","width":360,"fallas":0,"items":[]}
+exit=0
+### aire light estado-rol-colabora.json
+/respuestas
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+exit=0
+### contraste light estado-rol-colabora.json
+{"route":"/respuestas","width":360,"fallas":0,"items":[]}
+exit=0
+### aire light estado-pasada-iprogvivo.json
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/en-vivo
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → follow-now: 12
+  follow-now → follow-program: 12
+  follow-program → button: 12
+  button → muted: 8
+  muted → button: 12
+exit=1
+### contraste light estado-pasada-iprogvivo.json
+{"route":"/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/en-vivo","width":360,"fallas":0,"items":[]}
+exit=0
+### aire light anon.json
+/registro
+exit=0
+### contraste light anon.json
+{"route":"/registro","width":360,"fallas":0,"items":[]}
+exit=0
+### aire dark estado-pasada-admin.json
+/cuenta
+  page-heading → account-cover: 16
+  account-cover → tap-list: 8
+  tap-list → more-signout: 16
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/compartir
+exit=0
+### contraste dark estado-pasada-admin.json
+{"route":"/cuenta","width":360,"fallas":0,"items":[]}
+{"route":"/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/compartir","width":360,"fallas":0,"items":[]}
+exit=0
+### aire dark estado-rol-responsable.json
+/mas
+  page-heading → more-me: 16
+  more-me → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-signout: 24
+exit=0
+### contraste dark estado-rol-responsable.json
+{"route":"/mas","width":360,"fallas":0,"items":[]}
+exit=0
+### aire dark estado-rol-colabora.json
+/respuestas
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+exit=0
+### contraste dark estado-rol-colabora.json
+{"route":"/respuestas","width":360,"fallas":0,"items":[]}
+exit=0
+### aire dark estado-pasada-iprogvivo.json
+/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/en-vivo
+  page-heading → reunion-moments: 24  ✗ debería ser 16
+  reunion-moments → follow-now: 12
+  follow-now → follow-program: 12
+  follow-program → button: 12
+  button → muted: 8
+  muted → button: 12
+exit=1
+### contraste dark estado-pasada-iprogvivo.json
+{"route":"/cronograma/f8ff3c35-bd1b-4ea8-aa53-134dfe536898/en-vivo","width":360,"fallas":0,"items":[]}
+exit=0
+### aire dark anon.json
+/registro
+exit=0
+### contraste dark anon.json
+{"route":"/registro","width":360,"fallas":0,"items":[]}
+exit=0

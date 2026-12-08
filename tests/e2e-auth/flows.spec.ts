@@ -1176,7 +1176,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         "ON_ERROR_STOP=1",
         "-q",
         "-c",
-        `begin;update public.profiles set approved_at=now(),org_id='${org}',person_id=${kind === "member" ? `'${person.id}'` : "null"} where user_id='${userId}';insert into public.memberships(org_id,user_id,status) values('${org}','${userId}','approved');${kind === "leader" ? `insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values('${org}','${userId}','${team.data!.id}','assign'),('${org}','${userId}','${team.data!.id}','read_people'),('${org}','${userId}','${team.data!.id}','confirm');` : ""}commit;`,
+        `begin;update public.profiles set approved_at=now(),profile_completed_at=now(),org_id='${org}',person_id=${kind === "member" ? `'${person.id}'` : "null"} where user_id='${userId}';insert into public.memberships(org_id,user_id,status) values('${org}','${userId}','approved');${kind === "leader" ? `insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values('${org}','${userId}','${team.data!.id}','assign'),('${org}','${userId}','${team.data!.id}','read_people'),('${org}','${userId}','${team.data!.id}','confirm');` : ""}commit;`,
       ],
       { stdio: "pipe" },
     );

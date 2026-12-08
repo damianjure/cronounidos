@@ -28,7 +28,10 @@ for (const route of routes) {
   await page.waitForTimeout(2200);
   const rows = await page.evaluate(
     ({ CARD, TABS }) => {
-      const kids = [...document.querySelector("main").children].filter(
+      let root = document.querySelector("main");
+      // Some screens wrap everything in one view container: measure its children.
+      while (root.children.length === 1) root = root.children[0];
+      const kids = [...root.children].filter(
         (e) =>
           e.getBoundingClientRect().height > 0 &&
           !/banner|offline/i.test(e.className),
