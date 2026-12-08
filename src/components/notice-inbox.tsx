@@ -5,6 +5,7 @@ import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { TapList, TapRow } from "@/components/tap-row";
 import { SubmitButton } from "@/components/submit-button";
 import { NoticeCountSync } from "@/components/notice-bell";
+import { groupRowsByDay, historyHour } from "@/lib/action-history";
 import { dateTimeLabel } from "@/lib/date-label";
 import {
   isWaiting,
@@ -213,6 +214,13 @@ export function NoticeInbox({
   const row = ({ notice }: (typeof items)[number]) => {
     const text = noticeText(notice);
     const link = noticeLink(notice.kind, notice.meeting_id);
+    // The day is the group title, so the row only says the hour, first in its
+    // detail line: the title keeps the whole width and does not break in two.
+    const when = (
+      <time className="notice-when" dateTime={notice.created_at}>
+        {historyHour(notice.created_at)}
+      </time>
+    );
     const href = isPlannerNotice(notice.kind)
       ? `/cronograma/${notice.meeting_id}/personas`
       : (link?.href ??
@@ -232,11 +240,8 @@ export function NoticeInbox({
             {text.title}
           </strong>
           <small>
-            {text.detail}
-            {text.detail ? " · " : ""}
-            <time dateTime={notice.created_at}>
-              {dateTimeLabel(notice.created_at, zone)}
-            </time>
+            {when}
+            {text.detail ? ` · ${text.detail}` : ""}
           </small>
         </span>
       </>
@@ -260,11 +265,8 @@ export function NoticeInbox({
         }
         detail={
           <>
-            {text.detail}
-            {text.detail ? " · " : ""}
-            <time dateTime={notice.created_at}>
-              {dateTimeLabel(notice.created_at, zone)}
-            </time>
+            {when}
+            {text.detail ? ` · ${text.detail}` : ""}
           </>
         }
       />
@@ -350,7 +352,23 @@ export function NoticeInbox({
               <h2 id="avisos-saber">
                 Para saber <span>{inform.length}</span>
               </h2>
-              {infoRows.length > 0 && <TapList>{infoRows.map(row)}</TapList>}
+              {groupRowsByDay(infoRows, (i) => i.notice.created_at).map(
+                (day) => {
+                  const fresh = day.rows.filter(
+                    (i) => !i.notice.read_at,
+                  ).length;
+                  return (
+                    <div key={day.key} className="notice-day-group">
+                      <h3 className="notice-day">
+                        {day.label}
+                        {fresh > 0 &&
+                          ` · ${fresh} ${fresh === 1 ? "nuevo" : "nuevos"}`}
+                      </h3>
+                      <TapList>{day.rows.map(row)}</TapList>
+                    </div>
+                  );
+                },
+              )}
               {cards.length > 0 && (
                 <ol className="notice-list">{cards.map(card)}</ol>
               )}

@@ -9,24 +9,29 @@ import {
 import { calendarLink, directionsLink } from "@/lib/agenda/meeting-links";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
+import type { PublicRow } from "@/components/public-agenda";
 
-// What a visitor needs: which day, at what time, and where to read the plan.
-// The length of the meeting is internal and is not shown.
+// What a visitor needs: which day, at what time, and the public plan itself
+// (E8 · option 16: navy header and the program in view). The length of the
+// meeting is internal and is not shown.
 export function UpcomingMeetings({
   next,
   later,
   address = null,
+  program = [],
 }: {
   next: PublicMeeting;
   later: PublicMeeting[];
   // The church address, when one is loaded: it enables «Cómo llegar».
   address?: string | null;
+  /** Public blocks of the next meeting, already ordered by start. */
+  program?: PublicRow[];
 }) {
   const directions = directionsLink(address);
   return (
     <div className="upcoming">
       <section className="panel upcoming-next">
-        <p className="pill">Próxima</p>
+        <p className="upcoming-kicker">Próxima reunión</p>
         <h2>{upperFirst(meetingDayLabel(next.startsAt, next.timezone))}</h2>
         <p className="upcoming-when">
           <time dateTime={next.startsAt}>
@@ -39,9 +44,6 @@ export function UpcomingMeetings({
             {next.running}
           </p>
         )}
-        <Link className="button button-primary" href={`/reuniones/${next.id}`}>
-          Ver horario completo
-        </Link>
         <p className="upcoming-actions">
           <a
             href={calendarLink({
@@ -61,6 +63,29 @@ export function UpcomingMeetings({
             </a>
           )}
         </p>
+      </section>
+      <section
+        className="upcoming-program"
+        aria-labelledby="upcoming-program-title"
+      >
+        {program.length > 0 && (
+          <>
+            <h2 id="upcoming-program-title">El programa</h2>
+            <ol>
+              {program.map((block) => (
+                <li key={block.sort_order}>
+                  <time dateTime={block.starts_at}>
+                    {timeLabel(block.starts_at, block.timezone)}
+                  </time>
+                  <span>{block.activity}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+        <Link className="button-text" href={`/reuniones/${next.id}`}>
+          Ver horario completo
+        </Link>
       </section>
       {later.length > 0 && (
         <section>

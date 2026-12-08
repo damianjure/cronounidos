@@ -775,7 +775,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **Tarjeta de énfasis en oscuro:** marino `#1e3157` con borde `--emphasis-edge` (3:1 sobre el fondo), letra y botón crema. Reemplaza a la tarjeta clara `#b4c2d6`, que encandilaba de noche. En claro no cambia.
 - **Tres niveles de botón:** principal (`button-primary`, uno por pantalla), secundario (`button-outline`) y de texto (`button-text`, en el acento, sin caja: «Ver más», «Cancelar» al lado de una acción real). `button-ghost` y `button-danger` siguen para sus casos. «Volver» (`.back-link`) es de texto.
 - **Tono por persona:** sin foto, cada cara toma uno de seis tonos suaves (`--avatar-N-*`), calculado a partir de sus iniciales (`avatarTone` en `src/lib/avatar.ts`): siempre el mismo para la misma persona. El texto es del mismo tono, ≥ 6:1. Un lugar vacío («··») queda neutro. La foto lo reemplaza.
-- **Tonos de equipo:** seis pares `--team-N` / `--team-N-bg` (≥ 4,5:1 sobre panel, fondo y su tinte, en claro y oscuro). Siempre van junto al nombre del equipo, nunca solos. Cómo se asignan a cada equipo se decide en la etapa E5; hasta entonces no se usan.
+- **Tonos de equipo:** seis pares `--team-N` / `--team-N-bg` (≥ 4,5:1 sobre panel, fondo y su tinte, en claro y oscuro). Siempre van junto al nombre del equipo, nunca solos. Se asignan en la etapa E5 (ver abajo).
 - **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 18/800, en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
 
 ## Mejoras visuales, etapa E2 — 07/12/2026
@@ -818,3 +818,27 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
   - Con cinco pestañas, la fila de la reunión usa texto de 14 px para que «Cierre» entre a 360 px; con seis, se desliza de costado.
   - **Símbolo de atención** (propietario, 07/12/2026: «Si hay algo que la persona debe ver pone un símbolo de atención», «Solo si entra y no rompe todo»). Lleva el triángulo amarillo de `StatusPill` lo que la página ya trae: una nota entre equipos sin leer («Sin leer» y «Abrir nota», que la marca como leída) y «Tus tareas» con pendientes. La confirmación de tu turno sigue en «Te toca». Los cambios desde la última visita quedan afuera porque necesitan migración.
 
+
+## Mejoras visuales, etapa E5 (Personas y cobertura) — 07/12/2026
+
+- **Tono de cada equipo:** sale del id del equipo (`teamTone` en `src/lib/team-tone.ts`), uno de los seis `--team-N`, siempre el mismo y sin migración (lo recomendado en la decisión abierta 1 del plan). Dos equipos pueden compartir tono; por eso el tono va siempre al lado del nombre.
+- **«Estado por equipo» (opción 7):** cada fila lleva un anillo de 44 px en el tono del equipo con «confirmados/requeridos» en el centro (800, tabular; el lector oye «3 de 4 confirmados»), el nombre, la cobertura en palabras y con su color de siempre («Cobertura completa», «Cobertura baja», etc.: el color nunca va solo) y debajo qué falta («Falta Bajo», «Faltan A, B y 1 más», «Nadie confirmó») junto al estado del contenido. Abajo van las caras de quienes confirmaron (iniciales del avatar) y un hueco punteado por cada lugar requerido sin confirmar; entran cuatro lugares y el resto se cuenta con «+N». Las caras son decorativas: lo que falta ya está dicho en texto. Los puestos opcionales no cuentan, como en la regla de cobertura.
+- **Sección de cada equipo:** en Personas de la reunión, el título del equipo lleva delante un punto del mismo tono que su anillo.
+
+## Mejoras visuales, etapa E6 (Avisos) — 07/12/2026
+
+- **Agrupados por día (opción 5):** en «Para saber», los avisos que solo informan se cortan por día con el calendario de Buenos Aires: «Hoy», «Ayer» y después la fecha (`groupRowsByDay`, el mismo corte del historial). El título del día (14/600, gris) suma «· N nuevos» si hay sin leer. Cada día es una sola superficie con separadores finos.
+- **La fila:** la hora va a la derecha en números tabulares (el día ya está en el título); solo el título de lo no leído va en negrita (800), con el punto y «Sin leer:» para el lector. Lo que pide una decisión sigue arriba, en tarjetas con sus botones.
+- **Respuestas** no se agrupa por día: está ordenada por reunión porque sirve para contestar.
+
+## Mejoras visuales, etapa E7 (Vivo) — 07/12/2026
+
+- **«Ahora» en violeta (opción 8):** la actividad en curso usa los tokens `--live-now-*` en lugar del marino de énfasis (dentro de la tarjeta se redefinen las variables `--emphasis-*`, así todo lo que ya pintaba la tarjeta cambia junto). El tiempo que queda va a 64 px en un celular de 360 (`clamp(3rem, 17.8vw, 5rem)`), 800 y tabular; la línea de abajo y la barra no cambian de contenido.
+- **Sobretiempo:** la tarjeta conserva el fondo `--live-over-bg` y la letra pasa a `--text`, para que se lea sobre ese fondo claro.
+- **Pendiente:** la decisión abierta 2 del plan («Vivo siempre oscuro») no se aplicó: hay que probarla en el salón.
+
+## Mejoras visuales, etapa E8 (Agenda pública) — 07/12/2026
+
+- **Cabecera (opción 16):** la próxima reunión va en la tarjeta de énfasis marino, con el rótulo «PRÓXIMA REUNIÓN» (mayúscula permitida dentro de la tarjeta de énfasis), el día, la hora de inicio y «Agendar» / «Cómo llegar» en la letra de la tarjeta. Sigue sin mostrar cuánto dura la reunión.
+- **«El programa» a la vista:** debajo, las actividades públicas de esa reunión con su hora (800, tabular), separadas por líneas finas, y «Ver horario completo» como botón de texto. Salen de la misma lectura pública de antes (`public_agenda`): ni personas ni notas internas. Las reuniones siguientes quedan en una fila cada una.
+- **Pendiente:** el nombre de la iglesia, el título de la reunión y la serie que muestra el dibujo no están en la lectura pública; sumarlos requiere cambiar lo que ve el anónimo en la base.

@@ -56,7 +56,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 
 - 9 · Marca propia (logo, nombre «Crono Unidos» en todos lados, ícono de la app): la hace el propietario más adelante.
 
-## 6. Estado y cómo retomar (actualizado el 07/12/2026)
+## 6. Estado y cómo retomar (actualizado el 08/12/2026)
 
 **Frase para retomar:** «continuar con las mejoras visuales». Leer esta sección, después `odd/tasks/mejoras-visuales.md` hasta `## Log` y seguir con el primer paso pendiente de abajo.
 
@@ -104,11 +104,22 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
   - Pedido del propietario: «Si hay algo que la persona debe ver pone un símbolo de atención» y «Solo si entra y no rompe todo». Hechos con datos que ya existían: nota sin leer («Sin leer» y «Abrir nota») y tareas pendientes. Medido a 360 px en claro y oscuro con el Responsable de sonido (nota) y el de Multimedia (tareas): 0 fallas mías. Quedan 2 `boton-primario-fila` en «Terminar / Soltar», que ya estaban.
   - Revisión de capturas a pedido del propietario («hay doble línea y desbordes?»): arreglados la línea doble, el punto de color sobre la hora y «Cierre» cortado con cinco pestañas. Un barrido de desbordes con 6 roles a 360 y 1280 en tres reuniones dio 0; auditoría y contraste también en 0.
   - Quedan en PENDIENTES: «Hay cambios sin publicar.» en reuniones finalizadas y el origen desde Canciones y Mi servicio.
-- **Lo próximo al retomar:** E5 · Personas y cobertura (opción 7: anillo de progreso, caras y huecos por lugar libre, con los colores de equipo de la 4). Antes de tocar código, hacer la Revisión de flujo de esas pantallas y mostrar los hallazgos.
+- (Cumplido.) Lo próximo era E5 · Personas y cobertura (opción 7: anillo de progreso, caras y huecos por lugar libre, con los colores de equipo de la 4). Antes de tocar código, hacer la Revisión de flujo de esas pantallas y mostrar los hallazgos.
+
+### E5–E8 (08/12/2026, terminadas, sin publicar)
+
+- **E5 · Personas y cobertura:** cada equipo del resumen muestra un anillo con «n/m», la línea de estado en palabras, quién falta («Voz 2», «Nadie confirmó») y hasta 4 caras o huecos con «+N». El color del equipo sale de `teamTone` y se repite como punto en el acordeón de Puestos.
+- **E6 · Avisos:** la información se agrupa por día («Hoy · 2 nuevos») y la hora pasa a la línea de detalle, así el título entra en una línea. Los títulos de grupo pasan a 20/800.
+- **E7 · En vivo:** el bloque actual usa la tarjeta de énfasis, con el reloj grande (`clamp(3rem, 17.8vw, 5rem)`). Con el tiempo pasado vuelve al texto normal. A ≤1023 px el título y los botones van en una grilla y no se pisan.
+- **E8 · Agenda pública:** la próxima reunión muestra «El programa» (hora y actividad) con «Ver horario completo» como enlace. No hace falta una consulta nueva.
+- **Medido** a 360 y 1280 px, en claro y oscuro, con admin, imus, rprog, rsonido y anónimo: 0 fallas propias, 0 desbordes y contraste en 0 en las cuatro pantallas.
+- Lo que ya estaba y no se tocó quedó en PENDIENTES, en «Mejoras visuales E5–E8: lo que quedó».
+- **Lo próximo al retomar:** E9 · Cierre (escritorio a 1280 en todas las pantallas tocadas, e2e completa y publicación).
 
 ### Siguiente
 
-- **E4 · La reunión:** terminada. Sigue E5 · Personas y cobertura (opción 7).
+- **E4–E8:** terminadas. Sigue E9 · Cierre.
+- Decisión 2 (En vivo siempre oscuro): sigue abierta. E7 usa la tarjeta de énfasis en los dos temas.
 - Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
 - En escritorio los botones de la tarjeta de énfasis ocupan todo el ancho: va en E9.
 

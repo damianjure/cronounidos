@@ -33,8 +33,19 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [x] ~~«Ver agenda pública publicada» en reunión terminada o cancelada lleva a «no encontrada».~~ Arreglado el 07/12/2026.
 - [x] ~~Recursos › Materiales muestra «Repertorio» a quien no tiene acceso.~~ Arreglado el 07/12/2026.
 - [x] ~~Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).~~ Publicado el 07/12/2026 (PR #319).
-- [ ] Mejoras visuales aprobadas (15 de 16, en 9 etapas): ver [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md). Van antes de la revisión final en el celular. E1 (base), E2 (piezas compartidas) y E3 (Inicio) hechas el 07/12/2026; sigue E4 (la reunión). Origen: pedido del propietario, 07/12/2026.
+- [ ] Mejoras visuales aprobadas (15 de 16, en 9 etapas): ver [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md). Van antes de la revisión final en el celular. E1–E4 hechas el 07/12/2026 y E5–E8 el 08/12/2026; sigue E9 (cierre). Origen: pedido del propietario, 07/12/2026.
 - [x] Fallas previas de la auditoría de diseño a 360 px (medición de E1/E2, 07/12/2026): Personas de la reunión: el selector de 30 personas pasó al buscador `PillPicker` el 07/12/2026. Los títulos «Estado por equipo», «Puestos por equipo» y «Respuestas» pasaron a 20 px el 07/12/2026. Resueltas el 07/12/2026: «Todavía no hay participantes» y «Sin cuenta vinculada» con EmptyState, y el enlace de consultas de Mi servicio dentro de un párrafo. El título de la tarjeta de Inicio y «1 pedido» se resolvieron en E3. Origen: `scripts/auditar-diseno.mjs`, 07/12/2026.
+- [ ] Mejoras visuales E5–E8: lo que quedó, anterior a esos cambios (auditoría del 08/12/2026):
+  - En vivo: el h1 mide 16 px, y el peso de «Planificado vs. real» no está en regla.
+  - Personas: `acento-familias` en el resumen.
+  - Avisos: «Confirmar» se repite como botón primario en cada tarjeta, y hay enlaces subrayados fuera de un párrafo.
+  - imus: el h1 de «No tenés acceso» mide 20 px.
+  - Inicio: el espacio entre el encabezado y la agenda es de 24 px en vez de 16. Sale del margen común de `.page-heading` dentro de `.loading-region.stack`.
+  - Inicio: las flechas de la lista «Después» no están alineadas.
+  - Respuestas no se agrupa por día, porque se ordena por reunión.
+  - Agenda pública: el nombre de la iglesia, el título y la serie necesitan cambiar la consulta anónima (RPC).
+  - La semilla tiene muchas reuniones «Domingo 10 de marzo».
+  Origen: medición de E5–E8, 08/12/2026.
 - [ ] Marca propia (logo, nombre único «Crono Unidos», ícono): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026.
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026.
 - [ ] Recursos › Canciones: el buscador no pasa el chequeo `campo-sin-caja` (anterior a este cambio). Origen: auditoría del 07/12/2026.

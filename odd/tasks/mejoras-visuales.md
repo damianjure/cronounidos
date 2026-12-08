@@ -14,7 +14,12 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - S7 (E2→E6, option 5): grouped list, built together with Avisos in E6 so it is not left as a pattern with no use.
 - S8 (option 15): the owner chose «En el lugar de la tarjeta (Recomendado)»: after answering from Inicio, a line with the saved answer and «Cambiar respuesta» stands where the card was.
 - S9 (E3, options 1 and 11, owner «Sí, así» 07/12/2026): Inicio's emphasis card shows the next meeting with «Tu próxima reunión · hoy/mañana/en N días», title, «Dom 13/12 · 10:00» and «Te toca»; no arrival time and no end time; «Confirmar» / «No puedo» while pending, «Abrir reunión» once answered. «Para vos» + «También te piden» become «Para hacer · N» with a dot per row; «Próximas» shows 3 with «Ver las N»; section titles 20/800 in sentence case.
-- S10–S15: stages E4–E9 of the plan (pending).
+- S10 (E4): done, see T9.
+- S11 (E5, option 7, owner «Segui con todo lo que puedas» 07/12/2026): each team in «Estado por equipo» shows a ring «confirmed/required» in its team tone, the coverage words with their color, what is missing, the faces of who confirmed and one dashed hole per open required place (four places at most, then «+N»). Team tone from the team id (decision 1, recommended option, no migration).
+- S12 (E6, option 5): informative notices in Avisos cut by day («Hoy · N nuevos», «Ayer», date), hour at the right, only unread titles in bold.
+- S13 (E7, option 8): «Ahora» with the --live-now-* tokens and the time left at 64 px at 360 px. Decision 2 (always dark) stays open.
+- S14 (E8, option 16): public agenda with the navy emphasis header and the public program of the next meeting in view, from the same public read. Church name, meeting title and series stay out (not in the public read).
+- S15 (E9): pending.
 
 ## Tasks
 
@@ -29,6 +34,10 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 | T7 | S8 | inline | done (RED→GREEN) | E2 commit 2 |
 | T8 | S9 | inline | done (RED→GREEN) | E3 commit |
 | T9 | E4 option 3 | inline | done (RED→GREEN) | E4 option 3 commit |
+| T10 | S11 | inline | done (RED→GREEN) | E5 commit |
+| T11 | S12 | inline | done (RED→GREEN) | E6 commit |
+| T12 | S13 | inline | done (RED→GREEN) | E7 commit |
+| T13 | S14 | inline | done (RED→GREEN) | E8 commit |
 
 ## Log
 
@@ -53,3 +62,7 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - L21 (07/12/2026, owner): «Sí, seguí» (option 2). Shared MeetingHeading for ver, personas, en-vivo and cierre. The time comes from start_local_time in both nav loaders. The audit flagged 32 px against the 28 rule; owner L22: «30». Token --text-title 1.875rem; the audit accepts 30 only for .meeting-heading h1. Measured at 360 in light and dark: 0 gaps, 0 failures. Suite: 5672 passed.
 - L23 (07/12/2026, owner): «Primero el menú». New bottomCurrent in src/lib/nav.ts: inside a meeting the bar marks the origin of ?volver=, the same as «‹», or «Más» when that origin is not in the bar; outside a meeting nothing changes. The shell reads ?volver= through useSyncExternalStore, because useSearchParams would need Suspense around the shell and would break 9 tests that mock navigation. RED → GREEN in tests/visual-e4-menu.test.ts. Seen in the browser (imus, admin). Suite: 5677 passed.
 - 07/12/2026 · E4 opción 3. Propietario sobre «Armado»: «A» (actividades con responsable). RED de `tests/visual-e4-timeline.test.ts` (8 fallas) → GREEN. Medido a 360 y 1280 con 4 roles; ajustes por medición: 3 px/min, la barra solo para quien edita y chips sin números. Suite: 5687 pasan.
+- L-E5 (07/12/2026, owner): «Segui con todo lo que puedas». Decision 1 taken with the recommended option (tone from team id). RED: tests/visual-e5-coverage.test.ts (9). Two older tests caught that the row had lost «Cobertura baja/completa» and that the tone dot changed the team h2: fixed (coverage words kept, dot outside the h2).
+- L-E6: RED tests/visual-e6-avisos.test.ts (6). groupByDay generalized as groupRowsByDay (history unchanged). Respuestas left grouped by meeting.
+- L-E7: RED tests/visual-e7-vivo.test.ts (3); styles only. Overtime text now uses --text on the light overtime background.
+- L-E8: RED tests/visual-e8-publica.test.ts (5). tests/home-page.test.ts «no longer lists every block» replaced: option 16 shows the next meeting's program. No new RPC; anon reads the same rows.
