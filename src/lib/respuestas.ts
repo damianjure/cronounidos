@@ -8,6 +8,7 @@ import {
 } from "./confirmations/model";
 import { ownFeedbackRequests } from "./feedback/model";
 import { argentinaDate } from "./schedule-list";
+import { groupRowsByDay } from "./action-history";
 
 /**
  * «Respuestas»: one screen with the three things a person answers for
@@ -145,6 +146,12 @@ export async function loadConfirmar(
  */
 export const isPendingCard = (meeting: ConfirmMeeting) =>
   meeting.own.some((row) => isWaiting(row.status));
+
+/** Meeting cards cut by the meeting's day («Hoy», «Ayer», then the date), in
+ * their order. The date is a Buenos Aires day, read at noon so it never slips
+ * to the day before. */
+export const meetingsByDay = (meetings: ConfirmMeeting[], now = Date.now()) =>
+  groupRowsByDay(meetings, (m) => `${m.date}T12:00:00-03:00`, now);
 
 /** Answered cards: the viewer has an answer on every row, even a «no puedo». */
 export const isAnsweredCard = (meeting: ConfirmMeeting) =>

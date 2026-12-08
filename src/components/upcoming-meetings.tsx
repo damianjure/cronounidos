@@ -10,6 +10,7 @@ import { calendarLink, directionsLink } from "@/lib/agenda/meeting-links";
 import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
 import type { PublicRow } from "@/components/public-agenda";
+import type { MeetingHeader } from "@/lib/agenda/meeting-header";
 
 // What a visitor needs: which day, at what time, and the public plan itself
 // (E8 · option 16: navy header and the program in view). The length of the
@@ -18,12 +19,15 @@ export function UpcomingMeetings({
   next,
   later,
   address = null,
+  header = null,
   program = [],
 }: {
   next: PublicMeeting;
   later: PublicMeeting[];
   // The church address, when one is loaded: it enables «Cómo llegar».
   address?: string | null;
+  /** Church, title and series of the next meeting, when they could be read. */
+  header?: MeetingHeader | null;
   /** Public blocks of the next meeting, already ordered by start. */
   program?: PublicRow[];
 }) {
@@ -31,7 +35,17 @@ export function UpcomingMeetings({
   return (
     <div className="upcoming">
       <section className="panel upcoming-next">
-        <p className="upcoming-kicker">Próxima reunión</p>
+        <p className="upcoming-kicker">
+          Próxima reunión{header?.church && ` · ${header.church}`}
+        </p>
+        {header?.title && (
+          <p className="upcoming-title">
+            {header.title}
+            {header.series && (
+              <span className="upcoming-series"> · {header.series}</span>
+            )}
+          </p>
+        )}
         <h2>{upperFirst(meetingDayLabel(next.startsAt, next.timezone))}</h2>
         <p className="upcoming-when">
           <time dateTime={next.startsAt}>
@@ -49,7 +63,7 @@ export function UpcomingMeetings({
             href={calendarLink({
               startsAt: next.startsAt,
               durationSeconds: next.durationSeconds,
-              title: "Reunión",
+              title: header?.title ?? "Reunión",
               address,
             })}
             target="_blank"

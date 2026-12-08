@@ -256,6 +256,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 | `20261029090500_welcome` | `profiles.welcomed_at`; `my_welcome`, `acknowledge_welcome` |
 | `20261029090600_live_participants` | Aditiva: `get_live_snapshot` suma `participants` por bloque (`kind`, `name`, `role`). El nombre de una persona solo para Producción, `read_people` o la propia persona; un grupo solo por su nombre; los «No disponible» no salen |
 | `20261029090700_admin_report_participants` | Aditiva: `admin_report` suma una fila «Participantes» en `teams` (participantes y grupos del período, un grupo = uno; confirmados aparte). La carga por persona sigue contando solo asignaciones |
+| `20270101100000_public_meeting_header` | `public_meeting_header(p_meeting)` ejecutable por `anon`: devuelve solo el nombre de la iglesia, el título y la serie de la revisión **publicada** de una reunión publicada (nada más; problema viejo 9, 08/12/2026) |
 
 - `participant_coverage` rechaza con SQLSTATE `42501` (`Forbidden`); la app distingue ese código del resto de las fallas en vez de leer el texto. `meeting_list` no cuenta puestos (solo metadatos), así que no cambia.
 - Confirmar un participante: la propia persona (cuenta vinculada), el referente del grupo o Producción/Admin; `confirmed_by` (cuenta) y `confirmed_by_kind` (`self`/`referent`/`production`) quedan registrados y solo se muestra el tipo. Pasar a «pendiente» es solo de Producción.

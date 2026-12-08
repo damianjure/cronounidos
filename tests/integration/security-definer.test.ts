@@ -10,8 +10,13 @@ const anonAllowed = new Set([
   "public_agenda",
   "public_now",
   "public_meeting_place",
+  "public_meeting_header",
 ]);
 const guardExempt = new Map([
+  [
+    "public_meeting_header",
+    "solo iglesia, título y serie de una reunión publicada (problema viejo 9, 08/12/2026)",
+  ],
   [
     "public_meeting_place",
     "solo la dirección de la iglesia de una reunión publicada (DECISIONS 29/11/2026, ítem 33)",

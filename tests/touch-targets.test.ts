@@ -72,7 +72,7 @@ it("raises loose links, pills and forward links to 44px on phones", () => {
 it("marks the loose notice links in Avisos as touch links", () => {
   const source = read("src/components/notice-inbox.tsx");
   expect(
-    source.match(/className="touch-link"/g)?.length,
+    source.match(/className="(?:button-text )?touch-link"/g)?.length,
   ).toBeGreaterThanOrEqual(3);
 });
 

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export function AccessDenied({ reason }: { reason?: string }) {
   return (
     <section
-      className="panel empty empty-state-page"
+      className="panel empty empty-state-page access-denied"
       aria-labelledby="access-denied-title"
     >
       <span className="state-icon" aria-hidden="true">

@@ -67,7 +67,19 @@ export function NoticeInbox({
   error?: string;
 }) {
   const shown = items.filter((i) => keepNotice(filter, i.notice));
-  const decide = shown.filter((i) => i.lane === "decide");
+  // The request for the nearest meeting goes first and is the only one with a
+  // primary «Confirmar»; the rest are outlined (one primary per screen).
+  const meetingAt = ({ notice }: NoticeItem) =>
+    `${notice.payload_json.date} ${notice.payload_json.time ?? ""}`;
+  const decide = shown
+    .filter((i) => i.lane === "decide")
+    .sort((a, b) => meetingAt(a).localeCompare(meetingAt(b)));
+  const asksAnswer = ({ newest, current }: NoticeItem) =>
+    newest && !!current && isWaiting(current);
+  const primaryConfirm = [
+    ...decide,
+    ...shown.filter((i) => i.lane === "card"),
+  ].find(asksAnswer)?.notice.id;
   const inform = shown.filter((i) => i.lane !== "decide");
   const infoRows = inform.filter((i) => i.lane === "row");
   const cards = inform.filter((i) => i.lane === "card");
@@ -102,7 +114,11 @@ export function NoticeInbox({
             {filter === "todos" && (
               <input type="hidden" name="ver" value="todos" />
             )}
-            <AnswerButton status="confirmed" describedBy={titleId}>
+            <AnswerButton
+              status="confirmed"
+              variant={notice.id === primaryConfirm ? "default" : "outline"}
+              describedBy={titleId}
+            >
               Confirmar
             </AnswerButton>
             <AnswerButton
@@ -185,26 +201,30 @@ export function NoticeInbox({
           ) : (
             <p className="muted">Este pedido ya fue resuelto.</p>
           ))}
-        {canRespond(notice.kind) && (
-          <Link
-            className="touch-link"
-            href={`/cronograma/${notice.meeting_id}/ver?volver=notificaciones`}
-          >
-            Ver reunión
-          </Link>
-        )}
-        {link && (
-          <Link className="touch-link" href={link.href}>
-            {link.label}
-          </Link>
-        )}
-        {isPlannerNotice(notice.kind) && (
-          <Link
-            className="touch-link"
-            href={`/cronograma/${notice.meeting_id}/personas`}
-          >
-            Gestionar puestos
-          </Link>
+        {(canRespond(notice.kind) || link || isPlannerNotice(notice.kind)) && (
+          <div className="notice-links">
+            {canRespond(notice.kind) && (
+              <Link
+                className="button-text touch-link"
+                href={`/cronograma/${notice.meeting_id}/ver?volver=notificaciones`}
+              >
+                Ver reunión
+              </Link>
+            )}
+            {link && (
+              <Link className="button-text touch-link" href={link.href}>
+                {link.label}
+              </Link>
+            )}
+            {isPlannerNotice(notice.kind) && (
+              <Link
+                className="button-text touch-link"
+                href={`/cronograma/${notice.meeting_id}/personas`}
+              >
+                Gestionar puestos
+              </Link>
+            )}
+          </div>
         )}
       </li>
     );

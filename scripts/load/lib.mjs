@@ -242,6 +242,12 @@ export const block = (name, minutes = 5) => ({
   subactivities: [],
 });
 
+// Each load meeting gets its own Sunday from 10/03/2030 on, so the screens do
+// not fill with «Domingo 10 de marzo» (old issue 10, 08/12/2026).
+let loadWeek = 0;
+export const nextLoadDate = () =>
+  new Date(Date.UTC(2030, 2, 10 + 7 * loadWeek++)).toISOString().slice(0, 10);
+
 export const meta = (title, date = "2030-03-10") => ({
   title,
   date,
@@ -266,15 +272,16 @@ export async function publishedMeeting(
   blocks,
   memberUsers,
 ) {
+  const date = nextLoadDate();
   let s = await call(adminClient, "create_editor_meeting", {
     p_org: fx.org,
-    p_metadata: meta(title),
+    p_metadata: meta(title, date),
     p_template: null,
   });
   s = await call(adminClient, "publish_editor_snapshot", {
     p_meeting: s.meetingId,
     p_expected_version: s.version,
-    p_metadata: meta(title),
+    p_metadata: meta(title, date),
     p_blocks: Array.from({ length: blocks }, (_, i) =>
       block(`Actividad ${i + 1}`),
     ),

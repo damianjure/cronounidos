@@ -1244,3 +1244,7 @@ Pedido del propietario: no se descargan archivos. Cada persona elige Google Cale
 - El encargo de una tarea solo se propone a quien tiene cuenta aprobada.
 - Los ensayos privados vuelven a cerrarse en tareas, notas de equipo y compartir repertorio (`private.rehearsal_ok`).
 - **Decidido por el propietario, 05/12/2026:** un equipo no puede marcarse «Lista» con tareas necesarias sin hacer («un equipo no puede marcar lista si no tiene todo terminado»), tampoco Admin. Las opcionales no bloquean; «Pendiente» y «No interviene» siguen disponibles. Migración `20261229110000_ready_needs_required_done.sql`; no reescribe estados ya guardados. `20261229120000` recalcula además el estado al soltar una tarea tomada y al copiar tareas de plantilla, que lo dejaban en «Lista».
+
+## Agenda pública: iglesia, título y serie — 08/12/2026
+
+El propietario aprobó (problema viejo 9, opción A) que el visitante anónimo vea el nombre de la iglesia, el título y la serie de una reunión **publicada**. Se leen con `public_meeting_header(meeting)` (migración `20270101100000_public_meeting_header.sql`), que sigue la misma regla que `public_agenda` y `public_meeting_place`: nada de borradores, personas, notas ni otras columnas.
