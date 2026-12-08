@@ -7967,3 +7967,11 @@ details > form .button {
   .live-heading > div:first-child { min-width: 0; }
   .live-heading > .editor-toolbar { position: static; align-self: start; }
 }
+
+/* E9 · Desktop: the emphasis card buttons keep their own width instead of
+   stretching across the whole card. */
+@media (min-width: 1024px) {
+  .main .emphasis-card .home-step-actions.answer-stack { display: flex; flex-wrap: wrap; width: auto; }
+  .main .emphasis-card .home-step-actions.answer-stack > * { flex: 0 0 auto; }
+  .main .emphasis-card .home-step-actions.answer-stack .button { width: auto; min-width: 12rem; padding-inline: var(--space-5); }
+}

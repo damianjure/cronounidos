@@ -114,14 +114,20 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 - **E8 · Agenda pública:** la próxima reunión muestra «El programa» (hora y actividad) con «Ver horario completo» como enlace. No hace falta una consulta nueva.
 - **Medido** a 360 y 1280 px, en claro y oscuro, con admin, imus, rprog, rsonido y anónimo: 0 fallas propias, 0 desbordes y contraste en 0 en las cuatro pantallas.
 - Lo que ya estaba y no se tocó quedó en PENDIENTES, en «Mejoras visuales E5–E8: lo que quedó».
-- **Lo próximo al retomar:** E9 · Cierre (escritorio a 1280 en todas las pantallas tocadas, e2e completa y publicación).
+- (Cumplido.) Lo próximo era E9.
+
+### E9 · Cierre (08/12/2026, terminada)
+
+- En escritorio los botones de la tarjeta destacada ya no ocupan todo el ancho: miden 192 px cada uno (mínimo 12rem). En el celular siguen apilados.
+- Medido a 1280 px en claro y oscuro, en 12 pantallas, con admin, imus, rprog, rsonido y anónimo: no hay fallas nuevas, solo las ya anotadas en PENDIENTES.
+- e2e completa: 174 pasan y 21 se saltean a propósito. Para que corriera hubo que arreglar los ayudantes de los tests: aprobaban usuarios sin marcar el perfil como completo, y desde el 03/11 Inicio los manda a «completar perfil». También se adaptaron dos tests al comportamiento actual de la app. Los tres tests que habían fallado pasan al repetirlos (12 de 12).
+- **Plan terminado.** Sigue la [revisión final en el celular](PLAN-REVISION-FINAL.md), que se corre cuando el propietario dice «hacer prueba con celular».
 
 ### Siguiente
 
-- **E4–E8:** terminadas. Sigue E9 · Cierre.
+- **E1–E9:** terminadas.
 - Decisión 2 (En vivo siempre oscuro): sigue abierta. E7 usa la tarjeta de énfasis en los dos temas.
 - Pendiente aparte, sin decidir: mostrar la hora de fin en la tarjeta de Inicio. El feed de asignaciones propias trae `ends_at`, pero usa 2 h cuando la reunión no tiene programa.
-- En escritorio los botones de la tarjeta de énfasis ocupan todo el ancho: va en E9.
 
 ### Cómo medir (receta probada)
 

@@ -19,7 +19,7 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - S12 (E6, option 5): informative notices in Avisos cut by day («Hoy · N nuevos», «Ayer», date), hour at the right, only unread titles in bold.
 - S13 (E7, option 8): «Ahora» with the --live-now-* tokens and the time left at 64 px at 360 px. Decision 2 (always dark) stays open.
 - S14 (E8, option 16): public agenda with the navy emphasis header and the public program of the next meeting in view, from the same public read. Church name, meeting title and series stay out (not in the public read).
-- S15 (E9): pending.
+- S15 (E9): desktop at 1280 px on every touched screen, the full e2e suite, and publishing. The emphasis card buttons stop stretching across the card on desktop.
 
 ## Tasks
 
@@ -37,7 +37,8 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 | T10 | S11 | inline | done (RED→GREEN) | E5 commit |
 | T11 | S12 | inline | done (RED→GREEN) | E6 commit |
 | T12 | S13 | inline | done (RED→GREEN) | E7 commit |
-| T13 | S14 | inline | done (RED→GREEN) | E8 commit |
+| T13 | S14 | inline | done (RED→GREEN) | 65f7ae1 |
+| T14 | S15 | inline | done | 3e1ff2f + E9 commit |
 
 ## Log
 
@@ -66,3 +67,5 @@ Branch: feat/mejoras-visuales · Delivery: ask-on-risk · Test runner: vitest (`
 - L-E6: RED tests/visual-e6-avisos.test.ts (6). groupByDay generalized as groupRowsByDay (history unchanged). Respuestas left grouped by meeting.
 - L-E7: RED tests/visual-e7-vivo.test.ts (3); styles only. Overtime text now uses --text on the light overtime background.
 - L-E8: RED tests/visual-e8-publica.test.ts (5). tests/home-page.test.ts «no longer lists every block» replaced: option 16 shows the next meeting's program. No new RPC; anon reads the same rows.
+- L-E9 (08/12/2026): emphasis card buttons at ≥1024 px keep their own width (192 px, min 12rem); phones keep the full-width stack. Test tests/visual-e9-escritorio.test.ts. Audit at 1280, light and dark, admin/imus/rprog/rsonido/anon on 12 routes: only known pre-existing findings (Avisos «Confirmar» and underlined links, acento-familias, imus h1 20 px, team-content-link 32 px). Local live state of «Ensayo de mañana» removed.
+- L-E9 e2e (08/12/2026): first full run stopped after 23 failures, all landing on /completar-perfil (fixtures approved users without profile_completed_at; gate from 53fda46). Fixed 13 fixture files (3e1ff2f), sample of 2 specs green, full run: 174 passed, 21 skipped, 11 failed in 3 specs: offline-theme (now syncs an empty snapshot) and shell-stability (menu server-rendered since 9978784) adapted; editor-permissions mobile was a one-off and passed on rerun. Rerun of the 3 specs: 12 passed.

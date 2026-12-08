@@ -33,7 +33,7 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [x] ~~«Ver agenda pública publicada» en reunión terminada o cancelada lleva a «no encontrada».~~ Arreglado el 07/12/2026.
 - [x] ~~Recursos › Materiales muestra «Repertorio» a quien no tiene acceso.~~ Arreglado el 07/12/2026.
 - [x] ~~Acortar Recursos › Catálogo de contenidos (24 largos) y Contenido por equipo (8 largos, párrafo repetido por momento).~~ Publicado el 07/12/2026 (PR #319).
-- [ ] Mejoras visuales aprobadas (15 de 16, en 9 etapas): ver [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md). Van antes de la revisión final en el celular. E1–E4 hechas el 07/12/2026 y E5–E8 el 08/12/2026; sigue E9 (cierre). Origen: pedido del propietario, 07/12/2026.
+- [x] Mejoras visuales aprobadas (15 de 16, en 9 etapas): ver [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md). Van antes de la revisión final en el celular. E1–E4 hechas el 07/12/2026 y E5–E9 el 08/12/2026: plan terminado. Origen: pedido del propietario, 07/12/2026.
 - [x] Fallas previas de la auditoría de diseño a 360 px (medición de E1/E2, 07/12/2026): Personas de la reunión: el selector de 30 personas pasó al buscador `PillPicker` el 07/12/2026. Los títulos «Estado por equipo», «Puestos por equipo» y «Respuestas» pasaron a 20 px el 07/12/2026. Resueltas el 07/12/2026: «Todavía no hay participantes» y «Sin cuenta vinculada» con EmptyState, y el enlace de consultas de Mi servicio dentro de un párrafo. El título de la tarjeta de Inicio y «1 pedido» se resolvieron en E3. Origen: `scripts/auditar-diseno.mjs`, 07/12/2026.
 - [ ] Mejoras visuales E5–E8: lo que quedó, anterior a esos cambios (auditoría del 08/12/2026):
   - En vivo: el h1 mide 16 px, y el peso de «Planificado vs. real» no está en regla.

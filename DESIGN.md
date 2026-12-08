@@ -842,3 +842,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **Cabecera (opción 16):** la próxima reunión va en la tarjeta de énfasis marino, con el rótulo «PRÓXIMA REUNIÓN» (mayúscula permitida dentro de la tarjeta de énfasis), el día, la hora de inicio y «Agendar» / «Cómo llegar» en la letra de la tarjeta. Sigue sin mostrar cuánto dura la reunión.
 - **«El programa» a la vista:** debajo, las actividades públicas de esa reunión con su hora (800, tabular), separadas por líneas finas, y «Ver horario completo» como botón de texto. Salen de la misma lectura pública de antes (`public_agenda`): ni personas ni notas internas. Las reuniones siguientes quedan en una fila cada una.
 - **Pendiente:** el nombre de la iglesia, el título de la reunión y la serie que muestra el dibujo no están en la lectura pública; sumarlos requiere cambiar lo que ve el anónimo en la base.
+
+## Mejoras visuales, etapa E9 (Cierre) — 08/12/2026
+
+- En escritorio (≥1024 px), los botones de la tarjeta destacada de Inicio tienen su propio ancho, como mínimo 12rem, y no ocupan toda la tarjeta. En el celular siguen apilados a todo el ancho.
