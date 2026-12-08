@@ -219,25 +219,17 @@ describe("auditar-diseno · reglas", () => {
     ).toEqual([]);
   });
 
-  it("6 más de una familia de estado falla e informa cuáles", () => {
-    const r = evaluar(
-      foto({
-        tonos: [
-          { ...it0, tono: "warn", esPill: false },
-          { ...it0, tono: "bad", esPill: true },
-          { ...it0, tono: "neutral", esPill: true },
-        ],
-      }),
-    );
-    expect(reglas(r.fallas)).toEqual(["acento-familias", "acento-familias"]);
-    expect(r.fallas[0].medido).toContain("amarillo, rojo");
+  it("6 amarillo y rojo son un solo acento, el de urgencia (DESIGN.md)", () => {
+    // «Requerido» (amarillo) y «Crítico» (rojo) cuentan como un solo acento.
     expect(
       evaluar(
         foto({
           tonos: [
-            { ...it0, tono: "warn" },
+            { ...it0, tono: "warn", esPill: false },
+            { ...it0, tono: "bad", esPill: true },
             { ...it0, tono: "pending" },
-            { ...it0, tono: "neutral" },
+            { ...it0, tono: "danger" },
+            { ...it0, tono: "neutral", esPill: true },
           ],
         }),
       ).fallas,

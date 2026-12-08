@@ -38,7 +38,7 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [ ] Mejoras visuales E5–E8: lo que quedó, anterior a esos cambios (auditoría del 08/12/2026):
   - ~~En vivo: el h1 mide 16 px~~: queda así como excepción, por decisión del propietario del 08/12/2026 (ver DESIGN.md, «En vivo siempre oscuro»).
   - ~~En vivo: el peso de «Planificado vs. real» no está en regla~~: pasó a 20/800 el 08/12/2026.
-  - Personas: `acento-familias` en el resumen.
+  - ~~Personas: `acento-familias` en el resumen~~: la auditoría pasó a contar el amarillo y el rojo como una sola familia (urgencia), el 08/12/2026.
   - Avisos: «Confirmar» se repite como botón primario en cada tarjeta, y hay enlaces subrayados fuera de un párrafo.
   - imus: el h1 de «No tenés acceso» mide 20 px.
   - Inicio: el espacio entre el encabezado y la agenda es de 24 px en vez de 16. Sale del margen común de `.page-heading` dentro de `.loading-region.stack`.
