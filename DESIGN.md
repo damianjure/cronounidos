@@ -811,6 +811,8 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **«Próximas»:** sale de «Después» y muestra las tres primeras reuniones abiertas, con «Ver las N» a la derecha del título cuando hay más.
 - **Auditoría:** `scripts/lib/auditar-diseno-reglas.mjs` acepta el peso 800 (`--weight-heavy`), aprobado para títulos y vacíos.
 
+- **Problemas viejos 6 y 7 (08/12/2026):** mientras Inicio carga, el esqueleto deja 16 bajo el título y 32 entre grupos, igual que la pantalla real (`.skeleton-inicio`). En «Primeros pasos» la flecha de cada paso va al borde derecho, alineada con la del pliegue.
+
 ## Mejoras visuales, etapa E4 (La reunión) — 07/12/2026
 
 - **Una sola fila de pestañas** (opción 6, `.reunion-tabs`, nombre accesible «Secciones de la reunión»): «Programa · Personas · Música · Material · En vivo · Cierre», solo texto, sin íconos, para que entre a 360 px. Si no entra, la fila se desliza de costado; ninguna pestaña se achica. Ya no hay fila de momentos ni fila de Preparar (`.reunion-sub`).

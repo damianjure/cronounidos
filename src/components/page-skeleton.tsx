@@ -65,6 +65,8 @@ type PageSkeletonProps = {
   panels?: number[];
   /** Custom body for screens that are not a list of panels. */
   children?: React.ReactNode;
+  /** Extra class on the region, for a screen with its own spacing. */
+  className?: string;
 };
 
 // Mirrors the real page structure (.page-heading + body) so the layout keeps
@@ -77,9 +79,10 @@ export function PageSkeleton({
   withFilters = false,
   panels = [4],
   children,
+  className,
 }: PageSkeletonProps) {
   return (
-    <LoadingRegion label={label}>
+    <LoadingRegion label={label} className={className}>
       <div className="page-heading" aria-hidden="true">
         <div style={{ flex: "1 1 auto", width: "100%" }}>
           <SkeletonText className="skeleton-title" width="min(260px, 70%)" />

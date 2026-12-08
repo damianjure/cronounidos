@@ -8003,23 +8003,6 @@ details > form .button {
 
 /* «Planificado vs. real» is a section title (rule 11): 20/800, not the 900 a <strong> inside the 600 summary computed to. */
 .live-plan-fold > summary > strong { font-size: var(--text-lg); font-weight: var(--weight-heavy); }
-/* Avisos (old issue 4, 08/12/2026): the card links are text buttons in one
-   row, without the underline of a link inside a paragraph. */
-.notice-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-inline-start: calc(var(--space-2) * -1); }
-.notice-links .touch-link { text-decoration: none; }
-/* «No tenés acceso» is the screen's title (old issue 5, 08/12/2026): 28 px,
-   36 from 768 px, like any h1. The 404 card keeps its 20 px. */
-.main .empty-state-page.access-denied h1 { font-size: var(--text-xl); }
-@media (min-width: 768px) { .main .empty-state-page.access-denied h1 { font-size: var(--text-2xl); } }
-/* Respuestas by day (old issue 8, 08/12/2026): the day title over its cards. */
-.respuestas-day { display: grid; gap: var(--space-2); }
-.respuestas-day > .notice-day { margin-block: 0; }
-/* Public agenda header (old issue 9, 08/12/2026): the meeting title under the
-   kicker, the series quieter beside it. */
-.upcoming-next .upcoming-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: var(--leading-tight); }
-.upcoming-next .upcoming-series { font-weight: var(--weight-strong); color: var(--emphasis-muted); }
-.main.estandar > .respuestas-day { margin-top: var(--space-4); }
-||||||| 371273f
 
 /* Desktop review 08/12/2026: person rows, month cells and the selected day. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
@@ -8151,3 +8134,27 @@ details > form .button {
     max-width: 100%;
   }
 }
+/* Avisos (old issue 4, 08/12/2026): the card links are text buttons in one
+   row, without the underline of a link inside a paragraph. */
+.notice-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-inline-start: calc(var(--space-2) * -1); }
+.notice-links .touch-link { text-decoration: none; }
+/* «No tenés acceso» is the screen's title (old issue 5, 08/12/2026): 28 px,
+   36 from 768 px, like any h1. The 404 card keeps its 20 px. */
+.main .empty-state-page.access-denied h1 { font-size: var(--text-xl); }
+@media (min-width: 768px) { .main .empty-state-page.access-denied h1 { font-size: var(--text-2xl); } }
+/* Respuestas by day (old issue 8, 08/12/2026): the day title over its cards. */
+.respuestas-day { display: grid; gap: var(--space-2); }
+.respuestas-day > .notice-day { margin-block: 0; }
+/* Public agenda header (old issue 9, 08/12/2026): the meeting title under the
+   kicker, the series quieter beside it. */
+.upcoming-next .upcoming-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-heavy); line-height: var(--leading-tight); }
+.upcoming-next .upcoming-series { font-weight: var(--weight-strong); color: var(--emphasis-muted); }
+.main.estandar > .respuestas-day { margin-top: var(--space-4); }
+/* Inicio «Después» (old issue 7, 08/12/2026): each step's arrow sits on the
+   right edge, like the fold chevrons, instead of after its text. */
+.home-setup .setup-steps a { display: flex; justify-content: space-between; width: 100%; }
+/* Inicio while it loads (old issue 6, 08/12/2026): the same air as the real
+   screen, 16 under the heading and 32 between groups, so nothing jumps. */
+.loading-region.skeleton-inicio { gap: 0; }
+.loading-region.skeleton-inicio > .page-heading { margin-bottom: var(--space-4); }
+.loading-region.skeleton-inicio > .page-heading ~ * + * { margin-top: var(--space-6); }
