@@ -3,6 +3,7 @@ import { ErrorState } from "@/components/error-state";
 import { AttendanceRow } from "@/components/cierre/attendance-row";
 import type { NonTeamAttendance } from "@/lib/cierre-participation";
 import type { CierreTeamsData } from "@/lib/cierre-teams";
+import { teamTone } from "@/lib/team-tone";
 
 const STATUS = {
   confirmed: "Confirmado",
@@ -43,25 +44,33 @@ function summaryLabel(
   if (rows.length) {
     const corrected = rows.filter((row) => row.state).length;
     const people = count(rows.length, "persona", "personas");
+    const fixed = count(corrected, "corregida", "corregidas");
+    // With a correction the words «persona(s)» go, so it fits on one line;
+    // screen readers still get the full wording.
     return corrected
-      ? `${people} · ${count(corrected, "corregida", "corregidas")}`
-      : people;
+      ? { short: `${rows.length} · ${fixed}`, full: `${people}, ${fixed}` }
+      : { short: people };
   }
-  return positions
-    ? count(positions, "puesto", "puestos")
-    : count(tasks, "tarea", "tareas");
+  return {
+    short: positions
+      ? count(positions, "puesto", "puestos")
+      : count(tasks, "tarea", "tareas"),
+  };
 }
 
 function Fold({
   id,
   title,
   state,
+  tone,
   open,
   children,
 }: {
   id: string;
   title: string;
-  state: string;
+  state: { short: string; full?: string };
+  /** The team's tone; none (guests and participants) is a neutral pill. */
+  tone?: number;
   open?: boolean;
   children: ReactNode;
 }) {
@@ -69,10 +78,19 @@ function Fold({
     <section className="panel" aria-labelledby={id}>
       <details className="team-accordion person-row" open={open}>
         <summary>
-          <div>
-            <h3 id={id}>{title}</h3>
-          </div>
-          <span className="muted">{state}</span>
+          <h3 className="team-tone-pill" data-team={tone} id={id}>
+            {title}
+          </h3>
+          <span className="muted">
+            {state.full ? (
+              <>
+                <span aria-hidden="true">{state.short}</span>
+                <span className="sr-only">{state.full}</span>
+              </>
+            ) : (
+              state.short
+            )}
+          </span>
         </summary>
         {children}
       </details>
@@ -83,10 +101,12 @@ function Fold({
 function TeamFold({
   id,
   team,
+  tone,
   open,
 }: {
   id: string;
   team: Team;
+  tone: number;
   open: boolean;
 }) {
   const rows = attendanceOf(team);
@@ -103,6 +123,7 @@ function TeamFold({
     <Fold
       id={`cierre-team-${team.id}`}
       title={team.name}
+      tone={tone}
       state={summaryLabel(rows, team.positions.length, tasks.length)}
       open={open || team.attendance?.kind === "failure"}
     >
@@ -186,12 +207,15 @@ export function CierreTeams({
   team: scoped,
   finished,
   nonTeam,
+  tones,
 }: {
   id: string;
   data: CierreTeamsData;
   team: boolean;
   finished: boolean;
   nonTeam?: NonTeamAttendance | null;
+  /** Tone of every team of the church (as in Personas); null falls back to the id's. */
+  tones?: Map<string, number> | null;
 }) {
   const shown = data.teams.filter(hasContent);
   const others = NON_TEAM.filter(([, key]) => nonTeam?.[key].length);
@@ -227,6 +251,7 @@ export function CierreTeams({
           key={team.id}
           id={id}
           team={team}
+          tone={tones?.get(team.id) ?? teamTone(team.id)}
           open={scoped && shown.length === 1}
         />
       ))}

@@ -42,9 +42,9 @@ describe("status colours", () => {
   });
 
   it("marks Crítico and Requerido as urgency in the meeting summary", () => {
-    const page = read("src/components/cierre/summary.tsx");
-    expect(page).toMatch(/critical: "alert"/);
-    expect(page).toMatch(/required: "pending"/);
+    // 08/12/2026: the mapping moved to the attention helper of the summary.
+    const page = read("src/lib/meeting-summary-attention.ts");
+    expect(page).toMatch(/tone: critical \? "alert" : "pending"/);
   });
 
   it("gives pending pills the warning pair and declines the danger pair", () => {
