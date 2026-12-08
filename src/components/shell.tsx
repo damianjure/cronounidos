@@ -21,6 +21,7 @@ import {
   ownsPath,
 } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
+import type { InitialNav } from "@/lib/nav-initial";
 import { navIcons as icons } from "./nav-icons";
 import { LogoutForm } from "./logout-form";
 import { SubmitButton } from "./submit-button";
@@ -50,12 +51,18 @@ function useVolver() {
   return new URLSearchParams(search).get("volver") ?? undefined;
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({
+  children,
+  initialNav,
+}: {
+  children: React.ReactNode;
+  initialNav?: InitialNav;
+}) {
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
   // U2: the sidebar lists every authorized option (no «Más»); the bottom bar
   // keeps three and sends the rest to «Más».
-  const navState = useNavContext(path);
+  const navState = useNavContext(path, initialNav);
   const navigation = navigationFor(navState.context, navState.access);
   // The deepest destination that owns the path is the current one, so
   // «Contenidos» (under /cronograma) does not light up «Cronograma» too.

@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Nunito_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
+import { loadInitialNav } from "@/lib/nav-initial-server";
 import "./globals.css";
 // Self-hosted at build time: same type on Apple, Android and Windows, with no
 // runtime request to a third party (keeps the CSP and privacy unchanged).
@@ -41,7 +42,14 @@ export const viewport: Viewport = {
     },
   ],
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  // The menu comes with the page: loaded in the browser it appeared after the
+  // first paint and pushed the content 248 px aside on desktop.
+  const initialNav = await loadInitialNav();
   return (
     <html lang="es-AR" className={sans.variable} suppressHydrationWarning>
       <head>
@@ -55,7 +63,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <Providers>
-          <Shell>{children}</Shell>
+          <Shell initialNav={initialNav}>{children}</Shell>
         </Providers>
       </body>
     </html>
