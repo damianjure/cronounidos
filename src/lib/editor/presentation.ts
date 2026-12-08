@@ -111,14 +111,8 @@ export function editorHeadingSummary({
       totalMinutes > 0
         ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`
         : `${datePrefix}${startLocalTime} · sin actividades`,
-    // The draft is always what is edited; the pill says whether a published
-    // version exists alongside it, the note says what publishing affects.
-    draftBadge: published
-      ? unpublishedChanges || dirty
-        ? "Borrador · hay versión publicada"
-        : "Publicada · sin cambios pendientes"
-      : "Borrador · sin publicar",
-    // Unpublished needs no note: the draft pill already says it. Without
+    // The status pill (editorSaveState) names the state; this note only says
+    // what publishing affects. Unpublished needs none, and without
     // pending changes there is nothing to explain either.
     publication:
       published && (unpublishedChanges || dirty)
@@ -248,7 +242,7 @@ export function songLeadRows(
 export const editorHintText = (mobile: boolean) =>
   mobile
     ? "Arrastrá ≡ para mover · tocá para ver"
-    : "Arrastrá desde el handle o usá las flechas. También podés reordenar con el teclado.";
+    : "Arrastrá para ordenar, o usá las flechas";
 export const PUBLISH_BLOCKED_REASON = "Agregá una actividad para publicar.";
 
 // Sheet subtitle: type · start · minutes, without repeating the activity name.

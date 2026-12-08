@@ -21,7 +21,7 @@ Medido con build de producción local a 1280/1920 px, 5 roles, 21 pantallas. **H
 
 ## Rediseño de escritorio — EN PAUSA (07/12/2026)
 
-**Para retomar:** cuando el propietario diga «seguí con el rediseño de desktop», arrancar por el 6 sin volver a preguntar: todo está aprobado. Wireframes: `docs/informes/wireframes-escritorio/index.html`. Reglas: `DESIGN.md` › «Escritorio — 07/12/2026». Solo escritorio (≥1024 px con puntero fino); en el celular nada cambia. Medir a 1280 px y 360 px, claro y oscuro, con salto de diseño en 0.
+**Para retomar:** cuando el propietario diga «seguí con el rediseño de desktop», arrancar por el 7 sin volver a preguntar: todo está aprobado. Wireframes: `docs/informes/wireframes-escritorio/index.html`. Reglas: `DESIGN.md` › «Escritorio — 07/12/2026». Solo escritorio (≥1024 px con puntero fino); en el celular nada cambia. Medir a 1280 px y 360 px, claro y oscuro, con salto de diseño en 0.
 
 - [x] 1. Personas: la letra ya no corre las filas.
 - [x] 2. Calendario: hora en su línea, nombre visible, «2 reuniones» sin cortar y sin salto al cargar.
@@ -29,7 +29,9 @@ Medido con build de producción local a 1280/1920 px, 5 roles, 21 pantallas. **H
 - [x] 4. Calendario: sin el selector «Día seleccionado»; el día se elige en la grilla.
 - [x] 5. Puestos: ruta «Calendario › Puestos», flechas al borde, tabla desplazable dentro de su caja con sus etiquetas fijas.
   - [ ] En el celular las flechas de «Para atender» también quedan desparejas (fuera de lo aprobado para escritorio; visto el 08/12/2026).
-- [ ] 6. Editor de reunión: estado una sola vez («Publicada · todo guardado»), botones de agregar que bajan de línea, textos «Clic para cambiar» y «Arrastrá para ordenar, o usá las flechas».
+- [x] 6. Editor de reunión: estado una sola vez («Publicada · todo guardado»), botones de agregar que bajan de línea, textos «Clic para cambiar» y «Arrastrá para ordenar, o usá las flechas».
+  - [ ] El editor se arma como celular y después pasa a escritorio: salto de diseño de 0,08 a 1280 px (venía de antes con 0,025; visto el 08/12/2026).
+  - [ ] «Agregar actividad» aparece dos veces en el panel de escritorio (visto el 08/12/2026, sin decidir).
 - [ ] 7. Cronograma como tabla compacta (fecha, reunión, estado, confirmados, ⋯) con la Table de shadcn.
 - [ ] 8. Recursos: búsqueda, Filtros y Agregar en una barra; canciones en tabla; formularios de edición armados recién al abrir (hoy 4.001 elementos).
 - [ ] 9. Inicio en dos columnas: Ahora y Para vos a la izquierda, Después a la derecha.

@@ -68,16 +68,14 @@ describe("editor heading summary", () => {
   });
   it("keeps the publication state separate from the edit state", () => {
     expect(editorHeadingSummary(base)).toMatchObject({
-      draftBadge: "Borrador · sin publicar",
-      // The pill already says there is no published version.
+      // The status pill already says there is no published version.
       publication: "",
     });
     expect(editorHeadingSummary({ ...base, published: true })).toMatchObject({
-      draftBadge: "Borrador · hay versión publicada",
       publication: "La versión publicada no cambia hasta que publiques.",
     });
   });
-  it("says «Publicada» when the draft has no changes beyond the published version", () => {
+  it("explains nothing when the draft has no changes beyond the published version", () => {
     expect(
       editorHeadingSummary({
         ...base,
@@ -85,16 +83,8 @@ describe("editor heading summary", () => {
         unpublishedChanges: false,
       }),
     ).toMatchObject({
-      draftBadge: "Publicada · sin cambios pendientes",
       publication: "",
     });
-    expect(
-      editorHeadingSummary({
-        ...base,
-        published: true,
-        unpublishedChanges: true,
-      }).draftBadge,
-    ).toBe("Borrador · hay versión publicada");
   });
   it("forecasts the planned end, marking another day", () => {
     expect(editorHeadingSummary(base).endForecast).toBe(

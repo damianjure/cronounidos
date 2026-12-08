@@ -79,7 +79,9 @@ it("the editor hint is one short line in small text", () => {
   const phone = editorHintText(true);
   expect(phone).toBe("Arrastrá ≡ para mover · tocá para ver");
   expect(phone.length).toBeLessThanOrEqual(40);
-  expect(editorHintText(false)).toContain("teclado");
+  expect(editorHintText(false)).toBe(
+    "Arrastrá para ordenar, o usá las flechas",
+  );
 });
 
 // A12
