@@ -889,3 +889,7 @@ Decisión del propietario: «En vivo va siempre oscuro».
 - **Editor en el celular:** el título de la reunión mide 28 px, como el h1 de una pantalla, y el horario del pliegue de datos va en 800, no en 900.
 - **«Tus tareas»:** solo la primera tarea con una acción tiene el botón lleno («Terminar» o «Me encargo»); las demás van con borde.
 - **Feedback del equipo:** el acceso a la pestaña propia es el botón de contorno «Mi feedback», no un enlace suelto en la cabecera.
+
+## Pantallas de la reunión: revisión del 08/12/2026
+
+- **Programa (/ver):** la fila de una actividad nombra al invitado sin su rol («40 min · Invitado: Ramiro Luque · Programa»); el rol sigue en el detalle de la actividad («Invitado · Predicación»). La altura de cada fila sigue creciendo con la duración (regla de la línea de tiempo). Las notas de una reunión las leen solo quienes confirmaron su lugar en ese equipo.
