@@ -27,7 +27,31 @@ export type MeetingNav = {
   canStaff: boolean;
   /** Teams whose content this person may load (team_note_editor_teams). */
   teams: { id: string; name: string }[];
+  /** The live session of this meeting is running right now (not interrupted). */
+  liveRunning?: boolean;
 };
+
+/**
+ * Whether the live session is running: the same table the list and the home
+ * read. A failed or empty read says «no», so a screen never breaks for it.
+ */
+async function readLiveRunning(
+  client: Awaited<ReturnType<typeof requireAccess>>["client"],
+  id: string,
+  published: boolean,
+): Promise<boolean> {
+  if (!published || !client) return false;
+  try {
+    const live = await client
+      .from("meeting_live_state")
+      .select("status")
+      .eq("meeting_id", id)
+      .maybeSingle();
+    return !live.error && live.data?.status === "running";
+  } catch {
+    return false;
+  }
+}
 
 const row = z.object({
   org_id: z.uuid(),
@@ -67,6 +91,11 @@ export const loadMeetingNav = cache((id: string) =>
     }
     const boolean = z.boolean();
     const canPlan = boolean.parse(plan.data);
+    const liveRunning = await readLiveRunning(
+      a.client,
+      id,
+      parsed.published_revision_id !== null,
+    );
     return {
       title: parsed.title,
       date: parsed.date ?? "",
@@ -78,6 +107,7 @@ export const loadMeetingNav = cache((id: string) =>
       canShare: boolean.parse(share.data),
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
+      liveRunning,
     };
   }),
 );
@@ -239,6 +269,11 @@ export const loadPersonasNav = cache((id: string) =>
       : undefined;
     // Same projection as `meeting_list`: published first, else the draft.
     const shown = published ?? draft;
+    const liveRunning = await readLiveRunning(
+      a.client,
+      id,
+      parsed.published_revision_id !== null,
+    );
     return {
       title: shown?.title ?? parsed.title,
       date: shown?.local_date ?? parsed.date ?? "",
@@ -251,6 +286,7 @@ export const loadPersonasNav = cache((id: string) =>
       canShare: boolean.parse(share.data),
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
+      liveRunning,
       canConfirm: confirmations.manages,
       revisionId: parsed.draft_revision_id ?? parsed.published_revision_id,
       // Same day the database checks: draft, else published, else the meeting.

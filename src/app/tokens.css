@@ -133,19 +133,21 @@
   --avatar-5-bg: #e0f2fe;
   --avatar-5-fg: #075985;
   /* Team tones (always next to the team name, never alone): strong for text
-     and dots, -bg for tints. Assigned to teams in stage E5. 07/12/2026. */
-  --team-0: #a14a06;
-  --team-0-bg: #fdf1e3;
-  --team-1: #0f766e;
-  --team-1-bg: #e3f4f1;
-  --team-2: #1d4ed8;
-  --team-2-bg: #f1f4fd;
-  --team-3: #9d174d;
-  --team-3-bg: #fbe8ef;
-  --team-4: #446e0d;
-  --team-4-bg: #eef6e2;
-  --team-5: #86198f;
-  --team-5-bg: #f8e8fa;
+     and dots, -bg for tints. Assigned to teams in stage E5. 07/12/2026.
+     08/12/2026 (owner): never the hues of red, yellow or green status (OKLCH
+     hues 115, 185, 220, 255, 290, 325; checked in tests/team-tones.test.ts). */
+  --team-0: #697200;
+  --team-0-bg: #eff3d9;
+  --team-1: #007a70;
+  --team-1-bg: #d7f8f3;
+  --team-2: #03758e;
+  --team-2-bg: #dbf5fe;
+  --team-3: #186bc5;
+  --team-3-bg: #e7f1fe;
+  --team-4: #715ac5;
+  --team-4-bg: #efeefe;
+  --team-5: #9d49a2;
+  --team-5-bg: #fde9fd;
 
   /* Browser toolbar color before the theme is known (mirrored in TS). */
   --browser-chrome: #f4f5f7;
@@ -246,17 +248,17 @@
   --avatar-4-fg: #c4a5ff;
   --avatar-5-bg: #132c3d;
   --avatar-5-fg: #8fd3ff;
-  --team-0: #f6b36b;
-  --team-0-bg: #33281c;
-  --team-1: #5fd4c4;
-  --team-1-bg: #13302d;
-  --team-2: #8fbaff;
-  --team-2-bg: #1d2938;
-  --team-3: #f5a3c7;
-  --team-3-bg: #36202b;
-  --team-4: #a6d96a;
-  --team-4-bg: #222e18;
-  --team-5: #f0abfc;
-  --team-5-bg: #33203a;
+  --team-0: #9ca903;
+  --team-0-bg: #282b10;
+  --team-1: #0cb6a8;
+  --team-1-bg: #06302c;
+  --team-2: #0cb0d4;
+  --team-2-bg: #082e38;
+  --team-3: #54a0fe;
+  --team-3-bg: #192a3f;
+  --team-4: #9e8afa;
+  --team-4-bg: #29253e;
+  --team-5: #cf78d5;
+  --team-5-bg: #342135;
   color-scheme: dark;
 }

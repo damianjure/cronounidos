@@ -63,7 +63,7 @@ it("lists one row per person in a closed fold, with the form in its sheet", () =
 it("says how many were corrected on the closed fold", () => {
   expect(
     render([{ ...row, state: "partial", effective: "partial" }]),
-  ).toContain("1 persona · 1 corregida");
+  ).toContain("1 · 1 corregida");
 });
 
 it("draws nothing without attendance rows, posts or tasks", () => {

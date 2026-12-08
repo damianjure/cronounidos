@@ -176,7 +176,7 @@ describe("configuration and preview", () => {
     expect(html.match(/6 campos activos/g)).toHaveLength(2);
     expect(html).toContain("2 campos activos");
     expect(html).toContain("Personas asignadas");
-    expect(html).toContain("siempre visible");
+    expect(html).toContain("Fijo");
     expect(html).toContain("Ver vista previa");
   });
   it("previews the team document with its internal mark", async () => {

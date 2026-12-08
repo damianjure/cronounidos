@@ -1,3 +1,4 @@
+import { programTimes } from "@/lib/rehearsal";
 import { groupRows, participantRows } from "@/lib/program/participants";
 import type { ApprovedAccess } from "./board";
 
@@ -13,7 +14,7 @@ function forbidden(error: { code?: string; message: string }) {
  * the meeting; it runs only after both guards passed.
  */
 export async function loadParticipantsBoard<
-  M extends { revisionId: string | null | undefined },
+  M extends { revisionId: string | null | undefined; time?: string },
 >(access: ApprovedAccess, id: string, readMeeting: () => Promise<M>) {
   // Keep the screen behind the existing production guard. Personal confirmation
   // RPCs keep their narrower read rules; this does not change database grants.
@@ -34,16 +35,32 @@ export async function loadParticipantsBoard<
   const rows = participantRows.parse(listed.data);
   const meeting = await readMeeting();
   const { revisionId } = meeting;
-  const blocks = revisionId
+  const listedBlocks: {
+    client_key: string;
+    name: string;
+    sort_order: number;
+    kind?: string | null;
+    duration_seconds?: number | null;
+  }[] = revisionId
     ? ((
         await access.client
           .from("meeting_blocks")
-          .select("client_key,name,sort_order")
+          .select("client_key,name,sort_order,kind,duration_seconds")
           .eq("revision_id", revisionId)
-          .neq("kind", "header")
           .order("sort_order")
       ).data ?? [])
     : [];
+  // Start of each block from the meeting's start and the durations, headers
+  // included in the count (they take no time but keep the program's order).
+  const times = meeting.time
+    ? programTimes(
+        meeting.time,
+        listedBlocks.map((b) => b.duration_seconds ?? 0),
+      ).starts
+    : [];
+  const blocks = listedBlocks
+    .map((b, i) => ({ ...b, start: times[i] }))
+    .filter((b) => b.kind !== "header");
   const groups = groupRows.parse(groupsResult.data);
   const people =
     (

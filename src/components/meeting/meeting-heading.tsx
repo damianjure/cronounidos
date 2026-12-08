@@ -9,7 +9,7 @@ type Tone = "ok" | "neutral" | "bad";
 /** The state of the meeting in one word, with the tone of its dot. */
 type Heading = Pick<
   MeetingNav,
-  "title" | "date" | "time" | "status" | "published"
+  "title" | "date" | "time" | "status" | "published" | "liveRunning"
 >;
 
 export function meetingState(nav: Heading): { label: string; tone: Tone } {
@@ -17,6 +17,7 @@ export function meetingState(nav: Heading): { label: string; tone: Tone } {
   if (nav.status === "finished")
     return { label: "Finalizada", tone: "neutral" };
   if (!nav.published) return { label: "Borrador", tone: "neutral" };
+  if (nav.liveRunning) return { label: "En curso", tone: "ok" };
   return { label: "Publicada", tone: "ok" };
 }
 

@@ -1,18 +1,27 @@
-import { MeetingNav } from "@/components/meeting/meeting-nav";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { MeetingHeading } from "@/components/meeting/meeting-heading";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { renderLoadProblem } from "@/components/load-state";
 import { SubmitButton } from "@/components/submit-button";
 import { ReceivedObservations } from "@/components/cierre/observations";
 import { readMeetingObservations } from "@/lib/cierre-observations";
+import { readLive } from "@/lib/live-actions";
+import { loadMeetingNav } from "@/lib/meeting-nav";
 import { sendObservation } from "./actions";
 
 export const metadata = { title: "Enviar una observación" };
 const errors: Record<string, string> = {
   datos: "Escribí la observación (hasta 500 caracteres).",
-  cerrada: "La reunión ya está cerrada o cancelada.",
+  cerrada: "Esta reunión ya no recibe observaciones.",
   permiso: "No tenés acceso a esta reunión para enviar observaciones.",
   guardar: "No se pudo enviar. Intentá de nuevo.",
+};
+const closedMessage: Record<string, string> = {
+  finished: "Esta reunión ya terminó. Ya no se pueden enviar observaciones.",
+  cancelled: "Esta reunión se canceló. Ya no se pueden enviar observaciones.",
 };
 
 export default async function Observation({
@@ -27,31 +36,33 @@ export default async function Observation({
   const query = await searchParams;
   const access = await requireAccess();
   if (access.state !== "approved") return null;
+  // The same read the other meeting tabs use: heading and status. A failed
+  // read shows the standard problem; the database still decides on send.
+  const outcome = await loadMeetingNav(id);
+  if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
+  const nav = outcome.data;
+  const closed = closedMessage[nav.status];
   // Solo Programa y Administración leen lo enviado; para el resto la base responde «Forbidden».
   const list = await readMeetingObservations(access, id);
-  // R-19: say it before offering the form, not after the text was typed. A
-  // failed read keeps the form: the database still decides on send.
-  const statusRead = await access.client
-    .from("meeting_list")
-    .select("status")
-    .eq("id", id)
-    .maybeSingle();
-  const closed =
-    !statusRead.error &&
-    ["finished", "cancelled"].includes(
-      (statusRead.data as { status: string } | null)?.status ?? "",
-    );
+  // Activities of the program (free time is not one) and, while the live runs,
+  // the one on now. The stored value stays the activity name.
+  const live = !closed && nav.published ? await readLive(id) : null;
+  const snapshot = live?.ok ? live.snapshot : null;
+  const names = (snapshot?.blocks ?? [])
+    .filter((b) => b.kind !== "free")
+    .map((b) => b.name.slice(0, 100));
+  const active =
+    snapshot?.status === "running"
+      ? snapshot.blocks.find((b) => b.id === snapshot.activeBlockId)
+      : undefined;
   return (
     <>
-      <h1>Enviar una observación</h1>
-      <MeetingNav id={id} moment="envivo" />
-      <p className="muted">
-        Llega a Coordinación y Admin. No hay respuesta y no cambia el borrador.
-        No es el feedback posterior a la reunión ni un mensaje.
-      </p>
+      <MeetingHeading nav={nav} />
+      <MeetingNav id={id} moment="envivo" bare />
       {query.ok && (
         <p className="notice" role="status">
-          Observación enviada.
+          Observación enviada.{" "}
+          <Link href={`/cronograma/${id}/en-vivo`}>Volver a En vivo ›</Link>
         </p>
       )}
       {query.error && (
@@ -61,14 +72,28 @@ export default async function Observation({
       )}
       {closed ? (
         <p className="notice" role="status">
-          {errors.cerrada} Ya no se pueden enviar observaciones.
+          {closed}
         </p>
       ) : (
         <form action={sendObservation} className="panel stack">
           <input type="hidden" name="meetingId" value={id} />
+          <h2>Enviar una observación</h2>
+          <p className="muted obs-help">
+            Le llega a Coordinación y Admin. No tiene respuesta.
+          </p>
           <label className="field">
             Actividad (opcional)
-            <input name="block" maxLength={100} placeholder="Toda la reunión" />
+            <select
+              name="block"
+              defaultValue={active?.name.slice(0, 100) ?? ""}
+            >
+              <option value="">Toda la reunión</option>
+              {names.map((name, i) => (
+                <option key={`${i}-${name}`} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="field">
             Observación

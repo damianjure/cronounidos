@@ -18,7 +18,6 @@ import {
   agendaReadiness,
   blockEditHref,
   sectionRange,
-  guestLabel,
   type AgendaBlock,
   type AgendaSection,
 } from "@/lib/agenda/model";
@@ -143,8 +142,11 @@ export function AgendaView({
                       {b.guests?.length
                         ? ` · Invitado: ${
                             b.guests.length > 2
-                              ? `${b.guests.slice(0, 2).map(guestLabel).join(", ")} y ${b.guests.length - 2} más`
-                              : b.guests.map(guestLabel).join(", ")
+                              ? `${b.guests
+                                  .slice(0, 2)
+                                  .map((g) => g.name)
+                                  .join(", ")} y ${b.guests.length - 2} más`
+                              : b.guests.map((g) => g.name).join(", ")
                           }`
                         : ""}
                       {b.teams.length

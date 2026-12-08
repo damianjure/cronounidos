@@ -2,6 +2,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
+vi.mock("@/lib/meeting-nav", () => ({
+  loadMeetingNav: async () => ({ kind: "failure" }),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 import Summary from "../src/app/(interno)/cronograma/[id]/resumen/page";
@@ -32,28 +35,31 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.access.mockResolvedValue({ state: "approved", client: { rpc: m.rpc } });
 });
-it("muestra los cinco bloques y separa sin asignar de por confirmar", async () => {
+it("muestra los bloques y cuenta los puestos sin mostrar ceros", async () => {
   m.rpc.mockResolvedValue({ data, error: null });
   const html = await render();
-  for (const h of [
-    "Necesitan atención",
-    "Programa",
-    "Puestos",
-    "Tareas",
-    "Vivo",
-  ])
+  for (const h of ["Necesitan atención", "Programa", "En vivo"])
     expect(html).toContain(`>${h}</h2>`);
-  expect(html).toContain("Sin asignar 1");
-  expect(html).toContain("Pendientes 2");
-  expect(html).toContain("Crítico");
-  expect(html).toContain("Consola · Sonido · sin asignar");
+  // «Puestos» and «Tareas» are tiles with their link, not panels.
+  expect(html).toContain(">Puestos</span>");
+  expect(html).toContain(">Tareas</span>");
+  expect(html).toContain("<strong>2/5</strong>");
+  expect(html).toContain("2 pendientes");
+  expect(html).toContain("1 sin asignar");
+  expect(html).toContain("1 sin encargado");
+  // The summary's own line is read as role, team and state.
+  expect(html).toContain(">Sin asignar</span>");
+  expect(html).toContain("<strong>Consola</strong><small>Sonido</small>");
+  // Without the task table the summary's line stands in, as pending.
+  expect(html).toContain(">Pendiente</span>");
+  expect(html).toContain("<strong>Preparar lecturas</strong>");
 });
 it("un error de lectura se dice y ofrece reintentar, nunca ceros", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
   const html = await render();
   expect(html).toContain("No se pudo cargar el resumen");
   expect(html).toContain("Reintentar");
-  expect(html).not.toContain("Sin asignar");
+  expect(html).not.toContain("sin asignar");
 });
 it("sin asuntos dice que no hay nada pendiente", async () => {
   m.rpc.mockResolvedValue({ data: { ...data, attention: [] }, error: null });
@@ -88,6 +94,7 @@ it("an open meeting still asks for a missing responsable and offers its links", 
     }),
   );
   const open = await render();
-  expect(open).toContain("Falta elegir responsable");
+  expect(open).toContain("Sin responsable");
+  expect(open).toContain("Intercesión");
   expect(open).toContain(">Editar</a>");
 });

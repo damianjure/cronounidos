@@ -1,7 +1,9 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
+import { loadMeetingNav } from "@/lib/meeting-nav";
+import { meetingState } from "@/components/meeting/meeting-heading";
 import { loadShareProgram } from "@/lib/share-program/server";
 import { ShareProgram } from "@/components/share-program/share-program";
 import "@/components/share-program/share-program.css";
@@ -14,6 +16,11 @@ export default async function ShareProgramPage({
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
+  // Who sees the meeting but may not share it goes to the program; a meeting
+  // that is not visible (or not there) keeps ending in «not found» below.
+  const outcome = await loadMeetingNav(id);
+  if (outcome.kind === "loaded" && !outcome.data.canShare)
+    redirect(`/cronograma/${id}/ver`);
   const state = await loadShareProgram(id);
   const title = state.kind === "ready" ? state.program.title : state.title;
   return (
@@ -27,7 +34,8 @@ export default async function ShareProgramPage({
           <h1>Compartir programa</h1>
           <p className="muted">
             {title}
-            {state.kind === "ready" && " · Publicada"}
+            {outcome.kind === "loaded" &&
+              ` · ${meetingState(outcome.data).label}`}
           </p>
         </div>
       </div>

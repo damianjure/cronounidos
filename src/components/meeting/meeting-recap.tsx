@@ -28,12 +28,23 @@ export function MeetingRecap({
   recap: Recap;
   notes: PendingNote[];
 }) {
+  // En vivo never used: the real time reads «0 min», so the plan leads instead.
+  const unused = Math.round(recap.realSeconds / 60) === 0;
   return (
     <div className="meeting-recap">
       <section className="recap-hero" aria-label="Duración real">
         <p>{heading}</p>
-        <strong>{bigDuration(recap.realSeconds)}</strong>
-        <p>duración real · plan {planLabel(recap.planSeconds)}</p>
+        {unused ? (
+          <>
+            <strong>{planLabel(recap.planSeconds)}</strong>
+            <p>planeado · En vivo no se usó</p>
+          </>
+        ) : (
+          <>
+            <strong>{bigDuration(recap.realSeconds)}</strong>
+            <p>duración real · plan {planLabel(recap.planSeconds)}</p>
+          </>
+        )}
       </section>
       <dl className="recap-stats">
         <div>

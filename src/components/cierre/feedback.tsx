@@ -5,6 +5,12 @@ import {
   feedbackTotals,
 } from "@/lib/feedback/model";
 
+// «A, B y C»: the names read as a sentence, not as a column of rows.
+const names = new Intl.ListFormat("es", {
+  style: "long",
+  type: "conjunction",
+});
+
 export function AdminFeedbackResults({
   data: { rows, people, profiles },
   compact = false,
@@ -70,14 +76,10 @@ export function AdminFeedbackResults({
             </ul>
           )}
           {pending.length > 0 && (
-            <details className="page-help">
-              <summary>Sin responder ({pending.length})</summary>
-              <ul className="member-list">
-                {pending.map((row) => (
-                  <li key={row.requestId}>{name(row)}</li>
-                ))}
-              </ul>
-            </details>
+            <p>
+              <span className="muted">Sin responder ({pending.length}):</span>{" "}
+              {names.format(pending.map(name))}.
+            </p>
           )}
         </>
       ) : (

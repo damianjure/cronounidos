@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PillPicker } from "@/components/pick/pill-picker";
+import { SubmitButton } from "@/components/submit-button";
 
 type Option = { id: string; label: string };
 
@@ -61,7 +62,7 @@ export function ParticipantTarget({
             <input name="function" maxLength={80} />
           </label>
           <label className="field">
-            Motivo de excepción de disponibilidad (opcional)
+            Si marcó que no podía, ¿por qué participa igual? (opcional)
             <input name="unavailableReason" minLength={3} maxLength={300} />
           </label>
         </>
@@ -78,6 +79,10 @@ export function ParticipantTarget({
           </select>
         </label>
       )}
+      {/* The button names what is being added (review 08/12/2026). */}
+      <SubmitButton>
+        {kind === "person" ? "Agregar persona" : "Agregar grupo"}
+      </SubmitButton>
     </>
   );
 }

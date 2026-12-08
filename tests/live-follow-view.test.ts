@@ -51,6 +51,7 @@ it("says what is on now and how many minutes are left", () => {
   const view = integranteView(snap(), me);
   expect(view.now).toEqual({
     name: "Bienvenida",
+    startedAt: Date.parse("2099-11-01T13:00:00Z"),
     remainingMinutes: 5,
     overtime: false,
   });

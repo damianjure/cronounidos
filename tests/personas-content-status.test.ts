@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { prerender } from "react-dom/static";
 import { createElement } from "react";
-import { PersonasSummary } from "@/components/meeting/personas-summary";
+import { TeamCoverageHead } from "@/components/meeting/personas-summary";
 
 // Opción C (30/11/2026): dos estados simples por equipo, sin conteos ni «falta».
 const team = (id: string, name: string) => ({
@@ -14,19 +14,23 @@ const team = (id: string, name: string) => ({
   criticalMissing: 0,
 });
 
+// 08/12/2026: the content line lives in the folded head of each team.
 const render = async (
   content?: Map<string, { songs: number; material: string }>,
 ) => {
   const { prelude } = await prerender(
-    createElement(PersonasSummary, {
-      summary: null as never,
-      critical: 0,
-      tally: { confirmed: 1, pending: 1, unavailable: 0 },
-      selected: null,
-      hrefs: { confirmed: "#", pending: "#", unavailable: "#", vacant: "#" },
-      teams: [team("t1", "Música"), team("t2", "Sonido")],
-      content,
-    } as never),
+    createElement(
+      "div",
+      null,
+      [team("t1", "Música"), team("t2", "Sonido")].map((t, i) =>
+        createElement(TeamCoverageHead, {
+          key: t.id,
+          team: t,
+          tone: i,
+          content: content?.get(t.id),
+        } as never),
+      ),
+    ),
   );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };

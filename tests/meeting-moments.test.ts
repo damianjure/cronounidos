@@ -261,7 +261,7 @@ it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cu
     await Personas({ params: Promise.resolve({ id }) }),
   );
   expect(html).not.toContain("Contenido por equipo");
-  expect(html).not.toContain("Puestos por equipo");
+  expect(html).not.toContain(">Equipos</h2>");
   expect(html).not.toContain("Participantes");
   for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
 
@@ -270,7 +270,7 @@ it("Personas muestra solo las secciones que cada rol alcanza y no manda a las cu
   html = renderToStaticMarkup(
     await Personas({ params: Promise.resolve({ id }) }),
   );
-  expect(html).toContain("Puestos por equipo");
+  expect(html).toContain(">Equipos</h2>");
   expect(html).toContain("Participantes");
   expect(html).toContain('name="back" value="personas"');
   for (const old of OLD_ROUTES) expect(html).not.toMatch(old);
