@@ -67,14 +67,14 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
 - [ ] Marca propia (logo, nombre único «Crono Unidos», ícono): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026.
 - [ ] Revisión final en el celular con todos los roles: ver [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md), aprobado; se corre cuando el propietario diga «hacer prueba con celular». Origen: pedido del propietario, 07/12/2026.
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026.
-- [ ] Recursos › Canciones: el buscador no pasa el chequeo `campo-sin-caja` (anterior a este cambio). Origen: auditoría del 07/12/2026.
+- [x] ~~Recursos › Canciones: el buscador no pasa el chequeo `campo-sin-caja`~~: la caja está en la barra que envuelve el campo; desde el 08/12/2026 la auditoría la cuenta.
 - [ ] Programa (`/cronograma/[id]/ver`): «Hay cambios sin publicar.» sale también en una reunión finalizada, donde nadie puede editar. Es un aviso sin acción posible. Origen: Revisión de flujo de la opción 3, 07/12/2026.
 - [ ] «Ver» y «Equipos» de una reunión abiertos desde Canciones y Mi servicio no llevan `?volver=`, así que «‹» vuelve a Cronograma (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`). Origen: Revisión de flujo de la opción 3, 07/12/2026.
 - [ ] Programa: un integrante no ve los responsables de las actividades de otros (la base no se los muestra), así que su vista «General» tampoco los muestra. Decidir si es lo buscado. Origen: medición de la opción 3, 07/12/2026.
 - [ ] Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026.
-- [ ] «Tus tareas» del programa: «Terminar» y «Soltar» marcan `boton-primario-fila` en la auditoría con los pliegues abiertos (anterior a este cambio). Origen: medición del 07/12/2026.
+- [x] ~~«Tus tareas» del programa: «Terminar» y «Soltar» marcan `boton-primario-fila`~~: desde el 08/12/2026 solo la primera tarea con acción tiene el botón lleno.
 - [ ] Borrar código sin uso (`respondLiveReplacement` duplicado, `positions-coverage.tsx`, `positionRows`, `TeamReadyStrip`, `linkPerson`).
-- [ ] 25 fallas de diseño en 15 pantallas.
+- [x] ~~25 fallas de diseño en 15 pantallas.~~ Auditoría repetida el 08/12/2026 (43 rutas, Admin, pliegues abiertos): quedaban 7 reales y se arreglaron. Lo que sigue marcando son excepciones aprobadas (vivo 16 px, tarjetas 404 en 20 px) o rutas que no existen.
 - [ ] Cerrar el PR #316 si #317 lo reemplaza.
 
 ## Después de la revisión de Cierre (07/12/2026)

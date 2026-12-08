@@ -881,3 +881,11 @@ Decisión del propietario: «En vivo va siempre oscuro».
 - **Excepción a la regla de títulos:** en el celular, el título de la consola («En vivo · Domingo completo») mide 16 px y va en una línea que se corta con «…». La regla general pide 28 px. Lo decidió el propietario el 08/12/2026 (opción B): en el escenario, lo que importa es el reloj, y cada píxel arriba de él cuenta. `scripts/auditar-diseno.mjs` lo sigue marcando como `texto-titulo`; en esta pantalla no es una falla.
 - **«Planificado vs. real»** (panel lateral de la consola) es un título de sección: 20 px y peso 800, como pide la regla 11. Antes el `<strong>` dentro del resumen de peso 600 llegaba a 900, que está fuera de la escala. Decisión del propietario del 08/12/2026, opción A.
 - **Auditoría, regla 6 (acento):** `scripts/auditar-diseno.mjs` cuenta el amarillo y el rojo como una sola familia, la de urgencia, como pide la sección Urgencia. Ya no marca `acento-familias` en el resumen de Personas. Decisión del propietario del 08/12/2026, opción A.
+
+## Auditoría de diseño: ajustes del 08/12/2026
+
+- **Caja del campo:** si el campo es transparente y lo envuelve una barra que lo abraza (como el buscador de Canciones), la caja que cuenta es la de la barra. Un panel entero nunca cuenta como caja de un campo.
+- **Sección vacía:** la auditoría ya no marca una línea gris («Todavía no hay…», «Sin…») dentro de una tarjeta que tiene su propio título; así lo dice «Sección vacía» más arriba. `EmptyState` sigue siendo para la pantalla entera.
+- **Editor en el celular:** el título de la reunión mide 28 px, como el h1 de una pantalla, y el horario del pliegue de datos va en 800, no en 900.
+- **«Tus tareas»:** solo la primera tarea con una acción tiene el botón lleno («Terminar» o «Me encargo»); las demás van con borde.
+- **Feedback del equipo:** el acceso a la pestaña propia es el botón de contorno «Mi feedback», no un enlace suelto en la cabecera.
