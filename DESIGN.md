@@ -851,6 +851,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **La fila:** la hora va a la derecha en números tabulares (el día ya está en el título); solo el título de lo no leído va en negrita (800), con el punto y «Sin leer:» para el lector. Lo que pide una decisión sigue arriba, en tarjetas con sus botones.
 - **Un solo «Confirmar» primario (08/12/2026):** los pedidos que esperan respuesta se ordenan por la fecha de la reunión; el de la más cercana va primero y es el único con «Confirmar» primario, y los demás van con borde. «Ver reunión», «Gestionar puestos» y el enlace propio del aviso son botones de texto en una sola fila (`.notice-links`), sin subrayado.
 - **Respuestas por día (08/12/2026):** las tarjetas se cortan por el día de la reunión con el mismo título de día de Avisos («Hoy», «Ayer», la fecha; 16/600, gris), sin cambiar el orden por reunión. Reemplaza la nota anterior de que Respuestas no se agrupaba.
+- **Un solo «Confirmar» primario en Respuestas (08/12/2026):** como en Avisos, solo la primera reunión pendiente (la más cercana) tiene «Confirmar» primario; en las demás va con borde. Si esa tarjeta se responde puesto por puesto, el primario es solo el del primer puesto.
 
 ## Mejoras visuales, etapa E7 (Vivo) — 07/12/2026
 

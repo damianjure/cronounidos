@@ -63,7 +63,7 @@ Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
   - ~~Agenda pública: el nombre de la iglesia, el título y la serie necesitan cambiar la consulta anónima (RPC)~~: nueva lectura `public_meeting_header`, solo de reuniones publicadas, 08/12/2026.
   - ~~La semilla tiene muchas reuniones «Domingo 10 de marzo»~~: venían de las pruebas de carga (`scripts/load`); desde el 08/12/2026 cada reunión toma el domingo siguiente. Las que ya están en la base local se van al rehacerla.
   Origen: medición de E5–E8, 08/12/2026.
-- [ ] Respuestas: «Confirmar» sale primario en cada tarjeta de reunión (3 en la prueba de imus), igual que el problema viejo 4 de Avisos. La auditoría lo marca `boton-primario-unico`. Origen: auditoría del 08/12/2026, después de agrupar por día.
+- [x] ~~Respuestas: «Confirmar» sale primario en cada tarjeta de reunión (3 en la prueba de imus), igual que el problema viejo 4 de Avisos. La auditoría lo marca `boton-primario-unico`.~~ Resuelto el 08/12/2026: solo la primera reunión pendiente lo tiene primario. Origen: auditoría del 08/12/2026, después de agrupar por día.
 - [ ] Marca propia (logo, nombre único «Crono Unidos», ícono): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026.
 - [ ] Revisión final en el celular con todos los roles: ver [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md), aprobado; se corre cuando el propietario diga «hacer prueba con celular». Origen: pedido del propietario, 07/12/2026.
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026.

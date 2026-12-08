@@ -65,11 +65,14 @@ function MeetingCard({
   ownPersonId,
   ownName,
   note,
+  lead = false,
 }: {
   meeting: ConfirmMeeting;
   ownPersonId: string;
   ownName: string;
   note: boolean;
+  /** The first pending card: the only one with a solid «Confirmar». */
+  lead?: boolean;
 }) {
   const status = personStatus(meeting.own);
   const person = { personId: ownPersonId, name: ownName, rows: meeting.own };
@@ -78,6 +81,10 @@ function MeetingCard({
   // covers it. Otherwise each post carries its own three buttons.
   const cardActions = !several || splitRows(meeting.own);
   const hasHistory = meeting.own.some((row) => row.history.length > 0);
+  // Posts answered one by one: only the first form of the lead card is solid.
+  const rowForms = meeting.own.filter(
+    (row) => !(splitRows(meeting.own) && row.activity === MEETING_POST),
+  );
   return (
     <RequestCard
       id={`respuesta-${meeting.meetingId}`}
@@ -124,6 +131,7 @@ function MeetingCard({
                   rows={[row]}
                   volver="respuestas"
                   compact
+                  primary={lead && !cardActions && row === rowForms[0]}
                 />
               )}
           </li>
@@ -137,6 +145,7 @@ function MeetingCard({
           volver="respuestas"
           hideOverflow
           compact
+          primary={lead}
         />
       )}
       {status === "unsure" && (
@@ -264,6 +273,7 @@ export function ConfirmTab({
               ownPersonId={ownPersonId!}
               ownName={ownName}
               note={meeting === pending[0]}
+              lead={meeting === pending[0]}
             />
           ))}
         </div>

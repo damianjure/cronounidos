@@ -15,6 +15,7 @@ export function ResponseForm({
   showAll = false,
   volver,
   compact = false,
+  primary = true,
 }: {
   meetingId: string;
   personId: string;
@@ -24,6 +25,8 @@ export function ResponseForm({
   volver?: "respuestas" | "personas";
   /** Phone card: «Confirmar» is the solid button. */
   compact?: boolean;
+  /** False when another card already has the solid «Confirmar» (one per screen). */
+  primary?: boolean;
 }) {
   const hidden = (
     <>
@@ -63,7 +66,7 @@ export function ResponseForm({
           <AnswerButton
             status="confirmed"
             who={compact ? undefined : rows[0]?.personName}
-            variant={compact ? "default" : "outline"}
+            variant={compact && primary ? "default" : "outline"}
           >
             Confirmar
           </AnswerButton>
@@ -114,6 +117,7 @@ export function PersonActions({
   volver,
   hideOverflow = false,
   compact = false,
+  primary = true,
 }: {
   meetingId: string;
   person: { personId: string; name: string; rows: ConfirmationRow[] };
@@ -122,6 +126,8 @@ export function PersonActions({
   hideOverflow?: boolean;
   /** Phone card: «Confirmar» is the solid button. */
   compact?: boolean;
+  /** False when another card already has the solid «Confirmar» (one per screen). */
+  primary?: boolean;
 }) {
   const scoped = topActionRows(person.rows);
   const hidden = (
@@ -164,7 +170,7 @@ export function PersonActions({
           <AnswerButton
             status="confirmed"
             who={compact ? undefined : person.name}
-            variant={compact ? "default" : "outline"}
+            variant={compact && primary ? "default" : "outline"}
           >
             Confirmar
           </AnswerButton>
