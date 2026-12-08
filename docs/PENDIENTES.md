@@ -39,6 +39,17 @@ Defectos anteriores vistos al medir el punto 4 (08/12/2026), sin aprobar:
 - [ ] Calendario, tarjeta de la reunión en el panel del día: texto pegado al borde de arriba y punto pegado al borde izquierdo.
 - [ ] Calendario, celdas del mes: «Sin puestos» se corta con puntos suspensivos.
 
+Revisión de Personas y Calendario con Impeccable y Make Interfaces Feel Better (08/12/2026), sin aprobar. Reemplaza lo que choque de los defectos de arriba:
+
+- [ ] Calendario: 7 nombres cortados en las celdas a 1280 px (el punto 2 no quedó resuelto).
+- [ ] Calendario: el panel del día no queda fijo; al elegir una semana de abajo queda fuera de vista.
+- [ ] Calendario: la grilla arranca a 427 px y el mes no entra en la pantalla; leyenda de tres líneas siempre visible.
+- [ ] Calendario: el día con «2 reuniones» no muestra nombres ni cobertura.
+- [ ] Calendario: tarjeta del panel sin aire (relleno 0 4 px).
+- [ ] Personas: las 8 filas sin ficha de contacto quedan vacías en vez de «Sin correo ni teléfono» (error del punto 3; cuidar el permiso de quien no ve contactos).
+- [ ] Personas: la fila solo es clic en la mitad izquierda, sin respuesta al pasar el mouse, y la flecha queda en el medio.
+- [ ] Personas: los chips se cortan a 1280 px en vez de bajar de línea.
+
 ## Análisis después de publicar (07/12/2026)
 
 Origen: `docs/auditoria-pantallas/18-analisis-post-publicacion.md`.
