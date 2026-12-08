@@ -3,6 +3,33 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), status: vi.fn() }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/components/load-state", () => ({
+  renderLoadProblem: () => "No se pudo cargar",
+}));
+vi.mock("@/lib/live-actions", () => ({
+  readLive: () => Promise.resolve({ ok: false, message: "", denied: false }),
+}));
+vi.mock("@/lib/meeting-nav", async (original) => ({
+  ...(await original<typeof import("@/lib/meeting-nav")>()),
+  loadMeetingNav: async () => {
+    const r = m.status() as {
+      data: { status: string } | null;
+      error: unknown;
+    };
+    return r.error || !r.data
+      ? { kind: "failure" }
+      : {
+          kind: "loaded",
+          data: {
+            title: "Domingo",
+            date: "2026-12-20",
+            time: "10:00",
+            published: true,
+            ...r.data,
+          },
+        };
+  },
+}));
 vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -13,6 +40,7 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  unstable_rethrow: () => {},
 }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -24,12 +52,6 @@ vi.mock("@/components/submit-button", async () => {
 import Observation from "../src/app/(interno)/cronograma/[id]/observacion/page";
 
 const id = "11111111-1111-4111-8111-111111111111";
-const chain = () => {
-  const c: Record<string, unknown> = {};
-  for (const k of ["select", "eq"]) c[k] = () => c;
-  c.maybeSingle = () => Promise.resolve(m.status());
-  return c;
-};
 beforeEach(() => {
   vi.resetAllMocks();
   m.access.mockResolvedValue({
@@ -37,7 +59,6 @@ beforeEach(() => {
     orgId: "org",
     client: {
       rpc: () => Promise.resolve({ data: [], error: null }),
-      from: () => chain(),
     },
   });
 });
@@ -53,7 +74,7 @@ it("R-19: a finished or cancelled meeting says so up front and offers no form", 
   for (const status of ["finished", "cancelled"]) {
     m.status.mockReturnValue({ data: { status }, error: null });
     const html = await render();
-    expect(html).toContain("La reunión ya está cerrada o cancelada");
+    expect(html).toContain("Ya no se pueden enviar observaciones.");
     expect(html).not.toContain("Enviar observación</button>");
     expect(html).not.toContain('name="body"');
   }
@@ -68,7 +89,9 @@ it("R-19: an open meeting keeps the form", async () => {
   }
 });
 
-it("R-19: if the status cannot be read the form stays (the database decides on send)", async () => {
+it("R-19: if the status cannot be read the page says so (the database still decides on send)", async () => {
   m.status.mockReturnValue({ data: null, error: { message: "boom" } });
-  expect(await render()).toContain("Enviar observación</button>");
+  const html = await render();
+  expect(html).toContain("No se pudo cargar");
+  expect(html).not.toContain("Enviar observación</button>");
 });
