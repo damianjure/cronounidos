@@ -23,7 +23,7 @@ Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12
 
 Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [informe](informes/revision-celular-2026-12-09/INFORME.md). Las decisiones pendientes del propietario están al final del informe.
 
-- [ ] **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y los circulitos con dibujo de la línea del cronograma; flujo + textos + roles, hallazgos antes de tocar _(origen: propietario, 09/12/2026, después de la pasada)_
+- [ ] **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y los circulitos con dibujo de la línea del cronograma (a veces se superponen); flujo + textos + roles, hallazgos antes de tocar _(origen: propietario, 09/12/2026, después de la pasada)_
 - [ ] **Decidido** · «Repertorio» pasa a «Setlist» en toda la app (la ruta `/repertorio/…` no cambia) y la pantalla usa la cabecera de subpantalla «‹ {reunión}» sin pestañas (DESIGN.md › Setlist) _(origen: propietario, verificación con celular 09/12/2026)_
 - [ ] **Media** · Setlist sin canciones: «Revisar y compartir» dice «Todas las canciones tienen letra.» _(origen: verificación con celular 09/12/2026)_
 - [ ] **Baja** · Setlist › «Revisar y compartir»: «Una aclaración (opcional)» pegado a la línea de arriba y «Playlist de Spotify o YouTube» pegado bajo «Guardar la aclaración»; el panel junta aclaración, playlist y compartir con dos «Guardar» _(origen: verificación con celular 09/12/2026)_
