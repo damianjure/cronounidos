@@ -1,6 +1,7 @@
 "use client";
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PillPicker } from "@/components/pick/pill-picker";
 import { RequiredLabel } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
 import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actions";
@@ -29,6 +30,9 @@ export function ProgramInvitations({
   bare?: boolean;
 }) {
   const id = useId();
+  const [chosen, setChosen] = useState<string[]>(
+    selectedPerson ? [selectedPerson] : [],
+  );
   const [state, action, pending] = useActionState(inviteProgramAccess, {
     message: "",
   });
@@ -58,19 +62,19 @@ export function ProgramInvitations({
           : `${intro} ${DELIVERY_NOTE}`}
       </p>
       <form ref={ref} action={action} className="editor-fields">
-        <label className="field">
-          Persona
-          <select name="person" required defaultValue={selectedPerson ?? ""}>
-            <option value="" disabled>
-              Elegí una persona
-            </option>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <PillPicker
+          mode="single"
+          options={people}
+          value={chosen}
+          onChange={setChosen}
+          name="person"
+          legend="Persona"
+          legendClassName=""
+          searchLabel="Buscar persona"
+          placeholder="Escribí un nombre"
+          noMatch="Nadie coincide."
+          required
+        />
         {only ? (
           <input type="hidden" name="access" value={only.value} />
         ) : (

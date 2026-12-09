@@ -8261,3 +8261,5 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
    36 from 768 px, like any h1, same as «No tenés acceso». */
 .main .empty-state-page h1, .main.estandar .empty-state-page h1 { font-size: var(--text-xl); }
 @media (min-width: 768px) { .main .empty-state-page h1, .main.estandar .empty-state-page h1 { font-size: var(--text-2xl); } }
+/* With hours the time left («+04:03:16») must stay on one line down to 320 px: sized from the viewport, only then. */
+.live-now .live-timer[data-long] { white-space: nowrap; font-size: clamp(1.5rem, calc((100vw - 4rem) / 6), 5rem); }

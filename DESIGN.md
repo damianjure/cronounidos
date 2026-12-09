@@ -891,6 +891,8 @@ Decisión del propietario: «En vivo va siempre oscuro».
 - **«Tus tareas»:** solo la primera tarea con una acción tiene el botón lleno («Terminar» o «Me encargo»); las demás van con borde.
 - **Feedback del equipo:** el acceso a la pestaña propia es el botón de contorno «Mi feedback», no un enlace suelto en la cabecera.
 
+- **Un solo primario, persona buscable y reloj en una línea (08/12/2026, «Dale»):** en el editor con la sesión en vivo, «Publicar» es el primario y «Enviar cambios al vivo» va con borde. En la pestaña Programa, «Editar» va siempre con borde, así «Confirmar» de «Te toca» es el único primario cuando existe; sin «Confirmar», la pantalla queda sin primario. «Invitar con acceso» elige la persona con el buscador de pills (`PillPicker` simple, escribís y aparecen las coincidencias), no con una lista de ~30 opciones; «Acceso» sigue siendo un desplegable. En la consola En vivo, el tiempo con horas («+04:03:16») lleva `data-long` y su tamaño sale del ancho de la pantalla, sin cortarse en dos líneas hasta 320 px; el de solo minutos mantiene su tamaño.
+
 ## Pantallas de la reunión: revisión del 08/12/2026
 
 - **Programa (/ver):** la fila de una actividad nombra al invitado sin su rol («40 min · Invitado: Ramiro Luque · Programa»); el rol sigue en el detalle de la actividad («Invitado · Predicación»). La altura de cada fila sigue creciendo con la duración (regla de la línea de tiempo). Las notas de una reunión las leen solo quienes confirmaron su lugar en ese equipo.

@@ -116,7 +116,7 @@ export default async function Consultation({
             {agenda.canEdit && (
               <Link
                 replace
-                className="button button-primary"
+                className="button button-outline"
                 href={`/cronograma/${id}${origin}`}
               >
                 Editar
@@ -125,7 +125,7 @@ export default async function Consultation({
             {!agenda.canEdit && rehearsal?.manages && !rehearsal.closed && (
               <Link
                 replace
-                className="button button-primary"
+                className="button button-outline"
                 href={`/cronograma/${id}${origin}`}
               >
                 Editar
