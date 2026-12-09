@@ -1,4 +1,4 @@
-import { minutesLabel, type liveFocus } from "./model";
+import { durationLabel, minutesLabel, type liveFocus } from "./model";
 
 // Timer health and the start offset are different facts. Show only one rhythm
 // verdict in the hero; the execution rows retain the actual start offset.
@@ -57,4 +57,45 @@ export function otherDayStartWarning(
     .format(planned)
     .replace(",", "");
   return `Esta reunión es del ${label}, no de hoy. Una vez iniciada no se puede volver atrás.`;
+}
+
+// The clock sub-line: «quedan 7:59 de 8 min · transcurrido 00:01». Minutes lose
+// their leading zero so the phrase reads as speech, not as a counter.
+export function timerCaption(input: {
+  online: boolean;
+  overtime: boolean;
+  remainingSeconds: number;
+  overtimeSeconds: number;
+  planSeconds: number;
+  elapsedSeconds: number;
+}) {
+  const word = !input.online
+    ? "estimado"
+    : input.overtime
+      ? "pasado"
+      : "quedan";
+  const left = durationLabel(
+    input.overtime ? input.overtimeSeconds : input.remainingSeconds,
+  ).replace(/^(−?)0(\d)/, "$1$2");
+  return `${word} ${left} de ${minutesLabel(input.planSeconds)} · transcurrido ${durationLabel(input.elapsedSeconds)}`;
+}
+
+// «Sigue» names a voice only when someone is assigned; no voice prints nothing.
+export function songLeadLabel(song: {
+  hasLead: boolean | null;
+  leadName: string | null;
+}) {
+  return song.hasLead ? (song.leadName ?? "Voz asignada") : null;
+}
+
+// Stage pill: the short form fits at 360 px («+27 min» ahead, «−5 min» behind);
+// the full text stays as the accessible name.
+export function stageOffsetLabel(seconds: number) {
+  const full = startOffsetLabel(seconds);
+  if (Math.abs(seconds) < 60 || Math.abs(seconds) >= 12 * 3600)
+    return { short: full, full };
+  return {
+    short: `${seconds > 0 ? "−" : "+"}${minutesLabel(Math.abs(seconds))}`,
+    full,
+  };
 }

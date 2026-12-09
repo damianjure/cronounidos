@@ -35,6 +35,9 @@ import {
 } from "@/lib/live/model";
 import {
   rhythmLabel,
+  songLeadLabel,
+  stageOffsetLabel,
+  timerCaption,
   startOffsetLabel,
   closingOffsetLabel,
   substituteCandidates,
@@ -756,6 +759,7 @@ export function LiveConsole({
   }
   function chooseMenuAction(action: LiveMenuAction) {
     if (action === "sync") void refresh();
+    else if (action === "release") void changeControl("release");
     else if (action === "finish_block") void operate("finish_block");
     else if (action === "handover") {
       loadCandidates(readLiveCandidates, setCandidates);
@@ -831,6 +835,11 @@ export function LiveConsole({
   const status = timerStatus(focus);
   const nowTag = focus.free ? "Libre" : "Ahora";
   const rhythm = rhythmLabel(focus);
+  // Pasado N min keeps its own text; only the start offset has a short form.
+  const stageRhythm =
+    rhythm && focus.active && !focus.free && focus.overtimeSeconds <= 0
+      ? stageOffsetLabel(focus.active.deviationSeconds)
+      : null;
   const progress = active
     ? Math.min(
         100,
@@ -915,6 +924,21 @@ export function LiveConsole({
   const partNow = runningPart(active ?? undefined);
   // With nobody in control an unconfirmed Integrante would see «Finalizar y
   // avanzar» and the server would refuse: canTake=false hides it (T4-c).
+  // On a narrow bar the word «Siguiente:» gives way to «»» (CSS only); the
+  // accessible name keeps the full text.
+  const nextLabel = (name: string) => (
+    <span className="live-next-label" aria-label={`Siguiente: ${name}`}>
+      <span className="live-next-word" aria-hidden="true">
+        Siguiente:{" "}
+      </span>
+      <span className="live-next-mark" aria-hidden="true">
+        »{" "}
+      </span>
+      <span className="live-next-name" aria-hidden="true">
+        {name}
+      </span>
+    </span>
+  );
   const advance = snapshot.canOperate &&
     snapshot.status === "running" &&
     canTake !== false &&
@@ -931,7 +955,7 @@ export function LiveConsole({
             ? `Empezar ${nextName}`
             : active
               ? nextName
-                ? `Siguiente: ${nextName}`
+                ? nextLabel(nextName)
                 : "Finalizar y avanzar"
               : "Iniciar siguiente actividad"}
       </Button>
@@ -1010,38 +1034,40 @@ export function LiveConsole({
               </span>
             </p>
           )}
-          <p className="muted live-clock" data-waiting={waiting || undefined}>
-            <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>{" "}
-            · {finished ? "Cierre efectivo" : "Fin estimado"}{" "}
-            {clock(timing.eta)}
-          </p>
-          <p
-            className="live-sync"
-            role="status"
-            data-state={!online ? "offline" : realtime ? "live" : "polling"}
-          >
-            <span className="live-sync-dot" aria-hidden="true" />
-            {!online
-              ? "Sin conexión"
-              : realtime
-                ? "En línea"
-                : "Actualización cada 10 s"}
-            {screenAwake && (
-              <span
-                className="live-awake"
-                role="img"
-                aria-label="Pantalla siempre encendida"
-                title="Pantalla siempre encendida"
-              >
-                <Monitor size={14} aria-hidden="true" />
-              </span>
-            )}
-          </p>
+          <div className="live-meta">
+            <p className="muted live-clock" data-waiting={waiting || undefined}>
+              <time>{timeLabel(now, snapshot.timezone)}</time> ·{" "}
+              {finished ? "cerró" : "termina"} {clock(timing.eta)}
+            </p>
+            <p
+              className="live-sync"
+              role="status"
+              data-state={!online ? "offline" : realtime ? "live" : "polling"}
+            >
+              <span className="live-sync-dot" aria-hidden="true" />
+              {!online
+                ? "Sin conexión"
+                : realtime
+                  ? "En línea"
+                  : "Actualización cada 10 s"}
+              {screenAwake && (
+                <span
+                  className="live-awake"
+                  role="img"
+                  aria-label="Pantalla siempre encendida"
+                  title="Pantalla siempre encendida"
+                >
+                  <Monitor size={14} aria-hidden="true" />
+                </span>
+              )}
+            </p>
+          </div>
         </div>
         <div className="editor-toolbar">
           {!finished && (
             <Button
               ref={stageTrigger}
+              className="live-stage-open"
               variant="outline"
               onClick={() => setStage(true)}
             >
@@ -1203,14 +1229,14 @@ export function LiveConsole({
                     </p>
                     {/* Each fact wraps as a unit so a label never strands from its value. */}
                     <p className="live-timer-caption">
-                      <span>
-                        {!online ? "estimado" : overtime ? "de más" : "quedan"}
-                      </span>{" "}
-                      · <span>plan {minutesLabel(active.durationSeconds)}</span>{" "}
-                      ·{" "}
-                      <span>
-                        transcurrido {durationLabel(active.elapsedSeconds)}
-                      </span>
+                      {timerCaption({
+                        online,
+                        overtime,
+                        remainingSeconds: focus.remainingSeconds,
+                        overtimeSeconds: focus.overtimeSeconds,
+                        planSeconds: active.durationSeconds,
+                        elapsedSeconds: active.elapsedSeconds,
+                      })}
                       {focus.resumesAt && (
                         <>
                           {" "}
@@ -1304,13 +1330,9 @@ export function LiveConsole({
                     {nextSongs.map((song) => (
                       <li key={song.key}>
                         <span className="live-song-title">{song.title}</span>
-                        {song.hasLead !== null && (
-                          <span
-                            className="live-song-lead"
-                            data-empty={!song.hasLead || undefined}
-                          >
-                            {song.leadName ??
-                              (song.hasLead ? "Voz asignada" : "Sin voz")}
+                        {songLeadLabel(song) && (
+                          <span className="live-song-lead">
+                            {songLeadLabel(song)}
                           </span>
                         )}
                       </li>
@@ -1460,93 +1482,82 @@ export function LiveConsole({
           </section>
         </div>
       </div>
-      {snapshot.canOperate && snapshot.status === "running" && (
-        <section
-          className="notice live-control-panel"
-          aria-label="Control del vivo"
-        >
-          {watching && lostNotice?.kind === "lost" ? (
-            <div className="live-alert" data-tone="warn">
-              <AlertTriangle size={20} aria-hidden="true" />
-              <p role="alert">
-                {lostNotice.highlighted && <strong>Sos el suplente. </strong>}
-                {lostNotice.text}
-              </p>
-              {lostNotice.offered && lostNotice.highlighted ? (
-                <Button
-                  disabled={pending || !online}
-                  onClick={() => void changeControl("accept")}
-                >
-                  Aceptar el control
-                </Button>
-              ) : lostNotice.offered ? (
-                <p className="muted" role="status">
-                  Se le ofreció el control a{" "}
-                  {lostNotice.substituteName ?? "la persona suplente"}
-                  {lostNotice.offerSecondsLeft !== null
-                    ? `. Si no responde, podés tomarlo en ${lostNotice.offerSecondsLeft} s.`
-                    : "."}
+      {snapshot.canOperate &&
+        snapshot.status === "running" &&
+        (watching || (control && !control.hasController && !finished)) && (
+          <section
+            className="notice live-control-panel"
+            aria-label="Control del vivo"
+          >
+            {watching && lostNotice?.kind === "lost" ? (
+              <div className="live-alert" data-tone="warn">
+                <AlertTriangle size={20} aria-hidden="true" />
+                <p role="alert">
+                  {lostNotice.highlighted && <strong>Sos el suplente. </strong>}
+                  {lostNotice.text}
                 </p>
-              ) : (
-                <Button
-                  disabled={pending || !online}
-                  onClick={() => void changeControl("take")}
-                >
-                  Tomar el control
-                </Button>
-              )}
-              <p className="live-readonly">
-                <Eye size={16} aria-hidden="true" />
-                Solo ver hasta que aceptes el control
-              </p>
-            </div>
-          ) : watching ? (
-            <TakeControl
-              online={online}
-              pending={pending}
-              confirming={confirmTake}
-              controllerName={control?.controllerName ?? null}
-              error={controlError}
-              canTake={canTake}
-              onAsk={() => setConfirmTake(true)}
-              onCancel={() => setConfirmTake(false)}
-              onConfirm={() => void changeControl("take")}
-            />
-          ) : control && !control.hasController && !finished ? (
-            <div className="live-alert" data-tone="bad">
-              <AlertTriangle size={20} aria-hidden="true" />
-              <p role="alert">El vivo está sin controlador</p>
-              {controlError && <p role="alert">{controlError}</p>}
-              {canTake === false ? (
-                <p className="muted" role="status">
-                  Para tomar el control tenés que estar confirmado en esta
-                  reunión.
+                {lostNotice.offered && lostNotice.highlighted ? (
+                  <Button
+                    disabled={pending || !online}
+                    onClick={() => void changeControl("accept")}
+                  >
+                    Aceptar el control
+                  </Button>
+                ) : lostNotice.offered ? (
+                  <p className="muted" role="status">
+                    Se le ofreció el control a{" "}
+                    {lostNotice.substituteName ?? "la persona suplente"}
+                    {lostNotice.offerSecondsLeft !== null
+                      ? `. Si no responde, podés tomarlo en ${lostNotice.offerSecondsLeft} s.`
+                      : "."}
+                  </p>
+                ) : (
+                  <Button
+                    disabled={pending || !online}
+                    onClick={() => void changeControl("take")}
+                  >
+                    Tomar el control
+                  </Button>
+                )}
+                <p className="live-readonly">
+                  <Eye size={16} aria-hidden="true" />
+                  Solo ver hasta que aceptes el control
                 </p>
-              ) : (
-                <Button
-                  disabled={pending || !online}
-                  onClick={() => void changeControl("take")}
-                >
-                  Tomar el control
-                </Button>
-              )}
-            </div>
-          ) : (
-            control?.isMe && (
-              <>
-                <p>Tenés el control del vivo.</p>
-                <Button
-                  variant="outline"
-                  disabled={pending || !online}
-                  onClick={() => void changeControl("release")}
-                >
-                  Soltar el control
-                </Button>
-              </>
-            )
-          )}
-        </section>
-      )}
+              </div>
+            ) : watching ? (
+              <TakeControl
+                online={online}
+                pending={pending}
+                confirming={confirmTake}
+                controllerName={control?.controllerName ?? null}
+                error={controlError}
+                canTake={canTake}
+                onAsk={() => setConfirmTake(true)}
+                onCancel={() => setConfirmTake(false)}
+                onConfirm={() => void changeControl("take")}
+              />
+            ) : control && !control.hasController && !finished ? (
+              <div className="live-alert" data-tone="bad">
+                <AlertTriangle size={20} aria-hidden="true" />
+                <p role="alert">El vivo está sin controlador</p>
+                {controlError && <p role="alert">{controlError}</p>}
+                {canTake === false ? (
+                  <p className="muted" role="status">
+                    Para tomar el control tenés que estar confirmado en esta
+                    reunión.
+                  </p>
+                ) : (
+                  <Button
+                    disabled={pending || !online}
+                    onClick={() => void changeControl("take")}
+                  >
+                    Tomar el control
+                  </Button>
+                )}
+              </div>
+            ) : null}
+          </section>
+        )}
       {snapshot.canOperate &&
         snapshot.status === "running" &&
         relay?.handover.pending &&
@@ -2051,8 +2062,22 @@ export function LiveConsole({
             <div className="live-stage-head">
               <p className="live-tag">{active ? nowTag : "Ahora"}</p>
               {active && status && rhythm && (
-                <span className="live-stage-status" data-state={status.state}>
-                  {rhythm}
+                <span
+                  className="live-stage-status"
+                  data-state={status.state}
+                  title={stageRhythm?.full}
+                >
+                  <span
+                    aria-hidden={
+                      (stageRhythm && stageRhythm.short !== stageRhythm.full) ||
+                      undefined
+                    }
+                  >
+                    {stageRhythm?.short ?? rhythm}
+                  </span>
+                  {stageRhythm && stageRhythm.short !== stageRhythm.full && (
+                    <span className="visually-hidden">{stageRhythm.full}</span>
+                  )}
                 </span>
               )}
             </div>

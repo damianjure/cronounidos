@@ -41,15 +41,17 @@ it("never offers actions that do not exist", () => {
   expect(all).not.toMatch(/skip|duration|saltar/i);
 });
 it("keeps the existing technical actions, closing only when it can", () => {
-  expect(liveMenu(base).more).toEqual(["finish_block", "sync"]);
+  expect(liveMenu(base).more).toEqual(["finish_block", "sync", "release"]);
   expect(liveMenu({ ...base, canClose: true }).more).toEqual([
     "finish_block",
     "sync",
+    "release",
     "close",
   ]);
   expect(liveMenu({ ...base, canClose: true, allDone: true }).more).toEqual([
     "finish_block",
     "sync",
+    "release",
   ]);
   expect(liveMenu({ ...base, running: false }).more).toEqual(["sync"]);
 });

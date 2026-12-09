@@ -56,9 +56,10 @@ async function start(page: Page, meetingId: string) {
   await page
     .getByRole("button", { name: "Confirmar inicio", exact: true })
     .click();
+  // Holding the control shows the action bar (no «Control del vivo» notice).
   await expect(
-    page.getByRole("region", { name: "Control del vivo" }),
-  ).toContainText("Tenés el control del vivo.", { timeout: 20000 });
+    page.getByRole("region", { name: "Acciones en vivo" }),
+  ).toBeVisible({ timeout: 20000 });
 }
 
 const shot = (page: Page, name: string) =>
