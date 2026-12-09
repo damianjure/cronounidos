@@ -1,6 +1,6 @@
 # Latencia del modo en vivo — línea base local
 
-**Fecha:** 23/10/2026. **Alcance:** V2-0 del [Roadmap v2](ROADMAP-V2.md). Medición **local**: Next.js en producción y Supabase local en una sola máquina, sin red real, sin Wi-Fi y sin dispositivos físicos. Es un piso, no una garantía para el templo.
+**Fecha:** 23/10/2026. **Alcance:** V2-0 del [Roadmap v2](../ROADMAP-V2.md). Medición **local**: Next.js en producción y Supabase local en una sola máquina, sin red real, sin Wi-Fi y sin dispositivos físicos. Es un piso, no una garantía para el templo.
 
 ## Qué se midió
 

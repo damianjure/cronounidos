@@ -1,9 +1,9 @@
 # Runbook de la ventana de release — PR #31
 
-> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](../STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
 
 
-Preparado el 29/10/2026 a partir del ensayo local de upgrade y de los [gates A/B](archivo/GATES-AB-PRODUCCION-2026-10-29.md). **No autoriza ejecutar nada.** La ventana, el destino y cada paso remoto necesitan confirmación del propietario en el momento.
+Preparado el 29/10/2026 a partir del ensayo local de upgrade y de los [gates A/B](GATES-AB-PRODUCCION-2026-10-29.md). **No autoriza ejecutar nada.** La ventana, el destino y cada paso remoto necesitan confirmación del propietario en el momento.
 
 ## 1. Ensayo de upgrade (29/10, local)
 

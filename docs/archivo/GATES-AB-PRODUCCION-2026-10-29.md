@@ -40,7 +40,7 @@ Después de que el propietario logueó la CLI en la cuenta correcta, los tres du
 | `schema.sql` | 407449 | `68d1deaf3602fd39f584964a8f2ebde5e0d0c5a627222dd14a2342f4e7bb4e99` |
 | `data.sql` | 260408 | `5897fbcd84669cdad711f33fbc90507db4fa58c17fc9a1d4576bd503ae7b4a65` |
 
-Restaurados localmente: conteos de negocio y Auth idénticos a producción. Límites y pasos extra de restauración: [runbook](../RUNBOOK-VENTANA-RELEASE.md), sección 1. **Pendiente: una copia fuera de la Mac.**
+Restaurados localmente: conteos de negocio y Auth idénticos a producción. Límites y pasos extra de restauración: [runbook](RUNBOOK-VENTANA-RELEASE.md), sección 1. **Pendiente: una copia fuera de la Mac.**
 
 #### Intento inicial (histórico)
 

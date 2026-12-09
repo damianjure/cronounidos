@@ -24,7 +24,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 1. Structured — timeline diario (móvil)
-![Structured](v2turbo-img/ref-1.webp)
+![Structured](../v2turbo-img/ref-1.webp)
 
 **Estructura**
 - Selector semanal arriba: el día activo es un círculo relleno de color, con puntitos debajo de cada día.
@@ -39,7 +39,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 2. Headspace — Start your day (móvil)
-![Headspace](v2turbo-img/ref-2.webp)
+![Headspace](../v2turbo-img/ref-2.webp)
 
 **Estructura:** hilo vertical de estado con tres estados (check verde = hecho, punto naranja lleno = actual, círculo vacío = pendiente), tarjetas grandes con título, tipo, duración e ilustración a la derecha, saludo arriba.
 
@@ -48,7 +48,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 3. Attio — Activity de un contacto (móvil)
-![Attio](v2turbo-img/ref-3.webp)
+![Attio](../v2turbo-img/ref-3.webp)
 
 **Estructura:** línea de actividad (historial, no agenda). Agrupa por período ("This week", "August") con encabezados colapsables. Cada entrada: ícono de tipo, quién, cuándo ("2d ago") y resumen colapsable ("and 1 other attribute", "Show all changes").
 
@@ -57,7 +57,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 5. Alan — seguimiento de un trámite (móvil)
-![Alan](v2turbo-img/ref-5.webp)
+![Alan](../v2turbo-img/ref-5.webp)
 
 **Estructura:** stepper de estado (Received = hecho, In review = actual, Reimbursement made! = futuro). Cada paso con frase humana ("con amor y atención", "en promedio menos de 3 días"). Los documentos adjuntos cuelgan del paso donde se recibieron. CTA azul primario ("Add a document") y destructivo discreto en rojo ("Cancel my request").
 
@@ -66,7 +66,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 6. Fable — Schedule de un club de lectura (móvil)
-![Fable](v2turbo-img/ref-6.webp)
+![Fable](../v2turbo-img/ref-6.webp)
 
 **Estructura:** hitos numerados ("MILESTONE 1..5") en tarjetas, fecha grande (MAR 03) a la izquierda del título, tab bar superior (Discussion / Schedule / Resources), barra de color en el borde superior de la tarjeta activa, responsable y rol dentro de la tarjeta.
 
@@ -75,7 +75,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 7. hilos — dashboard de escritorio
-![hilos](v2turbo-img/ref-7.webp)
+![hilos](../v2turbo-img/ref-7.webp)
 
 **Estructura:** barra lateral (búsqueda ⌘K, navegación, listas agrupadas con contadores en pastillas y presencia en el avatar); saludo grande en serif con fecha en mayúsculas encima; fila de 4 KPIs en tarjetas de color plano (ícono, etiqueta en mayúsculas, número monoespaciado, frase corta); grilla de paneles (Docs, Conversations, Tasks, People) con tinte pastel y misma anatomía (ícono, título, contador, "View all", filas); barra "Ask anything" flotante.
 
@@ -90,7 +90,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 8. ROX — lista de Sequences (escritorio)
-![ROX](v2turbo-img/ref-8.png)
+![ROX](../v2turbo-img/ref-8.png)
 
 **Estructura:** barra lateral con grupos separados por una línea; panel central como tarjeta elevada; encabezado con ícono, título y un botón primario; pestañas de subvista con subrayado; fila de KPIs; dos tarjetas de resumen; barra de herramientas (búsqueda, filtro, orden, chips con contador); tabla con interruptor "Running" por fila y estado como píldora neutra; panel de chat a la derecha.
 
@@ -105,7 +105,7 @@ Casi todas comparten una **línea vertical que une pasos o eventos en el tiempo*
 ---
 
 ## 9. Bing — perfil y menú (móvil)
-![Bing](v2turbo-img/ref-9.webp)
+![Bing](../v2turbo-img/ref-9.webp)
 
 **Estructura:** encabezado con avatar, nombre con chevron y correo sobre degradado suave; tarjeta de 3 métricas con divisores (ícono, número, etiqueta); tarjeta de estado con insignia verde "Approved"; lista de menú de 7 ítems con ícono de línea, sin separadores; barra inferior de 5 ítems.
 
@@ -154,7 +154,7 @@ La propuesta funcional, sus fuentes locales, etapas y preguntas están en [la se
 | Mostrar estado publicado y cambios | ROX: agrupación y navegación de vistas relacionadas | Revisar densidad y foco en móvil; evitar interruptores que impliquen una acción aún no definida. |
 | Ordenar detalles en una reunión larga | Attio: agrupación y detalle progresivo | Un resumen no reemplaza el editor; una línea temporal proporcional no es requisito de esta pantalla. |
 
-**Exploración propuesta:** primero validar el orden textual del resumen y sus estados; después comparar una maqueta móvil de una columna con una vista de escritorio de mayor densidad. Mantener las acciones accesibles, estado mediante texto además de color y espacio para errores por sección. Usar el sistema vigente de [DESIGN.md](../DESIGN.md) y los tokens existentes como punto de partida; cualquier cambio de paleta queda pendiente de decisión. No se produjo ni aprobó una maqueta en esta revisión.
+**Exploración propuesta:** primero validar el orden textual del resumen y sus estados; después comparar una maqueta móvil de una columna con una vista de escritorio de mayor densidad. Mantener las acciones accesibles, estado mediante texto además de color y espacio para errores por sección. Usar el sistema vigente de [DESIGN.md](../../DESIGN.md) y los tokens existentes como punto de partida; cualquier cambio de paleta queda pendiente de decisión. No se produjo ni aprobó una maqueta en esta revisión.
 
 **Prioridad de atención — acordada:** en el resumen, el asunto que bloquee el próximo paso aparece primero. Su tratamiento visual y el desempate entre varios bloqueantes siguen pendientes; la regla funcional está en [V2, sección 17](VERSION-2-ENTREGA-FINAL.md#17-etapa-1-v2--diseño-de-programa-y-plan-de-trabajo--9-de-noviembre-de-2026).
 

@@ -1,6 +1,6 @@
 # Crono US — cierre hacia Production
 
-> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](../STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
 
 
 Checkpoint actualizado 19/10/2026; estado detallado del corte en `PRODUCTION-RELEASE.md`. Fuente funcional: `STATUS.md`, roadmap y documentos de cierre. **No declarar Production lista ni habilitarla solo por tener pruebas locales verdes.**
@@ -26,8 +26,8 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 
 - [x] Migración de canciones (34.ª) aplicada al Supabase exclusivo y columnas/constraints verificadas (19/10).
 - [x] Fuente `99edc18` pusheada, CI propia `39201847455` aprobada y Production Ready promovida con sesión real; dominio final aún propagando.
-- [ ] Google Cloud: proyecto/marca **Crono US** y cliente **Crono US · Preview** creados; falta proveedor Supabase, Vercel y prueba de ingreso/cancelación/cuenta pendiente real. El propietario decidió continuar ese setup después. [Pasos](GOOGLE-AUTH.md).
-- [ ] Probar Drive/Canva con personas del equipo, corregir enlace de edición si no se desea. [Límites](RECURSOS-Y-CANCIONES.md).
+- [ ] Google Cloud: proyecto/marca **Crono US** y cliente **Crono US · Preview** creados; falta proveedor Supabase, Vercel y prueba de ingreso/cancelación/cuenta pendiente real. El propietario decidió continuar ese setup después. [Pasos](../GOOGLE-AUTH.md).
+- [ ] Probar Drive/Canva con personas del equipo, corregir enlace de edición si no se desea. [Límites](../RECURSOS-Y-CANCIONES.md).
 - [ ] Revisar los nuevos wireframes y acordar su implementación gradual. No es necesario migrar todas las bibliotecas para lanzar un MVP estable.
 
 ### 2. Seguridad y uso real
@@ -59,7 +59,7 @@ Sin despliegue, cambios de permisos de la app, escritura de datos reales o activ
 
 ## Pasada UX posterior — 20/10/2026
 
-Los seis hallazgos complementarios están implementados y verificados localmente (335 tests; 103 casos E2E cubiertos con un timeout aprobado en repetición, documentado) según [el cierre UX](archivo/UX-HARDENING-2026-10-20.md). No marcar como incluidos en Production ni en la Preview anterior antes de push/despliegue. Mantener aceptación visual, teléfonos físicos y piloto como gates separados; no sustituirlos por tests de viewport.
+Los seis hallazgos complementarios están implementados y verificados localmente (335 tests; 103 casos E2E cubiertos con un timeout aprobado en repetición, documentado) según [el cierre UX](UX-HARDENING-2026-10-20.md). No marcar como incluidos en Production ni en la Preview anterior antes de push/despliegue. Mantener aceptación visual, teléfonos físicos y piloto como gates separados; no sustituirlos por tests de viewport.
 
 
 ## Checkpoint contactos — 20/10/2026
@@ -70,4 +70,4 @@ Los seis hallazgos complementarios están implementados y verificados localmente
 - [ ] Promover esta versión de la aplicación a Production: no ejecutado ni incluido en esta autorización.
 - [ ] Completar mejora de invitaciones/accesos y aceptación física PWA/piloto.
 
-[Detalle y evidencia](CONTACTOS-DIRECTORIO.md). No confundir esquema compartido aplicado con aplicación Production actualizada.
+[Detalle y evidencia](../CONTACTOS-DIRECTORIO.md). No confundir esquema compartido aplicado con aplicación Production actualizada.

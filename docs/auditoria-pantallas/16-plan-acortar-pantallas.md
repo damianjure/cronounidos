@@ -1,6 +1,8 @@
-# Plan · Acortar las cuatro pantallas largas (propuesta, sin aplicar)
+# Plan · Acortar las cuatro pantallas largas (aplicado, 06–07/12/2026)
 
-Fecha: 06/12/2026 · rama `claude/pasada-roles-1` · **solo propuesta: no se tocó código.** Sale de `15-prueba-roles.md §4.1` (re-medición con datos del tamaño de Pasada) y de `03-largo-pantallas.md §3` (causa de cada largo).
+> **Estado (08/12/2026): aplicado.** Personas y Confirmaciones se acortaron (T4a y T5a), Puestos y Confirmaciones se retiraron con redirección (T6), el Cierre se rehízo (T8) y Recursos › Catálogo y Contenido por equipo se acortaron (PR #319). Publicado con los PR #317 (06–07/12/2026) y #319. Lo que sigue abierto está en [PENDIENTES.md](../PENDIENTES.md). El texto de abajo es la propuesta original del 06/12/2026, sin cambios.
+
+Fecha: 06/12/2026 · rama `claude/pasada-roles-1` · **la propuesta original no tocó código** (ver el estado arriba). Sale de `15-prueba-roles.md §4.1` (re-medición con datos del tamaño de Pasada) y de `03-largo-pantallas.md §3` (causa de cada largo).
 
 ## Para qué es este plan
 

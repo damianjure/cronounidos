@@ -162,7 +162,7 @@ Todos los archivos locales se observaron el 23/10/2026; las fechas de eventos hi
 | SRC-004 | docs/DECISIONS.md | Autorizaciones y reglas revisadas | Leer correcciones posteriores, no aislar entradas antiguas. |
 | SRC-005 | docs/ROADMAP.md; docs/ROADMAP-V2.md | Histórico y evolución propuesta | Dirección aprobada no es implementación. |
 | SRC-006 | docs/archivo/CIERRE-UX-2026-10-21.md; docs/MOBILE-UX.md | Entregas y contratos de interacción | Resultados históricos. |
-| SRC-007 | docs/MODO-EN-VIVO-V2.md; docs/PRODUCTION-RELEASE.md | Alcance live y release documentada | Conviven checkpoints; no QA remota nueva. |
+| SRC-007 | docs/MODO-EN-VIVO-V2.md; docs/archivo/PRODUCTION-RELEASE.md | Alcance live y release documentada | Conviven checkpoints; no QA remota nueva. |
 | SRC-008 | docs/EMAIL.md; docs/GOOGLE-AUTH.md | Correo/OAuth y restricciones por entorno | No se consultaron cuentas o configuración actual. |
 | SRC-009 | src/lib/auth.ts; src/components/shell.tsx; src/app/mas/page.tsx | Guard y entradas de navegación leídos | No auditoría completa de seguridad/IA. |
 | SRC-010 | src/app/(interno)/inicio/page.tsx; cronograma/[id]/ver/page.tsx; src/lib/agenda/server.ts | Asignaciones propias y consulta | Lectura parcial del recorrido/DTO. |

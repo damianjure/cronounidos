@@ -1,7 +1,7 @@
 # Rediseño: qué quedó hecho y qué sigue pendiente
 
 > Actualizado el 03/11/2026. Antes se llamaba `ULTIMO-ULTIMO-ULTIMO.md` (corte del 01/11, cuando solo la fase 1 estaba en `main`). Hoy las fases 1 a 5 están en `main`.
-> Fuente funcional: [HANDOFF del rediseño](redisenio-2026-10/HANDOFF.md) (plan en la sección 6, textos en la 7, verificación en la 8). Estado general y pendientes vigentes: [STATUS.md](STATUS.md); este documento conserva el detalle de lo que falta del rediseño.
+> Fuente funcional: [HANDOFF del rediseño](../redisenio-2026-10/HANDOFF.md) (plan en la sección 6, textos en la 7, verificación en la 8). Estado general y pendientes vigentes: [STATUS.md](../STATUS.md); este documento conserva el detalle de lo que falta del rediseño.
 > Fecha objetivo del uso real: alrededor del **9 de noviembre de 2026**.
 
 ## 1. Lo que ya está hecho
@@ -27,7 +27,7 @@ Además, fuera del plan original: [#65](https://github.com/damianjure/cronounido
 | Densidad móvil A1–A3d | [#96](https://github.com/damianjure/cronounidos/pull/96)–[#101](https://github.com/damianjure/cronounidos/pull/101) |
 | Wireframes de alta fidelidad y paleta «Papel y tinta» | [#102](https://github.com/damianjure/cronounidos/pull/102) |
 
-El detalle de cada pantalla está en el [historial](STATUS-HISTORIAL.md). Los PR 3.1b, 3.4, 4.1 y 4.2 estaban marcados ⚠ (revisión de otra persona antes del merge) y entraron con #66 sin reviews registrados.
+El detalle de cada pantalla está en el [historial](../STATUS-HISTORIAL.md). Los PR 3.1b, 3.4, 4.1 y 4.2 estaban marcados ⚠ (revisión de otra persona antes del merge) y entraron con #66 sin reviews registrados.
 
 ## 2. Lo que queda del plan
 
@@ -58,7 +58,7 @@ Resuelta de otra manera: el dueño eligió la paleta «Papel y tinta», ya en `s
 - Aviso no bloqueante de la revisión de #59 (R2-001): `src/lib/auth.ts` y `primaryMembership` repiten la regla de qué organización elegir; conviene que el servidor también use `primaryMembership`.
 - `meeting-editor.tsx` (1906 líneas) y `live-console.tsx` (1093) siguen sin extraerse: los PR 3.1a/3.1b y 4.x que lo preveían se fusionaron sin hacerlo.
 - La agenda pública `/crono/` tardó 8,4 s en responder justo después del deploy del 01/11; comprobar si se repite.
-- GitHub Actions está apagado desde el 03/11/2026: ver [DECISIONS](DECISIONS.md#github-actions-apagado--03112026). La verificación es local.
+- GitHub Actions está apagado desde el 03/11/2026: ver [DECISIONS](../DECISIONS.md#github-actions-apagado--03112026). La verificación es local.
 
 **Lo que nadie verificó todavía** (sección 9 del handoff)
 

@@ -1,6 +1,6 @@
 # Último sprint — chequeo, reparaciones y traspaso a producción
 
-> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](../STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](../CONSOLIDACION-DOCUMENTAL.md).
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](../STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
 
 
 **Corte: 29/10/2026 · Proyecto: Crono US / cronounidos · Destinatario: Claude y propietario.**
@@ -348,7 +348,7 @@ npm run test:e2e:subpath:local
 - `docs/archivo/CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md`: detalle de esta última verificación, respaldo y límites.
 - `docs/archivo/VALIDACION-LOCAL-AUDITORIA-2026-10-29.md`: upgrade83→105, PostgREST y36 controles de lector.
 - `docs/archivo/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md`: clasificación del código y fixture funcional.
-- `docs/PRODUCTION-RELEASE.md`, `docs/RECUPERACION.md`, `docs/PRODUCCION-CHECKLIST.md`: historial y procedimientos operativos; números/deployments/autorizaciones viejos requieren verificar vigencia.
+- `docs/archivo/PRODUCTION-RELEASE.md`, `docs/RECUPERACION.md`, `docs/archivo/PRODUCCION-CHECKLIST.md`: historial y procedimientos operativos; números/deployments/autorizaciones viejos requieren verificar vigencia.
 - `docs/EMAIL.md`, `docs/DOMINIO-UNIDOS-DIGITAL.md`, `docs/producto/PILOTO-FISICO-2026-10-28.md`: configuración, prefijo y aceptación ampliada.
 - `docs/PRD.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/ROADMAP-V2.md`: alcance y decisiones. No sumar roadmap futuro a este release.
 

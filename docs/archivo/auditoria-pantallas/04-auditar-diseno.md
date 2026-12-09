@@ -4,7 +4,7 @@ Filas ruta·rol·tema medidas: **454** de 454 (360 px, claro y oscuro, `--abrir-
 
 Cómo se desduplicó: cada pantalla se cuenta una vez, resolviendo redirecciones (`/canciones` → `/recursos`); los ids se agrupan como `:id`; rol y tema quedan solo como detalle. Las páginas «No encontramos esta página» no se cuentan como pantalla. Las marcas de primario repetido que solo aparecen al abrir todos los pliegues van como duda. Máximo 12 hallazgos por regla y pantalla en la salida cruda (no se suman los «+N más»).
 
-Corrida 1 (con falsos positivos, conservada): [corrida-1.md](evidencia/f3a/corrida-1.md). Detalle: [detalle.md](evidencia/f3a/detalle.md).
+Corrida 1 (con falsos positivos, conservada): [corrida-1.md](../../auditoria-pantallas/evidencia/f3a/corrida-1.md). Detalle: [detalle.md](../../auditoria-pantallas/evidencia/f3a/detalle.md).
 
 ## Falsos positivos corregidos entre corridas
 

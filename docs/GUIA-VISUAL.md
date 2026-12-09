@@ -163,7 +163,7 @@ A pedido del propietario, el estudio ahora incluye **13 pantallas adicionales**,
 
 Las acciones nuevas de guardar/confirmar/Google/subida/permisos son **ilustrativas** y abren el aviso del estudio; inputs y búsquedas de esas pantallas no persisten ni prueban la funcionalidad de la app. La navegación entre pantallas sí funciona. No se aprueban ni conceden permisos desde este prototipo.
 
-Ver [lista de cierre a producción](PRODUCCION-CHECKLIST.md), [Google](GOOGLE-AUTH.md) y [recursos/canciones](RECURSOS-Y-CANCIONES.md) para distinguir propuesta de implementación y configuración pendiente.
+Ver [lista de cierre a producción](archivo/PRODUCCION-CHECKLIST.md), [Google](GOOGLE-AUTH.md) y [recursos/canciones](RECURSOS-Y-CANCIONES.md) para distinguir propuesta de implementación y configuración pendiente.
 
 ## Estado implementado — actualización 20/10/2026
 

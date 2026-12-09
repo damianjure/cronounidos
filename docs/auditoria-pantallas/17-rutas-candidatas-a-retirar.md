@@ -1,6 +1,8 @@
-# Rutas candidatas a retirar (propuesta, sin aplicar)
+# Rutas candidatas a retirar (aplicada en parte, 06/12/2026)
 
-Fecha: 06/12/2026 · rama `claude/pasada-roles-1` · **solo lectura: no se tocó código.** Pregunta de origen: «¿la cantidad de rutas está bien o está sobredimensionada? Hablo de la mantención». Método: `grep` de cada ruta en `src/` y `tests/` (quién la enlaza, quién importa sus acciones), más lectura de `requireDemoSession`.
+> **Estado (08/12/2026):** las cuatro páginas se retiraron: `participacion` y `participantes` redirigen a Cierre y Personas, y `puestos` y `confirmaciones` a Personas y a Respuestas (redirecciones en `next.config.ts`, PR #317). Los cinco alias (`canciones`, `repertorio`, `disponibilidad`, `disponibilidad/equipo`, `cronograma/contenidos`) siguen como páginas que redirigen: no pasaron a `redirects()`. El texto de abajo es el análisis original del 06/12/2026.
+
+Fecha: 06/12/2026 · rama `claude/pasada-roles-1` · **el análisis original fue de solo lectura** (ver el estado arriba). Pregunta de origen: «¿la cantidad de rutas está bien o está sobredimensionada? Hablo de la mantención». Método: `grep` de cada ruta en `src/` y `tests/` (quién la enlaza, quién importa sus acciones), más lectura de `requireDemoSession`.
 
 ## Resumen
 

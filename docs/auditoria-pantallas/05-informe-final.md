@@ -207,7 +207,7 @@ Medidas: [muestras.jsonl](evidencia/f3b/muestras.jsonl) (desborde a 360/768/1280
 | `/`, `/reuniones/:id` | Agenda pública, otro encabezado. | Rótulo y `h2` fuera de escala. |
 | `/demo/*` | Herramientas internas. | No se cuentan. |
 
-Detalle de rutas en [01-inventario.md §5](01-inventario.md). **Pregunta: ¿estas pantallas entran al Estándar?** Recomiendo: sí las subrutas de reunión, `/material/:id`, `/notas/:id` y `/confirmaciones`; editor y En vivo mantienen layout propio pero cumplen color, campos y enlaces; auth y agenda pública, solo esas mismas reglas básicas.
+Detalle de rutas en [01-inventario.md §5](../archivo/auditoria-pantallas/01-inventario.md). **Pregunta: ¿estas pantallas entran al Estándar?** Recomiendo: sí las subrutas de reunión, `/material/:id`, `/notas/:id` y `/confirmaciones`; editor y En vivo mantienen layout propio pero cumplen color, campos y enlaces; auth y agenda pública, solo esas mismas reglas básicas.
 
 ## (c) Dudas de diseño para decidir
 
@@ -234,7 +234,7 @@ Otras preguntas menores: ¿«‹ destino» (como está hoy) o «← destino» (c
 
 ## (e) Las 10 pantallas más largas (360 px) para revisar una a una
 
-Medidas y causas de [03-largo-pantallas.md](03-largo-pantallas.md) (F2, no se volvieron a medir). Las filas 6 y 9 son redirecciones a Recursos.
+Medidas y causas de [03-largo-pantallas.md](../archivo/auditoria-pantallas/03-largo-pantallas.md) (F2, no se volvieron a medir). Las filas 6 y 9 son redirecciones a Recursos.
 
 | # | Pantalla | Alto (px) | Causa probable |
 |---|---|---|---|
