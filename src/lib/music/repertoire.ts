@@ -86,6 +86,7 @@ const sharedItem = z.object({
 const linkFields = { spotifyUrl: nullableText, youtubeUrl: nullableText };
 export const multimediaScope = z.object({
   scope: z.literal("multimedia"),
+  playlist: nullableText,
   inPreparation: z.boolean(),
   items: z.array(sharedItem.omit({ key: true }).extend(linkFields)),
 });
@@ -250,3 +251,13 @@ export const lyricsReviews = z.array(
     changedAt: z.string(),
   }),
 );
+
+/**
+ * Playlist guardada que ve cada equipo que recibe el repertorio. Música la ve
+ * (y edita) en su propia pantalla; el resto, acá.
+ */
+export function receivedPlaylist(view: RepertoireView): string | null {
+  if (view.scope === "shared") return view.shared?.playlist ?? null;
+  if (view.scope === "music") return null;
+  return view.playlist ?? null;
+}
