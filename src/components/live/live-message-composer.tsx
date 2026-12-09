@@ -31,7 +31,7 @@ export function LiveMessageComposer({
   const hint =
     target === "stage"
       ? "Se ve en la vista escenario hasta que lo quites o lo reemplaces."
-      : "Llega a las personas asignadas en esta reunión que tengan la app abierta, y queda en Notificaciones.";
+      : "Llega a las personas asignadas en esta reunión que tengan la app abierta.";
   async function send() {
     setBusy(true);
     setStatus("");
@@ -64,8 +64,7 @@ export function LiveMessageComposer({
     }
   }
   return (
-    <details className="panel live-compose">
-      <summary>Enviar mensaje</summary>
+    <div className="panel live-compose">
       <fieldset>
         <legend>Para</legend>
         <div className="live-targets">
@@ -117,6 +116,9 @@ export function LiveMessageComposer({
       >
         {label}
       </Button>
+      <p role="status" aria-live="polite" className="muted">
+        {status}
+      </p>
       {stageMessage && (
         <p className="live-current">
           En escenario ahora: «{stageMessage}»{" "}
@@ -129,9 +131,6 @@ export function LiveMessageComposer({
           </Button>
         </p>
       )}
-      <p role="status" className="muted">
-        {status}
-      </p>
-    </details>
+    </div>
   );
 }

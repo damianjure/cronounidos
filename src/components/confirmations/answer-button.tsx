@@ -14,6 +14,26 @@ export function answerQuestion(status: AnswerStatus, who?: string) {
   return who ? `¿Confirmás que ${who} no puede?` : "¿Confirmás que no podés?";
 }
 
+export const OFFLINE_ANSWER_MESSAGE =
+  "Sin conexión. Tu respuesta no se guardó; probá de nuevo.";
+
+/**
+ * Closes the dialog's history entry, then submits. A failure while retiring
+ * (offline) must not reach the error boundary: it returns the message to show.
+ */
+export async function sendAnswer(
+  retire: () => Promise<unknown>,
+  submit: () => void,
+): Promise<string | null> {
+  try {
+    await retire();
+    submit();
+    return null;
+  } catch {
+    return OFFLINE_ANSWER_MESSAGE;
+  }
+}
+
 /**
  * An answer inside a form: the visible button only opens a modal, so a stray
  * tap never answers. The modal's button submits the form with `name=value`.
@@ -34,6 +54,7 @@ export function AskButton({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const submitter = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -46,9 +67,14 @@ export function AskButton({
   }, [open]);
 
   async function answer() {
-    await retire();
-    setOpen(false);
-    submitter.current?.form?.requestSubmit(submitter.current);
+    const message = await sendAnswer(retire, () => {
+      setOpen(false);
+      submitter.current?.form?.requestSubmit(submitter.current);
+    });
+    if (message) {
+      setOpen(false);
+      setFailure(message);
+    }
   }
 
   return (
@@ -60,10 +86,18 @@ export function AskButton({
         aria-busy={sending || undefined}
         aria-describedby={describedBy}
         aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setFailure(null);
+          setOpen(true);
+        }}
       >
         {sending ? "Guardando…" : children}
       </Button>
+      {failure && (
+        <p role="alert" className="form-message error">
+          {failure}
+        </p>
+      )}
       <button
         type="submit"
         className="answer-submit"
