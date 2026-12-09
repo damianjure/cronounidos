@@ -1248,3 +1248,14 @@ Pedido del propietario: no se descargan archivos. Cada persona elige Google Cale
 ## Agenda pública: iglesia, título y serie — 08/12/2026
 
 El propietario aprobó (problema viejo 9, opción A) que el visitante anónimo vea el nombre de la iglesia, el título y la serie de una reunión **publicada**. Se leen con `public_meeting_header(meeting)` (migración `20270101100000_public_meeting_header.sql`), que sigue la misma regla que `public_agenda` y `public_meeting_place`: nada de borradores, personas, notas ni otras columnas.
+
+## Decisiones tras la revisión con celular — 09/12/2026
+
+Respuestas del propietario a lo que la [revisión con celular](informes/revision-celular-2026-12-09/INFORME.md) dejó «a decidir»:
+
+- **Disponibilidad del equipo:** los días que alguien marcó «no puedo» se ven **marcados de entrada**, sin tener que consultar la fecha.
+- **Playlist del repertorio:** la ven **todos los equipos** que reciben el repertorio compartido (Multimedia, Sonido, Música), no solo Coordinación.
+- **Integrante de Programa:** **puede editar** Contenidos (series, anuncios, mensajes), igual que Coordinación. Queda como está.
+- **«Equipo listo» con el equipo incompleto** (por ejemplo «0 de 1»): se deja marcar, pero **con una advertencia** del tipo «Te falta 1, ¿marcar igual?». No cambia la regla del 05/12 sobre las tareas necesarias, que siguen bloqueando.
+- **Crear equipos:** además de Admin, **también Programa** (Responsable de Programa) puede crear equipos. Queda como está.
+
