@@ -211,3 +211,25 @@ describe("live review follow-ups", () => {
     expect(css).toMatch(/\.live-file\s*\{[^}]*flex-wrap:\s*wrap/);
   });
 });
+
+// Owner, 09/12/2026: overtime «AHORA» must read well, «en 0 min» says «ya»,
+// and «Prepararse» is a box, not a pill.
+describe("live overtime and prepare", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+  const tokens = readFileSync("src/app/tokens.css", "utf8");
+  const console_ = readFileSync("src/components/live/live-console.tsx", "utf8");
+  it("overtime «AHORA» uses its own text color on the red tag", () => {
+    expect(tokens.match(/--live-over-tag-fg:/g)?.length).toBe(2);
+    expect(css).toMatch(
+      /\.live-now\[data-overtime\] \.live-tag\s*\{[^}]*color:\s*var\(--live-over-tag-fg\)/,
+    );
+  });
+  it("the next activity that starts now says «ya», never «en 0 min»", () => {
+    expect(console_).toMatch(/startsInSeconds\s*<\s*1\s*\?\s*" · ya"/);
+  });
+  it("«Prepararse» is a box with small corners, not a pill", () => {
+    expect(css).toMatch(
+      /\.live-next\[data-prepare\] \.live-tag\s*\{[^}]*border-radius:\s*var\(--radius-sm\)/,
+    );
+  });
+});

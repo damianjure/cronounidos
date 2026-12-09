@@ -860,7 +860,9 @@ export function LiveConsole({
         ? ` · demorado ${minutesLabel(focus.delayedSeconds)}`
         : focus.first || !active
           ? ""
-          : ` · en ${minutesLabel(focus.startsInSeconds)}`
+          : focus.startsInSeconds < 1
+            ? " · ya"
+            : ` · en ${minutesLabel(focus.startsInSeconds)}`
     }`;
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;

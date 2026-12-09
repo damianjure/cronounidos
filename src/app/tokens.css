@@ -101,6 +101,8 @@
   --live-over-bg: #f6e5e3;
   --live-over-line: var(--status-red);
   --live-over-tag: var(--status-red);
+  /* Text on the red overtime tag: white on the light theme's dark red. */
+  --live-over-tag-fg: #ffffff;
 
   /* Status pills: neutral uses 10% muted over --panel; others reuse coverage-*. */
   --status-neutral-bg: #edeef0;
@@ -225,6 +227,8 @@
   --live-next-bg: #373851;
   --live-nav: var(--live-now-bg);
   --live-over-bg: #342f38;
+  /* Dark text on the dark theme's light red overtime tag. */
+  --live-over-tag-fg: var(--bg);
   --status-neutral-bg: #262e39;
   --coverage-red-bg: #2a2a33;
   --coverage-yellow-bg: #4a3a14;

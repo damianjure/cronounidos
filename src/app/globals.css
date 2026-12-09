@@ -8450,3 +8450,9 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 /* Stage: the «Sigue / Prepararse» pill carries a time and a countdown, so it
    may wrap at 360 px instead of overflowing; «AHORA» keeps one line. */
 .live-stage .live-next .live-tag { white-space: normal; }
+
+/* Overtime «AHORA»: the tag is red, so its text uses its own color to keep
+   4.5:1 (owner, 09/12/2026). */
+.live-now[data-overtime] .live-tag { color: var(--live-over-tag-fg); }
+/* «Prepararse» is a box, not a pill (owner, 09/12/2026). */
+.live-next[data-prepare] .live-tag { border-radius: var(--radius-sm); }
