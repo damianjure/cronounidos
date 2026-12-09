@@ -8333,3 +8333,94 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* Tarjeta de canción del Setlist (09/12/2026): título con ⋮; debajo los grupos
+   Tono, Voces y Cifrado. 8 px dentro de cada grupo, 16 entre grupos, campos y
+   botones de 44 px y la fila campo + botón alineada abajo con el campo. */
+.song-card {
+  display: grid;
+  gap: var(--space-4);
+}
+.song-card > *,
+.song-card-top > * {
+  margin: 0;
+}
+.song-card-top {
+  display: grid;
+  gap: var(--space-2);
+}
+.song-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.song-card-head > h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.song-card-menu .consult-more {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.song-card-menu .consult-share-menu form {
+  display: block;
+}
+.song-card-menu .consult-share-menu .button {
+  width: 100%;
+  min-height: 44px;
+}
+.song-setup {
+  display: grid;
+  gap: var(--space-4);
+}
+.song-group {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.song-group-label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.song-label {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+.song-helper {
+  font-size: var(--text-sm);
+  font-weight: normal;
+  color: var(--muted);
+}
+.song-setup select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+}
+.song-setup .button {
+  min-height: 44px;
+}
+.song-voice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+.song-voice-add {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+.song-card > details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding-block: 0;
+}

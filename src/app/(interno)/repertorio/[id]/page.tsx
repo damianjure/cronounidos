@@ -1,3 +1,4 @@
+import { EllipsisVertical } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import { notFound } from "next/navigation";
@@ -14,7 +15,6 @@ import {
   type MusicView,
 } from "@/lib/music/repertoire";
 import { MeetingSongChart } from "@/components/songs/song-chart";
-import { SongKeyPicker } from "@/components/songs/song-key-picker";
 import { SONG_KEYS } from "@/lib/chords";
 import {
   addLink,
@@ -50,6 +50,7 @@ const okText: Record<string, string> = {
   "enlace-quitado": "Enlace quitado.",
   privado: "Cifrado y nota interna guardados.",
   tono: "Tono guardado.",
+  "tono-voces": "Tono y voces guardados.",
   equipo: "Equipo del día guardado.",
   "equipo-vacio":
     "Quedó sin equipo del día: es opcional y lo podés elegir cuando quieras.",
@@ -376,45 +377,88 @@ async function MusicScreen({
         )}
         <ol className="stack" style={plainList}>
           {data.items.map((s) => (
-            <li className="panel" key={s.songId}>
-              <h2>{s.title}</h2>
-              <p className="muted">
-                {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
-                  "Bloque"}
-                {s.key ? ` · Tono ${s.key}` : " · Sin tono elegido"}
-              </p>
-              {data.canWrite && (
-                <p className="song-marks">
-                  <span
-                    className="pill"
-                    data-tone={s.lyrics?.trim() ? "success" : "pending"}
-                  >
-                    {s.lyrics?.trim() && <span aria-hidden="true">✓ </span>}
-                    {s.lyrics?.trim() ? "Letra" : "Sin letra"}
-                  </span>
-                  <span
-                    className="pill"
-                    data-tone={songLinks(s.songId) ? "success" : "pending"}
-                  >
-                    {songLinks(s.songId) > 0 && (
-                      <span aria-hidden="true">✓ </span>
-                    )}
-                    {songLinks(s.songId) === 0
-                      ? "Sin enlaces"
-                      : songLinks(s.songId) === 1
-                        ? "1 enlace"
-                        : `${songLinks(s.songId)} enlaces`}
-                  </span>
+            <li className="panel song-card" key={s.songId}>
+              <div className="song-card-top">
+                <div className="song-card-head">
+                  <h2>{s.title}</h2>
+                  {editable && (
+                    <details className="consult-share song-card-menu">
+                      <summary
+                        className="button button-outline consult-more"
+                        aria-label={`Más acciones de ${s.title}`}
+                      >
+                        <EllipsisVertical size={20} aria-hidden="true" />
+                      </summary>
+                      <div className="consult-share-menu">
+                        {(["up", "down"] as const).map((dir) => (
+                          <form action={moveSong} key={dir}>
+                            <Hidden id={id} version={data.version} />
+                            <input
+                              type="hidden"
+                              name="songId"
+                              value={s.songId}
+                            />
+                            <input type="hidden" name="dir" value={dir} />
+                            <SubmitButton
+                              variant="outline"
+                              aria-label={
+                                dir === "up"
+                                  ? `Subir ${s.title}`
+                                  : `Bajar ${s.title}`
+                              }
+                            >
+                              {dir === "up" ? "Subir" : "Bajar"}
+                            </SubmitButton>
+                          </form>
+                        ))}
+                        <ConfirmForm
+                          action={removeSong}
+                          confirm={{
+                            title: "¿Quitar la canción del setlist?",
+                            description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
+                            confirmLabel: "Quitar canción",
+                          }}
+                        >
+                          <Hidden id={id} version={data.version} />
+                          <input type="hidden" name="songId" value={s.songId} />
+                          <SubmitButton variant="outline">
+                            Quitar canción
+                          </SubmitButton>
+                        </ConfirmForm>
+                      </div>
+                    </details>
+                  )}
+                </div>
+                <p className="muted">
+                  {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
+                    "Bloque"}
+                  {s.key ? ` · Tono ${s.key}` : " · Sin tono elegido"}
                 </p>
-              )}
-              {editable && (
-                <SongKeyPicker
-                  songId={s.songId}
-                  meetingId={id}
-                  version={data.version}
-                  current={s.key ?? null}
-                />
-              )}
+                {data.canWrite && (
+                  <p className="song-marks">
+                    <span
+                      className="pill"
+                      data-tone={s.lyrics?.trim() ? "success" : "pending"}
+                    >
+                      {s.lyrics?.trim() && <span aria-hidden="true">✓ </span>}
+                      {s.lyrics?.trim() ? "Letra" : "Sin letra"}
+                    </span>
+                    <span
+                      className="pill"
+                      data-tone={songLinks(s.songId) ? "success" : "pending"}
+                    >
+                      {songLinks(s.songId) > 0 && (
+                        <span aria-hidden="true">✓ </span>
+                      )}
+                      {songLinks(s.songId) === 0
+                        ? "Sin enlaces"
+                        : songLinks(s.songId) === 1
+                          ? "1 enlace"
+                          : `${songLinks(s.songId)} enlaces`}
+                    </span>
+                  </p>
+                )}
+              </div>
               <SongVoices
                 meetingId={id}
                 songId={s.songId}
@@ -422,6 +466,8 @@ async function MusicScreen({
                 leads={leads[s.songId] ?? []}
                 options={voiceChoices(day, leads[s.songId] ?? [])}
                 editable={editable}
+                version={data.version}
+                currentKey={s.key ?? null}
               />
               <MeetingSongChart
                 chords={s.chords}
@@ -469,37 +515,6 @@ async function MusicScreen({
                     <SubmitButton variant="outline">Guardar</SubmitButton>
                   </form>
                 </details>
-              )}
-              {editable && (
-                <div className="editor-toolbar">
-                  {(["up", "down"] as const).map((dir) => (
-                    <form action={moveSong} key={dir}>
-                      <Hidden id={id} version={data.version} />
-                      <input type="hidden" name="songId" value={s.songId} />
-                      <input type="hidden" name="dir" value={dir} />
-                      <SubmitButton
-                        variant="outline"
-                        aria-label={
-                          dir === "up" ? `Subir ${s.title}` : `Bajar ${s.title}`
-                        }
-                      >
-                        {dir === "up" ? "Subir" : "Bajar"}
-                      </SubmitButton>
-                    </form>
-                  ))}
-                  <ConfirmForm
-                    action={removeSong}
-                    confirm={{
-                      title: "¿Quitar la canción del setlist?",
-                      description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
-                      confirmLabel: "Quitar canción",
-                    }}
-                  >
-                    <Hidden id={id} version={data.version} />
-                    <input type="hidden" name="songId" value={s.songId} />
-                    <SubmitButton variant="outline">Quitar</SubmitButton>
-                  </ConfirmForm>
-                </div>
               )}
             </li>
           ))}
