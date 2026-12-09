@@ -41,12 +41,21 @@ vi.mock("@/components/submit-button", async () => {
 });
 import { ContenidosView } from "@/components/contenidos/contenidos-view";
 
-async function seriesSection(summary: { count: number; canRename: boolean }) {
+async function seriesSection(
+  summary: { count: number; canRename: boolean },
+  messageTitles: string[] = [],
+) {
   const query = (table: string) => {
     const data =
       table === "series"
         ? [{ id: "s1", title: "Serie de prueba", archived_at: null }]
-        : [];
+        : table === "messages"
+          ? messageTitles.map((title, n) => ({
+              id: `m${n}`,
+              title,
+              series_id: "s1",
+            }))
+          : [];
     const chain: Record<string, unknown> = {
       then: (done: (v: unknown) => unknown) => done({ data, error: null }),
     };
@@ -97,4 +106,13 @@ it("says a series has private meetings instead of calling it unused", async () =
 it("keeps the count of one meeting in singular", async () => {
   const one = await seriesSection({ count: 1, canRename: true });
   expect(one).toContain("Usada en 1 reunión");
+});
+
+it("S10: a series used only by a message is not «Sin usar todavía» and cannot be deleted", async () => {
+  const html = await seriesSection({ count: 0, canRename: true }, [
+    "Mensaje ficticio",
+  ]);
+  expect(html).not.toContain("Sin usar todavía");
+  expect(html).toContain("Usada en 1 mensaje");
+  expect(html).not.toContain(">Eliminar</button>");
 });

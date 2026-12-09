@@ -70,10 +70,15 @@ function seriesUsage(
   hasPrivate: boolean,
   total: number | undefined,
   dates: string[] | undefined,
+  messages = 0,
 ) {
   if (hasPrivate) return "Usada en reuniones privadas";
-  if (!total || dates?.length) return null;
-  return `Usada en ${total} ${total === 1 ? "reunión" : "reuniones"}`;
+  if (total && !dates?.length)
+    return `Usada en ${total} ${total === 1 ? "reunión" : "reuniones"}`;
+  // A message that names the series uses it even with no meeting in it.
+  if (!total && !dates?.length && messages > 0)
+    return `Usada en ${messages} ${messages === 1 ? "mensaje" : "mensajes"}`;
+  return null;
 }
 
 /**
@@ -154,6 +159,14 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
         seriesCounts.set(row.id, value.count);
     }),
   );
+  // Messages that name each series: they use it as much as a meeting does.
+  const messagesBySeries = new Map<string, number>();
+  for (const message of (rows[2].data ?? []) as Item[])
+    if (typeof message.series_id === "string")
+      messagesBySeries.set(
+        message.series_id,
+        (messagesBySeries.get(message.series_id) ?? 0) + 1,
+      );
   const people = (peopleResult.data ?? []).map((person) => ({
     id: person.id,
     title: `${person.first_name} ${person.last_name}`,
@@ -188,6 +201,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
               lockedSeries.has(item.id),
               seriesCounts.get(item.id),
               usage[kind]?.get(item.id),
+              messagesBySeries.get(item.id) ?? 0,
             )) ||
             usageText(usage[kind]?.get(item.id) ?? [], today, shortDateLabel)}
         </small>
@@ -354,7 +368,8 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
             {/* The database only deletes an empty series. */}
             {(kind !== "series" ||
               (!lockedSeries.has(item.id) &&
-                seriesCounts.get(item.id) === 0)) && (
+                seriesCounts.get(item.id) === 0 &&
+                !messagesBySeries.get(item.id))) && (
               <ConfirmForm
                 action={deleteCatalogItem}
                 confirm={{

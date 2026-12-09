@@ -7,6 +7,9 @@ import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
 import { catalogKind, parseCatalogInput } from "@/lib/editor/catalog-input";
+import { parseSongMedia } from "@/lib/music/song-media";
+import { rpcErrorCode } from "@/lib/music/errors";
+import { whereUsed } from "@/lib/contents/where-used";
 
 // Back to the catalog on the type that was being edited. Songs live in
 // «Canciones», so they go back there.
@@ -221,6 +224,20 @@ export async function saveCatalogItem(
   } else {
     const row = { ...values, org_id: a.orgId };
     if (kind.data === "series") {
+      // find_or_create_series returns the existing series for a repeated name,
+      // which would read as «Catálogo actualizado» with nothing added.
+      const wanted = (values as { title: string }).title.trim().toLowerCase();
+      const { data: existing, error: lookupError } = await a.client
+        .from("series")
+        .select("id,title")
+        .eq("org_id", a.orgId);
+      if (lookupError) return catalogSaveFailure();
+      if (
+        (existing ?? []).some(
+          (row) => String(row.title).trim().toLowerCase() === wanted,
+        )
+      )
+        return { message: "Ya existe una serie con ese nombre." };
       const { error } = await a.client.rpc("find_or_create_series", {
         p_org: a.orgId,
         p_name: (values as { title: string }).title,
@@ -252,6 +269,77 @@ export async function saveCatalogItem(
   return { ok: true, message: "Catálogo actualizado." };
 }
 
+// Música edits BPM and the Spotify/YouTube links of a song, nothing else. The
+// database function checks «Música Responsable o Colabora» (or Admin).
+export async function saveSongMedia(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  let values;
+  try {
+    values = parseSongMedia(form);
+  } catch (error) {
+    if (!(error instanceof z.ZodError))
+      return { message: "Revisá los campos indicados." };
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: fieldErrors(error.issues, {
+        id: { name: "bpm", message: "Volvé a abrir la canción." },
+        bpm: {
+          name: "bpm",
+          message: "Ingresá un BPM entre 20 y 300, o dejalo vacío.",
+        },
+        spotify: {
+          name: "spotifyUrl",
+          message:
+            "Pegá un enlace HTTPS a una canción de Spotify, no a una playlist.",
+        },
+        youtube: {
+          name: "youtubeUrl",
+          message: "Pegá un enlace HTTPS a un video de YouTube.",
+        },
+      }),
+    };
+  }
+  // Loaded here: this action does not need editor permission, and the module
+  // is server-only.
+  const { requireAccess } = await import("@/lib/auth");
+  const a = await requireAccess();
+  if (a.state !== "approved")
+    return { message: "Volvé a ingresar para editar." };
+  const { error } = await a.client.rpc("update_song_media", {
+    p_song: values.id,
+    p_bpm: values.bpm,
+    p_spotify: values.spotify,
+    p_youtube: values.youtube,
+  });
+  if (error)
+    return {
+      message:
+        rpcErrorCode(error.message) === "permiso"
+          ? "No tenés permiso para editar esta canción."
+          : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+    };
+  revalidatePath("/recursos");
+  revalidatePath("/canciones");
+  return { ok: true, message: "Datos guardados." };
+}
+
+// «En uso»: says where, when the lookup answers; otherwise the plain notice.
+async function refuseInUse(
+  client: Awaited<ReturnType<typeof editorContext>>["client"],
+  kind: z.infer<typeof catalogKind>,
+  id: string,
+): Promise<never> {
+  const where = await whereUsed(client, kind, id).catch(() => null);
+  return redirect(
+    catalogHref(
+      kind,
+      where ? `error=uso&donde=${encodeURIComponent(where)}` : "error=uso",
+    ),
+  );
+}
+
 export async function deleteCatalogItem(form: FormData) {
   const kind = catalogKind.safeParse(form.get("kind"));
   const id = z.uuid().safeParse(form.get("id"));
@@ -263,12 +351,12 @@ export async function deleteCatalogItem(form: FormData) {
     const { error } = await a.client.rpc("delete_empty_series", {
       p_series: id.data,
     });
-    if (error) redirect(catalogHref(kind.data, "error=uso"));
+    if (error) await refuseInUse(a.client, kind.data, id.data);
   } else if (kind.data === "resources") {
     const { error } = await a.client.rpc("delete_unlinked_url_resource", {
       p_resource: id.data,
     });
-    if (error) redirect(catalogHref(kind.data, "error=uso"));
+    if (error) await refuseInUse(a.client, kind.data, id.data);
   } else {
     const { data, error } = await a.client
       .from(kind.data)
@@ -277,7 +365,7 @@ export async function deleteCatalogItem(form: FormData) {
       .eq("id", id.data)
       .select("id")
       .maybeSingle();
-    if (error || !data) redirect(catalogHref(kind.data, "error=uso"));
+    if (error || !data) await refuseInUse(a.client, kind.data, id.data);
   }
   done(kind.data);
 }

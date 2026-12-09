@@ -21,6 +21,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/(interno)/cronograma/contenidos/actions", () => ({
   saveCatalogItem: vi.fn(),
   deleteCatalogItem: vi.fn(),
+  saveSongMedia: vi.fn(),
 }));
 vi.mock("@/lib/music/next-meeting", () => ({ findNextMusicMeeting: m.next }));
 vi.mock("@/components/copy-lyrics-button", () => ({
@@ -523,7 +524,7 @@ it("keeps the song's data and its removal on the song, for who edits meetings", 
   expect(html).toContain("Datos de la canción");
   expect(html).toContain("Eliminar canción");
   expect(html).not.toContain("Gestionar");
-  mount({ songs: [song(1, "Cuán grande es Él")], edit: false });
+  mount({ songs: [song(1, "Cuán grande es Él")], edit: false, write: false });
   const reader = await render();
   expect(reader).not.toContain("Datos de la canción");
   expect(reader).not.toContain("Eliminar canción");
@@ -534,4 +535,20 @@ it("still lets who edits meetings add a song without writing music", async () =>
   expect(await render()).toContain("Agregar al catálogo");
   mount({ write: false, library: false, edit: false });
   expect(await render()).not.toContain("Agregar al catálogo");
+});
+
+it("S7: Música edits BPM and links of a song, but not its title nor its removal", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")], write: true, edit: false });
+  const html = await render();
+  expect(html).toContain("Datos de la canción");
+  expect(html).toContain("BPM");
+  expect(html).toContain("Spotify");
+  expect(html).toContain("YouTube");
+  expect(html).not.toContain("Eliminar canción");
+  expect(html).not.toContain('aria-label="Título"');
+});
+
+it("S7: who only reads the library gets no data form", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")], write: false, edit: false });
+  expect(await render()).not.toContain("Datos de la canción");
 });

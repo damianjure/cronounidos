@@ -42,6 +42,11 @@ export async function MaterialsLibrary() {
   const parsed = counted.error ? null : countRows.safeParse(counted.data);
   // The meetings whose repertoire the caller can open. Null when the lookup
   // failed: the link stays and the page itself answers.
+  // «Material de Multimedia» only for who can open it (Multimedia, Producción,
+  // Admin); without the answer the link is not offered.
+  const { data: canOpenMaterial } = await a.client.rpc("can_open_material", {
+    p_org: a.orgId,
+  });
   const readable = parsed?.success
     ? new Set(parsed.data.map((row) => row.meeting_id))
     : null;
@@ -76,7 +81,9 @@ export async function MaterialsLibrary() {
               {(readable?.has(m.id) ?? true) && (
                 <Link href={`/repertorio/${m.id}`}>Repertorio</Link>
               )}
-              <Link href={`/material/${m.id}`}>Material de Multimedia</Link>
+              {canOpenMaterial === true && (
+                <Link href={`/material/${m.id}`}>Material de Multimedia</Link>
+              )}
             </nav>
           </li>
         ))}
