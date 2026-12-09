@@ -174,7 +174,9 @@ export default async function Consultation({
         date={agenda.date}
         blocks={agenda.blocks}
       />
-      {agenda.hasDraft && <p className="muted">Hay cambios sin publicar.</p>}
+      {agenda.hasDraft && agenda.canEdit && (
+        <p className="muted">Hay cambios sin publicar.</p>
+      )}
       {tarea && taskMessages[tarea] && (
         <p
           className={`notice${["tomada", "permiso", "cerrada", "guardar"].includes(tarea) ? " error" : ""}`}
