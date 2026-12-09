@@ -52,7 +52,7 @@ La E2E de latencia (`tests/latency/live-latency.spec.ts`) solo corre contra el S
 2. Por cada avance, contar los cuadros entre el toque del botón y el cambio de cada pantalla. Latencia = cuadros ÷ fps.
 3. Con 10 avances y 3 pantallas salen 30 muestras; ordenarlas y tomar la 29.ª como p95.
 
-**Límite conocido:** la consola escucha a la vez Broadcast (espera aleatoria de hasta 0,4 s) y `postgres_changes` (hasta 2,5 s), y no hay forma de apagar Broadcast desde la interfaz. El piloto mide **con Broadcast**, que es el criterio de éxito. Para comparar «sin Broadcast» se usa la [línea base local del 23/10](../LATENCIA-EN-VIVO-BASELINE.md) (p95 3,0 s), que es anterior a Broadcast. Si se quiere medir sin Broadcast en el templo, hace falta un interruptor de diagnóstico: es código nuevo y requiere autorización y despliegue.
+**Límite conocido:** la consola escucha a la vez Broadcast (espera aleatoria de hasta 0,4 s) y `postgres_changes` (hasta 2,5 s), y no hay forma de apagar Broadcast desde la interfaz. El piloto mide **con Broadcast**, que es el criterio de éxito. Para comparar «sin Broadcast» se usa la [línea base local del 23/10](../archivo/LATENCIA-EN-VIVO-BASELINE.md) (p95 3,0 s), que es anterior a Broadcast. Si se quiere medir sin Broadcast en el templo, hace falta un interruptor de diagnóstico: es código nuevo y requiere autorización y despliegue.
 
 ## 5. Planilla de resultados
 

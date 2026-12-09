@@ -4,7 +4,7 @@
 
 **Objetivo:** organizar placas, videos, presentaciones y material de pantallas conectado con el programa y las otras áreas. No controlar desde Crono el software de proyección ni reproducir automáticamente esos contenidos.
 
-Requisitos C42–C45 de la [propuesta de módulos y roles](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md). Solo definición, no implementación ni autorización de integraciones/envíos.
+Requisitos C42–C45 de la [propuesta de módulos y roles](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026). Solo definición, no implementación ni autorización de integraciones/envíos.
 
 **Colaboradores — actualización 26/10/2026 (C54–C56):** alcance de área completa o actividades/partes seleccionadas; uso de audiencia configurada salvo permiso adicional para cambiarla; fecha máxima y fin anticipado por cierre del evento/reunión autorizado o revocación, sin quitar permisos independientes. La granularidad técnica y lectura histórica aún requieren diseño.
 

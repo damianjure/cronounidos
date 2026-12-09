@@ -1,6 +1,6 @@
 # Plan para dejar Crono Unidos lista para la prueba con gente real
 
-Borrador del 14/11/2026, hecho por un agente de planificación (Opus 5.5, esfuerzo medio) leyendo [PENDIENTES-DE-REVISION.md](PENDIENTES-DE-REVISION.md), [PENDIENTES.md](PENDIENTES.md) y [DECISIONS.md](DECISIONS.md), con el informe de la pasada, `STATUS.md` y `PRD.md` de contexto. **Todavía no fue criticado ni aprobado.** Los ids (EDIT-1, VIVO-2, ADM-1…) son los de PENDIENTES-DE-REVISION.
+Borrador del 14/11/2026, hecho por un agente de planificación (Opus 5.5, esfuerzo medio) leyendo [PENDIENTES-DE-REVISION.md](PENDIENTES-DE-REVISION.md), [PENDIENTES.md](../PENDIENTES.md) y [DECISIONS.md](../DECISIONS.md), con el informe de la pasada, `STATUS.md` y `PRD.md` de contexto. **Todavía no fue criticado ni aprobado.** Los ids (EDIT-1, VIVO-2, ADM-1…) son los de PENDIENTES-DE-REVISION.
 
 ## Hechos que cambian el plan
 

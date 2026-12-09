@@ -1,6 +1,6 @@
 # Plan de consolidación documental — Crono Unidos
 
-> Plan ejecutado el 05/11/2026. La matriz y la bitácora enlazadas desde `docs/README.md` guardan dictámenes, pruebas, límites y excepciones. La revisión no certifica todas las afirmaciones contra código ni Production; ver el cierre documentado en `docs/CONSOLIDACION-DOCUMENTAL.md` y `docs/CONSOLIDACION-MATRIZ.md`.
+> Plan ejecutado el 05/11/2026. La matriz y la bitácora enlazadas desde `docs/README.md` guardan dictámenes, pruebas, límites y excepciones. La revisión no certifica todas las afirmaciones contra código ni Production; ver el cierre documentado en `docs/archivo/CONSOLIDACION-DOCUMENTAL.md` y `docs/archivo/CONSOLIDACION-MATRIZ.md`.
 
 **Objetivo:** revisar cada documento de `docs/`, dejar una fuente vigente por tema y conservar un registro recuperable de todo lo sustituido, movido o retirado.
 
@@ -12,7 +12,7 @@
 
 ## 1. Fijar la línea de base y preservar el trabajo existente
 
-**Leer primero:** `AGENTS.md`, `docs/README.md`, `docs/STATUS.md`, `docs/CONSOLIDACION-DOCUMENTAL.md`, `docs/PRD.md`, `docs/DECISIONS.md` y `docs/ROADMAP.md`.
+**Leer primero:** `AGENTS.md`, `docs/README.md`, `docs/STATUS.md`, `docs/archivo/CONSOLIDACION-DOCUMENTAL.md`, `docs/PRD.md`, `docs/DECISIONS.md` y `docs/ROADMAP.md`.
 
 - [x] Registrar rama, SHA, worktrees e índice Git al inicio. Al redactar este plan había **109 Markdown en `docs/`**, antes de agregar el plan, y la rama `feat/invitaciones-sin-friccion` tenía cambios de código y documentos ya preparados en el índice. La entrega preexistente se preservó durante la revisión documental; después, el propietario autorizó incluir el trabajo completo en commits y push.
 - [x] Inventariar todos los Markdown y documentos HTML de `docs/`, más `README.md` y `DESIGN.md` de la raíz como referencias cruzadas. Registrar qué diagramas, capturas, JSON y otros adjuntos respaldan a cada documento; revisar su función y sus enlaces, sin reescribirlos por defecto. Excluir metadatos del sistema, como `.DS_Store`, y worktrees ajenos. Contar el plan como plan nuevo, no como material ya revisado.
@@ -30,7 +30,7 @@ find docs -type f \( -name '*.md' -o -name '*.html' \) | sort
 
 ## 2. Leer y dictaminar cada documento
 
-**Actualizar:** `docs/CONSOLIDACION-DOCUMENTAL.md`. Usar el inventario existente como punto de partida y reemplazar su lista sin dictamen por una matriz de revisión. Si crece, mantener la matriz en un anexo enlazado; dejar un solo registro principal.
+**Actualizar:** `docs/archivo/CONSOLIDACION-DOCUMENTAL.md`. Usar el inventario existente como punto de partida y reemplazar su lista sin dictamen por una matriz de revisión. Si crece, mantener la matriz en un anexo enlazado; dejar un solo registro principal.
 
 - [x] Leer el contenido de cada documento. Anotar qué propósito cumple, qué afirmaciones necesitan contraste y qué material único contiene. Revisar los enlaces a anexos, no inferir vigencia por nombre, carpeta o fecha.
 - [x] Completar una fila por documento: **ruta | función | evidencia y fecha | veredicto | destino | límite o duda**. No marcar «revisado» solo porque se leyó el título o el archivo pasó el chequeo de enlaces.
@@ -51,7 +51,7 @@ find docs -type f \( -name '*.md' -o -name '*.html' \) | sort
 - [x] Para cada duplicado, trasladar primero lo que no esté en la fuente principal y verificar que el destino conserva decisiones, restricciones, comandos y evidencia. Reemplazar el bloque redundante por un enlace. Ante referencias entrantes numerosas, dejar una nota breve de redirección antes que romper rutas.
 - [x] Separar procedimientos reutilizables de bitácoras fechadas. Si un documento mezcla ambos, conservar el original como antecedente y dejar una guía vigente breve que remita a la evidencia. No reescribir capturas, informes fechados o archivos históricos para que parezca que describían la versión actual.
 - [x] Resolver tres casos concretos como control de calidad: Everforest / carbón frente a azul PDF; invitaciones construidas y verificadas en árbol local frente a pendientes de navegador y release; conteos de migraciones y pruebas que corresponden a cortes distintos. Para cada uno, comprobar que el índice, el estado y el documento de dominio no se contradicen.
-- [x] Para cada retiro, fusión o traslado registrar en `docs/CONSOLIDACION-DOCUMENTAL.md`: **ruta y sección original | qué sale y por qué | destino exacto | cómo recuperarlo | referencias actualizadas**. Preservar en archivo el material único; para material sin commit, no usar «está en Git» como única copia. No eliminar evidencia ni artefactos únicos. Si un retiro no tiene destino recuperable, dejar el original.
+- [x] Para cada retiro, fusión o traslado registrar en `docs/archivo/CONSOLIDACION-DOCUMENTAL.md`: **ruta y sección original | qué sale y por qué | destino exacto | cómo recuperarlo | referencias actualizadas**. Preservar en archivo el material único; para material sin commit, no usar «está en Git» como única copia. No eliminar evidencia ni artefactos únicos. Si un retiro no tiene destino recuperable, dejar el original.
 
 ## 4. Verificar y cerrar
 

@@ -8,7 +8,7 @@ La [presentación para técnica y producción](PRESENTACION-TECNICA-Y-PRODUCCION
 
 ## 1. Qué falta hacer sobre lo que ya existe
 
-Estos puntos no justifican vender nuevas funciones: son trabajo de aceptación, mantenimiento y recuperación. Estado tomado de [STATUS](../STATUS.md), [carga y concurrencia](../archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md) y [checklist de producción](../PRODUCCION-CHECKLIST.md); reconciliar el entorno antes de ejecutarlos, porque los documentos guardan checkpoints históricos.
+Estos puntos no justifican vender nuevas funciones: son trabajo de aceptación, mantenimiento y recuperación. Estado tomado de [STATUS](../STATUS.md), [carga y concurrencia](../archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md) y [checklist de producción](../archivo/PRODUCCION-CHECKLIST.md); reconciliar el entorno antes de ejecutarlos, porque los documentos guardan checkpoints históricos.
 
 | Pendiente | Por qué importa | Qué permitiría cerrarlo |
 |---|---|---|

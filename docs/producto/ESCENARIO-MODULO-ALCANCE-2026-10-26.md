@@ -4,7 +4,7 @@
 
 **Objetivo:** coordinar entradas/salidas de personas y preparación puntual de micrófonos, instrumentos y elementos físicos, sin crear otro programa ni una herramienta compleja obligatoria.
 
-Requisitos C07/C46–C50 de la [propuesta de módulos y roles](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md). Es definición, no implementación ni autorización de nuevos permisos/envíos.
+Requisitos C07/C46–C50 de la [propuesta de módulos y roles](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026). Es definición, no implementación ni autorización de nuevos permisos/envíos.
 
 **Colaboradores — actualización 26/10/2026 (C54–C56):** alcance de área completa o actividades/partes seleccionadas; uso de audiencia configurada salvo permiso adicional para cambiarla; fecha máxima y fin anticipado por cierre del evento/reunión autorizado o revocación, sin quitar permisos independientes. La granularidad técnica y lectura histórica aún requieren diseño.
 

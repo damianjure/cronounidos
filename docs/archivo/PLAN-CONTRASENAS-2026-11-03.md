@@ -6,7 +6,7 @@
 
 | Fuente | Estado |
 |---|---|
-| `AGENTS.md` (Seguridad), `SECURITY.md`, `docs/DECISIONS.md`, `docs/SETUP.md`, `docs/PRODUCTION-RELEASE.md`, `docs/PRODUCCION-CHECKLIST.md`, `docs/archivo/GATES-AB-PRODUCCION-2026-10-29.md`, `docs/GOOGLE-AUTH.md`, `docs/RECUPERACION.md`, `docs/EMAIL.md` | Leídos |
+| `AGENTS.md` (Seguridad), `SECURITY.md`, `docs/DECISIONS.md`, `docs/SETUP.md`, `docs/archivo/PRODUCTION-RELEASE.md`, `docs/archivo/PRODUCCION-CHECKLIST.md`, `docs/archivo/GATES-AB-PRODUCCION-2026-10-29.md`, `docs/GOOGLE-AUTH.md`, `docs/RECUPERACION.md`, `docs/EMAIL.md` | Leídos |
 | Código: `src/app/auth/*`, `src/components/auth-form.tsx`, `src/lib/auth-validation.ts`, `src/app/recuperar`, `src/app/actualizar-clave`, `supabase/config.toml`, `supabase/templates/` | Leídos |
 | Documentación de Supabase (contraseñas, errores de Auth, flujo SSR con `token_hash`) | Consultada con la herramienta de búsqueda de docs de Supabase |
 | NIST SP 800-63B-4 y hoja de OWASP «Forgot Password» | **No se pudieron abrir:** `pages.nist.gov` y `cheatsheetseries.owasp.org` no están permitidos en la red de esta sesión. Lo de NIST viene de búsqueda web (fuentes secundarias, que no coinciden en el largo mínimo) y lo de OWASP de memoria. **Hay que contrastarlo con el texto original antes de fijar números.** |
@@ -25,7 +25,7 @@
 | F5 | **Después de cambiar la clave no se cierran las otras sesiones** y no hay aviso por correo de que cambió (esa notificación está comentada en la configuración). | `authAction` modo `update` solo hace `updateUser` y `redirect`; `config.toml` líneas del `password_changed` comentadas | Medio |
 | F6 | **Una persona ya adentro no puede cambiar su contraseña** (no hay pantalla). Quien entra solo con Google no puede agregar una. | Búsqueda en `configuracion` y `Más`: nada | Medio |
 | F7 | **Altas hechas por un administrador con «contraseña temporal»**: el administrador la conoce y no se obliga a cambiarla. Ya estaba anotado como revisión pendiente. | `access-forms.tsx`; `docs/CONTACTOS-DIRECTORIO.md` | Medio |
-| F8 | **El flujo nunca se probó de punta a punta.** Los tests unitarios simulan Supabase; los E2E solo abren `/registro` y `/recuperar`. En la lista de producción, «aceptación de invitación y cambio de contraseña por una persona real» sigue sin tildar. | `tests/auth.test.ts`; `tests/e2e/foundation.spec.ts`; `docs/PRODUCCION-CHECKLIST.md` línea 34 | Alto |
+| F8 | **El flujo nunca se probó de punta a punta.** Los tests unitarios simulan Supabase; los E2E solo abren `/registro` y `/recuperar`. En la lista de producción, «aceptación de invitación y cambio de contraseña por una persona real» sigue sin tildar. | `tests/auth.test.ts`; `tests/e2e/foundation.spec.ts`; `docs/archivo/PRODUCCION-CHECKLIST.md` línea 34 | Alto |
 | F9 | **El enlace vencido o ya usado termina en «El enlace no es válido o expiró. Solicitá uno nuevo.»** sin botón para pedirlo. | `auth/confirm/route.ts`, `ingresar/page.tsx` | Medio |
 
 ### Hipótesis para comprobar (no verificadas)

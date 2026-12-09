@@ -43,3 +43,7 @@ done
 ```
 
 La medición registrada usó el build ya aprobado por `npm run check`, no un servidor de desarrollo. Adaptar CHROME_PATH al host; no deshabilitar protecciones de un navegador personal. El servidor temporal se detuvo al finalizar.
+
+## Nota del 07/12/2026: menú lateral y precargas del calendario
+
+Una revisión del escritorio con un build de producción local (1280 y 1920 px, 5 roles, 21 pantallas) encontró que el menú lateral se cargaba en el navegador después del primer pintado y corría la página 248 px (CLS 0,13–0,18 en casi todas las pantallas). El commit `9978784` (PR #320) lo manda armado desde el servidor, reutilizando la comprobación de acceso ya cacheada de la petición, y quita la precarga de «Nueva reunión» de los «+» de cada día del calendario (~30 pedidos menos por visita). Después del cambio el CLS de esas pantallas quedó en 0; el primer byte espera las consultas del menú (de ~15 a ~50 ms en local). Medido con el build local, no con la línea base móvil de arriba, que sigue siendo la del 16/10/2026. Lo que queda abierto de esa revisión está en [PENDIENTES.md](PENDIENTES.md) › «Escritorio y rendimiento».

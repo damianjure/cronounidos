@@ -1,6 +1,6 @@
 # Notas de implementación de Sprints 0/1
 
-> **Nota de reconciliación — 06/11/2026:** este documento está congelado a los Sprints 0/1. La paleta `#163c53` y la estructura de arranque aquí descritas quedaron desactualizadas: el diseño vigente usa Everforest / `src/app/tokens.css`. Para el estado técnico actual, ver [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md) y [STATUS.md](STATUS.md). El cuerpo se conserva como histórico.
+> **Nota de reconciliación — 06/11/2026:** este documento está congelado a los Sprints 0/1. La paleta `#163c53` y la estructura de arranque aquí descritas quedaron desactualizadas: el diseño vigente usa Everforest / `src/app/tokens.css`. Para el estado técnico actual, ver [ARCHITECTURE.md](../ARCHITECTURE.md), [DATABASE.md](../DATABASE.md) y [STATUS.md](../STATUS.md). El cuerpo se conserva como histórico.
 
 Estas son concretizaciones técnicas del PRD, no cambios del alcance aprobado.
 
@@ -41,9 +41,9 @@ El estado de snapshot, `persist` y la cola quedan en un hook `useEditorSnapshot`
 
 ## Formularios recuperables — 20/10/2026
 
-`FormResult`/`fieldErrors` y `useFormFeedback` establecen el contrato de errores por campo. Usar controles con estado cliente para conservar valores tras server actions fallidas; nunca devolver contraseñas desde servidor. Identificadores de error únicos por formulario; labels estables, aria-invalid/describedby, resumen alert enfocable y foco al primer inválido. Validaciones de datos no sustituyen autorización/RLS. Directorio guarda in-place con revalidación, mientras alta de reunión conserva redirect al nuevo cronograma en éxito. Filtros nativos usan replaceState(null,...) para sincronizar hooks de Next; el stack privado de detalle mantiene su política de historia. [Cierre UX](archivo/UX-HARDENING-2026-10-20.md).
+`FormResult`/`fieldErrors` y `useFormFeedback` establecen el contrato de errores por campo. Usar controles con estado cliente para conservar valores tras server actions fallidas; nunca devolver contraseñas desde servidor. Identificadores de error únicos por formulario; labels estables, aria-invalid/describedby, resumen alert enfocable y foco al primer inválido. Validaciones de datos no sustituyen autorización/RLS. Directorio guarda in-place con revalidación, mientras alta de reunión conserva redirect al nuevo cronograma en éxito. Filtros nativos usan replaceState(null,...) para sincronizar hooks de Next; el stack privado de detalle mantiene su política de historia. [Cierre UX](UX-HARDENING-2026-10-20.md).
 
 
 ## Contactos desplegados — 20/10/2026
 
-Contacto separado de nombres/Auth en tabla protegida; validación y edición independiente con errores recuperables. Activación autorizada en Supabase compartido + Preview Ready de `0bcb024`; sin despliegue Production ni push. 364 tests/38 suites y125 E2E aplicables locales; smoke remoto de lectura, no escritura. [Contrato operativo](CONTACTOS-DIRECTORIO.md).
+Contacto separado de nombres/Auth en tabla protegida; validación y edición independiente con errores recuperables. Activación autorizada en Supabase compartido + Preview Ready de `0bcb024`; sin despliegue Production ni push. 364 tests/38 suites y125 E2E aplicables locales; smoke remoto de lectura, no escritura. [Contrato operativo](../CONTACTOS-DIRECTORIO.md).

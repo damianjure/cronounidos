@@ -56,7 +56,7 @@ Se aceptan documentos con fecha de hoy o modificados hoy, aunque el nombre conse
 | [PRD](PRD.md) | Base del MVP que se conserva |
 | [DATABASE](DATABASE.md) | Modelo existente, no esquema futuro automáticamente aprobado |
 | [MATRIZ-MODULOS-Y-PERMISOS-2026-10-26](producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md) | Detalle de permisos a reconciliar con la simplificación del 27/10 |
-| [MODULOS-ROLES-Y-PERMISOS-2026-10-26](producto/MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) | Antecedentes y reglas específicas |
+| [MODULOS-ROLES-Y-PERMISOS-2026-10-26](producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026) | Antecedentes y reglas específicas |
 | [PLAN-PROXIMOS-PASOS-2026-10-26](producto/PLAN-PROXIMOS-PASOS-2026-10-26.md) | Secuencia anterior, parte ya ejecutada y parte propuesta |
 | [RECURSOS-Y-CANCIONES](RECURSOS-Y-CANCIONES.md) | Biblioteca, enlaces y límites actuales frente al nuevo objetivo |
 | [wireframes/README](wireframes/README.md) | Ubicación y contexto de las referencias visuales |

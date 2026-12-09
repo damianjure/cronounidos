@@ -134,7 +134,7 @@ Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, 
 
 ## Dirección de módulos y roles — confirmada el 26/10/2026, implementación pendiente
 
-Estas precisiones son requisitos para la evolución, no permisos ya disponibles ni autorización de implementar/migrar/desplegar. Nombres y límites de módulos siguen en iteración; [propuesta y decisiones pendientes](producto/MODULOS-ROLES-Y-PERMISOS-2026-10-26.md).
+Estas precisiones son requisitos para la evolución, no permisos ya disponibles ni autorización de implementar/migrar/desplegar. Nombres y límites de módulos siguen en iteración; [propuesta y decisiones pendientes](producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026).
 
 - Puede concederse revisión de borradores de área sin edición/publicación. Puede comentar y pedir correcciones, sin modificar contenido ni aprobar publicación. Visibilidad/historial de comentarios quedan por diseñar; no se establece aprobación obligatoria.
 - Información operativa publicada compartida entre áreas dentro del encuentro autorizado; materiales y notas privadas siguen restringidos. Categorías compartidas confirmadas: indicaciones operativas publicadas, responsables y estado de preparación. Excluye archivos, materiales del mensaje, notas privadas y solicitudes con destinatarios específicos. Clasificar campos técnicamente antes de implementar; no abre borradores ni solicitudes fuera de su audiencia. Esta regla precisa la lectura por permisos de C57.
@@ -528,7 +528,7 @@ El propietario autorizó el 03/11 una limpieza en dos grupos; los hallazgos est�
 - Se quitó `src/lib/domain.ts` (`coverage`, `timeline`, `resetConfirmations`): nadie lo importaba y se conservaba «como candidato a consolidación» ([CIERRE-LIMPIEZA-REGRESION-2026-10-29.md](archivo/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md)). La regla vigente es `matrixSummary` (`src/lib/staffing/coverage.ts`); sus límites exactos (60 % y 90 %) pasaron a `tests/staffing.test.ts`. El resto de `tests/domain.test.ts` (validación de acceso y variables de entorno) quedó como `tests/auth-validation-env.test.ts`.
 - `.nvmrc` (24) y `engines.node >=24` en `package.json`.
 - Prettier: `.prettierrc.json` y `.prettierignore` explícitos, **sin scripts ni reformateo**: 163 de 511 archivos TS/MJS no cumplen los valores por defecto, y reformatearlos va en un PR aparte para no tapar los cambios reales.
-- `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md), depurado: las fases 1 a 5 figuran como hechas.
+- `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](archivo/REDISENO-PENDIENTES.md), depurado: las fases 1 a 5 figuran como hechas.
 
 **Grupo B**
 - Paquetes: `@schedule-x/calendar`, `@schedule-x/events-service`, `@schedule-x/react`, `@schedule-x/theme-default`, `temporal-polyfill`, `date-fns` y `vaul`, instalados el 26–27/10 con «instalar, no integrar» y nunca integrados.
@@ -851,7 +851,7 @@ Decidido por el propietario el 13/11/2026 y construido en E21 (migraciones `2026
 
 ## Decisiones del propietario para la salida a prueba — 15/11/2026
 
-Origen: [PLAN-SALIDA-A-PRUEBA.md](PLAN-SALIDA-A-PRUEBA.md) §B.
+Origen: [PLAN-SALIDA-A-PRUEBA.md](archivo/PLAN-SALIDA-A-PRUEBA.md) §B.
 
 - **D1 (Responsables por equipo):** se permiten **hasta 4 Responsables por equipo** (no uno solo, como recomendaba el plan). Afecta T5-b: en lugar de un índice único por equipo, un tope de 4 con consulta previa de cuántos hay hoy en producción; `rls-reviewer` obligatorio.
 - **D2 (feedback propio):** la autora **ve su propio feedback, solo lectura**; hay que corregir el texto «No podés ver lo que escribiste» para que coincida con AGENTS.md:17. Afecta T7 (MC-2).
@@ -990,7 +990,7 @@ Decididos por el propietario tras el recorrido por rol de la misma fecha (hallaz
 
 ### Arreglos previos a la pasada Android — 19/11/2026
 
-Decididos por el propietario al revisar [PLAN-ARREGLOS-PRE-PASADA.md](PLAN-ARREGLOS-PRE-PASADA.md) («hacemos como vos decís»). Aplicados en la rama `claude/arreglos-pre-pasada-c30422`.
+Decididos por el propietario al revisar [PLAN-ARREGLOS-PRE-PASADA.md](archivo/PLAN-ARREGLOS-PRE-PASADA.md) («hacemos como vos decís»). Aplicados en la rama `claude/arreglos-pre-pasada-c30422`.
 
 - **Cuenta suspendida (U10, F1-04/F1-06):** `/pendiente` muestra una pantalla propia, «Acceso suspendido» con «Tu acceso está suspendido. Hablá con Admin.», «Ver agenda pública» y «Cerrar sesión». Quien ya pidió acceso ve «Solicitud enviada» y el botón deshabilitado; `requestAccess` no registra otra solicitud ni dice «Solicitud registrada» si la cuenta sigue suspendida o pendiente. `accessContext` suma el campo `membership` sin cambiar `state` (unos 20 consumidores comparan `state`). La base no cambia: `request_access` sigue sin reactivar.
 - **F1-03, opción a:** se saca el enlace muerto «Cambiar o agregar contraseña» de `/completar-perfil`. No se abre `/cuenta` a quien no está aprobado.

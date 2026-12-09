@@ -1,6 +1,6 @@
 # Lanzamiento de Crono US — 19/10/2026
 
-> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](../STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
 
 
 ## Autorización y destino
@@ -105,7 +105,7 @@ PWA física en Android/iPhone, operación real en Wi-Fi compartido y aceptación
 
 ## Recuperación verificada y reparación de pruebas temporales — 19/10, 13:35 ART
 
-[Procedimiento y límites](RECUPERACION.md). Snapshot actual restaurado realmente en PostgreSQL 17 sin red/puertos/servicios Auth: 79 tablas, 1420 filas, 130 FK sin violaciones. Propietarios/RLS/ACL normalizadas de 79 tablas, 117 funciones y 110 políticas coinciden con origen; 35 migraciones incluidas. Archivo cifrado nuevo, descifrado de comprobación/hash y custodia de clave versionada Infisical aprobados. Planos/credenciales temporales retirados, fixture QA redactado, contenedor desechable eliminado. Sin emails ni cambios al origen. Copia externa independiente/PITR administrado no probados.
+[Procedimiento y límites](../RECUPERACION.md). Snapshot actual restaurado realmente en PostgreSQL 17 sin red/puertos/servicios Auth: 79 tablas, 1420 filas, 130 FK sin violaciones. Propietarios/RLS/ACL normalizadas de 79 tablas, 117 funciones y 110 políticas coinciden con origen; 35 migraciones incluidas. Archivo cifrado nuevo, descifrado de comprobación/hash y custodia de clave versionada Infisical aprobados. Planos/credenciales temporales retirados, fixture QA redactado, contenedor desechable eliminado. Sin emails ni cambios al origen. Copia externa independiente/PITR administrado no probados.
 
 La corrida main `39283062655` finalmente falló con 321/323 tests: las dos aserciones de publicación consultaban `public_agenda(null)` para una reunión fija del 18/10 que superó la ventana real de un día. Reproducido localmente antes de reparar (2 fallos/46). Commit **618de27** consulta por ID en esas aserciones y agrega test pasado/futuro ligado al reloj SQL: lista omite pasado, incluye futuro; enlace explícito preservado. No modifica código de app ni SQL/filtro público. **324 tests/30 suites**, cobertura 98,47% líneas/94,68% ramas, lint/tipos aprobados. Revisión manual, no independiente. Nueva CI pendiente; no se afirma main verde por los runs previos.
 
@@ -121,11 +121,11 @@ La anotación posterior es exclusivamente documental y usa `[skip ci]` para no r
 
 ## Checkpoint posterior de Preview — 20/10/2026
 
-Contactos autorizados: migración `20261020195416_directory_contacts` aplicada al Supabase compartido y Preview `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc` Ready, fuente `0bcb024`. No se promovió la app a Production ni se hizo push. Inspección actual de `unidos.digital`: Production Ready `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a`, creado el 19/10; los IDs previos de este registro son checkpoints históricos, no el puntero actual. [Detalle](CONTACTOS-DIRECTORIO.md).
+Contactos autorizados: migración `20261020195416_directory_contacts` aplicada al Supabase compartido y Preview `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc` Ready, fuente `0bcb024`. No se promovió la app a Production ni se hizo push. Inspección actual de `unidos.digital`: Production Ready `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a`, creado el 19/10; los IDs previos de este registro son checkpoints históricos, no el puntero actual. [Detalle](../CONTACTOS-DIRECTORIO.md).
 
 ## Preparación UX — 21/10/2026
 
-Seis migraciones posteriores a contactos y nueva UI requieren rollout coordinado: [orden y alcance](archivo/CIERRE-UX-2026-10-21.md). Probar Preview antes de promover. Base compartida implica que una migración aditiva afecta también el esquema de Production; no confundir deploy de Preview con aislamiento de DB. No retirar columnas/roles anteriores ni revocar permisos legítimos silenciosamente. Aceptación física y Google Production permanecen gates independientes.
+Seis migraciones posteriores a contactos y nueva UI requieren rollout coordinado: [orden y alcance](CIERRE-UX-2026-10-21.md). Probar Preview antes de promover. Base compartida implica que una migración aditiva afecta también el esquema de Production; no confundir deploy de Preview con aislamiento de DB. No retirar columnas/roles anteriores ni revocar permisos legítimos silenciosamente. Aceptación física y Google Production permanecen gates independientes.
 
 ## Release 22/10/2026 — Olas 1–3, modo en vivo v2 y Next.js 16.4.2
 PR #2 fusionado en `main` (`243087c`); despliegue automático Production **Ready** `dpl_BfZP6uPsaKUaNkmS9BiG5pnfMZ6N` en `unidos.digital/crono`. Las 17 migraciones ya estaban en la base compartida con verificación de huellas. Rollback: promover `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a`. Detalle en `STATUS.md` y `MODO-EN-VIVO-V2.md`.

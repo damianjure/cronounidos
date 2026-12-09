@@ -5,7 +5,7 @@ Hallazgos de `code-review` y `simplify`. Solo están registrados: **nada de esto
 - **Parte 1:** commit `754f434` («fix: pendientes urgentes de la pasada en Android», 14/11/2026).
 - **Parte 2:** auditoría de todo el código (14/11/2026): 10 agentes en lectura (Sonnet 5.5), uno por área, aplicando las dos revisiones. Son ~140 hallazgos. Cada línea lleva: **id** (origen · categoría · severidad) ubicación — hallazgo y costo. «Verificado» = el agente lo confirmó leyendo el código; «inferencia» = plausible pero no reproducido.
 
-Origen general: [informe de la pasada](informes/PASADA-ANDROID-2026-11-14.md) y [PENDIENTES.md](PENDIENTES.md).
+Origen general: [informe de la pasada](../informes/PASADA-ANDROID-2026-11-14.md) y [PENDIENTES.md](../PENDIENTES.md).
 
 ## Resumen de la auditoría completa
 
