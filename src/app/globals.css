@@ -1793,10 +1793,6 @@ h1 {
     grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
     gap: var(--space-5);
   }
-  .shell:not([data-preview="mobile"]) .editor-add-block {
-    width: 100%;
-    justify-content: center;
-  }
   .shell:not([data-preview="mobile"]) .editor-block {
     grid-template-columns: 44px 52px minmax(0, 1fr) 88px;
     gap: var(--space-2);
@@ -8263,3 +8259,28 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 @media (min-width: 768px) { .main .empty-state-page h1, .main.estandar .empty-state-page h1 { font-size: var(--text-2xl); } }
 /* With hours the time left («+04:03:16») must stay on one line down to 320 px: sized from the viewport, only then. */
 .live-now .live-timer[data-long] { white-space: nowrap; font-size: clamp(1.5rem, calc((100vw - 4rem) / 6), 5rem); }
+/* Calendar 08/12: one-line chips in the desktop month cells (max 2 + «+N más»); details live in the day panel. */
+.calendar-chips { display: none; }
+.calendar-chip { display: flex; align-items: center; gap: var(--space-1); min-width: 0; min-height: 24px; padding: 0 var(--space-1); border: 2px solid var(--line); border-radius: var(--radius-sm); font-size: var(--text-xs); line-height: 1.2; }
+.calendar-chip[data-coverage="green"] { border-color: var(--status-green); }
+.calendar-chip[data-coverage="yellow"] { border-color: var(--status-yellow); }
+.calendar-chip[data-coverage="red"] { border-color: var(--status-red); }
+.calendar-chip[data-coverage="gray"] { border-color: var(--status-gray); }
+.calendar-chip-text { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.calendar-chips-more { display: block; min-height: 24px; padding: 0 var(--space-1); color: var(--muted); font-size: var(--text-xs); }
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .calendar-day > .calendar-chips { display: block; }
+  .shell:not([data-preview="mobile"]) .calendar-day > .calendar-chips > * { margin-bottom: 2px; }
+  .shell:not([data-preview="mobile"]) .calendar-day > details,
+  .shell:not([data-preview="mobile"]) .calendar-day > .calendar-day-pair,
+  .shell:not([data-preview="mobile"]) .calendar-day > .calendar-meeting { display: none; }
+  .shell:not([data-preview="mobile"]) .calendar-day { min-height: 78px; padding: 2px var(--space-1); }
+  .shell:not([data-preview="mobile"]) .calendar-grid { gap: 2px; }
+  .shell:not([data-preview="mobile"]) .calendar-day h3 { margin: 0; }
+  /* The whole cell is the 44+ px target: the day button itself covers it, number on top. */
+  .shell:not([data-preview="mobile"]) .calendar-day { position: relative; }
+  .shell:not([data-preview="mobile"]) .calendar-day h3 .calendar-day-select { position: absolute; inset: 0; width: auto; margin: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: var(--space-1); }
+  .shell:not([data-preview="mobile"]) .calendar-day h3 .calendar-day-select[aria-pressed="true"] { background: transparent; outline: 2px solid var(--accent); outline-offset: -2px; }
+  .shell:not([data-preview="mobile"]) .calendar-day > .calendar-chips { margin-top: 24px; pointer-events: none; }
+  .shell:not([data-preview="mobile"]) .calendar-day .calendar-add { position: relative; z-index: 1; margin-top: 24px; }
+}
