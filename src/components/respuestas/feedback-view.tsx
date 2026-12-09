@@ -111,9 +111,9 @@ export async function FeedbackView({
             teams={teamsByRequest.get(request.id) ?? []}
           />
           <p className="muted">
-            Lo leen administración y vos; si mencionás con @, también las
-            personas mencionadas. Una vez enviada no se puede editar, pero la
-            podés volver a leer acá.
+            Lo leen administración y vos; si avisás a un equipo o a su
+            responsable, también ellos. Una vez enviada no se puede editar, pero
+            la podés volver a leer acá.
           </p>
         </section>
       ))}

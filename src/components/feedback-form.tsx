@@ -24,7 +24,7 @@ export function FeedbackForm({
     return (
       <p role="status">
         Respuesta enviada. El comentario lo leen administración y vos y, si
-        mencionaste a alguien, las personas mencionadas.
+        avisaste a un equipo o a su responsable, también ellos.
       </p>
     );
   return (
@@ -69,10 +69,10 @@ export function FeedbackForm({
       />
       {teams.length > 0 && (
         <fieldset disabled={pending}>
-          <legend>Mencionar con @ (opcional)</legend>
+          <legend>Avisar al equipo o a su responsable (opcional)</legend>
           <p className="muted">
-            Quien menciones podrá leer todo tu envío. Si no mencionás a nadie,
-            solo lo leen administración y vos.
+            Quien elijas podrá leer todo tu envío. Si no elegís a nadie, solo lo
+            leen administración y vos.
           </p>
           {teams.map((t) => (
             <div key={t.id}>
@@ -88,8 +88,8 @@ export function FeedbackForm({
                       onChange={() => toggle(value)}
                     />
                     {kind === "team"
-                      ? `@${t.name} (quienes trabajaron en la reunión)`
-                      : `@Responsable de ${t.name}`}
+                      ? `${t.name} (quienes trabajaron en la reunión)`
+                      : `Responsable de ${t.name}`}
                   </label>
                 );
               })}
