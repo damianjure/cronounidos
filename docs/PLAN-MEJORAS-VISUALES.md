@@ -21,7 +21,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 | 12 | Tres niveles de botón: principal, secundario y de texto; «volver» siempre de texto | `src/components/ui/button.tsx` (cva) |
 | 13 | Un tono por persona en los avatares, calculado a partir del id | `src/components/avatar.tsx`, `.avatar` |
 | 14 | Vacíos con ícono, pista y acción; esqueletos con la forma de la tarjeta real | `empty-state.tsx`, `page-skeleton.tsx`, `ui/skeleton.tsx` |
-| 15 | La respuesta aparece en el botón: «✓ Confirmado» con «Deshacer»; el toast queda para lo que pasa en otro lado | confirmar turno (`useOptimistic` de React 19) |
+| 15 | La respuesta aparece en el botón: «✓ Confirmado» con «Deshacer»; el toast queda para lo que pasa en otro lado. **09/12/2026: se acepta como quedó** (aviso «Confirmaste…» con «Cambiar respuesta»; ver DECISIONS.md) | confirmar turno (`useOptimistic` de React 19) |
 | 16 | Agenda pública con cabecera marino, serie, fecha y programa público visible | `src/components/public-agenda.tsx`, `src/components/agenda/*` |
 
 ## 2. Reglas de cada etapa
