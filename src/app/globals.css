@@ -6737,7 +6737,8 @@ a.directory-person-link,
 .notice-group .notice-list { margin-top: var(--space-3); }
 /* A notice that waits on your decision: the whole card outlined in the
    accent (owner, 09/12/2026); no side bar (DESIGN.md › Estado). */
-.notice-item.notice-decide { border-color: var(--accent); }
+.notice-item.notice-decide,
+.main.estandar .notice-item.notice-decide { border-color: var(--accent); }
 .notice-dot { flex: none; width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); background: var(--accent); }
 .tap-row.notice-plain { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); }
 .notice-group .tap-row-text > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
