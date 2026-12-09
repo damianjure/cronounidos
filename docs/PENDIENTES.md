@@ -23,8 +23,8 @@ Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12
 
 Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [informe](informes/revision-celular-2026-12-09/INFORME.md). Las decisiones pendientes del propietario están al final del informe.
 
-- [ ] **Alta** · Repertorio: «+ voz» no agrega a nadie; no se puede asignar la voz por canción (`song-voices.tsx` llama a `addVoice(before, "")` y `worship.ts` descarta el id vacío) (B6) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
-- [ ] **Alta** · Vista escenario del vivo: el nombre de la actividad «Ahora», la etiqueta «AHORA» y la barra son oscuros sobre fondo oscuro, ilegibles (B8) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [x] **Alta** · ~~Repertorio: «+ voz» no agrega a nadie; no se puede asignar la voz por canción (`song-voices.tsx` llama a `addVoice(before, "")` y `worship.ts` descarta el id vacío) (B6)~~ (hecho 09/12/2026) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [x] **Alta** · ~~Vista escenario del vivo: el nombre de la actividad «Ahora», la etiqueta «AHORA» y la barra son oscuros sobre fondo oscuro, ilegibles (B8)~~ (hecho 09/12/2026) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 - [ ] **Media** · Avisos de una reunión cancelada siguen en «Necesitan tu decisión» con «Confirmar» y su página dice «Participás» (B3, B4, B9) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 - [ ] **Media** · `/cronograma/[id]/personas`: contadores que se contradicen y «Participantes: ninguno» con un responsable asignado (B3, B4) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 - [ ] **Media** · Aviso de cambio «Ahora 27 dic 10:00 (antes 27 dic 10:00)» cuando solo cambió la duración (B3) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
