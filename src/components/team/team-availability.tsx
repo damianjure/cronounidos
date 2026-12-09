@@ -8,6 +8,8 @@ import {
   upcomingSundays,
 } from "@/lib/availability/dates";
 import { dateLabel } from "@/lib/date-label";
+import { absenceRows, groupAbsences } from "@/lib/availability/absences";
+import { TeamAbsences } from "@/components/availability/team-absences";
 import {
   requestAvailability,
   requestAvailabilityFromBase,
@@ -181,6 +183,15 @@ export async function TeamAvailability({
   for (const o of offeredRows.success ? offeredRows.data : [])
     offeredByDate.set(o.day, [...(offeredByDate.get(o.day) ?? []), o]);
   const today = argentinaDate();
+  // Los días «no puedo» cargados, a la vista de entrada. Un complemento: si
+  // falla, el resto queda igual.
+  const absenceData = absenceRows.safeParse(
+    (await access.client.rpc("team_absences", { p_team: team.teamId })).data,
+  );
+  const absentPeople = groupAbsences(
+    absenceData.success ? absenceData.data : [],
+    today,
+  );
   // Reuniones habituales (generales o de este equipo): consultar desde una no
   // crea reunión.
   const bases = z
@@ -346,6 +357,7 @@ export async function TeamAvailability({
           </form>
         </section>
       )}
+      <TeamAbsences people={absentPeople} />
       {offeredByDate.size > 0 && (
         <section className="panel" aria-labelledby="offered-title">
           <h2 id="offered-title">Se ofrecieron</h2>
