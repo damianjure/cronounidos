@@ -88,12 +88,47 @@ export function cleanForm(form: FormData) {
   );
 }
 
+type Counted = "pending" | "confirmed" | "unavailable" | "unsure";
+
+/**
+ * The one count of «Personas»: confirmados, pendientes («Aún no lo sé» is still
+ * pending) and no pueden. Every counter of the screen (participants, answers,
+ * activity leaders) goes through here so none contradicts another.
+ */
+export function countStatuses(statuses: Counted[]) {
+  const count = (...wanted: Counted[]) =>
+    statuses.filter((status) => wanted.includes(status)).length;
+  return {
+    total: statuses.length,
+    confirmed: count("confirmed"),
+    pending: count("pending", "unsure"),
+    unavailable: count("unavailable"),
+  };
+}
+
+/** The words of a closed row: «3 pendientes · 1 no puede», or «todos confirmados». */
+export function countsState(
+  counts: ReturnType<typeof countStatuses>,
+  empty: string,
+) {
+  if (!counts.total) return empty;
+  if (counts.confirmed === counts.total) return "todos confirmados";
+  const parts: string[] = [];
+  if (counts.pending)
+    parts.push(
+      `${counts.pending} ${counts.pending === 1 ? "pendiente" : "pendientes"}`,
+    );
+  if (counts.unavailable)
+    parts.push(
+      `${counts.unavailable} ${counts.unavailable === 1 ? "no puede" : "no pueden"}`,
+    );
+  return parts.join(" · ");
+}
+
 // One position per participant or group, whatever the size of the group.
 export function participantCoverage(rows: Pick<ParticipantRow, "status">[]) {
-  return {
-    total: rows.length,
-    confirmed: rows.filter((r) => r.status === "confirmed").length,
-    pending: rows.filter((r) => r.status === "pending").length,
-    unavailable: rows.filter((r) => r.status === "unavailable").length,
-  };
+  const { total, confirmed, pending, unavailable } = countStatuses(
+    rows.map((r) => r.status),
+  );
+  return { total, confirmed, pending, unavailable };
 }

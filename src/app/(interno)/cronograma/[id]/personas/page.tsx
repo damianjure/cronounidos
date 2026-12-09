@@ -48,7 +48,7 @@ import {
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
-import { participantCoverage } from "@/lib/program/participants";
+import { countsState, countStatuses } from "@/lib/program/participants";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
 import { retryAvailabilityLink } from "@/lib/staffing-actions";
@@ -199,7 +199,11 @@ export default async function Personas({
     const text = params.toString();
     return `${base}${text ? `?${text}` : ""}`;
   };
-  const participantsState = participantCoverage(participants?.rows ?? []);
+  // An assigned responsible is a participant too: same people, same count.
+  const participantsState = countStatuses([
+    ...(participants?.rows ?? []).map((r) => r.status),
+    ...(board?.blockPeople ?? []).map((a) => a.status),
+  ]);
   const error = personasError(query.error);
   const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
   const tally = board ? positionTally(board.view) : null;
@@ -341,13 +345,7 @@ export default async function Personas({
                 ? "pending"
                 : "success"
           }
-          state={
-            !participantsState.total
-              ? "ninguno todavía"
-              : participantsState.confirmed < participantsState.total
-                ? `${participantsState.total - participantsState.confirmed} sin confirmar`
-                : "todos confirmados"
-          }
+          state={countsState(participantsState, "ninguno todavía")}
         >
           <PersonasParticipants id={id} board={participants} back={back} />
         </FoldPanel>
