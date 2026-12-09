@@ -7642,7 +7642,7 @@ a.directory-person-link,
 .estandar .worship-exit { margin-top: var(--space-4); }
 /* «Revisar y compartir»: 16 px entre cada grupo (aclaración, playlist, compartir). */
 [data-worship-summary] > * + * { margin-top: var(--space-4); }
-.main.estandar .repertoire-cards { gap: var(--space-2); }
+.main.estandar .repertoire-cards { gap: var(--space-2); margin-top: var(--space-4); }
 
 /* Equipo del día (repertorio): personas como pills que se tocan para sumar o
    sacar, y un buscador para quien lidera. Mismo trazo que los chips de filtro. */
@@ -8385,6 +8385,8 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   padding: 0;
   border: 0;
 }
+/* A legend is not a grid item: it needs its own 8 px to the first row. */
+.song-group > legend { margin-bottom: var(--space-2); }
 .song-group-label {
   display: grid;
   gap: var(--space-2);
