@@ -164,7 +164,7 @@ export function meetingChart(
 }
 
 export function songCountText(songs: number | null, shared: boolean | null) {
-  if (shared === false) return "Repertorio sin compartir";
+  if (shared === false) return "Setlist sin compartir";
   if (songs === null) return null;
   if (songs === 0) return "Sin canciones";
   return `${songs} ${songs === 1 ? "canción" : "canciones"}`;

@@ -101,7 +101,7 @@ describe("el resumen de salida", () => {
   it("se puede cerrar igual: la salida es un enlace y la nota no es obligatoria", () => {
     const html = summary();
     expect(html).toContain('href="/repertorio"');
-    expect(html).toContain("Salir del repertorio");
+    expect(html).toContain("Salir del setlist");
     // La aclaración es libre; el `required` que sí tiene la letra es el del
     // editor de siempre (no se toca acá).
     const noteField = html.match(/<textarea[^>]*name="note"[^>]*>/)?.[0] ?? "";

@@ -12,7 +12,6 @@ const REVIEWED: Record<string, string> = {
     "por id (estado de reuniones ya listadas en avisos)",
   "src/app/(interno)/cronograma/actions.ts":
     "por id (publicada de una reunión)",
-  "src/app/(interno)/repertorio/[id]/page.tsx": "por id",
   // Plan 4.3: el ensayo es una reunión con `owner_team_id` y se lee por id
   // desde la pantalla de la reunión.
   "src/lib/rehearsal-meeting.ts": "por id (ensayo = reunión con owner_team_id)",

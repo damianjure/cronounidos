@@ -41,7 +41,7 @@ it("S8: «Material de Multimedia» is offered only to who can open it", async ()
   mount(false);
   const html = await render();
   expect(html).not.toContain("Material de Multimedia");
-  expect(html).toContain("Repertorio");
+  expect(html).toContain("Setlist");
 });
 
 it("S8: when the answer is missing the link is not offered", async () => {

@@ -14,7 +14,7 @@ const screens: [string, string[]][] = [
   ],
   [
     "src/app/(interno)/repertorio/[id]/page.tsx",
-    ["Todavía no hay canciones en este repertorio"],
+    ["Todavía no hay canciones en este setlist"],
   ],
   [
     "src/components/directory/directory-view.tsx",
@@ -44,7 +44,7 @@ it("explains why a repertoire cannot receive songs when it is read-only", () => 
   const source = read("src/app/(interno)/repertorio/[id]/page.tsx");
   expect(source).toContain("Agregá la primera desde el buscador.");
   expect(source).toContain(
-    "El repertorio quedó bloqueado y ya no admite canciones.",
+    "El setlist quedó bloqueado y ya no admite canciones.",
   );
-  expect(source).toContain("Quien arma el repertorio puede agregarlas.");
+  expect(source).toContain("Quien arma el setlist puede agregarlas.");
 });

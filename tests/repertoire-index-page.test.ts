@@ -73,7 +73,7 @@ it("labels the count of songs, never an invented number", () => {
   expect(songCountLabel(music(1) as never)).toBe("1 canción");
   expect(songCountLabel(music(0) as never)).toBe("Sin canciones");
   expect(songCountLabel({ scope: "shared", shared: null })).toBe(
-    "Repertorio sin compartir",
+    "Setlist sin compartir",
   );
   expect(songCountLabel(null)).toBeNull();
 });
@@ -95,7 +95,7 @@ it("each upcoming meeting shows how many songs its repertoire has", async () => 
   expect(html).toContain(`href="/material/${uuid(1)}"`);
 });
 
-it("offers «Repertorio» only where the caller can open it", async () => {
+it("offers «Setlist» only where the caller can open it", async () => {
   mount({ [uuid(1)]: music(3), [uuid(2)]: music(0), [uuid(3)]: "error" });
   const html = await render();
   expect(html).toContain(`href="/repertorio/${uuid(1)}"`);

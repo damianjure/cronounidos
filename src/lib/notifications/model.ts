@@ -334,8 +334,8 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "repertoire_shared": {
       return {
         title: p.reshared
-          ? "Música actualizó el repertorio compartido"
-          : "Música compartió el repertorio",
+          ? "Música actualizó el setlist compartido"
+          : "Música compartió el setlist",
         detail: [
           list("Agregadas", p.added),
           list("Quitadas", p.removed),
@@ -378,7 +378,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     }
     case "area_reset":
       return {
-        title: `${p.team ?? "Tu equipo"} volvió a Pendiente por un cambio de repertorio`,
+        title: `${p.team ?? "Tu equipo"} volvió a Pendiente por un cambio de setlist`,
         detail: [
           list("Agregadas", p.added),
           list("Quitadas", p.removed),
@@ -570,7 +570,7 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
     case "repertoire_shared":
     case "alabanza_habilitada":
     case "area_reset":
-      return { href: `/repertorio/${meetingId}`, label: "Ver repertorio" };
+      return { href: `/repertorio/${meetingId}`, label: "Ver setlist" };
     case "material_new":
       return { href: `/material/${meetingId}`, label: "Ver material" };
     case "request_received":

@@ -34,7 +34,7 @@ describe("avisos de repertorio, material y pedidos", () => {
         changed: ["Uno"],
       }),
     );
-    expect(t.title).toBe("Música actualizó el repertorio compartido");
+    expect(t.title).toBe("Música actualizó el setlist compartido");
     expect(t.detail).toContain("Agregadas: Tres");
     expect(t.detail).toContain("Quitadas: Dos");
     expect(t.detail).toContain("Cambiadas: Uno");
@@ -48,7 +48,7 @@ describe("avisos de repertorio, material y pedidos", () => {
     });
     const t = noticeText(n);
     expect(t.title).toBe(
-      "Multimedia volvió a Pendiente por un cambio de repertorio",
+      "Multimedia volvió a Pendiente por un cambio de setlist",
     );
     expect(t.detail).toContain("Agregadas: Tres");
     expect(t.detail).toContain("Quitadas: Dos");
@@ -57,7 +57,7 @@ describe("avisos de repertorio, material y pedidos", () => {
       `/repertorio/${base.meeting_id}`,
     );
   });
-  it("la primera vez avisa que hay repertorio compartido", () => {
+  it("la primera vez avisa que hay setlist compartido", () => {
     const t = noticeText(
       parse("repertoire_shared", {
         reshared: false,
@@ -66,7 +66,7 @@ describe("avisos de repertorio, material y pedidos", () => {
         changed: [],
       }),
     );
-    expect(t.title).toBe("Música compartió el repertorio");
+    expect(t.title).toBe("Música compartió el setlist");
     expect(t.detail).toContain("Uno, Dos");
   });
   it("«alabanza habilitada» dice cuántas canciones hay y cuántas no tienen letra", () => {
@@ -85,7 +85,7 @@ describe("avisos de repertorio, material y pedidos", () => {
     // Lleva al repertorio: lo que Multimedia ya lee, sin letra en el aviso.
     expect(noticeLink("alabanza_habilitada", base.meeting_id)).toEqual({
       href: `/repertorio/${base.meeting_id}`,
-      label: "Ver repertorio",
+      label: "Ver setlist",
     });
   });
   it("el recordatorio de letras dice cuántas faltan y lleva a cargarlas", () => {
@@ -141,7 +141,7 @@ describe("destino de los avisos nuevos", () => {
   it("lleva al repertorio, al material o a los pedidos", () => {
     expect(noticeLink("repertoire_shared", m)).toEqual({
       href: `/repertorio/${m}`,
-      label: "Ver repertorio",
+      label: "Ver setlist",
     });
     expect(noticeLink("material_new", m)).toEqual({
       href: `/material/${m}`,

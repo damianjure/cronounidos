@@ -808,7 +808,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         ) : canAdd ? (
           <EmptyState
             title="Todavía no cargaste canciones"
-            hint="Agregá las que usan en las reuniones y quedan listas para armar el repertorio."
+            hint="Agregá las que usan en las reuniones y quedan listas para armar el setlist."
             action={
               <Link
                 className="button button-primary"
