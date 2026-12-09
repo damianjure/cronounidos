@@ -10,7 +10,7 @@ Al arrancar: (1) leer este archivo y `docs/PENDIENTES.md`; (2) comprobar que `ad
 
 ## 1. Cómo se prueba
 
-- **Teléfono** (una persona): conectado por USB con depuración. Lo manejo por `adb` y Chrome DevTools; capturas con `adb`.
+- **Teléfono** (una persona): Galaxy S23 (360×780 px de pantalla), conectado por USB con depuración. Lo manejo por `adb` y Chrome DevTools; capturas con `adb`.
 - **Mac** (las otras personas): Playwright con hasta tres sesiones a la vez, cada una con otro rol. Así un mensaje se manda de un lado y se mira llegar en el otro.
 - **Datos:** Supabase local, base reiniciada y cargada con `scripts/fixtures/pasada-android.mjs` (iglesia ficticia, 21 cuentas). Producción no se toca.
 - **App:** build de producción local bajo `/crono`, abierta en el teléfono como `http://127.0.0.1:3000/crono` (`scripts/pasada-adb.sh reverse`). Nunca `localhost`: en el Samsung tiene cookies viejas y rompe el login.
@@ -35,7 +35,7 @@ Durante la revisión **no se arregla nada**: se anota con captura y gravedad. Ex
 | # | Bloque | Teléfono ↔ Mac | Tiempo |
 |---|---|---|---|
 | B0 | Montaje: anotar el commit de `main`; base limpia; Auth local (`site_url` y redirecciones) apuntando a `http://127.0.0.1:3000/crono`; cargar los datos (si el script falla con el esquema actual, se arregla acá: es la única excepción a «no se arregla nada»); build; limpiar los datos del sitio en el teléfono después de cada build (el service worker sirve la build vieja); conexión; relojes | — | 75 min |
-| B1 | Barrido automático con `scripts/pasada-censo-rutas.mjs`: todas las rutas con cada rol a 360 px y a 1280 px (acceso, errores, desbordes, largo, enlaces rotos), incluidas las públicas `/demo/*`, `/unirse`, `/confirmar-enlace`, `/actualizar-clave` y `/pendiente` | solo Mac | 90 min |
+| B1 | Barrido automático con `scripts/pasada-censo-rutas.mjs` (`PASADA_DISPOSITIVO=s23` y `=escritorio`): todas las rutas con cada rol a 360 px y a 1280 px (acceso, errores, desbordes, largo, enlaces rotos), incluidas las públicas `/demo/*`, `/unirse`, `/confirmar-enlace`, `/actualizar-clave` y `/pendiente` | solo Mac | 90 min |
 | B2 | Cuentas: registro, invitación real por correo y por QR (`/unirse`), aprobar, pendiente, completar perfil, recuperar y cambiar clave, entrar con Google/Apple (hasta donde se pueda en local), `/cuenta` y salir, suspendida, eliminada | persona nueva ↔ Admin | 60 min |
 | B3 | Reunión completa: crear, armar programa (incluido `/cronograma/catalogos`), asignar, publicar, compartir, agenda pública, cambiar y volver a publicar, cancelar | Coordinación ↔ Integrante | 90 min |
 | B4 | Respuestas: confirmar, no puedo, aún no lo sé, disponibilidad, reemplazos, recordatorios, campana | Integrante ↔ Responsable | 60 min |
