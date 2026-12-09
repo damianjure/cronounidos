@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/live/use-wake-lock", () => ({
   useWakeLock: (enabled: boolean) => enabled,
@@ -190,4 +190,24 @@ it("9. a narrow action bar shows «»» instead of «Siguiente:», keeping the a
   expect(cssValue(".live-next-mark", "display", narrow)).toBe("inline");
   expect(cssValue(".live-next-mark", "display")).toBe("none");
   expect(cssValue(".live-next-name", "text-overflow")).toBe("ellipsis");
+});
+
+// Seen at 360 px on 09/12/2026 after the review.
+describe("live review follow-ups", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+  const console_ = readFileSync("src/components/live/live-console.tsx", "utf8");
+  it("the » mark keeps a space before the activity name", () => {
+    expect(css).toMatch(/\.live-next-mark\s*\{[^}]*margin-inline-end/);
+  });
+  it("the Next button itself carries «Siguiente: …» as its name", () => {
+    expect(console_).toMatch(/aria-label=\{\s*nextAria\s*\}/);
+  });
+  it("the stage «Sigue/Prepararse» pill wraps instead of overflowing", () => {
+    expect(css).toMatch(
+      /\.live-stage \.live-next \.live-tag\s*\{[^}]*white-space:\s*normal/,
+    );
+  });
+  it("a file link wraps «· abre en otra pestaña» as a whole", () => {
+    expect(css).toMatch(/\.live-file\s*\{[^}]*flex-wrap:\s*wrap/);
+  });
 });

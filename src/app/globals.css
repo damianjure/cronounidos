@@ -1554,7 +1554,7 @@ h1 {
 .live-teams { margin:0; font-weight:var(--weight-bold); }
 .live-note { margin-top:var(--space-2); padding:var(--space-3) var(--space-3); border-radius:var(--radius); background:var(--panel); border:1px solid var(--live-next-line); }
 .live-note p { margin:0; }
-.live-file { display:flex; align-items:center; min-height:44px; margin-top:var(--space-2); padding:0 var(--space-3); border-radius:var(--radius-sm); background:var(--panel); border:1px solid var(--live-next-line); }
+.live-file { display:flex; flex-wrap:wrap; column-gap:0.3em; align-items:center; min-height:44px; margin-top:var(--space-2); padding:0 var(--space-3); border-radius:var(--radius-sm); background:var(--panel); border:1px solid var(--live-next-line); }
 .live-compose { margin-top:var(--space-4); }
 .live-compose fieldset { border:0; margin:var(--space-2) 0; padding:0; }
 .live-compose legend { font-size:var(--text-xs); font-weight:var(--weight-bold); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:var(--space-2); }
@@ -8423,7 +8423,7 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 /* «Siguiente: {actividad}» on the action bar: on a narrow bar the word gives
    way to «»» and the name ellipsizes on one line (09/12/2026). */
 .live-next-label { display: flex; align-items: baseline; justify-content: center; min-width: 0; max-width: 100%; }
-.live-next-mark { display: none; flex: none; }
+.live-next-mark { display: none; flex: none; margin-inline-end: 0.3em; }
 .live-next-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 400px) {
   .live-next-word { display: none; }
@@ -8446,3 +8446,7 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   .live-heading .editor-toolbar .button.live-exit { grid-column: 2; grid-row: 1; align-self: start; }
   .live-heading .editor-toolbar .button.live-stage-open { grid-column: 1 / -1; grid-row: 3; width: 100%; min-height: 44px; padding: 0 var(--space-3); gap: var(--space-2); }
 }
+
+/* Stage: the «Sigue / Prepararse» pill carries a time and a countdown, so it
+   may wrap at 360 px instead of overflowing; «AHORA» keeps one line. */
+.live-stage .live-next .live-tag { white-space: normal; }
