@@ -40,6 +40,8 @@ export type NoticeItem = {
   current: ConfirmationStatus | undefined;
   newest: boolean;
   lane: NoticeLane;
+  /** The meeting was cancelled: the notice only informs. */
+  cancelled?: boolean;
 };
 
 /**
@@ -231,8 +233,12 @@ export function NoticeInbox({
   };
   // One line per notice that only informs; the row opens where the notice
   // leads (the planner's seats, the note, the order...) or the meeting.
-  const row = ({ notice }: (typeof items)[number]) => {
+  const row = ({ notice, cancelled }: (typeof items)[number]) => {
     const text = noticeText(notice);
+    if (cancelled && notice.kind !== "meeting_cancelled")
+      text.detail = [text.detail, "Reunión cancelada"]
+        .filter(Boolean)
+        .join(" · ");
     const link = noticeLink(notice.kind, notice.meeting_id);
     // The day is the group title, so the row only says the hour, first in its
     // detail line: the title keeps the whole width and does not break in two.

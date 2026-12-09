@@ -82,6 +82,23 @@ export default async function Notices({
         .map((n) => n.assignment_id!),
     ),
   ];
+  // A cancelled meeting no longer asks for anything: its old notices inform.
+  const meetingIds = [
+    ...new Set(
+      notices.data.flatMap((n) => (n.meeting_id ? [n.meeting_id] : [])),
+    ),
+  ];
+  const meetingRows = meetingIds.length
+    ? await access.client
+        .from("meetings")
+        .select("id,status")
+        .in("id", meetingIds)
+    : { data: [], error: null };
+  const cancelledMeetings = new Set(
+    ((meetingRows.data ?? []) as { id: string; status: string }[])
+      .filter((m) => m.status === "cancelled")
+      .map((m) => m.id),
+  );
   const [candidateLists, pendingSwaps] = await Promise.all([
     Promise.all(
       swappable.map(async (row) => {
@@ -120,10 +137,14 @@ export default async function Notices({
   // on the whole list, before the filter hides anything.
   const answered = new Set<string>();
   const items = notices.data.map((notice) => {
-    const current = notice.assignment_id
-      ? status.get(notice.assignment_id)
-      : undefined;
+    const cancelled =
+      !!notice.meeting_id && cancelledMeetings.has(notice.meeting_id);
+    const current =
+      notice.assignment_id && !cancelled
+        ? status.get(notice.assignment_id)
+        : undefined;
     const newest =
+      !cancelled &&
       !!notice.assignment_id &&
       canRespond(notice.kind) &&
       !answered.has(notice.assignment_id);
@@ -136,9 +157,10 @@ export default async function Notices({
         waiting: !!current && isWaiting(current),
         swapPending:
           !!notice.assignment_id && pending.has(notice.assignment_id),
+        cancelled,
       },
     );
-    return { notice, current, newest, lane };
+    return { notice, current, newest, lane, cancelled };
   });
   return (
     <NoticeInbox
