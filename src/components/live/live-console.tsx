@@ -69,6 +69,7 @@ import { LiveDialog } from "./live-dialog";
 import { useBlockSongs } from "./use-block-songs";
 import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
+import { stageNextNote } from "@/lib/live/stage-note";
 import { responsibleNames } from "@/lib/live/songs";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -2096,6 +2097,11 @@ export function LiveConsole({
                 {nextTag} · {nextWhen}
               </p>
               <p className="live-stage-next">{nextName}</p>
+              {stageNextNote(menu, next) && (
+                <p className="live-stage-next-note">
+                  {stageNextNote(menu, next)}
+                </p>
+              )}
               {next.guests.length > 0 && (
                 <p className="live-stage-meta">
                   Invitado: {next.guests.map(guestLabel).join(" · ")}
