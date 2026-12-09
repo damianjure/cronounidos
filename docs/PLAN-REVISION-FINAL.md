@@ -2,7 +2,7 @@
 
 Última revisión de toda la aplicación en un teléfono Android real, con todos los roles y con interacciones entre dos personas. Reutiliza el método de [PLAN-PASADA-ANDROID-2.md](PLAN-PASADA-ANDROID-2.md) y reemplaza sus sesiones: desde entonces la app cambió mucho.
 
-**Estado: aprobado el 07/12/2026, sin empezar. Se dispara cuando el propietario dice «hacer prueba con celular»:** se corre el plan entero, de B0 a B11, sin preguntar entre bloques.
+**Estado: corrido entero el 09/12/2026 (B0–B11).** Informe: [informes/revision-celular-2026-12-09/INFORME.md](informes/revision-celular-2026-12-09/INFORME.md). Para repetirlo, el disparador sigue siendo «hacer prueba con celular»: se corre el plan entero, de B0 a B11, sin preguntar entre bloques.
 
 Al arrancar: (1) leer este archivo y `docs/PENDIENTES.md`; (2) comprobar que `adb devices` muestra el teléfono y que ninguna otra sesión está trabajando en la carpeta; (3) si las mejoras visuales no terminaron, decirlo y preguntar una sola vez antes de empezar; (4) si hay ramas con cambios de la app sin fusionar en `main`, decirlo en el mismo mensaje.
 

@@ -1,0 +1,248 @@
+/inicio
+  page-heading → inicio-group: 16
+  inicio-group → inicio-group: 32
+  inicio-group → inicio-group: 32
+  inicio-group → inicio-group: 32
+  inicio-group → inicio-group: 32
+  inicio-group → tap-list: 32
+/mas
+  page-heading → more-me: 16
+  more-me → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-in-sidebar: 24
+  more-in-sidebar → more-signout: 24
+/cuenta
+  page-heading → account-cover: 16
+  account-cover → tap-list: 8
+  tap-list → more-signout: 16
+/avisos
+  page-heading → notice-filters: 16
+  notice-filters → notice-group: 16
+  notice-group → notice-group: 16
+/calendario
+  page-heading → coverage-tabs: 16
+  coverage-tabs → panel: 16
+  panel → calendar-list-row: 16
+  calendar-list-row → page-help: 8
+/respuestas
+  page-heading → admin-tabs: 16
+  admin-tabs → respuestas-day: 16
+  respuestas-day → respuestas-day: 16
+  respuestas-day → P: 16
+/confirmaciones
+  page-heading → admin-tabs: 16
+  admin-tabs → respuestas-day: 16
+  respuestas-day → respuestas-day: 16
+  respuestas-day → P: 16
+/disponibilidad
+  page-heading → panel: 16
+  panel → admin-tabs: 16
+  admin-tabs → page-action: 16
+  page-action → page-action: 16
+  page-action → SECTION: 16
+  SECTION → SECTION: 16
+  SECTION → panel: 8
+/disponibilidad/equipo
+  back-link → page-heading: 8
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+  panel → panel: 8
+  panel → panel: 8
+/mi-area
+  page-heading → area-picker: 16
+  area-picker → section-heading: 32
+  section-heading → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+/mi-area/equipo
+  back-link → page-heading: 8
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+  panel → panel: 8
+  panel → panel: 8
+/notas
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → note-cards: 0  ✗ debería ser 16
+/pedidos
+  page-heading → admin-tabs: 16
+  admin-tabs → folder-pills: 16
+  folder-pills → empty: 16
+/personas
+  page-heading → directory-tabs: 16
+  directory-tabs → directory: 16
+/repertorio
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → stack: 16
+/canciones
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → song-search: 16
+  song-search → panel: 8
+  panel → panel: 8
+  panel → song-list: 16
+  song-list → attention-more: 16
+  attention-more → editor-toolbar: 16
+/cobertura
+  page-heading → coverage-tabs: 16
+  coverage-tabs → coverage-month-nav: 16
+  coverage-month-nav → coverage-overview: 16
+  coverage-overview → coverage-mobile: 16
+  coverage-mobile → panel: 8
+/cobertura/personas
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/cronograma
+  page-heading → panel: 16
+/cronograma/nueva
+  back-link → page-heading: 8
+  page-heading → panel: 16
+/cronograma/catalogos
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/cronograma/contenidos
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → song-search: 16
+  song-search → panel: 8
+  panel → panel: 8
+  panel → song-list: 16
+  song-list → attention-more: 16
+  attention-more → editor-toolbar: 16
+/respuestas?tab=feedback
+  page-heading → admin-tabs: 16
+  admin-tabs → panel: 16
+/feedback/admin
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/personas?view=por-aprobar
+  page-heading → directory-tabs: 16
+  directory-tabs → directory: 16
+/personas?view=personas
+  page-heading → directory-tabs: 16
+  directory-tabs → directory: 16
+/administracion/reportes
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/administracion/historial
+  page-heading → history-filters: 16
+  history-filters → history: 12
+/administracion/diagnostico
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/administracion/iglesia
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/mi-servicio
+  page-heading → panel: 16
+  panel → admin-tabs: 16
+  admin-tabs → SECTION: 16
+  SECTION → SECTION: 32
+/recursos
+  page-heading → enlaces-tabs: 16
+  enlaces-tabs → page-heading: 16
+  page-heading → song-search: 16
+  song-search → panel: 8
+  panel → panel: 8
+  panel → song-list: 16
+  song-list → attention-more: 16
+  attention-more → editor-toolbar: 16
+/unirse
+  H1 → muted: 0
+  muted → button: 0
+/actualizar-clave
+  auth-back → H1: 0
+  H1 → muted: 12
+  muted → FORM: 24
+/demo/cronograma
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/demo/editor
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/demo/sistema
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/personas/04dd9417-331d-4956-93d3-7911e3a89892
+  page-heading → panel: 16
+  panel → page-help: 8
+/notas/5da4f4db-d17d-4e13-8046-078f25162eed
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/ver
+  back-link → page-heading: 8
+  page-heading → panel: 16
+  panel → reunion-moments: 12
+  reunion-moments → panel: 12
+  panel → panel: 8
+  panel → panel: 8
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/resumen
+  back-link → page-heading: 8
+  page-heading → reunion-moments: 16
+  reunion-moments → stack: 16
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/personas
+  back-link → page-heading: 8
+  page-heading → panel: 24  ✗ debería ser 16
+  panel → reunion-moments: 12
+  reunion-moments → people-summary: 16
+  people-summary → filter-chips: 16
+  filter-chips → P: 8
+  P → reunion-kicker: 32
+  reunion-kicker → panel: 12
+  panel → panel: 8
+  panel → panel: 8
+  panel → panel: 8
+  panel → page-help: 8
+  page-help → SECTION: 32
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/cierre
+  state-icon → H1: 12
+  H1 → muted: 12
+  muted → button: 12
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/compartir
+  back-link → page-heading: 8
+  page-heading → share-program: 24  ✗ debería ser 16
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/en-vivo
+  page-heading → reunion-moments: 16
+  reunion-moments → follow-now: 16
+  follow-now → follow-turn: 12
+  follow-turn → follow-program: 12
+  follow-program → button: 12
+  button → muted: 8
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/observacion
+  page-heading → reunion-moments: 16
+  reunion-moments → panel: 16
+/en-vivo/5263d26a-eecc-4c63-9767-5bf5705ae6f0
+  page-heading → live-layout: 12  ✗ debería ser 16
+/reuniones/5263d26a-eecc-4c63-9767-5bf5705ae6f0
+  button → page-heading: 0
+  page-heading → panel: 24  ✗ debería ser 16
+/repertorio/5263d26a-eecc-4c63-9767-5bf5705ae6f0
+  panel → reunion-moments: 12
+  reunion-moments → page-heading: 12
+  page-heading → panel: 16
+  panel → stack: 0
+/material/5263d26a-eecc-4c63-9767-5bf5705ae6f0
+  H1 → notice: 0
+/cronograma/5263d26a-eecc-4c63-9767-5bf5705ae6f0/equipos/bd9c1e34-5624-4597-b48e-c58077812bbf
+  back-link → page-heading: 8
+  page-heading → panel: 16
+  panel → reunion-moments: 12
+  reunion-moments → fold-list: 16
+  fold-list → page-help: 8
