@@ -30,8 +30,24 @@ vi.mock("@/components/copy-lyrics-button", () => ({
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
-    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
-      React.createElement("button", null, children),
+    SubmitButton: ({
+      children,
+      ...props
+    }: {
+      children: import("react").ReactNode;
+      "aria-label"?: string;
+      title?: string;
+      className?: string;
+    }) =>
+      React.createElement(
+        "button",
+        {
+          "aria-label": props["aria-label"],
+          title: props.title,
+          className: props.className,
+        },
+        children,
+      ),
   };
 });
 import { SongsLibrary } from "../src/components/songs/songs-library";
@@ -454,13 +470,24 @@ const nextMeeting = (songIds: string[] = []) => ({
   songIds: new Set(songIds),
 });
 
-it("«Agregar a una reunión»: un botón a la próxima reunión y el enlace a elegir otra", async () => {
-  const s = song(1, "Cuán grande es Él");
-  mount({ songs: [s] });
+it("«Agregar a una reunión»: el destino se nombra una vez arriba y cada canción lleva un «+» con nombre completo", async () => {
+  const a = song(1, "Cuán grande es Él");
+  const b = song(2, "Sublime gracia");
+  mount({ songs: [a, b] });
   m.next.mockResolvedValue(nextMeeting());
   const html = await render();
-  expect(html).toContain("Agregar a Reunión del domingo");
-  expect(html).toContain(`name="songId" value="${s.id}"`);
+  expect(html.split("Agregar a Reunión del domingo ·").length - 1).toBe(1);
+  expect(html.indexOf("Agregar a Reunión del domingo ·")).toBeLessThan(
+    html.indexOf("song-list"),
+  );
+  for (const t of [a.title, b.title]) {
+    const name = `Agregar “${t}” a Reunión del domingo`;
+    expect(html).toContain(`aria-label="${name}"`);
+    expect(html).toContain(`title="${name}"`);
+  }
+  expect(html.match(/class="[^"]*song-add-plus/g)).toHaveLength(2);
+  expect(html).toContain(`name="songId" value="${a.id}"`);
+  expect(html).toContain(`name="songId" value="${b.id}"`);
   expect(html).toContain("Elegir otra reunión…");
 });
 
@@ -470,14 +497,16 @@ it("si la canción ya está en esa reunión el botón dice que ya está y no se 
   m.next.mockResolvedValue(nextMeeting([s.id]));
   const html = await render();
   expect(html).toContain("Ya está en Reunión del domingo");
-  expect(html).not.toContain("Agregar a Reunión del domingo");
+  expect(html).not.toContain("Agregar “Cuán grande es Él” a");
 });
 
 it("sin permiso para escribir música, o sin reunión editable, no hay botón", async () => {
   const s = song(1, "Cuán grande es Él");
   mount({ songs: [s], write: false });
   m.next.mockResolvedValue(nextMeeting());
-  expect(await render()).not.toContain("Agregar a Reunión");
+  const sinPermiso = await render();
+  expect(sinPermiso).not.toContain("Agregar a Reunión");
+  expect(sinPermiso).not.toContain("song-add-plus");
   mount({ songs: [s] });
   m.next.mockResolvedValue(null);
   expect(await render()).not.toContain("Elegir otra reunión");
