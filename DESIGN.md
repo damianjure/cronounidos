@@ -447,6 +447,8 @@ Aprobado por el propietario sobre [el informe de la auditoría](docs/auditoria-p
 - **Nada ensancha la pantalla al abrirse (aplicado 03/12/2026):** el panel «···» se corre hacia adentro si se sale por un costado; un botón dentro de un pliegue parte en dos líneas; los selectores de «Avanzado» no pasan su columna.
 - **Personas del equipo (aprobado 03/12/2026):** una fila por persona con lo que puede hacer («Solo participa» si no tiene nada extra); se abre una a la vez; adentro, casillas de nombre corto, «Guardar» y «Quitar del equipo» (que pregunta antes); las explicaciones van una sola vez en «Cómo funciona»; con más de 12 personas aparece un buscador.
 - **Cobertura en porcentaje:** rojo para lo incompleto; 100 % en gris.
+- **Primario por fila en bandejas (decidido 09/12/2026, después de la revisión con celular):** en Avisos (`/avisos`), Pedidos (`/pedidos`) y Notas (`/notas`) cada fila puede llevar su botón primario, porque cada fila es algo para responder. Es una excepción a «Botón primario» (uno solo fuera de un formulario abierto); en el resto de las listas, incluida «Mi área › Equipo» («Marcar listo»), las acciones por fila siguen de contorno.
+- **«Agregar a…» por canción (decidido 09/12/2026):** en Canciones, Recursos y Contenidos cada canción lleva un botón chico «+» (44 px, nombre accesible completo, por ejemplo «Agregar “Canción” a Ensayo de mañana»); la reunión de destino se nombra una sola vez arriba de la lista. Falta construirlo.
 
 ## Typography
 

@@ -1262,4 +1262,7 @@ Respuestas del propietario a lo que la [revisión con celular](informes/revision
 - **Tonos de Multimedia y Música:** se **cambian** para alejarlos del verde de estado (regla del 08/12: los equipos nunca usan rojo, amarillo ni verde). Los tonos nuevos se muestran al propietario antes de aplicarlos.
 - **Opción 15** (confirmar desde Inicio): se **acepta como quedó**, con el aviso «Confirmaste…» y «Cambiar respuesta»; no se pasa a «✓ Confirmado» con «Deshacer» en el botón.
 - **Opción 8** (vivo de escenario): se **agrega la nota** de la próxima actividad en la tarjeta «Sigue», como se aprobó; hoy solo se ve en «Ver indicación del bloque».
+- **Compartir una reunión** (09/12/2026): todo junto en una sola pantalla «Compartir» con PDF, enlace y WhatsApp; el ⋮ de «Ver» lleva ahí. El PDF arranca en «Público».
+- **Botón primario por fila** (09/12/2026): se admite en Avisos, Pedidos y Notas (excepción anotada en DESIGN.md); en «Mi área › Equipo», «Marcar listo» pasa a secundario.
+- **«Agregar a Ensayo de mañana» por canción** (09/12/2026): botón chico «+» por canción y la reunión nombrada una vez arriba.
 
