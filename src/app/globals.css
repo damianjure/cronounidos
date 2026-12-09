@@ -8254,3 +8254,6 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 /* Observación 08/12/2026: la ayuda va dentro de la tarjeta, bajo su título. */
 /* Pegada al título: resta el hueco de la grilla (.stack) y el margen del h2. */
 .panel.stack > h2 + .obs-help { margin: calc(var(--space-1) - var(--space-6) - var(--space-2)) 0 0; font-size: var(--text-sm); max-width: none; width: auto; text-wrap: wrap; }
+/* Menú ⋮ abierto: su panel es absoluto, así que no pasa a una fila propia. */
+.person-actions > details.overflow-menu[open],
+.editor-toolbar > details.overflow-menu[open] { flex-basis: auto; }
