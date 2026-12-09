@@ -717,7 +717,7 @@ form.auth-form {
   gap: var(--space-5);
 }
 .public-agenda h2 {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   line-height: var(--leading-snug);
 }
 .upcoming {
@@ -8257,3 +8257,7 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 /* Menú ⋮ abierto: su panel es absoluto, así que no pasa a una fila propia. */
 .person-actions > details.overflow-menu[open],
 .editor-toolbar > details.overflow-menu[open] { flex-basis: auto; }
+/* «No encontramos…» is the screen's title (design sweep 08/12/2026): 28 px,
+   36 from 768 px, like any h1, same as «No tenés acceso». */
+.main .empty-state-page h1, .main.estandar .empty-state-page h1 { font-size: var(--text-xl); }
+@media (min-width: 768px) { .main .empty-state-page h1, .main.estandar .empty-state-page h1 { font-size: var(--text-2xl); } }
