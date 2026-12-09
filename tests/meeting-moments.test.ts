@@ -451,8 +451,12 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
 
 it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compartir", () => {
   const ver = page("ver/page.tsx");
-  // «Compartir» vive en «⋮», junto a PDF y WhatsApp (04/12/2026).
-  expect(ver).toContain("Compartir programa");
+  // «Compartir» vive en «⋮» y lleva a /compartir, donde están PDF, enlace y
+  // WhatsApp (09/12/2026).
+  expect(ver).toMatch(
+    /href=\{`\/cronograma\/\$\{id\}\/compartir`\}\s*>\s*Compartir\s*<\/Link>/,
+  );
+  expect(ver).not.toContain("Compartir programa");
   for (const gone of [
     "Enviar una observación",
     "/resumen",
@@ -462,7 +466,8 @@ it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compart
     expect(ver).not.toContain(gone);
   expect(ver).toMatch(/>\s*Editar\s*<\/Link>/);
   expect(ver).toContain("<PrintButton />");
-  expect(ver).toContain("<ShareWhatsApp");
+  expect(ver).not.toContain("ShareWhatsApp");
+  expect(ver).not.toContain("Compartir por WhatsApp");
 });
 
 it("el vivo vuelve a la reunión", () => {

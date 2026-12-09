@@ -173,11 +173,27 @@ describe("configuration and preview", () => {
     expect(html).toContain(
       "Hay cambios sin publicar. El PDF usa solo la versión publicada.",
     );
-    expect(html.match(/6 campos activos/g)).toHaveLength(2);
-    expect(html).toContain("2 campos activos");
-    expect(html).toContain("Personas asignadas");
-    expect(html).toContain("Fijo");
     expect(html).toContain("Ver vista previa");
+  });
+  it("opens on «Público» and offers PDF, link and WhatsApp on one screen", async () => {
+    const html = renderToStaticMarkup(
+      await Page({ params: Promise.resolve({ id: ID }) }),
+    );
+    expect(html).toMatch(
+      /name="kind" checked=""[^>]*\/><span><strong>Público<\/strong>/,
+    );
+    expect(html).not.toMatch(
+      /name="kind" checked=""[^>]*\/><span><strong>Equipo/,
+    );
+    expect(html).toContain("Copiar enlace");
+    expect(html).toContain("Compartir por WhatsApp");
+    expect(html.match(/Ver vista previa/g)).toHaveLength(1);
+  });
+  it("keeps the share permission on the page: no permission, no screen", async () => {
+    m.rpc.mockResolvedValue({ data: false, error: null });
+    await expect(
+      Page({ params: Promise.resolve({ id: ID }) }),
+    ).rejects.toThrow();
   });
   it("previews the team document with its internal mark", async () => {
     const state = await loadShareProgram(ID);

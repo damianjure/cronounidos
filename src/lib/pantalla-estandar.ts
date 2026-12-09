@@ -38,6 +38,8 @@ const DETAIL = [
   /^\/repertorio\/[^/]+$/,
   // Contenido de un equipo (07/12/2026).
   /^\/cronograma\/[^/]+\/equipos\/[^/]+$/,
+  // Compartir todo junto (09/12/2026).
+  /^\/cronograma\/[^/]+\/compartir$/,
 ];
 
 export function usesPageStandard(path: string): boolean {

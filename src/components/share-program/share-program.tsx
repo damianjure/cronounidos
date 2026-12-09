@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { ChevronDown, Download, Printer, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
+import { ShareLinkActions } from "@/components/meeting/share-link-actions";
 import { appBasePath, appPath } from "@/lib/app-path";
 import { publicAgendaUrl } from "@/lib/share";
 import {
@@ -71,7 +71,7 @@ export function ShareProgram({
   program: PublishedProgram;
   hasDraft: boolean;
 }) {
-  const [kind, setKind] = useState<"public" | "team">("team");
+  const [kind, setKind] = useState<"public" | "team">("public");
   const [options, setOptions] = useState<TeamOptions>(() =>
     defaultTeamOptions(program.title),
   );
@@ -175,6 +175,11 @@ export function ShareProgram({
       ) : (
         <p className="muted no-print">El PDF usa solo la versión publicada.</p>
       )}
+      <ShareLinkActions
+        meetingId={program.meetingId}
+        title={program.title}
+        date={program.date}
+      />
       {!preview ? (
         <div className="share-program-config no-print">
           <fieldset className="share-program-kind">
@@ -311,13 +316,6 @@ export function ShareProgram({
             >
               <Share2 aria-hidden="true" /> Compartir
             </Button>
-            {kind === "public" && (
-              <ShareWhatsApp
-                meetingId={program.meetingId}
-                title={program.title}
-                date={program.date}
-              />
-            )}
           </div>
           <p className="muted no-print" role="status">
             {status}
