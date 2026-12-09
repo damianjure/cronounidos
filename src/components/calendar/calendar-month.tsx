@@ -140,6 +140,58 @@ function DayDots({
     </span>
   );
 }
+/** Same words as the compact card's link: time, name, coverage, draft, type. */
+function meetingLabel(
+  meeting: CalendarMeeting,
+  showCoverage: boolean,
+  ownTeam: boolean,
+) {
+  const state = summary(meeting);
+  const stateLabel =
+    ownTeam && state.percentage === null
+      ? "Sin puestos de tu equipo"
+      : state.label;
+  const detail = !showCoverage
+    ? ""
+    : state.percentage === null
+      ? "Sin puestos"
+      : `${Math.floor(state.percentage)}%`;
+  const long = [
+    meeting.teamName ?? meeting.typeName,
+    showCoverage ? stateLabel : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const drawn = [detail, meeting.draft ? "Borrador" : ""]
+    .filter(Boolean)
+    .join(" · ");
+  return `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title}${drawn ? ` ${drawn}` : ""}${long ? ` · ${long}` : ""}`;
+}
+
+/** Desktop month cell: one line, name only. Not a target: the cell selects the day. */
+function MeetingChip({
+  meeting,
+  showCoverage,
+}: {
+  meeting: CalendarMeeting;
+  showCoverage: boolean;
+}) {
+  return (
+    <span
+      className="calendar-chip"
+      data-coverage={showCoverage ? summary(meeting).color : undefined}
+      title={`${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title}`}
+    >
+      <span
+        aria-hidden="true"
+        className="calendar-indicator"
+        style={{ background: meeting.typeColor }}
+      />
+      <span className="calendar-chip-text">{meeting.title}</span>
+    </span>
+  );
+}
+
 export function MeetingLink({
   meeting,
   compact = false,
@@ -280,7 +332,11 @@ export function CalendarMonth({
                   <button
                     className="calendar-day-select"
                     type="button"
-                    aria-label={`Ver reuniones del ${dayLabel(day)}`}
+                    aria-label={`Ver reuniones del ${dayLabel(day)}${
+                      rows.length
+                        ? `: ${rows.length === 1 ? "1 reunión" : `${rows.length} reuniones`}. ${rows.map((meeting) => meetingLabel(meeting, showCoverage, ownTeam)).join("; ")}`
+                        : ""
+                    }`}
                     aria-pressed={day === selected}
                     onClick={() => setSelected(day)}
                   >
@@ -297,6 +353,22 @@ export function CalendarMonth({
                   >
                     {rows.length}
                   </span>
+                )}
+                {rows.length > 0 && (
+                  <div className="calendar-chips" aria-hidden="true">
+                    {rows.slice(0, 2).map((meeting) => (
+                      <MeetingChip
+                        key={meeting.id}
+                        meeting={meeting}
+                        showCoverage={showCoverage}
+                      />
+                    ))}
+                    {rows.length > 2 && (
+                      <span className="calendar-chips-more">
+                        +{rows.length - 2} más
+                      </span>
+                    )}
+                  </div>
                 )}
                 {rows.length === 2 ? (
                   <div className="calendar-day-pair">

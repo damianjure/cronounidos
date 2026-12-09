@@ -1408,16 +1408,6 @@ export function MeetingEditor({
               Agregá la primera actividad de la reunión.
             </p>
           )}
-          <Button
-            type="button"
-            disabled={busy}
-            variant="outline"
-            className="desktop-editor-control editor-add-block"
-            onClick={openPicker}
-          >
-            <Plus size={18} />
-            Agregar actividad
-          </Button>
           <div className="editor-add mobile-editor-add">
             <AddActions
               busy={busy}

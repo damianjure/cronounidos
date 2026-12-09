@@ -3,7 +3,45 @@
 # barrera local. Se activa con `npm install` (prepare) o a mano:
 #   git config core.hooksPath .githooks
 # Antes de fusionar un PR hace falta además `npm run verify` (CONTRIBUTING.md).
+#
+# Si todo lo que se sube son documentos (`*.md`), solo se revisa el formato:
+# lint, tipos y tests no cambian con un documento.
 set -e
+
+zero=0000000000000000000000000000000000000000
+changed=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # borrar una rama remota
+  if [ "$remote_sha" = "$zero" ]; then
+    # Rama nueva: comparar contra main en el remoto.
+    base=$(git merge-base "$local_sha" origin/main 2>/dev/null || true)
+  else
+    base=$remote_sha
+  fi
+  if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+    changed="unknown"
+    break
+  fi
+  changed="$changed
+$(git diff --name-only "$base" "$local_sha")"
+done
+
+only_docs=no
+if [ -z "$changed" ]; then
+  exit 0 # solo borrados de ramas remotas: no hay nada que revisar
+fi
+if [ "$changed" != "unknown" ] && [ -n "$(printf '%s' "$changed" | tr -d '[:space:]')" ]; then
+  if ! printf '%s\n' "$changed" | grep -v '^$' | grep -qv '\.md$'; then
+    only_docs=yes
+  fi
+fi
+
+if [ "$only_docs" = yes ]; then
+  echo "pre-push: solo documentos; se revisa el formato y nada más."
+  npm run format:check
+  exit 0
+fi
+
 npm run lint
 npm run typecheck
 npm run format:check

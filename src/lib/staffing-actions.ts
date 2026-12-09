@@ -266,26 +266,6 @@ export async function liveReplacement(form: FormData) {
   await finish(form, p.meetingId, error?.message);
 }
 
-/** La persona propuesta acepta o rechaza (desde Mis asignaciones o la consola). */
-export async function respondLiveReplacement(form: FormData) {
-  const value = z
-    .object({
-      meetingId: z.uuid(),
-      request: z.uuid(),
-      accept: z.enum(["yes", "no"]),
-    })
-    .safeParse(Object.fromEntries(form));
-  if (!value.success) return await invalid(form, "datos");
-  const p = value.data;
-  const access = await requireAccess();
-  if (access.state !== "approved") redirect("/ingresar");
-  const { error } = await access.client.rpc("respond_live_replacement", {
-    p_request: p.request,
-    p_accept: p.accept === "yes",
-  });
-  await finish(form, p.meetingId, error?.message);
-}
-
 /** E18 T10: «Reintentar carga» de la disponibilidad que no se vinculó a la reunión. */
 export async function retryAvailabilityLink(form: FormData) {
   const meetingId = String(form.get("meetingId") ?? "");
