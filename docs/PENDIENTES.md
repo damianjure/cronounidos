@@ -43,6 +43,9 @@ Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [info
 - [ ] **Media** · Opción 15 distinta: aviso «Confirmaste…» con «Cambiar respuesta» en vez de «✓ Confirmado» con «Deshacer», sin `useOptimistic` (B1b); opción 8 distinta: «Sigue» sin su nota (B8) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 - [ ] **Media** · `/mi-servicio` a 360 px corta «diciembre» a mitad de palabra (B1b); `/actualizar-clave` con objetivos táctiles de 22–24 px y escala de títulos del vivo (B1) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 - [ ] **Media** · Sin red, confirmar una respuesta tira toda la pantalla a «No pudimos cargar esta página» y «Reintentar» recupera al tercer toque (B10); letra grande del sistema no agranda la página (B10, a verificar) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Decidido** · Disponibilidad del equipo: mostrar marcados de entrada los días «no puedo» de cada persona (hoy solo aparecen al consultar la fecha) _(origen: decisión del propietario tras la revisión con celular, 09/12/2026; ver DECISIONS.md)_
+- [ ] **Decidido** · Repertorio compartido: la playlist la ven todos los equipos que lo reciben, no solo Coordinación _(origen: decisión del propietario tras la revisión con celular, 09/12/2026; ver DECISIONS.md)_
+- [ ] **Decidido** · «Equipo listo» con el equipo incompleto: dejar marcar con la advertencia «Te falta N, ¿marcar igual?» _(origen: decisión del propietario tras la revisión con celular, 09/12/2026; ver DECISIONS.md)_
 - [ ] **Bajas** de todos los bloques: listadas por bloque en el informe _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 
 ## Reunión y editor
