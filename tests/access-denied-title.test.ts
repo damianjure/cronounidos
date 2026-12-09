@@ -14,7 +14,7 @@ it("marks the screen as access denied", () => {
 
 it("sizes its title like a page h1, after the 20 px card rule", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
-  const card = css.lastIndexOf(".main.estandar .empty-state-page h1");
+  const card = css.lastIndexOf("\n.main.estandar .empty-state-page h1 {");
   const rule = css.lastIndexOf(
     ".main .empty-state-page.access-denied h1 { font-size: var(--text-xl); }",
   );

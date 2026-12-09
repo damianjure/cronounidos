@@ -717,7 +717,7 @@ form.auth-form {
   gap: var(--space-5);
 }
 .public-agenda h2 {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   line-height: var(--leading-snug);
 }
 .upcoming {
@@ -8254,3 +8254,12 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 /* Observación 08/12/2026: la ayuda va dentro de la tarjeta, bajo su título. */
 /* Pegada al título: resta el hueco de la grilla (.stack) y el margen del h2. */
 .panel.stack > h2 + .obs-help { margin: calc(var(--space-1) - var(--space-6) - var(--space-2)) 0 0; font-size: var(--text-sm); max-width: none; width: auto; text-wrap: wrap; }
+/* Menú ⋮ abierto: su panel es absoluto, así que no pasa a una fila propia. */
+.person-actions > details.overflow-menu[open],
+.editor-toolbar > details.overflow-menu[open] { flex-basis: auto; }
+/* «No encontramos…» is the screen's title (design sweep 08/12/2026): 28 px,
+   36 from 768 px, like any h1, same as «No tenés acceso». */
+.main .empty-state-page h1, .main.estandar .empty-state-page h1 { font-size: var(--text-xl); }
+@media (min-width: 768px) { .main .empty-state-page h1, .main.estandar .empty-state-page h1 { font-size: var(--text-2xl); } }
+/* With hours the time left («+04:03:16») must stay on one line down to 320 px: sized from the viewport, only then. */
+.live-now .live-timer[data-long] { white-space: nowrap; font-size: clamp(1.5rem, calc((100vw - 4rem) / 6), 5rem); }

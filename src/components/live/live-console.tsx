@@ -824,6 +824,9 @@ export function LiveConsole({
             : "Actividades finalizadas. Falta que el Coordinador de reunión o Admin cierre la reunión"
           : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
+  const timerText = overtime
+    ? `+${durationLabel(focus.overtimeSeconds)}`
+    : durationLabel(focus.remainingSeconds);
   const status = timerStatus(focus);
   const nowTag = focus.free ? "Libre" : "Ahora";
   const rhythm = rhythmLabel(focus);
@@ -1185,17 +1188,17 @@ export function LiveConsole({
                 )}
                 {active && (
                   <>
-                    {/* The operator reads what is left, not what has passed. */}
+                    {/* The operator reads what is left, not what has passed;
+                        data-long (hours shown) shrinks it to fit one line. */}
                     <p
                       className="live-timer"
                       data-state={status?.state}
+                      data-long={timerText.split(":").length > 2 || undefined}
                       aria-label={
                         overtime ? "Tiempo excedido" : "Tiempo restante"
                       }
                     >
-                      {overtime
-                        ? `+${durationLabel(focus.overtimeSeconds)}`
-                        : durationLabel(focus.remainingSeconds)}
+                      {timerText}
                     </p>
                     {/* Each fact wraps as a unit so a label never strands from its value. */}
                     <p className="live-timer-caption">

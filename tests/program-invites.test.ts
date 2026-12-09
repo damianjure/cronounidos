@@ -95,7 +95,8 @@ it("the panel renders the options and says delivery is not confirmed", () => {
   );
   expect(html).toContain("Invitar con acceso");
   expect(html).toContain("Responsable de Música");
-  expect(html).toContain("Ana Prueba");
+  // The person is searched by typing, not listed in a select.
+  expect(html).toContain('role="combobox"');
   expect(html).toMatch(/no confirma|no promete|no garantiza/i);
 });
 

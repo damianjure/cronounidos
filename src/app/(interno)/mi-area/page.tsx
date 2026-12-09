@@ -126,10 +126,12 @@ export default async function MyArea({
     );
   if (areas.length === 0)
     return (
-      <section className="panel">
-        <h1>Mi equipo</h1>
-        <p className="muted">Sin equipo asignado.</p>
-      </section>
+      <>
+        <div className="page-heading">
+          <h1>Mi equipo</h1>
+        </div>
+        <EmptyState framed title="Sin equipo asignado" />
+      </>
     );
   const area = areas.find((x) => x.id === params.area) ?? areas[0];
   const today = listFilters({}).today;
