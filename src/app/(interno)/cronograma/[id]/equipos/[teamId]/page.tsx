@@ -14,7 +14,13 @@ export default async function TeamNotes({
   searchParams,
 }: {
   params: Promise<{ id: string; teamId: string }>;
-  searchParams: Promise<{ error?: string; ok?: string; momento?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    ok?: string;
+    momento?: string;
+    titulo?: string;
+    enlace?: string;
+  }>;
 }) {
   const [{ id, teamId }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(teamId).success)
@@ -45,7 +51,7 @@ export default async function TeamNotes({
         </div>
       </div>
       <MeetingNav id={id} moment="preparar" sub="programa" />
-      {query.error && (
+      {query.error && query.error !== "enlace" && (
         <p className="notice error" role="alert">
           {query.error === "conflicto"
             ? "La reunión cambió. Revisá el contenido actual antes de guardar otra vez."
@@ -77,6 +83,11 @@ export default async function TeamNotes({
         notes={notes}
         openMoment={query.momento}
         availabilityException={query.error === "disponibilidad"}
+        linkDraft={
+          query.error === "enlace"
+            ? { title: query.titulo ?? "", url: query.enlace ?? "" }
+            : undefined
+        }
       />
       {snapshot.canEdit && (
         <details className="page-help">

@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { isConfirmed } from "@/lib/confirmed";
 import { safeReturn, withFlag } from "@/lib/personas-tabs";
 import { isOrgAdminGrant, remainingAdmins } from "@/lib/last-admin";
 import {
@@ -41,6 +42,8 @@ export async function suspendMember(form: FormData) {
     userId: form.get("userId"),
   });
   if (!parsed.success) back(form, "error=datos");
+  // Suspending blocks the person's access: it needs the dialog's yes.
+  if (!isConfirmed(form)) back(form, "error=confirmar");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   const { error } = await c.rpc("set_member_status", {

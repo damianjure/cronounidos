@@ -23,6 +23,13 @@ function isLockedTeam(error: { code?: string; message?: string } | null) {
     error?.code === "42501" && /Base team is locked/.test(error.message ?? "")
   );
 }
+function isDuplicate(error: { code?: string } | null) {
+  return error?.code === "23505";
+}
+const DUPLICATE_MESSAGES: Partial<Record<Kind, string>> = {
+  teams: "Ya existe un equipo con ese nombre.",
+  roles: "Ya existe un rol con ese nombre en este equipo.",
+};
 const LOCKED_TEAM_MESSAGE =
   "Este es un equipo base: no se puede renombrar, archivar ni eliminar.";
 
@@ -125,6 +132,8 @@ export async function saveDirectoryItem(
       .select("id")
       .maybeSingle();
     if (isLockedTeam(error)) return { message: LOCKED_TEAM_MESSAGE };
+    if (isDuplicate(error) && DUPLICATE_MESSAGES[target])
+      return { message: DUPLICATE_MESSAGES[target] };
     if (error || !data)
       return {
         message:
@@ -134,6 +143,8 @@ export async function saveDirectoryItem(
     const { error } = await a.client
       .from(target)
       .insert({ ...values, org_id: a.orgId });
+    if (isDuplicate(error) && DUPLICATE_MESSAGES[target])
+      return { message: DUPLICATE_MESSAGES[target] };
     if (error)
       return {
         message:

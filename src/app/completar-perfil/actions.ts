@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LINK_COOKIE, isLinkToken } from "@/lib/invitations";
 import { accessContext } from "@/lib/auth";
+import { redeemLinkAndRedirect } from "@/app/unirse/redeem";
 import { googlePictureUrl } from "@/lib/avatar";
 import { profileInput } from "@/lib/profile";
 import {
@@ -105,9 +106,10 @@ export async function completeProfile(
   // Editing from «Mi cuenta» (approved accounts only) stays there.
   if (form.get("from") === "cuenta" && access.state === "approved")
     redirect("/cuenta?ok=datos");
-  // A person sent here by a team link comes back to it with the name filled in.
-  if (isLinkToken((await cookies()).get(LINK_COOKIE)?.value))
-    redirect("/unirse");
+  // A person sent here by a team link already said «Unirme al equipo»: with the
+  // name filled in the join completes now, without asking again.
+  const kept = (await cookies()).get(LINK_COOKIE)?.value;
+  if (isLinkToken(kept)) await redeemLinkAndRedirect(kept);
   redirect(
     access.state === "approved"
       ? "/inicio"

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { appBasePath } from "@/lib/app-path";
 import { LINK_COOKIE, isLinkToken } from "@/lib/invitations";
-import { serverClient } from "@/lib/supabase/server";
+import { redeemLinkAndRedirect } from "./redeem";
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -32,22 +32,5 @@ export async function dismissLink() {
 export async function joinTeam(form: FormData) {
   const token = form.get("token");
   if (!isLinkToken(token)) redirect("/unirse");
-  const client = await serverClient();
-  const result = await client.rpc("redeem_member_link", { p_token: token });
-  const data = result.data as { joined?: boolean; reason?: string } | null;
-  if (!result.error && data?.joined === true) {
-    (await cookies()).set(LINK_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
-    redirect("/inicio");
-  }
-  if (!result.error && data?.reason === "needs_name") {
-    // Nothing was consumed: keep the link, ask for the name, come back here.
-    (await cookies()).set(LINK_COOKIE, token, {
-      ...cookieOptions(),
-      maxAge: 60 * 60,
-    });
-    redirect("/completar-perfil");
-  }
-  redirect(
-    `/unirse?t=${token}&r=${encodeURIComponent(result.error ? "error" : (data?.reason ?? "error"))}`,
-  );
+  await redeemLinkAndRedirect(token);
 }
