@@ -8,7 +8,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12/2026).
 
-1. [ ] Revisión final en el celular con todos los roles: ver [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md), aprobado; se corre cuando el propietario diga «hacer prueba con celular». Origen: pedido del propietario, 07/12/2026. **Por qué primero:** es lo único que falta para cerrar las mejoras visuales (E1–E9, ya publicadas); el plan está aprobado y arranca cuando el propietario diga «hacer prueba con celular». _(origen: Análisis después de publicar (07/12/2026))_
+1. [x] ~~Revisión final en el celular con todos los roles~~ (hecha 09/12/2026, B0–B11; ver [informe](informes/revision-celular-2026-12-09/INFORME.md) y la sección «Revisión con celular (09/12/2026)» abajo).
 2. [x] «Editor de reunión»: El editor se arma como celular y después pasa a escritorio: salto de diseño de 0,08 a 1280 px (venía de antes con 0,025; visto el 08/12/2026) (medido el 08/12/2026: 0,000 a 1280 px en tres reuniones, Admin y Responsable de programa, también con CPU y red lentas; ya no ocurre). **Por qué primero:** es una regresión medida en la pantalla central (salto de diseño 0,08 a 1280 px, antes 0,025) y se nota al abrir cualquier reunión. _(origen: Rediseño de escritorio (07/12/2026))_
 3. [x] «Editor de reunión»: «Agregar actividad» aparece dos veces en el panel de escritorio (visto el 08/12/2026, sin decidir) (hecho 08/12/2026). **Por qué primero:** es un defecto visible del mismo editor; hay que decidir cuál de los dos botones queda. _(origen: Rediseño de escritorio (07/12/2026))_
 4. [x] Calendario: el mes completo todavía no entra a 1280×800 (grilla de 354 a 989 px) (hecho 08/12/2026, falta medir en el navegador). **Por qué primero:** es el último punto abierto de la revisión de Personas y Calendario del 08/12/2026. _(origen: Rediseño de escritorio (07/12/2026))_
@@ -18,6 +18,32 @@ Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12
 8. [x] ~~Programa (`/cronograma/[id]/ver`): «Hay cambios sin publicar.» sale también en una reunión finalizada, donde nadie puede editar. Es un aviso sin acción posible. Origen: Revisión de flujo de la opción 3, 07/12/2026. **Por qué primero:** es un aviso sin acción posible en una reunión finalizada; arreglo chico y acotado. _(origen: Análisis después de publicar (07/12/2026))_~~ _(hecho 08/12/2026)_
 9. [ ] Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()` (red a Supabase Auth). Evaluar `auth.getClaims()` de `@supabase/ssr` (necesita claves de firma asimétricas en el proyecto). Toca autenticación: revisión aparte. **Por qué primero:** es el mayor ahorro de red por precarga que queda (cada precarga espera la red de Supabase Auth); toca autenticación, por eso pide revisión aparte. _(origen: Revisión del escritorio (07/12/2026))_
 10. [x] ~~Borrar código sin uso: `respondLiveReplacement` (queda una sola definición, en `src/lib/staffing-actions.ts`; confirmar que ya no se llama), `positionRows`, `TeamReadyStrip` y `linkPerson` (verificados con grep el 08/12/2026). `positions-coverage.tsx` ya se borró. **Por qué primero:** limpieza chica y ya verificada (quedan cuatro de los cinco nombres; `positions-coverage.tsx` ya se borró). _(origen: Análisis después de publicar (07/12/2026))_~~ _(hecho 08/12/2026)_
+
+## Revisión con celular (09/12/2026)
+
+Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [informe](informes/revision-celular-2026-12-09/INFORME.md). Las decisiones pendientes del propietario están al final del informe.
+
+- [ ] **Alta** · Repertorio: «+ voz» no agrega a nadie; no se puede asignar la voz por canción (`song-voices.tsx` llama a `addVoice(before, "")` y `worship.ts` descarta el id vacío) (B6) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Alta** · Vista escenario del vivo: el nombre de la actividad «Ahora», la etiqueta «AHORA» y la barra son oscuros sobre fondo oscuro, ilegibles (B8) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Avisos de una reunión cancelada siguen en «Necesitan tu decisión» con «Confirmar» y su página dice «Participás» (B3, B4, B9) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · `/cronograma/[id]/personas`: contadores que se contradicen y «Participantes: ninguno» con un responsable asignado (B3, B4) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Aviso de cambio «Ahora 27 dic 10:00 (antes 27 dic 10:00)» cuando solo cambió la duración (B3) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Compartir repartido: el PDF en `/compartir`, enlace y WhatsApp en el ⋮ de `/ver`; el PDF arranca en «Equipo» (B3) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Abrir o responder una nota o un pedido no baja la campana (B5) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · `/pedidos` a 360 px: texto del pedido en columna angosta de 6–8 líneas (B5) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Feedback invita a mencionar con «@» pero no ofrece a nadie (B5) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Música no puede cargar BPM ni enlaces ni eliminar una canción, aunque la ficha le dice que «todavía no cargó» y DECISIONS:153 dice que los edita (B6) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Recursos › Materiales: «Material de Multimedia» lleva a quien no es Multimedia a un texto sin acceso y sin volver (B7) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Errores que no dicen qué falló o mienten y pierden lo escrito: «Datos inválidos.» en contenido por equipo (B7), «Revisá la conexión» con equipo repetido (B9), «Too small: expected string…» en inglés con título vacío (B9), serie repetida que dice «Catálogo actualizado.» (B7), cambiar clave sin marcar el campo (B2) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Recurso en uso: el error no dice dónde y la serie dice «Sin usar todavía» (B7); Multimedia no puede quitar un enlace que agregó (B7) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Vivo: `/cronograma/[id]/en-vivo` no se actualiza solo; «Enviar mensaje» con título y desplegable repetidos y confirmación fuera de pantalla; el mensaje no queda en Avisos como promete (B8) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Pastor: `/calendario` dice «Sin reuniones» en todos los días (B9) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · «Suspender acceso» actúa sin confirmar y responde «Operación completada.» (B9) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Cuenta suspendida: `/cuenta` la manda a «Tus datos» sin salir ni volver (B2); unirse por enlace/QR pide cuatro confirmaciones (B2) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Opción 15 distinta: aviso «Confirmaste…» con «Cambiar respuesta» en vez de «✓ Confirmado» con «Deshacer», sin `useOptimistic` (B1b); opción 8 distinta: «Sigue» sin su nota (B8) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · `/mi-servicio` a 360 px corta «diciembre» a mitad de palabra (B1b); `/actualizar-clave` con objetivos táctiles de 22–24 px y escala de títulos del vivo (B1) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Media** · Sin red, confirmar una respuesta tira toda la pantalla a «No pudimos cargar esta página» y «Reintentar» recupera al tercer toque (B10); letra grande del sistema no agranda la página (B10, a verificar) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
+- [ ] **Bajas** de todos los bloques: listadas por bloque en el informe _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 
 ## Reunión y editor
 
@@ -267,6 +293,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 
 ## Documentos y limpieza de código
 
+- [ ] **Ayuda y manual de uso para personas nuevas** — Escribir la ayuda de la app y un manual por rol a partir de los flujos reales anotados en `docs/informes/revision-celular-2026-12-09/FLUJOS-MANUAL.md` _(origen: pedido del propietario en la revisión con celular, 09/12/2026)_
 - [ ] **`DECISIONS.md`** — Sin entrada en DECISIONS.md _(h:185)_ _(origen: primera carga 12/11/2026, §5 Documentos que hay que poner al día)_
 - [ ] **`STATUS.md`** — Sigue Pendiente para después (STATUS.md:651) _(h:188)_ _(origen: primera carga 12/11/2026, §5 Documentos que hay que poner al día)_
 - [ ] **Confirmar las 19 rutas «a confirmar»** — Plan mantiene marcas a confirmar _(h:235)_ _(origen: primera carga 12/11/2026, §7 Cómo construirlo)_

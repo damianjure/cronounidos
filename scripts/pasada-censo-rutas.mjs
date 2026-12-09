@@ -110,6 +110,11 @@ const elegidas = (
   process.env.PASADA_CLASES ?? Object.keys(CLASES).join(",")
 ).split(",");
 
+const person = psql(
+  "select p.id from public.people p join public.organizations o on o.id=p.org_id where o.slug='pasada-android' order by p.id limit 1",
+);
+const nota = psql("select id from public.team_notes order by id limit 1");
+
 const RUTAS = [
   "/inicio",
   "/mas",
@@ -144,22 +149,40 @@ const RUTAS = [
   "/administracion/diagnostico",
   "/completar-perfil",
   "/pendiente",
+  "/administracion/iglesia",
+  "/mi-servicio",
+  "/recursos",
+  "/ingresar",
+  "/registro",
+  "/recuperar",
+  "/unirse",
+  "/confirmar-enlace",
+  "/actualizar-clave",
+  "/demo/cronograma",
+  "/demo/editor",
+  "/demo/sistema",
+  ...(person ? [`/personas/${person}`] : []),
+  ...(nota ? [`/notas/${nota}`] : []),
   ...(meeting
     ? [
         "",
         "/ver",
         "/resumen",
-        "/puestos",
         "/personas",
-        "/participantes",
-        "/participacion",
         "/cierre",
         "/compartir",
         "/en-vivo",
         "/observacion",
       ].map((s) => `/cronograma/${meeting}${s}`)
     : []),
-  ...(meeting ? [`/en-vivo/${meeting}`, `/reuniones/${meeting}`] : []),
+  ...(meeting
+    ? [
+        `/en-vivo/${meeting}`,
+        `/reuniones/${meeting}`,
+        `/repertorio/${meeting}`,
+        `/material/${meeting}`,
+      ]
+    : []),
   ...(meeting && team ? [`/cronograma/${meeting}/equipos/${team}`] : []),
 ];
 
