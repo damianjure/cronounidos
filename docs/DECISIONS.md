@@ -1258,4 +1258,8 @@ Respuestas del propietario a lo que la [revisión con celular](informes/revision
 - **Integrante de Programa:** **puede editar** Contenidos (series, anuncios, mensajes), igual que Coordinación. Queda como está.
 - **«Equipo listo» con el equipo incompleto** (por ejemplo «0 de 1»): se deja marcar, pero **con una advertencia** del tipo «Te falta 1, ¿marcar igual?». No cambia la regla del 05/12 sobre las tareas necesarias, que siguen bloqueando.
 - **Crear equipos:** además de Admin, **también Programa** (Responsable de Programa) puede crear equipos. Queda como está.
+- **Contador junto a «Para hacer»:** queda **azul relleno**, como está.
+- **Tonos de Multimedia y Música:** se **cambian** para alejarlos del verde de estado (regla del 08/12: los equipos nunca usan rojo, amarillo ni verde). Los tonos nuevos se muestran al propietario antes de aplicarlos.
+- **Opción 15** (confirmar desde Inicio): se **acepta como quedó**, con el aviso «Confirmaste…» y «Cambiar respuesta»; no se pasa a «✓ Confirmado» con «Deshacer» en el botón.
+- **Opción 8** (vivo de escenario): se **agrega la nota** de la próxima actividad en la tarjeta «Sigue», como se aprobó; hoy solo se ve en «Ver indicación del bloque».
 
