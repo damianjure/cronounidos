@@ -32,15 +32,15 @@ Out of scope (need owner input or are features): «Compartir repartido» (B3), t
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
 | T0 | — | Haiku explorer: map files per spec | done | — |
-| T1 | S1, S2 | Sonnet writer W1 (notices of cancelled meetings, change summary) | done (unit tests green; not committed) | — |
-| T2 | S4, S5, S6 | Sonnet writer W2 (notes, requests, feedback) | done (unit tests green; not committed) | — |
-| T3 | S3, S12 | Sonnet writer W3 (personas counters, Pastor calendar) | done (unit tests green; not committed) | — |
-| T4 | S7, S8, S10, S9 (contenidos parts) | Sonnet writer W4 (songs, materials, catalog) | done (unit tests green; not committed) | — |
-| T5 | S9 (team, title, password), S13, S14 | Sonnet writer W5 (admin and accounts) | done (unit tests green; not committed) | — |
-| T6 | S11 | Sonnet writer W6 (live) | done (unit tests green; not committed) | — |
-| T7 | S15, S16 | Sonnet writer W7 (phone layout, offline confirm) | done (unit tests green; not committed) | — |
+| T1 | S1, S2 | Sonnet writer W1 (notices of cancelled meetings, change summary) | done | — |
+| T2 | S4, S5, S6 | Sonnet writer W2 (notes, requests, feedback) | done | — |
+| T3 | S3, S12 | Sonnet writer W3 (personas counters, Pastor calendar) | done | — |
+| T4 | S7, S8, S10, S9 (contenidos parts) | Sonnet writer W4 (songs, materials, catalog) | done | — |
+| T5 | S9 (team, title, password), S13, S14 | Sonnet writer W5 (admin and accounts) | done | — |
+| T6 | S11 | Sonnet writer W6 (live) | done | — |
+| T7 | S15, S16 | Sonnet writer W7 (phone layout, offline confirm) | done | — |
 | T8 | all | Parent: diff review, rls-reviewer, `npm run check`, test:rls, measure 360 px, PENDIENTES | in progress | — |
-| T10 | S9, S13, S14, S11 | Sonnet writer W8: suspend server confirm, second «Unirme», addTeamLink https, dead `.live-compose > summary` | in progress | — |
+| T10 | S9, S13, S14, S11 | Sonnet writer W8: suspend server confirm, second «Unirme», addTeamLink https, dead `.live-compose > summary` | done | e1f16da, 802699e |
 | T9 | S17 | Look at the two Altas on the phone | pending (needs phone) | — |
 
 ## Log
@@ -49,3 +49,4 @@ Out of scope (need owner input or are features): «Compartir repartido» (B3), t
 - **L2** Routing: code goes to Sonnet medium writers (owner rule 08/12), reading-only to Haiku; disjoint edit surfaces; `globals.css` and `docs/PENDIENTES.md` edited only by the parent at the end; builds and tests one at a time.
 - **L3** (09/12/2026) W1–W7 done; unit tests green per writer. Open from their reports: S11c cause likely the «Sin leer» default filter in /avisos (copy made truthful instead); S12 widened for Pastor only; S7 delete stays with editors (DECISIONS gives Música only BPM/links); request notices marked by meeting (no request id in payload). Loose ends sent to W8. Migrations 20270102100100/100300/100400 to rls-reviewer.
 - **L4** (09/12/2026) User: «los 5 arreglos estan contruidos?» → not built (out of scope here) → «Sí, después»: the five «Decidido» items are the next tanda after this one closes.
+- **L5** (09/12/2026) rls-reviewer: BLOCKER fixed (rehearsal_ok restored in get_agenda_relevance, W9); W10 fixed 3 failing tests (all test-side). `npm run check` green (5,985 tests incl. PGlite integration). Commits c198fd3, a89058c, 3aeb909, 35aa736, e1f16da, 802699e, ad2cebd, 8f14d88 (not pushed). Local Supabase: migrations applied with `migration up` (no reset). medir-aire 360 px light/dark: /mi-servicio, /pedidos OK; /notas folder-pills→cards 0 is pre-existing (untouched). Pending: phone check (T9), real Supabase migrations (owner OK), PR.
