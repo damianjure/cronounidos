@@ -8284,3 +8284,5 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   .shell:not([data-preview="mobile"]) .calendar-day > .calendar-chips { margin-top: 24px; pointer-events: none; }
   .shell:not([data-preview="mobile"]) .calendar-day .calendar-add { position: relative; z-index: 1; margin-top: 24px; }
 }
+/* Stage view drops the card background, so «Ahora» reads on the stage background: page text, not the card's own foreground. */
+.live-stage .live-now[data-active] { --emphasis-fg: var(--text); --emphasis-muted: var(--muted); }

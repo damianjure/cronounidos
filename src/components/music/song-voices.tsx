@@ -4,7 +4,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { saveSongVoices } from "@/app/(interno)/repertorio/[id]/actions";
 import {
   MAX_LEAD_VOICES,
-  addVoice,
+  addVoiceSlot,
   voicesFull,
   type WorshipPerson,
 } from "@/lib/music/worship";
@@ -77,11 +77,17 @@ export function SongVoices({
                 onChange={(event) => set(index, event.target.value)}
               >
                 <option value="">Elegí una persona</option>
-                {options.map((person) => (
-                  <option key={person.personId} value={person.personId}>
-                    {person.name ?? "Integrante de Música"}
-                  </option>
-                ))}
+                {options
+                  .filter(
+                    (person) =>
+                      person.personId === voice ||
+                      !voices.includes(person.personId),
+                  )
+                  .map((person) => (
+                    <option key={person.personId} value={person.personId}>
+                      {person.name ?? "Integrante de Música"}
+                    </option>
+                  ))}
               </select>
             </label>
             <button
@@ -100,7 +106,7 @@ export function SongVoices({
             className="button button-outline"
             type="button"
             disabled={full}
-            onClick={() => setVoices((before) => addVoice(before, ""))}
+            onClick={() => setVoices((before) => addVoiceSlot(before))}
           >
             + voz
           </button>
