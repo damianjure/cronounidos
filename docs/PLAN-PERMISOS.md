@@ -77,7 +77,7 @@ Para la etapa 9, esas consultas pasan a ser pruebas del repo.
 ### 7. Pastor en el calendario
 
 - **Qué:** `20270102100300_calendar_overview_pastor.sql` le muestra al Pastor todas las reuniones publicadas; FB-D-01 (05/11) decía solo las suyas. El cambio vino del arreglo B9 del 09/12, sin decisión registrada.
-- **Decisión:** ¿el Pastor ve todas las reuniones publicadas en el calendario? Según la respuesta, se registra la decisión o se revierte.
+- **Decisión (propietario, 10/12/2026): el Pastor ve todas las reuniones publicadas.** Se conserva el código y quedó registrada en `DECISIONS.md`. Hecho.
 
 ### 8. Documentos sin contradicciones
 
@@ -104,5 +104,5 @@ Para la etapa 9, esas consultas pasan a ser pruebas del repo.
 
 1. Quién crea, edita y borra canciones (etapa 2).
 2. Qué hace un Integrante de Programa con cada facultad fuera de Programa (etapa 3).
-3. Si el Pastor ve todas las reuniones publicadas en el calendario (etapa 7).
+3. ~~Si el Pastor ve todas las reuniones publicadas en el calendario (etapa 7)~~ Resuelta: sí, ve todas.
 4. Cuál decisión vale en cada uno de los cuatro choques (etapa 8).
