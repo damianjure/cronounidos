@@ -65,7 +65,7 @@ export default async function NotePage({
       {n.replies.length > 0 && (
         <ul
           className="stack"
-          style={{ listStyle: "none", padding: 0, margin: 0 }}
+          style={{ listStyle: "none", padding: 0 }}
         >
           {n.replies.map((r) => (
             <li className="panel" key={r.id}>

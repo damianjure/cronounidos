@@ -13,7 +13,8 @@ if (!state || routes.length === 0) {
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const CARD =
   ".panel,.home-next,.empty,.empty-state,.account-cover,.tap-list,.directory";
-const TABS = ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters";
+const TABS =
+  ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters,.reunion-moments";
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const ctx = await browser.newContext({
