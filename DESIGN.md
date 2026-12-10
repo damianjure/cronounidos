@@ -387,6 +387,7 @@ Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite d
 - Una fecha completa no se repite si el recuadro de día ya la muestra; queda solo para lectores de pantalla.
 
 **Acento**
+- **Borde de atención (decidido 10/12/2026, propietario):** lo que todavía necesita a la persona (una nota sin leer, un pedido que espera tu respuesta, un aviso por decidir o sin leer) lleva la tarjeta entera con borde en `--accent` de 2 px, hecho con el borde de 1 px más un anillo interior de 1 px (`box-shadow: inset`) para que nada se corra. Sin barra lateral y sin punto aparte. Cuando se lee, se responde o se hace clic, vuelve al borde normal de 1 px. Es la única excepción a «1 px como máximo»; vale solo para lo que pide atención, no para todo. Aplicada en Notas (`.note-card[data-unread]`), Pedidos (`.request-item[data-attention]`, los que esperan tu respuesta) y Avisos (`.notice-item.unread` y `.notice-decide`). Los renglones compactos de «Para saber» (`.notice-dot`) no se tocaron.
 - Acento = relleno: solo lo que hay que atender (rojo o amarillo). Lo que está bien lleva reborde verde sin relleno; los datos, gris.
 - Una sola tarjeta de énfasis para «lo que sigue» (azul marino en claro, musgo en oscuro) y un solo botón primario.
 - Los colores salen solo de `src/app/tokens.css`.
@@ -667,7 +668,7 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 
 Movido desde «Alcance y excepciones del Estándar».
 
-- **Avisos que necesitan tu decisión (decidido 09/12/2026):** la tarjeta entera lleva el borde en `--accent` (`.notice-item.notice-decide`), sin barra lateral; se agrupan bajo «Necesitan tu decisión». Lo vigila `tests/notice-decide-border.test.ts`.
+- **Avisos que necesitan tu decisión (decidido 09/12/2026):** la tarjeta entera lleva el borde en `--accent` (`.notice-item.notice-decide`), sin barra lateral; se agrupan bajo «Necesitan tu decisión». Desde el 10/12/2026 rige la regla general «Borde de atención» (Estándar › Acento); la vigila `tests/attention-border.test.ts`.
 
 ### Inicio — etapa 5.1 (25/11/2026)
 
