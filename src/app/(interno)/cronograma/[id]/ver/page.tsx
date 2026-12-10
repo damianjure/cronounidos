@@ -15,7 +15,6 @@ import {
   ScopedAgenda,
   type ViewTasks,
 } from "@/components/agenda/scoped-agenda";
-import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
@@ -144,17 +143,10 @@ export default async function Consultation({
                     className="button button-outline"
                     href={`/cronograma/${id}/compartir`}
                   >
-                    Compartir programa
+                    Compartir
                   </Link>
                 )}
                 <PrintButton />
-                {!agenda.draft && agenda.status === "published" && (
-                  <ShareWhatsApp
-                    meetingId={id}
-                    title={agenda.title}
-                    date={agenda.date}
-                  />
-                )}
               </div>
             </details>
           </>

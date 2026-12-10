@@ -125,10 +125,15 @@ describe("1. the subtitle shows the same state as the meeting heading", () => {
 });
 
 describe("2. the locked toggle says «Fijo» and fits on one line", () => {
-  it("shows «Nombre del bloque» with a short «Fijo»", async () => {
-    const html = await render();
-    expect(html).toMatch(/Nombre del bloque<small> · Fijo<\/small>/);
-    expect(html).not.toContain("siempre visible");
+  // Since 09/12/2026 the PDF starts on «Público», so the team options (and the
+  // locked label) only render after choosing «Equipo»; check the source.
+  it("shows «Nombre del bloque» with a short «Fijo»", () => {
+    const source = readFileSync(
+      "src/components/share-program/share-program.tsx",
+      "utf8",
+    );
+    expect(source).toContain("{locked(group, key) && <small> · Fijo</small>}");
+    expect(source).not.toContain("siempre visible");
   });
 });
 

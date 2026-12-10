@@ -56,12 +56,7 @@ export function TeamReadyList({
                       name="meeting"
                       value={meeting.meetingId}
                     />
-                    <SubmitButton
-                      variant={
-                        meeting.state === "ready" ? "outline" : "default"
-                      }
-                      pendingText="Marcando…"
-                    >
+                    <SubmitButton variant="outline" pendingText="Marcando…">
                       {meeting.state === "ready"
                         ? "Volver a marcar listo"
                         : "Marcar listo"}

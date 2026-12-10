@@ -4,7 +4,7 @@ import { shortDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
-import { Music, Play, Search } from "lucide-react";
+import { Music, Play, Plus, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import {
@@ -405,26 +405,10 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                 ))}
               </p>
             )}
-            {nextMeeting && (
-              <div className="song-add-meeting">
-                {nextMeeting.songIds.has(s.id) ? (
-                  <span className="pill">Ya está en {nextMeeting.title}</span>
-                ) : (
-                  <form action={addSongToNextMeeting}>
-                    <input type="hidden" name="songId" value={s.id} />
-                    <SubmitButton>
-                      Agregar a {nextMeeting.title} ·{" "}
-                      {shortDateLabel(nextMeeting.date)}
-                    </SubmitButton>
-                  </form>
-                )}
-                <p className="muted">
-                  Va al primer bloque de música.{" "}
-                  <Link href={recursosHref("materiales", {})}>
-                    Elegir otra reunión…
-                  </Link>
-                </p>
-              </div>
+            {nextMeeting?.songIds.has(s.id) && (
+              <p className="song-add-meeting">
+                <span className="pill">Ya está en {nextMeeting.title}</span>
+              </p>
             )}
             <nav className="enlaces-tabs" aria-label={`Ficha de «${s.title}»`}>
               {FICHA_TABS.map((name) => (
@@ -611,6 +595,20 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
             )}
           </div>
         </details>
+        {nextMeeting && !nextMeeting.songIds.has(s.id) && (
+          <form action={addSongToNextMeeting} className="song-add-form">
+            <input type="hidden" name="songId" value={s.id} />
+            <SubmitButton
+              variant="ghost"
+              className="song-add-plus"
+              pendingText="…"
+              aria-label={`Agregar “${s.title}” a ${nextMeeting.title}`}
+              title={`Agregar “${s.title}” a ${nextMeeting.title}`}
+            >
+              <Plus size={18} aria-hidden="true" />
+            </SubmitButton>
+          </form>
+        )}
         {links[0] && (
           <a
             className="song-play"
@@ -741,6 +739,14 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         </p>
       )}
       {addPanel}
+      {nextMeeting && (
+        <p className="song-add-target">
+          Agregar a {nextMeeting.title} · {shortDateLabel(nextMeeting.date)}.{" "}
+          <Link href={recursosHref("materiales", {})}>
+            Elegir otra reunión…
+          </Link>
+        </p>
+      )}
       <ul className="song-list">{filtered.slice(0, VISIBLE).map(rowOf)}</ul>
       {filtered.length > VISIBLE && (
         <details className="attention-more" open={foldOpen}>

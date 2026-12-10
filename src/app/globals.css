@@ -6690,6 +6690,11 @@ a.directory-person-link,
 .song-flags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
 .song-play { position: absolute; top: 6px; right: 0; display: grid; place-items: center; width: 44px; height: 44px; color: var(--accent); }
 .song-open { padding: 0 0 var(--space-3); }
+.song-add-target { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--text-sm); }
+.main.estandar .song-add-target { margin-top: var(--space-2); }
+.song-add-form { position: absolute; top: 6px; right: 44px; margin: 0; }
+.song-add-form .song-add-plus { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; }
+.song-row:has(.song-add-form) > details > summary { padding-right: 88px; }
 
 /* Contenidos (pantalla 13): ficha de fecha, estado y lista de lo que hay y lo que falta. */
 .content-head { display: flex; align-items: center; gap: var(--space-3); }
@@ -8299,3 +8304,28 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 }
 /* Stage view drops the card background, so «Ahora» reads on the stage background: page text, not the card's own foreground. */
 .live-stage .live-now[data-active] { --emphasis-fg: var(--text); --emphasis-muted: var(--muted); }
+
+/* Compartir: enlace público (copiar y WhatsApp) */
+.share-link-actions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+/* Inside the share grid the gap alone spaces the draft notice. */
+.share-program > .notice {
+  margin: 0;
+}
+/* The empty live region stays rendered (so «Enlace copiado.» is announced)
+   but takes no row in the grid. */
+.share-link-actions > [role="status"]:empty {
+  position: absolute;
+}
+.share-link-actions h2 {
+  font-size: var(--text-md);
+  margin: 0;
+}
+.share-link-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
