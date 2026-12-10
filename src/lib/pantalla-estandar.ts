@@ -40,6 +40,11 @@ const DETAIL = [
   /^\/cronograma\/[^/]+\/equipos\/[^/]+$/,
   // Compartir todo junto (09/12/2026).
   /^\/cronograma\/[^/]+\/compartir$/,
+  // Observación, Nota, Material y Resumen (10/12/2026).
+  /^\/cronograma\/[^/]+\/observacion$/,
+  /^\/cronograma\/[^/]+\/resumen$/,
+  /^\/notas\/[^/]+$/,
+  /^\/material\/[^/]+$/,
 ];
 
 export function usesPageStandard(path: string): boolean {

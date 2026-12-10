@@ -24,6 +24,17 @@ describe("usesPageStandard", () => {
       expect(usesPageStandard(path)).toBe(true);
   });
 
+  it("covers Observación, Nota, Material and Resumen (10/12/2026)", () => {
+    for (const path of [
+      "/cronograma/abc/observacion",
+      "/cronograma/abc/resumen",
+      "/notas/abc",
+      "/material/abc",
+    ])
+      expect(usesPageStandard(path)).toBe(true);
+    expect(usesPageStandard("/notas/abc/otra")).toBe(false);
+  });
+
   it("is off for routes not migrated yet and for nested pages", () => {
     expect(usesPageStandard("/en-vivo/abc")).toBe(false);
     expect(usesPageStandard("/personas/abc/editar")).toBe(false);

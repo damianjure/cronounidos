@@ -62,17 +62,19 @@ export default async function NotePage({
       <section className="panel">
         <p style={{ whiteSpace: "pre-wrap" }}>{n.body}</p>
       </section>
-      <ul
-        className="stack"
-        style={{ listStyle: "none", padding: 0, margin: 0 }}
-      >
-        {n.replies.map((r) => (
-          <li className="panel" key={r.id}>
-            <p className="muted">{r.mine ? "Vos" : r.author}</p>
-            <p style={{ whiteSpace: "pre-wrap" }}>{r.body}</p>
-          </li>
-        ))}
-      </ul>
+      {n.replies.length > 0 && (
+        <ul
+          className="stack"
+          style={{ listStyle: "none", padding: 0, margin: 0 }}
+        >
+          {n.replies.map((r) => (
+            <li className="panel" key={r.id}>
+              <p className="muted">{r.mine ? "Vos" : r.author}</p>
+              <p style={{ whiteSpace: "pre-wrap" }}>{r.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
       <form action={replyNote} className="panel stack">
         <UnsavedFields
           title="¿Salir sin enviar la respuesta?"
