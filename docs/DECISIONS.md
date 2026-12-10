@@ -1,6 +1,10 @@
 # Decisiones aprobadas — Crono Unidos
 
 
+## Nombre del predicador oculto: Multimedia ya no lo ve — 10/12/2026
+
+Decisión del propietario, en la revisión de permisos: el nombre oculto lo ven solo Administración, el Pastor y el Responsable de Programa (antes también el Responsable de Multimedia, etapa 9 de V2). Lo ocultan Administración y el Responsable de Programa, sin cambios. Un nombre no oculto lo sigue viendo quien lee el mensaje. Migración `20270105090000_predicador_sin_multimedia.sql`; el test `hidden-preacher` lo fija.
+
 ## Título y artista de una canción: quien carga canciones lo corrige — 10/12/2026
 
 Decisión del propietario: quien puede cargar canciones (Música Encargado e Integrante, cualquier miembro de Multimedia y Administración) también cambia el título y el artista de una canción; antes era solo de quien edita el catálogo (`plan`), así que un error de tipeo pedía a Programa. Función `update_song_details` (migración `20270103120000_song_details_edit.sql`) con los mismos límites y la misma regla de duplicados que el alta. Eliminar la canción, la letra, los acordes, el BPM y los links conservan su dueño. En `/canciones`, «Datos de la canción» muestra «Título» y «Artista (opcional)» a esas personas.
@@ -721,7 +725,7 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 
 - **Único lugar:** `message_preachers` (por mensaje del catálogo; tabla cerrada, se lee solo con `message_preachers(org)`). Recibió sin pérdida `messages.preacher_person_id` (conteo verificado en prueba) y esa columna se retiró. Responsables, participantes e invitados de un bloque siguen siendo listas genéricas: el sistema no las trata como «el predicador», así que quien carga el nombre a mano en ellas lo muestra como cualquier otro dato.
 - Ocultar y elegir se hacen en el catálogo de Mensajes (`/cronograma/contenidos`), no dentro del bloque: el wireframe solo muestra el resultado («Predicador»). Ocultar es por mensaje, no por bloque ni congelado por revisión: lo cambian solo Administración y Responsable de Programa; nombrar al predicador sigue requiriendo `plan`.
-- Ven el nombre oculto: Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia; con varios accesos alcanza uno. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
+- Regla original, reemplazada el 10/12/2026: veían el nombre oculto Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia. La decisión vigente retira al Responsable de Multimedia; con varios accesos alcanza uno de los autorizados. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
 - Salidas: hoy solo el programa (borrador/publicado, texto impreso o PDF y copia offline, que salen de `loadAgenda` por persona) muestra al predicador; calendario, vivo, escenario, avisos y compartir (enlace público con título y fecha) no leen mensajes. No hay búsqueda por mensaje.
 - Límites: un Pastor sin lectura del contenido no ve el ítem del Mensaje en el programa (no hay regla nueva de lectura); la copia offline ya guardada no se invalida si después se oculta el nombre; no se registra quién cambió al predicador.
 
