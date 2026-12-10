@@ -20,6 +20,8 @@ Publicación:
 
 Decisiones y pantallas sin construir:
 
+- [ ] **Ordenar roles y permisos:** seguir [PLAN-PERMISOS.md](PLAN-PERMISOS.md), 9 etapas. Comprobados: el Integrante de Programa escribe y borra canciones, la organización puede quedar sin admin, «Asignar puestos» de Programa maneja la nómina de todos los equipos y el directorio, y `/personas` valida otra regla que la base. Faltan 4 decisiones del propietario. _(origen: auditoría de roles del 10/12/2026)_
+
 - [ ] Nombre del pastor (decisión del propietario, 10/12/2026): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
 - [ ] Botón de deshacer para letras, repertorio y acordes (la base ya está en #355): primero el wireframe y la aprobación del propietario.
 - [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante, y los botones de `/personas`, que todavía validan «asignar».
