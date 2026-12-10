@@ -2891,6 +2891,15 @@ h3 {
 .live-stage .live-tag {
   font-size: clamp(0.85rem, 2vw, 1.1rem);
 }
+.live-stage-next-note {
+  font-size: clamp(1.1rem, 2.8vw, 1.4rem);
+  color: var(--muted);
+  max-width: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .live-stage-next {
   font-size: clamp(1.4rem, 4.5vw, 2.6rem);
   line-height: var(--leading-tight);

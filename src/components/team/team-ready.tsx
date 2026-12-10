@@ -2,7 +2,9 @@ import { StatusPill } from "@/components/status-pill";
 import { readyLabel, readyPill, type TeamReadyMeeting } from "@/lib/team-ready";
 import { dateLabel } from "@/lib/date-label";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmForm } from "@/components/confirm-form";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
+import { missingWarning } from "@/app/(interno)/mi-area/equipo/ready-warning";
 
 /**
  * «Mi equipo»: las reuniones por venir del equipo con su estado y el botón con
@@ -44,18 +46,44 @@ export function TeamReadyList({
                   </StatusPill>
                 </p>
               </div>
-              <form action={markTeamReady}>
-                <input type="hidden" name="team" value={teamId} />
-                <input type="hidden" name="meeting" value={meeting.meetingId} />
-                <SubmitButton
-                  variant={meeting.state === "ready" ? "outline" : "default"}
-                  pendingText="Marcando…"
-                >
-                  {meeting.state === "ready"
-                    ? "Volver a marcar listo"
-                    : "Marcar listo"}
-                </SubmitButton>
-              </form>
+              {(() => {
+                const missing = meeting.required - meeting.confirmed;
+                const fields = (
+                  <>
+                    <input type="hidden" name="team" value={teamId} />
+                    <input
+                      type="hidden"
+                      name="meeting"
+                      value={meeting.meetingId}
+                    />
+                    <SubmitButton
+                      variant={
+                        meeting.state === "ready" ? "outline" : "default"
+                      }
+                      pendingText="Marcando…"
+                    >
+                      {meeting.state === "ready"
+                        ? "Volver a marcar listo"
+                        : "Marcar listo"}
+                    </SubmitButton>
+                  </>
+                );
+                // Incomplete team: it can still be marked, but asks first.
+                return missing > 0 ? (
+                  <ConfirmForm
+                    action={markTeamReady}
+                    confirm={{
+                      title: "Equipo listo",
+                      description: missingWarning(missing),
+                      confirmLabel: "Marcar igual",
+                    }}
+                  >
+                    {fields}
+                  </ConfirmForm>
+                ) : (
+                  <form action={markTeamReady}>{fields}</form>
+                );
+              })()}
             </li>
           ))}
         </ul>

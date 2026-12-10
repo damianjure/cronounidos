@@ -11,6 +11,7 @@ import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
 import {
   blockLinks,
+  receivedPlaylist,
   repertoireView,
   type MusicView,
 } from "@/lib/music/repertoire";
@@ -278,10 +279,10 @@ export default async function RepertoirePage({
           </li>
         ))}
       </ol>
-      {data.scope === "shared" && data.shared?.playlist && (
+      {receivedPlaylist(data) && (
         <p>
           <a
-            href={data.shared.playlist}
+            href={receivedPlaylist(data) ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
           >

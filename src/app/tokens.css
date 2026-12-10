@@ -135,11 +135,13 @@
   /* Team tones (always next to the team name, never alone): strong for text
      and dots, -bg for tints. Assigned to teams in stage E5. 07/12/2026.
      08/12/2026 (owner): never the hues of red, yellow or green status (OKLCH
-     hues 115, 185, 220, 255, 290, 325; checked in tests/team-tones.test.ts). */
-  --team-0: #697200;
-  --team-0-bg: #eff3d9;
-  --team-1: #007a70;
-  --team-1-bg: #d7f8f3;
+     hues 188, 353, 220, 255, 290, 325; checked in tests/team-tones.test.ts).
+     09/12/2026 (owner, option B): Multimedia moves from olive to cyan and Música
+     from teal to rose, away from the green and yellow status hues. */
+  --team-0: #027972;
+  --team-0-bg: #defaf7;
+  --team-1: #aa3f73;
+  --team-1-bg: #feeff4;
   --team-2: #03758e;
   --team-2-bg: #dbf5fe;
   --team-3: #186bc5;
@@ -248,10 +250,10 @@
   --avatar-4-fg: #c4a5ff;
   --avatar-5-bg: #132c3d;
   --avatar-5-fg: #8fd3ff;
-  --team-0: #9ca903;
-  --team-0-bg: #282b10;
-  --team-1: #0cb6a8;
-  --team-1-bg: #06302c;
+  --team-0: #0bbdb3;
+  --team-0-bg: #032d2a;
+  --team-1: #eb79ad;
+  --team-1-bg: #371d28;
   --team-2: #0cb0d4;
   --team-2-bg: #082e38;
   --team-3: #54a0fe;

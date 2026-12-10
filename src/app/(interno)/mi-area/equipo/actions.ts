@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { isConfirmed } from "@/lib/confirmed";
+import { loadTeamReadyMeetings } from "@/lib/team-ready";
 import { collectDates, requestForm } from "@/lib/availability/dates";
 import {
   MAX_FORMATION_MEMBERS,
@@ -143,6 +144,14 @@ export async function markTeamReady(form: FormData) {
     );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
+  // An incomplete team may still be marked, but only after the warning: the
+  // missing count comes from the base, never from the client.
+  if (!isConfirmed(form)) {
+    const meetings = await loadTeamReadyMeetings(access, team.data);
+    const row = meetings?.find((m) => m.meetingId === meeting.data);
+    if (row && row.required > row.confirmed)
+      return redirect(back(team.data, "personas", "error", "faltan"));
+  }
   const { error } = await access.client.rpc("mark_team_ready", {
     p_meeting: meeting.data,
     p_team: team.data,
