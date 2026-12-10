@@ -174,7 +174,7 @@ commit;`,
     await page
       .getByRole("menuitem", { name: "Soltar el control", exact: true })
       .click();
-    await expect(actions).toHaveCount(0);
+    await expect(panel).toContainText("El vivo está sin controlador");
     const taken = await second.rpc("take_live_control", {
       p_meeting: meetingId,
     });
@@ -233,9 +233,8 @@ test("compartir por WhatsApp: abre wa.me con el enlace público de la reunión",
       return null;
     };
   });
-  await page.goto(`/cronograma/${meetingId}/ver`);
-  // The WhatsApp share now lives in the «Más acciones» menu of the consult view.
-  await page.getByLabel("Más acciones", { exact: true }).click();
+  // PDF, link and WhatsApp live together on the «Compartir» screen.
+  await page.goto(`/cronograma/${meetingId}/compartir`);
   await page
     .getByRole("button", { name: "Compartir por WhatsApp", exact: true })
     .click();
