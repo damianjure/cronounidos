@@ -1,5 +1,10 @@
 # Decisiones aprobadas — Crono Unidos
 
+
+## Publicar el repertorio: también el Integrante de Música — 10/12/2026
+
+Decisión del propietario, en la revisión de permisos de Música y Multimedia: publicar («Compartir») el repertorio deja de ser solo del Responsable de Música y de Administración (decisión del 28/10/2026 en «Paso 5») y pasa a ser de cualquiera que escribe en Música: Responsable, Integrante y Administración. Va junto con el pedido de un registro de cambios y un deshacer para lo que se escribe en Música (trabajo aparte). Migración `20270103130000_integrante_publica_repertorio.sql`: parcha las definiciones vigentes (`share_repertoire`, la bandera `canShare` de `get_repertoire` y las tres funciones del repertorio previo) para no perder las puertas que agregaron migraciones posteriores, como la de ensayos. Multimedia, el pastor y el resto siguen sin publicar. Esta decisión reemplaza las menciones anteriores de que publicar es solo del Responsable (también en `docs/DATABASE.md` y `docs/UNIFICACION-CODEX.md`, A14).
+
 ## Roles por equipo y área Programa — decisión 03/11/2026 (PR #121 integrado en main según STATUS)
 
 Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
@@ -394,7 +399,7 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 Se leyó, rol por rol, qué puede tocar cada acceso y dónde lo hace cumplir el código (acciones del servidor, RLS y funciones SQL). Migración `20270103090000_permisos_musica_multimedia.sql` (falta aplicarla a producción), con pruebas en `tests/integration/permisos-musica-multimedia.test.ts`:
 
 - **«Puede asignar» alcanza para asignar puestos:** la facultad trae también «consultar personas» en ese equipo (`staff_meeting_position` y `can_staff_meeting` piden las dos y la facultad solo daba una). Un Integrante con la facultad ve lo mismo del equipo que su Responsable.
-- **Repertorio previo:** guardar, elegir reunión y reintentar el compartido pasan a ser del Responsable de Música y Administración (publican igual que `share_repertoire`). Ver la lista y descartar uno en espera siguen siendo de cualquier miembro de Música.
+- **Repertorio previo:** guardar, elegir reunión y reintentar el compartido pasan a ser del Responsable de Música y Administración (publican igual que `share_repertoire`). Ver la lista y descartar uno en espera siguen siendo de cualquier miembro de Música. _(Reemplazado el mismo día: publica cualquiera que escribe en Música; ver «Publicar el repertorio».)_
 - **`role_code` de las funciones** (el que decide quién recibe el aviso de letras): solo Administración lo crea o lo cambia; quien edita funciones sigue pudiendo cambiar el nombre y crear funciones sin código.
 
 - **«Puede asignar» se divide en dos facultades (decidido por el propietario, 10/12/2026):** «Asignar puestos» (`assign`: poner personas en puestos, pedir disponibilidad, proponer reemplazos) y «Manejar integrantes del equipo» (`manage_members`: sumar y quitar de la nómina, lo que da o quita el acceso, como decidió el 05/12). La segunda arranca apagada, no existe en Programa y no crea ningún permiso aparte; la da el Responsable del equipo o Administración. Sumar o quitar de la nómina pasa a pedir permiso de «asignar» en toda la organización (Administración, Programa), ser Responsable de ese equipo o tener la facultad nueva en ese equipo. Migración `20270103100000_facultad_manejar_integrantes.sql`. Nadie recibe la facultad nueva por defecto: quien tenía «Puede asignar» sigue asignando puestos y deja de poder sumar y quitar gente hasta que su Responsable le active «Manejar integrantes».

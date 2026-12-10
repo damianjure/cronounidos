@@ -6,6 +6,8 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Ahora
 
+- [ ] **Nombre del pastor (decidido 10/12/2026, sin construir):** «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.» Hoy también lo ve el Responsable de Multimedia. _(origen: revisión de roles del 10/12/2026)_
+
 Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12/2026).
 
 1. [x] ~~Revisión final en el celular con todos los roles~~ (hecha 09/12/2026, B0–B11; ver [informe](informes/revision-celular-2026-12-09/INFORME.md) y la sección «Revisión con celular (09/12/2026)» abajo).

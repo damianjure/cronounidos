@@ -258,7 +258,7 @@ describe("hallazgo 3: la facultad «asignar» alcanza para asignar puestos", () 
   });
 });
 
-describe("hallazgo 4: el repertorio previo se publica solo por el Responsable", () => {
+describe("hallazgo 4: el repertorio previo lo publica quien escribe en Música", () => {
   const s1 = id(720);
   const items = JSON.stringify([{ songId: s1, key: "G" }]);
   const day = "current_date+60";
@@ -275,24 +275,22 @@ describe("hallazgo 4: el repertorio previo se publica solo por el Responsable", 
     ).rows[0].i as string;
   });
 
-  it("un Integrante de Música no lo guarda", async () => {
-    await expect(
-      run(
-        U.musicCollab,
-        `select public.save_advance_repertoire('${org}','date',current_date+61,null,'${items}'::jsonb,null)`,
-      ),
-    ).rejects.toThrow(/Forbidden/);
+  it("un Integrante de Música también lo guarda", async () => {
+    await run(
+      U.musicCollab,
+      `select public.save_advance_repertoire('${org}','date',current_date+61,null,'${items}'::jsonb,null)`,
+    );
   });
 
-  it("ni elige reunión ni reintenta el compartido", async () => {
+  it("Multimedia no lo guarda ni reintenta el compartido", async () => {
     await expect(
       run(
-        U.musicCollab,
-        `select public.choose_advance_meeting('${adv}','${id(999)}')`,
+        U.soundCollab,
+        `select public.save_advance_repertoire('${org}','date',current_date+62,null,'${items}'::jsonb,null)`,
       ),
     ).rejects.toThrow(/Forbidden/);
     await expect(
-      run(U.musicCollab, `select public.retry_advance_repertoire('${adv}')`),
+      run(U.soundCollab, `select public.retry_advance_repertoire('${adv}')`),
     ).rejects.toThrow(/Forbidden/);
   });
 

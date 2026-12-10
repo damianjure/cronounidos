@@ -4,6 +4,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## En rama, sin fusionar (10/12/2026, publicar el repertorio)
+
+- **El Integrante de Música publica el repertorio** (rama `feat/integrante-publica-repertorio`, sin PR): migración `20270103130000_integrante_publica_repertorio.sql` (falta aplicarla a producción). Verificación: `tests/integration/integrante-publica-repertorio.test.ts` más los tests de repertorio, aviso de alabanza, vista, equipo del día, acordes, puerta de ensayos y biblioteca (114 pruebas).
+
+||||||| 30012ff
+
 ## En rama, sin fusionar (10/12/2026)
 
 - **Auditoría de permisos de Música y Multimedia** (rama `fix/permisos-musica-multimedia`, sin PR): migraciones `20270103090000_permisos_musica_multimedia.sql` («Asignar puestos» trae «consultar personas» del equipo, el repertorio previo lo guarda y publica solo el Responsable de Música, `role_code` solo Administración) y `20270103100000_facultad_manejar_integrantes.sql` (nueva facultad «Manejar integrantes del equipo»; «Asignar puestos» deja de sumar y quitar gente). Faltan aplicarlas a producción y la pantalla del Integrante con la facultad nueva. Verificación: integración completa pasa (189 archivos, 2040 pruebas); unitarias pasan salvo lo corregido en `area-team-actions`. Detalle y pendientes en [DECISIONS.md](DECISIONS.md) y [PENDIENTES.md](PENDIENTES.md). Su revisión RLS pidió una tercera migración, `20270103110000_nomina_fija_y_permisos_manuales.sql`: por la API ya no se puede mover una fila de la nómina, y los permisos «asignar» manuales de un equipo siguen editando su lista.
