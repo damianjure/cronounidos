@@ -66,8 +66,8 @@ Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [info
 
 ## Defectos hallados por E2E (10/12/2026)
 
-- [ ] **Alta** · Personas de la reunión (`/cronograma/[id]/personas`): un equipo sin puestos no aparece en la lista, así que no se puede cargar su primer puesto («Agregar puestos» queda inalcanzable). `teamCoverage` filtra `positions.length > 0` desde `804cef8`. Hace fallar `flows.spec.ts` «Sprint 3». _(origen: arreglo de E2E, 10/12/2026)_
-- [ ] **Media** · Calendario en escritorio (≥ 1200 px, puntero fino): en un día vacío el «+» tapa el centro de la celda (aun invisible), y el clic abre «Nueva reunión» en vez de seleccionar el día; DESIGN.md dice que la celda entera selecciona. Desde `4089e50`. Hace fallar `calendar-ux.spec.ts` y `flows.spec.ts` «confirmaciones» en escritorio. _(origen: arreglo de E2E, 10/12/2026)_
+- [x] ~~**Alta** · Personas de la reunión (`/cronograma/[id]/personas`): un equipo sin puestos no aparece en la lista, así que no se puede cargar su primer puesto («Agregar puestos» queda inalcanzable). `teamCoverage` filtra `positions.length > 0` desde `804cef8`. Hace fallar `flows.spec.ts` «Sprint 3».~~ (hecho 10/12/2026) _(origen: arreglo de E2E, 10/12/2026)_
+- [x] ~~**Media** · Calendario en escritorio (≥ 1200 px, puntero fino): en un día vacío el «+» tapa el centro de la celda (aun invisible), y el clic abre «Nueva reunión» en vez de seleccionar el día; DESIGN.md dice que la celda entera selecciona. Desde `4089e50`. Hace fallar `calendar-ux.spec.ts` y `flows.spec.ts` «confirmaciones» en escritorio.~~ (hecho 10/12/2026) _(origen: arreglo de E2E, 10/12/2026)_
 - [ ] **Baja** · `docs/DECISIONS.md` todavía dice que la vista escenario no muestra indicaciones; desde `e7b695f` (opción 8, 09/12) la tarjeta «Sigue» las muestra. _(origen: arreglo de E2E, 10/12/2026)_
 
 ## Reunión y editor

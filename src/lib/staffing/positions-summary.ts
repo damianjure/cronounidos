@@ -89,7 +89,10 @@ export function positionTally(view: Staffing): Record<TallyKey, number> {
  */
 export function teamCoverage(view: Staffing, meetingId: string) {
   return view.teams
-    .filter((team) => team.positions.length > 0)
+    .filter(
+      // A team with no posts stays listed for whoever can add its first one.
+      (team) => team.positions.length > 0 || (team.configure && !view.closed),
+    )
     .map((team) => {
       const progress = coverageProgress(
         team.positions.map((position): MatrixRow => ({

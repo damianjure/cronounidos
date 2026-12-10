@@ -8345,7 +8345,7 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   .shell:not([data-preview="mobile"]) .calendar-day h3 .calendar-day-select { position: absolute; inset: 0; width: auto; margin: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: var(--space-1); }
   .shell:not([data-preview="mobile"]) .calendar-day h3 .calendar-day-select[aria-pressed="true"] { background: transparent; outline: 2px solid var(--accent); outline-offset: -2px; }
   .shell:not([data-preview="mobile"]) .calendar-day > .calendar-chips { margin-top: 24px; pointer-events: none; }
-  .shell:not([data-preview="mobile"]) .calendar-day .calendar-add { position: relative; z-index: 1; margin-top: 24px; }
+  .shell:not([data-preview="mobile"]) .calendar-day .calendar-add { position: absolute; inset: auto 0 0; z-index: 1; min-height: 34px; }
 }
 /* Stage view drops the card background, so «Ahora» reads on the stage background: page text, not the card's own foreground. */
 .live-stage .live-now[data-active] { --emphasis-fg: var(--text); --emphasis-muted: var(--muted); }
