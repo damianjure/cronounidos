@@ -65,12 +65,29 @@ it("saves every faculty of the team in one go, unchecked ones off", async () => 
     ["set_member_faculty", "assign", true],
     ["set_member_faculty", "confirm", false],
     ["set_member_faculty", "edit_roles", false],
+    ["set_member_faculty", "manage_members", false],
   ]);
   expect(m.calls[0].args).toMatchObject({
     p_org: org,
     p_team: team,
     p_user: user,
   });
+});
+
+it("saves «manejar integrantes» on, and never offers it in the Programa team", async () => {
+  await expect(
+    saveMemberFaculties(form({ team, user, faculty: ["manage_members"] })),
+  ).rejects.toThrow("ok=facultades");
+  expect(
+    m.calls.find((c) => c.args.p_faculty === "manage_members")?.args.p_enabled,
+  ).toBe(true);
+  m.calls.length = 0;
+  await expect(
+    saveMemberFaculties(
+      form({ team, user, program: "1", faculty: ["manage_members"] }),
+    ),
+  ).rejects.toThrow("ok=facultades");
+  expect(m.calls.map((c) => c.args.p_faculty)).not.toContain("manage_members");
 });
 
 it("offers the live control only when the form says it is the Programa team", async () => {

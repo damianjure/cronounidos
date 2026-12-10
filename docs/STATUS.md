@@ -6,7 +6,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En rama, sin fusionar (10/12/2026)
 
-- **Auditoría de permisos de Música y Multimedia** (rama `fix/permisos-musica-multimedia`, sin PR): tres arreglos en la migración `20270103090000_permisos_musica_multimedia.sql` (falta aplicarla a producción): «Puede asignar» trae «consultar personas» del equipo, el repertorio previo lo guarda y publica solo el Responsable de Música, y `role_code` solo lo cambia Administración. Verificación: `npx vitest run tests/integration` pasa completo (189 archivos, 2033 pruebas). Detalle y pendientes en [DECISIONS.md](DECISIONS.md) y [PENDIENTES.md](PENDIENTES.md).
+- **Auditoría de permisos de Música y Multimedia** (rama `fix/permisos-musica-multimedia`, sin PR): migraciones `20270103090000_permisos_musica_multimedia.sql` («Asignar puestos» trae «consultar personas» del equipo, el repertorio previo lo guarda y publica solo el Responsable de Música, `role_code` solo Administración) y `20270103100000_facultad_manejar_integrantes.sql` (nueva facultad «Manejar integrantes del equipo»; «Asignar puestos» deja de sumar y quitar gente). Faltan aplicarlas a producción y la pantalla del Integrante con la facultad nueva. Verificación: integración completa pasa (189 archivos, 2040 pruebas); unitarias pasan salvo lo corregido en `area-team-actions`. Detalle y pendientes en [DECISIONS.md](DECISIONS.md) y [PENDIENTES.md](PENDIENTES.md).
 
 ## En rama, sin fusionar (09/12/2026)
 

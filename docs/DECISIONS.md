@@ -397,7 +397,9 @@ Se leyó, rol por rol, qué puede tocar cada acceso y dónde lo hace cumplir el 
 - **Repertorio previo:** guardar, elegir reunión y reintentar el compartido pasan a ser del Responsable de Música y Administración (publican igual que `share_repertoire`). Ver la lista y descartar uno en espera siguen siendo de cualquier miembro de Música.
 - **`role_code` de las funciones** (el que decide quién recibe el aviso de letras): solo Administración lo crea o lo cambia; quien edita funciones sigue pudiendo cambiar el nombre y crear funciones sin código.
 
-Quedan sin decidir (en PENDIENTES): que el Integrante escriba en Música y Multimedia sin facultad, y si «Puede asignar» debe seguir pudiendo sumar y quitar de la nómina (la decisión del 05/12 lo dejó así).
+- **«Puede asignar» se divide en dos facultades (decidido por el propietario, 10/12/2026):** «Asignar puestos» (`assign`: poner personas en puestos, pedir disponibilidad, proponer reemplazos) y «Manejar integrantes del equipo» (`manage_members`: sumar y quitar de la nómina, lo que da o quita el acceso, como decidió el 05/12). La segunda arranca apagada, no existe en Programa y no crea ningún permiso aparte; la da el Responsable del equipo o Administración. Sumar o quitar de la nómina pasa a pedir permiso de «asignar» en toda la organización (Administración, Programa), ser Responsable de ese equipo o tener la facultad nueva en ese equipo. Migración `20270103100000_facultad_manejar_integrantes.sql`. Nadie recibe la facultad nueva por defecto: quien tenía «Puede asignar» sigue asignando puestos y deja de poder sumar y quitar gente hasta que su Responsable le active «Manejar integrantes».
+
+Queda sin decidir (en PENDIENTES): que el Integrante escriba en Música y Multimedia sin facultad.
 
 ## Equipos: lista y acceso van juntos — 05/12/2026
 

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { U, World, id, org } from "../helpers/access-world";
 
-// Auditoría de permisos de Música y Multimedia (10/12/2026), hallazgos 3, 4 y 6.
+// Auditoría de permisos de Música y Multimedia (10/12/2026), hallazgos 2, 3, 4 y 6.
 // Cuentas del mundo de pruebas: musicResp / musicCollab = Responsable e Integrante
 // de Música; soundResp / soundCollab = Responsable e Integrante de Multimedia.
 let w: World;
@@ -18,6 +18,27 @@ const faculty = (
     `select public.set_member_faculty('${org}','${team}','${id(user)}','${f}',${on})`,
   );
 
+const P = { loose: id(710), acct: id(711), resp: id(712) };
+const add = (by: number, team: string, person: string) =>
+  run(
+    by,
+    `select public.add_team_members('${org}','${team}',array['${person}']::uuid[])`,
+  );
+const remove = (by: number, team: string, person: string) =>
+  run(by, `select public.remove_team_member('${org}','${team}','${person}')`);
+const inTeam = async (team: string, person: string) =>
+  (
+    await w.db.query(
+      `select 1 from public.team_memberships where team_id='${team}' and person_id='${person}'`,
+    )
+  ).rows.length === 1;
+const levelOf = async (user: number, team: string) =>
+  (
+    await w.db.query<{ level: string }>(
+      `select level from public.area_roles where team_id='${team}' and user_id='${id(user)}'`,
+    )
+  ).rows[0]?.level ?? null;
+
 beforeAll(async () => {
   w = await World.create();
   const t = w.teams;
@@ -32,8 +53,145 @@ beforeAll(async () => {
   await w.save(U.soundCollab, null, [
     { team: t.multimedia, level: "collaborator" },
   ]);
+  await w.db.exec(
+    `insert into public.people(id,org_id,first_name,last_name) values('${P.loose}','${org}','Mora','Fake'),('${P.acct}','${org}','Beto','Fake');
+     update public.profiles set person_id='${P.acct}', org_id='${org}' where user_id='${id(U.plain)}'`,
+  );
 });
 afterAll(async () => await w.db.close());
+
+describe("hallazgo 2: «Asignar puestos» y «Manejar integrantes» son dos facultades", () => {
+  it("«Asignar puestos» sola no suma ni quita integrantes", async () => {
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "assign");
+    await expect(add(U.musicCollab, w.teams.music, P.loose)).rejects.toThrow(
+      /Forbidden/,
+    );
+    expect(await inTeam(w.teams.music, P.loose)).toBe(false);
+    await w.db.exec(
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.loose}')`,
+    );
+    await expect(remove(U.musicCollab, w.teams.music, P.loose)).rejects.toThrow(
+      /Forbidden/,
+    );
+    expect(await inTeam(w.teams.music, P.loose)).toBe(true);
+    await w.db.exec(
+      `delete from public.team_memberships where person_id='${P.loose}'`,
+    );
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "assign", false);
+  });
+
+  it("«Manejar integrantes» suma (con acceso) y quita (sacando el acceso) en su equipo", async () => {
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "manage_members");
+    await add(U.musicCollab, w.teams.music, P.acct);
+    expect(await inTeam(w.teams.music, P.acct)).toBe(true);
+    expect(await levelOf(U.plain, w.teams.music)).toBe("collaborator");
+    await remove(U.musicCollab, w.teams.music, P.acct);
+    expect(await inTeam(w.teams.music, P.acct)).toBe(false);
+    expect(await levelOf(U.plain, w.teams.music)).toBeNull();
+  });
+
+  it("la nómina tampoco se escribe directo por la tabla con «Asignar puestos»", async () => {
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "assign");
+    await expect(
+      run(
+        U.musicCollab,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.loose}')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await w.db.exec(
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.loose}')`,
+    );
+    const upd = await run(
+      U.musicCollab,
+      `update public.team_memberships set person_id='${P.acct}' where person_id='${P.loose}'`,
+    );
+    expect(upd.affectedRows).toBe(0);
+    expect(await inTeam(w.teams.music, P.loose)).toBe(true);
+    await w.db.exec(
+      `delete from public.team_memberships where person_id='${P.loose}'`,
+    );
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "assign", false);
+  });
+
+  it("un titular de «Manejar integrantes» no quita Responsables ni toca otro equipo", async () => {
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "manage_members");
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${P.resp}','${org}','Rita','Fake');
+       update public.profiles set person_id='${P.resp}', org_id='${org}' where user_id='${id(U.musicResp)}';
+       insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.resp}') on conflict do nothing`,
+    );
+    await expect(remove(U.musicCollab, w.teams.music, P.resp)).rejects.toThrow(
+      /Responsible/,
+    );
+    await expect(
+      add(U.musicCollab, w.teams.multimedia, P.loose),
+    ).rejects.toThrow(/Forbidden/);
+    await faculty(
+      U.musicResp,
+      w.teams.music,
+      U.musicCollab,
+      "manage_members",
+      false,
+    );
+  });
+
+  it("no vale en otro equipo, no da permisos de asignar y se apaga", async () => {
+    await expect(
+      add(U.musicCollab, w.teams.multimedia, P.loose),
+    ).rejects.toThrow(/Forbidden/);
+    expect(await w.can(U.musicCollab, "assign", w.teams.music)).toBe(false);
+    await faculty(
+      U.musicResp,
+      w.teams.music,
+      U.musicCollab,
+      "manage_members",
+      false,
+    );
+    await expect(add(U.musicCollab, w.teams.music, P.loose)).rejects.toThrow(
+      /Forbidden/,
+    );
+  });
+
+  it("no existe en Programa y solo la da quien gestiona las facultades del equipo", async () => {
+    await expect(
+      faculty(
+        U.programResp,
+        w.teams.program,
+        U.programCollab,
+        "manage_members",
+      ),
+    ).rejects.toThrow(/Invalid faculty/);
+    await expect(
+      faculty(U.musicCollab, w.teams.music, U.musicCollab, "manage_members"),
+    ).rejects.toThrow(/Forbidden/);
+  });
+
+  it("siguen pudiendo el Responsable del equipo, Programa y Administración", async () => {
+    await add(U.musicResp, w.teams.music, P.loose);
+    await remove(U.musicResp, w.teams.music, P.loose);
+    await add(U.programResp, w.teams.music, P.loose);
+    await remove(U.admin, w.teams.music, P.loose);
+    expect(await inTeam(w.teams.music, P.loose)).toBe(false);
+  });
+
+  it("los puestos de una reunión solo se escriben por función: ni «Asignar puestos» ni el Responsable los tocan por la tabla", async () => {
+    const role = id(713),
+      meeting = id(714);
+    await w.db.exec(
+      `insert into public.roles(id,org_id,team_id,name) values('${role}','${org}',null,'Apoyo');
+       insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Futura',current_date+5,'10:00')`,
+    );
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "assign");
+    for (const by of [U.musicCollab, U.musicResp])
+      await expect(
+        run(
+          by,
+          `insert into public.meeting_required_positions(org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${org}','${meeting}','${w.teams.music}','${role}','required',1)`,
+        ),
+      ).rejects.toThrow(/permission denied/);
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "assign", false);
+  });
+});
 
 describe("hallazgo 3: la facultad «asignar» alcanza para asignar puestos", () => {
   it("«asignar» trae consultar personas, solo en su equipo", async () => {
