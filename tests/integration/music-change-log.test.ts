@@ -97,6 +97,23 @@ describe("tanda 1 · registro de Música", () => {
     expect(await count("music:song_media_changed")).toBe(2);
   });
 
+  it("records a title or artist change, not a no-op", async () => {
+    await db.exec(`select set_config('request.jwt.claim.sub','${id(U.mmCollab)}',false);
+      update public.songs set title='Título nuevo' where id='${song2}'`);
+    await db.exec(
+      `update public.songs set title='Título nuevo' where id='${song2}'`,
+    );
+    const rows = (await history(U.admin)).filter(
+      (r) => r.kind === "song_details_changed",
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      source: "multimedia",
+      actorId: id(U.mmCollab),
+      subject: "Título nuevo",
+    });
+  });
+
   it("records chords and the private note separately, never their text", async () => {
     await as(
       db,

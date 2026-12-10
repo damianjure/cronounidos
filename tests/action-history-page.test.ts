@@ -258,6 +258,7 @@ it("words every Música and Multimedia change and groups them in «Reuniones»",
   const kinds = [
     "music:song_added",
     "music:song_media_changed",
+    "music:song_details_changed",
     "music:chords_saved",
     "music:song_note_saved",
     "music:repertoire_saved",
