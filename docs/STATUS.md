@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## En rama, sin fusionar (10/12/2026, publicar el repertorio)
+
+- **El Integrante de Música publica el repertorio** (rama `feat/integrante-publica-repertorio`, sin PR): migración `20270103130000_integrante_publica_repertorio.sql` (falta aplicarla a producción). Verificación: `tests/integration/integrante-publica-repertorio.test.ts` más los tests de repertorio, aviso de alabanza, vista, equipo del día, acordes, puerta de ensayos y biblioteca (114 pruebas).
+
 ## En rama, sin fusionar (09/12/2026)
 
 - **Errores de la revisión con celular** (rama `fix/errores-celular-09-12`, sin PR todavía; [tarea](../odd/tasks/errores-celular-09-12.md)): 16 fallas medias del [informe](informes/revision-celular-2026-12-09/INFORME.md) resueltas. Avisos de reuniones canceladas, contadores de Personas, campana de notas y pedidos, calendario del Pastor, BPM y enlaces de Música, errores que no decían qué falló, suspender con confirmación, unirse con menos pasos, vivo que se actualiza solo, `/pedidos` y `/mi-servicio` a 360 px, y respuesta sin red. Tres migraciones nuevas (`20270102100100`, `20270102100300`, `20270102100400`), revisadas por `rls-reviewer` (un bloqueante corregido: `rehearsal_ok` en `get_agenda_relevance`) y aplicadas solo a la base local. Verificación: `npm run check` completo (5.985 pruebas, incluidas las de base en PGlite); `medir-aire` a 360 px en claro y oscuro sin huecos nuevos fuera de regla; capturas de `/pedidos` y `/mi-servicio`. Falta: verlo en el teléfono, aplicar las migraciones al Supabase real y abrir el PR.

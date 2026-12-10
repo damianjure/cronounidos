@@ -1,5 +1,10 @@
 # Decisiones aprobadas — Crono Unidos
 
+
+## Publicar el repertorio: también el Integrante de Música — 10/12/2026
+
+Decisión del propietario, en la revisión de permisos de Música y Multimedia: publicar («Compartir») el repertorio deja de ser solo del Responsable de Música y de Administración (decisión del 28/10/2026 en «Paso 5») y pasa a ser de cualquiera que escribe en Música: Responsable, Integrante y Administración. Va junto con el pedido de un registro de cambios y un deshacer para lo que se escribe en Música (trabajo aparte). Migración `20270103130000_integrante_publica_repertorio.sql`: parcha las definiciones vigentes (`share_repertoire`, la bandera `canShare` de `get_repertoire` y las tres funciones del repertorio previo) para no perder las puertas que agregaron migraciones posteriores, como la de ensayos. Multimedia, el pastor y el resto siguen sin publicar. Esta decisión reemplaza las menciones anteriores de que publicar es solo del Responsable (también en `docs/DATABASE.md` y `docs/UNIFICACION-CODEX.md`, A14).
+
 ## Roles por equipo y área Programa — decisión 03/11/2026 (PR #121 integrado en main según STATUS)
 
 Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
