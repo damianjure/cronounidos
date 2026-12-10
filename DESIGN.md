@@ -349,8 +349,8 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 
 **Texto**
 - Escala: 14 detalle (siempre en color atenuado) · 16 texto · 20 título de tarjeta o sección · 28 título de pantalla. Pesos 400 y 600/700; el 13 px lo rechaza `tests/design-tokens.test.ts` (mínimo 14).
-- Título de pantalla 28/700, título de tarjeta 20/700, título de sección 20/800 (decidido 10/12/2026: `.section-heading` y `.section-title > h2`), subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
-- Títulos de grupo: 20/800 (`--text-lg`, `--weight-heavy`) en minúscula, con el total o la acción a la derecha (Inicio desde el 07/12/2026, regla 11). Las pantallas que todavía no migraron conservan el rótulo de 14, mayúsculas y 600 atenuado. La mayúscula queda solo para el rótulo de la tarjeta de énfasis y el vivo.
+- Título de pantalla 28/700, título de tarjeta 20/700, título de sección 18/800 (decidido 10/12/2026: `.section-heading` y `.section-title > h2`), subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
+- Títulos de grupo: 18/800 (`--text-section`, `--weight-heavy`) en minúscula, con el total o la acción a la derecha (Inicio desde el 07/12/2026, regla 11). Las pantallas que todavía no migraron conservan el rótulo de 14, mayúsculas y 600 atenuado. La mayúscula queda solo para el rótulo de la tarjeta de énfasis y el vivo.
 - Formularios (decidido 02/12/2026): las preguntas de una tarjeta (`legend`) van en 16/600; la etiqueta de cada campo («Fecha», «Título») en 14/600; la pista debajo, en 14/400 atenuado.
 - Texto de ayuda largo no va a la vista: va en `details.page-help` cerrado. Primero el estado vacío o la acción, después la explicación.
 
@@ -373,7 +373,7 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite del chequeo automático). Antes de cambiar textos de una pantalla se muestra la tabla de antes y después, con boceto si cambia la disposición; después se aplica a **todos** los textos de esa pantalla, para no volver, y se mide en claro y oscuro.
 
 **Espacio** (tokens `--space-*`)
-- 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 16 entre cabecera y primer grupo, 32 entre grupos. Dentro de una tarjeta: 16 de relleno, 8 entre sus elementos.
+- 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 12 entre cabecera y primer grupo, 20 entre grupos (`--space-group`). Dentro de una tarjeta: 12 de relleno, 8 entre sus elementos.
 - Una fila de lista mide 44 px o más y no lleva relleno sobrante en la última fila.
 - Pastilla de estado 24 px de alto, 14 px de texto; en filas angostas va debajo del texto, no al lado.
 - Botón secundario ~44–45 px visibles; el área táctil mínima sigue en 44.
@@ -407,7 +407,7 @@ Medido hasta ahora: Personas 11 152 → 3 343 px a 360 px (botón 51→45, pasti
 Cada regla objetiva del Estándar de pantalla se mide en el DOM de cada pantalla (claro y oscuro, 360/768/1280 px). Falla = incumple una cifra de este documento; duda = depende de criterio y se revisa a ojo.
 
 - **Texto:** nada bajo 14 px; títulos 28/20/16; pesos 400 y 600/700 (títulos de pantalla y tarjeta 700, subtítulo y `strong` 600; Personas es una desviación conocida hasta alinearla).
-- **Espacio:** huecos 8 / 8 / 16 / 32, relleno de tarjeta 16, filas, botones y pliegues de 44 px o más, pastilla de 24 px.
+- **Espacio:** huecos 8 / 8 / 12 / 20, relleno de tarjeta 12, filas, botones y pliegues de 44 px o más, pastilla de 24 px.
 - **Estructura:** sin tarjeta dentro de tarjeta; sin enlace subrayado fuera de un párrafo; cabecera con la acción a la derecha también a 360 px; ayuda larga en `details.page-help` «Cómo funciona».
 - **Botón primario (decidido 02/12/2026):** uno solo fuera de un formulario abierto; las acciones que se repiten por fila van de contorno.
 - **Texto explicativo (decidido 02/12/2026):** un párrafo gris de más de 100 caracteres fuera de un pliegue, por tarjeta, se marca como duda (no como falla); se decide caso por caso.
@@ -460,7 +460,7 @@ Aprobados por el propietario tras el recorrido completo en el celular (claro y o
 | Rol | Tamaño / peso | Interlínea | Uso |
 |---|---|---|---|
 | Título de pantalla (`h1`) | 28/700 (36 desde 768 px) | `--leading-tight` | Uno por pantalla |
-| Título de sección (`h2`) | 20/800 | `--leading-snug` | Una sección dentro de la pantalla |
+| Título de sección (`h2`) | 18/800 | `--leading-snug` | Una sección dentro de la pantalla |
 | Título de ítem (`h3` o `strong`) | 16/600 | `--leading-snug` | Fila, tarjeta, actividad |
 | Cuerpo | 16/400 | `--leading-body` | Texto que se lee |
 | Secundario | 14 | `--leading-ui` | Bajada, fecha, autor, estado, ayuda |
@@ -1074,3 +1074,6 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 ### Historial de la UI en el celular, Fases 0 a 7
 
 El registro de noviembre (24/11/2026) pasó el 10/12/2026 a [docs/DESIGN-HISTORIAL.md](docs/DESIGN-HISTORIAL.md), sin cambiar su texto. Lo que choca con una regla posterior lo reemplazó; mandan las Partes 1 a 10.
+
+
+- **Aire compacto, opción B (decidido por el propietario el 10/12/2026, regla vigente; reemplaza a 16 / 32 / 20 del mismo día):** relleno de tarjeta 12 (antes 16), 12 entre cabecera y primer grupo (antes 16), 20 entre grupos (antes 32, token `--space-group`), títulos de sección 18/800 (antes 20/800, token `--text-section`). Siguen igual: 8 entre tarjetas, filas y botones de 44 px o más, texto mínimo de 14. Aplicado a Inicio, a las pantallas del «Estándar de pantalla» y a `.section-heading`. Quedan por medir con `scripts/medir-aire.mjs` las pantallas ya migradas y la tabla de aire.

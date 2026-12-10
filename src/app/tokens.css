@@ -45,10 +45,12 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-group: 20px;
   --text-xs: 14px;
   --text-sm: 14px;
   --text-md: 16px;
   --text-lg: 1.25rem;
+  --text-section: 1.125rem;
   --text-xl: 1.75rem;
   --text-2xl: 2.25rem;
   --text-title: 1.875rem;
