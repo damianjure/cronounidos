@@ -1,6 +1,6 @@
 # Pasada Android real — informe final (19/11/2026)
 
-Teléfono Samsung SM-S911B, build de producción bajo `/crono`, Supabase local. Detalle por etapa en `docs/informes/pasada-android-2/` (F1, F2, F3, F4, F5, F6, F7, F8, F9), capturas 001–622 en `docs/informes/relevamiento-ui-celular-2026-11-18/`, estado fila por fila en [CHECKLIST.md](pasada-android-2/CHECKLIST.md).
+Teléfono Samsung SM-S911B, build de producción bajo `/crono`, Supabase local. Detalle por etapa en `docs/informes/pasada-android-2/` (F1, F2, F3, F4, F5, F6, F7, F8, F9), capturas 001–622 en `docs/informes/relevamiento-ui-celular-2026-11-18/` (retiradas del árbol; ver [CAPTURAS-RETIRADAS](CAPTURAS-RETIRADAS.md)), estado fila por fila en [CHECKLIST.md](pasada-android-2/CHECKLIST.md).
 
 ## Hallazgos que conviene arreglar primero
 | Gravedad | Hallazgo | Origen |
