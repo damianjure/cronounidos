@@ -107,16 +107,24 @@ describe("quién ve el nombre oculto", () => {
     expect(r.hidden).toBe(false);
     expect(r.name).toContain(WITNESS);
   });
-  it("oculto: lo ven Administración, Responsable de Programa, Pastor y Responsable de Multimedia", async () => {
+  it("el Responsable de Multimedia no tiene los controles del predicador", async () => {
+    const c = (
+      (await w.as(mmResp, `select public.preacher_controls('${org}') as c`))
+        .rows[0] as { c: { canSee: boolean; canHide: boolean } }
+    ).c;
+    expect(c).toEqual({ canSee: false, canHide: false });
+  });
+  it("oculto: lo ven Administración, Responsable de Programa y Pastor", async () => {
     await setP(U.admin, null, true);
-    for (const u of [U.admin, U.programResp, U.pastor, mmResp]) {
+    for (const u of [U.admin, U.programResp, U.pastor]) {
       const r = (await rows(u)).find((x) => x.messageId === msg)!;
       expect(r.hidden, `u${u}`).toBe(true);
       expect(r.name, `u${u}`).toContain(WITNESS);
     }
   });
-  it("oculto: no lo ven Responsable de Sonido, Integrante de Multimedia, Música, Integrante de Programa, sin rol ni anon", async () => {
+  it("oculto: no lo ven Responsable de Multimedia (decisión 10/12/2026), Responsable de Sonido, Integrante de Multimedia, Música, Integrante de Programa, sin rol ni anon", async () => {
     for (const u of [
+      mmResp,
       U.soundResp,
       mmCollab,
       U.musicResp,

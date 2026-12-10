@@ -1,6 +1,10 @@
 # Decisiones aprobadas — Crono Unidos
 
 
+## Nombre del predicador oculto: Multimedia ya no lo ve — 10/12/2026
+
+Decisión del propietario, en la revisión de permisos: el nombre oculto lo ven solo Administración, el Pastor y el Responsable de Programa (antes también el Responsable de Multimedia, etapa 9 de V2). Lo ocultan Administración y el Responsable de Programa, sin cambios. Un nombre no oculto lo sigue viendo quien lee el mensaje. Migración `20270105090000_predicador_sin_multimedia.sql`; el test `hidden-preacher` lo fija.
+
 ## Título y artista de una canción: quien carga canciones lo corrige — 10/12/2026
 
 Decisión del propietario: quien puede cargar canciones (Música Encargado e Integrante, cualquier miembro de Multimedia y Administración) también cambia el título y el artista de una canción; antes era solo de quien edita el catálogo (`plan`), así que un error de tipeo pedía a Programa. Función `update_song_details` (migración `20270103120000_song_details_edit.sql`) con los mismos límites y la misma regla de duplicados que el alta. Eliminar la canción, la letra, los acordes, el BPM y los links conservan su dueño. En `/canciones`, «Datos de la canción» muestra «Título» y «Artista (opcional)» a esas personas.
