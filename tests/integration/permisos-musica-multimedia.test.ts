@@ -88,6 +88,32 @@ describe("hallazgo 2: «Asignar puestos» y «Manejar integrantes» son dos facu
     await remove(U.musicCollab, w.teams.music, P.acct);
     expect(await inTeam(w.teams.music, P.acct)).toBe(false);
     expect(await levelOf(U.plain, w.teams.music)).toBeNull();
+    await faculty(
+      U.musicResp,
+      w.teams.music,
+      U.musicCollab,
+      "manage_members",
+      false,
+    );
+  });
+
+  it("quien edita la nómina no mueve filas escribiendo directo en la tabla", async () => {
+    await faculty(U.musicResp, w.teams.music, U.musicCollab, "manage_members");
+    await add(U.musicCollab, w.teams.music, P.loose);
+    await run(
+      U.musicCollab,
+      `update public.team_memberships set person_id='${P.acct}' where person_id='${P.loose}'`,
+    );
+    expect(await inTeam(w.teams.music, P.loose)).toBe(true);
+    expect(await inTeam(w.teams.music, P.acct)).toBe(false);
+    await remove(U.musicCollab, w.teams.music, P.loose);
+    await faculty(
+      U.musicResp,
+      w.teams.music,
+      U.musicCollab,
+      "manage_members",
+      false,
+    );
   });
 
   it("la nómina tampoco se escribe directo por la tabla con «Asignar puestos»", async () => {
