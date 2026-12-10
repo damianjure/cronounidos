@@ -6,6 +6,7 @@ Para aligerar la carpeta del proyecto se quitó del árbol de trabajo la carpeta
 | --- | --- | --- |
 | `docs/informes/relevamiento-ui-celular-2026-11-18/` (630 PNG, 2 JPG y su `README.md` con el índice) | 10/12/2026 | `f9ca5c4` |
 | `docs/informes/pasada-android/` (260 PNG; queda su `INDICE.md`) | 10/12/2026 | `89b09f4` |
+| `docs/auditoria-pantallas/evidencia/` (642 imágenes JPG y PNG; quedan sus `.md`, `.json`, `.jsonl` y `.txt`) | 10/12/2026 | `7b560a1` |
 
 Para ver el índice o una captura:
 
