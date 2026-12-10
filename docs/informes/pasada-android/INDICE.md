@@ -1,6 +1,6 @@
 # Índice de capturas de la pasada en Android (14/11/2026)
 
-Se conservan todas para el relevamiento de UI. Android: Samsung SM-S911B, Chrome, 411 px. Safari iOS: simulador iPhone 18 Pro (`E12-*`). Las `dbg*.png` son capturas de depuración, también conservadas.
+Las imágenes se retiraron del árbol el 10/12/2026 y siguen en el historial de git (ver [CAPTURAS-RETIRADAS](../CAPTURAS-RETIRADAS.md)); este índice las describe. Android: Samsung SM-S911B, Chrome, 411 px. Safari iOS: simulador iPhone 18 Pro (`E12-*`). Las `dbg*.png` son capturas de depuración, también conservadas.
 
 Total: 229 capturas.
 
