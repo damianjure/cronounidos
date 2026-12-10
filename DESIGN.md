@@ -104,6 +104,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Revisión de flujo — antes de tocar una pantalla (aprobada el 03/12/2026)](#revisión-de-flujo--antes-de-tocar-una-pantalla-aprobada-el-03122026)
   - [Auditoría de CSS y componentes — 20/11/2026](#auditoría-de-css-y-componentes--20112026)
   - [Referencias visuales](#referencias-visuales)
+  - [Dudas abiertas del documento — 10/12/2026](#dudas-abiertas-del-documento--10122026)
   - [Documentos relacionados](#documentos-relacionados)
   - [UI en el celular, Fase 0 y 1 — 24/11/2026](#ui-en-el-celular-fase-0-y-1--24112026)
   - [UI en el celular, Fase 2 — 24/11/2026](#ui-en-el-celular-fase-2--24112026)
@@ -151,6 +152,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 - **«Admin» es el rol** («Hablá con Admin», «Admin revisa tu cuenta»); «Administración» queda solo como título de la sección. No se escribe «administrador».
 - **«Planificación» no es un rol ni una sección; «Producción» no es un rol.**
 - **«Reunión» para el evento; «Cronograma» es la pantalla** («Buscala en Cronograma»). «Encuentro» no se usa.
+- **«Setlist», no «Repertorio» (decidido 09/12/2026):** la pantalla de canciones de una reunión se llama «Setlist»; la ruta `/repertorio/…` y los identificadores no se renombran.
 - **Errores:** en impersonal y con una sola fórmula, «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.» Sin «Supabase», «Auth», «membresía», «migraciones», «instancias» ni nombres de variables; si algo es del servicio, «Avisá a Admin».
 
 - **Un estado, un nombre** (02/12/2026). Estado de una asignación, en tercera persona: **Confirmado · Pendiente · No puede · Aún no sabe**. En primera persona, en la tarjeta de quien responde: «No puedo» («Aún no lo sé» solo para respuestas anteriores al 04/12/2026). No se usan «Confirmó», «Confirmada», «Por confirmar», «Pendiente de confirmar», «Asignado sin responder» ni «No disponible» para una asignación. Lo vigila `tests/vocabulario-estados.test.ts`. «No disponible» y «Sin responder» quedan para la disponibilidad por fecha, que es otro concepto.
@@ -210,12 +212,12 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 ### Paleta «Tinta y celeste» — aprobada el 25/11/2026
 
-Los valores y las derivaciones están en «Tokens por función». Pendiente de la etapa 1: conectar «Ahora» a `--live-now-*` en `src/app/globals.css`, sin cambiar `--emphasis-*` de Inicio, y revisar el contraste en pantalla en ambos temas.
+Los valores y las derivaciones están en «Tokens por función». Hecho en la etapa E7 (07/12/2026): «Ahora» usa `--live-now-*` en `src/app/globals.css` y `--emphasis-*` de Inicio no cambió. El contraste de los tokens lo vigila `tests/design-tokens.test.ts`.
 
 
 ### Dirección H aplicada — 12/11/2026
 
-Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola tarjeta de énfasis por pantalla: oscura en el tema claro, clara en el oscuro (decidido 02/12/2026). Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#b4c2d6`/`#0f141b`/`#2b3646`/`#243b6b`/`#fdf8ea`: texto 10,2:1, secundario 6,8:1, botón 10,4:1; se eligió un tono medio para no encandilar). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Los bloques «Ahora» que aún los usan pasarán a los nuevos `--live-now-*` cuando se actualice `globals.css`; los tokens de énfasis de Inicio se conservan. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
+Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola tarjeta de énfasis por pantalla: oscura en el tema claro, clara en el oscuro (decidido 02/12/2026). Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#b4c2d6`/`#0f141b`/`#2b3646`/`#243b6b`/`#fdf8ea`: texto 10,2:1, secundario 6,8:1, botón 10,4:1; se eligió un tono medio para no encandilar). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. «Ahora» ya usa `--live-now-*` (etapa E7, 07/12/2026); los tokens de énfasis de Inicio se conservan. **Los valores oscuros de énfasis de este párrafo (`#b4c2d6`…) los reemplazó la etapa E1 (marino `#1e3157`, ver «Mejoras visuales, etapa E1»); manda la tabla «Tokens por función».** Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
 
 
 ### Typography
@@ -255,11 +257,11 @@ Fondos neutros, paneles claros y separación sobria. La profundidad no debe comp
 
 ### Shapes
 
-Controles y tarjetas de forma consistente y familiar; selección ligera, con superficie clara y énfasis del acento de marca. No copiar redondeados o alturas píxel a píxel de una imagen generada. Radios vigentes: `--radius` (12 px) más la propuesta de la sección Escalas.
+Controles y tarjetas de forma consistente y familiar; selección ligera, con superficie clara y énfasis del acento de marca. No copiar redondeados o alturas píxel a píxel de una imagen generada. Radios vigentes: los de la sección Escalas (`--radius-sm` 8 px, `--radius` 12 px, `--radius-pill` y `--radius-dialog`).
 
 Estado de una fila o tarjeta: un punto de `--dot-size` (10 px) con el color del estado, siempre acompañado de texto o ícono; el anillo vacío marca borrador. No se usan bordes laterales de color de más de 1 px. Las pestañas se marcan con subrayado en el acento (`.meeting-tabs`, `.admin-tabs`, `.directory-tabs`, etc.). La tarjeta de énfasis (`--emphasis-*`) es única por pantalla y lleva la acción principal; los esqueletos de carga usan `--skeleton` y `--skeleton-shine`.
 
-Uso de avisos y capas: el toast confirma una acción ya hecha y no pide respuesta (8 s, arriba al centro, con botón de cerrar; ver `providers.tsx`). El diálogo de confirmación es para acciones que no se pueden deshacer y para responder un turno (04/12/2026). Toda confirmación sale **centrada en la pantalla**, también en celular; desde abajo salen solo las hojas (tarjetas) (04/12/2026). La hoja es para consultar o editar con contexto. No se crea un cuarto patrón sin cambiar este documento. Toda confirmación usa el mismo diálogo (`useConfirm`, `.confirm-dialog`), incluida la de eliminar una actividad; el `<dialog>` propio de ese caso ya no existe. Excepción: el atrás del sistema en una hoja con cambios (`meeting-editor.tsx`, `person-create-panel.tsx`) conserva el confirm del navegador porque el gesto exige una respuesta sincrónica; el aviso de salida por enlace del editor ya usa este diálogo. Verbos: «Eliminar» cuando se pierde el dato, «Quitar» cuando solo se saca de un lugar (equipo, área, borrador), «Cancelar reunión» solo para ese caso; «Borrar» no se usa. Cuando una carga se cuelga (20 s) el aviso lleva título en negrita, una línea de detalle y «Volver a intentar» a ancho completo. Todo «nada por acá» usa `EmptyState` (centrado: ícono en círculo suave, título 18/800, pista de 14 px y, si corresponde, una acción; desde el 07/12/2026), nunca un párrafo gris suelto; «Todavía no hay…» es el primer uso y «No hay…» una búsqueda o un período sin resultados; sin permiso para crear, la pista nombra a quien sí puede. El banner de sin conexión dice de cuándo es la copia que se ve («de hoy 18:40»). Un error no sale como toast: va como aviso fijo (`role="alert"`) junto al trabajo, no se va solo y conserva lo escrito; el toast queda para confirmar lo ya hecho. El botón que sale sin cambiar nada se llama «Cancelar», salvo que nombre la alternativa real («Seguir editando»).
+Uso de avisos y capas: el toast confirma una acción ya hecha y no pide respuesta (8 s, arriba al centro, con botón de cerrar; ver `providers.tsx`). El diálogo de confirmación es para acciones que no se pueden deshacer y para responder un turno (04/12/2026). Toda confirmación sale **centrada en la pantalla**, también en celular; desde abajo salen solo las hojas (tarjetas) (04/12/2026). La hoja es para consultar o editar con contexto. No se crea un cuarto patrón sin cambiar este documento. Toda confirmación usa el mismo diálogo (`useConfirm`, `.confirm-dialog`), incluida la de eliminar una actividad; el `<dialog>` propio de ese caso ya no existe. Excepción: el atrás del sistema en una hoja con cambios (`meeting-editor.tsx`, `person-create-panel.tsx`) conserva el confirm del navegador porque el gesto exige una respuesta sincrónica; el aviso de salida por enlace del editor ya usa este diálogo. Verbos: «Eliminar» cuando se pierde el dato, «Quitar» cuando solo se saca de un lugar (equipo, área, borrador), «Cancelar reunión» solo para ese caso; «Borrar» no se usa. Cuando una carga se cuelga (20 s) el aviso lleva título en negrita, una línea de detalle y «Volver a intentar» a ancho completo. Todo «nada por acá» usa `EmptyState` (centrado: ícono en círculo suave, título 20/800, pista de 14 px y, si corresponde, una acción; desde el 07/12/2026), nunca un párrafo gris suelto; «Todavía no hay…» es el primer uso y «No hay…» una búsqueda o un período sin resultados; sin permiso para crear, la pista nombra a quien sí puede. El banner de sin conexión dice de cuándo es la copia que se ve («de hoy 18:40»). Un error no sale como toast: va como aviso fijo (`role="alert"`) junto al trabajo, no se va solo y conserva lo escrito; el toast queda para confirmar lo ya hecho. El botón que sale sin cambiar nada se llama «Cancelar», salvo que nombre la alternativa real («Seguir editando»).
 
 Mantener controles táctiles, foco visible, navegación de teclado y alternativas accesibles a drag. Estados de carga, error, vacío, desconexión y guardado deben diseñarse y probarse: no quedan validados por dibujar el estado normal.
 
@@ -301,10 +303,14 @@ Una sola pantalla (`/personas`) con cuatro pestañas: Personas, Equipos, Por apr
 
 Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapar acciones ni navegación. Escritorio: lista a la izquierda y detalle a la derecha para la adaptación aprobada; no imponer esa distribución a todas las superficies. El ejemplo de escritorio es un Integrante en Sonido, no un panel administrador.
 
+**Nota (10/12/2026):** en la fila «Respuestas (17/11/2026)» el motivo opcional de «No puedo» y el botón «Aún no lo sé» los reemplazó el 04/12/2026: ver «Inicio y Avisos: seis arreglos» › «Responder un turno».
+
 Anchuras, puntos de ruptura y columnas exactas se verifican en código y ventanas reales. La grilla de 4 px y los controles de al menos 44 px son antecedentes de ingeniería a conservar.
 
 
 ### Menú por rol — 17/11/2026
+
+**Registro histórico: la barra de abajo y varios nombres de este párrafo los reemplazó «Menú por rol — etapa 2.1» (25/11/2026).**
 
 Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **e Integrante** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» usa `--live-nav` para ícono y texto, también cuando es la página actual. Ese token pasó de rojo a violeta en Tinta y celeste.
 
@@ -324,7 +330,7 @@ Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html`
 - **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
 - **Personas, filas compactas:** el contacto es una sola línea gris a la derecha (correo · teléfono; si faltan los dos, «Sin correo ni teléfono») y el avatar de la fila mide 40 px. La fila queda en 60 px. «Sin correo ni teléfono» solo lo ve quien administra contactos: para el resto una ficha ausente puede ser una ficha oculta.
 - **Personas, fila entera:** toda la fila es el enlace, cambia de fondo al pasar el mouse y la flecha va al final. Los filtros de equipo bajan de línea en vez de cortarse.
-- **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora), partiendo con guion en vez de quedar cortado; si no entra, termina en «…». «Sin puestos» baja de línea. Con dos reuniones se ven las dos (hora y nombre); desde tres, el pliegue «3 reuniones».
+- **Calendario, celdas del mes:** la hora va en su propia línea, el punto del tipo pasa a la esquina superior derecha (8 px) y el nombre usa hasta dos líneas (tres con la hora), partiendo con guion en vez de quedar cortado; si no entra, termina en «…». «Sin puestos» baja de línea. Con dos reuniones se ven las dos (hora y nombre); desde tres, el pliegue «3 reuniones». **Desde 1200 px con puntero fino lo reemplaza «Mejoras visuales, etapa E9» (chip de una línea, máximo 2 por celda y «+N más»).**
 - **Calendario, leyenda y día elegido:** la leyenda larga va debajo del mes. Con el panel al costado (≥1200 px) queda fijo al desplazar, y su tarjeta de reunión tiene 8 y 12 px de relleno.
 - **Calendario sin salto:** el mes junto al día elegido depende de la media query de escritorio (`.shell:not([data-preview="mobile"])`), no del modo que se calcula en el navegador. Antes se dibujaba como celular y se acomodaba después (CLS 0,17 → 0).
 - **Calendario sin selector de día:** el día se elige solo tocando la grilla, en celular y en escritorio. El panel del día arranca a la altura de la grilla.
@@ -412,11 +418,11 @@ Cada regla objetiva del Estándar de pantalla se mide en el DOM de cada pantalla
 - **Botón primario (decidido 02/12/2026):** uno solo fuera de un formulario abierto; las acciones que se repiten por fila van de contorno.
 - **Texto explicativo (decidido 02/12/2026):** un párrafo gris de más de 100 caracteres fuera de un pliegue, por tarjeta, se marca como duda (no como falla); se decide caso por caso.
 - **Acento (decidido 03/12/2026):** cuentan solo los rellenos rojo y amarillo, y una pantalla usa uno (salvo la urgencia, ver abajo). El reborde verde y el gris no cuentan.
-- **Volver (decidido 02/12/2026, estilo cambiado el 07/12/2026):** todo «‹ destino» lleva `.back-link`: botón de texto en el acento, 16/600, sin borde ni fondo, 44 px de alto, flecha «‹» y nombre del destino; nunca un enlace subrayado suelto. Va encima del título o a la derecha de la cabecera, no dentro de un párrafo. Falla si un enlace de volver no lleva `.back-link` (el chequeo automático todavía solo reconoce «←»).
+- **Volver (decidido 02/12/2026, estilo cambiado el 07/12/2026):** todo «‹ destino» lleva `.back-link`: botón de texto en el acento, 16/600, sin borde ni fondo, 44 px de alto, flecha «‹» y nombre del destino; nunca un enlace subrayado suelto. Va encima del título o a la derecha de la cabecera, no dentro de un párrafo; desde el 10/12/2026 el «‹ destino» va siempre arriba a la izquierda, con el ícono `ChevronLeft` (ver «Auditoría del recorrido en celular (10/12/2026)»). Falla si un enlace de volver no lleva `.back-link` (el chequeo automático todavía solo reconoce «←»).
 - **Elegir personas o equipos:** más de 12 casillas o un `<select>` de personas = falla; ver «Elegir personas y equipos».
 - **Contenido repetido:** más de 3 bloques iguales con formulario abierto = falla; va en acordeón.
 - **Campo con caja visible:** todo `input`, `textarea` y `select` tiene borde o relleno con contraste 3:1 o más contra su fondo. Falla típica: un `label` que envuelve un campo sin la clase `field` y deja un hueco en blanco.
-- **Estado vacío estándar:** un texto «Todavía no hay…», «Sin…» o «No hay…» va dentro de `EmptyState` (título 20/700, una línea gris, acción como botón de contorno), nunca suelto, en una tarjeta de énfasis ni con un enlace subrayado.
+- **Estado vacío estándar:** un texto «Todavía no hay…», «Sin…» o «No hay…» va dentro de `EmptyState` (título 20/800, una línea gris, acción como botón de contorno), nunca suelto, en una tarjeta de énfasis ni con un enlace subrayado.
 
 
 ### Alcance y excepciones del Estándar — 03/12/2026
@@ -568,12 +574,12 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **Tres niveles de botón:** principal (`button-primary`, uno por pantalla), secundario (`button-outline`) y de texto (`button-text`, en el acento, sin caja: «Ver más», «Cancelar» al lado de una acción real). `button-ghost` y `button-danger` siguen para sus casos. «Volver» (`.back-link`) es de texto.
 - **Tono por persona:** sin foto, cada cara toma uno de seis tonos suaves (`--avatar-N-*`), calculado a partir de sus iniciales (`avatarTone` en `src/lib/avatar.ts`): siempre el mismo para la misma persona. El texto es del mismo tono, ≥ 6:1. Un lugar vacío («··») queda neutro. La foto lo reemplaza.
 - **Tonos de equipo:** seis pares `--team-N` / `--team-N-bg` (≥ 4,5:1 sobre panel, fondo y su tinte, en claro y oscuro). Siempre van junto al nombre del equipo, nunca solos. Se asignan en la etapa E5 (ver abajo). **08/12/2026 (propietario):** nunca usan el tono del rojo, el amarillo ni el verde de los estados (≥ 25° de matiz OKLCH; hoy 188, 353, 220, 255, 290 y 325) y se reparten por el orden de los equipos de la iglesia (por nombre), así dos equipos no comparten tono mientras sean seis o menos (`teamTones`; lo vigila `tests/team-tones.test.ts`). **09/12/2026 (propietario, opción B):** los tonos 0 y 1 dejan el oliva (115°, entre amarillo y verde) y el verde azulado (185°, pegado al verde) y pasan a cian (188°: claro `#027972` sobre `#defaf7`, oscuro `#0bbdb3` sobre `#032d2a`) y rosa (353°: claro `#aa3f73` sobre `#feeff4`, oscuro `#eb79ad` sobre `#371d28`); los otros cuatro no cambian.
-- **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 18/800, en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
+- **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 20/800 (`--text-lg`, `--weight-heavy`), en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
 
 
 ### Mejoras visuales, etapa E2 — 07/12/2026
 
-- **Vacíos:** `EmptyState` va centrado, con el ícono de la pantalla (o la bandeja de lucide si no trae uno) en un círculo `--wash` de 56 px, el título en 18/800 (`--weight-heavy`), la pista de 14 y la acción debajo. Sin borde punteado; enmarcado, lleva el borde `--card-edge`. Los `.empty` sueltos (avisos de error, párrafos) siguen como fila punteada. Mi servicio › Próximas vacío ofrece «Marcar días que puedo».
+- **Vacíos:** `EmptyState` va centrado, con el ícono de la pantalla (o la bandeja de lucide si no trae uno) en un círculo `--wash` de 56 px, el título en 20/800 (`--text-lg`, `--weight-heavy`), la pista de 14 y la acción debajo. Sin borde punteado; enmarcado, lleva el borde `--card-edge`. Los `.empty` sueltos (avisos de error, párrafos) siguen como fila punteada. Mi servicio › Próximas vacío ofrece «Marcar días que puedo».
 - **Esqueletos con forma real:** `SkeletonTapList` copia la fila `.tap-list > .tap-row` (fecha de 48 × 52 y dos líneas). Inicio carga con la tarjeta de énfasis y las filas de fechas, no con paneles genéricos.
 - **La respuesta en el lugar de la tarjeta (opción 15, elegida el 07/12/2026):** al responder un turno desde Inicio, la app vuelve con `?respondido=<reunión>` y, donde estaba «Te toca», muestra una fila verde suave con «✓ Confirmaste · <reunión>» o «Avisaste que no podés · <reunión>» y «Cambiar respuesta» (a Respuestas). El estado sale de lo guardado, no de la dirección; si la reunión todavía espera respuesta, no se muestra. El diálogo «¿Confirmás que vas?» no cambia.
 - **Medición del 07/12/2026 (aprobada por el propietario):** una lista de fechas vacía en Mi servicio conserva su título («Pasadas») y el primer título bajo las pestañas queda a 16, no a 32. En Personas de la reunión, «Estado por equipo», «Puestos por equipo» y «Respuestas» son títulos de sección de 20/700 en minúscula normal, no etiquetas de 14 en mayúsculas (`reunion-kicker` sigue chico en las demás pantallas). «Todavía no hay participantes» y «Sin cuenta vinculada» van con `EmptyState`, y un enlace subrayado va siempre dentro de un párrafo. Para sumar un participante, la persona se elige con el buscador `PillPicker` (modo single), no con un desplegable del directorio entero.
@@ -619,7 +625,7 @@ Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbo
 - **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Mi cuenta → Este dispositivo y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
 - **Instalación PWA:** pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar el prompt.
 - **Icono y arranque de la app instalada** (aprobado por el propietario 08/12/2026): el arranque usa fondo oscuro (`background_color` y `theme_color` = `--bg` oscuro) y el icono es el de la marca del encabezado: glifo `Clock` en `--accent` sobre mosaico `--wash`, ambos del tema oscuro. Se regenera con `node scripts/generate-app-icons.mjs`.
-- **Inicio:** prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. «Mi espacio» lleva a Inicio protegido, no al login.
+- **Inicio** (el orden de «Ahora» lo reemplazó «Inicio y Avisos: seis arreglos», 04/12/2026): prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. «Mi espacio» lleva a Inicio protegido, no al login.
 - **Filtros y búsqueda:** compartibles sin nombres personales en la URL; los términos de búsqueda viven solo en la pestaña y se limpian al salir. `theme-color` usa el fondo resuelto claro/oscuro.
 - **Contacto del directorio:** correo/teléfono en formulario separado de nombres y Auth, con etiqueta `htmlFor/id` estable; ayuda y error enlazados por `aria-describedby`. Error conserva entradas, estado pendiente evita doble envío, éxito requiere persistencia comprobada; lectura y edición según permisos, nunca solo ocultación CSS. ([CONTACTOS-DIRECTORIO](docs/CONTACTOS-DIRECTORIO.md))
 - **Consulta antes de editar, detalle por niveles y movimiento desde handle exclusivo:** [MOBILE-UX](docs/MOBILE-UX.md). No introducir snap points automáticamente.
@@ -735,7 +741,7 @@ Encabezado con «+» redondo (`.icon-button.icon-button-round`, `aria-label` «N
 
 Aprobada por el propietario (ver `docs/DECISIONS.md`, «Disposición tomada de Tecnoiglesia»). Sin colores ni tokens nuevos todavía; los tokens se definen después.
 - *Crono:* encabezado con «Ajustes de reuniones» (ícono) y «+» redondo para quien coordina; dos contadores tocables («N próximas · N te tocan»); píldoras «Mis reuniones · Todas · Ensayos»; tarjeta de reunión con título, estado, fecha y avatares con punto de estado y «n/m».
-- *Reunión › Preparar:* pestañas con ícono (Programa · Personas · Música · Material); «Te toca» arriba; bloque «Equipo» con avatares, chip «N por confirmar» y leyenda de estados.
+- *Reunión › Preparar:* pestañas con ícono (Programa · Personas · Música · Material; sin íconos desde la etapa E4, 07/12/2026); «Te toca» arriba; bloque «Equipo» con avatares, chip «N por confirmar» y leyenda de estados.
 - *No se toma:* foto de portada; barra de abajo flotante sin etiquetas.
 
 
@@ -767,7 +773,7 @@ Reemplaza las descripciones de Personas como «puerta» o lista de enlaces (lín
 
 ### Preparar: íconos, «Te toca» y caras — etapas 3.3 y 3.2 (26/11/2026)
 
-**Pestañas.** Programa y Personas llevan un ícono de `lucide-react` de 18 px (`aria-hidden`; el nombre sigue siendo el texto): Programa `LayoutList`, Personas `Users`. Música (`ListMusic`) y Material (`Library`) quedan decididos para 7.2. Son los íconos de `nav-icons.ts`.
+**Pestañas.** Programa y Personas llevan un ícono de `lucide-react` de 18 px (`aria-hidden`; el nombre sigue siendo el texto): Programa `LayoutList`, Personas `Users`. Música (`ListMusic`) y Material (`Library`) quedan decididos para 7.2. Son los íconos de `nav-icons.ts`. **Reemplazado el 07/12/2026 (etapa E4): la fila de pestañas de la reunión es solo texto, sin íconos.**
 
 **«Te toca».** Arriba de los momentos, solo en Preparar, es el `AssignmentCard` de «Ahora» de Inicio: solo la asignación propia pendiente, con Confirmar / «No puedo»; vuelve a Respuestas. Si la lectura falla dice «No se pudo cargar tu asignación…».
 
@@ -818,8 +824,8 @@ Aprobado con Revisión de flujo y boceto. Reemplaza el diseño anterior.
 
 ### Mejoras visuales, etapa E5 (Personas y cobertura) — 07/12/2026
 
-- **Tono de cada equipo:** sale del id del equipo (`teamTone` en `src/lib/team-tone.ts`), uno de los seis `--team-N`, siempre el mismo y sin migración (lo recomendado en la decisión abierta 1 del plan). Dos equipos pueden compartir tono; por eso el tono va siempre al lado del nombre.
-- **«Estado por equipo» (opción 7):** cada fila lleva un anillo de 44 px en el tono del equipo con «confirmados/requeridos» en el centro (800, tabular; el lector oye «3 de 4 confirmados»), el nombre, la cobertura en palabras y con su color de siempre («Cobertura completa», «Cobertura baja», etc.: el color nunca va solo) y debajo qué falta («Falta Bajo», «Faltan A, B y 1 más», «Nadie confirmó») junto al estado del contenido. Abajo van las caras de quienes confirmaron (iniciales del avatar) y un hueco punteado por cada lugar requerido sin confirmar; entran cuatro lugares y el resto se cuenta con «+N». Las caras son decorativas: lo que falta ya está dicho en texto. Los puestos opcionales no cuentan, como en la regla de cobertura.
+- **Tono de cada equipo:** sale del id del equipo (`teamTone` en `src/lib/team-tone.ts`), uno de los seis `--team-N`, siempre el mismo y sin migración (lo recomendado en la decisión abierta 1 del plan). Dos equipos pueden compartir tono; por eso el tono va siempre al lado del nombre. **Reemplazado el 08/12/2026 (propietario): los tonos se reparten por el orden de los equipos (`teamTones`, ver «Mejoras visuales, etapa E1»); `teamTone(id)` queda solo de respaldo.**
+- **«Estado por equipo» (opción 7; el 08/12/2026 se unificó con «Puestos por equipo» en una sola lista «Equipos», ver «Pantallas de la reunión: revisión del 08/12/2026» › Personas):** cada fila lleva un anillo de 44 px en el tono del equipo con «confirmados/requeridos» en el centro (800, tabular; el lector oye «3 de 4 confirmados»), el nombre, la cobertura en palabras y con su color de siempre («Cobertura completa», «Cobertura baja», etc.: el color nunca va solo) y debajo qué falta («Falta Bajo», «Faltan A, B y 1 más», «Nadie confirmó») junto al estado del contenido. Abajo van las caras de quienes confirmaron (iniciales del avatar) y un hueco punteado por cada lugar requerido sin confirmar; entran cuatro lugares y el resto se cuenta con «+N». Las caras son decorativas: lo que falta ya está dicho en texto. Los puestos opcionales no cuentan, como en la regla de cobertura.
 - **Sección de cada equipo:** en Personas de la reunión, el título del equipo lleva delante un punto del mismo tono que su anillo.
 
 
@@ -985,7 +991,7 @@ Debajo de cada selector de rol (nivel por equipo y «Rol especial» en la ficha 
 
 ## Parte 11 · Proceso, historial y referencias
 
-Cómo se revisa una pantalla, auditorías, referencias, documentos relacionados y el registro de la UI en el celular de noviembre.
+Cómo se revisa una pantalla, auditorías, referencias, documentos relacionados y el registro de la UI en el celular de noviembre. **Las secciones «UI en el celular, Fase 0 a 7» son de noviembre: lo que choca con una regla posterior (el borde lateral de 3 px de los avisos, «Aún no lo sé», los íconos de pestañas) quedó reemplazado y manda lo de las Partes 1 a 10.**
 
 ### Revisión de flujo — antes de tocar una pantalla (aprobada el 03/12/2026)
 
@@ -1048,6 +1054,16 @@ Maquetas aprobadas (archivos de `` en el commit `72af62e`; ya no están en el á
 - Escritorio sin Más: `tareas-escritorio-media-v2.png`.
 - Vivo móvil: Ahora arriba y Sigue debajo según A52; no se adopta la alternativa que ubicaba Sigue arriba.
 
+
+### Dudas abiertas del documento — 10/12/2026
+
+Lo que la segunda pasada encontró y que no se puede resolver sin una decisión del propietario. No cambian ninguna regla hasta que se decidan.
+
+1. **Título de sección: 20/700 o 20/800.** «Estándar de pantalla» y «Patrones de pantalla» piden 20/700; Inicio, Avisos, los vacíos y «Planificado vs. real» usan 20/800 (etapa E1: «pantalla por pantalla»). Decidir si el 800 pasa a todas.
+2. **Borde lateral de 3 px en `.tarjeta-note`** contra la regla de 1 px como máximo (pendiente en «Auditoría de CSS y componentes — 20/11/2026»).
+3. **Tabla «Aire» de «Patrones de pantalla»** (24 entre cabecera y contenido, 24 entre tarjetas) contra el Estándar (16 y 8): rige solo para las pantallas sin migrar; falta la lista de las que quedan para retirarla.
+4. **`PREPARAR_ICONS` en `src/components/meeting/meeting-nav.tsx`** ya no se usa (las pestañas son de solo texto): ¿se borra?
+5. **Historial en otro archivo.** El registro de las Fases 0 a 7 y las etapas E1 a E9 podría pasar a `docs/DESIGN-HISTORIAL.md`, dejando acá solo las reglas vigentes; hoy se cita por nombre de sección y habría que actualizar esas citas.
 
 ### Documentos relacionados
 

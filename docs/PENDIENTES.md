@@ -312,6 +312,8 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 
 ## Documentos y limpieza de código
 
+- [ ] **Decidir** · DESIGN.md, «Dudas abiertas del documento»: título de sección 20/700 o 20/800, borde de 3 px en `.tarjeta-note`, retirar la tabla «Aire» vieja, borrar `PREPARAR_ICONS` sin uso y pasar el historial de Fases y Etapas a `docs/DESIGN-HISTORIAL.md` _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
+
 - [ ] **Ayuda y manual de uso para personas nuevas** — Escribir la ayuda de la app y un manual por rol a partir de los flujos reales anotados en `docs/informes/revision-celular-2026-12-09/FLUJOS-MANUAL.md` _(origen: pedido del propietario en la revisión con celular, 09/12/2026)_
 - [ ] **`DECISIONS.md`** — Sin entrada en DECISIONS.md _(h:185)_ _(origen: primera carga 12/11/2026, §5 Documentos que hay que poner al día)_
 - [ ] **`STATUS.md`** — Sigue Pendiente para después (STATUS.md:651) _(h:188)_ _(origen: primera carga 12/11/2026, §5 Documentos que hay que poner al día)_
