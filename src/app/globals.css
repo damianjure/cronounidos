@@ -7646,7 +7646,7 @@ a.directory-person-link,
 
 .main.estandar
   > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters, .coverage-tabs, .enlaces-tabs)
-  + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel, .page-heading, .page-action, h2) {
+  + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel, .page-heading, .page-action, h2, .note-cards, .request-cards) {
   margin-top: var(--space-4);
 }
 
