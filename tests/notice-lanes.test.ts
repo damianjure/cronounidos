@@ -45,3 +45,17 @@ describe("avisos: de lo que pide una decisión a lo que informa", () => {
     expect(keepNotice("todos", { read_at: "2026-11-24T10:00:00Z" })).toBe(true);
   });
 });
+
+describe("avisos de una reunión cancelada", () => {
+  it("never ask for a decision or offer an answer", () => {
+    const cancelled = { ...base, waiting: true, cancelled: true };
+    expect(noticeLane("assigned", true, cancelled)).toBe("row");
+    expect(noticeLane("schedule_changed", true, cancelled)).toBe("row");
+    expect(
+      noticeLane("planner_swap_request", true, {
+        ...cancelled,
+        swapPending: true,
+      }),
+    ).toBe("row");
+  });
+});

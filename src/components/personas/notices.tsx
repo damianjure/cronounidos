@@ -11,6 +11,7 @@ const DONE: Record<string, string> = {
   rol: "Rol guardado.",
   sumada: "Persona sumada al equipo.",
   quitada: "Persona quitada del equipo.",
+  suspendido: "Acceso suspendido.",
   "sin-cambios": "No había cambios para guardar.",
 };
 

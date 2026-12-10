@@ -12,7 +12,13 @@ import {
   materialView,
 } from "@/lib/music/repertoire";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
-import { addLink, addNote, markLyricsReviewed, markPrepared } from "./actions";
+import {
+  addLink,
+  addNote,
+  markLyricsReviewed,
+  markPrepared,
+  removeLink,
+} from "./actions";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
@@ -20,6 +26,7 @@ const okText: Record<string, string> = {
   preparado: "Bloque marcado como preparado.",
   nota: "Canción y letra cargadas. El bloque vuelve a «Nuevo» hasta que Multimedia lo revise.",
   enlace: "Enlace agregado.",
+  "enlace-quitado": "Enlace quitado.",
   "letra-revisada": "Letra marcada como revisada.",
   "letra-propresenter":
     "Marcada como actualizada en ProPresenter: la letra quedó revisada.",
@@ -47,6 +54,11 @@ export default async function Material({
         <h1>Material</h1>
         <p className="notice">
           El material de Multimedia lo ven Multimedia, Coordinación y Admin.
+        </p>
+        <p>
+          <Link className="back-link" href="/recursos?tab=materiales">
+            ← Volver a Recursos
+          </Link>
         </p>
       </>
     );
@@ -190,6 +202,13 @@ export default async function Material({
                     {l.label}
                   </a>
                   <span className="muted"> · {externalService(l.url)}</span>
+                  {caps.canLink && !view.data.locked && (
+                    <form action={removeLink} style={{ display: "inline" }}>
+                      <input type="hidden" name="meetingId" value={id} />
+                      <input type="hidden" name="linkId" value={l.id} />
+                      <SubmitButton variant="outline">Quitar</SubmitButton>
+                    </form>
+                  )}
                 </li>
               ))}
           </ul>

@@ -140,3 +140,18 @@ it("surfaces a team lookup failure instead of inventing a title", async () => {
     "No se pudo consultar el nombre del equipo.",
   );
 });
+it("a refused link says why once, under the URL field, with what was typed", async () => {
+  withBlocks([block(1)]);
+  const html = await render({
+    error: "enlace",
+    titulo: "Guion",
+    enlace: "http://x.com",
+    momento: "0",
+  });
+  expect(
+    html.match(/El enlace tiene que empezar con https:\/\//g),
+  ).toHaveLength(1);
+  expect(html).toContain('value="Guion"');
+  expect(html).toContain('value="http://x.com"');
+  expect(html).not.toContain("No se pudo guardar");
+});

@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
 import { noteDetail, noteErrorText } from "@/lib/team-notes";
 import { changeNoteState, deleteNote, replyNote } from "../actions";
+import { markNoteNoticesRead } from "@/components/requests/mark-notices-read";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 export const metadata = { title: "Nota entre equipos" };
@@ -27,6 +28,8 @@ export default async function NotePage({
   const note = noteDetail.safeParse(data);
   if (error || !note.success) notFound();
   const n = note.data;
+  // The bell stops counting the notice of a note that was just opened.
+  await markNoteNoticesRead(a.client, n.id);
   return (
     <>
       <div className="page-heading">

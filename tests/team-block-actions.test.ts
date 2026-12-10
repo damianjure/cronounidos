@@ -163,3 +163,13 @@ it("editTeamResponsible: indisponible y motivo demasiado largo", async () => {
     ),
   ).toBe(`redirect:${path}?error=motivo&momento=2`);
 });
+
+it("addTeamLink: un enlace sin https vuelve a la página del equipo con lo escrito", async () => {
+  const to = await redirected(() =>
+    addTeamLink(form({ title: "Guion", url: "http://example.com/x" })),
+  );
+  expect(to).toBe(
+    `redirect:${path}?error=enlace&titulo=Guion&enlace=${encodeURIComponent("http://example.com/x")}&momento=2`,
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
+});

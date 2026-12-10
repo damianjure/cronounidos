@@ -44,6 +44,10 @@ export default async function Account({
   if (access.state === "unconfigured" || access.state === "anonymous")
     redirect("/ingresar");
   // Before approval the first-time screen is still «Completá tus datos».
+  // A suspended account has nothing to complete: /pendiente explains it and
+  // lets the person sign out.
+  if (access.state === "pending" && access.membership === "suspended")
+    redirect("/pendiente");
   if (access.state !== "approved") redirect("/completar-perfil");
   const client = await serverClient();
   const { data } = await client

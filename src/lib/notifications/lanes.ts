@@ -21,6 +21,8 @@ export type LaneContext = {
   waiting: boolean;
   /** A swap request on this assignment is still pending. */
   swapPending: boolean;
+  /** The meeting was cancelled: the notice only informs. */
+  cancelled?: boolean;
 };
 
 export function noticeLane(
@@ -28,6 +30,7 @@ export function noticeLane(
   hasAssignment: boolean,
   ctx: LaneContext,
 ): NoticeLane {
+  if (ctx.cancelled) return "row";
   if (kind === "planner_swap_request" && hasAssignment)
     return ctx.swapPending ? "decide" : "card";
   if (hasAssignment && canRespond(kind) && ctx.newest)

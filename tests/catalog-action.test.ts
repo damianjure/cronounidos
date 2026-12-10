@@ -347,3 +347,44 @@ it("returns to the activity types tab after deleting a block template", async ()
     "vista=tipos&error=guardar",
   );
 });
+
+function newSeries(title: string) {
+  const f = new FormData();
+  f.set("kind", "series");
+  f.set("title", title);
+  return f;
+}
+function seriesTable(existing: { id: string; title: string }[]) {
+  const chain: Record<string, unknown> = {
+    then: (done: (v: unknown) => unknown) =>
+      done({ data: existing, error: null }),
+  };
+  chain.select = () => chain;
+  chain.eq = () => chain;
+  return chain;
+}
+
+it("S9: adding a series whose title already exists says so and creates nothing", async () => {
+  m.from.mockReturnValue(seriesTable([{ id: "s1", title: "Fe y vida" }]));
+  m.rpc.mockResolvedValue({ data: "s1", error: null });
+  const result = await saveCatalogItem(
+    { message: "" },
+    newSeries("  fe Y VIDA "),
+  );
+  expect(result.ok).toBeUndefined();
+  expect(result.message).toBe("Ya existe una serie con ese nombre.");
+  expect(m.rpc).not.toHaveBeenCalled();
+});
+
+it("S9: adding a new series still creates it through find_or_create_series", async () => {
+  m.from.mockReturnValue(seriesTable([{ id: "s1", title: "Fe y vida" }]));
+  m.rpc.mockResolvedValue({ data: "s2", error: null });
+  expect(await saveCatalogItem({ message: "" }, newSeries("Otra"))).toEqual({
+    ok: true,
+    message: "Catálogo actualizado.",
+  });
+  expect(m.rpc).toHaveBeenCalledWith("find_or_create_series", {
+    p_org: "org",
+    p_name: "Otra",
+  });
+});

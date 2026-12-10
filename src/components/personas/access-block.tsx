@@ -1,3 +1,4 @@
+import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
 import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
 import {
@@ -288,13 +289,21 @@ export async function AccessBlock({
         </SubmitButton>
       </form>
       {userId !== viewerId && status === "approved" && (
-        <form action={suspendMember}>
+        <ConfirmForm
+          action={suspendMember}
+          confirm={{
+            title: "¿Suspender el acceso?",
+            description:
+              "No va a poder entrar hasta que lo reapruebes. No borra la cuenta ni la persona.",
+            confirmLabel: "Suspender acceso",
+          }}
+        >
           <input type="hidden" name="orgId" value={orgId} />
           <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="ret" value={ret} />
           <SubmitButton variant="outline">Suspender acceso</SubmitButton>
           <p className="muted">No borra la cuenta ni la persona.</p>
-        </form>
+        </ConfirmForm>
       )}
       {status === "suspended" && (
         <form action={approveMember}>

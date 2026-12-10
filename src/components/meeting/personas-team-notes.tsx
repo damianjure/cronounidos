@@ -41,6 +41,7 @@ export function PersonasTeamNotes({
   notes,
   openMoment,
   availabilityException = false,
+  linkDraft,
   back,
 }: {
   id: string;
@@ -49,6 +50,8 @@ export function PersonasTeamNotes({
   /** Position of the block to leave open: the one just saved. */
   openMoment?: string;
   availabilityException?: boolean;
+  /** A link that was refused: what was typed, to show it again with the reason. */
+  linkDraft?: { title: string; url: string };
   back?: Back;
 }) {
   const { snapshot, responsibles } = notes;
@@ -184,7 +187,13 @@ export function PersonasTeamNotes({
                 ))}
               </ul>
               {canEdit && (
-                <details>
+                <details
+                  open={
+                    linkDraft && openMoment === String(moment)
+                      ? true
+                      : undefined
+                  }
+                >
                   <summary>+ Enlace</summary>
                   <form action={addTeamLink} className="editor-fields">
                     <input type="hidden" name="meetingId" value={id} />
@@ -199,7 +208,16 @@ export function PersonasTeamNotes({
                     />
                     <label className="field">
                       <RequiredLabel>Nombre del enlace</RequiredLabel>
-                      <input name="title" required maxLength={200} />
+                      <input
+                        name="title"
+                        required
+                        maxLength={200}
+                        defaultValue={
+                          openMoment === String(moment)
+                            ? linkDraft?.title
+                            : undefined
+                        }
+                      />
                     </label>
                     <label className="field">
                       <RequiredLabel>URL HTTPS</RequiredLabel>
@@ -209,7 +227,22 @@ export function PersonasTeamNotes({
                         required
                         maxLength={2048}
                         placeholder="https://..."
+                        defaultValue={
+                          openMoment === String(moment)
+                            ? linkDraft?.url
+                            : undefined
+                        }
+                        aria-invalid={
+                          linkDraft && openMoment === String(moment)
+                            ? true
+                            : undefined
+                        }
                       />
+                      {linkDraft && openMoment === String(moment) && (
+                        <small className="field-error" role="alert">
+                          El enlace tiene que empezar con https://
+                        </small>
+                      )}
                     </label>
                     <SubmitButton variant="outline">
                       Agregar enlace

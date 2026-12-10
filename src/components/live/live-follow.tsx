@@ -1,9 +1,12 @@
+"use client";
 import Link from "next/link";
 import { timeLabel } from "@/lib/date-label";
+import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
 import { songsSummary, type integranteView } from "@/lib/live/now-next";
 
 // En vivo for someone who only follows the meeting (screen 9): what is on now,
-// «Te toca» and the whole program. Plain markup, no hooks: the page feeds it.
+// «Te toca» and the whole program. The page feeds it; it asks for a fresh
+// render when the meeting changes (see useLiveFollowRefresh).
 export function LiveFollow({
   meetingId,
   view,
@@ -21,6 +24,7 @@ export function LiveFollow({
   songs: string[];
   showSummary: boolean;
 }) {
+  useLiveFollowRefresh(meetingId, !finished);
   const clock = (instant: number) => timeLabel(instant, timezone);
   if (finished)
     return (

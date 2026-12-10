@@ -19,7 +19,10 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: (name: string) => m.cookie(name) }),
+  cookies: async () => ({
+    get: (name: string) => m.cookie(name),
+    set: vi.fn(),
+  }),
 }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -235,11 +238,36 @@ it("«quitar» clears the photo and deletes the file", async () => {
   expect(m.remove).toHaveBeenCalledWith(["u1/avatar.jpg"]);
 });
 
-it("goes back to the kept team link after saving the data it asked for", async () => {
+it("joins the team by itself after saving the data the link asked for (no second «Unirme»)", async () => {
+  const token = "d".repeat(64);
   m.cookie.mockImplementation((name: string) =>
-    name === "unirse" ? { value: "d".repeat(64) } : undefined,
+    name === "unirse" ? { value: token } : undefined,
   );
-  await expect(run()).rejects.toThrow("redirect:/unirse");
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "redeem_member_link"
+      ? { data: { joined: true }, error: null }
+      : { error: null },
+  );
+  await expect(run()).rejects.toThrow("redirect:/inicio");
+  expect(m.rpc).toHaveBeenCalledWith("redeem_member_link", { p_token: token });
+});
+it("a refused link after the profile goes back to the link page with the reason", async () => {
+  const token = "d".repeat(64);
+  m.cookie.mockImplementation((name: string) =>
+    name === "unirse" ? { value: token } : undefined,
+  );
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "redeem_member_link"
+      ? { data: { joined: false, reason: "used" }, error: null }
+      : { error: null },
+  );
+  await expect(run()).rejects.toThrow(`redirect:/unirse?t=${token}&r=used`);
+});
+it("a kept value that is not a link is ignored", async () => {
   m.cookie.mockReturnValue({ value: "no-es-un-enlace" });
   await expect(run()).rejects.toThrow("redirect:/pendiente?perfil=1");
+  expect(m.rpc).not.toHaveBeenCalledWith(
+    "redeem_member_link",
+    expect.anything(),
+  );
 });

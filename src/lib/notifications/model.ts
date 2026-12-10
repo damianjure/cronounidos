@@ -527,7 +527,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "lyrics_review_pending":
       return { title: "Hay letras para revisar", detail: meeting };
     case "schedule_changed": {
-      const timeChanged = !!(p.previousDate || p.previousTime);
+      // Only a real difference: a notice that carries the previous values (for a
+      // duration change, say) must not read «Ahora X (antes X)».
+      const timeChanged =
+        (!!p.previousDate && p.previousDate !== p.date) ||
+        (!!p.previousTime && p.previousTime !== p.time);
       const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
       const changes = [
         p.previousBlockOrder !== undefined &&
