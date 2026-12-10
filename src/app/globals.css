@@ -8216,7 +8216,7 @@ details > form .button {
 .vista-personas-reunion .team-accordion > summary.team-head { align-items: flex-start; }
 .team-head .coverage-row { display: flex; flex: 1; min-width: 0; gap: var(--space-3); }
 .team-head .coverage-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.team-tone-pill { display: inline-block; margin: 0; padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 28px; background: var(--status-neutral-bg); color: var(--text); }
+.team-tone-pill { display: inline-block; margin: 0; max-width: 100%; overflow-wrap: anywhere; padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 28px; background: var(--status-neutral-bg); color: var(--text); }
 .team-tone-pill[data-team="0"] { background: var(--team-0-bg); color: var(--team-0); }
 .team-tone-pill[data-team="1"] { background: var(--team-1-bg); color: var(--team-1); }
 .team-tone-pill[data-team="2"] { background: var(--team-2-bg); color: var(--team-2); }
