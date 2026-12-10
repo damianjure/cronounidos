@@ -138,6 +138,16 @@ describe("desktop-only CSS", () => {
     expect(block).toMatch(/\.calendar-chips \{[^}]*pointer-events: none/);
   });
 
+  it("keeps the «+» of an empty day in the bottom strip, off the cell center", () => {
+    const block = css.slice(
+      css.lastIndexOf("/* Calendar 08/12: one-line chips"),
+    );
+    // 34 px at the bottom of a 78 px row: a click in the middle selects the day.
+    expect(block).toMatch(
+      /\.calendar-day \.calendar-add \{ position: absolute; inset: auto 0 0; z-index: 1; min-height: 34px; \}/,
+    );
+  });
+
   it("paints chip borders from the status tokens", () => {
     for (const color of ["green", "yellow", "red", "gray"])
       expect(css).toMatch(
