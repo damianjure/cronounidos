@@ -24,7 +24,10 @@ export function ConfirmForm({
   className,
 }: {
   action: (form: FormData) => void | Promise<void>;
-  confirm: Pick<ConfirmOptions, "title" | "description" | "confirmLabel"> & {
+  confirm: Pick<
+    ConfirmOptions,
+    "title" | "description" | "confirmLabel" | "destructive"
+  > & {
     cancelLabel?: string;
   };
   children: React.ReactNode;
@@ -38,15 +41,16 @@ export function ConfirmForm({
     () => true,
     () => false,
   );
-  const { title, description, confirmLabel, cancelLabel } = options;
+  const { title, description, confirmLabel, cancelLabel, destructive } =
+    options;
   const onSubmit = useMemo(
     () =>
       createConfirmSubmit(
         confirm,
-        { title, description, confirmLabel, cancelLabel },
+        { title, description, confirmLabel, cancelLabel, destructive },
         markConfirmed,
       ),
-    [confirm, title, description, confirmLabel, cancelLabel],
+    [confirm, title, description, confirmLabel, cancelLabel, destructive],
   );
   return (
     <>

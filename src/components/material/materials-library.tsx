@@ -3,7 +3,12 @@ import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { EmptyState } from "@/components/empty-state";
 import { z } from "zod";
-import { songCountText } from "@/lib/music/repertoire";
+import {
+  blockLinks,
+  materialStateText,
+  materialView,
+  songCountText,
+} from "@/lib/music/repertoire";
 import { argentinaDate } from "@/lib/schedule-list";
 
 // Pestaña «Materiales» de «Recursos»: las próximas reuniones con su repertorio y
@@ -50,6 +55,30 @@ export async function MaterialsLibrary() {
   const readable = parsed?.success
     ? new Set(parsed.data.map((row) => row.meeting_id))
     : null;
+  // What Multimedia still has to look at, per meeting (only for who opens it).
+  const states = new Map<string, string | null>(
+    canOpenMaterial === true
+      ? await Promise.all(
+          meetings.map(async (m) => {
+            const [mat, links] = await Promise.all([
+              a.client.rpc("get_material", { p_meeting: m.id }),
+              a.client.rpc("list_block_links", { p_meeting: m.id }),
+            ]);
+            const view = mat.error ? null : materialView.safeParse(mat.data);
+            const linked = links.error
+              ? null
+              : blockLinks.safeParse(links.data);
+            return [
+              m.id,
+              materialStateText(
+                view?.success ? view.data : null,
+                linked?.success ? linked.data.map((l) => l.blockKey) : [],
+              ),
+            ] as const;
+          }),
+        )
+      : [],
+  );
   const counts = new Map<string, string | null>(
     (parsed?.success ? parsed.data : []).map(
       (row) => [row.meeting_id, songCountText(row.songs, row.shared)] as const,
@@ -76,6 +105,12 @@ export async function MaterialsLibrary() {
             <p className="muted">
               {dateLabel(m.date)}
               {counts.get(m.id) ? ` · ${counts.get(m.id)}` : ""}
+              {states.get(m.id) ? (
+                <>
+                  {" · "}
+                  <span className="song-nowrap">{states.get(m.id)}</span>
+                </>
+              ) : null}
             </p>
             <nav className="page-links" aria-label={`Contenido de ${m.title}`}>
               {(readable?.has(m.id) ?? true) && (

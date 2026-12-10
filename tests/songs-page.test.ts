@@ -165,7 +165,7 @@ beforeEach(() => vi.resetAllMocks());
 it("is titled «Canciones», with the search first and «+ Agregar» in a closed sheet", async () => {
   mount({ songs: [song(1, "Cuán grande es Él")] });
   const html = await render();
-  expect(html).toContain("<h2>Canciones</h2>");
+  expect(html).toContain('<h2 class="sr-only">Canciones</h2>');
   expect(html).not.toContain("Biblioteca de canciones");
   const search = html.indexOf("Buscar por título o artista");
   const add = html.indexOf("+ Agregar");
@@ -268,14 +268,14 @@ it("ignores an unknown lyrics value instead of sending it", async () => {
   expect(call[1]).not.toHaveProperty("p_lyrics");
 });
 
-it("folds the songs after the first 10 behind «Ver las N canciones»", async () => {
+it("folds the songs after the first 10 behind «Ver las N restantes»", async () => {
   mount({
     songs: Array.from({ length: 14 }, (_, i) =>
       song(i + 1, `Canción ${i + 1}`),
     ),
   });
   const html = await render();
-  expect(html).toContain("Ver las 14 canciones");
+  expect(html).toContain("Ver las 4 restantes");
   expect(html).toContain("Canción 14");
 });
 
@@ -476,8 +476,8 @@ it("«Agregar a una reunión»: el destino se nombra una vez arriba y cada canci
   mount({ songs: [a, b] });
   m.next.mockResolvedValue(nextMeeting());
   const html = await render();
-  expect(html.split("Agregar a Reunión del domingo ·").length - 1).toBe(1);
-  expect(html.indexOf("Agregar a Reunión del domingo ·")).toBeLessThan(
+  expect(html.split("agrega a Reunión del domingo ·").length - 1).toBe(1);
+  expect(html.indexOf("agrega a Reunión del domingo ·")).toBeLessThan(
     html.indexOf("song-list"),
   );
   for (const t of [a.title, b.title]) {
@@ -488,7 +488,7 @@ it("«Agregar a una reunión»: el destino se nombra una vez arriba y cada canci
   expect(html.match(/class="[^"]*song-add-plus/g)).toHaveLength(2);
   expect(html).toContain(`name="songId" value="${a.id}"`);
   expect(html).toContain(`name="songId" value="${b.id}"`);
-  expect(html).toContain("Elegir otra reunión…");
+  expect(html).toContain("Cambiar</a>");
 });
 
 it("si la canción ya está en esa reunión el botón dice que ya está y no se envía", async () => {
@@ -505,11 +505,11 @@ it("sin permiso para escribir música, o sin reunión editable, no hay botón", 
   mount({ songs: [s], write: false });
   m.next.mockResolvedValue(nextMeeting());
   const sinPermiso = await render();
-  expect(sinPermiso).not.toContain("Agregar a Reunión");
+  expect(sinPermiso).not.toContain("agrega a Reunión");
   expect(sinPermiso).not.toContain("song-add-plus");
   mount({ songs: [s] });
   m.next.mockResolvedValue(null);
-  expect(await render()).not.toContain("Elegir otra reunión");
+  expect(await render()).not.toContain("agrega a Reunión");
 });
 
 it("shows the library to a team Responsable without general read access", async () => {

@@ -139,14 +139,6 @@ export function AskButton({
           >
             <div className="answer-dialog-head">
               <h2 id={titleId}>{question}</h2>
-              <button
-                type="button"
-                className="answer-close"
-                aria-label="Cerrar"
-                onClick={() => setOpen(false)}
-              >
-                <span aria-hidden="true">✕</span>
-              </button>
             </div>
             <Button
               type="button"
@@ -157,6 +149,13 @@ export function AskButton({
               }}
             >
               Sí, confirmo
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+            >
+              Cancelar
             </Button>
           </dialog>,
           document.body,

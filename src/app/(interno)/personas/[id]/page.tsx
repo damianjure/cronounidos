@@ -108,9 +108,9 @@ export default async function Ficha({
     }
     return (
       <>
+        {back}
         <div className="page-heading">
           <h1>Cuenta sin persona vinculada</h1>
-          {back}
         </div>
         {flags}
         <AccessBlock
@@ -254,6 +254,7 @@ export default async function Ficha({
   const name = `${person.first_name} ${person.last_name}`;
   return (
     <>
+      {back}
       <div className="page-heading">
         <div>
           <h1>{name}</h1>
@@ -263,7 +264,6 @@ export default async function Ficha({
               ` · ${accountLabel(account ? [{ status: account.status, approved: account.approved }] : [])}`}
           </p>
         </div>
-        {back}
       </div>
       {flags}
       {(contact || mayEditContacts || mayAssign) && (

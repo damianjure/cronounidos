@@ -250,3 +250,18 @@ describe("stage pill color", () => {
     expect(src).toMatch(/data-state=\{\s*stageRhythmState\(/);
   });
 });
+
+it("8. «Cerrar reunión» goes alone and in red; «Control» labels the rest; the stage pill may wrap", () => {
+  const menuSource = readFileSync(
+    "src/components/live/live-actions-menu.tsx",
+    "utf8",
+  );
+  expect(menuSource).toContain(
+    "<DropdownMenuLabel>Control</DropdownMenuLabel>",
+  );
+  expect(menuSource).toMatch(/closing[\s\S]{0,120}item\("close"\)/);
+  expect(menuSource).toContain("menu-item-danger");
+  const css = readFileSync("src/app/globals.css", "utf8");
+  expect(css).toMatch(/\.menu-item-danger \{ color:var\(--danger\); \}/);
+  expect(css).toMatch(/\.live-stage-head \{[^}]*flex-wrap: wrap;/);
+});

@@ -296,6 +296,7 @@ export async function AccessBlock({
             description:
               "No va a poder entrar hasta que lo reapruebes. No borra la cuenta ni la persona.",
             confirmLabel: "Suspender acceso",
+            destructive: true,
           }}
         >
           <input type="hidden" name="orgId" value={orgId} />
