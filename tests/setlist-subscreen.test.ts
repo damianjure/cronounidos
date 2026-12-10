@@ -42,7 +42,7 @@ describe("cabecera de subpantalla del Setlist", () => {
 
   it("vuelve a la reunión con su título", () => {
     expect(html).toContain(`href="/cronograma/${id}"`);
-    expect(html).toContain("‹ Celebración de jueves");
+    expect(html).toMatch(/class="back-link"[^>]*>.*Celebración de jueves/);
   });
   it("lleva el h1 «Setlist» con el ⋮ al lado", () => {
     expect(html).toContain("<h1>Setlist</h1>");

@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { MeetingMore } from "@/components/meeting/meeting-heading";
 import { shortDayLabel } from "@/lib/home-emphasis";
@@ -31,7 +32,8 @@ export function SetlistHeader({
         className="back-link"
         href={nav ? programaHref(id, nav) : `/cronograma/${id}/ver`}
       >
-        ‹ {nav?.title ?? title ?? "Reunión"}
+        <ChevronLeft size={18} aria-hidden="true" />
+        {nav?.title ?? title ?? "Reunión"}
       </Link>
       <div className="page-heading meeting-heading setlist-heading">
         <div>

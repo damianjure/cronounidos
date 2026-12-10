@@ -10,7 +10,7 @@ import {
   type AvailabilityQuery,
 } from "@/components/respuestas/availability-view";
 import { requireAccess } from "@/lib/auth";
-import { dateLabel } from "@/lib/date-label";
+import { shortDateLabel } from "@/lib/date-label";
 import {
   loadParticipationCount,
   loadServiceDates,
@@ -81,12 +81,16 @@ export default async function MiServicio({
               </div>
               <div>
                 <dt>Última</dt>
-                <dd>{dates.past[0] ? dateLabel(dates.past[0].date) : "—"}</dd>
+                <dd>
+                  {dates.past[0] ? shortDateLabel(dates.past[0].date) : "—"}
+                </dd>
               </div>
               <div>
                 <dt>Próxima</dt>
                 <dd>
-                  {dates.upcoming[0] ? dateLabel(dates.upcoming[0].date) : "—"}
+                  {dates.upcoming[0]
+                    ? shortDateLabel(dates.upcoming[0].date)
+                    : "—"}
                 </dd>
               </div>
             </dl>

@@ -30,16 +30,21 @@ const render = async () => {
 const mount = (views: Record<string, unknown>) => {
   m.rpc.mockImplementation(
     async (name: string, args: { p_meetings: string[] }) => ({
-      // can_open_material (Multimedia link gate) answers a plain boolean.
+      // can_open_material (Multimedia link gate) answers a plain boolean;
+      // get_material / list_block_links feed the per-meeting material state.
       data:
         name === "can_open_material"
           ? true
-          : args.p_meetings.flatMap((id) => {
-              const v = views[id] as ReturnType<typeof music> | "error";
-              return v === "error"
-                ? []
-                : [{ meeting_id: id, shared: null, songs: v.items.length }];
-            }),
+          : name === "get_material"
+            ? null
+            : name === "list_block_links"
+              ? []
+              : args.p_meetings.flatMap((id) => {
+                  const v = views[id] as ReturnType<typeof music> | "error";
+                  return v === "error"
+                    ? []
+                    : [{ meeting_id: id, shared: null, songs: v.items.length }];
+                }),
       error: null,
     }),
   );
@@ -86,8 +91,9 @@ it("each upcoming meeting shows how many songs its repertoire has", async () => 
   // A meeting whose repertoire the caller cannot read just has no count.
   expect(html).toContain("Encuentro C");
   expect(html.match(/canci[oó]n/g)?.length).toBeLessThanOrEqual(3);
-  // One batched count call (no per-meeting reads) plus the Multimedia gate.
-  expect(m.rpc).toHaveBeenCalledTimes(2);
+  // One batched count call plus the Multimedia gate; whoever can open the
+  // material also reads its state per meeting (material and block links).
+  expect(m.rpc).toHaveBeenCalledTimes(2 + 2 * 3);
   expect(m.rpc).toHaveBeenCalledWith("repertoire_song_counts", {
     p_meetings: [uuid(1), uuid(2), uuid(3)],
   });

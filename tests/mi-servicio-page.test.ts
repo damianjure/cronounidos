@@ -202,8 +202,8 @@ it("lists only own current dates and confirmed past ones, and shows the particip
   expect(html).toContain("Multimedia");
   expect(html).toContain("Función principal");
   expect(html).toContain("<dt>Este año</dt><dd>1</dd>");
-  expect(html).toContain("<dt>Última</dt><dd>23 de noviembre de 2026</dd>");
-  expect(html).toContain("<dt>Próxima</dt><dd>24 de noviembre de 2026</dd>");
+  expect(html).toContain("<dt>Última</dt><dd>23 nov</dd>");
+  expect(html).toContain("<dt>Próxima</dt><dd>24 nov</dd>");
   expect(html).toContain("Cuentan las reuniones pasadas donde participaste");
   expect(rpc).toHaveBeenCalledWith("my_participation_count", {
     p_org: org,

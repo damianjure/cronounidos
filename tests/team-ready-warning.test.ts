@@ -68,6 +68,6 @@ it("marks a complete team without confirmation", async () => {
 });
 
 it("words the warning in singular and plural", () => {
-  expect(missingWarning(1)).toBe("Te falta 1, ¿marcar igual?");
-  expect(missingWarning(2)).toBe("Te faltan 2, ¿marcar igual?");
+  expect(missingWarning(1)).toBe("Falta 1 puesto. ¿Marcar listo igual?");
+  expect(missingWarning(2)).toBe("Faltan 2 puestos. ¿Marcar listo igual?");
 });

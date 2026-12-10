@@ -21,9 +21,7 @@ export function TeamReadyList({
     <section className="panel" aria-labelledby="team-ready-title">
       <h2 id="team-ready-title">Equipo listo</h2>
       <p className="muted">
-        Marcá el equipo como listo cuando ya esté armado: al Coordinador le
-        llega un aviso. Si alguien se baja después, el equipo vuelve solo a
-        «Armando» y podés volver a marcarlo.
+        Avisa a Coordinación. Si alguien se baja, el equipo vuelve a «Armando».
       </p>
       {meetings.length === 0 ? (
         <p className="muted">Todavía no hay reuniones con este equipo.</p>

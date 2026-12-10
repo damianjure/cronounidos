@@ -410,6 +410,20 @@ export function musicaMaterialTabs(input: {
 }
 
 /**
+ * Programa and Admin open «Material» to load it, even before anything arrived;
+ * Multimedia's own team keeps the rule of «solo si hay algo».
+ */
+export function withMaterialAccess(
+  tabs: ContenidoTab[],
+  canOpenMaterial: boolean,
+  ownsMultimedia: boolean,
+): ContenidoTab[] {
+  return canOpenMaterial && !ownsMultimedia && !tabs.includes("material")
+    ? [...tabs, "material"]
+    : tabs;
+}
+
+/**
  * Material blocks that received a song, a note or a link; the rest are empty.
  * `linkBlockKeys` are the block keys of the links the viewer can see.
  */
@@ -519,8 +533,16 @@ export const loadMeetingContents = cache(
           linkRows?.success ? linkRows.data.map((l) => l.blockKey) : [],
         );
       }
+      const tabs = musicaMaterialTabs({
+        teams,
+        songs,
+        material: materialBlocks,
+      });
+      const canOpen = has("material")
+        ? null
+        : await a.client.rpc("can_open_material", { p_org: a.orgId });
       return {
-        tabs: musicaMaterialTabs({ teams, songs, material: materialBlocks }),
+        tabs: withMaterialAccess(tabs, canOpen?.data === true, has("material")),
       };
     } catch {
       return none;

@@ -1,4 +1,4 @@
-import { EllipsisVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, EllipsisVertical, Trash2 } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import { notFound } from "next/navigation";
@@ -400,28 +400,36 @@ async function MusicScreen({
                             />
                             <input type="hidden" name="dir" value={dir} />
                             <SubmitButton
-                              variant="outline"
+                              variant="ghost"
                               aria-label={
                                 dir === "up"
                                   ? `Subir ${s.title}`
                                   : `Bajar ${s.title}`
                               }
                             >
+                              {dir === "up" ? (
+                                <ArrowUp size={20} aria-hidden="true" />
+                              ) : (
+                                <ArrowDown size={20} aria-hidden="true" />
+                              )}
                               {dir === "up" ? "Subir" : "Bajar"}
                             </SubmitButton>
                           </form>
                         ))}
+                        <hr className="menu-separator" />
                         <ConfirmForm
                           action={removeSong}
                           confirm={{
                             title: "¿Quitar la canción del setlist?",
                             description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
                             confirmLabel: "Quitar canción",
+                            destructive: true,
                           }}
                         >
                           <Hidden id={id} version={data.version} />
                           <input type="hidden" name="songId" value={s.songId} />
-                          <SubmitButton variant="outline">
+                          <SubmitButton variant="ghost" className="menu-danger">
+                            <Trash2 size={20} aria-hidden="true" />
                             Quitar canción
                           </SubmitButton>
                         </ConfirmForm>
@@ -432,7 +440,7 @@ async function MusicScreen({
                 <p className="muted">
                   {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
                     "Bloque"}
-                  {s.key ? ` · Tono ${s.key}` : " · Sin tono elegido"}
+                  {s.key ? ` · Tono ${s.key}` : ""}
                 </p>
                 {data.canWrite && (
                   <p className="song-marks">

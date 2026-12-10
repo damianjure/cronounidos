@@ -55,7 +55,11 @@ export function LiveFollow({
         data-state={view.status}
       >
         <p className="follow-tag">
-          {view.status === "interrupted" ? "Interrumpida" : "Ahora"}
+          {view.status === "interrupted"
+            ? "Interrumpida"
+            : view.status === "ready"
+              ? "Por empezar"
+              : "Ahora"}
         </p>
         <h2>
           {view.status === "interrupted"

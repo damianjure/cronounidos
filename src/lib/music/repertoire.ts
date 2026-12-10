@@ -187,6 +187,32 @@ export const materialCapabilities = z.object({
   noteBlocks: z.array(z.uuid()),
 });
 
+/** «2 bloques nuevos · 1 preparado»: what Multimedia still has to look at. */
+export function materialStateText(
+  view: {
+    blocks: {
+      blockKey: string;
+      state: "new" | "prepared";
+      songs: readonly unknown[];
+      notes: readonly unknown[];
+    }[];
+  } | null,
+  linkBlockKeys: readonly string[] = [],
+): string | null {
+  if (!view) return null;
+  const linked = new Set(linkBlockKeys);
+  const got = view.blocks.filter(
+    (b) => b.songs.length > 0 || b.notes.length > 0 || linked.has(b.blockKey),
+  );
+  const fresh = got.filter((b) => b.state === "new").length;
+  const done = got.length - fresh;
+  const parts: string[] = [];
+  if (fresh)
+    parts.push(`${fresh} ${fresh === 1 ? "bloque nuevo" : "bloques nuevos"}`);
+  if (done) parts.push(`${done} ${done === 1 ? "preparado" : "preparados"}`);
+  return parts.length ? parts.join(" · ") : null;
+}
+
 export const materialView = z.object({
   locked: z.boolean(),
   blocks: z.array(

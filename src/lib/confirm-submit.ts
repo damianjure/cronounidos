@@ -3,6 +3,7 @@ type ConfirmText = {
   description?: string;
   confirmLabel: string;
   cancelLabel?: string;
+  destructive?: boolean;
 };
 
 type SubmitLike = {
