@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Auditoría del recorrido en celular (10/12/2026)</title>
+<style>
+  :root { --bg:#f3f5f8; --panel:#fff; --line:#c9d1dc; --text:#1c2430; --mut:#5d6a7c; --acc:#1d4ed8; --danger:#b42318; --dangerbg:#fdecea; --warn:#fde8c4; --ok:#1c7c3f; --ink:#0f1722; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px 80px; background:#e4e8ee; color:var(--text); font:15px/1.4 system-ui,sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:44px 0 4px; }
+  p.n { color:var(--mut); margin:0 0 14px; max-width:780px; }
+  .row { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .col { width:360px; } .cap { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin-bottom:8px; }
+  .cap.bad { color:var(--danger); } .cap.good { color:var(--ok); }
+  .phone { width:360px; background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:16px; overflow:hidden; position:relative; }
+  .offline { background:#1d2433; color:#fff; padding:10px 14px; border-radius:6px; font-size:14px; }
+  h3 { font-size:26px; margin:0; } h4 { font-size:20px; margin:0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .card > * + * { margin-top:8px; }
+  .btn { display:block; text-align:center; padding:12px; border-radius:8px; font-weight:600; border:1px solid var(--line); background:#fff; }
+  .btn.p { background:var(--acc); border-color:var(--acc); color:#fff; } .btn.d { background:var(--danger); border-color:var(--danger); color:#fff; }
+  .btn.sm { display:inline-block; padding:8px 16px; border-radius:999px; font-weight:500; font-size:14px; }
+  .mut { color:var(--mut); } .sm { font-size:13px; }
+  .modal { background:#fff; border-radius:14px; padding:16px; box-shadow:0 8px 30px #0003; } .modal > * + * { margin-top:12px; }
+  .gap { height:16px; border:1px dashed var(--acc); color:var(--acc); font-size:11px; text-align:center; line-height:14px; margin:0; border-radius:3px; }
+  .menu { background:#fff; border:1px solid var(--line); border-radius:12px; padding:4px 0; box-shadow:0 4px 18px #0002; }
+  .menu div { padding:12px 16px; display:flex; gap:12px; } .menu .red { color:var(--danger); } .menu hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
+  .tabs { display:flex; background:#e9edf6; border-radius:10px; padding:4px; } .tabs span { flex:1; text-align:center; padding:8px 0; border-radius:8px; color:var(--mut); } .tabs .on { background:#fff; color:var(--text); }
+  .stat { display:flex; text-align:center; } .stat > div { flex:1; padding:0 8px; } .stat > div + div { border-left:1px solid var(--line); } .stat b { display:block; }
+  .chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:8px 14px; background:#fff; font-size:14px; }
+  .pill { display:inline-block; border-radius:999px; padding:4px 12px; font-size:13px; }
+  .dark { background:#0b1220; color:#e6ebf2; border-color:#2a3548; } .dark .card { background:#151d2b; border-color:#2a3548; }
+  .live-now { border:1px solid #6cb4ff; border-radius:14px; padding:16px; } .live-now > * + * { margin-top:8px; }
+  .q { background:#e9f6ec; border:1px solid #9bcfa9; border-radius:10px; padding:12px 14px; max-width:780px; margin-top:14px; }
+  .ico { width:18px; text-align:center; }
+</style>
+</head>
+<body>
+<h1>Auditoría del recorrido en celular — wireframe</h1>
+<p class="n">Un bloque por defecto de la auditoría (números 1 a 10 del informe). «Hoy» sale de las capturas del 09/12; «Propuesta» es lo que haría. 360 px. Las líneas celestes punteadas marcan el aire medido en px.</p>
+
+<h2>1 · Aviso «Sin conexión» pegado al contenido</h2>
+<p class="n">Regla: 16 px entre el aviso y lo que sigue, en todas las pantallas (hoy 0 en Avisos y en el error de carga).</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone">
+    <div class="offline"><b>Sin conexión.</b> Ves la última copia guardada, de hoy 18:51.</div>
+    <h3 style="margin-top:0">Notificaciones</h3></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone">
+    <div class="offline"><b>Sin conexión.</b> Ves la última copia guardada, de hoy 18:51.</div>
+    <div class="gap">16</div>
+    <h3>Notificaciones</h3></div></div>
+</div>
+
+<h2>2 · Modal «¿Confirmás que vas?» sin «Cancelar»</h2>
+<p class="n">Mismo patrón que «Suspender el acceso» o «Equipo listo»: acción principal y «Cancelar» debajo. La X sale.</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone"><div class="modal">
+    <div style="display:flex;justify-content:space-between"><b style="font-size:18px">¿Confirmás que vas?</b><span>✕</span></div>
+    <div class="btn p">Sí, confirmo</div></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone"><div class="modal">
+    <b style="font-size:18px">¿Confirmás que vas?</b>
+    <div class="btn p">Sí, confirmo</div><div class="btn">Cancelar</div></div></div></div>
+</div>
+
+<h2>3 · Acciones de riesgo en tono de peligro</h2>
+<p class="n">«Suspender acceso» pasa a rojo. Regla nueva en DESIGN.md: una acción que suspende, borra o cierra sin vuelta atrás usa <code>--danger</code> (igual que «Cerrar reunión» en el ⋮ del vivo).</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone"><div class="modal">
+    <b style="font-size:18px">¿Suspender el acceso?</b><div class="mut">No va a poder entrar hasta que lo reapruebes. No borra la cuenta ni la persona.</div>
+    <div class="btn p">Suspender acceso</div><div class="btn">Cancelar</div></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone"><div class="modal">
+    <b style="font-size:18px">¿Suspender el acceso?</b><div class="mut">No va a poder entrar hasta que lo reapruebes. No borra la cuenta ni la persona.</div>
+    <div class="btn d">Suspender acceso</div><div class="btn">Cancelar</div></div></div></div>
+</div>
+
+<h2>4 · Menú ⋮ de la tarjeta de canción</h2>
+<p class="n">Mismas filas con ícono que el ⋮ del vivo. «Quitar canción» va sola, separada y en rojo.</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone">
+    <div class="card" style="padding:10px"><div class="btn" style="margin:0">Subir</div><div class="btn" style="margin-top:8px">Bajar</div><div class="btn" style="margin-top:8px">Quitar canción</div></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone"><div class="menu">
+    <div><span class="ico">↑</span>Subir</div><div><span class="ico">↓</span>Bajar</div><hr><div class="red"><span class="ico">🗑</span>Quitar canción</div></div></div></div>
+</div>
+
+<h2>5 · «Volver» siempre igual</h2>
+<p class="n">Regla: «‹ destino» arriba a la izquierda, con el mismo ícono y tamaño, en todas las pantallas. En la ficha de persona pasa de la derecha a la izquierda; en Setlist se cambia el <code>‹</code> de texto por el ícono.</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h4>Andrés Molina</h4><span style="color:var(--acc)">‹ Personas</span></div>
+    <div class="mut sm">Activa · Cuenta aprobada</div>
+    <div style="color:var(--acc);font-size:13px;margin-top:20px">‹ Ensayo de mañana</div><h4 style="margin-top:8px">Setlist</h4></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone">
+    <div style="color:var(--acc)">‹ Personas</div><h4 style="margin-top:8px">Andrés Molina</h4>
+    <div class="mut sm">Activa · Cuenta aprobada</div>
+    <div style="color:var(--acc);margin-top:20px">‹ Ensayo de mañana</div><h4 style="margin-top:8px">Setlist</h4></div></div>
+</div>
+
+<h2>6 · Materiales</h2>
+<p class="n">Tres cambios: el mismo orden para todos los roles (la más reciente arriba); sin reuniones cerradas «Sin canciones» (no hay qué hacer ahí); y el botón alineado con el pie de la tarjeta, sin el hueco de abajo.</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone">
+    <div class="card" style="padding-bottom:36px"><b>Reunión cerrada hace 50 h</b><div class="mut">9 de diciembre de 2026 · Sin canciones</div><span class="chip">Repertorio</span></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone">
+    <div class="card"><b>Ensayo de mañana</b><div class="mut">10 dic · 23:30 · 1 canción</div><span class="chip">Setlist</span> <span class="chip">Material de Multimedia</span></div>
+    <div class="mut sm" style="margin-top:12px">Las reuniones cerradas sin canciones no aparecen.</div></div></div>
+</div>
+<div class="q"><b>Decisión tuya:</b> ¿ocultamos las cerradas «Sin canciones», o las dejamos al final bajo «Pasadas»?</div>
+
+<h2>7 · Mi servicio: la próxima fecha</h2>
+<p class="n">La fecha corta («10 dic») en una línea, igual de importante que los otros dos datos, y menos aire entre el nombre y el equipo.</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone"><div class="card">
+    <b>Tomás Benítez</b><div style="height:14px"></div><div>Música</div>
+    <div class="stat"><div class="mut sm">Este año<b>0</b></div><div class="mut sm">Última<b>—</b></div><div class="mut sm">Próxima<b>10 de diciembre de 2026</b></div></div></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone"><div class="card">
+    <b>Tomás Benítez</b><div class="mut">Música</div>
+    <div class="stat"><div class="mut sm">Este año<b style="font-size:18px;color:var(--text)">0</b></div><div class="mut sm">Última<b style="font-size:18px;color:var(--text)">—</b></div><div class="mut sm">Próxima<b style="font-size:18px;color:var(--text)">10 dic</b></div></div>
+    <div class="mut sm">Cuentan las reuniones pasadas donde participaste.</div></div></div></div>
+</div>
+
+<h2>8 · Recursos › Canciones</h2>
+<p class="n">Un solo encabezado («Recursos» y las pestañas; se quita el «Canciones» repetido). Buscador y «Filtros» en una fila; «+ Agregar» pasa a un botón chico a la derecha del título. La fila de canción: título, una línea de datos, y las acciones en una columna aparte de 44 px.</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone">
+    <h3>Recursos</h3><div class="tabs" style="margin:12px 0"><span class="on">Canciones</span><span>Materiales</span></div>
+    <h4>Canciones</h4>
+    <div class="card" style="margin-top:8px;padding:12px">🔍 Título o artista</div>
+    <div class="card" style="margin-top:8px;padding:12px">Filtros Ninguno ⌄</div>
+    <div class="card" style="margin-top:8px;padding:12px">+ Agregar ⌄</div>
+    <div class="card" style="margin-top:8px;display:flex;justify-content:space-between"><div><b>Camino abierto</b><div class="mut sm">Banda de prueba · 115 BPM · usada 3 dic</div></div><div>＋ ▷ ⌄</div></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone">
+    <h3>Recursos</h3><div class="tabs" style="margin:12px 0"><span class="on">Canciones</span><span>Materiales</span></div>
+    <div style="display:flex;gap:8px"><div class="card" style="flex:1;padding:12px">🔍 Título o artista</div><div class="card" style="padding:12px">Filtros ⌄</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><b>12 canciones</b><span class="btn sm" style="padding:8px 14px">+ Agregar</span></div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Camino abierto</b><div class="mut sm">Banda de prueba · 115 BPM</div><div class="mut sm">usada 3 dic</div></div><div style="display:flex;gap:4px"><span style="width:44px;height:44px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center">＋</span><span style="width:44px;height:44px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center">▷</span></div></div></div></div>
+</div>
+
+<h2>9 · Tarjeta de canción: «Sin tono» una sola vez</h2>
+<p class="n">Si no hay tono, el subtítulo muestra solo el bloque («Ensayo corto»); el campo Tono ya dice «Sin tono».</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone"><div class="card"><b style="font-size:18px">Camino abierto</b><div class="mut">Ensayo corto · Sin tono elegido</div><div><span class="pill" style="background:var(--warn)">Sin letra</span></div><div class="mut sm">Tono</div><div class="btn" style="text-align:left;background:#eef1f6">Sin tono</div></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone"><div class="card"><b style="font-size:18px">Camino abierto</b><div class="mut">Ensayo corto</div><div><span class="pill" style="background:var(--warn)">Sin letra</span></div><div class="mut sm">Tono</div><div class="btn" style="text-align:left;background:#eef1f6">Sin tono</div></div></div></div>
+</div>
+
+<h2>10 · Vivo de quien observa: «AHORA» antes de empezar</h2>
+<p class="n">Antes de empezar el rótulo dice «PRIMERA» (o «EMPIEZA A LAS 23:30») en lugar de «AHORA».</p>
+<div class="row">
+  <div class="col"><div class="cap bad">Hoy</div><div class="phone dark"><div class="live-now"><div class="mut sm" style="color:#9aa6b8;letter-spacing:.08em"><b>AHORA</b></div><b style="font-size:20px">Todavía no empezó</b><div class="sm" style="color:#9aa6b8">Empieza a las 23:30</div></div></div></div>
+  <div class="col"><div class="cap good">Propuesta</div><div class="phone dark"><div class="live-now"><div class="sm" style="color:#9aa6b8;letter-spacing:.08em"><b>PRIMERA ACTIVIDAD</b></div><b style="font-size:20px">Ensayo corto</b><div class="sm" style="color:#9aa6b8">Todavía no empezó · empieza a las 23:30</div></div></div></div>
+</div>
+
+<h2>Textos y DESIGN.md</h2>
+<p class="n">Textos: «Te falta 1, ¿marcar igual?» → «Falta Guitarra. ¿Marcar listo igual?». El párrafo de «Equipo listo» (4 líneas) baja a una: «Avisa a Coordinación. Si alguien se baja, vuelve a «Armando».» DESIGN.md: tres reglas nuevas — «volver» (izquierda, mismo ícono), «acción de riesgo en <code>--danger</code>» y «16 px bajo el aviso de conexión».</p>
+</body>
+</html>
