@@ -154,6 +154,77 @@ describe("Integrante de Programa with «Editar funciones» (+ «Confirmar»)", (
   });
 });
 
+describe("teams created by the faculty holder (stage 3b, owner option B)", () => {
+  const made = id(860);
+  const managed = async (tid: string) =>
+    (
+      await w.db.query<{ program_managed: boolean }>(
+        `select program_managed from public.teams where id='${tid}'`,
+      )
+    ).rows[0]?.program_managed;
+  it("a team created by the faculty holder is program_managed and the creator keeps managing it", async () => {
+    await run(
+      U.programCollab,
+      `insert into public.teams(id,org_id,name) values('${made}','${org}','Creado por Integrante')`,
+    );
+    expect(await managed(made)).toBe(true);
+    await insertRole(U.programCollab, id(861), made, "Anfitrión");
+    expect(await rename(U.programCollab, id(861), "Anfitrión 2")).toBe(1);
+    expect(await renameTeam(U.programCollab, made, "Creado 2")).toBe(1);
+    expect(await del(U.programCollab, id(861))).toBe(1);
+    expect(await delTeam(U.programCollab, made)).toBe(1);
+  });
+  it("the earlier team created in this world by the holder is managed too", async () => {
+    expect(await managed(T.made)).toBe(true);
+  });
+  it("a loose global edit_roles holder, Admin and a team-scoped holder do not create managed teams", async () => {
+    await w.db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission,team_id,source) values('${org}','${id(U.soundResp)}','edit_roles',null,null)`,
+    );
+    await run(
+      U.soundResp,
+      `insert into public.teams(id,org_id,name) values('${id(862)}','${org}','Suelto')`,
+    );
+    expect(await managed(id(862))).toBe(false);
+    await run(
+      U.admin,
+      `insert into public.teams(id,org_id,name) values('${id(863)}','${org}','Admin')`,
+    );
+    expect(await managed(id(863))).toBe(false);
+    await w.save(U.musicCollab, null, [
+      { team: w.teams.music, level: "collaborator" },
+    ]);
+    await run(
+      U.musicResp,
+      `select public.set_member_faculty('${org}','${w.teams.music}','${id(U.musicCollab)}','edit_roles',true)`,
+    );
+    await expect(
+      run(
+        U.musicCollab,
+        `insert into public.teams(id,org_id,name) values('${id(864)}','${org}','Nope')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+  it("another derived global edit_roles grant (not a Programa faculty) does not make a team managed", async () => {
+    await w.db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission,team_id,source) values('${org}','${id(U.pastor)}','edit_roles',null,'area_role')`,
+    );
+    await run(
+      U.pastor,
+      `insert into public.teams(id,org_id,name) values('${id(866)}','${org}','Derivado ajeno')`,
+    );
+    expect(await managed(id(866))).toBe(false);
+  });
+  it("cannot create a base team nor flag a team as managed on insert by hand", async () => {
+    await expect(
+      run(
+        U.programCollab,
+        `insert into public.teams(id,org_id,name,area_key) values('${id(865)}','${org}','Falso','sound')`,
+      ),
+    ).rejects.toThrow();
+  });
+});
+
 describe("extra edges (rls-reviewer)", () => {
   it("roles without a team are out of reach for the faculty holder", async () => {
     const rid = id(850);
@@ -169,11 +240,17 @@ describe("extra edges (rls-reviewer)", () => {
     ).rejects.toThrow(/row-level security/);
   });
   it("cannot flip program_managed or area_key on a team, nor move a Música role into Programa", async () => {
+    await expect(
+      run(
+        U.programCollab,
+        `update public.teams set program_managed=false where id='${T.made}'`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
     expect(
       (
         await run(
           U.programCollab,
-          `update public.teams set program_managed=true where id='${T.made}' returning id`,
+          `update public.teams set program_managed=true where id='${T.custom}' returning id`,
         )
       ).rows,
     ).toHaveLength(0);
