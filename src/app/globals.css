@@ -8456,3 +8456,13 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .live-now[data-overtime] .live-tag { color: var(--live-over-tag-fg); }
 /* «Prepararse» is a box, not a pill (owner, 09/12/2026). */
 .live-next[data-prepare] .live-tag { border-radius: var(--radius-sm); }
+/* Stage: «Ahora» in its own card, so the first view is not a flat list. */
+.live-stage .live-card.live-now {
+  background: var(--panel);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+.live-stage .live-card.live-now[data-overtime] {
+  border-color: var(--live-over-line);
+}
