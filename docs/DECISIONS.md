@@ -1,5 +1,10 @@
 # Decisiones aprobadas — Crono Unidos
 
+
+## Título y artista de una canción: quien carga canciones lo corrige — 10/12/2026
+
+Decisión del propietario: quien puede cargar canciones (Música Encargado e Integrante, cualquier miembro de Multimedia y Administración) también cambia el título y el artista de una canción; antes era solo de quien edita el catálogo (`plan`), así que un error de tipeo pedía a Programa. Función `update_song_details` (migración `20270103120000_song_details_edit.sql`) con los mismos límites y la misma regla de duplicados que el alta. Eliminar la canción, la letra, los acordes, el BPM y los links conservan su dueño. En `/canciones`, «Datos de la canción» muestra «Título» y «Artista (opcional)» a esas personas.
+
 ## Roles por equipo y área Programa — decisión 03/11/2026 (PR #121 integrado en main según STATUS)
 
 Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
