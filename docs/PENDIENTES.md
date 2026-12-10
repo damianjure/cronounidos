@@ -364,6 +364,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 ## Documentos y limpieza de código
 
 - [x] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · hecho el 10/12/2026: Inicio y Personas de la reunión (opción B con sus clases), Cierre y Ver (en la lista de `pantalla-estandar.ts`); tabla «Aire» retirada. Quedan fuera a propósito el editor y en vivo (seguimiento y control), con medidas propias _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
+- [ ] Revisar el estado en vivo real (reunión publicada y en curso) del seguimiento y del control: solo se vieron en borrador. Alineados el 10/12: cabecera del editor con punto, `back-link`, hueco bajo el título y «Programas paralelos».
 - [ ] Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio _(origen: migración de las 7 pantallas, 10/12/2026)_
 - [ ] **Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención** · regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos _(origen: propietario, 10/12/2026)_
 
