@@ -328,6 +328,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 
 ## Documentos y limpieza de código
 
+- [ ] **Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención** · regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos _(origen: propietario, 10/12/2026)_
 - [ ] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · quedan 7: Inicio, Personas de la reunión, editor, cierre, en vivo (seguimiento y control) y ver; lista en DESIGN.md › «Dudas abiertas del documento». Hechas el 10/12: Observación, Nota, Material y Resumen. Arreglado el 10/12: el hueco de 16 entre las pastillas de carpeta y las tarjetas en `/pedidos` y `/notas` (era 0) _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
 
 - [ ] **Ayuda y manual de uso para personas nuevas** — Escribir la ayuda de la app y un manual por rol a partir de los flujos reales anotados en `docs/informes/revision-celular-2026-12-09/FLUJOS-MANUAL.md` _(origen: pedido del propietario en la revisión con celular, 09/12/2026)_
