@@ -1,13 +1,7 @@
 import Link from "next/link";
-import {
-  EllipsisVertical,
-  Library,
-  ListMusic,
-  type LucideIcon,
-} from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import { renderLoadProblem } from "@/components/load-state";
 import { loadTeToca, TeTocaCard } from "@/components/meeting/te-toca";
-import { navIcons } from "@/components/nav-icons";
 import { originQuery } from "@/lib/back-to";
 import { dateLabel } from "@/lib/date-label";
 import {
@@ -24,16 +18,6 @@ import {
 } from "@/lib/meeting-nav";
 
 export type Sub = "programa" | "personas" | ContenidoTab;
-/**
- * One icon per tab of Preparar, the ones the app already uses for the same
- * destinations (`nav-icons.ts`).
- */
-export const PREPARAR_ICONS: Record<Sub, LucideIcon> = {
-  programa: navIcons.cronograma,
-  personas: navIcons.personas,
-  musica: ListMusic,
-  material: Library,
-};
 const CONTENIDO_LABEL: Record<ContenidoTab, string> = {
   musica: "Música",
   material: "Material",

@@ -6283,6 +6283,11 @@ a.directory-person-link,
   margin-top: var(--space-6);
   margin-bottom: var(--space-3);
 }
+/* Section titles are 20/800 on every screen (DESIGN.md, Tipografía). */
+.section-heading,
+.section-title > h2 {
+  font-weight: var(--weight-heavy);
+}
 /* Right under the screen tabs the first heading keeps the tabs' 16, not 32. */
 .main > .admin-tabs + section > .section-heading:first-child {
   margin-top: var(--space-4);
@@ -6404,7 +6409,7 @@ a.directory-person-link,
 .tarjeta-note {
   margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--primary-text);
+  border: 1px solid var(--primary-text);
   border-radius: var(--radius-sm);
   background: var(--primary-bg);
   color: var(--primary-text);
