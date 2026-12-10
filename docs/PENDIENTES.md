@@ -64,6 +64,12 @@ Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [info
 - [x] **Decidido** · ~~«Equipo listo» con el equipo incompleto: dejar marcar con la advertencia «Te falta N, ¿marcar igual?»~~ (hecho 09/12/2026 en `feat/decididos-celular-09-12`) _(origen: decisión del propietario tras la revisión con celular, 09/12/2026; ver DECISIONS.md)_
 - [ ] **Bajas** de todos los bloques: listadas por bloque en el informe _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 
+## Defectos hallados por E2E (10/12/2026)
+
+- [ ] **Alta** · Personas de la reunión (`/cronograma/[id]/personas`): un equipo sin puestos no aparece en la lista, así que no se puede cargar su primer puesto («Agregar puestos» queda inalcanzable). `teamCoverage` filtra `positions.length > 0` desde `804cef8`. Hace fallar `flows.spec.ts` «Sprint 3». _(origen: arreglo de E2E, 10/12/2026)_
+- [ ] **Media** · Calendario en escritorio (≥ 1200 px, puntero fino): en un día vacío el «+» tapa el centro de la celda (aun invisible), y el clic abre «Nueva reunión» en vez de seleccionar el día; DESIGN.md dice que la celda entera selecciona. Desde `4089e50`. Hace fallar `calendar-ux.spec.ts` y `flows.spec.ts` «confirmaciones» en escritorio. _(origen: arreglo de E2E, 10/12/2026)_
+- [ ] **Baja** · `docs/DECISIONS.md` todavía dice que la vista escenario no muestra indicaciones; desde `e7b695f` (opción 8, 09/12) la tarjeta «Sigue» las muestra. _(origen: arreglo de E2E, 10/12/2026)_
+
 ## Reunión y editor
 
 Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](auditoria-pantallas/07-reunion.md), [Puestos](auditoria-pantallas/08-puestos.md), [análisis posterior a la publicación](auditoria-pantallas/18-analisis-post-publicacion.md). El alcance aprobado de las subrutas está en `DESIGN.md › Alcance y excepciones del Estándar`.

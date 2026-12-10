@@ -781,7 +781,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   );
   const metadata = {
     title: `Confirmaciones ${info.project.name}-${person.data!.id}`,
-    date: "2026-11-20",
+    date: "2029-11-20",
     startLocalTime: "10:00",
     timezone: "America/Argentina/Buenos_Aires",
     meetingTypeId: null,
@@ -874,25 +874,28 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     ),
   ).toBe(true);
   await stale.close();
-  await page.goto("/calendario?month=2026-11");
+  await page.goto("/calendario?month=2029-11");
   await expect(
-    page.getByRole("heading", { name: "noviembre de 2026" }),
+    page.getByRole("heading", { name: "noviembre de 2029" }),
   ).toBeVisible();
-  const daySelector = page.locator(
-    'section.calendar-day[aria-label="2026-11-20"] > details > summary',
-  );
-  if (info.project.name === "desktop-auth" && (await daySelector.count()))
-    await daySelector.click();
+  // The day button's accessible name carries the day's meetings.
+  const day20 = page.getByRole("button", {
+    name: /^Ver reuniones del 20 de noviembre(:|$)/,
+  });
   if (info.project.name === "desktop-auth") {
+    // Desktop cells draw one-line chips; the link lives in the day panel.
+    await expect(day20).toHaveAccessibleName(
+      new RegExp(`${metadata.title}[^;]*Sin puestos requeridos`),
+    );
     await expect(
-      page.locator(".calendar-grid").getByRole("link", {
-        name: new RegExp(`${metadata.title}.*Sin puestos requeridos`),
-      }),
+      page
+        .locator('section.calendar-day[aria-label="2029-11-20"] .calendar-chip')
+        .filter({ hasText: metadata.title }),
     ).toBeVisible();
   } else {
     await expect(
       page.locator(
-        'section.calendar-day[aria-label="2026-11-20"] .calendar-day-dots',
+        'section.calendar-day[aria-label="2029-11-20"] .calendar-day-dots',
       ),
     ).toBeVisible();
     expect(
@@ -901,12 +904,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
         .evaluate((el) => el.getBoundingClientRect().height),
     ).toBeLessThan(700);
   }
-  await page
-    .getByRole("button", {
-      name: "Ver reuniones del 20 de noviembre",
-      exact: true,
-    })
-    .click();
+  await day20.click();
   await expect(
     page.getByRole("region", { name: "Agenda del día seleccionado" }),
   ).toContainText(metadata.title);
@@ -939,7 +937,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("link", { name: "Mes siguiente" }),
-  ).toHaveAttribute("href", "/calendario?month=2026-12");
+  ).toHaveAttribute("href", "/calendario?month=2029-12");
   await expect(
     page.getByRole("link", { name: "Ver como lista" }),
   ).toHaveAttribute("href", "/cronograma");
