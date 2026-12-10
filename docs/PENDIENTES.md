@@ -312,7 +312,8 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 
 ## Documentos y limpieza de código
 
-- [ ] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · quedan 7: Inicio, Personas de la reunión, editor, cierre, en vivo (seguimiento y control) y ver; lista en DESIGN.md › «Dudas abiertas del documento». Hechas el 10/12: Observación, Nota, Material y Resumen. Arreglado el 10/12: el hueco de 16 entre las pastillas de carpeta y las tarjetas en `/pedidos` y `/notas` (era 0) _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
+- [x] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · hecho el 10/12/2026: Inicio y Personas de la reunión (opción B con sus clases), Cierre y Ver (en la lista de `pantalla-estandar.ts`); tabla «Aire» retirada. Quedan fuera a propósito el editor y en vivo (seguimiento y control), con medidas propias _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
+- [ ] Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio _(origen: migración de las 7 pantallas, 10/12/2026)_
 
 - [ ] **Ayuda y manual de uso para personas nuevas** — Escribir la ayuda de la app y un manual por rol a partir de los flujos reales anotados en `docs/informes/revision-celular-2026-12-09/FLUJOS-MANUAL.md` _(origen: pedido del propietario en la revisión con celular, 09/12/2026)_
 - [ ] **`DECISIONS.md`** — Sin entrada en DECISIONS.md _(h:185)_ _(origen: primera carga 12/11/2026, §5 Documentos que hay que poner al día)_

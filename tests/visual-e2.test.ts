@@ -142,14 +142,14 @@ describe("pre-existing audit findings 7, 8 and 9 (07/12/2026)", () => {
 });
 
 describe("audit findings 3-5: section titles on the meeting people screen", () => {
-  it("are 20/700 section headings in sentence case, not 14 px kickers", () => {
+  it("are 18/800 section headings in sentence case, not 14 px kickers", () => {
     const at = css.indexOf(
       "\n.main .vista-personas-reunion h2.reunion-kicker {",
     );
     expect(at).toBeGreaterThan(-1);
     const body = css.slice(at, css.indexOf("}", at));
-    expect(body).toMatch(/font-size:\s*var\(--text-lg\)/);
-    expect(body).toMatch(/font-weight:\s*var\(--weight-bold\)/);
+    expect(body).toMatch(/font-size:\s*var\(--text-section\)/);
+    expect(body).toMatch(/font-weight:\s*var\(--weight-heavy\)/);
     expect(body).toMatch(/text-transform:\s*none/);
     expect(body).toMatch(/color:\s*var\(--text\)/);
   });

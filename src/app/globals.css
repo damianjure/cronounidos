@@ -7026,15 +7026,25 @@ a.directory-person-link,
 /* Pilot (02/12/2026): spacing rhythm. 8 between cards of one group, 12 under a
    group title, 32 between groups. */
 .vista-personas-reunion .reunion-kicker {
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-3);
+  margin-top: var(--space-group);
+  margin-bottom: var(--space-2);
+}
+
+/* Option B (10/12/2026): cards 12 inside, 8 apart, like the page standard. */
+.vista-personas-reunion .panel {
+  padding: var(--space-3);
+}
+
+.vista-personas-reunion .people-summary {
+  margin-block: var(--space-2);
+  padding: var(--space-3);
 }
 
 /* Audit 07/12/2026 (owner): «Estado por equipo», «Puestos por equipo» and
    «Respuestas» are section titles here, so 20/700 like any h2, not 14 px kickers. */
 .main .vista-personas-reunion h2.reunion-kicker {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
   line-height: 1.2;
   letter-spacing: normal;
   text-transform: none;

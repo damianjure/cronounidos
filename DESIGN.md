@@ -375,6 +375,7 @@ Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite d
 **Espacio** (tokens `--space-*`)
 - 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 12 entre cabecera y primer grupo, 20 entre grupos (`--space-group`). Dentro de una tarjeta: 12 de relleno, 8 entre sus elementos.
 - Una fila de lista mide 44 px o más y no lleva relleno sobrante en la última fila.
+- **Aire compacto, opción B (decidido por el propietario el 10/12/2026, regla vigente; reemplaza a 16 / 32 / 20 del mismo día):** relleno de tarjeta 12 (antes 16), 12 entre cabecera y primer grupo (antes 16), 20 entre grupos (antes 32, token `--space-group`), títulos de sección 18/800 (antes 20/800, token `--text-section`). Siguen igual: 8 entre tarjetas, filas y botones de 44 px o más, texto mínimo de 14. Aplicado a Inicio, a las pantallas del «Estándar de pantalla» y a `.section-heading`. Quedan por medir con `scripts/medir-aire.mjs` las pantallas ya migradas y la tabla de aire.
 - Pastilla de estado 24 px de alto, 14 px de texto; en filas angostas va debajo del texto, no al lado.
 - Botón secundario ~44–45 px visibles; el área táctil mínima sigue en 44.
 
@@ -467,7 +468,7 @@ Aprobados por el propietario tras el recorrido completo en el celular (claro y o
 
 Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo de control que comparte fila con botones (el mes del calendario) lleva 20/600, no es título de sección.
 
-**Aire** (escala 4·8·12·16·24·32·48; **las pantallas migradas al «Estándar de pantalla» usan 12 entre cabecera y contenido, 8 entre tarjetas y 20 entre grupos**; esto rige para las que no): 8 entre título y bajada; 24 entre cabecera y contenido; 12 entre un título de sección y lo que presenta; 16 dentro de una tarjeta y entre una lista y la acción que la cierra; 24 entre tarjetas; 32–48 entre secciones (el aire va encima del título de sección, no una línea más un relleno).
+**Aire** (escala 4·8·12·16·24·32·48): lo rige «Estándar de pantalla» (12 entre cabecera y contenido, 8 entre tarjetas, 20 entre grupos, relleno de tarjeta 12, 16 alrededor de pestañas y chips). Inicio y Personas de la reunión lo siguen con sus clases propias (`.vista-inicio`, `.vista-personas-reunion`); Cierre y Ver entraron a la lista el 10/12/2026. **Fuera del Estándar a propósito** (decidido el 02/12/2026, layout propio con acciones fijas o tema del vivo): el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]`; conservan sus medidas propias. La tabla «Aire» de 24 / 24 se retiró.
 
 **Clases compartidas** (cambiar aquí cambia todas las pantallas):
 
@@ -1055,7 +1056,7 @@ Decisiones del propietario del 10/12/2026, ya aplicadas: título de sección 20/
 
 Sigue abierto:
 
-1. **Tabla «Aire» de «Patrones de pantalla»** (24 entre cabecera y contenido, 24 entre tarjetas) contra el Estándar (16 y 8). Rige solo para las pantallas que `src/lib/pantalla-estandar.ts` todavía no migró. Esas pantallas, a 10/12/2026: `/inicio` y `/cronograma/[id]/personas` (con clases propias `.vista-inicio` y `.vista-personas-reunion`), el editor `/cronograma/[id]`, `/cronograma/[id]/cierre`, `/cronograma/[id]/en-vivo`, `/en-vivo/[id]` y `/cronograma/[id]/ver`. `/disponibilidad`, `/disponibilidad/equipo` y `/cronograma/contenidos` solo redirigen y no cuentan. La tabla se retira cuando esa lista quede vacía; mientras tanto no se toca.
+1. **Resuelta el 10/12/2026:** la tabla «Aire» se retiró. Inicio, Personas de la reunión, Cierre y Ver siguen el Estándar B; el editor y las dos pantallas de en vivo quedan fuera a propósito (ver «Aire» en «Patrones de pantalla»). Sigue abierto confirmar con el propietario si esas tres deben migrar.
 
 ### Documentos relacionados
 
@@ -1074,6 +1075,3 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 ### Historial de la UI en el celular, Fases 0 a 7
 
 El registro de noviembre (24/11/2026) pasó el 10/12/2026 a [docs/DESIGN-HISTORIAL.md](docs/DESIGN-HISTORIAL.md), sin cambiar su texto. Lo que choca con una regla posterior lo reemplazó; mandan las Partes 1 a 10.
-
-
-- **Aire compacto, opción B (decidido por el propietario el 10/12/2026, regla vigente; reemplaza a 16 / 32 / 20 del mismo día):** relleno de tarjeta 12 (antes 16), 12 entre cabecera y primer grupo (antes 16), 20 entre grupos (antes 32, token `--space-group`), títulos de sección 18/800 (antes 20/800, token `--text-section`). Siguen igual: 8 entre tarjetas, filas y botones de 44 px o más, texto mínimo de 14. Aplicado a Inicio, a las pantallas del «Estándar de pantalla» y a `.section-heading`. Quedan por medir con `scripts/medir-aire.mjs` las pantallas ya migradas y la tabla de aire.
