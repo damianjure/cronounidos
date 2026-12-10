@@ -65,7 +65,7 @@ describe("member_faculties", () => {
   });
 });
 
-describe("edit_roles of an Integrante de Programa is org-wide (documented)", () => {
+describe("edit_roles of an Integrante de Programa is org-wide but not over other teams (stage 3b)", () => {
   it("lets them create a team but never touch a base team", async () => {
     await fac(U.programResp, org, w.teams.program, id(U.programCollab));
     await w.as(
@@ -76,11 +76,11 @@ describe("edit_roles of an Integrante de Programa is org-wide (documented)", () 
       U.programCollab,
       `insert into public.teams(org_id,name) values('${org}','Equipo X')`,
     );
-    await expect(
-      w.as(
-        U.programCollab,
-        `update public.teams set name='Otro' where id='${w.teams.music}'`,
-      ),
-    ).rejects.toThrow(/Base team is locked/);
+    // RLS (stage 3b) hides other teams from the faculty holder: 0 rows, name unchanged
+    const r = await w.as(
+      U.programCollab,
+      `update public.teams set name='Otro' where id='${w.teams.music}' returning id`,
+    );
+    expect(r.rows).toHaveLength(0);
   });
 });
