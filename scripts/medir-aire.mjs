@@ -1,5 +1,5 @@
 // Mide el aire entre los bloques de primer nivel de <main> a 360 px y lo compara
-// con DESIGN.md «Estándar de pantalla» (16 bajo la cabecera, 8 entre tarjetas,
+// con DESIGN.md «Estándar de pantalla» (12 bajo la cabecera, 8 entre tarjetas,
 // 16 alrededor de pestañas y chips). Sale con código 1 si algún hueco se desvía.
 // Uso: node scripts/medir-aire.mjs <estado-playwright.json> <ruta> [<ruta>…]
 // Ej.: node scripts/medir-aire.mjs estado-admin.json /cronograma /personas
@@ -13,7 +13,8 @@ if (!state || routes.length === 0) {
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const CARD =
   ".panel,.home-next,.empty,.empty-state,.account-cover,.tap-list,.directory";
-const TABS = ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters";
+const TABS =
+  ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters,.reunion-moments";
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const ctx = await browser.newContext({
@@ -45,8 +46,8 @@ for (const route of routes) {
         );
         const name = (e) => String(e.className || e.tagName).split(" ")[0];
         let want = null;
-        if (a.matches(".page-heading")) want = 16;
-        else if (a.matches(TABS) || b.matches(TABS)) want = 16;
+        if (a.matches(TABS) || b.matches(TABS)) want = 16;
+        else if (a.matches(".page-heading")) want = 12;
         else if (a.matches(CARD) && b.matches(CARD)) want = 8;
         out.push({ pair: `${name(a)} → ${name(b)}`, gap, want });
       }

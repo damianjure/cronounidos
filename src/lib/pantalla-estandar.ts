@@ -45,6 +45,9 @@ const DETAIL = [
   /^\/cronograma\/[^/]+\/resumen$/,
   /^\/notas\/[^/]+$/,
   /^\/material\/[^/]+$/,
+  // Cierre y Ver (10/12/2026).
+  /^\/cronograma\/[^/]+\/cierre$/,
+  /^\/cronograma\/[^/]+\/ver$/,
 ];
 
 export function usesPageStandard(path: string): boolean {

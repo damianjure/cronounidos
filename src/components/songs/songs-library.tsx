@@ -28,6 +28,7 @@ import {
 import { CatalogForm } from "@/components/catalog/catalog-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import { deleteCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
+import { SongDetailsForm } from "@/components/songs/song-details-form";
 import { SongMediaForm } from "@/components/songs/song-media-form";
 import { SongChordsForm } from "@/components/songs/song-chords-form";
 import { SongChart } from "@/components/songs/song-chart";
@@ -548,16 +549,24 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                   Todavía no se usó en ninguna reunión publicada.
                 </p>
               ))}
-            {canEdit !== true && Boolean(canWrite) && (
-              // Música edits BPM and links only; title and removal stay below.
+            {canEdit !== true && canLoad && (
+              // Whoever loads songs fixes title and artist; Música also edits BPM
+              // and links. Removal stays with who edits meetings.
               <details className="song-data">
                 <summary>Datos de la canción</summary>
-                <SongMediaForm
+                <SongDetailsForm
                   songId={s.id}
-                  bpm={bpm == null ? "" : String(bpm)}
-                  spotifyUrl={s.spotify_url ?? ""}
-                  youtubeUrl={s.youtube_url ?? ""}
+                  title={s.title}
+                  artist={s.artist ?? ""}
                 />
+                {Boolean(canWrite) && (
+                  <SongMediaForm
+                    songId={s.id}
+                    bpm={bpm == null ? "" : String(bpm)}
+                    spotifyUrl={s.spotify_url ?? ""}
+                    youtubeUrl={s.youtube_url ?? ""}
+                  />
+                )}
               </details>
             )}
             {canEdit === true && (

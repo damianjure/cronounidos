@@ -1,0 +1,67 @@
+"use client";
+import { useActionState } from "react";
+import { saveSongDetails } from "@/app/(interno)/cronograma/contenidos/actions";
+import { useFormFeedback } from "@/components/form-feedback";
+import { Button } from "@/components/ui/button";
+import type { FormResult } from "@/lib/ux-forms";
+
+/**
+ * Title and artist of a song, for whoever loads songs (DECISIONS 10/12/2026).
+ * Lyrics, BPM, links and removal keep their own owners; this form sends none
+ * of them.
+ */
+export function SongDetailsForm({
+  songId,
+  title,
+  artist,
+}: {
+  songId: string;
+  title: string;
+  artist: string;
+}) {
+  const [state, action, pending] = useActionState(
+    (previous: FormResult, form: FormData) => saveSongDetails(previous, form),
+    { message: "" } as FormResult,
+  );
+  const { ref, attrs, error } = useFormFeedback(state);
+  return (
+    <form ref={ref} action={action} className="editor-fields">
+      <input type="hidden" name="id" value={songId} />
+      <label className="field">
+        Título
+        <input
+          aria-label="Título"
+          name="title"
+          required
+          maxLength={200}
+          defaultValue={title}
+          {...attrs("title")}
+        />
+        {error("title")}
+      </label>
+      <label className="field">
+        Artista (opcional)
+        <input
+          aria-label="Artista (opcional)"
+          name="artist"
+          maxLength={200}
+          defaultValue={artist}
+          {...attrs("artist")}
+        />
+        {error("artist")}
+      </label>
+      {state.message && (
+        <p
+          className={`form-message ${state.ok ? "" : "error"}`}
+          role={state.ok ? "status" : "alert"}
+          tabIndex={-1}
+        >
+          {state.message}
+        </p>
+      )}
+      <Button type="submit" variant="outline" disabled={pending}>
+        {pending ? "Guardando…" : "Guardar título y artista"}
+      </Button>
+    </form>
+  );
+}

@@ -63,10 +63,7 @@ export default async function NotePage({
         <p style={{ whiteSpace: "pre-wrap" }}>{n.body}</p>
       </section>
       {n.replies.length > 0 && (
-        <ul
-          className="stack"
-          style={{ listStyle: "none", padding: 0, margin: 0 }}
-        >
+        <ul className="stack" style={{ listStyle: "none", padding: 0 }}>
           {n.replies.map((r) => (
             <li className="panel" key={r.id}>
               <p className="muted">{r.mine ? "Vos" : r.author}</p>

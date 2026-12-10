@@ -166,13 +166,13 @@ describe("retirar a un Integrante", () => {
         `delete from public.team_memberships where team_id='${w.teams.music}' and person_id='${ids.other}'`,
       ),
     ).rejects.toThrow(/permission denied/);
-    // Integrante con la facultad «asignar»: al retirar de la nómina se va también el acceso (05/12/2026).
+    // Integrante con la facultad «manejar integrantes»: al retirar de la nómina se va también el acceso (05/12/2026).
     await w.save(U.plain, null, [
       { team: w.teams.music, level: "collaborator" },
     ]);
     await w.as(
       U.musicResp,
-      `select public.set_member_faculty('${org}','${w.teams.music}','${id(U.plain)}','assign',true)`,
+      `select public.set_member_faculty('${org}','${w.teams.music}','${id(U.plain)}','manage_members',true)`,
     );
     await w.db.exec(
       `update public.profiles set person_id='${ids.other}', org_id='${org}' where user_id='${id(U.soundCollab)}'`,

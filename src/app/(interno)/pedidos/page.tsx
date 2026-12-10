@@ -123,7 +123,12 @@ export default async function Requests({
       </nav>
       <ul className="request-cards">
         {inbox.map((r) => (
-          <li className="request-item" key={r.id} id={`pedido-${r.id}`}>
+          <li
+            className="request-item"
+            key={r.id}
+            id={`pedido-${r.id}`}
+            data-attention={asksMe(r) || undefined}
+          >
             <div className="request-item-meta">
               <DateTile date={r.date} kind="weekday" />
               {r.state === "answered" ? (

@@ -3,18 +3,26 @@ import { z } from "zod";
 // Individual faculties of an Integrante (V2 · S4): off by default, managed by the
 // team Responsable or Administración. The database decides who may set them
 // (`set_member_faculty`); this only names them and shapes the form.
-type Faculty = "assign" | "confirm" | "edit_roles" | "operate_live";
+type Faculty =
+  "assign" | "confirm" | "edit_roles" | "operate_live" | "manage_members";
 
 const all: { key: Faculty; label: string }[] = [
   { key: "assign", label: "Asignar puestos" },
   { key: "confirm", label: "Confirmar por otros" },
   { key: "edit_roles", label: "Editar funciones" },
+  { key: "manage_members", label: "Manejar integrantes del equipo" },
   { key: "operate_live", label: "Controlar el vivo" },
 ];
 
-/** The live control exists only in the Programa team. */
+/** The live control exists only in the Programa team; managing the roster only outside it. */
 export function facultiesFor(programTeam: boolean) {
-  return all.filter((f) => programTeam || f.key !== "operate_live");
+  return all.filter((f) =>
+    f.key === "operate_live"
+      ? programTeam
+      : f.key === "manage_members"
+        ? !programTeam
+        : true,
+  );
 }
 
 export function facultyLabel(key: string) {
@@ -30,9 +38,12 @@ export function facultyChanges(checked: string[], programTeam: boolean) {
 }
 
 const help: Record<Faculty, string> = {
-  assign: "Pone personas en los puestos de las reuniones.",
+  assign:
+    "Pone personas en los puestos de las reuniones, pide la disponibilidad del equipo y propone reemplazos.",
   confirm: "Confirma o desconfirma a alguien del equipo.",
   edit_roles: "Crea y cambia las funciones del equipo.",
+  manage_members:
+    "Suma y quita integrantes del equipo. Quien se suma recibe acceso de Integrante y quien se quita lo pierde.",
   operate_live: "Avanza, pausa y cierra el vivo.",
 };
 

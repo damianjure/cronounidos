@@ -111,9 +111,9 @@ describe("option 1: the emphasis card on Inicio", () => {
 });
 
 describe("rule 11 on Inicio: section titles", () => {
-  it("are 20/800 in sentence case with the action on the right", () => {
+  it("are 18/800 in sentence case with the action on the right", () => {
     const title = rule(".vista-inicio .inicio-group-title");
-    expect(title).toMatch(/font-size:\s*var\(--text-lg\)/);
+    expect(title).toMatch(/font-size:\s*var\(--text-section\)/);
     expect(title).toMatch(/font-weight:\s*var\(--weight-heavy\)/);
     expect(title).toMatch(/text-transform:\s*none/);
     expect(title).toMatch(/color:\s*var\(--text\)/);
