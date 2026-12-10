@@ -9,11 +9,12 @@ import {
 } from "../src/lib/member-faculties";
 
 describe("member faculties (S4)", () => {
-  it("names the three individual faculties; the live control only in Programa", () => {
+  it("names the individual faculties; the live control only in Programa, the roster one only outside it", () => {
     expect(facultiesFor(false).map((f) => f.key)).toEqual([
       "assign",
       "confirm",
       "edit_roles",
+      "manage_members",
     ]);
     expect(facultiesFor(true).map((f) => f.key)).toEqual([
       "assign",
@@ -22,6 +23,9 @@ describe("member faculties (S4)", () => {
       "operate_live",
     ]);
     expect(facultyLabel("confirm")).toBe("Confirmar por otros");
+    expect(facultyLabel("manage_members")).toBe(
+      "Manejar integrantes del equipo",
+    );
   });
 
   it("turns the checked boxes into one on/off per faculty of that team", () => {
@@ -29,15 +33,22 @@ describe("member faculties (S4)", () => {
       { faculty: "assign", enabled: true },
       { faculty: "confirm", enabled: false },
       { faculty: "edit_roles", enabled: true },
+      { faculty: "manage_members", enabled: false },
     ]);
   });
 
-  it("ignores a live control forged outside Programa and unknown values", () => {
+  it("ignores a live control forged outside Programa, a roster faculty forged in it, and unknown values", () => {
     expect(facultyChanges(["operate_live", "admin"], false)).toEqual([
       { faculty: "assign", enabled: false },
       { faculty: "confirm", enabled: false },
       { faculty: "edit_roles", enabled: false },
+      { faculty: "manage_members", enabled: false },
     ]);
+    expect(
+      facultyChanges(["manage_members"], true).some(
+        (c) => c.faculty === "manage_members",
+      ),
+    ).toBe(false);
     expect(
       facultyChanges(["operate_live"], true).find(
         (c) => c.faculty === "operate_live",
@@ -51,6 +62,8 @@ describe("historial de facultades (E17 T2)", () => {
     for (const f of facultiesFor(true))
       expect(facultyHelp(f.key).length).toBeGreaterThan(20);
     expect(facultyHelp("assign")).toMatch(/puestos/i);
+    expect(facultyHelp("assign")).toMatch(/disponibilidad/i);
+    expect(facultyHelp("manage_members")).toMatch(/acceso/i);
     expect(facultyHelp("operate_live")).toMatch(/vivo/i);
   });
 

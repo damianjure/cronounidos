@@ -6,6 +6,8 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Ahora
 
+- [ ] **Nombre del pastor (decidido 10/12/2026, sin construir):** «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.» Hoy también lo ve el Responsable de Multimedia. _(origen: revisión de roles del 10/12/2026)_
+
 Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12/2026).
 
 1. [x] ~~Revisión final en el celular con todos los roles~~ (hecha 09/12/2026, B0–B11; ver [informe](informes/revision-celular-2026-12-09/INFORME.md) y la sección «Revisión con celular (09/12/2026)» abajo).
@@ -290,6 +292,15 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 
 ## Seguridad, datos y permisos
 
+- [ ] **Decidir: el Integrante de Música y de Multimedia escribe sin ninguna facultad** (biblioteca, repertorio, letras, «Preparado»). `ROLES-V2.md` y `area-roles.ts` dicen que arranca sin nada; el SQL (`is_music_writer`, `is_multimedia_writer`) le da escritura por nivel. O se corrige el documento o se exige una facultad. _(origen: auditoría de permisos del 10/12/2026)_
+- [ ] `/personas` valida y muestra «Agregar» y «Quitar» con «asignar»: quien solo tiene «Asignar puestos» ve los botones y recibe un error, y quien solo tiene «Manejar integrantes» es rechazado antes de llegar a la base. _(origen: revisión RLS del 10/12/2026)_
+- [ ] Alta directa en `team_memberships` (sin la función): quien edita la nómina puede sumar por la tabla a una persona inactiva, o a alguien con cuenta sin darle acceso. _(origen: revisión RLS del 10/12/2026)_
+- [ ] `role_code`: la guarda no cubre borrar ni desactivar la función que lo lleva. _(origen: revisión RLS del 10/12/2026)_
+- [ ] **«Manejar integrantes del equipo»: falta la pantalla del Integrante.** La base ya le deja sumar y quitar gente con esa facultad, pero `/mi-area/equipo` solo muestra «Sumar» y «Quitar del equipo» al Responsable (`canManageMembers`); quien tiene la facultad no tiene dónde usarla. _(origen: auditoría de permisos del 10/12/2026)_
+- [ ] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización y por eso también suma y quita gente de cualquier equipo. Decidir si «Manejar integrantes» debe valer también ahí. _(origen: auditoría de permisos del 10/12/2026)_
+- [ ] Las funciones de escritura de Música (`save_repertoire`, `save_worship_day_team`, `save_worship_note`, `save_song_lead_voices`) no revisan `rehearsal_ok`, que sí revisa la lectura; sin probar si se puede escribir en un ensayo ajeno. _(origen: auditoría de permisos del 10/12/2026)_
+- [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404) y ve el nombre del predicador de todos los mensajes aunque no pueda leerlos. _(origen: auditoría de permisos del 10/12/2026)_
+- [ ] `ROLES-V2.md`, sección 5: la fila «Responsable de otro equipo con la facultad» de vivo solo vale para quien además tenga `operate_live` en Programa; Música y Multimedia nunca lo reciben. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace **antes de sumar una segunda iglesia**; con una sola no protege a nadie _(h:168)_ _(origen: primera carga 12/11/2026, §4 Verificación que falta)_
 - [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión)** — Sin acotar a ACCESS_REQUEST_ORG_SLUG _(h:640)_ _(origen: Arreglos antes de seguir con el teléfono (18/11/2026))_
 - [ ] **Datos y permisos** — ownMembership sin org (baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, falta aplicar a producción) _(h:788)_ _(origen: Verificación contra el código (20/11/2026))_
