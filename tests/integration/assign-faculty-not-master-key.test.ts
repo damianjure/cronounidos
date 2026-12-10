@@ -112,12 +112,48 @@ describe("other paths of the same faculty", () => {
       (await w.db.query(`select 1 from public.directory_create_receipts`)).rows,
     ).toEqual([]);
   });
-  it("updating people is still allowed (pinned: the owner has not decided it)", async () => {
-    const r = await run(
+  it("the faculty no longer renames or deactivates people; admin and Responsable de Programa still do", async () => {
+    const denied = await run(
       U.programCollab,
       `update public.people set last_name='Fake' where id='${P.dir}' returning id`,
     );
-    expect(r.rows.length).toBe(1);
+    expect(denied.rows.length).toBe(0);
+    const deactivate = await run(
+      U.programCollab,
+      `update public.people set active=false where id='${P.dir}' returning id`,
+    );
+    expect(deactivate.rows.length).toBe(0);
+    for (const user of [U.admin, U.programResp]) {
+      const r = await run(
+        user,
+        `update public.people set last_name='Ok' where id='${P.dir}' returning id`,
+      );
+      expect(r.rows.length).toBe(1);
+    }
+  });
+  it("a manual org-wide assign still updates people; nobody moves a person to another organization; anon updates nothing", async () => {
+    await w.db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(U.plain)}','assign'),('${org}','${id(U.plain)}','read_people')`,
+    );
+    const manual = await run(
+      U.plain,
+      `update public.people set last_name='Manual' where id='${P.dir}' returning id`,
+    );
+    expect(manual.rows.length).toBe(1);
+    await expect(
+      run(
+        U.admin,
+        `update public.people set org_id='${id(101)}' where id='${P.dir}'`,
+      ),
+    ).rejects.toThrow();
+    const anon = await run(
+      null,
+      `update public.people set last_name='Anon' where id='${P.dir}' returning id`,
+    ).catch(() => ({ rows: [] }));
+    expect(anon.rows.length).toBe(0);
+    await w.db.exec(
+      `delete from public.permission_grants where subject_user_id='${id(U.plain)}' and permission in ('assign','read_people')`,
+    );
   });
   it("a team-scoped faculty (Música) opens neither the directory nor other rosters", async () => {
     await run(
