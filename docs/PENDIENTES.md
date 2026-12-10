@@ -4,6 +4,33 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (08/12/2026):** 357 abiertos, recontados sobre este archivo. Revisado contra `main` el 08/12/2026 (PR #331). Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## Cierre del 10/12/2026 (PR #352–#357)
+
+Lo que quedó abierto al cerrar las ramas del 10/12/2026. Los seis PR están abiertos y sin fusionar; **ninguna de sus migraciones está aplicada en producción**. La rama unida `test/integracion-10-12` (solo local, `4a63ff5`) pasa `npm run verify`.
+
+Antes de fusionar, en este orden:
+
+- [ ] Arreglar dos defectos de la app que ya están en `main`: (a) en Personas de la reunión un equipo sin puestos no aparece y no se le puede cargar el primero (desde `804cef8`); (b) en el calendario de escritorio el «+» tapa el centro de un día vacío y el clic abre «Nueva reunión» en vez de seleccionar el día. En arreglo en la rama `claude/trusting-meitner-f6f612`, que también trae las pruebas E2E viejas corregidas (`950a3e3`).
+- [ ] Repetir las pruebas E2E autenticadas sobre la rama unida con ese arreglo (el 10/12: 177 pasan, 8 fallan, 21 saltadas; Sprint 3 corta antes de recorrer las sesiones por rol). «Permisos del Editor» en celular falló una vez y pasó al repetirla: es inestable.
+- [ ] Aplicar a producción, con autorización del propietario y antes de fusionar el código: `20270103090000`, `20270103100000`, `20270103110000`, `20270103120000`, `20270103130000`, `20270104090000`, `20270104100000`, `20270104110000`, `20270104120000`.
+- [ ] Pegar en cada PR el bloque de `npm run verify` de su último commit (lo pide CONTRIBUTING; hoy solo se corrió sobre la rama unida).
+- [ ] Fusionar #352 → #353 (cambiarle la base a `main`) → #354 → #355 → #356 → #357. En `STATUS`, `PENDIENTES` y `DECISIONS` van a chocar: conservar las dos versiones.
+
+Decisiones y pantallas sin construir:
+
+- [ ] Nombre del pastor (decisión del propietario, 10/12/2026): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
+- [ ] Botón de deshacer para letras, repertorio y acordes (la base ya está en #355): primero el wireframe y la aprobación del propietario.
+- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante, y los botones de `/personas`, que todavía validan «asignar».
+
+Comprobaciones y deudas de las ramas:
+
+- [ ] Medir a 360 px, claro y oscuro: el formulario «Datos de la canción» (#354) y el borde de atención (#356).
+- [ ] Permisos: la nómina admite alta directa en `team_memberships`; la guarda de `role_code` no cubre borrar ni desactivar; la migración `20270103110000` no tuvo segunda revisión de RLS.
+- [ ] Historial: faltan pruebas del deshacer y el historial de acordes no se poda (detalle en la sección que trae #355).
+- [ ] Commits del 10/12 con `Co-Authored-By`, contra la regla del propietario: decidir si se reescriben.
+- [ ] Limpieza local, después de fusionar: copias `crono-integracion` y `crono-main-e2e`, rama `test/integracion-10-12` y la base local con las 9 migraciones aplicadas.
+- [ ] Sin revisar el 10/12: PR #328 (dependencias), las ramas `docs/revision-celular` y `feat/escritorio-flujo`, y si STATUS sigue listando como sin fusionar ramas del 09/12 que ya no existen.
+
 ## Ahora
 
 Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12/2026).
