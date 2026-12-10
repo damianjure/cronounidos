@@ -233,3 +233,20 @@ describe("live overtime and prepare", () => {
     );
   });
 });
+
+// Owner, 09/12/2026: running late shows red on the stage pill, never green.
+describe("stage pill color", () => {
+  it("is «late» when the start is a minute or more behind", async () => {
+    const { stageRhythmState } = await import("@/lib/live/presentation");
+    expect(stageRhythmState(12_600, false, "ok")).toBe("late");
+    expect(stageRhythmState(30, false, "ok")).toBe("ok");
+    expect(stageRhythmState(-1_620, false, "last-quarter")).toBe(
+      "last-quarter",
+    );
+    expect(stageRhythmState(12_600, true, "overtime")).toBe("overtime");
+  });
+  it("the stage pill uses it", () => {
+    const src = readFileSync("src/components/live/live-console.tsx", "utf8");
+    expect(src).toMatch(/data-state=\{\s*stageRhythmState\(/);
+  });
+});

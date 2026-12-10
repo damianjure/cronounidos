@@ -90,6 +90,16 @@ export function songLeadLabel(song: {
 
 // Stage pill: the short form fits at 360 px («+27 min» ahead, «−5 min» behind);
 // the full text stays as the accessible name.
+/** Color state of the stage rhythm pill: running a minute or more late is
+ *  red («late»), never the timer's green (owner, 09/12/2026). Overtime keeps
+ *  its own state. */
+export function stageRhythmState(
+  deviationSeconds: number,
+  overtime: boolean,
+  timerState: string,
+) {
+  return !overtime && deviationSeconds >= 60 ? "late" : timerState;
+}
 export function stageOffsetLabel(seconds: number) {
   const full = startOffsetLabel(seconds);
   if (Math.abs(seconds) < 60 || Math.abs(seconds) >= 12 * 3600)

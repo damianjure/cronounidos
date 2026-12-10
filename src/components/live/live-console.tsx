@@ -37,6 +37,7 @@ import {
   rhythmLabel,
   songLeadLabel,
   stageOffsetLabel,
+  stageRhythmState,
   timerCaption,
   startOffsetLabel,
   closingOffsetLabel,
@@ -2072,7 +2073,11 @@ export function LiveConsole({
               {active && status && rhythm && (
                 <span
                   className="live-stage-status"
-                  data-state={status.state}
+                  data-state={stageRhythmState(
+                    active.deviationSeconds,
+                    overtime,
+                    status.state,
+                  )}
                   title={stageRhythm?.full}
                 >
                   <span
