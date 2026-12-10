@@ -389,6 +389,18 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
 - Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
 
+## Auditoría de permisos de Música y Multimedia — 10/12/2026
+
+Se leyó, rol por rol, qué puede tocar cada acceso y dónde lo hace cumplir el código (acciones del servidor, RLS y funciones SQL). Migración `20270103090000_permisos_musica_multimedia.sql` (falta aplicarla a producción), con pruebas en `tests/integration/permisos-musica-multimedia.test.ts`:
+
+- **«Puede asignar» alcanza para asignar puestos:** la facultad trae también «consultar personas» en ese equipo (`staff_meeting_position` y `can_staff_meeting` piden las dos y la facultad solo daba una). Un Integrante con la facultad ve lo mismo del equipo que su Responsable.
+- **Repertorio previo:** guardar, elegir reunión y reintentar el compartido pasan a ser del Responsable de Música y Administración (publican igual que `share_repertoire`). Ver la lista y descartar uno en espera siguen siendo de cualquier miembro de Música.
+- **`role_code` de las funciones** (el que decide quién recibe el aviso de letras): solo Administración lo crea o lo cambia; quien edita funciones sigue pudiendo cambiar el nombre y crear funciones sin código.
+
+- **«Puede asignar» se divide en dos facultades (decidido por el propietario, 10/12/2026):** «Asignar puestos» (`assign`: poner personas en puestos, pedir disponibilidad, proponer reemplazos) y «Manejar integrantes del equipo» (`manage_members`: sumar y quitar de la nómina, lo que da o quita el acceso, como decidió el 05/12). La segunda arranca apagada, no existe en Programa y no crea ningún permiso aparte; la da el Responsable del equipo o Administración. Sumar o quitar de la nómina pasa a pedir permiso de «asignar» en toda la organización (Administración, Programa), ser Responsable de ese equipo o tener la facultad nueva en ese equipo. Migración `20270103100000_facultad_manejar_integrantes.sql`. Nadie recibe la facultad nueva por defecto: quien tenía «Puede asignar» sigue asignando puestos y deja de poder sumar y quitar gente hasta que su Responsable le active «Manejar integrantes».
+
+Queda sin decidir (en PENDIENTES): que el Integrante escriba en Música y Multimedia sin facultad.
+
 ## Equipos: lista y acceso van juntos — 05/12/2026
 
 Decisión del propietario: «Quitar del equipo» saca a la persona de la lista y le quita el acceso; sumar a alguien con cuenta le da acceso de Integrante. Se mantiene que un Responsable no quita Responsables ni se quita a sí mismo. Sumarse a uno mismo asignando no da acceso.
