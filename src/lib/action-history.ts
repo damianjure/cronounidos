@@ -161,8 +161,10 @@ const words: Record<string, string> = {
   "music:song_details_changed":
     "Se cambió el título o el artista de una canción",
   "music:chords_saved": "Se guardó el cifrado de una canción",
+  "music:chords_undone": "Se deshizo un cambio de cifrado",
   "music:song_note_saved": "Se editó la nota interna de una canción",
   "music:repertoire_saved": "Se guardó el repertorio de una reunión",
+  "music:repertoire_undone": "Se deshizo un cambio de repertorio",
   "music:lead_voices_saved": "Se guardaron las voces de una canción",
   "music:worship_team_saved": "Se guardó el equipo del día",
   "music:worship_note_saved": "Se cambió la aclaración de salida",
@@ -216,6 +218,8 @@ const sentences: Record<string, Sentence> = {
     `${who} cambió el título o el artista de «${r.subject}»`,
   "music:chords_saved": (who, r) =>
     `${who} guardó el cifrado de «${r.subject}»`,
+  "music:chords_undone": (who, r) =>
+    `${who} deshizo el cambio de cifrado de «${r.subject}»`,
   "music:song_note_saved": (who, r) =>
     `${who} editó la nota interna de «${r.subject}»`,
   "music:lead_voices_saved": (who, r) =>

@@ -157,10 +157,8 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 
 ## Música y recursos
 
-- [ ] **Pantalla para deshacer letras** (la base ya está: `list_song_lyrics_history` y `undo_song_lyrics`): leer `DESIGN.md › Estándar de pantalla` y `Revisión de flujo`, mostrar hallazgos y wireframe y esperar la aprobación del propietario antes de tocar UI. _(origen: registro y deshacer, 10/12/2026)_
-- [ ] **Deshacer del repertorio** (foto de la lista en cada guardado, restaurar la anterior): consultar al propietario antes de hacerlo. _(origen: registro y deshacer, 10/12/2026)_
-- [ ] **Deshacer de los acordes** (`song_private.chords` y el tono): consultar al propietario antes de hacerlo. _(origen: registro y deshacer, 10/12/2026)_
-- [ ] **Aplicar las migraciones `20270104090000` y `20270104100000` al Supabase real** (pedir OK; corregir la versión de `apply_migration` a la del archivo) y revisión nativa de ambas. _(origen: registro y deshacer, 10/12/2026)_
+- [ ] **Pantalla para deshacer letras, repertorio y acordes** (la base ya está: `list_song_lyrics_history`/`undo_song_lyrics`, `list_repertoire_history`/`undo_repertoire`, `list_song_chords_history`/`undo_song_chords`): leer `DESIGN.md › Estándar de pantalla` y `Revisión de flujo`, mostrar hallazgos y wireframe y esperar la aprobación del propietario antes de tocar UI. _(origen: registro y deshacer, 10/12/2026)_
+- [ ] **Aplicar las cuatro migraciones `20270104090000` a `20270104120000` al Supabase real** (pedir OK; corregir la versión de `apply_migration` a la del archivo) y revisión nativa. _(origen: registro y deshacer, 10/12/2026)_
 - [ ] **Registro de lo que hoy no se cubre:** la eliminación de la canción y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. _(origen: registro y deshacer, 10/12/2026)_
 
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026. _(origen: Análisis después de publicar (07/12/2026))_
