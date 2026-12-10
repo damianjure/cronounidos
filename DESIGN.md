@@ -542,7 +542,7 @@ Aprobado con wireframes (`docs/auditoria-pantallas/wireframes-pantallas-largas/`
 
 - **Contenido de un equipo** (`/cronograma/[id]/equipos/[teamId]`, ya en el Estándar): «‹ reunión», un pliegue por momento; adentro Nota interna, campos, «Responsables» con «+ Persona» plegado y «Enlaces» con «+ Enlace» plegado. Las explicaciones van una sola vez, en «Cómo funciona» al pie. Conserva las pestañas de la reunión.
 - **Recursos › Contenidos › Catálogo:** chips Series · Anuncios · Mensajes · Recursos en una fila (un tipo por vez, abre Anuncios), cantidad y «+ tipo» en el mismo renglón, las primeras 20 filas y «Ver N más».
-- **Canciones se edita solo en Recursos › Canciones:** «Datos de la canción» dentro de la canción abierta, con «Eliminar canción», para quien ya podía editar el catálogo.
+- **Canciones se edita solo en Recursos › Canciones:** «Datos de la canción» dentro de la canción abierta, con «Eliminar canción», para quien ya podía editar el catálogo. Quien carga canciones (Música, Multimedia) ve ahí también «Título» y «Artista (opcional)» (decisión del 10/12/2026); «Eliminar canción» sigue siendo solo de quien edita el catálogo.
 
 
 ### Elegir personas y equipos — 02/12/2026

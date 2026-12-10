@@ -1,6 +1,12 @@
 # Decisiones aprobadas — Crono Unidos
 
 
+## Título y artista de una canción: quien carga canciones lo corrige — 10/12/2026
+
+Decisión del propietario: quien puede cargar canciones (Música Encargado e Integrante, cualquier miembro de Multimedia y Administración) también cambia el título y el artista de una canción; antes era solo de quien edita el catálogo (`plan`), así que un error de tipeo pedía a Programa. Función `update_song_details` (migración `20270103120000_song_details_edit.sql`) con los mismos límites y la misma regla de duplicados que el alta. Eliminar la canción, la letra, los acordes, el BPM y los links conservan su dueño. En `/canciones`, «Datos de la canción» muestra «Título» y «Artista (opcional)» a esas personas.
+
+||||||| 30012ff
+
 ## Publicar el repertorio: también el Integrante de Música — 10/12/2026
 
 Decisión del propietario, en la revisión de permisos de Música y Multimedia: publicar («Compartir») el repertorio deja de ser solo del Responsable de Música y de Administración (decisión del 28/10/2026 en «Paso 5») y pasa a ser de cualquiera que escribe en Música: Responsable, Integrante y Administración. Va junto con el pedido de un registro de cambios y un deshacer para lo que se escribe en Música (trabajo aparte). Migración `20270103130000_integrante_publica_repertorio.sql`: parcha las definiciones vigentes (`share_repertoire`, la bandera `canShare` de `get_repertoire` y las tres funciones del repertorio previo) para no perder las puertas que agregaron migraciones posteriores, como la de ensayos. Multimedia, el pastor y el resto siguen sin publicar. Esta decisión reemplaza las menciones anteriores de que publicar es solo del Responsable (también en `docs/DATABASE.md` y `docs/UNIFICACION-CODEX.md`, A14).

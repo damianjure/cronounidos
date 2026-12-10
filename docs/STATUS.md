@@ -4,6 +4,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## En rama, sin fusionar (10/12/2026, canciones)
+
+- **Título y artista de una canción** (rama `feat/musica-edita-titulo`, sin PR): quien carga canciones puede corregirlos desde «Datos de la canción» (migración `20270103120000_song_details_edit.sql`, falta aplicarla a producción). Verificación: pruebas de la función, de la acción y de la pantalla; tipos y lint limpios.
+
+||||||| 30012ff
 ## En rama, sin fusionar (10/12/2026, publicar el repertorio)
 
 - **El Integrante de Música publica el repertorio** (rama `feat/integrante-publica-repertorio`, sin PR): migración `20270103130000_integrante_publica_repertorio.sql` (falta aplicarla a producción). Verificación: `tests/integration/integrante-publica-repertorio.test.ts` más los tests de repertorio, aviso de alabanza, vista, equipo del día, acordes, puerta de ensayos y biblioteca (114 pruebas).

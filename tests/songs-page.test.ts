@@ -566,15 +566,30 @@ it("still lets who edits meetings add a song without writing music", async () =>
   expect(await render()).not.toContain("Agregar al catálogo");
 });
 
-it("S7: Música edits BPM and links of a song, but not its title nor its removal", async () => {
+it("S7: Música edits title, artist, BPM and links of a song, but not its removal", async () => {
   mount({ songs: [song(1, "Cuán grande es Él")], write: true, edit: false });
   const html = await render();
   expect(html).toContain("Datos de la canción");
+  expect(html).toContain('aria-label="Título"');
+  expect(html).toContain("Artista (opcional)");
   expect(html).toContain("BPM");
   expect(html).toContain("Spotify");
   expect(html).toContain("YouTube");
   expect(html).not.toContain("Eliminar canción");
-  expect(html).not.toContain('aria-label="Título"');
+});
+
+it("who loads songs without being Música (Multimedia) fixes title and artist only", async () => {
+  mount({
+    songs: [song(1, "Cuán grande es Él")],
+    write: false,
+    library: true,
+    edit: false,
+  });
+  const html = await render();
+  expect(html).toContain('aria-label="Título"');
+  expect(html).not.toContain("BPM");
+  expect(html).not.toContain("Spotify");
+  expect(html).not.toContain("Eliminar canción");
 });
 
 it("S7: who only reads the library gets no data form", async () => {
