@@ -467,7 +467,7 @@ Aprobados por el propietario tras el recorrido completo en el celular (claro y o
 
 Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo de control que comparte fila con botones (el mes del calendario) lleva 20/600, no es título de sección.
 
-**Aire** (escala 4·8·12·16·24·32·48; **las pantallas migradas al «Estándar de pantalla» usan 16 entre cabecera y contenido y 8 entre tarjetas**; esto rige para las que no): 8 entre título y bajada; 24 entre cabecera y contenido; 12 entre un título de sección y lo que presenta; 16 dentro de una tarjeta y entre una lista y la acción que la cierra; 24 entre tarjetas; 32–48 entre secciones (el aire va encima del título de sección, no una línea más un relleno).
+**Aire** (escala 4·8·12·16·24·32·48; **las pantallas migradas al «Estándar de pantalla» usan 12 entre cabecera y contenido, 8 entre tarjetas y 20 entre grupos**; esto rige para las que no): 8 entre título y bajada; 24 entre cabecera y contenido; 12 entre un título de sección y lo que presenta; 16 dentro de una tarjeta y entre una lista y la acción que la cierra; 24 entre tarjetas; 32–48 entre secciones (el aire va encima del título de sección, no una línea más un relleno).
 
 **Clases compartidas** (cambiar aquí cambia todas las pantallas):
 
@@ -568,7 +568,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **Tres niveles de botón:** principal (`button-primary`, uno por pantalla), secundario (`button-outline`) y de texto (`button-text`, en el acento, sin caja: «Ver más», «Cancelar» al lado de una acción real). `button-ghost` y `button-danger` siguen para sus casos. «Volver» (`.back-link`) es de texto.
 - **Tono por persona:** sin foto, cada cara toma uno de seis tonos suaves (`--avatar-N-*`), calculado a partir de sus iniciales (`avatarTone` en `src/lib/avatar.ts`): siempre el mismo para la misma persona. El texto es del mismo tono, ≥ 6:1. Un lugar vacío («··») queda neutro. La foto lo reemplaza.
 - **Tonos de equipo:** seis pares `--team-N` / `--team-N-bg` (≥ 4,5:1 sobre panel, fondo y su tinte, en claro y oscuro). Siempre van junto al nombre del equipo, nunca solos. Se asignan en la etapa E5 (ver abajo). **08/12/2026 (propietario):** nunca usan el tono del rojo, el amarillo ni el verde de los estados (≥ 25° de matiz OKLCH; hoy 188, 353, 220, 255, 290 y 325) y se reparten por el orden de los equipos de la iglesia (por nombre), así dos equipos no comparten tono mientras sean seis o menos (`teamTones`; lo vigila `tests/team-tones.test.ts`). **09/12/2026 (propietario, opción B):** los tonos 0 y 1 dejan el oliva (115°, entre amarillo y verde) y el verde azulado (185°, pegado al verde) y pasan a cian (188°: claro `#027972` sobre `#defaf7`, oscuro `#0bbdb3` sobre `#032d2a`) y rosa (353°: claro `#aa3f73` sobre `#feeff4`, oscuro `#eb79ad` sobre `#371d28`); los otros cuatro no cambian.
-- **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 20/800 (`--text-lg`, `--weight-heavy`), en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
+- **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 18/800 (`--text-section`, `--weight-heavy`; 20/800 hasta el 10/12/2026), en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
 
 
 ### Mejoras visuales, etapa E2 — 07/12/2026
@@ -682,7 +682,7 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 - **«Próximas»:** sale de «Después» y muestra las tres primeras reuniones abiertas, con «Ver las N» a la derecha del título cuando hay más.
 - **Auditoría:** `scripts/lib/auditar-diseno-reglas.mjs` acepta el peso 800 (`--weight-heavy`), aprobado para títulos y vacíos.
 
-- **Problemas viejos 6 y 7 (08/12/2026):** mientras Inicio carga, el esqueleto deja 16 bajo el título y 32 entre grupos, igual que la pantalla real (`.skeleton-inicio`). En «Primeros pasos» la flecha de cada paso va al borde derecho, alineada con la del pliegue.
+- **Problemas viejos 6 y 7 (08/12/2026):** mientras Inicio carga, el esqueleto deja 12 bajo el título y 20 entre grupos (antes 16 y 32), igual que la pantalla real (`.skeleton-inicio`). En «Primeros pasos» la flecha de cada paso va al borde derecho, alineada con la del pliegue.
 
 
 ### Mejoras visuales, etapa E6 (Avisos) — 07/12/2026
