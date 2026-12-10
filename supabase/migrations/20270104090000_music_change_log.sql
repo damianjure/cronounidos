@@ -56,11 +56,11 @@ begin
        and e.meeting_id is not distinct from p_meeting and e.song_id is not distinct from p_song) then
     return;
   end if;
-  if not p_admin_only then
-    v_team := private.area_team(p_org, case p_source when 'music' then 'music' else 'multimedia' end);
-  end if;
-  if p_song is not null then select s.title into v_title from public.songs s where s.id = p_song; end if;
   begin
+    if not p_admin_only then
+      v_team := private.area_team(p_org, case p_source when 'music' then 'music' else 'multimedia' end);
+    end if;
+    if p_song is not null then select s.title into v_title from public.songs s where s.id = p_song; end if;
     insert into private.music_change_events(org_id, source, kind, actor_user_id, team_id, meeting_id, song_id, subject)
     values (p_org, p_source, p_kind, v_actor, v_team, p_meeting, p_song, v_title);
   exception when others then
@@ -166,7 +166,9 @@ create trigger log_advance_saved after insert on public.advance_repertoires
 -- Elegir la reunión y reintentar el compartido, vistos desde la propia llamada
 -- (los vínculos automáticos corren dentro de otro disparador y no se registran).
 -- link_advance pasa siempre por «partial» y después por «linked»: elegir es
--- choose→partial; reintentar es partial→linked en una transacción que no eligió.
+-- choose→partial; reintentar es partial→linked en una transacción que ni eligió
+-- ni acaba de guardar el repertorio previo (guardar con una sola reunión posible
+-- también lo vincula en el acto).
 -- No se redefinen las funciones públicas: otras ramas las cambian.
 create function private.log_advance_transition() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -175,7 +177,8 @@ begin
     perform private.log_music_event(new.org_id, 'music', 'advance_chosen', new.meeting_id, null);
   elsif old.status = 'partial' and new.status = 'linked' and not exists (
     select 1 from private.music_change_events e
-     where e.txid = txid_current() and e.kind = 'advance_chosen' and e.meeting_id is not distinct from new.meeting_id) then
+     where e.txid = txid_current() and e.org_id = new.org_id
+       and (e.kind = 'advance_saved' or (e.kind = 'advance_chosen' and e.meeting_id is not distinct from new.meeting_id))) then
     perform private.log_music_event(new.org_id, 'music', 'advance_retried', new.meeting_id, null);
   end if;
   return null;

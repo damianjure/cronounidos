@@ -221,6 +221,29 @@ describe("tanda 1 · registro de Música", () => {
     expect((await kinds()).length).toBe(before);
   });
 
+  it("saving an advance repertoire that links at once is not a retry", async () => {
+    await db.exec(`select set_config('request.jwt.claim.sub','',false);
+      insert into public.meetings(id,org_id,title,date,start_local_time) values('${id(990)}','${org}','Reunión ficticia',current_date+70,'10:00');
+      insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${id(991)}','${org}','${id(990)}',1,'${id(U.admin)}',now()+interval '70 days','Reunión ficticia',current_date+70,'10:00');
+      update public.meetings set draft_revision_id='${id(991)}' where id='${id(990)}';
+      insert into public.meeting_blocks(org_id,revision_id,sort_order,name,duration_seconds,client_key) values('${org}','${id(991)}',0,'Alabanza',1200,'${id(992)}')`);
+    const saved = await count("music:advance_saved");
+    const retried = await count("music:advance_retried");
+    const adv = (
+      await as(
+        db,
+        U.musicResp,
+        `select public.save_advance_repertoire('${org}','date',current_date+70,null,'[{"songId":"${song2}"}]'::jsonb,null) i`,
+      )
+    ).rows[0].i;
+    const status = await db.query<{ status: string }>(
+      `select status from public.advance_repertoires where id='${adv}'`,
+    );
+    expect(status.rows[0].status).toBe("linked");
+    expect(await count("music:advance_saved")).toBe(saved + 1);
+    expect(await count("music:advance_retried")).toBe(retried);
+  });
+
   it("records a retry of the shared repertoire once", async () => {
     await db.exec(`select set_config('request.jwt.claim.sub','',false);
       create function pg_temp_fail() returns trigger language plpgsql as $$ begin if new.kind='repertoire_shared' then raise exception 'boom'; end if; return new; end $$;
