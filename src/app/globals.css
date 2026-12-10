@@ -6266,12 +6266,13 @@ a.directory-person-link,
 /* Section heading inside a screen (a meeting under the picker, «Áreas»): the
    air goes above it (32), a short step (12) to what it introduces. */
 .section-heading {
-  margin-top: var(--space-6);
+  margin-top: var(--space-group);
   margin-bottom: var(--space-3);
 }
-/* Section titles are 20/800 on every screen (DESIGN.md, Tipografía). */
+/* Section titles are 18/800 on every screen (DESIGN.md, Tipografía). */
 .section-heading,
 .section-title > h2 {
+  font-size: var(--text-section);
   font-weight: var(--weight-heavy);
 }
 /* Right under the screen tabs the first heading keeps the tabs' 16, not 32. */
@@ -7018,15 +7019,25 @@ a.directory-person-link,
 /* Pilot (02/12/2026): spacing rhythm. 8 between cards of one group, 12 under a
    group title, 32 between groups. */
 .vista-personas-reunion .reunion-kicker {
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-3);
+  margin-top: var(--space-group);
+  margin-bottom: var(--space-2);
+}
+
+/* Option B (10/12/2026): cards 12 inside, 8 apart, like the page standard. */
+.vista-personas-reunion .panel {
+  padding: var(--space-3);
+}
+
+.vista-personas-reunion .people-summary {
+  margin-block: var(--space-2);
+  padding: var(--space-3);
 }
 
 /* Audit 07/12/2026 (owner): «Estado por equipo», «Puestos por equipo» and
    «Respuestas» are section titles here, so 20/700 like any h2, not 14 px kickers. */
 .main .vista-personas-reunion h2.reunion-kicker {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
   line-height: 1.2;
   letter-spacing: normal;
   text-transform: none;
@@ -7099,7 +7110,7 @@ a.directory-person-link,
 }
 
 .vista-inicio .inicio-group + .inicio-group {
-  margin-top: var(--space-6);
+  margin-top: var(--space-group);
 }
 
 .vista-inicio .home-meeting-item {
@@ -7115,7 +7126,7 @@ a.directory-person-link,
 .vista-inicio .page-heading {
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .vista-inicio .page-heading .inicio-greeting {
@@ -7139,7 +7150,7 @@ a.directory-person-link,
 .vista-inicio .inicio-group-title {
   justify-content: space-between;
   margin-bottom: var(--space-2);
-  font-size: var(--text-lg);
+  font-size: var(--text-section);
   font-weight: var(--weight-heavy);
   line-height: 1.2;
   letter-spacing: normal;
@@ -7231,7 +7242,7 @@ a.directory-person-link,
 
 /* Inicio: compact welcome card and «Para vos» rows (02/12/2026). */
 .vista-inicio .home-step {
-  padding: var(--space-4);
+  padding: var(--space-3);
 }
 
 .vista-inicio .home-step > * + * {
@@ -7383,7 +7394,7 @@ a.directory-person-link,
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .main.estandar .page-heading .button {
@@ -7417,7 +7428,7 @@ a.directory-person-link,
 
 .main.estandar .panel,
 .main.estandar .home-next {
-  padding: var(--space-4);
+  padding: var(--space-3);
   border-color: var(--card-edge);
 }
 
@@ -8207,7 +8218,7 @@ details > form .button {
    screen, 16 under the heading and 32 between groups, so nothing jumps. */
 .loading-region.skeleton-inicio { gap: 0; }
 .loading-region.skeleton-inicio > .page-heading { margin-bottom: var(--space-4); }
-.loading-region.skeleton-inicio > .page-heading ~ * + * { margin-top: var(--space-6); }
+.loading-region.skeleton-inicio > .page-heading ~ * + * { margin-top: var(--space-group); }
 /* Design audit 08/12/2026: the editor's phone title is the screen h1 (28 px),
    and the schedule in the metadata fold stays 800 instead of the 900 a
    <strong> inside the bold summary computed to. */

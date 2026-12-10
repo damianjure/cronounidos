@@ -349,8 +349,8 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 
 **Texto**
 - Escala: 14 detalle (siempre en color atenuado) · 16 texto · 20 título de tarjeta o sección · 28 título de pantalla. Pesos 400 y 600/700; el 13 px lo rechaza `tests/design-tokens.test.ts` (mínimo 14).
-- Título de pantalla 28/700, título de tarjeta 20/700, título de sección 20/800 (decidido 10/12/2026: `.section-heading` y `.section-title > h2`), subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
-- Títulos de grupo: 20/800 (`--text-lg`, `--weight-heavy`) en minúscula, con el total o la acción a la derecha (Inicio desde el 07/12/2026, regla 11). Las pantallas que todavía no migraron conservan el rótulo de 14, mayúsculas y 600 atenuado. La mayúscula queda solo para el rótulo de la tarjeta de énfasis y el vivo.
+- Título de pantalla 28/700, título de tarjeta 20/700, título de sección 18/800 (decidido 10/12/2026: `.section-heading` y `.section-title > h2`), subtítulo y `strong` 16/600. Personas todavía usa 600 en todos los títulos: alinear al migrarla.
+- Títulos de grupo: 18/800 (`--text-section`, `--weight-heavy`) en minúscula, con el total o la acción a la derecha (Inicio desde el 07/12/2026, regla 11). Las pantallas que todavía no migraron conservan el rótulo de 14, mayúsculas y 600 atenuado. La mayúscula queda solo para el rótulo de la tarjeta de énfasis y el vivo.
 - Formularios (decidido 02/12/2026): las preguntas de una tarjeta (`legend`) van en 16/600; la etiqueta de cada campo («Fecha», «Título») en 14/600; la pista debajo, en 14/400 atenuado.
 - Texto de ayuda largo no va a la vista: va en `details.page-help` cerrado. Primero el estado vacío o la acción, después la explicación.
 
@@ -373,8 +373,9 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite del chequeo automático). Antes de cambiar textos de una pantalla se muestra la tabla de antes y después, con boceto si cambia la disposición; después se aplica a **todos** los textos de esa pantalla, para no volver, y se mide en claro y oscuro.
 
 **Espacio** (tokens `--space-*`)
-- 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 16 entre cabecera y primer grupo, 32 entre grupos. Dentro de una tarjeta: 16 de relleno, 8 entre sus elementos.
+- 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 12 entre cabecera y primer grupo, 20 entre grupos (`--space-group`). Dentro de una tarjeta: 12 de relleno, 8 entre sus elementos.
 - Una fila de lista mide 44 px o más y no lleva relleno sobrante en la última fila.
+- **Aire compacto, opción B (decidido por el propietario el 10/12/2026, regla vigente; reemplaza a 16 / 32 / 20 del mismo día):** relleno de tarjeta 12 (antes 16), 12 entre cabecera y primer grupo (antes 16), 20 entre grupos (antes 32, token `--space-group`), títulos de sección 18/800 (antes 20/800, token `--text-section`). Siguen igual: 8 entre tarjetas, filas y botones de 44 px o más, texto mínimo de 14. Aplicado a Inicio, a las pantallas del «Estándar de pantalla» y a `.section-heading`. Quedan por medir con `scripts/medir-aire.mjs` las pantallas ya migradas y la tabla de aire.
 - Pastilla de estado 24 px de alto, 14 px de texto; en filas angostas va debajo del texto, no al lado.
 - Botón secundario ~44–45 px visibles; el área táctil mínima sigue en 44.
 
@@ -408,7 +409,7 @@ Medido hasta ahora: Personas 11 152 → 3 343 px a 360 px (botón 51→45, pasti
 Cada regla objetiva del Estándar de pantalla se mide en el DOM de cada pantalla (claro y oscuro, 360/768/1280 px). Falla = incumple una cifra de este documento; duda = depende de criterio y se revisa a ojo.
 
 - **Texto:** nada bajo 14 px; títulos 28/20/16; pesos 400 y 600/700 (títulos de pantalla y tarjeta 700, subtítulo y `strong` 600; Personas es una desviación conocida hasta alinearla).
-- **Espacio:** huecos 8 / 8 / 16 / 32, relleno de tarjeta 16, filas, botones y pliegues de 44 px o más, pastilla de 24 px.
+- **Espacio:** huecos 8 / 8 / 12 / 20, relleno de tarjeta 12, filas, botones y pliegues de 44 px o más, pastilla de 24 px.
 - **Estructura:** sin tarjeta dentro de tarjeta; sin enlace subrayado fuera de un párrafo; cabecera con la acción a la derecha también a 360 px; ayuda larga en `details.page-help` «Cómo funciona».
 - **Botón primario (decidido 02/12/2026):** uno solo fuera de un formulario abierto; las acciones que se repiten por fila van de contorno.
 - **Texto explicativo (decidido 02/12/2026):** un párrafo gris de más de 100 caracteres fuera de un pliegue, por tarjeta, se marca como duda (no como falla); se decide caso por caso.
@@ -461,14 +462,14 @@ Aprobados por el propietario tras el recorrido completo en el celular (claro y o
 | Rol | Tamaño / peso | Interlínea | Uso |
 |---|---|---|---|
 | Título de pantalla (`h1`) | 28/700 (36 desde 768 px) | `--leading-tight` | Uno por pantalla |
-| Título de sección (`h2`) | 20/800 | `--leading-snug` | Una sección dentro de la pantalla |
+| Título de sección (`h2`) | 18/800 | `--leading-snug` | Una sección dentro de la pantalla |
 | Título de ítem (`h3` o `strong`) | 16/600 | `--leading-snug` | Fila, tarjeta, actividad |
 | Cuerpo | 16/400 | `--leading-body` | Texto que se lee |
 | Secundario | 14 | `--leading-ui` | Bajada, fecha, autor, estado, ayuda |
 
 Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo de control que comparte fila con botones (el mes del calendario) lleva 20/600, no es título de sección.
 
-**Aire** (escala 4·8·12·16·24·32·48; **las pantallas migradas al «Estándar de pantalla» usan 16 entre cabecera y contenido y 8 entre tarjetas**; esto rige para las que no): 8 entre título y bajada; 24 entre cabecera y contenido; 12 entre un título de sección y lo que presenta; 16 dentro de una tarjeta y entre una lista y la acción que la cierra; 24 entre tarjetas; 32–48 entre secciones (el aire va encima del título de sección, no una línea más un relleno).
+**Aire** (escala 4·8·12·16·24·32·48): lo rige «Estándar de pantalla» (12 entre cabecera y contenido, 8 entre tarjetas, 20 entre grupos, relleno de tarjeta 12, 16 alrededor de pestañas y chips). Inicio y Personas de la reunión lo siguen con sus clases propias (`.vista-inicio`, `.vista-personas-reunion`); Cierre y Ver entraron a la lista el 10/12/2026. **Fuera del Estándar a propósito** (decidido el 02/12/2026, layout propio con acciones fijas o tema del vivo): el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]`; conservan sus medidas propias. La tabla «Aire» de 24 / 24 se retiró.
 
 **Clases compartidas** (cambiar aquí cambia todas las pantallas):
 
@@ -569,7 +570,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **Tres niveles de botón:** principal (`button-primary`, uno por pantalla), secundario (`button-outline`) y de texto (`button-text`, en el acento, sin caja: «Ver más», «Cancelar» al lado de una acción real). `button-ghost` y `button-danger` siguen para sus casos. «Volver» (`.back-link`) es de texto.
 - **Tono por persona:** sin foto, cada cara toma uno de seis tonos suaves (`--avatar-N-*`), calculado a partir de sus iniciales (`avatarTone` en `src/lib/avatar.ts`): siempre el mismo para la misma persona. El texto es del mismo tono, ≥ 6:1. Un lugar vacío («··») queda neutro. La foto lo reemplaza.
 - **Tonos de equipo:** seis pares `--team-N` / `--team-N-bg` (≥ 4,5:1 sobre panel, fondo y su tinte, en claro y oscuro). Siempre van junto al nombre del equipo, nunca solos. Se asignan en la etapa E5 (ver abajo). **08/12/2026 (propietario):** nunca usan el tono del rojo, el amarillo ni el verde de los estados (≥ 25° de matiz OKLCH; hoy 188, 353, 220, 255, 290 y 325) y se reparten por el orden de los equipos de la iglesia (por nombre), así dos equipos no comparten tono mientras sean seis o menos (`teamTones`; lo vigila `tests/team-tones.test.ts`). **09/12/2026 (propietario, opción B):** los tonos 0 y 1 dejan el oliva (115°, entre amarillo y verde) y el verde azulado (185°, pegado al verde) y pasan a cian (188°: claro `#027972` sobre `#defaf7`, oscuro `#0bbdb3` sobre `#032d2a`) y rosa (353°: claro `#aa3f73` sobre `#feeff4`, oscuro `#eb79ad` sobre `#371d28`); los otros cuatro no cambian.
-- **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 20/800 (`--text-lg`, `--weight-heavy`), en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
+- **Títulos de sección (regla nueva):** los grupos de una pantalla se titulan en 18/800 (`--text-section`, `--weight-heavy`; 20/800 hasta el 10/12/2026), en minúscula, con su acción a la derecha («Ver las 4»). La mayúscula queda solo para el rótulo dentro de la tarjeta de énfasis y en el vivo. Se aplica pantalla por pantalla desde la etapa E3 (Inicio la estrena); hasta migrar cada una, sigue el rótulo de 14/600 en mayúsculas.
 
 
 ### Mejoras visuales, etapa E2 — 07/12/2026
@@ -683,7 +684,7 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 - **«Próximas»:** sale de «Después» y muestra las tres primeras reuniones abiertas, con «Ver las N» a la derecha del título cuando hay más.
 - **Auditoría:** `scripts/lib/auditar-diseno-reglas.mjs` acepta el peso 800 (`--weight-heavy`), aprobado para títulos y vacíos.
 
-- **Problemas viejos 6 y 7 (08/12/2026):** mientras Inicio carga, el esqueleto deja 16 bajo el título y 32 entre grupos, igual que la pantalla real (`.skeleton-inicio`). En «Primeros pasos» la flecha de cada paso va al borde derecho, alineada con la del pliegue.
+- **Problemas viejos 6 y 7 (08/12/2026):** mientras Inicio carga, el esqueleto deja 12 bajo el título y 20 entre grupos (antes 16 y 32), igual que la pantalla real (`.skeleton-inicio`). En «Primeros pasos» la flecha de cada paso va al borde derecho, alineada con la del pliegue.
 
 
 ### Mejoras visuales, etapa E6 (Avisos) — 07/12/2026
@@ -1056,7 +1057,7 @@ Decisiones del propietario del 10/12/2026, ya aplicadas: título de sección 20/
 
 Sigue abierto:
 
-1. **Tabla «Aire» de «Patrones de pantalla»** (24 entre cabecera y contenido, 24 entre tarjetas) contra el Estándar (16 y 8). Rige solo para las pantallas que `src/lib/pantalla-estandar.ts` todavía no migró. Esas pantallas, a 10/12/2026: `/inicio` y `/cronograma/[id]/personas` (con clases propias `.vista-inicio` y `.vista-personas-reunion`), el editor `/cronograma/[id]`, `/cronograma/[id]/cierre`, `/cronograma/[id]/en-vivo`, `/en-vivo/[id]` y `/cronograma/[id]/ver`. `/disponibilidad`, `/disponibilidad/equipo` y `/cronograma/contenidos` solo redirigen y no cuentan. La tabla se retira cuando esa lista quede vacía; mientras tanto no se toca.
+1. **Resuelta el 10/12/2026:** la tabla «Aire» se retiró. Inicio, Personas de la reunión, Cierre y Ver siguen el Estándar B; el editor y las dos pantallas de en vivo quedan fuera a propósito (ver «Aire» en «Patrones de pantalla»). Sigue abierto confirmar con el propietario si esas tres deben migrar.
 
 ### Documentos relacionados
 

@@ -4,6 +4,33 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (08/12/2026):** 357 abiertos, recontados sobre este archivo. Revisado contra `main` el 08/12/2026 (PR #331). Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## Cierre del 10/12/2026 (PR #352–#358)
+
+Lo que quedó abierto al cerrar las ramas del 10/12/2026. Los siete PR están abiertos y sin fusionar; **ninguna de sus migraciones está aplicada en producción**. La rama unida `test/integracion-10-12` (solo local, `0604ec8`, incluye #358) pasa `npm run verify`; sus pruebas E2E autenticadas dan 183 pasan, 2 fallan, 21 saltadas.
+
+Antes de fusionar, en este orden:
+
+- [x] ~~Arreglar los dos defectos que ya estaban en `main` (equipo sin puestos en Personas; «+» sobre un día vacío en el calendario de escritorio) y las pruebas E2E viejas.~~ (#358, 10/12/2026)
+- [ ] «Permisos del Editor» (`editor-permissions.spec.ts:137`) falla en escritorio y celular dentro de la suite completa: espera `/inicio` y la app manda a una cuenta nueva sin perfil completo a `/completar-perfil` (regla del 03/11; la prueba es del 21/10). Actualizar la prueba.
+- [ ] Aplicar a producción, con autorización del propietario y antes de fusionar el código: `20270103090000`, `20270103100000`, `20270103110000`, `20270103120000`, `20270103130000`, `20270104090000`, `20270104100000`, `20270104110000`, `20270104120000`.
+- [ ] Pegar en cada PR el bloque de `npm run verify` de su último commit (lo pide CONTRIBUTING; hoy solo se corrió sobre la rama unida).
+- [ ] Fusionar #352 → #353 (cambiarle la base a `main`) → #354 → #355 → #356 → #357 → #358. En `STATUS`, `PENDIENTES` y `DECISIONS` van a chocar: conservar las dos versiones.
+
+Decisiones y pantallas sin construir:
+
+- [ ] Nombre del pastor (decisión del propietario, 10/12/2026): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
+- [ ] Botón de deshacer para letras, repertorio y acordes (la base ya está en #355): primero el wireframe y la aprobación del propietario.
+- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante, y los botones de `/personas`, que todavía validan «asignar».
+
+Comprobaciones y deudas de las ramas:
+
+- [ ] Medir a 360 px, claro y oscuro: el formulario «Datos de la canción» (#354) y el borde de atención (#356).
+- [ ] Permisos: la nómina admite alta directa en `team_memberships`; la guarda de `role_code` no cubre borrar ni desactivar; la migración `20270103110000` no tuvo segunda revisión de RLS.
+- [ ] Historial: faltan pruebas del deshacer y el historial de acordes no se poda (detalle en la sección que trae #355).
+- [ ] Commits del 10/12 con `Co-Authored-By`, contra la regla del propietario: decidir si se reescriben.
+- [ ] Limpieza local, después de fusionar: copias `crono-integracion` y `crono-main-e2e`, rama `test/integracion-10-12` y la base local con las 9 migraciones aplicadas.
+- [ ] Sin revisar el 10/12: PR #328 (dependencias), las ramas `docs/revision-celular` y `feat/escritorio-flujo`, y si STATUS sigue listando como sin fusionar ramas del 09/12 que ya no existen.
+
 ## Ahora
 
 - [ ] **Nombre del pastor (decidido 10/12/2026, sin construir):** «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.» Hoy también lo ve el Responsable de Multimedia. _(origen: revisión de roles del 10/12/2026)_
@@ -328,6 +355,10 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 
 ## Documentos y limpieza de código
 
+- [x] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · hecho el 10/12/2026: Inicio y Personas de la reunión (opción B con sus clases), Cierre y Ver (en la lista de `pantalla-estandar.ts`); tabla «Aire» retirada. Quedan fuera a propósito el editor y en vivo (seguimiento y control), con medidas propias _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
+- [ ] Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio _(origen: migración de las 7 pantallas, 10/12/2026)_
+||||||| 30012ff
+- [ ] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · quedan 7: Inicio, Personas de la reunión, editor, cierre, en vivo (seguimiento y control) y ver; lista en DESIGN.md › «Dudas abiertas del documento». Hechas el 10/12: Observación, Nota, Material y Resumen. Arreglado el 10/12: el hueco de 16 entre las pastillas de carpeta y las tarjetas en `/pedidos` y `/notas` (era 0) _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
 - [ ] **Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención** · regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos _(origen: propietario, 10/12/2026)_
 - [ ] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · quedan 7: Inicio, Personas de la reunión, editor, cierre, en vivo (seguimiento y control) y ver; lista en DESIGN.md › «Dudas abiertas del documento». Hechas el 10/12: Observación, Nota, Material y Resumen. Arreglado el 10/12: el hueco de 16 entre las pastillas de carpeta y las tarjetas en `/pedidos` y `/notas` (era 0) _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
 
