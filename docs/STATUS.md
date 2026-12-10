@@ -4,25 +4,26 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
-## En rama, sin fusionar (10/12/2026, canciones)
+## Publicado el 10/12/2026 (PR #352–#358)
+
+PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://github.com/damianjure/cronounidos/pull/358) fusionados en `main` (`efb9c1f`); las 9 migraciones `20270103090000`–`20270104120000` aplicadas al Supabase real con OK del propietario; Vercel desplegó y `unidos.digital/crono` responde. **Reemplaza las menciones de «sin PR», «sin push» o «falta aplicar» de las entradas del 10/12 de más abajo.** Verificación previa sobre la rama unida: `npm run verify` correcto y E2E autenticados 183 pasan, 2 fallan (`editor-permissions`, prueba desactualizada), 21 saltadas. Sin prueba con sesión en producción ni en un celular real.
+
+## 10/12/2026 (canciones)
 
 - **Título y artista de una canción** (rama `feat/musica-edita-titulo`, sin PR): quien carga canciones puede corregirlos desde «Datos de la canción» (migración `20270103120000_song_details_edit.sql`, falta aplicarla a producción). Verificación: pruebas de la función, de la acción y de la pantalla; tipos y lint limpios.
 
-||||||| 30012ff
-## En rama, sin fusionar (10/12/2026, publicar el repertorio)
+## 10/12/2026 (publicar el repertorio)
 
 - **El Integrante de Música publica el repertorio** (rama `feat/integrante-publica-repertorio`, sin PR): migración `20270103130000_integrante_publica_repertorio.sql` (falta aplicarla a producción). Verificación: `tests/integration/integrante-publica-repertorio.test.ts` más los tests de repertorio, aviso de alabanza, vista, equipo del día, acordes, puerta de ensayos y biblioteca (114 pruebas).
 
-||||||| 30012ff
 
-## En rama, sin fusionar (10/12/2026)
+## 10/12/2026 (permisos)
 
 - **Auditoría de permisos de Música y Multimedia** (rama `fix/permisos-musica-multimedia`, sin PR): migraciones `20270103090000_permisos_musica_multimedia.sql` («Asignar puestos» trae «consultar personas» del equipo, el repertorio previo lo guarda y publica solo el Responsable de Música, `role_code` solo Administración) y `20270103100000_facultad_manejar_integrantes.sql` (nueva facultad «Manejar integrantes del equipo»; «Asignar puestos» deja de sumar y quitar gente). Faltan aplicarlas a producción y la pantalla del Integrante con la facultad nueva. Verificación: integración completa pasa (189 archivos, 2040 pruebas); unitarias pasan salvo lo corregido en `area-team-actions`. Detalle y pendientes en [DECISIONS.md](DECISIONS.md) y [PENDIENTES.md](PENDIENTES.md). Su revisión RLS pidió una tercera migración, `20270103110000_nomina_fija_y_permisos_manuales.sql`: por la API ya no se puede mover una fila de la nómina, y los permisos «asignar» manuales de un equipo siguen editando su lista.
 
 ## En rama, sin fusionar (09/12/2026)
 
 - **Dos defectos hallados por E2E (10/12/2026)** (rama `claude/trusting-meitner-f6f612`): un equipo sin puestos vuelve a verse en Personas para quien puede cargárselos; en el calendario de escritorio el «+» de un día vacío pasa a la franja de abajo. Specs viejos actualizados. Verificado con `npm run check` y `calendar-ux`, `live-stage` y dos pruebas de `flows` en escritorio y celular; sin probar en un celular real.
-||||||| 30012ff
 - **Registro y deshacer de Música y Multimedia** (rama `claude/registro-deshacer-musica-ecebbf`, desde `main`, 10/12/2026; sin push ni PR): migraciones `20270104110000_song_details_log.sql` (título y artista, cubre `update_song_details` de `feat/musica-edita-titulo` sin depender de ella), `20270104090000_music_change_log.sql` (cada escritura de contenido queda en el Historial, sin copiar contenido; tipos `music` y `multimedia` en la pastilla «Reuniones») y `20270104100000_undo_song_lyrics.sql` (`undo_song_lyrics` y `list_song_lyrics_history`; el deshacer queda registrado y avisa si la letra cambió). Verificado con `tests/integration/music-change-log.test.ts` y `lyrics-undo.test.ts` (PGlite) y los vecinos de letras, repertorio, acordes y enlaces; revisión de `rls-reviewer` hecha. Sin pantalla para deshacer (falta wireframe) y sin aplicar a Supabase real. Decisiones en [DECISIONS.md](DECISIONS.md). Después se sumó `20270104120000_undo_repertoire_chords.sql` (`undo_repertoire`, `undo_song_chords` y sus listas), cubierto por `tests/integration/music-undo.test.ts`.
 
 - **Errores de la revisión con celular** (rama `fix/errores-celular-09-12`, sin PR todavía; [tarea](../odd/tasks/errores-celular-09-12.md)): 16 fallas medias del [informe](informes/revision-celular-2026-12-09/INFORME.md) resueltas. Avisos de reuniones canceladas, contadores de Personas, campana de notas y pedidos, calendario del Pastor, BPM y enlaces de Música, errores que no decían qué falló, suspender con confirmación, unirse con menos pasos, vivo que se actualiza solo, `/pedidos` y `/mi-servicio` a 360 px, y respuesta sin red. Tres migraciones nuevas (`20270102100100`, `20270102100300`, `20270102100400`), revisadas por `rls-reviewer` (un bloqueante corregido: `rehearsal_ok` en `get_agenda_relevance`) y aplicadas solo a la base local. Verificación: `npm run check` completo (5.985 pruebas, incluidas las de base en PGlite); `medir-aire` a 360 px en claro y oscuro sin huecos nuevos fuera de regla; capturas de `/pedidos` y `/mi-servicio`. Falta: verlo en el teléfono, aplicar las migraciones al Supabase real y abrir el PR.
