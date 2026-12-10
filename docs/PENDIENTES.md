@@ -139,6 +139,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Dos habituales idénticas guardadas a la vez, o antes del arreglo, siguen siendo posibles: la regla la controla la app, no la base (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Sin probar en pantalla: «Renombrar» y «Crear borradores» dentro de una plantilla con error (cubierto por pruebas de la acción). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Sin probar: aplicar una plantilla sin actividades (el código vacía la reunión) y eliminar un tipo de actividad en uso. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
+- [ ] **Revisar la pantalla de bloques y subbloques del editor (`/cronograma/[id]`, pestaña Programa): subir y bajar.** Ver cómo se muestran los bloques y sus subbloques, cómo funcionan «Subir» y «Bajar» (orden, subbloques que se mueven con su bloque, límites arriba y abajo, mensaje al no poder), el aire y el tamaño de los botones a 360 px, y hacer la «Revisión de flujo» de `DESIGN.md` antes de cambiar código. Se pidió con las demás tareas de esta sesión; se supone que «subirlo, bajarlo» son esos botones: confirmar con el propietario si se refería a otra cosa. _(origen: pedido del propietario, 10/12/2026)_
 
 ## En vivo
 
