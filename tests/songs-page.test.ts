@@ -191,7 +191,7 @@ it("first use: says nothing is loaded yet and offers the first song", async () =
   const html = await render();
   expect(html).toContain("Todavía no cargaste canciones");
   expect(html).toContain(
-    "Agregá las que usan en las reuniones y quedan listas para armar el repertorio.",
+    "Agregá las que usan en las reuniones y quedan listas para armar el setlist.",
   );
   expect(html).toContain('href="/recursos?tab=canciones&amp;agregar=1"');
   expect(html).toContain("Agregar la primera canción");

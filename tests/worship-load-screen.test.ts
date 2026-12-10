@@ -14,6 +14,7 @@ import { worshipDay } from "@/lib/music/worship";
 // de estado en el navegador (marcar y desmarcar) quedan a cargo de las funciones
 // puras de lib/music/worship, que se prueban aparte.
 vi.mock("@/app/(interno)/repertorio/[id]/actions", () => ({
+  saveSongToneVoices: vi.fn(),
   saveSongVoices: vi.fn(),
   saveWorshipNote: vi.fn(),
   saveWorshipTeam: vi.fn(),
@@ -101,7 +102,7 @@ describe("el resumen de salida", () => {
   it("se puede cerrar igual: la salida es un enlace y la nota no es obligatoria", () => {
     const html = summary();
     expect(html).toContain('href="/repertorio"');
-    expect(html).toContain("Salir del repertorio");
+    expect(html).toContain("Salir del setlist");
     // La aclaración es libre; el `required` que sí tiene la letra es el del
     // editor de siempre (no se toca acá).
     const noteField = html.match(/<textarea[^>]*name="note"[^>]*>/)?.[0] ?? "";
@@ -236,6 +237,8 @@ describe("las voces de cada canción", () => {
         leads,
         options: people,
         editable: true,
+        version: 1,
+        currentKey: null,
       }),
     );
 
@@ -249,7 +252,8 @@ describe("las voces de cada canción", () => {
     const more = html.match(/<button[^>]*>\s*\+ voz\s*<\/button>/)?.[0] ?? "";
     expect(more).toContain("+ voz");
     expect(more).not.toContain("disabled");
-    expect(html).toContain("Guardar voces");
+    expect(html).toContain("Guardar");
+    expect(html).not.toContain("Guardar voces");
   });
 
   it("con tres voces el tope se ve y no se ofrece una cuarta", () => {
@@ -273,6 +277,8 @@ describe("las voces de cada canción", () => {
         leads: [],
         options: [],
         editable: true,
+        version: 1,
+        currentKey: null,
       }),
     );
     expect(html).toContain("Todavía no hay personas para elegir");

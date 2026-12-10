@@ -1265,4 +1265,7 @@ Respuestas del propietario a lo que la [revisión con celular](informes/revision
 - **Compartir una reunión** (09/12/2026): todo junto en una sola pantalla «Compartir» con PDF, enlace y WhatsApp; el ⋮ de «Ver» lleva ahí. El PDF arranca en «Público».
 - **Botón primario por fila** (09/12/2026): se admite en Avisos, Pedidos y Notas (excepción anotada en DESIGN.md); en «Mi área › Equipo», «Marcar listo» pasa a secundario.
 - **«Agregar a Ensayo de mañana» por canción** (09/12/2026): botón chico «+» por canción y la reunión nombrada una vez arriba.
+- **«Repertorio» pasa a llamarse «Setlist»** (09/12/2026, propietario, verificando en el celular): en todo lo que se ve en la app (título, avisos, botones, Recursos › Materiales, mensajes); la dirección interna `/repertorio/…` no cambia. Se descartaron «Playlist» (choca con el enlace de Spotify o YouTube de la misma pantalla) y «Canciones» (choca con la biblioteca).
+- **Avisos que necesitan tu decisión** (09/12/2026, propietario): sin el borde izquierdo de 3 px; la tarjeta entera lleva el borde del color de acento.
+- **La pantalla Setlist es una subpantalla de la reunión** (09/12/2026, propietario, opción B frente a «cuarta pestaña»): arriba «‹ {reunión}» que vuelve a la reunión; título «Setlist» con el ⋮ al lado; debajo, en chico, fecha y hora y el estado de lo compartido; sin las pestañas Programa / Personas / En vivo.
 

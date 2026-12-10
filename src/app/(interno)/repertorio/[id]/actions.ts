@@ -190,22 +190,26 @@ const keyInput = z.object({ songId: z.uuid(), key: z.string().trim().max(12) });
 // 7.4 · La reunión elige solo el tono (DECISIONS 25/11/2026): el cifrado se
 // guarda en la canción y acá se cambia el tono del de esta reunión, con la
 // versión que vio la pantalla, como el resto del repertorio.
-export async function saveSongKey(form: FormData) {
-  const d = await draft(form);
+// Valida el tono pedido y arma la lista nueva; el error es el código de siempre.
+function keyChange(
+  d: Awaited<ReturnType<typeof draft>>,
+  form: FormData,
+): { items: RepertoireEntry[] } | { error: string } {
   const p = keyInput.safeParse({
     songId: form.get("songId"),
     key: form.get("key") ?? "",
   });
-  if (!p.success) return back(d.meetingId, "error", "datos");
+  if (!p.success) return { error: "datos" };
   const key = p.data.key || null;
-  if (key !== null && !isSongKey(key))
-    return back(d.meetingId, "error", "tono");
-  return persist(
-    d,
-    setItemKey(d.items, p.data.songId, key),
-    d.playlist,
-    "tono",
-  );
+  if (key !== null && !isSongKey(key)) return { error: "tono" };
+  return { items: setItemKey(d.items, p.data.songId, key) };
+}
+
+export async function saveSongKey(form: FormData) {
+  const d = await draft(form);
+  const change = keyChange(d, form);
+  if ("error" in change) return back(d.meetingId, "error", change.error);
+  return persist(d, change.items, d.playlist, "tono");
 }
 
 export async function savePlaylist(form: FormData) {
@@ -301,11 +305,8 @@ export async function saveWorshipTeam(form: FormData) {
   return back(meetingId, "ok", parsed.data.length ? "equipo" : "equipo-vacio");
 }
 
-export async function saveSongVoices(form: FormData) {
-  const { access, meetingId } = await context(form);
-  const songId = z.uuid().safeParse(form.get("songId"));
-  if (!songId.success) return back(meetingId, "error", "datos");
-  // De una a tres, sin repetir: la cuarta se rechaza acá y en la base.
+// De una a tres, sin repetir: la cuarta se rechaza acá y en la base.
+function voicesFrom(form: FormData) {
   const voices = [
     ...new Set(
       form
@@ -314,16 +315,66 @@ export async function saveSongVoices(form: FormData) {
         .filter(Boolean),
     ),
   ];
-  const parsed = z.array(z.uuid()).max(MAX_LEAD_VOICES).safeParse(voices);
-  if (!parsed.success) return back(meetingId, "error", "voces");
-  const { error } = await access.client.rpc("save_song_lead_voices", {
+  return z.array(z.uuid()).max(MAX_LEAD_VOICES).safeParse(voices);
+}
+
+async function writeVoices(
+  client: Awaited<ReturnType<typeof context>>["access"]["client"],
+  meetingId: string,
+  songId: string,
+  people: string[],
+) {
+  const { error } = await client.rpc("save_song_lead_voices", {
     p_meeting: meetingId,
-    p_song: songId.data,
-    p_people: parsed.data,
+    p_song: songId,
+    p_people: people,
   });
+  return error;
+}
+
+export async function saveSongVoices(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const songId = z.uuid().safeParse(form.get("songId"));
+  if (!songId.success) return back(meetingId, "error", "datos");
+  const parsed = voicesFrom(form);
+  if (!parsed.success) return back(meetingId, "error", "voces");
+  const error = await writeVoices(
+    access.client,
+    meetingId,
+    songId.data,
+    parsed.data,
+  );
   if (error) return back(meetingId, "error", rpcErrorCode(error.message));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "voces");
+}
+
+// Un solo «Guardar» para el tono y las voces de una canción: valida todo antes
+// de escribir y después usa los mismos pasos de siempre, en orden: el tono con
+// la versión que vio la pantalla (solo si cambió) y las voces. Si la base
+// rechaza algo, vuelve con el mismo mensaje que daría cada guardado por separado.
+export async function saveSongToneVoices(form: FormData) {
+  const d = await draft(form);
+  const change = keyChange(d, form);
+  if ("error" in change) return back(d.meetingId, "error", change.error);
+  const voices = voicesFrom(form);
+  if (!voices.success) return back(d.meetingId, "error", "voces");
+  const songId = z.uuid().parse(form.get("songId"));
+  const before = d.items.find((i) => i.songId === songId)?.key ?? null;
+  const after = change.items.find((i) => i.songId === songId)?.key ?? null;
+  if (before !== after) {
+    const error = await save(d, change.items, d.playlist);
+    if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
+  }
+  const error = await writeVoices(
+    d.access.client,
+    d.meetingId,
+    songId,
+    voices.data,
+  );
+  if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${d.meetingId}`);
+  return back(d.meetingId, "ok", "tono-voces");
 }
 
 export async function saveWorshipNote(form: FormData) {

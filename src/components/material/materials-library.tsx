@@ -61,8 +61,8 @@ export async function MaterialsLibrary() {
         <div>
           <h2>Materiales</h2>
           <p className="muted">
-            Música prepara y comparte el repertorio; Multimedia recibe la
-            canción y la letra por bloque.
+            Música prepara y comparte el setlist; Multimedia recibe la canción y
+            la letra por bloque.
           </p>
         </div>
       </div>
@@ -79,7 +79,7 @@ export async function MaterialsLibrary() {
             </p>
             <nav className="page-links" aria-label={`Contenido de ${m.title}`}>
               {(readable?.has(m.id) ?? true) && (
-                <Link href={`/repertorio/${m.id}`}>Repertorio</Link>
+                <Link href={`/repertorio/${m.id}`}>Setlist</Link>
               )}
               {canOpenMaterial === true && (
                 <Link href={`/material/${m.id}`}>Material de Multimedia</Link>
@@ -91,7 +91,7 @@ export async function MaterialsLibrary() {
       {!meetings.length && (
         <EmptyState
           title="No hay reuniones próximas"
-          hint="Cuando haya una, vas a poder armar su repertorio."
+          hint="Cuando haya una, vas a poder armar su setlist."
         />
       )}
     </>

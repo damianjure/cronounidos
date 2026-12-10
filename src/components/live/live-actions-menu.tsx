@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   EllipsisVertical,
   FileText,
+  LogOut,
   Mail,
   Pause,
   RefreshCw,
@@ -26,6 +27,7 @@ const ITEMS: Record<LiveMenuAction, { label: string; icon: LucideIcon }> = {
   handover: { label: "Ceder el control", icon: ArrowLeftRight },
   interrupt: { label: "Interrumpir jornada", icon: Pause },
   finish_block: { label: "Finalizar actividad sin avanzar", icon: SkipForward },
+  release: { label: "Soltar el control", icon: LogOut },
   sync: { label: "Sincronizar ahora", icon: RefreshCw },
   close: { label: "Cerrar reunión", icon: XCircle },
 };

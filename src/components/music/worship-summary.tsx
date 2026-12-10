@@ -88,11 +88,11 @@ export function WorshipSummary({
             ))}
           </ul>
         </>
-      ) : (
+      ) : songs.length ? (
         <p className="muted" data-worship-missing-lyrics="false">
           Todas las canciones tienen letra.
         </p>
-      )}
+      ) : null}
       {links.length ? (
         <p className="muted" data-worship-missing-links="true">
           Sin enlace de YouTube ni de Spotify (secundario, opcional):{" "}
@@ -127,7 +127,7 @@ export function WorshipSummary({
       {children}
       <p className="worship-exit">
         <a className="button button-outline" href={appPath("/repertorio")}>
-          Salir del repertorio
+          Salir del setlist
         </a>
       </p>
     </section>

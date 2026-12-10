@@ -13,7 +13,7 @@ export function blockPresentation(name: string) {
   if (/cancion|alabanza|adoracion|musica/.test(text))
     return {
       kind: "music",
-      description: "Repertorio y responsables musicales",
+      description: "Setlist y responsables musicales",
     } as const;
   if (/mensaje|predicacion|ensenanza/.test(text))
     return {

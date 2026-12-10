@@ -18,15 +18,20 @@ export const OFFLINE_ANSWER_MESSAGE =
   "Sin conexión. Tu respuesta no se guardó; probá de nuevo.";
 
 /**
- * Closes the dialog's history entry, then submits. A failure while retiring
- * (offline) must not reach the error boundary: it returns the message to show.
+ * Closes the dialog's history entry, then submits. Offline, nothing is
+ * submitted: a server action sent without a connection fails into the error
+ * boundary and replaces the whole page. A failure while retiring must not
+ * reach the error boundary either: both return the message to show.
  */
 export async function sendAnswer(
   retire: () => Promise<unknown>,
   submit: () => void,
+  online: () => boolean = () =>
+    typeof navigator === "undefined" || navigator.onLine !== false,
 ): Promise<string | null> {
   try {
     await retire();
+    if (!online()) return OFFLINE_ANSWER_MESSAGE;
     submit();
     return null;
   } catch {

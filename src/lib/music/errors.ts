@@ -33,11 +33,11 @@ export const errorText: Record<string, string> = {
   vacio: "Agregá al menos una canción antes de compartir.",
   "sin-material": "Todavía no hay material en ese bloque.",
   parcial:
-    "La canción se guardó en la biblioteca, pero no se pudo agregar al repertorio.",
+    "La canción se guardó en la biblioteca, pero no se pudo agregar al setlist.",
   "sin-reunion":
     "No hay una próxima reunión con música que puedas editar. Elegí una desde Materiales.",
   repetida:
-    "Esa canción ya está en el repertorio de esta reunión: no se agregó otra vez.",
+    "Esa canción ya está en el setlist de esta reunión: no se agregó otra vez.",
   letra: "La letra no puede estar vacía ni pasar de 20000 caracteres.",
   cifrado:
     "Revisá el cifrado: los acordes van entre corchetes y cada corchete tiene que cerrarse.",

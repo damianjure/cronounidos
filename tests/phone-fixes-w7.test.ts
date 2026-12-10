@@ -55,3 +55,17 @@ it("a successful answer still retires the dialog and submits", async () => {
   expect(message).toBeNull();
   expect(submit).toHaveBeenCalledTimes(1);
 });
+
+// Phone check 09/12/2026: offline, the dialog closes fine but the server action
+// then fails and the whole page fell to «No pudimos cargar esta página».
+// Offline, nothing is submitted and the message says the answer wasn't saved.
+it("offline, the answer is not submitted and says it wasn't saved", async () => {
+  const submit = vi.fn();
+  const message = await sendAnswer(
+    () => Promise.resolve(),
+    submit,
+    () => false,
+  );
+  expect(message).toBe(OFFLINE_ANSWER_MESSAGE);
+  expect(submit).not.toHaveBeenCalled();
+});

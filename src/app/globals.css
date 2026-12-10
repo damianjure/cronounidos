@@ -1554,7 +1554,7 @@ h1 {
 .live-teams { margin:0; font-weight:var(--weight-bold); }
 .live-note { margin-top:var(--space-2); padding:var(--space-3) var(--space-3); border-radius:var(--radius); background:var(--panel); border:1px solid var(--live-next-line); }
 .live-note p { margin:0; }
-.live-file { display:flex; align-items:center; min-height:44px; margin-top:var(--space-2); padding:0 var(--space-3); border-radius:var(--radius-sm); background:var(--panel); border:1px solid var(--live-next-line); }
+.live-file { display:flex; flex-wrap:wrap; column-gap:0.3em; align-items:center; min-height:44px; margin-top:var(--space-2); padding:0 var(--space-3); border-radius:var(--radius-sm); background:var(--panel); border:1px solid var(--live-next-line); }
 .live-compose { margin-top:var(--space-4); }
 .live-compose fieldset { border:0; margin:var(--space-2) 0; padding:0; }
 .live-compose legend { font-size:var(--text-xs); font-weight:var(--weight-bold); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:var(--space-2); }
@@ -1616,7 +1616,7 @@ h1 {
 .live-song-title { flex:1; min-width:0; font-weight:var(--weight-strong); }
 .live-song-lead { flex:none; font-weight:var(--weight-bold); }
 .live-song-lead[data-empty] { color:var(--muted); font-weight:var(--weight-regular); }
-.live-after-list { margin-top:var(--space-5); }
+.live-after-list { margin-top:var(--space-5); padding-inline:calc(var(--space-4) + 2px); }
 .live-after-list h2 { margin:0 0 var(--space-2); font-size:var(--text-sm); color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
 .live-after-list ol { list-style:none; margin:0; padding:0; }
 .live-after-list li { display:flex; gap:var(--space-3); align-items:baseline; min-height:44px; padding:var(--space-2) 0; border-top:1px solid var(--line); }
@@ -4563,14 +4563,6 @@ section:not(.panel) > .empty-state .empty-icon {
     width: 44px;
     padding: 0;
   }
-  .live-stage-open-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
   .live-clock,
   .live-sync {
     display: inline;
@@ -5316,7 +5308,7 @@ section:not(.panel) > .empty-state .empty-icon {
 .live-facts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--space-2) var(--space-3); margin-block:var(--space-3); }
 .live-facts dt { color:var(--muted); }
 .live-facts dd { margin:0; overflow-wrap:anywhere; }
-.live-control-panel { margin-top:var(--space-5); }
+.live-control-panel { margin-top:var(--space-4); }
 .live-handover { flex-direction:column; align-items:stretch; max-width:28rem; }
 
 /* Priority is importance, not confirmation: neutral shapes, labelled states. */
@@ -6484,14 +6476,14 @@ a.directory-person-link,
 .reunion-next { margin-block: 0 var(--space-3); }
 .reunion-observe { display: flex; margin-top: var(--space-3); justify-content: center; }
 .reunion-hint { margin-top: var(--space-2); font-size: 0.875rem; }
-.follow-now, .follow-turn, .follow-closed { margin-bottom: var(--space-3); padding: var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.follow-now, .follow-turn, .follow-closed { margin-bottom: var(--space-4); padding: var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .follow-now { border-color: var(--accent); }
 .follow-turn { background: var(--live-next-bg); border-color: var(--live-next-line); }
 .follow-now h2, .follow-turn h2 { margin: var(--space-1) 0; }
 .follow-tag { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: 0.04em; }
 .follow-left { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
 .follow-closed p { margin: 0 0 var(--space-2); max-width: none; }
-.follow-program { margin-bottom: var(--space-3); }
+.follow-program { margin-bottom: var(--space-4); }
 .follow-program ol { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
 .follow-program li { display: flex; gap: var(--space-3); align-items: baseline; min-height: 44px; padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 .follow-program li time { flex: none; width: 3.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -6735,7 +6727,10 @@ a.directory-person-link,
 .notice-group > h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); font-weight: var(--weight-strong); margin-bottom: var(--space-2); }
 .notice-group > h2 > span { font-weight: var(--weight-regular); }
 .notice-group .notice-list { margin-top: var(--space-3); }
-.notice-item.notice-decide { border-inline-start: 3px solid var(--coverage-yellow-fg); }
+/* A notice that waits on your decision: the whole card outlined in the
+   accent (owner, 09/12/2026); no side bar (DESIGN.md › Estado). */
+.notice-item.notice-decide,
+.main.estandar .notice-item.notice-decide { border-color: var(--accent); }
 .notice-dot { flex: none; width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); background: var(--accent); }
 .tap-row.notice-plain { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); }
 .notice-group .tap-row-text > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -7637,7 +7632,9 @@ a.directory-person-link,
 .main.estandar .invitation-history-group { margin-top: var(--space-6); }
 
 .estandar .worship-exit { margin-top: var(--space-4); }
-.main.estandar .repertoire-cards { gap: var(--space-2); }
+/* «Revisar y compartir»: 16 px entre cada grupo (aclaración, playlist, compartir). */
+[data-worship-summary] > * + * { margin-top: var(--space-4); }
+.main.estandar .repertoire-cards { gap: var(--space-2); margin-top: var(--space-4); }
 
 /* Equipo del día (repertorio): personas como pills que se tocan para sumar o
    sacar, y un buscador para quien lidera. Mismo trazo que los chips de filtro. */
@@ -8329,3 +8326,133 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* Tarjeta de canción del Setlist (09/12/2026): título con ⋮; debajo los grupos
+   Tono, Voces y Cifrado. 8 px dentro de cada grupo, 16 entre grupos, campos y
+   botones de 44 px y la fila campo + botón alineada abajo con el campo. */
+.song-card {
+  display: grid;
+  gap: var(--space-4);
+}
+.song-card > *,
+.song-card-top > * {
+  margin: 0;
+}
+.song-card-top {
+  display: grid;
+  gap: var(--space-2);
+}
+.song-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.song-card-head > h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.song-card-menu .consult-more {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.song-card-menu .consult-share-menu form {
+  display: block;
+}
+.song-card-menu .consult-share-menu .button {
+  width: 100%;
+  min-height: 44px;
+}
+.song-setup {
+  display: grid;
+  gap: var(--space-4);
+}
+.song-group {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* A legend is not a grid item: it needs its own 8 px to the first row. */
+.song-group > legend { margin-bottom: var(--space-2); }
+.song-group-label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.song-label {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+.song-helper {
+  font-size: var(--text-sm);
+  font-weight: normal;
+  color: var(--muted);
+}
+.song-setup select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+}
+.song-setup .button {
+  min-height: 44px;
+}
+.song-voice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+.song-voice-add {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+.song-card > details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding-block: 0;
+}
+
+/* «Siguiente: {actividad}» on the action bar: on a narrow bar the word gives
+   way to «»» and the name ellipsizes on one line (09/12/2026). */
+.live-next-label { display: flex; align-items: baseline; justify-content: center; min-width: 0; max-width: 100%; }
+.live-next-mark { display: none; flex: none; margin-inline-end: 0.3em; }
+.live-next-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 400px) {
+  .live-next-word { display: none; }
+  .live-next-mark { display: inline; }
+}
+
+/* En vivo review 09/12/2026: the title takes its own line with «Salir»; below
+   it one muted line «HH:MM · termina HH:MM · En línea»; «Vista escenario» shows
+   its text on a full-width row; 16 px before the layout. */
+.live-meta { display: block; }
+.live-meta p { white-space: nowrap; }
+@media (max-width: 1023px) {
+  .live-heading { margin-bottom: var(--space-4); row-gap: var(--space-2); }
+  .live-heading > div:first-child { display: contents; }
+  .live-heading h1 { grid-column: 1; grid-row: 1; }
+  .live-heading > div:first-child > p:not(.live-clock):not(.live-sync),
+  .live-heading .live-meta { grid-column: 1 / -1; grid-row: 2; }
+  .live-meta { display: flex; flex-wrap: wrap; align-items: center; }
+  .live-heading > .editor-toolbar { display: contents; }
+  .live-heading .editor-toolbar .button.live-exit { grid-column: 2; grid-row: 1; align-self: start; }
+  .live-heading .editor-toolbar .button.live-stage-open { grid-column: 1 / -1; grid-row: 3; width: 100%; min-height: 44px; padding: 0 var(--space-3); gap: var(--space-2); }
+}
+
+/* Stage: the «Sigue / Prepararse» pill carries a time and a countdown, so it
+   may wrap at 360 px instead of overflowing; «AHORA» keeps one line. */
+.live-stage .live-next .live-tag { white-space: normal; }
+
+/* Overtime «AHORA»: the tag is red, so its text uses its own color to keep
+   4.5:1 (owner, 09/12/2026). */
+.live-now[data-overtime] .live-tag { color: var(--live-over-tag-fg); }
+/* «Prepararse» is a box, not a pill (owner, 09/12/2026). */
+.live-next[data-prepare] .live-tag { border-radius: var(--radius-sm); }
