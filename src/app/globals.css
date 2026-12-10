@@ -8536,3 +8536,17 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .live-stage .live-card.live-now[data-overtime] {
   border-color: var(--live-over-line);
 }
+
+/* Cronograma en el Estándar (DESIGN.md, 10/12/2026): el envoltorio del listado no
+   suma sangría (todo arranca a 16 como el título), 12 bajo la cabecera, 16
+   alrededor de las pestañas, y buscador y «Filtros» en una sola fila. */
+.main.estandar:has(.schedule-bar) > .panel { padding: 0; }
+.main.estandar:has(.schedule-bar) .page-heading { margin-bottom: 0; }
+.main.estandar:has(.schedule-bar) > .panel > .folder-pills { margin-block: var(--space-3) 0; }
+.main.estandar:has(.schedule-bar) > .panel > .schedule-bar { margin-block: var(--space-4) 0; }
+.main.estandar:has(.schedule-bar) > .panel > .schedule-bar + * { margin-top: var(--space-4); }
+.main.estandar:has(.schedule-bar) .schedule-filters { flex-wrap: nowrap; }
+.main.estandar:has(.schedule-bar) .schedule-filters .schedule-search { flex: 1 1 0; width: auto; }
+.main.estandar:has(.schedule-bar) .schedule-filters { align-items: stretch; }
+.main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters { display: flex; }
+.main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters > summary { min-height: 44px; flex: 1; }

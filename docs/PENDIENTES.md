@@ -118,6 +118,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Un mes sin reuniones no ofrece ninguna acción. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
+- [ ] Medir con `scripts/medir-aire.mjs` (ahora con regla de sangría) el resto de las pantallas del Estándar: en 10/12/2026 marcaba 16 en vez de 12 bajo la cabecera en Calendario (`coverage-tabs` no está en la lista de pestañas del medidor) y Más. _(origen: Revisión de Cronograma (10/12/2026))_
 - [ ] La misma cosa se llama «Cronograma», «Programa» y «Vista del cronograma». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Una reunión con puestos solo opcionales dice «Sin puestos» y debajo los lista. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] **Advertir al publicar** — **Hacer después (29/11/2026).** describepublish sin campo; solo Reintentar carga _(h:139)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_
