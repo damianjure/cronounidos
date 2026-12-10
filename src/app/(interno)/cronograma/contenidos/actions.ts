@@ -7,6 +7,7 @@ import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
 import { catalogKind, parseCatalogInput } from "@/lib/editor/catalog-input";
+import { parseSongDetails } from "@/lib/music/song-details";
 import { parseSongMedia } from "@/lib/music/song-media";
 import { rpcErrorCode } from "@/lib/music/errors";
 import { whereUsed } from "@/lib/contents/where-used";
@@ -320,6 +321,60 @@ export async function saveSongMedia(
           ? "No tenés permiso para editar esta canción."
           : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
+  revalidatePath("/recursos");
+  revalidatePath("/canciones");
+  return { ok: true, message: "Datos guardados." };
+}
+
+// Whoever loads songs (Música, Multimedia) fixes the title and artist; the
+// database function checks that and the duplicate rule.
+export async function saveSongDetails(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  let values;
+  try {
+    values = parseSongDetails(form);
+  } catch (error) {
+    if (!(error instanceof z.ZodError))
+      return { message: "Revisá los campos indicados." };
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: fieldErrors(error.issues, {
+        id: { name: "title", message: "Volvé a abrir la canción." },
+        title: {
+          name: "title",
+          message: "Escribí el título, de hasta 200 caracteres.",
+        },
+        artist: {
+          name: "artist",
+          message: "El artista puede tener hasta 200 caracteres.",
+        },
+      }),
+    };
+  }
+  const { requireAccess } = await import("@/lib/auth");
+  const a = await requireAccess();
+  if (a.state !== "approved")
+    return { message: "Volvé a ingresar para editar." };
+  const { error } = await a.client.rpc("update_song_details", {
+    p_song: values.id,
+    p_title: values.title,
+    p_artist: values.artist,
+  });
+  if (error) {
+    if (/duplicate song/i.test(error.message))
+      return {
+        message: "Ya hay una canción con ese título y artista.",
+        fieldErrors: { title: "Ya hay una canción con ese título y artista." },
+      };
+    return {
+      message:
+        rpcErrorCode(error.message) === "permiso"
+          ? "No tenés permiso para editar esta canción."
+          : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+    };
+  }
   revalidatePath("/recursos");
   revalidatePath("/canciones");
   return { ok: true, message: "Datos guardados." };

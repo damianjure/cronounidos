@@ -22,7 +22,7 @@ flowchart TD
   IP -->|"plan y edit_schedule globales"| TODO
   IP -.->|"facultades individuales: asignar y control del vivo"| TODO
   RE -->|"assign, edit_roles, confirm, read_people, read_content<br/>solo en su equipo; lee el borrador completo;<br/>crea ensayos; gestiona facultades de su equipo"| EQ
-  IE -.->|"solo las facultades que la persona tenga:<br/>puede asignar · confirmar a otros · editar funciones"| EQ
+  IE -.->|"solo las facultades que la persona tenga:<br/>asignar puestos · confirmar a otros · editar funciones · manejar integrantes del equipo"| EQ
   PAS -->|"read_agenda; lee el borrador y el predicador oculto"| LECT["Lectura"]
   PUB -->|"solo agenda publicada y «ahora»<br/>sin ensayos, sin hijas, sin notas"| PUBL["Pública"]
 ```

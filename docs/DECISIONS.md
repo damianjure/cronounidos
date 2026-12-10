@@ -1,5 +1,16 @@
 # Decisiones aprobadas — Crono Unidos
 
+
+## Título y artista de una canción: quien carga canciones lo corrige — 10/12/2026
+
+Decisión del propietario: quien puede cargar canciones (Música Encargado e Integrante, cualquier miembro de Multimedia y Administración) también cambia el título y el artista de una canción; antes era solo de quien edita el catálogo (`plan`), así que un error de tipeo pedía a Programa. Función `update_song_details` (migración `20270103120000_song_details_edit.sql`) con los mismos límites y la misma regla de duplicados que el alta. Eliminar la canción, la letra, los acordes, el BPM y los links conservan su dueño. En `/canciones`, «Datos de la canción» muestra «Título» y «Artista (opcional)» a esas personas.
+
+||||||| 30012ff
+
+## Publicar el repertorio: también el Integrante de Música — 10/12/2026
+
+Decisión del propietario, en la revisión de permisos de Música y Multimedia: publicar («Compartir») el repertorio deja de ser solo del Responsable de Música y de Administración (decisión del 28/10/2026 en «Paso 5») y pasa a ser de cualquiera que escribe en Música: Responsable, Integrante y Administración. Va junto con el pedido de un registro de cambios y un deshacer para lo que se escribe en Música (trabajo aparte). Migración `20270103130000_integrante_publica_repertorio.sql`: parcha las definiciones vigentes (`share_repertoire`, la bandera `canShare` de `get_repertoire` y las tres funciones del repertorio previo) para no perder las puertas que agregaron migraciones posteriores, como la de ensayos. Multimedia, el pastor y el resto siguen sin publicar. Esta decisión reemplaza las menciones anteriores de que publicar es solo del Responsable (también en `docs/DATABASE.md` y `docs/UNIFICACION-CODEX.md`, A14).
+
 ## Roles por equipo y área Programa — decisión 03/11/2026 (PR #121 integrado en main según STATUS)
 
 Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
@@ -388,6 +399,18 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Equipo del área (U3):** el Responsable gestiona Colabora/Solo ve de cuentas aprobadas de su organización; no puede nombrar ni quitar responsables, ni a sí mismo, ni tocar roles especiales ni otras áreas. Colabora/Solo ve no derivan permisos (U1), así que no cambia `permission_grants`.
 - **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
 - Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
+
+## Auditoría de permisos de Música y Multimedia — 10/12/2026
+
+Se leyó, rol por rol, qué puede tocar cada acceso y dónde lo hace cumplir el código (acciones del servidor, RLS y funciones SQL). Migración `20270103090000_permisos_musica_multimedia.sql` (falta aplicarla a producción), con pruebas en `tests/integration/permisos-musica-multimedia.test.ts`:
+
+- **«Puede asignar» alcanza para asignar puestos:** la facultad trae también «consultar personas» en ese equipo (`staff_meeting_position` y `can_staff_meeting` piden las dos y la facultad solo daba una). Un Integrante con la facultad ve lo mismo del equipo que su Responsable.
+- **Repertorio previo:** guardar, elegir reunión y reintentar el compartido pasan a ser del Responsable de Música y Administración (publican igual que `share_repertoire`). Ver la lista y descartar uno en espera siguen siendo de cualquier miembro de Música. _(Reemplazado el mismo día: publica cualquiera que escribe en Música; ver «Publicar el repertorio».)_
+- **`role_code` de las funciones** (el que decide quién recibe el aviso de letras): solo Administración lo crea o lo cambia; quien edita funciones sigue pudiendo cambiar el nombre y crear funciones sin código.
+
+- **«Puede asignar» se divide en dos facultades (decidido por el propietario, 10/12/2026):** «Asignar puestos» (`assign`: poner personas en puestos, pedir disponibilidad, proponer reemplazos) y «Manejar integrantes del equipo» (`manage_members`: sumar y quitar de la nómina, lo que da o quita el acceso, como decidió el 05/12). La segunda arranca apagada, no existe en Programa y no crea ningún permiso aparte; la da el Responsable del equipo o Administración. Sumar o quitar de la nómina pasa a pedir permiso de «asignar» en toda la organización (Administración, Programa), ser Responsable de ese equipo o tener la facultad nueva en ese equipo. Migración `20270103100000_facultad_manejar_integrantes.sql`. Nadie recibe la facultad nueva por defecto: quien tenía «Puede asignar» sigue asignando puestos y deja de poder sumar y quitar gente hasta que su Responsable le active «Manejar integrantes».
+
+Queda sin decidir (en PENDIENTES): que el Integrante escriba en Música y Multimedia sin facultad.
 
 ## Equipos: lista y acceso van juntos — 05/12/2026
 
@@ -1268,4 +1291,17 @@ Respuestas del propietario a lo que la [revisión con celular](informes/revision
 - **«Repertorio» pasa a llamarse «Setlist»** (09/12/2026, propietario, verificando en el celular): en todo lo que se ve en la app (título, avisos, botones, Recursos › Materiales, mensajes); la dirección interna `/repertorio/…` no cambia. Se descartaron «Playlist» (choca con el enlace de Spotify o YouTube de la misma pantalla) y «Canciones» (choca con la biblioteca).
 - **Avisos que necesitan tu decisión** (09/12/2026, propietario): sin el borde izquierdo de 3 px; la tarjeta entera lleva el borde del color de acento.
 - **La pantalla Setlist es una subpantalla de la reunión** (09/12/2026, propietario, opción B frente a «cuarta pestaña»): arriba «‹ {reunión}» que vuelve a la reunión; título «Setlist» con el ⋮ al lado; debajo, en chico, fecha y hora y el estado de lo compartido; sin las pestañas Programa / Personas / En vivo.
+
+## Registro y deshacer en Música y Multimedia — 10/12/2026
+
+Decisión del propietario tras la auditoría de permisos: el Integrante de Música y de Multimedia **sigue escribiendo** contenido sin facultad (biblioteca, letras, acordes, repertorio, «Preparado»), pero **cada cambio queda registrado y se puede deshacer**. Orden aprobado: primero el registro de todo, después el deshacer, empezando por las letras.
+
+- **Registro (tanda 1).** Cada escritura de contenido de Música y Multimedia deja un evento en el Historial existente (`public.action_history`), con quién, qué y cuándo. Tipos nuevos: `music` (canción agregada, BPM o enlaces, cifrado, nota interna, repertorio, voces, equipo del día, aclaración de salida, repertorio previo guardado, elegido o reintentado, enlaces de bloque) y `multimedia` («Preparado», «Revisé la letra», «Actualicé en ProPresenter», enlaces de bloque). Las letras no se duplican: siguen en su historial propio (`private.song_lyrics_history`).
+- **Cómo se registra.** Con disparadores sobre las tablas que ya escriben (`private.music_change_events`), no redefiniendo funciones: otras ramas están cambiando `save_advance_repertoire`, `choose_advance_meeting` y `retry_advance_repertoire`, y una copia propia habría pisado esos cambios. Solo se registra lo que hace una persona desde su propia llamada (con usuario y a profundidad 1 de disparadores): los vínculos automáticos de un repertorio previo al crear una reunión no se le atribuyen a quien creó la reunión. Un fallo al registrar no frena el guardado.
+- **Nunca se copia contenido.** El evento guarda tipo, autor, equipo, reunión y el título de la canción; no las notas internas, los acordes, la aclaración ni la etiqueta de un enlace (cada área lee solo sus enlaces).
+- **Quién lo lee.** Las mismas reglas del Historial: Administración todo; cada Responsable lo de su equipo (los eventos de Música llevan el equipo Música, los de Multimedia el equipo Multimedia). Los enlaces de Producción o Administración no llevan equipo: solo los lee Administración. Integrantes sin Responsable no leen el Historial.
+- **Dónde se ve.** Los dos tipos nuevos van en la pastilla «Reuniones» (junto a «Letras»), sin pastilla nueva: no cambia la pantalla.
+- **Deshacer letras (tanda 2).** `undo_song_lyrics(org, entrada)` restaura la letra anterior de una entrada de `private.song_lyrics_history`. Solo lo hace quien hoy puede escribir letras (`private.is_library_writer`). Es en sí un cambio registrado: pasa por el mismo disparador de toda corrección (historial, copia compartida, revisión de Multimedia, avisos) y el Historial lo muestra como «deshizo la corrección de la letra». Si la letra actual ya no es la que dejó esa entrada, avisa («Lyrics changed since») en vez de pisar. `list_song_lyrics_history` entrega las entradas con `canUndo`. Esta tanda es solo de base de datos: **la pantalla para deshacer necesita wireframe y aprobación del propietario**.
+- **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
+- **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
 
