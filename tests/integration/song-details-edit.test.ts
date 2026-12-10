@@ -70,7 +70,7 @@ describe("quién corrige título y artista", () => {
     expect((await row()).title).toBe("Canción 5");
   });
 
-  it("toca solo título y artista: letra y BPM quedan, y borrar sigue siendo de Programa", async () => {
+  it("toca solo título y artista: letra y BPM quedan, y borrar es del Responsable de Música y Admin", async () => {
     await details(U.musicCollab, "Título nuevo", null);
     expect(await row()).toMatchObject({
       title: "Título nuevo",
@@ -79,7 +79,7 @@ describe("quién corrige título y artista", () => {
       bpm: 70,
     });
     const del = await w
-      .as(U.musicResp, `delete from public.songs where id='${song}'`)
+      .as(U.musicCollab, `delete from public.songs where id='${song}'`)
       .catch(() => ({ affectedRows: 0 }));
     expect(del.affectedRows ?? 0).toBe(0);
     expect(await row()).toBeTruthy();
