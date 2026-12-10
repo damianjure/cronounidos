@@ -7431,6 +7431,14 @@ a.directory-person-link,
 .main.estandar > :is(.panel, .home-next) + :is(.panel, .home-next) {
   margin-top: var(--space-2);
 }
+/* A panel followed by a reply list or an action bar keeps the same 8. */
+.main.estandar > :is(.panel, .stack) + :is(.panel, .stack, .editor-toolbar) {
+  margin-top: var(--space-2);
+}
+/* Meeting tabs above the heading (Material) keep the 16 around tabs. */
+.main.estandar > .reunion-moments:has(+ .page-heading) {
+  margin-bottom: var(--space-4);
+}
 
 .main.estandar .pill,
 .main.estandar .st {
@@ -7637,7 +7645,7 @@ a.directory-person-link,
 
 .main.estandar
   > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters, .coverage-tabs, .enlaces-tabs)
-  + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel, .page-heading, .page-action, h2) {
+  + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel, .page-heading, .page-action, h2, .note-cards, .request-cards) {
   margin-top: var(--space-4);
 }
 
