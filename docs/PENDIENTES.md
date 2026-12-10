@@ -157,6 +157,12 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 
 ## Música y recursos
 
+- [ ] **Pantalla para deshacer letras** (la base ya está: `list_song_lyrics_history` y `undo_song_lyrics`): leer `DESIGN.md › Estándar de pantalla` y `Revisión de flujo`, mostrar hallazgos y wireframe y esperar la aprobación del propietario antes de tocar UI. _(origen: registro y deshacer, 10/12/2026)_
+- [ ] **Deshacer del repertorio** (foto de la lista en cada guardado, restaurar la anterior): consultar al propietario antes de hacerlo. _(origen: registro y deshacer, 10/12/2026)_
+- [ ] **Deshacer de los acordes** (`song_private.chords` y el tono): consultar al propietario antes de hacerlo. _(origen: registro y deshacer, 10/12/2026)_
+- [ ] **Aplicar las migraciones `20270104090000` y `20270104100000` al Supabase real** (pedir OK; corregir la versión de `apply_migration` a la del archivo) y revisión nativa de ambas. _(origen: registro y deshacer, 10/12/2026)_
+- [ ] **Registro de lo que hoy no se cubre:** título y artista de la canción y su eliminación (los edita `plan`/editor, no Música) y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. _(origen: registro y deshacer, 10/12/2026)_
+
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026. _(origen: Análisis después de publicar (07/12/2026))_
 - [ ] **Saltos de dirección al guardar** — canciones/actions.ts:22-57 y upload.ts **Nota 29/11:** sin urgencia; las rutas viejas ya redirigen a Recursos. _(h:930)_ _(origen: Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material (27/11/2026))_
 - [ ] **Guardar una letra desde el panel de salida** — actions.ts:57 _(h:1010)_ _(origen: Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra (27/11/2026))_

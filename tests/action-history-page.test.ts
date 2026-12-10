@@ -208,6 +208,10 @@ it.each([
     { ...base, source: "lyrics", kind: "lyrics_changed", teamName: null },
     "Carla corrigió la letra de «Paula»",
   ],
+  [
+    { ...base, source: "lyrics", kind: "lyrics_undone", teamName: null },
+    "Carla deshizo la corrección de la letra de «Paula»",
+  ],
 ])("words an action with its author", (r, text) => {
   expect(historySentence(r)).toBe(text);
 });

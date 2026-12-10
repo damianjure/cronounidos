@@ -155,6 +155,7 @@ const words: Record<string, string> = {
     "Una persona perdió el acceso a una nota por perder su confirmación",
   "notes:regained_confirmation": "Una persona recuperó el acceso a una nota",
   "lyrics:lyrics_changed": "Se corrigió la letra de una canción",
+  "lyrics:lyrics_undone": "Se deshizo una corrección de letra",
   "music:song_added": "Se agregó una canción a la biblioteca",
   "music:song_media_changed": "Se cambió el BPM o los enlaces de una canción",
   "music:chords_saved": "Se guardó el cifrado de una canción",
@@ -203,6 +204,8 @@ const sentences: Record<string, Sentence> = {
     `${who} reactivó la cuenta de ${r.subject}`,
   "lyrics:lyrics_changed": (who, r) =>
     `${who} corrigió la letra de «${r.subject}»`,
+  "lyrics:lyrics_undone": (who, r) =>
+    `${who} deshizo la corrección de la letra de «${r.subject}»`,
   "music:song_added": (who, r) =>
     `${who} agregó «${r.subject}» a la biblioteca`,
   "music:song_media_changed": (who, r) =>
