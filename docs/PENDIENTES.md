@@ -4,17 +4,17 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (08/12/2026):** 357 abiertos, recontados sobre este archivo. Revisado contra `main` el 08/12/2026 (PR #331). Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
-## Cierre del 10/12/2026 (PR #352–#357)
+## Cierre del 10/12/2026 (PR #352–#358)
 
-Lo que quedó abierto al cerrar las ramas del 10/12/2026. Los seis PR están abiertos y sin fusionar; **ninguna de sus migraciones está aplicada en producción**. La rama unida `test/integracion-10-12` (solo local, `4a63ff5`) pasa `npm run verify`.
+Lo que quedó abierto al cerrar las ramas del 10/12/2026. Los siete PR están abiertos y sin fusionar; **ninguna de sus migraciones está aplicada en producción**. La rama unida `test/integracion-10-12` (solo local, `0604ec8`, incluye #358) pasa `npm run verify`; sus pruebas E2E autenticadas dan 183 pasan, 2 fallan, 21 saltadas.
 
 Antes de fusionar, en este orden:
 
-- [ ] Arreglar dos defectos de la app que ya están en `main`: (a) en Personas de la reunión un equipo sin puestos no aparece y no se le puede cargar el primero (desde `804cef8`); (b) en el calendario de escritorio el «+» tapa el centro de un día vacío y el clic abre «Nueva reunión» en vez de seleccionar el día. En arreglo en la rama `claude/trusting-meitner-f6f612`, que también trae las pruebas E2E viejas corregidas (`950a3e3`).
-- [ ] Repetir las pruebas E2E autenticadas sobre la rama unida con ese arreglo (el 10/12: 177 pasan, 8 fallan, 21 saltadas; Sprint 3 corta antes de recorrer las sesiones por rol). «Permisos del Editor» en celular falló una vez y pasó al repetirla: es inestable.
+- [x] ~~Arreglar los dos defectos que ya estaban en `main` (equipo sin puestos en Personas; «+» sobre un día vacío en el calendario de escritorio) y las pruebas E2E viejas.~~ (#358, 10/12/2026)
+- [ ] «Permisos del Editor» (`editor-permissions.spec.ts:137`) falla en escritorio y celular dentro de la suite completa: espera `/inicio` y la app manda a una cuenta nueva sin perfil completo a `/completar-perfil` (regla del 03/11; la prueba es del 21/10). Actualizar la prueba.
 - [ ] Aplicar a producción, con autorización del propietario y antes de fusionar el código: `20270103090000`, `20270103100000`, `20270103110000`, `20270103120000`, `20270103130000`, `20270104090000`, `20270104100000`, `20270104110000`, `20270104120000`.
 - [ ] Pegar en cada PR el bloque de `npm run verify` de su último commit (lo pide CONTRIBUTING; hoy solo se corrió sobre la rama unida).
-- [ ] Fusionar #352 → #353 (cambiarle la base a `main`) → #354 → #355 → #356 → #357. En `STATUS`, `PENDIENTES` y `DECISIONS` van a chocar: conservar las dos versiones.
+- [ ] Fusionar #352 → #353 (cambiarle la base a `main`) → #354 → #355 → #356 → #357 → #358. En `STATUS`, `PENDIENTES` y `DECISIONS` van a chocar: conservar las dos versiones.
 
 Decisiones y pantallas sin construir:
 
