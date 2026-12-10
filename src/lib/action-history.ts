@@ -18,6 +18,8 @@ export const historySources = {
   accounts: "Cuentas",
   notes: "Notas (accesos)",
   lyrics: "Letras",
+  music: "Música",
+  multimedia: "Multimedia",
 } as const;
 export type HistorySource = keyof typeof historySources;
 const isSource = (v: string): v is HistorySource => v in historySources;
@@ -33,6 +35,8 @@ export const historyGroups = {
       "live",
       "participation",
       "lyrics",
+      "music",
+      "multimedia",
     ],
   },
   personas: {
@@ -151,6 +155,24 @@ const words: Record<string, string> = {
     "Una persona perdió el acceso a una nota por perder su confirmación",
   "notes:regained_confirmation": "Una persona recuperó el acceso a una nota",
   "lyrics:lyrics_changed": "Se corrigió la letra de una canción",
+  "music:song_added": "Se agregó una canción a la biblioteca",
+  "music:song_media_changed": "Se cambió el BPM o los enlaces de una canción",
+  "music:chords_saved": "Se guardó el cifrado de una canción",
+  "music:song_note_saved": "Se editó la nota interna de una canción",
+  "music:repertoire_saved": "Se guardó el repertorio de una reunión",
+  "music:lead_voices_saved": "Se guardaron las voces de una canción",
+  "music:worship_team_saved": "Se guardó el equipo del día",
+  "music:worship_note_saved": "Se cambió la aclaración de salida",
+  "music:advance_saved": "Se cargó un repertorio previo",
+  "music:advance_chosen": "Se eligió la reunión de un repertorio previo",
+  "music:advance_retried": "Se reintentó compartir un repertorio previo",
+  "music:link_added": "Se agregó un enlace de Música a un bloque",
+  "music:link_removed": "Se quitó un enlace de Música de un bloque",
+  "multimedia:material_prepared": "Se marcó el material como Preparado",
+  "multimedia:lyrics_reviewed": "Se revisó la letra de una canción",
+  "multimedia:propresenter_updated": "Se actualizó una letra en ProPresenter",
+  "multimedia:link_added": "Se agregó un enlace de Multimedia a un bloque",
+  "multimedia:link_removed": "Se quitó un enlace de Multimedia de un bloque",
 };
 export function historyWords(row: Pick<HistoryRow, "source" | "kind">) {
   return (
@@ -181,6 +203,20 @@ const sentences: Record<string, Sentence> = {
     `${who} reactivó la cuenta de ${r.subject}`,
   "lyrics:lyrics_changed": (who, r) =>
     `${who} corrigió la letra de «${r.subject}»`,
+  "music:song_added": (who, r) =>
+    `${who} agregó «${r.subject}» a la biblioteca`,
+  "music:song_media_changed": (who, r) =>
+    `${who} cambió el BPM o los enlaces de «${r.subject}»`,
+  "music:chords_saved": (who, r) =>
+    `${who} guardó el cifrado de «${r.subject}»`,
+  "music:song_note_saved": (who, r) =>
+    `${who} editó la nota interna de «${r.subject}»`,
+  "music:lead_voices_saved": (who, r) =>
+    `${who} guardó las voces de «${r.subject}»`,
+  "multimedia:lyrics_reviewed": (who, r) =>
+    `${who} revisó la letra de «${r.subject}»`,
+  "multimedia:propresenter_updated": (who, r) =>
+    `${who} actualizó «${r.subject}» en ProPresenter`,
 };
 /** One sentence with who did it, or null when the row lacks the actor or subject. */
 export function historySentence(row: HistoryRow) {
