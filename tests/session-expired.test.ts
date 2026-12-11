@@ -67,3 +67,24 @@ it("sin sesión previa la ruta se conserva sin aviso", () => {
     "/ingresar?volver=%2Fpersonas%3Fview%3Dpor-aprobar",
   );
 });
+
+// Verificación independiente del PR #367: `safePath` miraba el texto crudo, y
+// `/temporal/../ingresar` pasaba aunque el navegador lo resuelve a `/ingresar`.
+it.each([
+  "/temporal/../ingresar",
+  "/temporal/%2e%2e/auth/callback",
+  "/temporal/%2E%2E/api/latido",
+  "/./ingresar",
+])(
+  "rechaza un destino bloqueado después de resolver los puntos: %s",
+  (path) => {
+    expect(signInUrl(path, false)).toBe("/ingresar");
+    expect(afterLoginPath(path)).toBe("/inicio");
+  },
+);
+
+it("sigue aceptando una ruta con puntos que no sale de la aplicación", () => {
+  expect(afterLoginPath("/personas/../calendario?month=2029-11")).toBe(
+    "/personas/../calendario?month=2029-11",
+  );
+});

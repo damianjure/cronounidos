@@ -10,7 +10,7 @@ import { ThemeSelect } from "@/components/theme-select";
 import { AccountSheet, OpenSheetButton } from "@/components/account-sheet";
 import { Avatar } from "@/components/avatar";
 import { Bell, KeyRound, Music2, Smartphone, UserRound } from "lucide-react";
-import { accessContext } from "@/lib/auth";
+import { accessContext, enforceProfileGate } from "@/lib/auth";
 import { googlePictureUrl, initials } from "@/lib/avatar";
 import { hasPassword, signedInRecently } from "@/lib/password-account";
 import { profilePrefill } from "@/lib/profile";
@@ -49,6 +49,8 @@ export default async function Account({
   if (access.state === "pending" && access.membership === "suspended")
     redirect("/pendiente");
   if (access.state !== "approved") redirect("/completar-perfil");
+  // An approved account still without its data finishes «Completá tus datos» first.
+  await enforceProfileGate(access);
   const client = await serverClient();
   const { data } = await client
     .from("profiles")

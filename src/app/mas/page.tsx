@@ -1,4 +1,4 @@
-import { accessContext } from "@/lib/auth";
+import { accessContext, enforceProfileGate } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -25,6 +25,7 @@ export default async function More() {
   const access = await accessContext();
   if (access.state === "anonymous") redirect("/ingresar");
   if (access.state === "pending") redirect("/pendiente");
+  if (access.state === "approved") await enforceProfileGate(access);
   // U2: «Más» lists what the bottom bar does not show for this person's roles.
   // Unknown roles fall back to today's menu (visitors, failed lookups).
   const context =

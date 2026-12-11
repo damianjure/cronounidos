@@ -48,7 +48,12 @@ vi.mock("@/lib/supabase/server", () => ({
     rpc: mocks.rpc,
   }),
 }));
-import { accessContext, requireAccess, requireAdmin } from "@/lib/auth";
+import {
+  accessContext,
+  enforceProfileGate,
+  requireAccess,
+  requireAdmin,
+} from "@/lib/auth";
 import {
   confirmLink,
   googleSignIn,
@@ -383,6 +388,42 @@ it("si no se puede saber, no se bloquea: es comodidad, no control de acceso", as
   });
   approvedProfile(undefined as unknown as null);
   await expect(requireAccess()).resolves.toMatchObject({ state: "approved" });
+});
+// Verificación independiente del PR #367: `/mas` y `/cuenta` leen `accessContext`
+// y no pasaban por la puerta de «Completá tus datos». La puerta ahora se puede
+// pedir sola, para las páginas que no usan `requireAccess`.
+const gateAccess = (profileComplete: boolean | null) => ({
+  state: "approved" as const,
+  profileComplete,
+  user: { id: "u1" },
+  client: { from: mocks.from } as never,
+});
+it("enforceProfileGate: perfil incompleto manda a completarlo y vuelve a la página", async () => {
+  approvedProfile(null);
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/cuenta" : null,
+  );
+  await expect(enforceProfileGate(gateAccess(false))).rejects.toThrow(
+    "redirect:/completar-perfil?volver=%2Fcuenta",
+  );
+});
+it("enforceProfileGate: perfil completo o desconocido no desvía", async () => {
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/mas" : null,
+  );
+  await expect(enforceProfileGate(gateAccess(true))).resolves.toBeUndefined();
+  await expect(enforceProfileGate(gateAccess(null))).resolves.toBeUndefined();
+});
+it("enforceProfileGate: no se desvía a sí misma ni cierra la sesión", async () => {
+  approvedProfile(null);
+  for (const path of ["/completar-perfil?volver=%2Fmas", "/salida"]) {
+    mocks.headerGet.mockImplementation((name: string) =>
+      name === "x-crono-path" ? path : null,
+    );
+    await expect(
+      enforceProfileGate(gateAccess(false)),
+    ).resolves.toBeUndefined();
+  }
 });
 it("errores de auth 5xx fallan cerrado", async () => {
   mocks.getUser.mockResolvedValue({

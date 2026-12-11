@@ -104,17 +104,27 @@ export async function requireAccess() {
     redirect(target);
   }
   if (access.state === "pending") redirect("/pendiente");
-  // P6: the name is asked before redeeming links, so a team link that lands on
-  // an internal page finishes «Completá tus datos» first and comes back to it.
-  if (access.profileComplete === false) {
-    const path = await currentPath();
-    // accessContext is cached per request: a save that redirects here renders in
-    // the same request and would still see the old row. Re-read before sending
-    // the person back, so saving never loops between the two pages.
-    if (path && !exemptFromProfile(path) && !(await profileNowComplete(access)))
-      redirect(`/completar-perfil?volver=${encodeURIComponent(path)}`);
-  }
+  if (access.state === "approved") await enforceProfileGate(access);
   return access;
+}
+/**
+ * P6: the name is asked before redeeming links, so a team link that lands on an
+ * internal page finishes «Completá tus datos» first and comes back to it. Pages
+ * that read `accessContext` themselves (they handle `pending` on their own) ask
+ * for the gate here.
+ */
+export async function enforceProfileGate(access: {
+  profileComplete?: boolean | null;
+  client: Awaited<ReturnType<typeof serverClient>>;
+  user: { id: string };
+}) {
+  if (access.profileComplete !== false) return;
+  const path = await currentPath();
+  // accessContext is cached per request: a save that redirects here renders in
+  // the same request and would still see the old row. Re-read before sending
+  // the person back, so saving never loops between the two pages.
+  if (path && !exemptFromProfile(path) && !(await profileNowComplete(access)))
+    redirect(`/completar-perfil?volver=${encodeURIComponent(path)}`);
 }
 async function profileNowComplete(access: {
   client: Awaited<ReturnType<typeof serverClient>>;
