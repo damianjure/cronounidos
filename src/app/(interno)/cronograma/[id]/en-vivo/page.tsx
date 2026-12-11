@@ -5,7 +5,9 @@ import {
   MeetingMore,
 } from "@/components/meeting/meeting-heading";
 import { renderLoadProblem } from "@/components/load-state";
+import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { meetingOrigin } from "@/lib/meeting-origin";
 import { readLive } from "@/lib/live-actions";
 import { integranteView } from "@/lib/live/now-next";
 import { loadBlockSongTitles, loadMyLiveBlocks } from "@/lib/live/mine";
@@ -23,10 +25,14 @@ export const metadata = { title: "Reunión en vivo" };
 // their own guards; nothing here grants anything.
 export default async function EnVivo({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ volver?: string }>;
 }) {
   const { id } = await params;
+  const query = (await searchParams) ?? {};
+  const volver = await meetingOrigin(id, query.volver);
   const outcome = withLoadPermission(await loadMeetingNav(id), (nav) =>
     visibleMoments(nav).includes("envivo"),
   );
@@ -43,6 +49,7 @@ export default async function EnVivo({
   return (
     <>
       <ForceDarkTheme />
+      <MeetingBack id={id} volver={volver} date={nav.date} />
       <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
       <MeetingNav id={id} moment="envivo" bare />
       {!nav.published && (

@@ -164,6 +164,13 @@ export default async function Schedule({
     .array(z.object({ id: z.uuid(), name: z.string() }))
     .parse(noteTeams.data ?? []);
   const hasRows = Boolean(rows.data?.length);
+  // With nothing to search, the search box and «Filtros» are noise (DESIGN.md,
+  // Cronograma): show them only when there are rows or a filter/page is active.
+  const showFilters =
+    hasRows ||
+    Boolean(filters.q) ||
+    filters.status !== "all" ||
+    filters.page > 1;
   const listed = rows.data?.slice(0, pageSize) ?? [];
   // The faces of who serves are read for whoever plans (they see every team);
   // for everyone else the detail of other people is not theirs to read.
@@ -295,52 +302,54 @@ export default async function Schedule({
               </Link>
             </nav>
           </div>
-          <form className="schedule-filters" action={appPath("/cronograma")}>
-            <input type="hidden" name="view" value={filters.view} />
-            {selectedMonth && (
-              <input type="hidden" name="month" value={selectedMonth} />
-            )}
-            {scope !== "all" && (
-              <input type="hidden" name="scope" value={scope} />
-            )}
-            <label className="field schedule-search">
-              <span className="visually-hidden">Buscar reunión</span>
-              <input
-                name="q"
-                defaultValue={filters.q}
-                maxLength={100}
-                placeholder="Buscar reunión…"
-              />
-            </label>
-            <details className="schedule-more-filters">
-              <summary>
-                <SlidersHorizontal size={18} aria-hidden="true" />
-                {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
-              </summary>
-              <div className="schedule-filter-sheet">
-                <label className="field">
-                  Estado
-                  <select name="status" defaultValue={filters.status}>
-                    <option value="all">Todos los estados</option>
-                    {statusesFor(filters.view).map((status) => (
-                      <option key={status} value={status}>
-                        {statusLabel(status)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Button type="submit">Ver reuniones</Button>
-              </div>
-            </details>
-            {(filters.q || filters.status !== "all") && hasRows && (
-              <Link
-                className="button button-outline"
-                href={href({ q: "", status: "all" })}
-              >
-                Limpiar filtros
-              </Link>
-            )}
-          </form>
+          {showFilters && (
+            <form className="schedule-filters" action={appPath("/cronograma")}>
+              <input type="hidden" name="view" value={filters.view} />
+              {selectedMonth && (
+                <input type="hidden" name="month" value={selectedMonth} />
+              )}
+              {scope !== "all" && (
+                <input type="hidden" name="scope" value={scope} />
+              )}
+              <label className="field schedule-search">
+                <span className="visually-hidden">Buscar reunión</span>
+                <input
+                  name="q"
+                  defaultValue={filters.q}
+                  maxLength={100}
+                  placeholder="Buscar reunión…"
+                />
+              </label>
+              <details className="schedule-more-filters">
+                <summary>
+                  <SlidersHorizontal size={18} aria-hidden="true" />
+                  {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
+                </summary>
+                <div className="schedule-filter-sheet">
+                  <label className="field">
+                    Estado
+                    <select name="status" defaultValue={filters.status}>
+                      <option value="all">Todos los estados</option>
+                      {statusesFor(filters.view).map((status) => (
+                        <option key={status} value={status}>
+                          {statusLabel(status)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <Button type="submit">Ver reuniones</Button>
+                </div>
+              </details>
+              {(filters.q || filters.status !== "all") && hasRows && (
+                <Link
+                  className="button button-outline"
+                  href={href({ q: "", status: "all" })}
+                >
+                  Limpiar filtros
+                </Link>
+              )}
+            </form>
+          )}
         </div>
         {faces.size > 0 && <CronogramaFacesKey />}
         <ul className="member-list">

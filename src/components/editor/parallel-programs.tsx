@@ -26,7 +26,10 @@ export function ParallelPrograms({
 }) {
   if (!canAdd && data.programs.length === 0 && data.others === 0) return null;
   return (
-    <section aria-label="Programas paralelos" className="panel stack">
+    <section
+      aria-label="Programas paralelos"
+      className="panel stack parallel-programs"
+    >
       <h2>Programas paralelos</h2>
       {data.programs.length > 0 && (
         <div className="editor-toolbar">
@@ -44,7 +47,7 @@ export function ParallelPrograms({
         </p>
       )}
       {canAdd && (
-        <form action={addParallelProgram} className="editor-toolbar">
+        <form action={addParallelProgram} className="parallel-form">
           <input type="hidden" name="parentId" value={parentId} />
           <label className="field">
             Nombre

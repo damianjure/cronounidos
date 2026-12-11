@@ -235,6 +235,16 @@ it("filtros compactos: la búsqueda va primero y el estado queda detrás de «Fi
   expect(f).not.toContain(">Buscar</button>");
   expect(details).toContain(">Ver reuniones</button>");
 });
+it("con la lista vacía y sin filtros no se dibujan el buscador ni «Filtros»", async () => {
+  setup(true, []);
+  const html = await render();
+  expect(form(html)).toBe("");
+  expect(html).toContain("Todavía no hay reuniones próximas");
+});
+it("con la lista vacía pero una búsqueda activa, el buscador sigue para poder cambiarla", async () => {
+  setup(true, []);
+  expect(form(await render({ q: "zzz" }))).toContain('name="q"');
+});
 it("con un estado elegido, «Filtros» lo indica sin abrir la hoja", async () => {
   setup(true, [row()]);
   const f = form(await render({ status: "draft" }));

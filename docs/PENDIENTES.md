@@ -120,6 +120,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Un mes sin reuniones no ofrece ninguna acción. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
+- [ ] Medir con `scripts/medir-aire.mjs` (ahora con regla de sangría) el resto de las pantallas del Estándar: en 10/12/2026 marcaba 16 en vez de 12 bajo la cabecera en Calendario (`coverage-tabs` no está en la lista de pestañas del medidor) y Más. _(origen: Revisión de Cronograma (10/12/2026))_
 - [ ] La misma cosa se llama «Cronograma», «Programa» y «Vista del cronograma». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Una reunión con puestos solo opcionales dice «Sin puestos» y debajo los lista. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] **Advertir al publicar** — **Hacer después (29/11/2026).** describepublish sin campo; solo Reintentar carga _(h:139)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_
@@ -141,6 +142,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Dos habituales idénticas guardadas a la vez, o antes del arreglo, siguen siendo posibles: la regla la controla la app, no la base (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Sin probar en pantalla: «Renombrar» y «Crear borradores» dentro de una plantilla con error (cubierto por pruebas de la acción). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Sin probar: aplicar una plantilla sin actividades (el código vacía la reunión) y eliminar un tipo de actividad en uso. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
+- [ ] **Revisar la pantalla de bloques y subbloques del editor (`/cronograma/[id]`, pestaña Programa): subir y bajar.** Ver cómo se muestran los bloques y sus subbloques, cómo funcionan «Subir» y «Bajar» (orden, subbloques que se mueven con su bloque, límites arriba y abajo, mensaje al no poder), el aire y el tamaño de los botones a 360 px, y hacer la «Revisión de flujo» de `DESIGN.md` antes de cambiar código. Se pidió con las demás tareas de esta sesión; se supone que «subirlo, bajarlo» son esos botones: confirmar con el propietario si se refería a otra cosa. _(origen: pedido del propietario, 10/12/2026)_
 
 ## En vivo
 
@@ -366,6 +368,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 ## Documentos y limpieza de código
 
 - [x] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · hecho el 10/12/2026: Inicio y Personas de la reunión (opción B con sus clases), Cierre y Ver (en la lista de `pantalla-estandar.ts`); tabla «Aire» retirada. Quedan fuera a propósito el editor y en vivo (seguimiento y control), con medidas propias _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
+- [ ] Revisar el estado en vivo real (reunión publicada y en curso) del seguimiento y del control: solo se vieron en borrador. Alineados el 10/12: cabecera del editor con punto, `back-link`, hueco bajo el título y «Programas paralelos».
 - [ ] Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio _(origen: migración de las 7 pantallas, 10/12/2026)_
 - [ ] **Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención** · regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos _(origen: propietario, 10/12/2026)_
 

@@ -6509,6 +6509,13 @@ a.directory-person-link,
    Un solo estado de guardado en una línea, con su ícono y texto. */
 .editor-block .duration-field { font-size: var(--text-sm); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .editor-save-line { margin-top: var(--space-2); }
+.meeting-state[data-tone="warn"] .state-dot { background: var(--coverage-yellow-fg); }
+.live-title { margin-bottom: var(--space-2); }
+.back-link + .live-title { margin-top: var(--space-2); }
+.panel.parallel-programs { padding: var(--space-3); gap: var(--space-2); }
+.parallel-programs > h2 { margin-bottom: 0; }
+.parallel-form { display: grid; gap: var(--space-2); }
+.parallel-form .field input { width: 100%; }
 /* Dentro de Preparar la línea de la pantalla ya dice la fecha: en el celular no se repite. */
 @media (max-width: 700px) {
   .reunion-moments[data-sub] .reunion-date { display: none; }
@@ -8529,3 +8536,17 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .live-stage .live-card.live-now[data-overtime] {
   border-color: var(--live-over-line);
 }
+
+/* Cronograma en el Estándar (DESIGN.md, 10/12/2026): el envoltorio del listado no
+   suma sangría (todo arranca a 16 como el título), 12 bajo la cabecera, 16
+   alrededor de las pestañas, y buscador y «Filtros» en una sola fila. */
+.main.estandar:has(.schedule-bar) > .panel { padding: 0; }
+.main.estandar:has(.schedule-bar) .page-heading { margin-bottom: 0; }
+.main.estandar:has(.schedule-bar) > .panel > .folder-pills { margin-block: var(--space-3) 0; }
+.main.estandar:has(.schedule-bar) > .panel > .schedule-bar { margin-block: var(--space-4) 0; }
+.main.estandar:has(.schedule-bar) > .panel > .schedule-bar + * { margin-top: var(--space-4); }
+.main.estandar:has(.schedule-bar) .schedule-filters { flex-wrap: nowrap; }
+.main.estandar:has(.schedule-bar) .schedule-filters .schedule-search { flex: 1 1 0; width: auto; }
+.main.estandar:has(.schedule-bar) .schedule-filters { align-items: stretch; }
+.main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters { display: flex; }
+.main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters > summary { min-height: 44px; flex: 1; }
