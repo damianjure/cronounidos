@@ -7092,6 +7092,12 @@ a.directory-person-link,
   min-height: 44px;
 }
 
+/* `main li > a:first-child` (32px) is more specific than the class alone: this
+   one keeps the row at the 44px touch target. */
+.team-content-list .team-content-link {
+  min-height: 44px;
+}
+
 .team-content-link > span:first-child {
   flex: 1;
 }
