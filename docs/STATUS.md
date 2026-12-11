@@ -22,6 +22,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 - La migración `20270105090000_predicador_sin_multimedia.sql` retira al Responsable de Multimedia el acceso al nombre oculto. En PGlite, 2 pruebas fallaron con la regla anterior y las 16 del archivo pasaron con la corrección. No se aplicó al Supabase real.
 
+## En rama — verificación antes del push (11/12/2026)
+
+`codex/push-gate`: los controles largos se ejecutan con `npm run verify:push` antes de conectar. El hook acepta la verificación local solo para el commit exacto, por lo que un reintento de transporte no vuelve a correr la suite. Se conserva el control de formato para Markdown sobre un destino conocido o una rama nueva desde `origin/main`, y `npm run verify` antes de fusionar. Las pruebas enfocadas cubren un envío rechazado y su reintento, commits distintos, árbol sucio, cambios ocultos por el índice de Git, fallo de un control y la ruta Markdown.
 ## Publicado el 10/12/2026 (PR #352–#358)
 
 PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://github.com/damianjure/cronounidos/pull/358) fusionados en `main` (`efb9c1f`); las 9 migraciones `20270103090000`–`20270104120000` aplicadas al Supabase real con OK del propietario; Vercel desplegó y `unidos.digital/crono` responde. **Reemplaza las menciones de «sin PR», «sin push» o «falta aplicar» de las entradas del 10/12 de más abajo.** Verificación previa sobre la rama unida: `npm run verify` correcto y E2E autenticados 183 pasan, 2 fallan (`editor-permissions`, prueba desactualizada), 21 saltadas. Sin prueba con sesión en producción ni en un celular real.

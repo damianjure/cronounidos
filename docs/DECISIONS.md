@@ -589,7 +589,7 @@ El propietario pidió ordenar lo que había quedado afuera de la limpieza anteri
 Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026)) no hay verificación automática. A pedido del propietario se fijó un procedimiento local:
 
 - **`npm run verify`** (`scripts/verify-local.mjs`): lint, tipos, formato, tests con cobertura, build sin backend y `npm audit --omit=dev`; se detiene en el primer fallo, avisa si el árbol tiene cambios sin commitear o si no es Node 24, y imprime un bloque en Markdown con el commit para pegar en el PR. Con `--e2e` y `--e2e-auth` suma los E2E.
-- **Hook `pre-push`**: lint, tipos, formato y tests. Se activa con `npm install`; se puede saltear con `--no-verify`, así que es una ayuda y no una garantía.
+- **Hook `pre-push`**: desde el 11/12/2026, `npm run verify:push` ejecuta lint, tipos, formato y tests antes de conectar. El hook, instalado con `npm install`, compara la verificación local con el commit ofrecido; un corte de red permite reintentar sin correr la suite otra vez. Los cambios solo Markdown sobre un destino conocido conservan la revisión rápida. No se saltea el hook ni se reemplaza la verificación de fusión.
 - **Regla de fusión**: no se fusiona un PR sin el bloque de `verify` del último commit pegado en él, y sin pasos fallidos. La comprueba quien fusiona; no hay forma de imponerla desde GitHub (el plan Free no permite proteger `main`).
 - **Prettier es obligatorio** para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz (`npm run format`, `npm run format:check`). Se reformatearon 163 archivos en un commit de estilo aparte, comprobado con `prettier --debug-check`, lint, tipos, 1471 tests y build; ese commit está en `.git-blame-ignore-revs`.
 - **Límite reconocido**: es una convención que depende de las personas. Si se vuelve a activar Actions, `ci.yml` ya ejecuta los mismos pasos y este procedimiento pasa a ser un complemento.
@@ -1318,3 +1318,11 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 ## Revisión automática apagada en este clon — 10/12/2026
 
 El revisor automático (modelo fijo, sin elección) agotó su cuota semanal. El propietario decidió apagar la exigencia de revisión **sólo en este clon** (`gentle-ai review mode disable --scope clone`; la configuración global sigue encendida) para publicar la rama. Los commits del inicio de sesión (`ccac3ed`, `d45ddd0`) salieron sin revisión nativa independiente; quedan señalados en el PR #367 para una lectura humana cuidadosa. Volver a encenderla cuando el revisor tenga cuota: `gentle-ai review mode enable --scope clone`.
+
+## Personas: «Manejar integrantes» y quién desactiva o borra — 10/12/2026
+
+Decisión del propietario tras medir qué puede hacer cada cuenta (prueba de la base, 10/12/2026).
+
+- **«Manejar integrantes» ya cumple lo que se quería.** La da el Responsable del equipo a un Integrante de cualquier equipo (Música, Multimedia, etc.) para poner y sacar gente de **ese** equipo. No alcanza para desactivar ni borrar personas, ni para suspender cuentas, ni para quitar a un Responsable. En Programa la facultad sigue sin poder darse. No hay nada que cambiar ahí.
+- **Solo Administración desactiva o borra a una persona.** Hasta ahora podía hacerlo cualquiera con «asignar» de la organización: el Responsable de Programa y un Integrante de Programa con «Asignar puestos». Editar el nombre, reactivar y crear personas siguen con «asignar». Suspender una cuenta ya era solo de Administración.
+- **Cómo se cumple.** La base lo exige con el disparador `people_guard_lifecycle` (migración `20270106150000`); las acciones de `/personas` piden «administer» para borrar y, al guardar una persona sin ser Administración, no bajan «activo» (el resto del formulario se guarda); la ficha oculta «Eliminar persona» y bloquea la casilla «Activo» de una persona activa con la explicación.
