@@ -335,8 +335,9 @@ it("does not present a partial Confirmar count when live proposals cannot be rea
   expect(empty).not.toContain("Estás al día");
 });
 
-it("keeps the upcoming card while marking the 100-row limit incomplete", async () => {
-  const meetings = Object.fromEntries(
+const hundredMeetings = (upcomingCount: number) =>
+  Object.fromEntries(
+    // Real database order (#378): upcoming meetings first, past ones after.
     Array.from({ length: 100 }, (_, index) => {
       const id = `10000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
       return [
@@ -344,26 +345,40 @@ it("keeps the upcoming card while marking the 100-row limit incomplete", async (
         snapshot(
           id,
           `Reunión ${index + 1}`,
-          index === 0 ? "2099-01-01" : "2020-01-01",
+          index < upcomingCount ? "2099-01-01" : "2020-01-01",
           [mine(1, "pending")],
         ),
       ];
     }),
   );
-  setup({
-    meetings: Object.fromEntries(Object.entries(meetings).slice(0, 99)),
-  });
-  const complete = await render();
-  expect(complete).toContain("Reunión 1");
-  expect(complete).toContain("1 pendiente tuyo");
-  expect(complete).not.toContain("No pudimos cargar todas tus asignaciones");
-  setup({ meetings });
+
+it("does not warn when 100 rows hold fewer than 100 upcoming meetings", async () => {
+  setup({ meetings: hundredMeetings(1) });
+  const html = await render();
+  expect(html).toContain("Reunión 1");
+  expect(html).toContain("1 pendiente tuyo");
+  expect(html).not.toContain("No pudimos cargar todas tus asignaciones");
+});
+
+it("marks the list incomplete when 100 or more upcoming meetings may be cut", async () => {
+  setup({ meetings: hundredMeetings(100) });
   const html = await render();
   expect(html).toContain("Reunión 1");
   expect(html).toContain("No pudimos cargar todas tus asignaciones");
   expect(html).not.toContain("Estás al día");
   expect(html).not.toMatch(/pendientes? tuyos?/);
   expect(html).not.toMatch(/Confirmar<span class="respuestas-count">/);
+});
+
+it("does not warn below the 100-row limit", async () => {
+  setup({
+    meetings: Object.fromEntries(
+      Object.entries(hundredMeetings(1)).slice(0, 99),
+    ),
+  });
+  const html = await render();
+  expect(html).toContain("1 pendiente tuyo");
+  expect(html).not.toContain("No pudimos cargar todas tus asignaciones");
 });
 
 it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Program tools", async () => {
