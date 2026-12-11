@@ -156,9 +156,21 @@ describe("what assigning alone cannot do", () => {
       U.programResp,
       `select public.set_member_faculty('${org}','${w.teams.program}','${id(U.soundResp)}','assign',true)`,
     );
+    // The faculty alone no longer reaches team lists (stage 3, 10/12/2026).
+    await expect(add(U.soundResp, w.teams.music, me)).rejects.toThrow(
+      /Forbidden/,
+    );
+    expect(await inTeam(w.teams.music, me)).toBe(false);
+    // A loose «assign» grant on that team does edit its list, without access.
+    await w.db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(U.soundResp)}','assign','${w.teams.music}')`,
+    );
     await add(U.soundResp, w.teams.music, me);
     expect(await inTeam(w.teams.music, me)).toBe(true);
     expect(await level(U.soundResp, w.teams.music)).toBeNull();
+    await w.db.exec(
+      `delete from public.permission_grants where subject_user_id='${id(U.soundResp)}' and permission='assign' and team_id='${w.teams.music}' and source is null`,
+    );
   });
 
   it("does not take a Programa member off the list while their access stays", async () => {

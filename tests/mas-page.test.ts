@@ -1,9 +1,16 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), context: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  context: vi.fn(),
+  gate: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
+vi.mock("@/lib/auth", () => ({
+  accessContext: m.access,
+  enforceProfileGate: m.gate,
+}));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.context }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 import More from "../src/app/mas/page";
@@ -86,7 +93,7 @@ it("«Recursos» junta la biblioteca y deja de repartirla en cuatro entradas", a
   expect(html).not.toContain('href="/repertorio"');
   expect(html).not.toContain('href="/cronograma/contenidos"');
 });
-it("shows Calendario and the displaced work link in Más on a meeting day, without Próxima", async () => {
+it("shows Reuniones (Calendario and Lista) in Más on a meeting day, without Próxima", async () => {
   m.context.mockResolvedValue({
     admin: true,
     special: "admin",
@@ -96,8 +103,9 @@ it("shows Calendario and the displaced work link in Más on a meeting day, witho
     next: { meetingId: "upcoming", published: false },
   });
   const html = await render();
-  expect(html).toContain('href="/calendario"');
-  expect(html).toContain(">Calendario<");
+  // DECISIONS 10/12/2026: Calendario is a view of «Reuniones», not an entry.
+  expect(html).toContain(">Reuniones<");
+  expect(html).not.toContain('href="/calendario"');
   expect(html).toContain('href="/cronograma"');
   expect(html).not.toContain('href="/en-vivo/live"');
   expect(html).not.toContain('href="/cronograma/upcoming"');
@@ -129,4 +137,20 @@ it("offers each role only its own destinations; the menu never widens access", a
   expect(html).not.toContain('href="/administracion');
   expect(html).not.toContain('href="/cronograma/contenidos"');
   expect(html).not.toContain('href="/cobertura"');
+});
+
+// Verificación independiente del PR #367: «Más» no pasaba por la puerta de
+// «Completá tus datos» porque no usa `requireAccess`.
+it("applies the profile gate to an approved account", async () => {
+  m.context.mockResolvedValue({
+    admin: false,
+    special: null,
+    programLevel: null,
+    areas: [],
+  });
+  await render();
+  expect(m.gate).toHaveBeenCalledTimes(1);
+  expect(m.gate).toHaveBeenCalledWith(
+    expect.objectContaining({ state: "approved" }),
+  );
 });

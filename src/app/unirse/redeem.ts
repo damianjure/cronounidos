@@ -1,10 +1,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { appBasePath } from "@/lib/app-path";
-import { LINK_COOKIE } from "@/lib/invitations";
+import { LINK_CONSENT_COOKIE, LINK_COOKIE } from "@/lib/invitations";
+import { accessContext } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
 
-const cookieOptions = () => ({
+export const linkCookieOptions = () => ({
   httpOnly: true,
   sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
@@ -53,13 +54,23 @@ export async function redeemLinkAndRedirect(token: string): Promise<never> {
     // accepted here, not asked again from Inicio. If that fails the offer
     // stays pending and Inicio still shows it.
     if (data.offer && data.teamId) await acceptLinkOffer(client, data.teamId);
-    (await cookies()).set(LINK_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
+    const jar = await cookies();
+    jar.set(LINK_COOKIE, "", { ...linkCookieOptions(), maxAge: 0 });
+    jar.set(LINK_CONSENT_COOKIE, "", { ...linkCookieOptions(), maxAge: 0 });
     redirect("/inicio");
   }
   if (!result.error && data?.reason === "needs_name") {
-    // Nothing was consumed: keep the link, ask for the name, come back here.
-    (await cookies()).set(LINK_COOKIE, token, {
-      ...cookieOptions(),
+    // Only this explicit join attempt may authorize the profile step to retry.
+    const access = await accessContext();
+    if (access.state === "anonymous" || access.state === "unconfigured")
+      redirect("/ingresar");
+    const jar = await cookies();
+    jar.set(LINK_COOKIE, token, {
+      ...linkCookieOptions(),
+      maxAge: 60 * 60,
+    });
+    jar.set(LINK_CONSENT_COOKIE, `${access.user.id}:${token}`, {
+      ...linkCookieOptions(),
       maxAge: 60 * 60,
     });
     redirect("/completar-perfil");
