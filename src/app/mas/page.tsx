@@ -1,5 +1,7 @@
-import { accessContext } from "@/lib/auth";
+import { accessContext, enforceProfileGate } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { PATH_HEADER, signInUrl } from "@/lib/session-expired";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AccountAvatar } from "@/components/account-avatar";
@@ -23,8 +25,17 @@ const badgeFor = (key: string, counts: MoreCounts) =>
 
 export default async function More() {
   const access = await accessContext();
-  if (access.state === "anonymous") redirect("/ingresar");
+  if (access.state === "anonymous") {
+    let target = "/ingresar";
+    try {
+      target = signInUrl((await headers()).get(PATH_HEADER), false);
+    } catch {
+      // Outside a request, keep the plain sign-in redirect.
+    }
+    redirect(target);
+  }
   if (access.state === "pending") redirect("/pendiente");
+  if (access.state === "approved") await enforceProfileGate(access);
   // U2: «Más» lists what the bottom bar does not show for this person's roles.
   // Unknown roles fall back to today's menu (visitors, failed lookups).
   const context =

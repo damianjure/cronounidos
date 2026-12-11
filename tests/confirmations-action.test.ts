@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   rpc: vi.fn(),
   redirect: vi.fn(),
+  update: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -16,6 +17,7 @@ import {
 const meeting = "10000000-0000-4000-8000-000000000001";
 const person = "20000000-0000-4000-8000-000000000001";
 const assignment = "30000000-0000-4000-8000-000000000001";
+const notice = "40000000-0000-4000-8000-000000000001";
 function form(extra: Record<string, string> = {}) {
   const data = new FormData();
   data.set("meetingId", meeting);
@@ -39,9 +41,137 @@ beforeEach(() => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
-    client: { rpc: m.rpc },
+    user: { id: person },
+    client: { rpc: m.rpc, from: m.update },
   });
   m.rpc.mockResolvedValue({ error: null });
+});
+
+it("conserva el origen al responder otra asignación y lo marca al responder la indicada", async () => {
+  const other = "30000000-0000-4000-8000-000000000002";
+  let read = false;
+  const statuses: Record<string, string> = {
+    [assignment]: "pending",
+    [other]: "pending",
+  };
+  m.rpc.mockImplementation(async (_name, args) => {
+    for (const row of args.p_expected) statuses[row.id] = args.p_status;
+    return { error: null };
+  });
+  m.update.mockImplementation(() => ({
+    update: () => {
+      const filters: Record<string, unknown> = {};
+      const result = () => {
+        const matched =
+          filters.id === notice &&
+          filters.user_id === person &&
+          filters.meeting_id === meeting &&
+          (filters.assignment_id as string[]).includes(assignment) &&
+          (filters.kind as string[]).includes("assigned");
+        if (matched) read = true;
+        return { error: null, data: matched ? [{ id: notice }] : [] };
+      };
+      const query = {
+        eq: (key: string, value: unknown) => {
+          filters[key] = value;
+          return query;
+        },
+        in: (key: string, value: unknown) => {
+          filters[key] = value;
+          return query;
+        },
+        select: () => Promise.resolve(result()),
+        then: (resolve: (value: ReturnType<typeof result>) => void) =>
+          resolve(result()),
+      };
+      return query;
+    },
+  }));
+  await run(
+    form({
+      volver: "respuestas",
+      noticeId: notice,
+      expected: JSON.stringify([
+        { id: other, status: "pending", respondedAt: null },
+      ]),
+    }),
+  );
+  expect(statuses).toEqual({ [assignment]: "pending", [other]: "confirmed" });
+  expect(read).toBe(false);
+  const destination = m.redirect.mock.calls.at(-1)![0] as string;
+  expect(destination).toBe(
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1&notice=${notice}`,
+  );
+  const carriedNotice = new URL(
+    destination,
+    "http://localhost",
+  ).searchParams.get("notice")!;
+  await run(form({ volver: "respuestas", noticeId: carriedNotice }));
+  expect(statuses).toEqual({ [assignment]: "confirmed", [other]: "confirmed" });
+  expect(read).toBe(true);
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+  );
+});
+
+it("marca solo la notificación propia coincidente después de responder", async () => {
+  const filters: [string, unknown][] = [];
+  const query = {
+    eq: (key: string, value: unknown) => {
+      filters.push([key, value]);
+      return query;
+    },
+    in: (key: string, value: unknown) => {
+      filters.push([key, value]);
+      return query;
+    },
+    select: async () => ({ error: null, data: [{ id: notice }] }),
+  };
+  const update = vi.fn(() => query);
+  m.update.mockReturnValue({ update });
+  await run(form({ volver: "respuestas", noticeId: notice }));
+  expect(m.rpc).toHaveBeenCalledOnce();
+  expect(m.update).toHaveBeenCalledWith("assignment_notifications");
+  expect(update).toHaveBeenCalledWith({ read_at: expect.any(String) });
+  expect(filters).toEqual(
+    expect.arrayContaining([
+      ["id", notice],
+      ["meeting_id", meeting],
+      ["user_id", person],
+      ["assignment_id", [assignment]],
+      ["kind", ["assigned", "schedule_changed", "reminder_pending"]],
+    ]),
+  );
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+  );
+});
+
+it("no marca la notificación si falla la respuesta o el origen es inválido", async () => {
+  m.rpc.mockResolvedValue({ error: { message: "conflict" } });
+  await run(form({ volver: "respuestas", noticeId: notice }));
+  expect(m.update).not.toHaveBeenCalled();
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/respuestas?tab=confirmar&meeting=${meeting}&error=conflicto&notice=${notice}`,
+  );
+  m.rpc.mockResolvedValue({ error: null });
+  await run(form({ volver: "respuestas", noticeId: "invalid" }));
+  await run(form({ volver: "personas", noticeId: notice }));
+  await run(
+    form({ volver: "respuestas", noticeId: notice, status: "pending" }),
+  );
+  expect(m.update).not.toHaveBeenCalled();
+});
+
+it("conserva la respuesta guardada si falla marcar como leído", async () => {
+  m.update.mockImplementation(() => {
+    throw new Error("read failed");
+  });
+  await run(form({ volver: "respuestas", noticeId: notice }));
+  expect(m.rpc).toHaveBeenCalledOnce();
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+  );
 });
 
 it("sin «volver» vuelve a Respuestas con la reunión", async () => {

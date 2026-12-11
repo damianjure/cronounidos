@@ -11,15 +11,30 @@ import {
 export function RespuestasHeader({
   current,
   counts,
+  incomplete = false,
 }: {
   current: RespuestasTab | null;
   counts: TabCounts;
+  incomplete?: boolean;
 }) {
+  const { confirmar, disponibilidad, feedback } = counts;
+  const total =
+    !incomplete &&
+    confirmar !== undefined &&
+    disponibilidad !== undefined &&
+    feedback !== undefined
+      ? confirmar + disponibilidad + feedback
+      : null;
   return (
     <>
       <div className="page-heading">
         <div>
           <h1>Avisos</h1>
+          {total !== null && total > 0 && (
+            <p className="muted">
+              {total} {total === 1 ? "pendiente tuyo" : "pendientes tuyos"}
+            </p>
+          )}
         </div>
       </div>
       <nav className="admin-tabs respuestas-tabs" aria-label="Avisos">

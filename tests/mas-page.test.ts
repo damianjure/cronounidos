@@ -1,9 +1,16 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), context: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  context: vi.fn(),
+  gate: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
+vi.mock("@/lib/auth", () => ({
+  accessContext: m.access,
+  enforceProfileGate: m.gate,
+}));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.context }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 import More from "../src/app/mas/page";
@@ -129,4 +136,20 @@ it("offers each role only its own destinations; the menu never widens access", a
   expect(html).not.toContain('href="/administracion');
   expect(html).not.toContain('href="/cronograma/contenidos"');
   expect(html).not.toContain('href="/cobertura"');
+});
+
+// Verificación independiente del PR #367: «Más» no pasaba por la puerta de
+// «Completá tus datos» porque no usa `requireAccess`.
+it("applies the profile gate to an approved account", async () => {
+  m.context.mockResolvedValue({
+    admin: false,
+    special: null,
+    programLevel: null,
+    areas: [],
+  });
+  await render();
+  expect(m.gate).toHaveBeenCalledTimes(1);
+  expect(m.gate).toHaveBeenCalledWith(
+    expect.objectContaining({ state: "approved" }),
+  );
 });

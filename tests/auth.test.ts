@@ -48,7 +48,12 @@ vi.mock("@/lib/supabase/server", () => ({
     rpc: mocks.rpc,
   }),
 }));
-import { accessContext, requireAccess, requireAdmin } from "@/lib/auth";
+import {
+  accessContext,
+  enforceProfileGate,
+  requireAccess,
+  requireAdmin,
+} from "@/lib/auth";
 import {
   confirmLink,
   googleSignIn,
@@ -295,6 +300,15 @@ it("sin usuario exige login", async () => {
   mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
   await expect(requireAccess()).rejects.toThrow("redirect:/ingresar");
 });
+it("el primer ingreso conserva la ruta interna sin aviso de sesión vencida", async () => {
+  mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/respuestas?tab=confirmar" : null,
+  );
+  await expect(requireAccess()).rejects.toThrow(
+    "redirect:/ingresar?volver=%2Frespuestas%3Ftab%3Dconfirmar",
+  );
+});
 it("membresía aprobada pero perfil sin aprobación exige aprobación", async () => {
   mocks.from.mockImplementation((table: string) => {
     const result =
@@ -310,6 +324,106 @@ it("membresía aprobada pero perfil sin aprobación exige aprobación", async ()
     return q;
   });
   await expect(requireAccess()).rejects.toThrow("redirect:/pendiente");
+});
+function approvedProfile(completed: string | null) {
+  mocks.from.mockImplementation((table: string) => {
+    const result =
+      table === "profiles"
+        ? {
+            data: {
+              approved_at: "2026-10-14",
+              profile_completed_at: completed,
+            },
+            error: null,
+          }
+        : { data: [{ org_id: "org-a" }], error: null };
+    const q = {
+      select: () => q,
+      eq: () => q,
+      order: async () => result,
+      maybeSingle: async () => result,
+    };
+    return q;
+  });
+}
+it("un perfil aprobado sin datos va a completarlos y vuelve al enlace", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile(null);
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/personas?view=por-aprobar" : null,
+  );
+  await expect(requireAccess()).rejects.toThrow(
+    "redirect:/completar-perfil?volver=%2Fpersonas%3Fview%3Dpor-aprobar",
+  );
+});
+it("«Completá tus datos» no se redirige a sí misma", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile(null);
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/completar-perfil?volver=%2Fpersonas" : null,
+  );
+  await expect(requireAccess()).resolves.toMatchObject({ state: "approved" });
+});
+it("un perfil ya completo pasa sin desvío", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile("2026-11-01");
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/personas" : null,
+  );
+  await expect(requireAccess()).resolves.toMatchObject({ state: "approved" });
+});
+it("si no se puede saber, no se bloquea: es comodidad, no control de acceso", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile(undefined as unknown as null);
+  await expect(requireAccess()).resolves.toMatchObject({ state: "approved" });
+});
+// Verificación independiente del PR #367: `/mas` y `/cuenta` leen `accessContext`
+// y no pasaban por la puerta de «Completá tus datos». La puerta ahora se puede
+// pedir sola, para las páginas que no usan `requireAccess`.
+const gateAccess = (profileComplete: boolean | null) => ({
+  state: "approved" as const,
+  profileComplete,
+  user: { id: "u1" },
+  client: { from: mocks.from } as never,
+});
+it("enforceProfileGate: perfil incompleto manda a completarlo y vuelve a la página", async () => {
+  approvedProfile(null);
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/cuenta" : null,
+  );
+  await expect(enforceProfileGate(gateAccess(false))).rejects.toThrow(
+    "redirect:/completar-perfil?volver=%2Fcuenta",
+  );
+});
+it("enforceProfileGate: perfil completo o desconocido no desvía", async () => {
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/mas" : null,
+  );
+  await expect(enforceProfileGate(gateAccess(true))).resolves.toBeUndefined();
+  await expect(enforceProfileGate(gateAccess(null))).resolves.toBeUndefined();
+});
+it("enforceProfileGate: no se desvía a sí misma ni cierra la sesión", async () => {
+  approvedProfile(null);
+  for (const path of ["/completar-perfil?volver=%2Fmas", "/salida"]) {
+    mocks.headerGet.mockImplementation((name: string) =>
+      name === "x-crono-path" ? path : null,
+    );
+    await expect(
+      enforceProfileGate(gateAccess(false)),
+    ).resolves.toBeUndefined();
+  }
 });
 it("errores de auth 5xx fallan cerrado", async () => {
   mocks.getUser.mockResolvedValue({
@@ -1130,8 +1244,26 @@ it("quien nunca ingresó va al login sin aviso aunque traiga una ruta", async ()
   mocks.headerGet.mockImplementation((name: string) =>
     name === "x-crono-path" ? "/calendario" : null,
   );
-  await expect(requireAccess()).rejects.toThrow("redirect:/ingresar");
+  await expect(requireAccess()).rejects.toThrow(
+    "redirect:/ingresar?volver=%2Fcalendario",
+  );
 });
+it.each([
+  "//evil.example",
+  "/ingresar?x=1",
+  "/api/x",
+  "https://evil.example",
+  "/a\\b",
+])(
+  "primer ingreso con ruta insegura (%s) va al login sin volver ni aviso",
+  async (path) => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    mocks.headerGet.mockImplementation((name: string) =>
+      name === "x-crono-path" ? path : null,
+    );
+    await expect(requireAccess()).rejects.toThrow(/^redirect:\/ingresar$/);
+  },
+);
 it("el ingreso con correo vuelve a la ruta guardada y descarta las inseguras", async () => {
   const back = (volver: string) => {
     const f = form();
