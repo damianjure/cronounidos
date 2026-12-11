@@ -35,8 +35,10 @@ import { SongChart } from "@/components/songs/song-chart";
 import { chartSections } from "@/lib/chords";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
 
-/** Canciones que se ven sin abrir «Ver las N». */
-const VISIBLE = 10;
+/** Canciones por pantalla (10/12/2026): páginas de 10 con «Anterior / Siguiente». */
+const PAGE_SIZE = 10;
+/** La base entrega de a 50 (`search_song_library`); la pantalla corta de a 10. */
+const DB_PAGE = 50;
 
 export type SongsQuery = {
   q?: string;
@@ -219,11 +221,14 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     1,
     Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1),
   );
+  // The screen page lives inside one database page of 50 rows.
+  const dbPage = Math.floor(((page - 1) * PAGE_SIZE) / DB_PAGE) + 1;
+  const within = ((page - 1) * PAGE_SIZE) % DB_PAGE;
   const search = (withFilters: boolean) =>
     a.client.rpc("search_song_library", {
       p_org: a.orgId,
       p_query: q,
-      p_page: page,
+      p_page: dbPage,
       // Sent only when a filter is chosen, so a database without the filter
       // migration keeps answering the plain search. A song tagged «both»
       // belongs to Música and to Coro.
@@ -252,8 +257,16 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     active: boolean;
     spotify_url: string | null;
     youtube_url: string | null;
+    /** Matching songs across all pages; absent on a database without the column. */
+    total?: number | string | null;
   }[];
-  const filtered = rows.slice(0, 50);
+  const dbRows = rows.slice(0, DB_PAGE);
+  const filtered = dbRows.slice(within, within + PAGE_SIZE);
+  const hasNext = within + PAGE_SIZE < dbRows.length || rows.length > DB_PAGE;
+  const totalRaw = Number(rows[0]?.total);
+  const total =
+    Number.isFinite(totalRaw) && rows[0]?.total != null ? totalRaw : null;
+  const firstShown = (page - 1) * PAGE_SIZE + 1;
   const ids = filtered.map((s) => s.id);
   const [details, played, meta, secret] = await Promise.all([
     ids.length
@@ -348,7 +361,6 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
   const openSong = filtered.some((s) => s.id === query.song)
     ? query.song
     : undefined;
-  const foldOpen = filtered.slice(VISIBLE).some((s) => s.id === openSong);
   const activeFilters = [
     tag ? (tag === "music" ? "Música" : "Coro") : null,
     lyricsFilter ? (lyricsFilter === "con" ? "Con letra" : "Sin letra") : null,
@@ -770,7 +782,8 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       )}
       <div className="song-count-row">
         <strong>
-          {filtered.length} {filtered.length === 1 ? "canción" : "canciones"}
+          {total ?? filtered.length}{" "}
+          {(total ?? filtered.length) === 1 ? "canción" : "canciones"}
         </strong>
         {addPanel}
       </div>
@@ -783,14 +796,8 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
           <Link href={recursosHref("materiales", {})}>Cambiar</Link>
         </p>
       )}
-      <ul className="song-list">{filtered.slice(0, VISIBLE).map(rowOf)}</ul>
-      {filtered.length > VISIBLE && (
-        <details className="attention-more" open={foldOpen}>
-          <summary>Ver las {filtered.length - VISIBLE} restantes</summary>
-          <ul className="song-list">{filtered.slice(VISIBLE).map(rowOf)}</ul>
-        </details>
-      )}
-      {(page > 1 || rows.length > 50) && (
+      <ul className="song-list">{filtered.map(rowOf)}</ul>
+      {(page > 1 || hasNext) && (
         <nav
           aria-label="Páginas de canciones"
           className="editor-toolbar"
@@ -804,10 +811,11 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
             <span />
           )}
           <span className="muted">
-            Página {page} · {(page - 1) * 50 + 1}–
-            {(page - 1) * 50 + filtered.length}
+            Página {page}
+            {filtered.length > 0 &&
+              ` · ${firstShown}–${firstShown + filtered.length - 1}${total != null ? ` de ${total}` : ""}`}
           </span>
-          {rows.length > 50 ? (
+          {hasNext ? (
             <Link className="button button-outline" href={pageLink(page + 1)}>
               Siguiente →
             </Link>
