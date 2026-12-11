@@ -43,27 +43,33 @@ const html = (meetings: CalendarMeeting[]) =>
 const cell = (out: string, day: string) =>
   out.split("<section").find((s) => s.includes(`aria-label="${day}"`)) ?? "";
 
-it("a day with a meeting shows one dot: type color fill, coverage border", () => {
+// DECISIONS 10/12/2026: «En el mes, un punto neutro indica que hay reuniones y
+// el azul marca el día elegido; los estados se leen en texto.»
+it("a day with a meeting shows one neutral dot, with no type or coverage color", () => {
   const out = cell(
     html([meeting(1, "2026-10-18", 9, 10, "#336699")]),
     "2026-10-18",
   );
-  expect(out).toMatch(
-    /class="calendar-dot"[^>]*data-coverage="green"[^>]*background:#336699/,
-  );
+  // The phone's dots (the approved canvas); desktop chips keep their own card.
+  const dots = out.match(
+    /<span class="calendar-day-dots"[^]*?<\/span><\/span>/,
+  )![0];
+  expect(dots.match(/class="calendar-dot"/g)).toHaveLength(1);
+  expect(dots).not.toContain("background:");
+  expect(dots).not.toContain("data-coverage");
   // Decorative: the meeting's name and coverage are read from the selected-day card.
   expect(out).toMatch(
     /class="calendar-day-dots"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="calendar-day-dots"/,
   );
 });
 
-it("a day with several meetings shows a dot per meeting, at most three, then +N", () => {
+it("a day with several meetings still shows one dot, without a +N count", () => {
   const many = [1, 2, 3, 4, 5].map((n) =>
     meeting(n, "2026-10-18", n, 10, "#336699"),
   );
   const out = cell(html(many), "2026-10-18");
-  expect(out.match(/class="calendar-dot"/g)).toHaveLength(3);
-  expect(out).toContain("+2");
+  expect(out.match(/class="calendar-dot"/g)).toHaveLength(1);
+  expect(out).not.toContain("+4");
 });
 
 it("an empty day has no dots", () => {

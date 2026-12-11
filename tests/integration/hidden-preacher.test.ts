@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { U, World, id, org } from "../helpers/access-world";
 
 // V2 etapa 9 — predicador oculto. Un único lugar (message_preachers), nombre
-// visible solo para Administración, Responsable de Programa, Pastor y
-// Responsable de Multimedia. Texto testigo como nombre.
+// visible solo para Administración, Responsable de Programa y Pastor.
+// Texto testigo como nombre.
 const WITNESS = "TESTIGO-PREDICADOR";
 const FIRST = "20261118130000";
 const mmResp = 14,

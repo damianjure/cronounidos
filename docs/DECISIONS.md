@@ -589,7 +589,7 @@ El propietario pidió ordenar lo que había quedado afuera de la limpieza anteri
 Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026)) no hay verificación automática. A pedido del propietario se fijó un procedimiento local:
 
 - **`npm run verify`** (`scripts/verify-local.mjs`): lint, tipos, formato, tests con cobertura, build sin backend y `npm audit --omit=dev`; se detiene en el primer fallo, avisa si el árbol tiene cambios sin commitear o si no es Node 24, y imprime un bloque en Markdown con el commit para pegar en el PR. Con `--e2e` y `--e2e-auth` suma los E2E.
-- **Hook `pre-push`**: lint, tipos, formato y tests. Se activa con `npm install`; se puede saltear con `--no-verify`, así que es una ayuda y no una garantía.
+- **Hook `pre-push`**: desde el 11/12/2026, `npm run verify:push` ejecuta lint, tipos, formato y tests antes de conectar. El hook, instalado con `npm install`, compara la verificación local con el commit ofrecido; un corte de red permite reintentar sin correr la suite otra vez. Los cambios solo Markdown sobre un destino conocido conservan la revisión rápida. No se saltea el hook ni se reemplaza la verificación de fusión.
 - **Regla de fusión**: no se fusiona un PR sin el bloque de `verify` del último commit pegado en él, y sin pasos fallidos. La comprueba quien fusiona; no hay forma de imponerla desde GitHub (el plan Free no permite proteger `main`).
 - **Prettier es obligatorio** para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz (`npm run format`, `npm run format:check`). Se reformatearon 163 archivos en un commit de estilo aparte, comprobado con `prettier --debug-check`, lint, tipos, 1471 tests y build; ese commit está en `.git-blame-ignore-revs`.
 - **Límite reconocido**: es una convención que depende de las personas. Si se vuelve a activar Actions, `ci.yml` ya ejecuta los mismos pasos y este procedimiento pasa a ser un complemento.
@@ -725,7 +725,7 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 
 - **Único lugar:** `message_preachers` (por mensaje del catálogo; tabla cerrada, se lee solo con `message_preachers(org)`). Recibió sin pérdida `messages.preacher_person_id` (conteo verificado en prueba) y esa columna se retiró. Responsables, participantes e invitados de un bloque siguen siendo listas genéricas: el sistema no las trata como «el predicador», así que quien carga el nombre a mano en ellas lo muestra como cualquier otro dato.
 - Ocultar y elegir se hacen en el catálogo de Mensajes (`/cronograma/contenidos`), no dentro del bloque: el wireframe solo muestra el resultado («Predicador»). Ocultar es por mensaje, no por bloque ni congelado por revisión: lo cambian solo Administración y Responsable de Programa; nombrar al predicador sigue requiriendo `plan`.
-- Ven el nombre oculto: Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia; con varios accesos alcanza uno. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
+- Regla original, reemplazada el 10/12/2026: veían el nombre oculto Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia. La decisión vigente retira al Responsable de Multimedia; con varios accesos alcanza uno de los autorizados. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
 - Salidas: hoy solo el programa (borrador/publicado, texto impreso o PDF y copia offline, que salen de `loadAgenda` por persona) muestra al predicador; calendario, vivo, escenario, avisos y compartir (enlace público con título y fecha) no leen mensajes. No hay búsqueda por mensaje.
 - Límites: un Pastor sin lectura del contenido no ve el ítem del Mensaje en el programa (no hay regla nueva de lectura); la copia offline ya guardada no se invalida si después se oculta el nombre; no se registra quién cambió al predicador.
 
@@ -1308,3 +1308,28 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 - **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
 - **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
 
+## Reuniones: Calendario, Lista y accesos de cobertura — 10/12/2026
+
+Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto. La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.
+
+Debajo del selector, «Cobertura del mes» ofrece «Puestos» y «Personas» a un toque, mostrando solo los accesos que corresponden al rol. Cada acceso conserva el mes y abre la matriz existente. No cambia ningún permiso.
+
+Respuestas del propietario al implementarlo: la barra de abajo dice «Reus» (reemplaza «Crono» del 25/11) y el Integrante sin Programa también tiene la Lista. `/cronograma` solo exige una cuenta aprobada y lee por RLS, así que mostrarle la entrada no abre lecturas nuevas. Las direcciones `/cronograma` y `/calendario` no cambian.
+
+## Primer ingreso: los datos antes que el enlace — 10/12/2026
+
+- Un enlace interno ya no se pierde al iniciar sesión: la ruta de vuelta sale del request del servidor (nunca de una cabecera del navegador), se valida al construir el login y otra vez al entrar.
+- «Tu sesión venció» aparece sólo si la sesión venció de verdad; el primer ingreso no muestra ese aviso.
+- La regla de P6 sigue vigente: una cuenta aprobada sin datos completa «Completá tus datos» en cualquier página interna, no sólo en Inicio, y al guardar continúa al enlace original. El destino se valida con la misma lista cerrada (interna, sin `/auth`, `/api` ni `/ingresar`). `/completar-perfil` y `/salida` quedan exentos para evitar bucles.
+- Si no se puede leer el perfil (fila antigua o error), no se bloquea: sigue siendo comodidad, no control de acceso.
+
+## Revisión automática apagada en este clon — 10/12/2026
+
+El revisor automático (modelo fijo, sin elección) agotó su cuota semanal. El propietario decidió apagar la exigencia de revisión **sólo en este clon** (`gentle-ai review mode disable --scope clone`; la configuración global sigue encendida) para publicar la rama. Los commits del inicio de sesión (`ccac3ed`, `d45ddd0`) salieron sin revisión nativa independiente; quedan señalados en el PR #367 para una lectura humana cuidadosa. Volver a encenderla cuando el revisor tenga cuota: `gentle-ai review mode enable --scope clone`.
+## Personas: «Manejar integrantes» y quién desactiva o borra — 10/12/2026
+
+Decisión del propietario tras medir qué puede hacer cada cuenta (prueba de la base, 10/12/2026).
+
+- **«Manejar integrantes» ya cumple lo que se quería.** La da el Responsable del equipo a un Integrante de cualquier equipo (Música, Multimedia, etc.) para poner y sacar gente de **ese** equipo. No alcanza para desactivar ni borrar personas, ni para suspender cuentas, ni para quitar a un Responsable. En Programa la facultad sigue sin poder darse. No hay nada que cambiar ahí.
+- **Solo Administración desactiva o borra a una persona.** Hasta ahora podía hacerlo cualquiera con «asignar» de la organización: el Responsable de Programa y un Integrante de Programa con «Asignar puestos». Editar el nombre, reactivar y crear personas siguen con «asignar». Suspender una cuenta ya era solo de Administración.
+- **Cómo se cumple.** La base lo exige con el disparador `people_guard_lifecycle` (migración `20270106150000`); las acciones de `/personas` piden «administer» para borrar y, al guardar una persona sin ser Administración, no bajan «activo» (el resto del formulario se guarda); la ficha oculta «Eliminar persona» y bloquea la casilla «Activo» de una persona activa con la explicación.

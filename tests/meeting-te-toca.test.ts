@@ -216,7 +216,7 @@ it("si falla la lectura de la asignación lo dice y la reunión sigue visible", 
   expect(html).toContain('aria-label="Secciones de la reunión"');
 });
 
-it("PRESERVE · Inicio: la tarjeta de «Ahora» sigue volviendo a Inicio por defecto", () => {
+it("Inicio: la tarjeta de «Ahora» lleva a la respuesta exacta en Avisos", () => {
   const html = renderToStaticMarkup(
     h(AssignmentCard, {
       assignment: {
@@ -231,7 +231,10 @@ it("PRESERVE · Inicio: la tarjeta de «Ahora» sigue volviendo a Inicio por def
       inline: { personId: me, expected: [] },
     }),
   );
-  expect(html).toContain('name="volver" value="inicio"');
+  expect(html).toContain(
+    `/respuestas?tab=confirmar&amp;meeting=${id}#respuesta-${id}`,
+  );
+  expect(html).not.toContain('name="expected"');
   expect(html).toContain("Te toca Guitarra · Música");
 });
 

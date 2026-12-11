@@ -12,11 +12,12 @@ Repositorio privado. Antes de empezar leé [AGENTS.md](AGENTS.md) y [docs/STATUS
 ## Verificación local (obligatoria: no hay CI)
 GitHub Actions está apagado desde el 03/11/2026 ([DECISIONS](docs/DECISIONS.md#github-actions-apagado--03112026)). Un PR en rojo o en verde en GitHub no dice nada de su código: la verificación depende de quien contribuye. Hay dos barreras.
 
-1. **Al subir (`pre-push`, automática).** Corre lint, tipos, formato y tests. Se activa sola con `npm install` (`prepare`) o a mano: `git config core.hooksPath .githooks`. Se puede saltear con `--no-verify`, así que no es una garantía.
+1. **Antes de subir.** Con el commit listo y el árbol limpio, corré `npm run verify:push`: ejecuta lint, tipos, formato y tests antes de conectar con GitHub. Después hacé `git push` normal. El hook comprueba el commit exacto en el mismo worktree; si la conexión se corta, reintentá solo el push. Cuando cambia el commit, corré `verify:push` de nuevo. Para cambios solo Markdown sobre un destino conocido o una rama nueva desde `origin/main`, el hook conserva el chequeo rápido de formato. Se instala con `npm install` (`prepare`) o `git config core.hooksPath .githooks`; no lo saltees.
 2. **Antes de fusionar (manual, obligatoria).** `npm run verify` corre lint, tipos, formato, tests con cobertura, build y auditoría de dependencias, y al final imprime un bloque en Markdown con el commit y el resultado de cada paso. **Ese bloque se pega en el PR y tiene que ser del último commit**: si se cambió algo después, se vuelve a correr. Quien fusiona comprueba que el SHA coincide con la cabeza del PR y que ningún paso falló.
 
 ```sh
-npm run verify                   # lo obligatorio
+npm run verify:push && git push   # verificar antes de conectar; ante corte, repetir solo git push
+npm run verify                   # obligatorio antes de fusionar
 npm run verify -- --e2e          # suma los E2E sin sesión (requiere Chromium)
 npm run verify -- --e2e-auth     # suma los E2E autenticados (requiere Docker y Supabase local)
 npm run check                    # versión corta: lint + tipos + formato + tests + build
@@ -27,7 +28,7 @@ Si el cambio toca permisos, RLS, sesión o el modo en vivo, correr los E2E auten
 Si Playwright dice que no encuentra el navegador (hay otra versión instalada), instalar el que pide con `npx playwright install chromium` o apuntar a uno ya instalado con `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/ruta/al/chrome`.
 
 ### Formato
-Prettier es obligatorio para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz: `npm run format` lo aplica y `npm run format:check` lo comprueba (también lo corren el hook y `verify`). El reformateo masivo del 03/11/2026 está en `.git-blame-ignore-revs`; `npm install` configura `git blame` para ignorarlo (a mano: `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+Prettier es obligatorio para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz: `npm run format` lo aplica y `npm run format:check` lo comprueba (también lo corren `verify:push`, `verify` y el hook para cambios solo Markdown). El reformateo masivo del 03/11/2026 está en `.git-blame-ignore-revs`; `npm install` configura `git blame` para ignorarlo (a mano: `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 
 ## Base de datos
 - Migraciones nuevas en `supabase/migrations/`, con prueba RLS/SQL. **Nunca se editan migraciones ya aplicadas.**

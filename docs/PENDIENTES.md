@@ -22,7 +22,7 @@ Decisiones y pantallas sin construir:
 
 - [ ] Nombre del pastor (decisión del propietario, 10/12/2026): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
 - [ ] Botón de deshacer para letras, repertorio y acordes (la base ya está en #355): primero el wireframe y la aprobación del propietario.
-- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante, y los botones de `/personas`, que todavía validan «asignar».
+- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante (necesita wireframe). Los botones de `/personas` ya siguen la regla de la base (`can_edit_team_list`, 10/12/2026). Siguen con la regla vieja de «asignar»: la ficha `/personas/[id]` (`src/app/(interno)/personas/[id]/actions.ts`, `src/components/personas/person-teams.tsx`) y `remove_area_member` de `/mi-area/equipo`, que pide «asignar» del equipo antes de quitar la fila de la nómina. _(origen: verificación independiente del 10/12/2026)_
 
 Comprobaciones y deudas de las ramas:
 
@@ -35,7 +35,7 @@ Comprobaciones y deudas de las ramas:
 
 ## Ahora
 
-- [ ] **Nombre del pastor (decidido 10/12/2026, sin construir):** «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.» Hoy también lo ve el Responsable de Multimedia. _(origen: revisión de roles del 10/12/2026)_
+- [ ] **Nombre del predicador oculto (decidido 10/12/2026):** «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.» La corrección está en la rama local `codex/crono-prioridades`; no se aplicó al Supabase real. _(origen: revisión de roles del 10/12/2026)_
 
 Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12/2026).
 
@@ -333,13 +333,13 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 ## Seguridad, datos y permisos
 
 - [ ] **Decidir: el Integrante de Música y de Multimedia escribe sin ninguna facultad** (biblioteca, repertorio, letras, «Preparado»). `ROLES-V2.md` y `area-roles.ts` dicen que arranca sin nada; el SQL (`is_music_writer`, `is_multimedia_writer`) le da escritura por nivel. O se corrige el documento o se exige una facultad. _(origen: auditoría de permisos del 10/12/2026)_
-- [ ] `/personas` valida y muestra «Agregar» y «Quitar» con «asignar»: quien solo tiene «Asignar puestos» ve los botones y recibe un error, y quien solo tiene «Manejar integrantes» es rechazado antes de llegar a la base. _(origen: revisión RLS del 10/12/2026)_
+- [x] `/personas` valida y muestra «Agregar» y «Quitar» con «asignar»: quien solo tiene «Asignar puestos» ve los botones y recibe un error, y quien solo tiene «Manejar integrantes» es rechazado antes de llegar a la base. **Hecho el 10/12/2026:** `public.can_edit_team_list` (migración `20270106120000`) le deja a la pantalla y a las acciones preguntarle a la base la misma regla que aplica al escribir. Las funciones de la persona siguen con «asignar». _(origen: revisión RLS del 10/12/2026)_
 - [ ] Alta directa en `team_memberships` (sin la función): quien edita la nómina puede sumar por la tabla a una persona inactiva, o a alguien con cuenta sin darle acceso. _(origen: revisión RLS del 10/12/2026)_
 - [ ] `role_code`: la guarda no cubre borrar ni desactivar la función que lo lleva. _(origen: revisión RLS del 10/12/2026)_
 - [ ] **«Manejar integrantes del equipo»: falta la pantalla del Integrante.** La base ya le deja sumar y quitar gente con esa facultad, pero `/mi-area/equipo` solo muestra «Sumar» y «Quitar del equipo» al Responsable (`canManageMembers`); quien tiene la facultad no tiene dónde usarla. _(origen: auditoría de permisos del 10/12/2026)_
-- [ ] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización y por eso también suma y quita gente de cualquier equipo. Decidir si «Manejar integrantes» debe valer también ahí. _(origen: auditoría de permisos del 10/12/2026)_
+- [x] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización. **Resuelto el 10/12/2026:** sigue sumando y quitando gente de los equipos, pero ya no desactiva ni borra personas (solo Administración, `20270106150000`). Ver `docs/DECISIONS.md`.
 - [ ] Las funciones de escritura de Música (`save_repertoire`, `save_worship_day_team`, `save_worship_note`, `save_song_lead_voices`) no revisan `rehearsal_ok`, que sí revisa la lectura; sin probar si se puede escribir en un ensayo ajeno. _(origen: auditoría de permisos del 10/12/2026)_
-- [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404) y ve el nombre del predicador de todos los mensajes aunque no pueda leerlos. _(origen: auditoría de permisos del 10/12/2026)_
+- [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404). La lectura del nombre del predicador en mensajes que no puede leer está corregida en la rama local; falta la aplicación al entorno real. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] `ROLES-V2.md`, sección 5: la fila «Responsable de otro equipo con la facultad» de vivo solo vale para quien además tenga `operate_live` en Programa; Música y Multimedia nunca lo reciben. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace **antes de sumar una segunda iglesia**; con una sola no protege a nadie _(h:168)_ _(origen: primera carga 12/11/2026, §4 Verificación que falta)_
 - [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión)** — Sin acotar a ACCESS_REQUEST_ORG_SLUG _(h:640)_ _(origen: Arreglos antes de seguir con el teléfono (18/11/2026))_

@@ -95,7 +95,7 @@ export default async function Coverage({
   return (
     <>
       <div className="page-heading">
-        <h1>Calendario</h1>
+        <h1>Reuniones</h1>
       </div>
       <CoverageTabs
         current="puestos"
