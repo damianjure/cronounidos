@@ -1,48 +1,43 @@
 #!/bin/sh
-# Sin CI (GitHub Actions apagado, ver docs/DECISIONS.md): esta es la primera
-# barrera local. Se activa con `npm install` (prepare) o a mano:
-#   git config core.hooksPath .githooks
-# Antes de fusionar un PR hace falta además `npm run verify` (CONTRIBUTING.md).
-#
-# Si todo lo que se sube son documentos (`*.md`), solo se revisa el formato:
-# lint, tipos y tests no cambian con un documento.
-set -e
+# Keep the transport open only for Git's push, not for the long test suite.
+# Prepare code pushes with `npm run verify:push`. Before merging, run the
+# separate `npm run verify` checks described in CONTRIBUTING.md.
+set -eu
 
-zero=0000000000000000000000000000000000000000
-changed=""
+verified_format=no
 while read -r local_ref local_sha remote_ref remote_sha; do
-  [ "$local_sha" = "$zero" ] && continue # borrar una rama remota
-  if [ "$remote_sha" = "$zero" ]; then
-    # Rama nueva: comparar contra main en el remoto.
-    base=$(git merge-base "$local_sha" origin/main 2>/dev/null || true)
-  else
-    base=$remote_sha
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac # remote deletion
+  commit=$(git rev-parse --verify "$local_sha^{commit}")
+  receipt=$(git rev-parse --git-path "push-verification/$commit")
+  [ ! -d "$receipt" ] || continue
+
+  # Compare to the remote's advertised tip, or the fork point with the
+  # locally known origin/main for new branches on origin. Check both rename paths.
+  base=$remote_sha
+  case "$remote_sha" in
+    *[!0]*) ;;
+    *)
+      if [ "${1-}" = origin ] ||
+        { origin_url=$(git remote get-url --push origin 2>/dev/null) && [ "${2-}" = "$origin_url" ]; }; then
+        base=$(git merge-base "$commit" refs/remotes/origin/main 2>/dev/null) || base=
+      fi
+      ;;
+  esac
+  if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null &&
+    git diff --quiet --no-renames "$base" "$commit" -- ':(exclude,glob)**/*.md' &&
+    [ "$(git rev-parse --verify HEAD)" = "$commit" ]; then
+    working_tree=$(git status --porcelain --untracked-files=all)
+    if [ -z "$working_tree" ]; then
+      verified_format=yes
+      continue
+    fi
   fi
-  if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-    changed="unknown"
-    break
-  fi
-  changed="$changed
-$(git diff --name-only "$base" "$local_sha")"
+
+  printf 'pre-push: commit %s has no local verification. Run npm run verify:push in a clean worktree at that commit, then retry.\n' "$commit" >&2
+  exit 1
 done
 
-only_docs=no
-if [ -z "$changed" ]; then
-  exit 0 # solo borrados de ramas remotas: no hay nada que revisar
-fi
-if [ "$changed" != "unknown" ] && [ -n "$(printf '%s' "$changed" | tr -d '[:space:]')" ]; then
-  if ! printf '%s\n' "$changed" | grep -v '^$' | grep -qv '\.md$'; then
-    only_docs=yes
-  fi
-fi
-
-if [ "$only_docs" = yes ]; then
-  echo "pre-push: solo documentos; se revisa el formato y nada más."
+if [ "$verified_format" = yes ]; then
+  echo 'pre-push: solo documentos; se revisa el formato y nada más.'
   npm run format:check
-  exit 0
 fi
-
-npm run lint
-npm run typecheck
-npm run format:check
-npm test
