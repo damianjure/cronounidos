@@ -618,6 +618,8 @@ El propietario aceptó mantener el 404 fuera de Admin/Programa, sin ampliar visi
 
 El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el calendario únicamente las reuniones donde participan. No se amplían permisos ni se muestran todas las reuniones publicadas por defecto. Un calendario vacío no implica error si la cuenta no participa en reuniones de ese período.
 
+**Reemplazada para el Pastor el 10/12/2026:** ver «El Pastor ve todas las reuniones publicadas en el calendario». Para Solo ve y el resto de Consulta sin ser Pastor, esta regla sigue.
+
 
 ## Auditoría UX — slice 7, FB-E-02/03 — 05/11/2026
 
@@ -1307,6 +1309,13 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 - **Deshacer letras (tanda 2).** `undo_song_lyrics(org, entrada)` restaura la letra anterior de una entrada de `private.song_lyrics_history`. Solo lo hace quien hoy puede escribir letras (`private.is_library_writer`). Es en sí un cambio registrado: pasa por el mismo disparador de toda corrección (historial, copia compartida, revisión de Multimedia, avisos) y el Historial lo muestra como «deshizo la corrección de la letra». Si la letra actual ya no es la que dejó esa entrada, avisa («Lyrics changed since») en vez de pisar. `list_song_lyrics_history` entrega las entradas con `canUndo`. Esta tanda es solo de base de datos: **la pantalla para deshacer necesita wireframe y aprobación del propietario**.
 - **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
 - **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
+
+## El Pastor ve todas las reuniones publicadas en el calendario — 10/12/2026
+
+Decisión del propietario tras la auditoría de permisos (etapa 7 de `docs/PLAN-PERMISOS.md`): el **Pastor ve en el calendario todas las reuniones publicadas**, no solo aquellas donde participa. Es el comportamiento que ya tiene `20270102100300_calendar_overview_pastor.sql` (arreglo B9 del 09/12), que quedaba sin decisión registrada; se conserva sin revertir.
+
+- **Reemplaza** para el Pastor lo de FB-D-01 (05/11/2026: «solo las suyas»). Solo ve y las demás cuentas de Consulta que no son Pastor siguen viendo únicamente las reuniones donde participan.
+- En el calendario solo se ven reuniones publicadas: los borradores siguen ocultos (lo comprueba `published_revision_id is not null` en la migración). El borrador y el predicador oculto tienen sus propias reglas.
 
 ## 10/12/2026 · Canciones: quién crea, edita y borra (etapa 2 de PLAN-PERMISOS)
 
