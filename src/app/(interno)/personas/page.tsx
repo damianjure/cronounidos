@@ -1,6 +1,10 @@
 import { UserPlus } from "lucide-react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
-import { teamListPermissions, teamPermissions } from "@/lib/team-permissions";
+import {
+  canRemoveFromRoster,
+  teamListPermissions,
+  teamPermissions,
+} from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
 import { TeamMemberManage } from "@/components/directory/team-member-manage";
 import {
@@ -466,17 +470,17 @@ export default async function People({
                                 f.person_id === person.id,
                             );
                             const naming = namingByTeam.get(team.id);
+                            const isResponsible = (
+                              referencesOfPerson.get(person.id) ?? []
+                            ).some(
+                              (r) => r.label === `Responsable · ${team.name}`,
+                            );
                             const responsibleControl = naming?.canName ? (
                               <ResponsibleControl
                                 teamId={team.id}
                                 personId={person.id}
                                 teamName={team.name}
-                                isResponsible={(
-                                  referencesOfPerson.get(person.id) ?? []
-                                ).some(
-                                  (r) =>
-                                    r.label === `Responsable · ${team.name}`,
-                                )}
+                                isResponsible={isResponsible}
                                 hasAccount={naming.accounts.has(person.id)}
                               />
                             ) : null;
@@ -497,12 +501,7 @@ export default async function People({
                                       .filter((n): n is string => Boolean(n)),
                                   ),
                                 ].join(" · "),
-                                responsible: (
-                                  referencesOfPerson.get(person.id) ?? []
-                                ).some(
-                                  (r) =>
-                                    r.label === `Responsable · ${team.name}`,
-                                ),
+                                responsible: isResponsible,
                                 inactive: !person.active,
                                 manage:
                                   can(team.id, "assign") || canList(team.id) ? (
@@ -517,7 +516,12 @@ export default async function People({
                                       )}
                                       selected={mine.map((f) => f.role_id)}
                                       canAssign={can(team.id, "assign")}
-                                      canList={canList(team.id)}
+                                      canList={canRemoveFromRoster({
+                                        canList: canList(team.id),
+                                        canAssign: can(team.id, "assign"),
+                                        canAdmin,
+                                        isResponsible,
+                                      })}
                                       responsibleControl={responsibleControl}
                                     />
                                   ) : (

@@ -22,7 +22,7 @@ Decisiones y pantallas sin construir:
 
 - [ ] Nombre del pastor (decisión del propietario, 10/12/2026): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
 - [ ] Botón de deshacer para letras, repertorio y acordes (la base ya está en #355): primero el wireframe y la aprobación del propietario.
-- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante, y los botones de `/personas`, que todavía validan «asignar».
+- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante (necesita wireframe). Los botones de `/personas` ya siguen la regla de la base (`can_edit_team_list`, 10/12/2026). Siguen con la regla vieja de «asignar»: la ficha `/personas/[id]` (`src/app/(interno)/personas/[id]/actions.ts`, `src/components/personas/person-teams.tsx`) y `remove_area_member` de `/mi-area/equipo`, que pide «asignar» del equipo antes de quitar la fila de la nómina. _(origen: verificación independiente del 10/12/2026)_
 
 Comprobaciones y deudas de las ramas:
 

@@ -48,3 +48,22 @@ export async function teamListPermissions(
     }),
   );
 }
+
+/**
+ * «Quitar del equipo» for one roster row. The database rejects removing a
+ * Responsable unless the caller is Administración (or Programa for its own
+ * custom teams), so a viewer who only edits the roster («Manejar integrantes»)
+ * is not offered a button that always fails. Whoever already had it through
+ * «asignar» on the team, or Administración, keeps it.
+ */
+export function canRemoveFromRoster(access: {
+  canList: boolean;
+  canAssign: boolean;
+  canAdmin: boolean;
+  isResponsible: boolean;
+}) {
+  return (
+    access.canList &&
+    (!access.isResponsible || access.canAssign || access.canAdmin)
+  );
+}

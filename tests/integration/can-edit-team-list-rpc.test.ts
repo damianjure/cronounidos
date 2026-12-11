@@ -83,4 +83,12 @@ describe("public.can_edit_team_list coincide con lo que la base deja hacer", () 
     );
     expect(r.rows[0].ok).toBe(false);
   });
+
+  it("la función no la ejecuta anon y sí las cuentas autenticadas", async () => {
+    const r = await w.db.query<{ anon: boolean; auth: boolean }>(
+      `select has_function_privilege('anon','public.can_edit_team_list(uuid,uuid)','execute') as anon,
+              has_function_privilege('authenticated','public.can_edit_team_list(uuid,uuid)','execute') as auth`,
+    );
+    expect(r.rows[0]).toEqual({ anon: false, auth: true });
+  });
 });
