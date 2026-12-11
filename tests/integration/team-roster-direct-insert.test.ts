@@ -53,6 +53,53 @@ describe("quien tiene «Manejar integrantes» no escribe la nómina por la tabla
   });
 });
 
+// Seguimiento de la revisión de #369 (F3.1): la política de alta dejaba pasar a
+// una persona inactiva a quien tiene `assign` DERIVADO de una facultad
+// («Asignar puestos») además de «Manejar integrantes». Ese `assign` no es de
+// nómina: la excepción es solo para quien tiene derechos de nómina de la
+// organización (`has_org_roster_rights`).
+describe("el «asignar» derivado de una facultad no salta la regla de persona activa", () => {
+  it("«Manejar integrantes» + «Asignar puestos» no suma a una persona inactiva por la tabla", async () => {
+    // Integrante de Programa (facultad «Asignar puestos» => `assign` derivado)
+    // e Integrante de Música con «Manejar integrantes».
+    await w.save(U.soundCollab, null, [
+      { team: w.teams.program, level: "collaborator" },
+      { team: w.teams.music, level: "collaborator" },
+    ]);
+    await run(
+      U.programResp,
+      `select public.set_member_faculty('${org}','${w.teams.program}','${id(U.soundCollab)}','assign',true)`,
+    );
+    await run(
+      U.musicResp,
+      `select public.set_member_faculty('${org}','${w.teams.music}','${id(U.soundCollab)}','manage_members',true)`,
+    );
+    expect(await w.can(U.soundCollab, "assign")).toBe(true);
+    await expect(
+      run(
+        U.soundCollab,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(await rosterRows(P.inactive)).toBe(0);
+  });
+});
+
+describe("quien tiene derechos de nómina sí suma a una persona inactiva por la tabla", () => {
+  it("Administración y el Responsable de Programa conservan la excepción", async () => {
+    for (const user of [U.admin, U.programResp]) {
+      await run(
+        user,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+      );
+      expect(await rosterRows(P.inactive)).toBe(1);
+      await w.db.exec(
+        `delete from public.team_memberships where person_id='${P.inactive}'`,
+      );
+    }
+  });
+});
+
 describe("lo que ya funcionaba sigue igual", () => {
   it("una persona activa sigue pudiendo sumarse por la política (no se cambia lo que ya andaba)", async () => {
     await run(
@@ -122,5 +169,57 @@ describe("el alta unificada de una persona sigue andando", () => {
       `select 1 from public.team_memberships m join public.people p on p.id=m.person_id where p.first_name='Eli' and p.active`,
     );
     expect(r.rows.length).toBe(1);
+  });
+});
+
+// Verificación independiente de F3.1: el alta unificada de una persona inactiva
+// con equipo, hecha por quien tiene «asignar» DERIVADO de una facultad y
+// «Manejar integrantes», falla por completo: no queda persona ni membresía.
+describe("el alta unificada con «asignar» derivado no deja nada a medias", () => {
+  it("rechaza a una persona inactiva con equipo y no queda persona ni membresía", async () => {
+    await w.save(U.soundCollab, null, [
+      { team: w.teams.program, level: "collaborator" },
+      { team: w.teams.music, level: "collaborator" },
+    ]);
+    await run(
+      U.programResp,
+      `select public.set_member_faculty('${org}','${w.teams.program}','${id(U.soundCollab)}','assign',true)`,
+    );
+    await run(
+      U.musicResp,
+      `select public.set_member_faculty('${org}','${w.teams.music}','${id(U.soundCollab)}','manage_members',true)`,
+    );
+    const count = async (sql: string) =>
+      (await w.db.query<{ n: number }>(sql)).rows[0].n;
+    const peopleBefore = await count(
+      `select count(*)::int n from public.people`,
+    );
+    const rosterBefore = await count(
+      `select count(*)::int n from public.team_memberships`,
+    );
+    await expect(
+      run(
+        U.soundCollab,
+        `select public.create_directory_person('${org}','${id(902)}','${JSON.stringify(
+          {
+            firstName: "Zoe",
+            lastName: "Ficticia",
+            active: false,
+            teams: [{ teamId: w.teams.music, roleIds: [] }],
+          },
+        )}'::jsonb)`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(await count(`select count(*)::int n from public.people`)).toBe(
+      peopleBefore,
+    );
+    expect(
+      await count(`select count(*)::int n from public.team_memberships`),
+    ).toBe(rosterBefore);
+    expect(
+      await count(
+        `select count(*)::int n from public.people where first_name='Zoe'`,
+      ),
+    ).toBe(0);
   });
 });
