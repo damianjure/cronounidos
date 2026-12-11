@@ -1080,6 +1080,11 @@ a.pill[aria-current="page"] {
 .editor-toolbar + .editor-toolbar {
   margin-top: var(--space-3);
 }
+/* A notice inside a toolbar row takes the full row, after the buttons. */
+.editor-toolbar > .notice {
+  flex-basis: 100%;
+  order: 1;
+}
 .editor-metadata {
   margin-bottom: var(--space-5);
 }

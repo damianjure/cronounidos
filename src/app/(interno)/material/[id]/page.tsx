@@ -12,6 +12,7 @@ import {
   materialView,
 } from "@/lib/music/repertoire";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
+import { DownloadProPresenterButton } from "@/components/download-propresenter-button";
 import {
   addLink,
   addNote,
@@ -175,7 +176,13 @@ export default async function Material({
                   <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
                     {s.lyrics}
                   </pre>
-                  <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+                  <div className="editor-toolbar">
+                    <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+                    <DownloadProPresenterButton
+                      lyrics={s.lyrics}
+                      title={s.title}
+                    />
+                  </div>
                 </>
               ) : (
                 <p className="muted">Sin letra todavía.</p>
