@@ -177,26 +177,31 @@ describe("local push verification", () => {
     expect(remoteHead()).toBe(previous);
   });
 
-  it("keeps the format-only check for a new Markdown branch based on origin/main", () => {
-    const previous = remoteHead();
-    git("remote", "add", "origin", remote);
-    git("update-ref", "refs/remotes/origin/main", previous);
-    const doc = commit("GUIDE.md", "# Crono\n");
-    const result = run("git", [
-      "push",
-      "--quiet",
-      "origin",
-      "HEAD:refs/heads/docs-only",
-    ]);
-    expect(result.status).toBe(0);
-    expect(result.stdout.trim()).toBe(
-      "pre-push: solo documentos; se revisa el formato y nada más.",
-    );
-    expect(result.stderr).toBe("");
-    expect(readFileSync(log, "utf8")).toBe("run format:check\n");
-    expect(git("--git-dir", remote, "rev-parse", "refs/heads/docs-only")).toBe(doc);
-    expect(remoteHead()).toBe(previous);
-  });
+  it.each(["name", "url"])(
+    "keeps the format-only check for a new Markdown branch pushed to origin by %s",
+    (destination) => {
+      const previous = remoteHead();
+      git("remote", "add", "origin", remote);
+      git("update-ref", "refs/remotes/origin/main", previous);
+      const doc = commit("GUIDE.md", "# Crono\n");
+      const result = run("git", [
+        "push",
+        "--quiet",
+        destination === "name" ? "origin" : remote,
+        "HEAD:refs/heads/docs-only",
+      ]);
+      expect(result.status).toBe(0);
+      expect(result.stdout.trim()).toBe(
+        "pre-push: solo documentos; se revisa el formato y nada más.",
+      );
+      expect(result.stderr).toBe("");
+      expect(readFileSync(log, "utf8")).toBe("run format:check\n");
+      expect(
+        git("--git-dir", remote, "rev-parse", "refs/heads/docs-only"),
+      ).toBe(doc);
+      expect(remoteHead()).toBe(previous);
+    },
+  );
 
   it("keeps the format-only check for a Markdown update to an existing ref", () => {
     const doc = commit("README.md", "# Crono\n");

@@ -17,7 +17,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_sha" in
     *[!0]*) ;;
     *)
-      if [ "${1-}" = origin ]; then
+      if [ "${1-}" = origin ] ||
+        { origin_url=$(git remote get-url --push origin 2>/dev/null) && [ "${2-}" = "$origin_url" ]; }; then
         base=$(git merge-base "$commit" refs/remotes/origin/main 2>/dev/null) || base=
       fi
       ;;
