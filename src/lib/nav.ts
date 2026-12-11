@@ -17,7 +17,7 @@ export type NavContext = {
 const destinations = {
   inicio: { href: "/inicio", label: "Inicio" },
   respuestas: { href: "/respuestas", label: "Avisos" },
-  cronograma: { href: "/cronograma", label: "Cronograma" },
+  cronograma: { href: "/cronograma", label: "Reuniones" },
   enVivo: { href: "/en-vivo", label: "En vivo" },
   calendario: { href: "/calendario", label: "Calendario" },
   equipo: { href: "/mi-area/equipo", label: "Equipo" },
@@ -45,15 +45,7 @@ export type NavItem = {
 export const menuGroups: { title: string; keys: NavKey[] }[] = [
   {
     title: "Reuniones",
-    keys: [
-      "inicio",
-      "respuestas",
-      "cronograma",
-      "enVivo",
-      "calendario",
-      "equipo",
-      "miArea",
-    ],
+    keys: ["inicio", "respuestas", "cronograma", "enVivo", "equipo", "miArea"],
   },
   { title: "Entre equipos", keys: ["notas", "pedidos"] },
   { title: "Biblioteca", keys: ["recursos"] },
@@ -63,7 +55,7 @@ export const menuGroups: { title: string; keys: NavKey[] }[] = [
 
 /** Only the bottom bar uses the short label. */
 export const bottomLabel = (entry: Pick<NavItem, "key" | "label">) =>
-  entry.key === "cronograma" ? "Crono" : entry.label;
+  entry.key === "cronograma" ? "Reus" : entry.label;
 
 /** Admin or Programa Responsable: the roles that replaced Producción. */
 export const isProducer = (
@@ -171,7 +163,9 @@ export function navigationFor(
   if (access !== "approved") return { access, primary: [], more: [], all: [] };
 
   const profiles = profilesFor(context);
-  const keys = new Set<NavKey>(["calendario", "recursos", "cuenta"]);
+  // DECISIONS 10/12/2026: one «Reuniones» entry with the «Calendario / Lista»
+  // views, for every role (L2: the Integrante gets the List too).
+  const keys = new Set<NavKey>(["cronograma", "recursos", "cuenta"]);
   for (const { work, links } of profiles) {
     keys.add(work);
     for (const key of links) keys.add(key);
@@ -185,7 +179,10 @@ export function navigationFor(
   const entry = (key: NavKey): NavItem => {
     const item: NavItem = { key, ...destinations[key] };
     if (key === "enVivo" && live) item.href = `/en-vivo/${live.meetingId}`;
-    if (key === "calendario" && coverage) item.alsoPaths = ["/cobertura"];
+    if (key === "cronograma")
+      item.alsoPaths = coverage
+        ? ["/calendario", "/cobertura"]
+        : ["/calendario"];
     if (key === "notas" && tabs.pedidos) {
       item.label = "Notas y pedidos";
       item.alsoPaths = ["/pedidos"];
@@ -215,6 +212,7 @@ export function ownsPath(entry: NavItem, path: string) {
 // Subpages that have a name of their own; the rest are a «Detalle».
 const CRUMB_LABELS: Record<string, string> = {
   "/cronograma/nueva": "Nueva reunión",
+  "/calendario": "Calendario",
   "/cobertura": "Puestos",
   "/cobertura/personas": "Personas",
 };

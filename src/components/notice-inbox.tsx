@@ -1,4 +1,3 @@
-import { AnswerButton } from "@/components/confirmations/answer-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
@@ -30,7 +29,6 @@ import {
   decideSwapFromNotice,
   markAllNoticesRead,
   requestSwapFromNotice,
-  respondFromNotice,
 } from "@/app/(interno)/avisos/actions";
 
 const zone = "America/Argentina/Buenos_Aires";
@@ -69,23 +67,16 @@ export function NoticeInbox({
   error?: string;
 }) {
   const shown = items.filter((i) => keepNotice(filter, i.notice));
-  // The request for the nearest meeting goes first and is the only one with a
-  // primary «Confirmar»; the rest are outlined (one primary per screen).
+  // Keep the closest actionable meeting first; its response lives in Avisos.
   const meetingAt = ({ notice }: NoticeItem) =>
     `${notice.payload_json.date} ${notice.payload_json.time ?? ""}`;
   const decide = shown
     .filter((i) => i.lane === "decide")
     .sort((a, b) => meetingAt(a).localeCompare(meetingAt(b)));
-  const asksAnswer = ({ newest, current }: NoticeItem) =>
-    newest && !!current && isWaiting(current);
-  const primaryConfirm = [
-    ...decide,
-    ...shown.filter((i) => i.lane === "card"),
-  ].find(asksAnswer)?.notice.id;
   const inform = shown.filter((i) => i.lane !== "decide");
   const infoRows = inform.filter((i) => i.lane === "row");
   const cards = inform.filter((i) => i.lane === "card");
-  const card = ({ notice, current, newest, lane }: (typeof items)[number]) => {
+  const card = ({ notice, current, newest, lane, cancelled }: NoticeItem) => {
     const text = noticeText(notice);
     const link = noticeLink(notice.kind, notice.meeting_id);
     const titleId = `aviso-${notice.id}`;
@@ -107,38 +98,27 @@ export function NoticeInbox({
             {dateTimeLabel(notice.created_at, zone)}
           </time>
         </p>
-        {newest && current && isWaiting(current) ? (
-          <form
-            action={respondFromNotice}
-            className="editor-toolbar answer-stack"
+        {newest &&
+        current &&
+        isWaiting(current) &&
+        !cancelled &&
+        notice.meeting_id &&
+        canRespond(notice.kind) ? (
+          <Link
+            className="button-text touch-link"
+            href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
+            aria-describedby={titleId}
           >
-            <input type="hidden" name="noticeId" value={notice.id} />
-            {filter === "todos" && (
-              <input type="hidden" name="ver" value="todos" />
-            )}
-            <AnswerButton
-              status="confirmed"
-              variant={notice.id === primaryConfirm ? "default" : "outline"}
-              describedBy={titleId}
-            >
-              Confirmar
-            </AnswerButton>
-            <AnswerButton
-              status="unavailable"
-              variant="outline"
-              describedBy={titleId}
-            >
-              No puedo
-            </AnswerButton>
-          </form>
-        ) : newest && current ? (
+            Responder en Avisos
+          </Link>
+        ) : newest && current && !isWaiting(current) ? (
           <p>
             Tu respuesta: <strong>{ownConfirmationLabels[current]}</strong>
             {" · "}
             <Link
-              href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}`}
+              href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
             >
-              Cambiar en Respuestas
+              Cambiar en Avisos
             </Link>
           </p>
         ) : null}

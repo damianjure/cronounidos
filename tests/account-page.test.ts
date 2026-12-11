@@ -1,9 +1,17 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
 
-const m = vi.hoisted(() => ({ ctx: vi.fn(), rpc: vi.fn(), profile: vi.fn() }));
+const m = vi.hoisted(() => ({
+  ctx: vi.fn(),
+  rpc: vi.fn(),
+  profile: vi.fn(),
+  gate: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/auth", () => ({ accessContext: m.ctx }));
+vi.mock("@/lib/auth", () => ({
+  accessContext: m.ctx,
+  enforceProfileGate: m.gate,
+}));
 vi.mock("@/lib/supabase/server", () => ({
   serverClient: async () => ({
     from: () => ({
@@ -93,6 +101,17 @@ it("drops the texts and data the wireframe removed", async () => {
   expect(html).toContain("<h3>Tema</h3>");
 });
 
+// Verificación independiente del PR #367: «Mi cuenta» no pasaba por la puerta
+// de «Completá tus datos» porque no usa `requireAccess`.
+it("applies the profile gate to an approved account", async () => {
+  approved();
+  m.profile.mockResolvedValue({
+    data: { profile_completed_at: "2026-11-01" },
+    error: null,
+  });
+  await render();
+  expect(m.gate).toHaveBeenCalledTimes(1);
+});
 it("keeps the reminder hour (17:00 by default)", async () => {
   approved();
   const html = await render();

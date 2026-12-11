@@ -96,14 +96,14 @@ describe("one form at a time", () => {
 
 describe("the way back", () => {
   it.each([
-    [{}, "/cronograma", "Cronograma"],
+    [{}, "/cronograma", "Reuniones"],
     [{ volver: "inicio" }, "/inicio", "Inicio"],
     [
       { volver: "calendario", date: "2026-12-06" },
       "/calendario?month=2026-12",
       "Calendario",
     ],
-    [{ volver: "https://evil.invalid" }, "/cronograma", "Cronograma"],
+    [{ volver: "https://evil.invalid" }, "/cronograma", "Reuniones"],
   ])("%o goes back to %s", async (params, href, label) => {
     const html = await page(params as Record<string, string>);
     const link = html.match(/<a class="back-link"[^]*?<\/a>/)?.[0] ?? "";

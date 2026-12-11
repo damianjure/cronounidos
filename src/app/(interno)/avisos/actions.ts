@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { confirmationSnapshot, expectedRows } from "@/lib/confirmations/model";
 import { canRespond, noticeKind } from "@/lib/notifications/model";
 import { logEvent } from "@/lib/log";
 
@@ -20,11 +19,6 @@ async function markRead(
   logEvent("warn", "notice_read_failed", { operation });
   return false;
 }
-const respondInput = z.object({
-  noticeId: z.uuid(),
-  status: z.enum(["confirmed", "unavailable"]),
-  reason: z.string().trim().max(300).optional(),
-});
 const noticeRow = z.object({
   id: z.uuid(),
   kind: noticeKind,
@@ -64,55 +58,6 @@ function refresh(meetingId?: string) {
 }
 // Answers one assignment from its notice through the same contract as
 // Confirmaciones: the server reads the current row and sends its version.
-export async function respondFromNotice(form: FormData) {
-  // The answer comes back to the view it was given from.
-  const back = form.get("ver") === "todos" ? "/avisos?ver=todos&" : "/avisos?";
-  const parsed = respondInput.safeParse({
-    noticeId: form.get("noticeId"),
-    status: form.get("status"),
-    reason: form.get("reason") || undefined,
-  });
-  if (!parsed.success)
-    return redirect(
-      form.get("status") === "unavailable"
-        ? `${back}error=motivo`
-        : `${back}error=datos`,
-    );
-  const access = await requireAccess();
-  if (access.state !== "approved") return redirect("/ingresar");
-  const notice = await loadNotice(access, parsed.data.noticeId, canRespond);
-  if (!notice) return redirect(`${back}error=datos`);
-  const { meeting_id: meetingId, assignment_id: assignmentId } = notice;
-  const current = await access.client.rpc("get_meeting_confirmations", {
-    p_meeting: meetingId,
-  });
-  const snapshot = confirmationSnapshot.safeParse(current.data);
-  const row = snapshot.success
-    ? snapshot.data.assignments.find((item) => item.id === assignmentId)
-    : undefined;
-  if (!row) return redirect(`${back}error=vigente`);
-  const { error } = await access.client.rpc("respond_assignments", {
-    p_meeting: meetingId,
-    p_person: row.personId,
-    p_status: parsed.data.status,
-    p_expected: expectedRows([row]),
-    p_reason: parsed.data.status === "unavailable" ? parsed.data.reason : null,
-  });
-  if (error)
-    return redirect(
-      `${back}error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`,
-    );
-  const marked = await markRead("one", () =>
-    access.client
-      .from("assignment_notifications")
-      .update({ read_at: new Date().toISOString() })
-      .eq("id", notice.id),
-  );
-  refresh(meetingId);
-  return redirect(
-    `${back}ok=${parsed.data.status}${marked ? "" : "&error=lectura-parcial"}`,
-  );
-}
 export async function markAllNoticesRead() {
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");

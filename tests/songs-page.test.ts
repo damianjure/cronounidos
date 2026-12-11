@@ -75,6 +75,7 @@ const mount = ({
   leads = false,
   library = false,
   edit = true,
+  canDelete = true,
   suggestions = [] as unknown[],
   lyrics = {} as Record<string, string>,
   history = [] as unknown[],
@@ -84,6 +85,7 @@ const mount = ({
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
     if (name === "can_edit_meetings") return { data: edit, error: null };
+    if (name === "can_delete_song") return { data: canDelete, error: null };
     if (name === "can_write_music") return { data: write, error: null };
     if (name === "can_read_song_library") return { data: leads, error: null };
     if (name === "can_write_library") return { data: library, error: null };
@@ -268,15 +270,74 @@ it("ignores an unknown lyrics value instead of sending it", async () => {
   expect(call[1]).not.toHaveProperty("p_lyrics");
 });
 
-it("folds the songs after the first 10 behind «Ver las N restantes»", async () => {
-  mount({
-    songs: Array.from({ length: 14 }, (_, i) =>
-      song(i + 1, `Canción ${i + 1}`),
-    ),
-  });
+// Decisión del propietario (10/12/2026): páginas de 10 con «Anterior / Siguiente»
+// y el total real («1–10 de 120»); sin el plegable «Ver las N restantes». La base
+// entrega 50 por página y la pantalla corta de a 10.
+const withTotal = (songs: Song[], total: number) =>
+  songs.map((s) => ({ ...s, total }));
+const fourteen = () =>
+  Array.from({ length: 14 }, (_, i) => song(i + 1, `Canción ${i + 1}`));
+const nav = (html: string) =>
+  html.match(
+    /<nav[^>]*aria-label="Páginas de canciones"[^>]*>(.*?)<\/nav>/,
+  )?.[1] ?? "";
+
+it("shows 10 songs per page with «Siguiente» and the real total, without the fold", async () => {
+  mount({ songs: withTotal(fourteen(), 120) });
   const html = await render();
-  expect(html).toContain("Ver las 4 restantes");
+  expect(html).toContain("Canción 10");
+  expect(html).not.toContain("Canción 11");
+  expect(html).not.toContain("Ver las");
+  expect(nav(html)).toContain("1–10 de 120");
+  expect(nav(html)).toContain("Siguiente");
+  expect(nav(html)).not.toContain("Anterior");
+  expect(html).toContain("120 canciones");
+});
+
+it("page 2 shows the rest of the database page, with «Anterior» and no «Siguiente»", async () => {
+  mount({ songs: withTotal(fourteen(), 14) });
+  const html = await render({ page: "2" });
+  expect(html).toContain("Canción 11");
   expect(html).toContain("Canción 14");
+  expect(html).not.toContain("Canción 10<");
+  expect(nav(html)).toContain("11–14 de 14");
+  expect(nav(html)).toContain("Anterior");
+  expect(nav(html)).not.toContain("Siguiente");
+});
+
+it("asks the database for its own 50-row page that holds the screen page", async () => {
+  mount({ songs: withTotal(fourteen(), 400) });
+  await render({ page: "6" });
+  expect(m.rpc).toHaveBeenCalledWith(
+    "search_song_library",
+    expect.objectContaining({ p_page: 2 }),
+  );
+  m.rpc.mockClear();
+  await render({ page: "5" });
+  expect(m.rpc).toHaveBeenCalledWith(
+    "search_song_library",
+    expect.objectContaining({ p_page: 1 }),
+  );
+});
+
+it("offers «Siguiente» when the database page has more rows than the screen shows", async () => {
+  const many = Array.from({ length: 51 }, (_, i) =>
+    song(i + 1, `Canción ${i + 1}`),
+  );
+  mount({ songs: withTotal(many, 51) });
+  const html = await render({ page: "5" });
+  expect(html).toContain("Canción 41");
+  expect(html).toContain("Canción 50");
+  expect(nav(html)).toContain("41–50 de 51");
+  expect(nav(html)).toContain("Siguiente");
+});
+
+it("a database without the total column still paginates, without «de N»", async () => {
+  mount({ songs: fourteen() });
+  const html = await render();
+  expect(nav(html)).toContain("1–10");
+  expect(nav(html)).not.toContain(" de ");
+  expect(nav(html)).toContain("Siguiente");
 });
 
 it("ignores an unknown tag instead of sending it", async () => {
@@ -553,6 +614,11 @@ it("keeps the song's data and its removal on the song, for who edits meetings", 
   expect(html).toContain("Datos de la canción");
   expect(html).toContain("Eliminar canción");
   expect(html).not.toContain("Gestionar");
+  // Removal follows the songs delete rule, not the right to edit meetings.
+  mount({ songs: [song(1, "Cuán grande es Él")], canDelete: false });
+  const noDelete = await render();
+  expect(noDelete).toContain("Datos de la canción");
+  expect(noDelete).not.toContain("Eliminar canción");
   mount({ songs: [song(1, "Cuán grande es Él")], edit: false, write: false });
   const reader = await render();
   expect(reader).not.toContain("Datos de la canción");

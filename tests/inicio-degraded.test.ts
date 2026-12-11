@@ -146,12 +146,13 @@ const profileRow = (row: unknown) =>
     ),
   );
 
-it("sends an account that has not completed its data to the profile form", async () => {
+// «Completá tus datos» is enforced once, in requireAccess, for every internal
+// page (tests/auth.test.ts). Inicio no longer repeats that redirect itself.
+it("leaves the missing-data redirect to requireAccess instead of repeating it", async () => {
   setup({});
   profileRow({ display_name: "Ana", profile_completed_at: null });
-  await expect(render()).rejects.toMatchObject({
-    digest: expect.stringContaining("/completar-perfil"),
-  });
+  const html = await render();
+  expect(html).toContain("Hola, Ana");
 });
 it("does not block when completion is unknown, and greets by first name without a duplicate avatar", async () => {
   setup({});
