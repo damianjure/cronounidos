@@ -198,7 +198,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 
 ## Música y recursos
 
-- [ ] Letras (11/12/2026): comprobar con cada rol (Música, Multimedia, Coordinación, Admin) la ficha, el bloque y «Letras corregidas», y correr `npm run build` y el contraste AA. _(origen: revisión de flujo de letras, 11/12/2026)_
+- [x] ~~Letras (11/12/2026): comprobar con cada rol la ficha, el bloque y «Letras corregidas», y correr `npm run build`.~~ Hecho el 11/12/2026 con Música, Multimedia, Sonido y Programa (ver STATUS). Queda: contraste AA y repetir con Coordinación y Admin. _(origen: revisión de flujo de letras, 11/12/2026)_
 - [ ] «Qué cambió» compara solo con la última corrección: si hubo dos antes de revisar, se ve la más reciente. _(origen: revisión de flujo de letras, 11/12/2026)_
 - [ ] Confirmar una letra «en todas» no comprueba que la corrección sea la que se vio (igual que la confirmación por reunión). _(origen: rls-reviewer, 11/12/2026)_
 - [ ] Descargar todas las letras de una reunión en un solo paso (hoy es una por canción). _(origen: revisión de flujo de letras, 11/12/2026)_
