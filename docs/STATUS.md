@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 10/12/2026 — Accesibilidad de Personas de la reunión (rama local)
+
+- El bloque «Responsable de participación» de cada equipo ahora es un grupo con nombre (`role="group"`). Con la reunión cerrada y sin responsable elegido quedaba vacío, y axe lo marcaba como `aria-prohibited-attr`. Verificado: axe-core en Chromium con el bloque vacío pasa de 1 violación a 0, y pasan 16 pruebas enfocadas. No desplegado.
+
 ## 10/12/2026 — Volver al abrir un enlace sin sesión (rama local)
 
 - El ingreso conserva la página interna y sus filtros incluso si no hay sesión previa. El aviso «Tu sesión venció» aparece solo para una sesión vencida; el destino se vuelve a validar al iniciar sesión y conserva sus permisos. No se modifica el primer ingreso «Completá tus datos»: la prueba del Editor lo completa antes de entrar a Inicio. Verificado con 148 pruebas enfocadas y Chromium autenticado en escritorio y móvil. No desplegado.
