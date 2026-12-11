@@ -51,14 +51,22 @@ function back(data: Input, flag: string): never {
   redirect(withFlag(fichaPath(data.personId, data.userId), flag));
 }
 
-async function context(data: Input, permission: "assign" | "administer") {
+async function context(data: Input, permission: "list" | "administer") {
   const a = await requireAccess();
   if (a.state !== "approved") back(data, "error=acceso");
-  const { data: allowed, error } = await a.client.rpc("has_permission", {
-    p_org: a.orgId,
-    p_permission: permission,
-    p_team: permission === "assign" ? data.teamId : null,
-  });
+  // A team's list is edited by whoever `can_edit_team_list` says (the same rule
+  // `add_team_members` and `remove_team_member` apply), not by «asignar».
+  const { data: allowed, error } =
+    permission === "list"
+      ? await a.client.rpc("can_edit_team_list", {
+          p_org: a.orgId,
+          p_team: data.teamId,
+        })
+      : await a.client.rpc("has_permission", {
+          p_org: a.orgId,
+          p_permission: "administer",
+          p_team: null,
+        });
   if (error || !allowed) back(data, "error=acceso");
   return a;
 }
@@ -148,7 +156,7 @@ export async function setPersonTeamRole(form: FormData) {
 
 export async function addPersonToTeam(form: FormData) {
   const data = read(form);
-  const a = await context(data, "assign");
+  const a = await context(data, "list");
   // The database adds to the list and, with an account, gives member access.
   const { error } = await a.client.rpc("add_team_members", {
     p_org: a.orgId,
@@ -171,7 +179,7 @@ export async function addPersonToTeam(form: FormData) {
 export async function removePersonFromTeam(form: FormData) {
   const data = read(form);
   if (!isConfirmed(form)) back(data, "error=confirmar");
-  const a = await context(data, "assign");
+  const a = await context(data, "list");
   // One call: the database takes the person off the list and takes the access
   // away, and refuses to remove a Responsable the viewer may not unname.
   const { error } = await a.client.rpc("remove_team_member", {

@@ -43,6 +43,7 @@ export function PersonTeams({
   memberships,
   functions,
   canAssign,
+  canEditList,
   account,
 }: {
   personId: string;
@@ -55,7 +56,10 @@ export function PersonTeams({
   }[];
   memberships: { id: string; team_id: string }[];
   functions: { team_id: string; role_id: string }[];
+  /** «Asignar puestos»: edits the person's functions in the team. */
   canAssign: (teamId: string) => boolean;
+  /** `can_edit_team_list`: adds and removes the person from the team list. */
+  canEditList: (teamId: string) => boolean;
   /** Null when there is no account or the viewer is not Admin. */
   account: PersonAccount | null;
 }) {
@@ -63,7 +67,7 @@ export function PersonTeams({
   const roleOf = (teamId: string) => account?.roles[teamId] ?? "";
   const mine = teams.filter((t) => member.has(t.id) || roleOf(t.id));
   const joinable = teams.filter(
-    (t) => t.active && !member.has(t.id) && !roleOf(t.id) && canAssign(t.id),
+    (t) => t.active && !member.has(t.id) && !roleOf(t.id) && canEditList(t.id),
   );
   const carried = (
     <>
@@ -113,6 +117,7 @@ export function PersonTeams({
       .join(" · ");
     const editRole = Boolean(account?.editable && team.active);
     const manage = canAssign(team.id);
+    const editList = canEditList(team.id);
     return {
       id: `equipo-${team.id}`,
       label: team.name,
@@ -128,7 +133,7 @@ export function PersonTeams({
           : "Solo participa"
         : undefined,
       content:
-        editRole || manage ? (
+        editRole || manage || editList ? (
           <>
             {editRole &&
               (level === "responsible" ? (
@@ -150,16 +155,18 @@ export function PersonTeams({
                 </form>
               ))}
             {manage && inTeam && (
+              <TeamFunctionsForm
+                secondary={editRole}
+                teamId={team.id}
+                personId={personId}
+                roles={roles.filter(
+                  (r) => r.team_id === null || r.team_id === team.id,
+                )}
+                selected={playing.map((f) => f.role_id)}
+              />
+            )}
+            {editList && inTeam && (
               <>
-                <TeamFunctionsForm
-                  secondary={editRole}
-                  teamId={team.id}
-                  personId={personId}
-                  roles={roles.filter(
-                    (r) => r.team_id === null || r.team_id === team.id,
-                  )}
-                  selected={playing.map((f) => f.role_id)}
-                />
                 <ConfirmForm
                   action={removePersonFromTeam}
                   confirm={{
@@ -182,7 +189,7 @@ export function PersonTeams({
                 </ConfirmForm>
               </>
             )}
-            {manage && !inTeam && team.active && (
+            {editList && !inTeam && team.active && (
               <form action={addPersonToTeam}>
                 {hidden(team.id)}
                 <SubmitButton variant="outline">Sumar al equipo</SubmitButton>

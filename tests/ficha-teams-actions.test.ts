@@ -24,15 +24,20 @@ const team = "00000000-0000-4000-8000-000000000003";
 const other = "00000000-0000-4000-8000-000000000004";
 const person = "00000000-0000-4000-8000-000000000005";
 let admin = true;
+// «Asignar puestos» (has_permission assign) and «Manejar integrantes» / team list
+// (can_edit_team_list) are different answers; each one is set on its own.
+let assign = true;
+let list = true;
 
 function client() {
   return {
     rpc: async (name: string, args: Record<string, unknown>) => {
       if (name === "has_permission")
         return {
-          data: args.p_permission === "administer" ? admin : true,
+          data: args.p_permission === "administer" ? admin : assign,
           error: null,
         };
+      if (name === "can_edit_team_list") return { data: list, error: null };
       return m.rpc(name, args);
     },
     from: (table: string) => {
@@ -65,6 +70,8 @@ const ficha = `redirect:/personas/${person}`;
 beforeEach(() => {
   vi.resetAllMocks();
   admin = true;
+  assign = true;
+  list = true;
   m.rows = {
     memberships: { status: "approved" },
     profiles: { person_id: person },
@@ -195,4 +202,28 @@ it("returns to the list when the removed person is no longer visible", async () 
   await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
     "redirect:/personas?view=personas&ok=quitada",
   );
+});
+
+// F3.3: the roster of a team (add/remove people) follows `can_edit_team_list`,
+// the rule of the database, not «asignar».
+it("«Asignar puestos» alone does not add or remove people in a team list", async () => {
+  assign = true;
+  list = false;
+  await expect(addPersonToTeam(form())).rejects.toThrow("error=acceso");
+  await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
+    "error=acceso",
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
+});
+
+it("«Manejar integrantes» alone adds and removes people in a team list", async () => {
+  assign = false;
+  list = true;
+  await expect(addPersonToTeam(form())).rejects.toThrow("ok=sumada");
+  expect(m.rpc.mock.calls[0][0]).toBe("add_team_members");
+  m.rpc.mockClear();
+  await expect(
+    removePersonFromTeam(form({ confirmed: "1" })),
+  ).rejects.toThrow();
+  expect(m.rpc.mock.calls[0][0]).toBe("remove_team_member");
 });
