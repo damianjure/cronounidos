@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
@@ -12,6 +12,11 @@ import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const hooks = resolve(".githooks");
+const gitLocalEnv = execFileSync("git", ["rev-parse", "--local-env-vars"], {
+  encoding: "utf8",
+})
+  .trim()
+  .split("\n");
 const checks = "run lint\nrun typecheck\nrun format:check\ntest\n";
 
 let root: string;
@@ -59,13 +64,15 @@ beforeEach(() => {
   mkdirSync(repo);
   mkdirSync(bin);
   writeFileSync(log, "");
-  env = {
-    ...process.env,
+  env = { ...process.env };
+  // A hook in a linked worktree may export GIT_DIR for its own repository.
+  for (const key of gitLocalEnv) delete env[key];
+  Object.assign(env, {
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
     PATH: `${bin}:${process.env.PATH}`,
     CHECK_LOG: log,
-  };
+  });
   writeFileSync(
     join(bin, "npm"),
     '#!/bin/sh\nprintf "%s\\n" "$*" >> "$CHECK_LOG"\n[ "$*" != "${FAIL_CHECK:-}" ]\n',
