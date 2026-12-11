@@ -124,8 +124,10 @@ export async function loadConfirmar(
       )),
     );
   }
-  // confirmation_meetings returns at most 100 rows, including past meetings.
-  let failed = parsedList.data.length >= 100;
+  // confirmation_meetings returns at most 100 rows, upcoming meetings first:
+  // omitted rows can only be upcoming when 100 or more upcoming ones came back.
+  const upcomingCount = parsedList.data.filter((m) => m.date >= today).length;
+  let failed = upcomingCount >= 100;
   const meetings: ConfirmMeeting[] = [];
   snapshots.forEach((snapshot) => {
     if (!snapshot) {
