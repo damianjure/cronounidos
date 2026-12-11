@@ -48,6 +48,23 @@ function done(
   );
 }
 
+/**
+ * Who may edit a team's list is decided by `can_edit_team_list` in the
+ * database (organization «asignar», the team's Responsable, or an Integrante
+ * with «Manejar integrantes»). Ask the same question instead of copying it, so
+ * nobody fails late and nobody is turned away early.
+ */
+async function listContext(teamId: string) {
+  const a = await requireAccess();
+  if (a.state !== "approved") fail("acceso");
+  const { data, error } = await a.client.rpc("can_edit_team_list", {
+    p_org: a.orgId,
+    p_team: teamId,
+  });
+  if (error || !data) fail("acceso");
+  return a;
+}
+
 async function context(
   permission: "assign" | "edit_roles",
   teamId: string | null = null,
@@ -192,7 +209,7 @@ export async function addTeamMember(form: FormData) {
     person_id: form.get("personId"),
   });
   if (!values.success) fail("datos");
-  const a = await context("assign", values.data.team_id);
+  const a = await listContext(values.data.team_id);
   // Same rule as addTeamMembers (ADM-12): an inactive person is not added.
   const person = await a.client
     .from("people")
@@ -218,7 +235,7 @@ export async function addTeamMembers(form: FormData) {
   });
   if (!parsed.success) fail("datos");
   const { teamId, personIds } = parsed.data;
-  const a = await context("assign", teamId);
+  const a = await listContext(teamId);
   const people = await a.client
     .from("people")
     .select("id")
@@ -268,7 +285,7 @@ export async function removeTeamMember(form: FormData) {
   const teamId = z.uuid().safeParse(form.get("teamId"));
   if (!id.success || !teamId.success) fail("datos");
   if (!isConfirmed(form)) fail("confirmar");
-  const a = await context("assign", teamId.data);
+  const a = await listContext(teamId.data);
   const { data: row } = await a.client
     .from("team_memberships")
     .select("person_id")
