@@ -39,10 +39,10 @@ const avisos = ["Avisos", "/respuestas", "user-check"];
 const mas = ["Más", "/mas", "ellipsis-vertical"];
 const servicio = ["Mi servicio", "/mi-servicio", "clipboard-list"];
 const equipo = ["Equipo", "/mi-area/equipo", "clipboard-list"];
-const crono = ["Crono", "/cronograma", "layout-list"];
+const crono = ["Reus", "/cronograma", "layout-list"];
 const pedidos = ["Pedidos", "/pedidos", "sticky-note"];
 const vivo = ["En vivo", "/en-vivo/m1", "radio"];
-const cronoMenu = ["Cronograma", "/cronograma"];
+const cronoMenu = ["Reuniones", "/cronograma"];
 const notas = ["Notas", "/notas"];
 const notasYPedidos = ["Notas y pedidos", "/notas"];
 const personas = ["Personas y equipos", "/personas"];
@@ -50,7 +50,6 @@ const historial = ["Historial", "/administracion/historial"];
 const recursos = ["Recursos", "/recursos"];
 const administracion = ["Administración", "/administracion/reportes"];
 const commonMore = [
-  ["Calendario", "/calendario"],
   ["Recursos", "/recursos"],
   ["Mi cuenta", "/cuenta"],
 ];
@@ -94,7 +93,7 @@ const roles = [
     name: "Integrante",
     context: member,
     third: servicio,
-    more: [notas, personas],
+    more: [cronoMenu, notas, personas],
     coverage: false,
     tabs: [true, false],
   },
@@ -227,8 +226,11 @@ it.each(roles)(
     );
     expect(nav.all).toEqual([...nav.primary, ...nav.more]);
     expect(new Set(nav.all.map(({ href }) => href)).size).toBe(nav.all.length);
-    const calendar = nav.more.find(({ href }) => href === "/calendario")!;
-    expect(ownsPath(calendar, "/cobertura/personas")).toBe(coverage);
+    // One «Reuniones» entry owns both views and, with coverage, its matrices.
+    const meetings = nav.all.find(({ href }) => href === "/cronograma")!;
+    expect(ownsPath(meetings, "/calendario")).toBe(true);
+    expect(ownsPath(meetings, "/cobertura/personas")).toBe(coverage);
+    expect(nav.all.some(({ href }) => href === "/calendario")).toBe(false);
     expect(visibleTabs(context)).toEqual({ notas: tabs[0], pedidos: tabs[1] });
     const people = nav.all.find(({ href }) => href === "/personas");
     expect(people?.readOnly).toBe(
@@ -250,13 +252,15 @@ it.each(roles)(
 // «Inicio · Avisos · Equipo · Más»; Coordinador «Inicio · Avisos · Crono · Más»;
 // Pastor «Inicio · Avisos · Pedidos · Más». En día de reunión «En vivo» sigue
 // reemplazando a la tercera para quien opera.» Y «Calendario pasa a «Más»».
-it("la barra de abajo tiene solo lo que usa todo el rol y Calendario vive en «Más»", () => {
+// DECISIONS 10/12/2026: «Una sola entrada «Reuniones» con la elección
+// «Calendario / Lista» visible arriba.» L2: la barra dice «Reus».
+it("la barra de abajo tiene solo lo que usa todo el rol y «Reuniones» reúne Calendario y Lista", () => {
   const expected: [string, NavContext, string[]][] = [
     ["Integrante", member, ["Inicio", "Avisos", "Mi servicio", "Más"]],
     ["Responsable", lead, ["Inicio", "Avisos", "Equipo", "Más"]],
-    ["Coordinador", coordinator, ["Inicio", "Avisos", "Crono", "Más"]],
+    ["Coordinador", coordinator, ["Inicio", "Avisos", "Reus", "Más"]],
     ["Pastor", pastor, ["Inicio", "Avisos", "Pedidos", "Más"]],
-    ["Admin", admin, ["Inicio", "Avisos", "Crono", "Más"]],
+    ["Admin", admin, ["Inicio", "Avisos", "Reus", "Más"]],
   ];
   for (const [role, context, labels] of expected) {
     mock.context = context;
@@ -268,12 +272,16 @@ it("la barra de abajo tiene solo lo que usa todo el rol y Calendario vive en «M
       [...nav.matchAll(/bottom-nav-label">([^<]+)</g)].map((m) => m[1]),
       role,
     ).toEqual(labels);
-    // Calendario no está en la barra y sí en «Más», con su nombre completo.
+    // Calendario ya no es una entrada propia: es una vista de «Reuniones».
     expect(nav, role).not.toContain("/calendario");
     expect(
-      navigationFor(context).more.map(({ label, href }) => [label, href]),
+      navigationFor(context).all.map(({ label, href }) => [label, href]),
       role,
-    ).toContainEqual(["Calendario", "/calendario"]);
+    ).toContainEqual(["Reuniones", "/cronograma"]);
+    expect(
+      navigationFor(context).all.some(({ label }) => label === "Calendario"),
+      role,
+    ).toBe(false);
     // Ni «Fechas» (etiqueta corta vieja, DECISIONS L1007) ni una pestaña de Recursos.
     expect(nav, role).not.toContain("Fechas");
   }
@@ -294,8 +302,7 @@ it("falls back to the common menu when the roles are unknown", () => {
   expect(navigationFor(null).all.map(({ label }) => label)).toEqual([
     "Inicio",
     "Avisos",
-    "Cronograma",
-    "Calendario",
+    "Reuniones",
     "Recursos",
     "Notas y pedidos",
     "Personas y equipos",

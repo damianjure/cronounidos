@@ -31,7 +31,7 @@ const form = (o: Record<string, string>) => {
 beforeEach(() => {
   vi.resetAllMocks();
   m.rpc.mockImplementation(async (name: string) =>
-    name === "has_permission"
+    name === "can_edit_team_list"
       ? { data: true, error: null }
       : { data: { removed: true, removed_assignments: 1 }, error: null },
   );
@@ -68,7 +68,7 @@ it("si la fila no existe o la base falla, vuelve con error", async () => {
   ).rejects.toThrow("REDIRECT /personas?error=guardar");
   m.maybeSingle.mockResolvedValue({ data: { person_id: person }, error: null });
   m.rpc.mockImplementation(async (name: string) =>
-    name === "has_permission"
+    name === "can_edit_team_list"
       ? { data: true, error: null }
       : { data: null, error: { message: "x" } },
   );
@@ -79,7 +79,7 @@ it("si la fila no existe o la base falla, vuelve con error", async () => {
 
 it("explica cuando quien retira no puede quitar a un Responsable", async () => {
   m.rpc.mockImplementation(async (name: string) =>
-    name === "has_permission"
+    name === "can_edit_team_list"
       ? { data: true, error: null }
       : { data: null, error: { message: "Responsible" } },
   );

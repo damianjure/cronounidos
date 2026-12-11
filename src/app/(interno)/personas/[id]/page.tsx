@@ -302,9 +302,16 @@ export default async function Ficha({
                       id: "persona",
                       label: "Editar persona",
                       title: "Editar persona",
-                      content: <DirectoryForm kind="people" item={person} />,
+                      content: (
+                        <DirectoryForm
+                          kind="people"
+                          item={person}
+                          canDeactivate={canAdmin}
+                        />
+                      ),
                     },
-                    ...(unified
+                    // Only Administración deletes a person.
+                    ...(unified || !canAdmin
                       ? []
                       : [
                           {

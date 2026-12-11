@@ -31,5 +31,5 @@ export function backTo(
     };
   if (volver === "notificaciones")
     return { href: "/avisos", label: "Notificaciones" };
-  return { href: "/cronograma", label: "Cronograma" };
+  return { href: "/cronograma", label: "Reuniones" };
 }

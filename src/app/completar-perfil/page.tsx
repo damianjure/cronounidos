@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { afterLoginPath } from "@/lib/session-expired";
 import { accessContext } from "@/lib/auth";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { hasPassword } from "@/lib/password-account";
@@ -19,7 +20,7 @@ export const metadata = { title: "Completar perfil" };
 export default async function CompleteProfile({
   searchParams,
 }: {
-  searchParams?: Promise<{ equipos?: string }>;
+  searchParams?: Promise<{ equipos?: string; volver?: string }>;
 }) {
   const access = await accessContext();
   if (access.state === "unconfigured" || access.state === "anonymous")
@@ -38,10 +39,15 @@ export default async function CompleteProfile({
     access.user.app_metadata?.provider === "google" ? "google" : "email";
   const again = !!data.profile_completed_at;
   const notice = (await searchParams)?.equipos;
-  // An approved person with a finished profile edits it in «Mi cuenta».
+  // Where to continue once the data is saved: the page that asked for it.
+  const back = (await searchParams)?.volver;
+  const volver = back ? afterLoginPath(back) : undefined;
+  // An approved person with a finished profile edits it in «Mi cuenta». Someone
+  // arriving from an internal page continues to it: saving is not editing.
   if (again && access.state === "approved")
     redirect(
-      notice ? `/cuenta?equipos=${encodeURIComponent(notice)}` : "/cuenta",
+      volver ??
+        (notice ? `/cuenta?equipos=${encodeURIComponent(notice)}` : "/cuenta"),
     );
   // The birthday is not needed to ask for access: it moves to «Mi cuenta». It is
   // left out only when there is none saved, so saving never blanks a value.
@@ -70,6 +76,7 @@ export default async function CompleteProfile({
         avatarUrl={photo ?? null}
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
         omitBirthDate={omitBirthDate}
+        volver={volver}
       />
       <TeamChoice notice={notice} />
       {/* A pending account cannot open «Mi cuenta», so the password lives here
