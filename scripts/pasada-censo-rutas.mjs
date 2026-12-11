@@ -138,8 +138,6 @@ const RUTAS = [
   "/cronograma/nueva",
   "/cronograma/catalogos",
   "/cronograma/contenidos",
-  "/ensayos",
-  "/ensayos/nuevo",
   "/respuestas?tab=feedback",
   "/feedback/admin",
   "/personas?view=por-aprobar",

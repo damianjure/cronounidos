@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { z } from "zod";
 import { readLive } from "@/lib/live-actions";
 import { LiveConsole } from "@/components/live/live-console";
@@ -21,7 +22,11 @@ export default async function LivePage({
     return (
       <>
         <ForceDarkTheme />
-        <h1>Modo en vivo</h1>
+        <Link className="back-link" href={`/cronograma/${id}`}>
+          <ChevronLeft size={18} aria-hidden="true" />
+          Cronograma
+        </Link>
+        <h1 className="live-title">Modo en vivo</h1>
         {result.unavailable ? (
           <p className="notice" role="status">
             Esta reunión todavía es un borrador. El modo en vivo se activa
@@ -32,9 +37,6 @@ export default async function LivePage({
             {result.message} Solo reuniones publicadas y usuarios autorizados.
           </p>
         )}
-        <nav className="page-links" aria-label="Volver">
-          <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
-        </nav>
       </>
     );
   // «Ver respuestas»: operating the live meeting does not open «Personas», so

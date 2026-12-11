@@ -45,15 +45,18 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
         })
       ).error,
     ).toBeNull();
-    await page.goto("/ingresar");
+    await page.goto("/personas?view=por-aprobar");
+    await expect(page).toHaveURL(/\/ingresar\?volver=/);
+    await expect(
+      page.getByText("Tu sesión venció. Ingresá de nuevo."),
+    ).toHaveCount(0);
     await page
       .getByRole("textbox", { name: "Correo electrónico" })
       .fill("e2e-admin@cronounidos.invalid");
     await page.getByRole("button", { name: "Continuar con mi correo" }).click();
     await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
     await page.getByRole("button", { name: "Ingresar", exact: true }).click();
-    await expect(page).toHaveURL(/\/inicio$/);
-    await page.goto("/personas?view=por-aprobar");
+    await expect(page).toHaveURL(/\/personas\?view=por-aprobar$/);
     const pending = page
       .getByRole("listitem")
       .filter({ hasText: "Editor DEMO" });
@@ -134,6 +137,10 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     await page.getByRole("button", { name: "Continuar con mi correo" }).click();
     await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
     await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Completá tus datos" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Guardar y continuar" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
     await page.goto("/cronograma/nueva");
     await expect(

@@ -395,13 +395,24 @@ async function refuseInUse(
   );
 }
 
+async function songAccessContext() {
+  // Loaded here: the module is server-only (same as the media action above).
+  const { requireAccess } = await import("@/lib/auth");
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect(catalogHref("songs", "error=permiso"));
+  return a;
+}
+
 export async function deleteCatalogItem(form: FormData) {
   const kind = catalogKind.safeParse(form.get("kind"));
   const id = z.uuid().safeParse(form.get("id"));
   if (!kind.success || !id.success)
     redirect("/cronograma/contenidos?error=datos");
   if (!isConfirmed(form)) redirect(catalogHref(kind.data, "error=confirmar"));
-  const a = await editorContext();
+  // Songs are removed by the Música Responsable and Admin, who need not edit
+  // meetings: the gate is the songs delete rule, checked below.
+  const a =
+    kind.data === "songs" ? await songAccessContext() : await editorContext();
   if (kind.data === "series") {
     const { error } = await a.client.rpc("delete_empty_series", {
       p_series: id.data,
@@ -413,6 +424,14 @@ export async function deleteCatalogItem(form: FormData) {
     });
     if (error) await refuseInUse(a.client, kind.data, id.data);
   } else {
+    if (kind.data === "songs") {
+      // Same rule as the songs delete policy: only the Música Responsable and
+      // Admin. Without this a refused delete looked like «en uso».
+      const { data: allowed } = await a.client.rpc("can_delete_song", {
+        p_org: a.orgId,
+      });
+      if (allowed !== true) redirect(catalogHref(kind.data, "error=permiso"));
+    }
     const { data, error } = await a.client
       .from(kind.data)
       .delete()
