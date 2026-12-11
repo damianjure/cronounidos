@@ -18,6 +18,11 @@ require_clean_worktree() {
 sha=$(git rev-parse --verify HEAD)
 require_clean_worktree
 
+# Invalidate any earlier receipt for this commit before re-running the checks,
+# so a failed re-verification cannot leave a stale one admitting a push.
+receipt=$(git rev-parse --git-path "push-verification/$sha")
+rm -rf "$receipt"
+
 npm run lint
 npm run typecheck
 npm run format:check
@@ -31,6 +36,5 @@ fi
 
 # Store only passing results, locally to this worktree. The commit ID binds
 # the tested tree and the committed check definitions.
-receipt=$(git rev-parse --git-path "push-verification/$sha")
 mkdir -p "$receipt"
 printf 'verify:push: verified %s\n' "$sha"

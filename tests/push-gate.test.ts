@@ -127,6 +127,31 @@ describe("local push verification", () => {
     expect(readFileSync(log, "utf8")).toBe(checks);
   });
 
+  it("invalidates a previous receipt when re-verification fails", () => {
+    const previous = remoteHead();
+    const tested = commit("app.ts", "export const value = 2;\n");
+    const verified = verify();
+    expect(verified.status).toBe(0);
+    expect(verified.stdout).toContain(tested);
+    expect(verified.stderr).toBe("");
+
+    env.FAIL_CHECK = "run typecheck";
+    const failed = verify();
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).toBe("");
+    expect(failed.stderr).toBe("");
+    expect(readFileSync(log, "utf8")).toBe(
+      checks + "run lint\nrun typecheck\n",
+    );
+
+    const rejected = push();
+    expect(rejected.status).toBe(1);
+    expect(rejected.stdout).toBe("");
+    expect(rejected.stderr).toContain(tested);
+    expect(rejected.stderr).toContain("npm run verify:push");
+    expect(remoteHead()).toBe(previous);
+  });
+
   it("does not verify a dirty checkout or register a failed check", () => {
     const previous = remoteHead();
     commit("app.ts", "export const value = 2;\n");
