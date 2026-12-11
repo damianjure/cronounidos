@@ -93,7 +93,7 @@ it("«Recursos» junta la biblioteca y deja de repartirla en cuatro entradas", a
   expect(html).not.toContain('href="/repertorio"');
   expect(html).not.toContain('href="/cronograma/contenidos"');
 });
-it("shows Calendario and the displaced work link in Más on a meeting day, without Próxima", async () => {
+it("shows Reuniones (Calendario and Lista) in Más on a meeting day, without Próxima", async () => {
   m.context.mockResolvedValue({
     admin: true,
     special: "admin",
@@ -103,8 +103,9 @@ it("shows Calendario and the displaced work link in Más on a meeting day, witho
     next: { meetingId: "upcoming", published: false },
   });
   const html = await render();
-  expect(html).toContain('href="/calendario"');
-  expect(html).toContain(">Calendario<");
+  // DECISIONS 10/12/2026: Calendario is a view of «Reuniones», not an entry.
+  expect(html).toContain(">Reuniones<");
+  expect(html).not.toContain('href="/calendario"');
   expect(html).toContain('href="/cronograma"');
   expect(html).not.toContain('href="/en-vivo/live"');
   expect(html).not.toContain('href="/cronograma/upcoming"');

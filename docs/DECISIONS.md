@@ -1308,6 +1308,14 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 - **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
 - **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
 
+## Reuniones: Calendario, Lista y accesos de cobertura — 10/12/2026
+
+Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto. La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.
+
+Debajo del selector, «Cobertura del mes» ofrece «Puestos» y «Personas» a un toque, mostrando solo los accesos que corresponden al rol. Cada acceso conserva el mes y abre la matriz existente. No cambia ningún permiso.
+
+Respuestas del propietario al implementarlo: la barra de abajo dice «Reus» (reemplaza «Crono» del 25/11) y el Integrante sin Programa también tiene la Lista. `/cronograma` solo exige una cuenta aprobada y lee por RLS, así que mostrarle la entrada no abre lecturas nuevas. Las direcciones `/cronograma` y `/calendario` no cambian.
+
 ## Primer ingreso: los datos antes que el enlace — 10/12/2026
 
 - Un enlace interno ya no se pierde al iniciar sesión: la ruta de vuelta sale del request del servidor (nunca de una cabecera del navegador), se valida al construir el login y otra vez al entrar.
@@ -1318,7 +1326,6 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 ## Revisión automática apagada en este clon — 10/12/2026
 
 El revisor automático (modelo fijo, sin elección) agotó su cuota semanal. El propietario decidió apagar la exigencia de revisión **sólo en este clon** (`gentle-ai review mode disable --scope clone`; la configuración global sigue encendida) para publicar la rama. Los commits del inicio de sesión (`ccac3ed`, `d45ddd0`) salieron sin revisión nativa independiente; quedan señalados en el PR #367 para una lectura humana cuidadosa. Volver a encenderla cuando el revisor tenga cuota: `gentle-ai review mode enable --scope clone`.
-
 ## Personas: «Manejar integrantes» y quién desactiva o borra — 10/12/2026
 
 Decisión del propietario tras medir qué puede hacer cada cuenta (prueba de la base, 10/12/2026).
