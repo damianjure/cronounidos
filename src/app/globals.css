@@ -2580,7 +2580,7 @@ h3 {
 .calendar-day-count { display: none; }
 /* Dot = meeting type (fill), its border = coverage; only shown in the phone grid. */
 .calendar-day-dots { display: none; }
-.calendar-dot { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); }
+.calendar-dot { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: var(--muted); }
 .calendar-dot[data-coverage="green"] { border-color: var(--status-green); }
 .calendar-dot[data-coverage="yellow"] { border-color: var(--status-yellow); }
 .calendar-dot[data-coverage="red"] { border-color: var(--status-red); }

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -20,6 +21,8 @@ vi.mock("next/navigation", () => ({
 }));
 import Schedule from "../src/app/(interno)/cronograma/page";
 import { cssValue } from "./helpers/css-rules";
+import { argentinaDate } from "@/lib/schedule-list";
+import { monthRange } from "@/lib/calendar/model";
 
 type Row = {
   id: string;
@@ -45,7 +48,12 @@ function setup(canEdit: boolean, rows: Row[], noteTeams: unknown[] = []) {
   m.rows.mockResolvedValue({ data: rows, error: null });
   m.rpc.mockImplementation((name: string) =>
     Promise.resolve({
-      data: name === "can_edit_meetings" ? canEdit : noteTeams,
+      data:
+        name === "can_edit_meetings"
+          ? canEdit
+          : name === "calendar_overview"
+            ? { meetings: [], upcoming: [] }
+            : noteTeams,
       error: null,
     }),
   );
@@ -109,7 +117,11 @@ it("editor: «+ Crear» va en el encabezado; Ajustes y Contenidos quedan en el �
   expect(bar).toContain('href="/cronograma/catalogos"');
   expect(bar).toContain("Contenidos");
   expect(bar).toContain('href="/recursos?tab=contenidos"');
-  expect(html).toMatch(/<a class="button button-outline" href="\/calendario">/);
+  // DECISIONS 10/12/2026: one «Reuniones» with «Calendario / Lista» on top.
+  expect(html).toContain("<h1>Reuniones</h1>");
+  expect(html).toMatch(
+    /aria-label="Vista de reuniones"><a href="\/calendario">Calendario<\/a><a aria-current="page" href="\/cronograma">Lista</,
+  );
   // Fuera del menú no queda ningún enlace suelto a Contenidos ni a Ajustes.
   expect(html.replace(bar, "")).not.toContain("Contenidos");
   expect(html.replace(bar, "")).not.toContain("Ajustes de reuniones");
@@ -155,6 +167,9 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cance
   expect(html).toMatch(
     /<span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
+  // DECISIONS 10/12/2026: «La lista distingue el estado del programa de la
+  // cobertura del equipo.» The state is named as the program's, in text.
+  expect(html).toMatch(/Programa: <span class="pill[^"]*" data-state="draft"/);
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");
   expect(rowMenu).toContain("Cancelar reunión");
@@ -259,4 +274,261 @@ it("keeps «Abrir editor» for a meeting that started live", async () => {
   setup(true, [live]);
   m.live.mockResolvedValue({ data: [{ meeting_id: live.id }], error: null });
   expect(await render()).toContain("Abrir editor");
+});
+
+it("la fila pone la cobertura del equipo bajo «Equipo», aparte del programa", () => {
+  const page = readFileSync("src/app/(interno)/cronograma/page.tsx", "utf8");
+  expect(page).toMatch(
+    /<span className="muted">Equipo: <\/span>\s*<CronogramaFaces/,
+  );
+});
+
+it("«Cobertura del mes» bajo el selector, solo con lo que el rol puede abrir", async () => {
+  setup(true, [row()]);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
+    name === "can_view_coverage" ||
+    (name === "has_permission" && args?.p_permission === "read_agenda")
+      ? Promise.resolve({ data: true, error: null })
+      : base(name),
+  );
+  const html = await render();
+  expect(html).toContain('aria-label="Cobertura del mes"');
+  expect(html).toMatch(/href="\/cobertura\?month=\d{4}-\d{2}">Puestos</);
+  expect(html).toMatch(
+    /href="\/cobertura\/personas\?month=\d{4}-\d{2}">Personas</,
+  );
+  // Sin permiso de cobertura no aparece el bloque.
+  setup(true, [row()]);
+  expect(await render()).not.toContain('aria-label="Cobertura del mes"');
+});
+
+it("conserva el mes elegido en ambas vistas y accesos, y consulta ese mes", async () => {
+  setup(true, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
+    name === "can_view_coverage" ||
+    (name === "has_permission" && args?.p_permission === "plan")
+      ? Promise.resolve({ data: true, error: null })
+      : base(name),
+  );
+  const html = await render({ month: "2029-11" });
+  expect(html).toContain('href="/calendario?month=2029-11">Calendario</a>');
+  expect(html).toContain('href="/cronograma?month=2029-11">Lista</a>');
+  expect(html).toContain('href="/cobertura?month=2029-11">Puestos</a>');
+  expect(html).toContain(
+    'href="/cobertura/personas?month=2029-11">Personas</a>',
+  );
+  expect(m.rpc).toHaveBeenCalledWith("calendar_overview", {
+    p_org: "org",
+    p_from: "2029-11-01",
+    p_to: "2029-12-01",
+  });
+});
+
+it("conserva el mes al cambiar de pestaña, de página o de filtro en Lista", async () => {
+  setup(true, []);
+  const html = await render({ month: "2029-11", page: "2" });
+  // Every list link keeps the month, so pills, periods and pagination agree.
+  const listLinks = [...html.matchAll(/href="(\/cronograma\?[^"]*)"/g)].map(
+    (match) => match[1],
+  );
+  expect(listLinks.length).toBeGreaterThan(0);
+  expect(listLinks.filter((link) => !link.includes("month=2029-11"))).toEqual(
+    [],
+  );
+  // The filter form submits through GET, so the month must travel hidden.
+  expect(html).toContain('name="month" value="2029-11"');
+});
+
+it("ignora un mes inválido y conserva el mes actual sin interpolar el parámetro", async () => {
+  setup(true, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
+    name === "can_view_coverage" ||
+    (name === "has_permission" && args?.p_permission === "plan")
+      ? Promise.resolve({ data: true, error: null })
+      : base(name),
+  );
+  for (const month of ["2029-13", "1999-12", "2029-11&x=1"]) {
+    const html = await render({ month });
+    expect(html).toContain(
+      `href="/cobertura?month=${argentinaDate().slice(0, 7)}">Puestos</a>`,
+    );
+    expect(html).not.toContain(month);
+  }
+});
+
+const calendarMeeting = {
+  id: "11111111-1111-4111-8111-111111111111",
+  title: "Reunión general",
+  date: argentinaDate(),
+  draft: false,
+  hasDraftChanges: false,
+  typeName: null,
+  typeColor: "#64748b",
+  total: 0,
+  confirmed: 0,
+  pending: 0,
+  unavailable: 0,
+  vacant: 0,
+  criticalMissing: false,
+};
+
+it("no ofrece Personas a una editora sin permiso para asignar en el mes con reuniones", async () => {
+  setup(true, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
+    if (name === "calendar_overview")
+      return Promise.resolve({
+        data: { meetings: [calendarMeeting], upcoming: [] },
+        error: null,
+      });
+    if (name === "can_staff_meeting")
+      return Promise.resolve({ data: false, error: null });
+    if (
+      name === "can_view_coverage" ||
+      (name === "has_permission" && args?.p_permission === "plan")
+    )
+      return Promise.resolve({ data: true, error: null });
+    return base(name);
+  });
+  const html = await render();
+  expect(html).toMatch(/href="\/cobertura\?month=\d{4}-\d{2}">Puestos</);
+  expect(html).not.toContain('href="/cobertura/personas?month=');
+  expect(m.rpc).not.toHaveBeenCalledWith("people_matrix", expect.anything());
+});
+
+it("omite Personas y no consulta la matriz si falla la verificación de asignación", async () => {
+  setup(true, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
+    if (name === "calendar_overview")
+      return Promise.resolve({
+        data: { meetings: [calendarMeeting], upcoming: [] },
+        error: null,
+      });
+    if (name === "can_staff_meeting")
+      return Promise.resolve({ data: null, error: { message: "error" } });
+    if (name === "has_permission" && args?.p_permission === "plan")
+      return Promise.resolve({ data: true, error: null });
+    return base(name);
+  });
+  expect(await render()).not.toContain('href="/cobertura/personas?month=');
+  expect(m.rpc).not.toHaveBeenCalledWith("people_matrix", expect.anything());
+});
+
+it("ofrece Personas con acceso por equipo aunque no sea editora", async () => {
+  setup(false, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
+    if (name === "calendar_overview")
+      return Promise.resolve({
+        data: { meetings: [calendarMeeting], upcoming: [] },
+        error: null,
+      });
+    if (name === "can_staff_meeting")
+      return Promise.resolve({ data: true, error: null });
+    if (name === "people_matrix")
+      return Promise.resolve({ data: [], error: null });
+    if (
+      name === "can_view_coverage" ||
+      (name === "has_permission" && args?.p_permission === "plan")
+    )
+      return Promise.resolve({ data: true, error: null });
+    return base(name);
+  });
+  const html = await render();
+  expect(html).toMatch(
+    /href="\/cobertura\/personas\?month=\d{4}-\d{2}">Personas</,
+  );
+  expect(html).toMatch(/href="\/cobertura\?month=\d{4}-\d{2}">Puestos</);
+  const month = argentinaDate().slice(0, 7);
+  const range = monthRange(month);
+  expect(m.rpc).toHaveBeenCalledWith("calendar_overview", {
+    p_org: "org",
+    p_from: range.from,
+    p_to: range.to,
+  });
+  expect(m.rpc).toHaveBeenCalledWith("can_staff_meeting", {
+    p_meeting: calendarMeeting.id,
+  });
+  expect(m.rpc).toHaveBeenCalledWith("people_matrix", {
+    p_meeting: calendarMeeting.id,
+  });
+});
+
+it("en un mes vacío Personas usa la misma condición de edición que el destino", async () => {
+  for (const canEdit of [true, false]) {
+    setup(canEdit, []);
+    const base = m.rpc.getMockImplementation()!;
+    m.rpc.mockImplementation(
+      (name: string, args?: { p_permission?: string }) =>
+        name === "has_permission" && args?.p_permission === "read_agenda"
+          ? Promise.resolve({ data: true, error: null })
+          : base(name),
+    );
+    const html = await render();
+    expect(html.includes('href="/cobertura/personas?month=')).toBe(canEdit);
+    expect(m.rpc).not.toHaveBeenCalledWith(
+      "can_staff_meeting",
+      expect.anything(),
+    );
+  }
+});
+
+it("omite Personas si no se puede consultar el mes", async () => {
+  setup(true, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
+    if (name === "calendar_overview")
+      return Promise.resolve({ data: null, error: { message: "error" } });
+    if (name === "has_permission" && args?.p_permission === "plan")
+      return Promise.resolve({ data: true, error: null });
+    return base(name);
+  });
+  expect(await render()).not.toContain('href="/cobertura/personas?month=');
+});
+
+it("no ofrece Personas si la matriz rechaza a quien puede asignar", async () => {
+  setup(false, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
+    if (name === "calendar_overview")
+      return Promise.resolve({
+        data: { meetings: [calendarMeeting], upcoming: [] },
+        error: null,
+      });
+    if (name === "can_staff_meeting")
+      return Promise.resolve({ data: true, error: null });
+    if (name === "people_matrix")
+      return Promise.resolve({ data: null, error: { message: "Forbidden" } });
+    if (
+      name === "can_view_coverage" ||
+      (name === "has_permission" && args?.p_permission === "read_agenda")
+    )
+      return Promise.resolve({ data: true, error: null });
+    return base(name);
+  });
+  expect(await render()).not.toContain('href="/cobertura/personas?month=');
+});
+
+// Verificación independiente del PR #368: `/cobertura` pide `plan` o
+// `read_agenda` además de la cobertura (`calendar_overview` responde Forbidden y
+// la página da 404). Un Responsable que perdió «Consultar agenda» seguía viendo
+// «Puestos» en la Lista y caía en un 404.
+it("«Cobertura del mes» no ofrece Puestos si /cobertura va a dar 404", async () => {
+  setup(true, [row()]);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
+    if (name === "can_view_coverage")
+      return Promise.resolve({ data: true, error: null });
+    if (
+      name === "has_permission" &&
+      ["plan", "read_agenda"].includes(args?.p_permission ?? "")
+    )
+      return Promise.resolve({ data: false, error: null });
+    return base(name);
+  });
+  expect(await render()).not.toContain('aria-label="Cobertura del mes"');
 });

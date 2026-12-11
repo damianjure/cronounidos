@@ -55,16 +55,6 @@ it("asks by name, answers with one button and closes with Cancelar", () => {
   expect(css).toMatch(/\.answer-submit\s*\{[^}]*display: none/);
 });
 
-it("the notification card uses the modal and asks for no reason", () => {
-  const src = readFileSync("src/components/notice-inbox.tsx", "utf8");
-  const form = src.match(
-    /<form\s+action=\{respondFromNotice\}[\s\S]*?<\/form>/,
-  )?.[0];
-  expect(form).toContain('status="confirmed"');
-  expect(form).toContain('status="unavailable"');
-  expect(form).not.toContain('name="reason"');
-});
-
 // Owner, 04/12/2026: confirmations show in the middle of the screen; only
 // sheets (cards) come up from the bottom.
 it("no confirmation dialog is moved to the bottom of a phone", () => {

@@ -1,7 +1,10 @@
-import { CalendarDays, Plus, SlidersHorizontal } from "lucide-react";
+import { Plus, SlidersHorizontal } from "lucide-react";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
+import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
 import { appPath } from "@/lib/app-path";
+import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
+import { peopleMatrix } from "@/lib/staffing/people-matrix";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
@@ -41,6 +44,16 @@ export default async function Schedule({
   if (a.state !== "approved") return null;
   const params = await searchParams;
   const filters = listFilters(params);
+  let selectedMonth: string | undefined;
+  if (typeof params.month === "string") {
+    try {
+      monthRange(params.month);
+      selectedMonth = params.month;
+    } catch {
+      // Ignore invalid months rather than putting them into links or RPCs.
+    }
+  }
+  const month = selectedMonth ?? filters.today.slice(0, 7);
   const pageSize = 25;
   // The pill «Mis reuniones · Todas». The ids come from reads the person
   // already has (their own assignments); a failed read is never «none».
@@ -65,24 +78,80 @@ export default async function Schedule({
   if (filters.q) query = query.ilike("title", `%${escapeSearch(filters.q)}%`);
   if (scopeIds?.length) query = query.in("id", scopeIds);
   const start = (filters.page - 1) * pageSize;
-  const [rows, permission, noteTeams, upcomingCount, mineCount] =
-    await Promise.all([
-      // A pill with no meetings of its own needs no list to know it is empty.
-      scopeIds && scopeIds.length === 0
-        ? Promise.resolve({ data: [] as never[], error: null })
-        : query
-            .order("date", { ascending: filters.view === "upcoming" })
-            .order("id")
-            .range(start, start + pageSize),
-      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-      a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
-      countUpcoming(a.client, a.orgId, filters.today),
-      mineIds
-        ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
-        : Promise.resolve(null),
-    ]);
+  const [
+    rows,
+    permission,
+    noteTeams,
+    upcomingCount,
+    mineCount,
+    coverage,
+    mayPlan,
+    mayReadAgenda,
+  ] = await Promise.all([
+    // A pill with no meetings of its own needs no list to know it is empty.
+    scopeIds && scopeIds.length === 0
+      ? Promise.resolve({ data: [] as never[], error: null })
+      : query
+          .order("date", { ascending: filters.view === "upcoming" })
+          .order("id")
+          .range(start, start + pageSize),
+    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+    a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
+    countUpcoming(a.client, a.orgId, filters.today),
+    mineIds
+      ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
+      : Promise.resolve(null),
+    // «Cobertura del mes» shows only what the role can open; a failed read
+    // just leaves the links out.
+    a.client.rpc("can_view_coverage", { p_org: a.orgId }),
+    // `/cobertura` also asks for `plan` or `read_agenda` (calendar_overview):
+    // without either it is a 404, so the link is not offered.
+    a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "plan",
+      p_team: null,
+    }),
+    a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "read_agenda",
+      p_team: null,
+    }),
+  ]);
+  const coverageOpens =
+    coverage.data === true &&
+    (mayPlan.data === true || mayReadAgenda.data === true);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
+  // Match the destination's selected meeting and both of its authorization
+  // checks; list rows can be filtered, paginated or from another month.
+  let personasOpens = false;
+  if (mayPlan.data === true || mayReadAgenda.data === true) {
+    const range = monthRange(month);
+    const calendar = await a.client.rpc("calendar_overview", {
+      p_org: a.orgId,
+      p_from: range.from,
+      p_to: range.to,
+    });
+    const snapshot = calendarSnapshot.safeParse(calendar.data);
+    if (!calendar.error && snapshot.success) {
+      const selected = snapshot.data.meetings[0];
+      if (!selected) {
+        // The destination checks editor access instead when the month is empty.
+        personasOpens = permission.data === true;
+      } else {
+        const canStaff = await a.client.rpc("can_staff_meeting", {
+          p_meeting: selected.id,
+        });
+        if (!canStaff.error && canStaff.data === true) {
+          const matrix = await a.client.rpc("people_matrix", {
+            p_meeting: selected.id,
+          });
+          personasOpens =
+            !matrix.error && peopleMatrix.safeParse(matrix.data).success;
+        }
+      }
+    }
+  }
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
   // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
   const teamLeader =
@@ -115,10 +184,16 @@ export default async function Schedule({
         )
       : (new Map() as Awaited<ReturnType<typeof loadFaces>>);
   // The same pill travels through period, search and pages.
+  const withMonth = (url: string) =>
+    selectedMonth
+      ? `${url}${url.includes("?") ? "&" : "?"}month=${selectedMonth}`
+      : url;
   const href = (over: Partial<typeof filters> = {}, page = 1) =>
-    withScope(
-      listHref({ ...filters, ...over }, page),
-      over.view === "history" && scope === "mine" ? "all" : scope,
+    withMonth(
+      withScope(
+        listHref({ ...filters, ...over }, page),
+        over.view === "history" && scope === "mine" ? "all" : scope,
+      ),
     );
   // A meeting that already started live is frozen: the database refuses to
   // cancel it, so the list must not offer it. A failed read keeps the button;
@@ -142,7 +217,7 @@ export default async function Schedule({
     <>
       <div className="page-heading">
         <div>
-          <h1>Cronograma</h1>
+          <h1>Reuniones</h1>
         </div>
         {teamLeader && (
           <div className="editor-toolbar">
@@ -163,6 +238,12 @@ export default async function Schedule({
           </div>
         )}
       </div>
+      <MeetingViews current="lista" month={selectedMonth} />
+      <MonthCoverage
+        month={month}
+        showPuestos={coverageOpens}
+        showPersonas={personasOpens}
+      />
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "cancelar"
@@ -189,7 +270,7 @@ export default async function Schedule({
             <Link
               key={option.key}
               aria-current={scope === option.key ? "page" : undefined}
-              href={withScope(listHref(filters), option.key)}
+              href={withMonth(withScope(listHref(filters), option.key))}
             >
               {option.label}
               {filters.view === "upcoming" &&
@@ -220,13 +301,13 @@ export default async function Schedule({
                 Historial
               </Link>
             </nav>
-            <Link className="button button-outline" href="/calendario">
-              <CalendarDays size={18} aria-hidden="true" /> Calendario
-            </Link>
           </div>
           {showFilters && (
             <form className="schedule-filters" action={appPath("/cronograma")}>
               <input type="hidden" name="view" value={filters.view} />
+              {selectedMonth && (
+                <input type="hidden" name="month" value={selectedMonth} />
+              )}
               {scope !== "all" && (
                 <input type="hidden" name="scope" value={scope} />
               )}
@@ -292,6 +373,7 @@ export default async function Schedule({
                       {!titleHasDate(m.title, m.date) && (
                         <time dateTime={m.date}>{dateLabel(m.date)}</time>
                       )}{" "}
+                      Programa:{" "}
                       <span
                         className="pill schedule-state"
                         data-state={m.status}
@@ -320,7 +402,11 @@ export default async function Schedule({
                         : ""}
                     </p>
                     {faces.get(m.id) && (
-                      <CronogramaFaces summary={faces.get(m.id)!} />
+                      // The team's coverage, apart from the program's state.
+                      <div>
+                        <span className="muted">Equipo: </span>
+                        <CronogramaFaces summary={faces.get(m.id)!} />
+                      </div>
                     )}
                   </div>
                   {hasMenu && (

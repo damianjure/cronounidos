@@ -75,6 +75,7 @@ const mount = ({
   leads = false,
   library = false,
   edit = true,
+  canDelete = true,
   suggestions = [] as unknown[],
   lyrics = {} as Record<string, string>,
   history = [] as unknown[],
@@ -84,6 +85,7 @@ const mount = ({
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
     if (name === "can_edit_meetings") return { data: edit, error: null };
+    if (name === "can_delete_song") return { data: canDelete, error: null };
     if (name === "can_write_music") return { data: write, error: null };
     if (name === "can_read_song_library") return { data: leads, error: null };
     if (name === "can_write_library") return { data: library, error: null };
@@ -553,6 +555,11 @@ it("keeps the song's data and its removal on the song, for who edits meetings", 
   expect(html).toContain("Datos de la canción");
   expect(html).toContain("Eliminar canción");
   expect(html).not.toContain("Gestionar");
+  // Removal follows the songs delete rule, not the right to edit meetings.
+  mount({ songs: [song(1, "Cuán grande es Él")], canDelete: false });
+  const noDelete = await render();
+  expect(noDelete).toContain("Datos de la canción");
+  expect(noDelete).not.toContain("Eliminar canción");
   mount({ songs: [song(1, "Cuán grande es Él")], edit: false, write: false });
   const reader = await render();
   expect(reader).not.toContain("Datos de la canción");

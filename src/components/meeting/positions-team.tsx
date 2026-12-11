@@ -102,7 +102,10 @@ export function PositionsTeam({
           <TeamFaces positions={team.positions} />
         )}
         {lead && (
-          <div aria-label={`Responsable de participación de ${team.name}`}>
+          <div
+            role="group"
+            aria-label={`Responsable de participación de ${team.name}`}
+          >
             {lead.chosen ? (
               <p>
                 Responsable de participación:{" "}
