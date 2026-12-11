@@ -79,6 +79,7 @@ export default async function Calendar({
           <div className="page-heading">
             <h1>Reuniones</h1>
           </div>
+          <MeetingViews current="calendario" month={month} />
           {feeds && (
             <CalendarSubscription
               personal={feeds.personal}

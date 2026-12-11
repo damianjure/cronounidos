@@ -3,6 +3,8 @@ import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
 import { appPath } from "@/lib/app-path";
+import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
+import { peopleMatrix } from "@/lib/staffing/people-matrix";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
@@ -42,6 +44,16 @@ export default async function Schedule({
   if (a.state !== "approved") return null;
   const params = await searchParams;
   const filters = listFilters(params);
+  let selectedMonth: string | undefined;
+  if (typeof params.month === "string") {
+    try {
+      monthRange(params.month);
+      selectedMonth = params.month;
+    } catch {
+      // Ignore invalid months rather than putting them into links or RPCs.
+    }
+  }
+  const month = selectedMonth ?? filters.today.slice(0, 7);
   const pageSize = 25;
   // The pill «Mis reuniones · Todas». The ids come from reads the person
   // already has (their own assignments); a failed read is never «none».
@@ -110,6 +122,36 @@ export default async function Schedule({
     (mayPlan.data === true || mayReadAgenda.data === true);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
+  // Match the destination's selected meeting and both of its authorization
+  // checks; list rows can be filtered, paginated or from another month.
+  let personasOpens = false;
+  if (mayPlan.data === true || mayReadAgenda.data === true) {
+    const range = monthRange(month);
+    const calendar = await a.client.rpc("calendar_overview", {
+      p_org: a.orgId,
+      p_from: range.from,
+      p_to: range.to,
+    });
+    const snapshot = calendarSnapshot.safeParse(calendar.data);
+    if (!calendar.error && snapshot.success) {
+      const selected = snapshot.data.meetings[0];
+      if (!selected) {
+        // The destination checks editor access instead when the month is empty.
+        personasOpens = permission.data === true;
+      } else {
+        const canStaff = await a.client.rpc("can_staff_meeting", {
+          p_meeting: selected.id,
+        });
+        if (!canStaff.error && canStaff.data === true) {
+          const matrix = await a.client.rpc("people_matrix", {
+            p_meeting: selected.id,
+          });
+          personasOpens =
+            !matrix.error && peopleMatrix.safeParse(matrix.data).success;
+        }
+      }
+    }
+  }
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
   // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
   const teamLeader =
@@ -135,10 +177,16 @@ export default async function Schedule({
         )
       : (new Map() as Awaited<ReturnType<typeof loadFaces>>);
   // The same pill travels through period, search and pages.
+  const withMonth = (url: string) =>
+    selectedMonth
+      ? `${url}${url.includes("?") ? "&" : "?"}month=${selectedMonth}`
+      : url;
   const href = (over: Partial<typeof filters> = {}, page = 1) =>
-    withScope(
-      listHref({ ...filters, ...over }, page),
-      over.view === "history" && scope === "mine" ? "all" : scope,
+    withMonth(
+      withScope(
+        listHref({ ...filters, ...over }, page),
+        over.view === "history" && scope === "mine" ? "all" : scope,
+      ),
     );
   // A meeting that already started live is frozen: the database refuses to
   // cancel it, so the list must not offer it. A failed read keeps the button;
@@ -183,11 +231,11 @@ export default async function Schedule({
           </div>
         )}
       </div>
-      <MeetingViews current="lista" />
+      <MeetingViews current="lista" month={selectedMonth} />
       <MonthCoverage
-        month={filters.today.slice(0, 7)}
+        month={month}
         showPuestos={coverageOpens}
-        showPersonas={coverageOpens && permission.data === true}
+        showPersonas={personasOpens}
       />
       {params.error && (
         <p className="notice error" role="alert">
@@ -215,7 +263,7 @@ export default async function Schedule({
             <Link
               key={option.key}
               aria-current={scope === option.key ? "page" : undefined}
-              href={withScope(listHref(filters), option.key)}
+              href={withMonth(withScope(listHref(filters), option.key))}
             >
               {option.label}
               {filters.view === "upcoming" &&
@@ -249,6 +297,9 @@ export default async function Schedule({
           </div>
           <form className="schedule-filters" action={appPath("/cronograma")}>
             <input type="hidden" name="view" value={filters.view} />
+            {selectedMonth && (
+              <input type="hidden" name="month" value={selectedMonth} />
+            )}
             {scope !== "all" && (
               <input type="hidden" name="scope" value={scope} />
             )}

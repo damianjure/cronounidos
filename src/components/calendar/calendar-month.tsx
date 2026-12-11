@@ -37,7 +37,8 @@ export function CalendarLegend({ ownTeam = false }: { ownTeam?: boolean }) {
         {COVERAGE_LEGEND.map(
           ([name, rule]) => `${name.toLowerCase()} ${rule}`,
         ).join(" · ")}
-        . Punto = hay reuniones.
+        . Punto = hay reuniones; en escritorio, el punto de cada reunión muestra
+        su tipo.
       </p>
       <details className="muted calendar-legend-fold">
         <summary>¿Qué significan los colores?</summary>
@@ -49,7 +50,10 @@ export function CalendarLegend({ ownTeam = false }: { ownTeam?: boolean }) {
             </li>
           ))}
         </ul>
-        <p>Punto = hay reuniones</p>
+        <p>
+          Punto = hay reuniones; en escritorio, el punto de cada reunión muestra
+          su tipo
+        </p>
       </details>
     </>
   );

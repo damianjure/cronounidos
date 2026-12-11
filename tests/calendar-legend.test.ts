@@ -17,6 +17,7 @@ it("the legend names each color in words, in a line and in a phone fold", () => 
     "rojo menos de 60%",
     "gris sin puestos",
     "Punto = hay reuniones",
+    "en escritorio, el punto de cada reunión muestra su tipo",
   ])
     expect(line).toContain(text);
   const fold = html.match(
@@ -30,6 +31,7 @@ it("the legend names each color in words, in a line and in a phone fold", () => 
     "Rojo: menos de 60%",
     "Gris: sin puestos",
     "Punto = hay reuniones",
+    "en escritorio, el punto de cada reunión muestra su tipo",
   ])
     expect(fold).toContain(text);
 });

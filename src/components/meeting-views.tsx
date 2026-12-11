@@ -19,7 +19,7 @@ export function MeetingViews({
       "Calendario",
       month ? `/calendario?month=${month}` : "/calendario",
     ],
-    ["lista", "Lista", "/cronograma"],
+    ["lista", "Lista", month ? `/cronograma?month=${month}` : "/cronograma"],
   ];
   return (
     // Same segmented control as the coverage tabs: no new style.

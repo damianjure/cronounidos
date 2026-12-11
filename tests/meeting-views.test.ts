@@ -19,6 +19,11 @@ it("offers Calendario and Lista, in that order, marking the current one", () => 
 
 it("marks Lista on the list and keeps the month when going to the calendar", () => {
   const html = render("lista", "2029-11");
-  expect(html).toMatch(/aria-current="page" href="\/cronograma">Lista</);
+  expect(html).toMatch(
+    /aria-current="page" href="\/cronograma\?month=2029-11">Lista</,
+  );
   expect(html).toMatch(/href="\/calendario\?month=2029-11">Calendario</);
+  expect(render("calendario", "2029-11")).toContain(
+    'href="/cronograma?month=2029-11">Lista</a>',
+  );
 });
