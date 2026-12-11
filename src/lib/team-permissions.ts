@@ -25,3 +25,26 @@ export async function teamPermissions(
     }),
   );
 }
+
+/**
+ * Who may edit each team's list (add and remove people) is decided by the
+ * database (`can_edit_team_list`). Ask it per team; «asignar» for the whole
+ * organization already covers every team, so that case asks nothing. A failed
+ * read throws: a failure must not turn into a visible button.
+ */
+export async function teamListPermissions(
+  teams: { id: string }[],
+  globalAssign: boolean,
+  query: (teamId: string) => PromiseLike<{ data: unknown; error: unknown }>,
+) {
+  return Promise.all(
+    teams.map(async (team) => {
+      const answer = globalAssign
+        ? { data: true, error: null }
+        : await query(team.id);
+      if (answer.error)
+        throw new Error("No se pudieron verificar los permisos del equipo.");
+      return { id: team.id, list: Boolean(answer.data) };
+    }),
+  );
+}

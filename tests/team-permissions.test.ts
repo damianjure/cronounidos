@@ -41,3 +41,30 @@ it("without globals queries both actions and fails closed on transport/permissio
     })),
   ).rejects.toThrow();
 });
+
+// «Quién edita la nómina» lo decide la base (`can_edit_team_list`); la pantalla
+// le pregunta por equipo, con el atajo de «asignar» de toda la organización.
+import { teamListPermissions } from "@/lib/team-permissions";
+it("teamListPermissions: «asignar» de la organización cubre todos los equipos sin consultar", async () => {
+  const query = vi.fn();
+  const result = await teamListPermissions(teams, true, query);
+  expect(query).not.toHaveBeenCalled();
+  expect(result.every((r) => r.list)).toBe(true);
+});
+it("teamListPermissions: sin atajo pregunta por equipo y respeta las negativas", async () => {
+  const query = vi.fn(async (id: string) => ({
+    data: id === "2",
+    error: null,
+  }));
+  const result = await teamListPermissions(teams, false, query);
+  expect(query).toHaveBeenCalledTimes(6);
+  expect(result.filter((r) => r.list)).toEqual([{ id: "2", list: true }]);
+});
+it("teamListPermissions: un error de la base cierra en vez de abrir", async () => {
+  await expect(
+    teamListPermissions(teams, false, async () => ({
+      data: true,
+      error: { message: "private" },
+    })),
+  ).rejects.toThrow("No se pudieron verificar los permisos del equipo.");
+});
