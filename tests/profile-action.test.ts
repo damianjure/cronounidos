@@ -6,6 +6,8 @@ const m = vi.hoisted(() => ({
   upload: vi.fn(),
   remove: vi.fn(),
   cookie: vi.fn(),
+  setCookie: vi.fn(),
+  revalidate: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
@@ -21,15 +23,17 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => m.cookie(name),
-    set: vi.fn(),
+    set: m.setCookie,
   }),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`redirect:${to}`);
   },
 }));
 import { completeProfile } from "@/app/completar-perfil/actions";
+import { joinTeam, rememberLink } from "@/app/unirse/actions";
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const google = {
@@ -92,9 +96,37 @@ it("saves through the RPC and sends a pending account to /pendiente", async () =
   });
   expect(m.upload).not.toHaveBeenCalled();
 });
+it("saving drops the pages the browser prefetched while the data was missing", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
+  await expect(run()).rejects.toThrow("redirect:/inicio");
+  expect(m.revalidate).toHaveBeenCalledWith("/", "layout");
+});
+it("a failed save keeps the prefetched pages: nothing changed", async () => {
+  m.rpc.mockResolvedValue({ error: { message: "boom" } });
+  await run();
+  expect(m.revalidate).not.toHaveBeenCalled();
+});
 it("an approved account goes back to the dashboard", async () => {
   m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
   await expect(run()).rejects.toThrow("redirect:/inicio");
+});
+it("volver: an approved account continues to the page that asked for the data", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
+  await expect(
+    run(form({ volver: "/personas?view=por-aprobar" })),
+  ).rejects.toThrow("redirect:/personas?view=por-aprobar");
+});
+it("volver: an outside or circular destination is ignored", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
+  for (const bad of [
+    "//evil.example",
+    "https://evil.example",
+    "/ingresar?x=1",
+  ]) {
+    await expect(run(form({ volver: bad }))).rejects.toThrow(
+      "redirect:/inicio",
+    );
+  }
 });
 it("editing from «Mi cuenta» stays there; a pending account ignores that", async () => {
   m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
@@ -238,24 +270,84 @@ it("«quitar» clears the photo and deletes the file", async () => {
   expect(m.remove).toHaveBeenCalledWith(["u1/avatar.jpg"]);
 });
 
+it("remembering a link to sign in does not consent to joining after profile completion", async () => {
+  const token = "d".repeat(64);
+  const jar = new Map<string, string>();
+  m.setCookie.mockImplementation((name: string, value: string) =>
+    jar.set(name, value),
+  );
+  m.cookie.mockImplementation((name: string) =>
+    jar.has(name) ? { value: jar.get(name) } : undefined,
+  );
+  const link = new FormData();
+  link.set("token", token);
+  link.set("to", "ingresar");
+  await expect(rememberLink(link)).rejects.toThrow("redirect:/ingresar");
+  await expect(run()).rejects.toThrow("redirect:/pendiente?perfil=1");
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+  expect(m.rpc).toHaveBeenCalledWith("complete_my_profile", expect.anything());
+});
+
+async function confirmLinkNeedingName(token: string) {
+  const jar = new Map<string, string>();
+  m.setCookie.mockImplementation((name: string, value: string) =>
+    jar.set(name, value),
+  );
+  m.cookie.mockImplementation((name: string) =>
+    jar.has(name) ? { value: jar.get(name) } : undefined,
+  );
+  m.rpc.mockResolvedValueOnce({ data: { reason: "needs_name" }, error: null });
+  const link = new FormData();
+  link.set("token", token);
+  await expect(joinTeam(link)).rejects.toThrow("redirect:/completar-perfil");
+  return jar;
+}
+
 it("joins the team by itself after saving the data the link asked for (no second «Unirme»)", async () => {
   const token = "d".repeat(64);
-  m.cookie.mockImplementation((name: string) =>
-    name === "unirse" ? { value: token } : undefined,
-  );
+  await confirmLinkNeedingName(token);
   m.rpc.mockImplementation(async (name: string) =>
     name === "redeem_member_link"
       ? { data: { joined: true }, error: null }
       : { error: null },
   );
   await expect(run()).rejects.toThrow("redirect:/inicio");
-  expect(m.rpc).toHaveBeenCalledWith("redeem_member_link", { p_token: token });
+  expect(m.rpc).toHaveBeenCalledTimes(3);
+  expect(m.rpc).toHaveBeenLastCalledWith("redeem_member_link", {
+    p_token: token,
+  });
+});
+it("starting sign-in again discards an earlier confirmation even for the same link", async () => {
+  const token = "d".repeat(64);
+  await confirmLinkNeedingName(token);
+  const link = new FormData();
+  link.set("token", token);
+  await expect(rememberLink(link)).rejects.toThrow("redirect:/ingresar");
+  m.rpc.mockClear();
+  await expect(run()).rejects.toThrow("redirect:/pendiente?perfil=1");
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+  expect(m.rpc).toHaveBeenCalledWith("complete_my_profile", expect.anything());
+});
+it("does not redeem a confirmed link when the saved link is different", async () => {
+  const jar = await confirmLinkNeedingName("d".repeat(64));
+  jar.set("unirse", "e".repeat(64));
+  m.rpc.mockClear();
+  await expect(run()).rejects.toThrow("redirect:/pendiente?perfil=1");
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+  expect(m.rpc).toHaveBeenCalledWith("complete_my_profile", expect.anything());
+});
+it("a different account cannot redeem a previously confirmed link", async () => {
+  const token = "d".repeat(64);
+  await confirmLinkNeedingName(token);
+  m.access.mockResolvedValue({ state: "pending", user: { id: "u2" } });
+  m.rpc.mockClear();
+  await expect(run()).rejects.toThrow("redirect:/pendiente?perfil=1");
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+  expect(m.rpc).toHaveBeenCalledWith("complete_my_profile", expect.anything());
 });
 it("a refused link after the profile goes back to the link page with the reason", async () => {
   const token = "d".repeat(64);
-  m.cookie.mockImplementation((name: string) =>
-    name === "unirse" ? { value: token } : undefined,
-  );
+  await confirmLinkNeedingName(token);
   m.rpc.mockImplementation(async (name: string) =>
     name === "redeem_member_link"
       ? { data: { joined: false, reason: "used" }, error: null }

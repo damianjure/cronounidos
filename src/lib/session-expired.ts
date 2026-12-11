@@ -14,19 +14,31 @@ export function sessionNotice(aviso: string | undefined) {
   return aviso === SESSION_PARAM ? SESSION_NOTICE : null;
 }
 
+const BLOCKED = /^\/(ingresar|auth|api)(?:[/?#]|$)/;
+
 /** An application path that is safe to come back to after signing in. */
 function safePath(path: unknown): path is string {
   if (typeof path !== "string" || path.length === 0 || path.length > 500)
     return false;
   if (!path.startsWith("/") || path.startsWith("//")) return false;
   if (path.includes("\\") || /[\u0000-\u001f\u007f]/.test(path)) return false;
-  // Never loop through the login or the auth endpoints.
-  return !/^\/(ingresar|auth|api)(?:[/?#]|$)/.test(path);
+  // Never loop through the login or the auth endpoints, judged on the path the
+  // browser will actually open: «..», «.» and their percent-encoded forms are
+  // resolved first (`/x/../ingresar` is `/ingresar`).
+  let resolved: string;
+  try {
+    resolved = new URL(path, "http://crono.invalid").pathname;
+  } catch {
+    return false;
+  }
+  return !BLOCKED.test(path) && !BLOCKED.test(resolved);
 }
 
-export function sessionExpiredUrl(path: string | null | undefined) {
-  const base = `/ingresar?aviso=${SESSION_PARAM}`;
-  return safePath(path) ? `${base}&volver=${encodeURIComponent(path)}` : base;
+export function signInUrl(path: string | null | undefined, expired: boolean) {
+  const base = expired ? `/ingresar?aviso=${SESSION_PARAM}` : "/ingresar";
+  return safePath(path)
+    ? `${base}${expired ? "&" : "?"}volver=${encodeURIComponent(path)}`
+    : base;
 }
 
 /** Where a successful sign-in goes: the saved path, or Inicio. */

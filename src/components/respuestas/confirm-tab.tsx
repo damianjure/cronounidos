@@ -65,12 +65,14 @@ function MeetingCard({
   ownPersonId,
   ownName,
   note,
+  noticeId,
   lead = false,
 }: {
   meeting: ConfirmMeeting;
   ownPersonId: string;
   ownName: string;
   note: boolean;
+  noticeId?: string;
   /** The first pending card: the only one with a solid «Confirmar». */
   lead?: boolean;
 }) {
@@ -130,6 +132,7 @@ function MeetingCard({
                   personId={ownPersonId}
                   rows={[row]}
                   volver="respuestas"
+                  noticeId={noticeId}
                   compact
                   primary={lead && !cardActions && row === rowForms[0]}
                 />
@@ -143,6 +146,7 @@ function MeetingCard({
           person={person}
           showAll={false}
           volver="respuestas"
+          noticeId={noticeId}
           hideOverflow
           compact
           primary={lead}
@@ -189,12 +193,16 @@ export function ConfirmTab({
   ownName,
   failed,
   asked = false,
+  noticeId,
+  noticeMeetingId,
 }: {
   meetings: ConfirmMeeting[];
   proposals: LiveProposal[];
   ownPersonId: string | null;
   ownName: string;
   failed: boolean;
+  noticeId?: string;
+  noticeMeetingId?: string;
   /** Invitations or requests are shown above (or could not be read). */
   asked?: boolean;
 }) {
@@ -272,6 +280,9 @@ export function ConfirmTab({
               meeting={meeting}
               ownPersonId={ownPersonId!}
               ownName={ownName}
+              noticeId={
+                meeting.meetingId === noticeMeetingId ? noticeId : undefined
+              }
               note={meeting === pending[0]}
               lead={meeting === pending[0]}
             />
@@ -300,6 +311,9 @@ export function ConfirmTab({
                   meeting={meeting}
                   ownPersonId={ownPersonId!}
                   ownName={ownName}
+                  noticeId={
+                    meeting.meetingId === noticeMeetingId ? noticeId : undefined
+                  }
                   note={false}
                 />
               ))}

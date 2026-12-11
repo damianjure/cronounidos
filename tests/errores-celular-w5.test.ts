@@ -17,6 +17,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({
   requireAccess: m.access,
   accessContext: m.ctx,
+  enforceProfileGate: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
