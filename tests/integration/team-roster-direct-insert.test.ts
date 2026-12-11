@@ -1,0 +1,88 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { U, World, id, org } from "../helpers/access-world";
+
+// Auditoría de permisos del 10/12/2026 (PENDIENTES): quien tiene «Manejar
+// integrantes» podía sumar por la tabla a una persona inactiva, porque
+// `add_team_members` lo valida y la política de inserción no. La política no se
+// puede quitar: `create_directory_person` inserta con los permisos de quien la
+// llama. Queda fuera de este arreglo darle acceso a quien tiene cuenta: no se
+// puede expresar en una política y deja a la persona con MENOS acceso, no más.
+let w: World;
+const run = (by: number, sql: string) => w.as(by, sql);
+const P = { inactive: id(720), acct: id(721), active: id(722), fresh: id(723) };
+
+const rosterRows = async (person: string) =>
+  (
+    await w.db.query(
+      `select 1 from public.team_memberships where person_id='${person}'`,
+    )
+  ).rows.length;
+
+beforeAll(async () => {
+  w = await World.create();
+  const t = w.teams;
+  await w.save(U.musicResp, null, [{ team: t.music, level: "responsible" }]);
+  await w.save(U.musicCollab, null, [{ team: t.music, level: "collaborator" }]);
+  await w.db.exec(
+    `insert into public.people(id,org_id,first_name,last_name,active) values
+       ('${P.inactive}','${org}','Ines','Fake',false),
+       ('${P.acct}','${org}','Beto','Fake',true),
+       ('${P.active}','${org}','Cora','Fake',true),
+       ('${P.fresh}','${org}','Dora','Fake',true);
+     update public.profiles set person_id='${P.acct}', org_id='${org}' where user_id='${id(U.plain)}'`,
+  );
+  await run(
+    U.musicResp,
+    `select public.set_member_faculty('${org}','${t.music}','${id(U.musicCollab)}','manage_members',true)`,
+  );
+});
+afterAll(async () => await w.db.close());
+
+describe("quien tiene «Manejar integrantes» no escribe la nómina por la tabla", () => {
+  it("no suma a una persona inactiva (la función también la rechaza)", async () => {
+    await expect(
+      run(
+        U.musicCollab,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(await rosterRows(P.inactive)).toBe(0);
+  });
+});
+
+describe("lo que ya funcionaba sigue igual", () => {
+  it("una persona activa sigue pudiendo sumarse por la política (no se cambia lo que ya andaba)", async () => {
+    await run(
+      U.musicCollab,
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.fresh}')`,
+    );
+    expect(await rosterRows(P.fresh)).toBe(1);
+    await w.db.exec(
+      `delete from public.team_memberships where person_id='${P.fresh}'`,
+    );
+  });
+
+  it("por la función suma, y a quien tiene cuenta le da acceso", async () => {
+    await run(
+      U.musicCollab,
+      `select public.add_team_members('${org}','${w.teams.music}',array['${P.acct}','${P.active}']::uuid[])`,
+    );
+    expect(await rosterRows(P.acct)).toBe(1);
+    expect(await rosterRows(P.active)).toBe(1);
+    const level = (
+      await w.db.query<{ level: string }>(
+        `select level from public.area_roles where team_id='${w.teams.music}' and user_id='${id(U.plain)}'`,
+      )
+    ).rows[0]?.level;
+    expect(level).toBe("collaborator");
+  });
+
+  it("por la función no suma a una persona inactiva", async () => {
+    await expect(
+      run(
+        U.musicCollab,
+        `select public.add_team_members('${org}','${w.teams.music}',array['${P.inactive}']::uuid[])`,
+      ),
+    ).rejects.toThrow(/Invalid person/);
+  });
+});
