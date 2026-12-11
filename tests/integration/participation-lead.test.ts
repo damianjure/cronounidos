@@ -195,6 +195,11 @@ it("quien gestiona otro equipo ve que ya hay responsable, pero no su nombre", as
 });
 
 it("un equipo desactivado no admite elección; una persona inactiva o fuera de la nómina deja de ser candidata", async () => {
+  // Preparación como el sistema (sin identidad de usuario): desactivar a una
+  // persona es de Administración y la sesión de la prueba arrastra al último actor.
+  await db.exec(
+    "reset role; select set_config('request.jwt.claim.sub','',false)",
+  );
   await db.exec(`update public.people set active=false where id='${ana}'`);
   expect((await leads(5))[0].candidates).toEqual([]);
   await expect(setLead(5, team, ana)).rejects.toThrow(/Invalid person/);
