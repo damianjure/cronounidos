@@ -2,7 +2,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { appBasePath } from "@/lib/app-path";
-import { LINK_COOKIE, isLinkToken } from "@/lib/invitations";
+import {
+  LINK_CONSENT_COOKIE,
+  LINK_COOKIE,
+  isLinkToken,
+} from "@/lib/invitations";
 import { redeemLinkAndRedirect } from "./redeem";
 
 const cookieOptions = () => ({
@@ -16,7 +20,9 @@ const cookieOptions = () => ({
 export async function rememberLink(form: FormData) {
   const token = form.get("token");
   if (!isLinkToken(token)) redirect("/unirse");
-  (await cookies()).set(LINK_COOKIE, token, {
+  const jar = await cookies();
+  jar.set(LINK_CONSENT_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
+  jar.set(LINK_COOKIE, token, {
     ...cookieOptions(),
     maxAge: 60 * 60,
   });
@@ -24,7 +30,9 @@ export async function rememberLink(form: FormData) {
 }
 
 export async function dismissLink() {
-  (await cookies()).set(LINK_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
+  const jar = await cookies();
+  jar.set(LINK_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
+  jar.set(LINK_CONSENT_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
   redirect("/inicio");
 }
 

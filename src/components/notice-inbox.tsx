@@ -106,7 +106,7 @@ export function NoticeInbox({
         canRespond(notice.kind) ? (
           <Link
             className="button-text touch-link"
-            href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}#respuesta-${notice.meeting_id}`}
+            href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
             aria-describedby={titleId}
           >
             Responder en Avisos
@@ -116,7 +116,7 @@ export function NoticeInbox({
             Tu respuesta: <strong>{ownConfirmationLabels[current]}</strong>
             {" · "}
             <Link
-              href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}#respuesta-${notice.meeting_id}`}
+              href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
             >
               Cambiar en Avisos
             </Link>

@@ -50,7 +50,7 @@ it("links to the exact Avisos card with no inline assignment response", async ()
   const html = await render([request(1, "2026-12-13")]);
   const meeting = id(201);
   expect(html).toContain(
-    `href="/respuestas?tab=confirmar&amp;meeting=${meeting}#respuesta-${meeting}">Responder en Avisos</a>`,
+    `href="/respuestas?tab=confirmar&amp;meeting=${meeting}&amp;notice=${id(1)}#respuesta-${meeting}">Responder en Avisos</a>`,
   );
   expect(html).not.toContain(">Confirmar<");
   expect(html).not.toContain(">No puedo<");

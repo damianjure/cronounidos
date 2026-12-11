@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { PATH_HEADER, signInUrl } from "@/lib/session-expired";
 import { DisplayModeSelect } from "@/components/display-mode";
 import { InstallApp } from "@/components/install-app";
 import { ChangePasswordForm } from "@/components/change-password-form";
@@ -41,8 +43,16 @@ export default async function Account({
 }) {
   const params = (await searchParams) ?? {};
   const access = await accessContext();
-  if (access.state === "unconfigured" || access.state === "anonymous")
-    redirect("/ingresar");
+  if (access.state === "anonymous") {
+    let target = "/ingresar";
+    try {
+      target = signInUrl((await headers()).get(PATH_HEADER), false);
+    } catch {
+      // Outside a request, keep the plain sign-in redirect.
+    }
+    redirect(target);
+  }
+  if (access.state === "unconfigured") redirect("/ingresar");
   // Before approval the first-time screen is still «Completá tus datos».
   // A suspended account has nothing to complete: /pendiente explains it and
   // lets the person sign out.

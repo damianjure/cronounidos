@@ -219,6 +219,153 @@ it("shows the pending number on each tab and opens on Confirmar when it has some
   expect(html).not.toContain("Estás al día"); // Every tab was read: the page can say how many wait in total.
   expect(html).toContain("4 pendientes tuyos");
 });
+it("counts and shows pending assignments beyond the first eight meetings", async () => {
+  const meetings = Object.fromEntries(
+    Array.from({ length: 9 }, (_, index) => {
+      const id = `10000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+      return [
+        id,
+        snapshot(id, `Reunión ${index + 1}`, "2099-11-22", [
+          mine(1, "pending"),
+        ]),
+      ];
+    }),
+  );
+  setup({ meetings });
+  const html = await render();
+  expect(html).toContain("9 pendientes tuyos");
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>9</,
+  );
+  expect(html).toContain("Reunión 9");
+});
+
+it("limits simultaneous snapshot reads while showing all meetings", async () => {
+  const meetings = Object.fromEntries(
+    Array.from({ length: 17 }, (_, index) => {
+      const id = `10000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+      return [
+        id,
+        snapshot(id, `Reunión ${index + 1}`, "2099-11-22", [
+          mine(1, "pending"),
+        ]),
+      ];
+    }),
+  );
+  setup({ meetings });
+  const rpc = m.rpc.getMockImplementation()!;
+  let active = 0;
+  let peak = 0;
+  m.rpc.mockImplementation(async (name: string, args?: never) => {
+    if (name !== "get_meeting_confirmations") return rpc(name, args);
+    active++;
+    peak = Math.max(peak, active);
+    await Promise.resolve();
+    const result = await rpc(name, args);
+    active--;
+    return result;
+  });
+  const html = await render();
+  expect(peak).toBeLessThanOrEqual(8);
+  expect(html).toContain("17 pendientes tuyos");
+  expect(html).toContain("Reunión 17");
+});
+
+it("still counts and displays a successfully loaded live proposal", async () => {
+  setup({});
+  const rpc = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, args?: never) =>
+    name === "my_live_replacement_proposals"
+      ? {
+          data: [
+            {
+              id: culto,
+              meeting_title: "Culto",
+              team_name: "Música",
+              role_name: "Voz",
+              original_name: "Ana",
+            },
+          ],
+          error: null,
+        }
+      : rpc(name, args),
+  );
+  const html = await render();
+  expect(html).toContain("1 pendiente tuyo");
+  expect(html).toContain("Reemplazar a Ana en Voz");
+  expect(html).not.toContain("No pudimos cargar tus propuestas de reemplazo");
+});
+
+it("shows the proposal read error even when Disponibilidad is selected", async () => {
+  setup({
+    availability: [askedDate("pending", "2099-11-29")],
+    failing: ["my_live_replacement_proposals"],
+  });
+  for (const html of [
+    await render(),
+    await render({ tab: "disponibilidad" }),
+  ]) {
+    expect(html).toMatch(
+      /<a aria-current="page" href="\/respuestas\?tab=disponibilidad"/,
+    );
+    expect(html).toContain("¿Podés servir en estas fechas?");
+    expect(html).toContain("No pudimos cargar tus propuestas de reemplazo");
+    expect(html).not.toContain("Estás al día");
+  }
+});
+
+it("does not present a partial Confirmar count when live proposals cannot be read", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+    },
+    failing: ["my_live_replacement_proposals"],
+  });
+  const html = await render();
+  expect(html).toContain("Culto del domingo");
+  expect(html).toContain("No pudimos cargar");
+  expect(html).not.toContain("Estás al día");
+  expect(html).not.toMatch(/pendientes? tuyos?/);
+  expect(html).not.toMatch(/Confirmar<span class="respuestas-count">/);
+  setup({ failing: ["my_live_replacement_proposals"] });
+  const empty = await render();
+  expect(empty).toContain("No pudimos cargar tus propuestas de reemplazo");
+  expect(empty).not.toContain("Estás al día");
+});
+
+it("keeps the upcoming card while marking the 100-row limit incomplete", async () => {
+  const meetings = Object.fromEntries(
+    Array.from({ length: 100 }, (_, index) => {
+      const id = `10000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+      return [
+        id,
+        snapshot(
+          id,
+          `Reunión ${index + 1}`,
+          index === 0 ? "2099-01-01" : "2020-01-01",
+          [mine(1, "pending")],
+        ),
+      ];
+    }),
+  );
+  setup({
+    meetings: Object.fromEntries(Object.entries(meetings).slice(0, 99)),
+  });
+  const complete = await render();
+  expect(complete).toContain("Reunión 1");
+  expect(complete).toContain("1 pendiente tuyo");
+  expect(complete).not.toContain("No pudimos cargar todas tus asignaciones");
+  setup({ meetings });
+  const html = await render();
+  expect(html).toContain("Reunión 1");
+  expect(html).toContain("No pudimos cargar todas tus asignaciones");
+  expect(html).not.toContain("Estás al día");
+  expect(html).not.toMatch(/pendientes? tuyos?/);
+  expect(html).not.toMatch(/Confirmar<span class="respuestas-count">/);
+});
+
 it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Program tools", async () => {
   setup({
     meetings: {

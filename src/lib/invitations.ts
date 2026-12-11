@@ -65,6 +65,7 @@ export function memberLinkState(
 }
 
 export const LINK_COOKIE = "unirse";
+export const LINK_CONSENT_COOKIE = "unirse-confirmado";
 export const isLinkToken = (v: unknown): v is string =>
   typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
 

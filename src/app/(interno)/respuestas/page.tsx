@@ -61,6 +61,7 @@ export default async function Respuestas({
   searchParams: Promise<{
     tab?: string;
     meeting?: string;
+    notice?: string;
     ok?: string;
     error?: string;
     oferta?: string;
@@ -96,14 +97,18 @@ export default async function Respuestas({
     ...(feedback === null ? {} : { feedback }),
   };
   // A tab whose read failed says so: never «Estás al día» over an unknown.
-  const unread: RespuestasTab | null =
-    confirmar.failed || invitations.failed || requestsFailed
-      ? "confirmar"
-      : disponibilidad === null
-        ? "disponibilidad"
-        : feedback === null
-          ? "feedback"
-          : null;
+  const confirmarFailed =
+    confirmar.failed ||
+    confirmar.proposalsFailed ||
+    invitations.failed ||
+    requestsFailed;
+  const unread: RespuestasTab | null = confirmarFailed
+    ? "confirmar"
+    : disponibilidad === null
+      ? "disponibilidad"
+      : feedback === null
+        ? "feedback"
+        : null;
   const current = parseTab(query.tab) ?? firstTabWithPending(counts) ?? unread;
   const ownName = confirmar.meetings.find((m) => m.own.length)?.own[0]
     ?.personName;
@@ -111,10 +116,15 @@ export default async function Respuestas({
     <>
       <RespuestasHeader
         current={current}
-        counts={counts}
+        counts={confirmarFailed ? { ...counts, confirmar: undefined } : counts}
         incomplete={unread !== null}
       />
       <InvitationResults query={query} />
+      {confirmar.proposalsFailed && (
+        <p role="alert" className="notice error">
+          No pudimos cargar tus propuestas de reemplazo. Volvé a intentar.
+        </p>
+      )}
       {current === null && (
         <section className="panel empty">
           <h2>Estás al día</h2>
@@ -173,8 +183,15 @@ export default async function Respuestas({
             proposals={confirmar.proposals}
             ownPersonId={confirmar.ownPersonId}
             ownName={ownName ?? ""}
+            noticeId={
+              z.uuid().safeParse(query.notice).success
+                ? query.notice
+                : undefined
+            }
+            noticeMeetingId={query.meeting}
             failed={confirmar.failed}
             asked={
+              confirmar.proposalsFailed ||
               invitations.count > 0 ||
               invitations.failed ||
               requests.length > 0 ||

@@ -12,6 +12,9 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ set: m.set, get: () => undefined }),
 }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+vi.mock("@/lib/auth", () => ({
+  accessContext: async () => ({ state: "pending", user: { id: "u1" } }),
+}));
 vi.mock("@/lib/supabase/server", () => ({
   serverClient: async () => ({ rpc: m.rpc }),
 }));
@@ -36,6 +39,11 @@ it("keeping the link for sign-in consumes nothing and goes to sign-in or sign-up
     "unirse",
     token,
     expect.objectContaining({ httpOnly: true, maxAge: 3600 }),
+  );
+  expect(m.set).toHaveBeenCalledWith(
+    "unirse-confirmado",
+    "",
+    expect.objectContaining({ maxAge: 0 }),
   );
   expect(m.rpc).not.toHaveBeenCalled();
 });
@@ -84,12 +92,22 @@ it("without a name in the profile it keeps the link and sends the person to comp
     token,
     expect.objectContaining({ httpOnly: true, maxAge: 3600 }),
   );
+  expect(m.set).toHaveBeenCalledWith(
+    "unirse-confirmado",
+    `u1:${token}`,
+    expect.objectContaining({ httpOnly: true, maxAge: 3600 }),
+  );
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });
 it("«Ahora no» clears the kept link without redeeming", async () => {
   await expect(dismissLink()).rejects.toThrow("REDIRECT:/inicio");
   expect(m.set).toHaveBeenCalledWith(
     "unirse",
+    "",
+    expect.objectContaining({ maxAge: 0 }),
+  );
+  expect(m.set).toHaveBeenCalledWith(
+    "unirse-confirmado",
     "",
     expect.objectContaining({ maxAge: 0 }),
   );
