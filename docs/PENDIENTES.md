@@ -11,12 +11,12 @@ Publicado el 10/12/2026: PR #352–#358 fusionados en `main`, las 9 migraciones 
 Publicación:
 
 - [x] ~~Arreglar los dos defectos que ya estaban en `main` (equipo sin puestos en Personas; «+» sobre un día vacío en el calendario de escritorio) y las pruebas E2E viejas.~~ (#358, 10/12/2026)
-- [ ] «Permisos del Editor» (`editor-permissions.spec.ts:137`) falla en escritorio y celular dentro de la suite completa: espera `/inicio` y la app manda a una cuenta nueva sin perfil completo a `/completar-perfil` (regla del 03/11; la prueba es del 21/10). Actualizar la prueba.
+- [x] «Permisos del Editor» (`tests/e2e-auth/editor-permissions.spec.ts`): la prueba ahora completa «Completá tus datos» y recién espera `/inicio` (`f82d0c4`, #367). Evidencia: lectura de la especificación en `origin/main`; no se corrió acá.
 - [x] ~~Aplicar a producción las 9 migraciones `20270103090000`–`20270104120000`.~~ (10/12/2026, `supabase db push`)
-- [x] ~~Bloque de `npm run verify` por PR.~~ No se hizo: se verificó la rama unida (idéntica en código a `main`) y el propietario autorizó fusionar así.
+- [x] Bloque de `npm run verify` por PR: **no se hizo**, se descartó: se verificó la rama unida (idéntica en código a `main`) y el propietario autorizó fusionar así.
 - [x] ~~Fusionar #352–#358.~~ (10/12/2026)
 - [ ] Probar en el celular con sesión: cargar el primer puesto de un equipo, tocar un día vacío del calendario de escritorio y los permisos de Música y Multimedia.
-- [ ] `docs/DATABASE.md` tiene marcas de conflicto `|||||||` anteriores al 10/12: limpiarlas.
+- [x] `docs/DATABASE.md` tenía dos líneas sueltas `||||||| a57c23b`: borradas el 11/12/2026 (rama `docs/estado-11-12`); `git grep -n '^[<>=|]\{7\}' -- docs/` ya no devuelve nada.
 
 Decisiones y pantallas sin construir:
 
@@ -29,11 +29,49 @@ Decisiones y pantallas sin construir:
 Comprobaciones y deudas de las ramas:
 
 - [ ] Medir a 360 px, claro y oscuro: el formulario «Datos de la canción» (#354) y el borde de atención (#356).
-- [ ] Permisos: la nómina admite alta directa en `team_memberships`; la guarda de `role_code` no cubre borrar ni desactivar; la migración `20270103110000` no tuvo segunda revisión de RLS.
+- [ ] Permisos: la nómina admite alta directa en `team_memberships` (la parte de la persona inactiva se cerró con `20270106100000`, #369; sigue abierto el caso de una cuenta sin acceso); la migración `20270103110000` no tuvo segunda revisión de RLS. La guarda de `role_code` ya cubre borrar y desactivar (`20270106110000`, #369).
 - [ ] Historial: faltan pruebas del deshacer y el historial de acordes no se poda (detalle en la sección que trae #355).
 - [ ] Commits del 10/12 con `Co-Authored-By`, contra la regla del propietario: decidir si se reescriben.
 - [ ] Limpieza local: copias `crono-integracion`, `crono-main-e2e` y las de cada rama fusionada, rama `test/integracion-10-12` y la base local con las 9 migraciones aplicadas.
 - [ ] Sin revisar el 10/12: PR #328 (dependencias), las ramas `docs/revision-celular` y `feat/escritorio-flujo`, y si STATUS sigue listando como sin fusionar ramas del 09/12 que ya no existen.
+
+## Falta final (11/12/2026)
+
+Origen: plan `odd/tasks/faltafinal.md` («faltafinal 11/12») sobre `main` en `0e5ceeb`. Lo hecho de la auditoría del 10/12:
+
+- [x] P4 · escrituras de Música respetan `rehearsal_ok`: `20270106090000`, #369 (`8a7b6b2`).
+- [x] P5 · alta directa en `team_memberships` exige persona activa: `20270106100000` y `20270106130000`, #369 (`8a7b6b2`). La parte «cuenta sin acceso» sigue abierta (ver Cierre del 10/12).
+- [x] P6 · la guarda de `role_code` cubre borrar y desactivar y revisa la organización dueña: `20270106110000` y `20270106140000`, #369 (`8a7b6b2`).
+- [x] P7 · `/personas` valida «Agregar» y «Quitar» con la misma regla que la base: `20270106120000` (`can_edit_team_list`, `982a8c6`).
+- [x] P9 · «Asignar puestos» ya no desactiva ni borra personas: `20270106150000`, #375 (`318adb0`). La pregunta de si maneja la nómina de todos los equipos sigue abierta (F2.3).
+- [x] #378 · las confirmaciones listan primero las reuniones próximas dentro del tope de 100: `20270106180000` (`0e5ceeb`).
+- [x] F1.1 · `public.directory_access_requests` tiene 0 filas en producción (consulta de solo lectura del 11/12/2026): no hay solicitudes viejas que mapear.
+
+Falta:
+
+- [ ] **F1.2** · Recorrido autenticado en `/crono` sin crear datos: `/respuestas` (próximas primero y contador), `/personas` y `/mi-area/equipo` (botones según permiso), «Eliminar canción» solo para Responsable de Música y Administración, Administración › Solicitudes con el rol correcto. _(origen: faltafinal 11/12)_
+- [ ] **F1.3** · Prueba de escritura controlada (aprobar miembro y líder, alta y baja de integrante, editar `permission_grants` por la API debe dar «Forbidden»): primero en local con semillas; en producción solo con OK explícito. _(origen: faltafinal 11/12)_
+- [ ] **F1.4** · Prueba en celular real (primer puesto de un equipo, día vacío del calendario, permisos de Música y Multimedia); ya figura arriba en «Probar en el celular con sesión». _(origen: faltafinal 11/12)_
+- [ ] **F2.1 a F2.4** · Decisiones del propietario: P10 (editor y En vivo al Estándar de pantalla), P11 (calendario de escritorio con el punto neutro del celular), P9 (alcance de «Asignar puestos» de Programa) y qué hacer con los commits con `Co-Authored-By`; registrar las respuestas en `docs/DECISIONS.md`. _(origen: faltafinal 11/12)_
+- [ ] **F3.1** · Alta en `team_memberships` con `can(org,'assign')` derivado: hecho en rama local `fix/roster-insert-rights` (`ab809ab`, `9a120c1`), sin fusionar; migración `20270106190000_roster_insert_policy_roster_rights`, aplicada en producción el 11/12/2026 con OK del propietario (ver STATUS); revisión nativa aprobada y verificador independiente PASS. Falta fusionar la rama y, antes de publicar migraciones desde `main`, fusionar #379. _(origen: faltafinal 11/12; revisión de #369)_
+- [ ] **F3.2** · Caso positivo del dueño del ensayo: hecho en rama local `test/rehearsal-owner-writes` (`40607b6`), sin fusionar; es una prueba nueva y no hubo defecto. _(origen: faltafinal 11/12)_
+- [ ] **F3.3** · Ficha `/personas/[id]` con `can_edit_team_list`: hecho en rama local `fix/personas-roster-rule` (`7235378`), sin fusionar. `remove_area_member` no usaba la regla vieja y no se tocó. El mismo defecto en el listado `/personas`: hecho en rama local `fix/personas-list-roster-rule` (`681da2a`), sin fusionar. _(origen: faltafinal 11/12)_
+- [ ] **Mensaje propio en el alta unificada:** `src/app/(interno)/personas/create-actions.ts:108-112` responde «No se guardó… Revisá la conexión y reintentá.» también cuando la base rechaza por permisos (persona inactiva con equipo); falta un mensaje propio. _(origen: revisión de F3.1, 11/12/2026)_
+- [ ] **F3.4** · `private.roster_person_active`: decidir si se revoca el `grant` a `authenticated`, con prueba. _(origen: faltafinal 11/12)_
+- [ ] **F3.5** · Anotar en `docs/PLAN-PERMISOS.md` qué etapas cubren #361–#366 y #369 y listar las que quedan. _(origen: faltafinal 11/12)_
+- [ ] **F4.1** · `src/lib/respuestas.ts` marca «No pudimos cargar todas tus asignaciones» con exactamente 100 filas aunque las omitidas sean pasadas: hecho en rama local `fix/respuestas-upcoming-cap` (`e857e4b`), sin fusionar. _(origen: faltafinal 11/12)_
+- [x] **F4.2** · Canciones (P13): el control único «Anterior / Siguiente» y el total real ya están (#374). Cerrado sin cambios el 11/12/2026: medido a 360 px, claro y oscuro, sin huecos fuera de regla. _(origen: faltafinal 11/12)_
+- [ ] **F4.3** · Comprobar `ROLES-V2.md` §5 y la línea de vista escenario de `docs/DECISIONS.md` contra el código (P14). _(origen: faltafinal 11/12)_
+- [ ] **F4.4** · «Ver» y «Equipos» sin `?volver=` (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`): los 1.2 a 1.7 ya estaban resueltos en `main`; el 1.1 (Canciones y Mi servicio) está hecho en rama local `fix/reunion-volver` (`ec4b688`), sin fusionar. _(origen: faltafinal 11/12)_
+- [ ] **F4.5** · Enlaces de «Contenido por equipo» a 32 px de alto (regla: 44 px): hecho en rama local `fix/contenido-equipo-touch` (`9eb2ad0`), sin fusionar; medido de 32 a 44 px. _(origen: faltafinal 11/12)_
+- [ ] **F4.6** · Avisos: las reuniones pasadas siguen pidiendo «Confirmar»: hecho en rama local `fix/avisos-past-meeting` (`0604b32`), sin fusionar. _(origen: faltafinal 11/12)_
+- [ ] **F5.1** · Wireframes (2–3 variantes) de la pantalla de deshacer y de «Manejar integrantes» en `/mi-area/equipo`, para aprobación (P12). _(origen: faltafinal 11/12)_
+- [ ] **F5.2** · «Material desde el bloque del programa» (P15): diseño primero, después documento ODD propio. _(origen: faltafinal 11/12)_
+- [ ] **F5.3** · Informe de hallazgos de `/cronograma/[id]` (bloques, subbloques y circulitos superpuestos de la línea del cronograma). _(origen: faltafinal 11/12)_
+- [ ] **F6.1** · #328 (Dependabot, 19 paquetes): fijar la lista exacta de E2E que fallan o se saltan y dividir la actualización en grupos. _(origen: faltafinal 11/12)_
+- [ ] **F6.2** · Documentar que se publica con el hook del worktree (`git -c core.hooksPath="$PWD/.githooks" push …`). _(origen: faltafinal 11/12)_
+- [ ] **F6.3** · Vigía: registrar por PID (pid, ppid, CPU acumulada) la próxima vez que aparezca el falso aviso de Playwright, sin cambiar umbrales. _(origen: faltafinal 11/12)_
+- [ ] **F7** · Limpieza local con OK previo: listar worktrees y ramas fusionadas (cruzar con `gh pr list --state merged`) y no borrar ninguno con cambios sin commit. _(origen: faltafinal 11/12)_
 
 ## Ahora
 
@@ -348,7 +386,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 - [x] `role_code`: la guarda no cubre borrar ni desactivar la función que lo lleva. **Hecho el 10/12/2026:** migración `20270106110000`; solo Administración borra o desactiva una función con código. _(origen: revisión RLS del 10/12/2026)_
 - [ ] **«Manejar integrantes del equipo»: falta la pantalla del Integrante.** La base ya le deja sumar y quitar gente con esa facultad, pero `/mi-area/equipo` solo muestra «Sumar» y «Quitar del equipo» al Responsable (`canManageMembers`); quien tiene la facultad no tiene dónde usarla. _(origen: auditoría de permisos del 10/12/2026)_
 - [x] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización. **Resuelto el 10/12/2026:** sigue sumando y quitando gente de los equipos, pero ya no desactiva ni borra personas (solo Administración, `20270106150000`). Ver `docs/DECISIONS.md`.
-- [ ] Las funciones de escritura de Música (`save_repertoire`, `save_worship_day_team`, `save_worship_note`, `save_song_lead_voices`) no revisan `rehearsal_ok`, que sí revisa la lectura; sin probar si se puede escribir en un ensayo ajeno. _(origen: auditoría de permisos del 10/12/2026)_
+- [x] Las funciones de escritura de Música (`save_repertoire`, `save_worship_day_team`, `save_worship_note`, `save_song_lead_voices`) no revisaban `rehearsal_ok`. **Hecho (P4):** migración `20270106090000_music_writes_respect_rehearsal_scope.sql` con prueba `tests/integration/music-rehearsal-scope.test.ts` (#369, `8a7b6b2`). Falta el caso positivo del dueño del ensayo (F3.2). _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404). (Lo del nombre del predicador quedó resuelto con `20270105090000`.) _(origen: auditoría de permisos del 10/12/2026)_
 - [x] `ROLES-V2.md`, sección 5 (aclarado el 10/12/2026 con una nota bajo la tabla): la fila «Responsable de otro equipo con la facultad» de vivo solo vale para quien además tenga `operate_live` en Programa; Música y Multimedia nunca lo reciben. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace **antes de sumar una segunda iglesia**; con una sola no protege a nadie _(h:168)_ _(origen: primera carga 12/11/2026, §4 Verificación que falta)_

@@ -12,6 +12,33 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Base:** migración `20270107090000_lyrics_review_changes.sql` aplicada en producción (funciones `lyrics_review_changes` y `mark_lyrics_reviewed_everywhere`); revisada con `rls-reviewer` sin hallazgos altos ni medios.
 - **Verificado:** `npm run build` y 6372 tests. Prueba con la app local en 360 px: 21 controles con Música, Multimedia, Sonido y Programa (descarga `.txt` con una diapositiva por párrafo, agregar y guardar dejan la ficha abierta, «Qué cambió», confirmar «en todas», roles sin permiso sin acciones de escritura). `auditar-diseno.mjs` en Multimedia y la ficha, claro y oscuro: sin fallas nuevas; quedan las de antes (tarjeta dentro de tarjeta en «Agregar enlace», encabezado de 125 caracteres) y 2 dudas de botón primario en fila de la ficha. Dos defectos hallados y corregidos: guardar la letra cerraba la ficha si venía de una búsqueda, y «Qué cambió» marcaba toda línea de una canción importada por mezclar saltos CRLF y LF. **No verificado:** contraste AA, y los roles Coordinación y Admin.
 
+## 11/12/2026 — Migraciones de permisos en producción
+
+Con autorización del propietario se aplicaron al Supabase de Crono Unidos las cuatro migraciones que faltaban de `main` (`ebed00e`), en este orden:
+
+1. `20270105100000_approve_member_one_model.sql` ([#364](https://github.com/damianjure/cronounidos/pull/364)).
+2. `20270105120000_songs_single_owner.sql` ([#365](https://github.com/damianjure/cronounidos/pull/365)).
+3. `20270105130000_assign_faculty_scope.sql` ([#366](https://github.com/damianjure/cronounidos/pull/366)).
+4. `20270106170000_permission_grants_guard.sql` ([#376](https://github.com/damianjure/cronounidos/pull/376), que le dio versión propia a la guarda).
+
+El dry-run listó esas cuatro versiones, sin semillas ni roles, y el lote se aplicó sin actualizar Vault. La consulta posterior de solo lectura confirmó los cuatro nombres y versiones, el trigger `guard_permission_grants_write` habilitado, la regla de aprobación, las tres políticas de escritura de canciones con su RPC de borrado y la regla de nómina.
+
+Consulta de solo lectura del 11/12/2026: el historial de migraciones de producción llega a `20270106180000_confirmation_meetings_upcoming_first` ([#378](https://github.com/damianjure/cronounidos/pull/378)) y no difiere de `origin/main` (`0e5ceeb`). Las cinco versiones `20270106140000` a `20270106180000` figuran aplicadas:
+
+| Versión | Qué cambia | PR / commit |
+| --- | --- | --- |
+| `20270106140000_role_code_guard_checks_owning_org` | la guarda de `role_code` revisa la organización dueña | [#369](https://github.com/damianjure/cronounidos/pull/369) (`8a7b6b2`) |
+| `20270106150000_people_deactivate_delete_admin_only` | solo Administración desactiva o borra una persona | `e352773`, fusionado con [#375](https://github.com/damianjure/cronounidos/pull/375) |
+| `20270106160000_song_search_total` | total real de la búsqueda de canciones | [#374](https://github.com/damianjure/cronounidos/pull/374) (`3184f08`) |
+| `20270106170000_permission_grants_guard` | guarda de `permission_grants` con versión propia | [#376](https://github.com/damianjure/cronounidos/pull/376) (`9ca037e`) |
+| `20270106180000_confirmation_meetings_upcoming_first` | las confirmaciones listan primero las reuniones próximas dentro del tope de 100 | [#378](https://github.com/damianjure/cronounidos/pull/378) (`0e5ceeb`) |
+
+- `public.directory_access_requests` tiene 0 filas en cualquier estado: no hay solicitudes viejas que mapear.
+- La Data API expone `public` y `graphql_public`, no `private`.
+- La página pública `/crono/` respondió HTTP 200. No se repitieron recorridos autenticados en producción.
+
+Aplicada después, el mismo 11/12/2026, con OK del propietario: `20270106190000_roster_insert_policy_roster_rights` (rama local `fix/roster-insert-rights`, sin fusionar). Comando: `supabase db push --linked --include-all --skip-vault --yes`, tras un dry-run que listó solo esa migración, sin semillas ni roles. Hizo falta `--include-all` porque producción ya tenía `20270107090000_lyrics_review_changes` ([#379](https://github.com/damianjure/cronounidos/pull/379), abierto y sin fusionar). Consulta de solo lectura posterior: el historial muestra `20270106180000`, `20270106190000` y `20270107090000`; la política `insert_rows` de `team_memberships` (INSERT, `authenticated`) tiene `with_check` = `can_edit_team_list(org_id, team_id) AND (has_org_roster_rights(org_id) OR roster_person_active(org_id, person_id))`. Revisión nativa aprobada y verificador independiente PASS. Pendiente: fusionar #379 antes de publicar migraciones desde `main`; si no, `db push` falla por la versión remota que falta en local.
+
 ## 10/12/2026 — Accesibilidad de Personas de la reunión (rama local)
 
 - El bloque «Responsable de participación» de cada equipo ahora es un grupo con nombre (`role="group"`). Con la reunión cerrada y sin responsable elegido quedaba vacío, y axe lo marcaba como `aria-prohibited-attr`. Verificado: axe-core en Chromium con el bloque vacío pasa de 1 violación a 0, y pasan 16 pruebas enfocadas. No desplegado.
