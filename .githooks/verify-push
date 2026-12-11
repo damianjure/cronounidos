@@ -1,0 +1,36 @@
+#!/bin/sh
+# Run the existing long pre-push checks before Git opens the remote transport.
+set -eu
+
+require_clean_worktree() {
+  tracked=$(git ls-files -v)
+  if printf '%s\n' "$tracked" | grep -q '^[a-zS] '; then
+    echo 'verify:push: hidden tracked files (assume-unchanged or skip-worktree); use a full checkout.' >&2
+    exit 1
+  fi
+  working_tree=$(git status --porcelain --untracked-files=all)
+  if [ -n "$working_tree" ]; then
+    echo 'verify:push: use a clean worktree to verify the exact commit.' >&2
+    exit 1
+  fi
+}
+
+sha=$(git rev-parse --verify HEAD)
+require_clean_worktree
+
+npm run lint
+npm run typecheck
+npm run format:check
+npm test
+
+require_clean_worktree
+if [ "$(git rev-parse --verify HEAD)" != "$sha" ]; then
+  echo 'verify:push: the commit or working tree changed during verification.' >&2
+  exit 1
+fi
+
+# Store only passing results, locally to this worktree. The commit ID binds
+# the tested tree and the committed check definitions.
+receipt=$(git rev-parse --git-path "push-verification/$sha")
+mkdir -p "$receipt"
+printf 'verify:push: verified %s\n' "$sha"

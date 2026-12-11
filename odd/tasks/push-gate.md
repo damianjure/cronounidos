@@ -1,0 +1,28 @@
+# Push checks before connecting
+
+Scope: Crono Unidos Git hooks. Keep repository checks and native RDD intact. Publish separately from the already-delivered Reuniones change.
+
+## Specs
+
+- **S1** — «Ya pasó varias veces eso, por eso quiero solucionarlo. El 3 ya pasó varias veces, habría que rediseñarlo.»
+- **S2** — «Pero ahora, el push que está haciendo, está de nuevo pasando todo cuando ya en el anterior que se cortó había dado todo bien.»
+- **S3** — «Esta regla que vamos a poner ahora, que estamos esperando, la puedes poner global también? Pues estoy cansado de que por errores de ustedes yo pierda tiempo y habré perdido horas. Que vos te saltías reglas, que el kit no entra. Dale.»
+
+## Tasks
+
+- **T1** · S1–S2 · Verify before opening transport; admit only the verified commit and preserve existing checks. Inline, focused tests first, independent verification and native RDD. Risk: item 5 (Git delivery gate). Commit pending.
+- **T2** · S3 · Add global workflow rule without replacing Git hooks across projects. Inline; `/Users/damian/AGENTS.md` diff verified with timestamped backup. Not a repository commit.
+
+## Log
+
+**L1** — «Ya pasó varias veces eso, por eso quiero solucionarlo. El 3 ya pasó varias veces, habría que rediseñarlo.»
+
+**L2** — «Pero ahora, el push que está haciendo, está de nuevo pasando todo cuando ya en el anterior que se cortó había dado todo bien.»
+
+**L3** — «Esta regla que vamos a poner ahora, que estamos esperando, la puedes poner global también? Pues estoy cansado de que por errores de ustedes yo pierda tiempo y habré perdido horas. Que vos te saltías reglas, que el kit no entra. Dale.»
+
+**L4** — Reuniones #368 confirmed at `df52249`: first attempt ran 6173 passing tests but SSH closed before update; retry with keepalive reran the tests and succeeded. Global rule is in place; project implementation starts separately at `8edc536` on `codex/push-gate`.
+
+**L5** — `npm test -- tests/push-gate.test.ts`: RED exit 1 (2 fail without verification command; Markdown case passes); GREEN exit 0 (3 pass). The local bare remote rejects one send, the same commit succeeds on retry without repeating checks, and an unverified commit cannot change the remote. `sh -n` and `git diff --check` pass. Independent verification found hidden tracked changes and a regression for new Markdown branches.
+
+**L6** — The two verifier findings reproduced in RED (exit 1, 2 fail and 3 pass). The verifier now refuses assume-unchanged and skip-worktree flags; the Markdown path uses the fork point with known `origin/main` for new branches, retaining the quick check. GREEN exit 0 (5 pass); both shell syntax checks and `git diff --check` pass. Independent confirmation and the full command on the committed snapshot are pending.
