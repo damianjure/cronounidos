@@ -1304,3 +1304,11 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 - **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
 - **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
 
+## Personas: «Manejar integrantes» y quién desactiva o borra — 10/12/2026
+
+Decisión del propietario tras medir qué puede hacer cada cuenta (prueba de la base, 10/12/2026).
+
+- **«Manejar integrantes» ya cumple lo que se quería.** La da el Responsable del equipo a un Integrante de cualquier equipo (Música, Multimedia, etc.) para poner y sacar gente de **ese** equipo. No alcanza para desactivar ni borrar personas, ni para suspender cuentas, ni para quitar a un Responsable. En Programa la facultad sigue sin poder darse. No hay nada que cambiar ahí.
+- **Solo Administración desactiva o borra a una persona.** Hasta ahora podía hacerlo cualquiera con «asignar» de la organización: el Responsable de Programa y un Integrante de Programa con «Asignar puestos». Editar el nombre, reactivar y crear personas siguen con «asignar». Suspender una cuenta ya era solo de Administración.
+- **Cómo se cumple.** La base lo exige con el disparador `people_guard_lifecycle` (migración `20270106150000`); las acciones de `/personas` piden «administer» para borrar y, al guardar una persona sin ser Administración, no bajan «activo» (el resto del formulario se guarda); la ficha oculta «Eliminar persona» y bloquea la casilla «Activo» de una persona activa con la explicación.
+
