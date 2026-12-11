@@ -107,6 +107,9 @@ it("las pantallas ya no tienen los enlaces cruzados ni los textos que sobran", (
   expect(pue).not.toContain("sin exponer datos personales");
   expect(pue).not.toContain("Nada pendiente");
   expect(per).not.toContain("Personas de la reunión seleccionada");
+  // «Calendario / Lista» arriba para todos; el viejo «Ver como lista» no queda.
+  expect(cal).toContain('<MeetingViews current="calendario" month={month} />');
+  expect(cal).not.toContain("Ver como lista");
   // Quien solo ve el calendario no tiene pestañas.
   expect(cal).toMatch(/canSeeCoverage === true && \(\s*<CoverageTabs/);
 });

@@ -1,6 +1,7 @@
-import { CalendarDays, Plus, SlidersHorizontal } from "lucide-react";
+import { Plus, SlidersHorizontal } from "lucide-react";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
+import { MeetingViews } from "@/components/meeting-views";
 import { appPath } from "@/lib/app-path";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -135,7 +136,7 @@ export default async function Schedule({
     <>
       <div className="page-heading">
         <div>
-          <h1>Cronograma</h1>
+          <h1>Reuniones</h1>
         </div>
         {teamLeader && (
           <div className="editor-toolbar">
@@ -156,6 +157,7 @@ export default async function Schedule({
           </div>
         )}
       </div>
+      <MeetingViews current="lista" />
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "cancelar"
@@ -213,9 +215,6 @@ export default async function Schedule({
                 Historial
               </Link>
             </nav>
-            <Link className="button button-outline" href="/calendario">
-              <CalendarDays size={18} aria-hidden="true" /> Calendario
-            </Link>
           </div>
           <form className="schedule-filters" action={appPath("/cronograma")}>
             <input type="hidden" name="view" value={filters.view} />

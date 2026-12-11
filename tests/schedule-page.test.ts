@@ -109,7 +109,11 @@ it("editor: «+ Crear» va en el encabezado; Ajustes y Contenidos quedan en el �
   expect(bar).toContain('href="/cronograma/catalogos"');
   expect(bar).toContain("Contenidos");
   expect(bar).toContain('href="/recursos?tab=contenidos"');
-  expect(html).toMatch(/<a class="button button-outline" href="\/calendario">/);
+  // DECISIONS 10/12/2026: one «Reuniones» with «Calendario / Lista» on top.
+  expect(html).toContain("<h1>Reuniones</h1>");
+  expect(html).toMatch(
+    /aria-label="Vista de reuniones"><a href="\/calendario">Calendario<\/a><a aria-current="page" href="\/cronograma">Lista</,
+  );
   // Fuera del menú no queda ningún enlace suelto a Contenidos ni a Ajustes.
   expect(html.replace(bar, "")).not.toContain("Contenidos");
   expect(html.replace(bar, "")).not.toContain("Ajustes de reuniones");

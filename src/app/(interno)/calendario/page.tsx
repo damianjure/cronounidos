@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ChevronLeft, List } from "lucide-react";
-import { TapList, TapRow } from "@/components/tap-row";
+import { ChevronLeft } from "lucide-react";
 import { CoverageTabs } from "@/components/coverage-tabs";
+import { MeetingViews } from "@/components/meeting-views";
 import { z } from "zod";
 import {
   CalendarLegend,
@@ -214,8 +214,9 @@ export default async function Calendar({
         </p>
       )}
       <div className="page-heading">
-        <h1>Calendario</h1>
+        <h1>Reuniones</h1>
       </div>
+      <MeetingViews current="calendario" month={month} />
       {/* Only who can see coverage gets tabs; the rest keep a plain calendar. */}
       {canSeeCoverage === true && (
         <CoverageTabs
@@ -259,20 +260,6 @@ export default async function Calendar({
           }
         />
       </section>
-      {/* The list lives in Cronograma; for some roles this is the way there. */}
-      <div className="calendar-list-row">
-        <TapList>
-          <TapRow
-            href="/cronograma"
-            lead={
-              <span className="tap-row-icon" aria-hidden="true">
-                <List size={18} />
-              </span>
-            }
-            title="Ver como lista"
-          />
-        </TapList>
-      </div>
       {feeds && (
         <details className="page-help">
           <summary>Ver en el calendario del teléfono</summary>
