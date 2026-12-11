@@ -109,7 +109,11 @@ export default async function Respuestas({
     ?.personName;
   return (
     <>
-      <RespuestasHeader current={current} counts={counts} />
+      <RespuestasHeader
+        current={current}
+        counts={counts}
+        incomplete={unread !== null}
+      />
       <InvitationResults query={query} />
       {current === null && (
         <section className="panel empty">

@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 10/12/2026 — Responder en Avisos (rama local)
+
+- Inicio y Notificaciones enlazan a la misma tarjeta de la reunión en Avisos, sin duplicar allí el formulario. Marcar notificaciones como leídas no responde asignaciones; el detalle de la reunión y los pedidos de reemplazo mantienen sus acciones. Avisos muestra el total de pendientes propios cuando las tres categorías se pudieron cargar. Verificado con la suite local (6.165 pruebas pasan, 13 saltadas), build y Chromium autenticado (escritorio y móvil). No desplegado.
+
 ## 10/12/2026 — Privacidad del predicador (rama local)
 
 - La migración `20270105090000_predicador_sin_multimedia.sql` retira al Responsable de Multimedia el acceso al nombre oculto. En PGlite, 2 pruebas fallaron con la regla anterior y las 16 del archivo pasaron con la corrección. No se aplicó al Supabase real.

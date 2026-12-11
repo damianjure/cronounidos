@@ -329,10 +329,12 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   integrante([[A, "Encuentro A"]]);
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
-  expect(html).toContain(`href="/respuestas?tab=confirmar&amp;meeting=${A}"`);
+  expect(html).toContain(
+    `href="/respuestas?tab=confirmar&amp;meeting=${A}#respuesta-${A}"`,
+  );
   // They only open Confirmaciones, so they must not read like the answer.
-  expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
-  expect(html.match(/>Ver y avisar que no puedo</g)).toHaveLength(1);
+  expect(html.match(/>Responder en Avisos</g)).toHaveLength(1);
+  expect(html).not.toContain(">Ver y avisar que no puedo<");
   expect(html).not.toContain(">Confirmar<");
   // Decide first, schedule later (owner, 04/12/2026).
   expect(html).not.toContain("Agregar a mi calendario");
@@ -357,7 +359,7 @@ it("with three assignments the first is the step and the other two are «Otras a
   expect(forYou).toContain("Para hacer<span");
   const dates = html.slice(html.indexOf("Tus próximas fechas"));
   expect(dates.match(/class="tap-row"/g)).toHaveLength(2);
-  expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
+  expect(html.match(/>Responder en Avisos</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
   expect(dates.match(/Encuentro B/g)).toHaveLength(1);
   // Only under the list, never on the card that still waits for an answer.
@@ -442,65 +444,17 @@ const withOwnPerson = (snap: unknown, personId: string | null = ME) => {
   };
   m.access.mockResolvedValue(access);
 };
-it("an Integrante confirms or declines from Inicio without opening Confirmaciones", async () => {
+it("links to the exact Avisos card even when Inicio could render its own response form", async () => {
   m.mine.mockResolvedValue({
     data: [row(MEETING, "Encuentro A", "2099-11-01T13:30:00Z")],
     error: null,
   });
   withOwnPerson(snapshot(ME));
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(m.rpc).toHaveBeenCalledWith("get_meeting_confirmations", {
-    p_meeting: MEETING,
-  });
-  expect(html).toContain('name="volver" value="inicio"');
-  expect(html).toContain(`name="personId" value="${ME}"`);
-  expect(html).toContain('name="expected"');
-  expect(html).toContain(ASSIGNMENT);
-  expect(html).toContain(">Confirmar<");
-  // A plain button that asks before answering (owner, 04/12/2026).
-  expect(html).toMatch(/<button[^>]*type="button"[^>]*>No puedo</);
-  // The only submit is the hidden one the modal presses.
-  expect(html).toMatch(/<button type="submit" class="answer-submit"/);
-  expect(html).not.toContain("<summary>No puedo</summary>");
-  expect(html).not.toContain(">Ver y confirmar<");
-});
-it("falls back to the links when the person or the snapshot is unknown", async () => {
-  m.mine.mockResolvedValue({
-    data: [row(MEETING, "Encuentro A", "2099-11-01T13:30:00Z")],
-    error: null,
-  });
-  withOwnPerson(null);
-  expect(renderToStaticMarkup(await Dashboard({}))).toContain(
-    ">Ver y confirmar<",
+  expect(html).toContain(
+    `href="/respuestas?tab=confirmar&amp;meeting=${MEETING}#respuesta-${MEETING}">Responder en Avisos</a>`,
   );
-  withOwnPerson(snapshot(ME), null);
-  expect(renderToStaticMarkup(await Dashboard({}))).toContain(
-    ">Ver y confirmar<",
-  );
-  // A snapshot with nobody's row for this person has nothing to answer.
-  withOwnPerson(snapshot("77777777-7777-4777-8777-777777777777"));
-  expect(renderToStaticMarkup(await Dashboard({}))).toContain(
-    ">Ver y confirmar<",
-  );
-});
-
-it("CONF-8: with a meeting post and a specific activity, «Confirmo» sends only the meeting post", async () => {
-  m.mine.mockResolvedValue({
-    data: [row(MEETING, "Encuentro A", "2099-11-01T13:30:00Z")],
-    error: null,
-  });
-  const post = ASSIGNMENT;
-  const activity = "66666666-6666-4666-8666-666666666662";
-  const base = snapshot(ME).assignments[0];
-  withOwnPerson({
-    ...snapshot(ME),
-    assignments: [
-      { ...base, id: post, activity: "Puesto de la reunión" },
-      { ...base, id: activity, activity: "Alabanza" },
-    ],
-  });
-  const html = renderToStaticMarkup(await Dashboard({}));
-  const expected = html.match(/name="expected" value="([^"]*)"/)?.[1] ?? "";
-  expect(expected).toContain(post);
-  expect(expected).not.toContain(activity);
+  expect(html).not.toContain('name="expected"');
+  expect(html).not.toContain(">Confirmar<");
+  expect(html).not.toContain(">No puedo<");
 });
