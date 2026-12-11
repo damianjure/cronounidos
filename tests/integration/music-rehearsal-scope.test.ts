@@ -17,6 +17,11 @@ beforeAll(async () => {
   w = await World.create();
   const t = w.teams;
   await w.save(U.musicCollab, null, [{ team: t.music, level: "collaborator" }]);
+  // Escribe en Música Y es del equipo dueño del ensayo (Multimedia).
+  await w.save(U.musicResp, null, [
+    { team: t.music, level: "responsible" },
+    { team: t.multimedia, level: "collaborator" },
+  ]);
   await w.save(U.soundResp, null, [
     { team: t.multimedia, level: "responsible" },
   ]);
@@ -97,6 +102,29 @@ describe("lo que ya estaba permitido sigue igual", () => {
     await run(
       U.musicCollab,
       `select public.save_worship_day_team('${ordinary}',array[]::uuid[],null)`,
+    );
+  });
+});
+
+describe("quien escribe en Música y es del equipo dueño del ensayo sí escribe", () => {
+  it("la nota de salida, el equipo del día, el repertorio y las voces se guardan", async () => {
+    await run(
+      U.musicResp,
+      `select public.save_worship_note('${rehearsal}','Entrar por la derecha')`,
+    );
+    expect(await rows("meeting_worship_note", rehearsal)).toBe(1);
+    await run(
+      U.musicResp,
+      `select public.save_worship_day_team('${rehearsal}',array[]::uuid[],null)`,
+    );
+    await run(
+      U.musicResp,
+      `select public.save_song_lead_voices('${rehearsal}','${song}',array[]::uuid[])`,
+    );
+    expect(await rows("meeting_song_leads", rehearsal)).toBe(0);
+    await run(
+      U.musicResp,
+      `select public.save_repertoire('${rehearsal}','[]'::jsonb,null,0)`,
     );
   });
 });
