@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { teamPermissions } from "@/lib/team-permissions";
+import { teamListPermissions, teamPermissions } from "@/lib/team-permissions";
 import { ContactForm } from "@/components/directory/contact-form";
 import { DirectoryForm } from "@/components/directory/directory-form";
 import { DeleteForm } from "@/components/directory/delete-form";
@@ -200,6 +200,14 @@ export default async function Ficha({
   );
   const canAssign = (teamId: string) =>
     Boolean(permissions.find((entry) => entry.id === teamId)?.assign);
+  // The team list (add and remove this person) follows the database's own rule.
+  // «Asignar» of the organization does not answer it: a faculty's derived
+  // «asignar» is not a roster right, so ask per team.
+  const listPermissions = await teamListPermissions(teams, false, (teamId) =>
+    a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
+  );
+  const canEditList = (teamId: string) =>
+    Boolean(listPermissions.find((entry) => entry.id === teamId)?.list);
   // The account of this person (Admin only): never read for anyone else.
   let account: { userId: string; status: string; approved: boolean } | null =
     null;
@@ -335,6 +343,7 @@ export default async function Ficha({
         memberships={memberships}
         functions={functions}
         canAssign={canAssign}
+        canEditList={canEditList}
         account={teamAccount}
       />
       {canAdmin &&
