@@ -269,8 +269,9 @@ it("la fila pone la cobertura del equipo bajo «Equipo», aparte del programa", 
 it("«Cobertura del mes» bajo el selector, solo con lo que el rol puede abrir", async () => {
   setup(true, [row()]);
   const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string) =>
-    name === "can_view_coverage"
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
+    name === "can_view_coverage" ||
+    (name === "has_permission" && args?.p_permission === "read_agenda")
       ? Promise.resolve({ data: true, error: null })
       : base(name),
   );
@@ -282,5 +283,25 @@ it("«Cobertura del mes» bajo el selector, solo con lo que el rol puede abrir",
   );
   // Sin permiso de cobertura no aparece el bloque.
   setup(true, [row()]);
+  expect(await render()).not.toContain('aria-label="Cobertura del mes"');
+});
+
+// Verificación independiente del PR #368: `/cobertura` pide `plan` o
+// `read_agenda` además de la cobertura (`calendar_overview` responde Forbidden y
+// la página da 404). Un Responsable que perdió «Consultar agenda» seguía viendo
+// «Puestos» en la Lista y caía en un 404.
+it("«Cobertura del mes» no ofrece Puestos si /cobertura va a dar 404", async () => {
+  setup(true, [row()]);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
+    if (name === "can_view_coverage")
+      return Promise.resolve({ data: true, error: null });
+    if (
+      name === "has_permission" &&
+      ["plan", "read_agenda"].includes(args?.p_permission ?? "")
+    )
+      return Promise.resolve({ data: false, error: null });
+    return base(name);
+  });
   expect(await render()).not.toContain('aria-label="Cobertura del mes"');
 });

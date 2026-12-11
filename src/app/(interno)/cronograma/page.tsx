@@ -66,25 +66,48 @@ export default async function Schedule({
   if (filters.q) query = query.ilike("title", `%${escapeSearch(filters.q)}%`);
   if (scopeIds?.length) query = query.in("id", scopeIds);
   const start = (filters.page - 1) * pageSize;
-  const [rows, permission, noteTeams, upcomingCount, mineCount, coverage] =
-    await Promise.all([
-      // A pill with no meetings of its own needs no list to know it is empty.
-      scopeIds && scopeIds.length === 0
-        ? Promise.resolve({ data: [] as never[], error: null })
-        : query
-            .order("date", { ascending: filters.view === "upcoming" })
-            .order("id")
-            .range(start, start + pageSize),
-      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-      a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
-      countUpcoming(a.client, a.orgId, filters.today),
-      mineIds
-        ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
-        : Promise.resolve(null),
-      // «Cobertura del mes» shows only what the role can open; a failed read
-      // just leaves the links out.
-      a.client.rpc("can_view_coverage", { p_org: a.orgId }),
-    ]);
+  const [
+    rows,
+    permission,
+    noteTeams,
+    upcomingCount,
+    mineCount,
+    coverage,
+    mayPlan,
+    mayReadAgenda,
+  ] = await Promise.all([
+    // A pill with no meetings of its own needs no list to know it is empty.
+    scopeIds && scopeIds.length === 0
+      ? Promise.resolve({ data: [] as never[], error: null })
+      : query
+          .order("date", { ascending: filters.view === "upcoming" })
+          .order("id")
+          .range(start, start + pageSize),
+    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+    a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
+    countUpcoming(a.client, a.orgId, filters.today),
+    mineIds
+      ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
+      : Promise.resolve(null),
+    // «Cobertura del mes» shows only what the role can open; a failed read
+    // just leaves the links out.
+    a.client.rpc("can_view_coverage", { p_org: a.orgId }),
+    // `/cobertura` also asks for `plan` or `read_agenda` (calendar_overview):
+    // without either it is a 404, so the link is not offered.
+    a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "plan",
+      p_team: null,
+    }),
+    a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "read_agenda",
+      p_team: null,
+    }),
+  ]);
+  const coverageOpens =
+    coverage.data === true &&
+    (mayPlan.data === true || mayReadAgenda.data === true);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
@@ -163,8 +186,8 @@ export default async function Schedule({
       <MeetingViews current="lista" />
       <MonthCoverage
         month={filters.today.slice(0, 7)}
-        showPuestos={coverage.data === true}
-        showPersonas={coverage.data === true && permission.data === true}
+        showPuestos={coverageOpens}
+        showPersonas={coverageOpens && permission.data === true}
       />
       {params.error && (
         <p className="notice error" role="alert">
