@@ -199,7 +199,11 @@ describe("what keeps working", () => {
     expect(await inTeam(w.teams.music, P.loose)).toBe(true);
     await remove(U.viewer, w.teams.music, P.loose);
     await insertPerson(U.viewer, id(817));
-    expect(await deletePerson(U.viewer, id(817))).toBe(1);
+    // Solo Administración borra personas; «asignar» ya no alcanza.
+    await expect(
+      run(U.viewer, `delete from public.people where id='${id(817)}'`),
+    ).rejects.toThrow(/Forbidden/);
+    expect(await deletePerson(U.admin, id(817))).toBe(1);
     await w.db.exec(
       `delete from public.permission_grants where subject_user_id='${id(U.viewer)}' and permission in ('assign','read_people')`,
     );
@@ -222,6 +226,13 @@ describe("what keeps working", () => {
       await insertPerson(who, P.dir.replace(/.$/, who === U.admin ? "a" : "b"));
     }
     expect(await deletePerson(U.admin, P.dir.replace(/.$/, "a"))).toBe(1);
-    expect(await deletePerson(U.programResp, P.dir.replace(/.$/, "b"))).toBe(1);
+    // El Responsable de Programa conserva la nómina y el directorio, pero ya no borra personas.
+    await expect(
+      run(
+        U.programResp,
+        `delete from public.people where id='${P.dir.replace(/.$/, "b")}'`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
+    expect(await deletePerson(U.admin, P.dir.replace(/.$/, "b"))).toBe(1);
   });
 });
