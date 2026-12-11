@@ -20,6 +20,14 @@ describe("lyricsDiff", () => {
     expect(d.some((l) => l.kind === "removed")).toBe(false);
   });
 
+  it("treats CRLF and LF as the same line break", () => {
+    const d = lyricsDiff("uno\ndos\n\ntres", "uno\r\nDOS\r\n\r\ntres");
+    expect(d.filter((l) => l.kind !== "same")).toEqual([
+      { kind: "removed", text: "dos" },
+      { kind: "added", text: "DOS" },
+    ]);
+  });
+
   it("reports no change for equal texts and for a missing previous version", () => {
     expect(hasLyricsChange(lyricsDiff("x\ny", "x\ny"))).toBe(false);
     expect(lyricsDiff("", "hola").map((l) => l.kind)).toEqual([

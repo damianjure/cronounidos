@@ -69,9 +69,19 @@ export async function saveSongLyrics(form: FormData) {
   });
   if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
   revalidatePath("/canciones");
-  // Stay on the ficha, as saving the chords does.
+  // Stay on the ficha. The ficha only opens for a song that is on the list page being
+  // shown, so the search, filters and page it came from travel with it (only the
+  // known ones, and not «Sin letra»: once saved the song no longer matches it).
+  const keep: Record<string, string> = {};
+  for (const key of ["q", "etiqueta", "letra", "interprete", "page"]) {
+    const value = form.get(`keep_${key}`);
+    if (typeof value === "string" && value && value.length <= 200)
+      keep[key] = value;
+  }
+  if (keep.letra === "sin") delete keep.letra;
   return redirect(
     recursosHref("canciones", {
+      ...keep,
       song: p.data.songId,
       ficha: "letra",
       ok: "letra",

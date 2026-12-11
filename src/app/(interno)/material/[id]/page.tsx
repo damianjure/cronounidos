@@ -167,9 +167,9 @@ export default async function Material({
                         0 && (
                         <label className="check-row">
                           <input type="checkbox" name="all" />
-                          También en las{" "}
-                          {changesBySong.get(r.songId)!.otherMeetings} reuniones
-                          abiertas donde está pendiente
+                          {changesBySong.get(r.songId)!.otherMeetings === 1
+                            ? "También en la otra reunión abierta donde está pendiente"
+                            : `También en las ${changesBySong.get(r.songId)!.otherMeetings} reuniones abiertas donde está pendiente`}
                         </label>
                       )}
                       <div className="editor-toolbar">

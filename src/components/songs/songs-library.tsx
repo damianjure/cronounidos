@@ -468,11 +468,17 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                         songId={s.id}
                         initial={extra.get(s.id)!.lyrics!}
                         label="Editar letra"
+                        keep={fichaBase}
                       />
                     )}
                   </>
                 ) : canLoad ? (
-                  <LyricsForm songId={s.id} initial="" label="Guardar letra" />
+                  <LyricsForm
+                    songId={s.id}
+                    initial=""
+                    label="Guardar letra"
+                    keep={fichaBase}
+                  />
                 ) : (
                   <p className="muted">Música tiene que cargarla.</p>
                 )}
