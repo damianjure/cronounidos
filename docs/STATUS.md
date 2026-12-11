@@ -4,6 +4,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 11/12/2026 — Letras: carga, revisión y descarga para ProPresenter (rama local, sin push)
+
+- **Repertorio cargado en producción:** 413 canciones de `Repertorio_ProPresenter_Aprobadas` en «Unidos para Servir» (etiqueta Música; autor «Crédito pendiente» queda vacío; las 8 versiones repetidas, con letras distintas, quedaron separadas como «(2)», «(3)»). Total verificado: 416 canciones, 413 de ellas con letra. Script: `scripts/importar-canciones.mjs` (prueba en seco; `--sql` genera un `INSERT` idempotente).
+- **Descargar para ProPresenter:** botón junto a «Copiar letra» en la ficha de la canción, en el bloque de Multimedia y en la fila de revisión (`.txt`, una diapositiva por párrafo).
+- **Menos toques:** al agregar una canción se abre su ficha en Letra; guardar la letra deja la ficha abierta; la fila «Letras corregidas» trae copiar/descargar, «Qué cambió» y un tilde «también en las N reuniones abiertas».
+- **Base:** migración `20270107090000_lyrics_review_changes.sql` aplicada en producción (funciones `lyrics_review_changes` y `mark_lyrics_reviewed_everywhere`); revisada con `rls-reviewer` sin hallazgos altos ni medios.
+- **Verificado:** 6370 tests; espacio y desborde medidos a 360/768/1280 px, claro y oscuro, sobre una página armada con el CSS real. **No verificado:** la pantalla real con cada rol, `npm run build` ni contraste AA (ver PENDIENTES › Música y recursos).
+
 ## 10/12/2026 — Accesibilidad de Personas de la reunión (rama local)
 
 - El bloque «Responsable de participación» de cada equipo ahora es un grupo con nombre (`role="group"`). Con la reunión cerrada y sin responsable elegido quedaba vacío, y axe lo marcaba como `aria-prohibited-attr`. Verificado: axe-core en Chromium con el bloque vacío pasa de 1 violación a 0, y pasan 16 pruebas enfocadas. No desplegado.

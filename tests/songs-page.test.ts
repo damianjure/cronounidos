@@ -424,7 +424,7 @@ it("«Sin letra» shows in the list, with the load form for music writers", asyn
   expect(html).toContain("Guardar letra");
   expect(html).toContain('name="songId"');
   expect(html).toContain('maxLength="20000"');
-  expect(html).toContain("Multimedia no podrá proyectarla");
+  expect(html).toContain("Una línea en blanco empieza una diapositiva nueva");
 });
 
 it("«Sin letra» for someone who only reads: warning, no form", async () => {

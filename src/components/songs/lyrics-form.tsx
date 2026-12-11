@@ -50,9 +50,8 @@ export function LyricsForm({
         />
       </label>
       <p className="muted">
-        Una línea en blanco empieza una diapositiva nueva. Máximo {MAX_LYRICS}{" "}
-        caracteres. Se corrige una vez y llega a todas las reuniones. Si falta,
-        Multimedia no podrá proyectarla.
+        Una línea en blanco empieza una diapositiva nueva. Llega a todas las
+        reuniones.
       </p>
       <SubmitButton>{label}</SubmitButton>
     </form>

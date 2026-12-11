@@ -198,6 +198,12 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 
 ## Música y recursos
 
+- [ ] Letras (11/12/2026): comprobar con cada rol (Música, Multimedia, Coordinación, Admin) la ficha, el bloque y «Letras corregidas», y correr `npm run build` y el contraste AA. _(origen: revisión de flujo de letras, 11/12/2026)_
+- [ ] «Qué cambió» compara solo con la última corrección: si hubo dos antes de revisar, se ve la más reciente. _(origen: revisión de flujo de letras, 11/12/2026)_
+- [ ] Confirmar una letra «en todas» no comprueba que la corrección sea la que se vio (igual que la confirmación por reunión). _(origen: rls-reviewer, 11/12/2026)_
+- [ ] Descargar todas las letras de una reunión en un solo paso (hoy es una por canción). _(origen: revisión de flujo de letras, 11/12/2026)_
+- [ ] Autor de las 326 canciones importadas con «Crédito pendiente»: completar desde `Creditos.csv` cuando se verifique. _(origen: importación del repertorio, 11/12/2026)_
+
 - [ ] **Pantalla para deshacer letras, repertorio y acordes** (la base ya está: `list_song_lyrics_history`/`undo_song_lyrics`, `list_repertoire_history`/`undo_repertoire`, `list_song_chords_history`/`undo_song_chords`): leer `DESIGN.md › Estándar de pantalla` y `Revisión de flujo`, mostrar hallazgos y wireframe y esperar la aprobación del propietario antes de tocar UI. _(origen: registro y deshacer, 10/12/2026)_
 - [ ] Pruebas que faltan del deshacer (sin bloqueantes en la revisión RLS): ensayo de equipo sin invitación, vivo iniciado, deshacer después de compartir, `anon` en las funciones de acordes, otra organización y borrado de reunión o canción con historial. Además, el historial de acordes no se poda (el de repertorio guarda 10): decidir si hace falta un tope. _(origen: revisión RLS del 10/12/2026)_
 - [ ] **Revisión nativa de las cuatro migraciones `20270104090000` a `20270104120000`.** Ya están aplicadas al Supabase real (registradas `…090000`, `…100000`, `…110000` y `…120000`; verificado el 10/12/2026 en sólo lectura): solo falta la revisión. (pedir OK; corregir la versión de `apply_migration` a la del archivo) y revisión nativa. _(origen: registro y deshacer, 10/12/2026)_
