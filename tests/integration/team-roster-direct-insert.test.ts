@@ -85,6 +85,21 @@ describe("el «asignar» derivado de una facultad no salta la regla de persona a
   });
 });
 
+describe("quien tiene derechos de nómina sí suma a una persona inactiva por la tabla", () => {
+  it("Administración y el Responsable de Programa conservan la excepción", async () => {
+    for (const user of [U.admin, U.programResp]) {
+      await run(
+        user,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+      );
+      expect(await rosterRows(P.inactive)).toBe(1);
+      await w.db.exec(
+        `delete from public.team_memberships where person_id='${P.inactive}'`,
+      );
+    }
+  });
+});
+
 describe("lo que ya funcionaba sigue igual", () => {
   it("una persona activa sigue pudiendo sumarse por la política (no se cambia lo que ya andaba)", async () => {
     await run(
