@@ -278,6 +278,19 @@ export const lyricsReviews = z.array(
   }),
 );
 
+// Lo que cambió en cada letra pendiente de revisión, y en cuántas reuniones más
+// sigue pendiente la misma canción.
+export const lyricsReviewChanges = z.array(
+  z.object({
+    songId: z.uuid(),
+    previous: nullableText,
+    current: nullableText,
+    by: nullableText,
+    at: nullableText,
+    otherMeetings: z.number().int().nonnegative(),
+  }),
+);
+
 /**
  * Playlist guardada que ve cada equipo que recibe el repertorio. Música la ve
  * (y edita) en su propia pantalla; el resto, acá.

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { rpcErrorCode } from "@/lib/music/errors";
+import { recursosHref } from "@/app/(interno)/recursos/tabs";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
 import { findNextMusicMeeting } from "@/lib/music/next-meeting";
 import { addItem, repertoireView, toSaveItems } from "@/lib/music/repertoire";
@@ -25,7 +26,7 @@ export async function addLibrarySong(form: FormData) {
   if (!p.success) return redirect("/canciones?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const { error } = await access.client.rpc("add_library_song", {
+  const { data, error } = await access.client.rpc("add_library_song", {
     p_org: access.orgId,
     p_title: p.data.title,
     p_artist: p.data.artist ?? null,
@@ -33,6 +34,17 @@ export async function addLibrarySong(form: FormData) {
   });
   if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
   revalidatePath("/canciones");
+  // Land on the new song's ficha, on Letra, so the lyrics go in right away. The
+  // search by title makes sure the song is on the page that opens.
+  if (z.uuid().safeParse(data).success)
+    return redirect(
+      recursosHref("canciones", {
+        q: p.data.title,
+        song: String(data),
+        ficha: "letra",
+        ok: "agregada",
+      }),
+    );
   return redirect("/canciones?ok=agregada");
 }
 
@@ -57,7 +69,24 @@ export async function saveSongLyrics(form: FormData) {
   });
   if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
   revalidatePath("/canciones");
-  return redirect("/canciones?ok=letra");
+  // Stay on the ficha. The ficha only opens for a song that is on the list page being
+  // shown, so the search, filters and page it came from travel with it (only the
+  // known ones, and not «Sin letra»: once saved the song no longer matches it).
+  const keep: Record<string, string> = {};
+  for (const key of ["q", "etiqueta", "letra", "interprete", "page"]) {
+    const value = form.get(`keep_${key}`);
+    if (typeof value === "string" && value && value.length <= 200)
+      keep[key] = value;
+  }
+  if (keep.letra === "sin") delete keep.letra;
+  return redirect(
+    recursosHref("canciones", {
+      ...keep,
+      song: p.data.songId,
+      ficha: "letra",
+      ok: "letra",
+    }),
+  );
 }
 
 const nextInput = z.object({ songId: z.uuid() });

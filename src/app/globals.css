@@ -1080,6 +1080,11 @@ a.pill[aria-current="page"] {
 .editor-toolbar + .editor-toolbar {
   margin-top: var(--space-3);
 }
+/* A notice inside a toolbar row takes the full row, after the buttons. */
+.editor-toolbar > .notice {
+  flex-basis: 100%;
+  order: 1;
+}
 .editor-metadata {
   margin-bottom: var(--space-5);
 }
@@ -6033,6 +6038,14 @@ a.directory-person-link,
 .song-icon[data-off="true"] { opacity: 0.35; }
 .song-lyrics > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
 .lyrics-text { white-space: pre-wrap; border-left: 2px solid var(--line); padding: var(--space-1) var(--space-3); margin: var(--space-2) 0; color: var(--muted); }
+/* «Qué cambió»: added and removed lines marked with +/− and weight, not color. */
+/* One lyric under review: title, actions, what changed, confirm. 8 px between parts (Estándar de pantalla). */
+.review-row { display: grid; gap: var(--space-2); }
+.lyrics-diff { white-space: pre-wrap; margin: var(--space-2) 0; font: inherit; }
+.lyrics-diff > * { display: block; }
+.lyrics-diff ins { text-decoration: none; font-weight: var(--weight-strong); }
+.lyrics-diff ins::before { content: "+ "; }
+.lyrics-diff del::before { content: "− "; }
 
 /* Cobertura: pestañas y navegación del mes (una sola pantalla). */
 .coverage-tabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--wash); border-radius: var(--radius); margin-block: var(--space-3); }

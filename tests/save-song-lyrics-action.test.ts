@@ -31,13 +31,24 @@ beforeEach(() => {
 
 it("saves the lyrics through save_song_lyrics", async () => {
   await expect(saveSongLyrics(form("  Señor, mi Dios  "))).rejects.toThrow(
-    "redirect:/canciones?ok=letra",
+    `redirect:/recursos?tab=canciones&song=${SONG}&ficha=letra&ok=letra`,
   );
   expect(m.rpc).toHaveBeenCalledWith("save_song_lyrics", {
     p_org: "org",
     p_song: SONG,
     p_lyrics: "Señor, mi Dios",
   });
+});
+
+it("brings the search and page back so the ficha reopens, dropping «Sin letra» and unknown keys", async () => {
+  const f = form("Letra nueva");
+  f.set("keep_q", "Camino");
+  f.set("keep_page", "3");
+  f.set("keep_letra", "sin");
+  f.set("keep_evil", "x");
+  await expect(saveSongLyrics(f)).rejects.toThrow(
+    `redirect:/recursos?tab=canciones&q=Camino&page=3&song=${SONG}&ficha=letra&ok=letra`,
+  );
 });
 
 it.each([["   "], ["a".repeat(20001)]])(

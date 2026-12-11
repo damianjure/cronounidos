@@ -7,11 +7,13 @@ import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
 import {
   blockLinks,
+  lyricsReviewChanges,
   lyricsReviews,
   materialCapabilities,
   materialView,
 } from "@/lib/music/repertoire";
-import { CopyLyricsButton } from "@/components/copy-lyrics-button";
+import { LyricsActions } from "@/components/lyrics-actions";
+import { LyricsChange } from "@/components/lyrics-change";
 import {
   addLink,
   addNote,
@@ -30,6 +32,7 @@ const okText: Record<string, string> = {
   "letra-revisada": "Letra marcada como revisada.",
   "letra-propresenter":
     "Marcada como actualizada en ProPresenter: la letra quedó revisada.",
+  "letra-todas": "Letra marcada como revisada en todas las reuniones abiertas.",
 };
 
 export const metadata = { title: "Material" };
@@ -63,15 +66,27 @@ export default async function Material({
       </>
     );
   // MC-8: three independent reads, one round.
-  const [linksRaw, reviewsRaw, capsRaw] = await Promise.all([
+  const [linksRaw, reviewsRaw, capsRaw, changesRaw] = await Promise.all([
     a.client.rpc("list_block_links", { p_meeting: id }),
     a.client.rpc("lyrics_review_status", { p_meeting: id }),
     a.client.rpc("material_capabilities", { p_meeting: id }),
+    a.client.rpc("lyrics_review_changes", { p_meeting: id }),
   ]);
   const links = blockLinks.safeParse(linksRaw.data);
   const linkRows = links.success ? links.data : [];
   const reviews = lyricsReviews.safeParse(reviewsRaw.data);
   const reviewRows = reviews.success ? reviews.data : [];
+  // What each pending correction changed; without it the row just omits the fold.
+  const changes = lyricsReviewChanges.safeParse(changesRaw.data);
+  const changesBySong = new Map(
+    (changes.success ? changes.data : []).map((c) => [c.songId, c] as const),
+  );
+  // The review row offers the lyric itself, so it is not hunted down in its block.
+  const lyricsBySong = new Map(
+    view.data.blocks.flatMap((b) =>
+      b.songs.flatMap((s) => (s.lyrics ? [[s.songId, s.lyrics] as const] : [])),
+    ),
+  );
   // Without the answer, show nothing writable: the actions re-check anyway.
   const capsParsed = materialCapabilities.safeParse(capsRaw.data);
   const caps = capsParsed.success
@@ -112,39 +127,68 @@ export default async function Material({
           <h2 id="lyrics-reviews">Letras corregidas</h2>
           <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
             {reviewRows.map((r) => (
-              <li key={r.songId}>
-                <strong>{r.title}</strong>{" "}
-                {r.status === "pending" ? (
-                  <span className="pill" data-tone="pending">
-                    Para revisar
-                  </span>
-                ) : (
-                  <span className="pill" data-tone="success">
-                    <span aria-hidden="true">✓ </span>
-                    {r.via === "propresenter"
-                      ? "Actualizada en ProPresenter"
-                      : "Revisada"}
-                    {r.by ? ` por ${r.by}` : ""}
-                  </span>
+              <li key={r.songId} className="review-row">
+                <span>
+                  <strong>{r.title}</strong>{" "}
+                  {r.status === "pending" ? (
+                    <span className="pill" data-tone="pending">
+                      Para revisar
+                    </span>
+                  ) : (
+                    <span className="pill" data-tone="success">
+                      <span aria-hidden="true">✓ </span>
+                      {r.via === "propresenter"
+                        ? "Actualizada en ProPresenter"
+                        : "Revisada"}
+                      {r.by ? ` por ${r.by}` : ""}
+                    </span>
+                  )}
+                </span>
+                {r.status === "pending" && lyricsBySong.get(r.songId) && (
+                  <LyricsActions
+                    lyrics={lyricsBySong.get(r.songId)!}
+                    title={r.title}
+                  />
+                )}
+                {r.status === "pending" && changesBySong.get(r.songId) && (
+                  <LyricsChange
+                    previous={changesBySong.get(r.songId)!.previous}
+                    current={changesBySong.get(r.songId)!.current}
+                    by={changesBySong.get(r.songId)!.by}
+                  />
                 )}
                 {r.status === "pending" &&
                   caps.canMark &&
                   !view.data.locked && (
-                    <div className="editor-toolbar">
-                      {(
-                        [
-                          ["reviewed", "Revisé la letra"],
-                          ["propresenter", "Actualicé en ProPresenter"],
-                        ] as const
-                      ).map(([via, label]) => (
-                        <form action={markLyricsReviewed} key={via}>
-                          <input type="hidden" name="meetingId" value={id} />
-                          <input type="hidden" name="songId" value={r.songId} />
-                          <input type="hidden" name="via" value={via} />
-                          <SubmitButton variant="outline">{label}</SubmitButton>
-                        </form>
-                      ))}
-                    </div>
+                    <form action={markLyricsReviewed} className="review-row">
+                      <input type="hidden" name="meetingId" value={id} />
+                      <input type="hidden" name="songId" value={r.songId} />
+                      {(changesBySong.get(r.songId)?.otherMeetings ?? 0) >
+                        0 && (
+                        <label className="check-row">
+                          <input type="checkbox" name="all" />
+                          {changesBySong.get(r.songId)!.otherMeetings === 1
+                            ? "También en la otra reunión abierta donde está pendiente"
+                            : `También en las ${changesBySong.get(r.songId)!.otherMeetings} reuniones abiertas donde está pendiente`}
+                        </label>
+                      )}
+                      <div className="editor-toolbar">
+                        <SubmitButton
+                          variant="outline"
+                          name="via"
+                          value="reviewed"
+                        >
+                          Revisé la letra
+                        </SubmitButton>
+                        <SubmitButton
+                          variant="outline"
+                          name="via"
+                          value="propresenter"
+                        >
+                          Actualicé en ProPresenter
+                        </SubmitButton>
+                      </div>
+                    </form>
                   )}
               </li>
             ))}
@@ -175,7 +219,7 @@ export default async function Material({
                   <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
                     {s.lyrics}
                   </pre>
-                  <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+                  <LyricsActions lyrics={s.lyrics} title={s.title} />
                 </>
               ) : (
                 <p className="muted">Sin letra todavía.</p>

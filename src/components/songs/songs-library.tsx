@@ -14,7 +14,7 @@ import {
 import { findNextMusicMeeting } from "@/lib/music/next-meeting";
 import { argentinaDate } from "@/lib/schedule-list";
 import { LyricsForm } from "@/components/songs/lyrics-form";
-import { CopyLyricsButton } from "@/components/copy-lyrics-button";
+import { LyricsActions } from "@/components/lyrics-actions";
 import { EmptyState } from "@/components/empty-state";
 import { loadSongHistory } from "@/components/songs/song-history";
 import {
@@ -459,22 +459,26 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                 {lyrics ? (
                   <>
                     <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
-                    <div className="editor-toolbar">
-                      <CopyLyricsButton
-                        lyrics={extra.get(s.id)!.lyrics!}
-                        title={s.title}
-                      />
-                    </div>
+                    <LyricsActions
+                      lyrics={extra.get(s.id)!.lyrics!}
+                      title={s.title}
+                    />
                     {canLoad && (
                       <LyricsForm
                         songId={s.id}
                         initial={extra.get(s.id)!.lyrics!}
                         label="Editar letra"
+                        keep={fichaBase}
                       />
                     )}
                   </>
                 ) : canLoad ? (
-                  <LyricsForm songId={s.id} initial="" label="Guardar letra" />
+                  <LyricsForm
+                    songId={s.id}
+                    initial=""
+                    label="Guardar letra"
+                    keep={fichaBase}
+                  />
                 ) : (
                   <p className="muted">Música tiene que cargarla.</p>
                 )}
