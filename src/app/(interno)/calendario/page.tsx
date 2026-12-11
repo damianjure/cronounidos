@@ -77,7 +77,7 @@ export default async function Calendar({
             Inicio
           </Link>
           <div className="page-heading">
-            <h1>Calendario</h1>
+            <h1>Reuniones</h1>
           </div>
           {feeds && (
             <CalendarSubscription

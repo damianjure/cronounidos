@@ -115,6 +115,11 @@ it("las pantallas ya no tienen los enlaces cruzados ni los textos que sobran", (
     /<MonthCoverage[^>]*showPuestos=\{canSeeCoverage === true\}/,
   );
   expect(cal).not.toContain("<CoverageTabs");
+  // Puestos y Personas son vistas de «Reuniones»: mismo título que sus pestañas.
+  for (const page of [cal, pue, per]) {
+    expect(page).toContain("<h1>Reuniones</h1>");
+    expect(page).not.toContain("<h1>Calendario</h1>");
+  }
 });
 
 it("«Aún no lo sé» cuenta como pendiente en la cobertura del mes, nunca como confirmado", () => {

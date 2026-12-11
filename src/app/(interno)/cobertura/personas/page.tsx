@@ -76,7 +76,7 @@ export default async function PeopleMatrix({
     if (!canPlan) notFound();
     return (
       <>
-        <h1>Calendario</h1>
+        <h1>Reuniones</h1>
         {tabs}
         <p className="panel empty">No hay reuniones en este mes.</p>
       </>
@@ -137,7 +137,7 @@ export default async function PeopleMatrix({
   return (
     <>
       <div className="page-heading">
-        <h1>Calendario</h1>
+        <h1>Reuniones</h1>
       </div>
       {tabs}
       <CoverageMeetingPicker
