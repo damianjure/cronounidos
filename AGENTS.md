@@ -10,7 +10,7 @@ Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente 
 4. Antes de fusionar corré `npm run build`: en archivos "use server" solo se exportan funciones async.
 5. Las tareas pesadas (build, tests, E2E) van de a una, nunca en paralelo. Si E2E falla con WasmHash, borrá .next-auth-e2e.
 6. Antes de crear ramas o fusionar: `git fetch` y partí de origin/main. Los archivos compartidos (globals.css, PENDIENTES.md, DESIGN.md, src/lib/nav.ts) los toca una sola persona, al final.
-7. Push y PR solo cuando hagan falta para seguir; si no, una sola vez al final. Sin atribución de IA en los commits. No mires los checks de GitHub Actions (están apagados).
+7. Push y PR solo cuando hagan falta para seguir; si no, una sola vez al final. Sin atribución de IA en los commits. No mires los checks de GitHub Actions (están apagados). Publicá con el hook del worktree: `git -c core.hooksPath="$PWD/.githooks" push …`, porque el checkout raíz conserva un `pre-push` viejo (sin recibos de verificación).
 8. En el celular abrí http://127.0.0.1:3000, no localhost: localhost tiene cookies viejas que rompen el login.
 
 ## Arquitectura y UX

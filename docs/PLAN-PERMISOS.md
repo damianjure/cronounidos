@@ -114,3 +114,21 @@ nómina no cambia: la etapa 3 no toca las políticas de `public.people`.
 2. Qué hace un Integrante de Programa con cada facultad fuera de Programa (etapa 3).
 3. ~~Si el Pastor ve todas las reuniones publicadas en el calendario (etapa 7)~~ Resuelta: sí, ve todas.
 4. Cuál decisión vale en cada uno de los cuatro choques (etapa 8).
+
+## Estado al 11/12/2026 (sobre `main` `0e5ceeb`)
+
+Comparado con lo fusionado en [#361](https://github.com/damianjure/cronounidos/pull/361) a [#366](https://github.com/damianjure/cronounidos/pull/366), [#369](https://github.com/damianjure/cronounidos/pull/369), [#370](https://github.com/damianjure/cronounidos/pull/370), [#371](https://github.com/damianjure/cronounidos/pull/371), [#375](https://github.com/damianjure/cronounidos/pull/375) y [#376](https://github.com/damianjure/cronounidos/pull/376). «Cubierta» quiere decir que existen la migración o el cambio y su prueba; no se corrieron las pruebas al escribir esta tabla.
+
+| Etapa | Estado | PR y evidencia |
+|---|---|---|
+| 1. Último admin y permisos derivados | Cubierta | #363 (`6852bd9`); #376 le dio versión propia a la guarda (`20270106170000_permission_grants_guard.sql`); prueba `tests/integration/permission-grants-guard.test.ts`. |
+| 2. Canciones: un solo dueño | Cubierta en la base y en la pantalla; el formulario único de datos no se verificó | #365 (`60a372a`): `20270105120000_songs_single_owner.sql`, `songs-library.tsx`, `contenidos/actions.ts` y `tests/integration/songs-write-owner.test.ts`. #374 agregó el total real de la búsqueda. |
+| 3. «Asignar puestos» deja de ser llave maestra | Cubierta en nóminas y directorio; `edit_roles` global sin verificar | #366 (`74bfcdd`): `20270105130000_assign_faculty_scope.sql` y `assign-faculty-not-master-key.test.ts`. #375: `20270106150000`, solo Administración desactiva o borra personas. La migración de #366 no menciona `edit_roles`. |
+| 4. La pantalla de la nómina usa la regla de la base | Parcial | #370 (`9084f3a`) y `20270106120000_can_edit_team_list_rpc.sql`: `/personas` y sus acciones. Siguen con «asignar» la ficha `/personas/[id]`, `remove_area_member` de `/mi-area/equipo`, y falta la pantalla de «Manejar integrantes» para el Integrante (wireframe pendiente). |
+| 5. Aprobar como Responsable | Cubierta | #364 (`a543ae2`): `20270105100000_approve_member_one_model.sql`; `src/lib/auth-validation.ts` ya no nombra `planner` ni `editor`. |
+| 6. El predicador oculto no se reemplaza a ciegas | Abierta | #361 y `20270105090000_predicador_sin_multimedia.sql` retiraron a Multimedia del nombre oculto, pero `set_message_preacher` sigue pidiendo solo `plan` para cambiar la persona (`20261118130000_hidden_preacher.sql:74`) y `hidden-preacher.test.ts:174-179` lo da por bueno. |
+| 7. Pastor en el calendario | Cubierta | Decidida el 10/12/2026 en `DECISIONS.md` (ver la etapa). |
+| 8. Documentos sin contradicciones | Parcial | #371 (`eb009cf`) aclaró la nota de vista escenario y la fila de vivo; los cuatro choques de `DECISIONS.md`, los textos de `src/lib/area-roles.ts` y las notas viejas no se revisaron en esta pasada. |
+| 9. Pruebas que fijan el modelo real | Parcial | Hay pruebas por etapa (`permission-grants-guard`, `songs-write-owner`, `assign-faculty-not-master-key`, `music-rehearsal-scope`). No existen `tests/integration/permisos-escritura-directa.test.ts` ni la prueba que lista las tablas escribibles por `authenticated`, y `v2-access-matrix.test.ts` no nombra los predicados de la etapa. |
+
+Quedan abiertas: 6 completa; 4, 8 y 9 parciales; en 2 y 3, solo las dos comprobaciones marcadas. Las decisiones del propietario 1 y 2 de «Decisiones pendientes» ya están aplicadas en `main` (#365, #366 y #375); la 4 sigue abierta con la etapa 8.
