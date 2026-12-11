@@ -938,9 +938,16 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(
     page.getByRole("link", { name: "Mes siguiente" }),
   ).toHaveAttribute("href", "/calendario?month=2029-12");
-  await expect(
-    page.getByRole("link", { name: "Ver como lista" }),
-  ).toHaveAttribute("href", "/cronograma");
+  // DECISIONS 10/12/2026: «Calendario / Lista» at the top of «Reuniones».
+  const views = page.getByRole("navigation", { name: "Vista de reuniones" });
+  await expect(views.getByRole("link", { name: "Lista" })).toHaveAttribute(
+    "href",
+    "/cronograma",
+  );
+  await expect(views.getByRole("link", { name: "Calendario" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   expect(
     (
       await new AxeBuilder({ page })
@@ -1356,7 +1363,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     "≥90% y críticos confirmados",
   );
   await expect(
-    page.getByRole("heading", { name: "Calendario", exact: true, level: 1 }),
+    page.getByRole("heading", { name: "Reuniones", exact: true, level: 1 }),
   ).toBeVisible();
   expect(
     (

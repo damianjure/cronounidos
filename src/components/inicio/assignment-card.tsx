@@ -21,9 +21,8 @@ const answerHref = (meetingId: string) =>
   `/respuestas?tab=confirmar&meeting=${meetingId}`;
 
 /**
- * «Te toca»: the person's own pending assignment with its answer. Inicio draws
- * it in «Ahora» and the meeting draws it at the top; `volver` is where the
- * answer ends: Inicio by default, or «aqui», the page the card is on.
+ * «Te toca»: Inicio links to the response card in Avisos. In the meeting
+ * (`volver="aqui"`), the existing inline response stays on the current page.
  */
 export function AssignmentCard({
   assignment,
@@ -96,6 +95,15 @@ export function AssignmentCard({
           <Button asChild>
             <Link href={`/cronograma/${assignment.id}/ver?volver=inicio`}>
               Abrir reunión
+            </Link>
+          </Button>
+        ) : volver === "inicio" ? (
+          <Button asChild>
+            <Link
+              href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}
+              aria-label={`Responder en Avisos: ${assignment.title}`}
+            >
+              Responder en Avisos
             </Link>
           </Button>
         ) : hidden ? (

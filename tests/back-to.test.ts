@@ -8,5 +8,5 @@ it("returns to the screen that opened it, from a closed list", () => {
     label: "Calendario",
   });
   expect(backTo("https://example.com").href).toBe("/cronograma");
-  expect(backTo(undefined).label).toBe("Cronograma");
+  expect(backTo(undefined).label).toBe("Reuniones");
 });

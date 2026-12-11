@@ -1,0 +1,126 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Revisión RLS del 10/12/2026: «Agregar integrante» y «Quitar del equipo»
+// salían según «asignar» del equipo, pero la base decide con
+// `can_edit_team_list`. Los botones siguen la regla de la base; las funciones
+// de la persona en el equipo siguen siendo de «asignar».
+const m = vi.hoisted(() => ({ access: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("404");
+  },
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`);
+  },
+  usePathname: () => "/personas",
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+import People from "../src/app/(interno)/personas/page";
+
+const team = "11111111-1111-4111-8111-000000000001";
+const person = "11111111-1111-4111-8111-000000000002";
+const membership = "11111111-1111-4111-8111-000000000003";
+
+const tables: Record<string, unknown[]> = {
+  people: [
+    { id: person, first_name: "Ana", last_name: "Ficticia", active: true },
+  ],
+  teams: [{ id: team, name: "Música", active: true, area_key: "music" }],
+  team_memberships: [{ id: membership, team_id: team, person_id: person }],
+};
+
+function mount(assignOnTeam: boolean, editList: boolean) {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "11111111-1111-4111-8111-0000000000aa" },
+    client: {
+      rpc: async (name: string, args: Record<string, unknown>) => {
+        if (name === "can_view_people") return { data: true, error: null };
+        if (name === "directory_team_references")
+          return {
+            data: [{ person_id: person, label: "Música" }],
+            error: null,
+          };
+        if (name === "can_edit_team_list")
+          return { data: editList && args.p_team === team, error: null };
+        if (name === "has_permission")
+          return {
+            data:
+              args.p_permission === "assign" && args.p_team === team
+                ? assignOnTeam
+                : false,
+            error: null,
+          };
+        return { data: false, error: null };
+      },
+      from: (table: string) => {
+        // Any query method returns the same chain; awaiting it yields the rows.
+        const result = { data: tables[table] ?? [], error: null };
+        const chain: unknown = new Proxy(() => chain, {
+          get: (_t, key) =>
+            key === "then"
+              ? (ok: (v: unknown) => unknown) =>
+                  Promise.resolve(result).then(ok)
+              : () => chain,
+        });
+        return chain;
+      },
+    },
+  });
+}
+
+const render = async () =>
+  renderToStaticMarkup(
+    await People({
+      searchParams: Promise.resolve({ view: "equipos", team }),
+    }),
+  );
+
+// «Quitar del equipo» vive dentro de la hoja que se abre al tocar la fila, así
+// que acá se prueba lo visible: «Agregar integrante» y si la fila abre la hoja
+// (botón) o lleva a la ficha (enlace). El botón de quitar lo cubre
+// tests/team-member-manage.test.ts.
+const opensSheet = (html: string) => html.includes('<button type="button"');
+const linksToFile = (html: string) =>
+  html.includes(`href="/personas/${person}"`);
+
+describe("/personas: lo visible de la nómina sigue la regla de la base", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it("«asignar» del equipo sin poder editar la nómina: no ve «Agregar integrante»", async () => {
+    mount(true, false);
+    const html = await render();
+    expect(html).toContain("Ana");
+    expect(html).not.toContain("Agregar integrante");
+    expect(opensSheet(html)).toBe(true); // las funciones siguen siendo suyas
+  });
+
+  it("quien puede editar la nómina (p. ej. «Manejar integrantes») ve «Agregar integrante» y abre la hoja", async () => {
+    mount(false, true);
+    const html = await render();
+    expect(html).toContain("Agregar integrante");
+    expect(opensSheet(html)).toBe(true);
+  });
+
+  it("con las dos cosas, todo como antes", async () => {
+    mount(true, true);
+    const html = await render();
+    expect(html).toContain("Agregar integrante");
+    expect(opensSheet(html)).toBe(true);
+  });
+
+  it("sin ninguna de las dos, no ve «Agregar» y la fila lleva a la ficha", async () => {
+    mount(false, false);
+    const html = await render();
+    expect(html).not.toContain("Agregar integrante");
+    expect(opensSheet(html)).toBe(false);
+    expect(linksToFile(html)).toBe(true);
+  });
+});

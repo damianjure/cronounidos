@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { openMoment } from "@/lib/open-moment";
 import { requireAccess } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 import { returnsToPersonas } from "@/lib/staffing/return-to";
 import {
   assignmentNoteRequest,
@@ -64,6 +65,11 @@ export async function respondAssignments(form: FormData) {
     : `/cronograma/${value.meetingId}/personas?ver=${showAll ? "todos" : "pendientes"}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
+  const noticeId = z.uuid().safeParse(form.get("noticeId"));
+  const noticeQuery =
+    form.get("volver") === "respuestas" && noticeId.success
+      ? `&notice=${noticeId.data}`
+      : "";
   const { error } = await access.client.rpc("respond_assignments", {
     p_meeting: value.meetingId,
     p_person: value.personId,
@@ -73,8 +79,36 @@ export async function respondAssignments(form: FormData) {
   });
   if (error)
     redirect(
-      `${url}&error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`,
+      `${url}&error=${error.message.includes("conflict") ? "conflicto" : "guardar"}${noticeQuery}`,
     );
+  let unmatchedNotice = false;
+  if (
+    form.get("volver") === "respuestas" &&
+    noticeId.success &&
+    (value.status === "confirmed" || value.status === "unavailable")
+  ) {
+    try {
+      const marked = await access.client
+        .from("assignment_notifications")
+        .update({ read_at: new Date().toISOString() })
+        .eq("id", noticeId.data)
+        .eq("user_id", access.user.id)
+        .eq("meeting_id", value.meetingId)
+        .in(
+          "assignment_id",
+          value.expected.map((row) => row.id),
+        )
+        .in("kind", ["assigned", "schedule_changed", "reminder_pending"])
+        .select("id");
+      if (marked.error)
+        logEvent("warn", "notice_read_failed", { operation: "one" });
+      else unmatchedNotice = marked.data.length === 0;
+    } catch {
+      // The answer is already saved; do not retry it when marking read fails.
+      logEvent("warn", "notice_read_failed", { operation: "one" });
+    }
+    revalidatePath("/avisos");
+  }
   for (const path of [
     "/respuestas",
     "/inicio",
@@ -86,7 +120,8 @@ export async function respondAssignments(form: FormData) {
     revalidatePath(path);
   if (stays) return;
   if (fromHome) redirect(`/inicio?respondido=${value.meetingId}`);
-  if (toRespuestas) redirect(`${url}&ok=1`);
+  if (toRespuestas)
+    redirect(`${url}&ok=1${unmatchedNotice ? noticeQuery : ""}`);
   redirect(
     `${url}&ok=1&guardada=${value.personId}#respuesta-${value.personId}`,
   );

@@ -40,7 +40,7 @@ const permissionActions = [
 export const approveMemberInput = z.object({
   orgId: z.uuid(),
   userId: z.uuid(),
-  role: z.enum(["admin", "planner", "editor", "leader", "member"]),
+  role: z.enum(["admin", "leader", "member"]),
   teamId: optionalUuid,
 });
 export const linkPersonInput = z.object({

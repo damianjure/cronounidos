@@ -105,12 +105,17 @@ describe("who adds songs", () => {
     const b = (await add(U.musicCollab, " santo espiritu ")).rows[0].song;
     expect(b).toBe(a);
   });
-  it("blocks direct inserts for the Música collaborator", async () => {
+  it("lets the Música collaborator insert directly (songs follow is_library_writer) but not a plain member", async () => {
+    await as(
+      db,
+      U.musicCollab,
+      `insert into public.songs(org_id,title) values('${org}','Directa')`,
+    );
     await expect(
       as(
         db,
-        U.musicCollab,
-        `insert into public.songs(org_id,title) values('${org}','Directa')`,
+        U.plain,
+        `insert into public.songs(org_id,title) values('${org}','Otra directa')`,
       ),
     ).rejects.toThrow();
   });

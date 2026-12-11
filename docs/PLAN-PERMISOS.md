@@ -22,6 +22,14 @@ Se aplicaron las 371 migraciones en PGlite (`tests/helpers/access-world.ts`) y s
 
 Para la etapa 9, esas consultas pasan a ser pruebas del repo.
 
+**Corrección del 11/12/2026.** Las dos filas de `public.people` y la de las nóminas
+de Música con «Asignar puestos» describe el estado medido antes de decidir. La
+decisión del propietario, ya en `main` (migraciones `20270105130000` y
+`20270106150000`), deja: «Asignar puestos» de un Integrante de Programa **no**
+maneja nóminas ni listas de equipo; crear, renombrar y reactivar personas siguen
+con «asignar»; desactivar y borrar quedan **solo** para Administración. Editar la
+nómina no cambia: la etapa 3 no toca las políticas de `public.people`.
+
 ## Reglas para todas las etapas
 
 - Migraciones nuevas y aditivas; nunca editar una versionada.
