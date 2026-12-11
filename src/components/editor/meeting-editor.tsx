@@ -1099,11 +1099,14 @@ export function MeetingEditor({
               <span className="editor-mobile-schedule">
                 {headingSummary.schedule}
               </span>
-            </div>
-            <div className="editor-save-line" aria-live="polite">
-              <StatusPill tone={saveState.chip.tone} icon={saveState.chip.icon}>
+              <span
+                className="meeting-state"
+                data-tone={saveState.chip.tone}
+                aria-live="polite"
+              >
+                <span className="state-dot" aria-hidden="true"></span>
                 {saveState.chip.label}
-              </StatusPill>
+              </span>
             </div>
             {publishNote}
             {reviewNode}

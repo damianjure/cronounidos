@@ -21,8 +21,10 @@ Publicación:
 Decisiones y pantallas sin construir:
 
 - [x] Nombre del pastor (decisión del propietario, 10/12/2026; hecho: migración `20270105090000_predicador_sin_multimedia.sql`, aplicada al Supabase real el 10/12/2026 y verificada): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
+
+- [ ] **Ordenar roles y permisos:** seguir [PLAN-PERMISOS.md](PLAN-PERMISOS.md), 9 etapas. Comprobados: el Integrante de Programa escribe y borra canciones, la organización puede quedar sin admin, «Asignar puestos» de Programa maneja la nómina de todos los equipos y el directorio, y `/personas` valida otra regla que la base. Faltan 4 decisiones del propietario. _(origen: auditoría de roles del 10/12/2026)_
 - [ ] Botón de deshacer para letras, repertorio y acordes (la base ya está en #355): primero el wireframe y la aprobación del propietario.
-- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante, y los botones de `/personas`, que todavía validan «asignar».
+- [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante (necesita wireframe). Los botones de `/personas` ya siguen la regla de la base (`can_edit_team_list`, 10/12/2026). Siguen con la regla vieja de «asignar»: la ficha `/personas/[id]` (`src/app/(interno)/personas/[id]/actions.ts`, `src/components/personas/person-teams.tsx`) y `remove_area_member` de `/mi-area/equipo`, que pide «asignar» del equipo antes de quitar la fila de la nómina. _(origen: verificación independiente del 10/12/2026)_
 
 Comprobaciones y deudas de las ramas:
 
@@ -118,6 +120,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Un mes sin reuniones no ofrece ninguna acción. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
+- [ ] Medir con `scripts/medir-aire.mjs` (ahora con regla de sangría) el resto de las pantallas del Estándar: en 10/12/2026 marcaba 16 en vez de 12 bajo la cabecera en Calendario (`coverage-tabs` no está en la lista de pestañas del medidor) y Más. _(origen: Revisión de Cronograma (10/12/2026))_
 - [ ] La misma cosa se llama «Cronograma», «Programa» y «Vista del cronograma». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Una reunión con puestos solo opcionales dice «Sin puestos» y debajo los lista. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] **Advertir al publicar** — **Hacer después (29/11/2026).** describepublish sin campo; solo Reintentar carga _(h:139)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_
@@ -139,6 +142,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Dos habituales idénticas guardadas a la vez, o antes del arreglo, siguen siendo posibles: la regla la controla la app, no la base (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Sin probar en pantalla: «Renombrar» y «Crear borradores» dentro de una plantilla con error (cubierto por pruebas de la acción). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Sin probar: aplicar una plantilla sin actividades (el código vacía la reunión) y eliminar un tipo de actividad en uso. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
+- [ ] **Revisar la pantalla de bloques y subbloques del editor (`/cronograma/[id]`, pestaña Programa): subir y bajar.** Ver cómo se muestran los bloques y sus subbloques, cómo funcionan «Subir» y «Bajar» (orden, subbloques que se mueven con su bloque, límites arriba y abajo, mensaje al no poder), el aire y el tamaño de los botones a 360 px, y hacer la «Revisión de flujo» de `DESIGN.md` antes de cambiar código. Se pidió con las demás tareas de esta sesión; se supone que «subirlo, bajarlo» son esos botones: confirmar con el propietario si se refería a otra cosa. _(origen: pedido del propietario, 10/12/2026)_
 
 ## En vivo
 
@@ -333,11 +337,11 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 ## Seguridad, datos y permisos
 
 - [ ] **Decidir: el Integrante de Música y de Multimedia escribe sin ninguna facultad** (biblioteca, repertorio, letras, «Preparado»). `ROLES-V2.md` y `area-roles.ts` dicen que arranca sin nada; el SQL (`is_music_writer`, `is_multimedia_writer`) le da escritura por nivel. O se corrige el documento o se exige una facultad. _(origen: auditoría de permisos del 10/12/2026)_
-- [ ] `/personas` valida y muestra «Agregar» y «Quitar» con «asignar»: quien solo tiene «Asignar puestos» ve los botones y recibe un error, y quien solo tiene «Manejar integrantes» es rechazado antes de llegar a la base. _(origen: revisión RLS del 10/12/2026)_
+- [x] `/personas` valida y muestra «Agregar» y «Quitar» con «asignar»: quien solo tiene «Asignar puestos» ve los botones y recibe un error, y quien solo tiene «Manejar integrantes» es rechazado antes de llegar a la base. **Hecho el 10/12/2026:** `public.can_edit_team_list` (migración `20270106120000`) le deja a la pantalla y a las acciones preguntarle a la base la misma regla que aplica al escribir. Las funciones de la persona siguen con «asignar». _(origen: revisión RLS del 10/12/2026)_
 - [ ] Alta directa en `team_memberships` (sin la función): quien edita la nómina puede sumar por la tabla a una persona inactiva, o a alguien con cuenta sin darle acceso. _(origen: revisión RLS del 10/12/2026)_
 - [ ] `role_code`: la guarda no cubre borrar ni desactivar la función que lo lleva. _(origen: revisión RLS del 10/12/2026)_
 - [ ] **«Manejar integrantes del equipo»: falta la pantalla del Integrante.** La base ya le deja sumar y quitar gente con esa facultad, pero `/mi-area/equipo` solo muestra «Sumar» y «Quitar del equipo» al Responsable (`canManageMembers`); quien tiene la facultad no tiene dónde usarla. _(origen: auditoría de permisos del 10/12/2026)_
-- [ ] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización y por eso también suma y quita gente de cualquier equipo. Decidir si «Manejar integrantes» debe valer también ahí. _(origen: auditoría de permisos del 10/12/2026)_
+- [x] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización. **Resuelto el 10/12/2026:** sigue sumando y quitando gente de los equipos, pero ya no desactiva ni borra personas (solo Administración, `20270106150000`). Ver `docs/DECISIONS.md`.
 - [ ] Las funciones de escritura de Música (`save_repertoire`, `save_worship_day_team`, `save_worship_note`, `save_song_lead_voices`) no revisan `rehearsal_ok`, que sí revisa la lectura; sin probar si se puede escribir en un ensayo ajeno. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404). (Lo del nombre del predicador quedó resuelto con `20270105090000`.) _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] `ROLES-V2.md`, sección 5: la fila «Responsable de otro equipo con la facultad» de vivo solo vale para quien además tenga `operate_live` en Programa; Música y Multimedia nunca lo reciben. _(origen: auditoría de permisos del 10/12/2026)_
@@ -364,6 +368,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 ## Documentos y limpieza de código
 
 - [x] **Migrar al Estándar de pantalla las que faltan y retirar la tabla «Aire» vieja** · hecho el 10/12/2026: Inicio y Personas de la reunión (opción B con sus clases), Cierre y Ver (en la lista de `pantalla-estandar.ts`); tabla «Aire» retirada. Quedan fuera a propósito el editor y en vivo (seguimiento y control), con medidas propias _(origen: segunda pasada del DESIGN.md, 10/12/2026)_
+- [ ] Revisar el estado en vivo real (reunión publicada y en curso) del seguimiento y del control: solo se vieron en borrador. Alineados el 10/12: cabecera del editor con punto, `back-link`, hueco bajo el título y «Programas paralelos».
 - [ ] Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio _(origen: migración de las 7 pantallas, 10/12/2026)_
 - [ ] **Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención** · regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos _(origen: propietario, 10/12/2026)_
 
