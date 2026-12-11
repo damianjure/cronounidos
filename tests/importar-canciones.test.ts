@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error plain .mjs script helpers
 import {
   parseCsv,
   cleanLyrics,
   numberRepeats,
   normalize,
   toSql,
+  // @ts-expect-error plain .mjs script helpers
 } from "../scripts/lib/importar-canciones.mjs";
 
 describe("importar canciones", () => {

@@ -11,8 +11,7 @@ import {
   materialCapabilities,
   materialView,
 } from "@/lib/music/repertoire";
-import { CopyLyricsButton } from "@/components/copy-lyrics-button";
-import { DownloadProPresenterButton } from "@/components/download-propresenter-button";
+import { LyricsActions } from "@/components/lyrics-actions";
 import {
   addLink,
   addNote,
@@ -73,6 +72,12 @@ export default async function Material({
   const linkRows = links.success ? links.data : [];
   const reviews = lyricsReviews.safeParse(reviewsRaw.data);
   const reviewRows = reviews.success ? reviews.data : [];
+  // The review row offers the lyric itself, so it is not hunted down in its block.
+  const lyricsBySong = new Map(
+    view.data.blocks.flatMap((b) =>
+      b.songs.flatMap((s) => (s.lyrics ? [[s.songId, s.lyrics] as const] : [])),
+    ),
+  );
   // Without the answer, show nothing writable: the actions re-check anyway.
   const capsParsed = materialCapabilities.safeParse(capsRaw.data);
   const caps = capsParsed.success
@@ -128,6 +133,12 @@ export default async function Material({
                     {r.by ? ` por ${r.by}` : ""}
                   </span>
                 )}
+                {r.status === "pending" && lyricsBySong.get(r.songId) && (
+                  <LyricsActions
+                    lyrics={lyricsBySong.get(r.songId)!}
+                    title={r.title}
+                  />
+                )}
                 {r.status === "pending" &&
                   caps.canMark &&
                   !view.data.locked && (
@@ -176,13 +187,7 @@ export default async function Material({
                   <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
                     {s.lyrics}
                   </pre>
-                  <div className="editor-toolbar">
-                    <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
-                    <DownloadProPresenterButton
-                      lyrics={s.lyrics}
-                      title={s.title}
-                    />
-                  </div>
+                  <LyricsActions lyrics={s.lyrics} title={s.title} />
                 </>
               ) : (
                 <p className="muted">Sin letra todavía.</p>

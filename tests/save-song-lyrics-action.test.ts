@@ -31,7 +31,7 @@ beforeEach(() => {
 
 it("saves the lyrics through save_song_lyrics", async () => {
   await expect(saveSongLyrics(form("  Señor, mi Dios  "))).rejects.toThrow(
-    "redirect:/canciones?ok=letra",
+    `redirect:/recursos?tab=canciones&song=${SONG}&ficha=letra&ok=letra`,
   );
   expect(m.rpc).toHaveBeenCalledWith("save_song_lyrics", {
     p_org: "org",
