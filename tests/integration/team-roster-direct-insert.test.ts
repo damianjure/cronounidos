@@ -23,6 +23,9 @@ beforeAll(async () => {
   const t = w.teams;
   await w.save(U.musicResp, null, [{ team: t.music, level: "responsible" }]);
   await w.save(U.musicCollab, null, [{ team: t.music, level: "collaborator" }]);
+  await w.save(U.programResp, null, [
+    { team: t.program, level: "responsible" },
+  ]);
   await w.db.exec(
     `insert into public.people(id,org_id,first_name,last_name,active) values
        ('${P.inactive}','${org}','Ines','Fake',false),
@@ -84,5 +87,40 @@ describe("lo que ya funcionaba sigue igual", () => {
         `select public.add_team_members('${org}','${w.teams.music}',array['${P.inactive}']::uuid[])`,
       ),
     ).rejects.toThrow(/Invalid person/);
+  });
+});
+
+// Hallazgo de la verificación independiente: `create_directory_person` es
+// `security invoker` y exige «asignar» de la organización. El formulario deja
+// desmarcar «Persona activa» y elegir equipo: esa alta inserta una persona
+// inactiva en la nómina con los permisos de quien la llama.
+describe("el alta unificada de una persona sigue andando", () => {
+  const create = (key: number, active: boolean) =>
+    run(
+      U.programResp,
+      `select public.create_directory_person('${org}','${id(key)}','${JSON.stringify(
+        {
+          firstName: "Eli",
+          lastName: "Ficticia",
+          active,
+          teams: [{ teamId: w.teams.music, roleIds: [] }],
+        },
+      )}'::jsonb)`,
+    );
+
+  it("quien tiene «asignar» de la organización crea una persona inactiva con equipo", async () => {
+    await create(900, false);
+    const r = await w.db.query(
+      `select 1 from public.team_memberships m join public.people p on p.id=m.person_id where p.first_name='Eli' and not p.active`,
+    );
+    expect(r.rows.length).toBe(1);
+  });
+
+  it("y una activa, como siempre", async () => {
+    await create(901, true);
+    const r = await w.db.query(
+      `select 1 from public.team_memberships m join public.people p on p.id=m.person_id where p.first_name='Eli' and p.active`,
+    );
+    expect(r.rows.length).toBe(1);
   });
 });
