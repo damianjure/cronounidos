@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { originQuery } from "@/lib/back-to";
 import { requireAccess } from "@/lib/auth";
 import { loadPersonasNav } from "@/lib/meeting-nav";
 import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
@@ -12,7 +13,15 @@ import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
  * (02/12/2026): it is about the content of the meeting, not about who serves.
  * A read that does not answer for a team leaves that row out.
  */
-export async function ProgramaTeamContent({ id }: { id: string }) {
+export async function ProgramaTeamContent({
+  id,
+  volver,
+}: {
+  id: string;
+  /** Where the meeting was opened from: kept on the team's page. */
+  volver?: string;
+}) {
+  const origin = originQuery(volver);
   const outcome = await loadPersonasNav(id);
   if (outcome.kind !== "loaded" || outcome.data.teams.length === 0) return null;
   const access = await requireAccess();
@@ -39,7 +48,7 @@ export async function ProgramaTeamContent({ id }: { id: string }) {
         <li key={team.id}>
           <Link
             className="team-content-link"
-            href={`/cronograma/${id}/equipos/${team.id}`}
+            href={`/cronograma/${id}/equipos/${team.id}${origin}`}
           >
             <span>{team.name}</span>
             <span className="muted">

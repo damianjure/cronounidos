@@ -54,6 +54,18 @@ it("goes back to Puestos on its month and meeting, or to Notificaciones", () => 
   expect(originQuery("puestos")).toBe("?volver=puestos");
   expect(originQuery("https://example.com")).toBe("");
 });
+it("goes back to Canciones or Mi servicio when a meeting is opened from there", () => {
+  expect(backTo("canciones")).toEqual({
+    href: "/canciones",
+    label: "Canciones",
+  });
+  expect(backTo("mi-servicio")).toEqual({
+    href: "/mi-servicio",
+    label: "Mi servicio",
+  });
+  expect(originQuery("canciones")).toBe("?volver=canciones");
+  expect(originQuery("mi-servicio")).toBe("?volver=mi-servicio");
+});
 it("keeps the origin on every tab and adds no history, except the live one", () => {
   const html = draw({ date: "2026-12-01" }, { volver: "inicio" });
   expect(html).toMatch(

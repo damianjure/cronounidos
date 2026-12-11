@@ -18,8 +18,8 @@ import { ProgramaTeamContent } from "../src/components/meeting/programa-team-con
 const id = "11111111-1111-4111-8111-111111111111";
 const musica = "22222222-2222-4222-8222-222222222222";
 const sonido = "33333333-3333-4333-8333-333333333333";
-const draw = async () =>
-  renderToStaticMarkup(await ProgramaTeamContent({ id }));
+const draw = async (volver?: string) =>
+  renderToStaticMarkup(await ProgramaTeamContent({ id, volver }));
 const loaded = (teams: { id: string; name: string }[]) => ({
   kind: "loaded",
   data: { teams },
@@ -48,6 +48,15 @@ describe("Programa: contenido por equipo", () => {
     expect(html).toContain("1 bloque<");
     expect(html).toContain(`href="/cronograma/${id}/equipos/${musica}"`);
     expect(html).toContain(`href="/cronograma/${id}/equipos/${sonido}"`);
+  });
+
+  it("keeps the origin on the link to each team's page", async () => {
+    m.nav.mockResolvedValue(loaded([{ id: musica, name: "Música" }]));
+    m.notes.mockResolvedValue({ snapshot: { blocks: [{}] } });
+    const html = await draw("canciones");
+    expect(html).toContain(
+      `href="/cronograma/${id}/equipos/${musica}?volver=canciones"`,
+    );
   });
 
   it("no dibuja nada sin equipos, y omite el equipo cuya lectura no responde", async () => {

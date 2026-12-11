@@ -155,3 +155,13 @@ it("a refused link says why once, under the URL field, with what was typed", asy
   expect(html).toContain('value="http://x.com"');
   expect(html).not.toContain("No se pudo guardar");
 });
+
+it("the back link keeps the origin the meeting was opened from", async () => {
+  withBlocks([block(1)], false);
+  expect(await render({ volver: "canciones" })).toContain(
+    `href="/cronograma/${id}/ver?volver=canciones"`,
+  );
+  expect(await render({ volver: "https://example.com" })).toContain(
+    `href="/cronograma/${id}/ver"`,
+  );
+});

@@ -187,7 +187,7 @@ export default async function Consultation({
           volver={volver}
         />
       </section>
-      <ProgramaTeamContent id={id} />
+      <ProgramaTeamContent id={id} volver={volver} />
       <MeetingNotes notes={meetingNotes} />
     </>
   );

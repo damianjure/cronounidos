@@ -554,7 +554,9 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                   <ul className="song-history">
                     {uses.map((use) => (
                       <li key={use.meetingId}>
-                        <Link href={`/cronograma/${use.meetingId}/ver`}>
+                        <Link
+                          href={`/cronograma/${use.meetingId}/ver?volver=canciones`}
+                        >
                           {use.title}
                         </Link>{" "}
                         <span className="muted">

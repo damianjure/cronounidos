@@ -43,7 +43,9 @@ export function ServiceDates({
             return (
               <li className="home-assignment" key={id}>
                 <div>
-                  <Link href={`/cronograma/${id}/ver`}>{title}</Link>
+                  <Link href={`/cronograma/${id}/ver?volver=mi-servicio`}>
+                    {title}
+                  </Link>
                   <p className="muted">
                     <time dateTime={date}>{dateLabel(date)}</time>
                   </p>
