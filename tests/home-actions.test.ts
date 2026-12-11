@@ -456,5 +456,9 @@ it("links to the exact Avisos card even when Inicio could render its own respons
   );
   expect(html).not.toContain('name="expected"');
   expect(html).not.toContain(">Confirmar<");
-  expect(html).not.toContain(">No puedo<");
+  expect(html).not.toContain(">No puedo<"); // The answer lives in Avisos, so Inicio no longer reads the rows to answer.
+  expect(m.rpc).not.toHaveBeenCalledWith(
+    "get_meeting_confirmations",
+    expect.anything(),
+  );
 });

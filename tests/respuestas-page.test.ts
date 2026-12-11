@@ -216,7 +216,8 @@ it("shows the pending number on each tab and opens on Confirmar when it has some
   );
   expect(html).toContain("Culto del domingo");
   expect(html).toContain("Ensayo general");
-  expect(html).not.toContain("Estás al día");
+  expect(html).not.toContain("Estás al día"); // Every tab was read: the page can say how many wait in total.
+  expect(html).toContain("4 pendientes tuyos");
 });
 it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Program tools", async () => {
   setup({
@@ -373,6 +374,27 @@ it("keeps working when the other tabs cannot be read", async () => {
   const html = await render();
   expect(html).toContain("Culto del domingo");
   expect(html).not.toContain("Estás al día");
+});
+it("does not show a total when part of Confirmar could not be read", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+    },
+    availability: [askedDate("pending", "2099-11-29")],
+    feedback: [feedbackRequest(false)],
+  });
+  const rpc = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, args?: never) =>
+    name === "list_requests"
+      ? { data: null, error: { message: "db" } }
+      : rpc(name, args),
+  );
+  const html = await render();
+  // Every tab has a number, but «Me piden» is unknown: a total would undercount.
+  expect(html).toContain("Culto del domingo");
+  expect(html).not.toMatch(/pendientes? tuyos?/);
 });
 it("tells an account without a person how to link it", async () => {
   setup({ person: null });

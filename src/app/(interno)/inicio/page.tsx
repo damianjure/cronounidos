@@ -40,12 +40,7 @@ import {
   WelcomeFold,
   TeamsFold,
 } from "@/components/inicio/after-folds";
-import {
-  confirmationSnapshot,
-  expectedRows,
-  isWaiting,
-  topActionRows,
-} from "@/lib/confirmations/model";
+import { isWaiting } from "@/lib/confirmations/model";
 import { requestsIn } from "@/lib/entre-equipos";
 import { requestList } from "@/lib/music/repertoire";
 import { loadNavContext } from "@/lib/nav-context";
@@ -335,38 +330,6 @@ export default async function Dashboard({
       : assignments[0]?.pending
         ? assignments[0]
         : undefined;
-  // Answer from here when the person's own rows can be read; otherwise the
-  // links to Confirmaciones remain (never a form without the rows it answers).
-  let inline: {
-    personId: string;
-    expected: ReturnType<typeof expectedRows>;
-  } | null = null;
-  const ownPersonId = profile.data?.person_id;
-  if (stepAssignment && ownPersonId) {
-    try {
-      const response = await access.client.rpc("get_meeting_confirmations", {
-        p_meeting: stepAssignment.id,
-      });
-      const parsed = confirmationSnapshot.safeParse(
-        response.error ? null : response.data,
-      );
-      if (parsed.success) {
-        // Only rows still waiting: «Confirmo» never overwrites a «no puedo».
-        // CONF-8: with a meeting post plus specific activities, «Confirmo» covers
-        // the meeting post alone, like the top action in Confirmaciones.
-        const own = topActionRows(
-          parsed.data.assignments.filter((a) => a.personId === ownPersonId),
-        ).filter((a) => isWaiting(a.status));
-        if (own.length > 0)
-          inline = {
-            personId: ownPersonId,
-            expected: expectedRows(own),
-          };
-      }
-    } catch {
-      /* the links keep working */
-    }
-  }
   // The same meeting is not repeated as the big next-meeting card, unless that
   // card carries the area progress this person works from.
   const nextIsAssigned =
@@ -654,7 +617,7 @@ export default async function Dashboard({
           {shownAssignment && (
             <AssignmentCard
               assignment={shownAssignment}
-              inline={inline}
+              inline={null}
               links={contenidoLinks(shownAssignment.id, assignmentContents)}
               emphasis={{
                 kicker: emphasisKicker(shownAssignment.date, new Date()),

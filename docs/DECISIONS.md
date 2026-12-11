@@ -1314,3 +1314,7 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 - «Tu sesión venció» aparece sólo si la sesión venció de verdad; el primer ingreso no muestra ese aviso.
 - La regla de P6 sigue vigente: una cuenta aprobada sin datos completa «Completá tus datos» en cualquier página interna, no sólo en Inicio, y al guardar continúa al enlace original. El destino se valida con la misma lista cerrada (interna, sin `/auth`, `/api` ni `/ingresar`). `/completar-perfil` y `/salida` quedan exentos para evitar bucles.
 - Si no se puede leer el perfil (fila antigua o error), no se bloquea: sigue siendo comodidad, no control de acceso.
+
+## Revisión automática apagada en este clon — 10/12/2026
+
+El revisor automático (modelo fijo, sin elección) agotó su cuota semanal. El propietario decidió apagar la exigencia de revisión **sólo en este clon** (`gentle-ai review mode disable --scope clone`; la configuración global sigue encendida) para publicar la rama. Los commits del inicio de sesión (`ccac3ed`, `d45ddd0`) salieron sin revisión nativa independiente; quedan señalados en el PR #367 para una lectura humana cuidadosa. Volver a encenderla cuando el revisor tenga cuota: `gentle-ai review mode enable --scope clone`.
