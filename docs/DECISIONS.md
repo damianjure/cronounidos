@@ -359,7 +359,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 - Durante la reunión no se muestran estados de confirmación; solo antes de iniciar, un aviso con no disponibles y sin responder.
 - Hasta 3 personas se nombran; con más, resumen por equipos.
 - La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas. _Reemplazado el 27/10/2026: una indicación por área más una general de Producción (ver «Modelo simplificado de acceso»)._
-- La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones.
+- La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones. _Precisado el 09/12/2026 (`e7b695f`, opción 8): la tarjeta «Sigue» de la vista escenario muestra la indicación de la siguiente actividad (hasta tres líneas), solo a quien puede abrir «Ver indicación del bloque». Las demás notas, los archivos y las confirmaciones siguen sin mostrarse._
 - Mensajes en vivo solo dentro de la app (sin push), enviados por quien opera en vivo, a escenario, a todos los equipos o a uno, destinados a las personas asignadas en esa reunión.
 - Archivos visibles solo con `read_content`: ver la agenda no implica ver contenidos.
 - Puntualidad: una actividad está a tiempo si duró hasta 1 minuto más de lo previsto; el tablero entre reuniones queda para después.
