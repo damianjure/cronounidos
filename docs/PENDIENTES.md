@@ -99,7 +99,7 @@ Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [info
 
 - [x] ~~**Alta** · Personas de la reunión (`/cronograma/[id]/personas`): un equipo sin puestos no aparece en la lista, así que no se puede cargar su primer puesto («Agregar puestos» queda inalcanzable). `teamCoverage` filtra `positions.length > 0` desde `804cef8`. Hace fallar `flows.spec.ts` «Sprint 3».~~ (hecho 10/12/2026) _(origen: arreglo de E2E, 10/12/2026)_
 - [x] ~~**Media** · Calendario en escritorio (≥ 1200 px, puntero fino): en un día vacío el «+» tapa el centro de la celda (aun invisible), y el clic abre «Nueva reunión» en vez de seleccionar el día; DESIGN.md dice que la celda entera selecciona. Desde `4089e50`. Hace fallar `calendar-ux.spec.ts` y `flows.spec.ts` «confirmaciones» en escritorio.~~ (hecho 10/12/2026) _(origen: arreglo de E2E, 10/12/2026)_
-- [ ] **Baja** · `docs/DECISIONS.md` todavía dice que la vista escenario no muestra indicaciones; desde `e7b695f` (opción 8, 09/12) la tarjeta «Sigue» las muestra. _(origen: arreglo de E2E, 10/12/2026)_
+- [x] **Baja** · `docs/DECISIONS.md` todavía dice que la vista escenario no muestra indicaciones (corregido el 10/12/2026 con una precisión en la misma línea); desde `e7b695f` (opción 8, 09/12) la tarjeta «Sigue» las muestra. _(origen: arreglo de E2E, 10/12/2026)_
 
 ## Reunión y editor
 
@@ -340,7 +340,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 - [ ] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización y por eso también suma y quita gente de cualquier equipo. Decidir si «Manejar integrantes» debe valer también ahí. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] Las funciones de escritura de Música (`save_repertoire`, `save_worship_day_team`, `save_worship_note`, `save_song_lead_voices`) no revisan `rehearsal_ok`, que sí revisa la lectura; sin probar si se puede escribir en un ensayo ajeno. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404) y ve el nombre del predicador de todos los mensajes aunque no pueda leerlos. _(origen: auditoría de permisos del 10/12/2026)_
-- [ ] `ROLES-V2.md`, sección 5: la fila «Responsable de otro equipo con la facultad» de vivo solo vale para quien además tenga `operate_live` en Programa; Música y Multimedia nunca lo reciben. _(origen: auditoría de permisos del 10/12/2026)_
+- [x] `ROLES-V2.md`, sección 5 (aclarado el 10/12/2026 con una nota bajo la tabla): la fila «Responsable de otro equipo con la facultad» de vivo solo vale para quien además tenga `operate_live` en Programa; Música y Multimedia nunca lo reciben. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace **antes de sumar una segunda iglesia**; con una sola no protege a nadie _(h:168)_ _(origen: primera carga 12/11/2026, §4 Verificación que falta)_
 - [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión)** — Sin acotar a ACCESS_REQUEST_ORG_SLUG _(h:640)_ _(origen: Arreglos antes de seguir con el teléfono (18/11/2026))_
 - [ ] **Datos y permisos** — ownMembership sin org (baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, falta aplicar a producción) _(h:788)_ _(origen: Verificación contra el código (20/11/2026))_

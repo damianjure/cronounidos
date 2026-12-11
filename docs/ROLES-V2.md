@@ -87,6 +87,8 @@ Con 30 a 59 s sin señal, si hay suplente solo él puede tomar el control («Tom
 | Integrante de Programa con la facultad de vivo | Solo si está confirmado en esa reunión | Control libre o perdido (en la ventana del suplente, solo si es el suplente), confirmado | Sí, confirmado | No |
 | Responsable de otro equipo con la facultad | No | No directamente | Sí, confirmado en esa reunión | No |
 
+**Sobre la fila «Responsable de otro equipo con la facultad»:** la facultad de vivo (`operate_live`) solo se puede dar dentro del equipo Programa; `set_member_faculty` la rechaza en cualquier otro equipo («Invalid faculty»). Música y Multimedia nunca la reciben por su propio equipo: esa fila solo vale para quien, además de ser Responsable de su equipo, es Integrante de Programa con la facultad.
+
 **Cesión:** quien controla (o Administración) ofrece el control a una persona de la lista; la oferta vale 2 minutos y solo mientras siga el mismo control. Hasta que la persona acepta con un toque, el control no cambia. Si no acepta, la rechaza o vence, sigue quien cedió. Cualquier persona habilitada puede tomar el control igual y eso anula la oferta.
 
 **Se pierde el control** si se quita la facultad de vivo (aviso único) o si quien debe estar confirmado deja de estarlo en esa reunión; en ambos casos el control queda libre.
