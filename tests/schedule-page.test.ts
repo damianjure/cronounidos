@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -159,6 +160,9 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cance
   expect(html).toMatch(
     /<span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
+  // DECISIONS 10/12/2026: «La lista distingue el estado del programa de la
+  // cobertura del equipo.» The state is named as the program's, in text.
+  expect(html).toMatch(/Programa: <span class="pill[^"]*" data-state="draft"/);
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");
   expect(rowMenu).toContain("Cancelar reunión");
@@ -253,4 +257,11 @@ it("keeps «Abrir editor» for a meeting that started live", async () => {
   setup(true, [live]);
   m.live.mockResolvedValue({ data: [{ meeting_id: live.id }], error: null });
   expect(await render()).toContain("Abrir editor");
+});
+
+it("la fila pone la cobertura del equipo bajo «Equipo», aparte del programa", () => {
+  const page = readFileSync("src/app/(interno)/cronograma/page.tsx", "utf8");
+  expect(page).toMatch(
+    /<span className="muted">Equipo: <\/span>\s*<CronogramaFaces/,
+  );
 });

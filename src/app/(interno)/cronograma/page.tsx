@@ -282,6 +282,7 @@ export default async function Schedule({
                       {!titleHasDate(m.title, m.date) && (
                         <time dateTime={m.date}>{dateLabel(m.date)}</time>
                       )}{" "}
+                      Programa:{" "}
                       <span
                         className="pill schedule-state"
                         data-state={m.status}
@@ -310,7 +311,11 @@ export default async function Schedule({
                         : ""}
                     </p>
                     {faces.get(m.id) && (
-                      <CronogramaFaces summary={faces.get(m.id)!} />
+                      // The team's coverage, apart from the program's state.
+                      <div>
+                        <span className="muted">Equipo: </span>
+                        <CronogramaFaces summary={faces.get(m.id)!} />
+                      </div>
                     )}
                   </div>
                   {hasMenu && (
