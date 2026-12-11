@@ -82,53 +82,49 @@ describe("Integrante de Programa with «Asignar puestos»", () => {
       ),
     ).rejects.toThrow(/row-level security/);
   });
-  it("cannot insert or delete people in the directory", async () => {
-    await expect(insertPerson(U.programCollab, id(813))).rejects.toThrow(
-      /row-level security/,
-    );
+  it("creates people in the directory, but only Administración deletes them", async () => {
+    await insertPerson(U.programCollab, id(813));
     await w.db.exec(
       `insert into public.people(id,org_id,first_name,last_name) values('${id(814)}','${org}','Borrar','Fake')`,
     );
-    expect(await deletePerson(U.programCollab, id(814))).toBe(0);
+    await expect(
+      run(U.programCollab, `delete from public.people where id='${id(814)}'`),
+    ).rejects.toThrow(/Forbidden/);
   });
 });
 
 describe("other paths of the same faculty", () => {
-  it("create_directory_person fails and leaves no person or receipt", async () => {
+  it("create_directory_person creates the person and its receipt", async () => {
     const before = (
       await w.db.query(`select count(*)::int n from public.people`)
     ).rows[0] as { n: number };
-    await expect(
-      run(
-        U.programCollab,
-        `select public.create_directory_person('${org}','${id(820)}','{"firstName":"Zed","lastName":"Fake","active":true}'::jsonb)`,
-      ),
-    ).rejects.toThrow();
+    await run(
+      U.programCollab,
+      `select public.create_directory_person('${org}','${id(820)}','{"firstName":"Zed","lastName":"Fake","active":true}'::jsonb)`,
+    );
     const after = (
       await w.db.query(`select count(*)::int n from public.people`)
     ).rows[0] as { n: number };
-    expect(after.n).toBe(before.n);
+    expect(after.n).toBe(before.n + 1);
     expect(
       (await w.db.query(`select 1 from public.directory_create_receipts`)).rows,
-    ).toEqual([]);
+    ).toHaveLength(1);
   });
-  it("the faculty no longer renames or deactivates people; admin and Responsable de Programa still do", async () => {
-    const denied = await run(
-      U.programCollab,
-      `update public.people set last_name='Fake' where id='${P.dir}' returning id`,
-    );
-    expect(denied.rows.length).toBe(0);
-    const deactivate = await run(
-      U.programCollab,
-      `update public.people set active=false where id='${P.dir}' returning id`,
-    );
-    expect(deactivate.rows.length).toBe(0);
-    for (const user of [U.admin, U.programResp]) {
-      const r = await run(
+  it("renames with «asignar», but only Administración deactivates", async () => {
+    for (const user of [U.programCollab, U.admin, U.programResp]) {
+      const renamed = await run(
         user,
-        `update public.people set last_name='Ok' where id='${P.dir}' returning id`,
+        `update public.people set last_name='Fake' where id='${P.dir}' returning id`,
       );
-      expect(r.rows.length).toBe(1);
+      expect(renamed.rows.length).toBe(1);
+    }
+    for (const user of [U.programCollab, U.programResp]) {
+      await expect(
+        run(
+          user,
+          `update public.people set active=false where id='${P.dir}' returning id`,
+        ),
+      ).rejects.toThrow(/Forbidden/);
     }
   });
   it("a manual org-wide assign still updates people; nobody moves a person to another organization; anon updates nothing", async () => {

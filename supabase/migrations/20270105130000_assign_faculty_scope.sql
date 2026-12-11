@@ -2,7 +2,7 @@
 -- of an Integrante de Programa (it becomes an org-wide `assign` grant,
 -- source = 'area_role', see 20261112130000_facultades_individuales.sql) keeps
 -- assigning people to posts in every meeting, but it is not a master key: it no
--- longer manages team lists and no longer inserts or deletes people in the directory.
+-- longer manages team lists.
 --
 -- * private.has_org_roster_rights(org): org-wide rights over rosters and the directory.
 --   Counts the global `administer` grant, and a global `assign` grant unless it is
@@ -14,16 +14,17 @@
 --   branches (Responsable of the team, «Manejar integrantes», loose team `assign`)
 --   are unchanged. add_team_members, remove_team_member and the team_memberships
 --   write policies already ask for can_edit_team_list.
--- * public.people insert and delete policies use it instead of plain `assign`.
---   The update policy is left as it was (still `assign`): the owner has not decided it.
---   Post assignment depends on has_permission('assign') and is not touched.
+-- * The policies of public.people are left as they were (still `assign`). The owner's
+--   later decision of the same day (20270106150000) keeps creating, renaming and
+--   reactivating people with «asignar», and reserves deactivating and deleting to
+--   Administration through a trigger. Post assignment depends on
+--   has_permission('assign') and is not touched either.
 --
 -- Nobody is backfilled and no data changes.
 --
 -- Reversion: re-create private.can_edit_team_list from
--- 20270103110000_nomina_fija_y_permisos_manuales.sql; drop and re-create the policies
--- insert_rows and delete_rows on public.people with `private.can(org_id,'assign')` as in
--- foundation.sql:309,311; drop function private.has_org_roster_rights(uuid).
+-- 20270103110000_nomina_fija_y_permisos_manuales.sql; drop function
+-- private.has_org_roster_rights(uuid).
 
 create function private.has_org_roster_rights(p_org uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -58,10 +59,3 @@ language sql stable security definer set search_path = '' as $$
                       and g.permission = 'assign' and g.source is null)),
     false)
 $$;
-
-drop policy insert_rows on public.people;
-drop policy delete_rows on public.people;
-create policy insert_rows on public.people for insert to authenticated
-  with check (private.has_org_roster_rights(org_id));
-create policy delete_rows on public.people for delete to authenticated
-  using (private.has_org_roster_rights(org_id));
