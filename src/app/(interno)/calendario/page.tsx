@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ChevronLeft, List } from "lucide-react";
-import { TapList, TapRow } from "@/components/tap-row";
-import { CoverageTabs } from "@/components/coverage-tabs";
+import { ChevronLeft } from "lucide-react";
+import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
 import { z } from "zod";
 import {
   CalendarLegend,
@@ -78,8 +77,9 @@ export default async function Calendar({
             Inicio
           </Link>
           <div className="page-heading">
-            <h1>Calendario</h1>
+            <h1>Reuniones</h1>
           </div>
+          <MeetingViews current="calendario" month={month} />
           {feeds && (
             <CalendarSubscription
               personal={feeds.personal}
@@ -214,16 +214,14 @@ export default async function Calendar({
         </p>
       )}
       <div className="page-heading">
-        <h1>Calendario</h1>
+        <h1>Reuniones</h1>
       </div>
-      {/* Only who can see coverage gets tabs; the rest keep a plain calendar. */}
-      {canSeeCoverage === true && (
-        <CoverageTabs
-          current="calendario"
-          month={month}
-          showPersonas={canCreate === true}
-        />
-      )}
+      <MeetingViews current="calendario" month={month} />
+      <MonthCoverage
+        month={month}
+        showPuestos={canSeeCoverage === true}
+        showPersonas={canSeeCoverage === true && canCreate === true}
+      />
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>{monthTitle}</h2>
@@ -259,20 +257,6 @@ export default async function Calendar({
           }
         />
       </section>
-      {/* The list lives in Cronograma; for some roles this is the way there. */}
-      <div className="calendar-list-row">
-        <TapList>
-          <TapRow
-            href="/cronograma"
-            lead={
-              <span className="tap-row-icon" aria-hidden="true">
-                <List size={18} />
-              </span>
-            }
-            title="Ver como lista"
-          />
-        </TapList>
-      </div>
       {feeds && (
         <details className="page-help">
           <summary>Ver en el calendario del teléfono</summary>

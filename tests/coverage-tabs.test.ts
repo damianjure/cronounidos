@@ -107,8 +107,19 @@ it("las pantallas ya no tienen los enlaces cruzados ni los textos que sobran", (
   expect(pue).not.toContain("sin exponer datos personales");
   expect(pue).not.toContain("Nada pendiente");
   expect(per).not.toContain("Personas de la reunión seleccionada");
-  // Quien solo ve el calendario no tiene pestañas.
-  expect(cal).toMatch(/canSeeCoverage === true && \(\s*<CoverageTabs/);
+  // «Calendario / Lista» arriba para todos; el viejo «Ver como lista» no queda.
+  expect(cal).toContain('<MeetingViews current="calendario" month={month} />');
+  expect(cal).not.toContain("Ver como lista");
+  // «Cobertura del mes» solo con lo que el rol puede abrir (DECISIONS 10/12/2026).
+  expect(cal).toMatch(
+    /<MonthCoverage[^>]*showPuestos=\{canSeeCoverage === true\}/,
+  );
+  expect(cal).not.toContain("<CoverageTabs");
+  // Puestos y Personas son vistas de «Reuniones»: mismo título que sus pestañas.
+  for (const page of [cal, pue, per]) {
+    expect(page).toContain("<h1>Reuniones</h1>");
+    expect(page).not.toContain("<h1>Calendario</h1>");
+  }
 });
 
 it("«Aún no lo sé» cuenta como pendiente en la cobertura del mes, nunca como confirmado", () => {

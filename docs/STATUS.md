@@ -4,6 +4,27 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 10/12/2026 — Accesibilidad de Personas de la reunión (rama local)
+
+- El bloque «Responsable de participación» de cada equipo ahora es un grupo con nombre (`role="group"`). Con la reunión cerrada y sin responsable elegido quedaba vacío, y axe lo marcaba como `aria-prohibited-attr`. Verificado: axe-core en Chromium con el bloque vacío pasa de 1 violación a 0, y pasan 16 pruebas enfocadas. No desplegado.
+
+## 10/12/2026 — Volver al abrir un enlace sin sesión (rama local)
+
+- El enlace interno se conserva al ingresar y el perfil incompleto se pide antes de canjearlo, en cualquier página y no sólo en Inicio; al guardar se continúa al enlace. Sin sesión previa no aparece el aviso de sesión vencida. No desplegado.
+
+- El ingreso conserva la página interna y sus filtros incluso si no hay sesión previa. El aviso «Tu sesión venció» aparece solo para una sesión vencida; el destino se vuelve a validar al iniciar sesión y conserva sus permisos. No se modifica el primer ingreso «Completá tus datos»: la prueba del Editor lo completa antes de entrar a Inicio. Verificado con 148 pruebas enfocadas y Chromium autenticado en escritorio y móvil. No desplegado.
+
+## 10/12/2026 — Responder en Avisos (rama local)
+
+- Inicio y Notificaciones enlazan a la misma tarjeta de la reunión en Avisos, sin duplicar allí el formulario. Marcar notificaciones como leídas no responde asignaciones; el detalle de la reunión y los pedidos de reemplazo mantienen sus acciones. Avisos muestra el total de pendientes propios cuando las tres categorías se pudieron cargar. Verificado con la suite local (6.165 pruebas pasan, 13 saltadas), build y Chromium autenticado (escritorio y móvil). No desplegado.
+
+## 10/12/2026 — Privacidad del predicador (rama local)
+
+- La migración `20270105090000_predicador_sin_multimedia.sql` retira al Responsable de Multimedia el acceso al nombre oculto. En PGlite, 2 pruebas fallaron con la regla anterior y las 16 del archivo pasaron con la corrección. No se aplicó al Supabase real.
+
+## En rama — verificación antes del push (11/12/2026)
+
+`codex/push-gate`: los controles largos se ejecutan con `npm run verify:push` antes de conectar. El hook acepta la verificación local solo para el commit exacto, por lo que un reintento de transporte no vuelve a correr la suite. Se conserva el control de formato para Markdown sobre un destino conocido o una rama nueva desde `origin/main`, y `npm run verify` antes de fusionar. Las pruebas enfocadas cubren un envío rechazado y su reintento, commits distintos, árbol sucio, cambios ocultos por el índice de Git, fallo de un control y la ruta Markdown.
 ## Publicado el 10/12/2026 (PR #352–#358)
 
 PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://github.com/damianjure/cronounidos/pull/358) fusionados en `main` (`efb9c1f`); las 9 migraciones `20270103090000`–`20270104120000` aplicadas al Supabase real con OK del propietario; Vercel desplegó y `unidos.digital/crono` responde. **Reemplaza las menciones de «sin PR», «sin push» o «falta aplicar» de las entradas del 10/12 de más abajo.** Verificación previa sobre la rama unida: `npm run verify` correcto y E2E autenticados 183 pasan, 2 fallan (`editor-permissions`, prueba desactualizada), 21 saltadas. Sin prueba con sesión en producción ni en un celular real.
@@ -20,6 +41,8 @@ PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://g
 ## 10/12/2026 (permisos)
 
 - **Auditoría de permisos de Música y Multimedia** (rama `fix/permisos-musica-multimedia`, sin PR): migraciones `20270103090000_permisos_musica_multimedia.sql` («Asignar puestos» trae «consultar personas» del equipo, el repertorio previo lo guarda y publica solo el Responsable de Música, `role_code` solo Administración) y `20270103100000_facultad_manejar_integrantes.sql` (nueva facultad «Manejar integrantes del equipo»; «Asignar puestos» deja de sumar y quitar gente). Faltan aplicarlas a producción y la pantalla del Integrante con la facultad nueva. Verificación: integración completa pasa (189 archivos, 2040 pruebas); unitarias pasan salvo lo corregido en `area-team-actions`. Detalle y pendientes en [DECISIONS.md](DECISIONS.md) y [PENDIENTES.md](PENDIENTES.md). Su revisión RLS pidió una tercera migración, `20270103110000_nomina_fija_y_permisos_manuales.sql`: por la API ya no se puede mover una fila de la nómina, y los permisos «asignar» manuales de un equipo siguen editando su lista.
+
+- **Canciones: un solo dueño** (rama `fix/permisos-etapa2-canciones`, sin PR; etapa 2 de `PLAN-PERMISOS.md`): migración `20270105120000_songs_single_owner.sql` (falta aplicarla a producción). Crear y editar canciones lo hace quien las carga (`is_library_writer`); borrar, solo el Responsable de Música y Admin (`can_delete_song`). El Integrante de Programa ya no escribe la biblioteca. «Eliminar canción» se oculta a quien no puede borrar y la acción responde «permiso» en vez de «en uso». Pruebas: `songs-write-owner.test.ts`.
 
 ## En rama, sin fusionar (09/12/2026)
 

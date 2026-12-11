@@ -121,14 +121,32 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(axe.violations).toEqual([]);
-  await item.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await expect(
+    item.getByRole("button", { name: "Confirmar", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Marcar todo como leído", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "Notificaciones", exact: true }),
+  ).toBeVisible();
+  expect(
+    sql(`select status from public.assignments where id='${assignmentId}'`),
+  ).toBe("pending");
+  await page
+    .getByRole("link", { name: "Responder en Avisos", exact: true })
+    .click();
+  const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
+  await expect(response).toBeVisible();
+  await response
+    .getByRole("button", { name: "Confirmar", exact: true })
+    .click();
   await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "Confirmaste la asignación.",
-  );
+  await expect(page.getByRole("status")).toContainText("Respuesta guardada.");
   expect(
     sql(`select status from public.assignments where id='${assignmentId}'`),
   ).toBe("confirmed");
+  await page.getByRole("link", { name: "Notificaciones", exact: true }).click();
   const answered = page.getByRole("listitem", {
     name: `Te asignaron como Operador avisos ${suffix}`,
   });

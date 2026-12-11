@@ -9,6 +9,7 @@ export function DirectoryForm({
   kind,
   item,
   teamId,
+  canDeactivate = true,
 }: {
   kind: "people" | "teams" | "roles";
   item?: {
@@ -19,7 +20,16 @@ export function DirectoryForm({
     name?: string;
   };
   teamId?: string | null;
+  /** Only Administración deactivates a person; others see the box locked. */
+  canDeactivate?: boolean;
 }) {
+  // An active person cannot be deactivated here without Administración;
+  // reactivating and creating stay open.
+  const lockActive =
+    kind === "people" &&
+    !canDeactivate &&
+    item?.active !== false &&
+    Boolean(item);
   const [values, setValues] = useState({
     firstName: item?.first_name ?? "",
     lastName: item?.last_name ?? "",
@@ -110,7 +120,7 @@ export function DirectoryForm({
       <label className="check-row">
         <input
           type="checkbox"
-          disabled={pending}
+          disabled={pending || lockActive}
           name="active"
           checked={values.active}
           onChange={(e) =>
@@ -119,6 +129,9 @@ export function DirectoryForm({
         />{" "}
         Activo
       </label>
+      {lockActive && (
+        <p className="muted">Solo Admin puede desactivar a una persona.</p>
+      )}
       {state.message && (
         <p
           className={`form-message ${state.ok ? "" : "error"}`}

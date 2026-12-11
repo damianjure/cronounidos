@@ -16,8 +16,10 @@ export function ResponseForm({
   volver,
   compact = false,
   primary = true,
+  noticeId,
 }: {
   meetingId: string;
+  noticeId?: string;
   personId: string;
   rows: ConfirmationRow[];
   showAll?: boolean;
@@ -32,6 +34,7 @@ export function ResponseForm({
     <>
       {showAll && <input type="hidden" name="ver" value="todos" />}
       {volver && <input type="hidden" name="volver" value={volver} />}
+      {noticeId && <input type="hidden" name="noticeId" value={noticeId} />}
       <input type="hidden" name="meetingId" value={meetingId} />
       <input type="hidden" name="personId" value={personId} />
       <input
@@ -118,8 +121,10 @@ export function PersonActions({
   hideOverflow = false,
   compact = false,
   primary = true,
+  noticeId,
 }: {
   meetingId: string;
+  noticeId?: string;
   person: { personId: string; name: string; rows: ConfirmationRow[] };
   showAll: boolean;
   volver?: "respuestas" | "personas";
@@ -134,6 +139,7 @@ export function PersonActions({
     <>
       {showAll && <input type="hidden" name="ver" value="todos" />}
       {volver && <input type="hidden" name="volver" value={volver} />}
+      {noticeId && <input type="hidden" name="noticeId" value={noticeId} />}
       <input type="hidden" name="meetingId" value={meetingId} />
       <input type="hidden" name="personId" value={person.personId} />
       <input

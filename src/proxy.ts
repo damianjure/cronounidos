@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
   // Cookies Auth asks to set; applied once, to the one response built at the end.
   const authCookies: { name: string; value: string; options?: object }[] = [];
   // F1-19: the pages learn from here (never from the browser) that the session
-  // expired and which path the person was on.
+  // expired. The return path always comes from the request URL.
   let expired = false;
   let revokeOffline = false;
   const c = supabaseConfig();
@@ -66,11 +66,8 @@ export async function proxy(request: NextRequest) {
   }
   const headers = new Headers(request.headers);
   headers.delete(EXPIRED_HEADER);
-  headers.delete(PATH_HEADER);
-  if (expired) {
-    headers.set(EXPIRED_HEADER, "1");
-    headers.set(PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
-  }
+  headers.set(PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
+  if (expired) headers.set(EXPIRED_HEADER, "1");
   const response = NextResponse.next({ request: { headers } });
   authCookies.forEach(({ name, value, options }) =>
     response.cookies.set(name, value, options),

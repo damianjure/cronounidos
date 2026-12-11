@@ -180,18 +180,26 @@ describe("song library access limits", () => {
       await expect(w.as(null, sql)).rejects.toThrow(/permission denied/);
   });
 
-  it("does not let Multimedia change song rows directly", async () => {
-    await expect(
-      w.as(
-        MM_COLLAB,
-        `insert into public.songs(org_id,title) values('${org}','Directa')`,
-      ),
-    ).rejects.toThrow(/row-level security|permission denied/);
+  it("lets Multimedia insert and edit song rows and lyrics directly", async () => {
+    // Stage 2 of the permissions plan: songs write policies follow is_library_writer.
+    await w.as(
+      MM_COLLAB,
+      `insert into public.songs(org_id,title) values('${org}','Directa')`,
+    );
     const updated = await w.as(
       MM_COLLAB,
       `update public.songs set title='Cambiada' where id='${song}' returning id`,
     );
-    expect(updated.rows).toHaveLength(0);
+    expect(updated.rows).toHaveLength(1);
+    await w.as(
+      MM_COLLAB,
+      `update public.songs set title='Canción ficticia' where id='${song}'`,
+    );
+    // Lyrics follow the same rule (guard_song_lyrics asks for is_library_writer).
+    await w.as(
+      MM_COLLAB,
+      `update public.songs set lyrics='Letra ficticia' where id='${song}'`,
+    );
   });
 
   it("drops access when the membership is suspended", async () => {

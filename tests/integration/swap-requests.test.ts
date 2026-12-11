@@ -209,6 +209,11 @@ it("approval re-checks that the proposed person still belongs to the team", asyn
       "select id from public.swap_requests where status='pending'",
     )
   ).rows[0].id;
+  // Preparación como el sistema (sin identidad de usuario): desactivar a una
+  // persona es de Administración y la sesión de la prueba arrastra al último actor.
+  await db.exec(
+    "reset role; select set_config('request.jwt.claim.sub','',false)",
+  );
   await db.exec(`update public.people set active=false where id='${mate}'`);
   await expect(
     as(5, `select public.decide_swap('${request}',true)`),
