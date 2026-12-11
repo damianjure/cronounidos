@@ -1308,6 +1308,10 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 - **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
 - **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
 
+## 10/12/2026 · Canciones: quién crea, edita y borra (etapa 2 de PLAN-PERMISOS)
+
+Decisión del propietario: crea y edita canciones quien las carga (`is_library_writer`: Música Responsable e Integrante, Multimedia, Admin), igual que título y artista. Borra solo el Responsable de Música y Admin (`is_music_lead`). El Integrante de Programa deja de escribir la biblioteca por `plan`. Migración `20270105120000_songs_single_owner.sql`.
+
 ## Reuniones: Calendario, Lista y accesos de cobertura — 10/12/2026
 
 Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto. La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.

@@ -88,6 +88,10 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     { p_org: a.orgId },
   );
   const canAdd = canLoad || canEdit === true;
+  // Removal belongs to the Música Responsable and Admin (songs delete policy).
+  const { data: canDeleteSong } = await a.client.rpc("can_delete_song", {
+    p_org: a.orgId,
+  });
   const nuevo = (query.nuevo ?? "").slice(0, 200);
   const suggestions =
     canLoad && nuevo.trim().length >= 2
@@ -594,19 +598,23 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                     note: "",
                   }}
                 />
-                <ConfirmForm
-                  action={deleteCatalogItem}
-                  confirm={{
-                    title: "¿Eliminar esta canción?",
-                    description:
-                      "Se borra de la biblioteca y no se puede deshacer.",
-                    confirmLabel: "Eliminar",
-                  }}
-                >
-                  <input type="hidden" name="kind" value="songs" />
-                  <input type="hidden" name="id" value={s.id} />
-                  <SubmitButton variant="danger">Eliminar canción</SubmitButton>
-                </ConfirmForm>
+                {canDeleteSong === true && (
+                  <ConfirmForm
+                    action={deleteCatalogItem}
+                    confirm={{
+                      title: "¿Eliminar esta canción?",
+                      description:
+                        "Se borra de la biblioteca y no se puede deshacer.",
+                      confirmLabel: "Eliminar",
+                    }}
+                  >
+                    <input type="hidden" name="kind" value="songs" />
+                    <input type="hidden" name="id" value={s.id} />
+                    <SubmitButton variant="danger">
+                      Eliminar canción
+                    </SubmitButton>
+                  </ConfirmForm>
+                )}
               </details>
             )}
           </div>
