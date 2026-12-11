@@ -265,3 +265,22 @@ it("la fila pone la cobertura del equipo bajo «Equipo», aparte del programa", 
     /<span className="muted">Equipo: <\/span>\s*<CronogramaFaces/,
   );
 });
+
+it("«Cobertura del mes» bajo el selector, solo con lo que el rol puede abrir", async () => {
+  setup(true, [row()]);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation((name: string) =>
+    name === "can_view_coverage"
+      ? Promise.resolve({ data: true, error: null })
+      : base(name),
+  );
+  const html = await render();
+  expect(html).toContain('aria-label="Cobertura del mes"');
+  expect(html).toMatch(/href="\/cobertura\?month=\d{4}-\d{2}">Puestos</);
+  expect(html).toMatch(
+    /href="\/cobertura\/personas\?month=\d{4}-\d{2}">Personas</,
+  );
+  // Sin permiso de cobertura no aparece el bloque.
+  setup(true, [row()]);
+  expect(await render()).not.toContain('aria-label="Cobertura del mes"');
+});

@@ -1,7 +1,7 @@
 import { Plus, SlidersHorizontal } from "lucide-react";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
-import { MeetingViews } from "@/components/meeting-views";
+import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
 import { appPath } from "@/lib/app-path";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -66,7 +66,7 @@ export default async function Schedule({
   if (filters.q) query = query.ilike("title", `%${escapeSearch(filters.q)}%`);
   if (scopeIds?.length) query = query.in("id", scopeIds);
   const start = (filters.page - 1) * pageSize;
-  const [rows, permission, noteTeams, upcomingCount, mineCount] =
+  const [rows, permission, noteTeams, upcomingCount, mineCount, coverage] =
     await Promise.all([
       // A pill with no meetings of its own needs no list to know it is empty.
       scopeIds && scopeIds.length === 0
@@ -81,6 +81,9 @@ export default async function Schedule({
       mineIds
         ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
         : Promise.resolve(null),
+      // «Cobertura del mes» shows only what the role can open; a failed read
+      // just leaves the links out.
+      a.client.rpc("can_view_coverage", { p_org: a.orgId }),
     ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
@@ -158,6 +161,11 @@ export default async function Schedule({
         )}
       </div>
       <MeetingViews current="lista" />
+      <MonthCoverage
+        month={filters.today.slice(0, 7)}
+        showPuestos={coverage.data === true}
+        showPersonas={coverage.data === true && permission.data === true}
+      />
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "cancelar"

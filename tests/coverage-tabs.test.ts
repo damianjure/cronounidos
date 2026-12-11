@@ -110,8 +110,11 @@ it("las pantallas ya no tienen los enlaces cruzados ni los textos que sobran", (
   // «Calendario / Lista» arriba para todos; el viejo «Ver como lista» no queda.
   expect(cal).toContain('<MeetingViews current="calendario" month={month} />');
   expect(cal).not.toContain("Ver como lista");
-  // Quien solo ve el calendario no tiene pestañas.
-  expect(cal).toMatch(/canSeeCoverage === true && \(\s*<CoverageTabs/);
+  // «Cobertura del mes» solo con lo que el rol puede abrir (DECISIONS 10/12/2026).
+  expect(cal).toMatch(
+    /<MonthCoverage[^>]*showPuestos=\{canSeeCoverage === true\}/,
+  );
+  expect(cal).not.toContain("<CoverageTabs");
 });
 
 it("«Aún no lo sé» cuenta como pendiente en la cobertura del mes, nunca como confirmado", () => {

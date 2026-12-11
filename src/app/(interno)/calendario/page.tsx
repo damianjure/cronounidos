@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { CoverageTabs } from "@/components/coverage-tabs";
-import { MeetingViews } from "@/components/meeting-views";
+import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
 import { z } from "zod";
 import {
   CalendarLegend,
@@ -217,14 +216,11 @@ export default async function Calendar({
         <h1>Reuniones</h1>
       </div>
       <MeetingViews current="calendario" month={month} />
-      {/* Only who can see coverage gets tabs; the rest keep a plain calendar. */}
-      {canSeeCoverage === true && (
-        <CoverageTabs
-          current="calendario"
-          month={month}
-          showPersonas={canCreate === true}
-        />
-      )}
+      <MonthCoverage
+        month={month}
+        showPuestos={canSeeCoverage === true}
+        showPersonas={canSeeCoverage === true && canCreate === true}
+      />
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>{monthTitle}</h2>
