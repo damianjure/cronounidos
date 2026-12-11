@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 10/12/2026 — Volver al abrir un enlace sin sesión (rama local)
+
+- El ingreso conserva la página interna y sus filtros incluso si no hay sesión previa. El aviso «Tu sesión venció» aparece solo para una sesión vencida; el destino se vuelve a validar al iniciar sesión y conserva sus permisos. No se modifica el primer ingreso «Completá tus datos»: la prueba del Editor lo completa antes de entrar a Inicio. Verificado con 148 pruebas enfocadas y Chromium autenticado en escritorio y móvil. No desplegado.
+
 ## 10/12/2026 — Responder en Avisos (rama local)
 
 - Inicio y Notificaciones enlazan a la misma tarjeta de la reunión en Avisos, sin duplicar allí el formulario. Marcar notificaciones como leídas no responde asignaciones; el detalle de la reunión y los pedidos de reemplazo mantienen sus acciones. Avisos muestra el total de pendientes propios cuando las tres categorías se pudieron cargar. Verificado con la suite local (6.165 pruebas pasan, 13 saltadas), build y Chromium autenticado (escritorio y móvil). No desplegado.

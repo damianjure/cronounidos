@@ -2,11 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import {
-  EXPIRED_HEADER,
-  PATH_HEADER,
-  sessionExpiredUrl,
-} from "./session-expired";
+import { EXPIRED_HEADER, PATH_HEADER, signInUrl } from "./session-expired";
 import { authUnavailable } from "./auth-errors";
 import { supabaseConfig } from "./env";
 import { serverClient } from "./supabase/server";
@@ -89,13 +85,11 @@ export const accessContext = cache(async function accessContext() {
 export async function requireAccess() {
   const access = await accessContext();
   if (access.state === "anonymous") {
-    // F1-19: a session that expired says so and brings the person back here;
-    // someone who never signed in just goes to the login.
+    // Preserve the requested internal page, but only say a session expired when it did.
     let target = "/ingresar";
     try {
       const h = await headers();
-      if (h.get(EXPIRED_HEADER) === "1")
-        target = sessionExpiredUrl(h.get(PATH_HEADER));
+      target = signInUrl(h.get(PATH_HEADER), h.get(EXPIRED_HEADER) === "1");
     } catch {
       // No request to read headers from: the plain login.
     }

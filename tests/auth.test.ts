@@ -295,6 +295,15 @@ it("sin usuario exige login", async () => {
   mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
   await expect(requireAccess()).rejects.toThrow("redirect:/ingresar");
 });
+it("el primer ingreso conserva la ruta interna sin aviso de sesión vencida", async () => {
+  mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/respuestas?tab=confirmar" : null,
+  );
+  await expect(requireAccess()).rejects.toThrow(
+    "redirect:/ingresar?volver=%2Frespuestas%3Ftab%3Dconfirmar",
+  );
+});
 it("membresía aprobada pero perfil sin aprobación exige aprobación", async () => {
   mocks.from.mockImplementation((table: string) => {
     const result =
@@ -1130,8 +1139,26 @@ it("quien nunca ingresó va al login sin aviso aunque traiga una ruta", async ()
   mocks.headerGet.mockImplementation((name: string) =>
     name === "x-crono-path" ? "/calendario" : null,
   );
-  await expect(requireAccess()).rejects.toThrow("redirect:/ingresar");
+  await expect(requireAccess()).rejects.toThrow(
+    "redirect:/ingresar?volver=%2Fcalendario",
+  );
 });
+it.each([
+  "//evil.example",
+  "/ingresar?x=1",
+  "/api/x",
+  "https://evil.example",
+  "/a\\b",
+])(
+  "primer ingreso con ruta insegura (%s) va al login sin volver ni aviso",
+  async (path) => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    mocks.headerGet.mockImplementation((name: string) =>
+      name === "x-crono-path" ? path : null,
+    );
+    await expect(requireAccess()).rejects.toThrow(/^redirect:\/ingresar$/);
+  },
+);
 it("el ingreso con correo vuelve a la ruta guardada y descarta las inseguras", async () => {
   const back = (volver: string) => {
     const f = form();

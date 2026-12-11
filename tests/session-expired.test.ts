@@ -3,7 +3,7 @@ import {
   afterLoginPath,
   hasAuthCookie,
   SESSION_NOTICE,
-  sessionExpiredUrl,
+  signInUrl,
   sessionNotice,
 } from "@/lib/session-expired";
 
@@ -17,10 +17,10 @@ it("el texto es el decidido por el propietario", () => {
 });
 
 it("el redireccionador conserva la ruta y su consulta", () => {
-  expect(sessionExpiredUrl("/cronograma/abc?tab=2")).toBe(
+  expect(signInUrl("/cronograma/abc?tab=2", true)).toBe(
     "/ingresar?aviso=sesion&volver=%2Fcronograma%2Fabc%3Ftab%3D2",
   );
-  expect(sessionExpiredUrl(null)).toBe("/ingresar?aviso=sesion");
+  expect(signInUrl(null, true)).toBe("/ingresar?aviso=sesion");
 });
 
 it.each([
@@ -34,7 +34,7 @@ it.each([
   "/auth/callback",
   "",
 ])("no vuelve a una ruta insegura o circular: %s", (path) => {
-  expect(sessionExpiredUrl(path)).toBe("/ingresar?aviso=sesion");
+  expect(signInUrl(path, true)).toBe("/ingresar?aviso=sesion");
   expect(afterLoginPath(path)).toBe("/inicio");
 });
 
@@ -60,4 +60,10 @@ it("reconoce una cookie de sesión de Supabase con contenido", () => {
   expect(hasAuthCookie([{ name: "sb-abc-auth-token", value: "" }])).toBe(false);
   expect(hasAuthCookie([{ name: "otra", value: "x" }])).toBe(false);
   expect(hasAuthCookie([])).toBe(false);
+});
+
+it("sin sesión previa la ruta se conserva sin aviso", () => {
+  expect(signInUrl("/personas?view=por-aprobar", false)).toBe(
+    "/ingresar?volver=%2Fpersonas%3Fview%3Dpor-aprobar",
+  );
 });

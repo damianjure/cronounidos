@@ -24,9 +24,11 @@ function safePath(path: unknown): path is string {
   return !/^\/(ingresar|auth|api)(?:[/?#]|$)/.test(path);
 }
 
-export function sessionExpiredUrl(path: string | null | undefined) {
-  const base = `/ingresar?aviso=${SESSION_PARAM}`;
-  return safePath(path) ? `${base}&volver=${encodeURIComponent(path)}` : base;
+export function signInUrl(path: string | null | undefined, expired: boolean) {
+  const base = expired ? `/ingresar?aviso=${SESSION_PARAM}` : "/ingresar";
+  return safePath(path)
+    ? `${base}${expired ? "&" : "?"}volver=${encodeURIComponent(path)}`
+    : base;
 }
 
 /** Where a successful sign-in goes: the saved path, or Inicio. */
