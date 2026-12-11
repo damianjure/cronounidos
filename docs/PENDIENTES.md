@@ -20,7 +20,7 @@ Publicación:
 
 Decisiones y pantallas sin construir:
 
-- [ ] Nombre del pastor (decisión del propietario, 10/12/2026): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
+- [x] Nombre del pastor (decisión del propietario, 10/12/2026; hecho: migración `20270105090000_predicador_sin_multimedia.sql`, aplicada al Supabase real el 10/12/2026 y verificada): «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.»
 - [ ] Botón de deshacer para letras, repertorio y acordes (la base ya está en #355): primero el wireframe y la aprobación del propietario.
 - [ ] «Manejar integrantes» en `/mi-area/equipo` para el Integrante, y los botones de `/personas`, que todavía validan «asignar».
 
@@ -35,7 +35,7 @@ Comprobaciones y deudas de las ramas:
 
 ## Ahora
 
-- [ ] **Nombre del pastor (decidido 10/12/2026, sin construir):** «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.» Hoy también lo ve el Responsable de Multimedia. _(origen: revisión de roles del 10/12/2026)_
+- [x] **Nombre del pastor (decidido 10/12/2026; construido y aplicado al Supabase real el 10/12/2026, versión `20270105090000`):** «El nombre del pastor solo lo pueden ver: Administración, el pastor y responsable del programa, nadie más, y lo pueden ocultar: Administración y responsable del programa.» Hoy también lo ve el Responsable de Multimedia. _(origen: revisión de roles del 10/12/2026)_
 
 Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12/2026).
 
@@ -196,7 +196,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 
 - [ ] **Pantalla para deshacer letras, repertorio y acordes** (la base ya está: `list_song_lyrics_history`/`undo_song_lyrics`, `list_repertoire_history`/`undo_repertoire`, `list_song_chords_history`/`undo_song_chords`): leer `DESIGN.md › Estándar de pantalla` y `Revisión de flujo`, mostrar hallazgos y wireframe y esperar la aprobación del propietario antes de tocar UI. _(origen: registro y deshacer, 10/12/2026)_
 - [ ] Pruebas que faltan del deshacer (sin bloqueantes en la revisión RLS): ensayo de equipo sin invitación, vivo iniciado, deshacer después de compartir, `anon` en las funciones de acordes, otra organización y borrado de reunión o canción con historial. Además, el historial de acordes no se poda (el de repertorio guarda 10): decidir si hace falta un tope. _(origen: revisión RLS del 10/12/2026)_
-- [ ] **Aplicar las cuatro migraciones `20270104090000` a `20270104120000` al Supabase real** (pedir OK; corregir la versión de `apply_migration` a la del archivo) y revisión nativa. _(origen: registro y deshacer, 10/12/2026)_
+- [ ] **Revisión nativa de las cuatro migraciones `20270104090000` a `20270104120000`.** Ya están aplicadas al Supabase real (registradas `…090000`, `…100000`, `…110000` y `…120000`; verificado el 10/12/2026 en sólo lectura): solo falta la revisión. (pedir OK; corregir la versión de `apply_migration` a la del archivo) y revisión nativa. _(origen: registro y deshacer, 10/12/2026)_
 - [ ] **Registro de lo que hoy no se cubre:** la eliminación de la canción y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. _(origen: registro y deshacer, 10/12/2026)_
 
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026. _(origen: Análisis después de publicar (07/12/2026))_
@@ -339,7 +339,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 - [ ] **«Manejar integrantes del equipo»: falta la pantalla del Integrante.** La base ya le deja sumar y quitar gente con esa facultad, pero `/mi-area/equipo` solo muestra «Sumar» y «Quitar del equipo» al Responsable (`canManageMembers`); quien tiene la facultad no tiene dónde usarla. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] Programa: un Integrante de Programa con «Asignar puestos» tiene «asignar» en toda la organización y por eso también suma y quita gente de cualquier equipo. Decidir si «Manejar integrantes» debe valer también ahí. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] Las funciones de escritura de Música (`save_repertoire`, `save_worship_day_team`, `save_worship_note`, `save_song_lead_voices`) no revisan `rehearsal_ok`, que sí revisa la lectura; sin probar si se puede escribir en un ensayo ajeno. _(origen: auditoría de permisos del 10/12/2026)_
-- [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404) y ve el nombre del predicador de todos los mensajes aunque no pueda leerlos. _(origen: auditoría de permisos del 10/12/2026)_
+- [ ] Multimedia: el Responsable lee archivos de la biblioteca de recursos solo en bloques de su equipo (el resto da 404). (Lo del nombre del predicador quedó resuelto con `20270105090000`.) _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] `ROLES-V2.md`, sección 5: la fila «Responsable de otro equipo con la facultad» de vivo solo vale para quien además tenga `operate_live` en Programa; Música y Multimedia nunca lo reciben. _(origen: auditoría de permisos del 10/12/2026)_
 - [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14)** — Ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace **antes de sumar una segunda iglesia**; con una sola no protege a nadie _(h:168)_ _(origen: primera carga 12/11/2026, §4 Verificación que falta)_
 - [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión)** — Sin acotar a ACCESS_REQUEST_ORG_SLUG _(h:640)_ _(origen: Arreglos antes de seguir con el teléfono (18/11/2026))_
