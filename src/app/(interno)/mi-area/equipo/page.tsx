@@ -150,15 +150,17 @@ export default async function AreaTeam({
           {formationErrors[params.error] ??
             (params.error === "confirmar"
               ? "Confirmá el cambio para continuar."
-              : params.error === "dias"
-                ? "Revisá el nombre, los días y la hora de la reunión habitual."
-                : params.error === "habitual"
-                  ? "No se pudo guardar la reunión habitual."
-                  : params.error === "repetida"
-                    ? REPEATED_BASE_MESSAGE
-                    : params.error === "facultades-parcial"
-                      ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
-                      : "No se pudo completar el cambio.")}
+              : params.error === "faltan"
+                ? "Faltan puestos por confirmar: tocá «Marcar listo» de nuevo y confirmá."
+                : params.error === "dias"
+                  ? "Revisá el nombre, los días y la hora de la reunión habitual."
+                  : params.error === "habitual"
+                    ? "No se pudo guardar la reunión habitual."
+                    : params.error === "repetida"
+                      ? REPEATED_BASE_MESSAGE
+                      : params.error === "facultades-parcial"
+                        ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+                        : "No se pudo completar el cambio.")}
         </p>
       )}
     </>

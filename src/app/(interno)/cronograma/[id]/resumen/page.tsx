@@ -6,16 +6,18 @@ import { MeetingNav } from "@/components/meeting/meeting-nav";
 import {
   SummaryAttention,
   SummaryLive,
-  SummaryPositions,
   SummaryProgramLinks,
-  SummaryTasks,
+  SummaryTiles,
 } from "@/components/cierre/summary";
 import { requireAccess } from "@/lib/auth";
+import { shortDayLabel } from "@/lib/home-emphasis";
+import { loadMeetingNav } from "@/lib/meeting-nav";
 import {
-  readMeetingSummary,
-  readMissingParticipationLeads,
-  summaryIsOver,
-} from "@/lib/summary-meeting";
+  loadAttentionRows,
+  personasHref,
+  tasksHref,
+} from "@/lib/meeting-summary-attention";
+import { readMeetingSummary, summaryIsOver } from "@/lib/summary-meeting";
 export const metadata = { title: "Resumen de la reunión" };
 
 const STATUS: Record<string, string> = {
@@ -51,8 +53,11 @@ export default async function MeetingSummary({
   if (s.status === "finished") redirect(`/cronograma/${id}/cierre`);
   const team = s.scope === "team";
   const over = summaryIsOver(s.status);
-  const missingLeads =
-    !team && !over ? await readMissingParticipationLeads(access, id) : [];
+  const [rows, navRead] = await Promise.all([
+    over ? [] : loadAttentionRows(access, id, s, { leads: !team }),
+    loadMeetingNav(id),
+  ]);
+  const time = navRead.kind === "loaded" ? navRead.data.time : "";
   return (
     <>
       <Link className="back-link" href="/cronograma">
@@ -63,37 +68,31 @@ export default async function MeetingSummary({
         <div>
           <h1>{s.title}</h1>
           <p className="muted">
-            {s.date.split("-").reverse().join("/")} ·{" "}
-            {STATUS[s.status] ?? s.status}
+            {shortDayLabel(s.date)}
+            {time && ` · ${time}`} · {STATUS[s.status] ?? s.status}
             {team && " · tu equipo"}
           </p>
         </div>
       </div>
-      <MeetingNav id={id} moment="cierre" />
+      <MeetingNav id={id} moment="cierre" bare />
       <div className="stack">
-        <SummaryAttention summary={s} missingLeads={missingLeads} />
+        <SummaryAttention summary={s} rows={rows} />
+        <SummaryTiles
+          summary={s}
+          personasHref={team ? undefined : personasHref(id)}
+          tasksHref={
+            team
+              ? undefined
+              : (rows.find((row) => row.href.startsWith("/mi-area"))?.href ??
+                tasksHref(id))
+          }
+        />
         <section className="panel" aria-labelledby="program-title">
           <h2 id="program-title">Programa</h2>
           <SummaryProgramLinks id={id} canEdit={!team && !over} />
         </section>
-        <section className="panel" aria-labelledby="positions-title">
-          <h2 id="positions-title">Puestos</h2>
-          <SummaryPositions positions={s.positions} />
-          {!team && (
-            <Link
-              className="button button-outline"
-              href={`/cronograma/${id}/personas#puestos`}
-            >
-              Ver puestos
-            </Link>
-          )}
-        </section>
-        <section className="panel" aria-labelledby="tasks-title">
-          <h2 id="tasks-title">Tareas</h2>
-          <SummaryTasks tasks={s.tasks} />
-        </section>
         <section className="panel" aria-labelledby="live-title">
-          <h2 id="live-title">Vivo</h2>
+          <h2 id="live-title">En vivo</h2>
           <SummaryLive summary={s} href={team ? undefined : `/en-vivo/${id}`} />
         </section>
       </div>

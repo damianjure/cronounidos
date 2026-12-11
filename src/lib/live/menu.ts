@@ -6,6 +6,7 @@ export type LiveMenuAction =
   | "handover"
   | "interrupt"
   | "sync"
+  | "release"
   | "finish_block"
   | "close";
 export type LiveMenuInput = {
@@ -31,6 +32,7 @@ export function liveMenu(input: LiveMenuInput): {
   if (input.canRequestInterruption) leaders.push("interrupt");
   const more: LiveMenuAction[] = ["sync"];
   if (input.running) more.unshift("finish_block");
+  if (input.running && input.holdsControl) more.push("release");
   if (input.running && input.canClose && !input.allDone) more.push("close");
   return { everyone: ["message", "note"], leaders, more };
 }

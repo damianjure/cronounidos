@@ -1,6 +1,8 @@
 // Mide el aire entre los bloques de primer nivel de <main> a 360 px y lo compara
-// con DESIGN.md «Estándar de pantalla» (16 bajo la cabecera, 8 entre tarjetas,
-// 16 alrededor de pestañas y chips). Sale con código 1 si algún hueco se desvía.
+// con DESIGN.md «Estándar de pantalla» (12 bajo la cabecera, 8 entre tarjetas,
+// 16 alrededor de pestañas y chips) y comprueba que cada bloque arranque en el
+// mismo borde izquierdo que el título (sin sangría de más; un envoltorio sin borde
+// ni fondo se mide por sus hijos). Sale con código 1 si algo se desvía.
 // Uso: node scripts/medir-aire.mjs <estado-playwright.json> <ruta> [<ruta>…]
 // Ej.: node scripts/medir-aire.mjs estado-admin.json /cronograma /personas
 import { chromium } from "@playwright/test";
@@ -13,7 +15,8 @@ if (!state || routes.length === 0) {
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const CARD =
   ".panel,.home-next,.empty,.empty-state,.account-cover,.tap-list,.directory";
-const TABS = ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters";
+const TABS =
+  ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters,.reunion-moments";
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const ctx = await browser.newContext({
@@ -45,8 +48,8 @@ for (const route of routes) {
         );
         const name = (e) => String(e.className || e.tagName).split(" ")[0];
         let want = null;
-        if (a.matches(".page-heading")) want = 16;
-        else if (a.matches(TABS) || b.matches(TABS)) want = 16;
+        if (a.matches(TABS) || b.matches(TABS)) want = 16;
+        else if (a.matches(".page-heading")) want = 12;
         else if (a.matches(CARD) && b.matches(CARD)) want = 8;
         out.push({ pair: `${name(a)} → ${name(b)}`, gap, want });
       }
@@ -55,6 +58,46 @@ for (const route of routes) {
     { CARD, TABS },
   );
   console.log(route);
+  const sangria = await page.evaluate(() => {
+    let root = document.querySelector("main");
+    while (root.children.length === 1) root = root.children[0];
+    const head = root.querySelector(".page-heading, h1");
+    if (!head) return [];
+    const ref = Math.round(head.getBoundingClientRect().left);
+    const name = (e) => String(e.className || e.tagName).split(" ")[0];
+    // Solo un .panel sin borde ni fondo es un envoltorio: se miden sus hijos directos.
+    const bare = (e) => {
+      const c = getComputedStyle(e);
+      return (
+        e.matches(".panel") &&
+        c.backgroundColor === "rgba(0, 0, 0, 0)" &&
+        parseFloat(c.borderLeftWidth) === 0
+      );
+    };
+    const out = [];
+    const add = (k) => {
+      const r = k.getBoundingClientRect();
+      if (r.height === 0 || /banner|offline|visually-hidden/i.test(k.className))
+        return;
+      out.push({ name: name(k), left: Math.round(r.left) });
+    };
+    const walk = (e) => {
+      for (const k of e.children) {
+        if (bare(k)) [...k.children].forEach(add);
+        else add(k);
+      }
+    };
+    walk(root);
+    return out
+      .filter((o) => Math.abs(o.left - ref) > 1)
+      .map((o) => ({ ...o, ref }));
+  });
+  for (const o of sangria) {
+    bad++;
+    console.log(
+      `  sangría: ${o.name} arranca en ${o.left} (el título en ${o.ref})  ✗`,
+    );
+  }
   for (const r of rows) {
     const flag =
       r.want !== null && r.gap !== r.want ? "  ✗ debería ser " + r.want : "";

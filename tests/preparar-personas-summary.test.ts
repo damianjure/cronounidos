@@ -166,3 +166,20 @@ it("la cobertura por equipo usa la regla de siempre y deja afuera los equipos si
     },
   ]);
 });
+
+it("lista un equipo sin puestos solo a quien puede cargarle el primero", () => {
+  const empty = view([]);
+  const ids = (v: ReturnType<typeof view>) =>
+    teamCoverage(v, meeting).map((row) => row.id);
+  const canConfigure = {
+    ...empty,
+    teams: [{ ...empty.teams[0]!, configure: true }],
+  };
+  expect(ids(canConfigure)).toEqual([team]);
+  expect(teamCoverage(canConfigure, meeting)[0]).toMatchObject({
+    total: 0,
+    color: "gray",
+  });
+  expect(ids(empty)).toEqual([]);
+  expect(ids({ ...canConfigure, closed: true })).toEqual([]);
+});

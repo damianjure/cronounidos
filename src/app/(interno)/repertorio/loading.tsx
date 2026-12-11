@@ -1,5 +1,5 @@
 import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function Loading() {
-  return <PageSkeleton label="Cargando repertorio" />;
+  return <PageSkeleton label="Cargando setlist" />;
 }

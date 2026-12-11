@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Ajustes del vivo (10/12/2026)</title>
+<style>
+  :root { --bg:#0b1220; --panel:#151d2b; --line:#2a3548; --text:#e6ebf2; --mut:#9aa6b8; --over:#ff9e98; --acc:#6cb4ff; --ok:#7bdc9a; --ink:#0b1220; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px 64px; background:#05080f; color:var(--text); font:15px/1.4 system-ui, sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:40px 0 4px; }
+  p.n { color:var(--mut); margin:0 0 16px; max-width:760px; }
+  .row { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .col { width:360px; }
+  .cap { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin-bottom:8px; }
+  .cap b.bad { color:var(--over); } .cap b.good { color:var(--ok); }
+  .phone { width:360px; background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:16px; overflow:hidden; }
+  .tag { display:inline-block; padding:6px 14px; border-radius:999px; font-weight:700; font-size:14px; letter-spacing:.04em; }
+  .now { background:var(--over); color:var(--ink); }
+  .chip { border:2px solid var(--over); color:var(--over); font-weight:800; font-size:18px; padding:4px 12px; border-radius:999px; white-space:nowrap; }
+  .chip.cut { width:182px; overflow:hidden; }
+  .chip.ok { border-color:var(--ok); color:var(--ok); }
+  .chip.late { border-color:var(--over); color:var(--over); }
+  h3 { font-size:26px; margin:16px 0 4px; }
+  .clock { font-weight:800; font-variant-numeric:tabular-nums; color:var(--over); line-height:1; }
+  .clock.big { font-size:64px; }
+  .clock.fit { font-size:50px; white-space:nowrap; }
+  .bar { height:8px; border-radius:4px; background:var(--over); margin:16px 0; }
+  .mut { color:var(--mut); }
+  .pill2 { background:#2a3140; color:var(--mut); font-weight:700; font-size:14px; letter-spacing:.05em; text-transform:uppercase; padding:10px 16px; border-radius:24px; margin-top:16px; }
+  .box { background:#2a3140; color:var(--mut); font-weight:700; font-size:14px; letter-spacing:.05em; text-transform:uppercase; padding:8px 12px; border-radius:6px; margin-top:16px; }
+  .card { border:2px solid var(--over); border-radius:16px; padding:16px; background:#37303a; }
+  .card > * + * { margin-top:8px; }
+  .menu { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px 0; }
+  .menu div { padding:12px 16px; }
+  .menu .lbl { font-size:12px; letter-spacing:.08em; color:var(--mut); padding:12px 16px 4px; text-transform:uppercase; }
+  .menu hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
+  .menu .danger { color:var(--over); }
+  .note { margin-top:12px; font-size:13px; color:var(--mut); border-left:3px solid var(--acc); padding-left:10px; }
+  .q { background:#1d2a14; border:1px solid #3d5a22; border-radius:10px; padding:12px 14px; max-width:760px; margin-top:16px; }
+</style>
+</head>
+<body>
+<h1>Ajustes del vivo — wireframe</h1>
+<p class="n">Cada fila es un problema visto en las capturas del 09/12, con «Hoy» (lo que se ve) y «Propuesta». Todo a 360 px, tema oscuro (el vivo es siempre oscuro). Un chequeo previo: el commit <code>ef485ce</code> (23:59) ya puso en rojo la pastilla de atraso del escenario, así que el color del punto 4 ya está resuelto.</p>
+
+<h2>1 · Reloj del escenario con horas</h2>
+<p class="n">Hoy un sobretiempo de horas parte el reloj en dos líneas. Propuesta: cuando el texto trae horas, el reloj baja de 64 px a ~50 px y queda en una línea. Sin horas (el caso de un culto real) no cambia nada.</p>
+<div class="row">
+  <div class="col"><div class="cap"><b class="bad">Hoy</b></div>
+    <div class="phone"><span class="tag now">AHORA</span><h3>Oración pastoral</h3><div class="clock big">+04:31:<br>27</div></div></div>
+  <div class="col"><div class="cap"><b class="good">Propuesta</b></div>
+    <div class="phone"><span class="tag now">AHORA</span><h3>Oración pastoral</h3><div class="clock fit">+04:31:27</div></div></div>
+</div>
+
+<h2>2 · Pastilla «Pasado …» cortada</h2>
+<p class="n">Hoy el texto se corta sin avisar («Pasado 4 h 31», sin «min»). Propuesta: si no entra junto a «AHORA», baja a su propia línea y se lee entera.</p>
+<div class="row">
+  <div class="col"><div class="cap"><b class="bad">Hoy</b></div>
+    <div class="phone"><span class="tag now">AHORA</span> <span class="chip cut">Pasado 4 h 31 min</span></div></div>
+  <div class="col"><div class="cap"><b class="good">Propuesta</b></div>
+    <div class="phone"><span class="tag now">AHORA</span><div style="margin-top:8px"><span class="chip">Pasado 4 h 31 min</span></div></div></div>
+</div>
+
+<h2>3 · «SIGUE …» en recuadro y con unidad</h2>
+<p class="n">Hoy «Sigue» en dos líneas es una pastilla de radio grande (la regla del 09/12 pide recuadro de esquinas chicas, como «Prepararse»). «00:03» no dice qué es: pasa a «en 3 s», y «ya» si es menos de 1 s.</p>
+<div class="row">
+  <div class="col"><div class="cap"><b class="bad">Hoy</b></div>
+    <div class="phone"><div class="pill2">Sigue · 00:03 · demorado 3 h 30 min</div></div></div>
+  <div class="col"><div class="cap"><b class="good">Propuesta</b></div>
+    <div class="phone"><div class="box" style="margin-top:0">Sigue · en 3 s · demorado 3 h 30 min</div></div></div>
+</div>
+
+<h2>4 · Signo del desfase en el escenario</h2>
+<p class="n">Hoy «−3 h 30 min» significa «3 h 30 de atraso» y «+27 min» significa «27 min adelantado»; en cambio el reloj «+04:31:27» usa «+» para lo malo. Dos sentidos para el mismo signo. El color rojo ya está (commit <code>ef485ce</code>).</p>
+<div class="row">
+  <div class="col"><div class="cap"><b class="bad">Hoy (con el rojo nuevo)</b></div>
+    <div class="phone"><span class="tag" style="background:#2a3140">AHORA</span> <span class="chip late">−3 h 30 min</span></div></div>
+  <div class="col"><div class="cap"><b class="good">Propuesta</b></div>
+    <div class="phone"><span class="tag" style="background:#2a3140">AHORA</span> <span class="chip late">+3 h 30 min</span>
+      <div class="note">«+» = va más tarde de lo planeado (igual que el reloj en sobretiempo). «−» = va adelantado.</div></div></div>
+</div>
+<div class="q"><b>Decisión tuya:</b> ¿invertimos el signo (+ atraso, − adelanto) o lo dejamos como está y solo lo documentamos? Es un cambio de lo que ya viste aprobado, así que no lo toco sin tu OK.</div>
+
+<h2>5 · Control en sobretiempo: un solo dato repetido</h2>
+<p class="n">Hoy el atraso sale tres veces (reloj, línea «pasado …» y pastilla). Propuesta: el reloj queda grande, se quita la línea «pasado … de 5 min» y la pastilla dice «Pasado 4 h 28 min de 5 min previstos»… más simple: la línea chica pasa a «previsto 5 min · transcurrido 04:33:27» y la pastilla se mantiene.</p>
+<div class="row">
+  <div class="col"><div class="cap"><b class="bad">Hoy</b></div>
+    <div class="phone"><div class="card"><span class="tag now">AHORA</span><div style="font-size:20px;font-weight:600">Oración pastoral</div>
+      <div class="clock" style="font-size:44px">+04:28:27</div>
+      <div class="mut">pasado 4:28:27 de 5 min · transcurrido 04:33:27</div>
+      <div class="bar"></div><span class="chip" style="font-size:15px">Pasado 4 h 28 min</span></div></div></div>
+  <div class="col"><div class="cap"><b class="good">Propuesta</b></div>
+    <div class="phone"><div class="card"><span class="tag now">AHORA</span><div style="font-size:20px;font-weight:600">Oración pastoral</div>
+      <div class="clock" style="font-size:44px">+04:28:27</div>
+      <div class="mut">previsto 5 min · transcurrido 04:33:27</div>
+      <div class="bar"></div><span class="chip" style="font-size:15px">Pasado 4 h 28 min</span></div></div></div>
+</div>
+
+<h2>6 · Menú ⋮ del control</h2>
+<p class="n">«Cerrar reunión» es irreversible y hoy se ve igual que «Sincronizar ahora». Propuesta: va solo, separado por una línea, en rojo; y el segundo grupo lleva rótulo («Control»).</p>
+<div class="row">
+  <div class="col"><div class="cap"><b class="bad">Hoy</b></div>
+    <div class="menu"><div>Enviar mensaje</div><div>Ver indicación del bloque</div><hr>
+      <div class="lbl">Solo coordinación y admin</div><div>Ceder el control</div><div>Interrumpir jornada</div><hr>
+      <div>Finalizar actividad sin avanzar</div><div>Sincronizar ahora</div><div>Soltar el control</div><div>Cerrar reunión</div></div></div>
+  <div class="col"><div class="cap"><b class="good">Propuesta</b></div>
+    <div class="menu"><div>Enviar mensaje</div><div>Ver indicación del bloque</div><hr>
+      <div class="lbl">Solo coordinación y admin</div><div>Ceder el control</div><div>Interrumpir jornada</div><div>Finalizar actividad sin avanzar</div><hr>
+      <div class="lbl">Control</div><div>Sincronizar ahora</div><div>Soltar el control</div><hr>
+      <div class="danger">Cerrar reunión</div></div></div>
+</div>
+
+<h2>DESIGN.md</h2>
+<p class="n">En la misma tanda: definir qué significa cada signo del desfase, la regla del chip «Pasado N min» (baja de línea, nunca se corta), «Sigue» como recuadro con «en N s / ya», el reloj con horas a ~50 px, y el menú con «Cerrar reunión» aparte y en rojo.</p>
+</body>
+</html>

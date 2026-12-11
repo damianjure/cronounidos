@@ -39,7 +39,10 @@ export const fieldDefinition = z
       .min(1, "Ingresá una etiqueta.")
       .max(100, "La etiqueta admite hasta 100 caracteres."),
     type: z.enum(["text", "number", "url", "date", "select", "checkbox"]),
-    options: z.array(z.string().trim().min(1).max(100)).max(50).optional(),
+    options: z
+      .array(z.string().trim().min(1, "Ingresá una opción.").max(100))
+      .max(50)
+      .optional(),
   })
   .superRefine((field, ctx) => {
     if (field.type === "select" && !field.options?.length)
@@ -67,12 +70,12 @@ const responsibleSchema = z.object({
 const MAX_BLOCK_GUESTS = 20;
 // One-time guest (speaker, preacher): not a person, not an assignment.
 export const guestSchema = z.object({
-  name: z.string().trim().min(1).max(120),
+  name: z.string().trim().min(1, "Poné un nombre.").max(120),
   role: z.string().trim().max(80).default(""),
 });
 const subactivitySchema = z.object({
   clientKey: uuid,
-  title: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1, "Poné un título.").max(200),
   teamId: uuid.nullable(),
   personId: uuid.nullable().default(null),
   offsetSeconds: z.number().int().min(0).max(86400),
@@ -85,7 +88,7 @@ const MAX_BLOCK_PARTS = 30;
 // Sequential part of a block (U6): never confused with parallel sub-activities.
 const partSchema = z.object({
   clientKey: uuid,
-  title: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1, "Poné un título.").max(200),
   personId: uuid.nullable().default(null),
   durationSeconds: z.number().int().min(0).max(86400),
   note: z.string().max(500).default(""),
@@ -97,7 +100,7 @@ export const blockSchema = z.object({
   clientKey: uuid,
   blockTypeId: uuid.nullable(),
   teamId: uuid.nullable(),
-  name: z.string().trim().min(1).max(200),
+  name: z.string().trim().min(1, "Poné un nombre.").max(200),
   durationSeconds: z.number().int().min(0).max(86400),
   visibility: z.enum(["public", "internal"]),
   // "free" is time without an activity ("Tiempo libre"); "header" is a named
@@ -125,7 +128,7 @@ export const blockSchema = z.object({
 /** The only zone offered in the editor; stored values from before stay valid. */
 export const DEFAULT_TIMEZONE = "America/Argentina/Buenos_Aires";
 export const metadataSchema = z.object({
-  title: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1, "Poné un título.").max(200),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)

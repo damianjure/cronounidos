@@ -42,6 +42,7 @@ export function PositionsTeam({
   only,
   style,
   expanded,
+  head,
 }: {
   id: string;
   board: PositionsBoard;
@@ -51,6 +52,8 @@ export function PositionsTeam({
   style?: React.CSSProperties;
   /** Personas screen: whether this team's row starts open (default: yes). */
   expanded?: boolean;
+  /** Personas screen (08/12/2026): the folded row is the team's coverage. */
+  head?: React.ReactNode;
 }) {
   const { view, leadByTeam, byAvailability, personLabel } = board;
   const team = view.teams.find((t) => t.id === teamId);
@@ -69,21 +72,25 @@ export function PositionsTeam({
   return (
     <section className="panel" id={`equipo-${team.id}`} style={style}>
       <details className="team-accordion" open={open}>
-        <summary>
-          {back === "personas" && (
-            <span
-              className="team-tone-dot"
-              data-team={teamTone(team.id)}
-              aria-hidden="true"
-            />
-          )}
-          <h2>{team.name}</h2>
-          {required.length > 0 && (
-            <span className="muted">
-              {confirmed} de {required.length} confirmados
-            </span>
-          )}
-        </summary>
+        {head ? (
+          <summary className="team-head">{head}</summary>
+        ) : (
+          <summary>
+            {back === "personas" && (
+              <span
+                className="team-tone-dot"
+                data-team={teamTone(team.id)}
+                aria-hidden="true"
+              />
+            )}
+            <h2>{team.name}</h2>
+            {required.length > 0 && (
+              <span className="muted">
+                {confirmed} de {required.length} confirmados
+              </span>
+            )}
+          </summary>
+        )}
         {back !== "personas" && required.length > 0 && (
           <p className="muted">
             {confirmed} de {required.length} puestos requeridos confirmados
@@ -91,9 +98,14 @@ export function PositionsTeam({
         )}
         {/* The faces belong to the unified Personas screen; the old Puestos route
           (which does not pass `back`) is on its way out and stays as it was. */}
-        {back === "personas" && <TeamFaces positions={team.positions} />}
+        {back === "personas" && !head && (
+          <TeamFaces positions={team.positions} />
+        )}
         {lead && (
-          <div aria-label={`Responsable de participación de ${team.name}`}>
+          <div
+            role="group"
+            aria-label={`Responsable de participación de ${team.name}`}
+          >
             {lead.chosen ? (
               <p>
                 Responsable de participación:{" "}

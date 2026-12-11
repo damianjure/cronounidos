@@ -15,7 +15,6 @@ import {
   ScopedAgenda,
   type ViewTasks,
 } from "@/components/agenda/scoped-agenda";
-import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
@@ -116,7 +115,7 @@ export default async function Consultation({
             {agenda.canEdit && (
               <Link
                 replace
-                className="button button-primary"
+                className="button button-outline"
                 href={`/cronograma/${id}${origin}`}
               >
                 Editar
@@ -125,7 +124,7 @@ export default async function Consultation({
             {!agenda.canEdit && rehearsal?.manages && !rehearsal.closed && (
               <Link
                 replace
-                className="button button-primary"
+                className="button button-outline"
                 href={`/cronograma/${id}${origin}`}
               >
                 Editar
@@ -144,17 +143,10 @@ export default async function Consultation({
                     className="button button-outline"
                     href={`/cronograma/${id}/compartir`}
                   >
-                    Compartir programa
+                    Compartir
                   </Link>
                 )}
                 <PrintButton />
-                {!agenda.draft && agenda.status === "published" && (
-                  <ShareWhatsApp
-                    meetingId={id}
-                    title={agenda.title}
-                    date={agenda.date}
-                  />
-                )}
               </div>
             </details>
           </>
@@ -174,7 +166,9 @@ export default async function Consultation({
         date={agenda.date}
         blocks={agenda.blocks}
       />
-      {agenda.hasDraft && <p className="muted">Hay cambios sin publicar.</p>}
+      {agenda.hasDraft && agenda.canEdit && (
+        <p className="muted">Hay cambios sin publicar.</p>
+      )}
       {tarea && taskMessages[tarea] && (
         <p
           className={`notice${["tomada", "permiso", "cerrada", "guardar"].includes(tarea) ? " error" : ""}`}

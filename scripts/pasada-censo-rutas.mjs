@@ -1,5 +1,6 @@
 // Censo de rutas por clase de rol para la pasada (plan PLAN-PASADA-ANDROID-2 §5, P0):
-// recorre cada ruta con una cuenta de cada clase en emulación de celular (Pixel 7) y
+// recorre cada ruta con una cuenta de cada clase en emulación de celular (Galaxy S23, 360 px)
+// o de escritorio (1280 px), según PASADA_DISPOSITIVO, y
 // registra desborde horizontal, violaciones graves de axe y redirecciones, con captura.
 // SOLO local: usa las cuentas del fixture `pasada-android.mjs` y aborta si la API de
 // Supabase no es 127.0.0.1:54321 o si la app no está en 127.0.0.1/localhost.
@@ -9,7 +10,8 @@
 // NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 y la clave publicable local.
 //   PASADA_BASE=http://127.0.0.1:3000 node scripts/pasada-censo-rutas.mjs
 // Opcional: PASADA_BASE con prefijo (http://127.0.0.1:3000/crono), PASADA_OUT=<carpeta>,
-// PASADA_CREDS_FILE, PASADA_CLASES=admin,imus (subconjunto).
+// PASADA_CREDS_FILE, PASADA_CLASES=admin,imus (subconjunto),
+// PASADA_DISPOSITIVO=s23 (por defecto) | escritorio.
 // Salida: <out>/censo.json, <out>/CENSO.md y capturas en <out>/capturas/.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -35,7 +37,27 @@ const out =
     homedir(),
     ".cache",
     "cronounidos",
-    `censo-${new Date().toISOString().slice(0, 10)}`,
+    `censo-${new Date().toISOString().slice(0, 10)}-${process.env.PASADA_DISPOSITIVO ?? "s23"}`,
+  );
+// Galaxy S23 (SM-S911B): 1080×2340 a densidad 480 → 360×780 CSS px, factor 3.
+const DISPOSITIVOS = {
+  s23: {
+    ...devices["Galaxy S9+"],
+    viewport: { width: 360, height: 780 },
+    screen: { width: 360, height: 780 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+  },
+  escritorio: {
+    ...devices["Desktop Chrome"],
+    viewport: { width: 1280, height: 800 },
+  },
+};
+const dispositivo = process.env.PASADA_DISPOSITIVO ?? "s23";
+if (!DISPOSITIVOS[dispositivo])
+  throw new Error(
+    `PASADA_DISPOSITIVO desconocido: ${dispositivo} (s23 | escritorio).`,
   );
 const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
@@ -88,6 +110,11 @@ const elegidas = (
   process.env.PASADA_CLASES ?? Object.keys(CLASES).join(",")
 ).split(",");
 
+const person = psql(
+  "select p.id from public.people p join public.organizations o on o.id=p.org_id where o.slug='pasada-android' order by p.id limit 1",
+);
+const nota = psql("select id from public.team_notes order by id limit 1");
+
 const RUTAS = [
   "/inicio",
   "/mas",
@@ -111,8 +138,6 @@ const RUTAS = [
   "/cronograma/nueva",
   "/cronograma/catalogos",
   "/cronograma/contenidos",
-  "/ensayos",
-  "/ensayos/nuevo",
   "/respuestas?tab=feedback",
   "/feedback/admin",
   "/personas?view=por-aprobar",
@@ -122,22 +147,40 @@ const RUTAS = [
   "/administracion/diagnostico",
   "/completar-perfil",
   "/pendiente",
+  "/administracion/iglesia",
+  "/mi-servicio",
+  "/recursos",
+  "/ingresar",
+  "/registro",
+  "/recuperar",
+  "/unirse",
+  "/confirmar-enlace",
+  "/actualizar-clave",
+  "/demo/cronograma",
+  "/demo/editor",
+  "/demo/sistema",
+  ...(person ? [`/personas/${person}`] : []),
+  ...(nota ? [`/notas/${nota}`] : []),
   ...(meeting
     ? [
         "",
         "/ver",
         "/resumen",
-        "/puestos",
         "/personas",
-        "/participantes",
-        "/participacion",
         "/cierre",
         "/compartir",
         "/en-vivo",
         "/observacion",
       ].map((s) => `/cronograma/${meeting}${s}`)
     : []),
-  ...(meeting ? [`/en-vivo/${meeting}`, `/reuniones/${meeting}`] : []),
+  ...(meeting
+    ? [
+        `/en-vivo/${meeting}`,
+        `/reuniones/${meeting}`,
+        `/repertorio/${meeting}`,
+        `/material/${meeting}`,
+      ]
+    : []),
   ...(meeting && team ? [`/cronograma/${meeting}/equipos/${team}`] : []),
 ];
 
@@ -159,7 +202,7 @@ for (const key of elegidas) {
     continue;
   }
   const ctx = await browser.newContext({
-    ...devices["Pixel 7"],
+    ...DISPOSITIVOS[dispositivo],
     reducedMotion: "reduce",
   });
   const page = await ctx.newPage();
@@ -235,7 +278,7 @@ const malas = filas.filter(
 const md = [
   `# Censo de rutas (${new Date().toISOString().slice(0, 10)})`,
   "",
-  `Base: ${base} · ${filas.length} visitas · ${malas.length} con desborde, axe grave/crítico, error o HTTP ≥ 400. Las redirecciones por permiso se ven en la columna «Terminó en».`,
+  `Base: ${base} · ${dispositivo} · ${filas.length} visitas · ${malas.length} con desborde, axe grave/crítico, error o HTTP ≥ 400. Las redirecciones por permiso se ven en la columna «Terminó en».`,
   "",
   "| Clase | Ruta | Terminó en | HTTP | Desborde px | Axe grave/crítico | Error |",
   "|---|---|---|---|---|---|---|",

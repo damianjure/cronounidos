@@ -337,11 +337,14 @@ export function CatalogForm({
 export function CatalogNotice() {
   const params = useSearchParams();
   const error = params.get("error");
+  const where = (params.get("donde") ?? "").slice(0, 300);
   if (error)
     return (
       <p className="notice error" role="alert">
         {error === "uso"
-          ? "El recurso está en uso. Cambiá primero sus vínculos en un borrador."
+          ? where
+            ? `El recurso está en uso en ${where}. Cambiá primero sus vínculos en un borrador.`
+            : "El recurso está en uso. Cambiá primero sus vínculos en un borrador."
           : error === "conflicto"
             ? "El recurso cambió. Recargá la página antes de intentar de nuevo."
             : error === "confirmar"

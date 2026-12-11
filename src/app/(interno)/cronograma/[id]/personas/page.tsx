@@ -12,7 +12,11 @@ import { BackField } from "@/components/meeting/personas-back";
 import { FoldPanel } from "@/components/meeting/fold-panel";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
 import { PersonasParticipants } from "@/components/meeting/personas-participants";
-import { PersonasSummary } from "@/components/meeting/personas-summary";
+import {
+  PersonasSummary,
+  TeamCoverageHead,
+} from "@/components/meeting/personas-summary";
+import { teamTone, teamTones } from "@/lib/team-tone";
 import { PositionsLeaders } from "@/components/meeting/positions-leaders";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsReplacements } from "@/components/meeting/positions-replacements";
@@ -44,7 +48,7 @@ import {
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
-import { participantCoverage } from "@/lib/program/participants";
+import { countsState, countStatuses } from "@/lib/program/participants";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
 import { retryAvailabilityLink } from "@/lib/staffing-actions";
@@ -135,6 +139,7 @@ export default async function Personas({
     proposals,
     rehearsalInvitesRead,
     readyRead,
+    orgTeamsRead,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
     // Without the meeting there are no blocks to read: an empty list would
@@ -144,6 +149,7 @@ export default async function Personas({
       : attempt(() =>
           loadParticipantsBoard(access, id, async () => ({
             revisionId: nav.revisionId,
+            time: nav.time,
           })),
         ),
     nav.canConfirm ? attempt(() => loadConfirmationScope(id)) : null,
@@ -152,12 +158,24 @@ export default async function Personas({
     // Plan 6.1: «Equipo listo» arriba del resumen. Es un complemento: si falla,
     // el resto de la pantalla sigue igual.
     nav.canStaff ? attempt(() => loadTeamReady(access, id)) : null,
+    // 08/12/2026: the tone of a team follows the order of all the church's
+    // teams, so it is the same on every meeting. If it fails, the hash tone.
+    nav.canStaff && access.client
+      ? access.client
+          .from("teams")
+          .select("id, name")
+          .eq("org_id", access.orgId)
+      : null,
   ]);
   const board = valueOf(boardRead);
   const participants = valueOf(participantsRead);
   const confirmations = valueOf(confirmationsRead);
   const rehearsalInvites = valueOf(rehearsalInvitesRead);
   const ready = valueOf(readyRead) ?? [];
+  const tones = orgTeamsRead?.data?.length
+    ? teamTones(orgTeamsRead.data)
+    : null;
+  const readyByTeam = new Map(ready.map((row) => [row.teamId, row]));
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
     participantsRead && "failed" in participantsRead && "los participantes",
@@ -181,7 +199,11 @@ export default async function Personas({
     const text = params.toString();
     return `${base}${text ? `?${text}` : ""}`;
   };
-  const participantsState = participantCoverage(participants?.rows ?? []);
+  // An assigned responsible is a participant too: same people, same count.
+  const participantsState = countStatuses([
+    ...(participants?.rows ?? []).map((r) => r.status),
+    ...(board?.blockPeople ?? []).map((a) => a.status),
+  ]);
   const error = personasError(query.error);
   const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
   const tally = board ? positionTally(board.view) : null;
@@ -226,6 +248,12 @@ export default async function Personas({
       )}
       {success && <p role="status">{success}</p>}
       {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
+      {board?.view.closed && (
+        <p className="notice">
+          <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
+          asignaciones finales; ya no admiten cambios.
+        </p>
+      )}
       {board && tally && (
         <>
           <PersonasSummary
@@ -241,18 +269,7 @@ export default async function Personas({
               ),
               vacant: href(selected === "vacant" ? null : "vacant"),
             }}
-            teams={teamCoverage(board.view, id)}
-            content={contentByTeam}
-            ready={ready}
           />
-          <details className="page-help">
-            <summary>Cómo funciona</summary>
-            <p>
-              Los puestos y su cobertura son operativos: se actualizan
-              inmediatamente. No modifican las actividades publicadas. Cada
-              reemplazo comienza pendiente y conserva el historial anterior.
-            </p>
-          </details>
           {unlinked > 0 && !board.view.closed && (
             <div className="notice" role="status">
               <p>
@@ -267,29 +284,41 @@ export default async function Personas({
               </form>
             </div>
           )}
-          {board.view.closed && (
-            <p className="notice">
-              <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
-              asignaciones finales; ya no admiten cambios.
-            </p>
-          )}
+          {/* 08/12/2026 (owner): one list of teams. Each folded row is the
+            team's coverage; opening it shows its posts. */}
           <h2 id="puestos" className="reunion-kicker">
-            Puestos por equipo
+            Equipos
           </h2>
-          {board.view.teams.map((team) => (
+          {teamCoverage(board.view, id).map((row) => (
             <PositionsTeam
-              key={team.id}
+              key={row.id}
               id={id}
               board={board}
-              teamId={team.id}
+              teamId={row.id}
               back={back}
               only={selected}
-              expanded={team.id === firstOpenTeamId}
+              expanded={row.id === firstOpenTeamId}
+              head={
+                <TeamCoverageHead
+                  team={row}
+                  tone={tones?.get(row.id) ?? teamTone(row.id)}
+                  ready={readyByTeam.get(row.id)}
+                  content={contentByTeam.get(row.id)}
+                />
+              }
             />
           ))}
           <PositionsReplacements id={id} board={board} back={back} folded />
           <PositionsOverlaps id={id} board={board} back={back} folded />
           <PositionsLeaders id={id} board={board} back={back} folded />
+          <details className="page-help">
+            <summary>Cómo funciona</summary>
+            <p>
+              Los puestos y su cobertura son operativos: se actualizan
+              inmediatamente. No modifican las actividades publicadas. Cada
+              reemplazo comienza pendiente y conserva el historial anterior.
+            </p>
+          </details>
         </>
       )}
       {confirmations?.snapshot && confirmations.manages && (
@@ -316,13 +345,7 @@ export default async function Personas({
                 ? "pending"
                 : "success"
           }
-          state={
-            !participantsState.total
-              ? "ninguno todavía"
-              : participantsState.confirmed < participantsState.total
-                ? `${participantsState.total - participantsState.confirmed} sin confirmar`
-                : "todos confirmados"
-          }
+          state={countsState(participantsState, "ninguno todavía")}
         >
           <PersonasParticipants id={id} board={participants} back={back} />
         </FoldPanel>

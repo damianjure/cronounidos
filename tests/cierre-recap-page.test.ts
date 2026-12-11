@@ -266,7 +266,7 @@ it("unifica las lecturas de Coordinación en el orden decidido y no enlaza las r
   expect(html).toContain("Revisar atril");
   // A finished meeting has nothing left to attend to nor a live to open.
   expect(html).not.toContain("Necesitan atención");
-  expect(html).not.toContain(">Vivo<");
+  expect(html).not.toContain(">En vivo<");
   expect(html).toContain("Coro visitante");
   expect(html).toContain("Invitado visitante");
   expect(html).toContain("Lectura invitada");
@@ -333,7 +333,7 @@ it("Admin lee como última sección las respuestas identificadas de esta reunió
     "1 respuesta de 2 solicitudes",
     "Todo bien: 1",
     "Comentario privado",
-    "Sin responder (1)",
+    "Sin responder (1):",
   ])
     expect(html).toContain(text);
   expect(m.rpc).toHaveBeenCalledWith("admin_meeting_feedback", {
@@ -469,7 +469,7 @@ it("a meeting that is not over keeps what needs attention and the live state", a
   const html = await page();
   expect(html).toContain("Necesitan atención");
   expect(html).toContain(">Por equipo<");
-  expect(html).toContain(">Vivo<");
+  expect(html).toContain(">En vivo<");
   expect(html).not.toContain("Observaciones recibidas");
   expect(html).not.toContain("<form");
 });

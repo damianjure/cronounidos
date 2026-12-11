@@ -272,6 +272,26 @@ export function recolectar() {
       borde: rgba(s.borderTopColor),
       relleno: rgba(s.backgroundColor),
       capasPadre: capasDe(e),
+      // A wrapper that hugs the field (search bar with its icon) can draw the
+      // box instead of the input: its border counts when it is at most twice
+      // the field's height, so a whole panel never stands in for a field.
+      envoltorio: (() => {
+        const w = e.parentElement;
+        if (!w || w.matches("label,body,main")) return null;
+        const h = e.getBoundingClientRect().height;
+        if (!h || w.getBoundingClientRect().height > 2 * h) return null;
+        const ws = st(w);
+        return {
+          anchoBorde: Math.max(
+            ...["Top", "Right", "Bottom", "Left"].map(
+              (l) => px(ws["border" + l + "Width"]) || 0,
+            ),
+          ),
+          estiloBorde: ws.borderTopStyle,
+          borde: rgba(ws.borderTopColor),
+          capasPadre: capasDe(w),
+        };
+      })(),
     };
   });
 
@@ -299,6 +319,14 @@ export function recolectar() {
           (x.textContent || "").trim() &&
           vis(x),
       ).length,
+      // DESIGN «Sección vacía»: a card with its own title and one grey line
+      // («Todavía no hay…») is the section's empty state; EmptyState is for
+      // the whole screen.
+      seccionConTitulo:
+        e.matches("p.muted") &&
+        !!e.parentElement?.querySelector(
+          ":scope > :is(h2,h3,h4,summary,.panel-title,legend)",
+        ),
       // «A · B»: línea de datos de un ítem (autor · estado), no un vacío.
       meta: / · /.test((e.textContent || "").trim()),
       enEmptyState: !!empty,

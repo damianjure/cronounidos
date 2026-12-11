@@ -141,7 +141,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   // Planificada 18:00 en 2029: el inicio real se lee como otro día. Desde el
   // 04/11 (00c5401) es una etiqueta de texto sin nombre accesible propio.
   await expect(focus.getByText("Programada para otro día")).toBeVisible();
-  await expect(focus).toContainText("plan 10 min");
+  await expect(focus).toContainText(/quedan \d+:\d{2} de 10 min/);
   await expect(page.locator("body")).not.toContainText(/a\. ?m\.|p\. ?m\./);
   const trigger = page.getByRole("button", {
     name: "Vista escenario",
@@ -152,7 +152,6 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await page
     .getByRole("menuitem", { name: "Enviar mensaje", exact: true })
     .click();
-  await page.locator("details.live-compose > summary").click();
   await page.getByRole("button", { name: "Ir cerrando", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: "Mensaje", exact: true }),
@@ -177,8 +176,9 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(
     stage.getByRole("status", { name: "Mensaje de la consola" }),
   ).toContainText("Ir cerrando");
-  // The stage is visible to everyone: no live indication there.
-  await expect(stage).not.toContainText("Agradecer y despedir");
+  // Since 09/12 the stage's «Sigue» card shows the next block's indication to
+  // whoever can open «Ver indicación del bloque».
+  await expect(stage).toContainText("Agradecer y despedir");
   await expect(stage).toContainText(/Sigue · \d{2}:\d{2}.*Cierre escenario/s);
   await expect(
     stage.getByRole("button", { name: "Salir de vista escenario" }),
@@ -202,7 +202,6 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await page
     .getByRole("menuitem", { name: "Enviar mensaje", exact: true })
     .click();
-  await page.locator("details.live-compose > summary").click();
   await page
     .getByRole("button", { name: "Quitar del escenario", exact: true })
     .click();

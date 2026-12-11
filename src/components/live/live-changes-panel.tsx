@@ -79,7 +79,7 @@ export function LiveChangesPanel({
       <p className="muted">
         Se envía lo último que guardaste. Guardá antes de enviar.
       </p>
-      <Button disabled={working} onClick={() => void send()}>
+      <Button variant="outline" disabled={working} onClick={() => void send()}>
         Enviar cambios al vivo
       </Button>
       {message && (

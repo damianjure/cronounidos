@@ -62,7 +62,7 @@ describe("emphasis kicker: when the next meeting is", () => {
 
 describe("option 1: the emphasis card on Inicio", () => {
   const kicker = "Tu próxima reunión · en 2 días";
-  it("shows kicker, title, when and «Te toca», and keeps the answer buttons while pending", () => {
+  it("shows kicker, title, when and «Te toca», and links to Avisos while pending", () => {
     const html = renderToStaticMarkup(
       h(AssignmentCard, {
         assignment: meeting(),
@@ -77,8 +77,9 @@ describe("option 1: the emphasis card on Inicio", () => {
       /class="emphasis-turn"[\s\S]*Te toca[\s\S]*Multimedia/,
     );
     expect(html).not.toContain("date-tile");
-    expect(html).toContain("Confirmar");
-    expect(html).toContain("No puedo");
+    expect(html).toContain(">Responder en Avisos<");
+    expect(html).not.toContain(">Confirmar<");
+    expect(html).not.toContain(">No puedo<");
     expect(html).not.toContain("Abrir reunión");
   });
   it("once answered, offers «Abrir reunión» instead of the answer", () => {
@@ -111,9 +112,9 @@ describe("option 1: the emphasis card on Inicio", () => {
 });
 
 describe("rule 11 on Inicio: section titles", () => {
-  it("are 20/800 in sentence case with the action on the right", () => {
+  it("are 18/800 in sentence case with the action on the right", () => {
     const title = rule(".vista-inicio .inicio-group-title");
-    expect(title).toMatch(/font-size:\s*var\(--text-lg\)/);
+    expect(title).toMatch(/font-size:\s*var\(--text-section\)/);
     expect(title).toMatch(/font-weight:\s*var\(--weight-heavy\)/);
     expect(title).toMatch(/text-transform:\s*none/);
     expect(title).toMatch(/color:\s*var\(--text\)/);

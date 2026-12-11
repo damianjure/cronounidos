@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { prerender } from "react-dom/static";
 import { describe, expect, it } from "vitest";
-import { PersonasSummary } from "@/components/meeting/personas-summary";
+import { TeamCoverageHead } from "@/components/meeting/personas-summary";
 import { teamTone } from "@/lib/team-tone";
 import { staffing } from "@/lib/staffing/model";
 import { teamCoverage } from "@/lib/staffing/positions-summary";
@@ -53,16 +53,20 @@ const view = (positions: ReturnType<typeof position>[]) =>
     ],
   });
 
+// 08/12/2026: the coverage row is now the folded head of each team.
 const render = async (teams: ReturnType<typeof teamCoverage>) => {
   const { prelude } = await prerender(
-    createElement(PersonasSummary, {
-      summary: null,
-      critical: 0,
-      tally: { confirmed: 0, pending: 0, unavailable: 0, vacant: 0 },
-      selected: null,
-      hrefs: { confirmed: "#", pending: "#", unavailable: "#", vacant: "#" },
-      teams,
-    }),
+    createElement(
+      "div",
+      null,
+      teams.map((row) =>
+        createElement(TeamCoverageHead, {
+          key: row.id,
+          team: row,
+          tone: teamTone(row.id),
+        }),
+      ),
+    ),
   );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };

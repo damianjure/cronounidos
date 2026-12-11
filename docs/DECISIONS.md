@@ -1,5 +1,19 @@
 # Decisiones aprobadas — Crono Unidos
 
+
+## Nombre del predicador oculto: Multimedia ya no lo ve — 10/12/2026
+
+Decisión del propietario, en la revisión de permisos: el nombre oculto lo ven solo Administración, el Pastor y el Responsable de Programa (antes también el Responsable de Multimedia, etapa 9 de V2). Lo ocultan Administración y el Responsable de Programa, sin cambios. Un nombre no oculto lo sigue viendo quien lee el mensaje. Migración `20270105090000_predicador_sin_multimedia.sql`; el test `hidden-preacher` lo fija.
+
+## Título y artista de una canción: quien carga canciones lo corrige — 10/12/2026
+
+Decisión del propietario: quien puede cargar canciones (Música Encargado e Integrante, cualquier miembro de Multimedia y Administración) también cambia el título y el artista de una canción; antes era solo de quien edita el catálogo (`plan`), así que un error de tipeo pedía a Programa. Función `update_song_details` (migración `20270103120000_song_details_edit.sql`) con los mismos límites y la misma regla de duplicados que el alta. Eliminar la canción, la letra, los acordes, el BPM y los links conservan su dueño. En `/canciones`, «Datos de la canción» muestra «Título» y «Artista (opcional)» a esas personas.
+
+
+## Publicar el repertorio: también el Integrante de Música — 10/12/2026
+
+Decisión del propietario, en la revisión de permisos de Música y Multimedia: publicar («Compartir») el repertorio deja de ser solo del Responsable de Música y de Administración (decisión del 28/10/2026 en «Paso 5») y pasa a ser de cualquiera que escribe en Música: Responsable, Integrante y Administración. Va junto con el pedido de un registro de cambios y un deshacer para lo que se escribe en Música (trabajo aparte). Migración `20270103130000_integrante_publica_repertorio.sql`: parcha las definiciones vigentes (`share_repertoire`, la bandera `canShare` de `get_repertoire` y las tres funciones del repertorio previo) para no perder las puertas que agregaron migraciones posteriores, como la de ensayos. Multimedia, el pastor y el resto siguen sin publicar. Esta decisión reemplaza las menciones anteriores de que publicar es solo del Responsable (también en `docs/DATABASE.md` y `docs/UNIFICACION-CODEX.md`, A14).
+
 ## Roles por equipo y área Programa — decisión 03/11/2026 (PR #121 integrado en main según STATUS)
 
 Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
@@ -134,7 +148,7 @@ Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, 
 
 ## Dirección de módulos y roles — confirmada el 26/10/2026, implementación pendiente
 
-Estas precisiones son requisitos para la evolución, no permisos ya disponibles ni autorización de implementar/migrar/desplegar. Nombres y límites de módulos siguen en iteración; [propuesta y decisiones pendientes](producto/MODULOS-ROLES-Y-PERMISOS-2026-10-26.md).
+Estas precisiones son requisitos para la evolución, no permisos ya disponibles ni autorización de implementar/migrar/desplegar. Nombres y límites de módulos siguen en iteración; [propuesta y decisiones pendientes](producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026).
 
 - Puede concederse revisión de borradores de área sin edición/publicación. Puede comentar y pedir correcciones, sin modificar contenido ni aprobar publicación. Visibilidad/historial de comentarios quedan por diseñar; no se establece aprobación obligatoria.
 - Información operativa publicada compartida entre áreas dentro del encuentro autorizado; materiales y notas privadas siguen restringidos. Categorías compartidas confirmadas: indicaciones operativas publicadas, responsables y estado de preparación. Excluye archivos, materiales del mensaje, notas privadas y solicitudes con destinatarios específicos. Clasificar campos técnicamente antes de implementar; no abre borradores ni solicitudes fuera de su audiencia. Esta regla precisa la lectura por permisos de C57.
@@ -345,7 +359,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 - Durante la reunión no se muestran estados de confirmación; solo antes de iniciar, un aviso con no disponibles y sin responder.
 - Hasta 3 personas se nombran; con más, resumen por equipos.
 - La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas. _Reemplazado el 27/10/2026: una indicación por área más una general de Producción (ver «Modelo simplificado de acceso»)._
-- La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones.
+- La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones. _Precisado el 09/12/2026 (`e7b695f`, opción 8): la tarjeta «Sigue» de la vista escenario muestra la indicación de la siguiente actividad (hasta tres líneas), solo a quien puede abrir «Ver indicación del bloque». Las demás notas, los archivos y las confirmaciones siguen sin mostrarse._
 - Mensajes en vivo solo dentro de la app (sin push), enviados por quien opera en vivo, a escenario, a todos los equipos o a uno, destinados a las personas asignadas en esa reunión.
 - Archivos visibles solo con `read_content`: ver la agenda no implica ver contenidos.
 - Puntualidad: una actividad está a tiempo si duró hasta 1 minuto más de lo previsto; el tablero entre reuniones queda para después.
@@ -388,6 +402,18 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Equipo del área (U3):** el Responsable gestiona Colabora/Solo ve de cuentas aprobadas de su organización; no puede nombrar ni quitar responsables, ni a sí mismo, ni tocar roles especiales ni otras áreas. Colabora/Solo ve no derivan permisos (U1), así que no cambia `permission_grants`.
 - **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
 - Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
+
+## Auditoría de permisos de Música y Multimedia — 10/12/2026
+
+Se leyó, rol por rol, qué puede tocar cada acceso y dónde lo hace cumplir el código (acciones del servidor, RLS y funciones SQL). Migración `20270103090000_permisos_musica_multimedia.sql` (falta aplicarla a producción), con pruebas en `tests/integration/permisos-musica-multimedia.test.ts`:
+
+- **«Puede asignar» alcanza para asignar puestos:** la facultad trae también «consultar personas» en ese equipo (`staff_meeting_position` y `can_staff_meeting` piden las dos y la facultad solo daba una). Un Integrante con la facultad ve lo mismo del equipo que su Responsable.
+- **Repertorio previo:** guardar, elegir reunión y reintentar el compartido pasan a ser del Responsable de Música y Administración (publican igual que `share_repertoire`). Ver la lista y descartar uno en espera siguen siendo de cualquier miembro de Música. _(Reemplazado el mismo día: publica cualquiera que escribe en Música; ver «Publicar el repertorio».)_
+- **`role_code` de las funciones** (el que decide quién recibe el aviso de letras): solo Administración lo crea o lo cambia; quien edita funciones sigue pudiendo cambiar el nombre y crear funciones sin código.
+
+- **«Puede asignar» se divide en dos facultades (decidido por el propietario, 10/12/2026):** «Asignar puestos» (`assign`: poner personas en puestos, pedir disponibilidad, proponer reemplazos) y «Manejar integrantes del equipo» (`manage_members`: sumar y quitar de la nómina, lo que da o quita el acceso, como decidió el 05/12). La segunda arranca apagada, no existe en Programa y no crea ningún permiso aparte; la da el Responsable del equipo o Administración. Sumar o quitar de la nómina pasa a pedir permiso de «asignar» en toda la organización (Administración, Programa), ser Responsable de ese equipo o tener la facultad nueva en ese equipo. Migración `20270103100000_facultad_manejar_integrantes.sql`. Nadie recibe la facultad nueva por defecto: quien tenía «Puede asignar» sigue asignando puestos y deja de poder sumar y quitar gente hasta que su Responsable le active «Manejar integrantes».
+
+Queda sin decidir (en PENDIENTES): que el Integrante escriba en Música y Multimedia sin facultad.
 
 ## Equipos: lista y acceso van juntos — 05/12/2026
 
@@ -528,7 +554,7 @@ El propietario autorizó el 03/11 una limpieza en dos grupos; los hallazgos est�
 - Se quitó `src/lib/domain.ts` (`coverage`, `timeline`, `resetConfirmations`): nadie lo importaba y se conservaba «como candidato a consolidación» ([CIERRE-LIMPIEZA-REGRESION-2026-10-29.md](archivo/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md)). La regla vigente es `matrixSummary` (`src/lib/staffing/coverage.ts`); sus límites exactos (60 % y 90 %) pasaron a `tests/staffing.test.ts`. El resto de `tests/domain.test.ts` (validación de acceso y variables de entorno) quedó como `tests/auth-validation-env.test.ts`.
 - `.nvmrc` (24) y `engines.node >=24` en `package.json`.
 - Prettier: `.prettierrc.json` y `.prettierignore` explícitos, **sin scripts ni reformateo**: 163 de 511 archivos TS/MJS no cumplen los valores por defecto, y reformatearlos va en un PR aparte para no tapar los cambios reales.
-- `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md), depurado: las fases 1 a 5 figuran como hechas.
+- `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](archivo/REDISENO-PENDIENTES.md), depurado: las fases 1 a 5 figuran como hechas.
 
 **Grupo B**
 - Paquetes: `@schedule-x/calendar`, `@schedule-x/events-service`, `@schedule-x/react`, `@schedule-x/theme-default`, `temporal-polyfill`, `date-fns` y `vaul`, instalados el 26–27/10 con «instalar, no integrar» y nunca integrados.
@@ -563,7 +589,7 @@ El propietario pidió ordenar lo que había quedado afuera de la limpieza anteri
 Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026)) no hay verificación automática. A pedido del propietario se fijó un procedimiento local:
 
 - **`npm run verify`** (`scripts/verify-local.mjs`): lint, tipos, formato, tests con cobertura, build sin backend y `npm audit --omit=dev`; se detiene en el primer fallo, avisa si el árbol tiene cambios sin commitear o si no es Node 24, y imprime un bloque en Markdown con el commit para pegar en el PR. Con `--e2e` y `--e2e-auth` suma los E2E.
-- **Hook `pre-push`**: lint, tipos, formato y tests. Se activa con `npm install`; se puede saltear con `--no-verify`, así que es una ayuda y no una garantía.
+- **Hook `pre-push`**: desde el 11/12/2026, `npm run verify:push` ejecuta lint, tipos, formato y tests antes de conectar. El hook, instalado con `npm install`, compara la verificación local con el commit ofrecido; un corte de red permite reintentar sin correr la suite otra vez. Los cambios solo Markdown sobre un destino conocido conservan la revisión rápida. No se saltea el hook ni se reemplaza la verificación de fusión.
 - **Regla de fusión**: no se fusiona un PR sin el bloque de `verify` del último commit pegado en él, y sin pasos fallidos. La comprueba quien fusiona; no hay forma de imponerla desde GitHub (el plan Free no permite proteger `main`).
 - **Prettier es obligatorio** para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz (`npm run format`, `npm run format:check`). Se reformatearon 163 archivos en un commit de estilo aparte, comprobado con `prettier --debug-check`, lint, tipos, 1471 tests y build; ese commit está en `.git-blame-ignore-revs`.
 - **Límite reconocido**: es una convención que depende de las personas. Si se vuelve a activar Actions, `ci.yml` ya ejecuta los mismos pasos y este procedimiento pasa a ser un complemento.
@@ -591,6 +617,8 @@ El propietario aceptó mantener el 404 fuera de Admin/Programa, sin ampliar visi
 ## Calendario de Solo ve y Consulta — 05/11/2026 (FB-D-01)
 
 El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el calendario únicamente las reuniones donde participan. No se amplían permisos ni se muestran todas las reuniones publicadas por defecto. Un calendario vacío no implica error si la cuenta no participa en reuniones de ese período.
+
+**Reemplazada para el Pastor el 10/12/2026:** ver «El Pastor ve todas las reuniones publicadas en el calendario». Para Solo ve y el resto de Consulta sin ser Pastor, esta regla sigue.
 
 
 ## Auditoría UX — slice 7, FB-E-02/03 — 05/11/2026
@@ -699,7 +727,7 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 
 - **Único lugar:** `message_preachers` (por mensaje del catálogo; tabla cerrada, se lee solo con `message_preachers(org)`). Recibió sin pérdida `messages.preacher_person_id` (conteo verificado en prueba) y esa columna se retiró. Responsables, participantes e invitados de un bloque siguen siendo listas genéricas: el sistema no las trata como «el predicador», así que quien carga el nombre a mano en ellas lo muestra como cualquier otro dato.
 - Ocultar y elegir se hacen en el catálogo de Mensajes (`/cronograma/contenidos`), no dentro del bloque: el wireframe solo muestra el resultado («Predicador»). Ocultar es por mensaje, no por bloque ni congelado por revisión: lo cambian solo Administración y Responsable de Programa; nombrar al predicador sigue requiriendo `plan`.
-- Ven el nombre oculto: Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia; con varios accesos alcanza uno. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
+- Regla original, reemplazada el 10/12/2026: veían el nombre oculto Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia. La decisión vigente retira al Responsable de Multimedia; con varios accesos alcanza uno de los autorizados. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
 - Salidas: hoy solo el programa (borrador/publicado, texto impreso o PDF y copia offline, que salen de `loadAgenda` por persona) muestra al predicador; calendario, vivo, escenario, avisos y compartir (enlace público con título y fecha) no leen mensajes. No hay búsqueda por mensaje.
 - Límites: un Pastor sin lectura del contenido no ve el ítem del Mensaje en el programa (no hay regla nueva de lectura); la copia offline ya guardada no se invalida si después se oculta el nombre; no se registra quién cambió al predicador.
 
@@ -851,7 +879,7 @@ Decidido por el propietario el 13/11/2026 y construido en E21 (migraciones `2026
 
 ## Decisiones del propietario para la salida a prueba — 15/11/2026
 
-Origen: [PLAN-SALIDA-A-PRUEBA.md](PLAN-SALIDA-A-PRUEBA.md) §B.
+Origen: [PLAN-SALIDA-A-PRUEBA.md](archivo/PLAN-SALIDA-A-PRUEBA.md) §B.
 
 - **D1 (Responsables por equipo):** se permiten **hasta 4 Responsables por equipo** (no uno solo, como recomendaba el plan). Afecta T5-b: en lugar de un índice único por equipo, un tope de 4 con consulta previa de cuántos hay hoy en producción; `rls-reviewer` obligatorio.
 - **D2 (feedback propio):** la autora **ve su propio feedback, solo lectura**; hay que corregir el texto «No podés ver lo que escribiste» para que coincida con AGENTS.md:17. Afecta T7 (MC-2).
@@ -990,7 +1018,7 @@ Decididos por el propietario tras el recorrido por rol de la misma fecha (hallaz
 
 ### Arreglos previos a la pasada Android — 19/11/2026
 
-Decididos por el propietario al revisar [PLAN-ARREGLOS-PRE-PASADA.md](PLAN-ARREGLOS-PRE-PASADA.md) («hacemos como vos decís»). Aplicados en la rama `claude/arreglos-pre-pasada-c30422`.
+Decididos por el propietario al revisar [PLAN-ARREGLOS-PRE-PASADA.md](archivo/PLAN-ARREGLOS-PRE-PASADA.md) («hacemos como vos decís»). Aplicados en la rama `claude/arreglos-pre-pasada-c30422`.
 
 - **Cuenta suspendida (U10, F1-04/F1-06):** `/pendiente` muestra una pantalla propia, «Acceso suspendido» con «Tu acceso está suspendido. Hablá con Admin.», «Ver agenda pública» y «Cerrar sesión». Quien ya pidió acceso ve «Solicitud enviada» y el botón deshabilitado; `requestAccess` no registra otra solicitud ni dice «Solicitud registrada» si la cuenta sigue suspendida o pendiente. `accessContext` suma el campo `membership` sin cambiar `state` (unos 20 consumidores comparan `state`). La base no cambia: `request_access` sigue sin reactivar.
 - **F1-03, opción a:** se saca el enlace muerto «Cambiar o agregar contraseña» de `/completar-perfil`. No se abre `/cuenta` a quien no está aprobado.
@@ -1248,3 +1276,73 @@ Pedido del propietario: no se descargan archivos. Cada persona elige Google Cale
 ## Agenda pública: iglesia, título y serie — 08/12/2026
 
 El propietario aprobó (problema viejo 9, opción A) que el visitante anónimo vea el nombre de la iglesia, el título y la serie de una reunión **publicada**. Se leen con `public_meeting_header(meeting)` (migración `20270101100000_public_meeting_header.sql`), que sigue la misma regla que `public_agenda` y `public_meeting_place`: nada de borradores, personas, notas ni otras columnas.
+
+## Decisiones tras la revisión con celular — 09/12/2026
+
+Respuestas del propietario a lo que la [revisión con celular](informes/revision-celular-2026-12-09/INFORME.md) dejó «a decidir»:
+
+- **Disponibilidad del equipo:** los días que alguien marcó «no puedo» se ven **marcados de entrada**, sin tener que consultar la fecha.
+- **Playlist del repertorio:** la ven **todos los equipos** que reciben el repertorio compartido (Multimedia, Sonido, Música), no solo Coordinación.
+- **Integrante de Programa:** **puede editar** Contenidos (series, anuncios, mensajes), igual que Coordinación. Queda como está.
+- **«Equipo listo» con el equipo incompleto** (por ejemplo «0 de 1»): se deja marcar, pero **con una advertencia** del tipo «Te falta 1, ¿marcar igual?». No cambia la regla del 05/12 sobre las tareas necesarias, que siguen bloqueando.
+- **Crear equipos:** además de Admin, **también Programa** (Responsable de Programa) puede crear equipos. Queda como está.
+- **Contador junto a «Para hacer»:** queda **azul relleno**, como está.
+- **Tonos de Multimedia y Música:** se **cambian** para alejarlos del verde de estado (regla del 08/12: los equipos nunca usan rojo, amarillo ni verde). Los tonos nuevos se muestran al propietario antes de aplicarlos.
+- **Opción 15** (confirmar desde Inicio): se **acepta como quedó**, con el aviso «Confirmaste…» y «Cambiar respuesta»; no se pasa a «✓ Confirmado» con «Deshacer» en el botón.
+- **Opción 8** (vivo de escenario): se **agrega la nota** de la próxima actividad en la tarjeta «Sigue», como se aprobó; hoy solo se ve en «Ver indicación del bloque».
+- **Compartir una reunión** (09/12/2026): todo junto en una sola pantalla «Compartir» con PDF, enlace y WhatsApp; el ⋮ de «Ver» lleva ahí. El PDF arranca en «Público».
+- **Botón primario por fila** (09/12/2026): se admite en Avisos, Pedidos y Notas (excepción anotada en DESIGN.md); en «Mi área › Equipo», «Marcar listo» pasa a secundario.
+- **«Agregar a Ensayo de mañana» por canción** (09/12/2026): botón chico «+» por canción y la reunión nombrada una vez arriba.
+- **«Repertorio» pasa a llamarse «Setlist»** (09/12/2026, propietario, verificando en el celular): en todo lo que se ve en la app (título, avisos, botones, Recursos › Materiales, mensajes); la dirección interna `/repertorio/…` no cambia. Se descartaron «Playlist» (choca con el enlace de Spotify o YouTube de la misma pantalla) y «Canciones» (choca con la biblioteca).
+- **Avisos que necesitan tu decisión** (09/12/2026, propietario): sin el borde izquierdo de 3 px; la tarjeta entera lleva el borde del color de acento.
+- **La pantalla Setlist es una subpantalla de la reunión** (09/12/2026, propietario, opción B frente a «cuarta pestaña»): arriba «‹ {reunión}» que vuelve a la reunión; título «Setlist» con el ⋮ al lado; debajo, en chico, fecha y hora y el estado de lo compartido; sin las pestañas Programa / Personas / En vivo.
+
+## Registro y deshacer en Música y Multimedia — 10/12/2026
+
+Decisión del propietario tras la auditoría de permisos: el Integrante de Música y de Multimedia **sigue escribiendo** contenido sin facultad (biblioteca, letras, acordes, repertorio, «Preparado»), pero **cada cambio queda registrado y se puede deshacer**. Orden aprobado: primero el registro de todo, después el deshacer, empezando por las letras.
+
+- **Registro (tanda 1).** Cada escritura de contenido de Música y Multimedia deja un evento en el Historial existente (`public.action_history`), con quién, qué y cuándo. Tipos nuevos: `music` (canción agregada, BPM o enlaces, cifrado, nota interna, repertorio, voces, equipo del día, aclaración de salida, repertorio previo guardado, elegido o reintentado, enlaces de bloque) y `multimedia` («Preparado», «Revisé la letra», «Actualicé en ProPresenter», enlaces de bloque). Las letras no se duplican: siguen en su historial propio (`private.song_lyrics_history`).
+- **Cómo se registra.** Con disparadores sobre las tablas que ya escriben (`private.music_change_events`), no redefiniendo funciones: otras ramas están cambiando `save_advance_repertoire`, `choose_advance_meeting` y `retry_advance_repertoire`, y una copia propia habría pisado esos cambios. Solo se registra lo que hace una persona desde su propia llamada (con usuario y a profundidad 1 de disparadores): los vínculos automáticos de un repertorio previo al crear una reunión no se le atribuyen a quien creó la reunión. Un fallo al registrar no frena el guardado.
+- **Nunca se copia contenido.** El evento guarda tipo, autor, equipo, reunión y el título de la canción; no las notas internas, los acordes, la aclaración ni la etiqueta de un enlace (cada área lee solo sus enlaces).
+- **Quién lo lee.** Las mismas reglas del Historial: Administración todo; cada Responsable lo de su equipo (los eventos de Música llevan el equipo Música, los de Multimedia el equipo Multimedia). Los enlaces de Producción o Administración no llevan equipo: solo los lee Administración. Integrantes sin Responsable no leen el Historial.
+- **Dónde se ve.** Los dos tipos nuevos van en la pastilla «Reuniones» (junto a «Letras»), sin pastilla nueva: no cambia la pantalla.
+- **Deshacer letras (tanda 2).** `undo_song_lyrics(org, entrada)` restaura la letra anterior de una entrada de `private.song_lyrics_history`. Solo lo hace quien hoy puede escribir letras (`private.is_library_writer`). Es en sí un cambio registrado: pasa por el mismo disparador de toda corrección (historial, copia compartida, revisión de Multimedia, avisos) y el Historial lo muestra como «deshizo la corrección de la letra». Si la letra actual ya no es la que dejó esa entrada, avisa («Lyrics changed since») en vez de pisar. `list_song_lyrics_history` entrega las entradas con `canUndo`. Esta tanda es solo de base de datos: **la pantalla para deshacer necesita wireframe y aprobación del propietario**.
+- **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
+- **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
+
+## El Pastor ve todas las reuniones publicadas en el calendario — 10/12/2026
+
+Decisión del propietario tras la auditoría de permisos (etapa 7 de `docs/PLAN-PERMISOS.md`): el **Pastor ve en el calendario todas las reuniones publicadas**, no solo aquellas donde participa. Es el comportamiento que ya tiene `20270102100300_calendar_overview_pastor.sql` (arreglo B9 del 09/12), que quedaba sin decisión registrada; se conserva sin revertir.
+
+- **Reemplaza** para el Pastor lo de FB-D-01 (05/11/2026: «solo las suyas»). Solo ve y las demás cuentas de Consulta que no son Pastor siguen viendo únicamente las reuniones donde participan.
+- En el calendario solo se ven reuniones publicadas: los borradores siguen ocultos (lo comprueba `published_revision_id is not null` en la migración). El borrador y el predicador oculto tienen sus propias reglas.
+
+## 10/12/2026 · Canciones: quién crea, edita y borra (etapa 2 de PLAN-PERMISOS)
+
+Decisión del propietario: crea y edita canciones quien las carga (`is_library_writer`: Música Responsable e Integrante, Multimedia, Admin), igual que título y artista. Borra solo el Responsable de Música y Admin (`is_music_lead`). El Integrante de Programa deja de escribir la biblioteca por `plan`. Migración `20270105120000_songs_single_owner.sql`.
+
+## Reuniones: Calendario, Lista y accesos de cobertura — 10/12/2026
+
+Diseño aprobado por el propietario. Una sola entrada «Reuniones» con la elección «Calendario / Lista» visible arriba. En el mes, un punto neutro indica que hay reuniones y el azul marca el día elegido; los estados se leen en texto. La lista distingue el estado del programa de la cobertura del equipo. El programa se edita al abrir la reunión.
+
+Debajo del selector, «Cobertura del mes» ofrece «Puestos» y «Personas» a un toque, mostrando solo los accesos que corresponden al rol. Cada acceso conserva el mes y abre la matriz existente. No cambia ningún permiso.
+
+Respuestas del propietario al implementarlo: la barra de abajo dice «Reus» (reemplaza «Crono» del 25/11) y el Integrante sin Programa también tiene la Lista. `/cronograma` solo exige una cuenta aprobada y lee por RLS, así que mostrarle la entrada no abre lecturas nuevas. Las direcciones `/cronograma` y `/calendario` no cambian.
+
+## Primer ingreso: los datos antes que el enlace — 10/12/2026
+
+- Un enlace interno ya no se pierde al iniciar sesión: la ruta de vuelta sale del request del servidor (nunca de una cabecera del navegador), se valida al construir el login y otra vez al entrar.
+- «Tu sesión venció» aparece sólo si la sesión venció de verdad; el primer ingreso no muestra ese aviso.
+- La regla de P6 sigue vigente: una cuenta aprobada sin datos completa «Completá tus datos» en cualquier página interna, no sólo en Inicio, y al guardar continúa al enlace original. El destino se valida con la misma lista cerrada (interna, sin `/auth`, `/api` ni `/ingresar`). `/completar-perfil` y `/salida` quedan exentos para evitar bucles.
+- Si no se puede leer el perfil (fila antigua o error), no se bloquea: sigue siendo comodidad, no control de acceso.
+
+## Revisión automática apagada en este clon — 10/12/2026
+
+El revisor automático (modelo fijo, sin elección) agotó su cuota semanal. El propietario decidió apagar la exigencia de revisión **sólo en este clon** (`gentle-ai review mode disable --scope clone`; la configuración global sigue encendida) para publicar la rama. Los commits del inicio de sesión (`ccac3ed`, `d45ddd0`) salieron sin revisión nativa independiente; quedan señalados en el PR #367 para una lectura humana cuidadosa. Volver a encenderla cuando el revisor tenga cuota: `gentle-ai review mode enable --scope clone`.
+## Personas: «Manejar integrantes» y quién desactiva o borra — 10/12/2026
+
+Decisión del propietario tras medir qué puede hacer cada cuenta (prueba de la base, 10/12/2026).
+
+- **«Manejar integrantes» ya cumple lo que se quería.** La da el Responsable del equipo a un Integrante de cualquier equipo (Música, Multimedia, etc.) para poner y sacar gente de **ese** equipo. No alcanza para desactivar ni borrar personas, ni para suspender cuentas, ni para quitar a un Responsable. En Programa la facultad sigue sin poder darse. No hay nada que cambiar ahí.
+- **Solo Administración desactiva o borra a una persona.** Hasta ahora podía hacerlo cualquiera con «asignar» de la organización: el Responsable de Programa y un Integrante de Programa con «Asignar puestos». Editar el nombre, reactivar y crear personas siguen con «asignar». Suspender una cuenta ya era solo de Administración.
+- **Cómo se cumple.** La base lo exige con el disparador `people_guard_lifecycle` (migración `20270106150000`); las acciones de `/personas` piden «administer» para borrar y, al guardar una persona sin ser Administración, no bajan «activo» (el resto del formulario se guarda); la ficha oculta «Eliminar persona» y bloquea la casilla «Activo» de una persona activa con la explicación.

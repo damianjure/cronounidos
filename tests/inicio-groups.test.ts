@@ -208,7 +208,7 @@ it("Ahora · answer: invitations, proposals and rehearsal invites are one card w
   expect(html).not.toContain("Estás al día");
 });
 
-it("Ahora · Responsable confirma lo suyo antes de completar los puestos de esa reunión", async () => {
+it("Ahora · Responsable va a responder lo suyo antes de completar los puestos de esa reunión", async () => {
   m.person = T2;
   m.upcoming = [{ ...upcoming[0], status: "published" }, upcoming[1]];
   m.roles.mockResolvedValue({
@@ -256,10 +256,11 @@ it("Ahora · Responsable confirma lo suyo antes de completar los puestos de esa 
   const html = await render();
   const ahora = section(html, "Ahora", "Para hacer");
   expect(ahora).toContain(`<h2 id="next-step-title">${upcoming[0].title}</h2>`);
-  expect(ahora).toContain(">Confirmar<");
-  expect(ahora).toContain('name="volver" value="inicio"');
-  expect(ahora).toContain(`name="meetingId" value="${M1}"`);
-  expect(ahora).toContain(own.assignment_id);
+  expect(ahora).toContain(">Responder en Avisos<");
+  expect(ahora).toContain(
+    `/respuestas?tab=confirmar&amp;meeting=${M1}#respuesta-${M1}`,
+  );
+  expect(ahora).not.toContain('name="expected"');
   expect(ahora).not.toContain("Completar puestos");
   expect(section(html, "Tus próximas fechas", "Después")).toContain(
     "Otro encuentro",

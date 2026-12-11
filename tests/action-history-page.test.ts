@@ -95,7 +95,8 @@ it("pages with the filters kept in the links", async () => {
   expect(m.rpc).toHaveBeenCalledWith(
     "action_history",
     expect.objectContaining({
-      p_source: "assignments,tasks,rehearsals,live,participation,lyrics",
+      p_source:
+        "assignments,tasks,rehearsals,live,participation,lyrics,music,multimedia",
       p_limit: PAGE_SIZE,
       p_offset: PAGE_SIZE,
     }),
@@ -207,6 +208,10 @@ it.each([
     { ...base, source: "lyrics", kind: "lyrics_changed", teamName: null },
     "Carla corrigió la letra de «Paula»",
   ],
+  [
+    { ...base, source: "lyrics", kind: "lyrics_undone", teamName: null },
+    "Carla deshizo la corrección de la letra de «Paula»",
+  ],
 ])("words an action with its author", (r, text) => {
   expect(historySentence(r)).toBe(text);
 });
@@ -247,4 +252,43 @@ it("offers four pills, each gathering its types, and no pill per type", async ()
   expect(historyRpcArgs("o", historyFilters({})).p_source).toBeNull();
   // An old link to a single type is dropped, not sent to the database.
   expect(historyFilters({ fuente: "tasks" }).source).toBeNull();
+});
+
+it("words every Música and Multimedia change and groups them in «Reuniones»", () => {
+  const kinds = [
+    "music:song_added",
+    "music:song_media_changed",
+    "music:song_details_changed",
+    "music:chords_saved",
+    "music:song_note_saved",
+    "music:repertoire_saved",
+    "music:lead_voices_saved",
+    "music:worship_team_saved",
+    "music:worship_note_saved",
+    "music:advance_saved",
+    "music:advance_chosen",
+    "music:advance_retried",
+    "music:link_added",
+    "music:link_removed",
+    "multimedia:material_prepared",
+    "multimedia:lyrics_reviewed",
+    "multimedia:propresenter_updated",
+    "multimedia:link_added",
+    "multimedia:link_removed",
+  ];
+  for (const k of kinds) {
+    const [source, kind] = k.split(":");
+    expect(historyWords({ source, kind })).toMatch(/^Se /);
+  }
+  expect(
+    historyRpcArgs("o", historyFilters({ fuente: "reuniones" })).p_source,
+  ).toMatch(/music,multimedia/);
+  expect(
+    historySentence({
+      ...base,
+      source: "music",
+      kind: "chords_saved",
+      subject: "Canción X",
+    }),
+  ).toBe("Carla guardó el cifrado de «Canción X»");
 });

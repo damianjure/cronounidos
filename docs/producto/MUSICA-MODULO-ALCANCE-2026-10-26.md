@@ -4,7 +4,7 @@
 
 **Objetivo:** que el responsable musical prepare y comparta el repertorio/materiales con las personas de su área sin esperar a que producción confirme el programa completo.
 
-Esta ficha precisa la [propuesta de módulos y roles](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md), C26–C32 y C51–C56. No es implementación, interfaz aprobada ni autorización para enviar avisos/correos.
+Esta ficha precisa la [propuesta de módulos y roles](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026), C26–C32 y C51–C56. No es implementación, interfaz aprobada ni autorización para enviar avisos/correos.
 
 **Colaboradores — actualización 26/10/2026 (C54–C56):** alcance de área completa o actividades/partes seleccionadas; uso de audiencia configurada salvo permiso adicional para cambiarla; fecha máxima y fin anticipado por cierre del evento/reunión autorizado o revocación, sin quitar permisos independientes. La granularidad técnica y lectura histórica aún requieren diseño.
 

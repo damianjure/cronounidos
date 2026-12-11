@@ -1,9 +1,12 @@
+"use client";
 import Link from "next/link";
 import { timeLabel } from "@/lib/date-label";
+import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
 import { songsSummary, type integranteView } from "@/lib/live/now-next";
 
 // En vivo for someone who only follows the meeting (screen 9): what is on now,
-// «Te toca» and the whole program. Plain markup, no hooks: the page feeds it.
+// «Te toca» and the whole program. The page feeds it; it asks for a fresh
+// render when the meeting changes (see useLiveFollowRefresh).
 export function LiveFollow({
   meetingId,
   view,
@@ -21,6 +24,7 @@ export function LiveFollow({
   songs: string[];
   showSummary: boolean;
 }) {
+  useLiveFollowRefresh(meetingId, !finished);
   const clock = (instant: number) => timeLabel(instant, timezone);
   if (finished)
     return (
@@ -51,7 +55,11 @@ export function LiveFollow({
         data-state={view.status}
       >
         <p className="follow-tag">
-          {view.status === "interrupted" ? "Interrumpida" : "Ahora"}
+          {view.status === "interrupted"
+            ? "Interrumpida"
+            : view.status === "ready"
+              ? "Por empezar"
+              : "Ahora"}
         </p>
         <h2>
           {view.status === "interrupted"
@@ -61,15 +69,28 @@ export function LiveFollow({
                 ? "Todavía no empezó"
                 : "Entre actividades"))}
         </h2>
+        {view.status === "ready" && view.startsAt !== null && (
+          <p className="follow-left muted">
+            Empieza a las {clock(view.startsAt)}
+          </p>
+        )}
         {view.now && view.status === "running" && (
-          <p className="follow-left">
+          <p className="follow-left muted">
+            Empezó {clock(view.now.startedAt)} ·{" "}
             {view.now.overtime
               ? "se pasó del tiempo previsto"
               : `quedan ${view.now.remainingMinutes} min`}
           </p>
         )}
+        {view.next &&
+          (view.status === "running" || view.status === "ready") && (
+            <p className="follow-next">
+              <strong>{view.status === "ready" ? "Primero:" : "Sigue:"}</strong>{" "}
+              {view.next.name} · {clock(view.next.at)}
+            </p>
+          )}
         <Link className="list-action" href={`/en-vivo/${meetingId}`}>
-          Abrir en vivo ›
+          {view.canOperate ? "Abrir el control ›" : "Pantalla completa ›"}
         </Link>
       </section>
       {view.turn && (

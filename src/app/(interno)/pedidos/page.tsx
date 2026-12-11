@@ -20,6 +20,7 @@ import { DateTile } from "@/components/date-tile";
 import { StatusPill } from "@/components/status-pill";
 import { DraftForm } from "@/components/draft-form";
 import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
+import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
 import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Pedidos · Entre equipos" };
@@ -62,6 +63,16 @@ export default async function Requests({
     throw new Error("No se pudieron cargar los pedidos.");
   const folder = requestFolder(query) ?? defaultRequestFolder(rows.data);
   const inbox = requestsIn(rows.data, folder);
+  // Opening the list is reading what it asks: the bell drops.
+  await markRequestNoticesRead(
+    a.client,
+    inbox.map((r) => r.meetingId),
+    folder === "pedi"
+      ? []
+      : folder === "me-piden"
+        ? ["request_received"]
+        : ["request_received", "request_answered"],
+  );
   const count = (f: RequestFolder) => requestsIn(rows.data, f).length;
   const tabs = await loadTabs(a.client, a.orgId, a.user.id, "pedidos", {
     requests: rows.data,
@@ -112,17 +123,14 @@ export default async function Requests({
       </nav>
       <ul className="request-cards">
         {inbox.map((r) => (
-          <li className="request-item" key={r.id} id={`pedido-${r.id}`}>
-            <div className="request-item-head">
+          <li
+            className="request-item"
+            key={r.id}
+            id={`pedido-${r.id}`}
+            data-attention={asksMe(r) || undefined}
+          >
+            <div className="request-item-meta">
               <DateTile date={r.date} kind="weekday" />
-              <span className="request-item-text">
-                <small>
-                  {folder === "me-piden" ? "Para " : "A "}
-                  {r.to}
-                  {` · ${r.meetingTitle}`}
-                </small>
-                <strong>{r.body}</strong>
-              </span>
               {r.state === "answered" ? (
                 <StatusPill tone="ok" icon="check">
                   Resuelto
@@ -137,6 +145,14 @@ export default async function Requests({
                 </StatusPill>
               )}
             </div>
+            <span className="request-item-text">
+              <small>
+                {folder === "me-piden" ? "Para " : "A "}
+                {r.to}
+                {` · ${r.meetingTitle}`}
+              </small>
+              <strong>{r.body}</strong>
+            </span>
             {r.answer && (
               <div className="quote-block">
                 {r.state === "answered" && r.answeredBy ? (

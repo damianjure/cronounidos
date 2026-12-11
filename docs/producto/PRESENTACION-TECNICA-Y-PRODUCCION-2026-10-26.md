@@ -158,7 +158,7 @@ Se necesita alguien que mantenga el programa y publique los cambios, responsable
 
 | Tema | Evidencia principal del repositorio |
 |---|---|
-| Estado y alcance | [STATUS](../STATUS.md), [PRD](../PRD.md), [decisiones](../DECISIONS.md), [releases](../PRODUCTION-RELEASE.md). |
+| Estado y alcance | [STATUS](../STATUS.md), [PRD](../PRD.md), [decisiones](../DECISIONS.md), [releases](../archivo/PRODUCTION-RELEASE.md). |
 | Editor, copia y tiempo libre | `src/components/editor/meeting-editor.tsx`, `src/lib/editor/model.ts`, `src/lib/editor/templates.ts`; migración `20261024090000_free_time.sql`. |
 | Repetición semanal | `src/components/editor/new-meeting-form.tsx`, `src/lib/editor/series.ts`; migración `20261022160000_meeting_series.sql`. |
 | Directorio y acceso | `src/app/(interno)/personas/`, `src/lib/auth.ts`, [cierre UX](../archivo/CIERRE-UX-2026-10-21.md). |
@@ -168,5 +168,5 @@ Se necesita alguien que mantenga el programa y publique los cambios, responsable
 | Consulta, impresión y público | `src/lib/agenda/server.ts`, `src/components/agenda/print-sheet.tsx`, `src/components/public-agenda.tsx`. |
 | Vivo y mensajes | `src/components/live/live-console.tsx`, `src/lib/live/model.ts`, acciones de `en-vivo/[id]`, [guía del vivo](../MODO-EN-VIVO-V2.md). |
 | Feedback y reportes | `src/lib/feedback/model.ts`, `src/lib/reports.ts`, `src/app/(interno)/administracion/reportes/page.tsx`, [Sprint 5](../archivo/SPRINT-5.md). |
-| Instalación y conectividad | `src/app/manifest.ts`, `public/sw.js`, [latencia](../LATENCIA-EN-VIVO-BASELINE.md), [carga local](../archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md). |
+| Instalación y conectividad | `src/app/manifest.ts`, `public/sw.js`, [latencia](../archivo/LATENCIA-EN-VIVO-BASELINE.md), [carga local](../archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md). |
 | Futuro expresamente separado | [Roadmap v2](../ROADMAP-V2.md): dependencias, prioridad contextual, vistas por tarea y cues con acuses. |

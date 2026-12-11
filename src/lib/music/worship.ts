@@ -119,6 +119,16 @@ export function addVoice(voices: string[], personId: string): string[] {
   return [...voices, personId];
 }
 
+/**
+ * «+ voz»: opens one empty slot to pick a person in. Only one empty slot at a
+ * time and never past the maximum; `addVoice` still rejects empty ids for
+ * saved data.
+ */
+export function addVoiceSlot(slots: string[]): string[] {
+  if (slots.length >= MAX_LEAD_VOICES || slots.includes("")) return slots;
+  return [...slots, ""];
+}
+
 export function removeVoice(voices: string[], personId: string): string[] {
   return voices.filter((voice) => voice !== personId);
 }

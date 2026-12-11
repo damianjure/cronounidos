@@ -4,7 +4,7 @@
 
 **Objetivo:** preparar y compartir la información técnica necesaria para sonido de sala y monitores, vinculada al programa común. Es coordinación de trabajo e información; no control remoto del equipamiento.
 
-Esta ficha precisa C33–C37 y C51–C56 de la [propuesta de módulos y roles](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md). No autoriza implementación, cambios de permisos, envíos ni integraciones.
+Esta ficha precisa C33–C37 y C51–C56 de la [propuesta de módulos y roles](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026). No autoriza implementación, cambios de permisos, envíos ni integraciones.
 
 **Colaboradores — actualización 26/10/2026 (C54–C56):** alcance de área completa o actividades/partes seleccionadas; uso de audiencia configurada salvo permiso adicional para cambiarla; fecha máxima y fin anticipado por cierre del evento/reunión autorizado o revocación, sin quitar permisos independientes. La granularidad técnica y lectura histórica aún requieren diseño.
 
@@ -78,4 +78,4 @@ Primera propuesta de contenido a validar: micrófono/recurso requerido, referenc
 
 ## Evidencia y estado
 
-Respuestas directas del propietario, [STATUS](../STATUS.md), [propuesta de módulos](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) y capacidades del cronograma ya revisadas. No se ejecutaron pruebas funcionales nuevas. Solo documentación local; falta completar contrato, diseño y autorización de implementación.
+Respuestas directas del propietario, [STATUS](../STATUS.md), [propuesta de módulos](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md#anexo-propuesta-completa-26102026) y capacidades del cronograma ya revisadas. No se ejecutaron pruebas funcionales nuevas. Solo documentación local; falta completar contrato, diseño y autorización de implementación.

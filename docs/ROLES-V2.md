@@ -22,7 +22,7 @@ flowchart TD
   IP -->|"plan y edit_schedule globales"| TODO
   IP -.->|"facultades individuales: asignar y control del vivo"| TODO
   RE -->|"assign, edit_roles, confirm, read_people, read_content<br/>solo en su equipo; lee el borrador completo;<br/>crea ensayos; gestiona facultades de su equipo"| EQ
-  IE -.->|"solo las facultades que la persona tenga:<br/>puede asignar · confirmar a otros · editar funciones"| EQ
+  IE -.->|"solo las facultades que la persona tenga:<br/>asignar puestos · confirmar a otros · editar funciones · manejar integrantes del equipo"| EQ
   PAS -->|"read_agenda; lee el borrador y el predicador oculto"| LECT["Lectura"]
   PUB -->|"solo agenda publicada y «ahora»<br/>sin ensayos, sin hijas, sin notas"| PUBL["Pública"]
 ```
@@ -58,7 +58,7 @@ La regla se evalúa al crear, al gestionar y otra vez al canjear (si quien invit
 | Borrador | sí | sí | lectura (sin editar ni publicar) | según permisos | lectura | no |
 | Ensayo de equipo | sí | no | su equipo y equipos con invitación aceptada | solo si está asignado o es del equipo dueño | no | nunca |
 | Programa paralelo (hija) | sí | sí | quien la planifica o participa | quien participa; el resto ve «Otra actividad en curso» | según participación | no aparece |
-| Nombre del predicador oculto | sí | sí (y es quien lo oculta, junto con Administración) | solo Responsable de Multimedia | «Predicador» | sí | no |
+| Nombre del predicador oculto | sí | sí (y es quien lo oculta, junto con Administración) | no (decisión 10/12/2026; antes lo veía el Responsable de Multimedia) | «Predicador» | sí | no |
 | Notas entre equipos (quien sale de un equipo no recupera al volver las notas anteriores) | notas generales sí; las que mencionan a alguien, no | si su equipo es destinatario | si su equipo es destinatario | si su equipo es destinatario; si la nota va ligada a una reunión, solo quien está confirmado en ella | no | no |
 
 ## 5. Relevo del vivo (etapa 10)
@@ -86,6 +86,8 @@ Con 30 a 59 s sin señal, si hay suplente solo él puede tomar el control («Tom
 | Administración, Responsable de Programa | Sí | Sí, también con el control en uso | Sí | Sí |
 | Integrante de Programa con la facultad de vivo | Solo si está confirmado en esa reunión | Control libre o perdido (en la ventana del suplente, solo si es el suplente), confirmado | Sí, confirmado | No |
 | Responsable de otro equipo con la facultad | No | No directamente | Sí, confirmado en esa reunión | No |
+
+**Sobre la fila «Responsable de otro equipo con la facultad»:** la facultad de vivo (`operate_live`) solo se puede dar dentro del equipo Programa; `set_member_faculty` la rechaza en cualquier otro equipo («Invalid faculty»). Música y Multimedia nunca la reciben por su propio equipo: esa fila solo vale para quien, además de ser Responsable de su equipo, es Integrante de Programa con la facultad.
 
 **Cesión:** quien controla (o Administración) ofrece el control a una persona de la lista; la oferta vale 2 minutos y solo mientras siga el mismo control. Hasta que la persona acepta con un toque, el control no cambia. Si no acepta, la rechaza o vence, sigue quien cedió. Cualquier persona habilitada puede tomar el control igual y eso anula la oferta.
 

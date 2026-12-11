@@ -1,9 +1,8 @@
-import Link from "next/link";
+import { ArrowDown, ArrowUp, EllipsisVertical, Trash2 } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { dateLabel } from "@/lib/date-label";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SongProviderIcon } from "@/components/song-provider-icon";
@@ -11,11 +10,11 @@ import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
 import {
   blockLinks,
+  receivedPlaylist,
   repertoireView,
   type MusicView,
 } from "@/lib/music/repertoire";
 import { MeetingSongChart } from "@/components/songs/song-chart";
-import { SongKeyPicker } from "@/components/songs/song-key-picker";
 import { SONG_KEYS } from "@/lib/chords";
 import {
   addLink,
@@ -30,7 +29,9 @@ import {
 import { EmptyState } from "@/components/empty-state";
 import { appPath } from "@/lib/app-path";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
-import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { SetlistHeader } from "@/components/music/setlist-header";
+import { renderLoadProblem } from "@/components/load-state";
+import { loadMeetingNav, type MeetingNav } from "@/lib/meeting-nav";
 import { SongVoices } from "@/components/music/song-voices";
 import { WorshipDayTeam } from "@/components/music/worship-day-team";
 import { WorshipSummary } from "@/components/music/worship-summary";
@@ -44,11 +45,12 @@ const okText: Record<string, string> = {
   quitada: "Canción quitada.",
   movida: "Orden actualizado.",
   playlist: "Playlist guardada.",
-  compartido: "Repertorio compartido. Los otros equipos reciben un aviso.",
+  compartido: "Setlist compartido. Los otros equipos reciben un aviso.",
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
   privado: "Cifrado y nota interna guardados.",
   tono: "Tono guardado.",
+  "tono-voces": "Tono y voces guardados.",
   equipo: "Equipo del día guardado.",
   "equipo-vacio":
     "Quedó sin equipo del día: es opcional y lo podés elegir cuando quieras.",
@@ -70,13 +72,9 @@ function Hidden({ id, version }: { id: string; version: number }) {
   );
 }
 
-export const metadata = { title: "Repertorio" };
+export const metadata = { title: "Setlist" };
 
 // The song cards are panels: .member-list would zero their padding.
-function titleHasDate(title: string, date: string) {
-  const month = dateLabel(date).split(" de ")[1];
-  return Boolean(month) && title.toLowerCase().includes(month.toLowerCase());
-}
 const plainList = { listStyle: "none", padding: 0, margin: 0 } as const;
 
 export default async function RepertoirePage({
@@ -126,8 +124,8 @@ export default async function RepertoirePage({
   if (found.error || !view.success)
     return (
       <>
-        <h1>Repertorio</h1>
-        <p className="notice">No tenés acceso al repertorio de esta reunión.</p>
+        <h1>Setlist</h1>
+        <p className="notice">No tenés acceso al setlist de esta reunión.</p>
       </>
     );
   const links = blockLinks.safeParse(
@@ -135,17 +133,10 @@ export default async function RepertoirePage({
   );
   const linkRows = links.success ? links.data : [];
   const data = view.data;
-  const meetingRow = await a.client
-    .from("meetings")
-    .select("title,date")
-    .eq("id", id)
-    .maybeSingle();
-  // Titles like «ENP 2026 · Viernes 6 de noviembre» already carry the date.
-  const meetingLine = meetingRow.data
-    ? titleHasDate(meetingRow.data.title, meetingRow.data.date)
-      ? meetingRow.data.title
-      : `${meetingRow.data.title} · ${dateLabel(meetingRow.data.date)}`
-    : null;
+  const navOutcome = await loadMeetingNav(id);
+  if (navOutcome.kind === "failure")
+    return renderLoadProblem(navOutcome, false);
+  const nav = navOutcome.kind === "loaded" ? navOutcome.data : null;
 
   const retry =
     query.error === "parcial" &&
@@ -164,18 +155,12 @@ export default async function RepertoirePage({
   if (data.scope === "music")
     return (
       <>
-        <MeetingNav
-          id={id}
-          moment="preparar"
-          sub="musica"
-          volver={query.volver}
-        />
         <MusicScreen
           id={id}
           data={data}
           q={(query.q ?? "").slice(0, 200)}
           links={linkRows}
-          meetingLine={meetingLine}
+          nav={nav}
           message={message}
           retry={retry}
           a={a}
@@ -187,36 +172,21 @@ export default async function RepertoirePage({
     data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
   return (
     <>
-      <MeetingNav
+      <SetlistHeader
         id={id}
-        moment="preparar"
-        sub="musica"
-        volver={query.volver}
+        nav={nav}
+        status={
+          data.scope === "sound" || data.scope === "sound_stream"
+            ? "Lo ves desde la carga"
+            : data.scope === "multimedia"
+              ? data.inPreparation
+                ? "En preparación"
+                : "Compartido"
+              : data.shared
+                ? `Compartido · versión ${data.shared.version}`
+                : "Música todavía no lo compartió"
+        }
       />
-      <div className="page-heading">
-        <div>
-          <h1>Repertorio</h1>
-          {meetingLine && (
-            <p>
-              <strong>{meetingLine}</strong>
-            </p>
-          )}
-          <p className="muted">
-            {data.scope === "sound" || data.scope === "sound_stream"
-              ? "Lo ves desde la carga: Música todavía puede cambiarlo."
-              : data.scope === "multimedia"
-                ? data.inPreparation
-                  ? "En preparación: Música todavía no lo compartió o lo está cambiando."
-                  : "Música lo compartió."
-                : data.shared
-                  ? `Copia compartida · versión ${data.shared.version}. Se mantiene hasta que Música la comparta de nuevo.`
-                  : "Música todavía no compartió el repertorio."}
-          </p>
-        </div>
-        <Link className="back-link" href="/recursos?tab=materiales">
-          ← Materiales
-        </Link>
-      </div>
       {message}
       <ol className="stack" style={plainList}>
         {items.map((s) => (
@@ -278,10 +248,10 @@ export default async function RepertoirePage({
           </li>
         ))}
       </ol>
-      {data.scope === "shared" && data.shared?.playlist && (
+      {receivedPlaylist(data) && (
         <p>
           <a
-            href={data.shared.playlist}
+            href={receivedPlaylist(data) ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -298,7 +268,7 @@ async function MusicScreen({
   data,
   q,
   links,
-  meetingLine,
+  nav,
   message,
   retry,
   a,
@@ -307,7 +277,7 @@ async function MusicScreen({
   data: MusicView;
   q: string;
   links: { id: string; blockKey: string; label: string; url: string }[];
-  meetingLine: string | null;
+  nav: MeetingNav | null;
   message: React.ReactNode;
   retry: React.ReactNode;
   a: Extract<Awaited<ReturnType<typeof requireAccess>>, { state: "approved" }>;
@@ -379,26 +349,17 @@ async function MusicScreen({
   );
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Repertorio</h1>
-          {meetingLine && (
-            <p>
-              <strong>{meetingLine}</strong>
-            </p>
-          )}
-          <p className="muted">
-            {data.locked
-              ? "El vivo ya empezó: el repertorio quedó bloqueado."
-              : data.sharedVersion
-                ? `Compartido (versión ${data.sharedVersion}). Si lo editás, los otros equipos siguen viendo esa copia hasta que lo compartas de nuevo.`
-                : "Todavía no lo compartiste con los otros equipos."}
-          </p>
-        </div>
-        <Link className="back-link" href="/recursos?tab=materiales">
-          ← Materiales
-        </Link>
-      </div>
+      <SetlistHeader
+        id={id}
+        nav={nav}
+        status={
+          data.locked
+            ? "Bloqueado: el vivo ya empezó"
+            : data.sharedVersion
+              ? `Compartido · versión ${data.sharedVersion}`
+              : "Todavía sin compartir"
+        }
+      />
       {message}
       {retry}
       <WorshipDayTeam meetingId={id} day={day} editable={editable} />
@@ -416,45 +377,96 @@ async function MusicScreen({
         )}
         <ol className="stack" style={plainList}>
           {data.items.map((s) => (
-            <li className="panel" key={s.songId}>
-              <h2>{s.title}</h2>
-              <p className="muted">
-                {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
-                  "Bloque"}
-                {s.key ? ` · Tono ${s.key}` : " · Sin tono elegido"}
-              </p>
-              {data.canWrite && (
-                <p className="song-marks">
-                  <span
-                    className="pill"
-                    data-tone={s.lyrics?.trim() ? "success" : "pending"}
-                  >
-                    {s.lyrics?.trim() && <span aria-hidden="true">✓ </span>}
-                    {s.lyrics?.trim() ? "Letra" : "Sin letra"}
-                  </span>
-                  <span
-                    className="pill"
-                    data-tone={songLinks(s.songId) ? "success" : "pending"}
-                  >
-                    {songLinks(s.songId) > 0 && (
-                      <span aria-hidden="true">✓ </span>
-                    )}
-                    {songLinks(s.songId) === 0
-                      ? "Sin enlaces"
-                      : songLinks(s.songId) === 1
-                        ? "1 enlace"
-                        : `${songLinks(s.songId)} enlaces`}
-                  </span>
+            <li className="panel song-card" key={s.songId}>
+              <div className="song-card-top">
+                <div className="song-card-head">
+                  <h2>{s.title}</h2>
+                  {editable && (
+                    <details className="consult-share song-card-menu">
+                      <summary
+                        className="button button-outline consult-more"
+                        aria-label={`Más acciones de ${s.title}`}
+                      >
+                        <EllipsisVertical size={20} aria-hidden="true" />
+                      </summary>
+                      <div className="consult-share-menu">
+                        {(["up", "down"] as const).map((dir) => (
+                          <form action={moveSong} key={dir}>
+                            <Hidden id={id} version={data.version} />
+                            <input
+                              type="hidden"
+                              name="songId"
+                              value={s.songId}
+                            />
+                            <input type="hidden" name="dir" value={dir} />
+                            <SubmitButton
+                              variant="ghost"
+                              aria-label={
+                                dir === "up"
+                                  ? `Subir ${s.title}`
+                                  : `Bajar ${s.title}`
+                              }
+                            >
+                              {dir === "up" ? (
+                                <ArrowUp size={20} aria-hidden="true" />
+                              ) : (
+                                <ArrowDown size={20} aria-hidden="true" />
+                              )}
+                              {dir === "up" ? "Subir" : "Bajar"}
+                            </SubmitButton>
+                          </form>
+                        ))}
+                        <hr className="menu-separator" />
+                        <ConfirmForm
+                          action={removeSong}
+                          confirm={{
+                            title: "¿Quitar la canción del setlist?",
+                            description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
+                            confirmLabel: "Quitar canción",
+                            destructive: true,
+                          }}
+                        >
+                          <Hidden id={id} version={data.version} />
+                          <input type="hidden" name="songId" value={s.songId} />
+                          <SubmitButton variant="ghost" className="menu-danger">
+                            <Trash2 size={20} aria-hidden="true" />
+                            Quitar canción
+                          </SubmitButton>
+                        </ConfirmForm>
+                      </div>
+                    </details>
+                  )}
+                </div>
+                <p className="muted">
+                  {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
+                    "Bloque"}
+                  {s.key ? ` · Tono ${s.key}` : ""}
                 </p>
-              )}
-              {editable && (
-                <SongKeyPicker
-                  songId={s.songId}
-                  meetingId={id}
-                  version={data.version}
-                  current={s.key ?? null}
-                />
-              )}
+                {data.canWrite && (
+                  <p className="song-marks">
+                    <span
+                      className="pill"
+                      data-tone={s.lyrics?.trim() ? "success" : "pending"}
+                    >
+                      {s.lyrics?.trim() && <span aria-hidden="true">✓ </span>}
+                      {s.lyrics?.trim() ? "Letra" : "Sin letra"}
+                    </span>
+                    <span
+                      className="pill"
+                      data-tone={songLinks(s.songId) ? "success" : "pending"}
+                    >
+                      {songLinks(s.songId) > 0 && (
+                        <span aria-hidden="true">✓ </span>
+                      )}
+                      {songLinks(s.songId) === 0
+                        ? "Sin enlaces"
+                        : songLinks(s.songId) === 1
+                          ? "1 enlace"
+                          : `${songLinks(s.songId)} enlaces`}
+                    </span>
+                  </p>
+                )}
+              </div>
               <SongVoices
                 meetingId={id}
                 songId={s.songId}
@@ -462,6 +474,8 @@ async function MusicScreen({
                 leads={leads[s.songId] ?? []}
                 options={voiceChoices(day, leads[s.songId] ?? [])}
                 editable={editable}
+                version={data.version}
+                currentKey={s.key ?? null}
               />
               <MeetingSongChart
                 chords={s.chords}
@@ -510,49 +524,18 @@ async function MusicScreen({
                   </form>
                 </details>
               )}
-              {editable && (
-                <div className="editor-toolbar">
-                  {(["up", "down"] as const).map((dir) => (
-                    <form action={moveSong} key={dir}>
-                      <Hidden id={id} version={data.version} />
-                      <input type="hidden" name="songId" value={s.songId} />
-                      <input type="hidden" name="dir" value={dir} />
-                      <SubmitButton
-                        variant="outline"
-                        aria-label={
-                          dir === "up" ? `Subir ${s.title}` : `Bajar ${s.title}`
-                        }
-                      >
-                        {dir === "up" ? "Subir" : "Bajar"}
-                      </SubmitButton>
-                    </form>
-                  ))}
-                  <ConfirmForm
-                    action={removeSong}
-                    confirm={{
-                      title: "¿Quitar la canción del repertorio?",
-                      description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
-                      confirmLabel: "Quitar canción",
-                    }}
-                  >
-                    <Hidden id={id} version={data.version} />
-                    <input type="hidden" name="songId" value={s.songId} />
-                    <SubmitButton variant="outline">Quitar</SubmitButton>
-                  </ConfirmForm>
-                </div>
-              )}
             </li>
           ))}
         </ol>
         {!data.items.length && (
           <EmptyState
-            title="Todavía no hay canciones en este repertorio"
+            title="Todavía no hay canciones en este setlist"
             hint={
               editable
                 ? "Agregá la primera desde el buscador."
                 : data.locked
-                  ? "El repertorio quedó bloqueado y ya no admite canciones."
-                  : "Quien arma el repertorio puede agregarlas."
+                  ? "El setlist quedó bloqueado y ya no admite canciones."
+                  : "Quien arma el setlist puede agregarlas."
             }
           />
         )}
@@ -727,8 +710,8 @@ async function MusicScreen({
               </p>
               <SubmitButton>
                 {data.sharedVersion
-                  ? "Volver a compartir repertorio"
-                  : "Compartir repertorio"}
+                  ? "Volver a compartir setlist"
+                  : "Compartir setlist"}
               </SubmitButton>
               {data.sharedVersion ? (
                 <p className="muted">

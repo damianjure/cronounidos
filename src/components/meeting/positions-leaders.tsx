@@ -8,6 +8,7 @@ import {
   RequiredMark,
 } from "@/components/ui/required";
 import { confirmationLabels } from "@/lib/confirmations/model";
+import { countsState, countStatuses } from "@/lib/program/participants";
 import type { PositionsBoard } from "@/lib/staffing/board";
 import { replaceBlockPerson } from "@/lib/staffing-actions";
 import { FoldPanel } from "./fold-panel";
@@ -29,9 +30,7 @@ export function PositionsLeaders({
   folded?: boolean;
 }) {
   const { view, blockPeople, unscopedPeople, unavailable, personLabel } = board;
-  const unconfirmed = blockPeople.filter(
-    (a) => a.status !== "confirmed",
-  ).length;
+  const counts = countStatuses(blockPeople.map((a) => a.status));
   const body = (
     <>
       <details className="page-help">
@@ -137,15 +136,13 @@ export function PositionsLeaders({
         id="responsables-actividades"
         title="Responsables de actividades"
         tone={
-          !blockPeople.length ? "neutral" : unconfirmed ? "pending" : "success"
+          !counts.total
+            ? "neutral"
+            : counts.confirmed < counts.total
+              ? "pending"
+              : "success"
         }
-        state={
-          !blockPeople.length
-            ? "ninguno"
-            : unconfirmed
-              ? `${unconfirmed} sin confirmar`
-              : "todos confirmados"
-        }
+        state={countsState(counts, "ninguno")}
       >
         {body}
       </FoldPanel>

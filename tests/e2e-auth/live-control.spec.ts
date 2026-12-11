@@ -165,16 +165,16 @@ commit;`,
     const panel = page.getByRole("region", { name: "Control del vivo" });
     // Iniciar deja el control en quien inicia (transition_live). La consola lo
     // lee del relay, y sin Realtime cae en la consulta periódica de 10 s.
-    await expect(panel).toContainText("Tenés el control del vivo.", {
-      timeout: 20000,
-    });
+    const actions = page.getByRole("region", { name: "Acciones en vivo" });
+    await expect(actions).toBeVisible({ timeout: 20000 });
 
     // Releasing leaves nobody in control; the other operator takes it.
     // Release is distinct from the directed «Ceder el control» handoff (⋮ menu).
-    await panel
-      .getByRole("button", { name: "Soltar el control", exact: true })
+    await page.getByRole("button", { name: "Más acciones" }).click();
+    await page
+      .getByRole("menuitem", { name: "Soltar el control", exact: true })
       .click();
-    await expect(panel).not.toContainText("Tenés el control del vivo.");
+    await expect(panel).toContainText("El vivo está sin controlador");
     const taken = await second.rpc("take_live_control", {
       p_meeting: meetingId,
     });
@@ -196,7 +196,7 @@ commit;`,
     await expect(panel).toContainText("Operador DEMO tiene el control");
     await panel.getByRole("button", { name: "Tomar el control" }).click();
     await panel.getByRole("button", { name: "Sí, tomar el control" }).click();
-    await expect(panel).toContainText("Tenés el control del vivo.");
+    await expect(actions).toBeVisible();
     await expect(
       page.getByRole("region", { name: "Acciones en vivo" }),
     ).toBeVisible();
@@ -233,9 +233,8 @@ test("compartir por WhatsApp: abre wa.me con el enlace público de la reunión",
       return null;
     };
   });
-  await page.goto(`/cronograma/${meetingId}/ver`);
-  // The WhatsApp share now lives in the «Más acciones» menu of the consult view.
-  await page.getByLabel("Más acciones", { exact: true }).click();
+  // PDF, link and WhatsApp live together on the «Compartir» screen.
+  await page.goto(`/cronograma/${meetingId}/compartir`);
   await page
     .getByRole("button", { name: "Compartir por WhatsApp", exact: true })
     .click();

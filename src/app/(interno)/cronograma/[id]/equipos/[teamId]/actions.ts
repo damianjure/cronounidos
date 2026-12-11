@@ -216,10 +216,18 @@ export async function addTeamLink(form: FormData) {
     !team.success ||
     !block.success ||
     !version.success ||
-    !title.success ||
-    !url.success
+    !title.success
   )
     redirect("/cronograma?error=datos");
+  if (!url.success) {
+    // Say what failed and keep what was typed: back to the same team page.
+    const { path, open } = await teamPage(form, meeting.data, team.data);
+    const typed = (key: string, max: number) =>
+      encodeURIComponent(String(form.get(key) ?? "").slice(0, max));
+    redirect(
+      `${path}?error=enlace&titulo=${typed("title", 200)}&enlace=${typed("url", 500)}${open}`,
+    );
+  }
   return callTeamBlockRpc(
     form,
     "add_team_block_url",

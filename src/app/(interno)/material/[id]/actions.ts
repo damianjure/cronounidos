@@ -79,6 +79,29 @@ export async function addLink(form: FormData) {
   return back(r.meetingId, "ok", "enlace");
 }
 
+// Same permission as addLink: remove_block_link lets the area that added the
+// link (and Producción) take it away, and refuses a closed meeting.
+export async function removeLink(form: FormData) {
+  const parsed = z
+    .object({ meetingId: z.uuid(), linkId: z.uuid() })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    const id = z.uuid().safeParse(form.get("meetingId"));
+    return id.success
+      ? back(id.data, "error", "datos")
+      : redirect("/repertorio");
+  }
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("remove_block_link", {
+    p_link: parsed.data.linkId,
+  });
+  if (error)
+    return back(parsed.data.meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/material/${parsed.data.meetingId}`);
+  return back(parsed.data.meetingId, "ok", "enlace-quitado");
+}
+
 // «Revisé la letra» o «Actualicé en ProPresenter» (esta última también da por
 // revisada la corrección). No existe «no requiere actualización».
 export async function markLyricsReviewed(form: FormData) {

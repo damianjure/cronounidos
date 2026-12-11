@@ -2,6 +2,8 @@
 
 Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funciones de la base, tests) sale de un script y es exacto a esa fecha. «Qué hace», «Quién la ve» y «Sin permiso» los resumió un modelo (Haiku) leyendo cada pantalla: sirven para saber **dónde mirar**, no reemplazan leer el código antes de decidir.
 
+> **Actualización del 08/12/2026 (a mano, sin regenerar el mapa):** las rutas que hoy solo redirigen dicen «Redirige a …»: `/confirmaciones`, `/cronograma/[id]/participacion`, `/cronograma/[id]/participantes` y `/cronograma/[id]/puestos` (redirecciones de `next.config.ts`; sus páginas se borraron) y `/canciones`, `/repertorio`, `/cronograma/contenidos` y `/disponibilidad/equipo` (la página redirige). `/cobertura` **no** redirige: sigue siendo una pantalla (Calendario › Cobertura). El resto del mapa es del 25/11/2026 y no refleja los cambios de pantallas posteriores.
+
 ## Resumen
 
 | Ruta | Líneas | Qué hace | Quién la ve | Sin permiso | Llegan desde |
@@ -17,12 +19,12 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 | `/avisos` | 156 | Bandeja de las últimas 50 notificaciones, con respuestas y marcado como leídas. | Cualquier persona aprobada; filas propias por RLS. | Anónimo: /ingresar. Pendiente: /pendiente. | 4 |
 | `/calendario` | 282 | Calendario mensual de reuniones, con pestaña «Cobertura» y crear según permisos. | plan o read_agenda (calendar_overview); Cobertura con can_view_coverage; crear con can_edit_meetings. | Sin permiso: aviso «Necesitás permiso de agenda o planificación», no 404. | 7 |
 | `/cambiar-clave` | 9 | Redirige a /cuenta. | Sin control propio; decide /cuenta. | Siempre redirige. | 0 |
-| `/canciones` | 451 | Biblioteca de canciones: buscar, agregar y guardar letras. | Lectura con read_content; alta y letras con can_write_music. | Sin permiso: aviso «La biblioteca es para Programa, Admin y responsables de equipo», no 404. | 3 |
+| `/canciones` | 451 | **Redirige a `/recursos?tab=canciones`** (la página solo redirige). Antes: Biblioteca de canciones: buscar, agregar y guardar letras. | Lectura con read_content; alta y letras con can_write_music. | Sin permiso: aviso «La biblioteca es para Programa, Admin y responsables de equipo», no 404. | 3 |
 | `/cobertura` | 169 | Cobertura por puestos del mes: resumen, reuniones que piden atención y matriz. | Aprobados; lo restringen calendar_overview, coverage_matrix y participant_coverage. Pestaña Personas con can_edit_meetings. | Forbidden o mes inválido: 404. | 4 |
 | `/cobertura/personas` | 219 | Cobertura por personas: confirmados, sin responder, no disponibles y libres; asignar puestos vacíos. | people_matrix y get_meeting_staffing; mes vacío exige can_edit_meetings. | Forbidden: 404. | 1 |
 | `/completar-perfil` | 81 | Cargar nombre, teléfono, nacimiento, foto y equipos. | Cualquier sesión, incluidas pendientes y suspendidas. | Sin sesión: /ingresar. Perfil completo: /cuenta. | 4 |
 | `/configuracion` | 9 | Redirige a /cuenta. | Sin control propio. | Siempre redirige. | 0 |
-| `/confirmaciones` | 380 | Respuestas de una reunión por persona, con acciones para gestionar a otros; enlace a Puestos. | Aprobados con asignaciones de otros a cargo (get_meeting_confirmations); Puestos con can_staff_meeting. | Sin asignaciones de otros: redirige a /respuestas?tab=confirmar. Forbidden: 404. | 8 |
+| `/confirmaciones` | 380 | **Redirige a `/respuestas?tab=confirmar`** (`next.config.ts`, desde el 06/12/2026; la página se retiró). Antes: Respuestas de una reunión por persona, con acciones para gestionar a otros; enlace a Puestos. | Aprobados con asignaciones de otros a cargo (get_meeting_confirmations); Puestos con can_staff_meeting. | Sin asignaciones de otros: redirige a /respuestas?tab=confirmar. Forbidden: 404. | 8 |
 | `/confirmar-enlace` | 38 | Pide confirmar un enlace de un uso (alta, invitación, recuperación, email). | Anónimo. | Token inválido: /ingresar?error=enlace. | 3 |
 | `/cronograma` | 353 | Lista de reuniones (próximas o historial) con filtros; crear, cancelar, tipos, plantillas y contenidos. | Cualquier aprobado ve la lista (RLS); acciones con can_edit_meetings. | Sin permiso, los controles no aparecen. | 23 |
 | `/cronograma/[id]` | 26 | Editor del borrador: programa, revisión y publicación. | can_edit_meetings; publicar con publish. | Sin permiso o reunión ajena: 404. | 24 |
@@ -31,21 +33,21 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 | `/cronograma/[id]/en-vivo` | 89 | Vivo para seguir: lo que está en curso, tu turno y el programa. | Aprobado; momento «envivo» visible (publicada y no cancelada, o can_edit_meetings). | 404 si no hay momento envivo. | 2 |
 | `/cronograma/[id]/equipos/[teamId]` | 279 | Notas del equipo para la reunión y responsables. | get_team_block_notes (plan y read_content del equipo); responsables con assign y read_people. | Forbidden o id inválido: 404. | 3 |
 | `/cronograma/[id]/observacion` | 111 | Enviar una observación a Programa y Admin; lista de enviadas. | Enviar: aprobado (send_meeting_observation). Leer: can_read_observations (plan o administer). | Sin 404; mensaje al enviar sin acceso. | 2 |
-| `/cronograma/[id]/participacion` | 142 | Registrar la participación por equipo, con correcciones después del cierre. | list_participation: administer o Responsable del equipo. | Sin 404: los equipos sin permiso se omiten. | 1 |
-| `/cronograma/[id]/participantes` | 296 | Participantes y grupos de la reunión. | list_meeting_groups exige is_production. | Forbidden: 404. | 3 |
+| `/cronograma/[id]/participacion` | 142 | **Redirige a `/cronograma/[id]/cierre`** (`next.config.ts`; la página se retiró el 06/12/2026). Antes: Registrar la participación por equipo, con correcciones después del cierre. | list_participation: administer o Responsable del equipo. | Sin 404: los equipos sin permiso se omiten. | 1 |
+| `/cronograma/[id]/participantes` | 296 | **Redirige a `/cronograma/[id]/personas`** (`next.config.ts`; la página se retiró el 06/12/2026). Antes: Participantes y grupos de la reunión. | list_meeting_groups exige is_production. | Forbidden: 404. | 3 |
 | `/cronograma/[id]/personas` | 194 | Resumen de confirmados y lista de puestos con «Asignar» (lleva a Puestos), más accesos a Participantes y equipos. *Corregido a mano el 25/11/2026: el resumen automático decía «panel de accesos».* | can_staff_meeting o can_edit_meetings, o editor de notas de un equipo. | Ninguna puerta visible: 404. | 1 |
-| `/cronograma/[id]/puestos` | 906 | Puestos por equipo: asignar, conflictos, disponibilidad y reemplazos. | get_meeting_staffing: assign y read_people. | Forbidden: 404. | 8 |
+| `/cronograma/[id]/puestos` | 906 | **Redirige a `/cronograma/[id]/personas`** (`next.config.ts`, desde el 06/12/2026; la página se retiró). Antes: Puestos por equipo: asignar, conflictos, disponibilidad y reemplazos. | get_meeting_staffing: assign y read_people. | Forbidden: 404. | 8 |
 | `/cronograma/[id]/resumen` | 189 | Resumen y líderes de participación. | Lo decide meeting_summary. | Forbidden: 404; otro error: aviso con reintento. | 3 |
 | `/cronograma/[id]/ver` | 181 | Programa de consulta para imprimir y compartir, con tareas propias y notas. | Aprobado de la organización (loadAgenda); tareas con meeting_tasks_for_me. | Sin reunión o revisión: 404. | 11 |
 | `/cronograma/catalogos` | 668 | Tipos, bases, series, plantillas y tipos de bloque. | can_edit_meetings. | Sin permiso: 404. | 2 |
-| `/cronograma/contenidos` | 441 | Catálogo de contenidos con uso por reunión y predicadores. | can_edit_meetings; predicadores con preacher_controls. | Sin permiso: 404. | 5 |
+| `/cronograma/contenidos` | 441 | **Redirige a `/recursos?tab=contenidos`** (la página solo redirige). Antes: Catálogo de contenidos con uso por reunión y predicadores. | can_edit_meetings; predicadores con preacher_controls. | Sin permiso: 404. | 5 |
 | `/cronograma/nueva` | 58 | Crear una reunión con tipo, serie, plantilla y base. | can_edit_meetings. | Sin permiso: 404. | 6 |
 | `/cuenta` | 310 | Datos personales, equipos, función principal, contraseña, recordatorios y dispositivo. | Cuenta aprobada, lo propio. | Anónimo: /ingresar; pendiente: /completar-perfil. | 8 |
 | `/demo/cronograma` | 45 | Cronograma de demostración con datos ficticios. | Cualquier sesión, incluidas pendientes (requireDemoSession). | Anónimo: 404. | 0 |
 | `/demo/editor` | 12 | Editor con datos ficticios. | Igual que las demos. | Anónimo: 404. | 1 |
 | `/demo/sistema` | 82 | Componentes y tokens, leyendo tokens.css en cada carga. | Igual que las demos. | Anónimo: 404. | 0 |
 | `/disponibilidad` | 38 | Redirige a /respuestas?tab=disponibilidad salvo ?persona=. | Aprobado. | Pendiente: /pendiente. | 0 |
-| `/disponibilidad/equipo` | 388 | Consultar fechas a un equipo y ver respuestas y días ofrecidos. | can_ask_availability (list_askable_teams). | Sin equipos: 404. | 2 |
+| `/disponibilidad/equipo` | 388 | **Redirige a `/mi-area/equipo`** (la página solo redirige). Antes: Consultar fechas a un equipo y ver respuestas y días ofrecidos. | can_ask_availability (list_askable_teams). | Sin equipos: 404. | 2 |
 | `/en-vivo/[id]` | 41 | Consola para operar el vivo. | get_live_snapshot: read_agenda, plan u operate_live. | Forbidden o id inválido: 404; borrador: aviso. | 6 |
 | `/ensayos` | 99 | Lista de ensayos privados desde hoy; «Nuevo ensayo» para Responsables. | Aprobado; visibilidad por RLS. | Pendiente: /pendiente. | 2 |
 | `/ensayos/[id]` | 314 | Ensayo con equipos invitados y programa; gestión para el dueño. | Lectura por RLS; gestión con administer o Responsable dueño. | No visible: 404; sin gestión: solo lectura. | 2 |
@@ -66,7 +68,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 | `/personas/[id]` | 350 | Ficha de una persona: contacto, equipos y roles; ?cuenta=1 muestra una cuenta sin persona. | can_view_people o administer; Acceso solo administer; contacto y acciones por permisos de equipo. | Sin permiso: 404. | 3 |
 | `/recuperar` | 12 | Recuperar la contraseña por correo. | Anónimo. | Con sesión: redirige. | 4 |
 | `/registro` | 13 | Crear cuenta; Google si está habilitado. | Anónimo. | Con sesión: redirige. | 4 |
-| `/repertorio` | 86 | Próximas reuniones (hasta 12) con conteo de canciones y enlaces a repertorio y material. | Cualquier aprobado; filas por RLS. | Sin reuniones: vacío. | 5 |
+| `/repertorio` | 86 | **Redirige a `/recursos?tab=materiales`** (la página solo redirige). Antes: Próximas reuniones (hasta 12) con conteo de canciones y enlaces a repertorio y material. | Cualquier aprobado; filas por RLS. | Sin reuniones: vacío. | 5 |
 | `/repertorio/[id]` | 617 | Repertorio de una reunión: canciones, orden, enlaces y versión compartida; vistas por equipo. | get_repertoire: administer o Música (acordes y notas solo escritores); Sonido y Multimedia sus vistas; audiencia de la reunión la versión compartida. | Sin acceso: mensaje «No tenés acceso al repertorio de esta reunión.», no 404. | 3 |
 | `/respuestas` | 121 | «Avisos»: pestañas Confirmar, Disponibilidad y Feedback con contador. | Cualquier aprobado; cada pestaña por su RPC. | Sin pendientes: «Estás al día». | 9 |
 | `/reuniones/[id]` | 41 | Agenda pública de una reunión publicada. | Anónimo (public_agenda). | Sin filas: 404. | 4 |
@@ -192,7 +194,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/canciones` — Biblioteca de canciones
 
 - **Archivo:** `src/app/(interno)/canciones/page.tsx` (451 líneas)
-- **Qué hace:** Biblioteca de canciones: buscar, agregar y guardar letras.
+- **Qué hace:** **Redirige a `/recursos?tab=canciones`** (la página solo redirige). Antes: Biblioteca de canciones: buscar, agregar y guardar letras.
 - **Quién la ve:** Lectura con read_content; alta y letras con can_write_music. · **Sin permiso:** Sin permiso: aviso «La biblioteca es para Programa, Admin y responsables de equipo», no 404.
 - **Llegan desde (3):** `(interno)/cronograma/contenidos/actions.ts`, `(interno)/cronograma/contenidos/page.tsx`, `lib/nav.ts`
 - **Lleva a:** `/cronograma/contenidos`, `/canciones`
@@ -244,7 +246,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/confirmaciones` — Confirmaciones
 
 - **Archivo:** `src/app/(interno)/confirmaciones/page.tsx` (380 líneas)
-- **Qué hace:** Respuestas de una reunión por persona, con acciones para gestionar a otros; enlace a Puestos.
+- **Qué hace:** **Redirige a `/respuestas?tab=confirmar`** (`next.config.ts`, desde el 06/12/2026; la página se retiró). Antes: Respuestas de una reunión por persona, con acciones para gestionar a otros; enlace a Puestos.
 - **Quién la ve:** Aprobados con asignaciones de otros a cargo (get_meeting_confirmations); Puestos con can_staff_meeting. · **Sin permiso:** Sin asignaciones de otros: redirige a /respuestas?tab=confirmar. Forbidden: 404.
 - **Llegan desde (8):** `(interno)/avisos/actions.ts`, `(interno)/cronograma/[id]/personas/page.tsx`, `(interno)/cronograma/[id]/puestos/actions.ts`, `(interno)/cronograma/[id]/puestos/page.tsx`, `(interno)/en-vivo/[id]/actions.ts`, `components/live/live-console.tsx`, `components/notice-inbox.tsx`, `components/respuestas/confirm-tab.tsx`
 - **Lleva a:** `/cronograma/`
@@ -337,7 +339,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/cronograma/[id]/participacion` — Participación
 
 - **Archivo:** `src/app/(interno)/cronograma/[id]/participacion/page.tsx` (142 líneas)
-- **Qué hace:** Registrar la participación por equipo, con correcciones después del cierre.
+- **Qué hace:** **Redirige a `/cronograma/[id]/cierre`** (`next.config.ts`; la página se retiró el 06/12/2026). Antes: Registrar la participación por equipo, con correcciones después del cierre.
 - **Quién la ve:** list_participation: administer o Responsable del equipo. · **Sin permiso:** Sin 404: los equipos sin permiso se omiten.
 - **Dudas del resumen:** Sin ningún equipo la página queda vacía.
 - **Llegan desde (1):** `(interno)/cronograma/[id]/cierre/page.tsx`
@@ -348,7 +350,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/cronograma/[id]/participantes` — Participantes
 
 - **Archivo:** `src/app/(interno)/cronograma/[id]/participantes/page.tsx` (296 líneas)
-- **Qué hace:** Participantes y grupos de la reunión.
+- **Qué hace:** **Redirige a `/cronograma/[id]/personas`** (`next.config.ts`; la página se retiró el 06/12/2026). Antes: Participantes y grupos de la reunión.
 - **Quién la ve:** list_meeting_groups exige is_production. · **Sin permiso:** Forbidden: 404.
 - **Dudas del resumen:** Usa is_production (rol viejo).
 - **Llegan desde (3):** `(interno)/confirmaciones/page.tsx`, `(interno)/cronograma/[id]/personas/page.tsx`, `(interno)/cronograma/[id]/puestos/page.tsx`
@@ -370,7 +372,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/cronograma/[id]/puestos` — Puestos
 
 - **Archivo:** `src/app/(interno)/cronograma/[id]/puestos/page.tsx` (906 líneas)
-- **Qué hace:** Puestos por equipo: asignar, conflictos, disponibilidad y reemplazos.
+- **Qué hace:** **Redirige a `/cronograma/[id]/personas`** (`next.config.ts`, desde el 06/12/2026; la página se retiró). Antes: Puestos por equipo: asignar, conflictos, disponibilidad y reemplazos.
 - **Quién la ve:** get_meeting_staffing: assign y read_people. · **Sin permiso:** Forbidden: 404.
 - **Llegan desde (8):** `(interno)/avisos/actions.ts`, `(interno)/confirmaciones/actions.ts`, `(interno)/confirmaciones/page.tsx`, `(interno)/cronograma/[id]/participantes/page.tsx`, `(interno)/cronograma/[id]/personas/page.tsx`, `(interno)/cronograma/[id]/resumen/page.tsx`, `(interno)/disponibilidad/equipo/page.tsx`, `components/notice-inbox.tsx`
 - **Lleva a:** `/cronograma/`, `/confirmaciones`
@@ -411,7 +413,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/cronograma/contenidos` — Contenidos reutilizables
 
 - **Archivo:** `src/app/(interno)/cronograma/contenidos/page.tsx` (441 líneas)
-- **Qué hace:** Catálogo de contenidos con uso por reunión y predicadores.
+- **Qué hace:** **Redirige a `/recursos?tab=contenidos`** (la página solo redirige). Antes: Catálogo de contenidos con uso por reunión y predicadores.
 - **Quién la ve:** can_edit_meetings; predicadores con preacher_controls. · **Sin permiso:** Sin permiso: 404.
 - **Llegan desde (5):** `(interno)/canciones/page.tsx`, `(interno)/cronograma/actions.ts`, `(interno)/cronograma/page.tsx`, `components/contents/by-meeting-view.tsx`, `lib/nav.ts`
 - **Lleva a:** `/cronograma`, `/cronograma/contenidos`, `/canciones`, `/recursos/`
@@ -485,7 +487,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/disponibilidad/equipo` — Disponibilidad del equipo
 
 - **Archivo:** `src/app/(interno)/disponibilidad/equipo/page.tsx` (388 líneas)
-- **Qué hace:** Consultar fechas a un equipo y ver respuestas y días ofrecidos.
+- **Qué hace:** **Redirige a `/mi-area/equipo`** (la página solo redirige). Antes: Consultar fechas a un equipo y ver respuestas y días ofrecidos.
 - **Quién la ve:** can_ask_availability (list_askable_teams). · **Sin permiso:** Sin equipos: 404.
 - **Llegan desde (2):** `(interno)/disponibilidad/actions.ts`, `components/respuestas/availability-view.tsx`
 - **Lleva a:** `/disponibilidad/equipo`, `/cronograma/`
@@ -704,7 +706,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/repertorio` — Música por reunión
 
 - **Archivo:** `src/app/(interno)/repertorio/page.tsx` (86 líneas)
-- **Qué hace:** Próximas reuniones (hasta 12) con conteo de canciones y enlaces a repertorio y material.
+- **Qué hace:** **Redirige a `/recursos?tab=materiales`** (la página solo redirige). Antes: Próximas reuniones (hasta 12) con conteo de canciones y enlaces a repertorio y material.
 - **Quién la ve:** Cualquier aprobado; filas por RLS. · **Sin permiso:** Sin reuniones: vacío.
 - **Llegan desde (5):** `(interno)/material/[id]/actions.ts`, `(interno)/material/[id]/page.tsx`, `(interno)/repertorio/[id]/actions.ts`, `(interno)/repertorio/[id]/page.tsx`, `lib/nav.ts`
 - **Lleva a:** `/repertorio/`, `/material/`

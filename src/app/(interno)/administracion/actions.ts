@@ -1,12 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { isConfirmed } from "@/lib/confirmed";
 import { safeReturn, withFlag } from "@/lib/personas-tabs";
 import { isOrgAdminGrant, remainingAdmins } from "@/lib/last-admin";
 import {
   approveMemberInput,
   grantInput,
-  linkPersonInput,
   memberInput,
   revokeInput,
 } from "@/lib/auth-validation";
@@ -36,29 +36,14 @@ export async function approveMember(form: FormData) {
   if (error) back(form, "error=aprobacion");
   back(form, "ok=aprobado");
 }
-export async function linkPerson(form: FormData) {
-  const parsed = linkPersonInput.safeParse({
-    orgId: form.get("orgId"),
-    userId: form.get("userId"),
-    personId: form.get("personId"),
-  });
-  if (!parsed.success) back(form, "error=datos");
-  const p = parsed.data;
-  const c = await requireAdmin(p.orgId);
-  const { error } = await c.rpc("link_member_person", {
-    p_org: p.orgId,
-    p_user: p.userId,
-    p_person: p.personId,
-  });
-  if (error) back(form, "error=persona");
-  back(form, "ok=persona");
-}
 export async function suspendMember(form: FormData) {
   const parsed = memberInput.safeParse({
     orgId: form.get("orgId"),
     userId: form.get("userId"),
   });
   if (!parsed.success) back(form, "error=datos");
+  // Suspending blocks the person's access: it needs the dialog's yes.
+  if (!isConfirmed(form)) back(form, "error=confirmar");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   const { error } = await c.rpc("set_member_status", {

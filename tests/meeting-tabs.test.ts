@@ -5,12 +5,7 @@ import { createElement as h } from "react";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: vi.fn() }));
 
-import {
-  MeetingMoments,
-  PREPARAR_ICONS,
-} from "@/components/meeting/meeting-nav";
-import { navIcons } from "@/components/nav-icons";
-import { Library, ListMusic } from "lucide-react";
+import { MeetingMoments } from "@/components/meeting/meeting-nav";
 import type { MeetingNav } from "@/lib/meeting-nav";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -58,14 +53,6 @@ it("las pestañas de la fila única son solo texto y conservan su nombre", () =>
     expect(tab.inner).not.toContain("<svg");
     expect(tab.attrs).not.toContain("aria-label");
   }
-});
-
-it("los íconos son los que la app ya usa para esos destinos; Música y Material tienen el suyo", () => {
-  expect(PREPARAR_ICONS.programa).toBe(navIcons.cronograma);
-  expect(PREPARAR_ICONS.personas).toBe(navIcons.personas);
-  // 7.2: Música y Material se dibujan con los íconos de lista de música y de biblioteca.
-  expect(PREPARAR_ICONS.musica).toBe(ListMusic);
-  expect(PREPARAR_ICONS.material).toBe(Library);
 });
 
 it("la pestaña actual sigue marcada y cada una conserva su destino", () => {

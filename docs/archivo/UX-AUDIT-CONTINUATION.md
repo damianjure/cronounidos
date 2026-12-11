@@ -39,7 +39,7 @@ Documento de continuidad. Estado al 05/11/2026: slices 0–9 construidos en la r
 
 No reproducidos hasta ahora (anotados en STATUS): FB-H-01, FB-H-06, desborde del menú «…».
 
-La checklist consolidada de lo que resta certificar —incluidos recorridos de Colabora, simulador, PWA y E2E— está en [STATUS.md](../STATUS.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). No hay un cambio de producto pendiente de decisión para estos slices.
+La checklist consolidada de lo que resta certificar —incluidos recorridos de Colabora, simulador, PWA y E2E— está en [STATUS.md](../STATUS-HISTORIAL.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). No hay un cambio de producto pendiente de decisión para estos slices.
 
 ## Verificación ampliada y offline (pedido posterior del propietario)
 

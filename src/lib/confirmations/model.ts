@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { countStatuses } from "@/lib/program/participants";
 // «unsure» is «Aún no lo sé»: seen, but the person cannot tell yet. It counts as
 // pending wherever a number of «what still waits» is shown.
 export const confirmationStatus = z.enum([
@@ -135,15 +136,12 @@ export function groupByPerson(rows: ConfirmationRow[]) {
   return [...groups.values()];
 }
 export function summarize(rows: ConfirmationRow[]) {
-  const count = (status: ConfirmationRow["status"]) =>
-    rows.filter((row) => row.status === status).length;
+  // Same count as every other counter of «Personas».
+  const base = countStatuses(rows.map((row) => row.status));
   return {
-    total: rows.length,
-    confirmed: count("confirmed"),
+    ...base,
     // «Aún no lo sé» is still pending; `unsure` says how many of them.
-    pending: count("pending") + count("unsure"),
-    unsure: count("unsure"),
-    unavailable: count("unavailable"),
+    unsure: rows.filter((row) => row.status === "unsure").length,
   };
 }
 // Anything not seen yet wins, then «Aún no lo sé», then a decline, so a person

@@ -116,50 +116,28 @@ export function ScopedAgenda({
             </p>
           ) : (
             <ul className="member-list">
-              {listed.map((t) => (
-                <li key={t.id} className="home-assignment">
-                  <div>
-                    <strong>{t.title}</strong>
-                    <p className="muted">
-                      {t.required ? "Necesaria" : "Opcional"}
-                      {t.done ? " · Hecha" : ""}
-                      {!t.done && t.mine ? " · Vos te encargás" : ""}
-                      {!t.mine && t.responsibleName
-                        ? ` · ${t.responsibleName} se encarga`
-                        : ""}
-                    </p>
-                  </div>
-                  {meetingId && (t.claimable || (t.mine && !t.done)) && (
+              {listed.map((t) => {
+                // One solid button for the list: the first task with an action.
+                const solid =
+                  t.id ===
+                  listed.find((x) => x.claimable || (x.mine && !x.done))?.id;
+                return (
+                  <li key={t.id} className="home-assignment">
                     <div>
-                      {t.claimable && (
-                        <form action={claimTask}>
-                          {origin}
-                          <input
-                            type="hidden"
-                            name="meetingId"
-                            value={meetingId}
-                          />
-                          <input type="hidden" name="taskId" value={t.id} />
-                          <SubmitButton pendingText="Guardando…">
-                            Me encargo
-                          </SubmitButton>
-                        </form>
-                      )}
-                      {t.mine && !t.done && (
-                        <>
-                          <form action={finishTask}>
-                            {origin}
-                            <input
-                              type="hidden"
-                              name="meetingId"
-                              value={meetingId}
-                            />
-                            <input type="hidden" name="taskId" value={t.id} />
-                            <SubmitButton pendingText="Guardando…">
-                              Terminar
-                            </SubmitButton>
-                          </form>
-                          <form action={releaseTask}>
+                      <strong>{t.title}</strong>
+                      <p className="muted">
+                        {t.required ? "Necesaria" : "Opcional"}
+                        {t.done ? " · Hecha" : ""}
+                        {!t.done && t.mine ? " · Vos te encargás" : ""}
+                        {!t.mine && t.responsibleName
+                          ? ` · ${t.responsibleName} se encarga`
+                          : ""}
+                      </p>
+                    </div>
+                    {meetingId && (t.claimable || (t.mine && !t.done)) && (
+                      <div>
+                        {t.claimable && (
+                          <form action={claimTask}>
                             {origin}
                             <input
                               type="hidden"
@@ -168,18 +146,52 @@ export function ScopedAgenda({
                             />
                             <input type="hidden" name="taskId" value={t.id} />
                             <SubmitButton
-                              variant="outline"
+                              variant={solid ? "default" : "outline"}
                               pendingText="Guardando…"
                             >
-                              Soltar
+                              Me encargo
                             </SubmitButton>
                           </form>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </li>
-              ))}
+                        )}
+                        {t.mine && !t.done && (
+                          <>
+                            <form action={finishTask}>
+                              {origin}
+                              <input
+                                type="hidden"
+                                name="meetingId"
+                                value={meetingId}
+                              />
+                              <input type="hidden" name="taskId" value={t.id} />
+                              <SubmitButton
+                                variant={solid ? "default" : "outline"}
+                                pendingText="Guardando…"
+                              >
+                                Terminar
+                              </SubmitButton>
+                            </form>
+                            <form action={releaseTask}>
+                              {origin}
+                              <input
+                                type="hidden"
+                                name="meetingId"
+                                value={meetingId}
+                              />
+                              <input type="hidden" name="taskId" value={t.id} />
+                              <SubmitButton
+                                variant="outline"
+                                pendingText="Guardando…"
+                              >
+                                Soltar
+                              </SubmitButton>
+                            </form>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </details>

@@ -1,10 +1,43 @@
 #!/bin/sh
-# Sin CI (GitHub Actions apagado, ver docs/DECISIONS.md): esta es la primera
-# barrera local. Se activa con `npm install` (prepare) o a mano:
-#   git config core.hooksPath .githooks
-# Antes de fusionar un PR hace falta además `npm run verify` (CONTRIBUTING.md).
-set -e
-npm run lint
-npm run typecheck
-npm run format:check
-npm test
+# Keep the transport open only for Git's push, not for the long test suite.
+# Prepare code pushes with `npm run verify:push`. Before merging, run the
+# separate `npm run verify` checks described in CONTRIBUTING.md.
+set -eu
+
+verified_format=no
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac # remote deletion
+  commit=$(git rev-parse --verify "$local_sha^{commit}")
+  receipt=$(git rev-parse --git-path "push-verification/$commit")
+  [ ! -d "$receipt" ] || continue
+
+  # Compare to the remote's advertised tip, or the fork point with the
+  # locally known origin/main for new branches on origin. Check both rename paths.
+  base=$remote_sha
+  case "$remote_sha" in
+    *[!0]*) ;;
+    *)
+      if [ "${1-}" = origin ] ||
+        { origin_url=$(git remote get-url --push origin 2>/dev/null) && [ "${2-}" = "$origin_url" ]; }; then
+        base=$(git merge-base "$commit" refs/remotes/origin/main 2>/dev/null) || base=
+      fi
+      ;;
+  esac
+  if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null &&
+    git diff --quiet --no-renames "$base" "$commit" -- ':(exclude,glob)**/*.md' &&
+    [ "$(git rev-parse --verify HEAD)" = "$commit" ]; then
+    working_tree=$(git status --porcelain --untracked-files=all)
+    if [ -z "$working_tree" ]; then
+      verified_format=yes
+      continue
+    fi
+  fi
+
+  printf 'pre-push: commit %s has no local verification. Run npm run verify:push in a clean worktree at that commit, then retry.\n' "$commit" >&2
+  exit 1
+done
+
+if [ "$verified_format" = yes ]; then
+  echo 'pre-push: solo documentos; se revisa el formato y nada más.'
+  npm run format:check
+fi

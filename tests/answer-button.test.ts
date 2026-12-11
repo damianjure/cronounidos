@@ -9,7 +9,7 @@ vi.mock("@/components/ui/use-back-dismiss", () => ({
 import { AnswerButton } from "@/components/confirmations/answer-button";
 
 // Owner, 04/12/2026: «Confirmar» and «No puedo» both ask in a modal before
-// answering; it closes with the cross or by tapping outside.
+// answering; it closes with Cancelar or by tapping outside.
 const draw = (status: "confirmed" | "unavailable", label: string) =>
   renderToStaticMarkup(
     createElement(
@@ -43,25 +43,16 @@ it.each([
   },
 );
 
-it("asks by name, answers with one button and closes with the cross", () => {
+it("asks by name, answers with one button and closes with Cancelar", () => {
   expect(source).toContain("¿Confirmás que vas?");
   expect(source).toContain("¿Confirmás que no podés?");
   expect(source).toContain("Sí, confirmo");
-  expect(source).toContain('aria-label="Cerrar"');
+  expect(source).not.toContain('aria-label="Cerrar"');
+  expect(source).toMatch(/variant="outline"[\s\S]{0,120}Cancelar/);
   expect(source).toContain("useBackDismiss");
   expect(source).not.toContain("Volver");
   const css = readFileSync("src/app/globals.css", "utf8");
   expect(css).toMatch(/\.answer-submit\s*\{[^}]*display: none/);
-});
-
-it("the notification card uses the modal and asks for no reason", () => {
-  const src = readFileSync("src/components/notice-inbox.tsx", "utf8");
-  const form = src.match(
-    /<form\s+action=\{respondFromNotice\}[\s\S]*?<\/form>/,
-  )?.[0];
-  expect(form).toContain('status="confirmed"');
-  expect(form).toContain('status="unavailable"');
-  expect(form).not.toContain('name="reason"');
 });
 
 // Owner, 04/12/2026: confirmations show in the middle of the screen; only

@@ -16,7 +16,7 @@ it("keeps the song search visible and folds the secondary forms", () => {
   for (const label of [
     "¿No está? Cargarla nueva",
     "Enlaces en las notas del bloque",
-    "Compartir repertorio",
+    "Compartir setlist",
   ])
     expect(page).toContain(label);
 });

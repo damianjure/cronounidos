@@ -23,6 +23,7 @@ const T = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
 const P = "33333333-3333-4333-8333-333333333333";
 
+let absences: unknown[] = [];
 const access = {
   orgId: "o",
   client: {
@@ -41,7 +42,9 @@ const access = {
                   is_primary: true,
                 },
               ]
-            : [],
+            : name === "team_absences"
+              ? absences
+              : [],
     }),
     from: () => {
       const c: Record<string, unknown> = {};
@@ -94,4 +97,23 @@ it("takes the dates and the action from the chosen habitual meeting", async () =
   expect(html).toContain("Jueves · 20:00");
   expect(html).not.toContain('name="extra"');
   expect(html).toContain("Consultar no crea la reunión.");
+});
+
+it("shows the «no puedo» days from the start, without querying a date", async () => {
+  const day = (n: number) =>
+    new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  absences = [
+    { person_id: P, name: "Ana Prueba", starts_on: day(3), ends_on: day(5) },
+  ];
+  const html = await render();
+  expect(html).toContain("Marcaron «no puedo»");
+  expect(html).toContain("Ana Prueba");
+  expect(html).toContain("No disponible");
+  expect(html).not.toContain("Disponibles ");
+});
+
+it("shows nothing about «no puedo» when nobody marked days", async () => {
+  absences = [];
+  const html = await render();
+  expect(html).not.toContain("Marcaron «no puedo»");
 });

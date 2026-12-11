@@ -265,14 +265,15 @@ describe("resumen y estado por equipo", () => {
     expect(html.match(/class="position-card"/g)).toHaveLength(8);
   });
 
-  it("estado por equipo muestra la cobertura existente, sin llamarla «Equipo listo»", async () => {
+  it("cada equipo muestra la cobertura existente, sin llamarla «Equipo listo»", async () => {
+    // 08/12/2026: one list; the coverage is the folded row of each team.
     const html = await draw();
-    expect(html).toContain("Estado por equipo");
+    expect(html).toContain(">Equipos</h2>");
     expect(html).toContain("2 de 6 confirmados");
     expect(html).toContain("Cobertura baja");
     expect(html).toContain("1 de 1 confirmados");
     expect(html).toContain("Cobertura completa");
-    expect(html).toContain('href="#equipo-' + musica + '"');
+    expect(html).toContain('id="equipo-' + musica + '"');
     expect(html).not.toContain("Equipo listo");
     expect(html).not.toContain("Todo cargado");
     expect(html).toContain("3 de 7 confirmados");
@@ -416,7 +417,7 @@ describe("accesos que ya existían", () => {
       }),
     );
     const html = await draw();
-    expect(html).toContain("Puestos por equipo");
+    expect(html).toContain(">Equipos</h2>");
     expect(html).toContain("Solapamientos");
     expect(html).not.toContain("Participantes");
     expect(html).not.toContain("No se pudo cargar");
@@ -552,7 +553,7 @@ describe("contenido de equipo y participantes dentro de la pantalla", () => {
   it("los participantes se agregan y responden desde la misma pantalla", async () => {
     const html = await draw();
     expect(html).toContain("Participantes");
-    expect(html).toContain("Agregar participante o grupo");
+    expect(html).toContain(">Agregar persona</button>");
     expect(html).toContain("Todavía no hay participantes");
     expect(html).toContain('name="back" value="personas"');
   });
@@ -588,7 +589,7 @@ describe("una sección que falla lo dice y no tira las demás", () => {
     });
     const html = await draw();
     expect(html).toContain("No se pudo cargar los participantes");
-    expect(html).toContain("Estado por equipo");
+    expect(html).toContain(">Equipos</h2>");
   });
 });
 

@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   EllipsisVertical,
   FileText,
+  LogOut,
   Mail,
   Pause,
   RefreshCw,
@@ -26,6 +27,7 @@ const ITEMS: Record<LiveMenuAction, { label: string; icon: LucideIcon }> = {
   handover: { label: "Ceder el control", icon: ArrowLeftRight },
   interrupt: { label: "Interrumpir jornada", icon: Pause },
   finish_block: { label: "Finalizar actividad sin avanzar", icon: SkipForward },
+  release: { label: "Soltar el control", icon: LogOut },
   sync: { label: "Sincronizar ahora", icon: RefreshCw },
   close: { label: "Cerrar reunión", icon: XCircle },
 };
@@ -50,6 +52,7 @@ export function LiveActionsMenu({
     return (
       <DropdownMenuItem
         key={action}
+        className={action === "close" ? "menu-item-danger" : undefined}
         disabled={disabled(action)}
         onSelect={() => onSelect(action)}
       >
@@ -58,6 +61,9 @@ export function LiveActionsMenu({
       </DropdownMenuItem>
     );
   };
+  // Closing is irreversible: it goes alone, below its own separator, in red.
+  const closing = more.includes("close");
+  const controlActions = more.filter((action) => action !== "close");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -78,10 +84,17 @@ export function LiveActionsMenu({
             {leaders.map(item)}
           </>
         )}
-        {more.length > 0 && (
+        {controlActions.length > 0 && (
           <>
             <DropdownMenuSeparator />
-            {more.map(item)}
+            <DropdownMenuLabel>Control</DropdownMenuLabel>
+            {controlActions.map(item)}
+          </>
+        )}
+        {closing && (
+          <>
+            <DropdownMenuSeparator />
+            {item("close")}
           </>
         )}
       </DropdownMenuContent>

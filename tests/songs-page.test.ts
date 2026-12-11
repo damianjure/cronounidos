@@ -21,6 +21,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/(interno)/cronograma/contenidos/actions", () => ({
   saveCatalogItem: vi.fn(),
   deleteCatalogItem: vi.fn(),
+  saveSongMedia: vi.fn(),
 }));
 vi.mock("@/lib/music/next-meeting", () => ({ findNextMusicMeeting: m.next }));
 vi.mock("@/components/copy-lyrics-button", () => ({
@@ -29,8 +30,24 @@ vi.mock("@/components/copy-lyrics-button", () => ({
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
-    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
-      React.createElement("button", null, children),
+    SubmitButton: ({
+      children,
+      ...props
+    }: {
+      children: import("react").ReactNode;
+      "aria-label"?: string;
+      title?: string;
+      className?: string;
+    }) =>
+      React.createElement(
+        "button",
+        {
+          "aria-label": props["aria-label"],
+          title: props.title,
+          className: props.className,
+        },
+        children,
+      ),
   };
 });
 import { SongsLibrary } from "../src/components/songs/songs-library";
@@ -58,6 +75,7 @@ const mount = ({
   leads = false,
   library = false,
   edit = true,
+  canDelete = true,
   suggestions = [] as unknown[],
   lyrics = {} as Record<string, string>,
   history = [] as unknown[],
@@ -67,6 +85,7 @@ const mount = ({
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
     if (name === "can_edit_meetings") return { data: edit, error: null };
+    if (name === "can_delete_song") return { data: canDelete, error: null };
     if (name === "can_write_music") return { data: write, error: null };
     if (name === "can_read_song_library") return { data: leads, error: null };
     if (name === "can_write_library") return { data: library, error: null };
@@ -148,7 +167,7 @@ beforeEach(() => vi.resetAllMocks());
 it("is titled «Canciones», with the search first and «+ Agregar» in a closed sheet", async () => {
   mount({ songs: [song(1, "Cuán grande es Él")] });
   const html = await render();
-  expect(html).toContain("<h2>Canciones</h2>");
+  expect(html).toContain('<h2 class="sr-only">Canciones</h2>');
   expect(html).not.toContain("Biblioteca de canciones");
   const search = html.indexOf("Buscar por título o artista");
   const add = html.indexOf("+ Agregar");
@@ -174,7 +193,7 @@ it("first use: says nothing is loaded yet and offers the first song", async () =
   const html = await render();
   expect(html).toContain("Todavía no cargaste canciones");
   expect(html).toContain(
-    "Agregá las que usan en las reuniones y quedan listas para armar el repertorio.",
+    "Agregá las que usan en las reuniones y quedan listas para armar el setlist.",
   );
   expect(html).toContain('href="/recursos?tab=canciones&amp;agregar=1"');
   expect(html).toContain("Agregar la primera canción");
@@ -251,15 +270,74 @@ it("ignores an unknown lyrics value instead of sending it", async () => {
   expect(call[1]).not.toHaveProperty("p_lyrics");
 });
 
-it("folds the songs after the first 10 behind «Ver las N canciones»", async () => {
-  mount({
-    songs: Array.from({ length: 14 }, (_, i) =>
-      song(i + 1, `Canción ${i + 1}`),
-    ),
-  });
+// Decisión del propietario (10/12/2026): páginas de 10 con «Anterior / Siguiente»
+// y el total real («1–10 de 120»); sin el plegable «Ver las N restantes». La base
+// entrega 50 por página y la pantalla corta de a 10.
+const withTotal = (songs: Song[], total: number) =>
+  songs.map((s) => ({ ...s, total }));
+const fourteen = () =>
+  Array.from({ length: 14 }, (_, i) => song(i + 1, `Canción ${i + 1}`));
+const nav = (html: string) =>
+  html.match(
+    /<nav[^>]*aria-label="Páginas de canciones"[^>]*>(.*?)<\/nav>/,
+  )?.[1] ?? "";
+
+it("shows 10 songs per page with «Siguiente» and the real total, without the fold", async () => {
+  mount({ songs: withTotal(fourteen(), 120) });
   const html = await render();
-  expect(html).toContain("Ver las 14 canciones");
+  expect(html).toContain("Canción 10");
+  expect(html).not.toContain("Canción 11");
+  expect(html).not.toContain("Ver las");
+  expect(nav(html)).toContain("1–10 de 120");
+  expect(nav(html)).toContain("Siguiente");
+  expect(nav(html)).not.toContain("Anterior");
+  expect(html).toContain("120 canciones");
+});
+
+it("page 2 shows the rest of the database page, with «Anterior» and no «Siguiente»", async () => {
+  mount({ songs: withTotal(fourteen(), 14) });
+  const html = await render({ page: "2" });
+  expect(html).toContain("Canción 11");
   expect(html).toContain("Canción 14");
+  expect(html).not.toContain("Canción 10<");
+  expect(nav(html)).toContain("11–14 de 14");
+  expect(nav(html)).toContain("Anterior");
+  expect(nav(html)).not.toContain("Siguiente");
+});
+
+it("asks the database for its own 50-row page that holds the screen page", async () => {
+  mount({ songs: withTotal(fourteen(), 400) });
+  await render({ page: "6" });
+  expect(m.rpc).toHaveBeenCalledWith(
+    "search_song_library",
+    expect.objectContaining({ p_page: 2 }),
+  );
+  m.rpc.mockClear();
+  await render({ page: "5" });
+  expect(m.rpc).toHaveBeenCalledWith(
+    "search_song_library",
+    expect.objectContaining({ p_page: 1 }),
+  );
+});
+
+it("offers «Siguiente» when the database page has more rows than the screen shows", async () => {
+  const many = Array.from({ length: 51 }, (_, i) =>
+    song(i + 1, `Canción ${i + 1}`),
+  );
+  mount({ songs: withTotal(many, 51) });
+  const html = await render({ page: "5" });
+  expect(html).toContain("Canción 41");
+  expect(html).toContain("Canción 50");
+  expect(nav(html)).toContain("41–50 de 51");
+  expect(nav(html)).toContain("Siguiente");
+});
+
+it("a database without the total column still paginates, without «de N»", async () => {
+  mount({ songs: fourteen() });
+  const html = await render();
+  expect(nav(html)).toContain("1–10");
+  expect(nav(html)).not.toContain(" de ");
+  expect(nav(html)).toContain("Siguiente");
 });
 
 it("ignores an unknown tag instead of sending it", async () => {
@@ -453,14 +531,25 @@ const nextMeeting = (songIds: string[] = []) => ({
   songIds: new Set(songIds),
 });
 
-it("«Agregar a una reunión»: un botón a la próxima reunión y el enlace a elegir otra", async () => {
-  const s = song(1, "Cuán grande es Él");
-  mount({ songs: [s] });
+it("«Agregar a una reunión»: el destino se nombra una vez arriba y cada canción lleva un «+» con nombre completo", async () => {
+  const a = song(1, "Cuán grande es Él");
+  const b = song(2, "Sublime gracia");
+  mount({ songs: [a, b] });
   m.next.mockResolvedValue(nextMeeting());
   const html = await render();
-  expect(html).toContain("Agregar a Reunión del domingo");
-  expect(html).toContain(`name="songId" value="${s.id}"`);
-  expect(html).toContain("Elegir otra reunión…");
+  expect(html.split("agrega a Reunión del domingo ·").length - 1).toBe(1);
+  expect(html.indexOf("agrega a Reunión del domingo ·")).toBeLessThan(
+    html.indexOf("song-list"),
+  );
+  for (const t of [a.title, b.title]) {
+    const name = `Agregar “${t}” a Reunión del domingo`;
+    expect(html).toContain(`aria-label="${name}"`);
+    expect(html).toContain(`title="${name}"`);
+  }
+  expect(html.match(/class="[^"]*song-add-plus/g)).toHaveLength(2);
+  expect(html).toContain(`name="songId" value="${a.id}"`);
+  expect(html).toContain(`name="songId" value="${b.id}"`);
+  expect(html).toContain("Cambiar</a>");
 });
 
 it("si la canción ya está en esa reunión el botón dice que ya está y no se envía", async () => {
@@ -469,17 +558,19 @@ it("si la canción ya está en esa reunión el botón dice que ya está y no se 
   m.next.mockResolvedValue(nextMeeting([s.id]));
   const html = await render();
   expect(html).toContain("Ya está en Reunión del domingo");
-  expect(html).not.toContain("Agregar a Reunión del domingo");
+  expect(html).not.toContain("Agregar “Cuán grande es Él” a");
 });
 
 it("sin permiso para escribir música, o sin reunión editable, no hay botón", async () => {
   const s = song(1, "Cuán grande es Él");
   mount({ songs: [s], write: false });
   m.next.mockResolvedValue(nextMeeting());
-  expect(await render()).not.toContain("Agregar a Reunión");
+  const sinPermiso = await render();
+  expect(sinPermiso).not.toContain("agrega a Reunión");
+  expect(sinPermiso).not.toContain("song-add-plus");
   mount({ songs: [s] });
   m.next.mockResolvedValue(null);
-  expect(await render()).not.toContain("Elegir otra reunión");
+  expect(await render()).not.toContain("agrega a Reunión");
 });
 
 it("shows the library to a team Responsable without general read access", async () => {
@@ -523,7 +614,12 @@ it("keeps the song's data and its removal on the song, for who edits meetings", 
   expect(html).toContain("Datos de la canción");
   expect(html).toContain("Eliminar canción");
   expect(html).not.toContain("Gestionar");
-  mount({ songs: [song(1, "Cuán grande es Él")], edit: false });
+  // Removal follows the songs delete rule, not the right to edit meetings.
+  mount({ songs: [song(1, "Cuán grande es Él")], canDelete: false });
+  const noDelete = await render();
+  expect(noDelete).toContain("Datos de la canción");
+  expect(noDelete).not.toContain("Eliminar canción");
+  mount({ songs: [song(1, "Cuán grande es Él")], edit: false, write: false });
   const reader = await render();
   expect(reader).not.toContain("Datos de la canción");
   expect(reader).not.toContain("Eliminar canción");
@@ -534,4 +630,35 @@ it("still lets who edits meetings add a song without writing music", async () =>
   expect(await render()).toContain("Agregar al catálogo");
   mount({ write: false, library: false, edit: false });
   expect(await render()).not.toContain("Agregar al catálogo");
+});
+
+it("S7: Música edits title, artist, BPM and links of a song, but not its removal", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")], write: true, edit: false });
+  const html = await render();
+  expect(html).toContain("Datos de la canción");
+  expect(html).toContain('aria-label="Título"');
+  expect(html).toContain("Artista (opcional)");
+  expect(html).toContain("BPM");
+  expect(html).toContain("Spotify");
+  expect(html).toContain("YouTube");
+  expect(html).not.toContain("Eliminar canción");
+});
+
+it("who loads songs without being Música (Multimedia) fixes title and artist only", async () => {
+  mount({
+    songs: [song(1, "Cuán grande es Él")],
+    write: false,
+    library: true,
+    edit: false,
+  });
+  const html = await render();
+  expect(html).toContain('aria-label="Título"');
+  expect(html).not.toContain("BPM");
+  expect(html).not.toContain("Spotify");
+  expect(html).not.toContain("Eliminar canción");
+});
+
+it("S7: who only reads the library gets no data form", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")], write: false, edit: false });
+  expect(await render()).not.toContain("Datos de la canción");
 });

@@ -63,8 +63,6 @@ export type LiveProposal = {
   original_name: string;
 };
 
-const MAX_MEETINGS = 8;
-
 /**
  * The viewer's own assignments, one entry per upcoming meeting (plus the one
  * a link asked for, even if it is past). A meeting whose read fails is left
@@ -80,6 +78,7 @@ export async function loadConfirmar(
   meetings: ConfirmMeeting[];
   proposals: LiveProposal[];
   failed: boolean;
+  proposalsFailed: boolean;
 }> {
   const [list, proposalsResult, profile] = await Promise.all([
     client.rpc("confirmation_meetings", { p_org: orgId }),
@@ -93,31 +92,40 @@ export async function loadConfirmar(
   const proposals = (
     Array.isArray(proposalsResult.data) ? proposalsResult.data : []
   ) as LiveProposal[];
+  const proposalsFailed =
+    !!proposalsResult.error || !Array.isArray(proposalsResult.data);
   const ownPersonId = (profile.data?.person_id as string | null) ?? null;
   const parsedList = confirmationMeetingList.safeParse(list.data);
   if (list.error || !parsedList.success)
-    return { ownPersonId, meetings: [], proposals, failed: true };
+    return {
+      ownPersonId,
+      meetings: [],
+      proposals,
+      failed: true,
+      proposalsFailed,
+    };
   const today = argentinaDate();
-  const upcoming = parsedList.data
-    .filter((m) => m.date >= today || m.id === requestedMeeting)
-    .slice(0, MAX_MEETINGS);
-  if (
-    requestedMeeting &&
-    !upcoming.some((m) => m.id === requestedMeeting) &&
-    parsedList.data.some((m) => m.id === requestedMeeting)
-  )
-    upcoming.push(parsedList.data.find((m) => m.id === requestedMeeting)!);
-  const snapshots = await Promise.all(
-    upcoming.map(async (meeting) => {
-      const response = await client.rpc("get_meeting_confirmations", {
-        p_meeting: meeting.id,
-      });
-      const parsed = confirmationSnapshot.safeParse(response.data);
-      if (response.error || !parsed.success) return null;
-      return parsed.data;
-    }),
+  const upcoming = parsedList.data.filter(
+    (m) => m.date >= today || m.id === requestedMeeting,
   );
-  let failed = false;
+  const snapshots: (z.infer<typeof confirmationSnapshot> | null)[] = [];
+  // Keep the previous maximum of eight simultaneous snapshot reads.
+  for (let i = 0; i < upcoming.length; i += 8) {
+    snapshots.push(
+      ...(await Promise.all(
+        upcoming.slice(i, i + 8).map(async (meeting) => {
+          const response = await client.rpc("get_meeting_confirmations", {
+            p_meeting: meeting.id,
+          });
+          const parsed = confirmationSnapshot.safeParse(response.data);
+          if (response.error || !parsed.success) return null;
+          return parsed.data;
+        }),
+      )),
+    );
+  }
+  // confirmation_meetings returns at most 100 rows, including past meetings.
+  let failed = parsedList.data.length >= 100;
   const meetings: ConfirmMeeting[] = [];
   snapshots.forEach((snapshot) => {
     if (!snapshot) {
@@ -137,7 +145,7 @@ export async function loadConfirmar(
       managesOthers,
     });
   });
-  return { ownPersonId, meetings, proposals, failed };
+  return { ownPersonId, meetings, proposals, failed, proposalsFailed };
 }
 
 /**

@@ -86,6 +86,7 @@ const sharedItem = z.object({
 const linkFields = { spotifyUrl: nullableText, youtubeUrl: nullableText };
 export const multimediaScope = z.object({
   scope: z.literal("multimedia"),
+  playlist: nullableText,
   inPreparation: z.boolean(),
   items: z.array(sharedItem.omit({ key: true }).extend(linkFields)),
 });
@@ -163,7 +164,7 @@ export function meetingChart(
 }
 
 export function songCountText(songs: number | null, shared: boolean | null) {
-  if (shared === false) return "Repertorio sin compartir";
+  if (shared === false) return "Setlist sin compartir";
   if (songs === null) return null;
   if (songs === 0) return "Sin canciones";
   return `${songs} ${songs === 1 ? "canción" : "canciones"}`;
@@ -185,6 +186,32 @@ export const materialCapabilities = z.object({
   canNoteAll: z.boolean(),
   noteBlocks: z.array(z.uuid()),
 });
+
+/** «2 bloques nuevos · 1 preparado»: what Multimedia still has to look at. */
+export function materialStateText(
+  view: {
+    blocks: {
+      blockKey: string;
+      state: "new" | "prepared";
+      songs: readonly unknown[];
+      notes: readonly unknown[];
+    }[];
+  } | null,
+  linkBlockKeys: readonly string[] = [],
+): string | null {
+  if (!view) return null;
+  const linked = new Set(linkBlockKeys);
+  const got = view.blocks.filter(
+    (b) => b.songs.length > 0 || b.notes.length > 0 || linked.has(b.blockKey),
+  );
+  const fresh = got.filter((b) => b.state === "new").length;
+  const done = got.length - fresh;
+  const parts: string[] = [];
+  if (fresh)
+    parts.push(`${fresh} ${fresh === 1 ? "bloque nuevo" : "bloques nuevos"}`);
+  if (done) parts.push(`${done} ${done === 1 ? "preparado" : "preparados"}`);
+  return parts.length ? parts.join(" · ") : null;
+}
 
 export const materialView = z.object({
   locked: z.boolean(),
@@ -250,3 +277,13 @@ export const lyricsReviews = z.array(
     changedAt: z.string(),
   }),
 );
+
+/**
+ * Playlist guardada que ve cada equipo que recibe el repertorio. Música la ve
+ * (y edita) en su propia pantalla; el resto, acá.
+ */
+export function receivedPlaylist(view: RepertoireView): string | null {
+  if (view.scope === "shared") return view.shared?.playlist ?? null;
+  if (view.scope === "music") return null;
+  return view.playlist ?? null;
+}

@@ -241,3 +241,27 @@ describe("equipo del día y quién lidera: opcional", () => {
     expect(parseWorshipDay({ canWrite: true, note: "   " }).note).toBeNull();
   });
 });
+
+import {
+  addVoiceSlot,
+  MAX_LEAD_VOICES as MAX_VOICES,
+} from "@/lib/music/worship";
+
+describe("addVoiceSlot («+ voz»)", () => {
+  it("adds an empty slot, up to the maximum", () => {
+    let slots: string[] = [];
+    for (let i = 0; i < MAX_VOICES + 2; i++) {
+      slots = addVoiceSlot(slots);
+      slots = slots.map((slot, at) => slot || `p${at}`);
+    }
+    expect(slots).toHaveLength(MAX_VOICES);
+    expect(addVoiceSlot([])).toEqual([""]);
+  });
+  it("does not add a slot while another one is still empty", () => {
+    expect(addVoiceSlot(["a", ""])).toEqual(["a", ""]);
+  });
+  it("keeps addVoice dropping empty and duplicate ids", () => {
+    expect(addVoice(["a"], "")).toEqual(["a"]);
+    expect(addVoice(["a"], "a")).toEqual(["a"]);
+  });
+});

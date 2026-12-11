@@ -27,11 +27,9 @@ import { readCierreTeams } from "@/lib/cierre-teams";
 import { recapHeading } from "@/lib/live/recap";
 import { withLoadPermission } from "@/lib/load-outcome";
 import { loadMeetingNav, visibleMoments } from "@/lib/meeting-nav";
-import {
-  readMeetingSummary,
-  readMissingParticipationLeads,
-  summaryIsOver,
-} from "@/lib/summary-meeting";
+import { loadAttentionRows } from "@/lib/meeting-summary-attention";
+import { readOrgTeamTones } from "@/lib/meeting-summary-tones";
+import { readMeetingSummary, summaryIsOver } from "@/lib/summary-meeting";
 import {
   hasAdminFeedbackAccess,
   loadAdminFeedback,
@@ -83,10 +81,12 @@ export default async function Cierre({
   const scoped = teamSummary !== null;
   const full = fullSummary !== null;
   const over = summary ? summaryIsOver(summary.status) : finished;
-  const [recap, leads, teams, nonTeam, observations, feedback] =
+  const [recap, attention, teams, nonTeam, observations, feedback, tones] =
     await Promise.all([
       finished && !scoped ? readRecap(access, id) : null,
-      full && !over ? readMissingParticipationLeads(access, id) : [],
+      summary && !over
+        ? loadAttentionRows(access, id, summary, { leads: full })
+        : [],
       readCierreTeams(access, id, {
         finished,
         full,
@@ -95,6 +95,7 @@ export default async function Cierre({
       finished && !scoped ? readNonTeamAttendance(access, id) : null,
       full ? readMeetingObservations(access, id) : null,
       finished && full ? readFeedback(access, id) : null,
+      readOrgTeamTones(access),
     ]);
   const others = nonTeam?.kind === "loaded" ? nonTeam.data : null;
   const received =
@@ -153,7 +154,7 @@ export default async function Cierre({
       )}
       {teamSummary && <TeamRecap summary={teamSummary} />}
       {summary && !over && (
-        <SummaryAttention summary={summary} missingLeads={leads} />
+        <SummaryAttention summary={summary} rows={attention} />
       )}
       <CierreTeams
         id={id}
@@ -161,11 +162,12 @@ export default async function Cierre({
         team={scoped}
         finished={finished}
         nonTeam={others}
+        tones={tones}
       />
       {nonTeam?.kind === "failure" && <NonTeamFailure />}
       {fullSummary && !over && (
         <section className="panel" aria-labelledby="cierre-live">
-          <h2 id="cierre-live">Vivo</h2>
+          <h2 id="cierre-live">En vivo</h2>
           <SummaryLive summary={fullSummary} href={`/en-vivo/${id}`} />
         </section>
       )}

@@ -36,12 +36,6 @@ export function positionsSummary(view: Staffing, showNames = 2) {
   };
 }
 
-const PRIORITY_NOTE = {
-  critical: "crítico",
-  required: "requerido",
-  optional: "opcional",
-} as const;
-
 /** Critical posts that still wait for a confirmed person («⚠ 1 crítico»). */
 export function criticalOpen(view: Staffing) {
   return view.teams
@@ -51,39 +45,6 @@ export function criticalOpen(view: Staffing) {
         position.priority === "critical" &&
         position.assignment?.status !== "confirmed",
     ).length;
-}
-
-/**
- * One row per post, grouped by team, for «Preparar · Personas»: who holds it,
- * how they answered, or nothing when the post is vacant.
- */
-export function positionRows(view: Staffing) {
-  return view.teams
-    .filter((team) => team.positions.length > 0)
-    .map((team) => ({
-      teamId: team.id,
-      teamName: team.name,
-      rows: team.positions.map((position) => ({
-        id: position.id,
-        role: position.role,
-        index: position.index,
-        priority: position.priority,
-        // «Música · Voz principal» / «Multimedia · crítico»: the team, the post,
-        // and the priority only when it is not the ordinary one.
-        detail: `${team.name} · ${position.role}${
-          position.priority === "required"
-            ? ""
-            : ` · ${PRIORITY_NOTE[position.priority]}`
-        }`,
-        person: position.assignment
-          ? {
-              id: position.assignment.personId,
-              name: position.assignment.personName,
-              status: position.assignment.status,
-            }
-          : null,
-      })),
-    }));
 }
 
 export type TallyKey = "confirmed" | "pending" | "unavailable" | "vacant";
@@ -128,7 +89,10 @@ export function positionTally(view: Staffing): Record<TallyKey, number> {
  */
 export function teamCoverage(view: Staffing, meetingId: string) {
   return view.teams
-    .filter((team) => team.positions.length > 0)
+    .filter(
+      // A team with no posts stays listed for whoever can add its first one.
+      (team) => team.positions.length > 0 || (team.configure && !view.closed),
+    )
     .map((team) => {
       const progress = coverageProgress(
         team.positions.map((position): MatrixRow => ({

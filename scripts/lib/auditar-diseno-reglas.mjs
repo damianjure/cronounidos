@@ -233,6 +233,11 @@ export function evaluar(foto) {
     if (c.anchoBorde >= 1 && c.estiloBorde !== "none" && c.borde[3] > 0)
       cands.push(ratio(componer(c.borde, fondo), fondo));
     if (c.relleno[3] > 0) cands.push(ratio(componer(c.relleno, fondo), fondo));
+    const w = c.envoltorio;
+    if (w && w.anchoBorde >= 1 && w.estiloBorde !== "none" && w.borde[3] > 0) {
+      const fondoW = fondoEfectivo(w.capasPadre ?? []);
+      cands.push(ratio(componer(w.borde, fondoW), fondoW));
+    }
     const mejor = cands.length ? Math.max(...cands) : 1;
     if (mejor < 3) F("campo-sin-caja", c, `${mejor.toFixed(2)}:1`, ">= 3:1");
   }
@@ -241,6 +246,7 @@ export function evaluar(foto) {
   for (const v of foto.vacios ?? []) {
     if (!v.enEmptyState && v.hermanosConTexto > 0) continue; // rótulo de fila
     if (!v.enEmptyState && v.meta) continue; // línea «autor · estado»
+    if (!v.enEmptyState && v.seccionConTitulo) continue; // sección vacía (DESIGN)
     if (!v.enEmptyState)
       F(
         "vacio-suelto",

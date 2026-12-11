@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { rpcErrorCode } from "@/lib/music/errors";
+import { requestList } from "@/lib/music/repertoire";
+import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
 
 const sendInput = z.object({
   meetingId: z.uuid(),
@@ -46,6 +48,18 @@ export async function answerRequest(form: FormData) {
     p_text: p.data.text,
   });
   if (error) return redirect(`/pedidos?error=${rpcErrorCode(error.message)}`);
+  // Answering closes the notice that asked for it.
+  const list = await access.client.rpc("list_requests");
+  const asked = requestList
+    .safeParse(list.data)
+    .data?.find((r) => r.id === p.data.requestId);
+  if (asked)
+    await markRequestNoticesRead(
+      access.client,
+      [asked.meetingId],
+      ["request_received"],
+    );
   revalidatePath("/pedidos");
+  revalidatePath("/avisos");
   return redirect("/pedidos?ok=respondido");
 }

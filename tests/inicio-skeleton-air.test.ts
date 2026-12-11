@@ -24,6 +24,6 @@ it("gives it 16 under the heading and 32 between groups", () => {
     ".loading-region.skeleton-inicio > .page-heading { margin-bottom: var(--space-4); }",
   );
   expect(css).toContain(
-    ".loading-region.skeleton-inicio > .page-heading ~ * + * { margin-top: var(--space-6); }",
+    ".loading-region.skeleton-inicio > .page-heading ~ * + * { margin-top: var(--space-group); }",
   );
 });

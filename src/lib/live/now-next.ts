@@ -41,13 +41,40 @@ export function integranteView(
         ?.people.find((p) => mine.fullName && p.name === mine.fullName)?.role ??
       null)
     : null;
+  const first = timing.blocks.find((b) => b.kind !== "free");
+  // Before the start nothing has begun: the first block is what comes first.
+  const upcoming =
+    snapshot.status === "finished"
+      ? undefined
+      : snapshot.status === "ready"
+        ? first
+        : timing.blocks.find(
+            (b) =>
+              b.kind !== "free" &&
+              b.status === "pending" &&
+              b.id !== snapshot.activeBlockId,
+          );
   return {
     status: snapshot.status,
     closedAt: snapshot.closedAt,
+    canOperate: snapshot.canOperate,
+    // Planned start of the meeting (what «Empieza a las» says before the live).
+    startsAt: first ? Date.parse(first.plannedStart) : null,
+    // Before the start the plan is the promise; once running, the recalculation.
+    next: upcoming
+      ? {
+          name: upcoming.name,
+          at:
+            snapshot.status === "ready"
+              ? Date.parse(upcoming.plannedStart)
+              : upcoming.estimatedStart,
+        }
+      : null,
     now:
       focus.active && !focus.free
         ? {
             name: focus.active.name,
+            startedAt: focus.active.estimatedStart,
             remainingMinutes: minutes(focus.remainingSeconds),
             overtime: focus.overtimeSeconds > 0,
           }
@@ -67,8 +94,9 @@ export function integranteView(
         id: b.id,
         name: b.name,
         status: b.status,
+        // The current block shows when it really began, not when it was planned.
         at:
-          b.status === "pending"
+          b.status === "pending" || b.id === snapshot.activeBlockId
             ? b.estimatedStart
             : Date.parse(b.plannedStart),
         mine: mineIds.has(b.id),

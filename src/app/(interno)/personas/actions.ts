@@ -23,6 +23,13 @@ function isLockedTeam(error: { code?: string; message?: string } | null) {
     error?.code === "42501" && /Base team is locked/.test(error.message ?? "")
   );
 }
+function isDuplicate(error: { code?: string } | null) {
+  return error?.code === "23505";
+}
+const DUPLICATE_MESSAGES: Partial<Record<Kind, string>> = {
+  teams: "Ya existe un equipo con ese nombre.",
+  roles: "Ya existe un rol con ese nombre en este equipo.",
+};
 const LOCKED_TEAM_MESSAGE =
   "Este es un equipo base: no se puede renombrar, archivar ni eliminar.";
 
@@ -41,8 +48,25 @@ function done(
   );
 }
 
+/**
+ * Who may edit a team's list is decided by `can_edit_team_list` in the
+ * database (organization «asignar», the team's Responsable, or an Integrante
+ * with «Manejar integrantes»). Ask the same question instead of copying it, so
+ * nobody fails late and nobody is turned away early.
+ */
+async function listContext(teamId: string) {
+  const a = await requireAccess();
+  if (a.state !== "approved") fail("acceso");
+  const { data, error } = await a.client.rpc("can_edit_team_list", {
+    p_org: a.orgId,
+    p_team: teamId,
+  });
+  if (error || !data) fail("acceso");
+  return a;
+}
+
 async function context(
-  permission: "assign" | "edit_roles",
+  permission: "assign" | "edit_roles" | "administer",
   teamId: string | null = null,
 ) {
   const a = await requireAccess();
@@ -116,6 +140,26 @@ export async function saveDirectoryItem(
         "No tenés permiso para guardar este cambio. Consultá con administración.",
     };
   const target: Kind = kind.data;
+  if (
+    id?.success &&
+    target === "people" &&
+    "active" in values &&
+    !values.active
+  ) {
+    // Only Administración deactivates a person (the database enforces it too).
+    // Everyone else saves the rest of the form and the person stays as it was.
+    const admin = await a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "administer",
+      p_team: null,
+    });
+    if (admin.error)
+      return {
+        message:
+          "No se pudieron verificar tus permisos. Tus datos siguen acá. Reintentá.",
+      };
+    if (!admin.data) delete (values as { active?: boolean }).active;
+  }
   if (id?.success) {
     const { data, error } = await a.client
       .from(target)
@@ -125,6 +169,8 @@ export async function saveDirectoryItem(
       .select("id")
       .maybeSingle();
     if (isLockedTeam(error)) return { message: LOCKED_TEAM_MESSAGE };
+    if (isDuplicate(error) && DUPLICATE_MESSAGES[target])
+      return { message: DUPLICATE_MESSAGES[target] };
     if (error || !data)
       return {
         message:
@@ -134,6 +180,8 @@ export async function saveDirectoryItem(
     const { error } = await a.client
       .from(target)
       .insert({ ...values, org_id: a.orgId });
+    if (isDuplicate(error) && DUPLICATE_MESSAGES[target])
+      return { message: DUPLICATE_MESSAGES[target] };
     if (error)
       return {
         message:
@@ -155,8 +203,9 @@ export async function deleteDirectoryItem(form: FormData) {
     (teamId && !z.uuid().safeParse(teamId).success)
   )
     fail("datos");
+  // Only Administración deletes a person (the database enforces it too).
   const a = await context(
-    kind.data === "people" ? "assign" : "edit_roles",
+    kind.data === "people" ? "administer" : "edit_roles",
     kind.data === "roles" ? String(teamId || "") || null : null,
   );
   const { data, error } = await a.client
@@ -181,7 +230,7 @@ export async function addTeamMember(form: FormData) {
     person_id: form.get("personId"),
   });
   if (!values.success) fail("datos");
-  const a = await context("assign", values.data.team_id);
+  const a = await listContext(values.data.team_id);
   // Same rule as addTeamMembers (ADM-12): an inactive person is not added.
   const person = await a.client
     .from("people")
@@ -207,7 +256,7 @@ export async function addTeamMembers(form: FormData) {
   });
   if (!parsed.success) fail("datos");
   const { teamId, personIds } = parsed.data;
-  const a = await context("assign", teamId);
+  const a = await listContext(teamId);
   const people = await a.client
     .from("people")
     .select("id")
@@ -257,7 +306,7 @@ export async function removeTeamMember(form: FormData) {
   const teamId = z.uuid().safeParse(form.get("teamId"));
   if (!id.success || !teamId.success) fail("datos");
   if (!isConfirmed(form)) fail("confirmar");
-  const a = await context("assign", teamId.data);
+  const a = await listContext(teamId.data);
   const { data: row } = await a.client
     .from("team_memberships")
     .select("person_id")

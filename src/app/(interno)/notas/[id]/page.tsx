@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
 import { noteDetail, noteErrorText } from "@/lib/team-notes";
 import { changeNoteState, deleteNote, replyNote } from "../actions";
+import { markNoteNoticesRead } from "@/components/requests/mark-notices-read";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
 export const metadata = { title: "Nota entre equipos" };
@@ -27,6 +28,8 @@ export default async function NotePage({
   const note = noteDetail.safeParse(data);
   if (error || !note.success) notFound();
   const n = note.data;
+  // The bell stops counting the notice of a note that was just opened.
+  await markNoteNoticesRead(a.client, n.id);
   return (
     <>
       <div className="page-heading">
@@ -59,17 +62,16 @@ export default async function NotePage({
       <section className="panel">
         <p style={{ whiteSpace: "pre-wrap" }}>{n.body}</p>
       </section>
-      <ul
-        className="stack"
-        style={{ listStyle: "none", padding: 0, margin: 0 }}
-      >
-        {n.replies.map((r) => (
-          <li className="panel" key={r.id}>
-            <p className="muted">{r.mine ? "Vos" : r.author}</p>
-            <p style={{ whiteSpace: "pre-wrap" }}>{r.body}</p>
-          </li>
-        ))}
-      </ul>
+      {n.replies.length > 0 && (
+        <ul className="stack" style={{ listStyle: "none", padding: 0 }}>
+          {n.replies.map((r) => (
+            <li className="panel" key={r.id}>
+              <p className="muted">{r.mine ? "Vos" : r.author}</p>
+              <p style={{ whiteSpace: "pre-wrap" }}>{r.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
       <form action={replyNote} className="panel stack">
         <UnsavedFields
           title="¿Salir sin enviar la respuesta?"

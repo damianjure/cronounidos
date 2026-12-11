@@ -144,7 +144,11 @@ export function PillPicker({
       ) : null}
       {showSearch && !showAll ? (
         <div className="field">
-          <label htmlFor={`${listId}-q`}>{searchLabel ?? "Buscar"}</label>
+          {/* The legend already names the field on screen (review 08/12/2026):
+              the search label is for screen readers only. */}
+          <label className="sr-only" htmlFor={`${listId}-q`}>
+            {searchLabel ?? "Buscar"}
+          </label>
           <input
             id={`${listId}-q`}
             type="text"

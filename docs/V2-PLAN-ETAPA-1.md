@@ -2,7 +2,7 @@
 
 **Fecha:** 11/11/2026. **Estado:** plan para revisión del propietario. No autoriza por sí mismo cambios de código, migraciones ni despliegues.
 
-Este documento reemplaza, para la etapa 1, al orden de construcción de la sección 24 de [VERSION-2-ENTREGA-FINAL](VERSION-2-ENTREGA-FINAL.md). El acta sigue siendo la fuente de detalle de cada regla; acá queda solo lo vigente y lo que se construye primero. La dirección visual y los wireframes se trabajan aparte, sobre las referencias de [v2turbo](v2turbo.md).
+Este documento reemplaza, para la etapa 1, al orden de construcción de la sección 24 de [VERSION-2-ENTREGA-FINAL](archivo/VERSION-2-ENTREGA-FINAL.md). El acta sigue siendo la fuente de detalle de cada regla; acá queda solo lo vigente y lo que se construye primero. La dirección visual y los wireframes se trabajan aparte, sobre las referencias de [v2turbo](archivo/v2turbo.md).
 
 **Cómo se armó:** lectura completa de los documentos V2 y dos lecturas del código local (`main` en `3250f49`): una de identidad, permisos e invitaciones, y otra de pantallas y funciones. No se ejecutó la aplicación ni se consultó producción para este plan. Las afirmaciones sobre V1 salen de migraciones y código; donde una función se parchea sobre su definición viva, hay que confirmar la definición efectiva antes de tocarla.
 
@@ -320,9 +320,9 @@ Repositorio: /Users/damian/Documents/ChatGPT/Crono Unidos
 ANTES DE TOCAR NADA, leé en este orden:
 1. AGENTS.md y CLAUDE.md (reglas obligatorias del repo).
 2. docs/V2-PLAN-ETAPA-1.md completo: es el plan vigente. Manda sobre la sección 24 de
-   docs/VERSION-2-ENTREGA-FINAL.md.
+   docs/archivo/VERSION-2-ENTREGA-FINAL.md.
 3. Solo si necesitás el detalle de una regla: la sección correspondiente de
-   docs/VERSION-2-ENTREGA-FINAL.md (archivo enorme; empezá por la sección 22, línea ~2088, y no lo
+   docs/archivo/VERSION-2-ENTREGA-FINAL.md (archivo enorme; empezá por la sección 22, línea ~2088, y no lo
    leas entero). Si el acta contradice al plan, vale el plan.
 
 ETAPA A IMPLEMENTAR: <número y nombre de la etapa de la sección 4 del plan>
@@ -422,7 +422,7 @@ Leé primero AGENTS.md, CLAUDE.md y docs/V2-PLAN-ETAPA-1.md. Tu trabajo es el An
 (sección 9): requisitos S1 a S9 y tareas T1 a T8, en el orden sugerido ahí. Las reglas generales de
 trabajo son las del Anexo A (sección 8) del mismo archivo: seguilas tal cual.
 
-La evidencia de cada defecto está en docs/VERSION-2-ENTREGA-FINAL.md, secciones 23.4 y 23.5
+La evidencia de cada defecto está en docs/archivo/VERSION-2-ENTREGA-FINAL.md, secciones 23.4 y 23.5
 (líneas ~2362 a 2446). Ese archivo es enorme: leé solo ese tramo.
 
 Puntos de cuidado:

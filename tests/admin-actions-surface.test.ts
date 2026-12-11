@@ -13,7 +13,6 @@ describe("administration server actions", () => {
     const actions = await import("@/app/(interno)/administracion/actions");
     for (const name of [
       "approveMember",
-      "linkPerson",
       "suspendMember",
       "grantPermission",
       "revokePermission",
