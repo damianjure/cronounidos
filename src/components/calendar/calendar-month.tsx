@@ -37,7 +37,7 @@ export function CalendarLegend({ ownTeam = false }: { ownTeam?: boolean }) {
         {COVERAGE_LEGEND.map(
           ([name, rule]) => `${name.toLowerCase()} ${rule}`,
         ).join(" · ")}
-        . Punto = tipo de reunión.
+        . Punto = hay reuniones.
       </p>
       <details className="muted calendar-legend-fold">
         <summary>¿Qué significan los colores?</summary>
@@ -49,7 +49,7 @@ export function CalendarLegend({ ownTeam = false }: { ownTeam?: boolean }) {
             </li>
           ))}
         </ul>
-        <p>Punto = tipo de reunión</p>
+        <p>Punto = hay reuniones</p>
       </details>
     </>
   );
@@ -116,27 +116,13 @@ export function CalendarTypeKey({ meetings }: { meetings: CalendarMeeting[] }) {
     </ul>
   );
 }
-const MAX_DOTS = 3;
-// Phone cells show only this: the full text lives in the selected-day card.
-function DayDots({
-  meetings,
-  showCoverage,
-}: {
-  meetings: CalendarMeeting[];
-  showCoverage: boolean;
-}) {
-  const extra = meetings.length - MAX_DOTS;
+// DECISIONS 10/12/2026: one neutral dot says the day has meetings; the
+// type and the coverage are read in the selected-day card, in words.
+function DayDots({ meetings }: { meetings: CalendarMeeting[] }) {
+  if (!meetings.length) return null;
   return (
     <span className="calendar-day-dots" aria-hidden="true">
-      {meetings.slice(0, MAX_DOTS).map((meeting) => (
-        <span
-          className="calendar-dot"
-          key={meeting.id}
-          data-coverage={showCoverage ? summary(meeting).color : undefined}
-          style={{ background: meeting.typeColor }}
-        />
-      ))}
-      {extra > 0 && <span className="calendar-dots-more">+{extra}</span>}
+      <span className="calendar-dot" />
     </span>
   );
 }
@@ -343,9 +329,7 @@ export function CalendarMonth({
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
                 </h3>
-                {rows.length > 0 && (
-                  <DayDots meetings={rows} showCoverage={showCoverage} />
-                )}
+                {rows.length > 0 && <DayDots meetings={rows} />}
                 {rows.length > 0 && (
                   <span
                     className="calendar-day-count"
