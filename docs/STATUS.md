@@ -37,6 +37,8 @@ Consulta de solo lectura del 11/12/2026: el historial de migraciones de producci
 - La Data API expone `public` y `graphql_public`, no `private`.
 - La página pública `/crono/` respondió HTTP 200. No se repitieron recorridos autenticados en producción.
 
+Aplicada después, el mismo 11/12/2026, con OK del propietario: `20270106190000_roster_insert_policy_roster_rights` (rama local `fix/roster-insert-rights`, sin fusionar). Comando: `supabase db push --linked --include-all --skip-vault --yes`, tras un dry-run que listó solo esa migración, sin semillas ni roles. Hizo falta `--include-all` porque producción ya tenía `20270107090000_lyrics_review_changes` ([#379](https://github.com/damianjure/cronounidos/pull/379), abierto y sin fusionar). Consulta de solo lectura posterior: el historial muestra `20270106180000`, `20270106190000` y `20270107090000`; la política `insert_rows` de `team_memberships` (INSERT, `authenticated`) tiene `with_check` = `can_edit_team_list(org_id, team_id) AND (has_org_roster_rights(org_id) OR roster_person_active(org_id, person_id))`. Revisión nativa aprobada y verificador independiente PASS. Pendiente: fusionar #379 antes de publicar migraciones desde `main`; si no, `db push` falla por la versión remota que falta en local.
+
 ## 10/12/2026 — Accesibilidad de Personas de la reunión (rama local)
 
 - El bloque «Responsable de participación» de cada equipo ahora es un grupo con nombre (`role="group"`). Con la reunión cerrada y sin responsable elegido quedaba vacío, y axe lo marcaba como `aria-prohibited-attr`. Verificado: axe-core en Chromium con el bloque vacío pasa de 1 violación a 0, y pasan 16 pruebas enfocadas. No desplegado.
