@@ -66,7 +66,7 @@ async function listContext(teamId: string) {
 }
 
 async function context(
-  permission: "assign" | "edit_roles",
+  permission: "assign" | "edit_roles" | "administer",
   teamId: string | null = null,
 ) {
   const a = await requireAccess();
@@ -140,6 +140,26 @@ export async function saveDirectoryItem(
         "No tenés permiso para guardar este cambio. Consultá con administración.",
     };
   const target: Kind = kind.data;
+  if (
+    id?.success &&
+    target === "people" &&
+    "active" in values &&
+    !values.active
+  ) {
+    // Only Administración deactivates a person (the database enforces it too).
+    // Everyone else saves the rest of the form and the person stays as it was.
+    const admin = await a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "administer",
+      p_team: null,
+    });
+    if (admin.error)
+      return {
+        message:
+          "No se pudieron verificar tus permisos. Tus datos siguen acá. Reintentá.",
+      };
+    if (!admin.data) delete (values as { active?: boolean }).active;
+  }
   if (id?.success) {
     const { data, error } = await a.client
       .from(target)
@@ -183,8 +203,9 @@ export async function deleteDirectoryItem(form: FormData) {
     (teamId && !z.uuid().safeParse(teamId).success)
   )
     fail("datos");
+  // Only Administración deletes a person (the database enforces it too).
   const a = await context(
-    kind.data === "people" ? "assign" : "edit_roles",
+    kind.data === "people" ? "administer" : "edit_roles",
     kind.data === "roles" ? String(teamId || "") || null : null,
   );
   const { data, error } = await a.client
