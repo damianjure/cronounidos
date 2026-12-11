@@ -53,6 +53,38 @@ describe("quien tiene «Manejar integrantes» no escribe la nómina por la tabla
   });
 });
 
+// Seguimiento de la revisión de #369 (F3.1): la política de alta dejaba pasar a
+// una persona inactiva a quien tiene `assign` DERIVADO de una facultad
+// («Asignar puestos») además de «Manejar integrantes». Ese `assign` no es de
+// nómina: la excepción es solo para quien tiene derechos de nómina de la
+// organización (`has_org_roster_rights`).
+describe("el «asignar» derivado de una facultad no salta la regla de persona activa", () => {
+  it("«Manejar integrantes» + «Asignar puestos» no suma a una persona inactiva por la tabla", async () => {
+    // Integrante de Programa (facultad «Asignar puestos» => `assign` derivado)
+    // e Integrante de Música con «Manejar integrantes».
+    await w.save(U.soundCollab, null, [
+      { team: w.teams.program, level: "collaborator" },
+      { team: w.teams.music, level: "collaborator" },
+    ]);
+    await run(
+      U.programResp,
+      `select public.set_member_faculty('${org}','${w.teams.program}','${id(U.soundCollab)}','assign',true)`,
+    );
+    await run(
+      U.musicResp,
+      `select public.set_member_faculty('${org}','${w.teams.music}','${id(U.soundCollab)}','manage_members',true)`,
+    );
+    expect(await w.can(U.soundCollab, "assign")).toBe(true);
+    await expect(
+      run(
+        U.soundCollab,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(await rosterRows(P.inactive)).toBe(0);
+  });
+});
+
 describe("lo que ya funcionaba sigue igual", () => {
   it("una persona activa sigue pudiendo sumarse por la política (no se cambia lo que ya andaba)", async () => {
     await run(
