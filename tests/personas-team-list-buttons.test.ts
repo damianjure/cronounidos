@@ -35,7 +35,7 @@ const tables: Record<string, unknown[]> = {
   team_memberships: [{ id: membership, team_id: team, person_id: person }],
 };
 
-function mount(assignOnTeam: boolean, editList: boolean) {
+function mount(assignOnTeam: boolean, editList: boolean, globalAssign = false) {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -53,8 +53,10 @@ function mount(assignOnTeam: boolean, editList: boolean) {
         if (name === "has_permission")
           return {
             data:
-              args.p_permission === "assign" && args.p_team === team
-                ? assignOnTeam
+              args.p_permission === "assign"
+                ? args.p_team === team
+                  ? assignOnTeam
+                  : globalAssign
                 : false,
             error: null,
           };
@@ -107,6 +109,18 @@ describe("/personas: lo visible de la nómina sigue la regla de la base", () => 
     const html = await render();
     expect(html).toContain("Agregar integrante");
     expect(opensSheet(html)).toBe(true);
+  });
+
+  it("«Asignar puestos» de la organización (asignar derivado) sin poder editar la nómina: no ve «Agregar integrante»", async () => {
+    mount(true, false, true);
+    const html = await render();
+    expect(html).toContain("Ana");
+    expect(html).not.toContain("Agregar integrante");
+  });
+
+  it("«Manejar integrantes» sola, sin ningún «asignar»: ve «Agregar integrante»", async () => {
+    mount(false, true, false);
+    expect(await render()).toContain("Agregar integrante");
   });
 
   it("con las dos cosas, todo como antes", async () => {

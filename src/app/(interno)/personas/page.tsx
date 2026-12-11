@@ -204,7 +204,7 @@ export default async function People({
           p_team: teamId,
         }),
     ),
-    teamListPermissions(teams, Boolean(assignResult.data), (teamId) =>
+    teamListPermissions(teams, false, (teamId) =>
       a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
     ),
     loadNavContext(a.client, a.orgId, a.user.id),

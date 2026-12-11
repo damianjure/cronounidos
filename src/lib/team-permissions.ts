@@ -28,8 +28,9 @@ export async function teamPermissions(
 
 /**
  * Who may edit each team's list (add and remove people) is decided by the
- * database (`can_edit_team_list`). Ask it per team; «asignar» for the whole
- * organization already covers every team, so that case asks nothing. A failed
+ * database (`can_edit_team_list`). Ask it per team. `globalAssign` is only for a
+ * caller that already knows the organization-wide answer; «asignar» from a
+ * faculty does not cover every team, so never pass it for that. A failed
  * read throws: a failure must not turn into a visible button.
  */
 export async function teamListPermissions(
