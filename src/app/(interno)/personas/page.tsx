@@ -1,8 +1,8 @@
 import { UserPlus } from "lucide-react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
-import { teamPermissions } from "@/lib/team-permissions";
+import { teamListPermissions, teamPermissions } from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
-import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
+import { TeamMemberManage } from "@/components/directory/team-member-manage";
 import {
   DirectoryForm,
   DirectoryNotice,
@@ -39,12 +39,7 @@ import {
   type ProgramInviteTeam,
 } from "@/lib/program-invites";
 import { SubmitButton } from "@/components/submit-button";
-import { ConfirmForm } from "@/components/confirm-form";
-import {
-  addTeamMember,
-  removeTeamMember,
-  setTeamResponsibleForPerson,
-} from "./actions";
+import { addTeamMember, setTeamResponsibleForPerson } from "./actions";
 
 type Person = {
   id: string;
@@ -60,10 +55,6 @@ type Role = {
   active: boolean;
 };
 type Membership = { id: string; team_id: string; person_id: string };
-
-// «Quitar del equipo»: one text for the dialog and the paragraph under the button.
-const REMOVE_FROM_TEAM_NOTE =
-  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 export const metadata = { title: "Personas y equipos" };
 
@@ -198,7 +189,7 @@ export default async function People({
   if (params.person && /^[0-9a-f-]{36}$/.test(params.person))
     redirect(fichaPath(params.person, params.person));
   // ADM-8: the three remaining reads do not depend on each other.
-  const [permissions, nav, accessResult] = await Promise.all([
+  const [permissions, listPermissions, nav, accessResult] = await Promise.all([
     teamPermissions(
       teams,
       { assign: Boolean(assignResult.data), edit: Boolean(editResult.data) },
@@ -208,6 +199,9 @@ export default async function People({
           p_permission: permission,
           p_team: teamId,
         }),
+    ),
+    teamListPermissions(teams, Boolean(assignResult.data), (teamId) =>
+      a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
     ),
     loadNavContext(a.client, a.orgId, a.user.id),
     canAdmin
@@ -221,6 +215,9 @@ export default async function People({
   const mayEditTeams = Boolean(editResult.data);
   const can = (teamId: string, permission: "assign" | "edit") =>
     Boolean(permissions.find((entry) => entry.id === teamId)?.[permission]);
+  // The roster (add and remove people) follows the database's own rule.
+  const canList = (teamId: string) =>
+    Boolean(listPermissions.find((entry) => entry.id === teamId)?.list);
   // Only the Responsable de Programa gets this panel; the database decides
   // again (private.user_may_invite) when an invitation is created.
   const invitePanel = canInviteProgramAccess(nav) ? (
@@ -507,48 +504,25 @@ export default async function People({
                                     r.label === `Responsable · ${team.name}`,
                                 ),
                                 inactive: !person.active,
-                                manage: can(team.id, "assign") ? (
-                                  <>
-                                    <TeamFunctionsForm
+                                manage:
+                                  can(team.id, "assign") || canList(team.id) ? (
+                                    <TeamMemberManage
                                       teamId={team.id}
                                       personId={person.id}
+                                      entryId={entry.id}
                                       roles={roles.filter(
                                         (r) =>
                                           r.team_id === null ||
                                           r.team_id === team.id,
                                       )}
                                       selected={mine.map((f) => f.role_id)}
+                                      canAssign={can(team.id, "assign")}
+                                      canList={canList(team.id)}
+                                      responsibleControl={responsibleControl}
                                     />
-                                    {responsibleControl}
-                                    <ConfirmForm
-                                      action={removeTeamMember}
-                                      confirm={{
-                                        title: "¿Quitar del equipo?",
-                                        description: REMOVE_FROM_TEAM_NOTE,
-                                        confirmLabel: "Quitar del equipo",
-                                      }}
-                                    >
-                                      <input
-                                        type="hidden"
-                                        name="id"
-                                        value={entry.id}
-                                      />
-                                      <input
-                                        type="hidden"
-                                        name="teamId"
-                                        value={team.id}
-                                      />
-                                      <SubmitButton variant="ghost">
-                                        Quitar del equipo
-                                      </SubmitButton>
-                                      <p className="muted">
-                                        {REMOVE_FROM_TEAM_NOTE}
-                                      </p>
-                                    </ConfirmForm>
-                                  </>
-                                ) : (
-                                  responsibleControl
-                                ),
+                                  ) : (
+                                    responsibleControl
+                                  ),
                               },
                             ];
                           })}
@@ -558,7 +532,7 @@ export default async function People({
                           Sin integrantes visibles para tu cuenta.
                         </p>
                       )}
-                      {can(team.id, "assign") && (
+                      {canList(team.id) && (
                         <AddMembers
                           teamId={team.id}
                           people={people.map((p) => ({
