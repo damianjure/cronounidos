@@ -42,8 +42,8 @@ describe("E4 · the bottom menu inside a meeting", () => {
   it("outside a meeting nothing changes", () => {
     expect(bottomCurrent(member, "/inicio", "calendario")).toBe("/inicio");
     expect(bottomCurrent(admin, "/cronograma/nueva")).toBe("/cronograma");
-    // Calendario lives in «Más»: no item of the bar has its href, as before.
-    expect(bottomCurrent(member, "/calendario")).toBe("/calendario");
+    // Calendario is a view of «Reuniones» (DECISIONS 10/12/2026), which owns it.
+    expect(bottomCurrent(member, "/calendario")).toBe("/cronograma");
     expect(member.primary.map((entry) => entry.href)).not.toContain(
       "/calendario",
     );
