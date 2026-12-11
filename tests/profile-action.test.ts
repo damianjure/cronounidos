@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   upload: vi.fn(),
   remove: vi.fn(),
   cookie: vi.fn(),
+  revalidate: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
@@ -24,6 +25,7 @@ vi.mock("next/headers", () => ({
     set: vi.fn(),
   }),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`redirect:${to}`);
@@ -92,9 +94,37 @@ it("saves through the RPC and sends a pending account to /pendiente", async () =
   });
   expect(m.upload).not.toHaveBeenCalled();
 });
+it("saving drops the pages the browser prefetched while the data was missing", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
+  await expect(run()).rejects.toThrow("redirect:/inicio");
+  expect(m.revalidate).toHaveBeenCalledWith("/", "layout");
+});
+it("a failed save keeps the prefetched pages: nothing changed", async () => {
+  m.rpc.mockResolvedValue({ error: { message: "boom" } });
+  await run();
+  expect(m.revalidate).not.toHaveBeenCalled();
+});
 it("an approved account goes back to the dashboard", async () => {
   m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
   await expect(run()).rejects.toThrow("redirect:/inicio");
+});
+it("volver: an approved account continues to the page that asked for the data", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
+  await expect(
+    run(form({ volver: "/personas?view=por-aprobar" })),
+  ).rejects.toThrow("redirect:/personas?view=por-aprobar");
+});
+it("volver: an outside or circular destination is ignored", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
+  for (const bad of [
+    "//evil.example",
+    "https://evil.example",
+    "/ingresar?x=1",
+  ]) {
+    await expect(run(form({ volver: bad }))).rejects.toThrow(
+      "redirect:/inicio",
+    );
+  }
 });
 it("editing from «Mi cuenta» stays there; a pending account ignores that", async () => {
   m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });

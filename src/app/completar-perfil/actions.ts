@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { LINK_COOKIE, isLinkToken } from "@/lib/invitations";
 import { accessContext } from "@/lib/auth";
@@ -13,6 +14,7 @@ import {
   storeAvatar,
   type PhotoBytes,
 } from "@/lib/profile-photo";
+import { afterLoginPath } from "@/lib/session-expired";
 import { serverClient } from "@/lib/supabase/server";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 
@@ -100,6 +102,9 @@ export async function completeProfile(
   });
   if (error)
     return { message: "No se pudieron guardar tus datos. Intentá nuevamente." };
+  // The browser prefetched pages while the profile was incomplete, and those
+  // prefetches say «go complete your data». Drop them, or saving loops back here.
+  revalidatePath("/", "layout");
   // A different extension leaves the old file behind: delete it.
   if (previous && ((path && path !== previous) || remove))
     await removeAvatarFile(client, previous);
@@ -110,9 +115,11 @@ export async function completeProfile(
   // name filled in the join completes now, without asking again.
   const kept = (await cookies()).get(LINK_COOKIE)?.value;
   if (isLinkToken(kept)) await redeemLinkAndRedirect(kept);
+  // The page that asked for the data gets the person back, within this app.
+  const back = form.get("volver");
   redirect(
     access.state === "approved"
-      ? "/inicio"
+      ? afterLoginPath(back)
       : `/pendiente?perfil=1${photoFailed ? "&foto=error" : ""}`,
   );
 }

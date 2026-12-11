@@ -1308,3 +1308,9 @@ Decisión del propietario tras la auditoría de permisos: el Integrante de Músi
 - **Deshacer repertorio (aprobado el 10/12/2026).** Cada guardado que cambia la lista deja una foto (últimas 10 por reunión). `undo_repertoire` restaura la anterior solo en la lista de Música, sin volver a compartir, con las mismas validaciones del guardado y bloqueado desde el vivo; si la lista cambió, avisa en vez de pisar.
 - **Deshacer acordes (aprobado el 10/12/2026).** Solo la última versión, cifrado y tono juntos; la nota interna queda fuera. `undo_song_chords` avisa si el cifrado cambió. Las fotos de ambos las lee solo quien hoy escribe en Música.
 
+## Primer ingreso: los datos antes que el enlace — 10/12/2026
+
+- Un enlace interno ya no se pierde al iniciar sesión: la ruta de vuelta sale del request del servidor (nunca de una cabecera del navegador), se valida al construir el login y otra vez al entrar.
+- «Tu sesión venció» aparece sólo si la sesión venció de verdad; el primer ingreso no muestra ese aviso.
+- La regla de P6 sigue vigente: una cuenta aprobada sin datos completa «Completá tus datos» en cualquier página interna, no sólo en Inicio, y al guardar continúa al enlace original. El destino se valida con la misma lista cerrada (interna, sin `/auth`, `/api` ni `/ingresar`). `/completar-perfil` y `/salida` quedan exentos para evitar bucles.
+- Si no se puede leer el perfil (fila antigua o error), no se bloquea: sigue siendo comodidad, no control de acceso.

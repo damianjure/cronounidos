@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { profileCompletion } from "@/lib/profile";
 import { Users } from "lucide-react";
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -138,9 +136,7 @@ export default async function Dashboard({
       // V2 · etapa 4: consultas de disponibilidad por responder.
       access.client.rpc("list_my_availability_requests"),
     ]);
-  // First entry: complete the data before the dashboard. Unknown (read failed
-  // or migration pending) never blocks.
-  if (profileCompletion(profile.data) === false) redirect("/completar-perfil");
+  // «Completá tus datos» is enforced once, in requireAccess, for every page.
   const greeting = firstName(profile.data?.display_name);
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);

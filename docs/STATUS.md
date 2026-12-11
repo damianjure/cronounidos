@@ -10,6 +10,8 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## 10/12/2026 — Volver al abrir un enlace sin sesión (rama local)
 
+- El enlace interno se conserva al ingresar y el perfil incompleto se pide antes de canjearlo, en cualquier página y no sólo en Inicio; al guardar se continúa al enlace. Sin sesión previa no aparece el aviso de sesión vencida. No desplegado.
+
 - El ingreso conserva la página interna y sus filtros incluso si no hay sesión previa. El aviso «Tu sesión venció» aparece solo para una sesión vencida; el destino se vuelve a validar al iniciar sesión y conserva sus permisos. No se modifica el primer ingreso «Completá tus datos»: la prueba del Editor lo completa antes de entrar a Inicio. Verificado con 148 pruebas enfocadas y Chromium autenticado en escritorio y móvil. No desplegado.
 
 ## 10/12/2026 — Responder en Avisos (rama local)

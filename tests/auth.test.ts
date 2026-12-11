@@ -320,6 +320,70 @@ it("membresía aprobada pero perfil sin aprobación exige aprobación", async ()
   });
   await expect(requireAccess()).rejects.toThrow("redirect:/pendiente");
 });
+function approvedProfile(completed: string | null) {
+  mocks.from.mockImplementation((table: string) => {
+    const result =
+      table === "profiles"
+        ? {
+            data: {
+              approved_at: "2026-10-14",
+              profile_completed_at: completed,
+            },
+            error: null,
+          }
+        : { data: [{ org_id: "org-a" }], error: null };
+    const q = {
+      select: () => q,
+      eq: () => q,
+      order: async () => result,
+      maybeSingle: async () => result,
+    };
+    return q;
+  });
+}
+it("un perfil aprobado sin datos va a completarlos y vuelve al enlace", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile(null);
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/personas?view=por-aprobar" : null,
+  );
+  await expect(requireAccess()).rejects.toThrow(
+    "redirect:/completar-perfil?volver=%2Fpersonas%3Fview%3Dpor-aprobar",
+  );
+});
+it("«Completá tus datos» no se redirige a sí misma", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile(null);
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/completar-perfil?volver=%2Fpersonas" : null,
+  );
+  await expect(requireAccess()).resolves.toMatchObject({ state: "approved" });
+});
+it("un perfil ya completo pasa sin desvío", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile("2026-11-01");
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/personas" : null,
+  );
+  await expect(requireAccess()).resolves.toMatchObject({ state: "approved" });
+});
+it("si no se puede saber, no se bloquea: es comodidad, no control de acceso", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: { id: "u1" } },
+    error: null,
+  });
+  approvedProfile(undefined as unknown as null);
+  await expect(requireAccess()).resolves.toMatchObject({ state: "approved" });
+});
 it("errores de auth 5xx fallan cerrado", async () => {
   mocks.getUser.mockResolvedValue({
     data: { user: null },

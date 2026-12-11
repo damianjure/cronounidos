@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { EXPIRED_HEADER, PATH_HEADER, signInUrl } from "./session-expired";
+import { profileCompletion } from "./profile";
 import { authUnavailable } from "./auth-errors";
 import { supabaseConfig } from "./env";
 import { serverClient } from "./supabase/server";
@@ -55,7 +56,7 @@ export const accessContext = cache(async function accessContext() {
       .order("org_id"),
     client
       .from("profiles")
-      .select("approved_at")
+      .select("approved_at,profile_completed_at")
       .eq("user_id", user.id)
       .maybeSingle(),
   ]);
@@ -80,8 +81,15 @@ export const accessContext = cache(async function accessContext() {
     user,
     orgId: org.org_id as string,
     client,
+    // null = cannot tell (old row or read failure): never block on that.
+    profileComplete: profileCompletion(profile),
   };
 });
+/** Pages that must stay reachable before the profile has its data. */
+const PROFILE_EXEMPT = /(?:^|\/)(completar-perfil|salida)$/;
+function exemptFromProfile(path: string) {
+  return PROFILE_EXEMPT.test(path.split(/[?#]/, 1)[0]);
+}
 export async function requireAccess() {
   const access = await accessContext();
   if (access.state === "anonymous") {
@@ -96,7 +104,36 @@ export async function requireAccess() {
     redirect(target);
   }
   if (access.state === "pending") redirect("/pendiente");
+  // P6: the name is asked before redeeming links, so a team link that lands on
+  // an internal page finishes «Completá tus datos» first and comes back to it.
+  if (access.profileComplete === false) {
+    const path = await currentPath();
+    // accessContext is cached per request: a save that redirects here renders in
+    // the same request and would still see the old row. Re-read before sending
+    // the person back, so saving never loops between the two pages.
+    if (path && !exemptFromProfile(path) && !(await profileNowComplete(access)))
+      redirect(`/completar-perfil?volver=${encodeURIComponent(path)}`);
+  }
   return access;
+}
+async function profileNowComplete(access: {
+  client: Awaited<ReturnType<typeof serverClient>>;
+  user: { id: string };
+}) {
+  const { data, error } = await access.client
+    .from("profiles")
+    .select("profile_completed_at")
+    .eq("user_id", access.user.id)
+    .maybeSingle();
+  // Unknown never blocks: this is a convenience, not an access control.
+  return error ? true : profileCompletion(data) !== false;
+}
+async function currentPath() {
+  try {
+    return (await headers()).get(PATH_HEADER);
+  } catch {
+    return null;
+  }
 }
 export async function requireAdmin(orgId: string) {
   const access = await accessContext();
