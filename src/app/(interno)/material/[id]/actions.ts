@@ -110,6 +110,8 @@ export async function markLyricsReviewed(form: FormData) {
       meetingId: z.uuid(),
       songId: z.uuid(),
       via: z.enum(["reviewed", "propresenter"]),
+      // Checkbox «también en las otras reuniones»: llega como «on» solo si está tildada.
+      all: z.literal("on").optional(),
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) {
@@ -120,19 +122,28 @@ export async function markLyricsReviewed(form: FormData) {
   }
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const { error } = await access.client.rpc("mark_lyrics_reviewed", {
-    p_meeting: parsed.data.meetingId,
-    p_song: parsed.data.songId,
-    p_via: parsed.data.via,
-  });
+  // «En todas» marca la canción en cada reunión abierta donde está pendiente; la
+  // base aplica el mismo permiso y deja afuera las reuniones cerradas.
+  const { error } = parsed.data.all
+    ? await access.client.rpc("mark_lyrics_reviewed_everywhere", {
+        p_song: parsed.data.songId,
+        p_via: parsed.data.via,
+      })
+    : await access.client.rpc("mark_lyrics_reviewed", {
+        p_meeting: parsed.data.meetingId,
+        p_song: parsed.data.songId,
+        p_via: parsed.data.via,
+      });
   if (error)
     return back(parsed.data.meetingId, "error", rpcErrorCode(error.message));
   revalidatePath(`/material/${parsed.data.meetingId}`);
   return back(
     parsed.data.meetingId,
     "ok",
-    parsed.data.via === "propresenter"
-      ? "letra-propresenter"
-      : "letra-revisada",
+    parsed.data.all
+      ? "letra-todas"
+      : parsed.data.via === "propresenter"
+        ? "letra-propresenter"
+        : "letra-revisada",
   );
 }

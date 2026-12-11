@@ -126,4 +126,96 @@ describe("revisión de letra de Multimedia", () => {
     await expect(status(U.plain)).rejects.toThrow(/Forbidden/);
     await mark(U.admin, "reviewed");
   });
+
+  it("muestra qué cambió y en cuántas reuniones más está pendiente", async () => {
+    const other = id(302);
+    await w.db.exec(`
+insert into public.meetings(id,org_id,title,date,start_local_time) values('${other}','${org}','Otra futura',current_date+14,'10:00');
+insert into public.repertoire_items(meeting_id,org_id,song_id,position,block_key) values('${other}','${org}','${song}',0,'${id(321)}');`);
+    await correct("Letra tres");
+    const r = (
+      await w.as<{
+        r: {
+          songId: string;
+          previous: string;
+          current: string;
+          otherMeetings: number;
+        }[];
+      }>(MM_RESP, `select public.lyrics_review_changes('${future}') r`)
+    ).rows[0].r;
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({
+      songId: song,
+      previous: "Letra dos",
+      current: "Letra tres",
+      otherMeetings: 1,
+    });
+    await expect(
+      w.as(U.plain, `select public.lyrics_review_changes('${future}')`),
+    ).rejects.toThrow(/Forbidden/);
+  });
+  it("otra organización y las reuniones cerradas quedan afuera", async () => {
+    await w.db.exec(
+      `insert into private.lyrics_reviews(meeting_id,song_id,org_id,status) values('${past}','${song}','${org}','pending')`,
+    );
+    await expect(
+      w.as(U.foreignAdmin, `select public.lyrics_review_changes('${future}')`),
+    ).rejects.toThrow(/Forbidden/);
+    await expect(
+      w.as(
+        U.foreignAdmin,
+        `select public.mark_lyrics_reviewed_everywhere('${song}','reviewed')`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
+    expect(
+      (
+        await w.as<{ r: unknown[] }>(
+          U.admin,
+          `select public.lyrics_review_changes('${past}') r`,
+        )
+      ).rows[0].r,
+    ).toEqual([]);
+  });
+  it("marcar «en todas» cubre las reuniones abiertas y respeta los permisos", async () => {
+    const other = id(302);
+    for (const n of [U.soundCollab, U.musicResp, U.plain, null])
+      await expect(
+        w.as(
+          n,
+          `select public.mark_lyrics_reviewed_everywhere('${song}','reviewed')`,
+        ),
+      ).rejects.toThrow(/Forbidden|permission denied/);
+    await expect(
+      w.as(
+        MM_RESP,
+        `select public.mark_lyrics_reviewed_everywhere('${song}','not_required')`,
+      ),
+    ).rejects.toThrow(/Invalid/);
+    const n = (
+      await w.as<{ n: number }>(
+        MM_RESP,
+        `select public.mark_lyrics_reviewed_everywhere('${song}','propresenter') n`,
+      )
+    ).rows[0].n;
+    expect(n).toBe(2);
+    for (const m of [future, other])
+      expect((await status(MM_RESP, m))[0]).toMatchObject({
+        status: "reviewed",
+        via: "propresenter",
+      });
+    await expect(
+      w.as(
+        MM_RESP,
+        `select public.mark_lyrics_reviewed_everywhere('${song}','reviewed')`,
+      ),
+    ).rejects.toThrow(/No pending review/);
+    // The closed meeting was left alone by the bulk mark.
+    expect(
+      (
+        await w.db.query<{ status: string }>(
+          `select status from private.lyrics_reviews where meeting_id='${past}' and song_id='${song}'`,
+        )
+      ).rows[0].status,
+    ).toBe("pending");
+  });
 });
