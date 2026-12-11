@@ -171,3 +171,55 @@ describe("el alta unificada de una persona sigue andando", () => {
     expect(r.rows.length).toBe(1);
   });
 });
+
+// Verificación independiente de F3.1: el alta unificada de una persona inactiva
+// con equipo, hecha por quien tiene «asignar» DERIVADO de una facultad y
+// «Manejar integrantes», falla por completo: no queda persona ni membresía.
+describe("el alta unificada con «asignar» derivado no deja nada a medias", () => {
+  it("rechaza a una persona inactiva con equipo y no queda persona ni membresía", async () => {
+    await w.save(U.soundCollab, null, [
+      { team: w.teams.program, level: "collaborator" },
+      { team: w.teams.music, level: "collaborator" },
+    ]);
+    await run(
+      U.programResp,
+      `select public.set_member_faculty('${org}','${w.teams.program}','${id(U.soundCollab)}','assign',true)`,
+    );
+    await run(
+      U.musicResp,
+      `select public.set_member_faculty('${org}','${w.teams.music}','${id(U.soundCollab)}','manage_members',true)`,
+    );
+    const count = async (sql: string) =>
+      (await w.db.query<{ n: number }>(sql)).rows[0].n;
+    const peopleBefore = await count(
+      `select count(*)::int n from public.people`,
+    );
+    const rosterBefore = await count(
+      `select count(*)::int n from public.team_memberships`,
+    );
+    await expect(
+      run(
+        U.soundCollab,
+        `select public.create_directory_person('${org}','${id(902)}','${JSON.stringify(
+          {
+            firstName: "Zoe",
+            lastName: "Ficticia",
+            active: false,
+            teams: [{ teamId: w.teams.music, roleIds: [] }],
+          },
+        )}'::jsonb)`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(await count(`select count(*)::int n from public.people`)).toBe(
+      peopleBefore,
+    );
+    expect(
+      await count(`select count(*)::int n from public.team_memberships`),
+    ).toBe(rosterBefore);
+    expect(
+      await count(
+        `select count(*)::int n from public.people where first_name='Zoe'`,
+      ),
+    ).toBe(0);
+  });
+});
