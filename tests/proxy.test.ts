@@ -105,7 +105,7 @@ it("una marca enviada por el navegador no llega a la página", async () => {
     "x-crono-path": "//evil.example",
   });
   expect(forwarded(response, "x-crono-expired")).toBeNull();
-  expect(forwarded(response, "x-crono-path")).toBeNull();
+  expect(forwarded(response, "x-crono-path")).toBe("/inicio");
 });
 it("con sesión vigente no hay marca de vencida", async () => {
   vi.mocked(createServerClient).mockReturnValue({

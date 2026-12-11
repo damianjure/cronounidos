@@ -8,7 +8,10 @@ const m = vi.hoisted(() => ({
   nav: vi.fn(),
   editor: vi.fn(),
 }));
-vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
+vi.mock("@/lib/auth", () => ({
+  accessContext: m.access,
+  enforceProfileGate: vi.fn(),
+}));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
 vi.mock("@/lib/editor/server", () => ({
   editorContext: m.editor,

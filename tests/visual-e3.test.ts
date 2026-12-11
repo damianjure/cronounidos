@@ -62,7 +62,7 @@ describe("emphasis kicker: when the next meeting is", () => {
 
 describe("option 1: the emphasis card on Inicio", () => {
   const kicker = "Tu próxima reunión · en 2 días";
-  it("shows kicker, title, when and «Te toca», and keeps the answer buttons while pending", () => {
+  it("shows kicker, title, when and «Te toca», and links to Avisos while pending", () => {
     const html = renderToStaticMarkup(
       h(AssignmentCard, {
         assignment: meeting(),
@@ -77,8 +77,9 @@ describe("option 1: the emphasis card on Inicio", () => {
       /class="emphasis-turn"[\s\S]*Te toca[\s\S]*Multimedia/,
     );
     expect(html).not.toContain("date-tile");
-    expect(html).toContain("Confirmar");
-    expect(html).toContain("No puedo");
+    expect(html).toContain(">Responder en Avisos<");
+    expect(html).not.toContain(">Confirmar<");
+    expect(html).not.toContain(">No puedo<");
     expect(html).not.toContain("Abrir reunión");
   });
   it("once answered, offers «Abrir reunión» instead of the answer", () => {

@@ -133,6 +133,7 @@ export function ProfileForm({
   avatarUrl,
   googlePhoto,
   returnTo,
+  volver,
   omitBirthDate = false,
 }: {
   email: string | null;
@@ -143,6 +144,8 @@ export function ProfileForm({
   googlePhoto: boolean;
   // «cuenta»: edited from «Mi cuenta» (saves and stays there).
   returnTo?: "cuenta";
+  // The internal page that asked for the data: saving comes back to it.
+  volver?: string;
   // First entry (Fase 7): the birthday is asked in «Mi cuenta», not here.
   omitBirthDate?: boolean;
 }) {
@@ -180,6 +183,7 @@ export function ProfileForm({
       />
       {!firstEntry && <RequiredLegend />}
       {returnTo && <input type="hidden" name="from" value={returnTo} />}
+      {volver && <input type="hidden" name="volver" value={volver} />}
       {!firstEntry && account}
       {(firstEntry || provider === "google") && photo}
       {prefill.order
