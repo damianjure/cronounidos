@@ -2,6 +2,8 @@ import { Fragment } from "react";
 import { MemberSearch } from "@/components/area/member-search";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
+import { loadTeamPersonRequests } from "@/lib/team-person-requests";
+import { PersonRequestInbox } from "@/components/personas/person-request-inbox";
 import { CrossTeamRequest } from "@/components/cross-team-request";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -218,6 +220,11 @@ export default async function AreaTeam({
   if (result.error || !team.success)
     throw new Error("No se pudo cargar el equipo.");
   const teamRequests = await loadTeamRequestInbox(
+    a.client,
+    a.orgId,
+    area.teamId,
+  );
+  const personRequests = await loadTeamPersonRequests(
     a.client,
     a.orgId,
     area.teamId,
@@ -771,6 +778,7 @@ export default async function AreaTeam({
           {(teamRequests.error || (teamRequests.rows?.length ?? 0) > 0) && (
             <TeamRequestInbox {...teamRequests} />
           )}
+          <PersonRequestInbox {...personRequests} />
           <section className="panel" aria-labelledby="members-title">
             <h2 id="members-title">Personas del equipo</h2>
             {people === 0 && (

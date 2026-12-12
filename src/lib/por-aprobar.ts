@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
+import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 
 export type PendingAccount = {
   userId: string;
@@ -24,23 +25,25 @@ export async function loadPorAprobar(
   orgId: string,
   userId: string,
 ) {
-  const [pending, requests, accounts, teamRequests] = await Promise.all([
-    client
-      .from("memberships")
-      .select("id,user_id,profiles(display_name,email,person_id)")
-      .eq("org_id", orgId)
-      .eq("status", "pending"),
-    client
-      .from("directory_access_requests")
-      .select("user_id,status")
-      .eq("org_id", orgId),
-    client
-      .from("memberships")
-      .select("user_id,status,profiles(display_name,email,person_id)")
-      .eq("org_id", orgId)
-      .in("status", ["approved", "suspended"]),
-    loadTeamRequestInbox(client, orgId, null),
-  ]);
+  const [pending, requests, accounts, teamRequests, personRequests] =
+    await Promise.all([
+      client
+        .from("memberships")
+        .select("id,user_id,profiles(display_name,email,person_id)")
+        .eq("org_id", orgId)
+        .eq("status", "pending"),
+      client
+        .from("directory_access_requests")
+        .select("user_id,status")
+        .eq("org_id", orgId),
+      client
+        .from("memberships")
+        .select("user_id,status,profiles(display_name,email,person_id)")
+        .eq("org_id", orgId)
+        .in("status", ["approved", "suspended"]),
+      loadTeamRequestInbox(client, orgId, null),
+      loadTeamPersonRequests(client, orgId, null),
+    ]);
   if (pending.error || requests.error || accounts.error)
     throw new Error("No se pudieron consultar las solicitudes.");
   const profileOf = (row: { profiles: unknown }) =>
@@ -71,7 +74,12 @@ export async function loadPorAprobar(
     pendingAccounts,
     unlinked,
     teamRequests,
-    count: pendingAccounts.length + teamRequests.rows.length,
+    personRequests,
+    count:
+      pendingAccounts.length +
+      teamRequests.rows.length +
+      personRequests.rows.filter((row) => row.status === "pending" && !row.mine)
+        .length,
   };
 }
 export type PorAprobarData = Awaited<ReturnType<typeof loadPorAprobar>>;

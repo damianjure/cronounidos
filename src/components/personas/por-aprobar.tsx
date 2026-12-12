@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SubmitButton } from "@/components/submit-button";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
+import { PersonRequestInbox } from "@/components/personas/person-request-inbox";
 import { suspendMember } from "@/app/(interno)/administracion/actions";
 import { fichaPath } from "@/lib/personas-tabs";
 import type { PendingAccount, PorAprobarData } from "@/lib/por-aprobar";
@@ -59,19 +60,23 @@ export function PorAprobar({
   data,
   orgId,
 }: {
-  data: PorAprobarData;
+  data: Omit<PorAprobarData, "personRequests"> &
+    Partial<Pick<PorAprobarData, "personRequests">>;
   orgId: string;
 }) {
   const { pendingAccounts, unlinked, teamRequests } = data;
+  const personRequests = data.personRequests ?? { rows: [], error: null };
   const empty =
     pendingAccounts.length === 0 &&
     teamRequests.rows.length === 0 &&
-    !teamRequests.error;
+    !teamRequests.error &&
+    !personRequests.rows.some((row) => row.status === "pending" && !row.mine);
   return (
     <>
       {(teamRequests.error || teamRequests.rows.length > 0) && (
         <TeamRequestInbox {...teamRequests} />
       )}
+      <PersonRequestInbox {...personRequests} />
       <section className="panel" aria-label="Cuentas por aprobar">
         <h2>Cuentas por aprobar</h2>
         {pendingAccounts.length === 0 ? (

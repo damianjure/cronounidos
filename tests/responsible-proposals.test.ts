@@ -138,6 +138,11 @@ describe("propuesta de Responsable (E17 T3)", () => {
       "suspension_review",
       "team_lead_suspended",
       "account_review_requested",
+      "team_person_requested",
+      "team_person_accepted",
+      "team_person_rejected",
+      "team_person_expired",
+      "team_person_void",
     ];
     for (const k of kinds)
       expect(noticeText(notice(k, { message: "Detalle" }))).toEqual({

@@ -56,6 +56,11 @@ export const noticeKind = z.enum([
   "suspension_review",
   "team_lead_suspended",
   "account_review_requested",
+  "team_person_requested",
+  "team_person_accepted",
+  "team_person_rejected",
+  "team_person_expired",
+  "team_person_void",
   "feedback_mention",
   "meeting_observation",
   "lyrics_updated",
@@ -470,6 +475,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "suspension_review":
     case "team_lead_suspended":
     case "account_review_requested":
+    case "team_person_requested":
+    case "team_person_accepted":
+    case "team_person_rejected":
+    case "team_person_expired":
+    case "team_person_void":
       return { title: p.title, detail: p.message ?? "" };
     case "access_reduced":
       return {

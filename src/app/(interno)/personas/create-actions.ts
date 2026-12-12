@@ -110,7 +110,7 @@ export async function createPerson(
   if (refused)
     return {
       message:
-        "No tenés permiso para crear personas. Tus datos siguen acá. Consultá con administración.",
+        "No tenés permiso para crear personas en ese equipo. Si tiene Responsable, pedile el alta en «Pedidos de alta». Tus datos siguen acá.",
     };
   if (result.error || !z.uuid().safeParse(result.data).success)
     return {

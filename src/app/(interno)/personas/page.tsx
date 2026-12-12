@@ -26,6 +26,8 @@ import { ProgramInvitations } from "@/components/program-invitations";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
 import { PersonasNotices } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
+import { PedidosDeAlta } from "@/components/personas/pedidos-de-alta";
+import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import { Invitaciones } from "@/components/personas/invitaciones";
 import { DeleteForm } from "@/components/directory/delete-form";
 import { z } from "zod";
@@ -248,6 +250,10 @@ export default async function People({
       });
     }
   }
+  const personRequests =
+    view === "personas" && mayAssign
+      ? await loadTeamPersonRequests(a.client, a.orgId, null)
+      : null;
   const porAprobar = canAdmin
     ? await loadPorAprobar(a.client, a.orgId, a.user.id)
     : null;
@@ -340,6 +346,12 @@ export default async function People({
         pending={porAprobar?.count ?? null}
       />
       <PersonasNotices error={params.error} ok={params.ok} />
+      {view === "personas" && personRequests && (
+        <PedidosDeAlta
+          {...personRequests}
+          teams={teams.map((team) => ({ id: team.id, name: team.name }))}
+        />
+      )}
       {view === "por-aprobar" && porAprobar && (
         <PorAprobar data={porAprobar} orgId={a.orgId} />
       )}
