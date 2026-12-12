@@ -104,3 +104,45 @@ it("survives moving the draft to another date, but not a manual change", async (
   );
   expect(await count(U.programResp)).toBe(0);
 });
+
+// Another church, another team and no session: refused, and nothing moves,
+// the history included.
+const everything = async () =>
+  (
+    await x.w.db.query(
+      `select
+        (select json_agg(a order by a.id) from public.assignments a) assignments,
+        (select json_agg(e order by e.id) from public.assignment_events e) events,
+        (select json_agg(l order by l.assignment_id) from private.auto_loaded l) marks,
+        (select json_agg(k) from private.auto_load_skips k) skips,
+        (select version from public.meetings where id='${meeting}') version`,
+    )
+  ).rows[0];
+
+it.each([
+  ["another church's administrator", U.foreignAdmin],
+  ["another church's Responsable", U.foreignResp],
+  ["another team's Responsable", U.soundResp],
+  ["another team's collaborator", U.soundCollab],
+])("changes nothing for %s", async (_who, user) => {
+  const before = await everything();
+  expect(await count(user)).toBe(0);
+  expect(await undo(user)).toBe(0);
+  expect(await everything()).toEqual(before);
+});
+
+it("is closed to someone without a session, and so are its tables", async () => {
+  const before = await everything();
+  for (const sql of [
+    `select public.auto_loaded_count('${meeting}')`,
+    `select public.undo_auto_load('${meeting}')`,
+  ])
+    await expect(x.w.as(null, sql)).rejects.toThrow(/permission denied/);
+  for (const user of [null, U.admin])
+    for (const sql of [
+      "select * from private.auto_loaded",
+      "delete from private.auto_load_skips",
+    ])
+      await expect(x.w.as(user, sql)).rejects.toThrow(/permission denied/);
+  expect(await everything()).toEqual(before);
+});

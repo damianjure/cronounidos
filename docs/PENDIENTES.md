@@ -13,7 +13,6 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [x] ~~La carga automática ignoraba cualquier error al asignar.~~ Solo deja pasar ausencia y cruce (`20270123100000`). _(origen: revisión nativa de la etapa 1, 12/12/2026)_
 - [x] ~~Copiada o movida con un cruce.~~ Al copiar a otra fecha el puesto queda libre; al mover la fecha no se confirma (`20270123100000`). _(origen: revisión nativa de la etapa 1, 12/12/2026)_
 - [ ] El recordatorio de pendientes no vuelve a salir a quien ya lo recibió tras mover la fecha. _(origen: verificación de la etapa 1, 12/12/2026; el texto del aviso se arregló en la tanda 3)_
-- [ ] «Deshacer» de la carga automática: faltan pruebas con otra organización, otro equipo y `anon`. _(origen: revisión de permisos de la tanda 3, 12/12/2026)_
 - [x] ~~Un «puedo» para la fecha de un borrador confirmaba la fecha publicada.~~ Queda pendiente hasta publicar esa fecha (`20270123100000`). _(origen: verificación de la etapa 1, 12/12/2026)_
 - [ ] «Duplicar» copia con la fecha original, así que el control de cruce al copiar recién se nota cuando se pida la fecha antes de copiar (etapa 1 del plan); al publicar otra fecha, quien tiene un cruce queda pendiente en su puesto. _(origen: tanda 2, 12/12/2026)_
 - [ ] El control de cruce no ve borradores ajenos si quien dispara la carga no planifica (borrar una ausencia, publicar un ensayo movido): puede cargar o confirmar a alguien ocupado en un borrador. `respond_availability` ya se comportaba así. _(origen: revisión de permisos de la tanda 2, 12/12/2026)_
