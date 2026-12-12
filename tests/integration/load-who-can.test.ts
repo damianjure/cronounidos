@@ -103,6 +103,8 @@ it("an answer given before the meeting exists loads the person", async () => {
 it("with two answers for one position the first one wins", async () => {
   await ask(days.a);
   await answer(U.musicResp, days.a);
+  // The test database clock ticks in milliseconds; a tie would go by id.
+  await new Promise((done) => setTimeout(done, 5));
   await answer(U.musicCollab, days.a);
   expect(await loaded(await create(days.a))).toEqual([
     { person: P.musicResp, status: "confirmed" },
