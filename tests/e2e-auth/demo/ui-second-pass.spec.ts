@@ -18,15 +18,9 @@ test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta",
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   }
-  // The login has two steps: «Olvidé mi contraseña» appears with the password.
-  await expectWideLinks(["Crear cuenta", "Ver agenda de reuniones"]);
-  await expect(
-    page.getByRole("link", { name: "Olvidé mi contraseña", exact: true }),
-  ).toHaveCount(0);
   await page
     .getByRole("textbox", { name: "Correo electrónico" })
     .fill("persona@cronounidos.invalid");
-  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await expect(page.getByLabel("Contraseña", { exact: true })).toBeVisible();
   await expectWideLinks([
     "Crear cuenta",

@@ -6,35 +6,62 @@ vi.mock("@/app/auth/actions", () => ({
   authAction: vi.fn(),
   googleSignIn: vi.fn(),
 }));
-import { AuthForm } from "../src/components/auth-form";
+const form = vi.hoisted(() => ({
+  state: { message: "" } as {
+    message: string;
+    ok?: boolean;
+    fieldErrors?: Record<string, string>;
+  },
+}));
+vi.mock("@/components/action-form", () => ({
+  useHandSubmit: () => ({
+    state: form.state,
+    pending: false,
+    onSubmit: vi.fn(),
+  }),
+}));
+import { AuthForm, RecoverSent } from "../src/components/auth-form";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
 const names = (html: string) =>
   [...html.matchAll(/<input[^>]*name="([^"]+)"/g)].map((m) => m[1]);
-const login = (googleEnabled = true, initialStep?: "email" | "password") =>
+const login = (googleEnabled = true) =>
   renderToStaticMarkup(
-    createElement(AuthForm, { mode: "login", googleEnabled, initialStep }),
+    createElement(AuthForm, { mode: "login", googleEnabled }),
   );
 
-it("login greets the team; the email step continues, the password step enters", () => {
+it("login greets the team and has one button that enters", () => {
   const html = login();
   expect(html).toMatch(/<h1[^>]*>Entrá a tu equipo<\/h1>/);
-  expect(html).toMatch(/<button[^>]*>Continuar con mi correo<\/button>/);
-  expect(login(true, "password")).toMatch(/<button[^>]*>Ingresar<\/button>/);
+  expect(html).toMatch(/<button[^>]*>Ingresar<\/button>/);
+  expect(html).not.toContain("Continuar con mi correo");
 });
 
-it("login asks for the email first: the password field only opens in the second step", () => {
-  expect(names(login(false))).toEqual(["email"]);
-  const second = login(false, "password");
-  expect(names(second)).toEqual(["email", "password"]);
-  // The email stays in the form, locked, so the one submit carries both.
-  expect(second.match(/<input[^>]*name="email"[^>]*>/)?.[0]).toContain(
+it("login shows the email and the password together, email first, both editable", () => {
+  const html = login(false);
+  expect(names(html)).toEqual(["email", "password"]);
+  expect(html.match(/<input[^>]*name="email"[^>]*>/)?.[0]).not.toContain(
     "readOnly",
   );
-  expect(second).toContain("Cambiar correo");
-  expect(second.indexOf('name="email"')).toBeLessThan(
-    second.indexOf('name="password"'),
+  expect(html).not.toContain("Cambiar correo");
+  expect(html.indexOf('name="email"')).toBeLessThan(
+    html.indexOf('name="password"'),
   );
+});
+
+it("login puts «Olvidé mi contraseña» in the password label row, before the field", () => {
+  const html = login(false);
+  const link = html.indexOf('href="/recuperar">Olvidé mi contraseña</a>');
+  expect(link).toBeGreaterThan(
+    html.indexOf('<span class="field-label">Contraseña'),
+  );
+  expect(link).toBeLessThan(html.indexOf('name="password"'));
+});
+
+it("login has the eye toggle inside the password field, named for screen readers", () => {
+  const html = login(false);
+  expect(html).toContain('aria-label="Mostrar contraseña"');
+  expect(html).toContain("auth-eye");
 });
 
 it("Google is the main (primary) button on the login and an outline one on sign-up", () => {
@@ -64,7 +91,7 @@ it("login without Google shows no divider", () => {
 });
 
 it("login has no asterisks or required legend, but the fields stay required", () => {
-  const html = login(true, "password");
+  const html = login(true);
   expect(html).not.toContain("required-mark");
   expect(html).not.toContain("required-legend");
   const inputs = (html.match(/<input[^>]*>/g) ?? []).filter(
@@ -75,24 +102,21 @@ it("login has no asterisks or required legend, but the fields stay required", ()
 });
 
 it("login labels the fields «Correo» and «Contraseña»", () => {
-  const html = login(true, "password");
+  const html = login(true);
   expect(html).toContain('<span class="field-label">Correo</span>');
   expect(html).toContain('<span class="field-label">Contraseña</span>');
   // The accessible name stays the longer one: it contains the visible text.
   expect(html).toContain('aria-label="Correo electrónico"');
 });
 
-it("login keeps the sign-up and agenda links; recovery opens with the password", () => {
+it("login keeps the sign-up and agenda links", () => {
   const first = login();
   expect(first).toContain("¿No tenés cuenta?");
   expect(first).toContain('href="/registro">Crear cuenta</a>');
   expect(first).toContain('href="/">Ver agenda de reuniones</a>');
   // The long «¿Primera vez? Si te invitaron…» note is gone from the login.
   expect(text(first)).not.toContain("Admin revisa tu cuenta");
-  expect(first).not.toContain("Olvidé mi contraseña");
-  const second = login(true, "password");
-  expect(second).toContain('href="/recuperar">Olvidé mi contraseña</a>');
-  expect(second).toContain("Mostrar");
+  expect(first).toContain('href="/recuperar">Olvidé mi contraseña</a>');
 });
 
 it.each(["signup", "recover"] as const)(
@@ -176,7 +200,7 @@ it("password fields can be shown, and the new-password ones are marked for passw
   for (const f of fields) expect(f).toContain('autoComplete="new-password"');
 });
 it("login and recovery keep their fields; recovery has no password to show", () => {
-  expect(names(login(false, "password"))).toEqual(["email", "password"]);
+  expect(names(login(false))).toEqual(["email", "password"]);
   expect(names(render("recover"))).toEqual(["email"]);
   expect(render("recover")).not.toContain("Mostrar contraseña");
 });
@@ -219,14 +243,107 @@ it("sign-up says it once, with or without Google", () => {
 it("login does not enforce a minimum length, but sign-up and update do", () => {
   const field = (mode: "login" | "signup" | "update") =>
     renderToStaticMarkup(
-      createElement(AuthForm, {
-        mode,
-        googleEnabled: false,
-        initialStep: "password",
-      }),
+      createElement(AuthForm, { mode, googleEnabled: false }),
     ).match(/<input[^>]*name="password"[^>]*>/)?.[0] ?? "";
   expect(field("login")).not.toContain("minLength");
   expect(field("login")).not.toContain("minlength");
   expect(field("signup")).toMatch(/minlength="10"/i);
   expect(field("update")).toMatch(/minlength="10"/i);
+});
+
+const answered = (
+  state: typeof form.state,
+  mode: "recover" | "login" | "signup",
+) => {
+  form.state = state;
+  try {
+    return render(mode);
+  } finally {
+    form.state = { message: "" };
+  }
+};
+
+it("a field error is said once: under the field, not again in the form box", () => {
+  const html = answered(
+    {
+      message: "Ingresá un correo válido.",
+      fieldErrors: { email: "Ingresá un correo válido." },
+    },
+    "recover",
+  );
+  expect(text(html).split("Ingresá un correo válido.")).toHaveLength(2);
+  expect(html).not.toContain("form-message");
+});
+
+it("an error that belongs to no field still shows in the form box", () => {
+  const html = answered(
+    { message: "No se pudo enviar el correo. Intentá nuevamente." },
+    "recover",
+  );
+  expect(html).toContain("form-message");
+});
+
+it("recovery says what it will do before sending", () => {
+  expect(render("recover")).toContain(
+    "Escribí tu correo y te mandamos un enlace.",
+  );
+});
+
+it("once sent, a «check your mail» screen replaces the recovery form", () => {
+  const html = answered(
+    { ok: true, message: "Si existe una cuenta para ese correo…" },
+    "recover",
+  );
+  expect(html).toMatch(/<h1[^>]*>Revisá tu correo<\/h1>/);
+  expect(html).not.toContain('type="email"');
+  expect(html).not.toContain("Enviar enlace");
+});
+
+it("the sent screen names the address, waits 60 s to resend and offers both ways out", () => {
+  const html = renderToStaticMarkup(
+    createElement(RecoverSent, {
+      email: "persona@ejemplo.org",
+      pending: false,
+      onOtherEmail: vi.fn(),
+    }),
+  );
+  expect(text(html)).toContain(
+    "Si persona@ejemplo.org tiene cuenta, te llega un enlace. Mirá también en Spam.",
+  );
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Reenviar en 60 s<\/button>/);
+  expect(html).toContain("Usar otro correo");
+  expect(html).toContain('href="/ingresar"');
+});
+
+it("choosing a new password has the eye and warns about the other devices", () => {
+  const html = render("update");
+  expect(html).toContain("auth-eye");
+  expect(html).not.toContain(">Mostrar<");
+  expect(html).toContain(
+    "Al guardar, se cierran tus sesiones en otros dispositivos.",
+  );
+});
+
+it("a failed resend says why without leaving the sent screen", () => {
+  const html = renderToStaticMarkup(
+    createElement(RecoverSent, {
+      email: "persona@ejemplo.org",
+      pending: false,
+      problem: "Hubo demasiados intentos.",
+      onOtherEmail: vi.fn(),
+    }),
+  );
+  expect(html).toContain("Revisá tu correo");
+  expect(html).toMatch(/role="alert"[^>]*>Hubo demasiados intentos\./);
+});
+
+it("«Usar otro correo» waits while the link is being resent", () => {
+  const html = renderToStaticMarkup(
+    createElement(RecoverSent, {
+      email: "persona@ejemplo.org",
+      pending: true,
+      onOtherEmail: vi.fn(),
+    }),
+  );
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Usar otro correo<\/button>/);
 });

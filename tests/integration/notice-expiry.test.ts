@@ -48,6 +48,11 @@ const KEPT = [
   "suspension_review",
   "team_lead_suspended",
   "account_review_requested",
+  "team_person_requested",
+  "team_person_accepted",
+  "team_person_rejected",
+  "team_person_expired",
+  "team_person_void",
   "review_pending",
   "lyrics_review_pending",
 ];

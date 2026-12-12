@@ -105,7 +105,8 @@ export async function authAction(
         emailRedirectTo: `${origin}/auth/confirm`,
       },
     });
-    if (error)
+    // A taken address answers like a new one, whatever Auth says about it.
+    if (error && error.code !== "user_already_exists")
       return authFailure(
         error,
         "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
@@ -113,7 +114,7 @@ export async function authAction(
     return {
       ok: true,
       message:
-        "Revisá tu correo para verificar la cuenta. Después ingresá y solicitá acceso; Admin debe aprobarlo.",
+        "Revisá tu correo para verificar la cuenta. Si no llega, puede que ya tengas una: ingresá con Google o usá «Olvidé mi contraseña». Las cuentas nuevas las aprueba Admin.",
     };
   }
 

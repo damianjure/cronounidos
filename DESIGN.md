@@ -593,6 +593,10 @@ Aprobado por el propietario el 12/12/2026 (variante A de F5.1, sobre las funcion
 - **Después de tocarlo:** vuelve a la misma ficha (con la búsqueda y la página) o al setlist, con «Letra deshecha», «Cifrado deshecho» o «Se deshizo el último guardado». Si alguien guardó otro cambio justo antes: «Alguien guardó otro cambio después. Revisá lo que hay ahora antes de deshacer.»
 - **Descartadas:** una pantalla «Cambios recientes» (prometía una lista cuando solo se puede deshacer el último) y un aviso con «Deshacer» al guardar (se pierde a los pocos segundos).
 
+### Pedidos de alta — 12/12/2026
+
+Aprobado por el propietario. Un equipo con Responsable se marca «Lo habilita su Responsable» en «Agregar persona», se pide solo y el botón dice «Pedir alta» (solo nombre, apellido y nota). La fila de quien responde muestra «Aceptar» y «Rechazar»; el motivo (opcional) aparece recién al tocar «Rechazar», con «Confirmar rechazo» y «Volver». El pedido vence a los 14 días.
+
 ## Parte 5 · Componentes, estados y contratos de interacción
 
 Qué se hace y qué se evita, cómo responden los formularios y las capas, y qué componentes están disponibles.
@@ -645,9 +649,27 @@ Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbo
 El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de la aplicación (incluido el cambio desde otra pestaña). `/offline.css` se genera de `src/app/tokens.css` más un layout de lectura; no contiene una paleta mantenida aparte. El service worker guarda ese CSS público junto al HTML y el lector, nunca documentos autenticados. Al cambiar estos recursos o los tokens usados por el lector se debe renovar la versión de caché del worker (ahora `v7`) para actualizar instalaciones anteriores. La escala es de 16 px con los títulos/espaciados de tokens; sin red usa el respaldo Avenir Next / Segoe UI / sans-serif, sin descargar una fuente nueva. Se mantiene la copia de solo lectura, su caducidad y el vínculo estricto con la cuenta.
 
 
+### Ingreso en un solo paso — 12/12/2026
+
+`/ingresar` muestra correo y contraseña juntos y un único botón «Ingresar» (sin «Continuar con mi correo»). «Olvidé mi contraseña» va en la fila de la etiqueta «Contraseña» y «Mostrar/Ocultar» es un ojo de 44 px dentro del campo. El aviso «Ingresá un correo válido.» sale al tocar «Ingresar». El encabezado de las pantallas sin sesión dice «Crono Unidos» (sin «Unidos para Servir»); el resto de la app sigue con «Crono US» hasta que el propietario unifique el nombre. Decisión en DECISIONS.md.
+
+
 ### Componentes y bibliotecas preparados
 
 Los componentes shadcn y la biblioteca Schedule-X están disponibles (Serwist se quitó el 26/10/2026), pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas. Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Inventario y versiones: [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md).
+
+
+### Pantallas de cuenta — 12/12/2026
+
+Ingreso, registro, recuperar y clave nueva. Aprobado por el propietario el 12/12/2026.
+
+- **Ingreso en un paso:** correo y contraseña juntos, «Olvidé mi contraseña» en la fila de la etiqueta.
+- **Contraseña:** el ojo va dentro del campo (ingreso y clave nueva). El registro conserva la casilla «Mostrar contraseñas».
+- **Errores:** el de un campo se dice una sola vez, debajo del campo, y se borra al editarlo. El recuadro del formulario queda para lo que no es de un campo.
+- **Recuperar:** al enviar, «Revisá tu correo» reemplaza al formulario, con «Reenviar en 60 s», «Usar otro correo» y «Volver a Ingresar».
+- **Respuestas neutras:** recuperar y registro contestan igual exista o no la cuenta.
+- **Clave nueva:** avisa que se cierran las sesiones de otros dispositivos.
+- **Aviso sobre el formulario:** mismo ancho que la tarjeta.
 
 
 ## Parte 6 · Inicio, Avisos y Mi servicio

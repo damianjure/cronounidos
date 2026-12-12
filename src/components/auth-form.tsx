@@ -1,7 +1,7 @@
 "use client";
 import { SIGNUP_NOTE } from "@/lib/access-note";
 import { revokeOfflineIdentity } from "@/lib/offline/identity";
-import { Check, ChevronLeft, Circle } from "lucide-react";
+import { Check, ChevronLeft, Circle, Eye, EyeOff, Mail } from "lucide-react";
 import { validateNewPassword } from "@/lib/password-policy";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
@@ -23,7 +23,6 @@ export function AuthForm({
   googleEnabled = false,
   returnTo,
   accountEmail,
-  initialStep = "email",
 }: {
   mode?: "login" | "signup" | "recover" | "update";
   googleEnabled?: boolean;
@@ -31,46 +30,49 @@ export function AuthForm({
   returnTo?: string;
   /** «Elegir nueva contraseña»: the account the link belongs to (display only). */
   accountEmail?: string | null;
-  /** Login only: which of the two steps opens first (tests render the second). */
-  initialStep?: "email" | "password";
 }) {
   const [values, setValues] = useState<AuthValues>({
     email: "",
     password: "",
     passwordConfirm: "",
   });
-  // Fase 7 · Ingresar: the email comes first and the password second. It is a
-  // step of the same form: the email input stays in it (locked) and the one
-  // submit sends the same fields to the same action. Nothing is asked of the
-  // server between the two steps, so it cannot tell whether an email exists.
-  const [step, setStep] = useState<"email" | "password">(initialStep);
+  // Login is one screen: email and password together, so password managers
+  // fill both at once. The only check done before sending is the email's shape.
   const [emailProblem, setEmailProblem] = useState("");
-  const passwordInput = useRef<HTMLInputElement>(null);
   // Sent by hand: a native action resets the form, which unticked «Mostrar
   // contraseña» while the keys stayed visible (F1-05). A success clears the
   // password fields (F1-06); a mistake keeps what was typed.
+  const [sends, setSends] = useState(0);
+  // The address a recovery link was asked for: a failed resend keeps that screen.
+  const [sentTo, setSentTo] = useState("");
   const { state, pending, onSubmit } = useHandSubmit(async (previous, data) => {
     const answer = await authAction(mode, previous, data);
     setValues((v) => valuesAfterAnswer(v, answer));
+    if (answer.ok) {
+      setSends((n) => n + 1);
+      if (mode === "recover") setSentTo(String(data.get("email")).trim());
+    }
     return answer;
   });
+  // An answer is about what was sent: editing a field puts its error away, and
+  // «Usar otro correo» puts the «check your mail» screen away.
+  const [edited, setEdited] = useState<Record<string, typeof state>>({});
+  const [dismissed, setDismissed] = useState<typeof state | null>(null);
+  const stale = (name: string) => edited[name] === state;
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [showPassword, dispatchShow] = useReducer(passwordVisibility, false);
-  const twoStep = mode === "login";
-  // A server complaint about the email sends the person back to that step.
-  const onPasswordStep =
-    twoStep && step === "password" && !state.fieldErrors?.email;
-  useEffect(() => {
-    if (onPasswordStep) passwordInput.current?.focus();
-  }, [onPasswordStep]);
   const choosing = mode === "signup" || mode === "update";
   const input = (name: keyof typeof values) => ({
-    ...attrs(name),
+    ...(stale(name) ? {} : attrs(name)),
     disabled: pending,
     value: values[name],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setValues((v) => ({ ...v, [name]: e.target.value })),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      setValues((v) => ({ ...v, [name]: e.target.value }));
+      setEdited((v) => ({ ...v, [name]: state }));
+      if (name === "email") setEmailProblem("");
+    },
   });
+  const errorFor = (name: string) => (stale(name) ? null : fieldError(name));
   const title = {
     login: "Ingresar",
     signup: "Crear cuenta",
@@ -81,38 +83,60 @@ export function AuthForm({
   const buttonText = pending
     ? "Procesando…"
     : {
-        login: onPasswordStep ? "Ingresar" : "Continuar con mi correo",
+        login: "Ingresar",
         signup: "Crear mi cuenta",
         recover: "Enviar enlace",
         update: "Guardar contraseña",
       }[mode];
   const rules = mode === "update" ? passwordRules(values.password) : null;
-  const toggle = (
+  const eyeToggle = (
     <button
       type="button"
-      className="auth-show"
+      className="auth-eye"
       onClick={() => dispatchShow({ type: "toggle", checked: !showPassword })}
       aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
     >
-      {showPassword ? "Ocultar" : "Mostrar"}
+      {showPassword ? (
+        <EyeOff size={20} aria-hidden="true" />
+      ) : (
+        <Eye size={20} aria-hidden="true" />
+      )}
     </button>
   );
-  const failed = !state.ok && !!state.message;
-  const message = state.message && (
-    <p
-      className={`form-message ${state.ok ? "" : "error"}`}
-      tabIndex={-1}
-      role={state.ok ? "status" : "alert"}
-    >
-      {state.message}
-      {mode === "login" && failed && !state.fieldErrors && (
-        <>
-          {" "}
-          <Link href="/recuperar">¿Olvidaste tu contraseña?</Link>
-        </>
-      )}
-    </p>
-  );
+  // A field error is said under its field; the box is for everything else.
+  const message = state.message &&
+    !state.fieldErrors &&
+    state !== dismissed && (
+      <p
+        className={`form-message ${state.ok ? "" : "error"}`}
+        tabIndex={-1}
+        role={state.ok ? "status" : "alert"}
+      >
+        {state.message}
+      </p>
+    );
+  const linkSentTo =
+    sentTo ||
+    (mode === "recover" && state.ok && state !== dismissed
+      ? values.email.trim()
+      : "");
+  if (mode === "recover" && (sentTo || (state.ok && state !== dismissed)))
+    return (
+      <form method="post" onSubmit={onSubmit}>
+        <input type="hidden" name="email" value={linkSentTo} />
+        <RecoverSent
+          key={sends}
+          email={linkSentTo}
+          pending={pending}
+          problem={state.ok ? "" : state.message}
+          onOtherEmail={() => {
+            setDismissed(state);
+            setSentTo("");
+            setValues((v) => ({ ...v, email: "" }));
+          }}
+        />
+      </form>
+    );
   return (
     <section className="panel auth-form">
       {mode !== "login" && (
@@ -128,7 +152,7 @@ export function AuthForm({
       )}
       {mode === "recover" && (
         <p className="muted" style={{ marginTop: 12 }}>
-          Te mandamos un enlace para elegir una nueva.
+          Escribí tu correo y te mandamos un enlace.
         </p>
       )}
       {mode === "update" && accountEmail && (
@@ -143,17 +167,14 @@ export function AuthForm({
         method="post"
         noValidate
         onSubmit={(event) => {
-          if (twoStep && !onPasswordStep) {
-            // First step: nothing is sent, the password field just opens.
-            event.preventDefault();
+          if (mode === "login") {
             const field = event.currentTarget.elements.namedItem("email");
             if (field instanceof HTMLInputElement && !field.checkValidity()) {
+              event.preventDefault();
               setEmailProblem("Ingresá un correo válido.");
               return;
             }
             setEmailProblem("");
-            setStep("password");
-            return;
           }
           revokeCopy();
           onSubmit(event);
@@ -172,56 +193,52 @@ export function AuthForm({
               autoCapitalize="none"
               name="email"
               {...input("email")}
-              readOnly={onPasswordStep}
-              autoComplete={twoStep ? "username" : "email"}
+              autoComplete={mode === "login" ? "username" : "email"}
               required
               maxLength={254}
             />
-            {onPasswordStep && (
-              <button
-                type="button"
-                className="auth-show"
-                onClick={() => setStep("email")}
-              >
-                Cambiar correo
-              </button>
-            )}
-            {fieldError("email") ??
-              (emailProblem && !onPasswordStep ? (
+            {errorFor("email") ??
+              (emailProblem ? (
                 <span className="field-error" role="alert">
                   {emailProblem}
                 </span>
               ) : null)}
           </label>
         )}
-        {mode !== "recover" && (!twoStep || onPasswordStep) && (
+        {mode !== "recover" && (
           <label className="field">
             <span className="auth-label-row">
               <span className="field-label">Contraseña</span>
-              {mode !== "signup" && toggle}
+              {mode === "login" ? (
+                <Link href="/recuperar" className="auth-forgot">
+                  Olvidé mi contraseña
+                </Link>
+              ) : null}
             </span>
-            <input
-              ref={passwordInput}
-              type={showPassword ? "text" : "password"}
-              name="password"
-              {...input("password")}
-              aria-label="Contraseña"
-              aria-describedby={
-                [
-                  attrs("password")["aria-describedby"],
-                  mode === "login" ? undefined : "password-requirements",
-                ]
-                  .filter(Boolean)
-                  .join(" ") || undefined
-              }
-              minLength={mode === "login" ? undefined : 10}
-              maxLength={128}
-              autoComplete={
-                mode === "login" ? "current-password" : "new-password"
-              }
-              required
-            />
-            {fieldError("password")}
+            <span className={mode !== "signup" ? "auth-pass" : undefined}>
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                {...input("password")}
+                aria-label="Contraseña"
+                aria-describedby={
+                  [
+                    input("password")["aria-describedby"],
+                    mode === "login" ? undefined : "password-requirements",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
+                minLength={mode === "login" ? undefined : 10}
+                maxLength={128}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                required
+              />
+              {mode !== "signup" && eyeToggle}
+            </span>
+            {errorFor("password")}
             {mode === "signup" && (
               <span id="password-requirements" className="muted">
                 Mínimo 10 caracteres. Una frase larga es mejor.
@@ -246,7 +263,6 @@ export function AuthForm({
             )}
           </label>
         )}
-        {mode === "login" && onPasswordStep && message}
         {choosing && (
           <label className="field">
             <span className="field-label">Repetí la contraseña</span>
@@ -259,7 +275,7 @@ export function AuthForm({
               maxLength={128}
               required
             />
-            {fieldError("passwordConfirm")}
+            {errorFor("passwordConfirm")}
           </label>
         )}
         {mode === "signup" && (
@@ -275,31 +291,97 @@ export function AuthForm({
           </label>
         )}
         {mode === "update" && (
+          <p className="muted auth-note">
+            Al guardar, se cierran tus sesiones en otros dispositivos.
+          </p>
+        )}
+        {mode === "update" && (
           <Link href="/recuperar" className="auth-help">
             ¿El enlace venció? Pedí uno nuevo
           </Link>
         )}
         {/* The message sits with the button, so it is in view after sending. */}
         <div className={mode === "login" ? "auth-actions" : "auth-actions bar"}>
-          {!(mode === "login" && onPasswordStep) && message}
+          {message}
           <Button disabled={pending}>{buttonText}</Button>
         </div>
       </form>
       {googleEnabled && mode === "signup" && <GoogleSignInButton />}
       <div className="auth-links">
-        {mode === "login" && onPasswordStep && (
-          <Link href="/recuperar">Olvidé mi contraseña</Link>
-        )}
         {mode === "login" && (
           <>
             <span className="muted">
-              {onPasswordStep ? "¿Primera vez?" : "¿No tenés cuenta?"}{" "}
-              <Link href="/registro">Crear cuenta</Link>
+              ¿No tenés cuenta? <Link href="/registro">Crear cuenta</Link>
             </span>
             <Link href="/">Ver agenda de reuniones</Link>
           </>
         )}
       </div>
+    </section>
+  );
+}
+
+const RESEND_SECONDS = 60; // Supabase refuses a second link sooner.
+
+export function RecoverSent({
+  email,
+  pending,
+  problem,
+  onOtherEmail,
+}: {
+  email: string;
+  pending: boolean;
+  /** Why the last resend failed; empty when it did not. */
+  problem?: string;
+  onOtherEmail: () => void;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [wait, setWait] = useState(RESEND_SECONDS);
+  useEffect(() => {
+    heading.current?.focus();
+    // Against a deadline: phones pause timers while the mail app is in front.
+    const until = Date.now() + RESEND_SECONDS * 1000;
+    const timer = setInterval(
+      () => setWait(Math.max(0, Math.ceil((until - Date.now()) / 1000))),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <section className="panel auth-form auth-sent">
+      <Mail size={32} aria-hidden="true" />
+      <h1 ref={heading} tabIndex={-1}>
+        Revisá tu correo
+      </h1>
+      <p className="muted">
+        Si <strong>{email}</strong> tiene cuenta, te llega un enlace. Mirá
+        también en Spam.
+      </p>
+      {problem && (
+        <p className="form-message error" role="alert">
+          {problem}
+        </p>
+      )}
+      {/* The design-system Button submits the surrounding form. */}
+      <Button type="submit" variant="outline" disabled={pending || wait > 0}>
+        {pending
+          ? "Procesando…"
+          : wait > 0
+            ? `Reenviar en ${wait} s`
+            : "Reenviar enlace"}
+      </Button>
+      {/* Not while resending: the answer would bring this screen back. */}
+      <button
+        type="button"
+        className="auth-show"
+        disabled={pending}
+        onClick={onOtherEmail}
+      >
+        Usar otro correo
+      </button>
+      <Link href="/ingresar" className="auth-back">
+        Volver a Ingresar
+      </Link>
     </section>
   );
 }

@@ -6,7 +6,6 @@ import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
 async function login(page: Page, email: string) {
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
-  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByRole("textbox", { name: "Contraseña" })
     .fill(process.env.E2E_TEST_PASSWORD!);

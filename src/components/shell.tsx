@@ -94,14 +94,12 @@ export function Shell({
           <Link
             href="/"
             className="logo"
-            aria-label="Crono US Unidos para Servir · agenda pública"
+            aria-label="Crono Unidos · agenda pública"
           >
             <span className="brand-mark">
               <Clock size={25} aria-hidden="true" />
             </span>
-            <span>
-              Crono US<small>Unidos para Servir</small>
-            </span>
+            <span>Crono Unidos</span>
           </Link>
         </header>
         <main id="contenido" className="auth-main">

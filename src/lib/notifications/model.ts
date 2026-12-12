@@ -56,6 +56,11 @@ export const noticeKind = z.enum([
   "suspension_review",
   "team_lead_suspended",
   "account_review_requested",
+  "team_person_requested",
+  "team_person_accepted",
+  "team_person_rejected",
+  "team_person_expired",
+  "team_person_void",
   "feedback_mention",
   "meeting_observation",
   "lyrics_updated",
@@ -470,6 +475,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "suspension_review":
     case "team_lead_suspended":
     case "account_review_requested":
+    case "team_person_requested":
+    case "team_person_accepted":
+    case "team_person_rejected":
+    case "team_person_expired":
+    case "team_person_void":
       return { title: p.title, detail: p.message ?? "" };
     case "access_reduced":
       return {
@@ -563,6 +573,15 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
 export function noticeLink(kind: NoticeKind, meetingId: string | null) {
   if (kind === "note_received" || kind === "note_reply")
     return { href: "/notas", label: "Ver notas" };
+  if (kind === "team_person_requested")
+    return { href: "/mi-area/equipo", label: "Ver el pedido" };
+  if (
+    kind === "team_person_accepted" ||
+    kind === "team_person_rejected" ||
+    kind === "team_person_expired" ||
+    kind === "team_person_void"
+  )
+    return { href: "/personas?view=personas", label: "Ver pedidos" };
   if (!meetingId) return null;
   switch (kind) {
     case "lyrics_missing_reminder":

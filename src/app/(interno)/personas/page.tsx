@@ -26,6 +26,8 @@ import { ProgramInvitations } from "@/components/program-invitations";
 import { PersonasTabs } from "@/components/personas/personas-tabs";
 import { PersonasNotices } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
+import { PedidosDeAlta } from "@/components/personas/pedidos-de-alta";
+import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import { Invitaciones } from "@/components/personas/invitaciones";
 import { DeleteForm } from "@/components/directory/delete-form";
 import { z } from "zod";
@@ -248,6 +250,10 @@ export default async function People({
       });
     }
   }
+  const personRequests =
+    view === "personas" && mayAssign
+      ? await loadTeamPersonRequests(a.client, a.orgId, null)
+      : null;
   const porAprobar = canAdmin
     ? await loadPorAprobar(a.client, a.orgId, a.user.id)
     : null;
@@ -308,6 +314,31 @@ export default async function People({
           });
       }),
     );
+  const responsibles: Record<string, string> = {};
+  for (const team of teams) {
+    const lead = references.find(
+      (r) => r.label === `Responsable · ${team.name}`,
+    );
+    const person = lead && people.find((p) => p.id === lead.person_id);
+    if (person)
+      responsibles[team.id] = `${person.first_name} ${person.last_name}`;
+  }
+  // Coordinación asks the Responsable for a new person of their team; who may
+  // add directly (Administración, or the team's own roster rule) just creates.
+  const requestTeams =
+    !canAdmin && canInviteProgramAccess(nav)
+      ? Object.fromEntries(
+          teams
+            .filter(
+              (t) =>
+                t.active &&
+                t.area_key !== "program" &&
+                !canList(t.id) &&
+                t.id in responsibles,
+            )
+            .map((t) => [t.id, responsibles[t.id]!]),
+        )
+      : {};
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
@@ -325,6 +356,7 @@ export default async function People({
               canContact={mayEditContacts}
               canAdmin={canAdmin}
               canPrivate={canAdmin}
+              requestTeams={requestTeams}
               people={people.map((person) => ({
                 id: person.id,
                 name: `${person.first_name} ${person.last_name}`,
@@ -340,6 +372,9 @@ export default async function People({
         pending={porAprobar?.count ?? null}
       />
       <PersonasNotices error={params.error} ok={params.ok} />
+      {view === "personas" && personRequests && (
+        <PedidosDeAlta {...personRequests} responsibles={responsibles} />
+      )}
       {view === "por-aprobar" && porAprobar && (
         <PorAprobar data={porAprobar} orgId={a.orgId} />
       )}

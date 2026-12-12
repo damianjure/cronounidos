@@ -1,8 +1,21 @@
 # Estado actual — Crono US
 
+> **12/12/2026 · Recuperar y clave nueva (sin fusionar):** un solo error por campo, que se borra al corregir; pantalla «Revisá tu correo» con reenvío a los 60 s; ojo en la clave nueva y aviso de cierre de otras sesiones; el registro contesta igual aunque el correo ya exista; el aviso superior alinea con la tarjeta y el texto de «¿No tenés cuenta?» ya no sale subrayado. Recorrido completo probado en build local con Supabase local (correo leído del buzón local, clave cambiada e ingreso con la nueva).
+>
+> **12/12/2026 · Ingreso rehecho (sin fusionar):** `/ingresar` pasó a un solo paso (correo y contraseña juntos, «Olvidé mi contraseña» junto al campo, ojo dentro del campo) y el encabezado sin sesión dice «Crono Unidos». Verificado el 12/12: lint, typecheck, format, `npm test` (6405 pasan) y `npm run build` en verde; visto a 360 px en claro y oscuro con el build real, sin scroll horizontal. `medir-aire.mjs` marca «sangría» en `/ingresar` (el título está dentro del panel); `/registro` y `/recuperar` sin fallas. **No** corrí los e2e con sesión (ver PENDIENTES).
+>
+> **12/12/2026 · Ingreso en producción comprobado:** el propietario entró con Google, y la recuperación por correo funcionó (pedido aceptado y enlace abierto 26 s después, según los registros de Auth). No verificado: que haya guardado una clave nueva ni el correo de confirmación de una cuenta nueva.
+
 El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md).
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
+
+## 12/12/2026 — Alta con aprobación del Responsable: construida en `feat/alta-con-aprobacion`, sin publicar
+
+- **Qué hace:** en «Agregar persona», Coordinación marca un equipo con Responsable y pide el alta con nombre y nota («Pedir alta»). La persona se crea recién cuando el Responsable (en `mi-area/equipo`) o Administración (en «Por aprobar») acepta; vence a los 14 días. Coordinación ve y retira sus pedidos en `/personas`. Diseño: [DISENO-alta-con-aprobacion.md](DISENO-alta-con-aprobacion.md).
+- **Migraciones sin aplicar en producción:** `20270120100000`, `20270120110000` y `20270120120000` (en este orden; las ramas con `202701131*` quedarían fuera de orden si se aplica antes).
+- **Verificado en local:** flujo pedir → aviso → fila del Responsable con cuentas de prueba a 360 px; revisión `rls-reviewer` (corregidas la lectura de quien perdió el acceso y el aviso «agregala directo»).
+- **Sin verificar:** verificador independiente, aceptar y rechazar desde la pantalla (cubiertos por tests de base), escritorio y celular real.
 
 ## 12/12/2026 — Pantalla «Sesión cerrada» rediseñada, en producción (#407)
 
