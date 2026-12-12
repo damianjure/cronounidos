@@ -8,6 +8,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 - [ ] Seguir [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md), 5 etapas (0 a 4): carga automática de quienes ya dijeron «puedo», «Duplicar» con fecha, reunión habitual completa, asignar en 2 toques y primer inicio. _(origen: auditoría de quien arma reuniones, 12/12/2026)_
 - [ ] Aplicar en producción la migración `20270122100000` (confirmaciones a pendiente al mover o duplicar), con OK del propietario. _(origen: etapa 1, 12/12/2026)_
+- [ ] «Reintentar carga» solo se muestra si quedan respuestas sin vincular: tras borrar una ausencia no hay botón para volver a cargar. _(origen: revisión de la etapa 1, 12/12/2026)_
 - [ ] El aviso al mover la fecha dice «Cambió el horario» y no pide confirmar de nuevo; el recordatorio de pendientes no vuelve a salir a quien ya lo recibió. _(origen: verificación de la etapa 1, 12/12/2026)_
 - [ ] Borde: con un borrador en otra fecha, quien dijo «puedo» para esa fecha entra confirmado; si se vuelve a la fecha anterior y se publica, queda confirmado. _(origen: verificación de la etapa 1, 12/12/2026)_
 - [ ] Decidir qué pasa al mover la fecha con las invitaciones de ensayo aceptadas y con los programas paralelos. _(origen: verificación de la etapa 1, 12/12/2026)_

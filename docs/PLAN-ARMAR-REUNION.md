@@ -120,12 +120,12 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - [ ] Recorrer la app a 360 px como Admin y Coordinación, con una iglesia vacía y con una cargada, y reemplazar los toques estimados por los medidos. Preguntar antes si se activa el vigía.
 
 ### Etapa 1 · Carga automática y «Duplicar»
-- [ ] Al crear una reunión (en blanco con puestos, con plantilla o desde una habitual) y al agregar un puesto, asignar a quienes ya dijeron «puedo».
-- [ ] Reusar la regla que ya tiene `respond_availability`, en una sola función compartida: función pedida o principal, puesto libre, sin cruce, sin ausencia cargada y sin pisar una elección manual.
-- [ ] «Reintentar carga» hace lo mismo, o cambia su texto.
+- [x] Al crear una reunión (en blanco con puestos, con plantilla o desde una habitual) y al agregar un puesto, asignar a quienes ya dijeron «puedo».
+- [x] Reusar la regla que ya tiene `respond_availability`, en una sola función compartida: función pedida o principal, puesto libre, sin cruce, sin ausencia cargada y sin pisar una elección manual.
+- [x] «Reintentar carga» hace lo mismo, o cambia su texto.
 - [ ] Decir en «Personas» cuántos se cargaron solos.
 - [ ] Al duplicar, pedir la fecha antes de copiar (cambio de pantalla).
-- [x] Al publicar un cambio de fecha, los confirmados vuelven a pendiente; la copia nace en pendiente (`20270122100000`, sin aplicar en producción).
+- [x] Al publicar un cambio de fecha, los confirmados vuelven a pendiente; la copia trae a las personas en pendiente, salvo quien dijo «puedo» (`20270122100000` y `20270122110000`, sin aplicar en producción). Los ensayos de equipo no cargan a nadie.
 - [ ] Al mover la fecha, que el diálogo de publicar y el aviso digan que hay que **confirmar de nuevo** (cambio de pantalla: boceto y textos antes).
 - [ ] Propuesto: tras la carga automática, «Se cargaron N personas» con **Deshacer**.
 - [ ] Antes de la carga automática, comprobar qué ve la persona de un borrador (en el código, los avisos salen solo con la reunión publicada).
@@ -136,7 +136,7 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 ### Etapa 2 · Reunión habitual completa
 - [ ] La habitual guarda también título, tipo, plantilla y equipos (migración aditiva).
 - [ ] «Nueva reunión» con las tarjetas decididas el 25/11, próxima fecha propuesta y equipos marcados.
-- [ ] «Copiar la anterior» pide solo la fecha. Trae a las personas en pendiente; quien dijo «puedo» para ese día entra confirmado (decidido 12/12; hoy la copia lo deja en pendiente, hay que ajustarlo).
+- [ ] «Copiar la anterior» pide solo la fecha. Trae a las personas en pendiente; quien dijo «puedo» para ese día entra confirmado (la regla ya está; falta pedir la fecha antes de copiar).
 - [ ] Idea para después: crear varias fechas de una vez (el mes), cada una con su plantilla.
 - [ ] «Repetir cada semana» acepta equipos y reunión habitual.
 - [ ] «Personas» muestra primero los equipos elegidos.

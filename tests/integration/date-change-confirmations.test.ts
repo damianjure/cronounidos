@@ -116,13 +116,13 @@ it("a declined assignment stays declined", async () => {
   ]);
 });
 
-it("a copy starts pending even on the same date", async () => {
+it("a copy on the same date keeps the yes the person gave for that day", async () => {
   const options = `'{"structure":true,"responsibles":true,"songs":true,"announcements":true,"notes":true,"resources":true}'::jsonb`;
   const copy = await snap(
     `select public.duplicate_editor_meeting('${meetingId}','${meta(days.a)}'::jsonb,${options}) s`,
   );
   expect(await assignments(copy.meetingId)).toMatchObject([
-    { status: "pending" },
+    { status: "confirmed" },
   ]);
 });
 
