@@ -8055,6 +8055,8 @@ details > form .button {
 .meeting-state .state-dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--muted); }
 .meeting-state[data-tone="ok"] .state-dot { background: var(--coverage-green-fg); }
 .meeting-state[data-tone="bad"] .state-dot { background: var(--coverage-red-fg); }
+/* A long date line wraps inside its column; the actions stay by the title. */
+.main.estandar .meeting-heading { flex-wrap: nowrap; }
 .meeting-heading-actions { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 
 /* E5 · option 7: coverage ring in the team tone, faces and one hole per open place. */

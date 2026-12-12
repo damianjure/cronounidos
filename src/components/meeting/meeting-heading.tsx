@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { shortDayLabel } from "@/lib/home-emphasis";
+import { minutesLabel } from "@/lib/live/model";
 import { canShareProgram, type MeetingNav } from "@/lib/meeting-nav";
 import { MenuIcon } from "@/components/ui-icons";
 
@@ -28,10 +29,13 @@ export function meetingState(nav: Heading): { label: string; tone: Tone } {
  */
 export function MeetingHeading({
   nav,
+  span,
   actions,
   children,
 }: {
   nav: Heading;
+  /** End and length of the program; only the published program sends them. */
+  span?: { end: string; durationSeconds: number } | null;
   /** Buttons of this screen («Editar», «⋮»): they sit right of the title. */
   actions?: ReactNode;
   /** A line between the title and the date (for example, a rehearsal label). */
@@ -48,6 +52,9 @@ export function MeetingHeading({
             <time dateTime={nav.date}>
               {shortDayLabel(nav.date)}
               {nav.time ? ` · ${nav.time}` : ""}
+              {nav.time && span
+                ? `–${span.end} · ${minutesLabel(span.durationSeconds).replaceAll(" ", "\u00a0")}`
+                : ""}
             </time>
           )}
           <span className="meeting-state" data-tone={state.tone}>
