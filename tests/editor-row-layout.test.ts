@@ -61,3 +61,8 @@ it("the team summary keeps two chips and the completed-teams toggle in the same 
     /<ul className="team-chips"[\s\S]*className="team-done"[\s\S]*<\/ul>/,
   );
 });
+
+it("the drag context has a fixed id so the server and client agree on its aria ids", () => {
+  const editor = read("src/components/editor/meeting-editor.tsx");
+  expect(editor).toMatch(/<DndContext\s+id="editor-blocks"/);
+});

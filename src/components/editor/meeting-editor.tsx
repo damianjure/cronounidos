@@ -1332,6 +1332,7 @@ export function MeetingEditor({
               : ""}
           </p>
           <DndContext
+            id="editor-blocks"
             sensors={sensors}
             accessibility={{
               screenReaderInstructions: {
