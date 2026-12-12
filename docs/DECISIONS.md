@@ -1391,3 +1391,8 @@ Decisiones del propietario tras la auditoría de permisos (etapa 8 de `docs/PLAN
 ## «Asignar puestos» del Integrante de Programa — 10/12/2026
 
 Decisión del propietario (etapa 3 de `docs/PLAN-PERMISOS.md`): «Asignar puestos» de un Integrante de Programa **asigna en todas las reuniones**, pero **ya no maneja las nóminas de los equipos ni inserta o borra personas del directorio**. La nómina queda para «Manejar integrantes» o para el Responsable del equipo. Fusionado en #366 (migración `20270105130000_assign_faculty_scope.sql`). Sobre el directorio vale después «Solo Administración desactiva o borra a una persona» (#375): crear, renombrar y reactivar siguen con «asignar».
+
+## Posiciones por plantilla o copia — 12/12/2026
+
+Decisión del propietario: **se deja como está**. Crear una reunión desde una plantilla o duplicar otra trae las posiciones de todos los equipos, aunque quien la crea no pueda configurarlas a mano (por ejemplo, un Integrante de Programa con «Editar funciones»). Recortarlas dejaría la reunión sin los puestos de Música o Sonido. El alcance de 3b (`20270113100000` a `20270113102000`) vale para configurar y ajustar posiciones, no para copiarlas.
+
