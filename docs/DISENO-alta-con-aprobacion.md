@@ -145,4 +145,4 @@ Pruebas RLS mínimas (PGlite): Coordinación pide en equipo con Responsable (ok)
 
 ## 6. Decisión (12/12/2026)
 
-El propietario aprobó la **alternativa A**: el pedido lleva los datos y la persona se crea recién cuando el Responsable la acepta. Los supuestos de la sección 5 quedan como vigentes salvo que diga otra cosa; el de «varios equipos en un alta» se define al implementar.
+El propietario aprobó la **alternativa A**: el pedido lleva los datos y la persona se crea recién cuando el Responsable la acepta. Los supuestos de la sección 5 quedan como vigentes salvo que diga otra cosa; el de «varios equipos en un alta» se define al implementar. **Definido el 12/12/2026:** un equipo con Responsable se pide solo; el motivo del rechazo aparece recién al tocar «Rechazar»; el vencimiento queda en 14 días.

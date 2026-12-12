@@ -593,6 +593,10 @@ Aprobado por el propietario el 12/12/2026 (variante A de F5.1, sobre las funcion
 - **Después de tocarlo:** vuelve a la misma ficha (con la búsqueda y la página) o al setlist, con «Letra deshecha», «Cifrado deshecho» o «Se deshizo el último guardado». Si alguien guardó otro cambio justo antes: «Alguien guardó otro cambio después. Revisá lo que hay ahora antes de deshacer.»
 - **Descartadas:** una pantalla «Cambios recientes» (prometía una lista cuando solo se puede deshacer el último) y un aviso con «Deshacer» al guardar (se pierde a los pocos segundos).
 
+### Pedidos de alta — 12/12/2026
+
+Aprobado por el propietario. Un equipo con Responsable se marca «Lo habilita su Responsable» en «Agregar persona», se pide solo y el botón dice «Pedir alta» (solo nombre, apellido y nota). La fila de quien responde muestra «Aceptar» y «Rechazar»; el motivo (opcional) aparece recién al tocar «Rechazar», con «Confirmar rechazo» y «Volver». El pedido vence a los 14 días.
+
 ## Parte 5 · Componentes, estados y contratos de interacción
 
 Qué se hace y qué se evita, cómo responden los formularios y las capas, y qué componentes están disponibles.

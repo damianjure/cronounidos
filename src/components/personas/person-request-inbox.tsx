@@ -1,7 +1,8 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { resolveTeamPersonRequest } from "@/app/(interno)/team-person-request-actions";
 import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
 import type {
   TeamPersonRequestData,
   TeamPersonRequestRow,
@@ -9,6 +10,7 @@ import type {
 
 function Row({ row }: { row: TeamPersonRequestRow }) {
   const [state, action, pending] = useActionState(resolveTeamPersonRequest, {});
+  const [rejecting, setRejecting] = useState(false);
   const duplicate = state.error?.includes("Ya hay una persona") ?? false;
   return (
     <li>
@@ -23,38 +25,62 @@ function Row({ row }: { row: TeamPersonRequestRow }) {
         aria-busy={pending}
       >
         <input type="hidden" name="request" value={row.id} />
-        <label>
-          ¿Por qué no? (opcional)
-          <input name="note" maxLength={200} autoComplete="off" />
-        </label>
-        <SubmitButton
-          name="decision"
-          value="accept"
-          disabled={!!state.success}
-          pendingText="Aceptando…"
-        >
-          Aceptar
-        </SubmitButton>{" "}
-        {duplicate && (
-          <SubmitButton
-            name="decision"
-            value="accept-duplicate"
-            variant="outline"
-            disabled={!!state.success}
-            pendingText="Aceptando…"
-          >
-            Es otra persona
-          </SubmitButton>
-        )}{" "}
-        <SubmitButton
-          name="decision"
-          value="reject"
-          variant="outline"
-          disabled={!!state.success}
-          pendingText="Rechazando…"
-        >
-          Rechazar
-        </SubmitButton>
+        {rejecting ? (
+          <>
+            <label>
+              ¿Por qué no? (opcional)
+              <input name="note" maxLength={200} autoComplete="off" autoFocus />
+            </label>
+            <div className="toolbar">
+              <SubmitButton
+                name="decision"
+                value="reject"
+                disabled={!!state.success}
+                pendingText="Rechazando…"
+              >
+                Confirmar rechazo
+              </SubmitButton>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending || !!state.success}
+                onClick={() => setRejecting(false)}
+              >
+                Volver
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div className="toolbar">
+            <SubmitButton
+              name="decision"
+              value="accept"
+              disabled={!!state.success}
+              pendingText="Aceptando…"
+            >
+              Aceptar
+            </SubmitButton>
+            {duplicate && (
+              <SubmitButton
+                name="decision"
+                value="accept-duplicate"
+                variant="outline"
+                disabled={!!state.success}
+                pendingText="Aceptando…"
+              >
+                Es otra persona
+              </SubmitButton>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending || !!state.success}
+              onClick={() => setRejecting(true)}
+            >
+              Rechazar
+            </Button>
+          </div>
+        )}
       </form>
       {state.error && (
         <p role="alert" className="notice error">

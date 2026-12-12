@@ -23,4 +23,5 @@ Branch: feat/alta-con-aprobacion · Delivery: local only (no push, no PR, no pro
 - L1 (12/12/2026) «Empezá la implementación de A» (after «Sí, alternativa A»).
 - L2 Expiry is lazy (inside list/resolve) plus an optional pg_cron job when the extension exists, like the feedback scheduler (`20261016192417`): PGlite has no pg_cron.
 - L3 (12/12/2026) Migrations renamed to `20270120100000`/`110000` (production already has `20270112100000`); review fixes in `20270120120000`.
-- L4 (12/12/2026) Multi-team create: a team with a Responsable is requested alone (assumption, owner to confirm). RED observed for the UI tests (6) and the review fixes (2), then GREEN.
+- L4 (12/12/2026) Multi-team create: a team with a Responsable is requested alone (confirmed by the owner, L5). RED observed for the UI tests (6) and the review fixes (2), then GREEN.
+- L5 (12/12/2026) Owner answers: a team with a Responsable is requested alone («Pedir Sonido solo»); the reason field appears only after «Rechazar» («Motivo al rechazar»); expiry stays at «14 días».

@@ -10,6 +10,7 @@ vi.mock("@/app/(interno)/team-person-request-actions", () => ({
 }));
 import { PersonCreateForm } from "../src/components/directory/person-create-panel";
 import { PedidosDeAlta } from "../src/components/personas/pedidos-de-alta";
+import { PersonRequestInbox } from "../src/components/personas/person-request-inbox";
 import {
   requestStateText,
   type TeamPersonRequestRow,
@@ -112,4 +113,16 @@ it("links each request notice to where it is handled", () => {
     "team_person_void",
   ] as const)
     expect(noticeLink(kind, null)?.href).toBe("/personas?view=personas");
+});
+
+it("asks for a reason only after choosing to reject", () => {
+  const html = renderToStaticMarkup(
+    createElement(PersonRequestInbox, {
+      rows: [{ ...row, mine: false }],
+      error: null,
+    }),
+  );
+  expect(html).toContain("Aceptar");
+  expect(html).toContain("Rechazar");
+  expect(html).not.toContain('name="note"');
 });
