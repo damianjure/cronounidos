@@ -1091,9 +1091,11 @@ it("alta no revela que el correo ya existe aunque Supabase lo diga", async () =>
   mocks.signup.mockResolvedValue({
     error: { code: "user_already_exists", message: "exists" },
   });
-  expect((await authAction("signup", { message: "" }, form())).message).toBe(
-    "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
-  );
+  // Same answer as a new address: a different one would tell it is taken.
+  const taken = await authAction("signup", { message: "" }, form());
+  mocks.signup.mockResolvedValue({ error: null });
+  expect(taken).toEqual(await authAction("signup", { message: "" }, form()));
+  expect(taken.ok).toBe(true);
 });
 it("cambiar la clave desde el enlace no pide el correo", async () => {
   const f = new FormData();
@@ -1351,4 +1353,20 @@ it("pedir que revisen mi caso sin a quién avisar no dice «enviada»", async ()
   await expect(requestAccountReview(new FormData())).rejects.toThrow(
     "redirect:/pendiente?error=revision",
   );
+});
+
+// Supabase sends no email when the address already has an account (e.g. made
+// with Google), so the neutral answer must also say how to get in.
+it("sign-up answers neutrally and offers a way in if no email arrives", async () => {
+  const f = new FormData();
+  f.set("email", "ficticio@example.invalid");
+  f.set("password", "una frase larga de prueba");
+  f.set("passwordConfirm", "una frase larga de prueba");
+  const result = await authAction("signup", { message: "" }, f);
+  expect(mocks.signup).toHaveBeenCalled();
+  expect(result).toEqual({
+    ok: true,
+    message:
+      "Revisá tu correo para verificar la cuenta. Si no llega, puede que ya tengas una: ingresá con Google o usá «Olvidé mi contraseña». Las cuentas nuevas las aprueba Admin.",
+  });
 });

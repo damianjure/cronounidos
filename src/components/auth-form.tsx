@@ -1,11 +1,11 @@
 "use client";
 import { SIGNUP_NOTE } from "@/lib/access-note";
 import { revokeOfflineIdentity } from "@/lib/offline/identity";
-import { Check, ChevronLeft, Circle, Eye, EyeOff } from "lucide-react";
+import { Check, ChevronLeft, Circle, Eye, EyeOff, Mail } from "lucide-react";
 import { validateNewPassword } from "@/lib/password-policy";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
-import { useState, useActionState, useReducer } from "react";
+import { useState, useActionState, useReducer, useEffect, useRef } from "react";
 import { passwordVisibility } from "@/lib/password-visibility";
 import { valuesAfterAnswer, type AuthValues } from "@/lib/auth-form-values";
 import { useHandSubmit } from "./action-form";
@@ -42,21 +42,37 @@ export function AuthForm({
   // Sent by hand: a native action resets the form, which unticked «Mostrar
   // contraseña» while the keys stayed visible (F1-05). A success clears the
   // password fields (F1-06); a mistake keeps what was typed.
+  const [sends, setSends] = useState(0);
+  // The address a recovery link was asked for: a failed resend keeps that screen.
+  const [sentTo, setSentTo] = useState("");
   const { state, pending, onSubmit } = useHandSubmit(async (previous, data) => {
     const answer = await authAction(mode, previous, data);
     setValues((v) => valuesAfterAnswer(v, answer));
+    if (answer.ok) {
+      setSends((n) => n + 1);
+      if (mode === "recover") setSentTo(String(data.get("email")).trim());
+    }
     return answer;
   });
+  // An answer is about what was sent: editing a field puts its error away, and
+  // «Usar otro correo» puts the «check your mail» screen away.
+  const [edited, setEdited] = useState<Record<string, typeof state>>({});
+  const [dismissed, setDismissed] = useState<typeof state | null>(null);
+  const stale = (name: string) => edited[name] === state;
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [showPassword, dispatchShow] = useReducer(passwordVisibility, false);
   const choosing = mode === "signup" || mode === "update";
   const input = (name: keyof typeof values) => ({
-    ...attrs(name),
+    ...(stale(name) ? {} : attrs(name)),
     disabled: pending,
     value: values[name],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setValues((v) => ({ ...v, [name]: e.target.value })),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      setValues((v) => ({ ...v, [name]: e.target.value }));
+      setEdited((v) => ({ ...v, [name]: state }));
+      if (name === "email") setEmailProblem("");
+    },
   });
+  const errorFor = (name: string) => (stale(name) ? null : fieldError(name));
   const title = {
     login: "Ingresar",
     signup: "Crear cuenta",
@@ -87,25 +103,40 @@ export function AuthForm({
       )}
     </button>
   );
-  const toggle = (
-    <button
-      type="button"
-      className="auth-show"
-      onClick={() => dispatchShow({ type: "toggle", checked: !showPassword })}
-      aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-    >
-      {showPassword ? "Ocultar" : "Mostrar"}
-    </button>
-  );
-  const message = state.message && (
-    <p
-      className={`form-message ${state.ok ? "" : "error"}`}
-      tabIndex={-1}
-      role={state.ok ? "status" : "alert"}
-    >
-      {state.message}
-    </p>
-  );
+  // A field error is said under its field; the box is for everything else.
+  const message = state.message &&
+    !state.fieldErrors &&
+    state !== dismissed && (
+      <p
+        className={`form-message ${state.ok ? "" : "error"}`}
+        tabIndex={-1}
+        role={state.ok ? "status" : "alert"}
+      >
+        {state.message}
+      </p>
+    );
+  const linkSentTo =
+    sentTo ||
+    (mode === "recover" && state.ok && state !== dismissed
+      ? values.email.trim()
+      : "");
+  if (mode === "recover" && (sentTo || (state.ok && state !== dismissed)))
+    return (
+      <form method="post" onSubmit={onSubmit}>
+        <input type="hidden" name="email" value={linkSentTo} />
+        <RecoverSent
+          key={sends}
+          email={linkSentTo}
+          pending={pending}
+          problem={state.ok ? "" : state.message}
+          onOtherEmail={() => {
+            setDismissed(state);
+            setSentTo("");
+            setValues((v) => ({ ...v, email: "" }));
+          }}
+        />
+      </form>
+    );
   return (
     <section className="panel auth-form">
       {mode !== "login" && (
@@ -121,7 +152,7 @@ export function AuthForm({
       )}
       {mode === "recover" && (
         <p className="muted" style={{ marginTop: 12 }}>
-          Te mandamos un enlace para elegir una nueva.
+          Escribí tu correo y te mandamos un enlace.
         </p>
       )}
       {mode === "update" && accountEmail && (
@@ -166,7 +197,7 @@ export function AuthForm({
               required
               maxLength={254}
             />
-            {fieldError("email") ??
+            {errorFor("email") ??
               (emailProblem ? (
                 <span className="field-error" role="alert">
                   {emailProblem}
@@ -182,11 +213,9 @@ export function AuthForm({
                 <Link href="/recuperar" className="auth-forgot">
                   Olvidé mi contraseña
                 </Link>
-              ) : (
-                mode !== "signup" && toggle
-              )}
+              ) : null}
             </span>
-            <span className={mode === "login" ? "auth-pass" : undefined}>
+            <span className={mode !== "signup" ? "auth-pass" : undefined}>
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
@@ -207,9 +236,9 @@ export function AuthForm({
                 }
                 required
               />
-              {mode === "login" && eyeToggle}
+              {mode !== "signup" && eyeToggle}
             </span>
-            {fieldError("password")}
+            {errorFor("password")}
             {mode === "signup" && (
               <span id="password-requirements" className="muted">
                 Mínimo 10 caracteres. Una frase larga es mejor.
@@ -246,7 +275,7 @@ export function AuthForm({
               maxLength={128}
               required
             />
-            {fieldError("passwordConfirm")}
+            {errorFor("passwordConfirm")}
           </label>
         )}
         {mode === "signup" && (
@@ -260,6 +289,11 @@ export function AuthForm({
             />
             Mostrar contraseñas
           </label>
+        )}
+        {mode === "update" && (
+          <p className="muted auth-note">
+            Al guardar, se cierran tus sesiones en otros dispositivos.
+          </p>
         )}
         {mode === "update" && (
           <Link href="/recuperar" className="auth-help">
@@ -283,6 +317,65 @@ export function AuthForm({
           </>
         )}
       </div>
+    </section>
+  );
+}
+
+const RESEND_SECONDS = 60; // Supabase refuses a second link sooner.
+
+export function RecoverSent({
+  email,
+  pending,
+  problem,
+  onOtherEmail,
+}: {
+  email: string;
+  pending: boolean;
+  /** Why the last resend failed; empty when it did not. */
+  problem?: string;
+  onOtherEmail: () => void;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [wait, setWait] = useState(RESEND_SECONDS);
+  useEffect(() => {
+    heading.current?.focus();
+    // Against a deadline: phones pause timers while the mail app is in front.
+    const until = Date.now() + RESEND_SECONDS * 1000;
+    const timer = setInterval(
+      () => setWait(Math.max(0, Math.ceil((until - Date.now()) / 1000))),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <section className="panel auth-form auth-sent">
+      <Mail size={32} aria-hidden="true" />
+      <h1 ref={heading} tabIndex={-1}>
+        Revisá tu correo
+      </h1>
+      <p className="muted">
+        Si <strong>{email}</strong> tiene cuenta, te llega un enlace. Mirá
+        también en Spam.
+      </p>
+      {problem && (
+        <p className="form-message error" role="alert">
+          {problem}
+        </p>
+      )}
+      {/* The design-system Button submits the surrounding form. */}
+      <Button type="submit" variant="outline" disabled={pending || wait > 0}>
+        {pending
+          ? "Procesando…"
+          : wait > 0
+            ? `Reenviar en ${wait} s`
+            : "Reenviar enlace"}
+      </Button>
+      <button type="button" className="auth-show" onClick={onOtherEmail}>
+        Usar otro correo
+      </button>
+      <Link href="/ingresar" className="auth-back">
+        Volver a Ingresar
+      </Link>
     </section>
   );
 }

@@ -27,9 +27,7 @@ it("the service stats wrap between words, never inside one", () => {
 it("the update-password page lifts its button and link to 44 px", () => {
   const page = readFileSync("src/app/actualizar-clave/page.tsx", "utf8");
   expect(page).toContain('className="update-page"');
-  expect(css).toMatch(
-    /\.update-page \.auth-show[^{]*\{[^}]*min-height:\s*44px/,
-  );
+  expect(css).toMatch(/\.auth-eye \{[^}]*height:\s*44px/);
   expect(css).toMatch(
     /\.update-page \.auth-help[^{]*\{[^}]*min-height:\s*44px/,
   );

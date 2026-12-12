@@ -6,7 +6,21 @@ vi.mock("@/app/auth/actions", () => ({
   authAction: vi.fn(),
   googleSignIn: vi.fn(),
 }));
-import { AuthForm } from "../src/components/auth-form";
+const form = vi.hoisted(() => ({
+  state: { message: "" } as {
+    message: string;
+    ok?: boolean;
+    fieldErrors?: Record<string, string>;
+  },
+}));
+vi.mock("@/components/action-form", () => ({
+  useHandSubmit: () => ({
+    state: form.state,
+    pending: false,
+    onSubmit: vi.fn(),
+  }),
+}));
+import { AuthForm, RecoverSent } from "../src/components/auth-form";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
 const names = (html: string) =>
@@ -235,4 +249,90 @@ it("login does not enforce a minimum length, but sign-up and update do", () => {
   expect(field("login")).not.toContain("minlength");
   expect(field("signup")).toMatch(/minlength="10"/i);
   expect(field("update")).toMatch(/minlength="10"/i);
+});
+
+const answered = (
+  state: typeof form.state,
+  mode: "recover" | "login" | "signup",
+) => {
+  form.state = state;
+  try {
+    return render(mode);
+  } finally {
+    form.state = { message: "" };
+  }
+};
+
+it("a field error is said once: under the field, not again in the form box", () => {
+  const html = answered(
+    {
+      message: "Ingresá un correo válido.",
+      fieldErrors: { email: "Ingresá un correo válido." },
+    },
+    "recover",
+  );
+  expect(text(html).split("Ingresá un correo válido.")).toHaveLength(2);
+  expect(html).not.toContain("form-message");
+});
+
+it("an error that belongs to no field still shows in the form box", () => {
+  const html = answered(
+    { message: "No se pudo enviar el correo. Intentá nuevamente." },
+    "recover",
+  );
+  expect(html).toContain("form-message");
+});
+
+it("recovery says what it will do before sending", () => {
+  expect(render("recover")).toContain(
+    "Escribí tu correo y te mandamos un enlace.",
+  );
+});
+
+it("once sent, a «check your mail» screen replaces the recovery form", () => {
+  const html = answered(
+    { ok: true, message: "Si existe una cuenta para ese correo…" },
+    "recover",
+  );
+  expect(html).toMatch(/<h1[^>]*>Revisá tu correo<\/h1>/);
+  expect(html).not.toContain('type="email"');
+  expect(html).not.toContain("Enviar enlace");
+});
+
+it("the sent screen names the address, waits 60 s to resend and offers both ways out", () => {
+  const html = renderToStaticMarkup(
+    createElement(RecoverSent, {
+      email: "persona@ejemplo.org",
+      pending: false,
+      onOtherEmail: vi.fn(),
+    }),
+  );
+  expect(text(html)).toContain(
+    "Si persona@ejemplo.org tiene cuenta, te llega un enlace. Mirá también en Spam.",
+  );
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Reenviar en 60 s<\/button>/);
+  expect(html).toContain("Usar otro correo");
+  expect(html).toContain('href="/ingresar"');
+});
+
+it("choosing a new password has the eye and warns about the other devices", () => {
+  const html = render("update");
+  expect(html).toContain("auth-eye");
+  expect(html).not.toContain(">Mostrar<");
+  expect(html).toContain(
+    "Al guardar, se cierran tus sesiones en otros dispositivos.",
+  );
+});
+
+it("a failed resend says why without leaving the sent screen", () => {
+  const html = renderToStaticMarkup(
+    createElement(RecoverSent, {
+      email: "persona@ejemplo.org",
+      pending: false,
+      problem: "Hubo demasiados intentos.",
+      onOtherEmail: vi.fn(),
+    }),
+  );
+  expect(html).toContain("Revisá tu correo");
+  expect(html).toMatch(/role="alert"[^>]*>Hubo demasiados intentos\./);
 });

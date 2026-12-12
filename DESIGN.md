@@ -655,6 +655,19 @@ El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de l
 Los componentes shadcn y la biblioteca Schedule-X están disponibles (Serwist se quitó el 26/10/2026), pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas. Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Inventario y versiones: [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md).
 
 
+### Pantallas de cuenta — 12/12/2026
+
+Ingreso, registro, recuperar y clave nueva. Aprobado por el propietario el 12/12/2026.
+
+- **Ingreso en un paso:** correo y contraseña juntos, «Olvidé mi contraseña» en la fila de la etiqueta.
+- **Contraseña:** el ojo va dentro del campo (ingreso y clave nueva). El registro conserva la casilla «Mostrar contraseñas».
+- **Errores:** el de un campo se dice una sola vez, debajo del campo, y se borra al editarlo. El recuadro del formulario queda para lo que no es de un campo.
+- **Recuperar:** al enviar, «Revisá tu correo» reemplaza al formulario, con «Reenviar en 60 s», «Usar otro correo» y «Volver a Ingresar».
+- **Respuestas neutras:** recuperar y registro contestan igual exista o no la cuenta.
+- **Clave nueva:** avisa que se cierran las sesiones de otros dispositivos.
+- **Aviso sobre el formulario:** mismo ancho que la tarjeta.
+
+
 ## Parte 6 · Inicio, Avisos y Mi servicio
 
 Lo que ve cada persona al abrir la app: qué le toca, qué le piden y cómo responde.

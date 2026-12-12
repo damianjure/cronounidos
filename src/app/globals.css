@@ -711,8 +711,11 @@ form.auth-form {
   gap: var(--space-4);
   margin-top: var(--space-5);
   font-size: var(--text-sm);
-  text-decoration: underline;
 }
+/* Only links are underlined: on the container it also marked the plain text. */
+.auth-links a { text-decoration: underline; }
+/* The notice over the form lines up with the card below it. */
+.auth-main > .notice { max-width: 460px; margin-inline: auto; }
 .public-agenda {
   display: grid;
   gap: var(--space-5);
@@ -6896,6 +6899,10 @@ a.directory-person-link,
 .auth-pass input { width: 100%; padding-right: 48px; }
 .auth-eye { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .auth-forgot { font-size: var(--text-sm); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+.auth-form .auth-note { font-size: var(--text-sm); }
+.auth-sent { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.auth-sent .button { justify-self: stretch; }
+.auth-sent .auth-show { justify-self: center; min-height: 44px; }
 .auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .auth-show { padding: 0; min-height: 24px; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
 .auth-form input[readonly] { background: var(--wash); }
@@ -6904,7 +6911,6 @@ a.directory-person-link,
 .auth-rules li[data-ok] { color: var(--accent); }
 .auth-help { font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
 /* /actualizar-clave only: «Mostrar» and the help link reach 44 px. */
-.update-page .auth-show { min-height: 44px; min-width: 44px; }
 .update-page .auth-help { display: inline-flex; align-items: center; min-height: 44px; }
 .auth-actions { display: grid; gap: var(--space-3); }
 .auth-actions.bar { position: sticky; bottom: 0; padding-block: var(--space-3); background: var(--panel); }
