@@ -308,11 +308,16 @@ export default async function Catalogos({
     base?: React.ComponentProps<typeof MeetingBaseForm>["base"],
   ) => (
     <MeetingBaseForm
-      defaults={{
-        types: meetingTypes.data ?? [],
-        templates: templates.data ?? [],
-        teams: teamRows.data ?? [],
-      }}
+      // Without its options a save would erase the stored defaults.
+      defaults={
+        meetingTypes.error || teamRows.error
+          ? undefined
+          : {
+              types: meetingTypes.data ?? [],
+              templates: templates.data ?? [],
+              teams: teamRows.data ?? [],
+            }
+      }
       action={saveMeetingBase}
       base={base}
       scope={{ general: generalBases, teams: baseTeams }}

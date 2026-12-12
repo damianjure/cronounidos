@@ -149,6 +149,15 @@ describe("usual meeting defaults", () => {
       );
     expect((await seen(U.programResp)).length).toBeGreaterThan(0);
     expect(await seen(U.programResp)).not.toContain(otherBase);
+    const music = (
+      await save(U.musicResp, {
+        name: "De música",
+        team: t.teams.music,
+        teams: [t.teams.music],
+      })
+    ).rows[0].id;
+    expect(await seen(U.musicResp)).toContain(music);
+    expect(await seen(U.soundResp)).not.toContain(music);
     expect(await seen(U.plain)).toEqual([]);
     expect(await failure(seen(null))).toMatch(/permission denied/);
     expect(
@@ -219,6 +228,43 @@ describe("copy previous keeps teams and usual meeting", () => {
           `select public.duplicate_editor_meeting('${source}','${meta(day(22))}'::jsonb,${options})`,
         ),
       ).toMatch(/Forbidden|permission denied/);
+  });
+
+  it("does not link the copy to an archived usual meeting", async () => {
+    const base = (await save(U.programResp, { name: "Archivada" })).rows[0].id;
+    const source = (
+      await t.w.as<{ r: { meetingId: string } }>(
+        U.programResp,
+        `select public.create_meeting_from_base('${org}','${base}','${meta(day(50))}'::jsonb,null,false) r`,
+      )
+    ).rows[0].r.meetingId;
+    await t.w.db.exec(
+      `update public.meeting_bases set archived_at=now() where id='${base}'`,
+    );
+    const copy = (
+      await t.w.as<{ r: { meetingId: string } }>(
+        U.programResp,
+        `select public.duplicate_editor_meeting('${source}','${meta(day(51))}'::jsonb,${options}) r`,
+      )
+    ).rows[0].r.meetingId;
+    expect(await baseOf(copy)).toBeNull();
+  });
+
+  it("still refuses to duplicate a team rehearsal", async () => {
+    const rehearsal = (
+      await t.w.as<{ id: string }>(
+        U.musicResp,
+        `select (public.create_team_rehearsal('${t.teams.music}','${meta(day(52))}'::jsonb)->>'id') id`,
+      )
+    ).rows[0].id;
+    expect(
+      await failure(
+        t.w.as(
+          U.programResp,
+          `select public.duplicate_editor_meeting('${rehearsal}','${meta(day(53))}'::jsonb,${options})`,
+        ),
+      ),
+    ).not.toBe("");
   });
 });
 

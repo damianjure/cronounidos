@@ -99,6 +99,13 @@ const table = (rows: unknown[]) => {
     Promise.resolve({ data: rows, error: null }).then(ok);
   return c;
 };
+const failed = () => {
+  const c = table([]);
+  const result = { data: null, error: { message: "x" } };
+  c.limit = () => Promise.resolve(result);
+  c.then = (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok);
+  return c;
+};
 const render = async (params: Record<string, string> = {}) => {
   const { prelude } = await prerender(
     await Catalogos({ searchParams: Promise.resolve(params) }),
@@ -146,6 +153,24 @@ it("lets Admin edit a habitual meeting without changing its scope", async () => 
   expect(html).toMatch(/name="id" value="b1"/);
   expect(html).toMatch(/name="name"[^>]*value="Jueves"/);
   expect(html).toContain("Guardar cambios");
+});
+
+it("keeps the stored defaults when their options cannot be read", async () => {
+  expect(await render()).toContain('name="defaults"');
+  for (const broken of ["meeting_types", "teams"]) {
+    m.editor.mockResolvedValue({
+      orgId: "org",
+      user: { id: "u" },
+      client: {
+        from: (name: string) =>
+          name === broken ? failed() : table(tables[name] ?? []),
+        rpc: async () => ({ data: null, error: null }),
+      },
+    });
+    const html = await render();
+    expect(html).toContain("Guardar cambios");
+    expect(html).not.toContain('name="defaults"');
+  }
 });
 
 it("offers a team Responsable only their own team", async () => {

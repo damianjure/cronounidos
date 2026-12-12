@@ -94,7 +94,10 @@ begin
     join public.teams t on t.id = x.team_id and t.org_id = x.org_id and t.active
     where x.meeting_id = p_source
     on conflict do nothing;
-  select base_id into base from public.meetings where id = p_source;
+  -- An archived usual meeting is not linked again.
+  select m.base_id into base from public.meetings m
+    join public.meeting_bases b on b.id = m.base_id and b.archived_at is null
+    where m.id = p_source;
   if base is null then return; end if;
   select date into day from public.meetings where id = p_target;
   perform pg_advisory_xact_lock(hashtextextended(base::text || day::text, 0));
