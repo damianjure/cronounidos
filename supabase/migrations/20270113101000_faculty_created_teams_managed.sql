@@ -3,7 +3,7 @@
 -- 'edit_roles' of an Integrante of the Programa team, which derives the global
 -- edit_roles grant) is marked program_managed, like the teams the Responsable de
 -- Programa creates, so its creator can still rename it, delete it and create roles in it
--- under 20270105140000_edit_roles_faculty_scope.sql.
+-- under 20270113100000_edit_roles_faculty_scope.sql.
 --
 -- The check reads the faculty itself, not just a global edit_roles grant with
 -- source = 'area_role': other derived global grants must not make a team managed.
