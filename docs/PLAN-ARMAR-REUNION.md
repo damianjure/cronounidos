@@ -142,11 +142,12 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - [ ] «Personas» muestra primero los equipos elegidos.
 - **Listo cuando:** crear la reunión semanal desde una habitual lleva 3 toques o menos, sin contar publicar.
 
-### Etapa 3 · Asignar en 2 toques
-- [ ] Tocar el puesto y tocar la persona, con quienes pueden primero y después quien hace más que no sirve.
-- [ ] Propuesto: «ocupado» y «última vez» en la misma fila de cada persona.
-- [ ] Sacar la casilla obligatoria. El motivo aparece solo si la persona no está disponible; la nota queda opcional y aparte.
-- **Listo cuando:** asignar a alguien disponible lleva 2 toques y siguen protegidos los cruces y las ausencias.
+### Etapa 3 · Asignar en 3 toques
+Aprobada el 12/12/2026 con confirmación (reemplaza la idea de 2 toques). Maqueta y detalle: [wireframes/asignar-2-toques](wireframes/asignar-2-toques/README.md).
+- [x] Tocar el puesto, tocar la persona y confirmar, con quienes pueden primero.
+- [x] «Última vez» en la fila de cada persona.
+- [x] Sacar la casilla obligatoria; el motivo aparece solo si la persona no está disponible.
+- [ ] «Ocupada» en otro equipo a esa hora y aviso al responsable por excepción: piden cambios en la base, a decidir.
 
 ### Etapa 4 · Primer inicio y plantillas
 - [ ] Pasos a la vista mientras falte lo básico, para Admin y para Coordinación, según lo que cada uno puede hacer.

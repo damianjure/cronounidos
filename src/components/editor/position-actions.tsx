@@ -9,12 +9,17 @@ import { OverflowMenu } from "@/components/overflow-menu";
 export function PositionActions({
   title,
   assignLabel,
+  assignSubtitle,
+  vacant,
   assign,
   adjust,
   history,
 }: {
   title: string;
   assignLabel: string;
+  /** Team and day, under the sheet title while assigning. */
+  assignSubtitle?: string;
+  vacant?: boolean;
   assign?: ReactNode;
   adjust?: ReactNode;
   history?: ReactNode;
@@ -33,6 +38,7 @@ export function PositionActions({
       <div className="position-actions">
         {assign && (
           <Button variant="outline" onClick={() => setAction("assign")}>
+            {vacant && <span aria-hidden="true">+ </span>}
             {assignLabel}
           </Button>
         )}
@@ -54,7 +60,11 @@ export function PositionActions({
       {action && (
         <DetailSheet
           title={title}
-          subtitle={labels[action]}
+          subtitle={
+            action === "assign" && assignSubtitle
+              ? assignSubtitle
+              : labels[action]
+          }
           label={`${labels[action]} · ${title}`}
           onClose={() => setAction(null)}
         >

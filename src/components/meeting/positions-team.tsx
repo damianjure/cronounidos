@@ -3,22 +3,26 @@ import { PositionActions } from "@/components/editor/position-actions";
 import { ActionForm } from "@/components/action-form";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { SubmitButton } from "@/components/submit-button";
+import type { TeamCoordination } from "@/lib/staffing/coordination";
 import { Field } from "@/components/ui/field";
 import {
   RequiredLabel,
   RequiredLegend,
   RequiredMark,
 } from "@/components/ui/required";
-import { MAX_NOTE, confirmationLabels } from "@/lib/confirmations/model";
+import { confirmationLabels } from "@/lib/confirmations/model";
+import { meetingDayLabel } from "@/lib/staffing/assign-list";
 import type { PositionsBoard } from "@/lib/staffing/board";
 import { positionState, type TallyKey } from "@/lib/staffing/positions-summary";
 import {
   adjustPosition,
+  askTeam,
   configurePosition,
   setParticipationLead,
   staffPosition,
 } from "@/lib/staffing-actions";
 import { teamTone } from "@/lib/team-tone";
+import { AssignPicker } from "./assign-picker";
 import { BackField, type Back } from "./personas-back";
 import { TeamFaces } from "./team-faces";
 
@@ -43,6 +47,8 @@ export function PositionsTeam({
   style,
   expanded,
   head,
+  published,
+  coordination,
 }: {
   id: string;
   board: PositionsBoard;
@@ -54,8 +60,12 @@ export function PositionsTeam({
   expanded?: boolean;
   /** Personas screen (08/12/2026): the folded row is the team's coverage. */
   head?: React.ReactNode;
+  /** A published meeting notifies the person as soon as they are assigned. */
+  published?: boolean;
+  /** Set for whoever coordinates this team from outside (see loadCoordination). */
+  coordination?: TeamCoordination;
 }) {
-  const { view, leadByTeam, byAvailability, personLabel } = board;
+  const { view, leadByTeam, assignGroups, nobodyAsked, day } = board;
   const team = view.teams.find((t) => t.id === teamId);
   if (!team) return null;
   const lead = leadByTeam.get(team.id);
@@ -69,6 +79,15 @@ export function PositionsTeam({
   ).length;
   // Collapsed once a team is fully confirmed, unless a filter is active.
   const open = back !== "personas" || Boolean(only) || expanded !== false;
+  const vacancies = team.positions.filter(
+    (p) => p.priority !== "optional" && !p.assignment,
+  ).length;
+  const asked = !nobodyAsked(team.id);
+  const request = `${
+    asked ? "¿Podés completar los puestos?" : "¿Podés preguntar quién puede?"
+  } En ${team.name} ${vacancies === 1 ? "falta 1 puesto" : `faltan ${vacancies} puestos`}${
+    day ? ` para el ${meetingDayLabel(day)}` : ""
+  }.`;
   return (
     <section className="panel" id={`equipo-${team.id}`} style={style}>
       <details className="team-accordion" open={open}>
@@ -100,6 +119,31 @@ export function PositionsTeam({
           (which does not pass `back`) is on its way out and stays as it was. */}
         {back === "personas" && !head && (
           <TeamFaces positions={team.positions} />
+        )}
+        {coordination && !view.closed && (
+          <div className="coordination-note">
+            {coordination.responsible === null ? (
+              <p className="muted">Sin responsable: lo manejás vos.</p>
+            ) : (
+              <>
+                <p className="muted">
+                  Responsable: {coordination.responsible} ·{" "}
+                  {asked ? "Ya preguntó" : "No preguntó todavía"}
+                </p>
+                {coordination.canAsk && vacancies > 0 && (
+                  <ActionForm action={askTeam}>
+                    <input type="hidden" name="meetingId" value={id} />
+                    <BackField back={back} />
+                    <input type="hidden" name="teamId" value={team.id} />
+                    <input type="hidden" name="body" value={request} />
+                    <SubmitButton variant="outline">
+                      {asked ? "Pedirle que complete" : "Pedirle que pregunte"}
+                    </SubmitButton>
+                  </ActionForm>
+                )}
+              </>
+            )}
+          </div>
         )}
         {lead && (
           <div
@@ -219,18 +263,21 @@ export function PositionsTeam({
                     {priorityLabels[p.priority]}
                   </span>
                 </div>
-                <p className="position-holder">
-                  {p.assignment ? p.assignment.personName : "Sin asignar"}
-                  <span
-                    className="pill"
-                    data-state={p.assignment?.status ?? "vacant"}
-                  >
-                    {p.assignment?.status === "confirmed" && (
-                      <span aria-hidden="true">✓ </span>
-                    )}
-                    {p.assignment ? labels[p.assignment.status] : "Vacante"}
-                  </span>
-                </p>
+                {/* A vacant post is just its «+ Asignar» button. */}
+                {(p.assignment || view.closed) && (
+                  <p className="position-holder">
+                    {p.assignment ? p.assignment.personName : "Sin asignar"}
+                    <span
+                      className="pill"
+                      data-state={p.assignment?.status ?? "vacant"}
+                    >
+                      {p.assignment?.status === "confirmed" && (
+                        <span aria-hidden="true">✓ </span>
+                      )}
+                      {p.assignment ? labels[p.assignment.status] : "Vacante"}
+                    </span>
+                  </p>
+                )}
                 {p.assignment?.note && (
                   <p className="muted">Nota: {p.assignment.note}</p>
                 )}
@@ -245,6 +292,10 @@ export function PositionsTeam({
                 <PositionActions
                   title={`${p.role} #${p.index}`}
                   assignLabel={p.assignment ? "Reemplazar" : "Asignar"}
+                  vacant={!p.assignment}
+                  assignSubtitle={
+                    day ? `${team.name} · ${meetingDayLabel(day)}` : team.name
+                  }
                   adjust={
                     team.configure && !view.closed ? (
                       <form action={adjustPosition} className="auth-form">
@@ -292,7 +343,6 @@ export function PositionsTeam({
                   assign={
                     !view.closed ? (
                       <ActionForm action={staffPosition} className="auth-form">
-                        <RequiredLegend />
                         <input type="hidden" name="meetingId" value={id} />
                         <BackField back={back} />
                         <input
@@ -316,58 +366,52 @@ export function PositionsTeam({
                           name="respondedAt"
                           value={p.assignment?.respondedAt ?? ""}
                         />
-                        <label className="field">
-                          <RequiredLabel>Persona del equipo</RequiredLabel>
-                          <select name="personId" required defaultValue="">
-                            <option value="" disabled>
-                              Elegir persona
-                            </option>
-                            {byAvailability(team.people)
-                              .filter((pe) => pe.id !== p.assignment?.personId)
-                              .map((pe) => (
-                                <option value={pe.id} key={pe.id}>
-                                  {personLabel(pe)}
-                                </option>
-                              ))}
-                          </select>
-                        </label>
-                        <Field
-                          id={`motivo-${p.id}`}
-                          label="Motivo, si la persona marcó que no está disponible ese día"
-                          hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
-                        >
-                          {(attrs) => (
-                            <input
-                              name="unavailableReason"
-                              maxLength={300}
-                              {...attrs}
-                            />
-                          )}
-                        </Field>
-                        <label className="field">
-                          Nota para la persona (opcional)
-                          <textarea
-                            name="note"
-                            rows={2}
-                            maxLength={MAX_NOTE}
-                            placeholder="Por ejemplo: llegá a las 9:30 para probar la señal"
-                          />
-                        </label>
-                        <label>
-                          <input
-                            type="checkbox"
-                            name="ack"
-                            value="yes"
-                            required
-                          />{" "}
-                          Confirmo la asignación en pendiente
-                          {p.assignment
-                            ? " y el reemplazo de la persona actual"
-                            : ""}
-                          .
-                          <RequiredMark />
-                        </label>
-                        <SubmitButton>Guardar asignación</SubmitButton>
+                        {published && (
+                          <p className="muted">
+                            La reunión está publicada: se le avisa al asignar.
+                          </p>
+                        )}
+                        {coordination?.responsible && (
+                          <p>
+                            <strong>{team.name} tiene responsable.</strong>{" "}
+                            Asignás como excepción.
+                          </p>
+                        )}
+                        {day && nobodyAsked(team.id) && (
+                          <div className="assign-ask">
+                            <p>
+                              Todavía no se preguntó quién puede el{" "}
+                              {meetingDayLabel(day)}.
+                            </p>
+                            <Link
+                              href={`/mi-area/equipo?tab=disponibilidad&equipo=${team.id}`}
+                            >
+                              Preguntar quién puede
+                            </Link>
+                          </div>
+                        )}
+                        <AssignPicker
+                          groups={assignGroups(team.id, p.id)}
+                          idPrefix={p.id}
+                        />
+                        {/* Without the day (assigning without reading the
+                          meeting) absences are unknown: keep the reason at
+                          hand, or the database could only refuse. */}
+                        {!day && (
+                          <Field
+                            id={`motivo-${p.id}`}
+                            label="Motivo, si la persona marcó que no está disponible ese día"
+                            hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
+                          >
+                            {(attrs) => (
+                              <input
+                                name="unavailableReason"
+                                maxLength={300}
+                                {...attrs}
+                              />
+                            )}
+                          </Field>
+                        )}
                       </ActionForm>
                     ) : undefined
                   }

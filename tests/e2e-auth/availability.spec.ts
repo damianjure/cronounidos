@@ -140,38 +140,26 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       .first()
       .click();
     const position = p.getByRole("dialog", { name: /^Asignar/ });
-    const option = position.getByRole("option", {
-      name: `Disponible Ficticia ${suffix} · no disponible ese día`,
-    });
-    await expect(option).toBeAttached();
-    await position
-      .getByRole("combobox", { name: "Persona del equipo" })
-      .selectOption({ value: personId });
-    await position.getByRole("checkbox").check();
-    await position.getByRole("button", { name: /Asignar|Guardar/ }).click();
-    await expect(p.locator("p.error[role=alert]")).toContainText(
-      "marcó que no está disponible ese día",
+    const person = position.locator(
+      `input[name="personId"][value="${personId}"]`,
     );
+    await expect(
+      position.locator(".assign-row").filter({
+        has: p.locator(`input[name="personId"][value="${personId}"]`),
+      }),
+    ).toContainText("No disponible");
+    await person.check();
+    // The reason is required: confirming without it sends nothing.
+    await position.locator('button[name="ack"]').click();
+    const reason = position.getByLabel("Motivo para asignarla igual");
+    await expect(reason).toBeFocused();
     expect(
       sql(
         `select count(*) from public.assignments where meeting_id='${meeting.meetingId}' and person_id='${personId}'`,
       ),
     ).toBe("0");
-    // Tras el error la hoja sigue abierta; si se cerró, se vuelve a abrir.
-    if (!(await position.isVisible()))
-      await p
-        .getByRole("button", { name: "Asignar", exact: true })
-        .first()
-        .click();
-    const again = position;
-    await again
-      .getByRole("combobox", { name: "Persona del equipo" })
-      .selectOption({ value: personId });
-    await again
-      .getByLabel("Motivo, si la persona marcó que no está disponible ese día")
-      .fill("Es la única persona capacitada para este rol");
-    await again.getByRole("checkbox").check();
-    await again.getByRole("button", { name: /Asignar|Guardar/ }).click();
+    await reason.fill("Es la única persona capacitada para este rol");
+    await position.locator('button[name="ack"]').click();
     await expect(p.getByRole("status")).toContainText("Cambios guardados");
     expect(
       sql(

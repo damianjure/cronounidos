@@ -207,10 +207,8 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
     });
     await post.getByRole("button", { name: "Asignar", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: /^Asignar/ });
-    await sheet.locator('select[name="personId"]').selectOption(original);
-    const ack = sheet.locator('input[name="ack"]');
-    if (await ack.count()) await ack.last().check();
-    await sheet.getByRole("button", { name: "Guardar asignación" }).click();
+    await sheet.locator(`input[name="personId"][value="${original}"]`).check();
+    await sheet.locator('button[name="ack"]').click();
     await expect(post).toContainText("Pendiente");
 
     // 3. Replace who leads an activity, in the draft.

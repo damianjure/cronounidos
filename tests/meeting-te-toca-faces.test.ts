@@ -115,8 +115,8 @@ it("el bloque del equipo en Personas las muestra y no pierde lo que ya tenía", 
   const board = {
     view,
     leadByTeam: new Map(),
-    byAvailability: (people: unknown[]) => people,
-    personLabel: (person: { name: string }) => person.name,
+    assignGroups: () => [],
+    nobodyAsked: () => false,
   } as unknown as PositionsBoard;
   const html = renderToStaticMarkup(
     h(PositionsTeam, {
