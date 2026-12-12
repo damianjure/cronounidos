@@ -41,7 +41,7 @@ language sql stable security definer set search_path = '' as $$
         private.user_is_program_responsible(p_org, auth.uid())
         and (
           exists(select 1 from public.teams t
-                  where t.id = p_team and t.org_id = p_org and t.area_key = 'program')
+                  where t.id = p_team and t.org_id = p_org and t.area_key = 'program' and t.active)
           or (private.program_runs_team(p_org, p_team)
               and not exists(select 1 from public.area_roles a
                               where a.org_id = p_org and a.team_id = p_team and a.level = 'responsible'))
