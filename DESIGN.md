@@ -537,6 +537,7 @@ Aprobado por el propietario el 12/12/2026 (hallazgos 3, 5, 7, 8 y 9 del informe 
 - **Estado vacío:** una reunión o ensayo sin actividades usa `EmptyState` («Todavía no hay actividades») con los botones de agregar como acción; en celular no se repiten debajo, y en escritorio los de la cabecera.
 - **Pliegue «Actividades en simultáneo»:** abierto cuando el bloque ya tiene actividades en simultáneo; cerrado si no.
 - **Textos del editor (hallazgo 6, aprobado con wireframe el 12/12/2026):** se quitan la línea «Arrastrá ≡ para mover · tocá para ver», «La versión publicada no cambia hasta que publiques.» y «Modo simple: actividades y minutos del ensayo.». «Mover» y «Borrador» pasan a un único `details.page-help` «Cómo funciona» al pie de la lista. El aviso de permiso queda a la vista, acortado: «No tenés permiso para publicar; quien publica revisa tu borrador.». «Las actividades en simultáneo no desplazan el cronograma principal.» queda dentro de su pliegue.
+- **Tocar una fila en el celular (aprobado 12/12/2026):** abre directo la hoja de edición, sin el resumen de solo lectura en el medio. «Guardar actividad» y «Cancelar» vuelven a la lista; el resumen solo reaparece si la edición se empezó desde él. Medido a 360 px: cambiar los minutos pasó de 5 a 3 toques.
 - **Línea de tiempo de la vista (`/ver`):** el color del tipo vive solo en el nodo (`--tone`, una sola tabla); se quitaron la barra de color de la fila y el punto de 14 px.
 
 #### Cuenta suspendida y copia local del editor (19/11/2026)

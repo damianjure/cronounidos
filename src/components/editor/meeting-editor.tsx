@@ -305,8 +305,10 @@ export function MeetingEditor({
       );
     },
   });
+  // Opened straight from the list: closing or saving goes back to the list, not
+  // to the read-only summary (that one is only for edits started from it).
   function openEdit(key: string) {
-    returnToBlock.current = key;
+    returnToBlock.current = null;
     selectBlock(key);
     editBefore.current = structuredClone(snapshot);
     editStack.push(key);
@@ -1555,13 +1557,8 @@ export function MeetingEditor({
                       }
                       onKeyboardCancel={() => setKeyboardDrag(null)}
                       onSelect={() => {
-                        selectBlock(b.clientKey);
-                        if (mobile) {
-                          const block = editorAgenda(snapshot, catalog).find(
-                            (item) => item.id === b.clientKey,
-                          );
-                          if (block) details.push({ kind: "block", block });
-                        }
+                        if (mobile) openEdit(b.clientKey);
+                        else selectBlock(b.clientKey);
                       }}
                       onMove={(offset) => void move(b.clientKey, offset)}
                     />
@@ -1653,7 +1650,7 @@ export function MeetingEditor({
               editBefore.current = null;
               editStack.close(() => {
                 const block = editorAgenda(snapshot, catalog).find(
-                  (b) => b.id === selected,
+                  (b) => b.id === returnToBlock.current,
                 );
                 if (block) details.push({ kind: "block", block });
               });
