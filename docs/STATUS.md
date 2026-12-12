@@ -4,6 +4,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 12/12/2026 — Cierre de faltafinal: dependencias, decisiones y pruebas
+
+- **Dependencias:** el PR #328 (19 paquetes) se dividió en siete PR fusionados en `main` (#390, #392–#397), cada uno con `npm run verify` (más los E2E sin sesión desde el segundo) y `npm run verify:push` sobre su commit exacto. #328 se cerró con un comentario que explica la división. Versiones clave: Next 16.5.0, Tailwind 4.3.5, supabase-js 2.120.0, lucide-react 1.88.0, Playwright 1.65.2, PGlite 0.6.1, Vitest 5.1.2. **No verificado:** E2E autenticados contra una base real y los componentes de Lucide y Radix en pantalla.
+- **Decisiones del propietario (F2, #391):** el editor de reuniones y En vivo siguen con medidas propias; el calendario de escritorio sigue con chips; los commits con `Co-Authored-By` se dejan; Programa maneja la nómina de su gente y de los equipos que crea hasta que haya un Responsable (F2.3, **sin construir**, es RLS de riesgo alto).
+- **`private.roster_person_active` (F3.4):** el `grant` a `authenticated` se mantiene; revocarlo rompe el alta de integrantes y de personas (comprobado en PGlite). Queda como riesgo aceptado.
+- **Pruebas nuevas (rama local, sin publicar al escribir esto):** `tests/integration/controlled-writes-non-admin.test.ts` (F1.3, sin defectos), controles positivos en `team-roster-direct-insert.test.ts` y el mensaje «No tenés permiso para crear personas» en el alta unificada cuando la RPC responde 42501.
+- **Vigía:** registro por PID en `~/.claude/hooks/heavy-gate.py` y `watchdog.sh` (fuera del repo); falta ver un aviso real.
+- **Entrega:** #379–#389 en `main` y la base de producción al día en la última comprobación (`Remote database is up to date`).
+
 ## 11/12/2026 — Letras: carga, revisión y descarga para ProPresenter (rama local, sin push)
 
 - **Repertorio cargado en producción:** 413 canciones de `Repertorio_ProPresenter_Aprobadas` en «Unidos para Servir» (etiqueta Música; autor «Crédito pendiente» queda vacío; las 8 versiones repetidas, con letras distintas, quedaron separadas como «(2)», «(3)»). Total verificado: 416 canciones, 413 de ellas con letra. Script: `scripts/importar-canciones.mjs` (prueba en seco; `--sql` genera un `INSERT` idempotente).
