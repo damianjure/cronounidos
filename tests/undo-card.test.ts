@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { UndoCard } from "@/components/music/undo-card";
@@ -10,14 +11,14 @@ const offer = {
 const now = new Date("2026-12-12T12:00:00Z");
 const render = (over: Partial<Parameters<typeof UndoCard>[0]> = {}) =>
   renderToStaticMarkup(
-    <UndoCard
-      offer={offer}
-      action={async () => {}}
-      fields={{ songId: "song-1", keep_q: "Camino" }}
-      note="Vuelve la letra anterior."
-      now={now}
-      {...over}
-    />,
+    createElement(UndoCard, {
+      offer,
+      action: async () => {},
+      fields: { songId: "song-1", keep_q: "Camino" },
+      note: "Vuelve la letra anterior.",
+      now,
+      ...over,
+    }),
   );
 
 describe("UndoCard", () => {
@@ -27,6 +28,20 @@ describe("UndoCard", () => {
     expect(html).toContain("Deshacer</button>");
     expect(html).toContain("Vuelve la letra anterior.");
     expect(html).toContain('aria-label="Deshacer el último cambio"');
+  });
+
+  it("puts the button and the note in one row under the status line", () => {
+    const html = render();
+    expect(html).toMatch(
+      /<p class="muted">Último cambio[^<]*<\/p><div class="undo-row"><form[\s\S]*<\/form><p class="muted">Vuelve la letra anterior\.<\/p><\/div>/,
+    );
+  });
+
+  it("draws no note when there is none", () => {
+    const html = render({ note: undefined });
+    expect(html).toContain("Deshacer</button>");
+    expect(html).not.toContain("Vuelve la letra anterior.");
+    expect(html.match(/<p class="muted">/g)).toHaveLength(1);
   });
 
   it("sends the entry and the extra fields as hidden inputs", () => {

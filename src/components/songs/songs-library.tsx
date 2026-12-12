@@ -498,7 +498,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                             ]),
                           ),
                         }}
-                        note="Vuelve la letra anterior en todas las reuniones y se avisa a Multimedia."
+                        note="Se avisa a Multimedia."
                       />
                     )}
                     {canLoad && (
@@ -536,7 +536,6 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                         offer={chordsOffer}
                         action={undoSongChords}
                         fields={{ songId: s.id }}
-                        note="Vuelven el cifrado y el tono anteriores en todas las reuniones."
                       />
                     )}
                     {canWrite && (

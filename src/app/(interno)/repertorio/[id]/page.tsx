@@ -375,7 +375,6 @@ async function MusicScreen({
           offer={undoOffer}
           action={undoRepertoire}
           fields={{ meetingId: id }}
-          note="Vuelve la lista anterior, con su orden, bloques, tonos y playlist."
         />
       )}
       <WorshipDayTeam meetingId={id} day={day} editable={editable} />

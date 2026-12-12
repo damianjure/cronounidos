@@ -18,7 +18,8 @@ export function UndoCard({
   action: (form: FormData) => Promise<void>;
   /** Lo que la acción necesita además de la entrada (canción o reunión, y la búsqueda de la ficha). */
   fields: Record<string, string>;
-  note: string;
+  /** Una línea corta con lo que no se ve (a quién se avisa); sin nota, solo el botón. */
+  note?: string;
   now?: Date;
 }) {
   const ago = agoText(offer.at, now);
@@ -28,16 +29,18 @@ export function UndoCard({
         Último cambio · {offer.actorName ?? "Alguien"}
         {ago ? ` · ${ago}` : ""}
       </p>
-      <form action={action}>
-        {Object.entries(fields).map(([name, value]) => (
-          <input key={name} type="hidden" name={name} value={value} />
-        ))}
-        <input type="hidden" name="entryId" value={offer.entryId} />
-        <SubmitButton variant="outline" pendingText="Deshaciendo…">
-          Deshacer
-        </SubmitButton>
-      </form>
-      <p className="muted">{note}</p>
+      <div className="undo-row">
+        <form action={action}>
+          {Object.entries(fields).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))}
+          <input type="hidden" name="entryId" value={offer.entryId} />
+          <SubmitButton variant="outline" pendingText="Deshaciendo…">
+            Deshacer
+          </SubmitButton>
+        </form>
+        {note ? <p className="muted">{note}</p> : null}
+      </div>
     </section>
   );
 }
