@@ -438,6 +438,20 @@ it("Confirmar: past meetings are not offered unless a link asks for them", async
     "Culto viejo",
   );
 });
+it("Confirmar: a past meeting asked by a link is informative, with no answer buttons", async () => {
+  setup({
+    meetings: {
+      [pasado]: snapshot(pasado, "Culto viejo", "2020-01-05", [
+        mine(3, "pending"),
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar", meeting: pasado });
+  expect(html).toContain("Culto viejo");
+  expect(html).toContain("Reunión pasada");
+  expect(html).not.toMatch(/>Confirmar<\/button>/);
+  expect(html).not.toMatch(/>No puedo<\/button>/);
+});
 it("Confirmar: someone who answers for others gets a link to the management view", async () => {
   setup({
     meetings: {

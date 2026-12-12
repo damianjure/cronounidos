@@ -5,6 +5,7 @@ import {
   ResponseForm,
 } from "@/components/confirmations/response-forms";
 import { answerLiveReplacement } from "@/lib/confirmation-actions";
+import { argentinaDate } from "@/lib/schedule-list";
 import { RequestCard } from "@/components/request-card";
 import { ChipPill } from "@/components/status-pill";
 import { answerChip } from "@/lib/status-chip";
@@ -81,7 +82,9 @@ function MeetingCard({
   const several = meeting.own.length > 1;
   // One assignment, or the meeting post of a split card: the card-level answer
   // covers it. Otherwise each post carries its own three buttons.
-  const cardActions = !several || splitRows(meeting.own);
+  // A past meeting (reached by a link) can no longer be answered: informative.
+  const past = meeting.date < argentinaDate();
+  const cardActions = !past && (!several || splitRows(meeting.own));
   const hasHistory = meeting.own.some((row) => row.history.length > 0);
   // Posts answered one by one: only the first form of the lead card is solid.
   const rowForms = meeting.own.filter(
@@ -126,6 +129,7 @@ function MeetingCard({
               <p className="muted">Motivo: {row.declineReason}</p>
             )}
             {several &&
+              !past &&
               !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
                 <ResponseForm
                   meetingId={meeting.meetingId}
@@ -152,10 +156,11 @@ function MeetingCard({
           primary={lead}
         />
       )}
-      {status === "unsure" && (
+      {past && <p className="muted respuestas-note">Reunión pasada</p>}
+      {status === "unsure" && !past && (
         <p className="muted respuestas-note">{UNSURE_NOTE}</p>
       )}
-      {note && <p className="muted respuestas-note">{DECLINE_NOTE}</p>}
+      {note && !past && <p className="muted respuestas-note">{DECLINE_NOTE}</p>}
       {hasHistory && (
         <details className="request-history">
           <summary>Historial de respuestas</summary>
