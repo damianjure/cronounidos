@@ -363,3 +363,22 @@ describe("meeting positions follow the same scope (stage 3b)", () => {
     await configure(U.admin, w.teams.music, R.music);
   });
 });
+
+describe("the screens ask the same question (public.can_edit_roles_in)", () => {
+  const ask = async (by: number | null, team: string | null) =>
+    (
+      await run(
+        by,
+        `select public.can_edit_roles_in('${org}',${team ? `'${team}'` : "null"}) as ok`,
+      )
+    ).rows[0];
+  it("answers per team for the faculty holder, and false for general roles", async () => {
+    expect(await ask(U.programCollab, w.teams.program)).toEqual({ ok: true });
+    expect(await ask(U.programCollab, w.teams.music)).toEqual({ ok: false });
+    expect(await ask(U.programCollab, null)).toEqual({ ok: false });
+    expect(await ask(U.admin, null)).toEqual({ ok: true });
+  });
+  it("is closed to anon", async () => {
+    await expect(ask(null, w.teams.program)).rejects.toThrow();
+  });
+});

@@ -138,3 +138,65 @@ describe("/personas: lo visible de la nómina sigue la regla de la base", () => 
     expect(linksToFile(html)).toBe(true);
   });
 });
+
+// Permisos 3b: «Editar funciones» de un Integrante de Programa es un permiso
+// global, pero la base solo lo acepta en Programa y en sus equipos.
+function mountRoles(onTeam: boolean, general: boolean) {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "11111111-1111-4111-8111-0000000000aa" },
+    client: {
+      rpc: async (name: string, args: Record<string, unknown>) => {
+        if (name === "can_view_people") return { data: true, error: null };
+        if (name === "directory_team_references")
+          return { data: [], error: null };
+        if (name === "can_edit_roles_in")
+          return {
+            data: args.p_team === team ? onTeam : general,
+            error: null,
+          };
+        if (name === "has_permission")
+          return { data: args.p_permission === "edit_roles", error: null };
+        return { data: false, error: null };
+      },
+      from: (table: string) => {
+        const result = { data: tables[table] ?? [], error: null };
+        const chain: unknown = new Proxy(() => chain, {
+          get: (_t, key) =>
+            key === "then"
+              ? (ok: (v: unknown) => unknown) =>
+                  Promise.resolve(result).then(ok)
+              : () => chain,
+        });
+        return chain;
+      },
+    },
+  });
+}
+
+describe("/personas: equipos y roles siguen la regla de la base", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it("con «Editar funciones» global sin alcance sobre el equipo: no ve cómo editarlo", async () => {
+    mountRoles(false, false);
+    const html = await render();
+    expect(html).toContain("Roles del equipo");
+    expect(html).not.toContain("Gestionar equipo");
+    expect(html).not.toContain("Agregar rol");
+    expect(html).not.toContain("Agregar rol general");
+    // Creating teams is still allowed; that button lives on the team list.
+    const list = renderToStaticMarkup(
+      await People({ searchParams: Promise.resolve({ view: "equipos" }) }),
+    );
+    expect(list).toContain("Agregar equipo");
+  });
+
+  it("con alcance sobre el equipo: lo gestiona y agrega roles", async () => {
+    mountRoles(true, false);
+    const html = await render();
+    expect(html).toContain("Gestionar equipo");
+    expect(html).toContain("Agregar rol");
+    expect(html).not.toContain("Agregar rol general");
+  });
+});

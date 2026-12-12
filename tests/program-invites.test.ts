@@ -30,11 +30,38 @@ import { inviteProgramAccess } from "@/app/(interno)/personas/invitaciones-actio
 
 const P = "11111111-1111-4111-8111-111111111111";
 const M = "22222222-2222-4222-8222-222222222222";
+const G = "44444444-4444-4444-8444-444444444444";
 const person = "33333333-3333-4333-8333-333333333333";
 const teams = [
-  { id: P, name: "Programa", active: true, area_key: "program" },
-  { id: M, name: "Música", active: true, area_key: "music" },
-  { id: "x", name: "Vieja", active: false, area_key: null },
+  {
+    id: P,
+    name: "Programa",
+    active: true,
+    area_key: "program",
+    program_managed: false,
+  },
+  // A base team stays out even if someone flagged it as run by Programa.
+  {
+    id: M,
+    name: "Música",
+    active: true,
+    area_key: "music",
+    program_managed: true,
+  },
+  {
+    id: G,
+    name: "Acogida",
+    active: true,
+    area_key: null,
+    program_managed: true,
+  },
+  {
+    id: "x",
+    name: "Vieja",
+    active: false,
+    area_key: null,
+    program_managed: true,
+  },
 ];
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -53,12 +80,13 @@ it("only the Responsable de Programa sees the option; a team Responsable, an Int
   expect(canInviteProgramAccess(null)).toBe(false);
 });
 
-it("offers Pastor, Integrante of any active team and Responsable of every team except Programa", () => {
+it("offers Pastor, Integrante of any active team and Responsable only of the teams Programa runs", () => {
   expect(accessOptions(teams).map((o) => o.label)).toEqual([
     "Pastor",
     "Integrante de Coordinación",
     "Integrante de Música",
-    "Responsable de Música",
+    "Integrante de Acogida",
+    "Responsable de Acogida",
   ]);
 });
 
@@ -66,13 +94,13 @@ it("uses the area key, not the stored name, without changing option values", () 
   expect(
     accessOptions([
       { ...teams[0], name: "Nombre guardado" },
-      { ...teams[1], name: "Programa", area_key: null },
+      { ...teams[2], name: "Programa" },
     ]),
   ).toEqual([
     { value: "pastor", label: "Pastor" },
     { value: `collaborator:${P}`, label: "Integrante de Coordinación" },
-    { value: `collaborator:${M}`, label: "Integrante de Programa" },
-    { value: `responsible:${M}`, label: "Responsable de Programa" },
+    { value: `collaborator:${G}`, label: "Integrante de Programa" },
+    { value: `responsible:${G}`, label: "Responsable de Programa" },
   ]);
 });
 
@@ -94,7 +122,7 @@ it("the panel renders the options and says delivery is not confirmed", () => {
     }),
   );
   expect(html).toContain("Invitar con acceso");
-  expect(html).toContain("Responsable de Música");
+  expect(html).toContain("Responsable de Acogida");
   // The person is searched by typing, not listed in a select.
   expect(html).toContain('role="combobox"');
   expect(html).toMatch(/no confirma|no promete|no garantiza/i);

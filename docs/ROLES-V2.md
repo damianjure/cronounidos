@@ -48,7 +48,7 @@ flowchart LR
   L["Enlace de un solo uso"] --> X4["solo Integrante de un equipo (Programa incluido);<br/>abrirlo no lo consume, se canjea al iniciar sesión;<br/>vence a los 30 días"]
 ```
 
-Programa invita Responsables solo donde puede nombrarlos (`set_team_responsible`, equipos con `teams.program_managed`). **El código aún no coincide:** `private.user_may_invite` deja invitar Responsables en cualquier equipo activo que no sea Programa (pendiente en `PENDIENTES.md`).
+Programa invita Responsables solo donde puede nombrarlos (`set_team_responsible`, equipos con `teams.program_managed`). La base lo exige también al invitar (`private.user_may_invite`, `20270113103000`).
 
 La regla se evalúa al crear, al gestionar y otra vez al canjear (si quien invitó perdió el permiso, no canjea). A quien ya tiene cuenta el acceso se le suma, nunca se le quita ni reemplaza.
 
