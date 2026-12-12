@@ -1,6 +1,6 @@
 # Armar la reunión · tanda 3
 
-Propuesta del 12/12/2026, **sin aprobar**. Boceto: [index.html](index.html) · [imagen](tanda-3.png). Etapa 1 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
+**Aprobada por el propietario el 12/12/2026** (boceto y textos). Sin construir. Boceto: [index.html](index.html) · [imagen](tanda-3.png). Etapa 1 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
 
 ## Textos
 
@@ -40,13 +40,15 @@ Hecha leyendo código; sin probar ningún rol.
 
 Las de la base son de riesgo alto (asignaciones y permisos): migración aditiva, `rls-reviewer`, verificador y OK antes de producción.
 
-## A confirmar
+## Decisiones
 
 1. ~~Deshacer, o solo el mensaje.~~ **Decidido 12/12/2026: con Deshacer** (con su migración).
 2. ~~Dónde se ve la línea.~~ **Decidido 12/12/2026: solo en borrador.** Publicada no se muestra, aunque haya habido carga.
 3. ~~Fecha propuesta.~~ **Decidido 12/12/2026: viene una semana después**, y se puede cambiar.
 4. ~~Título de la copia.~~ **Decidido 12/12/2026: sin «(copia)»**, editable.
-5. Los textos.
+5. ~~Los textos.~~ **Aprobados el 12/12/2026** como están en la tabla.
+
+Al construir (después de la tanda 2, toca lo mismo): registrar en `DESIGN.md` y marcar la etapa 1 en el plan.
 
 ## Queda afuera
 
