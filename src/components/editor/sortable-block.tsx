@@ -17,6 +17,7 @@ import {
   rowPeople,
   shortName,
   songLeadRows,
+  songNamesOfPart,
 } from "@/lib/editor/presentation";
 import { useWorshipView } from "@/lib/worship/context";
 import {
@@ -552,6 +553,13 @@ export function SortableBlock({
                           <small className="muted">
                             {shortName(person.name)}
                           </small>
+                        )}
+                        {songNamesOfPart(block, songs, part.clientKey).map(
+                          (name, i) => (
+                            <small className="muted block-part-song" key={i}>
+                              ♪ {name}
+                            </small>
+                          ),
                         )}
                       </span>
                       <span className="block-part-duration">

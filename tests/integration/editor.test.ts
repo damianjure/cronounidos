@@ -2648,3 +2648,114 @@ it("listado invoker: borrador reprogramado, publicado inmutable y aislamiento RL
     ),
   ).rejects.toThrow(/permission denied|cannot update view/);
 });
+it("una canción del bloque puede quedar en una parte: ida y vuelta, y se suelta si la parte se borra", async () => {
+  // «Especial › Coro › canción del coro» (12/12/2026): the song stays the
+  // block's (block_id), `songParts` only says in which part it is played.
+  const fresh = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, title: "Canción en una parte", date: "2026-11-22" },
+      null,
+    ]),
+  );
+  const part = (title: string, seconds: number) => ({
+    clientKey: crypto.randomUUID(),
+    title,
+    personId: null,
+    durationSeconds: seconds,
+    note: "",
+    areaNotes: {},
+  });
+  const coro = part("Coro", 300);
+  const cierre = part("Cierre", 300);
+  const block = {
+    ...emptyBlock("Especial"),
+    durationSeconds: 600,
+    songIds: [id(601)],
+    parts: [coro, cierre],
+    songParts: { [id(601)]: coro.clientKey },
+  };
+  const saved = await save(fresh, [block]);
+  expect(saved.blocks[0].songIds).toEqual([id(601)]);
+  expect(saved.blocks[0].songParts).toEqual({ [id(601)]: coro.clientKey });
+  const stored = await db.query<{ part_client_key: string | null }>(
+    "select part_client_key from public.block_songs where block_id=$1",
+    [saved.blocks[0].id],
+  );
+  expect(stored.rows.map((r) => r.part_client_key)).toEqual([coro.clientKey]);
+
+  // The part is removed: the song stays on the block, no longer in a part.
+  const without = {
+    ...saved.blocks[0],
+    durationSeconds: 300,
+    parts: [cierre],
+    songParts: { [id(601)]: coro.clientKey },
+  };
+  const after = await save(saved, [without]);
+  expect(after.blocks[0].songIds).toEqual([id(601)]);
+  expect(after.blocks[0].songParts).toEqual({});
+
+  // A block without the new field keeps working (older clients).
+  const legacy = { ...after.blocks[0], parts: [], songParts: undefined };
+  const plain = await save(after, [legacy as never]);
+  expect(plain.blocks[0].songIds).toEqual([id(601)]);
+  expect(plain.blocks[0].songParts).toEqual({});
+});
+it("songParts: la clave de una parte de otro bloque se descarta, un valor que no es uuid no guarda nada y el cliente no escribe en block_songs", async () => {
+  const fresh = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, title: "Partes ajenas", date: "2026-11-29" },
+      null,
+    ]),
+  );
+  const part = (title: string) => ({
+    clientKey: crypto.randomUUID(),
+    title,
+    personId: null,
+    durationSeconds: 300,
+    note: "",
+    areaNotes: {},
+  });
+  const ajena = part("De otro bloque");
+  const propia = part("Propia");
+  const withParts = {
+    ...emptyBlock("Con partes"),
+    durationSeconds: 300,
+    parts: [ajena],
+  };
+  const withSong = {
+    ...emptyBlock("Con canción"),
+    durationSeconds: 300,
+    songIds: [id(601)],
+    parts: [propia],
+    // The key belongs to ANOTHER block of the same meeting.
+    songParts: { [id(601)]: ajena.clientKey },
+  };
+  const saved = await save(fresh, [withParts, withSong]);
+  expect(saved.blocks[1].songIds).toEqual([id(601)]);
+  expect(saved.blocks[1].songParts).toEqual({});
+
+  // Not a uuid: the save fails and nothing changes.
+  await expect(
+    rpc(admin, "save_editor_snapshot", [
+      saved.meetingId,
+      saved.version,
+      saved.metadata,
+      [{ ...saved.blocks[1], songParts: { [id(601)]: "no-es-un-uuid" } }],
+    ]),
+  ).rejects.toThrow();
+  const still = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [saved.meetingId]),
+  );
+  expect(still.version).toBe(saved.version);
+
+  // Clients never write block_songs directly (only through the RPCs).
+  await expect(
+    actor(
+      admin,
+      "update public.block_songs set part_client_key=gen_random_uuid() where block_id=$1",
+      [saved.blocks[1].id],
+    ),
+  ).rejects.toThrow(/permission denied/);
+});

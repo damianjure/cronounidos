@@ -697,6 +697,49 @@ export function DetailPanel({
                     })}
                   </fieldset>
                 )}
+                {active.songIds.length > 0 && active.parts.length > 0 && (
+                  <fieldset
+                    className="editor-fields song-parts"
+                    disabled={busy}
+                  >
+                    <legend>
+                      ¿En qué parte se toca cada canción? (opcional)
+                    </legend>
+                    {active.songIds.map((songId) => {
+                      const song = catalog.songs.find((s) => s.id === songId);
+                      const assigned = active.songParts?.[songId];
+                      const value = active.parts.some(
+                        (p) => p.clientKey === assigned,
+                      )
+                        ? assigned
+                        : "";
+                      return (
+                        <label className="field" key={songId}>
+                          {`Parte de ${song?.name ?? "la canción"}`}
+                          <select
+                            value={value}
+                            onChange={(e) => {
+                              const next = { ...active.songParts };
+                              if (e.target.value) next[songId] = e.target.value;
+                              else delete next[songId];
+                              edit({ songParts: next });
+                            }}
+                          >
+                            <option value="">Toda la actividad</option>
+                            {active.parts.map((part) => (
+                              <option
+                                key={part.clientKey}
+                                value={part.clientKey}
+                              >
+                                {part.title}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                )}
               </div>
               <div data-detail-tab="mas" hidden={detailTab !== "mas"}>
                 <Choices
