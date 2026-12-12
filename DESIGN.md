@@ -227,7 +227,7 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 | Escala | Pasos | Tokens |
 |---|---|---|
-| Tipografía | 14, 16, 20, 28 px; 36 px para el `h1` desde 768 px; el título de la reunión, 30 px en todos los anchos (`--text-title`, decisión del 07/12/2026) | `--text-xs/sm/md/lg/xl/2xl` (`xs` = `sm` = 14 px desde el 30/10/2026) |
+| Tipografía | 14, 16, 20, 28 px; 36 px para el `h1` desde 768 px; el título de la reunión, 28 px en todos los anchos (`--text-title`, decisión del 12/12/2026; antes 30 px desde el 07/12/2026) | `--text-xs/sm/md/lg/xl/2xl` (`xs` = `sm` = 14 px desde el 30/10/2026) |
 | Interlínea | 1,15 · 1,3 · 1,4 · 1,55 (títulos · ítems · interfaz · lectura) | `--leading-tight/snug/ui/body` |
 | Pesos | 400, 600, 700 | `--weight-regular/strong/bold` |
 | Espaciado | 4, 8, 12, 16, 24, 32, 48 px (dentro del componente 8–16, entre componentes 24, entre secciones 32 móvil / 48 escritorio) | `--space-1…7` |
@@ -811,7 +811,7 @@ Aprobado con Revisión de flujo y boceto. Reemplaza el diseño anterior.
   - La regla solo decide la fila: quién puede entrar a En vivo y Cierre no cambia.
 - **Los filtros dentro de una pantalla son chips** (`.filter-chips`: contorno, píldora de 44 px, la activa rellena), no botones ni una segunda fila de pestañas. Se aplicó a los dos filtros de Personas («Confirman · Pendientes · No pueden» y «Pendientes · Todos»).
 - **Cabecera de la reunión** (opción 2, `MeetingHeading`), la misma en Ver, Personas, En vivo y Cierre:
-  - El título va en 30/800. Es una excepción a los 28 px que eligió el propietario («30»); el dibujo pedía 32.
+  - El título va en 28/800 (12/12/2026; el 07/12/2026 se había fijado en 30 y el dibujo pedía 32). Mide lo mismo que el `h1` de una pantalla.
   - Debajo, «Lun 07/12 · 23:30» en números tabulares y el estado con un punto: verde «Publicada», gris «Borrador» o «Finalizada», rojo «Cancelada». Sin hora, solo el día.
   - Las acciones de la pantalla («Editar», «⋮») van en la fila del título, a la derecha. Ya no hay un «⋮» suelto en su propia línea.
   - La hora sale de `start_local_time`: la de la versión publicada y, si no hay, la de la reunión.

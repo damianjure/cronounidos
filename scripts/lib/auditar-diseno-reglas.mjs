@@ -70,10 +70,11 @@ export function evaluar(foto) {
     // 800 is --weight-heavy, approved for titles and empty states (07/12/2026).
     if (![400, 600, 700, 800].includes(t.weight))
       F("texto-peso", t, String(t.weight), "400, 600, 700 o 800");
-    // The meeting title is 30 px at every width (owner, 07/12/2026).
+    // The meeting title is 28 px at every width (owner, 12/12/2026; it was 30
+    // from 07/12/2026), so it is the one h1 that does not grow to 36 on desktop.
     const meetingTitle = t.tag === "h1" && /meeting-heading/.test(t.sel ?? "");
     const esperado = meetingTitle
-      ? [30]
+      ? [28]
       : t.tag === "h1"
         ? ancho >= 768
           ? [28, 36]
