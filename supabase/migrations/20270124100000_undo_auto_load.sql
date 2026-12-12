@@ -2,7 +2,7 @@
 -- meeting has never been published: nobody was told yet.
 
 -- Which assignments the automatic loading made. A manual answer or change
--- takes the mark off.
+-- takes the mark off; what the database does on its own (moving the date) not.
 create table private.auto_loaded (
   assignment_id uuid primary key references public.assignments(id) on delete cascade
 );
@@ -30,7 +30,10 @@ begin
 end $$;
 revoke all on function private.forget_auto_loaded() from public, anon, authenticated;
 create trigger forget_auto_loaded after update of status, person_id, replaced_by_id, manager_note
-  on public.assignments for each row execute function private.forget_auto_loaded();
+  on public.assignments for each row
+  -- 0: written by a statement, not by another trigger.
+  when (pg_trigger_depth() = 0)
+  execute function private.forget_auto_loaded();
 
 -- The loading rule records what it inserts and skips who was taken out. A fresh
 -- answer (p_person) is a new yes and passes.
@@ -88,7 +91,16 @@ declare
   people uuid[] := '{}';
 begin
   perform 1 from public.meetings where id = p_meeting for update;
-  for a in select * from private.undoable_auto_load(p_meeting) loop
+  -- The rows are locked: an answer given meanwhile takes the mark off and the
+  -- person stays.
+  for a in
+    select * from public.assignments
+     where id in (select u.id from private.undoable_auto_load(p_meeting) u)
+     order by id for update
+  loop
+    if not exists (select 1 from private.auto_loaded l where l.assignment_id = a.id) then
+      continue;
+    end if;
     begin
       delete from public.assignment_events where assignment_id = a.id;
       delete from public.assignments where id = a.id;

@@ -18,11 +18,11 @@ const meta = () =>
     meetingTypeId: null,
     seriesId: null,
   });
-const call = async <T>(user: string, sql: string) =>
+const call = async <T>(user: (typeof U)[keyof typeof U], sql: string) =>
   ((await x.w.as(user, sql)).rows[0] as { s: T }).s;
-const count = (user: string) =>
+const count = (user: (typeof U)[keyof typeof U]) =>
   call<number>(user, `select public.auto_loaded_count('${meeting}') s`);
-const undo = (user: string) =>
+const undo = (user: (typeof U)[keyof typeof U]) =>
   call<number>(user, `select public.undo_auto_load('${meeting}') s`);
 const assigned = async () =>
   (
@@ -92,4 +92,15 @@ it("is over once the meeting is published", async () => {
   expect(await count(U.programResp)).toBe(0);
   expect(await undo(U.programResp)).toBe(0);
   expect(await assigned()).toHaveLength(1);
+});
+
+it("survives moving the draft to another date, but not a manual change", async () => {
+  await x.w.db.exec(
+    `update public.meetings set date=date+1 where id='${meeting}'`,
+  );
+  expect(await count(U.programResp)).toBe(1);
+  await x.w.db.exec(
+    `update public.assignments set status='unavailable' where meeting_id='${meeting}'`,
+  );
+  expect(await count(U.programResp)).toBe(0);
 });
