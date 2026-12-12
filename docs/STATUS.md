@@ -4,6 +4,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 12/12/2026 — Pantalla «Sesión cerrada» rediseñada, en producción (#407)
+
+- **PR #407 (`9fab76b`, fusionado):** `/salida` dejó el estilo de estado vacío: tarjeta centrada con ícono según el estado, una frase que dice si se borró la copia local y botones apilados («Ingresar», «Ver agenda pública»). Si falla el borrado, «Reintentar limpieza» es el principal. Regla en `DESIGN.md`.
+- **Verificado:** comprobaciones previas al push (lint sin errores, tipos, formato, 6469 tests y 13 saltados); a 360 px en oscuro los estados «listo» y error (forzado en local). Deploy de Vercel correcto y pantalla vista en `unidos.digital/crono/salida` (escritorio).
+- **Sin verificar:** la variante «Cerrar sesión» (con sesión iniciada), el estado final en claro, el estado de error en una falla real y un celular real.
+
 ## 12/12/2026 — Rediseño de Reuniones y del editor en `main` (#401)
 
 - **PR #401 (`3934c70`, fusionado):** la rama `claude/docs-informe-cronograma-294349` se fusionó con `origin/main` (10 commits) antes de entrar. Único conflicto: `docs/DECISIONS.md` (se conservaron las dos secciones: Reuniones/fotos y faltafinal F2); `cronograma/page.tsx` se fusionó sin conflicto.
