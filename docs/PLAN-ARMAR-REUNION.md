@@ -129,6 +129,7 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - [ ] Al mover la fecha, que el diálogo de publicar y el aviso digan que hay que **confirmar de nuevo** (cambio de pantalla: boceto y textos antes).
 - [ ] Propuesto: tras la carga automática, «Se cargaron N personas» con **Deshacer**.
 - [ ] Antes de la carga automática, comprobar qué ve la persona de un borrador (en el código, los avisos salen solo con la reunión publicada).
+- [x] Arreglos de la carga (12/12/2026, `20270123100000`, sin aplicar en producción): errores reales a la vista; borrar una ausencia carga solo; al copiar a otra fecha, quien está ocupado a esa hora no entra, y al mover no se confirma; un «puedo» para la fecha de un borrador espera a que se publique.
 - **Límite:** solo se carga a quien dijo «puedo»; elegir personas solas sigue congelado.
 - **Listo cuando:** los cuatro casos sin asignar de la tabla del hallazgo 1 tienen una prueba (el de días ofrecidos según lo que se decida) y la copia con fecha nueva no trae a nadie confirmado por la fecha vieja.
 - **Riesgo alto:** asignaciones, permisos y concurrencia. Migración nueva, `rls-reviewer`, verificador independiente y OK del propietario antes de aplicarla en producción.

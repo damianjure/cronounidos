@@ -320,7 +320,7 @@ it("app roles cannot call the loading functions", async () => {
   const { rows } = await x.w.db.query<{ open: boolean }>(
     `select bool_or(has_function_privilege(r, f::regprocedure, 'execute')) as open
        from unnest(array['anon','authenticated']) r,
-            unnest(array['private.load_position(uuid,uuid,boolean)','private.load_available(uuid,boolean)',
+            unnest(array['private.load_position(uuid,uuid,boolean,uuid)','private.load_available(uuid,boolean)',
                          'private.copy_meeting_staffing(uuid,uuid,boolean)']) f`,
   );
   expect(rows).toEqual([{ open: false }]);
