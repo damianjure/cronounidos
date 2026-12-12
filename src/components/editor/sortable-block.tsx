@@ -89,6 +89,7 @@ export function SortableBlock({
   onAddPart,
   partsOpenToken = 0,
   onDuration,
+  sectionTotal,
   time,
   index,
   count,
@@ -115,6 +116,8 @@ export function SortableBlock({
   partsOpenToken?: number;
   /** Sets the duration from the row (the chips under the time). */
   onDuration?: (seconds: number) => void;
+  /** On a header: the time and activities of its section. */
+  sectionTotal?: { seconds: number; count: number };
   time: { label: string; dayOffset: number };
   index: number;
   count: number;
@@ -277,7 +280,11 @@ export function SortableBlock({
       >
         <small className="block-meta-line">
           {header ? (
-            "Sin tiempo"
+            sectionTotal && sectionTotal.count > 0 ? (
+              `${durationText(sectionTotal.seconds)} · ${countLabel(sectionTotal.count, "actividad", "actividades")}`
+            ) : (
+              "Sin tiempo"
+            )
           ) : free ? (
             "Sin actividad"
           ) : (

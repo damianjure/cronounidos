@@ -22,8 +22,11 @@ import {
 } from "@dnd-kit/sortable";
 import { AddSheet } from "./add-sheet";
 import { QuickAdd } from "./quick-add";
+import { blocksToComplete, sectionTotals } from "@/lib/editor/completion";
+import { useWorshipView } from "@/lib/worship/context";
+import { worshipForBlock } from "@/lib/worship/view";
 import { DetailPanel, type DetailTab } from "./detail-panel";
-import { Plus, Clock } from "lucide-react";
+import { ChevronRight, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { StatusPill } from "@/components/status-pill";
@@ -585,6 +588,28 @@ export function MeetingEditor({
   const openSheet = (at: number | null) => {
     setInsertAt(at);
     setSheetOpen(true);
+  };
+  // Section totals under each header and the activities still without somebody
+  // in charge («Para completar»); Alabanza's shared leader counts as covered.
+  const worshipView = useWorshipView();
+  const sectionTotalsByKey = useMemo(
+    () => sectionTotals(snapshot.blocks),
+    [snapshot.blocks],
+  );
+  const toComplete = blocksToComplete(snapshot.blocks, (b) => {
+    const worship = worshipForBlock(worshipView, b.blockTypeId);
+    return worship?.source === "shared" && !!worship.leaderName;
+  });
+  const [completeStep, setCompleteStep] = useState(0);
+  const goToComplete = () => {
+    const target = toComplete[completeStep % toComplete.length];
+    if (!target) return;
+    setCompleteStep((n) => n + 1);
+    const row = document.querySelector<HTMLElement>(
+      `[data-drag-key="${target.clientKey}"]`,
+    );
+    row?.scrollIntoView({ block: "center" });
+    row?.querySelector<HTMLElement>(".block-select")?.focus();
   };
   const sheetAbove =
     insertAt === null
@@ -1448,6 +1473,19 @@ export function MeetingEditor({
               items={snapshot.blocks.map((b) => b.clientKey)}
               strategy={verticalListSortingStrategy}
             >
+              {toComplete.length > 0 && (
+                <button
+                  type="button"
+                  className="editor-to-complete"
+                  onClick={goToComplete}
+                >
+                  <span>
+                    Para completar: {toComplete.length} sin{" "}
+                    {toComplete.length === 1 ? "responsable" : "responsables"}
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              )}
               <ol
                 className="editor-timeline"
                 data-dragging={dragging || undefined}
@@ -1473,6 +1511,7 @@ export function MeetingEditor({
                         setSongLead(b.clientKey, songId, personId)
                       }
                       onAddPart={() => addPart(b.clientKey)}
+                      sectionTotal={sectionTotalsByKey.get(b.clientKey)}
                       onDuration={(seconds) =>
                         editBlock(b.clientKey, { durationSeconds: seconds })
                       }

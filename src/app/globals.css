@@ -8878,3 +8878,26 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   width: 96px;
   min-height: 44px;
 }
+
+/* Editor › para completar (12/12/2026): una línea arriba de la lista que dice
+   cuántas actividades siguen sin responsable y lleva a la primera (cada toque
+   va a la siguiente). Color de aviso, como «Sin responsable» en las filas. */
+.editor-to-complete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--status-yellow);
+  font-weight: var(--weight-strong);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}

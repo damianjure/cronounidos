@@ -94,3 +94,26 @@ describe("editor › duración desde la fila (12/12/2026)", () => {
     );
   });
 });
+
+describe("editor › total por sección y «Para completar» (12/12/2026)", () => {
+  it("a header row shows the time and the number of activities of its section", () => {
+    expect(row).toContain("sectionTotal?: { seconds: number; count: number }");
+    expect(row).toContain('"actividad", "actividades"');
+    expect(editor).toContain(
+      "sectionTotal={sectionTotalsByKey.get(b.clientKey)}",
+    );
+  });
+
+  it("the banner counts only activities, treats Alabanza's shared leader as covered and goes to the next one on each tap", () => {
+    expect(editor).toContain("blocksToComplete(snapshot.blocks");
+    expect(editor).toContain('worship?.source === "shared"');
+    expect(editor).toContain("toComplete[completeStep % toComplete.length]");
+    expect(editor).toContain("Para completar: {toComplete.length} sin");
+  });
+
+  it("the banner is a 44px target with the warning color of the rows", () => {
+    expect(css).toMatch(
+      /\.editor-to-complete \{[^}]*min-height:\s*44px[^}]*color:\s*var\(--status-yellow\)/,
+    );
+  });
+});
