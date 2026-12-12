@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { originQuery } from "@/lib/back-to";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { PersonasTeamNotes } from "@/components/meeting/personas-team-notes";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ export default async function TeamNotes({
     momento?: string;
     titulo?: string;
     enlace?: string;
+    volver?: string;
   }>;
 }) {
   const [{ id, teamId }, query] = await Promise.all([params, searchParams]);
@@ -33,7 +35,7 @@ export default async function TeamNotes({
   // Back to the meeting this content belongs to, in the view the person can open.
   const meetingHref = (await canEditMeetings())
     ? `/cronograma/${id}`
-    : `/cronograma/${id}/ver`;
+    : `/cronograma/${id}/ver${originQuery(query.volver)}`;
   return (
     <>
       <Link className="back-link" href={meetingHref}>
@@ -50,7 +52,12 @@ export default async function TeamNotes({
           )}
         </div>
       </div>
-      <MeetingNav id={id} moment="preparar" sub="programa" />
+      <MeetingNav
+        id={id}
+        moment="preparar"
+        sub="programa"
+        volver={query.volver}
+      />
       {query.error && query.error !== "enlace" && (
         <p className="notice error" role="alert">
           {query.error === "conflicto"

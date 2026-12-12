@@ -472,7 +472,7 @@ it("la ficha de cada canción muestra letra, BPM, YouTube, Spotify e historial (
   expect(historyHtml).toContain("Historial");
   expect(historyHtml).toContain("Culto del domingo");
   expect(historyHtml).toContain(
-    'href="/cronograma/90000000-0000-4000-8000-000000000001/ver"',
+    'href="/cronograma/90000000-0000-4000-8000-000000000001/ver?volver=canciones"',
   );
 });
 

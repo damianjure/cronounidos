@@ -1,4 +1,11 @@
-const ORIGINS = ["inicio", "calendario", "puestos", "notificaciones"] as const;
+const ORIGINS = [
+  "inicio",
+  "calendario",
+  "puestos",
+  "notificaciones",
+  "canciones",
+  "mi-servicio",
+] as const;
 type Origin = (typeof ORIGINS)[number];
 const isOrigin = (value: string | undefined): value is Origin =>
   ORIGINS.includes(value as Origin);
@@ -31,5 +38,8 @@ export function backTo(
     };
   if (volver === "notificaciones")
     return { href: "/avisos", label: "Notificaciones" };
+  if (volver === "canciones") return { href: "/canciones", label: "Canciones" };
+  if (volver === "mi-servicio")
+    return { href: "/mi-servicio", label: "Mi servicio" };
   return { href: "/cronograma", label: "Reuniones" };
 }

@@ -86,6 +86,24 @@ describe("Mi servicio: an empty «Próximas» says what to do next", () => {
     );
     expect(past).not.toContain("<a");
   });
+  it("opens each meeting remembering that it came from Mi servicio", async () => {
+    const { ServiceDates } = await import("@/components/mi-servicio/dates");
+    const html = renderToStaticMarkup(
+      h(ServiceDates, {
+        title: "Próximas",
+        dates: [
+          {
+            id: "m1",
+            title: "Culto ficticio",
+            date: "2099-01-04",
+            status: "confirmed",
+          },
+        ],
+        empty: "No tenés fechas próximas",
+      } as never),
+    );
+    expect(html).toContain('href="/cronograma/m1/ver?volver=mi-servicio"');
+  });
   it("an empty list keeps its heading, so «Pasadas» never floats untitled", async () => {
     const { ServiceDates } = await import("@/components/mi-servicio/dates");
     const past = renderToStaticMarkup(

@@ -323,7 +323,7 @@ export async function EditorContent({
           timezone={snapshot.metadata.timezone}
         />
       )}
-      <ProgramaTeamContent id={id} />
+      <ProgramaTeamContent id={id} volver={volver} />
       {/* Secondary block: the title and activities come first (V2 E13 · S7). */}
       {isMain && (
         <ParallelPrograms
