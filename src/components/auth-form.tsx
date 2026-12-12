@@ -223,7 +223,7 @@ export function AuthForm({
                 aria-label="Contraseña"
                 aria-describedby={
                   [
-                    attrs("password")["aria-describedby"],
+                    input("password")["aria-describedby"],
                     mode === "login" ? undefined : "password-requirements",
                   ]
                     .filter(Boolean)
@@ -370,7 +370,13 @@ export function RecoverSent({
             ? `Reenviar en ${wait} s`
             : "Reenviar enlace"}
       </Button>
-      <button type="button" className="auth-show" onClick={onOtherEmail}>
+      {/* Not while resending: the answer would bring this screen back. */}
+      <button
+        type="button"
+        className="auth-show"
+        disabled={pending}
+        onClick={onOtherEmail}
+      >
         Usar otro correo
       </button>
       <Link href="/ingresar" className="auth-back">

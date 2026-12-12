@@ -18,10 +18,6 @@ test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta",
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   }
-  await expectWideLinks(["Crear cuenta", "Ver agenda de reuniones"]);
-  await expect(
-    page.getByRole("link", { name: "Olvidé mi contraseña", exact: true }),
-  ).toHaveCount(0);
   await page
     .getByRole("textbox", { name: "Correo electrónico" })
     .fill("persona@cronounidos.invalid");

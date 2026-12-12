@@ -336,3 +336,14 @@ it("a failed resend says why without leaving the sent screen", () => {
   expect(html).toContain("Revisá tu correo");
   expect(html).toMatch(/role="alert"[^>]*>Hubo demasiados intentos\./);
 });
+
+it("«Usar otro correo» waits while the link is being resent", () => {
+  const html = renderToStaticMarkup(
+    createElement(RecoverSent, {
+      email: "persona@ejemplo.org",
+      pending: true,
+      onOtherEmail: vi.fn(),
+    }),
+  );
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Usar otro correo<\/button>/);
+});
