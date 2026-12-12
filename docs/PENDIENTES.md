@@ -45,7 +45,7 @@ Hecho en la rama `claude/docs-informe-cronograma-294349`, sin fusionar: tarjeta 
 - [ ] Probar la lista de Reuniones y el editor en un celular real, y con los roles que faltan (Integrante de Programa, Coordinación). (revisión de flujo, 11/12/2026)
 - [ ] `/cronograma/[id]/ver`: `auditar-diseno` marca `texto-titulo` (h1 de 28 px) a 360 px; no viene de estos cambios, revisar con la regla. (11/12/2026)
 - [ ] Decidir si Administración reemplaza solo en equipos sin responsable: hoy ve «Reemplazar» en todos (se dejó así el 11/12/2026). (propietario)
-- [ ] Hallazgos 3–11 del informe `docs/auditoria-pantallas/cronograma-id.md` (capas CSS de la línea de tiempo, estado vacío, textos visibles, «paralela», `canPublish`). (informe 11/12/2026)
+- [ ] Hallazgos 3–11 del informe `docs/auditoria-pantallas/cronograma-id.md` (capas CSS de la línea de tiempo, estado vacío, textos visibles, «paralela», `canPublish`). **Tanda aparte, decidido por el propietario el 12/12/2026: no entra en la entrega de la lista de Reuniones y del editor.** (informe 11/12/2026)
 - [ ] Cargar la reunión completa de prueba del propietario (pre-reunión, alabanza con cinco canciones, especial › coro, Santa Cena con subgrupo, cierre) y explicar el límite de un nivel de anidación. (propietario, 11/12/2026)
 
 ## Falta final (11/12/2026)
