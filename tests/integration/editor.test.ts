@@ -2832,3 +2832,34 @@ it("get_program_parts: quien lee la reunión ve título, tiempo, persona y canci
     ["Coro", []],
   ]);
 });
+it("get_program_people: solo quien edita la reunión ve los responsables, igual que en el editor", async () => {
+  const fresh = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, title: "Nombres al leer", date: "2026-12-13" },
+      null,
+    ]),
+  );
+  const block = emptyBlock("Con responsable");
+  block.responsibles = [
+    { assignmentId: null, personId: id(101), teamId: id(201), roleId: id(301) },
+  ];
+  const saved = await save(fresh, [block]);
+  const read = (user: string) =>
+    rpc(user, "get_program_people", [saved.revisionId]);
+  expect(await read(admin)).toEqual([
+    {
+      blockKey: saved.blocks[0].clientKey,
+      people: [expect.objectContaining({ personId: id(101), teamId: id(201) })],
+    },
+  ]);
+  // Reading the agenda is not editing it; other org and pending get nothing.
+  expect(await read(member)).toEqual([]);
+  expect(await read(otherAdmin)).toEqual([]);
+  expect(await read(pending)).toEqual([]);
+  await expect(
+    actor(null, "select public.get_program_people($1) result", [
+      saved.revisionId,
+    ]),
+  ).rejects.toThrow(/permission denied/);
+});

@@ -44,6 +44,21 @@ const partRows = z.array(
     ),
   }),
 );
+// get_program_people: the editor's rule for who sees the responsibles.
+const peopleRows = z.array(
+  z.object({
+    blockKey: z.string(),
+    people: z.array(
+      z.object({
+        personId: z.string(),
+        name: z.string(),
+        role: z.string().nullable(),
+        teamId: z.string().nullable(),
+        teamName: z.string().nullable(),
+      }),
+    ),
+  }),
+);
 const blockRows = z.array(
   z.object({
     id: z.string(),
@@ -160,7 +175,8 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   if (!revisionId) notFound();
   // Both calls use the user's SSR client. RLS filters every nested relation, not
   // merely the page. Do not replace this projection with an editor/admin RPC.
-  const [revision, blocks, partRead] = await Promise.all([
+  // Only exception: get_program_people, which re-checks the editor's own rule.
+  const [revision, blocks, partRead, peopleRead] = await Promise.all([
     a.client
       .from("meeting_revisions")
       .select("id,title,scheduled_start,timezone,local_date")
@@ -187,6 +203,11 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .limit(200),
     // `block_parts` is closed to clients; this RPC projects the safe fields.
     a.client.rpc("get_program_parts", { p_revision: revisionId }),
+    // RLS shows assignment links only to who assigns; whoever edits the meeting
+    // already sees them in the editor. Empty for everyone else.
+    edit.data
+      ? a.client.rpc("get_program_people", { p_revision: revisionId })
+      : null,
   ]);
   if (revision.error || blocks.error)
     throw new Error("No se pudo cargar el cronograma autorizado.");
@@ -251,13 +272,20 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   const partsByBlock = new Map(
     (readParts.success ? readParts.data : []).map((p) => [p.blockKey, p.parts]),
   );
+  const readPeople = peopleRows.safeParse(peopleRead?.data);
+  const peopleByBlock = new Map(
+    (readPeople.success ? readPeople.data : []).map((p) => [
+      p.blockKey,
+      p.people,
+    ]),
+  );
   const projected: AgendaBlock[] = blockRows
     .parse(blocks.data ?? [])
     .map((b) => {
       const start = format.format(new Date(cursor));
       cursor += b.duration_seconds * 1000;
       const end = format.format(new Date(cursor));
-      const assigned = b.block_assignment_links.flatMap((l) => {
+      const linked = b.block_assignment_links.flatMap((l) => {
         const a = l.assignments;
         return a?.people
           ? [
@@ -272,6 +300,16 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             ]
           : [];
       });
+      const assigned =
+        peopleByBlock.get(b.client_key)?.map((x) => ({
+          person: {
+            id: x.personId,
+            name: x.name,
+            role: x.role ?? "Responsable",
+          } satisfies AgendaPerson,
+          team:
+            x.teamId && x.teamName ? { id: x.teamId, name: x.teamName } : null,
+        })) ?? linked;
       const teams = new Map(
         assigned.flatMap((a) => (a.team ? [[a.team.id, a.team] as const] : [])),
       );
