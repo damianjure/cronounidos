@@ -15,7 +15,7 @@ test("logout limpia cachés propias sin afectar otra aplicación", async ({
   });
   await page.goto("/salida");
   await expect(
-    page.getByText("Podés volver a ingresar o consultar la agenda pública."),
+    page.getByText("Borramos la copia guardada en este dispositivo."),
   ).toBeVisible();
   expect(await page.evaluate(() => caches.keys())).toEqual(["other-app-test"]);
 });

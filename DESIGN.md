@@ -560,7 +560,7 @@ Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eter
 
 Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi área › tarea (asignados + quién cierra). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
 - Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), (`editor/new-meeting-form` migrado el 04/12/2026).
-- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder y reemplazo), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
+- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
 
 
@@ -899,6 +899,19 @@ Aprobado con Revisión de flujo y boceto. Reemplaza el diseño anterior.
 Movido desde «Alcance y excepciones del Estándar».
 
 - **Compartir una reunión (decidido 09/12/2026):** una sola pantalla `/cronograma/[id]/compartir` con «Enlace público» («Copiar enlace» y «Compartir por WhatsApp», de contorno) arriba y el PDF debajo, que arranca en «Público»; «Ver vista previa» es el único primario. El ⋮ de «Ver» tiene una sola entrada «Compartir» que lleva ahí. La pantalla sigue el Estándar de pantalla (`usesPageStandard`).
+
+### Asignar una persona — 12/12/2026
+
+Aprobado por el propietario sobre la maqueta [docs/wireframes/asignar-2-toques](docs/wireframes/asignar-2-toques/README.md).
+
+- **Tres toques:** puesto, persona y «Asignar a {nombre}». Nada se guarda ni se avisa antes de confirmar; reemplaza la casilla obligatoria.
+- **Puesto vacante:** la tarjeta no repite «Sin asignar» y «Vacante»; queda el nombre del puesto y «+ Asignar». Ocupado, «Reemplazar».
+- **Hoja:** título el puesto; debajo, equipo y día. Una fila de 44 px o más por persona, sin desplegable; más de 12 suma «Buscar». La fila elegida abre su botón debajo.
+- **Grupos:** «Pueden», «Sin respuesta» y «No pueden». Cada fila dice lo que se sabe: lo que contestó, «Última vez» (seis meses, solo puestos confirmados del equipo) y el otro puesto que ya tiene en esa reunión.
+- **Sin consulta para el día:** una sola lista «Equipo», la frase «Todavía no se preguntó quién puede el dom 13.» y «Preguntar quién puede».
+- **Ausencia cargada:** pastilla «No disponible»; al elegirla pide el motivo y el botón dice «Asignar igual».
+- **Reunión publicada:** la hoja avisa «La reunión está publicada: se le avisa al asignar.».
+- **Nota:** no está en la hoja; se escribe en el puesto ya asignado.
 
 ## Parte 8 · En vivo
 

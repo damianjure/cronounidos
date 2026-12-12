@@ -140,38 +140,26 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       .first()
       .click();
     const position = p.getByRole("dialog", { name: /^Asignar/ });
-    const option = position.getByRole("option", {
-      name: `Disponible Ficticia ${suffix} · no disponible ese día`,
-    });
-    await expect(option).toBeAttached();
-    await position
-      .getByRole("combobox", { name: "Persona del equipo" })
-      .selectOption({ value: personId });
-    await position.getByRole("checkbox").check();
-    await position.getByRole("button", { name: /Asignar|Guardar/ }).click();
-    await expect(p.locator("p.error[role=alert]")).toContainText(
-      "marcó que no está disponible ese día",
+    const person = position.locator(
+      `input[name="personId"][value="${personId}"]`,
     );
+    await expect(
+      position.locator(".assign-row").filter({
+        has: p.locator(`input[name="personId"][value="${personId}"]`),
+      }),
+    ).toContainText("No disponible");
+    await person.check();
+    // The reason is required: confirming without it sends nothing.
+    await position.locator('button[name="ack"]').click();
+    const reason = position.getByLabel("Motivo para asignarla igual");
+    await expect(reason).toBeFocused();
     expect(
       sql(
         `select count(*) from public.assignments where meeting_id='${meeting.meetingId}' and person_id='${personId}'`,
       ),
     ).toBe("0");
-    // Tras el error la hoja sigue abierta; si se cerró, se vuelve a abrir.
-    if (!(await position.isVisible()))
-      await p
-        .getByRole("button", { name: "Asignar", exact: true })
-        .first()
-        .click();
-    const again = position;
-    await again
-      .getByRole("combobox", { name: "Persona del equipo" })
-      .selectOption({ value: personId });
-    await again
-      .getByLabel("Motivo, si la persona marcó que no está disponible ese día")
-      .fill("Es la única persona capacitada para este rol");
-    await again.getByRole("checkbox").check();
-    await again.getByRole("button", { name: /Asignar|Guardar/ }).click();
+    await reason.fill("Es la única persona capacitada para este rol");
+    await position.locator('button[name="ack"]').click();
     await expect(p.getByRole("status")).toContainText("Cambios guardados");
     expect(
       sql(
@@ -198,11 +186,25 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const assigned = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
   });
-  await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
+  // Since #367 the notice links to the meeting's card in Avisos, where the
+  // answer lives; the notice itself has no answer buttons.
+  await expect(
+    assigned.getByRole("button", { name: "No puedo", exact: true }),
+  ).toHaveCount(0);
+  await assigned
+    .getByRole("link", { name: "Responder en Avisos", exact: true })
+    .click();
+  const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
+  await expect(response).toBeVisible();
+  await response.getByRole("button", { name: "No puedo", exact: true }).click();
   await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
-  await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Listo, avisamos que no podés.",
-  );
+  await expect(page.getByRole("status")).toContainText("Respuesta guardada.");
+  await expect(
+    response.getByRole("button", {
+      name: "Estado actual: No puedo",
+      exact: true,
+    }),
+  ).toBeVisible();
   const planning = await browser.newContext({
     baseURL: new URL(page.url()).origin,
     viewport: page.viewportSize()!,

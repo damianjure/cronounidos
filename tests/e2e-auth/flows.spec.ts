@@ -935,9 +935,10 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   ).toHaveAttribute("href", "/calendario?month=2029-12");
   // DECISIONS 10/12/2026: «Calendario / Lista» at the top of «Reuniones».
   const views = page.getByRole("navigation", { name: "Vista de reuniones" });
+  // The chosen month survives the switch to «Lista» (#368, L4).
   await expect(views.getByRole("link", { name: "Lista" })).toHaveAttribute(
     "href",
-    "/cronograma",
+    "/cronograma?month=2029-11",
   );
   await expect(views.getByRole("link", { name: "Calendario" })).toHaveAttribute(
     "aria-current",
@@ -1127,13 +1128,14 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     }),
   });
   await expect(position).toContainText("Crítico");
-  await expect(position).toContainText("Vacante");
+  await expect(position).toContainText("+ Asignar");
   // «Asignar» abre una hoja de detalle (diálogo).
   await position.getByRole("button", { name: "Asignar", exact: true }).click();
   const assignSheet = page.getByRole("dialog", { name: /^Asignar/ });
-  await assignSheet.locator('select[name="personId"]').selectOption(person.id);
-  await assignSheet.locator('input[name="ack"]').last().check();
-  await assignSheet.getByRole("button", { name: "Guardar asignación" }).click();
+  await assignSheet
+    .locator(`input[name="personId"][value="${person.id}"]`)
+    .check();
+  await assignSheet.locator('button[name="ack"]').click();
   await expect(position).toContainText("Pendiente");
   expect(
     (
@@ -1298,12 +1300,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     .click();
   const replaceSheet = page.getByRole("dialog", { name: /^Reemplazar/ });
   await replaceSheet
-    .locator('select[name="personId"]')
-    .selectOption(replacement.id);
-  await replaceSheet.locator('input[name="ack"]').last().check();
-  await replaceSheet
-    .getByRole("button", { name: "Guardar asignación" })
-    .click();
+    .locator(`input[name="personId"][value="${replacement.id}"]`)
+    .check();
+  await replaceSheet.locator('button[name="ack"]').click();
   await expect(position).toContainText(`${replacement.first_name} Ficticio`);
   await expect(position).toContainText("Pendiente");
   await position.getByLabel(/^Más opciones de/).click();

@@ -32,7 +32,7 @@ const roles: RoleCase[] = [
       "/inicio",
       "/respuestas",
       "/mi-servicio",
-      "/calendario",
+      "/cronograma",
       "/recursos",
       "/notas",
       "/personas",
@@ -50,7 +50,6 @@ const roles: RoleCase[] = [
       "/cronograma",
       "/mi-servicio",
       "/mi-area/equipo",
-      "/calendario",
       "/recursos",
       "/notas",
       "/personas",
@@ -68,7 +67,6 @@ const roles: RoleCase[] = [
       "/respuestas",
       "/cronograma",
       "/mi-servicio",
-      "/calendario",
       "/recursos",
       "/notas",
       "/personas",
@@ -85,7 +83,6 @@ const roles: RoleCase[] = [
       "/inicio",
       "/respuestas",
       "/cronograma",
-      "/calendario",
       "/recursos",
       "/notas",
       "/personas",
@@ -101,6 +98,9 @@ const menuHrefs = new Set([
   ...roles.flatMap((role) => role.menu),
   "/en-vivo",
   "/avisos",
+  // Former menu entry, now a view of «Reuniones»: listed so a stray menu link
+  // to it still fails the comparison.
+  "/calendario",
 ]);
 
 function localSql(sql: string) {
@@ -237,7 +237,9 @@ for (const role of roles) {
     const menu = await visibleMenu(page);
     expect(menu).toEqual([...role.menu].sort());
 
-    for (const href of menu) {
+    // DECISIONS 10/12/2026 (#368): «Calendario» is no longer a menu entry but
+    // the other view of «Reuniones»; it must still open for every role.
+    for (const href of [...menu, "/calendario"]) {
       const response = await page.goto(href);
       expect(response?.status(), href).toBeLessThan(400);
       const main = page.locator("main").first();

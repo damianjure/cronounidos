@@ -6,6 +6,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Armar la reunión con menos toques (12/12/2026)
 
+- [x] ~~E2E con sesión: 27 pruebas fallan igual en `main`~~ — Eran pruebas viejas tras cambios aprobados (#367 respuesta en Avisos y `?volver=`, #368 Reuniones con «Calendario / Lista» y mes conservado, #401 «Subir/Bajar» en el detalle, #407 texto de salida, #409 campo rápido, fila con duración en la primera línea); se actualizaron sin quitar comprobaciones. Corrida de los 11 specs: 83 pasan, 19 saltadas, 0 fallan (12/12/2026). _(origen: comparación de la etapa 3 contra `main`, 12/12/2026)_
 - [ ] Seguir [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md), 5 etapas (0 a 4): carga automática de quienes ya dijeron «puedo», «Duplicar» con fecha, reunión habitual completa, asignar en 2 toques y primer inicio. _(origen: auditoría de quien arma reuniones, 12/12/2026)_
 - [x] ~~Aplicar en producción las migraciones `20270122100000`–`20270122120000`.~~ (12/12/2026, `supabase db push` con OK del propietario)
 - [ ] «Reintentar carga» solo se muestra si quedan respuestas sin vincular: tras borrar una ausencia no hay botón para volver a cargar. _(origen: revisión de la etapa 1, 12/12/2026)_

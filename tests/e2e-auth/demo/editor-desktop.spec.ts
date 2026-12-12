@@ -10,6 +10,9 @@ const tab = (page: Page, name: string) =>
   page
     .getByRole("navigation", { name: "Secciones de la actividad" })
     .getByRole("button", { name, exact: true });
+// The activity's own fields in the detail («Datos» tab).
+const activityDetail = (page: Page) =>
+  page.locator('[data-detail-section="activity"]');
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -58,9 +61,11 @@ test("selector guiado: cancelar no crea y confirmar crea con nombre y duración"
   await expect(
     page.getByLabel("Duración (minutos)", { exact: true }),
   ).toHaveValue("12.5");
-  await expect(page.getByLabel("Nombre de la actividad")).toHaveValue(
-    "Mensaje del domingo",
-  );
+  // The quick-add field at the end of the list shares this label (#409):
+  // read the name from the activity detail.
+  await expect(
+    activityDetail(page).getByLabel("Nombre de la actividad", { exact: true }),
+  ).toHaveValue("Mensaje del domingo");
 });
 
 test("búsqueda de biblioteca conserva selección y permite quitarla con filtro activo", async ({
@@ -307,7 +312,7 @@ test("desktop ancho: filas compactas y detalle legible en ambos temas", async ({
 test("controles no se superponen y opciones avanzadas es la última sección", async ({
   page,
 }) => {
-  await page
+  await activityDetail(page)
     .getByLabel("Nombre de la actividad", { exact: true })
     .fill(
       "Prueba de sonido y repaso musical con todos los equipos de la celebración",

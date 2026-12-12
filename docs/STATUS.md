@@ -1,6 +1,9 @@
 # Estado actual — Crono US
 
-> **12/12/2026 · Cronograma publicado: quién, canciones y hora de fin (en la rama, sin publicar):** `/cronograma/[id]/ver` muestra hora de fin y duración total, responsable en cada fila, «♪ N canciones» y «N paralelas». Boceto aprobado en `docs/wireframes/cronograma-publicado/`.
+> **12/12/2026 · Cronograma publicado: quién, canciones y hora de fin (PR #416, en producción):** `/cronograma/[id]/ver` muestra hora de fin y duración total, responsable en cada fila, «♪ N canciones» y «N paralelas». Boceto aprobado en `docs/wireframes/cronograma-publicado/`.
+>
+>
+> **12/12/2026 · Asignar en 3 toques (PR #418, en producción):** tocar el puesto, la persona y confirmar; motivo solo con ausencia; coordinación pide al equipo con un Pedido. Sin migraciones. `npm run check` pasa (6632 pruebas); a 360 px sin desbordes, claro y oscuro. E2E con sesión: fallan pruebas que ya fallan en `main` (ver PENDIENTES). No probado en la app publicada ni en un celular real.
 >
 > **12/12/2026 · Confirmaciones al mover o duplicar y carga de quienes pueden (PR [#417](https://github.com/damianjure/cronounidos/pull/417), aplicado en producción):** publicar una fecha nueva devuelve los confirmados a pendiente y una copia trae a las personas en pendiente (migración `20270122100000`). La carga de quienes ya dijeron «puedo» (al crear, agregar un puesto, reintentar, mover o copiar) está en `20270122110000`; quien ofreció el día por su cuenta entra en pendiente (`20270122120000`). Ver [PLAN-ARMAR-REUNION](PLAN-ARMAR-REUNION.md), etapa 1.
 >
