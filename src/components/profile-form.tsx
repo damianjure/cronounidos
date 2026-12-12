@@ -44,11 +44,13 @@ function PhotoField({
   avatarUrl,
   initials,
   googlePhoto,
+  shared,
   error,
 }: {
   avatarUrl: string | null;
   initials: string;
   googlePhoto: boolean;
+  shared: boolean;
   error: React.ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -112,9 +114,14 @@ function PhotoField({
           Quitar mi foto
         </label>
       )}
+      <label className="check">
+        <input type="checkbox" name="sharePhoto" defaultChecked={shared} />
+        Que mis compañeros vean mi foto
+      </label>
       <span id="profile-photo-hint" className="muted">
-        JPG, PNG o WebP. La achicamos antes de enviarla. La ve solo Admin, que
-        revisa tu cuenta.
+        JPG, PNG o WebP. La achicamos antes de enviarla. Sin marcar, la ve solo
+        Admin, que revisa tu cuenta; marcada, la ven quienes tienen cuenta en tu
+        organización.
       </span>
       {problem && (
         <span className="field-error" role="alert">
@@ -132,6 +139,7 @@ export function ProfileForm({
   provider,
   avatarUrl,
   googlePhoto,
+  photoShared = false,
   returnTo,
   volver,
   omitBirthDate = false,
@@ -142,6 +150,8 @@ export function ProfileForm({
   avatarUrl: string | null;
   // Google supplied a picture and there is no saved photo yet.
   googlePhoto: boolean;
+  // The person allowed the team to see their photo (profiles.photo_shared).
+  photoShared?: boolean;
   // «cuenta»: edited from «Mi cuenta» (saves and stays there).
   returnTo?: "cuenta";
   // The internal page that asked for the data: saving comes back to it.
@@ -162,6 +172,7 @@ export function ProfileForm({
       avatarUrl={avatarUrl}
       initials={initials}
       googlePhoto={googlePhoto}
+      shared={photoShared}
       error={error("photo")}
     />
   );

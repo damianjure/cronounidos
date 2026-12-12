@@ -35,6 +35,19 @@ Comprobaciones y deudas de las ramas:
 - [ ] Limpieza local: copias `crono-integracion`, `crono-main-e2e` y las de cada rama fusionada, rama `test/integracion-10-12` y la base local con las 9 migraciones aplicadas.
 - [ ] Sin revisar el 10/12: las ramas `docs/revision-celular` y `feat/escritorio-flujo`, y si STATUS sigue listando como sin fusionar ramas del 09/12 que ya no existen. (PR #328: cerrado el 12/12/2026, ver F6.1.)
 
+## Lista de Reuniones, íconos y foto compartida (11/12/2026)
+
+Hecho en la rama `claude/docs-informe-cronograma-294349`, sin fusionar: tarjeta resumida (conteo, barra, chips de equipos que faltan y hoja del equipo), píldora de estado junto al título, íconos de menú (tres líneas) y de mover (dos líneas) como token, «+» entre actividades y «Subir / Bajar» en el detalle del editor, y permiso de foto compartida (`profiles.photo_shared`).
+
+- [x] ~~Aplicar a producción la migración `20270108100000_confirmation_photos.sql`.~~ (11/12/2026, autorizada por el propietario; aplicada con el conector de Supabase y la versión corregida a la del archivo; verificado: `photo_shared` en `false` para todos, `complete_my_profile` con 7 parámetros, `anon` sin ejecución, `get_meeting_confirmations` conserva las notas y suma `avatarPath`.)
+- [ ] Llevar la foto con aro de color a las demás pantallas con foto y nombre: Equipos (`team-positions`), Personas (`directory-view`), Historial (`history-days`), `team-faces` y la lista de Respuestas; hace falta una lectura central de fotos que respete `photo_shared`. (propietario, 11/12/2026)
+- [x] `npm run verify` de la rama (lint, tipos, formato, tests con cobertura, build, auditoría): todo en OK el 11/12/2026 (commit `c04b77a`). Lista de Reuniones con Admin, Responsable de Programa, Pastor, Responsable de Música e Integrante de Música: sin errores de consola ni desborde; Admin y Responsable de Programa ven el resumen y «Reemplazar» en los 5 «No puede» de Música; los otros tres no ven la cobertura.
+- [ ] Probar la lista de Reuniones y el editor en un celular real, y con los roles que faltan (Integrante de Programa, Coordinación). (revisión de flujo, 11/12/2026)
+- [x] ~~`/cronograma/[id]/ver`: `texto-titulo` (h1 de 28 px contra 30)~~: el propietario decidió el 12/12/2026 que el título de la reunión mide 28 px; `--text-title`, DESIGN.md, el auditor y su test quedaron en 28.
+- [x] ~~Decidir si Administración reemplaza solo en equipos sin responsable~~: decidido el 12/12/2026, ve «Reemplazar» en todos, como hoy (`docs/DECISIONS.md`). (propietario)
+- [ ] Hallazgos 3–11 del informe `docs/auditoria-pantallas/cronograma-id.md` (capas CSS de la línea de tiempo, estado vacío, textos visibles, «paralela», `canPublish`). **Tanda aparte, decidido por el propietario el 12/12/2026: no entra en la entrega de la lista de Reuniones y del editor.** (informe 11/12/2026)
+- [ ] Cargar la reunión completa de prueba del propietario (pre-reunión, alabanza con cinco canciones, especial › coro, Santa Cena con subgrupo, cierre) y explicar el límite de un nivel de anidación. (propietario, 11/12/2026)
+
 ## Falta final (11/12/2026)
 
 Origen: plan `odd/tasks/faltafinal.md` («faltafinal 11/12») sobre `main` en `0e5ceeb`. Lo hecho de la auditoría del 10/12:

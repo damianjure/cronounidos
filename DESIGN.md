@@ -227,7 +227,7 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 | Escala | Pasos | Tokens |
 |---|---|---|
-| Tipografía | 14, 16, 20, 28 px; 36 px para el `h1` desde 768 px; el título de la reunión, 30 px en todos los anchos (`--text-title`, decisión del 07/12/2026) | `--text-xs/sm/md/lg/xl/2xl` (`xs` = `sm` = 14 px desde el 30/10/2026) |
+| Tipografía | 14, 16, 20, 28 px; 36 px para el `h1` desde 768 px; el título de la reunión, 28 px en todos los anchos (`--text-title`, decisión del 12/12/2026; antes 30 px desde el 07/12/2026) | `--text-xs/sm/md/lg/xl/2xl` (`xs` = `sm` = 14 px desde el 30/10/2026) |
 | Interlínea | 1,15 · 1,3 · 1,4 · 1,55 (títulos · ítems · interfaz · lectura) | `--leading-tight/snug/ui/body` |
 | Pesos | 400, 600, 700 | `--weight-regular/strong/bold` |
 | Espaciado | 4, 8, 12, 16, 24, 32, 48 px (dentro del componente 8–16, entre componentes 24, entre secciones 32 móvil / 48 escritorio) | `--space-1…7` |
@@ -485,7 +485,7 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 | `.list-action` | Acción que cierra una lista, 16 px debajo | Inicio → «Agregar a mi calendario» |
 | `.consult-actions` + `.consult-share` + `.consult-more` | Dos acciones principales a la vista y «···» con el resto | Ver cronograma |
 | `.admin-tabs` | Pestañas en una fila que se desliza; la actual se centra sola (`ScrollCurrentIntoView`) | Administración |
-| `.editor-insert-row button` | «+» de 24 px con zona táctil de 44 px | Editor |
+| `.editor-insert-row button` | «+» de 24 px con zona táctil de todo el ancho de la fila y 32 px de alto (el hueco de 32 px entre filas; excepción a los 44 px: uno de 44 px solo cabe pisando a las filas vecinas, que era el defecto) | Editor |
 | `.coverage-stat-main` | Dato principal a ancho completo; el resto en grilla de 2 | Matriz de cobertura |
 
 **Jerarquía por pantalla** (qué manda y qué acompaña):
@@ -733,6 +733,14 @@ Aprobado con boceto y Revisión de flujo. «Actualizar plantilla» pide confirma
 Encabezado con «+» redondo (`.icon-button.icon-button-round`, `aria-label` «Nueva reunión») y el ícono «Ajustes de reuniones» (`/cronograma/catalogos`, antes «Tipos y plantillas»), ambos solo con `can_edit_meetings`; el «⋯» conserva Contenidos. Contadores tocables «N próximas · N te tocan» (`.crono-counters`; sin número si la lectura falla, nunca 0). Píldoras «Mis reuniones · Todas · Ensayos» (`.folder-pills`, `?scope=`; «Mis reuniones» solo en Próximas; por defecto «Todas»). La tarjeta lleva caras (`CronogramaFaces`, mismas clases `.faces`/`.face-dot` que el bloque Equipo), un chip «n/m» y la leyenda una vez sobre la lista; solo para quien puede editar reuniones, en reuniones abiertas y próximas. Sin colores ni tokens nuevos. Derivado: el propietario debe confirmarlo (píldora por defecto, «te tocan» solo con asignaciones del plan publicado, los contadores limpian búsqueda y estado).
 
 
+**Reuniones › Lista: estado junto al título y cobertura resumida (11/12/2026, propietario; reemplaza las caras con punto y «Programa:» / «Equipo:» de arriba).** La tarjeta dice el título con la píldora de estado al lado (verde «✓ Publicada»; borrador con borde punteado y círculo; «Con cambios sin publicar» y la fecha corta «vie 11 dic» debajo). Debajo, la cobertura en tres piezas: una línea «**24 de 52** confirmaron» (con «5 sin respuesta · 4 no pueden» a la derecha) y una barra; los equipos que todavía faltan como chips «Música 11/25» (los que más faltan primero; 4 a la vista y «+N más»); y una línea «✓ N equipos completos» que, al tocarla, suma esos equipos a los chips. Tocar un chip abre una hoja con las personas del equipo (pendientes primero), solo lectura: cada persona con su cara y la respuesta en pastilla de color (verde, ámbar, rojo; sin punto aparte) y, solo en «No puede» y solo si el usuario puede asignar en ese equipo, un acceso «Reemplazar» que lleva a «Personas» de la reunión (reemplazar sigue siendo de cada equipo; este acceso no agrega permisos). La hoja no vuelve a preguntar. Nombres cortos de los chips (`src/lib/team-short-name.ts`): Multimedia «Multi», Música con su ícono, Transmisión «Stream», Sonido Stream «S. Stream»; cualquier otro, las primeras 7 letras. Sin leyenda de colores. La foto sale solo si la persona tildó «Que mis compañeros vean mi foto» (perfil, al subirla o al usar la de Google): con foto, la foto con un aro del color de la persona; sin foto, todo el círculo de su color con las iniciales. El menú de cada tarjeta es el ícono de tres barras sin caja (`OverflowMenu bare`), con área táctil de 44 px; las filas de la lista llevan 12 de relleno vertical y «Calendario / Lista» queda a 12 bajo la cabecera (medido con `medir-aire`, claro y oscuro). Solo para quien edita reuniones, en reuniones abiertas y próximas. Sin colores ni tokens nuevos.
+
+**Íconos de menú y de mover (11/12/2026, propietario; en toda la app).** «Más opciones» es un ícono de tres líneas horizontales (`MenuIcon`, 18 px) y «mover» uno de dos líneas (`MoveIcon`, 22 px); reemplazan a los tres puntos verticales. Los dos viven en `src/components/ui-icons.tsx`: cambiar el glifo o el tamaño ahí cambia toda la app. No se usan puntos suspensivos como ícono de menú.
+
+- **Editor, fila de actividad (12/12/2026, propietario):** la duración («5 min») va en la primera línea, alineada con la hora y el título (antes quedaba centrada en toda la tarjeta), a 12 px del borde derecho; la segunda línea (responsables, canciones, paralelas) corre debajo y puede ocupar todo el ancho. El texto de ayuda «Arrastrá = para mover» dibuja el mismo ícono de dos líneas que la manija de cada fila. El grupo «Agregar actividad / Tiempo libre / Encabezado» deja 20 px (`--space-group`) antes de la tarjeta de datos de la reunión (antes 0). La fila mide 64 px (antes 72): la segunda línea sube 8 px bajo el área táctil del título, así la hora y los responsables se leen como un grupo (hueco entre ambas de 7 px, antes 17). Una actividad con partes secuenciales («Dividir en partes» en el detalle; su duración es la suma de las partes) muestra «N partes ⌄» en la fila, igual que las canciones: al abrirla lista cada parte con su hora de inicio, su nombre, su responsable y su tiempo, y tocar una parte abre el detalle.
+
+**Cara de una persona (11/12/2026, propietario).** Donde hay foto y nombre juntos, la foto va dentro de un aro del color de la persona (`avatarTone`, `.avatar-photo`); sin foto, el círculo entero lleva ese color con sus iniciales. Donde hay solo el círculo y ningún nombre se dejan las iniciales. La foto es privada: se muestra solo si la persona la autorizó (`profiles.photo_shared`, apagado por defecto) y entonces la ven todas las cuentas de su organización.
+
 ### Disposición tomada de Tecnoiglesia — 25/11/2026
 
 Aprobada por el propietario (ver `docs/DECISIONS.md`, «Disposición tomada de Tecnoiglesia»). Sin colores ni tokens nuevos todavía; los tokens se definen después.
@@ -803,7 +811,7 @@ Aprobado con Revisión de flujo y boceto. Reemplaza el diseño anterior.
   - La regla solo decide la fila: quién puede entrar a En vivo y Cierre no cambia.
 - **Los filtros dentro de una pantalla son chips** (`.filter-chips`: contorno, píldora de 44 px, la activa rellena), no botones ni una segunda fila de pestañas. Se aplicó a los dos filtros de Personas («Confirman · Pendientes · No pueden» y «Pendientes · Todos»).
 - **Cabecera de la reunión** (opción 2, `MeetingHeading`), la misma en Ver, Personas, En vivo y Cierre:
-  - El título va en 30/800. Es una excepción a los 28 px que eligió el propietario («30»); el dibujo pedía 32.
+  - El título va en 28/800 (12/12/2026; el 07/12/2026 se había fijado en 30 y el dibujo pedía 32). Mide lo mismo que el `h1` de una pantalla.
   - Debajo, «Lun 07/12 · 23:30» en números tabulares y el estado con un punto: verde «Publicada», gris «Borrador» o «Finalizada», rojo «Cancelada». Sin hora, solo el día.
   - Las acciones de la pantalla («Editar», «⋮») van en la fila del título, a la derecha. Ya no hay un «⋮» suelto en su propia línea.
   - La hora sale de `start_local_time`: la de la versión publicada y, si no hay, la de la reunión.

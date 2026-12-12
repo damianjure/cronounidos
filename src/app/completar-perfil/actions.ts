@@ -103,6 +103,7 @@ export async function completeProfile(
     p_birth: parsed.data.birthDate,
     p_avatar_path: path,
     p_clear_avatar: remove,
+    p_photo_shared: form.get("sharePhoto") === "on",
   });
   if (error)
     return { message: "No se pudieron guardar tus datos. Intentá nuevamente." };

@@ -82,6 +82,12 @@ const weekdayFormatter = new Intl.DateTimeFormat("es-AR", {
   weekday: "short",
   timeZone: "UTC",
 });
+/** «vie 11 dic»: the short form for a list row; an invalid date stays as is. */
+export function weekdayDateLabel(iso: string) {
+  return dateLabel(iso) === iso
+    ? iso
+    : `${weekdayFormatter.format(new Date(`${iso}T12:00:00Z`))} ${shortDateLabel(iso)}`;
+}
 // Preserve distinguishing names; invalid dates stay visible rather than guessed.
 export function meetingOptionLabel(iso: string, title: string) {
   if (dateLabel(iso) === iso) return `${iso} · ${title}`;

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { EllipsisVertical } from "lucide-react";
 import { renderLoadProblem } from "@/components/load-state";
 import { loadTeToca, TeTocaCard } from "@/components/meeting/te-toca";
 import { originQuery } from "@/lib/back-to";
@@ -16,6 +15,7 @@ import {
   type Moment,
   type MeetingNav as Nav,
 } from "@/lib/meeting-nav";
+import { MenuIcon } from "@/components/ui-icons";
 
 export type Sub = "programa" | "personas" | ContenidoTab;
 const CONTENIDO_LABEL: Record<ContenidoTab, string> = {
@@ -91,7 +91,7 @@ export function MeetingMoments({
                 className="button button-outline consult-more"
                 aria-label="Más acciones"
               >
-                <EllipsisVertical size={20} aria-hidden="true" />
+                <MenuIcon />
               </summary>
               <div className="consult-share-menu">
                 <Link

@@ -197,10 +197,10 @@ describe("E4 · option 2, the meeting header", () => {
       expect(source, page).toContain("<MeetingHeading");
     }
   });
-  it("title at 30/800 (owner, 07/12/2026: «30») and numbers that do not jump", () => {
+  it("title at 28/800 (owner, 12/12/2026: «28», replaces the 30 of 07/12/2026) and numbers that do not jump", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     const tokens = readFileSync("src/app/tokens.css", "utf8");
-    expect(tokens).toMatch(/--text-title: 1\.875rem;/);
+    expect(tokens).toMatch(/--text-title: 1\.75rem;/);
     expect(css).toMatch(
       /\.meeting-heading h1 \{[^}]*font-size: var\(--text-title\);[^}]*font-weight: var\(--weight-heavy\);/,
     );

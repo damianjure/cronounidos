@@ -1,5 +1,5 @@
 import { Plus, SlidersHorizontal } from "lucide-react";
-import { dateLabel } from "@/lib/date-label";
+import { weekdayDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
 import { appPath } from "@/lib/app-path";
@@ -21,10 +21,7 @@ import {
 } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 import { OverflowMenu } from "@/components/overflow-menu";
-import {
-  CronogramaFaces,
-  CronogramaFacesKey,
-} from "@/components/meeting/cronograma-faces";
+import { CronogramaTeams } from "@/components/meeting/cronograma-faces";
 import {
   SCOPES,
   countUpcoming,
@@ -351,8 +348,7 @@ export default async function Schedule({
             </form>
           )}
         </div>
-        {faces.size > 0 && <CronogramaFacesKey />}
-        <ul className="member-list">
+        <ul className="member-list schedule-list">
           {listed.map((m) => {
             const cancelled = m.status === "cancelled";
             const open = !cancelled && m.status !== "finished";
@@ -366,14 +362,10 @@ export default async function Schedule({
               <li key={m.id} data-state={m.status}>
                 <div className="schedule-row">
                   <div className="schedule-row-main">
-                    <h2>
-                      <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
-                    </h2>
-                    <p className="muted">
-                      {!titleHasDate(m.title, m.date) && (
-                        <time dateTime={m.date}>{dateLabel(m.date)}</time>
-                      )}{" "}
-                      Programa:{" "}
+                    <div className="schedule-head">
+                      <h2>
+                        <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
+                      </h2>
                       <span
                         className="pill schedule-state"
                         data-state={m.status}
@@ -397,21 +389,31 @@ export default async function Schedule({
                           Jornada interrumpida
                         </span>
                       )}
-                      {m.draft_revision_id && m.published_revision_id
-                        ? " · Con cambios sin publicar"
-                        : ""}
-                    </p>
+                    </div>
+                    {(!titleHasDate(m.title, m.date) ||
+                      (m.draft_revision_id && m.published_revision_id)) && (
+                      <p className="muted">
+                        {!titleHasDate(m.title, m.date) && (
+                          <time dateTime={m.date}>
+                            {weekdayDateLabel(m.date)}
+                          </time>
+                        )}
+                        {m.draft_revision_id && m.published_revision_id
+                          ? `${titleHasDate(m.title, m.date) ? "" : " · "}Con cambios sin publicar`
+                          : ""}
+                      </p>
+                    )}
                     {faces.get(m.id) && (
                       // The team's coverage, apart from the program's state.
-                      <div>
-                        <span className="muted">Equipo: </span>
-                        <CronogramaFaces summary={faces.get(m.id)!} />
-                      </div>
+                      <CronogramaTeams
+                        summary={faces.get(m.id)!}
+                        meetingId={m.id}
+                      />
                     )}
                   </div>
                   {hasMenu && (
                     <div className="meeting-row-actions">
-                      <OverflowMenu label={`Más opciones de ${m.title}`}>
+                      <OverflowMenu bare label={`Más opciones de ${m.title}`}>
                         {open && permission.data && (
                           <Link href={`/cronograma/${m.id}`}>Abrir editor</Link>
                         )}

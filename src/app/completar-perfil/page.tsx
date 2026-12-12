@@ -29,7 +29,7 @@ export default async function CompleteProfile({
   const { data } = await client
     .from("profiles")
     .select(
-      "display_name,first_name,last_name,phone,birth_date,avatar_path,profile_completed_at",
+      "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at",
     )
     .eq("user_id", access.user.id)
     .maybeSingle();
@@ -75,6 +75,7 @@ export default async function CompleteProfile({
         provider={provider}
         avatarUrl={photo ?? null}
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
+        photoShared={data.photo_shared === true}
         omitBirthDate={omitBirthDate}
         volver={volver}
       />

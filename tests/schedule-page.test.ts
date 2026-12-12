@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   access: vi.fn(),
   rows: vi.fn(),
@@ -64,9 +65,9 @@ async function render(params: Record<string, string> = {}) {
   );
 }
 const menus = (html: string) =>
-  [...html.matchAll(/<details class="overflow-menu"[\s\S]*?<\/details>/g)].map(
-    (match) => match[0],
-  );
+  [
+    ...html.matchAll(/<details class="overflow-menu[^"]*"[\s\S]*?<\/details>/g),
+  ].map((match) => match[0]);
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -167,9 +168,11 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» y cance
   expect(html).toMatch(
     /<span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
   );
-  // DECISIONS 10/12/2026: «La lista distingue el estado del programa de la
-  // cobertura del equipo.» The state is named as the program's, in text.
-  expect(html).toMatch(/Programa: <span class="pill[^"]*" data-state="draft"/);
+  // DECISIONS 11/12/2026: the program's state is a pill next to the title; the
+  // team coverage is a separate row of rings under it.
+  expect(html).toMatch(
+    /<div class="schedule-head"><h2>.*?<\/h2><span class="pill[^"]*" data-state="draft"/,
+  );
   expect(html).not.toContain("Solo la ven quienes la editan.");
   expect(rowMenu).toContain("Abrir editor");
   expect(rowMenu).toContain("Cancelar reunión");
@@ -276,11 +279,9 @@ it("keeps «Abrir editor» for a meeting that started live", async () => {
   expect(await render()).toContain("Abrir editor");
 });
 
-it("la fila pone la cobertura del equipo bajo «Equipo», aparte del programa", () => {
+it("la fila pone la cobertura del equipo resumida, aparte del estado del programa", () => {
   const page = readFileSync("src/app/(interno)/cronograma/page.tsx", "utf8");
-  expect(page).toMatch(
-    /<span className="muted">Equipo: <\/span>\s*<CronogramaFaces/,
-  );
+  expect(page).toMatch(/<CronogramaTeams\s+summary=/);
 });
 
 it("«Cobertura del mes» bajo el selector, solo con lo que el rol puede abrir", async () => {

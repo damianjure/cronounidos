@@ -6,6 +6,7 @@ vi.mock("@/app/(interno)/calendario/actions", () => ({
   regenerateCalendarLink: vi.fn(),
   revokeCalendarLink: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: vi.fn() }));
 vi.mock("@/lib/rehearsal-meeting", () => ({
   loadMyResponsibleTeams: vi.fn(),

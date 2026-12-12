@@ -65,7 +65,7 @@ export default async function Account({
   const { data } = await client
     .from("profiles")
     .select(
-      "display_name,first_name,last_name,phone,birth_date,avatar_path,profile_completed_at,person_id",
+      "display_name,first_name,last_name,phone,birth_date,avatar_path,photo_shared,profile_completed_at,person_id",
     )
     .eq("user_id", access.user.id)
     .maybeSingle();
@@ -176,6 +176,7 @@ export default async function Account({
             provider={provider}
             avatarUrl={photo ?? null}
             googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
+            photoShared={data.photo_shared === true}
             returnTo="cuenta"
           />
         </AccountSheet>

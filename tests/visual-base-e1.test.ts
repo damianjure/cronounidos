@@ -82,14 +82,15 @@ describe("S3 · one tone per person", () => {
     expect(avatarTone("··")).toBeUndefined();
     expect(avatarTone("")).toBeUndefined();
   });
-  it("marks the tone on initials and drops it when there is a photo", () => {
+  it("marks the tone on initials and keeps it as the ring around a photo", () => {
     const tone = avatarTone("LM");
     expect(renderToStaticMarkup(Avatar({ initials: "LM" }))).toContain(
       `data-tone="${tone}"`,
     );
+    // With a photo the tone stays: it draws the ring around the photo.
     expect(
       renderToStaticMarkup(Avatar({ initials: "LM", url: "/p.jpg" })),
-    ).not.toContain("data-tone");
+    ).toContain(`data-tone="${tone}"`);
     expect(renderToStaticMarkup(Avatar({ initials: "··" }))).not.toContain(
       "data-tone",
     );

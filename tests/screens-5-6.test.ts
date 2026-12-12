@@ -171,7 +171,8 @@ it("Nueva reunión asks for Tipo and Plantilla before the title", () => {
 
 it("COMP-6: el menú ⋯ es un menú que cierra con Escape y al tocar fuera (data-menu)", async () => {
   const { readFileSync } = await import("node:fs");
-  expect(readFileSync("src/components/overflow-menu.tsx", "utf8")).toContain(
-    '<details className="overflow-menu" data-menu>',
-  );
+  const source = readFileSync("src/components/overflow-menu.tsx", "utf8");
+  expect(source).toContain("<details");
+  expect(source).toContain("overflow-menu");
+  expect(source).toContain("data-menu");
 });

@@ -185,7 +185,7 @@ export function countLabel(count: number, one: string, many: string) {
 
 // "Ana Martínez" → "Ana M.": the row has one line for names; the full list
 // stays in the title and the accessible description.
-function shortName(name: string) {
+export function shortName(name: string) {
   const [first, second] = name.trim().split(/\s+/);
   return second ? `${first} ${second[0].toUpperCase()}.` : first;
 }
@@ -239,6 +239,8 @@ export function songLeadRows(
 }
 
 // One line of help above the timeline; it stays visible (no stored "seen" flag).
+// The «≡» is only the marker where the editor draws the shared move icon (two
+// lines), so the hint always matches the handle on each row.
 export const editorHintText = (mobile: boolean) =>
   mobile
     ? "Arrastrá ≡ para mover · tocá para ver"
@@ -259,4 +261,22 @@ export function editorDetailSubtitle(
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+/**
+ * Start time of each part of a block («10:30» + 5 min + 10 min → «10:30»,
+ * «10:35»): the row lists them under the block. The clock wraps at midnight.
+ */
+export function partStartLabels(
+  blockStart: string,
+  parts: readonly { durationSeconds: number }[],
+) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(blockStart.trim());
+  if (!match) return parts.map(() => "");
+  let minutes = Number(match[1]) * 60 + Number(match[2]);
+  return parts.map((part) => {
+    const label = `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    minutes += Math.round(part.durationSeconds / 60);
+    return label;
+  });
 }

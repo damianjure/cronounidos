@@ -16,9 +16,9 @@ export function Avatar({
 }) {
   return (
     <span
-      className={`avatar avatar-${size}`}
+      className={`avatar avatar-${size}${url ? " avatar-photo" : ""}`}
       aria-hidden="true"
-      data-tone={url ? undefined : avatarTone(initials)}
+      data-tone={avatarTone(initials)}
       data-initials={cssInitials && !url ? initials : undefined}
     >
       {url ? (
