@@ -63,7 +63,7 @@ import {
 import { optimisticSave } from "@/lib/editor/transaction";
 import { SortableBlock } from "./sortable-block";
 import { PredefinedBlockMenu } from "./parts-editor";
-import { predefinedBlock } from "@/lib/program/parts";
+import { predefinedBlock, withPartsDuration } from "@/lib/program/parts";
 import { blockFromTemplate } from "@/lib/editor/templates";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
@@ -502,6 +502,32 @@ export function MeetingEditor({
         else delete songLeads[songId];
         return { ...b, songLeads };
       }),
+    }));
+    setMessage("");
+  };
+  // «Agregar parte» in the row: same default part as the detail editor, and the
+  // block duration follows the sum of its parts.
+  const addPart = (key: string) => {
+    setSnapshot((s) => ({
+      ...s,
+      blocks: s.blocks.map((b) =>
+        b.clientKey !== key || b.parts.length >= 30
+          ? b
+          : withPartsDuration({
+              ...b,
+              parts: [
+                ...b.parts,
+                {
+                  clientKey: crypto.randomUUID(),
+                  title: `Parte ${b.parts.length + 1}`,
+                  personId: null,
+                  durationSeconds: 60,
+                  note: "",
+                  areaNotes: {},
+                },
+              ],
+            }),
+      ),
     }));
     setMessage("");
   };
@@ -1368,6 +1394,7 @@ export function MeetingEditor({
                       onSongLead={(songId, personId) =>
                         setSongLead(b.clientKey, songId, personId)
                       }
+                      onAddPart={() => addPart(b.clientKey)}
                       time={times[index]}
                       index={index}
                       count={snapshot.blocks.length}

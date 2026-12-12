@@ -8669,7 +8669,7 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .team-chip b { font-weight: var(--weight-strong); }
 .team-chip[data-full] { color: var(--muted); }
 .team-chip-more { color: var(--accent); }
-.team-done { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--status-green); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.team-done { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--status-green); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .team-people { display: grid; margin: 0; padding: 0; list-style: none; }
 .member-list .team-people > li, .team-people > li { padding: 0; border: 0; }
 .team-replace { color: var(--accent); font-size: var(--text-sm); min-height: 44px; display: inline-flex; align-items: center; }
@@ -8707,6 +8707,23 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   color: var(--text);
   text-align: left;
   cursor: pointer;
+}
+.editor-block .block-part-add {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.editor-block .block-part-add:disabled {
+  color: var(--muted);
+  cursor: default;
 }
 .editor-block .block-part-time,
 .editor-block .block-part-duration {

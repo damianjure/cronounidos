@@ -83,6 +83,7 @@ export function SortableBlock({
   people,
   songs = [],
   onSongLead,
+  onAddPart,
   time,
   index,
   count,
@@ -103,6 +104,8 @@ export function SortableBlock({
   /** Song catalog: with it, a block that has songs shows the lead-voice list. */
   songs?: { id: string; name: string }[];
   onSongLead?: (songId: string, personId: string | null) => void;
+  /** Appends a part to the block; the block duration follows the sum. */
+  onAddPart?: () => void;
   time: { label: string; dayOffset: number };
   index: number;
   count: number;
@@ -447,6 +450,16 @@ export function SortableBlock({
               });
             })()}
           </ol>
+          {onAddPart && (
+            <button
+              type="button"
+              className="block-part-add"
+              disabled={busy || block.parts.length >= 30}
+              onClick={onAddPart}
+            >
+              + Agregar parte
+            </button>
+          )}
         </details>
       )}
       {leads.rows.length > 0 && !header && !free && !worshipShared && (
