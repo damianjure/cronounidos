@@ -142,12 +142,50 @@ it("someone who declined the meeting is not loaded again", async () => {
   ]);
 });
 
-it("days offered on their own load nobody", async () => {
-  await x.w.as(
-    U.musicCollab,
-    `select public.offer_days('${P.musicCollab}',array['${days.a}']::date[])`,
+const offer = (user: number, person: string, date: string) =>
+  x.w.as(
+    user,
+    `select public.offer_days('${person}',array['${date}']::date[])`,
   );
+
+it("a day offered on their own loads the person as pending", async () => {
+  await offer(U.musicCollab, P.musicCollab, days.a);
+  expect(await loaded(await create(days.a))).toEqual([
+    { person: P.musicCollab, status: "pending" },
+  ]);
+});
+
+it("a yes to the question goes before a day offered", async () => {
+  await offer(U.musicCollab, P.musicCollab, days.a);
+  await ask(days.a);
+  await answer(U.musicResp, days.a);
+  expect(await loaded(await create(days.a))).toEqual([
+    { person: P.musicResp, status: "confirmed" },
+  ]);
+});
+
+it("an offered day does not override a later no", async () => {
+  await offer(U.musicCollab, P.musicCollab, days.a);
+  await ask(days.a);
+  await answer(U.musicCollab, days.a, "cannot");
   expect(await loaded(await create(days.a))).toEqual([]);
+});
+
+it("in a copy, a day offered does not replace the copied person", async () => {
+  const source = await create(days.a);
+  await assign(source, P.musicResp);
+  await offer(U.musicCollab, P.musicCollab, days.b);
+  expect(await loaded(await copy(source, days.b))).toEqual([
+    { person: P.musicResp, status: "pending" },
+  ]);
+});
+
+it("in a copy, a day offered fills a position left free", async () => {
+  const source = await create(days.a);
+  await offer(U.musicCollab, P.musicCollab, days.b);
+  expect(await loaded(await copy(source, days.b))).toEqual([
+    { person: P.musicCollab, status: "pending" },
+  ]);
 });
 
 it("retrying the load picks up whoever became free", async () => {
@@ -280,7 +318,7 @@ it("app roles cannot call the loading functions", async () => {
   const { rows } = await x.w.db.query<{ open: boolean }>(
     `select bool_or(has_function_privilege(r, f::regprocedure, 'execute')) as open
        from unnest(array['anon','authenticated']) r,
-            unnest(array['private.load_position(uuid,uuid)','private.load_available(uuid)',
+            unnest(array['private.load_position(uuid,uuid,boolean)','private.load_available(uuid,boolean)',
                          'private.copy_meeting_staffing(uuid,uuid,boolean)']) f`,
   );
   expect(rows).toEqual([{ open: false }]);

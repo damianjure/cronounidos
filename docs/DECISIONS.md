@@ -1402,4 +1402,4 @@ Decisión del propietario: **al mover una reunión de fecha, todos los confirmad
 
 ## Carga automática: dos «puedo» para un puesto — 12/12/2026
 
-Decisión del propietario: **entra quien contestó primero**; la otra persona no se carga y queda a la vista como disponible. Quien ofreció el día por su cuenta no se carga (sin decidir) y un ensayo de equipo no carga a nadie (así quedó construido).
+Decisión del propietario: **entra quien contestó primero**; la otra persona no se carga y queda a la vista como disponible. Quien ofreció el día por su cuenta («Días que puedo») entra **en pendiente**, después de quienes contestaron «puedo», y en una copia no desplaza a la persona copiada (decidido 12/12/2026). Un ensayo de equipo no carga a nadie (así quedó construido).

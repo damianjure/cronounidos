@@ -166,7 +166,7 @@ Hora de fin y duración, responsable en cada fila, «♪ N canciones» y «N par
 Preguntar de a una, al llegar a la etapa.
 
 1. ~~Si dos personas dijeron «puedo» para el mismo puesto, ¿quién entra?~~ **Decidido 12/12/2026:** quien contestó primero; la otra queda a la vista como disponible.
-2. **Etapa 1:** quien ofreció el día por su cuenta, ¿entra confirmado o pendiente? Propuesta: pendiente, porque nadie le preguntó por esa reunión.
+2. ~~Quien ofreció el día por su cuenta, ¿entra confirmado o pendiente?~~ **Decidido 12/12/2026:** en pendiente (`20270122120000`).
 3. **Etapa 4:** ¿qué actividades y puestos lleva «Culto dominical»?
 4. ~~Al mover una reunión de fecha, ¿qué pasa con los confirmados?~~ **Decidido 12/12/2026:** todos vuelven a pendiente.
 5. ~~¿«Copiar la anterior» trae a las personas?~~ **Decidido 12/12/2026:** sí, en pendiente; quien ya había dicho «puedo» para el día nuevo entra cargado (confirmado). 

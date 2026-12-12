@@ -1,6 +1,6 @@
 # Estado actual — Crono US
 
-> **12/12/2026 · Confirmaciones al mover o duplicar (en la rama, sin publicar ni aplicar en producción):** publicar una fecha nueva devuelve los confirmados a pendiente y una copia trae a las personas en pendiente (migración `20270122100000`). La carga de quienes ya dijeron «puedo» (al crear, agregar un puesto, reintentar, mover o copiar) está en `20270122110000`. Ver [PLAN-ARMAR-REUNION](PLAN-ARMAR-REUNION.md), etapa 1.
+> **12/12/2026 · Confirmaciones al mover o duplicar (en la rama, sin publicar ni aplicar en producción):** publicar una fecha nueva devuelve los confirmados a pendiente y una copia trae a las personas en pendiente (migración `20270122100000`). La carga de quienes ya dijeron «puedo» (al crear, agregar un puesto, reintentar, mover o copiar) está en `20270122110000`; quien ofreció el día por su cuenta entra en pendiente (`20270122120000`). Ver [PLAN-ARMAR-REUNION](PLAN-ARMAR-REUNION.md), etapa 1.
 >
 > **12/12/2026 · Recuperar y clave nueva (en producción, #410):** un solo error por campo, que se borra al corregir; pantalla «Revisá tu correo» con reenvío a los 60 s; ojo en la clave nueva y aviso de cierre de otras sesiones; el registro contesta igual aunque el correo ya exista; el aviso superior alinea con la tarjeta y el texto de «¿No tenés cuenta?» ya no sale subrayado. Recorrido completo probado en build local con Supabase local (correo leído del buzón local, clave cambiada e ingreso con la nueva).
 >
