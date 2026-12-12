@@ -130,3 +130,24 @@ it("rejects a birthday with month and year but no day, without calling the RPC",
   expect(r.fieldErrors?.birthday).toMatch(/día y el mes/);
   expect(rpc).not.toHaveBeenCalled();
 });
+
+it("tells the user they lack permission when the RPC is refused by RLS (42501)", async () => {
+  rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "new row violates row-level security" },
+  });
+  const r = await createPerson({ message: "" }, form());
+  expect(r.ok).toBeUndefined();
+  expect(r.message).toMatch(/No tenés permiso/);
+  expect(r.message).not.toMatch(/conexión/);
+});
+it("keeps the connection hint for other errors and thrown requests", async () => {
+  rpc.mockResolvedValue({ data: null, error: { code: "08006", message: "x" } });
+  expect((await createPerson({ message: "" }, form())).message).toMatch(
+    /conexión/,
+  );
+  rpc.mockRejectedValue(new Error("network"));
+  expect((await createPerson({ message: "" }, form())).message).toMatch(
+    /conexión/,
+  );
+});
