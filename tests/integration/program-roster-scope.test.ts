@@ -173,3 +173,91 @@ describe("what keeps working", () => {
     expect(await insertOk(U.musicResp, w.teams.music, P.inactive)).toBe(false);
   });
 });
+
+// Probes from the independent verification of F2.3.
+describe("independent verifier probes", () => {
+  it("Programa cannot insert an inactive person into Música (RLS error)", async () => {
+    await expect(
+      run(
+        U.programResp,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(await rows(w.teams.music, P.inactive)).toBe(0);
+  });
+
+  it("the production special role cannot exist anymore, and a user without a program area_roles row edits no program roster", async () => {
+    await expect(
+      w.db.exec(
+        `insert into public.special_roles(org_id,user_id,role) values('${org}','${id(U.other)}','production')`,
+      ),
+    ).rejects.toThrow(/special_roles_role_check/);
+    expect(await all(U.other, w.teams.program)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(await all(U.other, libre)).toEqual([false, false, false, false]);
+  });
+
+  it("an area_role-sourced org-level assign without being Responsable de Programa is refused on the program team", async () => {
+    await w.db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission,source) values('${org}','${id(U.pastor)}','assign','area_role')`,
+    );
+    expect(await all(U.pastor, w.teams.program)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("Programa's create_directory_person with a team that has a Responsable fails as a whole", async () => {
+    const before = (
+      await w.db.query<{ n: number }>(
+        `select count(*)::int n from public.people`,
+      )
+    ).rows[0].n;
+    await expect(
+      run(
+        U.programResp,
+        `select public.create_directory_person('${org}','${id(930)}','${JSON.stringify(
+          {
+            firstName: "Zoe",
+            lastName: "Ficticia",
+            active: true,
+            teams: [{ teamId: w.teams.music, roleIds: [] }],
+          },
+        )}'::jsonb)`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    const after = (
+      await w.db.query<{ n: number }>(
+        `select count(*)::int n from public.people`,
+      )
+    ).rows[0].n;
+    expect(after).toBe(before);
+  });
+
+  it("the Responsable of an inactive program team edits no roster", async () => {
+    const free = id(502);
+    await w.db.exec(
+      `insert into public.teams(id,org_id,name,program_managed) values('${free}','${org}','Libre 2',true);
+       update public.teams set active=false where id='${w.teams.program}'`,
+    );
+    try {
+      for (const team of [w.teams.program, free])
+        expect(await all(U.programResp, team)).toEqual([
+          false,
+          false,
+          false,
+          false,
+        ]);
+    } finally {
+      await w.db.exec(
+        `update public.teams set active=true where id='${w.teams.program}'`,
+      );
+    }
+  });
+});
