@@ -8,6 +8,7 @@ export type ProgramInviteTeam = {
   name: string;
   active: boolean;
   area_key: string | null;
+  program_managed: boolean;
 };
 export type AccessOption = { value: string; label: string };
 
@@ -24,8 +25,9 @@ export function accessOptions(teams: ProgramInviteTeam[]): AccessOption[] {
       value: `collaborator:${t.id}`,
       label: `Integrante de ${t.area_key === "program" ? "Coordinación" : t.name}`,
     })),
+    // Programa names a Responsable only in its own teams, never a base one.
     ...active
-      .filter((t) => t.area_key !== "program")
+      .filter((t) => t.program_managed && t.area_key === null)
       .map((t) => ({
         value: `responsible:${t.id}`,
         label: `Responsable de ${t.name}`,

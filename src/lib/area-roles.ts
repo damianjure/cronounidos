@@ -135,12 +135,20 @@ const ROLE_TEXT: Record<
   member: {
     name: levelNames.collaborator,
     summary: "Recibe sus asignaciones, las confirma y marca su disponibilidad",
-    extras: ["Solo las facultades que su Responsable le active"],
+    extras: [
+      "Las demás facultades, solo si su Responsable se las activa",
+      "En Música y Multimedia carga contenido sin facultad (queda registrado)",
+      "Consulta el directorio de nombres (solo lectura)",
+      "Del borrador ve solo el de las reuniones de su equipo; de las demás, lo publicado",
+    ],
   },
   program_member: {
     name: "Integrante de Coordinación",
     summary: "Edita el borrador de la reunión y lo envía a revisión",
-    extras: [],
+    extras: [
+      "Sus facultades (asignar puestos, confirmar, editar funciones, control del vivo) valen en toda la organización",
+      "No publica ni inicia el vivo sin su facultad",
+    ],
   },
   responsible: {
     name: levelNames.responsible,

@@ -109,7 +109,7 @@ export default async function People({
       .order("first_name"),
     a.client
       .from("teams")
-      .select("id,name,active,area_key")
+      .select("id,name,active,area_key,program_managed")
       .eq("org_id", a.orgId)
       .order("name"),
     a.client
@@ -195,28 +195,40 @@ export default async function People({
   if (params.person && /^[0-9a-f-]{36}$/.test(params.person))
     redirect(fichaPath(params.person, params.person));
   // ADM-8: the three remaining reads do not depend on each other.
-  const [permissions, listPermissions, nav, accessResult] = await Promise.all([
-    teamPermissions(
-      teams,
-      { assign: Boolean(assignResult.data), edit: Boolean(editResult.data) },
-      (teamId, permission) =>
-        a.client.rpc("has_permission", {
-          p_org: a.orgId,
-          p_permission: permission,
-          p_team: teamId,
-        }),
-    ),
-    teamListPermissions(teams, false, (teamId) =>
-      a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
-    ),
-    loadNavContext(a.client, a.orgId, a.user.id),
-    canAdmin
-      ? a.client
-          .from("memberships")
-          .select("status,profiles(person_id,approved_at)")
-          .eq("org_id", a.orgId)
-      : null,
-  ]);
+  const [permissions, listPermissions, nav, accessResult, generalRolesResult] =
+    await Promise.all([
+      teamPermissions(
+        teams,
+        // Editing is asked team by team: a global «edit_roles» may come from a
+        // faculty that only reaches Programa and its teams.
+        { assign: Boolean(assignResult.data), edit: canAdmin },
+        (teamId, permission) =>
+          permission === "edit_roles"
+            ? a.client.rpc("can_edit_roles_in", {
+                p_org: a.orgId,
+                p_team: teamId,
+              })
+            : a.client.rpc("has_permission", {
+                p_org: a.orgId,
+                p_permission: permission,
+                p_team: teamId,
+              }),
+      ),
+      teamListPermissions(teams, false, (teamId) =>
+        a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
+      ),
+      loadNavContext(a.client, a.orgId, a.user.id),
+      canAdmin
+        ? a.client
+            .from("memberships")
+            .select("status,profiles(person_id,approved_at)")
+            .eq("org_id", a.orgId)
+        : null,
+      a.client.rpc("can_edit_roles_in", { p_org: a.orgId, p_team: null }),
+    ]);
+  if (generalRolesResult.error)
+    throw new Error("No se pudieron verificar los permisos del equipo.");
+  const mayEditGeneralRoles = Boolean(generalRolesResult.data);
   const mayAssign = Boolean(assignResult.data);
   const mayEditTeams = Boolean(editResult.data);
   const can = (teamId: string, permission: "assign" | "edit") =>
@@ -475,7 +487,7 @@ export default async function People({
                   initialTab={params.section === "roles" ? "roles" : "members"}
                   management={
                     <>
-                      {mayEditTeams && (
+                      {can(team.id, "edit") && (
                         <details>
                           <summary>Gestionar equipo</summary>
                           <details>
@@ -695,7 +707,7 @@ export default async function People({
                           <li key={role.id}>
                             <strong>{role.name}</strong>
                             {!role.active && " (inactivo)"}
-                            {mayEditTeams && (
+                            {mayEditGeneralRoles && (
                               <details>
                                 <summary>Gestionar rol general</summary>
                                 <details>
@@ -714,7 +726,7 @@ export default async function People({
                     </ul>
                   </section>
                 )}
-                {mayEditTeams && (
+                {mayEditGeneralRoles && (
                   <details>
                     <summary>Agregar rol general</summary>
                     <DirectoryForm kind="roles" teamId={null} />
