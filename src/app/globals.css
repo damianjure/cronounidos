@@ -2423,6 +2423,22 @@ a.directory-chip {
 .auth-shell .auth-form h1 {
   text-wrap: balance;
 }
+/* Signed-out screen: title, one sentence, then the actions stacked full width. */
+.auth-exit {
+  display: grid;
+  gap: var(--space-2);
+  text-align: center;
+}
+.auth-exit .empty-icon {
+  justify-self: center;
+}
+.auth-exit .empty-icon svg {
+  color: var(--accent);
+}
+/* 16 between the message and the first action, 8 between actions. */
+.auth-exit > p + .button {
+  margin-top: var(--space-2);
+}
 .auth-links {
   gap: var(--space-2) var(--space-5);
   align-items: center;
