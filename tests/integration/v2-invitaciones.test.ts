@@ -144,9 +144,14 @@ describe("who invites what", () => {
   });
 
   it("Responsable de Programa invites Integrantes, Responsables, Integrantes de Programa and Pastor", async () => {
+    // Responsables only in the teams Programa runs (owner decision 10/12/2026).
+    const managed = id(910);
+    await w.db.exec(
+      `insert into public.teams(id,org_id,name,program_managed) values('${managed}','${org}','Acogida',true)`,
+    );
     for (const [p, special, lv] of [
       [10, null, levels([t.music, "collaborator"])],
-      [11, null, levels([t.sound, "responsible"])],
+      [11, null, levels([managed, "responsible"])],
       [12, null, levels([t.program, "collaborator"])],
       [13, "consulta", "[]"],
       [14, "consulta", levels([t.music, "collaborator"])],
@@ -162,6 +167,7 @@ describe("who invites what", () => {
       [21, "production", "[]"],
       [22, null, levels([t.program, "responsible"])],
       [23, "admin", levels([t.music, "collaborator"])],
+      [24, null, levels([t.sound, "responsible"])],
     ] as const) {
       await newPerson(p);
       await expect(
