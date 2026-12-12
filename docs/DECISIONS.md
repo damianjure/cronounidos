@@ -1396,3 +1396,10 @@ Decisión del propietario (etapa 3 de `docs/PLAN-PERMISOS.md`): «Asignar puesto
 
 Decisión del propietario: **se deja como está**. Crear una reunión desde una plantilla o duplicar otra trae las posiciones de todos los equipos, aunque quien la crea no pueda configurarlas a mano (por ejemplo, un Integrante de Programa con «Editar funciones»). Recortarlas dejaría la reunión sin los puestos de Música o Sonido. El alcance de 3b (`20270121100000` a `20270121102000`) vale para configurar y ajustar posiciones, no para copiarlas.
 
+## Cambiar la fecha devuelve las confirmaciones a pendiente — 12/12/2026
+
+Decisión del propietario: **al mover una reunión de fecha, todos los confirmados vuelven a pendiente**, porque dijeron que sí para otro día. Vale para asignaciones y para Participantes de una actividad. Excepción: si la fecha se corrige con la reunión **en vivo**, no se tocan (la gente está ahí y perder la confirmación quitaría el control del vivo). Cambiar solo la hora no las toca; quien había rechazado sigue igual y lo reemplazado queda en el historial. Una copia («Duplicar» o «Copiar la anterior») trae a las personas en pendiente; las confirmaciones de la original no se copian. Quien ya había dicho «puedo» **para el día nuevo** entra confirmado, y si la copiada no contestó y otra persona dijo «puedo» para ese puesto, entra la que dijo «puedo». Migración `20270122100000_reset_confirmations_on_date_change.sql`.
+
+## Carga automática: dos «puedo» para un puesto — 12/12/2026
+
+Decisión del propietario: **entra quien contestó primero**; la otra persona no se carga y queda a la vista como disponible. Quien ofreció el día por su cuenta («Días que puedo») entra **en pendiente**, después de quienes contestaron «puedo», y en una copia no desplaza a la persona copiada (decidido 12/12/2026). Un ensayo de equipo no carga a nadie (así quedó construido).
