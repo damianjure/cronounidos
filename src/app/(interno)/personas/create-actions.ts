@@ -105,6 +105,13 @@ export async function createPerson(
     }),
     { data: null, error: true },
   );
+  const refused =
+    typeof result.error === "object" && result.error?.code === "42501";
+  if (refused)
+    return {
+      message:
+        "No tenés permiso para crear personas. Tus datos siguen acá. Consultá con administración.",
+    };
   if (result.error || !z.uuid().safeParse(result.data).success)
     return {
       message:

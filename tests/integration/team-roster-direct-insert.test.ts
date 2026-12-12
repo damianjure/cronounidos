@@ -82,21 +82,35 @@ describe("el «asignar» derivado de una facultad no salta la regla de persona a
       ),
     ).rejects.toThrow(/row-level security/);
     expect(await rosterRows(P.inactive)).toBe(0);
+    // Control positivo: con los mismos permisos, una persona activa sí se suma.
+    // Así el rechazo de arriba se debe a la persona inactiva y no a otra cosa.
+    await run(
+      U.soundCollab,
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.fresh}')`,
+    );
+    expect(await rosterRows(P.fresh)).toBe(1);
+    await w.db.exec(
+      `delete from public.team_memberships where person_id='${P.fresh}'`,
+    );
   });
 });
 
 describe("quien tiene derechos de nómina sí suma a una persona inactiva por la tabla", () => {
-  it("Administración y el Responsable de Programa conservan la excepción", async () => {
-    for (const user of [U.admin, U.programResp]) {
-      await run(
-        user,
-        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
-      );
-      expect(await rosterRows(P.inactive)).toBe(1);
-      await w.db.exec(
-        `delete from public.team_memberships where person_id='${P.inactive}'`,
-      );
-    }
+  const addInactive = async (user: number) => {
+    await run(
+      user,
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+    );
+    expect(await rosterRows(P.inactive)).toBe(1);
+    await w.db.exec(
+      `delete from public.team_memberships where person_id='${P.inactive}'`,
+    );
+  };
+  it("Administración conserva la excepción", async () => {
+    await addInactive(U.admin);
+  });
+  it("el Responsable de Programa conserva la excepción", async () => {
+    await addInactive(U.programResp);
   });
 });
 
@@ -221,5 +235,22 @@ describe("el alta unificada con «asignar» derivado no deja nada a medias", () 
         `select count(*)::int n from public.people where first_name='Zoe'`,
       ),
     ).toBe(0);
+    // Control positivo: el mismo usuario sí crea a una persona activa con equipo.
+    await run(
+      U.soundCollab,
+      `select public.create_directory_person('${org}','${id(903)}','${JSON.stringify(
+        {
+          firstName: "Ada",
+          lastName: "Ficticia",
+          active: true,
+          teams: [{ teamId: w.teams.music, roleIds: [] }],
+        },
+      )}'::jsonb)`,
+    );
+    expect(
+      await count(
+        `select count(*)::int n from public.people where first_name='Ada'`,
+      ),
+    ).toBe(1);
   });
 });
