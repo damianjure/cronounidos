@@ -616,7 +616,7 @@ Lo que no se pudo comprobar en el código (probablemente pendiente) o requiere c
 - [x] Partes visibles en la vista de lectura (`/ver`), migración `20270111100000_program_parts_read.sql`.
 - [x] `20270111100000_program_parts_read.sql` aplicada en producción (12/12/2026, con OK del propietario) con la versión del archivo; verificado: sin acceso `anon`, no lee notas. Falta publicar el código.
 - [x] Integrante de Programa: `/ver` muestra los mismos responsables que el editor (`20270112100000_program_people_read.sql`), probado en local.
-- [ ] **Aplicar `20270112100000_program_people_read.sql` en producción: necesita el OK del propietario.**
+- [x] `20270112100000_program_people_read.sql` aplicada en producción (12/12/2026, con OK del propietario) con la versión del archivo.
 - [ ] Editor para quien no publica: la primera pantalla no muestra actividades («Publicar» deshabilitado sobra).
 - [ ] Editor: fecha, hora y duración repetidas tres veces.
 - [ ] «Contenido por equipo» dice «bloques» y lista equipos con 0.
