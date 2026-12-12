@@ -13,8 +13,9 @@
 --   * the Responsable de Programa, only under the two cases above.
 --
 -- private.can_edit_team_list and the insert_rows policy of team_memberships use
--- it in place of has_org_roster_rights (which is left as it was; it still guards
--- the people directory callers and tests). create_directory_person is untouched.
+-- it in place of has_org_roster_rights (which is left as it was; after this
+-- migration only tests call it, and it can be dropped later).
+-- create_directory_person is untouched.
 -- Behavior change: a Responsable de Programa who creates an INACTIVE person
 -- straight into a team the rule above does not cover is now refused by the
 -- insert policy (the person is created active, or Administración adds them).

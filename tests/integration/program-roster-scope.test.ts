@@ -139,6 +139,22 @@ describe("Programa on a team with its own Responsable", () => {
   });
 });
 
+describe("Programa on a team it does not run", () => {
+  it("cannot touch a team that is not program_managed, even without a Responsable", async () => {
+    const solo = id(501);
+    await w.db.exec(
+      `insert into public.teams(id,org_id,name,program_managed) values('${solo}','${org}','Suelto',false)`,
+    );
+    expect(await all(U.programResp, solo)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(await all(U.admin, solo)).toEqual([true, true, true, true]);
+  });
+});
+
 describe("what keeps working", () => {
   it("Administración edits every roster", async () => {
     for (const team of [w.teams.program, w.teams.music, libre])
