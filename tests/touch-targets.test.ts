@@ -78,9 +78,11 @@ it("marks the loose notice links in Avisos as touch links", () => {
 
 // T4-3: 44px targets only where the Android pass measured them small (F9-11).
 // Local selectors: `.icon-button` and the ghost button stay as they are.
-it("«+ agregar después» is a real 44px target, drawn as a small dot", () => {
-  expect(cssValue(".editor-insert-row button", "min-height")).toBe("44px");
-  expect(cssValue(".editor-insert-row button", "min-width")).toBe("44px");
+// The target is as wide as the row and as tall as the gap between two rows
+// (32px), so it never covers a neighbour's duration or «Mover» (DESIGN.md).
+it("«+ agregar después» is a full-row target that fits the gap, drawn as a small dot", () => {
+  expect(cssValue(".editor-insert-row button", "min-height")).toBe("32px");
+  expect(cssValue(".editor-insert-row button", "width")).toBe("100%");
   expect(cssValue(".editor-insert-row button::before", "width")).toBe("24px");
 });
 it("the next-meeting card title on /inicio is a 44px link", () => {

@@ -2,12 +2,7 @@
 import { appPath } from "@/lib/app-path";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
-import {
-  ArrowDown,
-  ArrowUp,
-  Trash2,
-  Copy,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Trash2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";

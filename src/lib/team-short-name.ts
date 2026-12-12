@@ -5,11 +5,7 @@ export type TeamShortName = { text: string; icon: "music" | null };
 
 const SEVEN = 7;
 const norm = (name: string) =>
-  name
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .trim()
-    .toLocaleLowerCase("es-AR");
+  name.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLocaleLowerCase("es-AR");
 
 const EXCEPTIONS = new Map<string, TeamShortName>([
   ["multimedia", { text: "Multi", icon: null }],

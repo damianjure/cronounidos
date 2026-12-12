@@ -485,7 +485,7 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 | `.list-action` | Acción que cierra una lista, 16 px debajo | Inicio → «Agregar a mi calendario» |
 | `.consult-actions` + `.consult-share` + `.consult-more` | Dos acciones principales a la vista y «···» con el resto | Ver cronograma |
 | `.admin-tabs` | Pestañas en una fila que se desliza; la actual se centra sola (`ScrollCurrentIntoView`) | Administración |
-| `.editor-insert-row button` | «+» de 24 px con zona táctil de 44 px | Editor |
+| `.editor-insert-row button` | «+» de 24 px con zona táctil de todo el ancho de la fila y 32 px de alto (el hueco de 32 px entre filas; excepción a los 44 px: uno de 44 px solo cabe pisando a las filas vecinas, que era el defecto) | Editor |
 | `.coverage-stat-main` | Dato principal a ancho completo; el resto en grilla de 2 | Matriz de cobertura |
 
 **Jerarquía por pantalla** (qué manda y qué acompaña):
