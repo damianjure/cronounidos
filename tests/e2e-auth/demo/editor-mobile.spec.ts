@@ -33,10 +33,12 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
   const duration = await first.locator(".duration-field").boundingBox();
   expect(name && duration).toBeTruthy();
   expect(duration!.x).toBeGreaterThanOrEqual(name!.x + name!.width - 1);
-  // Handle and duration share the row's vertical center; time and people align.
+  // The duration sits on the first line with the title, not centered on the
+  // whole card (DESIGN.md › Editor, fila de actividad, 12/12/2026); time and
+  // people align.
   const center = (box: { y: number; height: number }) => box.y + box.height / 2;
   const handle = await first.locator(".drag-handle").boundingBox();
-  expect(Math.abs(center(handle!) - center(duration!))).toBeLessThanOrEqual(1);
+  expect(Math.abs(center(name!) - center(duration!))).toBeLessThanOrEqual(1);
   const time = await first.locator(".planned-time").boundingBox();
   const meta = await first.locator(".block-meta").boundingBox();
   const textStarts = await first.evaluate((row) =>

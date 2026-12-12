@@ -186,11 +186,25 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const assigned = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
   });
-  await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
+  // Since #367 the notice links to the meeting's card in Avisos, where the
+  // answer lives; the notice itself has no answer buttons.
+  await expect(
+    assigned.getByRole("button", { name: "No puedo", exact: true }),
+  ).toHaveCount(0);
+  await assigned
+    .getByRole("link", { name: "Responder en Avisos", exact: true })
+    .click();
+  const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
+  await expect(response).toBeVisible();
+  await response.getByRole("button", { name: "No puedo", exact: true }).click();
   await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
-  await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Listo, avisamos que no podés.",
-  );
+  await expect(page.getByRole("status")).toContainText("Respuesta guardada.");
+  await expect(
+    response.getByRole("button", {
+      name: "Estado actual: No puedo",
+      exact: true,
+    }),
+  ).toBeVisible();
   const planning = await browser.newContext({
     baseURL: new URL(page.url()).origin,
     viewport: page.viewportSize()!,

@@ -70,7 +70,7 @@ test("logout borra búsqueda privada del directorio sin tocar otra app", async (
   });
   await page.goto("/salida");
   await expect(
-    page.getByText("Podés volver a ingresar o consultar la agenda pública."),
+    page.getByText("Borramos la copia guardada en este dispositivo."),
   ).toBeVisible();
   expect(
     await page.evaluate(() =>

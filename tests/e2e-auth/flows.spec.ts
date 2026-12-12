@@ -935,9 +935,10 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   ).toHaveAttribute("href", "/calendario?month=2029-12");
   // DECISIONS 10/12/2026: «Calendario / Lista» at the top of «Reuniones».
   const views = page.getByRole("navigation", { name: "Vista de reuniones" });
+  // The chosen month survives the switch to «Lista» (#368, L4).
   await expect(views.getByRole("link", { name: "Lista" })).toHaveAttribute(
     "href",
-    "/cronograma",
+    "/cronograma?month=2029-11",
   );
   await expect(views.getByRole("link", { name: "Calendario" })).toHaveAttribute(
     "aria-current",
