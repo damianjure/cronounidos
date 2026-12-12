@@ -210,7 +210,6 @@ for (const key of elegidas) {
   await page
     .getByRole("textbox", { name: "Correo electrónico" })
     .fill(creds[key].email);
-  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByRole("textbox", { name: "Contraseña" })
     .fill(creds[key].password);

@@ -29,7 +29,6 @@ function freeDate(offset: number) {
 async function login(page: Page) {
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
-  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByRole("textbox", { name: "Contraseña" })
     .fill(process.env.E2E_TEST_PASSWORD!);
@@ -1193,11 +1192,6 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab
         .getByRole("textbox", { name: "Correo electrónico" })
         .fill(identity.address);
-      // Ingresar es de dos pasos: el campo «Contraseña» no existe hasta enviar
-      // el correo (auth-form.tsx:59,111,196).
-      await tab
-        .getByRole("button", { name: "Continuar con mi correo" })
-        .click();
       await tab
         .getByRole("textbox", { name: "Contraseña" })
         .fill(process.env.E2E_TEST_PASSWORD!);

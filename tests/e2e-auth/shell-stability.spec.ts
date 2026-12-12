@@ -10,7 +10,6 @@ test("resolver la navegación no reinicia la página ni lo ya escrito", async ({
   await page
     .getByLabel("Correo electrónico", { exact: true })
     .fill("e2e-admin@cronounidos.invalid");
-  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);

@@ -97,7 +97,6 @@ test("manifiesto, íconos, service worker y offline sin datos privados", async (
 test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   await page.goto("/ingresar");
   await page.getByLabel("Correo electrónico").fill("persona@example.invalid");
-  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill("clave-ficticia-segura");
