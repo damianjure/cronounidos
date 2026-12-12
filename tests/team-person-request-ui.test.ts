@@ -7,6 +7,7 @@ vi.mock("@/app/(interno)/personas/create-actions", () => ({
 vi.mock("@/app/(interno)/team-person-request-actions", () => ({
   requestTeamPerson: vi.fn(),
   cancelTeamPersonRequest: vi.fn(),
+  resolveTeamPersonRequest: vi.fn(),
 }));
 import { PersonCreateForm } from "../src/components/directory/person-create-panel";
 import { PedidosDeAlta } from "../src/components/personas/pedidos-de-alta";
