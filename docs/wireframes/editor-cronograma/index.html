@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Wireframe · Editor de la reunión (/cronograma/[id]) · 360 px</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --text:#1c2430; --muted:#4a5565; --accent:#1d4ed8; --line:#dee0e4; --warn:#b45309; --ok:#15803d; --bad:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; background:#e6e8ec; font:14px/1.4 system-ui, sans-serif; color:var(--text); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; max-width:900px; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  .col { width:360px; }
+  .col > h2 { font-size:15px; margin:0 0 8px; }
+  .col > p { margin:0 0 10px; color:var(--muted); font-size:13px; }
+  .phone { width:360px; background:var(--bg); border:1px solid #b9bec6; border-radius:14px; padding:16px 16px 20px; position:relative; }
+  .back { font-size:14px; color:var(--accent); margin-bottom:0; }
+  .title { font-size:20px; font-weight:700; margin:0; }
+  .meta { color:var(--muted); font-size:14px; margin-bottom:12px; }
+  .chips { display:flex; gap:8px; margin-bottom:16px; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:99px; padding:6px 12px; font-size:14px; }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  /* línea de tiempo */
+  .tl { position:relative; padding-left:28px; }
+  .tl::before { content:""; position:absolute; left:9px; top:0; bottom:0; width:2px; background:var(--line); }
+  .act { position:relative; background:var(--card); border:1px solid var(--line); border-radius:10px; min-height:64px; padding:10px 12px; display:grid; grid-template-columns:1fr auto; gap:2px 8px; }
+  .act::before { content:""; position:absolute; left:-25px; top:14px; width:12px; height:12px; border-radius:50%; background:var(--accent); border:2px solid var(--bg); }
+  .act .t { font-weight:600; font-size:16px; }
+  .act .d { font-size:14px; color:var(--muted); text-align:right; }
+  .act .s { grid-column:1/-1; font-size:14px; color:var(--muted); }
+  .act .mv { position:absolute; right:8px; bottom:6px; font-size:14px; color:var(--accent); border:1px solid var(--line); border-radius:8px; padding:2px 10px; min-height:32px; display:flex; align-items:center; background:#fff; }
+  .sub-part { margin:6px 0 0 14px; padding:6px 10px; border:1px solid var(--line); background:#eef2ff; border-radius:8px; font-size:14px; }
+  .sub-part small { color:var(--muted); display:block; }
+  .plus { height:32px; display:flex; align-items:center; justify-content:center; margin:2px 0; }
+  .plus span { width:32px; height:32px; border:1px dashed #8a93a0; border-radius:50%; text-align:center; line-height:30px; color:var(--muted); background:#fff; }
+  .plus.bad span { width:44px; height:44px; line-height:42px; margin:-6px 0; outline:2px solid var(--bad); }
+  .note { position:absolute; right:-6px; background:var(--ok); color:#fff; font-size:11px; border-radius:6px; padding:2px 6px; transform:translateY(-10px); }
+  .note.bad { background:var(--bad); }
+  .bar { margin-top:14px; display:flex; gap:8px; }
+  .btn { flex:1; text-align:center; border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 0; min-height:44px; font-size:14px; }
+  .btn.pri { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .menu { position:absolute; right:20px; margin-top:-6px; background:#fff; border:1px solid #8a93a0; border-radius:10px; box-shadow:0 4px 14px rgba(0,0,0,.2); width:150px; z-index:3; }
+  .menu div { padding:12px 14px; min-height:44px; border-bottom:1px solid var(--line); }
+  .menu div:last-child { border:0; }
+  .empty { border:1px dashed #8a93a0; border-radius:10px; background:#fff; padding:20px 14px; text-align:center; }
+  .empty b { display:block; font-size:16px; margin-bottom:4px; }
+  .empty .btn { margin-top:12px; }
+  .legend { margin-top:28px; max-width:900px; }
+  .legend li { margin:4px 0; }
+</style>
+</head>
+<body>
+<h1>Editor de la reunión · propuesta a 360 px</h1>
+<p class="sub">Maqueta para revisar con el propietario. No es la pantalla real. A la izquierda cómo se ve hoy el problema de los toques; en el medio cómo quedaría la lista de actividades; a la derecha dos estados: menú «Mover» y reunión sin actividades.</p>
+
+<div class="row">
+  <div class="col">
+    <h2>1 · Hoy (problema)</h2>
+    <p>El «+» mide 44 px y pisa 6 px de cada fila vecina: el toque en la duración o en «Mover» cae en el «+». En celular «Mover» queda casi oculto.</p>
+    <div class="phone">
+      <div class="back">‹ Volver</div>
+      <div class="title">Culto del domingo</div>
+      <div class="meta">Dom 14 dic · 10:00</div>
+      <div class="tl">
+        <div class="act"><span class="t">Bienvenida</span><span class="d">5 min</span><span class="s">Programa</span></div>
+        <div class="plus bad"><span>+</span></div>
+        <div class="act"><span class="t">Alabanza</span><span class="d">25 min</span><span class="s">Música · 3 paralelas</span></div>
+        <div class="plus bad"><span>+</span></div>
+        <div class="act"><span class="t">Mensaje</span><span class="d">35 min</span><span class="s">Pastor</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>2 · Propuesta (lista)</h2>
+    <p>Fila de 64 px, duración alineada con la primera línea, «Mover» siempre visible (32 px), el «+» de 32 px sin pisar nada, el punto anclado a la primera línea y las partes en paralelo listadas bajo la fila.</p>
+    <div class="phone">
+      <div class="back">‹ Volver</div>
+      <div class="title">Culto del domingo</div>
+      <div class="meta">Dom 14 dic · 10:00</div>
+      <div class="chips"><span class="chip on">Actividades</span><span class="chip">Equipos</span><span class="chip">Detalles</span></div>
+      <div class="tl">
+        <div class="act"><span class="t">Bienvenida</span><span class="d">5 min</span><span class="s">Programa</span><span class="mv">Mover</span></div>
+        <div class="plus"><span>+</span></div>
+        <div class="act"><span class="t">Alabanza</span><span class="d">25 min</span><span class="s">Música</span><span class="mv">Mover</span>
+          <div style="grid-column:1/-1">
+            <div class="sub-part">Canción 1 · Gracia sublime<small>8 min</small></div>
+            <div class="sub-part">Canción 2 · Cuán grande es Él<small>8 min</small></div>
+            <div class="sub-part">Canción 3 · Oh Dios, eres fiel<small>9 min</small></div>
+          </div>
+        </div>
+        <div class="plus"><span>+</span></div>
+        <div class="act"><span class="t">Mensaje</span><span class="d">35 min</span><span class="s">Pastor</span><span class="mv">Mover</span></div>
+      </div>
+      <div class="bar"><span class="btn">Vista previa</span><span class="btn pri">Publicar</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>3 · Estados</h2>
+    <p>Arriba, «Mover» abierto con opciones de 44 px (también sirve sin arrastrar). Abajo, reunión sin actividades con acción clara.</p>
+    <div class="phone" style="margin-bottom:20px">
+      <div class="tl">
+        <div class="act"><span class="t">Bienvenida</span><span class="d">5 min</span><span class="s">Programa</span><span class="mv">Mover</span></div>
+        <div class="menu"><div>Subir</div><div>Bajar</div><div>Mover a otra reunión</div></div>
+        <div style="height:150px"></div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="title">Culto del domingo</div>
+      <div class="meta" style="margin-bottom:12px">Dom 21 dic · 10:00</div>
+      <div class="empty"><b>Todavía no hay actividades</b>Armá el programa agregando la primera.<span class="btn pri" style="display:block">Agregar actividad</span></div>
+    </div>
+  </div>
+</div>
+
+<ul class="legend">
+  <li><b>Qué cambia respecto de hoy:</b> toques que no se pisan (hallazgo 1), «Mover» siempre visible (2), punto de la línea ligado a la fila (4), estado vacío con acción (5), partes en paralelo visibles bajo la fila (9).</li>
+  <li><b>No se dibuja acá:</b> los textos explicativos (6), el nombre de «Paralela» (7) y el CSS interno de la línea (3, 11); eso se decide aparte.</li>
+</ul>
+</body>
+</html>
