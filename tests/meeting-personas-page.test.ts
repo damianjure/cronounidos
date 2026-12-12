@@ -728,3 +728,41 @@ describe("mensajes", () => {
     expect(await draw({ disp: "ok" })).toContain("Disponibilidad actualizada.");
   });
 });
+
+// Tanda 4: the teams chosen for the meeting come first.
+describe("equipos de esta reunión", () => {
+  const withChosen = (teamIds: string[]) => {
+    const from = (name: string) => {
+      if (name !== "meeting_teams") return table(name);
+      const chain = {
+        select: () => chain,
+        eq: () => Promise.resolve(ok(teamIds.map((team_id) => ({ team_id })))),
+      };
+      return chain;
+    };
+    m.access.mockImplementation(async () => ({
+      state: "approved",
+      orgId: "org",
+      user: { id: "user" },
+      client: { rpc: m.rpc, from },
+    }));
+  };
+
+  it("lists the chosen teams first and the rest apart", async () => {
+    withChosen([camara]);
+    const html = await draw();
+    const at = (text: string) => html.indexOf(text);
+    expect(at("Equipos de esta reunión")).toBeGreaterThan(-1);
+    expect(at("Equipos de esta reunión")).toBeLessThan(at("Cámara"));
+    expect(at("Cámara")).toBeLessThan(at("Otros equipos"));
+    expect(at("Otros equipos")).toBeLessThan(html.lastIndexOf("Música</"));
+  });
+
+  it("with none chosen stays as before", async () => {
+    withChosen([]);
+    const html = await draw();
+    expect(html).not.toContain("Equipos de esta reunión");
+    expect(html).not.toContain("Otros equipos");
+    expect(html).toMatch(/>\s*Equipos\s*</);
+  });
+});

@@ -1,4 +1,5 @@
 import { test, expect } from "../helpers/local-browser";
+import { startBlankMeeting } from "./new-meeting";
 
 // Navigation access resolves in the browser after the first render. Until then
 // the shell shows the guest frame; resolving it must not remount the page, or
@@ -25,6 +26,7 @@ test("resolver la navegación no reinicia la página ni lo ya escrito", async ({
   // it is already there; what must hold is that the held reads finishing later
   // do not remount the page and wipe what was typed.
   await expect(page.getByLabel("Menú de cuenta")).toBeVisible();
+  await startBlankMeeting(page, "2031-01-05");
   const title = page.getByLabel("Título", { exact: true });
   await title.fill("Escrito antes de cargar los datos");
   await page.waitForResponse(/\/rest\/v1\//, { timeout: 15_000 });

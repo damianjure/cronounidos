@@ -151,7 +151,7 @@ it("Nueva reunión has no timezone control but still sends Buenos Aires", () => 
     expect(html).toContain(`aria-label="${label}"`);
 });
 
-it("Nueva reunión asks for Tipo and Plantilla before the title", () => {
+it("Nueva reunión keeps Tipo, Plantilla and Serie under «Más opciones», after the title", () => {
   const html = renderToStaticMarkup(
     h(NewMeetingForm, {
       types: [{ id: "t", name: "Dominical" }],
@@ -161,10 +161,11 @@ it("Nueva reunión asks for Tipo and Plantilla before the title", () => {
   );
   const at = (s: string) => html.indexOf(s);
   expect(at('aria-label="Tipo"')).toBeGreaterThan(-1);
+  expect(at('aria-label="Título"')).toBeLessThan(at("Más opciones"));
+  expect(at("Más opciones")).toBeLessThan(at('aria-label="Tipo"'));
   expect(at('aria-label="Tipo"')).toBeLessThan(at('aria-label="Plantilla"'));
-  expect(at('aria-label="Plantilla"')).toBeLessThan(at('aria-label="Título"'));
   // E19 T7: the «Serie» select became a free «Nombre de la serie» input.
-  expect(at('aria-label="Título"')).toBeLessThan(
+  expect(at('aria-label="Plantilla"')).toBeLessThan(
     at('aria-label="Nombre de la serie"'),
   );
 });

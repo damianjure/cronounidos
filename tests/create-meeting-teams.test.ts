@@ -141,17 +141,19 @@ it("un equipo inválido no crea la reunión", async () => {
   expect(m.redirect).not.toHaveBeenCalled();
 });
 
-// Los equipos se guardan en una sola reunión: con serie no hay versión por
-// reunión, así que se avisa en vez de perder la elección en silencio.
-it("equipos con «Repetir cada semana» se rechazan antes de crear", async () => {
+// Tanda 4: the series accepts teams and a usual meeting.
+it("equipos con «Repetir cada semana» van en la llamada de la serie", async () => {
   reply();
-  const result = await createMeeting(
+  await createMeeting(
     { message: "" },
     form({ teamIds: [teamA], repeatUntil: "2029-11-25" }),
   );
-  expect(result.fieldErrors).toHaveProperty("teamIds");
+  expect(args("create_usual_meeting_series")).toMatchObject({
+    p_base: null,
+    p_teams: [teamA],
+  });
   expect(call("create_meeting_series")).toBe(0);
-  expect(call("create_editor_meeting")).toBe(0);
+  expect(call("set_meeting_teams")).toBe(0);
 });
 
 it("si falla el guardado de equipos, la reunión existe y el mensaje lo dice", async () => {
@@ -162,23 +164,5 @@ it("si falla el guardado de equipos, la reunión existe y el mensaje lo dice", a
   );
   expect(result.message).toMatch(/se creó/);
   expect(result.message).toMatch(/equipos/);
-  expect(m.redirect).not.toHaveBeenCalled();
-});
-
-// A series is created without a usual meeting: say so instead of dropping the
-// choice, and create nothing.
-it("rejects a usual meeting combined with weekly repeat", async () => {
-  reply();
-  const result = await createMeeting(
-    { message: "" },
-    form({
-      baseId: "00000000-0000-4000-8000-0000000000b1",
-      repeatUntil: "2029-11-25",
-    }),
-  );
-  expect(result.fieldErrors).toHaveProperty("baseId");
-  expect(call("create_meeting_series")).toBe(0);
-  expect(call("create_meeting_from_base")).toBe(0);
-  expect(call("create_editor_meeting")).toBe(0);
   expect(m.redirect).not.toHaveBeenCalled();
 });

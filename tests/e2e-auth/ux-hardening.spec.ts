@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "../helpers/local-browser";
+import { startBlankMeeting } from "./new-meeting";
 
 // Misma convención que flows.spec.ts (freeDate): Nueva reunión rechaza dos
 // reuniones con el mismo inicio (E13), así que cada corrida necesita su propio
@@ -29,10 +30,10 @@ test("un error del servidor en Nueva reunión conserva todos los valores", async
 }) => {
   await login(page);
   await page.goto("/cronograma/nueva");
+  await startBlankMeeting(page, freeDate(8));
   await page
     .getByLabel("Título", { exact: true })
     .fill("Reunión ficticia a corregir");
-  await page.getByLabel("Fecha", { exact: true }).fill(freeDate(8));
   // Nueva reunión ya no ofrece la zona horaria: viaja como campo oculto. Se
   // fuerza un valor inválido (como lo haría una petición manipulada) para
   // ejercer el error del servidor.

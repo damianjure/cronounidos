@@ -283,10 +283,111 @@ export async function duplicateMeeting(
     };
   return { ok: true, snapshot: copy.data };
 }
+// A past date or a meeting already at that time is allowed, but only after
+// «Crear igual»; every warning is said at once. A series skips the overlaps.
+async function timeWarnings(
+  a: Awaited<ReturnType<typeof editorContext>>,
+  when: { date: string; startLocalTime: string },
+  series = false,
+): Promise<FormResult | null> {
+  const warnings = isPastDate(when.date) ? [PAST_DATE_WARNING] : [];
+  let see: string | undefined;
+  if (!series) {
+    const found = await a.client.rpc("meeting_time_overlaps", {
+      p_org: a.orgId,
+      p_date: when.date,
+      p_start: when.startLocalTime,
+    });
+    // A failed read is not «no overlaps»: the warning must not be skipped.
+    if (found.error || !Array.isArray(found.data))
+      return {
+        message:
+          "No pudimos comprobar si hay otra reunión a esa hora. Reintentá en unos segundos.",
+      };
+    const rows = found.data as {
+      id: string;
+      title: string;
+      starts_at: string;
+      kind: "identical" | "partial";
+    }[];
+    if (rows.length) {
+      const names = rows
+        .map((r) => `«${r.title}» (${r.starts_at.slice(0, 5)})`)
+        .join(", ");
+      const same = rows.find((r) => r.kind === "identical");
+      warnings.push(
+        same
+          ? `Ya hay una reunión a esa hora: ${names}.`
+          : `Esta reunión empieza dentro de otra: ${names}.`,
+      );
+      see = (same ?? rows[0]).id;
+    }
+  }
+  return warnings.length
+    ? {
+        message: confirmWarnings(warnings),
+        fieldErrors: { overlap: "overlap", ...(see ? { see } : {}) },
+      }
+    : null;
+}
+// «Copiar la anterior»: the same operation as «Duplicar reunión», keeping the
+// source's type, series and time zone.
+async function copyPrevious(form: FormData): Promise<FormResult> {
+  const source = z.uuid().safeParse(form.get("copySource"));
+  if (!source.success) return { message: "Elegí de cuál copiar." };
+  const editor = await editorAccess();
+  if (!editor.ok) return { message: editor.message };
+  const a = editor.access;
+  const row = await a.client
+    .from("meetings")
+    .select("meeting_type_id,series_id,timezone")
+    .eq("id", source.data)
+    .eq("org_id", a.orgId)
+    .maybeSingle();
+  if (row.error || !row.data)
+    return {
+      message:
+        "No pudimos leer la reunión a copiar. Reintentá en unos segundos.",
+    };
+  const metadata = metadataSchema.safeParse({
+    title: form.get("title"),
+    date: form.get("date"),
+    startLocalTime: form.get("startLocalTime"),
+    timezone: row.data.timezone,
+    meetingTypeId: row.data.meeting_type_id,
+    seriesId: row.data.series_id,
+  });
+  if (!metadata.success)
+    return { message: "Revisá la fecha, la hora y el título." };
+  if (form.get("ack") !== "yes") {
+    const warned = await timeWarnings(a, metadata.data);
+    if (warned) return warned;
+  }
+  const options = Object.fromEntries(
+    Object.keys(copyOptionsSchema.shape).map((key) => [
+      key,
+      form.get(`copy_${key}`) === "on",
+    ]),
+  );
+  const { data, error } = await a.client.rpc("duplicate_editor_meeting", {
+    p_source: source.data,
+    p_metadata: metadata.data,
+    p_options: options,
+  });
+  if (error) return { message: readableError(error) };
+  const copy = snapshotSchema.safeParse(data);
+  if (!copy.success)
+    return {
+      message:
+        "La copia se creó, pero no se pudo leer su respuesta. Buscala en Cronograma antes de volver a copiar.",
+    };
+  redirect(`/cronograma/${copy.data.meetingId}?creada=1`);
+}
 export async function createMeeting(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
+  if (form.get("copySource")) return copyPrevious(form);
   const parsed = metadataSchema.safeParse({
     title: form.get("title"),
     date: form.get("date"),
@@ -380,47 +481,9 @@ export async function createMeeting(
         };
     }
   }
-  // A past date or a meeting already at that time is allowed, but only after
-  // «Crear igual»; every warning is said at once.
   if (form.get("ack") !== "yes") {
-    const warnings = isPastDate(parsed.data.date) ? [PAST_DATE_WARNING] : [];
-    let see: string | undefined;
-    if (!until) {
-      const found = await a.client.rpc("meeting_time_overlaps", {
-        p_org: a.orgId,
-        p_date: parsed.data.date,
-        p_start: parsed.data.startLocalTime,
-      });
-      // A failed read is not «no overlaps»: the warning must not be skipped.
-      if (found.error || !Array.isArray(found.data))
-        return {
-          message:
-            "No pudimos comprobar si hay otra reunión a esa hora. Reintentá en unos segundos.",
-        };
-      const rows = found.data as {
-        id: string;
-        title: string;
-        starts_at: string;
-        kind: "identical" | "partial";
-      }[];
-      if (rows.length) {
-        const names = rows
-          .map((r) => `«${r.title}» (${r.starts_at.slice(0, 5)})`)
-          .join(", ");
-        const same = rows.find((r) => r.kind === "identical");
-        warnings.push(
-          same
-            ? `Ya hay una reunión a esa hora: ${names}.`
-            : `Esta reunión empieza dentro de otra: ${names}.`,
-        );
-        see = (same ?? rows[0]).id;
-      }
-    }
-    if (warnings.length)
-      return {
-        message: confirmWarnings(warnings),
-        fieldErrors: { overlap: "overlap", ...(see ? { see } : {}) },
-      };
+    const warned = await timeWarnings(a, parsed.data, Boolean(until));
+    if (warned) return warned;
   }
   // Plan 4.1: qué equipos participan. Se valida antes de crear nada, para que
   // un equipo inválido no deje una reunión a medias; el RPC los guarda después
@@ -435,24 +498,11 @@ export async function createMeeting(
       };
     if (!teams.includes(team.data)) teams.push(team.data);
   }
-  // Una serie crea hasta 12 reuniones y el alta devuelve solo sus ids: no hay
-  // versión por reunión, así que se avisa en vez de perder la elección.
-  if (teams.length && until)
+  const baseId = String(form.get("baseId") || "");
+  if (baseId && !z.uuid().safeParse(baseId).success)
     return {
-      message: "Revisá los campos indicados.",
-      fieldErrors: {
-        teamIds:
-          "Los equipos se guardan en una sola reunión. Quitá «Repetir cada semana» o no elijas equipos.",
-      },
-    };
-  // A series ignores the usual meeting: reject it instead of dropping it.
-  if (until && form.get("baseId"))
-    return {
-      message: "Revisá los campos indicados.",
-      fieldErrors: {
-        baseId:
-          "La reunión habitual se usa en una sola fecha. Quitá «Repetir cada semana» o elegí «Sin reunión habitual».",
-      },
+      message: "Reunión habitual inválida.",
+      fieldErrors: { baseId: "Seleccioná una reunión habitual válida." },
     };
   if (until) {
     let dates: string[];
@@ -471,26 +521,28 @@ export async function createMeeting(
     }
     const seriesFailure = await resolveSeries();
     if (seriesFailure) return seriesFailure;
-    const { error } = await a.client.rpc("create_meeting_series", {
+    const request = {
       p_org: a.orgId,
       p_metadata: parsed.data,
       p_template: template,
       p_dates: dates,
       // «Copiarlas» is the default; «Empezar vacías» applies to every date.
       p_copy_indications: form.get("indications") !== "empty",
-    });
+    };
+    const { error } =
+      baseId || teams.length
+        ? await a.client.rpc("create_usual_meeting_series", {
+            ...request,
+            p_base: baseId || null,
+            p_teams: teams,
+          })
+        : await a.client.rpc("create_meeting_series", request);
     if (error) return { message: readableError(error) };
     revalidatePath("/cronograma");
     return redirect(`/cronograma?serie=${dates.length}`);
   }
   // E19 T6: from a habitual base the answers asked for that base and date are
   // linked; a second meeting from the same base and date asks first.
-  const baseId = String(form.get("baseId") || "");
-  if (baseId && !z.uuid().safeParse(baseId).success)
-    return {
-      message: "Reunión habitual inválida.",
-      fieldErrors: { baseId: "Seleccioná una reunión habitual válida." },
-    };
   const seriesFailure = await resolveSeries();
   if (seriesFailure) return seriesFailure;
   const { data, error } = baseId

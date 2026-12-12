@@ -3,6 +3,7 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
 import { PillPicker } from "@/components/pick/pill-picker";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useState, useActionState } from "react";
 import {
   baseAnswerSummary,
@@ -14,6 +15,15 @@ import { createTeamRehearsal } from "@/lib/rehearsal-actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
 import { rehearsalTitle } from "@/lib/rehearsal";
+import { CopyFold } from "@/components/editor/duplicate-sheet";
+import { defaultCopyOptions } from "@/lib/editor/model";
+import { argentinaDate } from "@/lib/schedule-list";
+import { weekdayDateLabel } from "@/lib/date-label";
+import {
+  proposedBaseDate,
+  proposedCopyDate,
+  type PreviousMeeting,
+} from "@/lib/new-meeting";
 
 /**
  * Los pasos que sigue la reunión que se crea (flujo del 25/11/2026, decidido):
@@ -23,27 +33,47 @@ import { rehearsalTitle } from "@/lib/rehearsal";
 const MEETING_STEPS = ["Programa", "Personas", "Publicar"] as const;
 export const MEETING_STEPS_LABEL = MEETING_STEPS.join(" · ");
 
+export type UsualMeeting = {
+  id: string;
+  name: string;
+  weekdays: number[];
+  startLocalTime: string;
+  title?: string | null;
+  meetingTypeId?: string | null;
+  templateId?: string | null;
+  teamIds?: string[];
+};
+
+type Path = "copy" | "base" | "template" | "blank";
+type Step = "source" | "when" | "teams";
+
+const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+
 export function NewMeetingForm({
   types,
   series,
   templates,
   defaultDate,
   bases = [],
+  previous = [],
   teams = [],
   teamsFailed = false,
+  header,
+  intro,
 }: {
   defaultDate?: string;
   types: CatalogItem[];
   series: CatalogItem[];
   templates: CatalogItem[];
-  bases?: {
-    id: string;
-    name: string;
-    weekdays: number[];
-    startLocalTime: string;
-  }[];
+  bases?: UsualMeeting[];
+  /** The latest of each meeting, for «Copiar la anterior». */
+  previous?: PreviousMeeting[];
   teams?: { id: string; name: string }[];
   teamsFailed?: boolean;
+  /** The page's «‹ back» and title; the back link gives way to «‹ Atrás». */
+  header?: { back: React.ReactNode; title: React.ReactNode };
+  /** Shown only on the first question (General / De mi equipo). */
+  intro?: React.ReactNode;
 }) {
   const [state, action, pending] = useActionState(createMeeting, {
     message: "",
@@ -57,21 +87,43 @@ export function NewMeetingForm({
     seriesName: "",
     templateId: "",
     baseId: "",
+    copySource: "",
     repeatUntil: "",
   });
+  const [step, setStep] = useState<Step>("source");
+  const [path, setPath] = useState<Path | null>(null);
+  // What was last picked: going back and picking it again keeps the edits.
+  const [picked, setPicked] = useState("");
+  const [open, setOpen] = useState<Path | null>(bases.length ? "base" : null);
+  const [options, setOptions] = useState(defaultCopyOptions);
+  const [teamIds, setTeamIds] = useState<string[]>([]);
+  // A refused date is fixed on «¿Cuándo?», wherever the submit happened.
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    setSeen(state);
+    const refused = state.fieldErrors ?? {};
+    if (
+      ["date", "startLocalTime", "repeatUntil", "baseId"].some(
+        (k) => k in refused,
+      )
+    )
+      setStep("when");
+  }
+  const copying = path === "copy";
+  const total = copying ? 2 : 3;
+  const source = previous.find((m) => m.id === values.copySource);
   const base = bases.find((b) => b.id === values.baseId);
   const outsidePattern =
     !!base &&
     !!values.date &&
     !base.weekdays.includes(new Date(`${values.date}T12:00:00Z`).getUTCDay());
-  const [teamIds, setTeamIds] = useState<string[]>([]);
   // Alabanza (S7): lo que ya hay ese día se resuelve con la fecha que el
   // formulario ya tiene, sin que haya que buscarlo: el borrador de Alabanza que
   // Música dejó (para retomarlo) o el programa ya armado.
   const [dayOffer, setDayOffer] = useState<DayOffer | null>(null);
   useEffect(() => {
     let current = true;
-    if (!values.date) {
+    if (!values.date || copying) {
       // Sin fecha no hay día que ofrecer: se limpia en el mismo ciclo que la
       // lectura, no en el cuerpo del efecto.
       void Promise.resolve().then(() => current && setDayOffer(null));
@@ -84,7 +136,7 @@ export function NewMeetingForm({
     return () => {
       current = false;
     };
-  }, [values.date, values.meetingTypeId]);
+  }, [values.date, values.meetingTypeId, copying]);
   // Answers asked from the base for the chosen date: only when complete and
   // authorized; a failed load says so and offers to retry.
   const [answers, setAnswers] = useState<
@@ -121,44 +173,261 @@ export function NewMeetingForm({
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setValues((v) => ({ ...v, [name]: e.target.value })),
   });
-  // The usual meeting brings its start time; it stays editable afterwards.
-  function chooseBase(id: string) {
-    const time = bases.find((b) => b.id === id)?.startLocalTime;
+  /** Takes what the chosen starting point brings and moves to «¿Cuándo?». */
+  function choose(next: Path, id = "") {
+    setPath(next);
+    setStep("when");
+    const key = `${next}:${id}`;
+    if (key === picked) return;
+    setPicked(key);
+    const today = argentinaDate(new Date());
+    const usual = next === "base" ? bases.find((b) => b.id === id) : undefined;
+    const from =
+      next === "copy" ? previous.find((m) => m.id === id) : undefined;
     setValues((v) => ({
       ...v,
-      baseId: id,
-      startLocalTime: time ?? v.startLocalTime,
+      baseId: usual?.id ?? "",
+      copySource: from?.id ?? "",
+      title: from?.title ?? (usual ? usual.title || usual.name : ""),
+      date:
+        defaultDate ??
+        (usual
+          ? proposedBaseDate(usual.weekdays, today)
+          : from
+            ? proposedCopyDate(from.date, today)
+            : ""),
+      startLocalTime:
+        usual?.startLocalTime ?? from?.startLocalTime ?? v.startLocalTime,
+      meetingTypeId: types.some((t) => t.id === usual?.meetingTypeId)
+        ? (usual?.meetingTypeId ?? "")
+        : "",
+      templateId:
+        next === "template"
+          ? id
+          : templates.some((t) => t.id === usual?.templateId)
+            ? (usual?.templateId ?? "")
+            : "",
+      repeatUntil: "",
     }));
+    setTeamIds(
+      (usual?.teamIds ?? []).filter((t) => teams.some((x) => x.id === t)),
+    );
   }
-  return (
-    <section className="panel auth-form">
-      {/* La reunión se arma en tres preguntas: de dónde sale, cuándo es y qué
-          equipos participan. Lo demás sigue disponible, pero no es la pregunta. */}
-      <form
-        action={action}
-        ref={formRef}
-        // React resets the form after the action: the selects would fall back to
-        // «Sin…» on screen and the next submit would send them empty.
-        onReset={(e) => e.preventDefault()}
+  /** «Siguiente»: the date and the time are needed before moving on. */
+  function next() {
+    const form = formRef.current as HTMLFormElement | null;
+    for (const name of ["date", "startLocalTime"]) {
+      const field = form?.elements.namedItem(name) as HTMLInputElement | null;
+      if (field && !field.reportValidity()) return;
+    }
+    setStep("teams");
+  }
+  const count = (n: Step) => (n === "source" ? 1 : n === "when" ? 2 : 3);
+  const question = (text: string) => (
+    <>
+      <p className="muted step-count">
+        Paso {count(step)} de {total}
+      </p>
+      <h2>{text}</h2>
+    </>
+  );
+  const card = (
+    kind: Path,
+    name: string,
+    hint: string,
+    items?: { id: string; name: string; hint?: string }[],
+  ) => (
+    <div className="panel source-card">
+      <button
+        type="button"
+        className="source-pick"
+        aria-expanded={items ? open === kind : undefined}
+        onClick={() =>
+          items ? setOpen(open === kind ? null : kind) : choose(kind)
+        }
       >
-        <RequiredLegend />
-        <fieldset className="field">
-          <legend>1 · ¿Desde dónde?</legend>
-          {bases.length > 0 ? (
-            <>
-              <select
-                aria-label="Reunión habitual"
-                name="baseId"
-                {...input("baseId")}
-                onChange={(e) => chooseBase(e.target.value)}
-              >
-                <option value="">Sin reunión habitual</option>
-                {bases.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} · {b.startLocalTime}
-                  </option>
-                ))}
-              </select>
+        <strong>{name}</strong>
+        <span className="muted">{hint}</span>
+      </button>
+      {items && (
+        <ul className="source-list" hidden={open !== kind}>
+          {items.map((item) => (
+            <li key={item.id}>
+              <button type="button" onClick={() => choose(kind, item.id)}>
+                <span>
+                  <strong>{item.name}</strong>
+                  {item.hint && <span className="muted">{item.hint}</span>}
+                </span>
+                <span aria-hidden="true" className="muted">
+                  ›
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+  const usualCard = bases.length ? (
+    card(
+      "base",
+      "Reunión habitual",
+      "Título, equipos y plantilla",
+      bases.map((b) => ({
+        id: b.id,
+        name: b.name,
+        hint: `${b.weekdays.map((d) => WEEKDAY_SHORT[d]).join(", ")} · ${b.startLocalTime}`,
+      })),
+    )
+  ) : (
+    <div className="panel source-card">
+      <strong>Reunión habitual</strong>
+      <span className="muted">No hay reuniones habituales cargadas.</span>
+      <Link
+        className="button button-outline"
+        href="/cronograma/catalogos?volver=nueva"
+      >
+        Crear una en Ajustes de reuniones
+      </Link>
+    </div>
+  );
+  const titleField = (
+    <label className="field">
+      <RequiredLabel>Título</RequiredLabel>
+      <input
+        aria-label="Título"
+        name="title"
+        {...input("title")}
+        required
+        maxLength={200}
+      />
+      {fieldError("title")}
+    </label>
+  );
+  const problem = state.message && (
+    <p className="form-message error" role="alert" tabIndex={-1}>
+      {state.message}
+    </p>
+  );
+  const final = copying ? "when" : "teams";
+  return (
+    <>
+      {header &&
+        (step === "source" ? (
+          header.back
+        ) : (
+          <button
+            type="button"
+            className="back-link"
+            onClick={() =>
+              setStep(step === "teams" ? "when" : ("source" as Step))
+            }
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+            Atrás
+          </button>
+        ))}
+      {header?.title}
+      {step === "source" && intro}
+      <section className="auth-form new-meeting">
+        <form
+          action={action}
+          ref={formRef}
+          // React resets the form after the action: the selects would fall back
+          // to «Sin…» on screen and the next submit would send them empty.
+          onReset={(e) => e.preventDefault()}
+          // Enter before the last question moves on instead of creating.
+          onSubmit={(e) => {
+            if (step === final) return;
+            e.preventDefault();
+            if (step === "when") next();
+          }}
+        >
+          <input type="hidden" name="baseId" value={values.baseId} />
+          <input type="hidden" name="copySource" value={values.copySource} />
+          {/* The only zone is Buenos Aires: sent as a fixed value. */}
+          <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
+
+          <div className="new-step" hidden={step !== "source"}>
+            {question("¿Desde dónde arrancás?")}
+            {previous.length > 0 &&
+              card(
+                "copy",
+                "Copiar la anterior",
+                "Actividades, puestos y personas",
+                previous.map((m) => ({
+                  id: m.id,
+                  name: m.title,
+                  hint: `${weekdayDateLabel(m.date)} · ${m.startLocalTime}`,
+                })),
+              )}
+            {bases.length > 0 && usualCard}
+            {templates.length > 0 &&
+              card("template", "Plantilla", "Actividades y puestos", templates)}
+            {card("blank", "En blanco", "Sin nada cargado")}
+            {bases.length === 0 && usualCard}
+          </div>
+
+          <div className="new-step" hidden={step !== "when"}>
+            {question("¿Cuándo?")}
+            {copying && source && (
+              <p className="muted">
+                Copia de {source.title} · {weekdayDateLabel(source.date)}
+              </p>
+            )}
+            <div className="panel field-grid">
+              <RequiredLegend />
+              <label className="field">
+                <RequiredLabel>Fecha</RequiredLabel>
+                <input
+                  type="date"
+                  aria-label="Fecha"
+                  name="date"
+                  {...input("date")}
+                  required
+                />
+                {fieldError("date")}
+              </label>
+              <label className="field">
+                <RequiredLabel>Hora de inicio</RequiredLabel>
+                <input
+                  type="time"
+                  aria-label="Hora de inicio"
+                  name="startLocalTime"
+                  {...input("startLocalTime")}
+                  required
+                />
+                {fieldError("startLocalTime")}
+              </label>
+              {copying ? (
+                <>
+                  {titleField}
+                  <CopyFold
+                    options={options}
+                    disabled={pending}
+                    onChange={setOptions}
+                  />
+                </>
+              ) : (
+                <details
+                  className="page-help"
+                  open={!!state.fieldErrors?.repeatUntil || undefined}
+                >
+                  <summary>Repetir cada semana</summary>
+                  <label className="field">
+                    Repetir cada semana hasta (opcional)
+                    <input
+                      type="date"
+                      aria-label="Repetir cada semana hasta (opcional)"
+                      name="repeatUntil"
+                      min={values.date || undefined}
+                      {...input("repeatUntil")}
+                    />
+                    {fieldError("repeatUntil")}
+                    <small>Hasta 12, una por semana.</small>
+                  </label>
+                </details>
+              )}
               {fieldError("baseId")}
               {base && outsidePattern && (
                 <small role="status">
@@ -187,248 +456,223 @@ export function NewMeetingForm({
                   </button>
                 </small>
               )}
-            </>
-          ) : (
-            <>
-              <small>No hay reuniones habituales cargadas.</small>
-              <Link
-                className="button button-outline"
-                href="/cronograma/catalogos?volver=nueva"
-              >
-                Crear una en Ajustes de reuniones
-              </Link>
-            </>
-          )}
-        </fieldset>
-        <fieldset className="field">
-          <legend>2 · ¿Cuándo?</legend>
-          <label className="field">
-            <RequiredLabel>Fecha</RequiredLabel>
-            <input
-              type="date"
-              aria-label="Fecha"
-              name="date"
-              {...input("date")}
-              required
-            />
-            {fieldError("date")}
-          </label>
-          <label className="field">
-            <RequiredLabel>Hora de inicio</RequiredLabel>
-            <input
-              type="time"
-              aria-label="Hora de inicio"
-              name="startLocalTime"
-              {...input("startLocalTime")}
-              required
-            />
-            {fieldError("startLocalTime")}
-          </label>
-          {/* El día ya tiene algo: retomarlo es abrir esa reunión, no crear otra. */}
-          <DayProgramNotice offer={dayOffer} />
-        </fieldset>
-        <div className="field">
-          {teams.length > 0 ? (
-            <PillPicker
-              legend="3 · ¿Qué equipos participan?"
-              legendClassName=""
-              name="teamIds"
-              options={teams}
-              value={teamIds}
-              onChange={setTeamIds}
-              noMatch="Ningún equipo coincide."
-              placeholder="Escribí un equipo"
-              searchLabel="Sumar un equipo"
-            />
-          ) : (
-            <fieldset className="field">
-              <legend>3 · ¿Qué equipos participan?</legend>
-              {teamsFailed ? (
-                <small role="alert">
-                  No se pudieron cargar los equipos. Recargá la página para
-                  elegirlos antes de crear la reunión.
-                </small>
-              ) : (
-                <small>Todavía no hay equipos activos.</small>
+            </div>
+            {/* El día ya tiene algo: retomarlo es abrir esa reunión, no crear otra. */}
+            <DayProgramNotice offer={dayOffer} />
+            {copying ? (
+              <>
+                {problem}
+                <WarningChoice
+                  fieldErrors={state.fieldErrors}
+                  pending={pending}
+                />
+                <Button disabled={pending}>
+                  {pending ? "Copiando…" : "Copiar"}
+                </Button>
+              </>
+            ) : (
+              <Button type="button" onClick={next}>
+                Siguiente
+              </Button>
+            )}
+          </div>
+
+          {!copying && (
+            <div className="new-step" hidden={step !== "teams"}>
+              {question("¿Qué equipos participan?")}
+              <div className="field">
+                {teams.length > 0 ? (
+                  <PillPicker
+                    legend="Equipos"
+                    legendClassName="sr-only"
+                    name="teamIds"
+                    options={teams}
+                    value={teamIds}
+                    onChange={setTeamIds}
+                    noMatch="Ningún equipo coincide."
+                    placeholder="Escribí un equipo"
+                    searchLabel="Sumar un equipo"
+                  />
+                ) : teamsFailed ? (
+                  <small role="alert">
+                    No se pudieron cargar los equipos. Recargá la página para
+                    elegirlos antes de crear la reunión.
+                  </small>
+                ) : (
+                  <small>Todavía no hay equipos activos.</small>
+                )}
+                {fieldError("teamIds")}
+              </div>
+              <div className="panel field-grid">
+                {titleField}
+                <details
+                  className="page-help"
+                  open={
+                    ["meetingTypeId", "templateId", "seriesName"].some(
+                      (k) => state.fieldErrors?.[k],
+                    ) || undefined
+                  }
+                >
+                  <summary>Más opciones</summary>
+                  <div className="field-grid">
+                    {/* A selector with only «Sin …» says nothing: it appears
+                        when there is something to choose (V2 E13 · S6). */}
+                    {[
+                      ["meetingTypeId", "Tipo", types],
+                      ["templateId", "Plantilla", templates],
+                    ]
+                      .filter(
+                        ([, , items]) => (items as CatalogItem[]).length > 0,
+                      )
+                      .map(([name, label, items]) => (
+                        <label className="field" key={name as string}>
+                          {label as string}
+                          <select
+                            aria-label={String(label)}
+                            name={name as string}
+                            {...input(String(name))}
+                          >
+                            <option value="">
+                              Sin {String(label).toLowerCase()}
+                            </option>
+                            {(items as CatalogItem[]).map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.name}
+                              </option>
+                            ))}
+                          </select>
+                          {fieldError(String(name))}
+                        </label>
+                      ))}
+                    {values.templateId && (
+                      <fieldset className="field">
+                        <legend>Indicaciones de la plantilla</legend>
+                        <label>
+                          <input
+                            type="radio"
+                            name="indications"
+                            value="copy"
+                            defaultChecked
+                            disabled={pending}
+                          />{" "}
+                          Copiarlas
+                        </label>
+                        <label>
+                          <input
+                            type="radio"
+                            name="indications"
+                            value="empty"
+                            disabled={pending}
+                          />{" "}
+                          Empezar vacías
+                        </label>
+                      </fieldset>
+                    )}
+                    <label className="field">
+                      Nombre de la serie (opcional)
+                      <input
+                        aria-label="Nombre de la serie"
+                        name="seriesName"
+                        list="series-names"
+                        maxLength={120}
+                        autoComplete="off"
+                        {...input("seriesName")}
+                        autoCapitalize="words"
+                      />
+                      <datalist id="series-names">
+                        {series.map((item) => (
+                          <option key={item.id} value={item.name} />
+                        ))}
+                      </datalist>
+                      {fieldError("seriesName")}
+                    </label>
+                  </div>
+                </details>
+              </div>
+              {problem}
+              {state.fieldErrors?.pastDue && (
+                <fieldset className="field">
+                  <legend>Plazos de la plantilla que ya pasaron</legend>
+                  <label>
+                    <input
+                      type="radio"
+                      name="pastDue"
+                      value="none"
+                      defaultChecked
+                      disabled={pending}
+                    />{" "}
+                    Sin plazo
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="pastDue"
+                      value="date"
+                      disabled={pending}
+                    />{" "}
+                    Usar esta fecha límite para todas
+                  </label>
+                  <input
+                    type="date"
+                    name="pastDueDate"
+                    aria-label="Nueva fecha límite"
+                    disabled={pending}
+                  />
+                </fieldset>
               )}
-            </fieldset>
+              {state.fieldErrors?.duplicate && (
+                <fieldset className="field">
+                  <legend>Posible reunión duplicada</legend>
+                  <Link
+                    className="button button-outline"
+                    href={`/cronograma/${state.fieldErrors.duplicate}`}
+                  >
+                    Ver reunión existente
+                  </Link>
+                  <Button
+                    name="forceDuplicate"
+                    value="yes"
+                    variant="outline"
+                    disabled={pending}
+                  >
+                    Crear otra reunión
+                  </Button>
+                  <Link className="button button-ghost" href="/cronograma">
+                    Cancelar
+                  </Link>
+                  <small>
+                    Las respuestas ya vinculadas siguen con la primera reunión.
+                  </small>
+                </fieldset>
+              )}
+              <WarningChoice
+                fieldErrors={state.fieldErrors}
+                pending={pending}
+              />
+              <Button disabled={pending}>
+                {pending ? "Creando…" : "Crear borrador"}
+              </Button>
+            </div>
           )}
-          {fieldError("teamIds")}
-        </div>
-        {/* A selector with only «Sin …» says nothing: it appears when there is
-            something to choose (V2 E13 · S6). */}
-        {[
-          ["meetingTypeId", "Tipo", types],
-          ["templateId", "Plantilla", templates],
-        ]
-          .filter(([, , items]) => (items as CatalogItem[]).length > 0)
-          .map(([name, label, items]) => (
-            <label className="field" key={name as string}>
-              {label as string}
-              <select
-                aria-label={String(label)}
-                name={name as string}
-                {...input(String(name))}
-              >
-                <option value="">Sin {String(label).toLowerCase()}</option>
-                {(items as CatalogItem[]).map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-              {fieldError(String(name))}
-            </label>
-          ))}
-        {values.templateId && (
-          <fieldset className="field">
-            <legend>Indicaciones de la plantilla</legend>
-            <label>
-              <input
-                type="radio"
-                name="indications"
-                value="copy"
-                defaultChecked
-                disabled={pending}
-              />{" "}
-              Copiarlas
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="indications"
-                value="empty"
-                disabled={pending}
-              />{" "}
-              Empezar vacías
-            </label>
-          </fieldset>
-        )}
-        <label className="field">
-          <RequiredLabel>Título</RequiredLabel>
-          <input
-            aria-label="Título"
-            name="title"
-            {...input("title")}
-            required
-            maxLength={200}
-          />
-          {fieldError("title")}
-        </label>
-        <label className="field">
-          Nombre de la serie (opcional)
-          <input
-            aria-label="Nombre de la serie"
-            name="seriesName"
-            list="series-names"
-            maxLength={120}
-            autoComplete="off"
-            {...input("seriesName")}
-            autoCapitalize="words"
-          />
-          <datalist id="series-names">
-            {series.map((item) => (
-              <option key={item.id} value={item.name} />
-            ))}
-          </datalist>
-          {fieldError("seriesName")}
-        </label>
-        {/* The only zone is Buenos Aires: sent as a fixed value, not asked. */}
-        <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
-        <label className="field">
-          Repetir cada semana hasta (opcional)
-          <input
-            type="date"
-            aria-label="Repetir cada semana hasta (opcional)"
-            name="repeatUntil"
-            min={values.date || undefined}
-            {...input("repeatUntil")}
-          />
-          {fieldError("repeatUntil")}
-          <small>Hasta 12, una por semana.</small>
-        </label>
-        {state.message && (
-          <p className="form-message error" role="alert" tabIndex={-1}>
-            {state.message}
-          </p>
-        )}
-        {state.fieldErrors?.pastDue && (
-          <fieldset className="field">
-            <legend>Plazos de la plantilla que ya pasaron</legend>
-            <label>
-              <input
-                type="radio"
-                name="pastDue"
-                value="none"
-                defaultChecked
-                disabled={pending}
-              />{" "}
-              Sin plazo
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="pastDue"
-                value="date"
-                disabled={pending}
-              />{" "}
-              Usar esta fecha límite para todas
-            </label>
-            <input
-              type="date"
-              name="pastDueDate"
-              aria-label="Nueva fecha límite"
-              disabled={pending}
-            />
-          </fieldset>
-        )}
-        {state.fieldErrors?.duplicate && (
-          <fieldset className="field">
-            <legend>Posible reunión duplicada</legend>
-            <Link
-              className="button button-outline"
-              href={`/cronograma/${state.fieldErrors.duplicate}`}
-            >
-              Ver reunión existente
-            </Link>
-            <Button
-              name="forceDuplicate"
-              value="yes"
-              variant="outline"
-              disabled={pending}
-            >
-              Crear otra reunión
-            </Button>
-            <Link className="button button-ghost" href="/cronograma">
-              Cancelar
-            </Link>
-            <small>
-              Las respuestas ya vinculadas siguen con la primera reunión.
-            </small>
-          </fieldset>
-        )}
-        <WarningChoice fieldErrors={state.fieldErrors} pending={pending} />
-        <Button disabled={pending}>
-          {pending ? "Creando…" : "Crear borrador"}
-        </Button>
-      </form>
-      <details className="page-help">
-        <summary>Cómo funciona</summary>
-        <dl className="facts">
-          <dt>Después de crearla</dt>
-          <dd>{MEETING_STEPS_LABEL}</dd>
-          <dt>Reunión habitual</dt>
-          <dd>Trae su horario y sus respuestas.</dd>
-          <dt>Plantillas</dt>
-          <dd>
-            {templates.length === 0 && "Todavía no hay plantillas. "}
-            Para crear una, guardá una reunión y elegí «Guardar como plantilla»
-            en el editor. Las tareas de los equipos se copian siempre, sin
-            personas asignadas.
-          </dd>
-        </dl>
-      </details>
-    </section>
+        </form>
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <dl className="facts">
+            <dt>Después de crearla</dt>
+            <dd>{MEETING_STEPS_LABEL}</dd>
+            <dt>Reunión habitual</dt>
+            <dd>Trae día, hora, título, equipos, plantilla y respuestas.</dd>
+            <dt>Plantillas</dt>
+            <dd>
+              {templates.length === 0 && "Todavía no hay plantillas. "}
+              Para crear una, guardá una reunión y elegí «Guardar como
+              plantilla» en el editor. Las tareas de los equipos se copian
+              siempre, sin personas asignadas.
+            </dd>
+          </dl>
+        </details>
+      </section>
+    </>
   );
 }
 
