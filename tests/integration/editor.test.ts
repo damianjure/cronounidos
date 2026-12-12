@@ -1125,6 +1125,9 @@ it("puestos duplicados reinician confirmado y conservan historial del origen", a
 });
 it("remover responsable de publicado audita sin borrar su confirmación histórica", async () => {
   const previous = canonical;
+  // An earlier publish moved the date, which sends the confirmation back to
+  // pending: the person confirms the new day before being removed.
+  await rpc(member, "confirm_assignment", [previous, "confirmed"]);
   const next = current.blocks.map((b) => ({ ...b, responsibles: [] }));
   current = snapshotSchema.parse(
     await rpc(admin, "publish_editor_snapshot", [
