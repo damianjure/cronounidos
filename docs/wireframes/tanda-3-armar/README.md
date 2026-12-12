@@ -42,7 +42,7 @@ Las de la base son de riesgo alto (asignaciones y permisos): migración aditiva,
 
 ## A confirmar
 
-1. Deshacer, o solo el mensaje.
+1. ~~Deshacer, o solo el mensaje.~~ **Decidido 12/12/2026: con Deshacer** (con su migración).
 2. La línea se ve solo en borrador (publicada ya se avisó). Si la carga ocurre con la reunión publicada, no se muestra.
 3. Título sin «(copia)» y fecha propuesta: una semana después.
 4. Los textos.
