@@ -2759,3 +2759,76 @@ it("songParts: la clave de una parte de otro bloque se descarta, un valor que no
     ),
   ).rejects.toThrow(/permission denied/);
 });
+it("get_program_parts: quien lee la reunión ve título, tiempo, persona y canción de cada parte, nunca las notas", async () => {
+  const fresh = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, title: "Partes para leer", date: "2026-12-06" },
+      null,
+    ]),
+  );
+  const coro = {
+    clientKey: crypto.randomUUID(),
+    title: "Coro",
+    personId: id(101),
+    durationSeconds: 300,
+    note: "Nota del operador",
+    areaNotes: {},
+  };
+  const block = {
+    ...emptyBlock("Especial"),
+    durationSeconds: 300,
+    songIds: [id(601)],
+    parts: [coro],
+    songParts: { [id(601)]: coro.clientKey },
+  };
+  const saved = await save(fresh, [block]);
+  const read = (user: string) =>
+    rpc(user, "get_program_parts", [saved.revisionId]);
+  expect(await read(admin)).toEqual([
+    {
+      blockKey: saved.blocks[0].clientKey,
+      parts: [
+        {
+          key: coro.clientKey,
+          title: "Coro",
+          durationSeconds: 300,
+          person: expect.any(String),
+          songIds: [id(601)],
+        },
+      ],
+    },
+  ]);
+  expect(JSON.stringify(await read(admin))).not.toContain("Nota del operador");
+  // A member who only reads the agenda does not see an unpublished draft.
+  expect(await read(member)).toEqual([]);
+  // Another organization, a pending account and anon get nothing.
+  expect(await read(otherAdmin)).toEqual([]);
+  expect(await read(pending)).toEqual([]);
+  await expect(
+    actor(null, "select public.get_program_parts($1) result", [
+      saved.revisionId,
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  // Once published, whoever sees the activity sees its parts; songs stay
+  // behind read_content, like block_songs itself.
+  await rpc(admin, "publish_editor_snapshot", [
+    saved.meetingId,
+    saved.version,
+    saved.metadata,
+    saved.blocks,
+  ]);
+  // Publishing creates its own revision: read that one.
+  const live = await db.query<{ id: string }>(
+    "select published_revision_id id from public.meetings where id=$1",
+    [saved.meetingId],
+  );
+  const published = (await rpc(member, "get_program_parts", [
+    live.rows[0].id,
+  ])) as {
+    parts: { title: string; songIds: string[] }[];
+  }[];
+  expect(published[0].parts.map((p) => [p.title, p.songIds])).toEqual([
+    ["Coro", []],
+  ]);
+});

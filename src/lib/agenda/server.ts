@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import {
+  agendaParts,
   consultationRevision,
   resourceHref,
   type Agenda,
@@ -28,6 +29,21 @@ const one = <T extends z.ZodType>(schema: T) =>
     (v) => (Array.isArray(v) ? (v[0] ?? null) : v),
     schema.nullable(),
   );
+// get_program_parts: only what may be shown of each sequential part (no notes).
+const partRows = z.array(
+  z.object({
+    blockKey: z.string(),
+    parts: z.array(
+      z.object({
+        key: z.string(),
+        title: z.string(),
+        durationSeconds: z.number(),
+        person: z.string().nullable(),
+        songIds: z.array(z.string()),
+      }),
+    ),
+  }),
+);
 const blockRows = z.array(
   z.object({
     id: z.string(),
@@ -144,7 +160,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   if (!revisionId) notFound();
   // Both calls use the user's SSR client. RLS filters every nested relation, not
   // merely the page. Do not replace this projection with an editor/admin RPC.
-  const [revision, blocks] = await Promise.all([
+  const [revision, blocks, partRead] = await Promise.all([
     a.client
       .from("meeting_revisions")
       .select("id,title,scheduled_start,timezone,local_date")
@@ -169,6 +185,8 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .eq("revision_id", revisionId)
       .order("sort_order")
       .limit(200),
+    // `block_parts` is closed to clients; this RPC projects the safe fields.
+    a.client.rpc("get_program_parts", { p_revision: revisionId }),
   ]);
   if (revision.error || blocks.error)
     throw new Error("No se pudo cargar el cronograma autorizado.");
@@ -228,6 +246,11 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     hourCycle: "h23",
   });
   let cursor = Date.parse(r.scheduled_start);
+  // A program that cannot read the parts still shows its activities.
+  const readParts = partRows.safeParse(partRead.data);
+  const partsByBlock = new Map(
+    (readParts.success ? readParts.data : []).map((p) => [p.blockKey, p.parts]),
+  );
   const projected: AgendaBlock[] = blockRows
     .parse(blocks.data ?? [])
     .map((b) => {
@@ -268,6 +291,11 @@ export async function loadAgenda(id: string): Promise<Agenda> {
         guests: [...b.block_guests]
           .sort((x, y) => x.sort_order - y.sort_order)
           .map(({ name, role }) => ({ name, role })),
+        parts: agendaParts(
+          start,
+          partsByBlock.get(b.client_key) ?? [],
+          (id) => b.block_songs.find((s) => s.songs?.id === id)?.songs?.title,
+        ),
         people: assigned.map((a) => a.person),
         teams: [...teams.values()].map((t) => ({
           ...t,

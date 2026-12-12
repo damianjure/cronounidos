@@ -610,3 +610,17 @@ Lo que no se pudo comprobar en el código (probablemente pendiente) o requiere c
 - **Producción (29/11/2026):** `supabase migration list --remote` mostraba todas las migraciones locales aplicadas hasta `20261220090000`. Lo que sigue pendiente de esas migraciones es su revisión nativa de permisos y verlas en pantalla real. Falta además la revisión nativa independiente de la migración de dirección de la iglesia (`20261219090000_church_address.sql`).
 - **Turnos (29/11/2026):** no se hace «turnos de equipo»: se extiende lo existente (calendario con nombres desde `team_offered_days` y, en Puestos, «· ofreció este día» en el selector de «Persona del equipo», #283). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 - **Nuevos pendientes:** se agregan en el tema que corresponda, con su origen y fecha entre paréntesis; lo terminado se mueve a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
+
+## Pasada por el cronograma (12/12/2026, 360 px)
+
+- [x] Partes visibles en la vista de lectura (`/ver`), migración `20270111100000_program_parts_read.sql` aplicada **solo en la base local**.
+- [ ] **Aplicar `20270111100000_program_parts_read.sql` en producción: necesita el OK del propietario.**
+- [ ] Integrante de Programa: en un borrador, `/ver` dice «0 asignados visibles» y el editor muestra los nombres.
+- [ ] Editor para quien no publica: la primera pantalla no muestra actividades («Publicar» deshabilitado sobra).
+- [ ] Editor: fecha, hora y duración repetidas tres veces.
+- [ ] «Contenido por equipo» dice «bloques» y lista equipos con 0.
+- [ ] «Para completar» y «9 de 9 con responsable» cuentan lo mismo con otras palabras.
+- [ ] Manija de arrastre de 28 px de ancho (regla: 44).
+- [ ] Quien sirve no ve las canciones de la actividad en `/ver` (`block_songs` exige `read_content`): decidir si es correcto.
+- [ ] Partes en la hoja para imprimir o compartir: no incluidas.
+- [ ] Revisar en oscuro, escritorio, En vivo, Personas y Material.
