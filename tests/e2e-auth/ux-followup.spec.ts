@@ -142,7 +142,8 @@ test("seguimiento UX: Inicio usa ruta protegida y primer paso respeta la sesión
   try {
     const p = await anon.newPage();
     await p.goto("http://127.0.0.1:3101/inicio");
-    await expect(p).toHaveURL(/\/ingresar$/);
+    // Signing in keeps the requested page (#367, «sign-in return»).
+    await expect(p).toHaveURL(/\/ingresar\?volver=%2Finicio$/);
     await expect(
       p.getByRole("link", { name: "Preparar una reunión", exact: true }),
     ).toHaveCount(0);

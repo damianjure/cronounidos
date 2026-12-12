@@ -1,12 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 export async function focusMove(page: Page, name: string) {
-  const button = page.getByRole("button", { name, exact: true });
   // «Subir/Bajar» live in the block's move menu: open it first. While the menu
   // is closed its buttons are not in the accessibility tree, so the menu is
   // found by the buttons' aria-label, not by role.
   const menu = page.locator("details.block-move-menu", {
     has: page.locator(`button[aria-label=${JSON.stringify(name)}]`),
   });
+  // The open activity detail repeats the same labels in its «Mover» group
+  // (#401), so the button is taken from the row's menu only.
+  const button = menu.getByRole("button", { name, exact: true });
   await menu.locator("summary").focus();
   await menu.evaluate((el) => el.setAttribute("open", ""));
   await button.click();
