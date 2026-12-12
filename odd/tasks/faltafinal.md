@@ -1,5 +1,7 @@
 # Falta final de la auditoría
 
+> **Histórico: no refleja el estado actual.** Archivado el 12/12/2026; lo vigente está en `docs/STATUS.md` y `docs/PENDIENTES.md`.
+
 Plan de lo que falta después de la entrega del 11/12/2026. Es solo un plan: nada de lo que sigue está implementado. Base: `main` en `0e5ceeb` (#378). Fuentes: el plan original de la auditoría (`odd/tasks/auditoria-siguientes-pasos.md`, P1–P15), `docs/PENDIENTES.md`, `docs/STATUS.md` y los hallazgos informativos de las revisiones de #369 y #378.
 
 ## Reglas que valen para todo el plan

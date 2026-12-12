@@ -1,5 +1,7 @@
 # Entrega de los PR de la auditoría 10/12–11/12
 
+> **Histórico: no refleja el estado actual.** Archivado el 12/12/2026; lo vigente está en `docs/STATUS.md` y `docs/PENDIENTES.md`.
+
 Fusionar los PR abiertos de a uno, con `npm run verify` del último commit pegado en cada PR (CONTRIBUTING.md). Cada fusión a `main` despliega a producción (Vercel). Method: merge commits (history uses «Merge pull request #N»), `origin/main` al día antes de cada uno, una tarea pesada a la vez.
 
 ## Specs
