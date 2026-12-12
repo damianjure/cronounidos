@@ -3433,8 +3433,9 @@ h3 {
   column-gap: var(--space-1);
   row-gap: 2px;
   align-items: center;
-  /* 72px: two 70px lines inside a 1px border, no vertical padding. */
-  min-height: 72px;
+  /* 64px: the 44px title line plus the 24px meta line pulled up 8px under
+     the title's touch area, inside a 1px border, no vertical padding. */
+  min-height: 64px;
   padding-block: 0;
   padding-inline: var(--space-1);
 }
@@ -3530,6 +3531,11 @@ h3 {
 }
 .shell .editor-timeline .editor-block .duration-field input {
   min-height: 44px;
+}
+.shell .editor-timeline .editor-block .block-meta {
+  /* Overlaps the lower 8px of the title's touch area (the meta line selects
+     the same block), so the two lines read as one group. */
+  margin-top: -8px;
 }
 .shell .editor-timeline .editor-block .duration-field {
   grid-area: duration;
@@ -8651,3 +8657,55 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .team-people { display: grid; margin: 0; padding: 0; list-style: none; }
 .member-list .team-people > li, .team-people > li { padding: 0; border: 0; }
 .team-replace { color: var(--accent); font-size: var(--text-sm); min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Editor › partes de una actividad (12/12/2026): se despliegan en la fila como
+   las canciones; cada parte con su hora, su nombre, su responsable y su tiempo. */
+.editor-block .block-parts {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-1);
+}
+.editor-block .block-parts > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.editor-block .block-parts ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-2);
+}
+.editor-block .block-parts li button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.editor-block .block-part-time,
+.editor-block .block-part-duration {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.editor-block .block-part-text {
+  display: grid;
+  min-width: 0;
+}
+.editor-block .block-part-text strong,
+.editor-block .block-part-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

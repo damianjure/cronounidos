@@ -30,3 +30,16 @@ it("the drag hint draws the shared two-line move icon, not a typed glyph", () =>
   expect(editor).toContain("editor-hint-icon");
   expect(editor).toContain("MoveIcon");
 });
+
+it("the second line is pulled under the title so the two read as one group", () => {
+  expect(css).toMatch(
+    /\.shell \.editor-timeline \.editor-block \.block-meta \{[^}]*margin-top:\s*-8px/,
+  );
+});
+
+it("the row lists the sequential parts of a block, each tappable", () => {
+  const row = read("src/components/editor/sortable-block.tsx");
+  expect(row).toContain('className="block-parts"');
+  expect(row).toContain("partStartLabels");
+  expect(row).toMatch(/block-part-duration/);
+});

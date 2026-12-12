@@ -11,7 +11,13 @@ import {
   type EditorBlock,
 } from "@/lib/editor/model";
 import { swipeReveal } from "@/lib/editor/swipe";
-import { countLabel, rowPeople, songLeadRows } from "@/lib/editor/presentation";
+import {
+  countLabel,
+  partStartLabels,
+  rowPeople,
+  shortName,
+  songLeadRows,
+} from "@/lib/editor/presentation";
 import { useWorshipView } from "@/lib/worship/context";
 import {
   missingVoiceCount,
@@ -406,6 +412,41 @@ export function SortableBlock({
               ))}
             </ol>
           </div>
+        </details>
+      )}
+      {/* Sequential parts of the block (the duration of the block is their
+          sum): listed under the row like the songs; a tap opens the detail. */}
+      {!header && !free && block.parts.length > 0 && (
+        <details className="block-parts">
+          <summary>{countLabel(block.parts.length, "parte", "partes")}</summary>
+          <ol aria-label={`Partes de ${block.name}`}>
+            {(() => {
+              const starts = partStartLabels(time.label, block.parts);
+              return block.parts.map((part, n) => {
+                const person = part.personId
+                  ? people.find((p) => p.id === part.personId)
+                  : undefined;
+                return (
+                  <li key={part.clientKey}>
+                    <button type="button" onClick={onSelect}>
+                      <span className="block-part-time">{starts[n]}</span>
+                      <span className="block-part-text">
+                        <strong>{part.title}</strong>
+                        {person && (
+                          <small className="muted">
+                            {shortName(person.name)}
+                          </small>
+                        )}
+                      </span>
+                      <span className="block-part-duration">
+                        {durationText(part.durationSeconds)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              });
+            })()}
+          </ol>
         </details>
       )}
       {leads.rows.length > 0 && !header && !free && !worshipShared && (
