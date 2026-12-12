@@ -1102,7 +1102,9 @@ it("puestos duplicados reinician confirmado y conservan historial del origen", a
   const copy = snapshotSchema.parse(
     await rpc(admin, "duplicate_editor_meeting", [
       current.meetingId,
-      metadata,
+      // The source's own date, as «Duplicar» does: on another date a person
+      // busy at that time is left out.
+      current.metadata,
       { ...defaultCopyOptions, responsibles: true },
     ]),
   );

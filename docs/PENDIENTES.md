@@ -9,11 +9,13 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [x] ~~E2E con sesión: 27 pruebas fallan igual en `main`~~ — Eran pruebas viejas tras cambios aprobados (#367 respuesta en Avisos y `?volver=`, #368 Reuniones con «Calendario / Lista» y mes conservado, #401 «Subir/Bajar» en el detalle, #407 texto de salida, #409 campo rápido, fila con duración en la primera línea); se actualizaron sin quitar comprobaciones. Corrida de los 11 specs: 83 pasan, 19 saltadas, 0 fallan (12/12/2026). _(origen: comparación de la etapa 3 contra `main`, 12/12/2026)_
 - [ ] Seguir [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md), 5 etapas (0 a 4): carga automática de quienes ya dijeron «puedo», «Duplicar» con fecha, reunión habitual completa, asignar en 2 toques y primer inicio. _(origen: auditoría de quien arma reuniones, 12/12/2026)_
 - [x] ~~Aplicar en producción las migraciones `20270122100000`–`20270122120000`.~~ (12/12/2026, `supabase db push` con OK del propietario)
-- [ ] «Reintentar carga» solo se muestra si quedan respuestas sin vincular: tras borrar una ausencia no hay botón para volver a cargar. _(origen: revisión de la etapa 1, 12/12/2026)_
-- [ ] La carga automática ignora cualquier error al asignar; atrapar solo ausencia y cruce, para que una falla real se vea. _(origen: revisión nativa de la etapa 1, 12/12/2026)_
-- [ ] La persona copiada entra en pendiente aunque tenga un cruce ese día, y al mover una fecha el «puedo» confirma sin revisar cruces. _(origen: revisión nativa de la etapa 1, 12/12/2026)_
+- [x] ~~Tras borrar una ausencia no había forma de volver a cargar.~~ Se carga solo (decisión 12/12/2026, `20270123100000`, sin aplicar en producción). _(origen: revisión de la etapa 1, 12/12/2026)_
+- [x] ~~La carga automática ignoraba cualquier error al asignar.~~ Solo deja pasar ausencia y cruce (`20270123100000`). _(origen: revisión nativa de la etapa 1, 12/12/2026)_
+- [x] ~~Copiada o movida con un cruce.~~ Al copiar a otra fecha el puesto queda libre; al mover la fecha no se confirma (`20270123100000`). _(origen: revisión nativa de la etapa 1, 12/12/2026)_
 - [ ] El aviso al mover la fecha dice «Cambió el horario» y no pide confirmar de nuevo; el recordatorio de pendientes no vuelve a salir a quien ya lo recibió. _(origen: verificación de la etapa 1, 12/12/2026)_
-- [ ] Borde: con un borrador en otra fecha, quien dijo «puedo» para esa fecha entra confirmado; si se vuelve a la fecha anterior y se publica, queda confirmado. _(origen: verificación de la etapa 1, 12/12/2026)_
+- [x] ~~Un «puedo» para la fecha de un borrador confirmaba la fecha publicada.~~ Queda pendiente hasta publicar esa fecha (`20270123100000`). _(origen: verificación de la etapa 1, 12/12/2026)_
+- [ ] «Duplicar» copia con la fecha original, así que el control de cruce al copiar recién se nota cuando se pida la fecha antes de copiar (etapa 1 del plan); al publicar otra fecha, quien tiene un cruce queda pendiente en su puesto. _(origen: tanda 2, 12/12/2026)_
+- [ ] El control de cruce no ve borradores ajenos si quien dispara la carga no planifica (borrar una ausencia, publicar un ensayo movido): puede cargar o confirmar a alguien ocupado en un borrador. `respond_availability` ya se comportaba así. _(origen: revisión de permisos de la tanda 2, 12/12/2026)_
 - [ ] Decidir qué pasa al mover la fecha con las invitaciones de ensayo aceptadas y con los programas paralelos. _(origen: verificación de la etapa 1, 12/12/2026)_
 
 ## «Sesión cerrada» (12/12/2026, #407)
