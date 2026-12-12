@@ -334,10 +334,7 @@ describe("after the requester loses access, and on a team Coordinación does not
     expect(direct.rows[0].n).toBe(0);
     expect(
       await denied(
-        w.as(
-          U.programResp,
-          `select public.cancel_team_person_request('${r}')`,
-        ),
+        w.as(U.programResp, `select public.cancel_team_person_request('${r}')`),
       ),
     ).toBe(true);
     expect(await status(r)).toBe("pending");
