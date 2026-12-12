@@ -3,6 +3,7 @@ import { demoGoto } from "../../helpers/demo-login";
 import { focusMove } from "../../helpers/mobile-editor";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { addFreeTime, openActivityPicker } from "../../helpers/editor-add";
 
 // The detail groups its sections in tabs: Datos · Personas · Canciones · Más.
 const tab = (page: Page, name: string) =>
@@ -35,19 +36,14 @@ test("selector guiado: cancelar no crea y confirmar crea con nombre y duración"
   await expect(
     page.locator(".editor-timeline > li.editor-insert-row"),
   ).toHaveCount(3);
-  const add = page
-    .getByRole("button", { name: "Agregar actividad", exact: true })
-    .first();
-  await add.click();
-  const dialog = page.getByRole("dialog", { name: "Agregar actividad" });
+  const dialog = await openActivityPicker(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel("Buscar tipo de actividad")).toBeFocused();
   await dialog.getByRole("button", { name: /Actividad personalizada/ }).click();
   await dialog.getByLabel("Nombre del bloque").fill("Cierre técnico");
   await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(rows).toHaveCount(4);
-  await expect(add).toBeFocused();
-  await add.click();
+  await openActivityPicker(page);
   await dialog.getByLabel("Buscar tipo de actividad").fill("mensaje");
   await dialog.getByRole("button", { name: /Mensaje/ }).click();
   await expect(dialog.getByLabel("Nombre del bloque")).toHaveValue("Mensaje");
@@ -158,11 +154,7 @@ test("desktop claro/oscuro: selector accesible y sin desbordes", async ({
       colorScheme: theme as "light" | "dark",
       reducedMotion: "reduce",
     });
-    await page
-      .getByRole("button", { name: "Agregar actividad", exact: true })
-      .first()
-      .click();
-    const dialog = page.getByRole("dialog", { name: "Agregar actividad" });
+    const dialog = await openActivityPicker(page);
     await expect(dialog).toBeVisible();
     expect(
       (
@@ -367,10 +359,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
 }) => {
   const rows = blockRows(page);
   await expect(rows).toHaveCount(4);
-  await page
-    .getByRole("button", { name: "Tiempo libre", exact: true })
-    .first()
-    .click();
+  await addFreeTime(page);
   await expect(rows).toHaveCount(5);
   const free = rows.last();
   await expect(free).toHaveClass(/is-free/);

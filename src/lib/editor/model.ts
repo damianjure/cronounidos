@@ -117,6 +117,8 @@ export const blockSchema = z.object({
   songKeys: z.record(uuid, z.string().trim().max(12)).default({}),
   // Lead voice per performance: song id -> person id (same organization).
   songLeads: z.record(uuid, uuid).default({}),
+  // Part of the block in which each song is played: song id -> part client key.
+  songParts: z.record(uuid, uuid).default({}),
   announcementIds: z.array(uuid).max(100),
   messageIds: z.array(uuid).max(100),
   resourceIds: z.array(uuid).max(100),
@@ -344,6 +346,7 @@ export function emptyBlock(
     songIds: [],
     songKeys: {},
     songLeads: {},
+    songParts: {},
     announcementIds: [],
     messageIds: [],
     resourceIds: [],
@@ -572,37 +575,52 @@ export function copyForPreview(
     publishedRevisionId: null,
     metadata: { ...source.metadata, title: source.metadata.title + " (copia)" },
     blocks: options.structure
-      ? source.blocks.map((b) => ({
-          ...b,
-          id: null,
-          clientKey: crypto.randomUUID(),
-          notes: options.notes ? b.notes : "",
-          customFields: options.notes ? { ...b.customFields } : {},
-          songIds: options.songs ? [...b.songIds] : [],
-          songKeys: options.songs ? { ...b.songKeys } : {},
-          songLeads: options.songs ? { ...b.songLeads } : {},
-          announcementIds: options.announcements ? [...b.announcementIds] : [],
-          messageIds: options.notes ? [...b.messageIds] : [],
-          resourceIds: options.resources ? [...b.resourceIds] : [],
-          responsibles: options.responsibles
-            ? b.responsibles.map((a) => ({ ...a, assignmentId: null }))
-            : [],
-          // Parts keep the structure; people and notes follow the copy options.
-          parts: b.parts.map((p) => ({
-            ...p,
+      ? source.blocks.map((b) => {
+          // New part keys: a copied song keeps the part it was played in.
+          const partKeys = new Map(
+            b.parts.map((p) => [p.clientKey, crypto.randomUUID()] as const),
+          );
+          return {
+            ...b,
+            id: null,
             clientKey: crypto.randomUUID(),
-            personId: options.responsibles ? p.personId : null,
-            note: options.notes ? p.note : "",
-            areaNotes: options.notes ? { ...p.areaNotes } : {},
-          })),
-          subactivities: b.subactivities.map((s) => ({
-            ...s,
-            clientKey: crypto.randomUUID(),
-            notes: options.notes ? s.notes : "",
-            customFields: options.notes ? { ...s.customFields } : {},
-            personId: options.responsibles ? s.personId : null,
-          })),
-        }))
+            notes: options.notes ? b.notes : "",
+            customFields: options.notes ? { ...b.customFields } : {},
+            songIds: options.songs ? [...b.songIds] : [],
+            songKeys: options.songs ? { ...b.songKeys } : {},
+            songLeads: options.songs ? { ...b.songLeads } : {},
+            songParts: options.songs
+              ? Object.fromEntries(
+                  Object.entries(b.songParts ?? {}).flatMap(([song, part]) =>
+                    partKeys.has(part) ? [[song, partKeys.get(part)!]] : [],
+                  ),
+                )
+              : {},
+            announcementIds: options.announcements
+              ? [...b.announcementIds]
+              : [],
+            messageIds: options.notes ? [...b.messageIds] : [],
+            resourceIds: options.resources ? [...b.resourceIds] : [],
+            responsibles: options.responsibles
+              ? b.responsibles.map((a) => ({ ...a, assignmentId: null }))
+              : [],
+            // Parts keep the structure; people and notes follow the copy options.
+            parts: b.parts.map((p) => ({
+              ...p,
+              clientKey: partKeys.get(p.clientKey)!,
+              personId: options.responsibles ? p.personId : null,
+              note: options.notes ? p.note : "",
+              areaNotes: options.notes ? { ...p.areaNotes } : {},
+            })),
+            subactivities: b.subactivities.map((s) => ({
+              ...s,
+              clientKey: crypto.randomUUID(),
+              notes: options.notes ? s.notes : "",
+              customFields: options.notes ? { ...s.customFields } : {},
+              personId: options.responsibles ? s.personId : null,
+            })),
+          };
+        })
       : [],
   };
 }

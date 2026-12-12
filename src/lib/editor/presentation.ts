@@ -218,6 +218,20 @@ export function rowPeople(
   };
 }
 
+/**
+ * Names of the songs played in one part of a block, in the block's song order.
+ * A song assigned to a part that no longer exists is not in any part.
+ */
+export function songNamesOfPart(
+  block: Pick<EditorBlock, "songIds" | "songParts">,
+  songs: { id: string; name: string }[],
+  partKey: string,
+) {
+  return block.songIds
+    .filter((id) => block.songParts?.[id] === partKey)
+    .map((id) => songs.find((s) => s.id === id)?.name ?? "Canción sin nombre");
+}
+
 /** Songs of a block in order, each with its lead voice (null = none yet). */
 export function songLeadRows(
   block: Pick<EditorBlock, "songIds" | "songLeads">,

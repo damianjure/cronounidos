@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
 import AxeBuilder from "@axe-core/playwright";
+import { openActivityPicker } from "../helpers/editor-add";
 
 const email = "e2e-admin@cronounidos.invalid";
 
@@ -38,12 +39,7 @@ async function login(page: Page) {
 
 async function addActivity(page: Page, typeName?: string) {
   await finishMobileEdit(page);
-  // Desktop and mobile both say "Agregar actividad" (older text: "Agregar bloque"); the other is hidden by CSS and ignored by role queries.
-  await page
-    .getByRole("button", { name: /^Agregar (bloque|actividad)$/ })
-    .first()
-    .click();
-  const picker = page.getByRole("dialog", { name: "Agregar actividad" });
+  const picker = await openActivityPicker(page);
   if (typeName)
     await picker.getByLabel("Buscar tipo de actividad").fill(typeName);
   await picker

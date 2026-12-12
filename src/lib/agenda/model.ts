@@ -1,3 +1,4 @@
+import { partStartLabels } from "@/lib/editor/presentation";
 import { minutesLabel } from "@/lib/live/model";
 import { appPath } from "@/lib/app-path";
 import { songLinks, type MediaLink } from "@/lib/media-links";
@@ -24,6 +25,15 @@ export type AgendaSection = {
   href?: string;
   links?: MediaLink[];
 };
+// One sequential part of a block, as whoever serves reads it: no notes.
+export type AgendaPart = {
+  key: string;
+  title: string;
+  start: string;
+  durationSeconds: number;
+  person: string | null;
+  songs: string[];
+};
 export type AgendaBlock = {
   id: string;
   name: string;
@@ -39,6 +49,7 @@ export type AgendaBlock = {
   // One-time guests: name and role, not directory people.
   guests?: AgendaGuest[];
   teams: { id: string; name: string; people: AgendaPerson[] }[];
+  parts?: AgendaPart[];
   sections: { title: string; items: AgendaSection[] }[];
   // Only set when the viewer is linked to a person (consultation view).
   relevance?: AgendaRelevance;
@@ -143,6 +154,25 @@ export function freeTimeLabel(name: string) {
   const own = name.trim();
   return own && own !== FREE_TIME_NAME ? `Libre · ${own}` : "Libre";
 }
+/** Adds each part's start time and names its songs; unknown songs are left out. */
+export function agendaParts(
+  blockStart: string,
+  parts: {
+    key: string;
+    title: string;
+    durationSeconds: number;
+    person: string | null;
+    songIds: string[];
+  }[],
+  songName: (id: string) => string | undefined,
+): AgendaPart[] {
+  const starts = partStartLabels(blockStart, parts);
+  return parts.map(({ songIds, ...part }, i) => ({
+    ...part,
+    start: starts[i],
+    songs: songIds.flatMap((id) => songName(id) ?? []),
+  }));
+}
 export function editorAgenda(
   snapshot: EditorSnapshot,
   catalog: Catalog,
@@ -177,6 +207,17 @@ export function editorAgenda(
       free: isFreeBlock(b),
       header: isHeaderBlock(b),
       guests: b.guests,
+      parts: agendaParts(
+        times[index].label,
+        b.parts.map((p) => ({
+          key: p.clientKey,
+          title: p.title,
+          durationSeconds: p.durationSeconds,
+          person: catalog.people.find((x) => x.id === p.personId)?.name ?? null,
+          songIds: b.songIds.filter((id) => b.songParts?.[id] === p.clientKey),
+        })),
+        (id) => catalog.songs.find((s) => s.id === id)?.name,
+      ),
       people,
       teams: [...teamIds].flatMap((id) => {
         const team = catalog.teams.find((t) => t.id === id);

@@ -43,3 +43,26 @@ it("the row lists the sequential parts of a block, each tappable", () => {
   expect(row).toContain("partStartLabels");
   expect(row).toMatch(/block-part-duration/);
 });
+
+it("a part can be added from the row, with the block duration following the parts", () => {
+  const row = read("src/components/editor/sortable-block.tsx");
+  const editor = read("src/components/editor/meeting-editor.tsx");
+  expect(row).toContain('className="block-part-add"');
+  expect(row).toContain("onAddPart");
+  expect(editor).toContain("onAddPart={() => addPart(b.clientKey)}");
+  expect(editor).toMatch(/addPart[\s\S]{0,900}withPartsDuration/);
+  expect(css).toMatch(/\.block-part-add \{[^}]*min-height:\s*44px/);
+});
+
+it("the team summary keeps two chips and the completed-teams toggle in the same row", () => {
+  const faces = read("src/components/meeting/cronograma-faces.tsx");
+  expect(faces).toContain("const MAX_CHIPS = 2;");
+  expect(faces).toMatch(
+    /<ul className="team-chips"[\s\S]*className="team-done"[\s\S]*<\/ul>/,
+  );
+});
+
+it("the drag context has a fixed id so the server and client agree on its aria ids", () => {
+  const editor = read("src/components/editor/meeting-editor.tsx");
+  expect(editor).toMatch(/<DndContext\s+id="editor-blocks"/);
+});

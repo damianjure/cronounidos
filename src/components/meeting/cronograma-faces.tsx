@@ -15,7 +15,7 @@ type Team = Summary["teams"][number];
 // The card stays short whatever the size of the meeting: a line with the count,
 // the teams that still wait as chips (the ones with most missing first), and
 // the finished ones folded into one line.
-const MAX_CHIPS = 4;
+const MAX_CHIPS = 2;
 const PILL_TONE = {
   ok: "success",
   warn: "pending",
@@ -134,7 +134,7 @@ export function CronogramaTeams({
       >
         <i style={{ width: `${percent}%` }} />
       </div>
-      {(chips.length > 0 || (showDone && done.length > 0)) && (
+      {(chips.length > 0 || done.length > 0) && (
         <ul className="team-chips" aria-label="Equipos">
           {chips.map((team) => (
             <TeamChip key={team.name} team={team} onOpen={setOpen} />
@@ -154,20 +154,22 @@ export function CronogramaTeams({
               </button>
             </li>
           )}
+          {done.length > 0 && (
+            <li>
+              <button
+                type="button"
+                className="team-done"
+                aria-expanded={showDone}
+                onClick={() => setShowDone(!showDone)}
+              >
+                <Check size={14} aria-hidden="true" />
+                {done.length === 1
+                  ? "1 equipo completo"
+                  : `${done.length} equipos completos`}
+              </button>
+            </li>
+          )}
         </ul>
-      )}
-      {done.length > 0 && (
-        <button
-          type="button"
-          className="team-done"
-          aria-expanded={showDone}
-          onClick={() => setShowDone(!showDone)}
-        >
-          <Check size={14} aria-hidden="true" />
-          {done.length === 1
-            ? "1 equipo completo"
-            : `${done.length} equipos completos`}
-        </button>
       )}
       <SheetDialog
         id={`equipos-${meetingId}`}

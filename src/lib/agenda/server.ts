@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import {
+  agendaParts,
   consultationRevision,
   resourceHref,
   type Agenda,
@@ -28,6 +29,36 @@ const one = <T extends z.ZodType>(schema: T) =>
     (v) => (Array.isArray(v) ? (v[0] ?? null) : v),
     schema.nullable(),
   );
+// get_program_parts: only what may be shown of each sequential part (no notes).
+const partRows = z.array(
+  z.object({
+    blockKey: z.string(),
+    parts: z.array(
+      z.object({
+        key: z.string(),
+        title: z.string(),
+        durationSeconds: z.number(),
+        person: z.string().nullable(),
+        songIds: z.array(z.string()),
+      }),
+    ),
+  }),
+);
+// get_program_people: the editor's rule for who sees the responsibles.
+const peopleRows = z.array(
+  z.object({
+    blockKey: z.string(),
+    people: z.array(
+      z.object({
+        personId: z.string(),
+        name: z.string(),
+        role: z.string().nullable(),
+        teamId: z.string().nullable(),
+        teamName: z.string().nullable(),
+      }),
+    ),
+  }),
+);
 const blockRows = z.array(
   z.object({
     id: z.string(),
@@ -144,7 +175,8 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   if (!revisionId) notFound();
   // Both calls use the user's SSR client. RLS filters every nested relation, not
   // merely the page. Do not replace this projection with an editor/admin RPC.
-  const [revision, blocks] = await Promise.all([
+  // Only exception: get_program_people, which re-checks the editor's own rule.
+  const [revision, blocks, partRead, peopleRead] = await Promise.all([
     a.client
       .from("meeting_revisions")
       .select("id,title,scheduled_start,timezone,local_date")
@@ -169,6 +201,13 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .eq("revision_id", revisionId)
       .order("sort_order")
       .limit(200),
+    // `block_parts` is closed to clients; this RPC projects the safe fields.
+    a.client.rpc("get_program_parts", { p_revision: revisionId }),
+    // RLS shows assignment links only to who assigns; whoever edits the meeting
+    // already sees them in the editor. Empty for everyone else.
+    edit.data
+      ? a.client.rpc("get_program_people", { p_revision: revisionId })
+      : null,
   ]);
   if (revision.error || blocks.error)
     throw new Error("No se pudo cargar el cronograma autorizado.");
@@ -228,13 +267,25 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     hourCycle: "h23",
   });
   let cursor = Date.parse(r.scheduled_start);
+  // A program that cannot read the parts still shows its activities.
+  const readParts = partRows.safeParse(partRead.data);
+  const partsByBlock = new Map(
+    (readParts.success ? readParts.data : []).map((p) => [p.blockKey, p.parts]),
+  );
+  const readPeople = peopleRows.safeParse(peopleRead?.data);
+  const peopleByBlock = new Map(
+    (readPeople.success ? readPeople.data : []).map((p) => [
+      p.blockKey,
+      p.people,
+    ]),
+  );
   const projected: AgendaBlock[] = blockRows
     .parse(blocks.data ?? [])
     .map((b) => {
       const start = format.format(new Date(cursor));
       cursor += b.duration_seconds * 1000;
       const end = format.format(new Date(cursor));
-      const assigned = b.block_assignment_links.flatMap((l) => {
+      const linked = b.block_assignment_links.flatMap((l) => {
         const a = l.assignments;
         return a?.people
           ? [
@@ -249,6 +300,16 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             ]
           : [];
       });
+      const assigned =
+        peopleByBlock.get(b.client_key)?.map((x) => ({
+          person: {
+            id: x.personId,
+            name: x.name,
+            role: x.role ?? "Responsable",
+          } satisfies AgendaPerson,
+          team:
+            x.teamId && x.teamName ? { id: x.teamId, name: x.teamName } : null,
+        })) ?? linked;
       const teams = new Map(
         assigned.flatMap((a) => (a.team ? [[a.team.id, a.team] as const] : [])),
       );
@@ -268,6 +329,11 @@ export async function loadAgenda(id: string): Promise<Agenda> {
         guests: [...b.block_guests]
           .sort((x, y) => x.sort_order - y.sort_order)
           .map(({ name, role }) => ({ name, role })),
+        parts: agendaParts(
+          start,
+          partsByBlock.get(b.client_key) ?? [],
+          (id) => b.block_songs.find((s) => s.songs?.id === id)?.songs?.title,
+        ),
         people: assigned.map((a) => a.person),
         teams: [...teams.values()].map((t) => ({
           ...t,

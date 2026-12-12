@@ -47,11 +47,21 @@ Hecho en la rama `claude/docs-informe-cronograma-294349`, sin fusionar: tarjeta 
 - [x] ~~Aplicar a producción la migración `20270108100000_confirmation_photos.sql`.~~ (11/12/2026, autorizada por el propietario; aplicada con el conector de Supabase y la versión corregida a la del archivo; verificado: `photo_shared` en `false` para todos, `complete_my_profile` con 7 parámetros, `anon` sin ejecución, `get_meeting_confirmations` conserva las notas y suma `avatarPath`.)
 - [ ] Llevar la foto con aro de color a las demás pantallas con foto y nombre: Equipos (`team-positions`), Personas (`directory-view`), Historial (`history-days`), `team-faces` y la lista de Respuestas; hace falta una lectura central de fotos que respete `photo_shared`. (propietario, 11/12/2026)
 - [x] `npm run verify` de la rama (lint, tipos, formato, tests con cobertura, build, auditoría): todo en OK el 11/12/2026 (commit `c04b77a`). Lista de Reuniones con Admin, Responsable de Programa, Pastor, Responsable de Música e Integrante de Música: sin errores de consola ni desborde; Admin y Responsable de Programa ven el resumen y «Reemplazar» en los 5 «No puede» de Música; los otros tres no ven la cobertura.
-- [ ] Probar la lista de Reuniones y el editor en un celular real, y con los roles que faltan (Integrante de Programa, Coordinación). (revisión de flujo, 11/12/2026)
+- [x] Editor, etapa 1 de «armar en dos pasadas» (12/12/2026): campo rápido con chips, hoja «Agregar» (Parte, Paralela, tipo, tiempo libre, encabezado, predefinidas), sin los tres botones. Los E2E que manejaban los botones viejos se actualizaron con `tests/helpers/editor-add.ts` **y no se corrieron** (hace falta `npm run test:e2e-auth` y el de prefijo).
+- [x] Editor, etapa 2 (12/12/2026): chips de duración en la fila (5, 10, 15, 25, 30 y «Otro…» con campo de minutos); probado a 360 px claro y oscuro, falta el celular real.
+- [ ] Revisar los colores de los toasts (avisos que aparecen y desaparecen: «Borrador creado», «Actividad agregada…», errores): contraste, color por tipo (éxito, aviso, error) y que usen solo los tokens de `src/app/tokens.css`, en claro y oscuro. Pedido del propietario el 12/12/2026.
+- [ ] Revisar los colores de todo el diseño contra `DESIGN.md` y `tokens.css`: paleta, estados (verde, ámbar, rojo), acento, contraste AA en claro y oscuro, y los colores sueltos fuera de los tokens. Recordar que la paleta Everforest/carbón le resulta demasiado sobria al propietario. Pedido del 12/12/2026.
+- [x] Editor, etapa 3 (12/12/2026): tiempo y actividades en cada encabezado y aviso «Para completar: N sin responsables» que lleva a la siguiente en cada toque; probado a 360 px claro y oscuro, falta el celular real. Queda sin resolver: el aviso solo mira responsables, no «sin canción» ni otros datos faltantes.
+- [x] Editor, etapa 4 (12/12/2026): canciones dentro de una parte con `block_songs.part_client_key` (migración `20270110100000_block_song_parts.sql`, aditiva), aplicada **solo en la base local**; probada en el editor a 360 px claro y oscuro y con un test de integración.
+- [x] `20270110100000_block_song_parts.sql` aplicada en producción (12/12/2026, con OK del propietario) con la versión del archivo; verificado: columna creada, `editor_snapshot` y `write_editor_revision` parcheadas, siguen `security definer` con `search_path` vacío. Falta publicar el código (push y PR).
+- [ ] Editor: probar el campo rápido con el teclado abierto en un celular real (la barra fija «Guardado / Publicar» puede taparlo); en local solo se probó a 360 px sin teclado.
+- [ ] Probar la lista de Reuniones y el editor en un celular real, al final de la tanda del cronograma (el propietario lo dejó para el cierre, 12/12/2026). Integrante de Programa, Coordinación y Suplente ya se probaron en local el 12/12/2026, a 360 px, sin errores de consola ni desborde. (revisión de flujo, 11/12/2026)
+- [x] ~~Tarjeta de la lista de Reuniones: mide 183 px como mínimo con cobertura y 358–408 px con 14 equipos~~: 2 chips más «+N más» y «N equipos completos» en la misma fila; con 14 equipos pasó de 408 a 304 px a 360 px (12/12/2026, `4642bcf`). Sigue siendo la tarjeta más alta de la lista. (revisión, 12/12/2026)
+- [x] ~~Aviso de consola «A tree hydrated but some attributes of the server rendered HTML didn't match» al cargar `/cronograma/[id]` en desarrollo~~: era el `aria-describedby="DndDescribedBy-N"` de `dnd-kit` (contador global distinto entre servidor y cliente); se arregló dándole `id="editor-blocks"` al `DndContext` del editor (12/12/2026). El editor carga con 0 errores de consola. (revisión, 12/12/2026)
 - [x] ~~`/cronograma/[id]/ver`: `texto-titulo` (h1 de 28 px contra 30)~~: el propietario decidió el 12/12/2026 que el título de la reunión mide 28 px; `--text-title`, DESIGN.md, el auditor y su test quedaron en 28.
 - [x] ~~Decidir si Administración reemplaza solo en equipos sin responsable~~: decidido el 12/12/2026, ve «Reemplazar» en todos, como hoy (`docs/DECISIONS.md`). (propietario)
 - [ ] Hallazgos 3–11 del informe `docs/auditoria-pantallas/cronograma-id.md` (capas CSS de la línea de tiempo, estado vacío, textos visibles, «paralela», `canPublish`). **Tanda aparte, decidido por el propietario el 12/12/2026: no entra en la entrega de la lista de Reuniones y del editor.** (informe 11/12/2026)
-- [ ] Cargar la reunión completa de prueba del propietario (pre-reunión, alabanza con cinco canciones, especial › coro, Santa Cena con subgrupo, cierre) y explicar el límite de un nivel de anidación. (propietario, 11/12/2026)
+- [x] ~~Cargar la reunión completa de prueba del propietario~~ (12/12/2026, base local: «Culto de prueba (Sonnet)», 11 bloques cargados con la misma operación que usa el editor, `save_editor_snapshot`). El modelo no admite tres niveles: «Especial › Coro» quedó como una actividad con partes (que deben sumar su duración) y la canción cuelga de la actividad; «Santa Cena» lleva una paralela. (propietario, 11/12/2026)
 
 ## Falta final (11/12/2026)
 
@@ -600,3 +610,18 @@ Lo que no se pudo comprobar en el código (probablemente pendiente) o requiere c
 - **Producción (29/11/2026):** `supabase migration list --remote` mostraba todas las migraciones locales aplicadas hasta `20261220090000`. Lo que sigue pendiente de esas migraciones es su revisión nativa de permisos y verlas en pantalla real. Falta además la revisión nativa independiente de la migración de dirección de la iglesia (`20261219090000_church_address.sql`).
 - **Turnos (29/11/2026):** no se hace «turnos de equipo»: se extiende lo existente (calendario con nombres desde `team_offered_days` y, en Puestos, «· ofreció este día» en el selector de «Persona del equipo», #283). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
 - **Nuevos pendientes:** se agregan en el tema que corresponda, con su origen y fecha entre paréntesis; lo terminado se mueve a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
+
+## Pasada por el cronograma (12/12/2026, 360 px)
+
+- [x] Partes visibles en la vista de lectura (`/ver`), migración `20270111100000_program_parts_read.sql`.
+- [x] `20270111100000_program_parts_read.sql` aplicada en producción (12/12/2026, con OK del propietario) con la versión del archivo; verificado: sin acceso `anon`, no lee notas. Falta publicar el código.
+- [x] Integrante de Programa: `/ver` muestra los mismos responsables que el editor (`20270112100000_program_people_read.sql`), probado en local.
+- [x] `20270112100000_program_people_read.sql` aplicada en producción (12/12/2026, con OK del propietario) con la versión del archivo.
+- [ ] Editor para quien no publica: la primera pantalla no muestra actividades («Publicar» deshabilitado sobra).
+- [ ] Editor: fecha, hora y duración repetidas tres veces.
+- [ ] «Contenido por equipo» dice «bloques» y lista equipos con 0.
+- [ ] «Para completar» y «9 de 9 con responsable» cuentan lo mismo con otras palabras.
+- [ ] Manija de arrastre de 28 px de ancho (regla: 44).
+- [ ] Quien sirve no ve las canciones de la actividad en `/ver` (`block_songs` exige `read_content`): decidir si es correcto.
+- [ ] Partes en la hoja para imprimir o compartir: no incluidas.
+- [ ] Revisar en oscuro, escritorio, En vivo, Personas y Material.

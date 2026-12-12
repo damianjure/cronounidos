@@ -155,6 +155,23 @@ export function AgendaView({
                     </small>
                   </span>
                   <ChevronRight size={18} aria-hidden="true" />
+                  {!!b.parts?.length && (
+                    <span className="agenda-parts">
+                      {b.parts.map((part) => (
+                        <span className="agenda-part" key={part.key}>
+                          <time>{part.start}</time>
+                          <span>
+                            <strong>{part.title}</strong>
+                            {part.person && <small>{part.person}</small>}
+                            {part.songs.map((song, n) => (
+                              <small key={n}>♪ {song}</small>
+                            ))}
+                          </span>
+                          <small>{minutesLabel(part.durationSeconds)}</small>
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </button>
               </li>
             ),

@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { QUICK_CHIPS, quickAddMatches } from "@/lib/editor/quick-add";
+
+const types = [
+  { id: "1", name: "Alabanza" },
+  { id: "2", name: "Mensaje" },
+  { id: "3", name: "Bienvenida" },
+  { id: "4", name: "Anuncios" },
+  { id: "5", name: "Oración" },
+];
+
+describe("quickAddMatches", () => {
+  it("offers the first types when nothing is typed, and no exact match", () => {
+    const { chips, exact } = quickAddMatches(types, "");
+    expect(chips.map((t) => t.name)).toEqual([
+      "Alabanza",
+      "Mensaje",
+      "Bienvenida",
+      "Anuncios",
+    ]);
+    expect(chips).toHaveLength(QUICK_CHIPS);
+    expect(exact).toBeNull();
+  });
+
+  it("filters by what is typed, ignoring case and accents", () => {
+    expect(quickAddMatches(types, "ORACION").chips.map((t) => t.id)).toEqual([
+      "5",
+    ]);
+    expect(quickAddMatches(types, "anu").chips.map((t) => t.name)).toEqual([
+      "Anuncios",
+    ]);
+    expect(quickAddMatches(types, "an").chips.map((t) => t.name)).toEqual([
+      "Alabanza",
+      "Anuncios",
+    ]);
+  });
+
+  it("takes the type when the name is exactly a type, not when it is part of one", () => {
+    expect(quickAddMatches(types, "  mensaje ").exact?.id).toBe("2");
+    expect(quickAddMatches(types, "Mensaj").exact).toBeNull();
+  });
+
+  it("a name that matches nothing is a custom activity: no chips, no type", () => {
+    const { chips, exact } = quickAddMatches(types, "Prueba de cámaras");
+    expect(chips).toEqual([]);
+    expect(exact).toBeNull();
+  });
+});
