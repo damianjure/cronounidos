@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, EllipsisVertical, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import { notFound } from "next/navigation";
@@ -40,6 +40,7 @@ import {
   parseWorshipDay,
   voiceChoices,
 } from "@/lib/music/worship";
+import { MenuIcon } from "@/components/ui-icons";
 
 const okText: Record<string, string> = {
   quitada: "Canción quitada.",
@@ -387,7 +388,7 @@ async function MusicScreen({
                         className="button button-outline consult-more"
                         aria-label={`Más acciones de ${s.title}`}
                       >
-                        <EllipsisVertical size={20} aria-hidden="true" />
+                        <MenuIcon />
                       </summary>
                       <div className="consult-share-menu">
                         {(["up", "down"] as const).map((dir) => (

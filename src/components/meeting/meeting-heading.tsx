@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { EllipsisVertical } from "lucide-react";
 import { shortDayLabel } from "@/lib/home-emphasis";
 import { canShareProgram, type MeetingNav } from "@/lib/meeting-nav";
+import { MenuIcon } from "@/components/ui-icons";
 
 type Tone = "ok" | "neutral" | "bad";
 
@@ -70,7 +70,7 @@ export function MeetingMore({ id, nav }: { id: string; nav: MeetingNav }) {
         className="button button-outline consult-more"
         aria-label="Más acciones"
       >
-        <EllipsisVertical size={20} aria-hidden="true" />
+        <MenuIcon />
       </summary>
       <div className="consult-share-menu">
         <Link

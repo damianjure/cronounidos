@@ -5923,16 +5923,18 @@ a.directory-person-link,
   list-style: none;
   display: flex;
   justify-content: center;
-  margin: calc(var(--space-2) * -1 - 10px) 0 calc(var(--space-1) - 10px);
+  margin: 0;
 }
 .editor-insert-row button {
-  /* A 44px touch target (F9-11) that draws the small «+» dot (24px guide)
-     through ::before; the negative margins below keep the row height. */
+  /* The touch area is as wide as the row and exactly as tall as the gap
+     between two rows (32px), so it never covers a neighbour's duration or
+     «Mover» (hallazgo 1 of docs/auditoria-pantallas/cronograma-id.md). The
+     small dashed «+» dot is drawn through ::before. */
   position: relative;
   display: grid;
   place-items: center;
-  min-width: 44px;
-  min-height: 44px;
+  width: 100%;
+  min-height: 32px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -5946,6 +5948,14 @@ a.directory-person-link,
   height: 24px;
   border: 1px dashed var(--line);
   border-radius: var(--radius-pill);
+}
+/* The gap between rows comes from the insert row alone: the row's own
+   bottom margin (12 / 8 px depending on width) is cancelled here. */
+.shell .editor-timeline > li.editor-block {
+  margin-bottom: 0;
+}
+.shell .editor-timeline > li.editor-block:has(+ li.editor-block) {
+  margin-bottom: var(--space-2);
 }
 .editor-timeline[data-dragging] .editor-insert-row {
   display: none;
@@ -8569,3 +8579,65 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .main.estandar:has(.schedule-bar) .schedule-filters { align-items: stretch; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters { display: flex; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters > summary { min-height: 44px; flex: 1; }
+
+/* Detalle de actividad: «Subir» / «Bajar» a la vista en el celular, donde el
+   menú de la fila queda oculto (hallazgo 2 de cronograma-id.md). */
+.block-detail-move { display: flex; gap: var(--space-2); margin-block: var(--space-2); }
+.block-detail-move > button { flex: 1; min-height: 44px; }
+
+/* Reuniones › Lista (11/12/2026, propuesta A): la leyenda de los puntos vive en
+   un «ⓘ» junto a Próximas/Historial; las caras llevan el punto en la esquina
+   (antes cada cara heredaba el relleno y la línea de `.member-list li`); la
+   tarjeta ya no lleva el punto de estado a la izquierda: lo dice la píldora. */
+.schedule-periods-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.schedule-list > li[data-state] { padding-left: 0; }
+.schedule-list > li[data-state]::before { content: none; }
+
+/* Reuniones › Lista (11/12/2026): estado junto al título y un anillo por equipo
+   (se completa a medida que confirman; abajo la abreviatura y «2 de 3»). */
+.schedule-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.schedule-head h2 { margin: 0; min-width: 0; }
+.team-ring-person { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.team-ring-name { flex: 1; min-width: 0; }
+.member-list .team-ring-person { padding: 0; border: 0; }
+.team-ring-person .avatar { flex: none; }
+
+/* Reuniones › Lista, ajuste del 11/12/2026: tres barras chicas en vez de «⋮»
+   con caja; aire del Estándar (12 de relleno de fila, 8 entre elementos); la
+   respuesta de cada persona es un aro de color alrededor de su cara, con el
+   texto al lado (sin punto aparte). */
+.overflow-menu-bare > summary { border-color: transparent; min-width: 44px; color: var(--muted); }
+.overflow-menu-bare > summary:hover, .overflow-menu-bare[open] > summary { background: var(--wash); }
+.schedule-list > li { padding-block: var(--space-3); }
+.schedule-list > li:first-child { padding-top: 0; }
+.schedule-row-main > p { margin-top: var(--space-1); }
+.team-ring-person { gap: var(--space-3); }
+/* Calendario / Lista: 12 bajo la cabecera, como pide el Estándar (medir-aire). */
+.main.estandar > .page-heading + .coverage-tabs[aria-label="Vista de reuniones"] { margin-top: var(--space-3); }
+
+/* Foto con el color de la persona (11/12/2026): con foto, un aro del tono de la
+   persona; sin foto, todo el círculo del tono con sus iniciales. */
+.avatar-photo { border-width: 2px; border-style: solid; }
+.avatar-photo[data-tone="0"] { border-color: var(--avatar-0-fg); background: var(--avatar-0-bg); }
+.avatar-photo[data-tone="1"] { border-color: var(--avatar-1-fg); background: var(--avatar-1-bg); }
+.avatar-photo[data-tone="2"] { border-color: var(--avatar-2-fg); background: var(--avatar-2-bg); }
+.avatar-photo[data-tone="3"] { border-color: var(--avatar-3-fg); background: var(--avatar-3-bg); }
+.avatar-photo[data-tone="4"] { border-color: var(--avatar-4-fg); background: var(--avatar-4-bg); }
+.avatar-photo[data-tone="5"] { border-color: var(--avatar-5-fg); background: var(--avatar-5-bg); }
+
+/* Reuniones › Lista, tarjeta resumida (11/12/2026): una línea de conteo con
+   barra, los equipos que faltan como chips y los completos en una línea. */
+.team-summary { position: relative; z-index: 1; display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.team-summary-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-2); margin: 0; }
+.team-bar { height: 8px; border-radius: var(--radius-pill); background: var(--wash); overflow: hidden; }
+.team-bar > i { display: block; height: 100%; background: var(--accent); border-radius: var(--radius-pill); }
+.team-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.member-list .team-chips > li { padding: 0; border: 0; }
+.team-chip { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.team-chip b { font-weight: var(--weight-strong); }
+.team-chip[data-full] { color: var(--muted); }
+.team-chip-more { color: var(--accent); }
+.team-done { position: relative; display: inline-flex; align-items: center; gap: var(--space-1); justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--status-green); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.team-people { display: grid; margin: 0; padding: 0; list-style: none; }
+.member-list .team-people > li, .team-people > li { padding: 0; border: 0; }
+.team-replace { color: var(--accent); font-size: var(--text-sm); min-height: 44px; display: inline-flex; align-items: center; }

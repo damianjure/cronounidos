@@ -2,7 +2,12 @@
 import { appPath } from "@/lib/app-path";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
-import { EllipsisVertical, Trash2, Copy } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Trash2,
+  Copy,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -32,6 +37,7 @@ import {
   templateSaveState,
   type TemplateSaveState,
 } from "@/lib/editor/template-save";
+import { MenuIcon } from "@/components/ui-icons";
 // Presentation only: every section stays mounted, the tab just hides the rest.
 const DETAIL_TABS = [
   ["datos", "Datos"],
@@ -65,6 +71,7 @@ export function DetailPanel({
   edit,
   editSub,
   person,
+  onMove,
   requestDelete,
   role,
   selectBlock,
@@ -104,6 +111,7 @@ export function DetailPanel({
     patch: Partial<EditorBlock["subactivities"][number]>,
   ) => void;
   person: string;
+  onMove: (key: string, offset: number) => void;
   requestDelete: (key: string) => void;
   role: string;
   selectBlock: (key: string) => void;
@@ -135,6 +143,9 @@ export function DetailPanel({
     setTemplateState({ status: "idle" });
     setFlash(null);
   }
+  const position = active
+    ? snapshot.blocks.findIndex((b) => b.clientKey === active.clientKey)
+    : -1;
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
       {active ? (
@@ -143,7 +154,7 @@ export function DetailPanel({
             <h2>Detalle de actividad</h2>
             <details className="block-menu" data-menu>
               <summary aria-label="Más acciones de actividad">
-                <EllipsisVertical size={20} aria-hidden="true" />
+                <MenuIcon />
               </summary>
               <div className="block-menu-panel">
                 <Button
@@ -213,6 +224,28 @@ export function DetailPanel({
               </div>
             </details>
           </div>
+          {snapshot.blocks.length > 1 && position >= 0 && (
+            <div className="block-detail-move" role="group" aria-label="Mover">
+              <Button
+                variant="outline"
+                disabled={busy || position === 0}
+                aria-label={`Mover ${active.name} arriba`}
+                onClick={() => onMove(active.clientKey, -1)}
+              >
+                <ArrowUp size={18} aria-hidden="true" />
+                Subir
+              </Button>
+              <Button
+                variant="outline"
+                disabled={busy || position === snapshot.blocks.length - 1}
+                aria-label={`Mover ${active.name} abajo`}
+                onClick={() => onMove(active.clientKey, 1)}
+              >
+                <ArrowDown size={18} aria-hidden="true" />
+                Bajar
+              </Button>
+            </div>
+          )}
           {(templateState.status === "saved" ||
             templateState.status === "error") && (
             <p

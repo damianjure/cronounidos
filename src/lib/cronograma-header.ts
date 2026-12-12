@@ -6,6 +6,7 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import type { AnswerStatus } from "@/lib/status-chip";
+import { avatarUrls } from "@/lib/profile-photo";
 
 // Etapa 4.2 · encabezado de Crono (decisión del 25/11/2026): contadores
 // tocables, píldoras «Mis reuniones · Todas» con su cuenta y las caras de la
@@ -45,17 +46,41 @@ const RANK: Record<AnswerStatus, number> = {
   confirmed: 3,
 };
 
-export type Face = { personId: string; name: string; status: AnswerStatus };
+export type Face = {
+  personId: string;
+  name: string;
+  status: AnswerStatus;
+  /** The viewer may assign for this person's team (`assign`), so may replace them. */
+  canReplace?: boolean;
+  /** Storage path of the photo; `loadFaces` swaps it for a signed link. */
+  photoPath?: string | null;
+  /** Signed link to the photo, when the person has one and the viewer may see it. */
+  photoUrl?: string | null;
+};
+/** One team of a meeting: its people (who still waits first) and the count. */
+export type TeamRing = {
+  name: string;
+  people: Face[];
+  confirmed: number;
+  total: number;
+};
+// An assignment with no team is the meeting's own post.
+export const NO_TEAM = "Sin equipo";
 
 /**
  * One face per person with the answer that still waits (the same rule as the
  * meeting's own count), and how many of them confirmed. An empty read says
  * nothing, so it gives `null` rather than «0/0».
  */
-export function faceSummary(
-  rows: Pick<ConfirmationRow, "personId" | "personName" | "status">[],
-): { people: Face[]; confirmed: number; total: number } | null {
-  if (rows.length === 0) return null;
+function summarizePeople(
+  rows: {
+    personId: string;
+    personName: string;
+    status: AnswerStatus;
+    avatarPath?: string | null;
+    canEditNote?: boolean;
+  }[],
+) {
   const byPerson = new Map<string, typeof rows>();
   for (const row of rows) {
     const own = byPerson.get(row.personId) ?? [];
@@ -66,6 +91,8 @@ export function faceSummary(
     personId,
     name: own[0].personName,
     status: personStatus(own as ConfirmationRow[]),
+    photoPath: own.find((row) => row.avatarPath)?.avatarPath ?? null,
+    canReplace: own.some((row) => row.canEditNote === true),
   }));
   people.sort((a, b) => RANK[a.status] - RANK[b.status]);
   return {
@@ -73,6 +100,40 @@ export function faceSummary(
     confirmed: people.filter((p) => p.status === "confirmed").length,
     total: people.length,
   };
+}
+
+export function faceSummary(
+  rows: (Pick<ConfirmationRow, "personId" | "personName" | "status"> & {
+    teamName?: string | null;
+    avatarPath?: string | null;
+    canEditNote?: boolean;
+  })[],
+): {
+  people: Face[];
+  confirmed: number;
+  total: number;
+  teams: TeamRing[];
+} | null {
+  if (rows.length === 0) return null;
+  // The same rule, team by team: a person counts once in each team they serve.
+  const byTeam = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const key = row.teamName ?? NO_TEAM;
+    const own = byTeam.get(key) ?? [];
+    own.push(row);
+    byTeam.set(key, own);
+  }
+  const teams: TeamRing[] = [...byTeam].map(([name, own]) => ({
+    name,
+    ...summarizePeople(own),
+  }));
+  // Teams that still wait come first, then by name.
+  teams.sort(
+    (a, b) =>
+      Number(a.confirmed === a.total) - Number(b.confirmed === b.total) ||
+      a.name.localeCompare(b.name, "es", { sensitivity: "base" }),
+  );
+  return { ...summarizePeople(rows), teams };
 }
 
 type Client = Extract<
@@ -84,6 +145,29 @@ type Client = Extract<
 const MAX_IDS = 100;
 const idRows = z.array(z.object({ id: z.uuid() }));
 const mineRows = z.array(z.object({ meeting_id: z.uuid() }));
+
+type Summary = NonNullable<ReturnType<typeof faceSummary>>;
+
+/**
+ * Swaps each storage path for a short-lived signed link (one call for the whole
+ * list). Decoration only: a failure just leaves the initials.
+ */
+async function attachPhotos(client: Client, faces: Map<string, Summary>) {
+  const everyone = [...faces.values()].flatMap((summary) => [
+    ...summary.people,
+    ...summary.teams.flatMap((team) => team.people),
+  ]);
+  const urls = await avatarUrls(
+    client,
+    everyone.map((person) => person.photoPath),
+  );
+  for (const person of everyone) {
+    person.photoUrl = person.photoPath
+      ? (urls.get(person.photoPath) ?? null)
+      : null;
+    delete person.photoPath;
+  }
+}
 
 /**
  * The upcoming rehearsals the person can read: `meetings` RLS only lets the
@@ -239,5 +323,6 @@ export async function loadFaces(client: Client, meetingIds: string[]) {
       }
     }),
   );
+  await attachPhotos(client, faces);
   return faces;
 }

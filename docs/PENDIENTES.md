@@ -35,6 +35,17 @@ Comprobaciones y deudas de las ramas:
 - [ ] Limpieza local: copias `crono-integracion`, `crono-main-e2e` y las de cada rama fusionada, rama `test/integracion-10-12` y la base local con las 9 migraciones aplicadas.
 - [ ] Sin revisar el 10/12: PR #328 (dependencias), las ramas `docs/revision-celular` y `feat/escritorio-flujo`, y si STATUS sigue listando como sin fusionar ramas del 09/12 que ya no existen.
 
+## Lista de Reuniones, íconos y foto compartida (11/12/2026)
+
+Hecho en la rama `claude/docs-informe-cronograma-294349`, sin fusionar: tarjeta resumida (conteo, barra, chips de equipos que faltan y hoja del equipo), píldora de estado junto al título, íconos de menú (tres líneas) y de mover (dos líneas) como token, «+» entre actividades y «Subir / Bajar» en el detalle del editor, y permiso de foto compartida (`profiles.photo_shared`).
+
+- [ ] **Aplicar a producción la migración `20270108100000_confirmation_photos.sql`** (solo está en la base local). Requiere OK del propietario; reemplaza `complete_my_profile` por una versión con un parámetro más. (propietario, 11/12/2026)
+- [ ] Llevar la foto con aro de color a las demás pantallas con foto y nombre: Equipos (`team-positions`), Personas (`directory-view`), Historial (`history-days`), `team-faces` y la lista de Respuestas; hace falta una lectura central de fotos que respete `photo_shared`. (propietario, 11/12/2026)
+- [ ] Probar la lista de Reuniones y el editor con los cinco roles y en un celular real; `npm run build` y lint de la rama sin correr todavía. (revisión de flujo, 11/12/2026)
+- [ ] Decidir si Administración reemplaza solo en equipos sin responsable: hoy ve «Reemplazar» en todos (se dejó así el 11/12/2026). (propietario)
+- [ ] Hallazgos 3–11 del informe `docs/auditoria-pantallas/cronograma-id.md` (capas CSS de la línea de tiempo, estado vacío, textos visibles, «paralela», `canPublish`). (informe 11/12/2026)
+- [ ] Cargar la reunión completa de prueba del propietario (pre-reunión, alabanza con cinco canciones, especial › coro, Santa Cena con subgrupo, cierre) y explicar el límite de un nivel de anidación. (propietario, 11/12/2026)
+
 ## Falta final (11/12/2026)
 
 Origen: plan `odd/tasks/faltafinal.md` («faltafinal 11/12») sobre `main` en `0e5ceeb`. Lo hecho de la auditoría del 10/12:

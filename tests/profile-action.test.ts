@@ -93,8 +93,17 @@ it("saves through the RPC and sends a pending account to /pendiente", async () =
     p_birth: "1990-03-14",
     p_avatar_path: null,
     p_clear_avatar: false,
+    // Nothing ticked: the photo stays private (Admin only).
+    p_photo_shared: false,
   });
   expect(m.upload).not.toHaveBeenCalled();
+});
+it("«que mis compañeros vean mi foto» sends the consent to the RPC", async () => {
+  await expect(run(form({ sharePhoto: "on" }))).rejects.toThrow("redirect:");
+  expect(m.rpc).toHaveBeenCalledWith(
+    "complete_my_profile",
+    expect.objectContaining({ p_photo_shared: true }),
+  );
 });
 it("saving drops the pages the browser prefetched while the data was missing", async () => {
   m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });

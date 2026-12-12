@@ -1,4 +1,3 @@
-import { EllipsisVertical } from "lucide-react";
 import { MeetingNotes } from "@/components/meeting/meeting-notes";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import Link from "next/link";
@@ -19,6 +18,7 @@ import { ProgramaTeamContent } from "@/components/meeting/programa-team-content"
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
+import { MenuIcon } from "@/components/ui-icons";
 export const metadata = { title: "Vista del cronograma" };
 const taskRow = z.object({
   task_id: z.uuid(),
@@ -135,7 +135,7 @@ export default async function Consultation({
                 className="button button-outline consult-more"
                 aria-label="Más acciones"
               >
-                <EllipsisVertical size={20} aria-hidden="true" />
+                <MenuIcon />
               </summary>
               <div className="consult-share-menu">
                 {canShare && (

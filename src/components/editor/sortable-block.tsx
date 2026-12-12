@@ -2,7 +2,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState } from "react";
-import { Equal } from "lucide-react";
 import { BlockIcon } from "./block-icon";
 import { SongProviderIcon } from "@/components/song-provider-icon";
 import { BlockMoveMenu } from "./block-move-menu";
@@ -19,6 +18,7 @@ import {
   voiceLabel,
   worshipForBlock,
 } from "@/lib/worship/view";
+import { MoveIcon } from "@/components/ui-icons";
 /** True when the focused element has the on-screen keyboard open. */
 // Solo se enlaza lo que es https: el dato viene de la base y no se confía en el esquema.
 const httpsOnly = (url: string | undefined) =>
@@ -203,7 +203,7 @@ export function SortableBlock({
           }
         }}
       >
-        <Equal size={22} aria-hidden="true" />
+        <MoveIcon />
       </button>
       <span className="planned-time">
         {time.label}

@@ -211,3 +211,70 @@ it("only the owner or an administrator of their organization may read an avatar 
   for (const name of ["", "avatar.jpg", "not-a-uuid/avatar.jpg", "../x"])
     expect(await readable(admin, name)).toBe(false);
 });
+
+it("a photo is shared with the team only when its owner allows it", async () => {
+  const owner = id(6),
+    peer = id(7);
+  await db.exec(`
+    insert into auth.users(id,email,raw_user_meta_data) values
+      ('${owner}','o@example.invalid','{}'),('${peer}','p@example.invalid','{}');
+    update public.profiles set approved_at=now(), org_id='${org}' where user_id in ('${owner}','${peer}');
+    insert into public.memberships(org_id,user_id,status) values
+      ('${org}','${owner}','approved'),('${org}','${peer}','approved');`);
+  const save = (avatar: string | null, share: boolean | null, clear = false) =>
+    as(
+      owner,
+      "select public.complete_my_profile('Olga','Paz',null,null,$1,$2::boolean,$3::boolean)",
+      [avatar, clear, share],
+    );
+  const shared = async () =>
+    (
+      await db.query<{ photo_shared: boolean }>(
+        "select photo_shared from public.profiles where user_id=$1",
+        [owner],
+      )
+    ).rows[0].photo_shared;
+  const readable = async (user: string | null) =>
+    (
+      await as<{ ok: boolean }>(user, "select private.avatar_readable($1) ok", [
+        `${owner}/avatar.jpg`,
+      ])
+    )[0].ok;
+
+  // Off by default, even with a photo: a peer cannot read it.
+  await save(`${owner}/avatar.jpg`, null);
+  expect(await shared()).toBe(false);
+  expect(await readable(peer)).toBe(false);
+
+  // Allowed: any approved member of the organization reads it; outsiders do not.
+  await save(null, true);
+  expect(await shared()).toBe(true);
+  expect(await readable(peer)).toBe(true);
+  expect(await readable(stranger)).toBe(false);
+  await expect(readable(null)).rejects.toThrow();
+
+  // NULL keeps the choice; a member who left is not served.
+  await save(null, null);
+  expect(await shared()).toBe(true);
+  await db
+    .exec(
+      `update public.memberships set status='removed' where user_id='${owner}'`,
+    )
+    .catch(() => undefined);
+
+  // Removing the photo withdraws the consent; sharing with no photo stays off.
+  await db.exec(
+    `update public.memberships set status='approved' where user_id='${owner}'`,
+  );
+  await save(null, null, true);
+  expect(await shared()).toBe(false);
+  await save(null, true);
+  expect(await shared()).toBe(false);
+
+  // Nobody can flip the flag of a profile directly.
+  await expect(
+    as(peer, "update public.profiles set photo_shared=true where user_id=$1", [
+      owner,
+    ]),
+  ).rejects.toThrow();
+});

@@ -1,7 +1,6 @@
 "use client";
 import {
   ArrowLeftRight,
-  EllipsisVertical,
   FileText,
   LogOut,
   Mail,
@@ -20,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { LiveMenuAction } from "@/lib/live/menu";
+import { MenuIcon } from "@/components/ui-icons";
 
 const ITEMS: Record<LiveMenuAction, { label: string; icon: LucideIcon }> = {
   message: { label: "Enviar mensaje", icon: Mail },
@@ -72,7 +72,7 @@ export function LiveActionsMenu({
           className="live-more-trigger"
           aria-label="Más acciones"
         >
-          <EllipsisVertical size={24} aria-hidden="true" />
+          <MenuIcon />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start">

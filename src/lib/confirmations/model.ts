@@ -75,6 +75,9 @@ export const confirmationSnapshot = z.object({
       personName: z.string(),
       teamName: z.string().nullable(),
       roleName: z.string().nullable(),
+      // Path of the person's photo; only present when the viewer may see the
+      // name. Optional so a payload from before the migration still parses.
+      avatarPath: z.string().nullable().optional(),
       activity: z.string(),
       // Optional so a payload from before the migration still parses.
       declineReason: z.string().nullable().optional(),

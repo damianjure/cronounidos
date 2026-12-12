@@ -22,7 +22,7 @@ import {
 } from "@dnd-kit/sortable";
 import { AddActions } from "./add-actions";
 import { DetailPanel, type DetailTab } from "./detail-panel";
-import { Plus, EllipsisVertical, Clock } from "lucide-react";
+import { Plus, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { StatusPill } from "@/components/status-pill";
@@ -89,6 +89,7 @@ import {
   type AgendaFrame,
 } from "@/components/agenda/agenda-view";
 import { editorAgenda } from "@/lib/agenda/model";
+import { MenuIcon } from "@/components/ui-icons";
 const copyLabels: Record<keyof CopyOptions, string> = {
   structure: "Estructura y duraciones",
   responsibles: "Responsables",
@@ -1121,7 +1122,7 @@ export function MeetingEditor({
           >
             <details className="editor-secondary" data-menu>
               <summary aria-label="Más acciones">
-                <EllipsisVertical size={20} aria-hidden="true" />
+                <MenuIcon />
               </summary>
               {secondaryActions}
             </details>
@@ -1471,6 +1472,12 @@ export function MeetingEditor({
             edit={edit}
             editSub={editSub}
             person={person}
+            onMove={(key, offset) => {
+              // The move saves the sheet's draft too, so «Cancelar» must not
+              // roll the list back to the order from before it was opened.
+              editBefore.current = null;
+              void move(key, offset);
+            }}
             requestDelete={requestDelete}
             role={role}
             selectBlock={selectBlock}

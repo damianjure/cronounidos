@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 // Etapa 4.2 · encabezado de Crono: «+» redondo, «Ajustes de reuniones»,
 // contadores tocables, «Mis reuniones · Todas · Ensayos» y caras en la tarjeta.
 // Sin pantalla real: el HTML se mide a mano, con una base falsa.
+vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   access: vi.fn(),
   leaderTeams: vi.fn(async () => [] as { id: string; name: string }[]),
@@ -387,16 +388,14 @@ describe("caras en la tarjeta", () => {
     });
     const html = await render();
     expect(rpcCalls).toContain("get_meeting_confirmations");
-    expect(html).toContain("Ana Pérez · Confirmado");
-    expect(html).toContain("Beto Ruiz · Pendiente");
-    expect(html).toContain("Cora Gil · No puede");
-    expect(html).toMatch(
-      /1\/3<span class="visually-hidden"> confirmados<\/span>/,
-    );
-    // Leyenda una sola vez, encima de la lista.
-    expect(html.match(/Qué significa cada punto/g)).toHaveLength(1);
-    // Lo que falta responder va primero.
-    expect(html.indexOf("Beto Ruiz")).toBeLessThan(html.indexOf("Ana Pérez"));
+    // One count line, a bar and the teams that wait as chips; the people open
+    // only when a team is touched.
+    expect(html).toContain("<strong>1 de 3</strong>");
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain("1 de 3 confirmaron");
+    expect(html).not.toContain("Ana Pérez");
+    // The state is told in text, so there is no legend of dot colors.
+    expect(html).not.toContain("Qué significa cada punto");
   });
 
   it("quien no coordina no ve caras y no se lee el detalle de nadie", async () => {
@@ -408,7 +407,7 @@ describe("caras en la tarjeta", () => {
     const html = await render();
     expect(rpcCalls).not.toContain("get_meeting_confirmations");
     expect(html).not.toContain("Ana Pérez");
-    expect(html).not.toContain("Qué significa cada punto");
+    expect(html).not.toContain('role="progressbar"');
   });
 
   it("una lectura que falla deja la tarjeta sin caras (no «0/0») y el resto intacto", async () => {
@@ -421,7 +420,7 @@ describe("caras en la tarjeta", () => {
     expect(html).toContain("Reunión general");
     expect(html).toContain("Segunda");
     expect(html).not.toContain("0/0");
-    expect(html.match(/class="faces"/g)).toHaveLength(1);
+    expect(html.match(/class="team-summary"/g)).toHaveLength(1);
   });
 
   it("no hay caras en el historial ni en reuniones canceladas", async () => {
@@ -465,5 +464,51 @@ describe("piezas puras", () => {
     expect(summary.total).toBe(3);
     expect(summary.confirmed).toBe(1);
     expect(summary.people.map((p) => p.name)).toEqual(["Ana", "Cora", "Beto"]);
+  });
+
+  it("lleva la ruta de la foto de cada persona, la que la compartió, a su equipo", () => {
+    const rows = [
+      {
+        personId: P1,
+        personName: "Ana",
+        status: "confirmed" as const,
+        teamName: "Música",
+        avatarPath: `${P1}/avatar.jpg`,
+      },
+      {
+        personId: P2,
+        personName: "Beto",
+        status: "pending" as const,
+        teamName: "Música",
+        avatarPath: null,
+      },
+    ];
+    const team = faceSummary(rows)!.teams[0];
+    expect(team.people.find((p) => p.name === "Ana")?.photoPath).toBe(
+      `${P1}/avatar.jpg`,
+    );
+    expect(team.people.find((p) => p.name === "Beto")?.photoPath).toBeNull();
+  });
+
+  it("solo deja reemplazar a quien puede asignar en el equipo de esa persona", () => {
+    const rows = [
+      {
+        personId: P1,
+        personName: "Ana",
+        status: "unavailable" as const,
+        teamName: "Música",
+        canEditNote: true,
+      },
+      {
+        personId: P2,
+        personName: "Beto",
+        status: "unavailable" as const,
+        teamName: "Música",
+        canEditNote: false,
+      },
+    ];
+    const people = faceSummary(rows)!.teams[0].people;
+    expect(people.find((p) => p.name === "Ana")?.canReplace).toBe(true);
+    expect(people.find((p) => p.name === "Beto")?.canReplace).toBe(false);
   });
 });

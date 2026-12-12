@@ -1,75 +1,217 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Check, Music2 } from "lucide-react";
+import { SheetDialog } from "@/components/account-sheet";
 import { Avatar } from "@/components/avatar";
-import { StatusPill } from "@/components/status-pill";
 import { initials } from "@/lib/avatar";
 import type { faceSummary } from "@/lib/cronograma-header";
-import { answerChip, type AnswerStatus } from "@/lib/status-chip";
+import { answerChip } from "@/lib/status-chip";
+import { teamShortName } from "@/lib/team-short-name";
 
 type Summary = NonNullable<ReturnType<typeof faceSummary>>;
+type Team = Summary["teams"][number];
 
-// A card stays short: the first faces are the ones that still wait (the list
-// comes sorted that way) and the chip carries the whole count.
-const MAX_FACES = 6;
-const LEGEND: AnswerStatus[] = ["confirmed", "pending", "unavailable"];
+// The card stays short whatever the size of the meeting: a line with the count,
+// the teams that still wait as chips (the ones with most missing first), and
+// the finished ones folded into one line.
+const MAX_CHIPS = 4;
+const PILL_TONE = {
+  ok: "success",
+  warn: "pending",
+  bad: "alert",
+  neutral: "neutral",
+} as const;
 
-/**
- * The faces of a meeting card (stage 4.2): avatar with a dot in the color of
- * the answer, and «n/m» confirmed. The dot is never alone: each face says its
- * answer in hidden text, the chip has a number and an icon, and the key
- * (`CronogramaFacesKey`) names every color once above the list. Same classes
- * as the faces of the team block (`team-faces.tsx`).
- */
-export function CronogramaFaces({ summary }: { summary: Summary }) {
-  const shown = summary.people.slice(0, MAX_FACES);
-  const hidden = summary.people.length - shown.length;
+function TeamChip({
+  team,
+  onOpen,
+}: {
+  team: Team;
+  onOpen: (name: string) => void;
+}) {
+  const short = teamShortName(team.name);
+  const full = team.total > 0 && team.confirmed === team.total;
   return (
-    <div className="team-faces crono-card-faces">
-      <ul className="faces" aria-label="Quién sirve y cómo respondió">
-        {shown.map((person) => {
-          const chip = answerChip(person.status);
-          return (
-            <li key={person.personId} className="face">
-              <Avatar initials={initials("", "", person.name)} size="sm" />
-              <span
-                className="face-dot"
-                data-tone={chip.tone}
-                aria-hidden="true"
-              />
-              <span className="visually-hidden">
-                {person.name} · {chip.label}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      {hidden > 0 && <span className="muted">+{hidden}</span>}
-      <StatusPill
-        tone={summary.confirmed === summary.total ? "ok" : "warn"}
-        icon={summary.confirmed === summary.total ? "check" : "clock"}
+    <li>
+      <button
+        type="button"
+        className="team-chip"
+        data-full={full || undefined}
+        aria-haspopup="dialog"
+        aria-label={`${team.name}: ${team.confirmed} de ${team.total} confirmaron`}
+        onClick={() => onOpen(team.name)}
       >
-        {summary.confirmed}/{summary.total}
-        <span className="visually-hidden"> confirmados</span>
-      </StatusPill>
-    </div>
+        {short.icon === "music" ? (
+          <>
+            <Music2 size={14} aria-hidden="true" />
+            <span aria-hidden="true">Música</span>
+          </>
+        ) : (
+          <span aria-hidden="true">{short.text}</span>
+        )}
+        <b aria-hidden="true">
+          {team.confirmed}/{team.total}
+        </b>
+      </button>
+    </li>
   );
 }
 
-/** What each dot color means, once for the whole list. */
-export function CronogramaFacesKey() {
+/**
+ * The team coverage of a meeting card (owner, 11/12/2026): «24 de 52
+ * confirmaron» with a bar, the teams that still wait as chips and the finished
+ * ones in one line. Touching a team opens a sheet with who confirmed and who
+ * still waits (read only; «Reemplazar» only goes to the meeting's Personas).
+ */
+export function CronogramaTeams({
+  summary,
+  meetingId,
+}: {
+  summary: Summary;
+  meetingId: string;
+}) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [allWaiting, setAllWaiting] = useState(false);
+  const [showDone, setShowDone] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    const closed = () => setOpen(null);
+    node.addEventListener("close", closed);
+    return () => node.removeEventListener("close", closed);
+  }, []);
+  useEffect(() => {
+    if (open && dialog.current && !dialog.current.open)
+      dialog.current.showModal();
+  }, [open]);
+
+  const waiting = summary.teams
+    .filter((team) => team.confirmed < team.total)
+    .sort((a, b) => b.total - b.confirmed - (a.total - a.confirmed));
+  const done = summary.teams.filter((team) => team.confirmed === team.total);
+  const chips = allWaiting ? waiting : waiting.slice(0, MAX_CHIPS);
+  const hidden = waiting.length - chips.length;
+  const unanswered = summary.people.filter(
+    (p) => p.status === "pending" || p.status === "unsure",
+  ).length;
+  const cannot = summary.people.filter(
+    (p) => p.status === "unavailable",
+  ).length;
+  const percent = summary.total
+    ? Math.round((summary.confirmed / summary.total) * 100)
+    : 0;
+  const active = summary.teams.find((team) => team.name === open);
+
   return (
-    <ul className="faces-key" aria-label="Qué significa cada punto">
-      {LEGEND.map((status) => {
-        const chip = answerChip(status);
-        return (
-          <li key={status}>
-            <span
-              className="face-dot"
-              data-tone={chip.tone}
-              aria-hidden="true"
-            />
-            {chip.label}
-          </li>
-        );
-      })}
-    </ul>
+    <div className="team-summary">
+      <p className="team-summary-line">
+        <span>
+          <strong>
+            {summary.confirmed} de {summary.total}
+          </strong>{" "}
+          confirmaron
+        </span>
+        {(unanswered > 0 || cannot > 0) && (
+          <span className="muted">
+            {[
+              unanswered > 0 ? `${unanswered} sin respuesta` : null,
+              cannot > 0 ? `${cannot} no pueden` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        )}
+      </p>
+      <div
+        className="team-bar"
+        role="progressbar"
+        aria-label="Personas que confirmaron"
+        aria-valuemin={0}
+        aria-valuemax={summary.total}
+        aria-valuenow={summary.confirmed}
+      >
+        <i style={{ width: `${percent}%` }} />
+      </div>
+      {(chips.length > 0 || (showDone && done.length > 0)) && (
+        <ul className="team-chips" aria-label="Equipos">
+          {chips.map((team) => (
+            <TeamChip key={team.name} team={team} onOpen={setOpen} />
+          ))}
+          {showDone &&
+            done.map((team) => (
+              <TeamChip key={team.name} team={team} onOpen={setOpen} />
+            ))}
+          {hidden > 0 && (
+            <li>
+              <button
+                type="button"
+                className="team-chip team-chip-more"
+                onClick={() => setAllWaiting(true)}
+              >
+                +{hidden} más
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+      {done.length > 0 && (
+        <button
+          type="button"
+          className="team-done"
+          aria-expanded={showDone}
+          onClick={() => setShowDone(!showDone)}
+        >
+          <Check size={14} aria-hidden="true" />
+          {done.length === 1
+            ? "1 equipo completo"
+            : `${done.length} equipos completos`}
+        </button>
+      )}
+      <SheetDialog
+        id={`equipos-${meetingId}`}
+        title={
+          active
+            ? `${active.name} · ${active.confirmed} de ${active.total}`
+            : "Equipo"
+        }
+        dialogRef={dialog}
+      >
+        {active && (
+          <>
+            <ul
+              className="team-people"
+              aria-label={`Personas de ${active.name}`}
+            >
+              {active.people.map((person) => {
+                const chip = answerChip(person.status);
+                return (
+                  <li key={person.personId} className="team-ring-person">
+                    <Avatar
+                      url={person.photoUrl}
+                      initials={initials("", "", person.name)}
+                      size="sm"
+                    />
+                    <span className="team-ring-name">{person.name}</span>
+                    <span className="pill" data-tone={PILL_TONE[chip.tone]}>
+                      {chip.label}
+                    </span>
+                    {person.status === "unavailable" && person.canReplace && (
+                      <Link
+                        className="team-replace"
+                        href={`/cronograma/${meetingId}/personas`}
+                      >
+                        Reemplazar
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </SheetDialog>
+    </div>
   );
 }
