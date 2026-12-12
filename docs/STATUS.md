@@ -18,6 +18,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **`private.roster_person_active` (F3.4):** el `grant` a `authenticated` se mantiene; revocarlo rompe el alta de integrantes y de personas (comprobado en PGlite). Queda como riesgo aceptado.
 - **Pruebas nuevas (fusionadas en #399):** `tests/integration/controlled-writes-non-admin.test.ts` (F1.3, sin defectos), controles positivos en `team-roster-direct-insert.test.ts` y el mensaje «No tenés permiso para crear personas» en el alta unificada cuando la RPC responde 42501.
 - **Vigía:** registro por PID en `~/.claude/hooks/heavy-gate.py` y `watchdog.sh` (fuera del repo); falta ver un aviso real.
+- **Botón «Deshacer» (F5.1, #405):** en la ficha de canción (Letra y Acordes) y arriba del setlist, una tarjeta de 100 px con «quién · hace cuánto» y el botón; solo Letra lleva el aviso «Se avisa a Multimedia.». Aparece únicamente si la base dice que se puede. Sin migraciones. `verify` completo y `verify:push` pasaron; medido a 360 px en claro y oscuro. No se corrieron los E2E ni se probó a 768/1280 px ni en un celular real.
 - **Entrega:** #379–#389 en `main` y la base de producción al día en la última comprobación (`Remote database is up to date`).
 
 ## 11/12/2026 — Letras: carga, revisión y descarga para ProPresenter (rama local, sin push)
