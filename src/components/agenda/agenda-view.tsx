@@ -1,5 +1,6 @@
 "use client";
 import { minutesLabel } from "@/lib/live/model";
+import { countLabel } from "@/lib/editor/presentation";
 import Link from "next/link";
 import {
   BookOpen,
@@ -17,6 +18,8 @@ import {
   agendaTone,
   agendaReadiness,
   blockEditHref,
+  peopleLabel,
+  sectionCount,
   sectionRange,
   type AgendaBlock,
   type AgendaSection,
@@ -139,6 +142,7 @@ export function AgendaView({
                     <small>
                       {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
                       {minutesLabel(b.durationSeconds)}
+                      {b.people.length ? ` · ${peopleLabel(b.people)}` : ""}
                       {b.guests?.length
                         ? ` · Invitado: ${
                             b.guests.length > 2
@@ -152,7 +156,21 @@ export function AgendaView({
                       {b.teams.length
                         ? ` · ${b.teams.map((t) => t.name).join(", ")}`
                         : ""}
+                      {sectionCount(b, "Actividades paralelas")
+                        ? ` · ${countLabel(sectionCount(b, "Actividades paralelas"), "paralela", "paralelas")}`
+                        : ""}
                     </small>
+                    {/* With parts, each part already names its songs. */}
+                    {!b.parts?.length && !!sectionCount(b, "Canciones") && (
+                      <small>
+                        ♪{" "}
+                        {countLabel(
+                          sectionCount(b, "Canciones"),
+                          "canción",
+                          "canciones",
+                        )}
+                      </small>
+                    )}
                   </span>
                   <ChevronRight size={18} aria-hidden="true" />
                   {!!b.parts?.length && (

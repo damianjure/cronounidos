@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { noteList } from "@/lib/team-notes";
 import { loadAgenda } from "@/lib/agenda/server";
+import { programSpan } from "@/lib/agenda/model";
 import { originQuery } from "@/lib/back-to";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { canShareProgram, loadMeetingNav } from "@/lib/meeting-nav";
@@ -110,6 +111,7 @@ export default async function Consultation({
           status: agenda.status,
           published: !agenda.draft,
         }}
+        span={programSpan(agenda.blocks)}
         actions={
           <>
             {agenda.canEdit && (

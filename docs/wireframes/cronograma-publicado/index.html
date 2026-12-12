@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Boceto: cronograma publicado</title>
+<link rel="stylesheet" href="../../../src/app/tokens.css"><style>*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;display:flex;gap:var(--space-5);padding:var(--space-4);width:max-content}
+.phone h2{font-size:var(--text-lg);margin-bottom:var(--space-2)}
+.screen{width:360px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:var(--space-4)}
+.back{display:inline-block;border:1px solid var(--control);border-radius:var(--radius-pill);padding:var(--space-2) var(--space-3);font-size:14px}
+.head{display:flex;gap:var(--space-2);align-items:center;margin-top:var(--space-3)}
+h1{font-size:28px;font-weight:800;line-height:1.15;flex:1}
+.btn{border:1px solid var(--control);border-radius:var(--radius-sm);min-width:44px;height:44px;display:grid;place-items:center;padding:0 var(--space-2);font-weight:600;font-size:14px}
+.when{font-size:14px;color:var(--muted);margin:var(--space-2) 0 var(--space-4);font-variant-numeric:tabular-nums}
+.ok{color:var(--status-green);white-space:nowrap;margin-left:var(--space-2)}
+nav{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid var(--line);color:var(--muted)}
+nav>*{padding:var(--space-3) 0}nav b{color:var(--accent);border-bottom:2px solid var(--accent)}
+.chips{display:flex;gap:var(--space-2);margin:var(--space-4) 0 var(--space-2)}
+.chips>*{border:1px solid var(--control);border-radius:var(--radius-pill);height:44px;padding:0 var(--space-3);display:grid;place-items:center;font-size:14px}
+.chips b{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-text)}
+ol{list-style:none}
+li{position:relative;padding-left:var(--space-5)}
+li:not(.section)::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line)}
+.node{position:absolute;left:-1px;top:16px;width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:var(--panel)}
+.section{padding:var(--space-3) 0 var(--space-2);display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.section b{color:var(--accent);font-size:16px}
+.row{display:grid;grid-template-columns:48px 1fr auto;column-gap:var(--space-2);align-content:start;padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
+.row time,.part time{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;padding-top:2px}
+.row small,.part small{display:block;font-size:14px;color:var(--muted)}
+.row em{font-style:normal;color:var(--muted)}
+.row.free{border:1px dashed var(--line);border-radius:var(--radius-sm);padding:var(--space-2);color:var(--muted)}
+.tag{display:inline-block;margin-left:var(--space-2);background:var(--status-neutral-bg);border-radius:var(--radius-pill);padding:0 var(--space-2);font-size:14px;font-weight:700}
+.parts{grid-column:2/-1;margin-top:var(--space-2)}
+.part{display:grid;grid-template-columns:48px 1fr auto;column-gap:var(--space-2);padding:var(--space-2) 0;border-top:1px solid var(--line)}
+.part b{font-size:14px}
+mark{background:var(--wash);color:var(--accent);font-weight:600;border-radius:4px;box-shadow:0 0 0 1px var(--accent)}</style><body><section class="phone"><h2>Hoy</h2>
+<div class="screen"><div class="back">‹ Cronograma</div>
+<div class="head"><h1>Culto dominical</h1><span class="btn">Editar</span><span class="btn">⋮</span></div>
+<p class="when">Dom 13/12 · 10:00 <span class="ok">● Publicada</span></p>
+<nav><b>Programa</b><span>Personas</span><span>Música</span><span>Material</span><span>En vivo</span></nav>
+<div class="chips"><b>General</b><span>Mi equipo</span><span>Mi programa</span></div>
+<ol><li class="section"><b>Adoración</b><span>10:00–10:25</span></li><li><i class="node"></i><div class="row" style="min-height:75px"><time>10:00</time><div><b>Alabanza</b><span class="tag">Participás</span><small>25 min · Música</small></div><em>›</em></div></li><li class="section"><b>Palabra</b><span>10:25–11:10</span></li><li><i class="node"></i><div class="row" style="min-height:120px"><time>10:25</time><div><b>Predicación</b><small>40 min · Predicación</small></div><em>›</em><div class="parts"><div class="part"><time>10:25</time><span><b>Lectura</b><small>Lucía Díaz</small></span><small>5 min</small></div><div class="part"><time>10:30</time><span><b>Mensaje</b><small>Juan Gómez</small></span><small>35 min</small></div></div></div></li><li><i class="node"></i><div class="row" style="min-height:56px"><time>11:05</time><div><b>Oración</b><small>5 min · Invitado: Ramiro Luque</small></div><em>›</em></div></li><li><i class="node"></i><div class="row" style="min-height:56px"><time>11:10</time><div><b>Niños y anuncios</b><small>15 min · Programa</small></div><em>›</em></div></li><li><div class="row free" style="min-height:56px"><time>11:25</time><div><b>Tiempo libre</b><small>11:25–11:30 · 5 min</small></div><em>›</em></div></li></ol></div></section><section class="phone"><h2>Propuesta</h2>
+<div class="screen"><div class="back">‹ Cronograma</div>
+<div class="head"><h1>Culto dominical</h1><span class="btn">Editar</span><span class="btn">⋮</span></div>
+<p class="when"><mark>Dom 13/12 · 10:00–11:30 · 1 h 30 min</mark> <span class="ok">● Publicada</span></p>
+<nav><b>Programa</b><span>Personas</span><span>Música</span><span>Material</span><span>En vivo</span></nav>
+<div class="chips"><b>General</b><span>Mi equipo</span><span>Mi programa</span></div>
+<ol><li class="section"><b>Adoración</b><span>10:00–10:25</span></li><li><i class="node"></i><div class="row" style="min-height:75px"><time>10:00</time><div><b>Alabanza</b><span class="tag">Participás</span><small>25 min · <mark>Ana Pérez</mark> · Música</small><small><mark>♪ 4 canciones</mark></small></div><em>›</em></div></li><li class="section"><b>Palabra</b><span>10:25–11:10</span></li><li><i class="node"></i><div class="row" style="min-height:120px"><time>10:25</time><div><b>Predicación</b><small>40 min · <mark>Juan Gómez</mark> · Predicación</small></div><em>›</em><div class="parts"><div class="part"><time>10:25</time><span><b>Lectura</b><small>Lucía Díaz</small></span><small>5 min</small></div><div class="part"><time>10:30</time><span><b>Mensaje</b><small>Juan Gómez</small></span><small>35 min</small></div></div></div></li><li><i class="node"></i><div class="row" style="min-height:56px"><time>11:05</time><div><b>Oración</b><small>5 min · <mark>Marta Ruiz</mark> · Invitado: Ramiro Luque</small></div><em>›</em></div></li><li><i class="node"></i><div class="row" style="min-height:56px"><time>11:10</time><div><b>Niños y anuncios</b><small>15 min · <mark>Pablo Sosa y 1 más</mark> · Programa · <mark>2 paralelas</mark></small></div><em>›</em></div></li><li><div class="row free" style="min-height:56px"><time>11:25</time><div><b>Tiempo libre</b><small>11:25–11:30 · 5 min</small></div><em>›</em></div></li></ol></div></section></body></html>

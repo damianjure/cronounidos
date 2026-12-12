@@ -105,6 +105,30 @@ export function agendaReadiness(blocks: AgendaBlock[]) {
     total: counted.length,
   };
 }
+// Who is in charge, in one line: each person once, then «y N más».
+export function peopleLabel(people: AgendaPerson[]) {
+  const names = [...new Map(people.map((p) => [p.id, p.name])).values()];
+  if (names.length < 2) return names[0] ?? "";
+  return `${names[0]} y ${names.length - 1} más`;
+}
+// When the program ends and how long it lasts; headers add no time.
+export function programSpan(
+  blocks: Pick<AgendaBlock, "end" | "durationSeconds">[],
+) {
+  const end = blocks.at(-1)?.end;
+  if (!end) return null;
+  return {
+    end,
+    durationSeconds: blocks.reduce((sum, b) => sum + b.durationSeconds, 0),
+  };
+}
+// How many items a block has under one of its detail sections.
+export function sectionCount(
+  block: Pick<AgendaBlock, "sections">,
+  title: "Canciones" | "Actividades paralelas",
+) {
+  return block.sections?.find((s) => s.title === title)?.items.length ?? 0;
+}
 // The edit link may already carry ?volver=; the block joins it with &.
 export function blockEditHref(editHref: string, blockId: string) {
   return `${editHref}${editHref.includes("?") ? "&" : "?"}block=${encodeURIComponent(blockId)}`;
