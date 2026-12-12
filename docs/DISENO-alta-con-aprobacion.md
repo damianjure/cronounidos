@@ -1,6 +1,6 @@
 # Diseño — alta de una persona en un equipo con Responsable, con su habilitación
 
-Estado: **solo diseño, sin código ni migraciones; falta la decisión del propietario** (pregunta al final). Origen: F2.3, `odd/tasks/f2-3-program-roster.md` L5 y L6 (12/12/2026). Producción no se toca.
+Estado: **alternativa A aprobada por el propietario el 12/12/2026**; solo diseño, sin código ni migraciones. Sigue una tarea de implementación aparte (RED primero, `rls-reviewer`, verificador independiente y OK antes de producción). Origen: F2.3, `odd/tasks/f2-3-program-roster.md` L5 y L6 (12/12/2026). Producción no se toca.
 
 ## 1. Qué decidió el propietario y qué hay hoy
 
@@ -143,8 +143,6 @@ Pruebas RLS mínimas (PGlite): Coordinación pide en equipo con Responsable (ok)
 - **Plazo de vencimiento:** 14 días (las ofertas duran 30, `:99`).
 - **Persona con varios equipos en un alta:** el alta unificada acepta hasta 50 equipos (`20261021171458:55`); si entre ellos hay uno con Responsable, la parte de ese equipo va como pedido y el resto se crea ya. A definir al implementar para no volver a fallar «entero».
 
-## 6. Pregunta para el propietario
+## 6. Decisión (12/12/2026)
 
-**¿Aprobás la alternativa A (el pedido lleva los datos y la persona se crea recién cuando el Responsable la acepta)?**
-
-Si decís que sí, esto pasa a una tarea nueva con RED primero, `rls-reviewer` y verificador independiente antes de cualquier producción.
+El propietario aprobó la **alternativa A**: el pedido lleva los datos y la persona se crea recién cuando el Responsable la acepta. Los supuestos de la sección 5 quedan como vigentes salvo que diga otra cosa; el de «varios equipos en un alta» se define al implementar.
