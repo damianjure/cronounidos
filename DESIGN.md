@@ -737,6 +737,8 @@ Encabezado con «+» redondo (`.icon-button.icon-button-round`, `aria-label` «N
 
 **Íconos de menú y de mover (11/12/2026, propietario; en toda la app).** «Más opciones» es un ícono de tres líneas horizontales (`MenuIcon`, 18 px) y «mover» uno de dos líneas (`MoveIcon`, 22 px); reemplazan a los tres puntos verticales. Los dos viven en `src/components/ui-icons.tsx`: cambiar el glifo o el tamaño ahí cambia toda la app. No se usan puntos suspensivos como ícono de menú.
 
+- **Editor, fila de actividad (12/12/2026, propietario):** la duración («5 min») va en la primera línea, alineada con la hora y el título (antes quedaba centrada en toda la tarjeta), a 12 px del borde derecho; la segunda línea (responsables, canciones, paralelas) corre debajo y puede ocupar todo el ancho. El texto de ayuda «Arrastrá = para mover» dibuja el mismo ícono de dos líneas que la manija de cada fila. El grupo «Agregar actividad / Tiempo libre / Encabezado» deja 20 px (`--space-group`) antes de la tarjeta de datos de la reunión (antes 0).
+
 **Cara de una persona (11/12/2026, propietario).** Donde hay foto y nombre juntos, la foto va dentro de un aro del color de la persona (`avatarTone`, `.avatar-photo`); sin foto, el círculo entero lleva ese color con sus iniciales. Donde hay solo el círculo y ningún nombre se dejan las iniciales. La foto es privada: se muestra solo si la persona la autorizó (`profiles.photo_shared`, apagado por defecto) y entonces la ven todas las cuentas de su organización.
 
 ### Disposición tomada de Tecnoiglesia — 25/11/2026

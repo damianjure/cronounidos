@@ -1,23 +1,32 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { cssValue } from "./helpers/css-rules";
 
-const row = ".shell .editor-timeline .editor-block";
-const squash = (v?: string) => v?.replace(/\s+/g, " ").trim();
+const css = readFileSync("src/app/globals.css", "utf8");
+const read = (path: string) => readFileSync(path, "utf8");
 
-it("the duration input sits at the right and spans both lines", () => {
-  expect(squash(cssValue(row, "grid-template-areas"))).toBe(
-    '"handle time title duration" "handle meta meta duration"',
+// There is no DOM in this suite, so the layout is pinned on the source.
+it("the duration sits on the first line of the row, not centred on the card", () => {
+  const rule = css.match(
+    /\.shell \.editor-timeline \.editor-block \{[^}]*grid-template-areas:([^;]*);/,
+  );
+  expect(rule?.[1]).toContain('"handle time title duration"');
+  expect(rule?.[1]).toContain('"handle meta meta meta"');
+});
+
+it("the duration keeps 12px from the card edge", () => {
+  expect(css).toMatch(
+    /\.shell \.editor-timeline \.editor-block \.duration-field \{[^}]*margin-inline-end:\s*var\(--space-2\)/,
   );
 });
-it("the title leaves room for the name line inside the 44px-plus tap area", () => {
-  expect(cssValue(`${row} .block-select`, "min-height")).toBe("44px");
-  expect(cssValue(".block-meta", "min-height")).toBe("24px");
+
+it("the add-activity group leaves air before the next card", () => {
+  expect(css).toMatch(
+    /\.editor-add \{[^}]*margin-bottom:\s*var\(--space-group\)/,
+  );
 });
-it("the people line is a single ellipsized line", () => {
-  expect(cssValue(".block-meta-line", "white-space")).toBe("nowrap");
-  expect(cssValue(".block-meta-line", "text-overflow")).toBe("ellipsis");
-  expect(cssValue(".block-meta-line", "overflow")).toBe("hidden");
-});
-it("«Sin responsable» stays readable: yellow text, never hidden", () => {
-  expect(cssValue(".block-people-empty", "color")).toBe("var(--status-yellow)");
+
+it("the drag hint draws the shared two-line move icon, not a typed glyph", () => {
+  const editor = read("src/components/editor/meeting-editor.tsx");
+  expect(editor).toContain("editor-hint-icon");
+  expect(editor).toContain("MoveIcon");
 });

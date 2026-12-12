@@ -239,6 +239,8 @@ export function songLeadRows(
 }
 
 // One line of help above the timeline; it stays visible (no stored "seen" flag).
+// The «≡» is only the marker where the editor draws the shared move icon (two
+// lines), so the hint always matches the handle on each row.
 export const editorHintText = (mobile: boolean) =>
   mobile
     ? "Arrastrá ≡ para mover · tocá para ver"

@@ -1303,6 +1303,10 @@ a.pill[aria-current="page"] {
   grid-column: 1/4;
   justify-self: end;
 }
+.editor-hint-icon {
+  display: inline-block;
+  vertical-align: text-bottom;
+}
 .editor-hint {
   font-size: var(--text-sm);
   line-height: 1.4;
@@ -1314,6 +1318,8 @@ a.pill[aria-current="page"] {
   display: grid;
   gap: var(--space-4);
   margin-top: var(--space-5);
+  /* Air before the next card (was 0: «Encabezado» touched «Dom 27/12»). */
+  margin-bottom: var(--space-group);
 }
 .editor-choices {
   border-top: 1px solid var(--line);
@@ -3418,9 +3424,11 @@ h3 {
    grids above. */
 .shell .editor-timeline .editor-block {
   grid-template-columns: 28px auto minmax(0, 1fr) auto;
+  /* The duration sits on the first line with the time and the title (not
+     centred on the whole card); the second line runs under it. */
   grid-template-areas:
     "handle time title duration"
-    "handle meta meta duration";
+    "handle meta meta meta";
   /* Tight columns: «Alabanza y adoración» must fit beside the 68px duration at 390px. */
   column-gap: var(--space-1);
   row-gap: 2px;
@@ -3527,6 +3535,8 @@ h3 {
   grid-area: duration;
   flex-direction: row;
   justify-self: end;
+  /* 12px from the card edge, like the card padding of the Estándar. */
+  margin-inline-end: var(--space-2);
 }
 .shell .editor-timeline .editor-block .block-move-menu {
   grid-column: 1 / -1;

@@ -89,7 +89,7 @@ import {
   type AgendaFrame,
 } from "@/components/agenda/agenda-view";
 import { editorAgenda } from "@/lib/agenda/model";
-import { MenuIcon } from "@/components/ui-icons";
+import { MenuIcon, MoveIcon } from "@/components/ui-icons";
 const copyLabels: Record<keyof CopyOptions, string> = {
   structure: "Estructura y duraciones",
   responsibles: "Responsables",
@@ -1284,7 +1284,22 @@ export function MeetingEditor({
               />
             </div>
           </div>
-          <p className="muted editor-hint">{editorHintText(mobile)}</p>
+          <p className="muted editor-hint">
+            {editorHintText(mobile)
+              .split("≡")
+              .flatMap((part, index, parts) =>
+                index < parts.length - 1
+                  ? [
+                      part,
+                      <MoveIcon
+                        key={index}
+                        size={16}
+                        className="editor-hint-icon"
+                      />,
+                    ]
+                  : [part],
+              )}
+          </p>
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
             {keyboardDrag
               ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`
