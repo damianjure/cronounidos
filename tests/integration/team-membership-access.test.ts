@@ -64,8 +64,10 @@ afterAll(async () => await w.db.close());
 
 describe("removing from a team", () => {
   it("Coordinacion cannot remove the Responsible of a team it does not run", async () => {
+    // F2.3: Programa has no roster on a team with its own Responsable, so it is
+    // refused before the Responsible rule is even reached.
     await expect(remove(U.programResp, w.teams.music, P.resp)).rejects.toThrow(
-      /Responsible/,
+      /Forbidden/,
     );
     expect(await inTeam(w.teams.music, P.resp)).toBe(true);
     expect(await level(U.musicResp, w.teams.music)).toBe("responsible");
@@ -78,8 +80,11 @@ describe("removing from a team", () => {
     expect(await inTeam(w.teams.music, P.resp)).toBe(true);
   });
 
-  it("Coordinacion removing a member also takes the team access away", async () => {
-    await remove(U.programResp, w.teams.music, P.collab);
+  it("removing a member also takes the team access away (Programa no longer reaches Música, F2.3)", async () => {
+    await expect(
+      remove(U.programResp, w.teams.music, P.collab),
+    ).rejects.toThrow(/Forbidden/);
+    await remove(U.admin, w.teams.music, P.collab);
     expect(await inTeam(w.teams.music, P.collab)).toBe(false);
     expect(await level(U.musicCollab, w.teams.music)).toBeNull();
   });
@@ -94,7 +99,7 @@ describe("removing from a team", () => {
     expect(grants.rows).toHaveLength(0);
   });
 
-  it("Coordinacion may remove the Responsible of a team it runs", async () => {
+  it("Coordinacion no longer removes the Responsible of a team it runs (F2.3: the team has its own Responsable)", async () => {
     const person = id(704);
     await w.db.exec(
       `insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Caro','Fake')`,
@@ -102,7 +107,11 @@ describe("removing from a team", () => {
     await w.save(U.soundCollab, null, [{ team: youth, level: "responsible" }]);
     await link(U.soundCollab, person);
     await join(youth, person);
-    await remove(U.programResp, youth, person);
+    await expect(remove(U.programResp, youth, person)).rejects.toThrow(
+      /Forbidden/,
+    );
+    expect(await inTeam(youth, person)).toBe(true);
+    await remove(U.admin, youth, person);
     expect(await inTeam(youth, person)).toBe(false);
     expect(await level(U.soundCollab, youth)).toBeNull();
   });
@@ -110,7 +119,7 @@ describe("removing from a team", () => {
 
 describe("adding to a team", () => {
   it("gives member access to a person with an account", async () => {
-    await add(U.programResp, w.teams.music, P.collab);
+    await add(U.admin, w.teams.music, P.collab);
     expect(await inTeam(w.teams.music, P.collab)).toBe(true);
     expect(await level(U.musicCollab, w.teams.music)).toBe("collaborator");
   });

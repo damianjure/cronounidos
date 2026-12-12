@@ -96,10 +96,10 @@ describe("el «asignar» derivado de una facultad no salta la regla de persona a
 });
 
 describe("quien tiene derechos de nómina sí suma a una persona inactiva por la tabla", () => {
-  const addInactive = async (user: number) => {
+  const addInactive = async (user: number, team: string) => {
     await run(
       user,
-      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${P.inactive}')`,
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${P.inactive}')`,
     );
     expect(await rosterRows(P.inactive)).toBe(1);
     await w.db.exec(
@@ -107,10 +107,10 @@ describe("quien tiene derechos de nómina sí suma a una persona inactiva por la
     );
   };
   it("Administración conserva la excepción", async () => {
-    await addInactive(U.admin);
+    await addInactive(U.admin, w.teams.music);
   });
-  it("el Responsable de Programa conserva la excepción", async () => {
-    await addInactive(U.programResp);
+  it("el Responsable de Programa conserva la excepción en su equipo (F2.3: no en Música)", async () => {
+    await addInactive(U.programResp, w.teams.program);
   });
 });
 
@@ -164,7 +164,7 @@ describe("el alta unificada de una persona sigue andando", () => {
           firstName: "Eli",
           lastName: "Ficticia",
           active,
-          teams: [{ teamId: w.teams.music, roleIds: [] }],
+          teams: [{ teamId: w.teams.program, roleIds: [] }],
         },
       )}'::jsonb)`,
     );
