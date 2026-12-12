@@ -25,7 +25,10 @@ import {
   savePlaylist,
   saveSongPrivate,
   shareRepertoire,
+  undoRepertoire,
 } from "./actions";
+import { UndoCard } from "@/components/music/undo-card";
+import { repertoireUndoOffer } from "@/lib/music/undo";
 import { EmptyState } from "@/components/empty-state";
 import { appPath } from "@/lib/app-path";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
@@ -57,6 +60,7 @@ const okText: Record<string, string> = {
     "Quedó sin equipo del día: es opcional y lo podés elegir cuando quieras.",
   voces: "Voces guardadas.",
   nota: "Aclaración guardada.",
+  deshecho: "Se deshizo el último guardado: volvió la lista anterior.",
 };
 const tagText = {
   choir: "Coro",
@@ -298,6 +302,9 @@ async function MusicScreen({
         }[])
       : [];
   const editable = data.canWrite && !data.locked;
+  // «Deshacer» el último guardado: la base lo bloquea con el vivo iniciado, y el
+  // encabezado ya dice «Bloqueado: el vivo ya empezó».
+  const undoOffer = editable ? await repertoireUndoOffer(a.client, id) : null;
   // Alabanza (S4): la carga en Música. El equipo del día y quién lidera son
   // opcionales; las voces se leen de lo que ya guardó T2 y los enlaces de la
   // biblioteca (solo Música los ve). Nada de esto agrega permisos ni mueve
@@ -363,6 +370,14 @@ async function MusicScreen({
       />
       {message}
       {retry}
+      {undoOffer && (
+        <UndoCard
+          offer={undoOffer}
+          action={undoRepertoire}
+          fields={{ meetingId: id }}
+          note="Vuelve la lista anterior, con su orden, bloques, tonos y playlist."
+        />
+      )}
       <WorshipDayTeam meetingId={id} day={day} editable={editable} />
       <div className="stack repertoire-cards">
         {data.canWrite && data.items.length > 0 && (

@@ -223,6 +223,25 @@ export async function savePlaylist(form: FormData) {
   return persist(d, d.items, url, "playlist");
 }
 
+const undoEntry = z.object({ entryId: z.uuid() });
+
+// «Deshacer» el último guardado del repertorio (F5.1, variante A): vuelve la lista,
+// el orden, los bloques, el tono y la playlist anteriores. La base solo deja
+// deshacer el último guardado, lo bloquea con el vivo iniciado y avisa (40001) si
+// alguien guardó otra cosa en el medio.
+export async function undoRepertoire(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const entry = undoEntry.safeParse({ entryId: form.get("entryId") });
+  if (!entry.success) return back(meetingId, "error", "datos");
+  const { error } = await access.client.rpc("undo_repertoire", {
+    p_meeting: meetingId,
+    p_entry: entry.data.entryId,
+  });
+  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${meetingId}`);
+  return back(meetingId, "ok", "deshecho");
+}
+
 export async function shareRepertoire(form: FormData) {
   const { access, meetingId } = await context(form);
   const { error } = await access.client.rpc("share_repertoire", {
