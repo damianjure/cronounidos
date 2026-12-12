@@ -45,7 +45,7 @@ Las de la base son de riesgo alto (asignaciones y permisos): migración aditiva,
 1. ~~Deshacer, o solo el mensaje.~~ **Decidido 12/12/2026: con Deshacer** (con su migración).
 2. ~~Dónde se ve la línea.~~ **Decidido 12/12/2026: solo en borrador.** Publicada no se muestra, aunque haya habido carga.
 3. ~~Fecha propuesta.~~ **Decidido 12/12/2026: viene una semana después**, y se puede cambiar.
-4. Título sin «(copia)».
+4. ~~Título de la copia.~~ **Decidido 12/12/2026: sin «(copia)»**, editable.
 5. Los textos.
 
 ## Queda afuera
