@@ -13,7 +13,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ## 12/12/2026 — Alta con aprobación del Responsable: en producción (#410)
 
 - **Qué hace:** en «Agregar persona», Coordinación marca un equipo con Responsable y pide el alta con nombre y nota («Pedir alta»). La persona se crea recién cuando el Responsable (en `mi-area/equipo`) o Administración (en «Por aprobar») acepta; vence a los 14 días. Coordinación ve y retira sus pedidos en `/personas`. Diseño: [DISENO-alta-con-aprobacion.md](DISENO-alta-con-aprobacion.md).
-- **Publicado (12/12/2026):** migraciones `20270120100000`, `20270120110000` y `20270120120000` aplicadas en producción con OK del propietario (`supabase db push`; ensayo posterior: base al día). Las ramas con `202701131*` quedan fuera de orden y hay que renumerarlas. Commit verificado `300c951`: `verify:push` (772 archivos de test, 1 saltado) y build.
+- **Publicado (12/12/2026):** migraciones `20270120100000`, `20270120110000` y `20270120120000` aplicadas en producción con OK del propietario (`supabase db push`; ensayo posterior: base al día). Por eso la rama `fix/edit-roles-faculty-scope` pasó sus migraciones de `202701131*` a `202701211*` (sin subir ni aplicar). Commit verificado `300c951`: `verify:push` (772 archivos de test, 1 saltado) y build.
 - **Verificado en local:** flujo pedir → aviso → fila del Responsable con cuentas de prueba a 360 px; revisión `rls-reviewer` (corregidas la lectura de quien perdió el acceso y el aviso «agregala directo»).
 - **Sin verificar:** verificador independiente, aceptar y rechazar desde la pantalla (cubiertos por tests de base), escritorio y celular real.
 

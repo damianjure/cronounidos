@@ -3,7 +3,7 @@
 -- `edit_roles`, so the faculty «Editar funciones» of an Integrante de Programa
 -- (an org-wide grant) still added, changed and removed positions of Música, Sonido
 -- and any other team. The three places that ask it now use
--- private.can_edit_roles_in (20270113100000): configure_meeting_position,
+-- private.can_edit_roles_in (20270121100000): configure_meeting_position,
 -- adjust_meeting_position and the `configure` flag of get_meeting_staffing. The
 -- `plan` check is unchanged. Patched in place, keeping the rest of each function.
 --
