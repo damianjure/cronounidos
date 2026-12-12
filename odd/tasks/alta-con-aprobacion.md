@@ -14,7 +14,7 @@ Branch: claude/fix-program-roster-scope-668eeb · Delivery: local only (no push,
 
 ## Tasks
 - T1 (S3-S6) RED tests `tests/integration/team-person-requests.test.ts` — inline — pending
-- T2 (S3-S6) migrations `20270108120000_team_person_request_notice_kinds.sql`, `20270108130000_team_person_requests.sql` — inline — pending
+- T2 (S3-S6) migrations `20270120100000_team_person_request_notice_kinds.sql`, `20270120110000_team_person_requests.sql` — inline — pending
 - T3 (S6) notices in `src/lib/notifications/model.ts` — inline — pending
 - T4 (S7) UI — inline — pending
 - T5 `npm run verify`, `rls-reviewer`, independent verifier (high risk: RLS) — pending

@@ -24,16 +24,27 @@ const rowSchema = z.object({
   decisionNote: z.string().nullable(),
   decidedAt: z.string().nullable(),
 });
-export type TeamPersonRequestRow = z.infer<typeof rowSchema>;
+export type TeamPersonRequestRow = z.infer<typeof rowSchema> & {
+  /** Whole days since it was asked; computed on the server. */
+  waitingDays: number;
+};
 export type TeamPersonRequestData = {
   rows: TeamPersonRequestRow[];
   error: string | null;
 };
 
+const since = (days: number) =>
+  days < 1 ? "hoy" : `hace ${days} ${days === 1 ? "día" : "días"}`;
+
 /** The state line a requester reads: what happened and, if anything, why. */
-export function requestStateText(row: TeamPersonRequestRow): string {
+export function requestStateText(
+  row: TeamPersonRequestRow,
+  responsible?: string,
+): string {
+  if (row.status === "pending")
+    return `${responsible ? `Esperando a ${responsible}` : REQUEST_STATUS_LABEL.pending} · ${since(row.waitingDays)}`;
   if (row.status === "cancelled" && row.void)
-    return `${row.teamName} ya no tiene Responsable: podés agregarla directo.`;
+    return `Sin efecto: ${row.teamName} ya no tiene Responsable.`;
   const base = REQUEST_STATUS_LABEL[row.status] ?? row.status;
   return row.status === "rejected" && row.decisionNote
     ? `${base}: ${row.decisionNote}`
@@ -57,7 +68,17 @@ export async function loadTeamPersonRequests(
         rows: [],
         error: "No se pudieron cargar los pedidos de alta. Volvé a intentar.",
       };
-    return { rows: parsed.data, error: null };
+    const now = Date.now();
+    return {
+      rows: parsed.data.map((row) => ({
+        ...row,
+        waitingDays: Math.max(
+          0,
+          Math.floor((now - Date.parse(row.requestedAt)) / 86_400_000),
+        ),
+      })),
+      error: null,
+    };
   } catch {
     return {
       rows: [],

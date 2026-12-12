@@ -4,6 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("@/app/(interno)/personas/create-actions", () => ({
   createPerson: vi.fn(),
 }));
+vi.mock("@/app/(interno)/team-person-request-actions", () => ({
+  requestTeamPerson: vi.fn(),
+}));
 import { PersonCreateForm } from "../src/components/directory/person-create-panel";
 
 const props = {

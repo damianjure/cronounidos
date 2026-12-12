@@ -320,6 +320,51 @@ describe("other organizations, anon and internals", () => {
   });
 });
 
+describe("after the requester loses access, and on a team Coordinación does not run", () => {
+  it("a suspended requester no longer reads or withdraws his requests", async () => {
+    const r = (await request(U.programResp, t.music, "Sol", "Suspendida", 20))
+      .rows[0].r;
+    await w.db.exec(
+      `update public.memberships set status='suspended' where org_id='${org}' and user_id='${id(U.programResp)}'`,
+    );
+    const direct = await w.as<{ n: number }>(
+      U.programResp,
+      `select count(*)::int n from public.team_person_requests`,
+    );
+    expect(direct.rows[0].n).toBe(0);
+    expect(
+      await denied(
+        w.as(
+          U.programResp,
+          `select public.cancel_team_person_request('${r}')`,
+        ),
+      ),
+    ).toBe(true);
+    expect(await status(r)).toBe("pending");
+    await w.db.exec(
+      `update public.memberships set status='approved' where org_id='${org}' and user_id='${id(U.programResp)}'`,
+    );
+  });
+  it("the void notice offers to add directly only where Coordinación can", async () => {
+    await w.save(U.soundResp, null, [{ team: t.sound, level: "responsible" }]);
+    await w.db.exec(
+      `update public.teams set program_managed=false where id='${t.sound}'`,
+    );
+    await request(U.programResp, t.sound, "Nora", "Ajena", 21);
+    await w.as(
+      U.admin,
+      `select public.set_team_responsible('${t.sound}','${id(U.soundResp)}',false)`,
+    );
+    await list(U.programResp);
+    const titles = await w.db.query<{ title: string }>(
+      `select payload_json->>'title' title from public.assignment_notifications where kind='team_person_void' and payload_json->>'title' like '%Nora%'`,
+    );
+    expect(titles.rows).toHaveLength(1);
+    expect(titles.rows[0].title).toContain("quedó sin efecto");
+    expect(titles.rows[0].title).not.toContain("directo");
+  });
+});
+
 describe("regression", () => {
   it("create_team_person by the Responsable still works", async () => {
     const v = await w.as<{ r: string }>(

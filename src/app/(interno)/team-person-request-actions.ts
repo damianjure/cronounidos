@@ -68,7 +68,9 @@ export async function requestTeamPerson(
     return { error: "No se envió el pedido. Revisá la conexión y reintentá." };
   }
   refresh();
-  return { success: "Pedido enviado. Te avisamos cuando responda." };
+  return {
+    success: "Pedido enviado. Te avisamos cuando responda.",
+  };
 }
 
 export async function cancelTeamPersonRequest(

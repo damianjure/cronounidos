@@ -573,6 +573,15 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
 export function noticeLink(kind: NoticeKind, meetingId: string | null) {
   if (kind === "note_received" || kind === "note_reply")
     return { href: "/notas", label: "Ver notas" };
+  if (kind === "team_person_requested")
+    return { href: "/mi-area/equipo", label: "Ver el pedido" };
+  if (
+    kind === "team_person_accepted" ||
+    kind === "team_person_rejected" ||
+    kind === "team_person_expired" ||
+    kind === "team_person_void"
+  )
+    return { href: "/personas?view=personas", label: "Ver pedidos" };
   if (!meetingId) return null;
   switch (kind) {
     case "lyrics_missing_reminder":

@@ -13,6 +13,7 @@ import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { createPerson } from "@/app/(interno)/personas/create-actions";
+import { requestTeamPerson } from "@/app/(interno)/team-person-request-actions";
 import type { PersonCreateResult } from "@/lib/person-create-input";
 import {
   findPersonMatches,
@@ -49,6 +50,9 @@ export type PersonCreateOptions = {
   // Directory people the user can see: a new person that looks like one of
   // them is offered as «Usar esta persona» before a duplicate is created.
   people?: PersonMatchCandidate[];
+  // Teams this viewer cannot add to directly because they have a Responsable
+  // (team id → that person's name): the new person is asked for, not created.
+  requestTeams?: Record<string, string>;
 };
 export function PersonCreatePanel({
   label = "Agregar persona",
@@ -105,6 +109,25 @@ export function PersonCreatePanel({
     </>
   );
 }
+type Result = PersonCreateResult & { requested?: boolean };
+
+async function askForPerson(form: FormData): Promise<Result> {
+  const data = new FormData();
+  data.set("team", String(form.get("requestTeam")));
+  data.set("first", String(form.get("firstName") ?? ""));
+  data.set("last", String(form.get("lastName") ?? ""));
+  data.set("note", String(form.get("requestNote") ?? ""));
+  data.set("request", String(form.get("requestId")));
+  const { error, success } = await requestTeamPerson({}, data);
+  return success
+    ? {
+        ok: true,
+        requested: true,
+        message: `Pedido enviado a ${String(form.get("requestName"))}. Te avisamos cuando responda.`,
+      }
+    : { message: error ?? "No se envió el pedido. Reintentá." };
+}
+
 export function PersonCreateForm({
   teams,
   roles,
@@ -112,6 +135,7 @@ export function PersonCreateForm({
   canAdmin,
   canPrivate = false,
   people = [],
+  requestTeams = {},
   initialValues,
   onDirty,
   onBusy,
@@ -122,6 +146,7 @@ export function PersonCreateForm({
     firstName: string;
     lastName: string;
     email: string;
+    teamIds: string[];
   }>;
   onDirty: (dirty: boolean) => void;
   onBusy: (busy: boolean) => void;
@@ -145,15 +170,20 @@ export function PersonCreateForm({
   const [levels, setLevels] = useState<Record<string, AccessLevel | "">>({});
   const [selected, setSelected] = useState<
     { teamId: string; roleIds: string[] }[]
-  >([]);
+  >(() =>
+    (initialValues?.teamIds ?? []).map((teamId) => ({ teamId, roleIds: [] })),
+  );
+  const [requestNote, setRequestNote] = useState("");
   const [confirm, setConfirm] = useState(false);
   const { trigger: reviewTrigger, confirm: reviewConfirm } =
     useReviewFocus(confirm);
   const [state, action, pending] = useActionState(
-    async (previous: PersonCreateResult, form: FormData) => {
+    async (previous: Result, form: FormData): Promise<Result> => {
       onBusy(true);
       try {
-        const result = await createPerson(previous, form);
+        const result = form.get("requestTeam")
+          ? await askForPerson(form)
+          : await createPerson(previous, form);
         if (result.ok) onDirty(false);
         return result;
       } finally {
@@ -171,6 +201,10 @@ export function PersonCreateForm({
   });
   const accessEnabled = Boolean(access.special || access.levels.length);
   const teamNames = Object.fromEntries(teams.map((t) => [t.id, t.name]));
+  // A team with a Responsable is asked for on its own: the person does not
+  // exist yet, so it cannot also be added to another team.
+  const requestTeam = selected.find((s) => s.teamId in requestTeams)?.teamId;
+  const mixedRequest = Boolean(requestTeam) && selected.length > 1;
   const birthdayParts = birthdayPartsFromDate(values.birthday, values.noYear);
   const [allowDuplicate, setAllowDuplicate] = useState(false);
   const matches = findPersonMatches(people, values);
@@ -221,12 +255,14 @@ export function PersonCreateForm({
         <section aria-label="Resultado del alta">
           <p role="status">{state.message}</p>
           <div className="toolbar">
-            <Link
-              className="button button-outline"
-              href={`/personas?view=personas&person=${state.personId}`}
-            >
-              Ver persona guardada
-            </Link>
+            {!state.requested && (
+              <Link
+                className="button button-outline"
+                href={`/personas?view=personas&person=${state.personId}`}
+              >
+                Ver persona guardada
+              </Link>
+            )}
             {canAdmin && state.requestId && (
               <Link
                 className="button button-outline"
@@ -250,22 +286,30 @@ export function PersonCreateForm({
             <div className="field-grid">
               {text("firstName", "Nombre", "text", true)}
               {text("lastName", "Apellido", "text", true)}
-              {canContact && text("email", "Correo de contacto", "email")}
-              {canContact && text("phone", "Teléfono de contacto", "tel")}
+              {!requestTeam &&
+                canContact &&
+                text("email", "Correo de contacto", "email")}
+              {!requestTeam &&
+                canContact &&
+                text("phone", "Teléfono de contacto", "tel")}
             </div>
-            <p className="muted">
-              Los contactos son opcionales y privados. No crean una cuenta ni
-              envían mensajes.
-            </p>
-            <label>
-              <input
-                type="checkbox"
-                name="active"
-                checked={values.active}
-                onChange={(e) => update("active", e.target.checked)}
-              />{" "}
-              Persona activa
-            </label>
+            {!requestTeam && (
+              <>
+                <p className="muted">
+                  Los contactos son opcionales y privados. No crean una cuenta
+                  ni envían mensajes.
+                </p>
+                <label>
+                  <input
+                    type="checkbox"
+                    name="active"
+                    checked={values.active}
+                    onChange={(e) => update("active", e.target.checked)}
+                  />{" "}
+                  Persona activa
+                </label>
+              </>
+            )}
           </fieldset>
           {matches.length > 0 && (
             <section className="notice" aria-label="Personas parecidas">
@@ -292,7 +336,9 @@ export function PersonCreateForm({
                   variant="outline"
                   onClick={() => setAllowDuplicate(true)}
                 >
-                  Crear de todos modos
+                  {requestTeam
+                    ? "Pedir de todos modos"
+                    : "Crear de todos modos"}
                 </Button>
               )}
             </section>
@@ -334,7 +380,10 @@ export function PersonCreateForm({
                       {team.name}
                       {!team.active ? " (inactivo)" : ""}
                     </label>
-                    {entry && (
+                    {team.id in requestTeams && (
+                      <p className="muted">Lo habilita su Responsable.</p>
+                    )}
+                    {entry && !(team.id in requestTeams) && (
                       <fieldset>
                         <legend>Funciones en {team.name}</legend>
                         {roles
@@ -391,7 +440,37 @@ export function PersonCreateForm({
               })}
             {error("teams")}
           </fieldset>
-          {canPrivate && (
+          {requestTeam && !mixedRequest && (
+            <fieldset disabled={pending} className="person-create-section">
+              <input type="hidden" name="requestTeam" value={requestTeam} />
+              <input
+                type="hidden"
+                name="requestName"
+                value={requestTeams[requestTeam]}
+              />
+              <div className="field">
+                <label htmlFor={`${id}-request-note`}>Nota (opcional)</label>
+                <input
+                  id={`${id}-request-note`}
+                  name="requestNote"
+                  maxLength={500}
+                  autoComplete="off"
+                  value={requestNote}
+                  onChange={(e) => {
+                    setRequestNote(e.target.value);
+                    onDirty(true);
+                  }}
+                />
+              </div>
+            </fieldset>
+          )}
+          {mixedRequest && (
+            <p className="notice" role="status">
+              {teamNames[requestTeam!]} tiene Responsable y se pide aparte. Dejá
+              marcado solo {teamNames[requestTeam!]}.
+            </p>
+          )}
+          {!requestTeam && canPrivate && (
             <fieldset disabled={pending} className="person-create-section">
               <legend>Cumpleaños y nota</legend>
               <div className="field">
@@ -453,7 +532,7 @@ export function PersonCreateForm({
               </div>
             </fieldset>
           )}
-          {canAdmin && (
+          {!requestTeam && canAdmin && (
             <fieldset disabled={pending} className="person-create-section">
               <legend>Acceso a Crono US</legend>
               <div className="field">
@@ -604,11 +683,17 @@ export function PersonCreateForm({
                 type="submit"
                 name="intent"
                 value="save"
-                disabled={pending}
+                disabled={pending || mixedRequest}
               >
-                {pending ? "Guardando…" : "Guardar persona"}
+                {requestTeam
+                  ? pending
+                    ? "Enviando…"
+                    : "Pedir alta"
+                  : pending
+                    ? "Guardando…"
+                    : "Guardar persona"}
               </Button>
-              {canAdmin && (
+              {!requestTeam && canAdmin && (
                 <Button
                   type="button"
                   variant="outline"

@@ -314,6 +314,31 @@ export default async function People({
           });
       }),
     );
+  const responsibles: Record<string, string> = {};
+  for (const team of teams) {
+    const lead = references.find(
+      (r) => r.label === `Responsable · ${team.name}`,
+    );
+    const person = lead && people.find((p) => p.id === lead.person_id);
+    if (person)
+      responsibles[team.id] = `${person.first_name} ${person.last_name}`;
+  }
+  // Coordinación asks the Responsable for a new person of their team; who may
+  // add directly (Administración, or the team's own roster rule) just creates.
+  const requestTeams =
+    !canAdmin && canInviteProgramAccess(nav)
+      ? Object.fromEntries(
+          teams
+            .filter(
+              (t) =>
+                t.active &&
+                t.area_key !== "program" &&
+                !canList(t.id) &&
+                t.id in responsibles,
+            )
+            .map((t) => [t.id, responsibles[t.id]!]),
+        )
+      : {};
   const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
@@ -331,6 +356,7 @@ export default async function People({
               canContact={mayEditContacts}
               canAdmin={canAdmin}
               canPrivate={canAdmin}
+              requestTeams={requestTeams}
               people={people.map((person) => ({
                 id: person.id,
                 name: `${person.first_name} ${person.last_name}`,
@@ -347,10 +373,7 @@ export default async function People({
       />
       <PersonasNotices error={params.error} ok={params.ok} />
       {view === "personas" && personRequests && (
-        <PedidosDeAlta
-          {...personRequests}
-          teams={teams.map((team) => ({ id: team.id, name: team.name }))}
-        />
+        <PedidosDeAlta {...personRequests} responsibles={responsibles} />
       )}
       {view === "por-aprobar" && porAprobar && (
         <PorAprobar data={porAprobar} orgId={a.orgId} />
