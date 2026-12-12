@@ -91,13 +91,15 @@ test("duplicar no copia notas si la casilla está desmarcada", async ({
     .getByLabel("Notas privadas", { exact: true })
     .fill("Nota privada ficticia");
   await finishMobileEdit(page);
-  await page.getByText("Duplicar reunión", { exact: true }).click();
+  await page.locator('summary[aria-label="Más acciones"]').click();
   await page
-    .getByRole("button", { name: "Simular duplicación", exact: true })
+    .getByRole("button", { name: "Duplicar reunión", exact: true })
     .click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "(copia)",
-  );
+  await page
+    .getByRole("dialog", { name: "Duplicar reunión" })
+    .getByRole("button", { name: "Duplicar", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await openMobileEdit(page);
   await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
     "",

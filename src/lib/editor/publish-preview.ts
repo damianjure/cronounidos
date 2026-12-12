@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dateLabel } from "../date-label";
 import { countLabel } from "./presentation";
 // V2 · etapa 7: lo que la ventana de publicación dice antes de publicar.
 // Optional fields: a database that predates E12 does not send them.
@@ -15,7 +16,10 @@ export const publishPreviewSchema = z.object({
 export type PublishPreview = z.infer<typeof publishPreviewSchema>;
 
 /** Destinatarios y pendientes conocidos. Los pendientes no bloquean. */
-export function describePublish(p: PublishPreview): string {
+export function describePublish(
+  p: PublishPreview,
+  move?: { from: string; to: string },
+): string {
   const who =
     p.recipients === 0
       ? "No se avisará a nadie."
@@ -28,6 +32,13 @@ export function describePublish(p: PublishPreview): string {
   const where = p.onPublicAgenda
     ? " La reunión va a aparecer en la agenda pública."
     : "";
+  if (move) {
+    const open = p.positions.unassigned;
+    const left = open
+      ? ` ${open === 1 ? "Queda" : "Quedan"} ${countLabel(open, "puesto", "puestos")} sin asignar.`
+      : "";
+    return `Pasa del ${dateLabel(move.from)} al ${dateLabel(move.to)}. Quienes confirmaron tienen que confirmar de nuevo. ${who}${why}${where}${left}`;
+  }
   const items = [
     p.positions.criticalUnassigned > 0 &&
       `${countLabel(p.positions.criticalUnassigned, "puesto crítico", "puestos críticos")} sin asignar`,

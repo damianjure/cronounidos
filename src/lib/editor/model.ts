@@ -566,6 +566,7 @@ export function plannedTimes(metadata: Metadata, blocks: EditorBlock[]) {
 export function copyForPreview(
   source: EditorSnapshot,
   options: CopyOptions,
+  change: { title?: string; date?: string } = {},
 ): EditorSnapshot {
   return {
     ...source,
@@ -573,7 +574,7 @@ export function copyForPreview(
     version: 1,
     revisionId: null,
     publishedRevisionId: null,
-    metadata: { ...source.metadata, title: source.metadata.title + " (copia)" },
+    metadata: { ...source.metadata, ...change },
     blocks: options.structure
       ? source.blocks.map((b) => {
           // New part keys: a copied song keeps the part it was played in.
