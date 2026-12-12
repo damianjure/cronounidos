@@ -20,6 +20,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { EmptyState } from "@/components/empty-state";
 import { AddSheet } from "./add-sheet";
 import { DuplicateSheet } from "./duplicate-sheet";
 import { QuickAdd } from "./quick-add";
@@ -1216,25 +1217,33 @@ export function MeetingEditor({
               </li>
             ))}
           </ol>
-          {!snapshot.blocks.length && (
-            <p className="empty muted">
-              Agregá la primera actividad del ensayo.
-            </p>
-          )}
-          <Button
-            type="button"
-            disabled={busy}
-            variant="outline"
-            onClick={() =>
-              addBlock({
-                ...emptyBlock("Nueva actividad"),
-                durationSeconds: 30 * 60,
-                visibility: "internal",
-              })
-            }
-          >
-            <Plus size={18} /> Agregar actividad
-          </Button>
+          {(() => {
+            const addRehearsalActivity = (
+              <Button
+                type="button"
+                disabled={busy}
+                variant="outline"
+                onClick={() =>
+                  addBlock({
+                    ...emptyBlock("Nueva actividad"),
+                    durationSeconds: 30 * 60,
+                    visibility: "internal",
+                  })
+                }
+              >
+                <Plus size={18} /> Agregar actividad
+              </Button>
+            );
+            return snapshot.blocks.length ? (
+              addRehearsalActivity
+            ) : (
+              <EmptyState
+                title="Todavía no hay actividades"
+                hint="Agregá la primera del ensayo."
+                action={addRehearsalActivity}
+              />
+            );
+          })()}
         </section>
         {confirmDialog}
         {leaveDialog}
@@ -1605,19 +1614,28 @@ export function MeetingEditor({
               {headingSummary.endForecast}
             </p>
           )}
-          {!snapshot.blocks.length && (
-            <p className="empty muted">
-              Agregá la primera actividad de la reunión.
-            </p>
-          )}
-          <div className="editor-add">
-            <QuickAdd
-              types={catalog.blockTypes}
-              busy={busy}
-              onAdd={addQuick}
-              onMore={() => openSheet(null)}
-            />
-          </div>
+          {(() => {
+            // Under the message when the list is empty, at its foot otherwise.
+            const addBlocks = (
+              <div className="editor-add">
+                <QuickAdd
+                  types={catalog.blockTypes}
+                  busy={busy}
+                  onAdd={addQuick}
+                  onMore={() => openSheet(null)}
+                />
+              </div>
+            );
+            return snapshot.blocks.length ? (
+              addBlocks
+            ) : (
+              <EmptyState
+                title="Todavía no hay actividades"
+                hint="Agregá la primera de la reunión."
+                action={addBlocks}
+              />
+            );
+          })()}
         </section>
         <EditorDetail
           mobile={mobile}

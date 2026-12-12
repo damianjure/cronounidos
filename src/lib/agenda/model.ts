@@ -318,7 +318,7 @@ export function editorAgenda(
           }),
         },
         {
-          title: "Actividades paralelas",
+          title: "Actividades en simultáneo",
           items: b.subactivities.map((s) => ({
             id: s.clientKey,
             title: s.title,

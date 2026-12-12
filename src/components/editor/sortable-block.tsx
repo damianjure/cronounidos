@@ -294,8 +294,8 @@ export function SortableBlock({
                 <>
                   {countLabel(
                     block.subactivities.length,
-                    "paralela",
-                    "paralelas",
+                    "en simultáneo",
+                    "en simultáneo",
                   )}
                   {" · "}
                 </>

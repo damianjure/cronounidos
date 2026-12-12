@@ -106,7 +106,7 @@ it("parallel activities and Interna are kept before the names", () => {
       subactivities: [sub] as never,
     }),
   );
-  expect(html).toContain("1 paralela");
+  expect(html).toContain("1 en simultáneo");
   expect(html).toContain("Interna");
   expect(names(html)).toBe("Ana M.");
 });

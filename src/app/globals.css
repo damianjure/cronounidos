@@ -1187,24 +1187,6 @@ a.pill[aria-current="page"] {
 }
 /* A coloured edge groups rows by kind (music, speakers, forums); rest rows
    (café, lunch, preparation) are lighter so the talks stand out. */
-.agenda-row[data-tone="music"] { --tone: var(--coverage-stripe-yellow); }
-.agenda-row[data-tone="speaker"] { --tone: var(--accent); }
-.agenda-row[data-tone="forum"] { --tone: var(--coverage-stripe-green); }
-.agenda-row[data-tone="rest"] { --tone: var(--coverage-stripe-gray); }
-.agenda-row[data-tone] {
-  position: relative;
-  padding-left: var(--space-5);
-}
-.agenda-row[data-tone]::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 1.1em;
-  inset-inline-start: var(--space-2);
-  width: var(--dot-size);
-  height: var(--dot-size);
-  border-radius: var(--radius-pill);
-  background: var(--tone);
-}
 .agenda-row[data-tone="rest"] {
   padding-block: var(--space-2);
   color: var(--muted);
@@ -5763,21 +5745,6 @@ h3:has(> .pill) {
   width: 2px;
   background: var(--line);
 }
-.agenda-list > li:not(.agenda-section)::after {
-  content: "";
-  position: absolute;
-  left: 1px;
-  top: 22px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--panel);
-  border: 2px solid var(--control);
-}
-.agenda-list > li:has(.agenda-tag)::after {
-  background: var(--accent);
-  border-color: var(--accent);
-}
 .agenda-list > li:not(.agenda-section) > .agenda-row {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -5800,8 +5767,7 @@ h3:has(> .pill) {
   margin-left: 7px;
   padding-left: var(--space-4);
 }
-.agenda-list > li.agenda-folded::before,
-.agenda-list > li.agenda-folded::after { content: none; }
+.agenda-list > li.agenda-folded::before { content: none; }
 .agenda-tag { background: var(--accent); color: var(--primary-text); }
 
 /* ---- Consola En vivo (lámina 4): Ahora = énfasis; Sigue = tarjeta sobria ---- */
@@ -5877,7 +5843,6 @@ a.directory-person-link,
 .home-card-issues h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
 
 /* Línea de tiempo: nodo con ícono, pestañas segmentadas y notas dirigidas (2A–2C). */
-.agenda-list > li:not(.agenda-section)::after { content: none; }
 .agenda-node { position: absolute; left: -2px; top: 16px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--control); color: var(--muted); }
 .agenda-list > li { position: relative; }
 .agenda-list > li:has(.agenda-tag) .agenda-node { background: var(--accent); border-color: var(--accent); color: var(--primary-text); }
@@ -6505,11 +6470,12 @@ a.directory-person-link,
 .agenda-ready-bar > span { display: block; height: 100%; background: var(--accent); }
 .agenda-ready .muted { white-space: nowrap; }
 .agenda-workspace .agenda-list > li[data-in-section] { border-left: 0; }
-.agenda-workspace .agenda-row[data-tone]::before { content: none; }
-.agenda-node[data-tone="music"] { border-color: var(--coverage-stripe-yellow); color: var(--coverage-stripe-yellow); }
-.agenda-node[data-tone="speaker"] { border-color: var(--accent); color: var(--accent); }
-.agenda-node[data-tone="forum"] { border-color: var(--coverage-stripe-green); color: var(--coverage-stripe-green); }
-.agenda-node[data-tone="rest"] { border-color: var(--coverage-stripe-gray); color: var(--coverage-stripe-gray); }
+/* The colour of the kind lives only on the node (one table, one variable). */
+.agenda-node[data-tone="music"] { --tone: var(--coverage-stripe-yellow); }
+.agenda-node[data-tone="speaker"] { --tone: var(--accent); }
+.agenda-node[data-tone="forum"] { --tone: var(--coverage-stripe-green); }
+.agenda-node[data-tone="rest"] { --tone: var(--coverage-stripe-gray); }
+.agenda-node[data-tone] { border-color: var(--tone); color: var(--tone); }
 /* E4 · one row of tabs: tabs keep their width and the row scrolls if it must. */
 .reunion-tabs a { flex: 1 0 auto; }
 .reunion-tabs:has(> a:nth-child(5)) a { font-size: var(--text-sm); }

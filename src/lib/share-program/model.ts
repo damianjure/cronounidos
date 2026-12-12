@@ -228,7 +228,7 @@ export function teamDocument(
     if (show.subactivities)
       for (const s of block.subactivities)
         details.push(
-          `Paralela: ${s.title} (desde +${Math.round(s.offsetSeconds / 60)} min · ${minutesLabel(s.durationSeconds)})${show.people && s.person ? ` · ${s.person}` : ""}`,
+          `En simultáneo: ${s.title} (desde +${Math.round(s.offsetSeconds / 60)} min · ${minutesLabel(s.durationSeconds)})${show.people && s.person ? ` · ${s.person}` : ""}`,
         );
     if (show.songs && block.songs.length)
       details.push(`Canciones: ${block.songs.join(", ")}`);

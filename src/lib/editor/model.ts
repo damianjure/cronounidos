@@ -186,8 +186,8 @@ export const snapshotSchema = z
         ctx.addIssue({
           code: "custom",
           message: isHeaderBlock(b)
-            ? "Un encabezado no lleva responsables ni paralelas."
-            : "El tiempo libre no lleva responsables ni paralelas.",
+            ? "Un encabezado no lleva responsables ni actividades en simultáneo."
+            : "El tiempo libre no lleva responsables ni actividades en simultáneo.",
           path: ["blocks", index],
         });
       if (b.parts.length) {
@@ -210,7 +210,8 @@ export const snapshotSchema = z
         if (sub.offsetSeconds + sub.durationSeconds > b.durationSeconds)
           ctx.addIssue({
             code: "custom",
-            message: "La actividad paralela debe entrar dentro del bloque.",
+            message:
+              "La actividad en simultáneo debe entrar dentro del bloque.",
             path: ["blocks", index, "subactivities"],
           });
         validateFields(sub.fieldSchema, sub.customFields, (msg) =>
@@ -468,7 +469,7 @@ export function describeBlockContent(
     );
   if (block.subactivities.length)
     lines.push(
-      `${countLabel(block.subactivities.length, "actividad paralela (se quita", "actividades paralelas (se quitan")} con la actividad)`,
+      `${countLabel(block.subactivities.length, "actividad en simultáneo (se quita", "actividades en simultáneo (se quitan")} con la actividad)`,
     );
   if (block.guests.length)
     lines.push(
