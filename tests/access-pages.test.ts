@@ -29,7 +29,7 @@ it("offers sign in and the public agenda after sign out", () => {
   expect(html).toContain('href="/ingresar"');
   expect(html).toContain('href="/"');
   expect(html).toMatch(/button-primary[^>]*>Ingresar/);
-  expect(html).toMatch(/button-outline[^>]*>Volver a la agenda/);
+  expect(html).toMatch(/button-outline[^>]*>Ver agenda pública/);
 });
 
 beforeEach(() => {

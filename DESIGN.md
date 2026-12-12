@@ -534,6 +534,7 @@ En Personas, En vivo y Cierre, una carga fallida de la navegación muestra «No 
 Aprobado por el propietario el 19/11/2026. Sin colores nuevos: solo clases y tokens existentes.
 
 - **Cuenta suspendida (`/pendiente`):** título «Acceso suspendido» y el texto «Tu acceso está suspendido. Hablá con Admin.»; acciones «Ver agenda pública» y «Cerrar sesión». No hay botón de solicitar acceso. Para la cuenta pendiente que ya pidió acceso, el botón queda deshabilitado con el texto «Solicitud enviada».
+- **Sesión cerrada (`/salida`, 12/12/2026):** tarjeta de acceso centrada (no un estado vacío): ícono en círculo según el estado (saliendo, listo, error), título, una frase que dice si se borró la copia local y los botones apilados a lo ancho («Ingresar», «Ver agenda pública»); 8 entre elementos y 16 antes de los botones. Si falla el borrado, «Reintentar limpieza» pasa a ser el principal.
 - **`/completar-perfil`:** sin el enlace «Cambiar o agregar contraseña» (llevaba a una pantalla que la cuenta pendiente no puede ver).
 - **Copia local del editor:** dos avisos con `.notice` y `role="status"`, encima de los mensajes de error. «Recuperamos cambios sin guardar de tu última sesión.» con «Restaurar» (primario) y «Descartar» (`outline`); y «Otra persona guardó cambios; tu copia no se puede restaurar.» con «Descartar» (`outline`). Los botones van en `.meeting-row-actions`.
 - **Botones `ghost`:** Aceptar y «No puedo» de las tareas en `mi-area` usan `variant="ghost"` (antes eran botones sin clase); el estado de envío («Guardando…», «Enviando…») sale de `SubmitButton`.

@@ -6,6 +6,7 @@ import { revokeOfflineIdentity } from "@/lib/offline/identity";
 import { deleteOfflineDatabase } from "@/lib/offline/store";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Check, LogOut, TriangleAlert } from "lucide-react";
 export default function LogoutCleanup() {
   const [status, setStatus] = useState<"cleaning" | "ready" | "failed">(
     "cleaning",
@@ -41,29 +42,37 @@ export default function LogoutCleanup() {
     }
     clear().catch(() => setStatus("failed"));
   }, []);
+  const failed = status === "failed";
+  const Icon = failed ? TriangleAlert : status === "ready" ? Check : LogOut;
   return (
-    <section className="panel empty">
+    <section className="panel auth-form auth-exit">
+      <span className="empty-icon" aria-hidden="true">
+        <Icon size={28} />
+      </span>
       <h1>Sesión cerrada</h1>
-      <p className="muted">
+      <p className="muted" role={failed ? "alert" : "status"}>
         {status === "ready"
-          ? "Podés volver a ingresar o consultar la agenda pública."
-          : status === "failed"
-            ? "La sesión se cerró, pero no pudimos confirmar el borrado de la copia local. Cerrá otras pestañas de Crono y reintentá antes de compartir este dispositivo."
-            : "Limpiando cachés del dispositivo…"}
+          ? "Borramos la copia guardada en este dispositivo."
+          : failed
+            ? "No pudimos borrar la copia local. Cerrá otras pestañas de Crono y reintentá."
+            : "Borrando los datos de este dispositivo…"}
       </p>
-      {status === "failed" && (
+      {failed && (
         <button
-          className="button button-outline"
+          className="button button-primary"
           onClick={() => window.location.reload()}
         >
           Reintentar limpieza
         </button>
       )}
-      <Link href="/ingresar" className="button button-primary">
+      <Link
+        href="/ingresar"
+        className={`button ${failed ? "button-outline" : "button-primary"}`}
+      >
         Ingresar
       </Link>
       <Link href="/" className="button button-outline">
-        Volver a la agenda
+        Ver agenda pública
       </Link>
     </section>
   );
