@@ -46,6 +46,17 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Botón «Deshacer» (F5.1, #405):** en la ficha de canción (Letra y Acordes) y arriba del setlist, una tarjeta de 100 px con «quién · hace cuánto» y el botón; solo Letra lleva el aviso «Se avisa a Multimedia.». Aparece únicamente si la base dice que se puede. Sin migraciones. `verify` completo y `verify:push` pasaron; medido a 360 px en claro y oscuro. No se corrieron los E2E ni se probó a 768/1280 px ni en un celular real.
 - **Entrega:** #379–#389 en `main` y la base de producción al día en la última comprobación (`Remote database is up to date`).
 
+## 11/12/2026 — Lote de permisos aplicado a producción
+
+Con autorización del propietario, se aplicaron al Supabase de Crono Unidos las cuatro migraciones pendientes de `main` (`ebed00e`), en este orden:
+
+1. `20270105100000_approve_member_one_model.sql`
+2. `20270105120000_songs_single_owner.sql`
+3. `20270105130000_assign_faculty_scope.sql`
+4. `20270106170000_permission_grants_guard.sql`
+
+El dry-run confirmó esas cuatro versiones sin semillas ni roles; el lote se aplicó sin actualizar Vault. La consulta posterior de solo lectura confirmó los cuatro nombres y versiones en el historial, el trigger `guard_permission_grants_write` habilitado, la regla de aprobación, las tres políticas de escritura de canciones y su RPC de borrado, y la regla de nómina. Las cinco migraciones de [#369](https://github.com/damianjure/cronounidos/pull/369) ya figuraban en el historial antes de esta aplicación. La Data API expone `public` y `graphql_public`, no `private`. La página pública `/crono/` respondió HTTP 200; no se repitieron recorridos autenticados en producción.
+
 ## 11/12/2026 — Letras: carga, revisión y descarga para ProPresenter (rama local, sin push)
 
 - **Repertorio cargado en producción:** 413 canciones de `Repertorio_ProPresenter_Aprobadas` en «Unidos para Servir» (etiqueta Música; autor «Crédito pendiente» queda vacío; las 8 versiones repetidas, con letras distintas, quedaron separadas como «(2)», «(3)»). Total verificado: 416 canciones, 413 de ellas con letra. Script: `scripts/importar-canciones.mjs` (prueba en seco; `--sql` genera un `INSERT` idempotente).
