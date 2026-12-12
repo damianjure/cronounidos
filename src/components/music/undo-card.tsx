@@ -3,7 +3,8 @@ import { agoText, type UndoOffer } from "@/lib/music/undo";
 
 /**
  * «Deshacer» el último cambio, donde se hizo (F5.1, variante A aprobada el
- * 12/12/2026): quién y cuándo, y un botón. Sin pantalla nueva. La base decide si
+ * 12/12/2026): quién y cuándo (sin repetir «Último cambio», lo dice el botón
+ * y el aria-label), y un botón. Sin pantalla nueva. La base decide si
  * se puede (solo el último cambio, sin otro guardado en el medio); acá solo se
  * muestra lo que ya dijo que se puede.
  */
@@ -26,7 +27,7 @@ export function UndoCard({
   return (
     <section className="undo-card" aria-label="Deshacer el último cambio">
       <p className="muted">
-        Último cambio · {offer.actorName ?? "Alguien"}
+        {offer.actorName ?? "Alguien"}
         {ago ? ` · ${ago}` : ""}
       </p>
       <div className="undo-row">

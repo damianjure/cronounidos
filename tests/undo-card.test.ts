@@ -24,7 +24,8 @@ const render = (over: Partial<Parameters<typeof UndoCard>[0]> = {}) =>
 describe("UndoCard", () => {
   it("says who changed it and when, with a Deshacer button and the note", () => {
     const html = render();
-    expect(html).toContain("Último cambio · Ana R. · hace 5 min");
+    expect(html).toContain('<p class="muted">Ana R. · hace 5 min</p>');
+    expect(html).not.toContain("Último cambio");
     expect(html).toContain("Deshacer</button>");
     expect(html).toContain("Vuelve la letra anterior.");
     expect(html).toContain('aria-label="Deshacer el último cambio"');
@@ -33,7 +34,7 @@ describe("UndoCard", () => {
   it("puts the button and the note in one row under the status line", () => {
     const html = render();
     expect(html).toMatch(
-      /<p class="muted">Último cambio[^<]*<\/p><div class="undo-row"><form[\s\S]*<\/form><p class="muted">Vuelve la letra anterior\.<\/p><\/div>/,
+      /<p class="muted">Ana R\.[^<]*<\/p><div class="undo-row"><form[\s\S]*<\/form><p class="muted">Vuelve la letra anterior\.<\/p><\/div>/,
     );
   });
 
@@ -53,6 +54,6 @@ describe("UndoCard", () => {
 
   it("falls back to «Alguien» and drops an unreadable date", () => {
     const html = render({ offer: { ...offer, actorName: null, at: "no" } });
-    expect(html).toContain("Último cambio · Alguien<");
+    expect(html).toContain('<p class="muted">Alguien</p>');
   });
 });
