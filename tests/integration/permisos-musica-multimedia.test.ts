@@ -195,9 +195,10 @@ describe("hallazgo 2: «Asignar puestos» y «Manejar integrantes» son dos facu
   it("siguen pudiendo el Responsable del equipo, Programa y Administración", async () => {
     await add(U.musicResp, w.teams.music, P.loose);
     await remove(U.musicResp, w.teams.music, P.loose);
-    await add(U.programResp, w.teams.music, P.loose);
-    await remove(U.admin, w.teams.music, P.loose);
-    expect(await inTeam(w.teams.music, P.loose)).toBe(false);
+    // F2.3: Programa edits its own team's roster, not Música's.
+    await add(U.programResp, w.teams.program, P.loose);
+    await remove(U.admin, w.teams.program, P.loose);
+    expect(await inTeam(w.teams.program, P.loose)).toBe(false);
   });
 
   it("los puestos de una reunión solo se escriben por función: ni «Asignar puestos» ni el Responsable los tocan por la tabla", async () => {

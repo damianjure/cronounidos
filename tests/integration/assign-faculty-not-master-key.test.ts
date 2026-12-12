@@ -215,10 +215,12 @@ describe("what keeps working", () => {
     expect(await inTeam(w.teams.music, P.loose)).toBe(false);
   });
   it("the Responsable de Programa and Admin keep the roster and the directory", async () => {
+    // F2.3: Programa keeps its own team's roster, not Música's (has a Responsable).
     for (const who of [U.programResp, U.admin]) {
-      await add(who, w.teams.music, P.loose);
-      expect(await inTeam(w.teams.music, P.loose)).toBe(true);
-      await remove(who, w.teams.music, P.loose);
+      const team = who === U.admin ? w.teams.music : w.teams.program;
+      await add(who, team, P.loose);
+      expect(await inTeam(team, P.loose)).toBe(true);
+      await remove(who, team, P.loose);
       await insertPerson(who, P.dir.replace(/.$/, who === U.admin ? "a" : "b"));
     }
     expect(await deletePerson(U.admin, P.dir.replace(/.$/, "a"))).toBe(1);
