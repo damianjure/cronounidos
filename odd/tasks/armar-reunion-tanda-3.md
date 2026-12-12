@@ -9,9 +9,10 @@ Approved copy and decisions: docs/wireframes/tanda-3-armar/README.md (quoted str
 - S4 Notice: «Cambió la fecha de {reunión}»; if still waiting: «Confirmá de nuevo.»
 
 ## Tasks
-- T1 S3 S4 inline: pending
-- T2 S2 inline: pending
-- T3 S1 inline (migration, high risk: permissions, assignments): pending
+- T1 S3 S4 inline: done, commits ab2922a, 961c1d5
+- T2 S2 inline: done, commits ab2922a, 961c1d5
+- T3 S1 inline (migration, high risk: permissions, assignments): done, commits ab2922a, 961c1d5
 
 ## Log
+L2 (12/12/2026) «Sí, como excepción»: «Deshacer» may delete history rows of auto-loaded assignments in never-published drafts.
 L1 (12/12/2026) «Dale, ya está el todo libre.» (build batch 3 after PR #420 merged). Design approved the same day.
