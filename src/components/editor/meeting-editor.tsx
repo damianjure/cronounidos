@@ -87,7 +87,6 @@ import {
   editorHeadingSummary,
   editorSaveState,
   publishAction,
-  editorHintText,
   PUBLISH_BLOCKED_REASON,
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
@@ -1118,9 +1117,6 @@ export function MeetingEditor({
                 {headingSummary.schedule}
               </span>
             </div>
-            <p className="editor-publication-note" role="note">
-              Modo simple: actividades y minutos del ensayo.
-            </p>
           </div>
           <div className="editor-toolbar">
             <span
@@ -1323,11 +1319,6 @@ export function MeetingEditor({
                   {saveState.chip.label}
                 </StatusPill>
               </div>
-              {headingSummary.publication && (
-                <p className="editor-publication-note">
-                  {headingSummary.publication}
-                </p>
-              )}
               {publishNote}
               {reviewNode}
             </div>
@@ -1457,22 +1448,6 @@ export function MeetingEditor({
               </Button>
             </div>
           </div>
-          <p className="muted editor-hint">
-            {editorHintText(mobile)
-              .split("≡")
-              .flatMap((part, index, parts) =>
-                index < parts.length - 1
-                  ? [
-                      part,
-                      <MoveIcon
-                        key={index}
-                        size={16}
-                        className="editor-hint-icon"
-                      />,
-                    ]
-                  : [part],
-              )}
-          </p>
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
             {keyboardDrag
               ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`
@@ -1636,6 +1611,22 @@ export function MeetingEditor({
               />
             );
           })()}
+          <details className="page-help">
+            <summary>Cómo funciona</summary>
+            <dl className="facts">
+              <dt>Mover</dt>
+              <dd>
+                Arrastrá la manija{" "}
+                <MoveIcon size={16} className="editor-hint-icon" />, o con
+                teclado Espacio y flechas. Tocar una actividad abre el detalle.
+              </dd>
+              <dt>Borrador</dt>
+              <dd>
+                Lo que guardás queda en borrador; la reunión publicada no cambia
+                hasta que se publique.
+              </dd>
+            </dl>
+          </details>
         </section>
         <EditorDetail
           mobile={mobile}

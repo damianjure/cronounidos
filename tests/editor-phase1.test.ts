@@ -1,12 +1,10 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
 import { SortableBlock } from "@/components/editor/sortable-block";
 import { blockSchema } from "@/lib/editor/model";
-import {
-  editorHintText,
-  PUBLISH_BLOCKED_REASON,
-} from "@/lib/editor/presentation";
+import { PUBLISH_BLOCKED_REASON } from "@/lib/editor/presentation";
 import { cssValue } from "./helpers/css-rules";
 
 const squash = (v?: string) => v?.replace(/\s+/g, " ").trim();
@@ -72,16 +70,15 @@ it("the editor action bar is 65px with 48px buttons", () => {
   expect(cssValue(".editor-actionbar > button", "min-height")).toBe("48px");
 });
 
-// A4 + B2
-it("the editor hint is one short line in small text", () => {
-  expect(cssValue(".editor-hint", "font-size")).toBe("var(--text-sm)");
-  expect(cssValue(".editor-hint", "white-space")).toBe("nowrap");
-  const phone = editorHintText(true);
-  expect(phone).toBe("Arrastrá ≡ para mover · tocá para ver");
-  expect(phone.length).toBeLessThanOrEqual(40);
-  expect(editorHintText(false)).toBe(
-    "Arrastrá para ordenar, o usá las flechas",
+// A4 + B2: the move hint moved into «Cómo funciona» (12/12/2026).
+it("the editor explains moving in «Cómo funciona», not in a line above the list", () => {
+  const component = readFileSync(
+    "src/components/editor/meeting-editor.tsx",
+    "utf8",
   );
+  expect(component).not.toMatch(/editor-hint/);
+  expect(component).toMatch(/<summary>Cómo funciona<\/summary>/);
+  expect(component).toMatch(/Arrastrá la manija ≡/);
 });
 
 // A12

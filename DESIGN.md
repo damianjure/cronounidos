@@ -536,6 +536,7 @@ Aprobado por el propietario el 12/12/2026 (hallazgos 3, 5, 7, 8 y 9 del informe 
 - **Vocabulario:** el subbloque de una actividad se llama «actividad en simultáneo» (antes «actividad paralela»): pliegue «Actividades en simultáneo (N)», «Agregar/Quitar actividad en simultáneo», fila «N en simultáneo», «En simultáneo: …» en el texto compartido y en «Actividades en simultáneo» de la vista. «Programa paralelo» (la reunión hija) no cambia.
 - **Estado vacío:** una reunión o ensayo sin actividades usa `EmptyState` («Todavía no hay actividades») con los botones de agregar como acción; en celular no se repiten debajo, y en escritorio los de la cabecera.
 - **Pliegue «Actividades en simultáneo»:** abierto cuando el bloque ya tiene actividades en simultáneo; cerrado si no.
+- **Textos del editor (hallazgo 6, aprobado con wireframe el 12/12/2026):** se quitan la línea «Arrastrá ≡ para mover · tocá para ver», «La versión publicada no cambia hasta que publiques.» y «Modo simple: actividades y minutos del ensayo.». «Mover» y «Borrador» pasan a un único `details.page-help` «Cómo funciona» al pie de la lista. El aviso de permiso queda a la vista, acortado: «No tenés permiso para publicar; quien publica revisa tu borrador.». «Las actividades en simultáneo no desplazan el cronograma principal.» queda dentro de su pliegue.
 - **Línea de tiempo de la vista (`/ver`):** el color del tipo vive solo en el nodo (`--tone`, una sola tabla); se quitaron la barra de color de la fila y el punto de 14 px.
 
 #### Cuenta suspendida y copia local del editor (19/11/2026)
