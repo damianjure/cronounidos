@@ -4,9 +4,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
-## 12/12/2026 — Rediseño de Reuniones y del editor traído a `main` (rama local, sin push)
+## 12/12/2026 — Rediseño de Reuniones y del editor en `main` (#401)
 
-- **Rama `claude/docs-informe-cronograma-294349`:** se fusionó `origin/main` (10 commits). Único conflicto: `docs/DECISIONS.md` (se conservaron las dos secciones: Reuniones/fotos y faltafinal F2); `cronograma/page.tsx` se fusionó sin conflicto.
+- **PR #401 (`3934c70`, fusionado):** la rama `claude/docs-informe-cronograma-294349` se fusionó con `origin/main` (10 commits) antes de entrar. Único conflicto: `docs/DECISIONS.md` (se conservaron las dos secciones: Reuniones/fotos y faltafinal F2); `cronograma/page.tsx` se fusionó sin conflicto.
 - **Verificado:** `npm run check` en verde (0 errores de lint, 40 avisos; 6415 tests; build). Medición con `medir-aire` a 360 px, claro y oscuro, con Admin y Responsable de Programa: la lista de Reuniones da 12 / 0 / 12, dentro de la regla. En el editor solo marca la barra de acciones fija (`position: fixed`, falso positivo) y el editor sigue fuera del Estándar (F2.1).
 - **Aparte:** los hallazgos 3–11 del informe del editor quedan como tanda aparte (PENDIENTES).
 
