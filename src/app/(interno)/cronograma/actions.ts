@@ -157,6 +157,8 @@ export async function loadPublishedBlocks(meetingId: string): Promise<
   | {
       ok: true;
       blocks: { clientKey: string; name: string; durationSeconds: number }[];
+      /** The date readers see today; absent when never published. */
+      date?: string;
     }
   | { ok: false; message: string }
 > {
@@ -167,7 +169,7 @@ export async function loadPublishedBlocks(meetingId: string): Promise<
   const client = editor.access.client;
   const meeting = await client
     .from("meetings")
-    .select("published_revision_id")
+    .select("published_revision_id,date")
     .eq("id", id.data)
     .maybeSingle();
   if (meeting.error) return { ok: false, message: "No se pudo leer." };
@@ -181,6 +183,7 @@ export async function loadPublishedBlocks(meetingId: string): Promise<
   if (rows.error) return { ok: false, message: "No se pudo leer." };
   return {
     ok: true,
+    date: meeting.data.date,
     blocks: (rows.data ?? []).map((r) => ({
       clientKey: r.client_key,
       name: r.name,

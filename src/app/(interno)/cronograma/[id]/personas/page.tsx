@@ -8,6 +8,10 @@ import { renderLoadProblem } from "@/components/load-state";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { meetingOrigin } from "@/lib/meeting-origin";
+import {
+  AutoLoadedCard,
+  removedText,
+} from "@/components/meeting/auto-loaded-card";
 import { BackField } from "@/components/meeting/personas-back";
 import { FoldPanel } from "@/components/meeting/fold-panel";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
@@ -83,6 +87,8 @@ type Query = {
   /** Plan 4.3: resultado de invitar, cancelar o retirar un equipo del ensayo. */
   ensayo?: string;
   volver?: string;
+  /** Cuántas personas quitó «Deshacer». */
+  quitadas?: string;
 };
 
 // Preparar · Personas: the whole staffing of one meeting in one screen.
@@ -144,6 +150,7 @@ export default async function Personas({
     rehearsalInvitesRead,
     readyRead,
     orgTeamsRead,
+    loadedRead,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
     // Without the meeting there are no blocks to read: an empty list would
@@ -170,7 +177,13 @@ export default async function Personas({
           .select("id, name")
           .eq("org_id", access.orgId)
       : null,
+    // Only a draft can be undone; if the count fails the line is not drawn.
+    nav.canStaff && !nav.published && access.client
+      ? access.client.rpc("auto_loaded_count", { p_meeting: id })
+      : null,
   ]);
+  const loaded = typeof loadedRead?.data === "number" ? loadedRead.data : 0;
+  const removed = Number(query.quitadas) || 0;
   const board = valueOf(boardRead);
   const participants = valueOf(participantsRead);
   const confirmations = valueOf(confirmationsRead);
@@ -257,6 +270,7 @@ export default async function Personas({
         </p>
       )}
       {success && <p role="status">{success}</p>}
+      {removed > 0 && <p role="status">{removedText(removed)}</p>}
       {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
       {board?.view.closed && (
         <p className="notice">
@@ -280,6 +294,9 @@ export default async function Personas({
               vacant: href(selected === "vacant" ? null : "vacant"),
             }}
           />
+          {loaded > 0 && !board.view.closed && (
+            <AutoLoadedCard meetingId={id} count={loaded} />
+          )}
           {unlinked > 0 && !board.view.closed && (
             <div className="notice" role="status">
               <p>

@@ -86,13 +86,13 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
   expect(after).toEqual([true, true]);
   // The fixed bar never covers content: the page end scrolls clear of it.
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  const end = await page.locator(".duplicate-panel").boundingBox();
+  const end = await page.locator(".editor-metadata").boundingBox();
   const barBox = await bar.boundingBox();
   expect(end && barBox).toBeTruthy();
   expect(end!.y + end!.height).toBeLessThanOrEqual(barBox!.y);
   await bar.locator("summary").click();
   await expect(
-    bar.getByRole("link", { name: "Opciones para duplicar", exact: true }),
+    bar.getByRole("button", { name: "Duplicar reunión", exact: true }),
   ).toBeInViewport();
 });
 test("mobile: barra de acciones conserva publicación confirmada y rollback", async ({

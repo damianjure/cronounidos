@@ -900,6 +900,14 @@ Movido desde «Alcance y excepciones del Estándar».
 
 - **Compartir una reunión (decidido 09/12/2026):** una sola pantalla `/cronograma/[id]/compartir` con «Enlace público» («Copiar enlace» y «Compartir por WhatsApp», de contorno) arriba y el PDF debajo, que arranca en «Público»; «Ver vista previa» es el único primario. El ⋮ de «Ver» tiene una sola entrada «Compartir» que lleva ahí. La pantalla sigue el Estándar de pantalla (`usesPageStandard`).
 
+### Armar la reunión, tanda 3 — 12/12/2026
+
+Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-3-armar](docs/wireframes/tanda-3-armar/README.md), que lleva la tabla de textos.
+
+- **Personas, borrador nunca publicado:** bajo el resumen, `.undo-card` con «Se cargaron N personas que podían este día.» y «Deshacer».
+- **Duplicar:** solo en «Más acciones»; hoja con «Fecha de la nueva» (una semana después), «Título» (sin «(copia)») y «Qué se copia» plegado. No hay panel al pie del editor.
+- **Publicar con fecha nueva:** «¿Publicar la fecha nueva?», de qué día a qué día y que hay que confirmar de nuevo. El aviso dice «Cambió la fecha de …» y, si falta responder, «Confirmá de nuevo.».
+
 ### Asignar una persona — 12/12/2026
 
 Aprobado por el propietario sobre la maqueta [docs/wireframes/asignar-2-toques](docs/wireframes/asignar-2-toques/README.md).

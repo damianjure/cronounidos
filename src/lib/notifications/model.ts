@@ -142,6 +142,10 @@ export function parseNoticeList(data: unknown): AssignmentNotice[] {
 export type AssignmentNotice = z.infer<typeof assignmentNotice>;
 const when = (date: string, time?: string) =>
   [dateLabel(date), time].filter(Boolean).join(" · ");
+/** The meeting went to another day, so earlier confirmations fell. */
+export function isMoved(p: AssignmentNotice["payload_json"]) {
+  return !!p.previousDate && p.previousDate !== p.date;
+}
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
   const list = (label: string, items?: string[]) =>
@@ -555,7 +559,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       ].filter(Boolean);
       return {
         title: timeChanged
-          ? `Cambió el horario de ${p.title}`
+          ? `Cambió ${isMoved(p) ? "la fecha" : "el horario"} de ${p.title}`
           : `Cambió tu actividad ${p.activity ?? p.title}`,
         detail: [
           timeChanged && `Ahora ${when(p.date, p.time)} (antes ${before})`,

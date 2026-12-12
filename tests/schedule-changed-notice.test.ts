@@ -40,4 +40,10 @@ describe("aviso «Cambió el horario»", () => {
     expect(text.title).toContain("Cambió el horario");
     expect(text.detail).toMatch(/Ahora .*10:00 \(antes .*09:00\)/);
   });
+  it("says «la fecha» when the meeting went to another day", () => {
+    const text = noticeText(
+      notice({ previousDate: "2026-12-20", previousTime: "10:00" }),
+    );
+    expect(text.title).toContain("Cambió la fecha de");
+  });
 });

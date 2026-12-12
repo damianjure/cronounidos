@@ -18,6 +18,7 @@ import {
   isPlannerNotice,
   noticeLink,
   noticeText,
+  isMoved,
   type AssignmentNotice,
 } from "@/lib/notifications/model";
 import {
@@ -104,13 +105,21 @@ export function NoticeInbox({
         !cancelled &&
         notice.meeting_id &&
         canRespond(notice.kind) ? (
-          <Link
-            className="button-text touch-link"
-            href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
-            aria-describedby={titleId}
-          >
-            Responder en Avisos
-          </Link>
+          <>
+            {notice.kind === "schedule_changed" &&
+              isMoved(notice.payload_json) && (
+                <p>
+                  <strong>Confirmá de nuevo.</strong>
+                </p>
+              )}
+            <Link
+              className="button-text touch-link"
+              href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
+              aria-describedby={titleId}
+            >
+              Responder en Avisos
+            </Link>
+          </>
         ) : newest && current && !isWaiting(current) ? (
           <p>
             Tu respuesta: <strong>{ownConfirmationLabels[current]}</strong>

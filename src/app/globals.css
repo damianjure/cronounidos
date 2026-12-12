@@ -1091,8 +1091,7 @@ a.pill[aria-current="page"] {
 .editor-metadata {
   margin-bottom: var(--space-5);
 }
-.editor-metadata summary,
-.duplicate-panel summary {
+.editor-metadata summary {
   cursor: pointer;
   padding-block: var(--space-3);
   font-weight: var(--weight-strong);
@@ -1379,9 +1378,6 @@ a.pill[aria-current="page"] {
 .editor-fields.parallel-activity label {
   display: grid;
   align-items: start;
-}
-.duplicate-panel {
-  margin-top: var(--space-5);
 }
 .copy-options {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

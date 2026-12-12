@@ -332,7 +332,9 @@ describe("historial de solo lectura (P16)", () => {
         ).test(f.src),
       ),
     );
-    expect(offenders.map((f) => f.name)).toEqual([]);
+    // Única excepción (propietario, 12/12/2026; DECISIONS): «Deshacer» de lo
+    // que la app cargó sola en un borrador nunca publicado.
+    expect(offenders.map((f) => f.name)).toEqual(["undo_auto_load"]);
   });
 
   it("la función del historial no tiene ninguna variante de borrado", async () => {

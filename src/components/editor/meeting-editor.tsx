@@ -21,6 +21,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { AddSheet } from "./add-sheet";
+import { DuplicateSheet } from "./duplicate-sheet";
 import { QuickAdd } from "./quick-add";
 import { blocksToComplete, sectionTotals } from "@/lib/editor/completion";
 import { useWorshipView } from "@/lib/worship/context";
@@ -54,7 +55,6 @@ import {
   describeBlockContent,
   plannedTimes,
   snapshotSchema,
-  defaultCopyOptions,
   DEFAULT_TIMEZONE,
   copyForPreview,
   type Catalog,
@@ -97,14 +97,6 @@ import {
 } from "@/components/agenda/agenda-view";
 import { editorAgenda } from "@/lib/agenda/model";
 import { MenuIcon, MoveIcon } from "@/components/ui-icons";
-const copyLabels: Record<keyof CopyOptions, string> = {
-  structure: "Estructura y duraciones",
-  responsibles: "Responsables",
-  songs: "Canciones",
-  announcements: "Anuncios",
-  notes: "Notas y mensaje",
-  resources: "Recursos",
-};
 // dnd-kit modifier: keep only the vertical movement of the dragged card.
 const lockVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
@@ -196,7 +188,7 @@ export function MeetingEditor({
   const [saveFailed, setSaveFailed] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [failDemo, setFailDemo] = useState(false);
-  const [copyOptions, setCopyOptions] = useState(defaultCopyOptions);
+  const duplicateSheet = useRef<HTMLDialogElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   // Position where the picker inserts (null = at the end).
   const [insertAt, setInsertAt] = useState<number | null>(null);
@@ -853,6 +845,42 @@ export function MeetingEditor({
       setPublishing(false);
     }
   }
+  /** Returns why it failed, for the sheet to say it; null when copied. */
+  async function duplicate(copy: {
+    title: string;
+    date: string;
+    options: CopyOptions;
+  }) {
+    if (pending.current) return "Esperá a que termine de guardar.";
+    const change = { title: copy.title, date: copy.date };
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      if (demo) {
+        const next = copyForPreview(snapshot, copy.options, change);
+        setSnapshot(next);
+        setLastSaved(next);
+        setSelected(next.blocks[0]?.clientKey ?? "");
+        setMessage("Copia ficticia creada; confirmaciones pendientes.");
+        return null;
+      }
+      if (dirty) return "Guardá el borrador antes de duplicarlo.";
+      const copied = await duplicateMeeting(
+        snapshot.meetingId,
+        { ...snapshot.metadata, ...change },
+        copy.options,
+      );
+      if (!copied.ok) return copied.message;
+      router.push(`/cronograma/${copied.snapshot.meetingId}`);
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : "No se pudo duplicar.";
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
   async function askPublish() {
     const current = snapshot;
     // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
@@ -866,9 +894,17 @@ export function MeetingEditor({
           loadPublishPreview(current.meetingId),
           loadPublishedBlocks(current.meetingId),
         ]);
+    const move =
+      published?.ok &&
+      published.date &&
+      published.date !== current.metadata.date
+        ? { from: published.date, to: current.metadata.date }
+        : undefined;
     if (preview) {
       if (preview.ok)
-        notice = `${describePublish(preview.preview)} Podés seguir editando un nuevo borrador después.`;
+        notice = move
+          ? describePublish(preview.preview, move)
+          : `${describePublish(preview.preview)} Podés seguir editando un nuevo borrador después.`;
       else if (preview.message !== "forbidden") {
         setError(preview.message);
         return;
@@ -921,7 +957,9 @@ export function MeetingEditor({
               cancelLabel: "Seguir editando",
             }
           : {
-              title: "¿Publicar los cambios?",
+              title: move
+                ? "¿Publicar la fecha nueva?"
+                : "¿Publicar los cambios?",
               description: notice,
               body,
               confirmLabel: "Publicar cambios",
@@ -942,17 +980,15 @@ export function MeetingEditor({
           Ver sin editar
         </Link>
       )}
-      <a
-        className="button button-ghost"
-        href="#duplicar-reunion"
+      <Button
+        variant="ghost"
         onClick={(event) => {
           event.currentTarget.closest("details")?.removeAttribute("open");
-          const target = document.getElementById("duplicar-reunion");
-          if (target instanceof HTMLDetailsElement) target.open = true;
+          duplicateSheet.current?.showModal();
         }}
       >
-        Opciones para duplicar
-      </a>
+        Duplicar reunión
+      </Button>
       {!demo && (
         <form action={saveTemplate}>
           <RequiredLegend />
@@ -1667,68 +1703,13 @@ export function MeetingEditor({
       </div>
       {mobile && demoNotice}
       {mobile && metadataPanel}
-      <details className="panel duplicate-panel" id="duplicar-reunion">
-        <summary>Duplicar reunión</summary>
-        <p className="muted">
-          Elegí qué copiar. Todas las confirmaciones de la copia vuelven a
-          Pendiente.
-        </p>
-        <fieldset disabled={busy} className="copy-options">
-          {(Object.keys(copyLabels) as (keyof CopyOptions)[]).map((key) => (
-            <label key={key}>
-              <input
-                type="checkbox"
-                checked={copyOptions[key]}
-                onChange={(e) =>
-                  setCopyOptions((s) => ({ ...s, [key]: e.target.checked }))
-                }
-              />
-              {copyLabels[key]}
-            </label>
-          ))}
-        </fieldset>
-        <Button
-          disabled={busy}
-          variant="outline"
-          onClick={async () => {
-            if (pending.current) return;
-            pending.current = true;
-            setBusy(true);
-            setError("");
-            try {
-              if (demo) {
-                const next = copyForPreview(snapshot, copyOptions);
-                setSnapshot(next);
-                setLastSaved(next);
-                setSelected(next.blocks[0]?.clientKey ?? "");
-                setMessage("Copia ficticia creada; confirmaciones pendientes.");
-              } else {
-                if (dirty)
-                  throw new Error("Guardá el borrador antes de duplicarlo.");
-                const copied = await duplicateMeeting(
-                  snapshot.meetingId,
-                  {
-                    ...snapshot.metadata,
-                    title: snapshot.metadata.title + " (copia)",
-                  },
-                  copyOptions,
-                );
-                if (!copied.ok) throw new Error(copied.message);
-                router.push(`/cronograma/${copied.snapshot.meetingId}`);
-              }
-            } catch (err) {
-              setError(
-                err instanceof Error ? err.message : "No se pudo duplicar.",
-              );
-            } finally {
-              pending.current = false;
-              setBusy(false);
-            }
-          }}
-        >
-          {demo ? "Simular duplicación" : "Duplicar como borrador"}
-        </Button>
-      </details>
+      <DuplicateSheet
+        dialogRef={duplicateSheet}
+        title={snapshot.metadata.title}
+        date={snapshot.metadata.date}
+        busy={busy}
+        onDuplicate={duplicate}
+      />
       {!demo && publicAgenda !== null && (publishedPublic ?? publicAgenda) && (
         <Link
           className="button button-ghost"

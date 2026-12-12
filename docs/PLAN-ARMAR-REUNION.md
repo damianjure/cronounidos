@@ -123,11 +123,11 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - [x] Al crear una reunión (en blanco con puestos, con plantilla o desde una habitual) y al agregar un puesto, asignar a quienes ya dijeron «puedo».
 - [x] Reusar la regla que ya tiene `respond_availability`, en una sola función compartida: función pedida o principal, puesto libre, sin cruce, sin ausencia cargada y sin pisar una elección manual.
 - [x] «Reintentar carga» hace lo mismo, o cambia su texto.
-- [ ] Decir en «Personas» cuántos se cargaron solos.
-- [ ] Al duplicar, pedir la fecha antes de copiar (cambio de pantalla).
+- [x] Decir en «Personas» cuántos se cargaron solos.
+- [x] Al duplicar, pedir la fecha antes de copiar (cambio de pantalla).
 - [x] Al publicar un cambio de fecha, los confirmados vuelven a pendiente; la copia trae a las personas en pendiente, salvo quien dijo «puedo» (`20270122100000` y `20270122110000`, aplicadas en producción el 12/12/2026). Los ensayos de equipo no cargan a nadie.
-- [ ] Al mover la fecha, que el diálogo de publicar y el aviso digan que hay que **confirmar de nuevo** (cambio de pantalla: boceto y textos antes).
-- [ ] Propuesto: tras la carga automática, «Se cargaron N personas» con **Deshacer**.
+- [x] Al mover la fecha, que el diálogo de publicar y el aviso digan que hay que **confirmar de nuevo** (cambio de pantalla: boceto y textos antes).
+- [x] Tras la carga automática, «Se cargaron N personas» con **Deshacer** (tanda 3, migración `20270124100000` sin aplicar).
 - [ ] Antes de la carga automática, comprobar qué ve la persona de un borrador (en el código, los avisos salen solo con la reunión publicada).
 - [x] Arreglos de la carga (12/12/2026, `20270123100000`, sin aplicar en producción): errores reales a la vista; borrar una ausencia carga solo; al copiar a otra fecha, quien está ocupado a esa hora no entra, y al mover no se confirma; un «puedo» para la fecha de un borrador espera a que se publique.
 - **Límite:** solo se carga a quien dijo «puedo»; elegir personas solas sigue congelado.

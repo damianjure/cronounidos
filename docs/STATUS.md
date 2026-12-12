@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **12/12/2026 · Armar la reunión, tanda 3 (rama `claude/loving-noyce-50df3b`, sin fusionar; migración `20270124100000` sin aplicar):** «Se cargaron N personas» con «Deshacer» en borradores; «Duplicar reunión» pide fecha y título antes de copiar; publicar una fecha nueva y su aviso dicen que hay que confirmar de nuevo.
+>
 > **12/12/2026 · Arreglos de la carga automática (PR #420, en producción):** `20270123100000` hace que la carga solo deje pasar ausencia y cruce; borrar una ausencia carga a quien había dicho «puedo»; una copia a otra fecha deja libre el puesto de quien está ocupado a esa hora, y mover la fecha no lo confirma; un «puedo» para la fecha de un borrador queda pendiente hasta publicarla.
 >
 > **12/12/2026 · Cronograma publicado: quién, canciones y hora de fin (PR #416, en producción):** `/cronograma/[id]/ver` muestra hora de fin y duración total, responsable en cada fila, «♪ N canciones» y «N paralelas». Boceto aprobado en `docs/wireframes/cronograma-publicado/`.

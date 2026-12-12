@@ -1,5 +1,8 @@
 # Decisiones aprobadas — Crono Unidos
 
+## «Deshacer» de la carga automática: única excepción al historial — 12/12/2026
+
+Decisión del propietario: «Deshacer» puede borrar de `assignment_events` los registros de las asignaciones que **la app cargó sola** en una reunión **nunca publicada**, junto con esas asignaciones. Nada hecho a mano se borra: responder, cambiar de persona o anotar quita la marca de «cargada sola». Quién quitó a quién y cuándo queda en `private.auto_load_skips`. Es la única salvedad a «nada borra el historial» (E21); la prueba `action-history` solo admite `undo_auto_load`. Migración `20270124100000_undo_auto_load.sql`.
 
 ## Nombre del predicador oculto: Multimedia ya no lo ve — 10/12/2026
 

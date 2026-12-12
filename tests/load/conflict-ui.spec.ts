@@ -238,10 +238,10 @@ test("editor: duplicar después de perder el permiso muestra el motivo", async (
   psql(stack, `delete ${grant}`);
   try {
     await page.getByText("Duplicar reunión", { exact: true }).click();
-    await page
-      .getByRole("button", { name: "Duplicar como borrador", exact: true })
-      .click();
-    const notice = page.locator(".notice.error");
+    await page.getByRole("button", { name: "Duplicar", exact: true }).click();
+    const notice = page
+      .getByRole("dialog", { name: "Duplicar reunión" })
+      .getByRole("alert");
     await expect(notice).toBeVisible({ timeout: 15_000 });
     // Regression: production hid this behind "Minified React error #441".
     // The access check (editorContext) answers before the RPC does.

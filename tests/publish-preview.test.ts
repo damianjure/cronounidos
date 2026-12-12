@@ -62,3 +62,15 @@ describe("ventana de publicación", () => {
     expect(describePublish(base)).not.toContain("va a aparecer");
   });
 });
+
+describe("publicar con fecha nueva", () => {
+  it("dice de qué día a qué día pasa y que hay que confirmar de nuevo", () => {
+    const text = describePublish(
+      { ...base, positions: { ...base.positions, unassigned: 2 } },
+      { from: "2026-12-20", to: "2026-12-26" },
+    );
+    expect(text).toContain("tienen que confirmar de nuevo");
+    expect(text).toContain("Quedan 2 puestos sin asignar.");
+    expect(text).not.toContain("por confirmar");
+  });
+});
