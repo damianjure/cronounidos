@@ -13,6 +13,7 @@ const errors: Record<string, string> = {
 
 const successes: Record<string, string> = {
   "1": "Cambios guardados.",
+  pedido: "Pedido enviado al equipo.",
   nota: "Nota guardada.",
   "nota-asignacion": "Nota para la persona guardada.",
   responsables: "Responsables actualizados en borrador.",

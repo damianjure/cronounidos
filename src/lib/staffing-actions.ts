@@ -78,6 +78,33 @@ export async function staffPosition(
   }
   return await finishInForm(form, p.meetingId, error?.message);
 }
+/**
+ * Coordination asks a team to fill its posts instead of loading people itself.
+ * It is a «Pedido» tied to the meeting; the database decides who may send it.
+ */
+export async function askTeam(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  const value = z
+    .object({
+      meetingId: z.string().uuid(),
+      teamId: z.string().uuid(),
+      body: z.string().trim().min(1).max(1000),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!value.success) return inForm("datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("create_request", {
+    p_meeting: value.data.meetingId,
+    p_to_team: value.data.teamId,
+    p_to_user: null,
+    p_body: value.data.body,
+  });
+  if (error) return inForm("permiso");
+  redirect(`${await staffingPage(form, value.data.meetingId)}?ok=pedido`);
+}
 function errorCode(error: string) {
   if (error.includes("Person unavailable")) return "disponibilidad";
   if (error.includes("Invalid reason")) return "motivo";

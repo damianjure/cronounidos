@@ -316,7 +316,12 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     expect(assign).toContain(`name="meetingId" value="${id}"`);
     expect(assign).toContain('name="version" value="4"');
     expect(assign).toContain(`name="expected" value="${uid(201)}"`);
-    expect(assign).toContain('name="ack"');
+    // Three taps: the person is a row, the confirm button replaces the checkbox.
+    expect(assign).toContain('type="radio"');
+    expect(assign).toContain('name="personId"');
+    expect(assign).not.toContain("<select");
+    expect(assign).not.toContain('type="checkbox"');
+    expect(assign).not.toContain('name="note"');
   });
 
   it("en el selector de Asignar, quien ofreció ese día va marcado y quien ofreció otro día no", async () => {
@@ -358,12 +363,74 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
       return renderToStaticMarkup(slots[0] as ReactNode);
     };
     // La reunión del fixture es el 2099-11-22.
-    expect(await assignFor("2099-11-22")).toContain(
-      "Persona libre · ofreció este día",
-    );
+    expect(await assignFor("2099-11-22")).toContain("Ofreció este día");
     const other = await assignFor("2099-11-29");
     expect(other).toContain("Persona libre");
-    expect(other).not.toContain("ofreció este día");
+    expect(other).not.toContain("Ofreció este día");
+  });
+
+  const firstSheet = async (over: Record<string, unknown> = {}) => {
+    m.rpc = answers(over);
+    const tree = await Personas({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve({}),
+    });
+    const slots: ReactNode[] = [];
+    const visit = (node: ReactNode): void => {
+      if (Array.isArray(node)) return node.forEach(visit);
+      if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
+        return;
+      if (node.type === PositionActions) {
+        slots.push(node.props.assign);
+        return;
+      }
+      if (typeof node.type === "function") {
+        try {
+          visit((node.type as (p: unknown) => ReactNode)(node.props));
+        } catch {
+          /* hooks outside a renderer */
+        }
+      }
+      visit(node.props.children);
+    };
+    visit(tree);
+    return renderToStaticMarkup(slots[0] as ReactNode);
+  };
+
+  it("sin consulta para ese día lo dice y ofrece preguntar, sin grupos", async () => {
+    const sheet = await firstSheet();
+    expect(sheet).toContain("Todavía no se preguntó quién puede el dom 22.");
+    expect(sheet).toContain(
+      `href="/mi-area/equipo?tab=disponibilidad&amp;equipo=${musica}"`,
+    );
+    expect(sheet).not.toContain("Sin respuesta");
+  });
+
+  it("con consulta, agrupa por lo que contestó cada persona", async () => {
+    const sheet = await firstSheet({
+      team_availability: ok([{ person_id: uid(150), answer: "cannot" }]),
+    });
+    expect(sheet).toContain("No pueden");
+    expect(sheet).toContain("Dijo que no puede");
+    expect(sheet).not.toContain("Todavía no se preguntó");
+  });
+
+  it("coordinación en un equipo con responsable lo ve como excepción", async () => {
+    const sheet = await firstSheet({
+      directory_team_references: ok([
+        { person_id: uid(150), label: "Responsable · Música" },
+      ]),
+    });
+    expect(sheet).toContain(
+      "<strong>Música tiene responsable.</strong> Asignás como excepción.",
+    );
+  });
+
+  it("en una reunión publicada avisa que se le notifica al asignar", async () => {
+    const note = "La reunión está publicada: se le avisa al asignar.";
+    expect(await firstSheet()).not.toContain(note);
+    m.nav.mockResolvedValue(loaded({ published: true }));
+    expect(await firstSheet()).toContain(note);
   });
 
   it("agregar y ajustar puestos, responsables y reemplazos también vuelven a Personas", async () => {
@@ -401,6 +468,45 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     expect(html).toContain("Reunión cerrada · solo lectura.");
     expect(html).not.toContain(">Reemplazar</button>");
     expect(html).not.toContain("<summary>Agregar puestos</summary>");
+  });
+});
+
+describe("coordinación: mira qué falta y lo pide", () => {
+  const led = {
+    directory_team_references: ok([
+      { person_id: uid(150), label: "Responsable · Música" },
+    ]),
+  };
+  const sectionOf = async (over: Record<string, unknown>) => {
+    m.rpc = answers(over);
+    return draw();
+  };
+
+  it("en un equipo con responsable dice quién es y ofrece pedirle que pregunte", async () => {
+    const html = await sectionOf(led);
+    expect(html).toContain("Responsable: Persona libre · No preguntó todavía");
+    expect(html).toContain("Pedirle que pregunte");
+    expect(html).not.toContain("Pedirle que complete");
+    // Cámara no tiene responsable: no hay a quién pedirle.
+    expect(html).toContain("Sin responsable: lo manejás vos.");
+  });
+
+  it("si ya preguntó y faltan puestos, ofrece pedirle que complete", async () => {
+    const html = await sectionOf({
+      ...led,
+      team_availability: ok([{ person_id: uid(150), answer: "pending" }]),
+    });
+    expect(html).toContain("Responsable: Persona libre · Ya preguntó");
+    expect(html).toContain("Pedirle que complete");
+  });
+
+  it("quien no planifica, o si no se pudo leer a los responsables, no ve nada de esto", async () => {
+    let html = await draw();
+    expect(html).not.toContain("Sin responsable");
+    m.nav.mockResolvedValue(loaded({ canPlan: false }));
+    html = await sectionOf(led);
+    expect(html).not.toContain("Pedirle que");
+    expect(html).not.toContain("Sin responsable");
   });
 });
 

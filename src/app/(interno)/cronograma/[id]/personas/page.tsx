@@ -30,6 +30,7 @@ import {
   loadPersonasNav,
 } from "@/lib/meeting-nav";
 import { loadPositionsBoard } from "@/lib/staffing/board";
+import { loadCoordination } from "@/lib/staffing/coordination";
 import { loadParticipantsBoard } from "@/lib/staffing/participants-board";
 import {
   loadRehearsalInfo,
@@ -176,6 +177,12 @@ export default async function Personas({
     ? teamTones(orgTeamsRead.data)
     : null;
   const readyByTeam = new Map(ready.map((row) => [row.teamId, row]));
+  // Who plans sees what each Responsable still has to do, instead of loading
+  // people into their teams.
+  const coordination =
+    board && nav.canPlan && !nav.staffingOnly && access.client
+      ? await loadCoordination(access, board.view)
+      : new Map<string, string | null>();
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
     participantsRead && "failed" in participantsRead && "los participantes",
@@ -293,6 +300,12 @@ export default async function Personas({
             <PositionsTeam
               key={row.id}
               id={id}
+              published={nav.published}
+              coordination={
+                coordination.has(row.id)
+                  ? { responsible: coordination.get(row.id) ?? null }
+                  : undefined
+              }
               board={board}
               teamId={row.id}
               back={back}
