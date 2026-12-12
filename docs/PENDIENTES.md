@@ -4,6 +4,11 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (08/12/2026):** 357 abiertos, recontados sobre este archivo. Revisado contra `main` el 08/12/2026 (PR #331). Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## «Sesión cerrada» (12/12/2026, #407)
+
+- [ ] Probar en la app la variante «Cerrar sesión» de `/salida` (con sesión iniciada); hoy ningún enlace lleva a ella. _(origen: revisión de tres reglas, 12/12/2026)_
+- [ ] La confirmación de cerrar sesión dice «en este celular» y «entrás con tu correo» aunque se use computadora o Google (`src/components/logout-form.tsx`). _(origen: revisión de tres reglas, 12/12/2026)_
+
 ## Cierre del 10/12/2026 (PR #352–#358)
 
 Publicado el 10/12/2026: PR #352–#358 fusionados en `main`, las 9 migraciones aplicadas en producción y el despliegue de Vercel correcto. Antes de fusionar, la rama unida pasó `npm run verify`; las pruebas E2E autenticadas dieron 183 pasan, 2 fallan, 21 saltadas. En producción solo se comprobó que las páginas cargan.
