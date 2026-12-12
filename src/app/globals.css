@@ -8994,3 +8994,18 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .coordination-note p {
   margin: 0;
 }
+.assign-ask {
+  display: grid;
+  justify-items: start;
+}
+.assign-ask p {
+  margin: 0;
+}
+.assign-ask a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

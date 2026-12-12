@@ -30,7 +30,10 @@ import {
   loadPersonasNav,
 } from "@/lib/meeting-nav";
 import { loadPositionsBoard } from "@/lib/staffing/board";
-import { loadCoordination } from "@/lib/staffing/coordination";
+import {
+  loadCoordination,
+  type TeamCoordination,
+} from "@/lib/staffing/coordination";
 import { loadParticipantsBoard } from "@/lib/staffing/participants-board";
 import {
   loadRehearsalInfo,
@@ -182,7 +185,7 @@ export default async function Personas({
   const coordination =
     board && nav.canPlan && !nav.staffingOnly && access.client
       ? await loadCoordination(access, board.view)
-      : new Map<string, string | null>();
+      : new Map<string, TeamCoordination>();
   const failed = [
     boardRead && "failed" in boardRead && "los puestos",
     participantsRead && "failed" in participantsRead && "los participantes",
@@ -301,11 +304,7 @@ export default async function Personas({
               key={row.id}
               id={id}
               published={nav.published}
-              coordination={
-                coordination.has(row.id)
-                  ? { responsible: coordination.get(row.id) ?? null }
-                  : undefined
-              }
+              coordination={coordination.get(row.id)}
               board={board}
               teamId={row.id}
               back={back}

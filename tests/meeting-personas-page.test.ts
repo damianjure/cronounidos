@@ -415,6 +415,12 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     expect(sheet).not.toContain("Todavía no se preguntó");
   });
 
+  it("sin saber el día (se asigna sin ver la reunión) el motivo queda a mano", async () => {
+    expect(await firstSheet()).not.toContain('name="unavailableReason"');
+    m.nav.mockResolvedValue(loaded({ day: null, staffingOnly: true }));
+    expect(await firstSheet()).toContain('name="unavailableReason"');
+  });
+
   it("coordinación en un equipo con responsable lo ve como excepción", async () => {
     const sheet = await firstSheet({
       directory_team_references: ok([
@@ -498,6 +504,15 @@ describe("coordinación: mira qué falta y lo pide", () => {
     });
     expect(html).toContain("Responsable: Persona libre · Ya preguntó");
     expect(html).toContain("Pedirle que complete");
+  });
+
+  it("quien planifica pero la base no deja mandar pedidos no ve el botón", async () => {
+    const html = await sectionOf({
+      ...led,
+      pastor_recipients: { data: null, error: { message: "Forbidden" } },
+    });
+    expect(html).toContain("Responsable: Persona libre · No preguntó todavía");
+    expect(html).not.toContain("Pedirle que");
   });
 
   it("quien no planifica, o si no se pudo leer a los responsables, no ve nada de esto", async () => {

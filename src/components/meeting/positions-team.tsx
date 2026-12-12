@@ -3,6 +3,8 @@ import { PositionActions } from "@/components/editor/position-actions";
 import { ActionForm } from "@/components/action-form";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { SubmitButton } from "@/components/submit-button";
+import type { TeamCoordination } from "@/lib/staffing/coordination";
+import { Field } from "@/components/ui/field";
 import {
   RequiredLabel,
   RequiredLegend,
@@ -61,7 +63,7 @@ export function PositionsTeam({
   /** A published meeting notifies the person as soon as they are assigned. */
   published?: boolean;
   /** Set for whoever coordinates this team from outside (see loadCoordination). */
-  coordination?: { responsible: string | null };
+  coordination?: TeamCoordination;
 }) {
   const { view, leadByTeam, assignGroups, nobodyAsked, day } = board;
   const team = view.teams.find((t) => t.id === teamId);
@@ -128,7 +130,7 @@ export function PositionsTeam({
                   Responsable: {coordination.responsible} ·{" "}
                   {asked ? "Ya preguntó" : "No preguntó todavía"}
                 </p>
-                {vacancies > 0 && (
+                {coordination.canAsk && vacancies > 0 && (
                   <ActionForm action={askTeam}>
                     <input type="hidden" name="meetingId" value={id} />
                     <BackField back={back} />
@@ -376,20 +378,40 @@ export function PositionsTeam({
                           </p>
                         )}
                         {day && nobodyAsked(team.id) && (
-                          <p>
-                            Todavía no se preguntó quién puede el{" "}
-                            {meetingDayLabel(day)}.{" "}
+                          <div className="assign-ask">
+                            <p>
+                              Todavía no se preguntó quién puede el{" "}
+                              {meetingDayLabel(day)}.
+                            </p>
                             <Link
                               href={`/mi-area/equipo?tab=disponibilidad&equipo=${team.id}`}
                             >
                               Preguntar quién puede
                             </Link>
-                          </p>
+                          </div>
                         )}
                         <AssignPicker
                           groups={assignGroups(team.id, p.id)}
                           idPrefix={p.id}
                         />
+                        {/* Without the day (assigning without reading the
+                          meeting) absences are unknown: keep the reason at
+                          hand, or the database could only refuse. */}
+                        {!day && (
+                          <Field
+                            id={`motivo-${p.id}`}
+                            label="Motivo, si la persona marcó que no está disponible ese día"
+                            hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
+                          >
+                            {(attrs) => (
+                              <input
+                                name="unavailableReason"
+                                maxLength={300}
+                                {...attrs}
+                              />
+                            )}
+                          </Field>
+                        )}
                       </ActionForm>
                     ) : undefined
                   }

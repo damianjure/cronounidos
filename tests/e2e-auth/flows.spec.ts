@@ -1127,7 +1127,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     }),
   });
   await expect(position).toContainText("Crítico");
-  await expect(position).toContainText("Vacante");
+  await expect(position).toContainText("+ Asignar");
   // «Asignar» abre una hoja de detalle (diálogo).
   await position.getByRole("button", { name: "Asignar", exact: true }).click();
   const assignSheet = page.getByRole("dialog", { name: /^Asignar/ });
