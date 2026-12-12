@@ -10,6 +10,13 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## 12/12/2026 — Alta con aprobación del Responsable: construida en `feat/alta-con-aprobacion`, sin publicar
+
+- **Qué hace:** en «Agregar persona», Coordinación marca un equipo con Responsable y pide el alta con nombre y nota («Pedir alta»). La persona se crea recién cuando el Responsable (en `mi-area/equipo`) o Administración (en «Por aprobar») acepta; vence a los 14 días. Coordinación ve y retira sus pedidos en `/personas`. Diseño: [DISENO-alta-con-aprobacion.md](DISENO-alta-con-aprobacion.md).
+- **Migraciones sin aplicar en producción:** `20270120100000`, `20270120110000` y `20270120120000` (en este orden; las ramas con `202701131*` quedarían fuera de orden si se aplica antes).
+- **Verificado en local:** flujo pedir → aviso → fila del Responsable con cuentas de prueba a 360 px; revisión `rls-reviewer` (corregidas la lectura de quien perdió el acceso y el aviso «agregala directo»).
+- **Sin verificar:** verificador independiente, aceptar y rechazar desde la pantalla (cubiertos por tests de base), escritorio y celular real.
+
 ## 12/12/2026 — Pantalla «Sesión cerrada» rediseñada, en producción (#407)
 
 - **PR #407 (`9fab76b`, fusionado):** `/salida` dejó el estilo de estado vacío: tarjeta centrada con ícono según el estado, una frase que dice si se borró la copia local y botones apilados («Ingresar», «Ver agenda pública»). Si falla el borrado, «Reintentar limpieza» es el principal. Regla en `DESIGN.md`.

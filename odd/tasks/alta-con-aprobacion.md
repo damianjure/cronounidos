@@ -1,6 +1,6 @@
 # Alta con aprobación del Responsable (alternativa A)
 Objective: Coordinación pide el alta de una persona nueva para un equipo con Responsable; la persona se crea recién cuando él (o Administración) acepta.
-Branch: claude/fix-program-roster-scope-668eeb · Delivery: local only (no push, no PR, no production) · Runner: vitest (`tests/integration`, PGlite) · Strategy: ask-on-risk
+Branch: feat/alta-con-aprobacion · Delivery: local only (no push, no PR, no production) · Runner: vitest (`tests/integration`, PGlite) · Strategy: ask-on-risk
 
 ## Specs
 - S1: «Cuando Coordinación crea una persona para un equipo que ya tiene Responsable, el Responsable del equipo debe habilitarla.» (owner, L6 of f2-3-program-roster)
@@ -13,12 +13,14 @@ Branch: claude/fix-program-roster-scope-668eeb · Delivery: local only (no push,
 - S8: `create_directory_person` and `can_edit_team_roster` are NOT changed.
 
 ## Tasks
-- T1 (S3-S6) RED tests `tests/integration/team-person-requests.test.ts` — inline — pending
-- T2 (S3-S6) migrations `20270120100000_team_person_request_notice_kinds.sql`, `20270120110000_team_person_requests.sql` — inline — pending
-- T3 (S6) notices in `src/lib/notifications/model.ts` — inline — pending
-- T4 (S7) UI — inline — pending
-- T5 `npm run verify`, `rls-reviewer`, independent verifier (high risk: RLS) — pending
+- T1 (S3-S6) RED tests `tests/integration/team-person-requests.test.ts` — inline — done
+- T2 (S3-S6) migrations `20270120100000_team_person_request_notice_kinds.sql`, `20270120110000_team_person_requests.sql` — inline — done
+- T3 (S6) notices in `src/lib/notifications/model.ts` — inline — done
+- T4 (S7) UI — inline — done
+- T5 `npm run verify`, `rls-reviewer`, independent verifier (high risk: RLS) — `rls-reviewer` done; independent verifier pending
 
 ## Log
 - L1 (12/12/2026) «Empezá la implementación de A» (after «Sí, alternativa A»).
 - L2 Expiry is lazy (inside list/resolve) plus an optional pg_cron job when the extension exists, like the feedback scheduler (`20261016192417`): PGlite has no pg_cron.
+- L3 (12/12/2026) Migrations renamed to `20270120100000`/`110000` (production already has `20270112100000`); review fixes in `20270120120000`.
+- L4 (12/12/2026) Multi-team create: a team with a Responsable is requested alone (assumption, owner to confirm). RED observed for the UI tests (6) and the review fixes (2), then GREEN.
