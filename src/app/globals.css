@@ -8709,3 +8709,11 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* «Deshacer» el último cambio (F5.1, variante A, 12/12/2026): quién y cuándo, un botón y una línea de aviso. */
+.undo-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-block: var(--space-3); padding: var(--space-3); background: var(--panel); border: 1px solid var(--card-edge); border-radius: var(--radius); }
+.undo-card > p, .undo-card .undo-row > p, .undo-card .undo-row > form { margin: 0; }
+.undo-card p { font-size: var(--text-sm); }
+.undo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.undo-card .button { min-height: 44px; }
+.undo-card:has(+ .panel) { margin-bottom: var(--space-2); }

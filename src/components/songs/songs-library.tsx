@@ -17,6 +17,10 @@ import { LyricsForm } from "@/components/songs/lyrics-form";
 import { LyricsActions } from "@/components/lyrics-actions";
 import { EmptyState } from "@/components/empty-state";
 import { loadSongHistory } from "@/components/songs/song-history";
+import { UndoCard } from "@/components/music/undo-card";
+import { chordsUndoOffer, lyricsUndoOffer } from "@/lib/music/undo";
+import { undoSongLyrics } from "@/app/(interno)/canciones/actions";
+import { undoSongChords } from "@/app/(interno)/recursos/canciones-actions";
 import {
   FICHA_TABS,
   FICHA_TAB_LABEL,
@@ -164,26 +168,34 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       {query.ok && (
         <FlashToast
           message={
-            query.ok === "letra"
-              ? "Letra guardada"
-              : query.ok === "cifrado"
-                ? "Cifrado guardado"
-                : query.ok === "agregada-reunion"
-                  ? "Agregada a la reunión"
-                  : query.ok === "eliminada"
-                    ? "Canción eliminada"
-                    : "Canción agregada"
+            query.ok === "letra-deshecha"
+              ? "Letra deshecha"
+              : query.ok === "cifrado-deshecho"
+                ? "Cifrado deshecho"
+                : query.ok === "letra"
+                  ? "Letra guardada"
+                  : query.ok === "cifrado"
+                    ? "Cifrado guardado"
+                    : query.ok === "agregada-reunion"
+                      ? "Agregada a la reunión"
+                      : query.ok === "eliminada"
+                        ? "Canción eliminada"
+                        : "Canción agregada"
           }
           description={
-            query.ok === "letra"
-              ? "Llega a todas las reuniones que usan la canción."
-              : query.ok === "cifrado"
-                ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
-                : query.ok === "agregada-reunion"
-                  ? "Quedó en el primer bloque de música de la próxima reunión."
-                  : query.ok === "eliminada"
-                    ? "Ya no está en la biblioteca."
-                    : "Quedó en la biblioteca."
+            query.ok === "letra-deshecha"
+              ? "Volvió la versión anterior en todas las reuniones."
+              : query.ok === "cifrado-deshecho"
+                ? "Volvieron el cifrado y el tono anteriores."
+                : query.ok === "letra"
+                  ? "Llega a todas las reuniones que usan la canción."
+                  : query.ok === "cifrado"
+                    ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
+                    : query.ok === "agregada-reunion"
+                      ? "Quedó en el primer bloque de música de la próxima reunión."
+                      : query.ok === "eliminada"
+                        ? "Ya no está en la biblioteca."
+                        : "Quedó en la biblioteca."
           }
         />
       )}
@@ -361,6 +373,16 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
   const openSong = filtered.some((s) => s.id === query.song)
     ? query.song
     : undefined;
+  // «Deshacer» el último cambio: solo para la canción abierta y la pestaña que se ve.
+  const openTab = openSong ? fichaTab(query) : null;
+  const lyricsOffer =
+    openSong && openTab === "letra" && canLoad
+      ? await lyricsUndoOffer(a.client, a.orgId, openSong)
+      : null;
+  const chordsOffer =
+    openSong && openTab === "acordes" && canWrite
+      ? await chordsUndoOffer(a.client, a.orgId, openSong)
+      : null;
   const activeFilters = [
     tag ? (tag === "music" ? "Música" : "Coro") : null,
     lyricsFilter ? (lyricsFilter === "con" ? "Con letra" : "Sin letra") : null,
@@ -463,6 +485,22 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                       lyrics={extra.get(s.id)!.lyrics!}
                       title={s.title}
                     />
+                    {open && lyricsOffer && (
+                      <UndoCard
+                        offer={lyricsOffer}
+                        action={undoSongLyrics}
+                        fields={{
+                          songId: s.id,
+                          ...Object.fromEntries(
+                            Object.entries(fichaBase).map(([k, v]) => [
+                              `keep_${k}`,
+                              v,
+                            ]),
+                          ),
+                        }}
+                        note="Se avisa a Multimedia."
+                      />
+                    )}
                     {canLoad && (
                       <LyricsForm
                         songId={s.id}
@@ -493,6 +531,13 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                       Se guarda una sola vez para todas las reuniones; en cada
                       reunión se elige el tono.
                     </p>
+                    {open && chordsOffer && (
+                      <UndoCard
+                        offer={chordsOffer}
+                        action={undoSongChords}
+                        fields={{ songId: s.id }}
+                      />
+                    )}
                     {canWrite && (
                       <SongChordsForm
                         songId={s.id}

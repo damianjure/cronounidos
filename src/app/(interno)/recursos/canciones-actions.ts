@@ -41,3 +41,27 @@ export async function saveSongChords(form: FormData) {
     `/recursos?tab=canciones&song=${p.data.songId}&ficha=acordes&ok=cifrado`,
   );
 }
+
+const undoInput = z.object({ songId: z.uuid(), entryId: z.uuid() });
+
+/**
+ * «Deshacer» el último cifrado (F5.1, variante A). Solo la entrada más nueva de la
+ * canción; si alguien guardó otra después, la base avisa (40001) y no pisa nada.
+ */
+export async function undoSongChords(form: FormData) {
+  const p = undoInput.safeParse({
+    songId: form.get("songId"),
+    entryId: form.get("entryId"),
+  });
+  if (!p.success) return redirect("/canciones?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const ficha = `/recursos?tab=canciones&song=${p.data.songId}&ficha=acordes`;
+  const { error } = await access.client.rpc("undo_song_chords", {
+    p_org: access.orgId,
+    p_entry: p.data.entryId,
+  });
+  if (error) return redirect(`${ficha}&error=${rpcErrorCode(error.message)}`);
+  revalidatePath("/recursos");
+  return redirect(`${ficha}&ok=cifrado-deshecho`);
+}

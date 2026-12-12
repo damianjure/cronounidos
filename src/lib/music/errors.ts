@@ -18,6 +18,9 @@ export function rpcErrorCode(message: string | undefined): string {
   if (m.includes("Invalid link")) return "enlace";
   if (m.includes("Empty repertoire")) return "vacio";
   if (m.includes("No material")) return "sin-material";
+  // Deshacer: alguien guardó otro cambio después, o ya no queda nada que deshacer.
+  if (m.includes("changed since")) return "cambio-posterior";
+  if (m.includes("Nothing to undo")) return "nada";
   return "datos";
 }
 export const errorText: Record<string, string> = {
@@ -48,5 +51,8 @@ export const errorText: Record<string, string> = {
   lider:
     "Elegí a quien lidera entre las personas del equipo del día, o dejalo sin líder.",
   nota: "La aclaración no puede pasar de 500 caracteres.",
+  "cambio-posterior":
+    "Alguien guardó otro cambio después. Revisá lo que hay ahora antes de deshacer.",
+  nada: "No hay nada para deshacer.",
   datos: "Revisá los datos e intentá de nuevo.",
 };

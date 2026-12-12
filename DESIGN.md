@@ -56,6 +56,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Elegir personas y equipos — 02/12/2026](#elegir-personas-y-equipos--02122026)
   - [Mejoras visuales, etapa E1 — 07/12/2026](#mejoras-visuales-etapa-e1--07122026)
   - [Mejoras visuales, etapa E2 — 07/12/2026](#mejoras-visuales-etapa-e2--07122026)
+  - [Deshacer el último cambio — 12/12/2026](#deshacer-el-último-cambio--12122026)
 - [Parte 5 · Componentes, estados y contratos de interacción](#parte-5--componentes-estados-y-contratos-de-interacción)
   - [Do's and Don'ts](#dos-and-donts)
   - [Contratos de interacción vigentes](#contratos-de-interacción-vigentes)
@@ -580,6 +581,16 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **La respuesta en el lugar de la tarjeta (opción 15, elegida el 07/12/2026):** al responder un turno desde Inicio, la app vuelve con `?respondido=<reunión>` y, donde estaba «Te toca», muestra una fila verde suave con «✓ Confirmaste · <reunión>» o «Avisaste que no podés · <reunión>» y «Cambiar respuesta» (a Respuestas). El estado sale de lo guardado, no de la dirección; si la reunión todavía espera respuesta, no se muestra. El diálogo «¿Confirmás que vas?» no cambia.
 - **Medición del 07/12/2026 (aprobada por el propietario):** una lista de fechas vacía en Mi servicio conserva su título («Pasadas») y el primer título bajo las pestañas queda a 16, no a 32. En Personas de la reunión, «Estado por equipo», «Puestos por equipo» y «Respuestas» son títulos de sección de 20/700 en minúscula normal, no etiquetas de 14 en mayúsculas (`reunion-kicker` sigue chico en las demás pantallas). «Todavía no hay participantes» y «Sin cuenta vinculada» van con `EmptyState`, y un enlace subrayado va siempre dentro de un párrafo. Para sumar un participante, la persona se elige con el buscador `PillPicker` (modo single), no con un desplegable del directorio entero.
 
+
+### Deshacer el último cambio — 12/12/2026
+
+Aprobado por el propietario el 12/12/2026 (variante A de F5.1, sobre las funciones de deshacer de #355). No hay pantalla ni entrada de menú nuevas: el botón vive donde se hizo el cambio.
+
+- **Dónde:** pestaña **Letra** y pestaña **Acordes** de la ficha de canción (debajo del texto, antes del formulario de edición) y arriba del setlist (`/repertorio/[id]`), debajo de los avisos y antes del equipo del día.
+- **Qué muestra (`UndoCard`, `src/components/music/undo-card.tsx`):** una tarjeta `.undo-card` (fondo `--panel`, borde `--card-edge`, relleno 12, 8 entre sus elementos, 12 arriba y abajo y 8 si la sigue un panel) de unos 96 px a 360 con «{quién} · {hace n min}» (sin «Último cambio»: lo dice el botón y el `aria-label`, y así entra en una línea aunque el nombre sea largo) y debajo, en una fila, el botón secundario «Deshacer» (44 px) y, solo si hace falta, una línea de aviso a su lado. Todo el texto va en 14 atenuado. El aviso existe únicamente en Letra («Se avisa a Multimedia.», porque afecta a otra persona); en Acordes y en el setlist la tarjeta es solo el estado y el botón. Compactado con las preguntas de «Cómo compactar un texto largo»: lo que el botón ya dice se borró (antes eran dos líneas de 16 px, unos 160 px). Aprobado con recuadro el 12/12/2026; sin recuadro medía 72 px pero quedaba pegada al formulario.
+- **Cuándo aparece:** solo si la base dice que se puede (`canUndo`): es el cambio más nuevo de esa canción o reunión, nadie guardó otra cosa en el medio y, en el repertorio, el vivo no empezó (el encabezado ya dice «Bloqueado: el vivo ya empezó»). Quien no escribe en Música (o en letras) no ve la tarjeta ni se le pide la lectura. Si el cambio más nuevo es un «deshizo», no se ofrece deshacerlo: rehacer no existe.
+- **Después de tocarlo:** vuelve a la misma ficha (con la búsqueda y la página) o al setlist, con «Letra deshecha», «Cifrado deshecho» o «Se deshizo el último guardado». Si alguien guardó otro cambio justo antes: «Alguien guardó otro cambio después. Revisá lo que hay ahora antes de deshacer.»
+- **Descartadas:** una pantalla «Cambios recientes» (prometía una lista cuando solo se puede deshacer el último) y un aviso con «Deshacer» al guardar (se pierde a los pocos segundos).
 
 ## Parte 5 · Componentes, estados y contratos de interacción
 

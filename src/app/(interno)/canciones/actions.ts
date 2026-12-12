@@ -69,9 +69,21 @@ export async function saveSongLyrics(form: FormData) {
   });
   if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
   revalidatePath("/canciones");
-  // Stay on the ficha. The ficha only opens for a song that is on the list page being
-  // shown, so the search, filters and page it came from travel with it (only the
-  // known ones, and not «Sin letra»: once saved the song no longer matches it).
+  return redirect(
+    recursosHref("canciones", {
+      ...fichaKeep(form),
+      song: p.data.songId,
+      ficha: "letra",
+      ok: "letra",
+    }),
+  );
+}
+
+// Stay on the ficha. The ficha only opens for a song that is on the list page being
+// shown, so the search, filters and page it came from travel with it (only the
+// known ones, and not «Sin letra»: once the lyrics change the song may no longer
+// match it).
+function fichaKeep(form: FormData) {
   const keep: Record<string, string> = {};
   for (const key of ["q", "etiqueta", "letra", "interprete", "page"]) {
     const value = form.get(`keep_${key}`);
@@ -79,12 +91,43 @@ export async function saveSongLyrics(form: FormData) {
       keep[key] = value;
   }
   if (keep.letra === "sin") delete keep.letra;
+  return keep;
+}
+
+const undoInput = z.object({ songId: z.uuid(), entryId: z.uuid() });
+// «Deshacer» la última letra (F5.1, variante A). The database only undoes the
+// newest entry of the song, refuses anyone who cannot write lyrics, and asks to
+// look again (40001) when someone saved another change in between. The undo is a
+// change on its own: Multimedia is told and every meeting gets the older text.
+export async function undoSongLyrics(form: FormData) {
+  const p = undoInput.safeParse({
+    songId: form.get("songId"),
+    entryId: form.get("entryId"),
+  });
+  if (!p.success) return redirect("/canciones?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const keep = fichaKeep(form);
+  const { error } = await access.client.rpc("undo_song_lyrics", {
+    p_org: access.orgId,
+    p_entry: p.data.entryId,
+  });
+  if (error)
+    return redirect(
+      recursosHref("canciones", {
+        ...keep,
+        song: p.data.songId,
+        ficha: "letra",
+        error: rpcErrorCode(error.message),
+      }),
+    );
+  revalidatePath("/canciones");
   return redirect(
     recursosHref("canciones", {
       ...keep,
       song: p.data.songId,
       ficha: "letra",
-      ok: "letra",
+      ok: "letra-deshecha",
     }),
   );
 }
