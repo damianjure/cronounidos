@@ -8840,3 +8840,41 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   color: var(--muted);
   cursor: default;
 }
+
+/* Editor › duración desde la fila (12/12/2026): tocar el tiempo abre una fila de
+   chips (5·10·15·25·30 y «Otro…»). El tiempo pasa a ser un botón sin marco. */
+.editor-block button.duration-field {
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  cursor: pointer;
+}
+.editor-block button.duration-field[aria-expanded="true"] {
+  color: var(--accent);
+}
+.editor-block .duration-chips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.editor-block .duration-chips .quick-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+}
+.editor-block .duration-custom {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.editor-block .duration-custom input {
+  width: 96px;
+  min-height: 44px;
+}

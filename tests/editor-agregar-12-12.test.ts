@@ -59,3 +59,38 @@ describe("editor › agregar (12/12/2026)", () => {
     expect(css).toMatch(/\.add-sheet-option \{[^}]*min-height:\s*44px/);
   });
 });
+
+describe("editor › duración desde la fila (12/12/2026)", () => {
+  it("the time of a plain row is a button that opens 5·10·15·25·30 and «Otro…»", () => {
+    expect(row).toContain("const DURATION_CHIPS = [5, 10, 15, 25, 30];");
+    expect(row).toContain('className="duration-field duration-trigger"');
+    expect(row).toContain("aria-expanded={durationOpen}");
+    expect(row).toContain("Otro…");
+  });
+
+  it("with parts, a header or no handler the time stays text (it is the sum of the parts)", () => {
+    expect(row).toContain(
+      "{header || block.parts.length > 0 || !onDuration ? (",
+    );
+  });
+
+  it("picking a chip sets the duration and closes; Escape closes without changing", () => {
+    expect(row).toContain("onDuration(minutes * 60);");
+    expect(row).toContain('event.key === "Escape"');
+  });
+
+  it("the editor wires it to the row's own block, not to the selected one", () => {
+    expect(editor).toContain(
+      "editBlock(b.clientKey, { durationSeconds: seconds })",
+    );
+  });
+
+  it("the trigger and every chip are 44px targets", () => {
+    expect(css).toMatch(
+      /\.editor-block button\.duration-field \{[^}]*min-height:\s*44px/,
+    );
+    expect(css).toMatch(
+      /\.editor-block \.duration-custom input \{[^}]*min-height:\s*44px/,
+    );
+  });
+});

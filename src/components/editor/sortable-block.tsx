@@ -67,6 +67,9 @@ export function composeDragListeners<
 }
 
 /** «30 min», «1,5 min» or «1 h 5 min»: the row shows the time, never a field. */
+/** Durations offered under the time of a row, in minutes. */
+const DURATION_CHIPS = [5, 10, 15, 25, 30];
+
 export function durationText(seconds: number) {
   const minutes = seconds / 60;
   if (minutes >= 60 && Number.isInteger(minutes)) {
@@ -85,6 +88,7 @@ export function SortableBlock({
   onSongLead,
   onAddPart,
   partsOpenToken = 0,
+  onDuration,
   time,
   index,
   count,
@@ -109,6 +113,8 @@ export function SortableBlock({
   onAddPart?: () => void;
   /** Changes each time a part is added from outside: the parts open. */
   partsOpenToken?: number;
+  /** Sets the duration from the row (the chips under the time). */
+  onDuration?: (seconds: number) => void;
   time: { label: string; dayOffset: number };
   index: number;
   count: number;
@@ -146,6 +152,8 @@ export function SortableBlock({
   // deletes. Vertical movement is left to the page scroll.
   const [revealed, setRevealed] = useState(false);
   const [partsOpen, setPartsOpen] = useState(false);
+  const [durationOpen, setDurationOpen] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState<string | null>(null);
   // A part added from the sheet opens the list (state adjusted while rendering,
   // not in an effect).
   const [seenPartsToken, setSeenPartsToken] = useState(partsOpenToken);
@@ -316,16 +324,99 @@ export function SortableBlock({
           </small>
         )}
       </span>
-      {/* The time is text: it is edited in the detail, one tap away. */}
-      <span className="duration-field" aria-hidden={header || undefined}>
-        {!header && durationText(block.durationSeconds)}
-      </span>
+      {/* The time opens a row of common durations (5·10·15·25·30); «Otro…» goes
+          to the detail. With parts the time is their sum, so it stays text. */}
+      {header || block.parts.length > 0 || !onDuration ? (
+        <span className="duration-field" aria-hidden={header || undefined}>
+          {!header && durationText(block.durationSeconds)}
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="duration-field duration-trigger"
+          aria-expanded={durationOpen}
+          aria-label={`Duración de ${block.name}: ${durationText(block.durationSeconds)}. Cambiar`}
+          onClick={() => setDurationOpen((open) => !open)}
+        >
+          {durationText(block.durationSeconds)}
+        </button>
+      )}
       <BlockMoveMenu
         name={block.name}
         index={index}
         count={count}
         onMove={onMove}
       />
+      {durationOpen && onDuration && (
+        <div
+          className="duration-chips"
+          role="group"
+          aria-label={`Duración de ${block.name}`}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              setDurationOpen(false);
+              setCustomMinutes(null);
+            }
+          }}
+        >
+          {customMinutes !== null ? (
+            <form
+              className="duration-custom"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const minutes = Number(customMinutes.replace(",", "."));
+                if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440)
+                  return;
+                onDuration(Math.round(minutes * 60));
+                setDurationOpen(false);
+                setCustomMinutes(null);
+              }}
+            >
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={1440}
+                step={0.5}
+                autoFocus
+                aria-label={`Minutos de ${block.name}`}
+                value={customMinutes}
+                onChange={(event) => setCustomMinutes(event.target.value)}
+              />
+              <button type="submit" className="quick-chip">
+                Listo
+              </button>
+            </form>
+          ) : (
+            <>
+              {DURATION_CHIPS.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  className="quick-chip"
+                  aria-pressed={block.durationSeconds === minutes * 60}
+                  onClick={() => {
+                    onDuration(minutes * 60);
+                    setDurationOpen(false);
+                  }}
+                >
+                  {minutes} min
+                </button>
+              ))}
+              <button
+                type="button"
+                className="quick-chip quick-chip-more"
+                onClick={() =>
+                  setCustomMinutes(String(block.durationSeconds / 60))
+                }
+              >
+                Otro…
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {/* Alabanza (S10, variante A): el listado siempre visible, con una marca
           solo cuando falta algo —chip «Sin letra» y «sin voz» suave—. Reusa la
           lista de canciones que ya existe en el vivo; no pide CSS nuevo. */}

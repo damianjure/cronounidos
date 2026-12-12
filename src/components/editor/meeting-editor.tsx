@@ -1473,6 +1473,9 @@ export function MeetingEditor({
                         setSongLead(b.clientKey, songId, personId)
                       }
                       onAddPart={() => addPart(b.clientKey)}
+                      onDuration={(seconds) =>
+                        editBlock(b.clientKey, { durationSeconds: seconds })
+                      }
                       partsOpenToken={
                         partsToken?.key === b.clientKey ? partsToken.n : 0
                       }
