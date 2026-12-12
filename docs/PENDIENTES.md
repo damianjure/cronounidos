@@ -7,7 +7,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 ## Armar la reunión con menos toques (12/12/2026)
 
 - [ ] Seguir [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md), 5 etapas (0 a 4): carga automática de quienes ya dijeron «puedo», «Duplicar» con fecha, reunión habitual completa, asignar en 2 toques y primer inicio. _(origen: auditoría de quien arma reuniones, 12/12/2026)_
-- [ ] Aplicar en producción la migración `20270122100000` (confirmaciones a pendiente al mover o duplicar), con OK del propietario. _(origen: etapa 1, 12/12/2026)_
+- [x] ~~Aplicar en producción las migraciones `20270122100000`–`20270122120000`.~~ (12/12/2026, `supabase db push` con OK del propietario)
 - [ ] «Reintentar carga» solo se muestra si quedan respuestas sin vincular: tras borrar una ausencia no hay botón para volver a cargar. _(origen: revisión de la etapa 1, 12/12/2026)_
 - [ ] La carga automática ignora cualquier error al asignar; atrapar solo ausencia y cruce, para que una falla real se vea. _(origen: revisión nativa de la etapa 1, 12/12/2026)_
 - [ ] La persona copiada entra en pendiente aunque tenga un cruce ese día, y al mover una fecha el «puedo» confirma sin revisar cruces. _(origen: revisión nativa de la etapa 1, 12/12/2026)_

@@ -2,7 +2,7 @@
 
 Auditoría y plan del 12/12/2026 sobre la persona que crea, arma y edita reuniones (Coordinación y Administración). Está escrito para retomarlo en una sesión nueva sin el chat anterior.
 
-**Estado:** auditoría hecha; hallazgo 2 comprobado y arreglado en la rama el 12/12/2026 (sin aplicar en producción); el resto sin construir. Las etapas son una propuesta: el propietario pidió dejarlas anotadas para llevarlas a cabo, pero las decisiones marcadas «A decidir» siguen abiertas.
+**Estado:** auditoría hecha; hallazgo 2 comprobado y arreglado el 12/12/2026; la carga automática (etapa 1) construida y aplicada en producción el mismo día. Las etapas son una propuesta: el propietario pidió dejarlas anotadas para llevarlas a cabo, pero las decisiones marcadas «A decidir» siguen abiertas.
 
 **Pedido original del propietario (12/12/2026):**
 
@@ -125,7 +125,7 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - [x] «Reintentar carga» hace lo mismo, o cambia su texto.
 - [ ] Decir en «Personas» cuántos se cargaron solos.
 - [ ] Al duplicar, pedir la fecha antes de copiar (cambio de pantalla).
-- [x] Al publicar un cambio de fecha, los confirmados vuelven a pendiente; la copia trae a las personas en pendiente, salvo quien dijo «puedo» (`20270122100000` y `20270122110000`, sin aplicar en producción). Los ensayos de equipo no cargan a nadie.
+- [x] Al publicar un cambio de fecha, los confirmados vuelven a pendiente; la copia trae a las personas en pendiente, salvo quien dijo «puedo» (`20270122100000` y `20270122110000`, aplicadas en producción el 12/12/2026). Los ensayos de equipo no cargan a nadie.
 - [ ] Al mover la fecha, que el diálogo de publicar y el aviso digan que hay que **confirmar de nuevo** (cambio de pantalla: boceto y textos antes).
 - [ ] Propuesto: tras la carga automática, «Se cargaron N personas» con **Deshacer**.
 - [ ] Antes de la carga automática, comprobar qué ve la persona de un borrador (en el código, los avisos salen solo con la reunión publicada).
