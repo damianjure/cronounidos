@@ -20,7 +20,8 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { AddActions } from "./add-actions";
+import { AddSheet } from "./add-sheet";
+import { QuickAdd } from "./quick-add";
 import { DetailPanel, type DetailTab } from "./detail-panel";
 import { Plus, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,8 +63,11 @@ import {
 } from "@/lib/editor/model";
 import { optimisticSave } from "@/lib/editor/transaction";
 import { SortableBlock } from "./sortable-block";
-import { PredefinedBlockMenu } from "./parts-editor";
-import { predefinedBlock, withPartsDuration } from "@/lib/program/parts";
+import {
+  predefinedBlock,
+  splitIntoParts,
+  withPartsDuration,
+} from "@/lib/program/parts";
 import { blockFromTemplate } from "@/lib/editor/templates";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
@@ -193,6 +197,11 @@ export function MeetingEditor({
   const [pickerOpen, setPickerOpen] = useState(false);
   // Position where the picker inserts (null = at the end).
   const [insertAt, setInsertAt] = useState<number | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [partsToken, setPartsToken] = useState<{
+    key: string;
+    n: number;
+  } | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const [person, setPerson] = useState("");
   const [team, setTeam] = useState("");
@@ -462,10 +471,6 @@ export function MeetingEditor({
     });
     if (ok) removeWithUndo(key);
   }
-  const openPicker = () => {
-    setInsertAt(null);
-    setPickerOpen(true);
-  };
   const setMeta = (patch: Partial<EditorSnapshot["metadata"]>) =>
     setSnapshot((s) => ({ ...s, metadata: { ...s.metadata, ...patch } }));
   const edit = (patch: Partial<EditorBlock>) => {
@@ -510,27 +515,85 @@ export function MeetingEditor({
   const addPart = (key: string) => {
     setSnapshot((s) => ({
       ...s,
+      blocks: s.blocks.map((b) => {
+        if (b.clientKey !== key || b.parts.length >= 30) return b;
+        // First part of an activity: same split as «Dividir en partes».
+        if (!b.parts.length) return withPartsDuration(splitIntoParts(b));
+        return withPartsDuration({
+          ...b,
+          parts: [
+            ...b.parts,
+            {
+              clientKey: crypto.randomUUID(),
+              title: `Parte ${b.parts.length + 1}`,
+              personId: null,
+              durationSeconds: 60,
+              note: "",
+              areaNotes: {},
+            },
+          ],
+        });
+      }),
+    }));
+    setPartsToken((t) => ({ key, n: (t?.n ?? 0) + 1 }));
+    setMessage("");
+  };
+  const addParallel = (key: string) => {
+    setSnapshot((s) => ({
+      ...s,
       blocks: s.blocks.map((b) =>
-        b.clientKey !== key || b.parts.length >= 30
+        b.clientKey !== key
           ? b
-          : withPartsDuration({
+          : {
               ...b,
-              parts: [
-                ...b.parts,
+              subactivities: [
+                ...b.subactivities,
                 {
                   clientKey: crypto.randomUUID(),
-                  title: `Parte ${b.parts.length + 1}`,
+                  title: "Nueva actividad paralela",
+                  teamId: null,
                   personId: null,
-                  durationSeconds: 60,
-                  note: "",
-                  areaNotes: {},
+                  offsetSeconds: 0,
+                  durationSeconds: Math.min(60, b.durationSeconds),
+                  notes: "",
+                  fieldSchema: [],
+                  customFields: {},
                 },
               ],
-            }),
+            },
       ),
+    }));
+    toast("Paralela agregada. Tocá la actividad para editarla.");
+    setMessage("");
+  };
+  // Quick field: the name becomes a row at the end, without opening its detail
+  // (first pass of the schedule: just names; times and people come after).
+  const addQuick = (
+    name: string,
+    type: Catalog["blockTypes"][number] | null,
+  ) => {
+    setSnapshot((s) => ({
+      ...s,
+      blocks: insertBlockAt(s.blocks, {
+        ...emptyBlock(name, type ?? undefined),
+        name,
+        durationSeconds: 300,
+      }),
     }));
     setMessage("");
   };
+  const openSheet = (at: number | null) => {
+    setInsertAt(at);
+    setSheetOpen(true);
+  };
+  const sheetAbove =
+    insertAt === null
+      ? snapshot.blocks[snapshot.blocks.length - 1]
+      : snapshot.blocks[insertAt - 1];
+  const sheetParent =
+    sheetAbove && !isHeaderBlock(sheetAbove) && !isFreeBlock(sheetAbove)
+      ? sheetAbove
+      : null;
   const editSub = (
     index: number,
     patch: Partial<EditorBlock["subactivities"][number]>,
@@ -1251,6 +1314,31 @@ export function MeetingEditor({
           }}
         />
       )}
+      <AddSheet
+        open={sheetOpen}
+        parent={sheetParent ? { name: sheetParent.name } : null}
+        templates={catalog.blockTemplates ?? []}
+        busy={busy}
+        onClose={() => setSheetOpen(false)}
+        onPart={() => sheetParent && addPart(sheetParent.clientKey)}
+        onParallel={() => sheetParent && addParallel(sheetParent.clientKey)}
+        onType={() => setPickerOpen(true)}
+        onPredefined={(key) =>
+          addBlock(predefinedBlock(key), insertAt ?? undefined)
+        }
+        onTemplate={(templateId) => {
+          const template = catalog.blockTemplates?.find(
+            (t) => t.id === templateId,
+          );
+          if (template)
+            addBlock(
+              blockFromTemplate(template.definition),
+              insertAt ?? undefined,
+            );
+        }}
+        onFree={() => addBlock(freeBlock(), insertAt ?? undefined)}
+        onHeader={() => addBlock(headerBlock(), insertAt ?? undefined)}
+      />
       {!mobile && demoNotice}
       {backup.offered && (
         <div className="notice" role="status">
@@ -1289,25 +1377,14 @@ export function MeetingEditor({
           <div className="section-title">
             <h2>Actividades</h2>
             <div className="editor-add-actions desktop-editor-control">
-              <AddActions
-                busy={busy}
-                primary
-                onActivity={openPicker}
-                onFree={() => addBlock(freeBlock())}
-                onHeader={() => addBlock(headerBlock())}
-              />
-              <PredefinedBlockMenu
+              <Button
+                type="button"
                 disabled={busy}
-                onAdd={(key) => addBlock(predefinedBlock(key))}
-                templates={catalog.blockTemplates}
-                onAddTemplate={(templateId) => {
-                  const template = catalog.blockTemplates?.find(
-                    (t) => t.id === templateId,
-                  );
-                  if (template)
-                    addBlock(blockFromTemplate(template.definition));
-                }}
-              />
+                onClick={() => openSheet(null)}
+              >
+                <Plus size={18} />
+                Agregar
+              </Button>
             </div>
           </div>
           <p className="muted editor-hint">
@@ -1396,6 +1473,9 @@ export function MeetingEditor({
                         setSongLead(b.clientKey, songId, personId)
                       }
                       onAddPart={() => addPart(b.clientKey)}
+                      partsOpenToken={
+                        partsToken?.key === b.clientKey ? partsToken.n : 0
+                      }
                       time={times[index]}
                       index={index}
                       count={snapshot.blocks.length}
@@ -1428,11 +1508,8 @@ export function MeetingEditor({
                         <button
                           type="button"
                           disabled={busy}
-                          aria-label={`Agregar actividad después de ${b.name}`}
-                          onClick={() => {
-                            setInsertAt(index + 1);
-                            setPickerOpen(true);
-                          }}
+                          aria-label={`Agregar después de ${b.name}`}
+                          onClick={() => openSheet(index + 1)}
                         >
                           <Plus size={16} aria-hidden="true" />
                           <span className="visually-hidden">Agregar aquí</span>
@@ -1455,12 +1532,12 @@ export function MeetingEditor({
               Agregá la primera actividad de la reunión.
             </p>
           )}
-          <div className="editor-add mobile-editor-add">
-            <AddActions
+          <div className="editor-add">
+            <QuickAdd
+              types={catalog.blockTypes}
               busy={busy}
-              onActivity={openPicker}
-              onFree={() => addBlock(freeBlock())}
-              onHeader={() => addBlock(headerBlock())}
+              onAdd={addQuick}
+              onMore={() => openSheet(null)}
             />
           </div>
         </section>

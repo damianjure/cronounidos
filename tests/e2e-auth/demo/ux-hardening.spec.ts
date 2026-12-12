@@ -1,18 +1,11 @@
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
+import { openActivityPicker } from "../../helpers/editor-add";
 test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", async ({
   page,
 }, info) => {
   await demoGoto(page, "/demo/editor");
-  const add = page
-    .getByRole("button", { name: "Agregar actividad", exact: true })
-    .first();
-  if (await add.isVisible()) await add.click();
-  else
-    await page
-      .getByRole("button", { name: "Agregar actividad", exact: true })
-      .click();
-  const picker = page.getByRole("dialog", { name: "Agregar actividad" });
+  const picker = await openActivityPicker(page);
   await expect(picker).toBeVisible();
   await expect(
     picker.getByRole(

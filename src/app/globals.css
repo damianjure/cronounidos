@@ -8750,3 +8750,93 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .undo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .undo-card .button { min-height: 44px; }
 .undo-card:has(+ .panel) { margin-bottom: var(--space-2); }
+
+/* Editor › agregar (12/12/2026): campo rápido «Escribí una actividad y Enter»,
+   chips de tipos y la hoja «Agregar» (la misma para «Más» y para el «+» entre
+   filas). Sin botones grandes: la lista se carga escribiendo. */
+.quick-add {
+  display: grid;
+  gap: var(--space-2);
+  /* Keeps the field above the fixed save bar and navigation when the keyboard
+     scrolls it into view. */
+  scroll-margin-bottom: 10rem;
+}
+.quick-add-field {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.quick-add-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+}
+.quick-add-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.quick-chip:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.quick-chip-more {
+  color: var(--accent);
+}
+.add-sheet-group {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  color: var(--muted);
+}
+.add-sheet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.add-sheet-list > li {
+  border-top: 1px solid var(--line);
+}
+.add-sheet-option {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.add-sheet-option small {
+  display: block;
+}
+.add-sheet-icon {
+  display: inline-flex;
+  color: var(--muted);
+}
+.add-sheet-option:disabled {
+  color: var(--muted);
+  cursor: default;
+}

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "../helpers/local-browser";
 import { finishMobileEdit, openMobileEdit } from "../helpers/mobile-editor";
 import path from "node:path";
+import { openActivityPicker } from "../helpers/editor-add";
 
 const prefix = "/crono";
 async function login(page: Page) {
@@ -220,15 +221,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
     page.getByRole("link", { name: "Historial", exact: true }),
   ).toHaveAttribute("href", new RegExp("^/crono/cronograma\\?"));
   await page.goto(`${prefix}/cronograma/${meetingId}`);
-  const addBlock = page
-    .getByRole("button", { name: "Agregar actividad", exact: true })
-    .first();
-  if (await addBlock.isVisible()) await addBlock.click();
-  else
-    await page
-      .getByRole("button", { name: "Agregar actividad", exact: true })
-      .click();
-  const picker = page.getByRole("dialog", { name: "Agregar actividad" });
+  const picker = await openActivityPicker(page);
   const activity = `Actividad prefijo ${suffix}`;
   const privateNote = `Nota privada ${suffix}`;
   await picker.getByRole("button", { name: /Actividad personalizada/ }).click();

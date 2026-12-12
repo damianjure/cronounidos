@@ -84,6 +84,7 @@ export function SortableBlock({
   songs = [],
   onSongLead,
   onAddPart,
+  partsOpenToken = 0,
   time,
   index,
   count,
@@ -106,6 +107,8 @@ export function SortableBlock({
   onSongLead?: (songId: string, personId: string | null) => void;
   /** Appends a part to the block; the block duration follows the sum. */
   onAddPart?: () => void;
+  /** Changes each time a part is added from outside: the parts open. */
+  partsOpenToken?: number;
   time: { label: string; dayOffset: number };
   index: number;
   count: number;
@@ -142,6 +145,14 @@ export function SortableBlock({
   // Horizontal swipe to the left reveals «Eliminar»; the gesture alone never
   // deletes. Vertical movement is left to the page scroll.
   const [revealed, setRevealed] = useState(false);
+  const [partsOpen, setPartsOpen] = useState(false);
+  // A part added from the sheet opens the list (state adjusted while rendering,
+  // not in an effect).
+  const [seenPartsToken, setSeenPartsToken] = useState(partsOpenToken);
+  if (partsOpenToken !== seenPartsToken) {
+    setSeenPartsToken(partsOpenToken);
+    if (partsOpenToken > 0) setPartsOpen(true);
+  }
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const free = isFreeBlock(block);
   const header = isHeaderBlock(block);
@@ -420,7 +431,11 @@ export function SortableBlock({
       {/* Sequential parts of the block (the duration of the block is their
           sum): listed under the row like the songs; a tap opens the detail. */}
       {!header && !free && block.parts.length > 0 && (
-        <details className="block-parts">
+        <details
+          className="block-parts"
+          open={partsOpen}
+          onToggle={(event) => setPartsOpen(event.currentTarget.open)}
+        >
           <summary>{countLabel(block.parts.length, "parte", "partes")}</summary>
           <ol aria-label={`Partes de ${block.name}`}>
             {(() => {
