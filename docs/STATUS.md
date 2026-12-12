@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **12/12/2026 · Ingreso rehecho (sin fusionar):** `/ingresar` pasó a un solo paso (correo y contraseña juntos, «Olvidé mi contraseña» junto al campo, ojo dentro del campo) y el encabezado sin sesión dice «Crono Unidos». Verificado el 12/12: lint, typecheck, format, `npm test` (6405 pasan) y `npm run build` en verde; visto a 360 px en claro y oscuro con el build real, sin scroll horizontal. `medir-aire.mjs` marca «sangría» en `/ingresar` (el título está dentro del panel); `/registro` y `/recuperar` sin fallas. **No** corrí los e2e con sesión (ver PENDIENTES).
+
 El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md).
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.

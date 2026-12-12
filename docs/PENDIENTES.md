@@ -625,3 +625,6 @@ Lo que no se pudo comprobar en el código (probablemente pendiente) o requiere c
 - [ ] Quien sirve no ve las canciones de la actividad en `/ver` (`block_songs` exige `read_content`): decidir si es correcto.
 - [ ] Partes en la hoja para imprimir o compartir: no incluidas.
 - [ ] Revisar en oscuro, escritorio, En vivo, Personas y Material.
+
+- [ ] **Ingreso en un solo paso (12/12/2026):** correr los e2e de ingreso uno por uno (`tests/e2e-auth/flows.spec.ts`, `tests/e2e/foundation.spec.ts`, `tests/helpers/demo-login.ts` y el resto): se quitó el clic en «Continuar con mi correo» de 33 archivos sin poder ejecutarlos. Probar también el error de contraseña y el ojo en el navegador real con un login verdadero. `npm run build` ya pasó (12/12).
+- [ ] **Nombre visible (12/12/2026):** el encabezado sin sesión dice «Crono Unidos» y el resto de la app «Crono US». Decidir cuál queda en todos lados (hay `tests/brand.test.ts`).
