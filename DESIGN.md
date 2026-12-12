@@ -645,6 +645,11 @@ Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbo
 El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de la aplicación (incluido el cambio desde otra pestaña). `/offline.css` se genera de `src/app/tokens.css` más un layout de lectura; no contiene una paleta mantenida aparte. El service worker guarda ese CSS público junto al HTML y el lector, nunca documentos autenticados. Al cambiar estos recursos o los tokens usados por el lector se debe renovar la versión de caché del worker (ahora `v7`) para actualizar instalaciones anteriores. La escala es de 16 px con los títulos/espaciados de tokens; sin red usa el respaldo Avenir Next / Segoe UI / sans-serif, sin descargar una fuente nueva. Se mantiene la copia de solo lectura, su caducidad y el vínculo estricto con la cuenta.
 
 
+### Ingreso en un solo paso — 12/12/2026
+
+`/ingresar` muestra correo y contraseña juntos y un único botón «Ingresar» (sin «Continuar con mi correo»). «Olvidé mi contraseña» va en la fila de la etiqueta «Contraseña» y «Mostrar/Ocultar» es un ojo de 44 px dentro del campo. El aviso «Ingresá un correo válido.» sale al tocar «Ingresar». El encabezado de las pantallas sin sesión dice «Crono Unidos» (sin «Unidos para Servir»); el resto de la app sigue con «Crono US» hasta que el propietario unifique el nombre. Decisión en DECISIONS.md.
+
+
 ### Componentes y bibliotecas preparados
 
 Los componentes shadcn y la biblioteca Schedule-X están disponibles (Serwist se quitó el 26/10/2026), pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas. Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Inventario y versiones: [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md).

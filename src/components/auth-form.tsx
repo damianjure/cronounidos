@@ -1,11 +1,11 @@
 "use client";
 import { SIGNUP_NOTE } from "@/lib/access-note";
 import { revokeOfflineIdentity } from "@/lib/offline/identity";
-import { Check, ChevronLeft, Circle } from "lucide-react";
+import { Check, ChevronLeft, Circle, Eye, EyeOff } from "lucide-react";
 import { validateNewPassword } from "@/lib/password-policy";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
-import { useState, useActionState, useReducer, useEffect, useRef } from "react";
+import { useState, useActionState, useReducer } from "react";
 import { passwordVisibility } from "@/lib/password-visibility";
 import { valuesAfterAnswer, type AuthValues } from "@/lib/auth-form-values";
 import { useHandSubmit } from "./action-form";
@@ -23,7 +23,6 @@ export function AuthForm({
   googleEnabled = false,
   returnTo,
   accountEmail,
-  initialStep = "email",
 }: {
   mode?: "login" | "signup" | "recover" | "update";
   googleEnabled?: boolean;
@@ -31,21 +30,15 @@ export function AuthForm({
   returnTo?: string;
   /** «Elegir nueva contraseña»: the account the link belongs to (display only). */
   accountEmail?: string | null;
-  /** Login only: which of the two steps opens first (tests render the second). */
-  initialStep?: "email" | "password";
 }) {
   const [values, setValues] = useState<AuthValues>({
     email: "",
     password: "",
     passwordConfirm: "",
   });
-  // Fase 7 · Ingresar: the email comes first and the password second. It is a
-  // step of the same form: the email input stays in it (locked) and the one
-  // submit sends the same fields to the same action. Nothing is asked of the
-  // server between the two steps, so it cannot tell whether an email exists.
-  const [step, setStep] = useState<"email" | "password">(initialStep);
+  // Login is one screen: email and password together, so password managers
+  // fill both at once. The only check done before sending is the email's shape.
   const [emailProblem, setEmailProblem] = useState("");
-  const passwordInput = useRef<HTMLInputElement>(null);
   // Sent by hand: a native action resets the form, which unticked «Mostrar
   // contraseña» while the keys stayed visible (F1-05). A success clears the
   // password fields (F1-06); a mistake keeps what was typed.
@@ -56,13 +49,6 @@ export function AuthForm({
   });
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [showPassword, dispatchShow] = useReducer(passwordVisibility, false);
-  const twoStep = mode === "login";
-  // A server complaint about the email sends the person back to that step.
-  const onPasswordStep =
-    twoStep && step === "password" && !state.fieldErrors?.email;
-  useEffect(() => {
-    if (onPasswordStep) passwordInput.current?.focus();
-  }, [onPasswordStep]);
   const choosing = mode === "signup" || mode === "update";
   const input = (name: keyof typeof values) => ({
     ...attrs(name),
@@ -81,12 +67,26 @@ export function AuthForm({
   const buttonText = pending
     ? "Procesando…"
     : {
-        login: onPasswordStep ? "Ingresar" : "Continuar con mi correo",
+        login: "Ingresar",
         signup: "Crear mi cuenta",
         recover: "Enviar enlace",
         update: "Guardar contraseña",
       }[mode];
   const rules = mode === "update" ? passwordRules(values.password) : null;
+  const eyeToggle = (
+    <button
+      type="button"
+      className="auth-eye"
+      onClick={() => dispatchShow({ type: "toggle", checked: !showPassword })}
+      aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+    >
+      {showPassword ? (
+        <EyeOff size={20} aria-hidden="true" />
+      ) : (
+        <Eye size={20} aria-hidden="true" />
+      )}
+    </button>
+  );
   const toggle = (
     <button
       type="button"
@@ -97,7 +97,6 @@ export function AuthForm({
       {showPassword ? "Ocultar" : "Mostrar"}
     </button>
   );
-  const failed = !state.ok && !!state.message;
   const message = state.message && (
     <p
       className={`form-message ${state.ok ? "" : "error"}`}
@@ -105,12 +104,6 @@ export function AuthForm({
       role={state.ok ? "status" : "alert"}
     >
       {state.message}
-      {mode === "login" && failed && !state.fieldErrors && (
-        <>
-          {" "}
-          <Link href="/recuperar">¿Olvidaste tu contraseña?</Link>
-        </>
-      )}
     </p>
   );
   return (
@@ -143,17 +136,14 @@ export function AuthForm({
         method="post"
         noValidate
         onSubmit={(event) => {
-          if (twoStep && !onPasswordStep) {
-            // First step: nothing is sent, the password field just opens.
-            event.preventDefault();
+          if (mode === "login") {
             const field = event.currentTarget.elements.namedItem("email");
             if (field instanceof HTMLInputElement && !field.checkValidity()) {
+              event.preventDefault();
               setEmailProblem("Ingresá un correo válido.");
               return;
             }
             setEmailProblem("");
-            setStep("password");
-            return;
           }
           revokeCopy();
           onSubmit(event);
@@ -172,55 +162,53 @@ export function AuthForm({
               autoCapitalize="none"
               name="email"
               {...input("email")}
-              readOnly={onPasswordStep}
-              autoComplete={twoStep ? "username" : "email"}
+              autoComplete={mode === "login" ? "username" : "email"}
               required
               maxLength={254}
             />
-            {onPasswordStep && (
-              <button
-                type="button"
-                className="auth-show"
-                onClick={() => setStep("email")}
-              >
-                Cambiar correo
-              </button>
-            )}
             {fieldError("email") ??
-              (emailProblem && !onPasswordStep ? (
+              (emailProblem ? (
                 <span className="field-error" role="alert">
                   {emailProblem}
                 </span>
               ) : null)}
           </label>
         )}
-        {mode !== "recover" && (!twoStep || onPasswordStep) && (
+        {mode !== "recover" && (
           <label className="field">
             <span className="auth-label-row">
               <span className="field-label">Contraseña</span>
-              {mode !== "signup" && toggle}
+              {mode === "login" ? (
+                <Link href="/recuperar" className="auth-forgot">
+                  Olvidé mi contraseña
+                </Link>
+              ) : (
+                mode !== "signup" && toggle
+              )}
             </span>
-            <input
-              ref={passwordInput}
-              type={showPassword ? "text" : "password"}
-              name="password"
-              {...input("password")}
-              aria-label="Contraseña"
-              aria-describedby={
-                [
-                  attrs("password")["aria-describedby"],
-                  mode === "login" ? undefined : "password-requirements",
-                ]
-                  .filter(Boolean)
-                  .join(" ") || undefined
-              }
-              minLength={mode === "login" ? undefined : 10}
-              maxLength={128}
-              autoComplete={
-                mode === "login" ? "current-password" : "new-password"
-              }
-              required
-            />
+            <span className={mode === "login" ? "auth-pass" : undefined}>
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                {...input("password")}
+                aria-label="Contraseña"
+                aria-describedby={
+                  [
+                    attrs("password")["aria-describedby"],
+                    mode === "login" ? undefined : "password-requirements",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
+                minLength={mode === "login" ? undefined : 10}
+                maxLength={128}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                required
+              />
+              {mode === "login" && eyeToggle}
+            </span>
             {fieldError("password")}
             {mode === "signup" && (
               <span id="password-requirements" className="muted">
@@ -246,7 +234,6 @@ export function AuthForm({
             )}
           </label>
         )}
-        {mode === "login" && onPasswordStep && message}
         {choosing && (
           <label className="field">
             <span className="field-label">Repetí la contraseña</span>
@@ -281,20 +268,16 @@ export function AuthForm({
         )}
         {/* The message sits with the button, so it is in view after sending. */}
         <div className={mode === "login" ? "auth-actions" : "auth-actions bar"}>
-          {!(mode === "login" && onPasswordStep) && message}
+          {message}
           <Button disabled={pending}>{buttonText}</Button>
         </div>
       </form>
       {googleEnabled && mode === "signup" && <GoogleSignInButton />}
       <div className="auth-links">
-        {mode === "login" && onPasswordStep && (
-          <Link href="/recuperar">Olvidé mi contraseña</Link>
-        )}
         {mode === "login" && (
           <>
             <span className="muted">
-              {onPasswordStep ? "¿Primera vez?" : "¿No tenés cuenta?"}{" "}
-              <Link href="/registro">Crear cuenta</Link>
+              ¿No tenés cuenta? <Link href="/registro">Crear cuenta</Link>
             </span>
             <Link href="/">Ver agenda de reuniones</Link>
           </>

@@ -6892,6 +6892,10 @@ a.directory-person-link,
 
 /* Fase 7 · registro, ingreso y cuenta: pasos, ayudas y barra de acción. */
 .auth-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--text-sm); color: var(--muted); }
+.auth-pass { position: relative; display: block; }
+.auth-pass input { width: 100%; padding-right: 48px; }
+.auth-eye { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.auth-forgot { font-size: var(--text-sm); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
 .auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .auth-show { padding: 0; min-height: 24px; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
 .auth-form input[readonly] { background: var(--wash); }
