@@ -294,3 +294,72 @@ describe("unchanged for everyone else", () => {
     expect(await rename(U.plain, R.music, "Guitarra 4")).toBe(1);
   });
 });
+
+describe("meeting positions follow the same scope (stage 3b)", () => {
+  const meeting = id(850);
+  const version = async () =>
+    (
+      await w.db.query<{ version: number }>(
+        `select version from public.meetings where id='${meeting}'`,
+      )
+    ).rows[0].version;
+  const configure = async (by: number, team: string, role: string) =>
+    run(
+      by,
+      `select public.configure_meeting_position('${meeting}',${await version()},'${team}','${role}','critical',1)`,
+    );
+  const positionOf = async (team: string) =>
+    (
+      await w.db.query<{ id: string }>(
+        `select id from public.meeting_required_positions where meeting_id='${meeting}' and team_id='${team}'`,
+      )
+    ).rows[0].id;
+  const adjust = async (by: number, position: string) =>
+    run(
+      by,
+      `select public.adjust_meeting_position('${position}',${await version()},'optional',false)`,
+    );
+
+  beforeAll(async () => {
+    await w.db.exec(
+      `insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Domingo',current_date+5,'10:00')`,
+    );
+    await run(
+      U.programResp,
+      `select public.set_member_faculty('${org}','${w.teams.program}','${id(U.programCollab)}','assign',true)`,
+    );
+    await configure(U.programResp, w.teams.music, R.music);
+  });
+
+  it("the faculty holder configures and adjusts positions of Programa and program-managed teams", async () => {
+    await configure(U.programCollab, w.teams.program, R.prog);
+    await configure(U.programCollab, T.managed, R.managed);
+    await adjust(U.programCollab, await positionOf(T.managed));
+  });
+
+  it("cannot configure or adjust positions of another team", async () => {
+    await expect(
+      configure(U.programCollab, w.teams.music, R.music),
+    ).rejects.toThrow(/Forbidden/);
+    await expect(
+      adjust(U.programCollab, await positionOf(w.teams.music)),
+    ).rejects.toThrow(/Forbidden/);
+  });
+
+  it("the screen data offers configuration only where the database allows it", async () => {
+    const r = await run(
+      U.programCollab,
+      `select public.get_meeting_staffing('${meeting}') as data`,
+    );
+    const { teams } = (
+      r.rows[0] as { data: { teams: { id: string; configure: boolean }[] } }
+    ).data;
+    const flag = Object.fromEntries(teams.map((t) => [t.id, t.configure]));
+    expect(flag[w.teams.program]).toBe(true);
+    expect(flag[w.teams.music]).toBe(false);
+  });
+
+  it("Admin still configures any team", async () => {
+    await configure(U.admin, w.teams.music, R.music);
+  });
+});
