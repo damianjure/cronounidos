@@ -4,17 +4,13 @@ import {
 } from "@/components/inicio/assignment-card";
 import { requireAccess } from "@/lib/auth";
 import { calendarAssignment } from "@/lib/calendar/ics";
-import {
-  expectedRows,
-  isWaiting,
-  topActionRows,
-} from "@/lib/confirmations/model";
+import { isWaiting } from "@/lib/confirmations/model";
 import {
   participationMeetings,
   type ParticipationMeeting,
 } from "@/lib/home-participation";
-import { loadConfirmationScope } from "@/lib/meeting-nav";
 import { contenidoLinks, type ContenidoTab } from "@/lib/meeting-nav";
+import { loadInlineAnswer } from "@/lib/own-answer";
 import { argentinaDate } from "@/lib/schedule-list";
 import { z } from "zod";
 
@@ -30,7 +26,7 @@ export type TeToca =
 const NONE: TeToca = { kind: "none" };
 
 /**
- * The viewer's own pending assignment in this meeting, read the way Inicio
+ * The viewer's own assignment in this meeting, read the way Inicio
  * reads it (`my_assignment_calendar`: only the caller's rows, published plan)
  * plus, to answer from here, the caller's own rows of the meeting. Nothing of
  * anyone else is kept. A failed read is reported, never read as «no assignment».
@@ -48,24 +44,19 @@ export async function loadTeToca(id: string): Promise<TeToca> {
       argentinaDate(),
       (startsAt) => argentinaDate(new Date(startsAt)),
     );
-    if (!assignment?.pending) return NONE;
-    let inline: InlineAnswer | null = null;
-    try {
-      const scope = await loadConfirmationScope(id);
-      if (scope.snapshot && scope.ownPersonId) {
-        // Only the rows still waiting, and only the viewer's: «Confirmar» never
-        // overwrites a «no puedo» and never touches someone else's answer.
-        const own = topActionRows(
-          scope.snapshot.assignments.filter(
-            (row) => row.personId === scope.ownPersonId,
-          ),
-        ).filter((row) => isWaiting(row.status));
-        if (own.length > 0)
-          inline = { personId: scope.ownPersonId, expected: expectedRows(own) };
-      }
-    } catch {
-      /* the links to «Respuestas» keep working */
-    }
+    // Declined rows are not in the calendar; anything else undecided or
+    // confirmed still has something to say from here.
+    if (
+      !assignment ||
+      (!assignment.pending && assignment.status !== "confirmed")
+    )
+      return NONE;
+    // Only the viewer's own rows: the waiting ones to answer (never over a
+    // «no puedo»), or the confirmed ones to give up.
+    const inline = await loadInlineAnswer(
+      id,
+      assignment.pending ? isWaiting : (status) => status === "confirmed",
+    );
     return { kind: "own", assignment, inline };
   } catch {
     return { kind: "failed" };
@@ -93,6 +84,7 @@ export function TeTocaCard({
       assignment={read.assignment}
       inline={read.inline}
       volver="aqui"
+      answered={!read.assignment.pending}
       links={contenidoLinks(read.assignment.id, contents)}
     />
   );

@@ -559,3 +559,44 @@ describe("E3 · option 1 on Inicio", () => {
     expect(section(html, "Para hacer")).toContain("Te piden una respuesta");
   });
 });
+
+it("«Ya no puedo» on the confirmed next meeting, and the line after using it", async () => {
+  m.person = T2;
+  m.upcoming = [];
+  m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
+  extra.has_permission = false;
+  extra.can_edit_meetings = false;
+  const own = { ...ROW(1, "Culto", "2099-11-01"), meeting_id: M1 };
+  extra.my_assignment_calendar = [{ ...own, status: "confirmed" }];
+  const rows = (status: string) => ({
+    meetingId: M1,
+    title: "Culto",
+    date: "2099-11-01",
+    assignments: [
+      {
+        id: own.assignment_id,
+        status,
+        respondedAt: null,
+        personId: T2,
+        personName: "Ana Pérez",
+        teamName: "Música",
+        roleName: null,
+        activity: "Puesto de la reunión",
+        history: [],
+      },
+    ],
+  });
+  extra.get_meeting_confirmations = rows("confirmed");
+  const html = await render();
+  expect(html).toContain(">Ya no puedo</button>");
+  expect(html).toContain('name="volver" value="inicio"');
+  // Declined meetings leave the calendar: the saved rows say what happened.
+  extra.my_assignment_calendar = [];
+  extra.get_meeting_confirmations = rows("unavailable");
+  const after = renderToStaticMarkup(
+    await Dashboard({
+      searchParams: Promise.resolve({ respondido: M1 }),
+    }),
+  );
+  expect(after).toContain("Avisaste que no podés · Culto");
+});

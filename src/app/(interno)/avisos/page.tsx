@@ -13,6 +13,7 @@ const okMessages: Record<string, string> = {
   cambio: "Pedido enviado. Te avisamos cuando Coordinación lo resuelva.",
   aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
+  cancelado: "Cancelaste el pedido de cambio.",
   leidos: "Marcaste todas las notificaciones como leídas.",
 };
 const errorMessages: Record<string, string> = {
@@ -60,7 +61,7 @@ export default async function Notices({
   const statuses = answerable.length
     ? await access.client
         .from("assignments")
-        .select("id,status,position_id")
+        .select("id,status,position_id,replaced_by_id")
         .in("id", answerable)
     : { data: [], error: null };
   if (statuses.error)
@@ -69,11 +70,13 @@ export default async function Notices({
     id: string;
     status: keyof typeof confirmationLabels;
     position_id: string | null;
+    replaced_by_id: string | null;
   }[];
   const status = new Map(rows.map((row) => [row.id, row.status]));
-  // Swaps apply to meeting positions only (Puestos), still offered to me.
+  // Swaps apply to meeting positions only (Puestos) that nobody took over yet;
+  // after «No puedo» a replacement can still be proposed.
   const swappable = rows.filter(
-    (row) => row.position_id && row.status !== "unavailable",
+    (row) => row.position_id && !row.replaced_by_id,
   );
   const plannerAssignments = [
     ...new Set(

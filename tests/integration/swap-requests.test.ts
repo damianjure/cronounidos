@@ -137,7 +137,7 @@ it("a member cannot approve; the leader approves and the replacement follows Pue
     as(5, `select public.decide_swap('${request}',false)`),
   ).rejects.toThrow(/not pending/);
 });
-it("a rejected request tells the requester; a stale one cannot be approved", async () => {
+it("a rejected request tells the requester, who can cancel a new one", async () => {
   const current = (
     await db.query<{ id: string }>(
       `select id from public.assignments where position_id='${position}' and replaced_by_id is null`,
@@ -160,12 +160,6 @@ it("a rejected request tells the requester; a stale one cannot be approved", asy
       "select id from public.swap_requests where status='pending'",
     )
   ).rows[0].id;
-  await db.exec(
-    `update public.assignments set status='unavailable',responded_at=now() where id='${current}'`,
-  );
-  await expect(
-    as(3, `select public.decide_swap('${again}',true)`),
-  ).rejects.toThrow(/stale/i);
   await as(6, `select public.cancel_swap('${again}')`);
   expect(
     (
@@ -219,4 +213,50 @@ it("approval re-checks that the proposed person still belongs to the team", asyn
     as(5, `select public.decide_swap('${request}',true)`),
   ).rejects.toThrow(/stale/i);
   await db.exec(`update public.people set active=true where id='${mate}'`);
+});
+it("after «No puedo» a replacement can still be proposed, approved and told (tanda 4)", async () => {
+  await db.exec(
+    "reset role; select set_config('request.jwt.claim.sub','',false)",
+  );
+  await db.exec(
+    `update public.swap_requests set status='cancelled' where status='pending';
+     delete from public.assignment_notifications where kind='swap_approved'`,
+  );
+  const current = (
+    await db.query<{ id: string; person_id: string }>(
+      `select id,person_id from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows[0];
+  await db.exec(
+    `update public.assignments set status='unavailable',responded_at=now() where id='${current.id}'`,
+  );
+  const owner = current.person_id === beto ? 6 : 4;
+  const mate = current.person_id === beto ? ana : beto;
+  await as(owner, `select public.request_swap('${current.id}','${mate}',null)`);
+  const request = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  await as(5, `select public.decide_swap('${request}',true)`);
+  const successor = (
+    await db.query<{ person_id: string; status: string }>(
+      `select person_id,status from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows;
+  expect(successor).toEqual([{ person_id: mate, status: "pending" }]);
+  const told = await kinds(owner, "swap_approved");
+  expect(told).toHaveLength(1);
+  expect(told[0].payload_json).toMatchObject({
+    role: "Cámaras",
+    proposedPerson: mate === beto ? "Beto Ficticio" : "Ana Ficticia",
+  });
+  // Operational notice: it expires 48 h after the meeting closes.
+  await db.exec(
+    `update public.meetings set status='cancelled' where id='${meeting}'`,
+  );
+  await db.exec(
+    "select private.expire_operational_notices(clock_timestamp() + interval '49 hours')",
+  );
+  expect(await kinds(owner, "swap_approved")).toHaveLength(0);
 });

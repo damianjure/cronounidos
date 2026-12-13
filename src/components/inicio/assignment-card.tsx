@@ -39,7 +39,7 @@ export function AssignmentCard({
   links?: { key: string; href: string; label: string }[];
   /** Inicio's emphasis card (option 1): kicker, big title, when and «Te toca». */
   emphasis?: { kicker: string };
-  /** Already answered: the card opens the meeting instead of asking. */
+  /** Already answered: no question; `inline` then holds what can still be declined. */
   answered?: boolean;
 }) {
   const time = (
@@ -59,6 +59,16 @@ export function AssignmentCard({
       />
     </>
   );
+  const giveUp = hidden && (
+    <form action={respondAssignments}>
+      {hidden}
+      <AnswerButton status="unavailable" variant="outline">
+        Ya no puedo
+      </AnswerButton>
+    </form>
+  );
+  // Waiting and never answered: «Aún no lo sé» is still to be said.
+  const canDoubt = inline?.expected.every((row) => row.status === "pending");
   return (
     <div
       className={emphasis ? "panel home-step emphasis-card" : "panel home-step"}
@@ -87,16 +97,23 @@ export function AssignmentCard({
               {time}
               {assignment.post && ` · Te toca ${assignment.post}`}
             </p>
+            {answered && <ChipPill chip={answerChip(assignment.status)} />}
           </div>
         </div>
       )}
       <div className="home-step-actions answer-stack">
         {answered ? (
-          <Button asChild>
-            <Link href={`/cronograma/${assignment.id}/ver?volver=inicio`}>
-              Abrir reunión
-            </Link>
-          </Button>
+          <>
+            {/* Inside the meeting there is nothing to open. */}
+            {volver === "inicio" && (
+              <Button asChild>
+                <Link href={`/cronograma/${assignment.id}/ver?volver=inicio`}>
+                  Abrir reunión
+                </Link>
+              </Button>
+            )}
+            {giveUp}
+          </>
         ) : volver === "inicio" ? (
           <Button asChild>
             <Link
@@ -118,6 +135,14 @@ export function AssignmentCard({
                 No puedo
               </AnswerButton>
             </form>
+            {canDoubt && (
+              <form action={respondAssignments}>
+                {hidden}
+                <AnswerButton status="unsure" variant="ghost">
+                  Aún no lo sé
+                </AnswerButton>
+              </form>
+            )}
           </>
         ) : (
           <>

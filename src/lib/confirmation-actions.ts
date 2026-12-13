@@ -121,7 +121,10 @@ export async function respondAssignments(form: FormData) {
   if (stays) return;
   if (fromHome) redirect(`/inicio?respondido=${value.meetingId}`);
   if (toRespuestas)
-    redirect(`${url}&ok=1${unmatchedNotice ? noticeQuery : ""}`);
+    // «Aún no lo sé» leaves the notice unread: a later answer still finds it.
+    redirect(
+      `${url}&ok=1${unmatchedNotice || value.status === "unsure" ? noticeQuery : ""}`,
+    );
   redirect(
     `${url}&ok=1&guardada=${value.personId}#respuesta-${value.personId}`,
   );
