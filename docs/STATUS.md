@@ -1,6 +1,6 @@
 # Estado actual — Crono US
 
-> **13/12/2026 · Cambios aprobados, un solo aviso (rama `fix/tanda-4-detalles`, sin publicar; migración `20270201100000_swap_single_notice.sql` sin aplicar al Supabase real):** quien pidió el cambio recibe solo la aprobación, no también «ya no tenés la asignación».
+> **13/12/2026 · Cambios aprobados, un solo aviso (rama `fix/tanda-4-detalles`, sin publicar; migración `20270201100000_swap_single_notice.sql` sin aplicar al Supabase real):** quien pidió el cambio recibe solo la aprobación, no también «ya no tenés la asignación». En la misma rama, el integrante ya no ve «Proponer reemplazo» (queda cableado y apagado con `memberSwapProposals`; el E2E de intercambio queda salteado).
 
 > **13/12/2026 · Gestión de personas: las siete tandas juntas (rama `release/gestion-personas`, un solo PR que reemplaza a #428–#436):** incluye el arreglo del aviso de rechazo y tres E2E actualizados. E2E autenticados sobre el conjunto: corrida completa más la repetición de los tres que fallaban, 185 pasan y 21 saltados. Migraciones a aplicar en este orden: `20270126100000`, `20270127100000`, `20270128100000`, `20270128100100`, `20270128100200`, `20270129100000`, `20270131100000`. Las notas «sin fusionar» de abajo quedan reemplazadas por este PR. Falta probar en celular real.
 

@@ -10,7 +10,9 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [ ] Seguir [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md), 7 tandas: reemplazo en dos toques, reparto, cruces a la vista, respuestas del integrante, días que no puede, Responsable y nombres. _(origen: auditoría de gestión de personas, 13/12/2026)_
 - [ ] El aviso de cambio **rechazado** puede mostrar título, fecha u hora de un borrador sin publicar (`planner_notice_payload` prefiere el borrador). Origen: revisión RLS de la tanda 4.
 - [x] ~~Al aprobarse un cambio, quien lo pidió recibe dos avisos («te sacaron» y «aprobado»).~~ (corregido 13/12/2026, `20270201100000`, rama `fix/tanda-4-detalles`, sin publicar) _(origen: tanda 4)_
-- [ ] Después de responder, el aviso queda leído y «Proponer reemplazo» solo se ve en «Todos». Origen: tanda 4.
+- [x] ~~Después de responder, el aviso queda leído y «Proponer reemplazo» solo se ve en «Todos».~~ (13/12/2026: el propietario sacó la propuesta del integrante en esta versión; queda cableada y apagada) _(origen: tanda 4)_
+- [ ] Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`). _(13/12/2026, pedido del propietario)_
+- [ ] En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_
 
 ## Armar la reunión con menos toques (12/12/2026)
 
