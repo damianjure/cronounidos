@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { unstable_rethrow } from "next/navigation";
 import {
   MeetingHeading,
@@ -91,6 +92,17 @@ type Query = {
   quitadas?: string;
 };
 
+/** The teams chosen for the meeting first; with none, one list as before. */
+function teamGroups<T extends { id: string }>(rows: T[], chosen: Set<string>) {
+  const mine = rows.filter((row) => chosen.has(row.id));
+  if (!mine.length) return [{ title: "Equipos", rows }];
+  const others = rows.filter((row) => !chosen.has(row.id));
+  return [
+    { title: "Equipos de esta reunión", rows: mine },
+    ...(others.length ? [{ title: "Otros equipos", rows: others }] : []),
+  ];
+}
+
 // Preparar · Personas: the whole staffing of one meeting in one screen.
 // Resumen and state by team, posts by team (assign and replace in the same
 // row), answers, the content of each team and the participants. Every section
@@ -150,6 +162,7 @@ export default async function Personas({
     rehearsalInvitesRead,
     readyRead,
     orgTeamsRead,
+    chosenRead,
     loadedRead,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
@@ -177,11 +190,21 @@ export default async function Personas({
           .select("id, name")
           .eq("org_id", access.orgId)
       : null,
+    // Which teams take part; a failed read keeps the single list.
+    nav.canStaff && access.client
+      ? access.client
+          .from("meeting_teams")
+          .select("team_id")
+          .eq("meeting_id", id)
+      : null,
     // Only a draft can be undone; if the count fails the line is not drawn.
     nav.canStaff && !nav.published && access.client
       ? access.client.rpc("auto_loaded_count", { p_meeting: id })
       : null,
   ]);
+  const chosen = new Set(
+    ((chosenRead?.data ?? []) as { team_id: string }[]).map((t) => t.team_id),
+  );
   const loaded = typeof loadedRead?.data === "number" ? loadedRead.data : 0;
   const removed = Number(query.quitadas) || 0;
   const board = valueOf(boardRead);
@@ -313,30 +336,39 @@ export default async function Personas({
           )}
           {/* 08/12/2026 (owner): one list of teams. Each folded row is the
             team's coverage; opening it shows its posts. */}
-          <h2 id="puestos" className="reunion-kicker">
-            Equipos
-          </h2>
-          {teamCoverage(board.view, id).map((row) => (
-            <PositionsTeam
-              key={row.id}
-              id={id}
-              published={nav.published}
-              coordination={coordination.get(row.id)}
-              board={board}
-              teamId={row.id}
-              back={back}
-              only={selected}
-              expanded={row.id === firstOpenTeamId}
-              head={
-                <TeamCoverageHead
-                  team={row}
-                  tone={tones?.get(row.id) ?? teamTone(row.id)}
-                  ready={readyByTeam.get(row.id)}
-                  content={contentByTeam.get(row.id)}
-                />
-              }
-            />
-          ))}
+          {teamGroups(teamCoverage(board.view, id), chosen).map(
+            (group, index) => (
+              <Fragment key={group.title}>
+                <h2
+                  id={index === 0 ? "puestos" : undefined}
+                  className="reunion-kicker"
+                >
+                  {group.title}
+                </h2>
+                {group.rows.map((row) => (
+                  <PositionsTeam
+                    key={row.id}
+                    id={id}
+                    published={nav.published}
+                    coordination={coordination.get(row.id)}
+                    board={board}
+                    teamId={row.id}
+                    back={back}
+                    only={selected}
+                    expanded={row.id === firstOpenTeamId}
+                    head={
+                      <TeamCoverageHead
+                        team={row}
+                        tone={tones?.get(row.id) ?? teamTone(row.id)}
+                        ready={readyByTeam.get(row.id)}
+                        content={contentByTeam.get(row.id)}
+                      />
+                    }
+                  />
+                ))}
+              </Fragment>
+            ),
+          )}
           <PositionsReplacements id={id} board={board} back={back} folded />
           <PositionsOverlaps id={id} board={board} back={back} folded />
           <PositionsLeaders id={id} board={board} back={back} folded />

@@ -18,6 +18,7 @@ import { openActivityPicker } from "../helpers/editor-add";
 
 const email = "e2e-admin@cronounidos.invalid";
 
+import { startBlankMeeting } from "./new-meeting";
 // Nueva reunión rechaza dos reuniones con el mismo inicio (E13), así que cada
 // corrida y cada proyecto necesitan su propio día: fechas fijas chocaban.
 function freeDate(offset: number) {
@@ -432,8 +433,8 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await expect(page.getByText("Cambio guardado.")).toBeVisible();
 
   await page.goto("/cronograma/nueva");
+  await startBlankMeeting(page, freeDate(0));
   await page.locator('input[name="title"]').fill(meetingName);
-  await page.locator('input[name="date"]').fill(freeDate(0));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await addActivity(page, typeName);
@@ -461,11 +462,11 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
 
   const selectedName = `Seleccionada ${suffix}`;
   await page.goto("/cronograma/nueva");
-  await page.locator('input[name="title"]').fill(selectedName);
+  await page.getByRole("button", { name: /Actividades y puestos$/ }).click();
+  await page.getByRole("button", { name: templateName }).click();
   await page.locator('input[name="date"]').fill(freeDate(1));
-  await page
-    .locator('select[name="templateId"]')
-    .selectOption({ label: templateName });
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.locator('input[name="title"]').fill(selectedName);
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await page.goto("/cronograma/catalogos");
@@ -520,8 +521,8 @@ test("reunión: crea borrador y cancela conservando historial", async ({
   await login(page);
   await page.goto("/cronograma/nueva");
   const title = `Reunión ${info.project.name}-${Date.now()}`;
+  await startBlankMeeting(page, freeDate(2));
   await page.locator('input[name="title"]').fill(title);
-  await page.locator('input[name="date"]').fill(freeDate(2));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   // Search by title: parallel specs fill the first page (25 rows) with
@@ -594,8 +595,8 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   );
 
   await page.goto("/cronograma/nueva");
+  await startBlankMeeting(page, freeDate(3));
   await page.locator('input[name="title"]').fill(`Reunión notas ${suffix}`);
-  await page.locator('input[name="date"]').fill(freeDate(3));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   const meetingId = new URL(page.url()).pathname.split("/").pop();
@@ -1774,15 +1775,17 @@ test("new meeting: usual meeting fills its time and survives a rejected submit",
     `insert into public.meeting_bases(org_id,name,weekdays,start_local_time) select p.org_id,'${baseName}','{0}','20:30' from public.profiles p join auth.users u on u.id=p.user_id where u.email='${email}' returning id;`,
   );
   const date = freeDate(40);
-  const chosen = page.locator('select[name="baseId"]');
+  const chosen = page.locator('input[name="baseId"]');
   const fill = async () => {
     await page.goto("/cronograma/nueva");
-    await chosen.selectOption(baseId);
+    await page.getByRole("button", { name: new RegExp(baseName) }).click();
+    await expect(chosen).toHaveValue(baseId);
     await expect(page.locator('input[name="startLocalTime"]')).toHaveValue(
       "20:30",
     );
-    await page.locator('input[name="title"]').fill(baseName);
     await page.locator('input[name="date"]').fill(date);
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await page.locator('input[name="title"]').fill(baseName);
     await page.getByRole("button", { name: "Crear borrador" }).click();
   };
   try {

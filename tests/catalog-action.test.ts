@@ -388,3 +388,37 @@ it("S9: adding a new series still creates it through find_or_create_series", asy
     p_name: "Otra",
   });
 });
+
+// Tanda 4: Ajustes also stores what the usual meeting brings.
+it("saves a usual meeting with its title, type, template and teams", async () => {
+  m.from.mockReturnValue(names([]) as never);
+  m.rpc.mockResolvedValue({ data: "id", error: null });
+  const team = "00000000-0000-4000-8000-0000000000a1";
+  const template = "00000000-0000-4000-8000-0000000000a2";
+  await redirected(() =>
+    saveMeetingBase(
+      form({
+        name: "Domingo",
+        weekday: ["0"],
+        start: "10:00",
+        defaults: "1",
+        meetingTitle: " Celebración ",
+        meetingTypeId: "",
+        templateId: template,
+        teamIds: [team],
+      }),
+    ),
+  );
+  expect(m.rpc).toHaveBeenCalledWith("save_usual_meeting", {
+    p_org: "org",
+    p_id: null,
+    p_team: null,
+    p_name: "Domingo",
+    p_weekdays: [0],
+    p_start: "10:00",
+    p_title: "Celebración",
+    p_type: null,
+    p_template: template,
+    p_teams: [team],
+  });
+});

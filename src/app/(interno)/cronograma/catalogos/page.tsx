@@ -85,7 +85,9 @@ export default async function Catalogos({
         .order("name"),
       a.client
         .from("meeting_bases")
-        .select("id,name,team_id,weekdays,start_local_time,archived_at")
+        .select(
+          "id,name,team_id,weekdays,start_local_time,archived_at,title,meeting_type_id,template_id,meeting_base_teams(team_id)",
+        )
         .eq("org_id", a.orgId)
         .order("name"),
       a.client
@@ -302,13 +304,20 @@ export default async function Catalogos({
       content: typeNameForm(),
     },
   ];
-  const baseForm = (base?: {
-    id: string;
-    name: string;
-    weekdays: number[];
-    start: string;
-  }) => (
+  const baseForm = (
+    base?: React.ComponentProps<typeof MeetingBaseForm>["base"],
+  ) => (
     <MeetingBaseForm
+      // Without its options a save would erase the stored defaults.
+      defaults={
+        meetingTypes.error || templates.error || teamRows.error
+          ? undefined
+          : {
+              types: meetingTypes.data ?? [],
+              templates: templates.data ?? [],
+              teams: teamRows.data ?? [],
+            }
+      }
       action={saveMeetingBase}
       base={base}
       scope={{ general: generalBases, teams: baseTeams }}
@@ -335,6 +344,12 @@ export default async function Catalogos({
             name: b.name,
             weekdays: b.weekdays as number[],
             start,
+            title: b.title as string | null,
+            meetingTypeId: b.meeting_type_id as string | null,
+            templateId: b.template_id as string | null,
+            teamIds: (
+              (b.meeting_base_teams ?? []) as { team_id: string }[]
+            ).map((t) => t.team_id),
           })}
           <form action={setMeetingBaseArchived}>
             <input type="hidden" name="id" value={b.id} />

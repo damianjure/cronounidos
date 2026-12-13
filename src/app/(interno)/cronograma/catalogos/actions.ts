@@ -15,7 +15,11 @@ import {
   blockTemplateDefinition,
   templateBlocks,
 } from "@/lib/editor/templates";
-import { meetingBaseInput, meetingBaseProblem } from "@/lib/meeting-base-input";
+import {
+  meetingBaseDefaults,
+  meetingBaseInput,
+  meetingBaseProblem,
+} from "@/lib/meeting-base-input";
 import {
   isRepeatedBase,
   REPEATED_BASE_MESSAGE,
@@ -374,14 +378,28 @@ export async function saveMeetingBase(form: FormData) {
   const { id, team, name, weekdays, start } = input.data;
   if (await isRepeatedBase(a.client, a.orgId, input.data))
     return { message: REPEATED_BASE_MESSAGE };
-  const { error } = await a.client.rpc("save_meeting_base", {
+  const request = {
     p_org: a.orgId,
     p_id: id || null,
     p_team: team || null,
     p_name: name,
     p_weekdays: weekdays,
     p_start: start,
-  });
+  };
+  // Only the screen that shows the extra fields sends them; a save from
+  // elsewhere leaves them as they were.
+  const defaults = meetingBaseDefaults(form);
+  if (defaults && !defaults.success)
+    return { message: "Los datos enviados no son válidos." };
+  const { error } = defaults
+    ? await a.client.rpc("save_usual_meeting", {
+        ...request,
+        p_title: defaults.data.title || null,
+        p_type: defaults.data.type || null,
+        p_template: defaults.data.template || null,
+        p_teams: defaults.data.teams,
+      })
+    : await a.client.rpc("save_meeting_base", request);
   if (error)
     return {
       message: error.message.includes("Forbidden")

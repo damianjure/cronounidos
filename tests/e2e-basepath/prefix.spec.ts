@@ -203,8 +203,10 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   expect(signed.headers().location).toContain("/storage/v1/object/sign/");
   await page.goto(`${prefix}/cronograma/nueva`);
   const meeting = `Reunión prefijo ${suffix}`;
-  await page.locator('input[name="title"]').fill(meeting);
+  await page.getByRole("button", { name: /^En blanco/ }).click();
   await page.locator('input[name="date"]').fill("2026-11-22");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.locator('input[name="title"]').fill(meeting);
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/crono\/cronograma\/[0-9a-f-]{36}$/);
   const meetingId = page.url().split("/").at(-1)!;

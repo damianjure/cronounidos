@@ -22,6 +22,44 @@ export function weekAfter(date: string) {
   return day.toISOString().slice(0, 10);
 }
 
+/** What a copy brings; shared with «Copiar la anterior». */
+export function CopyFold({
+  options,
+  disabled,
+  onChange,
+}: {
+  options: CopyOptions;
+  disabled: boolean;
+  onChange: (next: CopyOptions) => void;
+}) {
+  return (
+    <>
+      <details className="page-help">
+        <summary>Qué se copia</summary>
+        <fieldset disabled={disabled} className="copy-options">
+          {(Object.keys(copyLabels) as (keyof CopyOptions)[]).map((key) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                name={`copy_${key}`}
+                checked={options[key]}
+                onChange={(e) =>
+                  onChange({ ...options, [key]: e.target.checked })
+                }
+              />
+              {copyLabels[key]}
+            </label>
+          ))}
+        </fieldset>
+      </details>
+      <p className="muted">
+        Las personas quedan por confirmar, salvo quien ya dijo que puede ese
+        día.
+      </p>
+    </>
+  );
+}
+
 /** «Duplicar reunión»: the date is asked before anything is copied. */
 export function DuplicateSheet({
   dialogRef,
@@ -80,27 +118,7 @@ export function DuplicateSheet({
             required
           />
         </label>
-        <details className="page-help">
-          <summary>Qué se copia</summary>
-          <fieldset disabled={busy} className="copy-options">
-            {(Object.keys(copyLabels) as (keyof CopyOptions)[]).map((key) => (
-              <label key={key}>
-                <input
-                  type="checkbox"
-                  checked={options[key]}
-                  onChange={(e) =>
-                    setOptions((s) => ({ ...s, [key]: e.target.checked }))
-                  }
-                />
-                {copyLabels[key]}
-              </label>
-            ))}
-          </fieldset>
-        </details>
-        <p className="muted">
-          Las personas quedan por confirmar, salvo quien ya dijo que puede ese
-          día.
-        </p>
+        <CopyFold options={options} disabled={busy} onChange={setOptions} />
         {error && (
           <p role="alert" className="error">
             {error}

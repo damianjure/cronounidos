@@ -21,6 +21,25 @@ export function meetingBaseInput(form: FormData) {
     });
 }
 
+/** What the usual meeting brings, when the screen asks for it. */
+export function meetingBaseDefaults(form: FormData) {
+  if (!form.get("defaults")) return null;
+  const optional = z.union([z.uuid(), z.literal("")]);
+  return z
+    .object({
+      title: z.string().trim().max(200),
+      type: optional,
+      template: optional,
+      teams: z.array(z.uuid()).max(200),
+    })
+    .safeParse({
+      title: form.get("meetingTitle") ?? "",
+      type: form.get("meetingTypeId") ?? "",
+      template: form.get("templateId") ?? "",
+      teams: form.getAll("teamIds"),
+    });
+}
+
 /** What to tell the person about the first field that failed. */
 export function meetingBaseProblem(input: ReturnType<typeof meetingBaseInput>) {
   const field = input.error?.issues[0]?.path[0];

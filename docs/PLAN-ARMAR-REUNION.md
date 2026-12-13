@@ -135,12 +135,13 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - **Riesgo alto:** asignaciones, permisos y concurrencia. Migración nueva, `rls-reviewer`, verificador independiente y OK del propietario antes de aplicarla en producción.
 
 ### Etapa 2 · Reunión habitual completa
-- [ ] La habitual guarda también título, tipo, plantilla y equipos (migración aditiva).
-- [ ] «Nueva reunión» con las tarjetas decididas el 25/11, próxima fecha propuesta y equipos marcados.
-- [ ] «Copiar la anterior» pide solo la fecha. Trae a las personas en pendiente; quien dijo «puedo» para ese día entra confirmado (la regla ya está; falta pedir la fecha antes de copiar).
+- [x] La habitual guarda también título, tipo, plantilla y equipos (migración aditiva).
+- [x] «Nueva reunión» con las tarjetas decididas el 25/11, próxima fecha propuesta y equipos marcados.
+- [x] «Copiar la anterior» pide solo la fecha. Trae a las personas en pendiente; quien dijo «puedo» para ese día entra confirmado (la regla ya está; falta pedir la fecha antes de copiar).
 - [ ] Idea para después: crear varias fechas de una vez (el mes), cada una con su plantilla.
-- [ ] «Repetir cada semana» acepta equipos y reunión habitual.
-- [ ] «Personas» muestra primero los equipos elegidos.
+- [x] «Repetir cada semana» acepta equipos y reunión habitual.
+- [x] «Personas» muestra primero los equipos elegidos.
+- Construido el 12/12/2026 (tanda 4, migración `20270125100000` sin aplicar). «Copiar la anterior» pide fecha, hora y título, como el boceto aprobado.
 - **Listo cuando:** crear la reunión semanal desde una habitual lleva 3 toques o menos, sin contar publicar.
 
 ### Etapa 3 · Asignar en 3 toques

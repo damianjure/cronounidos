@@ -229,7 +229,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] La vuelta «‹ Calendario» / «‹ Inicio» se pierde al pasar a otra pestaña de la reunión. _(origen: Cronograma y Calendario: revisión de flujo (04/12/2026))_
 - [ ] «Mis reuniones» de Admin no incluye una reunión de equipo donde su equipo es solo invitado (salvo que tenga puesto). Origen: revisión de datos de `dbf0afe`. _(origen: Cronograma y Calendario: revisión de flujo (04/12/2026))_
 - [ ] Sin probar: aviso de permiso denegado del Calendario y el contenido de Puestos y Personas. _(origen: Cronograma y Calendario: revisión de flujo (04/12/2026))_
-- [ ] «Nueva reunión (`/cronograma/nueva`)»: Que una serie semanal pueda salir de una reunión habitual: necesita migración (origen: arreglo del 04/12/2026; hoy se rechaza la combinación). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
+- [x] ~~«Nueva reunión»: que una serie semanal pueda salir de una reunión habitual.~~ (12/12/2026, tanda 4, `20270125100000`)
 - [ ] «Nueva reunión (`/cronograma/nueva`)»: Sin probar en pantalla: «Equipo» de «Nueva reunión de equipo» tras un error, con más de un equipo propio. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Los campos propios de una actividad, en el editor: revisar si un campo escrito y no agregado también se pierde (origen: arreglo del 04/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: Textos propuestos en el informe (sin decidir). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_

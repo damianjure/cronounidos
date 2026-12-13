@@ -9007,3 +9007,15 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* «Nueva reunión»: one question per screen (tanda 4, 12/12/2026). */
+.new-meeting .new-step { display: grid; gap: var(--space-2); }
+.new-meeting .new-step[hidden], .source-list[hidden] { display: none; }
+.new-meeting .new-step h2 { margin: 0; font-size: var(--text-lg); }
+.new-meeting .step-count { margin: 0; }
+.new-meeting .source-card { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); }
+.source-pick, .source-list button { width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.source-pick { display: grid; padding: 0; }
+.source-list { list-style: none; margin: 0; padding: 0; }
+.source-list button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.source-list button > span:first-child { display: grid; }

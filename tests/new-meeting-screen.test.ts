@@ -41,7 +41,8 @@ const query = () => {
   const chain: Record<string, unknown> = {
     then: (done: (v: unknown) => unknown) => done({ data: [], error: null }),
   };
-  for (const name of ["select", "eq", "is", "order"]) chain[name] = () => chain;
+  for (const name of ["select", "eq", "neq", "is", "order", "limit"])
+    chain[name] = () => chain;
   return chain;
 };
 const page = async (params: Record<string, string> = {}) =>
@@ -196,7 +197,7 @@ it("the general form offers teams as pills, not a list of boxes", () => {
       teams: [team],
     }),
   );
-  expect(html).toContain("3 · ¿Qué equipos participan?");
+  expect(html).toContain("¿Qué equipos participan?");
   expect(html).toMatch(/class="team-pill"[^>]*>Programa</);
   expect(html).not.toContain('type="checkbox"');
 });

@@ -908,6 +908,16 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-3-armar](doc
 - **Duplicar:** solo en «Más acciones»; hoja con «Fecha de la nueva» (una semana después), «Título» (sin «(copia)») y «Qué se copia» plegado. No hay panel al pie del editor.
 - **Publicar con fecha nueva:** «¿Publicar la fecha nueva?», de qué día a qué día y que hay que confirmar de nuevo. El aviso dice «Cambió la fecha de …» y, si falta responder, «Confirmá de nuevo.».
 
+### Armar la reunión, tanda 4 — 12/12/2026
+
+Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-4-armar](docs/wireframes/tanda-4-armar/README.md), que lleva la tabla de textos.
+
+- **Nueva reunión:** una pregunta por pantalla («¿Desde dónde arrancás?», «¿Cuándo?», «¿Qué equipos participan?»), con «Paso n de total» arriba y «‹ Atrás» desde el segundo paso, que no borra lo elegido.
+- **Partidas:** tarjetas «Copiar la anterior», «Reunión habitual» (abierta si hay), «Plantilla» y «En blanco»; las que no tienen nada para elegir no aparecen.
+- **Copiar:** dos pasos; fecha, hora, título y «Qué se copia», como «Duplicar»; botón «Copiar».
+- **Ajustes de reuniones:** la habitual suma «Título de la reunión», «Tipo», «Plantilla» y «Equipos», opcionales.
+- **Personas:** «Equipos de esta reunión» y «Otros equipos»; sin equipos elegidos, una sola lista «Equipos».
+
 ### Asignar una persona — 12/12/2026
 
 Aprobado por el propietario sobre la maqueta [docs/wireframes/asignar-2-toques](docs/wireframes/asignar-2-toques/README.md).

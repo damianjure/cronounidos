@@ -16,6 +16,7 @@ import {
   NewMeetingForm,
   NewRehearsalForm,
 } from "@/components/editor/new-meeting-form";
+import { latestPerMeeting } from "@/lib/new-meeting";
 export const metadata = { title: "Nueva reunión" };
 
 type Params = { date?: string; tipo?: string; volver?: string };
@@ -82,24 +83,41 @@ export default async function NewMeeting({
     if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
-  const [catalog, result, baseRows, teamRows] = await Promise.all([
-    loadCatalog(),
-    a.client.from("meeting_templates").select("id,name").eq("org_id", a.orgId),
-    a.client
-      .from("meeting_bases")
-      .select("id,name,weekdays,start_local_time")
-      .eq("org_id", a.orgId)
-      .is("archived_at", null)
-      .order("name"),
-    // Pregunta 3: los equipos activos de la iglesia. Una lectura fallida no se
-    // disfraza de «no hay equipos»: la pantalla lo dice.
-    a.client
-      .from("teams")
-      .select("id,name")
-      .eq("org_id", a.orgId)
-      .eq("active", true)
-      .order("name"),
-  ]);
+  const [catalog, result, baseRows, teamRows, previousRows] = await Promise.all(
+    [
+      loadCatalog(),
+      a.client
+        .from("meeting_templates")
+        .select("id,name")
+        .eq("org_id", a.orgId),
+      a.client
+        .from("meeting_bases")
+        .select(
+          "id,name,weekdays,start_local_time,title,meeting_type_id,template_id,meeting_base_teams(team_id)",
+        )
+        .eq("org_id", a.orgId)
+        .is("archived_at", null)
+        .order("name"),
+      // Pregunta 3: los equipos activos de la iglesia. Una lectura fallida no se
+      // disfraza de «no hay equipos»: la pantalla lo dice.
+      a.client
+        .from("teams")
+        .select("id,name")
+        .eq("org_id", a.orgId)
+        .eq("active", true)
+        .order("name"),
+      // «Copiar la anterior»: recent meetings, never cancelled or team ones.
+      a.client
+        .from("meetings")
+        .select("id,title,date,start_local_time,base_id")
+        .eq("org_id", a.orgId)
+        .neq("status", "cancelled")
+        .is("owner_team_id", null)
+        .is("parent_meeting_id", null)
+        .order("date", { ascending: false })
+        .limit(200),
+    ],
+  );
   if (result.error) throw new Error("No se pudieron consultar las plantillas.");
   // Bases are optional: a failed read just hides the selector.
   const bases = (baseRows.error ? [] : (baseRows.data ?? [])).map((b) => ({
@@ -107,7 +125,23 @@ export default async function NewMeeting({
     name: String(b.name),
     weekdays: b.weekdays as number[],
     startLocalTime: String(b.start_local_time).slice(0, 5),
+    title: (b.title as string | null) ?? null,
+    meetingTypeId: (b.meeting_type_id as string | null) ?? null,
+    templateId: (b.template_id as string | null) ?? null,
+    teamIds: ((b.meeting_base_teams ?? []) as { team_id: string }[]).map(
+      (t) => t.team_id,
+    ),
   }));
+  // A failed read hides «Copiar la anterior»; the other ways keep working.
+  const previous = latestPerMeeting(
+    (previousRows.error ? [] : (previousRows.data ?? [])).map((m) => ({
+      id: String(m.id),
+      title: String(m.title),
+      date: String(m.date),
+      startLocalTime: String(m.start_local_time).slice(0, 5),
+      baseId: (m.base_id as string | null) ?? null,
+    })),
+  );
   const teams = (teamRows.error ? [] : (teamRows.data ?? [])).map((t) => ({
     id: String(t.id),
     name: String(t.name),
@@ -124,46 +158,51 @@ export default async function NewMeeting({
     const text = next.toString();
     return text ? `/cronograma/nueva?${text}` : "/cronograma/nueva";
   };
-  return (
+  const title = (
+    <div className="page-heading">
+      <h1>Nueva reunión</h1>
+    </div>
+  );
+  const choice = both && (
+    <nav className="folder-pills" aria-label="Qué reunión crear">
+      <Link
+        href={hrefFor("general")}
+        aria-current={forTeam ? undefined : "page"}
+      >
+        General
+      </Link>
+      <Link
+        href={hrefFor("equipo")}
+        aria-current={forTeam ? "page" : undefined}
+      >
+        De mi equipo
+      </Link>
+    </nav>
+  );
+  return forTeam ? (
     <>
       {backLink}
-      <div className="page-heading">
-        <h1>Nueva reunión</h1>
-      </div>
-      {both && (
-        <nav className="folder-pills" aria-label="Qué reunión crear">
-          <Link
-            href={hrefFor("general")}
-            aria-current={forTeam ? undefined : "page"}
-          >
-            General
-          </Link>
-          <Link
-            href={hrefFor("equipo")}
-            aria-current={forTeam ? "page" : undefined}
-          >
-            De mi equipo
-          </Link>
-        </nav>
-      )}
-      {forTeam ? (
-        <NewRehearsalForm
-          teams={rehearsalTeams}
-          invitable={invitable ?? []}
-          invitableFailed={invitable === null}
-          defaultDate={defaultDate}
-        />
-      ) : (
-        <NewMeetingForm
-          defaultDate={defaultDate}
-          types={catalog.meetingTypes}
-          series={catalog.series}
-          templates={result.data ?? []}
-          bases={bases}
-          teams={teams}
-          teamsFailed={Boolean(teamRows.error)}
-        />
-      )}
+      {title}
+      {choice}
+      <NewRehearsalForm
+        teams={rehearsalTeams}
+        invitable={invitable ?? []}
+        invitableFailed={invitable === null}
+        defaultDate={defaultDate}
+      />
     </>
+  ) : (
+    <NewMeetingForm
+      header={{ back: backLink, title }}
+      intro={choice}
+      defaultDate={defaultDate}
+      types={catalog.meetingTypes}
+      series={catalog.series}
+      templates={result.data ?? []}
+      bases={bases}
+      previous={previous}
+      teams={teams}
+      teamsFailed={Boolean(teamRows.error)}
+    />
   );
 }
