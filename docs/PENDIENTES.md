@@ -4,6 +4,11 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (08/12/2026):** 357 abiertos, recontados sobre este archivo. Revisado contra `main` el 08/12/2026 (PR #331). Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## Gestión de personas (13/12/2026)
+
+- [ ] **Prioridad** · Avisos fuera de la app, **primero por correo**: asignación nueva, cambio de fecha u hora, que te saquen, y para quien planifica, que alguien se baje. Hoy todo queda solo en la campana; el correo existe solo para el feedback (Brevo, `src/lib/feedback/email.ts`), reusar esa cola. Notificaciones del celular, después. _(origen: auditoría de gestión de personas y decisión del propietario, 13/12/2026)_
+- [ ] Seguir [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md), 7 tandas: reemplazo en dos toques, reparto, cruces a la vista, respuestas del integrante, días que no puede, Responsable y nombres. _(origen: auditoría de gestión de personas, 13/12/2026)_
+
 ## Armar la reunión con menos toques (12/12/2026)
 
 - [x] ~~Revisar las 9 observaciones de la revisión de la tanda 4.~~ Veredictos en [informes/ARMAR-REUNION-TANDA-6-2026-12-13.md](informes/ARMAR-REUNION-TANDA-6-2026-12-13.md); las reales quedan abajo. _(origen: tanda 6, 13/12/2026)_
