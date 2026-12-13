@@ -6,6 +6,18 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Armar la reunión con menos toques (12/12/2026)
 
+- [ ] Revisar estas líneas en la tanda 6 (observaciones no bloqueantes de la revisión de la tanda 4, lineage `review-2876c6d1c7b64eaa`; solo quedó ID, severidad, lente y lugar, no el texto; líneas según `6a7dfef` / `455d7c6`; la migración ya está aplicada y no se edita). _(origen: revisión de la tanda 4, 12/12/2026)_
+  - R2-001 WARNING readability `src/components/editor/new-meeting-form.tsx:337-342`
+  - R2-002 WARNING readability `supabase/migrations/20270125100000_usual_meeting_and_copy.sql:145-154`
+  - R2-003 SUGGESTION readability `src/app/(interno)/cronograma/nueva/page.tsx:118`
+  - R2-004 SUGGESTION readability `docs/wireframes/tanda-4-armar/README.md:3`
+  - R3-001 WARNING reliability `src/app/(interno)/cronograma/actions.ts:362-376`
+  - R3-002 WARNING reliability `src/app/(interno)/cronograma/actions.ts:532-539`
+  - R3-003 WARNING reliability `src/components/editor/new-meeting-form.tsx:337-341`
+  - R3-004 SUGGESTION reliability `src/components/editor/new-meeting-form.tsx:190-211`
+  - R4-001 WARNING resilience `supabase/migrations/20270125100000_usual_meeting_and_copy.sql:143-155`
+- [ ] El E2E de sesión no limpia `first_steps_dismissals` de cuentas descartables: una prueba que toque «Terminar después» u «Ocultar» hace fallar el cierre (`tests/e2e-auth/cleanup.ts`). _(origen: recorrido de la tanda 5, 13/12/2026)_
+- [ ] Tanda 5: «Terminar después» usa la misma marca que «Ocultar» de «Primeros pasos»: a Coordinación también le oculta ese pliegue. _(origen: construcción de la tanda 5, 13/12/2026)_
 - [x] ~~E2E con sesión: 27 pruebas fallan igual en `main`~~ — Eran pruebas viejas tras cambios aprobados (#367 respuesta en Avisos y `?volver=`, #368 Reuniones con «Calendario / Lista» y mes conservado, #401 «Subir/Bajar» en el detalle, #407 texto de salida, #409 campo rápido, fila con duración en la primera línea); se actualizaron sin quitar comprobaciones. Corrida de los 11 specs: 83 pasan, 19 saltadas, 0 fallan (12/12/2026). _(origen: comparación de la etapa 3 contra `main`, 12/12/2026)_
 - [ ] Seguir [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md), 5 etapas (0 a 4): carga automática de quienes ya dijeron «puedo», «Duplicar» con fecha, reunión habitual completa, asignar en 2 toques y primer inicio. _(origen: auditoría de quien arma reuniones, 12/12/2026)_
 - [x] ~~Aplicar en producción las migraciones `20270122100000`–`20270122120000`.~~ (12/12/2026, `supabase db push` con OK del propietario)

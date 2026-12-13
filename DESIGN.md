@@ -748,7 +748,7 @@ La lista de reuniones, el calendario y las pantallas de cada reunión: Programa,
 
 Aprobado con boceto y Revisión de flujo; reemplaza lo anterior donde choque.
 
-- **Cronograma:** sin «Cómo funciona» ni frase de estado bajo cada fila. Toda la fila abre la reunión; no se repite «Ver cronograma». «Abrir editor», «Contenido de X», En vivo y Cancelar van en el «⋯», que no se dibuja si queda vacío. Botón de contorno «Calendario» junto a Próximas/Historial (no un enlace subrayado). En «Próximas», «Estado» solo ofrece Borrador y Publicada. La paginación aparece solo si hay otra página. Con la lista vacía, «Crear» no se repite: se ofrece «Ver historial». **Ajuste del 10/12/2026 (aprobado por el propietario):** el listado ya no suma sangría (chips, pestañas, buscador y filas arrancan a 16 px como el título); 12 bajo la cabecera, 16 alrededor de las pestañas y entre bloques; buscador y «Filtros» en una sola fila (mismo patrón que Recursos › Canciones); con la lista vacía y sin búsqueda ni filtro activos, no se dibujan ni el buscador ni «Filtros». `scripts/medir-aire.mjs` ahora también falla si un bloque arranca en otro borde izquierdo que el título.
+- **Cronograma:** sin «Cómo funciona» ni frase de estado bajo cada fila. Toda la fila abre la reunión; no se repite «Ver cronograma». «Abrir editor», «Contenido de X», En vivo y Cancelar van en el «⋯», que no se dibuja si queda vacío. Botón de contorno «Calendario» junto a Próximas/Historial (no un enlace subrayado). En «Próximas», «Estado» solo ofrece Borrador y Publicada. La paginación aparece solo si hay otra página. Con la lista vacía, «Crear» no se repite: se ofrece «Ver historial». **Salvo cuando nunca hubo ninguna reunión (13/12/2026):** «Todavía no hay reuniones», «Armá la primera.» y un solo botón lleno «Crear reunión»; la cabecera no muestra «Crear». **Ajuste del 10/12/2026 (aprobado por el propietario):** el listado ya no suma sangría (chips, pestañas, buscador y filas arrancan a 16 px como el título); 12 bajo la cabecera, 16 alrededor de las pestañas y entre bloques; buscador y «Filtros» en una sola fila (mismo patrón que Recursos › Canciones); con la lista vacía y sin búsqueda ni filtro activos, no se dibujan ni el buscador ni «Filtros». `scripts/medir-aire.mjs` ahora también falla si un bloque arranca en otro borde izquierdo que el título.
 - **Calendario:** el título es siempre «Calendario». Orden: pestañas, mes, fila «Ver como lista» (`TapRow`) y el pliegue «Ver en el calendario del teléfono» con los enlaces. Sin «Próximas reuniones» (están en Cronograma). El día elegido no es una tarjeta aparte (separado por una línea) y dice «Sin reuniones» una sola vez. Un único «Cómo funciona» para los dos enlaces.
 - **Entrada de un día:** se muestra el título guardado de la reunión (el mismo que en Cronograma); una reunión de equipo agrega el nombre del equipo y no dice «Sin tipo». La cobertura (borde, porcentaje y leyenda) la ven Admin y Coordinación (toda la reunión) y cada Responsable de equipo (solo la de su equipo, y la pantalla lo dice: «de tu equipo»). Al resto los números no le llegan.
 - **Enlace del teléfono:** el primero se genera sin preguntar; reemplazar o quitar uno pide confirmación.
@@ -917,6 +917,14 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-4-armar](doc
 - **Copiar:** dos pasos; fecha, hora, título y «Qué se copia», como «Duplicar»; botón «Copiar».
 - **Ajustes de reuniones:** la habitual suma «Título de la reunión», «Tipo», «Plantilla» y «Equipos», opcionales.
 - **Personas:** «Equipos de esta reunión» y «Otros equipos»; sin equipos elegidos, una sola lista «Equipos».
+
+### Armar la reunión, tanda 5: primer inicio y plantillas — 13/12/2026
+
+Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-5-primer-inicio](docs/wireframes/tanda-5-primer-inicio/README.md), que lleva la tabla de textos.
+
+- **Inicio:** mientras no se haya publicado ninguna reunión, quien arma reuniones ve «Tu primera reunión» (borde de acento de 2 px, cuatro pasos con «Falta» o «✓ Listo», un botón lleno y «Terminar después»). Lo urgente sigue ganando. «Primeros pasos» no repite esos pasos ni tiene «Crear los equipos».
+- **Roles y personas:** «Cargar varios roles» (sugeridos marcados) y «Cargar varias» (una por línea, con revisión antes de guardar; no invita).
+- **Plantillas:** se crean en Ajustes de reuniones; «Culto dominical» llega escrito y no existe hasta «Guardar plantilla».
 
 ### Asignar una persona — 12/12/2026
 

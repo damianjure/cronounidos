@@ -152,12 +152,12 @@ Aprobada el 12/12/2026 con confirmación (reemplaza la idea de 2 toques). Maquet
 - [ ] «Ocupada» en otro equipo a esa hora y aviso al responsable por excepción: piden cambios en la base, a decidir.
 
 ### Etapa 4 · Primer inicio y plantillas
-- [ ] Pasos a la vista mientras falte lo básico, para Admin y para Coordinación, según lo que cada uno puede hacer.
-- [ ] Propuesto: tarjeta de primera reunión con el próximo domingo y la hora ya puestos, estado de cada paso y «terminar después».
-- [ ] Plantilla de ejemplo «Culto dominical», con actividades y puestos editables.
-- [ ] Crear una plantilla desde «Ajustes de reuniones».
-- [ ] Cargar varias personas y varias funciones juntas.
-- [ ] Lista vacía: «Crear reunión» como botón principal.
+- [x] Pasos a la vista mientras falte lo básico, para Admin y para Coordinación, según lo que cada uno puede hacer.
+- [x] Propuesto: tarjeta de primera reunión con el próximo domingo y la hora ya puestos, estado de cada paso y «terminar después».
+- [x] Plantilla de ejemplo «Culto dominical», con actividades y puestos editables.
+- [x] Crear una plantilla desde «Ajustes de reuniones».
+- [x] Cargar varias personas y varias funciones juntas.
+- [x] Lista vacía: «Crear reunión» como botón principal.
 - **Listo cuando:** una iglesia vacía llega a su primera reunión publicada sin buscar en menús.
 
 ## Cronograma publicado (aprobado el 12/12/2026, aparte de estas etapas)
