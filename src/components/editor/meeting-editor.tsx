@@ -1614,8 +1614,8 @@ export function MeetingEditor({
               <dt>Mover</dt>
               <dd>
                 Arrastrá la manija{" "}
-                <MoveIcon size={16} className="editor-hint-icon" />, o con
-                teclado Espacio y flechas. Tocar una actividad abre el detalle.
+                <MoveIcon size={16} className="drag-help-icon" />, o con teclado
+                Espacio y flechas. Tocar una actividad abre el detalle.
               </dd>
               <dt>Borrador</dt>
               <dd>

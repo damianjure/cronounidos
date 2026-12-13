@@ -1287,7 +1287,7 @@ a.pill[aria-current="page"] {
   grid-column: 1/4;
   justify-self: end;
 }
-.editor-hint-icon {
+.drag-help-icon {
   display: inline-block;
   vertical-align: text-bottom;
 }
