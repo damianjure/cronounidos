@@ -57,7 +57,12 @@ import {
   areaTeamSchema,
   myOpenTasksSchema,
 } from "@/lib/area-prep";
-import { areasReady, firstName, nextPendingArea } from "@/lib/home-admin";
+import {
+  areasReady,
+  firstName,
+  meetingAreas,
+  nextPendingArea,
+} from "@/lib/home-admin";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -312,7 +317,25 @@ export default async function Dashboard({
   const answered = ownMeetings.find(
     (meeting) => meeting.id === query?.respondido && !meeting.pending,
   );
-  const areas = seesAreas && overview?.success ? overview.data : [];
+  // Which teams take part; a failed read keeps every team.
+  const takingPart =
+    overview?.success && nextMeeting
+      ? await Promise.all(
+          ["meeting_teams", "meeting_required_positions"].map(async (table) => {
+            const read = await access.client
+              .from(table)
+              .select("team_id")
+              .eq("meeting_id", nextMeeting.id);
+            return read.error
+              ? []
+              : (read.data ?? []).map((row) => String(row.team_id));
+          }),
+        )
+      : null;
+  const involved = overview?.success
+    ? meetingAreas(overview.data, takingPart?.[0] ?? [], takingPart?.[1] ?? [])
+    : null;
+  const areas = seesAreas && involved ? involved : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
   const { ready: readyAreas, total: totalAreas } = areasReady(areas);
   const firstPending = nextPendingArea(areas);
@@ -791,7 +814,7 @@ export default async function Dashboard({
           )}
           {showAreas && (
             <TeamsFold
-              areas={overview?.success ? overview.data : null}
+              areas={involved}
               meetingId={nextMeeting?.id}
               open={query?.equipos === "1"}
             />

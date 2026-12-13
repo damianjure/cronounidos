@@ -49,6 +49,7 @@ export type UsualMeeting = {
 type Path = "copy" | "base" | "template" | "blank";
 type Step = "source" | "when" | "teams";
 
+const DEFAULT_START = "10:00";
 const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const EXAMPLE_ACTIVITIES = EXAMPLE_TEMPLATE.activities.split("\n").length;
 
@@ -88,7 +89,7 @@ export function NewMeetingForm({
   const [values, setValues] = useState<Record<string, string>>({
     title: "",
     date: defaultDate ?? "",
-    startLocalTime: "10:00",
+    startLocalTime: DEFAULT_START,
     meetingTypeId: "",
     seriesName: "",
     templateId: "",
@@ -202,8 +203,9 @@ export function NewMeetingForm({
           : from
             ? proposedCopyDate(from.date, today)
             : ""),
+      // Another starting point never keeps the previous one's time.
       startLocalTime:
-        usual?.startLocalTime ?? from?.startLocalTime ?? v.startLocalTime,
+        usual?.startLocalTime ?? from?.startLocalTime ?? DEFAULT_START,
       meetingTypeId: types.some((t) => t.id === usual?.meetingTypeId)
         ? (usual?.meetingTypeId ?? "")
         : "",
@@ -477,6 +479,10 @@ export function NewMeetingForm({
             {copying ? (
               <>
                 {problem}
+                <DuplicateChoice
+                  id={state.fieldErrors?.duplicate}
+                  pending={pending}
+                />
                 <WarningChoice
                   fieldErrors={state.fieldErrors}
                   pending={pending}
@@ -635,31 +641,10 @@ export function NewMeetingForm({
                   />
                 </fieldset>
               )}
-              {state.fieldErrors?.duplicate && (
-                <fieldset className="field">
-                  <legend>Posible reunión duplicada</legend>
-                  <Link
-                    className="button button-outline"
-                    href={`/cronograma/${state.fieldErrors.duplicate}`}
-                  >
-                    Ver reunión existente
-                  </Link>
-                  <Button
-                    name="forceDuplicate"
-                    value="yes"
-                    variant="outline"
-                    disabled={pending}
-                  >
-                    Crear otra reunión
-                  </Button>
-                  <Link className="button button-ghost" href="/cronograma">
-                    Cancelar
-                  </Link>
-                  <small>
-                    Las respuestas ya vinculadas siguen con la primera reunión.
-                  </small>
-                </fieldset>
-              )}
+              <DuplicateChoice
+                id={state.fieldErrors?.duplicate}
+                pending={pending}
+              />
               <WarningChoice
                 fieldErrors={state.fieldErrors}
                 pending={pending}
@@ -687,6 +672,31 @@ export function NewMeetingForm({
         </details>
       </section>
     </>
+  );
+}
+
+/** The usual meeting already has one that day: see it or create another. */
+function DuplicateChoice({ id, pending }: { id?: string; pending: boolean }) {
+  if (!id) return null;
+  return (
+    <fieldset className="field">
+      <legend>Posible reunión duplicada</legend>
+      <Link className="button button-outline" href={`/cronograma/${id}`}>
+        Ver reunión existente
+      </Link>
+      <Button
+        name="forceDuplicate"
+        value="yes"
+        variant="outline"
+        disabled={pending}
+      >
+        Crear otra reunión
+      </Button>
+      <Link className="button button-ghost" href="/cronograma">
+        Cancelar
+      </Link>
+      <small>Las respuestas ya vinculadas siguen con la primera reunión.</small>
+    </fieldset>
   );
 }
 

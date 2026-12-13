@@ -67,6 +67,12 @@ it("resume «5 de 7 confirmados» y nombra lo que falta, sin contar lo opcional"
     missing: "Faltan Cámara 2 y Streaming",
   });
 });
+it("un solo faltante va en singular", () => {
+  const one = positionsSummary(
+    view([position(1, "Guitarra", "required", "pending")]),
+  );
+  expect(one?.missing).toBe("Falta Guitarra");
+});
 it("con más de dos faltantes suma «y N más»; con todo cubierto no dice qué falta", () => {
   const many = positionsSummary(
     view([

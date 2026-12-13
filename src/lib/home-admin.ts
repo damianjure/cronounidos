@@ -25,6 +25,22 @@ export function meetingPill({
   return status === "draft" ? "Borrador · sin publicar" : "Publicado";
 }
 
+/**
+ * The teams this meeting involves: the chosen ones plus any with posts, tasks
+ * or already marked ready. With none chosen, every team, as before.
+ */
+export function meetingAreas(
+  areas: OverviewArea[],
+  chosen: string[],
+  withPosts: string[],
+) {
+  if (chosen.length === 0) return areas;
+  const taking = new Set([...chosen, ...withPosts]);
+  return areas.filter(
+    (a) => taking.has(a.teamId) || a.required > 0 || a.state === "ready",
+  );
+}
+
 /** «Equipos listos 1 de 2»: areas that do not take part are not counted. */
 export function areasReady(areas: OverviewArea[]) {
   const taking = areas.filter((a) => a.state !== "not_involved");

@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **13/12/2026 · Armar la reunión, seis pendientes (rama `fix/armar-reunion-pendientes`, PR abierto sin fusionar; sin migración):** copiar o repetir una reunión habitual en un día ya tomado pregunta antes; la hora no se arrastra entre puntos de partida; «Copiar la anterior» ofrece la última hasta hoy; «Falta Guitarra» en singular; «Borrador creado» dura 3 s; «Equipos listos» cuenta solo los equipos de la reunión. Probado el 13/12: tipos, lint y formato; suite con 6704 en verde más los 4 archivos corregidos (62/62); build; recorrido a 360 px contra la base local con datos ficticios. Falta celular real.
+>
 > **13/12/2026 · Armar la reunión, tanda 6 (cierre; rama `test/tanda-6-cierre`, sin fusionar):** pantallas medidas a 360 px y probadas por rol, toques contados, pruebas E2E viejas actualizadas. Aplicadas cinco propuestas aprobadas (siguiente paso tras guardar roles, plantilla de ejemplo en la primera reunión, texto de «¿Cuándo?», aire bajo el título y en la reunión); sin migración. Quedan defectos menores: [informe](informes/ARMAR-REUNION-TANDA-6-2026-12-13.md).
 
 > **13/12/2026 · Armar la reunión, tanda 5 (PR #425, en producción; sin migración):** tarjeta «Tu primera reunión» en Inicio hasta publicar la primera; «Cargar varios roles» y «Cargar varias» personas; plantillas desde Ajustes de reuniones con el ejemplo «Culto dominical»; Cronograma sin ninguna reunión ofrece «Crear reunión».

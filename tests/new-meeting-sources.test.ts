@@ -48,13 +48,29 @@ it("lists the latest of each, by usual meeting and else by title", () => {
     baseId: baseId ?? null,
   });
   expect(
-    latestPerMeeting([
-      row("1", "2029-11-04", "Culto 4 nov", "b"),
-      row("2", "2029-11-11", "Culto 11 nov", "b"),
-      row("3", "2029-10-01", "Oración"),
-      row("4", "2029-10-08", " oración "),
-    ]).map((r) => r.id),
+    latestPerMeeting(
+      [
+        row("1", "2029-11-04", "Culto 4 nov", "b"),
+        row("2", "2029-11-11", "Culto 11 nov", "b"),
+        row("3", "2029-10-01", "Oración"),
+        row("4", "2029-10-08", " oración "),
+      ],
+      "2029-12-01",
+    ).map((r) => r.id),
   ).toEqual(["2", "4"]);
+  // A date ahead never hides the previous one, and only-ahead goes last.
+  expect(
+    latestPerMeeting(
+      [
+        row("next", "2029-11-18", "Culto", "b"),
+        row("last", "2029-11-04", "Culto", "b"),
+        row("later", "2029-12-02", "Vigilia"),
+        row("soon", "2029-11-25", "Vigilia"),
+        row("today", "2029-11-07", "Oración"),
+      ],
+      "2029-11-07",
+    ).map((r) => r.id),
+  ).toEqual(["today", "last", "soon"]);
 });
 
 describe("the four cards", () => {
@@ -131,8 +147,11 @@ function form(extra: Record<string, string> = {}) {
 }
 function session() {
   const chain: Record<string, unknown> = {};
-  for (const name of ["select", "eq"]) chain[name] = () => chain;
+  for (const name of ["select", "eq", "neq", "in", "order"])
+    chain[name] = () => chain;
   chain.maybeSingle = m.source;
+  // No other meeting of that usual meeting on the day.
+  chain.limit = async () => ({ data: [], error: null });
   m.context.mockResolvedValue({
     orgId: "org",
     client: { rpc: m.rpc, from: () => chain },

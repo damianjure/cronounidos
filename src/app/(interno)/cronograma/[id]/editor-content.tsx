@@ -274,7 +274,9 @@ export async function EditorContent({
             : ""}
         </p>
       )}
-      {query.creada === "1" && <FlashToast message="Borrador creado" />}
+      {query.creada === "1" && (
+        <FlashToast message="Borrador creado" duration={3000} />
+      )}
       {query.guardada === "plantilla" && (
         <FlashToast message="Plantilla guardada" />
       )}
