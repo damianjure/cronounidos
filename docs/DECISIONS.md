@@ -1413,3 +1413,13 @@ Decisión del propietario: **entra quien contestó primero**; la otra persona no
 
 ## La campana no suma el feedback sin responder — 13/12/2026
 El propietario decidió dejarlo así: la campana cuenta avisos sin leer y la línea «N feedback sin responder» de Inicio cuenta pedidos de feedback pendientes. Son cosas distintas y cada número dice qué cuenta; no se crea un aviso nuevo para igualarlos. Cierra el punto 3 de la tanda 7 de [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md).
+
+## Paleta «Grafito y Ciruela», ajustada — 13/12/2026
+
+Decisión del propietario, mirando los [bocetos por rol](wireframes/ux-por-rol/README.md) con tres opciones (ajustada, como se recibió y los colores vigentes): **«Grafito y Ciruela» con los ajustes medidos**. Reemplaza a «Tinta y celeste» (25/11/2026), al fondo oscuro `#0b1017` y a la tarjeta destacada azul marino (02/12/2026). **Todavía no está en el código**: se aplica en la etapa 2 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md), junto con `DESIGN.md`; hasta entonces `DESIGN.md` y `src/app/tokens.css` describen lo que se ve.
+
+- **Claro:** fondo `#ebeef2`, superficie `#f8f9fb`, texto `#24232b`, secundario `#504953`, control `#756d79`, borde `#d9d5dc`, acento `#71435e`, selección suave `#f1ebf0`, tarjeta destacada `#4a2b3f`.
+- **Oscuro:** fondo `#1c1b20`, superficie `#2b2930`, texto `#ece8ed`, secundario `#c9c0cb`, control `#988e9d`, borde `#514b56`, acento `#d9a8c3` (texto `#211b20`), selección suave `#3b333b`, tarjeta destacada `#46303e` con borde `#8f6f82`.
+- **Estados:** se conservan, salvo el rojo del tema oscuro, que pasa de `#ff9b94` a `#fd736a` para no confundirse con el ciruela. El vivo sigue en violeta.
+- **No cambian:** pestañas con subrayado, título de sección 18/800 y aire 12/8/20.
+- **Falta definir al aplicarla:** caras, tonos de equipo, estados de carga, «Sigue» del vivo y marca.

@@ -46,7 +46,7 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 
 **5. Después**
 
-- [ ] Decidir: paleta «Grafito y Ciruela», con los ajustes medidos en el plan (etapa 2). Reemplazaría «Tinta y celeste» (25/11/2026). _(origen: sistema de diseño pasado por el propietario, 13/12/2026)_
+- [ ] Aplicar la paleta «Grafito y Ciruela» ajustada (aprobada el 13/12/2026, etapa 2 del plan): `tokens.css`, `design-tokens.ts`, pruebas de contraste y `DESIGN.md` en el mismo cambio. Reemplaza a «Tinta y celeste». _(origen: sistema de diseño pasado por el propietario, 13/12/2026)_
 - [ ] Canciones: conservar la búsqueda y la posición al volver de una ficha. _(origen: wireframes del plan externo, 13/12/2026)_
 - [ ] Avisos por correo: ver «Gestión de personas», arriba.
 - [ ] Probar con un Integrante, un Responsable y alguien de Coordinación, en sus celulares y sin ayuda.

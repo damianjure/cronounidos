@@ -1,6 +1,6 @@
 # Plan: la experiencia de cada rol
 
-**Estado:** propuesto el 13/12/2026, sin aprobar. No hay código de la app cambiado.
+**Estado:** propuesto el 13/12/2026. Paleta aprobada ese día (etapa 2); las pantallas, sin aprobar. No hay código de la app cambiado.
 
 Junta tres cosas: la revisión de UX por rol ([PENDIENTES.md](PENDIENTES.md)), lo que sirve del plan externo «Plan de gestión y operación» y de sus wireframes (13/12/2026), y la paleta «Grafito y Ciruela». Pantallas: [bocetos por rol](wireframes/ux-por-rol/README.md), letras A a P.
 
@@ -49,6 +49,8 @@ No dependen de la paleta. Son tres cambios separados, cada uno con su prueba que
 - [ ] «Ya está cargada» ofrece usar esa persona o decir que es otra. Nunca se duplica en silencio.
 
 ### 2 · Color
+
+**Aprobada el 13/12/2026** la versión ajustada ([DECISIONS.md](DECISIONS.md), «Paleta «Grafito y Ciruela», ajustada»).
 
 Va antes que las pantallas para revisarlas una sola vez con los colores definitivos. Es un cambio de valores en `src/app/tokens.css`, su espejo `src/lib/design-tokens.ts`, las pruebas de contraste y `DESIGN.md`; no cambia componentes.
 
@@ -122,7 +124,7 @@ No toca estas pantallas, así que puede avanzar en paralelo desde la etapa 3. **
 ## Lo que decide el propietario
 
 1. Los bocetos A a P.
-2. La paleta: ajustada, como vino o la de hoy.
+2. ~~La paleta: ajustada, como vino o la de hoy.~~ Ajustada (13/12/2026).
 3. Que «Equipo» deje de abrir la lista de personas (cambia lo decidido el 25/11/2026).
 4. La barra: «Reuniones» para el Integrante de Coordinación (25/11/2026) y en vez de «Reus» (10/12/2026).
 

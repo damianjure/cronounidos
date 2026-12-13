@@ -1,6 +1,6 @@
 # Bocetos por rol
 
-**Sin aprobar** (13/12/2026). No hay código de la app cambiado ni cambios en `DESIGN.md`.
+**Pantallas sin aprobar** (13/12/2026); colores aprobados ese día: «Ciruela ajustada». No hay código de la app cambiado ni cambios en `DESIGN.md`.
 
 - Boceto: [index.html](index.html). Se genera con `node docs/wireframes/ux-por-rol/generar.mjs`, que copia los colores de `src/app/tokens.css`. Arriba hay botones para cambiar de paleta y de tema.
 - Plan: [PLAN-UX-POR-ROL.md](../../PLAN-UX-POR-ROL.md). Origen: `docs/PENDIENTES.md` › «Revisión de UX por rol (13/12/2026)» y los wireframes del plan externo del mismo día.
