@@ -9082,3 +9082,21 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .first-meeting-step small {
   display: block;
 }
+
+/* Boxed «more options»: the drawn box is 36 px, the touch target stays 44. */
+.overflow-menu:not(.overflow-menu-bare) > summary {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+.overflow-menu:not(.overflow-menu-bare) > summary::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  background: var(--panel);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
