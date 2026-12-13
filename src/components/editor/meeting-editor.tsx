@@ -20,6 +20,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { EmptyState } from "@/components/empty-state";
 import { AddSheet } from "./add-sheet";
 import { DuplicateSheet } from "./duplicate-sheet";
 import { QuickAdd } from "./quick-add";
@@ -86,7 +87,6 @@ import {
   editorHeadingSummary,
   editorSaveState,
   publishAction,
-  editorHintText,
   PUBLISH_BLOCKED_REASON,
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
@@ -305,8 +305,10 @@ export function MeetingEditor({
       );
     },
   });
+  // Opened straight from the list: closing or saving goes back to the list, not
+  // to the read-only summary (that one is only for edits started from it).
   function openEdit(key: string) {
-    returnToBlock.current = key;
+    returnToBlock.current = null;
     selectBlock(key);
     editBefore.current = structuredClone(snapshot);
     editStack.push(key);
@@ -1117,9 +1119,6 @@ export function MeetingEditor({
                 {headingSummary.schedule}
               </span>
             </div>
-            <p className="editor-publication-note" role="note">
-              Modo simple: actividades y minutos del ensayo.
-            </p>
           </div>
           <div className="editor-toolbar">
             <span
@@ -1216,25 +1215,33 @@ export function MeetingEditor({
               </li>
             ))}
           </ol>
-          {!snapshot.blocks.length && (
-            <p className="empty muted">
-              Agregá la primera actividad del ensayo.
-            </p>
-          )}
-          <Button
-            type="button"
-            disabled={busy}
-            variant="outline"
-            onClick={() =>
-              addBlock({
-                ...emptyBlock("Nueva actividad"),
-                durationSeconds: 30 * 60,
-                visibility: "internal",
-              })
-            }
-          >
-            <Plus size={18} /> Agregar actividad
-          </Button>
+          {(() => {
+            const addRehearsalActivity = (
+              <Button
+                type="button"
+                disabled={busy}
+                variant="outline"
+                onClick={() =>
+                  addBlock({
+                    ...emptyBlock("Nueva actividad"),
+                    durationSeconds: 30 * 60,
+                    visibility: "internal",
+                  })
+                }
+              >
+                <Plus size={18} /> Agregar actividad
+              </Button>
+            );
+            return snapshot.blocks.length ? (
+              addRehearsalActivity
+            ) : (
+              <EmptyState
+                title="Todavía no hay actividades"
+                hint="Agregá la primera del ensayo."
+                action={addRehearsalActivity}
+              />
+            );
+          })()}
         </section>
         {confirmDialog}
         {leaveDialog}
@@ -1314,11 +1321,6 @@ export function MeetingEditor({
                   {saveState.chip.label}
                 </StatusPill>
               </div>
-              {headingSummary.publication && (
-                <p className="editor-publication-note">
-                  {headingSummary.publication}
-                </p>
-              )}
               {publishNote}
               {reviewNode}
             </div>
@@ -1448,22 +1450,6 @@ export function MeetingEditor({
               </Button>
             </div>
           </div>
-          <p className="muted editor-hint">
-            {editorHintText(mobile)
-              .split("≡")
-              .flatMap((part, index, parts) =>
-                index < parts.length - 1
-                  ? [
-                      part,
-                      <MoveIcon
-                        key={index}
-                        size={16}
-                        className="editor-hint-icon"
-                      />,
-                    ]
-                  : [part],
-              )}
-          </p>
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
             {keyboardDrag
               ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`
@@ -1571,13 +1557,8 @@ export function MeetingEditor({
                       }
                       onKeyboardCancel={() => setKeyboardDrag(null)}
                       onSelect={() => {
-                        selectBlock(b.clientKey);
-                        if (mobile) {
-                          const block = editorAgenda(snapshot, catalog).find(
-                            (item) => item.id === b.clientKey,
-                          );
-                          if (block) details.push({ kind: "block", block });
-                        }
+                        if (mobile) openEdit(b.clientKey);
+                        else selectBlock(b.clientKey);
                       }}
                       onMove={(offset) => void move(b.clientKey, offset)}
                     />
@@ -1605,19 +1586,44 @@ export function MeetingEditor({
               {headingSummary.endForecast}
             </p>
           )}
-          {!snapshot.blocks.length && (
-            <p className="empty muted">
-              Agregá la primera actividad de la reunión.
-            </p>
-          )}
-          <div className="editor-add">
-            <QuickAdd
-              types={catalog.blockTypes}
-              busy={busy}
-              onAdd={addQuick}
-              onMore={() => openSheet(null)}
-            />
-          </div>
+          {(() => {
+            // Under the message when the list is empty, at its foot otherwise.
+            const addBlocks = (
+              <div className="editor-add">
+                <QuickAdd
+                  types={catalog.blockTypes}
+                  busy={busy}
+                  onAdd={addQuick}
+                  onMore={() => openSheet(null)}
+                />
+              </div>
+            );
+            return snapshot.blocks.length ? (
+              addBlocks
+            ) : (
+              <EmptyState
+                title="Todavía no hay actividades"
+                hint="Agregá la primera de la reunión."
+                action={addBlocks}
+              />
+            );
+          })()}
+          <details className="page-help">
+            <summary>Cómo funciona</summary>
+            <dl className="facts">
+              <dt>Mover</dt>
+              <dd>
+                Arrastrá la manija{" "}
+                <MoveIcon size={16} className="drag-help-icon" />, o con teclado
+                Espacio y flechas. Tocar una actividad abre el detalle.
+              </dd>
+              <dt>Borrador</dt>
+              <dd>
+                Lo que guardás queda en borrador; la reunión publicada no cambia
+                hasta que se publique.
+              </dd>
+            </dl>
+          </details>
         </section>
         <EditorDetail
           mobile={mobile}
@@ -1644,7 +1650,7 @@ export function MeetingEditor({
               editBefore.current = null;
               editStack.close(() => {
                 const block = editorAgenda(snapshot, catalog).find(
-                  (b) => b.id === selected,
+                  (b) => b.id === returnToBlock.current,
                 );
                 if (block) details.push({ kind: "block", block });
               });

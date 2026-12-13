@@ -138,7 +138,7 @@ describe("team document", () => {
     expect(doc.logo).toBe(true);
     expect(doc.rows[1].number).toBe("2.");
     expect(doc.rows[1].details).toContain(
-      "Paralela: Kids (desde +5 min · 10 min) · Eva Muestra",
+      "En simultáneo: Kids (desde +5 min · 10 min) · Eva Muestra",
     );
     expect(doc.rows[1].details).toContain("Canciones: Canción Uno");
     expect(doc.footer).toEqual([

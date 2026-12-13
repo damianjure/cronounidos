@@ -29,7 +29,7 @@ const SECTIONS = [
   "Anuncios (",
   "Mensaje (",
   "Recursos y enlaces (",
-  "Actividades paralelas (",
+  "Actividades en simultáneo (",
   "Dividir en partes",
   "Opciones avanzadas",
 ];
@@ -74,7 +74,7 @@ it("each section sits in exactly one tab", () => {
     "Anuncios (",
     "Mensaje (",
     "Recursos y enlaces (",
-    "Actividades paralelas (",
+    "Actividades en simultáneo (",
     "Dividir en partes",
     "Opciones avanzadas",
   ])

@@ -75,8 +75,6 @@ export function editorHeadingSummary({
   endLabel,
   endDate,
   totalMinutes,
-  published,
-  unpublishedChanges = true,
   busy,
   dirty,
   compact = false,
@@ -87,8 +85,8 @@ export function editorHeadingSummary({
   endLabel: string;
   endDate: string;
   totalMinutes: number;
-  published: boolean;
-  // Draft differs from the published version (defaults to true: the safe wording).
+  // Kept so callers keep passing them; the status pill says the state now.
+  published?: boolean;
   unpublishedChanges?: boolean;
   busy: boolean;
   dirty: boolean;
@@ -111,13 +109,6 @@ export function editorHeadingSummary({
       totalMinutes > 0
         ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`
         : `${datePrefix}${startLocalTime} · sin actividades`,
-    // The status pill (editorSaveState) names the state; this note only says
-    // what publishing affects. Unpublished needs none, and without
-    // pending changes there is nothing to explain either.
-    publication:
-      published && (unpublishedChanges || dirty)
-        ? "La versión publicada no cambia hasta que publiques."
-        : "",
     endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
     status: busy ? "Guardando…" : dirty ? "Cambios sin guardar" : "Guardado ✓",
   };
@@ -175,7 +166,7 @@ export function publishAction({
     disabled: busy || blockCount === 0 || !canPublish,
     note: canPublish
       ? null
-      : "No tenés permiso para publicar. Podés guardar el borrador; quien publica lo revisa y lo publica.",
+      : "No tenés permiso para publicar; quien publica revisa tu borrador.",
   };
 }
 /** «1 persona» / «2 personas»: el único helper de plural del editor (CRONO-12). */
@@ -252,13 +243,6 @@ export function songLeadRows(
   return { rows, missing: rows.filter((r) => !r.leadId).length };
 }
 
-// One line of help above the timeline; it stays visible (no stored "seen" flag).
-// The «≡» is only the marker where the editor draws the shared move icon (two
-// lines), so the hint always matches the handle on each row.
-export const editorHintText = (mobile: boolean) =>
-  mobile
-    ? "Arrastrá ≡ para mover · tocá para ver"
-    : "Arrastrá para ordenar, o usá las flechas";
 export const PUBLISH_BLOCKED_REASON = "Agregá una actividad para publicar.";
 
 // Sheet subtitle: type · start · minutes, without repeating the activity name.

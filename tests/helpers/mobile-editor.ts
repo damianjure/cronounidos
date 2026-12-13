@@ -15,32 +15,22 @@ export async function focusMove(page: Page, name: string) {
 }
 /**
  * Opens the place where the first activity's fields are edited: the side
- * detail on desktop (selecting the block is enough), the «Editar actividad»
- * sheet on mobile (the row opens a read-only sheet first).
+ * detail on desktop and the edit sheet on mobile. Tapping the row opens the
+ * edit sheet directly (there is no read-only sheet in between).
  */
 export async function openFirstActivityEditor(page: Page, mobile: boolean) {
   const select = page.locator(".editor-block .block-select").first();
   if (!mobile) return select.click();
-  const sheet = page.getByRole("dialog", {
-    name: "Editar actividad",
+  const save = page.getByRole("button", {
+    name: "Guardar actividad",
     exact: true,
   });
-  if (await sheet.isVisible()) return;
-  const edit = page.getByRole("button", {
-    name: "Editar actividad",
-    exact: true,
-  });
-  // After a save the read-only sheet comes back asynchronously.
-  await edit.waitFor({ state: "visible", timeout: 2000 }).catch(() => {});
-  if (!(await edit.isVisible())) await select.click();
-  await edit.click();
+  if (await save.isVisible()) return;
+  await select.click();
 }
 export async function openMobileEdit(page: Page) {
   if (!(await page.getByLabel("Notas privadas", { exact: true }).isVisible())) {
     await page.locator(".block-select").first().click();
-    await page
-      .getByRole("button", { name: "Editar actividad", exact: true })
-      .click();
   }
 }
 export async function finishMobileEdit(page: Page) {
@@ -56,8 +46,6 @@ export async function finishMobileEdit(page: Page) {
       .getByRole("button", { name: "Guardar actividad", exact: true })
       .click();
     await expect(editor).toHaveCount(0);
-    // Saving reopens the activity's consultation sheet asynchronously.
-    await close.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
   }
   if (await close.isVisible()) {
     await close.click();

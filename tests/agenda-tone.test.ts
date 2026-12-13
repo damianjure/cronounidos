@@ -38,9 +38,9 @@ it("styles each tone with existing tokens only", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
   for (const t of ["music", "speaker", "forum", "rest"])
     expect(css).toMatch(
-      new RegExp(`\\.agenda-row\\[data-tone="${t}"\\] \\{ --tone: var\\(--`),
+      new RegExp(`\\.agenda-node\\[data-tone="${t}"\\] \\{ --tone: var\\(--`),
     );
   expect(css).toMatch(
-    /\.agenda-row\[data-tone\]::before \{[^}]*background: var\(--tone\)/,
+    /\.agenda-node\[data-tone\] \{ border-color: var\(--tone\); color: var\(--tone\); \}/,
   );
 });

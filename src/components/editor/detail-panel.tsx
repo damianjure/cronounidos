@@ -810,9 +810,13 @@ export function DetailPanel({
                     </a>
                   ) : null;
                 })}
-                <details className="editor-choices">
+                <details
+                  className="editor-choices"
+                  key={active.clientKey}
+                  open={active.subactivities.length > 0}
+                >
                   <summary>
-                    Actividades paralelas ({active.subactivities.length})
+                    Actividades en simultáneo ({active.subactivities.length})
                   </summary>
                   {active.subactivities.map((s, i) => (
                     <fieldset
@@ -821,7 +825,7 @@ export function DetailPanel({
                       key={s.clientKey}
                     >
                       <label className="field">
-                        Nombre de la actividad paralela
+                        Nombre de la actividad en simultáneo
                         <input
                           value={s.title}
                           onChange={(e) =>
@@ -858,7 +862,7 @@ export function DetailPanel({
                         </label>
                       </div>
                       <label className="field">
-                        Equipo de la actividad paralela
+                        Equipo de la actividad en simultáneo
                         <select
                           value={s.teamId ?? ""}
                           onChange={(e) =>
@@ -874,7 +878,7 @@ export function DetailPanel({
                         </select>
                       </label>
                       <label className="field">
-                        Responsable de la actividad paralela
+                        Responsable de la actividad en simultáneo
                         <select
                           value={s.personId ?? ""}
                           onChange={(event) =>
@@ -892,7 +896,7 @@ export function DetailPanel({
                         </select>
                       </label>
                       <label className="field">
-                        Notas de la actividad paralela
+                        Notas de la actividad en simultáneo
                         <textarea
                           value={s.notes}
                           rows={2}
@@ -920,7 +924,7 @@ export function DetailPanel({
                           })
                         }
                       >
-                        Quitar actividad paralela
+                        Quitar actividad en simultáneo
                       </Button>
                     </fieldset>
                   ))}
@@ -933,7 +937,7 @@ export function DetailPanel({
                           ...active.subactivities,
                           {
                             clientKey: crypto.randomUUID(),
-                            title: "Nueva actividad paralela",
+                            title: "Nueva actividad en simultáneo",
                             teamId: null,
                             personId: null,
                             offsetSeconds: 0,
@@ -949,10 +953,11 @@ export function DetailPanel({
                       })
                     }
                   >
-                    Agregar actividad paralela
+                    Agregar actividad en simultáneo
                   </Button>
                   <p className="muted">
-                    Las paralelas no desplazan el cronograma principal.
+                    Las actividades en simultáneo no desplazan el cronograma
+                    principal.
                   </p>
                 </details>
                 <PartsEditor

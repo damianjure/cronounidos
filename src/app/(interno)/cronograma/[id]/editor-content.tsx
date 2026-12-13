@@ -98,6 +98,12 @@ export async function EditorContent({
           initial={snapshot}
           catalog={emptyCatalog}
           canCreatePerson={false}
+          // Always true on purpose: the database lets the Responsable of the
+          // team that owns the rehearsal publish it without the `publish`
+          // permission (decision of 11/11/2026, migration
+          // 20261216130000_responsable_edita_ensayo: publish_editor_snapshot
+          // accepts `rehearsal_editor_allowed`). `loadCanPublish` would hide
+          // a button that the database does allow.
           canPublish
           initialReview={null}
           userId={access.state === "approved" ? access.user.id : null}
