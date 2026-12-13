@@ -191,9 +191,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await expect(
     assigned.getByRole("button", { name: "No puedo", exact: true }),
   ).toHaveCount(0);
-  await assigned
-    .getByRole("link", { name: "Responder en Avisos", exact: true })
-    .click();
+  await assigned.getByRole("link", { name: "Responder", exact: true }).click();
   const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
   await expect(response).toBeVisible();
   await response.getByRole("button", { name: "No puedo", exact: true }).click();

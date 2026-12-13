@@ -256,7 +256,7 @@ it("Ahora · Responsable va a responder lo suyo antes de completar los puestos d
   const html = await render();
   const ahora = section(html, "Ahora", "Para hacer");
   expect(ahora).toContain(`<h2 id="next-step-title">${upcoming[0].title}</h2>`);
-  expect(ahora).toContain(">Responder en Avisos<");
+  expect(ahora).toContain(">Responder<");
   expect(ahora).toContain(
     `/respuestas?tab=confirmar&amp;meeting=${M1}#respuesta-${M1}`,
   );

@@ -103,12 +103,12 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   ).match(/[0-9a-f-]{36}/)![0];
 
   await login(page, email);
-  const bell = page.getByRole("link", { name: "Notificaciones: 1 sin leer" });
+  const bell = page.getByRole("link", { name: "Avisos: 1 sin leer" });
   await expect(bell).toBeVisible();
   await bell.click();
   await expect(page).toHaveURL(/\/avisos$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Notificaciones" }),
+    page.getByRole("heading", { level: 1, name: "Avisos" }),
   ).toBeVisible();
   const item = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Operador avisos ${suffix}`,
@@ -127,14 +127,12 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     .getByRole("button", { name: "Marcar todo como leído", exact: true })
     .click();
   await expect(
-    page.getByRole("link", { name: "Notificaciones", exact: true }),
+    page.getByRole("link", { name: "Avisos", exact: true }),
   ).toBeVisible();
   expect(
     sql(`select status from public.assignments where id='${assignmentId}'`),
   ).toBe("pending");
-  await page
-    .getByRole("link", { name: "Responder en Avisos", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Responder", exact: true }).click();
   const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
   await expect(response).toBeVisible();
   await response
@@ -145,7 +143,7 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   expect(
     sql(`select status from public.assignments where id='${assignmentId}'`),
   ).toBe("confirmed");
-  await page.getByRole("link", { name: "Notificaciones", exact: true }).click();
+  await page.getByRole("link", { name: "Avisos", exact: true }).click();
   const answered = page.getByRole("listitem", {
     name: `Te asignaron como Operador avisos ${suffix}`,
   });
@@ -154,7 +152,7 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     0,
   );
   await expect(
-    page.getByRole("link", { name: "Notificaciones", exact: true }),
+    page.getByRole("link", { name: "Avisos", exact: true }),
   ).toBeVisible();
 
   sql(
@@ -169,7 +167,7 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Notificaciones: 1 sin leer" }),
+    page.getByRole("link", { name: "Avisos: 1 sin leer" }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Marcar todo como leído", exact: true })
@@ -180,6 +178,6 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Notificaciones", exact: true }),
+    page.getByRole("link", { name: "Avisos", exact: true }),
   ).toBeVisible();
 });

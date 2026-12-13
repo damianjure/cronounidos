@@ -77,7 +77,7 @@ describe("option 1: the emphasis card on Inicio", () => {
       /class="emphasis-turn"[\s\S]*Te toca[\s\S]*Multimedia/,
     );
     expect(html).not.toContain("date-tile");
-    expect(html).toContain(">Responder en Avisos<");
+    expect(html).toContain(">Responder<");
     expect(html).not.toContain(">Confirmar<");
     expect(html).not.toContain(">No puedo<");
     expect(html).not.toContain("Abrir reunión");

@@ -118,9 +118,9 @@ export function AssignmentCard({
           <Button asChild>
             <Link
               href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}
-              aria-label={`Responder en Avisos: ${assignment.title}`}
+              aria-label={`Responder: ${assignment.title}`}
             >
-              Responder en Avisos
+              Responder
             </Link>
           </Button>
         ) : hidden ? (

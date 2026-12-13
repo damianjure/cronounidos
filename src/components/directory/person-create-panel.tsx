@@ -543,7 +543,7 @@ export function PersonCreateForm({
                   onChange={(e) => update("accessSpecial", e.target.value)}
                 >
                   <option value="">Ninguno</option>
-                  <option value="consulta">Consulta</option>
+                  <option value="consulta">Pastor</option>
                   <option value="admin">Admin</option>
                 </select>
                 <RoleDescriptionView

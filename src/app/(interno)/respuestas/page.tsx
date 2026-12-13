@@ -24,7 +24,7 @@ import {
   type TabCounts,
 } from "@/lib/respuestas";
 
-export const metadata = { title: "Avisos" };
+export const metadata = { title: "Responder" };
 
 const confirmErrors: Record<string, string> = {
   conflicto:

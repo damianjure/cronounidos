@@ -76,7 +76,7 @@ export function responsibleResultMessage(code: string | undefined) {
       ok: true,
       text: "Listo: ahora sos Responsable. Te dejamos un aviso con el resumen de las facultades de tus Integrantes para que lo revises.",
       links: [
-        { href: "/avisos", label: "Ver el resumen en Notificaciones" },
+        { href: "/avisos", label: "Ver el resumen en Avisos" },
         {
           href: "/mi-area/equipo",
           label: "Revisar facultades en Equipo",

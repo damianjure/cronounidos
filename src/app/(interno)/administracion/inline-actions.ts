@@ -66,7 +66,7 @@ export async function approveDirectoryRequest(
     if (text.includes("Access already defined"))
       return {
         message:
-          "La cuenta ya tiene accesos definidos. Cambialos desde Accesos; la solicitud no se aplicó.",
+          "La cuenta ya tiene accesos definidos. Cambialos desde su ficha, en Acceso; la solicitud no se aplicó.",
       };
   }
   if (result.error)

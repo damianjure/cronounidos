@@ -96,7 +96,7 @@ export default async function More() {
         </Link>
       )}
       {menuGroups.map(({ title, keys }) => {
-        // «Mi cuenta» is the header above; «Notificaciones» has no menu entry
+        // «Mi cuenta» is the header above; «Avisos» has no menu entry
         // of its own (the bell opens it): «Más» keeps it with the account group.
         const links = more.filter(
           (l) => keys.includes(l.key) && l.key !== "cuenta",
@@ -137,7 +137,7 @@ export default async function More() {
               {withNotices && (
                 <TapRow
                   href="/avisos"
-                  title="Notificaciones"
+                  title="Avisos"
                   lead={
                     <span className="tap-row-icon">
                       <Bell size={18} aria-hidden="true" />

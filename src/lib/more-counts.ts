@@ -48,6 +48,6 @@ export function roleLine(context: NavContext | null): string {
   if (context.admin) return "Admin";
   const own = context.areas[0];
   if (own) return `${levelLabel(own.level)} · ${own.name}`;
-  if (context.special === "consulta") return "Consulta";
+  if (context.special === "consulta") return "Pastor";
   return "";
 }

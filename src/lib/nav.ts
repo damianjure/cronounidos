@@ -16,7 +16,7 @@ export type NavContext = {
 
 const destinations = {
   inicio: { href: "/inicio", label: "Inicio" },
-  respuestas: { href: "/respuestas", label: "Avisos" },
+  respuestas: { href: "/respuestas", label: "Responder" },
   cronograma: { href: "/cronograma", label: "Reuniones" },
   enVivo: { href: "/en-vivo", label: "En vivo" },
   calendario: { href: "/calendario", label: "Calendario" },

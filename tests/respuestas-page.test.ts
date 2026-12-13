@@ -201,7 +201,7 @@ it("shows the pending number on each tab and opens on Confirmar when it has some
     feedback: [feedbackRequest(false)],
   });
   const html = await render();
-  expect(html).toContain("<h1>Avisos</h1>");
+  expect(html).toContain("<h1>Responder</h1>");
   expect(html).toMatch(
     /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>2</,
   );
@@ -811,7 +811,7 @@ it("a failed assignments read never says «Estás al día»", async () => {
 it("a failed feedback read stays inside the tab, with the tabs still there", async () => {
   setup({ failing: ["my_feedback_requests"] });
   const html = await render({ tab: "feedback" });
-  expect(html).toContain("<h1>Avisos</h1>");
+  expect(html).toContain("<h1>Responder</h1>");
   expect(html).toContain("No pudimos cargar tu feedback");
   expect(html).not.toContain("Estás al día");
   expect(await render()).not.toContain("Estás al día");
