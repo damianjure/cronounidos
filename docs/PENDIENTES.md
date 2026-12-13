@@ -13,6 +13,40 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [ ] Después de responder, el aviso queda leído y «Proponer reemplazo» solo se ve en «Todos». Origen: tanda 4.
 - [ ] Probar la gestión de personas publicada en celular real, con todos los roles (Coordinación y Responsable casi no se probaron a mano; en producción no se probó nada). _(origen: cierre de las 7 tandas, 13/12/2026)_
 
+## Revisión de UX por rol (13/12/2026)
+
+Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Los cambios de pantalla se muestran en boceto antes de programar.
+
+**1. Errores confirmados (primero)**
+
+- [ ] Crear una reunión desde plantilla: si falla la copia de tareas, se abre el editor sin guardar los equipos elegidos y el aviso no lo dice (`cronograma/actions.ts`, después de `copy_template_area_prep`).
+- [ ] «Cargar varias»: al guardar las filas válidas se borran también las que no entraron (`bulk-people-form.tsx`). Conservarlas y permitir corregir nombre y apellido (hoy «María del Carmen Pérez» queda con nombre «María»).
+- [ ] Lista de asignar: «puedo» se junta entre todos los equipos que ve quien asigna (`canSaid` en `staffing/board.ts`). Quien dijo «puedo» en Música y no contestó en Multimedia sale en «Pueden» de Multimedia; con «no puedo», sale en «No pueden» con el texto «Dijo que puede». Mismo choque de texto con «Ofreció este día».
+
+**2. Quien arma la reunión (Coordinación)**
+
+- [ ] «¿Está lista la reunión?»: la pantalla Resumen ya reúne lo que falta, pero solo se llega desde Inicio. Ponerla a la vista dentro de la reunión.
+- [ ] Inicio: cada asunto de la próxima reunión abre Resumen y desde ahí hay que volver a tocar. Llevar directo al puesto o a la tarea.
+- [ ] Decidir: la barra del Integrante de Coordinación muestra «Mi servicio» y deja «Reuniones» en «Más», aunque su trabajo es editar borradores (decidido el 25/11/2026; se propone revisarlo).
+- [ ] Decidir: «Reus» en la barra de abajo no se entiende sola (decidido el 10/12/2026; se propone revisarlo).
+- [ ] Antes de «Crear borrador», decir qué se va a crear: actividades, minutos, equipos y puestos.
+
+**3. Responsable de equipo**
+
+- [ ] Que «Equipo», en la barra, abra la próxima reunión y sus puestos. Hoy abre la lista de personas, y los puestos están en otra pantalla llamada «Mi equipo».
+- [ ] Asignar y reemplazar sin salir de los puestos del equipo. Hoy «Completar puestos» lleva a «Mi equipo» y «Asignar» lleva a Personas de la reunión.
+
+**4. Integrante**
+
+- [ ] Inicio resuelve lo cotidiano (cuándo, qué, responder, preparar). Hoy los días propios se marcan en «Mi servicio» y las consultas se contestan en «Responder».
+- [ ] Después de un «puedo» que cargó a la persona en un puesto, la confirmación explica por qué vuelve a preguntar: «Dijiste que podías. Te toca Proyección, ¿confirmás?».
+
+**5. Después**
+
+- [ ] Avisos por correo: ver «Gestión de personas», arriba.
+- [ ] Probar con un Integrante, un Responsable y alguien de Coordinación, en sus celulares y sin ayuda.
+- [ ] Preguntar a los equipos si necesitan hora de llegada y si arman los programas en WhatsApp o Docs, antes de construir algo de eso.
+
 ## Armar la reunión con menos toques (12/12/2026)
 
 - [x] ~~Revisar las 9 observaciones de la revisión de la tanda 4.~~ Veredictos en [informes/ARMAR-REUNION-TANDA-6-2026-12-13.md](informes/ARMAR-REUNION-TANDA-6-2026-12-13.md); las reales quedan abajo. _(origen: tanda 6, 13/12/2026)_
