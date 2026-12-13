@@ -25,9 +25,9 @@ it("the add-activity group leaves air before the next card", () => {
   );
 });
 
-it("the drag hint draws the shared two-line move icon, not a typed glyph", () => {
+it("the drag help draws the shared two-line move icon, not a typed glyph", () => {
   const editor = read("src/components/editor/meeting-editor.tsx");
-  expect(editor).toContain("editor-hint-icon");
+  expect(editor).toContain("drag-help-icon");
   expect(editor).toContain("MoveIcon");
 });
 
