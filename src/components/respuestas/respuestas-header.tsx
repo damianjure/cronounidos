@@ -29,7 +29,7 @@ export function RespuestasHeader({
     <>
       <div className="page-heading">
         <div>
-          <h1>Avisos</h1>
+          <h1>Responder</h1>
           {total !== null && total > 0 && (
             <p className="muted">
               {total} {total === 1 ? "pendiente tuyo" : "pendientes tuyos"}
@@ -37,7 +37,7 @@ export function RespuestasHeader({
           )}
         </div>
       </div>
-      <nav className="admin-tabs respuestas-tabs" aria-label="Avisos">
+      <nav className="admin-tabs respuestas-tabs" aria-label="Responder">
         {RESPUESTAS_TABS.map((tab) => {
           const count = counts[tab];
           return (

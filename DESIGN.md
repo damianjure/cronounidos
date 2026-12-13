@@ -158,12 +158,16 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Responsable de ese equipo | Coordinador de reunión |
 | Integrante de ese equipo | Integrante de Coordinación |
 | Pestaña de la reunión con los bloques en orden | Programa (no cambia) |
-| Campana y bandeja `/avisos` | Notificaciones |
-| Pantalla `/respuestas` | Avisos (no cambia) |
-| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Avisos · Mi servicio · Equipo · Crono · Pedidos · Más |
+| Campana y bandeja `/avisos` | Avisos |
+| Pantalla `/respuestas` | Responder |
+| Rol especial de quien pastorea | Pastor (nunca «Consulta») |
+| Pestaña de `/personas` con las invitaciones | Invitaciones (nunca «Accesos») |
+| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Responder · Mi servicio · Equipo · Reus · Pedidos · Más |
 | Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
 | Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 
+
+**«Responder» y «Avisos» (aprobado 13/12/2026, sobre capturas):** reemplaza lo escrito antes en este documento cuando dice «Avisos» para `/respuestas` o «Notificaciones» para `/avisos`. Los enlaces que llevan a responder dicen «Responder» (no «Responder en Avisos»), el de una respuesta ya dada «Cambiar respuesta», y en Mi servicio «Ver consultas en Responder». El bloque «Notificaciones» de Mi cuenta (hora del recordatorio de tareas) no cambia.
 
 ## Parte 2 · Fundamentos visuales
 
@@ -310,7 +314,7 @@ Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de ab
 
 ### Menú por rol — etapa 2.1
 
-Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Avisos · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
+Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Responder · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
 
 «Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area/equipo`. Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
 

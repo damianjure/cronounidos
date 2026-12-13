@@ -1,5 +1,9 @@
 # Decisiones aprobadas — Crono Unidos
 
+## «Responder» y «Avisos»: un nombre por lugar — 13/12/2026
+
+El menú que abre `/respuestas` se llama «Responder»; la campana, que abre `/avisos`, se llama «Avisos» (antes el menú decía «Avisos» y la página de la campana «Notificaciones»). Origen: auditoría de gestión de personas; se aplica en la tanda 7 de [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md).
+
 ## «Deshacer» de la carga automática: única excepción al historial — 12/12/2026
 
 Decisión del propietario: «Deshacer» puede borrar de `assignment_events` los registros de las asignaciones que **la app cargó sola** en una reunión **nunca publicada**, junto con esas asignaciones. Nada hecho a mano se borra: responder, cambiar de persona o anotar quita la marca de «cargada sola». Quién quitó a quién y cuándo queda en `private.auto_load_skips`. Es la única salvedad a «nada borra el historial» (E21); la prueba `action-history` solo admite `undo_auto_load`. Migración `20270124100000_undo_auto_load.sql`.
@@ -1406,3 +1410,6 @@ Decisión del propietario: **al mover una reunión de fecha, todos los confirmad
 ## Carga automática: dos «puedo» para un puesto — 12/12/2026
 
 Decisión del propietario: **entra quien contestó primero**; la otra persona no se carga y queda a la vista como disponible. Quien ofreció el día por su cuenta («Días que puedo») entra **en pendiente**, después de quienes contestaron «puedo», y en una copia no desplaza a la persona copiada (decidido 12/12/2026). Un ensayo de equipo no carga a nadie (así quedó construido).
+
+## La campana no suma el feedback sin responder — 13/12/2026
+El propietario decidió dejarlo así: la campana cuenta avisos sin leer y la línea «N feedback sin responder» de Inicio cuenta pedidos de feedback pendientes. Son cosas distintas y cada número dice qué cuenta; no se crea un aviso nuevo para igualarlos. Cierra el punto 3 de la tanda 7 de [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md).

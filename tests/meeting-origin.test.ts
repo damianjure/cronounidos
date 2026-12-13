@@ -42,14 +42,14 @@ const draw = (over: Partial<MeetingNav>, extra: object = {}) =>
     }),
   );
 
-it("goes back to Puestos on its month and meeting, or to Notificaciones", () => {
+it("goes back to Puestos on its month and meeting, or to Avisos", () => {
   expect(backTo("puestos", "2026-12-13", "m1")).toEqual({
     href: "/cobertura?month=2026-12&reunion=m1",
     label: "Puestos",
   });
   expect(backTo("notificaciones")).toEqual({
     href: "/avisos",
-    label: "Notificaciones",
+    label: "Avisos",
   });
   expect(originQuery("puestos")).toBe("?volver=puestos");
   expect(originQuery("https://example.com")).toBe("");

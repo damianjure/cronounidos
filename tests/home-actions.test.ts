@@ -333,7 +333,7 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
     `href="/respuestas?tab=confirmar&amp;meeting=${A}#respuesta-${A}"`,
   );
   // They only open Confirmaciones, so they must not read like the answer.
-  expect(html.match(/>Responder en Avisos</g)).toHaveLength(1);
+  expect(html.match(/>Responder</g)).toHaveLength(1);
   expect(html).not.toContain(">Ver y avisar que no puedo<");
   expect(html).not.toContain(">Confirmar<");
   // Decide first, schedule later (owner, 04/12/2026).
@@ -359,7 +359,7 @@ it("with three assignments the first is the step and the other two are «Otras a
   expect(forYou).toContain("Para hacer<span");
   const dates = html.slice(html.indexOf("Tus próximas fechas"));
   expect(dates.match(/class="tap-row"/g)).toHaveLength(2);
-  expect(html.match(/>Responder en Avisos</g)).toHaveLength(1);
+  expect(html.match(/>Responder</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
   expect(dates.match(/Encuentro B/g)).toHaveLength(1);
   // Only under the list, never on the card that still waits for an answer.
@@ -452,7 +452,7 @@ it("links to the exact Avisos card even when Inicio could render its own respons
   withOwnPerson(snapshot(ME));
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain(
-    `href="/respuestas?tab=confirmar&amp;meeting=${MEETING}#respuesta-${MEETING}">Responder en Avisos</a>`,
+    `href="/respuestas?tab=confirmar&amp;meeting=${MEETING}#respuesta-${MEETING}">Responder</a>`,
   );
   expect(html).not.toContain('name="expected"');
   expect(html).not.toContain(">Confirmar<");

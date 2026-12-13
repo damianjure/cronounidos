@@ -122,7 +122,7 @@ export function NoticeInbox({
               href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
               aria-describedby={titleId}
             >
-              Responder en Avisos
+              Responder
             </Link>
           </>
         ) : newest && current && !isWaiting(current) ? (
@@ -132,7 +132,7 @@ export function NoticeInbox({
             <Link
               href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
             >
-              Cambiar en Avisos
+              Cambiar respuesta
             </Link>
           </p>
         ) : null}
@@ -312,7 +312,7 @@ export function NoticeInbox({
       <NoticeCountSync count={unread} />
       <div className="page-heading page-heading-row">
         <div>
-          <h1>Notificaciones</h1>
+          <h1>Avisos</h1>
         </div>
         {unread > 0 && (
           <form action={markAllNoticesRead}>
@@ -356,7 +356,7 @@ export function NoticeInbox({
       )}
       {items.length === 0 ? (
         <section className="panel empty">
-          <h2>Todavía no tenés notificaciones</h2>
+          <h2>Todavía no tenés avisos</h2>
           <p className="muted">
             Cuando te asignen o cambie algo, te avisamos acá.
           </p>

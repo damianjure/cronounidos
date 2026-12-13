@@ -20,12 +20,12 @@ vi.mock("@/app/(interno)/avisos/actions", () => ({}));
 
 import Notices, { metadata } from "@/app/(interno)/avisos/page";
 
-it("shows Notificaciones at /avisos without changing the filter route", async () => {
+it("shows Avisos at /avisos without changing the filter route", async () => {
   const html = renderToStaticMarkup(
     await Notices({ searchParams: Promise.resolve({}) }),
   );
-  expect(metadata.title).toBe("Notificaciones");
-  expect(html).toContain("<h1>Notificaciones</h1>");
+  expect(metadata.title).toBe("Avisos");
+  expect(html).toContain("<h1>Avisos</h1>");
   expect(html).toContain('href="/avisos?ver=todos"');
 });
 

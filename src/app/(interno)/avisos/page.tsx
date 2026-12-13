@@ -14,12 +14,12 @@ const okMessages: Record<string, string> = {
   aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
   cancelado: "Cancelaste el pedido de cambio.",
-  leidos: "Marcaste todas las notificaciones como leídas.",
+  leidos: "Marcaste todos los avisos como leídos.",
 };
 const errorMessages: Record<string, string> = {
   "lectura-parcial": "Respuesta guardada.",
   lectura:
-    "No se pudieron marcar las notificaciones como leídas. Podés volver a intentar.",
+    "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
   motivo: "El motivo puede tener hasta 300 caracteres.",
   datos: "No se pudo leer ese aviso.",
   vigente:
@@ -33,7 +33,7 @@ const errorMessages: Record<string, string> = {
   disponibilidad:
     "Esa persona no puede ese día. Elegí otra o anotá el motivo en Puestos.",
 };
-export const metadata = { title: "Notificaciones" };
+export const metadata = { title: "Avisos" };
 
 export default async function Notices({
   searchParams,
@@ -48,8 +48,7 @@ export default async function Notices({
     .select("id,kind,assignment_id,meeting_id,payload_json,created_at,read_at")
     .order("created_at", { ascending: false })
     .limit(50);
-  if (result.error)
-    throw new Error("No se pudieron cargar tus notificaciones.");
+  if (result.error) throw new Error("No se pudieron cargar tus avisos.");
   const notices = { data: parseNoticeList(result.data) };
   const answerable = [
     ...new Set(
@@ -64,8 +63,7 @@ export default async function Notices({
         .select("id,status,position_id,replaced_by_id")
         .in("id", answerable)
     : { data: [], error: null };
-  if (statuses.error)
-    throw new Error("No se pudieron cargar tus notificaciones.");
+  if (statuses.error) throw new Error("No se pudieron cargar tus avisos.");
   const rows = statuses.data as {
     id: string;
     status: keyof typeof confirmationLabels;

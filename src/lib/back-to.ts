@@ -36,8 +36,7 @@ export function backTo(
           : `/cobertura${month}`,
       label: "Puestos",
     };
-  if (volver === "notificaciones")
-    return { href: "/avisos", label: "Notificaciones" };
+  if (volver === "notificaciones") return { href: "/avisos", label: "Avisos" };
   if (volver === "canciones") return { href: "/canciones", label: "Canciones" };
   if (volver === "mi-servicio")
     return { href: "/mi-servicio", label: "Mi servicio" };
