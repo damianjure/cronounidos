@@ -15,7 +15,8 @@ Binding copy, flow and decisions: docs/wireframes/tanda-4-armar/README.md and in
 - T2 S2 S3 S4 new meeting screen and actions (inline): done
 - T3 S1 Ajustes form (inline): done
 - T4 S5 Personas (inline): done
-- T5 measure 360 px, docs, rls-reviewer, PR: pending
+- T5 docs and rls-reviewer: done (fef7097); review approved with one correction (6a7dfef); 360 px measurement and PR: pending
 
 ## Log
 L1 (12/12/2026, from the main session) «Construí la tanda 4 de «armar la reunión»: reunión habitual y «Copiar la anterior».»
+L2 (12/12/2026) Measurement waits: starting the local server needs the owner's approval on the computer. Owner: «No estoy en la compu pero segui», so verify, push and PR go first.
