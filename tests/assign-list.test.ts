@@ -180,6 +180,11 @@ describe("assignList", () => {
       "Sin respuesta",
       "Dijo que aún no sabe",
     ]);
+    // What the person answered weighs more than the day offered before.
+    expect(one({ unsure: ana, offered: ana })).toEqual([
+      "Sin respuesta",
+      "Dijo que aún no sabe",
+    ]);
     expect(one({})).toEqual(["Sin respuesta", ""]);
     expect(availabilityOf("Ana", facts)).toBe("none");
   });

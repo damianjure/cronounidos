@@ -135,7 +135,11 @@ export function PositionsTeam({
               <>
                 <p className="muted">
                   Responsable: {coordination.responsible} ·{" "}
-                  {asked ? "Ya preguntó" : "No preguntó todavía"}
+                  {board.unchecked(team.id)
+                    ? "No pudimos comprobar si preguntó"
+                    : asked
+                      ? "Ya preguntó"
+                      : "No preguntó todavía"}
                 </p>
                 {coordination.canAsk && vacancies > 0 && (
                   <ActionForm action={askTeam}>

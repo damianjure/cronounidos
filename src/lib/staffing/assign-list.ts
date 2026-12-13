@@ -84,8 +84,8 @@ export function availabilityOf(
   if (facts.away.has(id)) return "away";
   if (facts.cannot.has(id)) return "cannot";
   if (facts.canSaid.has(id)) return "can";
-  if (facts.offered.has(id)) return "offered";
-  return facts.unsure.has(id) ? "unsure" : "none";
+  if (facts.unsure.has(id)) return "unsure";
+  return facts.offered.has(id) ? "offered" : "none";
 }
 const shown: Record<Availability, { group: number; text: string }> = {
   away: { group: 2, text: "Cargó una ausencia" },

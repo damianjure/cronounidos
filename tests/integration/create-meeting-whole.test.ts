@@ -213,6 +213,43 @@ describe("create_meeting_whole: who", () => {
     expect(await totals()).toEqual(before);
   });
 
+  it("an attempt gives nothing back once the permission is gone", async () => {
+    const ask = { request: id(939), date: "2030-04-21" };
+    await create(ask);
+    await t.w.save(U.programResp, null, []);
+    try {
+      expect(await failure(create(ask))).toMatch(/Forbidden/);
+      expect(await done(U.programResp, ask.request)).toBe(false);
+    } finally {
+      await t.w.save(U.programResp, null, [
+        { team: t.teams.program, level: "responsible" },
+      ]);
+    }
+    expect(await done(U.programResp, ask.request)).toBe(true);
+  });
+
+  it("nothing from another organization gets in", async () => {
+    const [foreignTemplate, foreignBase, foreignTeam] = [
+      id(923),
+      id(924),
+      id(925),
+    ];
+    await t.w.db.exec(`
+      insert into public.meeting_templates(id,org_id,name) values('${foreignTemplate}','${otherOrg}','Ajena');
+      insert into public.meeting_bases(id,org_id,name,weekdays,start_local_time)
+        values('${foreignBase}','${otherOrg}','Ajena','{0,1,2,3,4,5,6}','10:00');
+      insert into public.teams(id,org_id,name) values('${foreignTeam}','${otherOrg}','Ajeno');`);
+    const before = await totals();
+    const ask = { request: id(940), date: "2030-04-28" };
+    for (const over of [
+      { templateId: foreignTemplate },
+      { baseId: foreignBase },
+      { teams: [foreignTeam] },
+    ])
+      expect(await failure(create({ ...ask, ...over }))).not.toBe("ALLOWED");
+    expect(await totals()).toEqual(before);
+  });
+
   it("the attempt table is closed to the client", async () => {
     expect(
       await failure(
