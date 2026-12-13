@@ -321,3 +321,45 @@ it("someone taken off the team cannot hand over the post; approval shows the pub
   const [told] = await kinds(owner, "swap_approved");
   expect(told.payload_json).toMatchObject({ title: "Domingo", time: "10:00" });
 });
+it("rejection shows the published plan, never a draft", async () => {
+  await db.exec(
+    "reset role; select set_config('request.jwt.claim.sub','',false)",
+  );
+  await db.exec(
+    `update public.swap_requests set status='cancelled' where status='pending';
+     delete from public.assignment_notifications where kind='swap_rejected';
+     update public.meetings set status='published' where id='${meeting}'`,
+  );
+  const current = (
+    await db.query<{ id: string; person_id: string }>(
+      `select id,person_id from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows[0];
+  const owner = current.person_id === beto ? 6 : 4;
+  const mate = current.person_id === beto ? ana : beto;
+  await db.exec(
+    `update public.assignments set status='confirmed',responded_at=now() where id='${current.id}';
+     insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${ana}'),('${org}','${team}','${beto}') on conflict do nothing`,
+  );
+  await as(owner, `select public.request_swap('${current.id}','${mate}',null)`);
+  const request = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  // Its own unpublished draft: the member has not seen it.
+  const draft = id(311);
+  await db.exec(
+    `insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${draft}','${org}','${meeting}',2,'${id(3)}',now()+interval '9 days','Borrador secreto',current_date+9,'18:00') on conflict do nothing;
+     update public.meetings set draft_revision_id='${draft}' where id='${meeting}'`,
+  );
+  await as(5, `select public.decide_swap('${request}',false)`);
+  const published = (
+    await db.query<{ title: string; date: string; time: string }>(
+      `select title,local_date::text as date,to_char(start_local_time,'HH24:MI') as time from public.meeting_revisions where id='${rev}'`,
+    )
+  ).rows[0];
+  const told = await kinds(owner, "swap_rejected");
+  expect(told).toHaveLength(1);
+  expect(told[0].payload_json).toMatchObject(published);
+});

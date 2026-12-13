@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **13/12/2026 · Aviso de rechazo de un cambio (rama `fix/aviso-rechazo-borrador`, sobre la tanda 4; PR en borrador sin fusionar; migración `20270131100000_swap_rejected_published_plan.sql` sin aplicar al Supabase real):** el aviso a quien pidió el cambio dice el título, la fecha y la hora publicados, no los de un borrador.
+
 > **13/12/2026 · Gestión de personas, tanda 4: el integrante responde como quiere (PR en borrador sobre el #430, sin fusionar; migraciones `20270128100000`–`100200` sin aplicar al Supabase real):** «Aún no lo sé», «Ya no puedo», reemplazo después de «No puedo», «Cancelar pedido» y aviso de cambio aprobado. Pantallas aprobadas; falta probar con los demás roles en pantalla y en celular.
 >
 > **13/12/2026 · Gestión de personas, tanda 1: reemplazar en tres toques (PR #430, sin fusionar; migración `20270126100000_copy_left_free.sql` sin aplicar al Supabase real):** el aviso de «no puedo» abre el puesto con la hoja de asignar, el reemplazo en vivo usa la lista agrupada y al copiar se ve qué quedó libre. Pantallas aprobadas; falta probar con los demás roles y en celular.
