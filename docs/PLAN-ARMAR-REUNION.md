@@ -152,12 +152,12 @@ Aprobada el 12/12/2026 con confirmación (reemplaza la idea de 2 toques). Maquet
 - [ ] «Ocupada» en otro equipo a esa hora y aviso al responsable por excepción: piden cambios en la base, a decidir.
 
 ### Etapa 4 · Primer inicio y plantillas
-- [ ] Pasos a la vista mientras falte lo básico, para Admin y para Coordinación, según lo que cada uno puede hacer.
-- [ ] Propuesto: tarjeta de primera reunión con el próximo domingo y la hora ya puestos, estado de cada paso y «terminar después».
-- [ ] Plantilla de ejemplo «Culto dominical», con actividades y puestos editables.
-- [ ] Crear una plantilla desde «Ajustes de reuniones».
-- [ ] Cargar varias personas y varias funciones juntas.
-- [ ] Lista vacía: «Crear reunión» como botón principal.
+- [x] Pasos a la vista mientras falte lo básico, para Admin y para Coordinación, según lo que cada uno puede hacer.
+- [x] Propuesto: tarjeta de primera reunión con el próximo domingo y la hora ya puestos, estado de cada paso y «terminar después».
+- [x] Plantilla de ejemplo «Culto dominical», con actividades y puestos editables.
+- [x] Crear una plantilla desde «Ajustes de reuniones».
+- [x] Cargar varias personas y varias funciones juntas.
+- [x] Lista vacía: «Crear reunión» como botón principal.
 - **Listo cuando:** una iglesia vacía llega a su primera reunión publicada sin buscar en menús.
 
 ## Cronograma publicado (aprobado el 12/12/2026, aparte de estas etapas)
@@ -170,7 +170,7 @@ Preguntar de a una, al llegar a la etapa.
 
 1. ~~Si dos personas dijeron «puedo» para el mismo puesto, ¿quién entra?~~ **Decidido 12/12/2026:** quien contestó primero; la otra queda a la vista como disponible.
 2. ~~Quien ofreció el día por su cuenta, ¿entra confirmado o pendiente?~~ **Decidido 12/12/2026:** en pendiente (`20270122120000`).
-3. **Etapa 4:** ¿qué actividades y puestos lleva «Culto dominical»?
+3. ~~**Etapa 4:** ¿qué actividades y puestos lleva «Culto dominical»?~~ **Decidido 13/12/2026:** lo de [la maqueta aprobada](wireframes/tanda-5-primer-inicio/README.md).
 4. ~~Al mover una reunión de fecha, ¿qué pasa con los confirmados?~~ **Decidido 12/12/2026:** todos vuelven a pendiente.
 5. ~~¿«Copiar la anterior» trae a las personas?~~ **Decidido 12/12/2026:** sí, en pendiente; quien ya había dicho «puedo» para el día nuevo entra cargado (confirmado). 
 6. ~~Si la copiada no contestó y otra persona ya dijo «puedo» para el mismo puesto, ¿quién entra?~~ **Decidido 12/12/2026:** la que dijo «puedo», en lugar de la copiada.

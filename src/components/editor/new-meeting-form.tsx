@@ -663,9 +663,8 @@ export function NewMeetingForm({
             <dt>Plantillas</dt>
             <dd>
               {templates.length === 0 && "Todavía no hay plantillas. "}
-              Para crear una, guardá una reunión y elegí «Guardar como
-              plantilla» en el editor. Las tareas de los equipos se copian
-              siempre, sin personas asignadas.
+              Se crean en Ajustes de reuniones o desde el editor. Las tareas de
+              los equipos se copian siempre, sin personas asignadas.
             </dd>
           </dl>
         </details>

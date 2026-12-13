@@ -5,6 +5,13 @@ export type OnboardingCounts = {
   meetings: number;
   members: number;
 };
+/** Steps «Tu primera reunión» already shows with their state. */
+export const IN_FIRST_MEETING = new Set([
+  "Cargar a las personas",
+  "Definir los roles de cada equipo",
+  "Preparar la primera reunión",
+]);
+
 // First-use checklist for administrators, in the order the app needs it.
 // `linked` is whether the account already has its directory person; null or
 // absent (not read) leaves the step out instead of nagging on a guess.
@@ -24,11 +31,6 @@ export function onboardingSteps(
       : [];
   return [
     ...link,
-    {
-      label: "Crear los equipos",
-      href: "/personas?view=equipos",
-      done: c.teams > 0,
-    },
     {
       label: "Cargar a las personas",
       href: "/personas?view=personas",

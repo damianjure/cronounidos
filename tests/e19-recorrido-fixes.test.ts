@@ -84,8 +84,7 @@ it("sin plantillas, Nueva reunión explica cómo crear una", () => {
     } as never),
   );
   expect(html).toContain("Todavía no hay plantillas.");
-  expect(html).toContain("guardá una reunión");
-  expect(html).toContain("Guardar como plantilla");
+  expect(html).toContain("Se crean en Ajustes de reuniones o desde el editor.");
   expect(html).not.toContain('href="/cronograma/catalogos"');
   expect(html).not.toContain(">Crear una plantilla<");
 });

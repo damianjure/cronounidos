@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import {
@@ -378,6 +379,16 @@ export default async function People({
           </div>
         )}
       </div>
+      {view === "personas" && mayAssign && (
+        <Link className="button button-outline" href="/personas/cargar">
+          Cargar varias
+        </Link>
+      )}
+      {view === "equipos" && (mayEditTeams || mayEditGeneralRoles) && (
+        <Link className="button button-outline" href="/personas/roles">
+          Cargar varios roles
+        </Link>
+      )}
       <PersonasTabs
         tabs={tabs}
         current={view}

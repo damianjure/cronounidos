@@ -15,6 +15,7 @@ import { loadNavContext } from "@/lib/nav-context";
 import { dateLabel } from "@/lib/date-label";
 import { MeetingBaseForm } from "@/components/catalog/meeting-base-form";
 import { KeepForm } from "@/components/keep-form";
+import { TapList, TapRow } from "@/components/tap-row";
 import { DropFlags } from "@/components/drop-flags";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { z } from "zod";
@@ -496,8 +497,22 @@ export default async function Catalogos({
             {templateRows.length > 0 ? (
               <PersonSheetRows rows={templateRows} />
             ) : (
-              <p className="muted">Todavía no hay plantillas.</p>
+              <>
+                <p className="muted">Todavía no hay plantillas.</p>
+                <Link
+                  className="button button-primary"
+                  href="/cronograma/catalogos/plantilla-nueva?ejemplo=1"
+                >
+                  Usar el ejemplo «Culto dominical»
+                </Link>
+              </>
             )}
+            <TapList label="Nueva plantilla">
+              <TapRow
+                href="/cronograma/catalogos/plantilla-nueva"
+                title="+ Plantilla en blanco"
+              />
+            </TapList>
           </section>
           <section className="panel">
             <h2>Tipos de reunión</h2>
@@ -514,8 +529,8 @@ export default async function Catalogos({
             <dl className="facts">
               <dt>Plantillas</dt>
               <dd>
-                Se crean desde el editor, con «Guardar como plantilla». Los
-                cambios valen para reuniones nuevas y sus confirmaciones
+                Se crean acá o desde el editor, con «Guardar como plantilla».
+                Los cambios valen para reuniones nuevas y sus confirmaciones
                 empiezan de cero.
               </dd>
               <dt>Aplicar a existentes</dt>

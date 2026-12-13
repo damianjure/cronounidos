@@ -9,6 +9,7 @@ export function EmptyState({
   action,
   icon,
   framed = false,
+  className,
 }: {
   title: string;
   hint?: string;
@@ -16,10 +17,13 @@ export function EmptyState({
   icon?: ReactNode;
   /** Draw its own panel; leave off when it sits inside one. */
   framed?: boolean;
+  className?: string;
 }) {
   return (
     <section
-      className={framed ? "panel empty empty-state" : "empty empty-state"}
+      className={[framed && "panel", "empty empty-state", className]
+        .filter(Boolean)
+        .join(" ")}
     >
       <span className="empty-icon" aria-hidden="true">
         {icon ?? <Inbox size={26} />}
