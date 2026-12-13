@@ -22,7 +22,8 @@ function sql(query: string) {
   ).trim();
 }
 const uuid = (text: string) => text.match(/[0-9a-f-]{36}/g)!;
-test("intercambio: la persona propone un compañero y planificación aprueba desde el aviso", async ({
+// Members cannot propose a replacement in this version (memberSwapProposals).
+test.skip("intercambio: la persona propone un compañero y planificación aprueba desde el aviso", async ({
   page,
   browser,
 }, info) => {
