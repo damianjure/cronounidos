@@ -61,10 +61,15 @@ export async function createPeople(raw: unknown): Promise<BulkResult> {
         p_request: requestId,
         p_data: payload,
       }),
-      { data: null, error: true },
+      { data: null, error: { code: "unavailable" } },
     );
-    if (result.error) failed.push(name);
-    else created += 1;
+    if (result.error) {
+      console.error(
+        "bulk person create failed",
+        result.error.code ?? "unknown",
+      );
+      failed.push(name);
+    } else created += 1;
   }
   if (created) {
     revalidatePath("/personas");

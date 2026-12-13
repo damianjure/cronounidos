@@ -204,11 +204,19 @@ export async function createTemplate(form: FormData) {
   if (!positions.success) return { message: BAD_DATA };
   if (!lines.activities.length && !positions.data.some((p) => p.quantity > 0))
     return { message: "Escribí al menos una actividad o un puesto." };
-  const types = await a.client
-    .from("block_types")
-    .select("id,name,field_schema_json")
-    .eq("org_id", a.orgId);
-  if (types.error) return { message: NOT_SAVED };
+  const [types, roles] = await Promise.all([
+    a.client
+      .from("block_types")
+      .select("id,name,field_schema_json")
+      .eq("org_id", a.orgId),
+    a.client.from("roles").select("id,team_id").eq("org_id", a.orgId),
+  ]);
+  if (types.error || roles.error) return { message: NOT_SAVED };
+  // A position naming a role of another team or church would make the
+  // template unusable.
+  const known = new Set((roles.data ?? []).map((r) => `${r.team_id}:${r.id}`));
+  if (!positions.data.every((p) => known.has(`${p.teamId}:${p.roleId}`)))
+    return { message: BAD_DATA };
   const definition = templateDefinition(
     lines.activities,
     positions.data,

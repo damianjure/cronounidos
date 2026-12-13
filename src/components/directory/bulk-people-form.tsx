@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { createPeople } from "@/app/(interno)/personas/cargar/actions";
 import { MAX_BULK_PEOPLE, parsePeopleLines } from "@/lib/bulk-people";
@@ -17,7 +17,9 @@ export function BulkPeopleForm({
   const [text, setText] = useState("");
   const [teamId, setTeamId] = useState("");
   const [roleIds, setRoleIds] = useState<string[]>([]);
-  // The reviewed list keeps one request id per person: a retry never duplicates.
+  // One request id per written line: retrying, even after going back to the
+  // list, never creates the same person twice.
+  const ids = useRef(new Map<string, string>());
   const [review, setReview] = useState<
     | (ReturnType<typeof parsePeopleLines>[number] & { requestId: string })[]
     | null
@@ -39,7 +41,13 @@ export function BulkPeopleForm({
     if (rows.length > MAX_BULK_PEOPLE)
       return setMessage(`Hasta ${MAX_BULK_PEOPLE} personas por vez.`);
     setMessage("");
-    setReview(rows.map((r) => ({ ...r, requestId: crypto.randomUUID() })));
+    setReview(
+      rows.map((r) => {
+        const requestId = ids.current.get(r.line) ?? crypto.randomUUID();
+        ids.current.set(r.line, requestId);
+        return { ...r, requestId };
+      }),
+    );
   };
   const save = () =>
     start(async () => {
@@ -55,11 +63,14 @@ export function BulkPeopleForm({
         });
         setMessage(result.message);
         if (!result.failed.length && result.created) {
+          ids.current.clear();
           setText("");
           setReview(null);
         }
       } catch {
-        setMessage("No se guardó. Revisá la conexión y reintentá.");
+        setMessage(
+          "No pudimos confirmar la carga. Reintentá sin salir de esta pantalla.",
+        );
       }
     });
 

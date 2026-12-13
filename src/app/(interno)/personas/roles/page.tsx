@@ -56,7 +56,11 @@ export default async function BulkRoles({
           Roles guardados.
         </p>
       )}
-      <BulkRolesForm teams={editable} />
+      {/* The key starts the form over once the saved roles leave the list. */}
+      <BulkRolesForm
+        key={editable.map((t) => `${t.id}:${t.suggested}`).join("|")}
+        teams={editable}
+      />
     </>
   );
 }

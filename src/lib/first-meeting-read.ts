@@ -36,7 +36,8 @@ export async function loadFirstMeeting(
       .from("roles")
       .select("team_id")
       .eq("org_id", orgId)
-      .eq("active", true),
+      .eq("active", true)
+      .not("team_id", "is", null), // general roles belong to no team
     client
       .from("people")
       .select("id", { count: "exact", head: true })
@@ -55,6 +56,8 @@ export async function loadFirstMeeting(
       p_team: null,
     }),
   ]);
+  // Without the drafts the card could offer a second meeting: better no card.
+  if (drafts.error) return null;
   const editable = await Promise.all(
     (teams.data ?? []).map((t) =>
       client.rpc("can_edit_roles_in", { p_org: orgId, p_team: t.id }),
@@ -70,6 +73,7 @@ export async function loadFirstMeeting(
         .select("id", { count: "exact", head: true })
         .eq("meeting_id", meeting.id),
     ]);
+    if (snapshot.error || positions.error) return null;
     draft = {
       id: meeting.id as string,
       activities:
