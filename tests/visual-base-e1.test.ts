@@ -34,9 +34,9 @@ const cssRule = (selector: string) => {
 };
 
 describe("S1 · dark emphasis card", () => {
-  it("is navy with a visible edge, not the light #b4c2d6 card", () => {
-    expect(hex(dark, "emphasis-bg")).toBe("#1e3157");
-    expect(hex(dark, "emphasis-fg")).toBe("#fdf8ea");
+  it("is dark plum with a visible edge, not the light #b4c2d6 card", () => {
+    expect(hex(dark, "emphasis-bg")).toBe("#46303e");
+    expect(hex(dark, "emphasis-fg")).toBe("#fbf4f7");
     expect(
       ratio(pick(dark, "emphasis-edge")!, pick(dark, "bg")!),
     ).toBeGreaterThanOrEqual(3);

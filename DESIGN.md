@@ -1,6 +1,6 @@
 ---
 name: Crono Unidos
-description: Sistema de diseño único de Crono Unidos: identidad Tinta y celeste, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
+description: Sistema de diseño único de Crono Unidos: identidad Grafito y Ciruela, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
 ---
 
 # Sistema de diseño: Crono Unidos
@@ -35,7 +35,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Vocabulario vigente — 18/11/2026](#vocabulario-vigente--18112026)
 - [Parte 2 · Fundamentos visuales](#parte-2--fundamentos-visuales)
   - [Tokens por función](#tokens-por-función)
-  - [Paleta «Tinta y celeste» — aprobada el 25/11/2026](#paleta-tinta-y-celeste--aprobada-el-25112026)
+  - [Paleta «Grafito y Ciruela» ajustada — aprobada el 13/12/2026](#paleta-grafito-y-ciruela-ajustada--aprobada-el-13122026)
   - [Dirección H aplicada — 12/11/2026](#dirección-h-aplicada--12112026)
   - [Typography](#typography)
   - [Escalas](#escalas)
@@ -115,9 +115,9 @@ Qué es este documento, de dónde salen los valores y con qué palabras se nombr
 
 ### Estado y fuentes de verdad
 
-**Identidad vigente (decisión del propietario, 25/11/2026): Tinta y celeste.** Reemplaza Everforest / carbón. Claro: superficies neutras y acento azul. Oscuro: superficies tinta y acento celeste. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md#paleta-tinta-y-celeste--25112026).
+**Identidad vigente (decisión del propietario, 13/12/2026): Grafito y Ciruela, ajustada.** Reemplaza Tinta y celeste (25/11/2026). Claro: superficies grafito claro y acento ciruela. Oscuro: superficies grafito y acento ciruela claro. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md), «Paleta «Grafito y Ciruela», ajustada — 13/12/2026».
 
-**Estado de implementación:** `src/app/tokens.css` sirve la paleta Tinta y celeste y los tokens violetas del vivo. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
+**Estado de implementación:** `src/app/tokens.css` sirve la paleta Grafito y Ciruela y los tokens violetas del vivo. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
 
 | Qué | Dónde |
 |---|---|
@@ -179,24 +179,24 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 | Función | Token | Claro | Oscuro |
 |---|---|---|---|
-| Fondo | `--bg` | `#f4f5f7` | `#0b1017` |
-| Superficie | `--panel` | `#ffffff` | `#18202b` |
-| Texto principal | `--text` | `#1c2430` | `#e6ebf2` |
-| Texto secundario | `--muted` | `#4a5565` | `#a3adbb` |
-| Borde decorativo | `--line` | `#dee0e4` | `#2d3642` |
-| Borde de control | `--control` | `#7b8494` | `#6b7687` |
-| Acento | `--accent` | `#1d4ed8` | `#6cb6ff` |
-| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#ffffff` / `#1d4ed8` | `#0b1220` / `#6cb6ff` |
-| Selección suave | `--wash` | `#f1f4fd` | `#1d2938` |
+| Fondo | `--bg` | `#ebeef2` | `#1c1b20` |
+| Superficie | `--panel` | `#f8f9fb` | `#2b2930` |
+| Texto principal | `--text` | `#24232b` | `#ece8ed` |
+| Texto secundario | `--muted` | `#504953` | `#c9c0cb` |
+| Borde decorativo | `--line` | `#d9d5dc` | `#514b56` |
+| Borde de control | `--control` | `#756d79` | `#988e9d` |
+| Acento | `--accent` | `#71435e` | `#d9a8c3` |
+| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#f8f9fb` / `#71435e` | `#211b20` / `#d9a8c3` |
+| Selección suave | `--wash` | `#f1ebf0` | `#3b333b` |
 | Lateral | `--sidebar` | Alias de `--bg` | Alias de `--bg` |
-| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1f7a3a` / `#f2f7f3` | `#7ddc9a` / `#1e2b32` |
+| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1f7a3a` / `#f2f7f3` | `#7ddc9a` / `#25342d` |
 | Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4a3a14` |
-| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#b42318` / `#f9eded` | `#ff9b94` / `#2a2a33` |
-| Sin datos | `--status-gray` | `#4a5565` | `#a3adbb` |
-| «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#ffffff` / `#ede5fa` | `#c4a5ff` / `#0b1220` / `#21243b` |
-| «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#ede5fa` / `#6d28d9` / `#6d28d9` | `#373851` / `#c4a5ff` / `#c4a5ff` |
-| «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#1c2430` / `#ffffff` | `#e6ebf2` / `#0b1220` |
-| Tarjeta de énfasis (fondo/texto/borde) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-edge` | `#243b6b` / `#fdf8ea` / igual al fondo | `#1e3157` / `#fdf8ea` / `#4a6299` |
+| Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#b42318` / `#f9eded` | `#fd736a` / `#3d2a2d` |
+| Sin datos | `--status-gray` | `#504953` | `#c9c0cb` |
+| «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#f8f9fb` / `#e7e0f7` | `#c4a5ff` / `#211b20` / `#352c3b` |
+| «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#e7e0f7` / `#6d28d9` / `#6d28d9` | `#473f55` / `#c4a5ff` / `#c4a5ff` |
+| «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#24232b` / `#f8f9fb` | `#ece8ed` / `#211b20` |
+| Tarjeta de énfasis (fondo/texto/borde) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-edge` | `#4a2b3f` / `#fbf4f7` / igual al fondo | `#46303e` / `#fbf4f7` / `#8f6f82` |
 | Tono de persona N (0–5, fondo/texto) | `--avatar-N-bg` / `--avatar-N-fg` | tintes suaves con texto del mismo tono | tintes oscuros con texto claro del mismo tono |
 | Tono de equipo N (0–5, texto/tinte) | `--team-N` / `--team-N-bg` | cian, rosa, azul petróleo, azul, violeta, ciruela | los mismos, aclarados |
 
@@ -207,14 +207,16 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 **Regla de estado:** el acento de marca no sustituye verde, amarillo, rojo ni gris semánticos. Listo/confirmado, pendiente/advertencia, error/crítico y sin datos llevan texto además de color. La cobertura se calcula por puestos requeridos y críticos, no por personas únicas ni por tareas completadas.
 
 
-### Paleta «Tinta y celeste» — aprobada el 25/11/2026
+### Paleta «Grafito y Ciruela», ajustada — aprobada el 13/12/2026
 
-Los valores y las derivaciones están en «Tokens por función». Hecho en la etapa E7 (07/12/2026): «Ahora» usa `--live-now-*` en `src/app/globals.css` y `--emphasis-*` de Inicio no cambió. El contraste de los tokens lo vigila `tests/design-tokens.test.ts`.
+Aprobada por el propietario sobre los [bocetos por rol](docs/wireframes/ux-por-rol/README.md). Los valores están en «Tokens por función». Se conservan los colores de estado, salvo el rojo del tema oscuro (`#fd736a`, para no confundirse con el ciruela), y el violeta del vivo. No cambian pestañas, tamaños ni aire. El contraste lo vigilan `tests/design-tokens.test.ts`, `tests/contrast-tokens.test.ts` y `tests/team-tones.test.ts`.
+
+Valores que la decisión no fijaba (13/12/2026, **pendientes de aprobación del propietario**): caras (`--avatar-N-*`) y tonos de equipo (`--team-N`) sin cambios; fondos de carga `--coverage-*-bg` en claro y amarillo oscuro sin cambios; esqueleto de carga, «Sigue», texto secundario de «Ahora» y fondo de sobretiempo recalculados con las mismas mezclas sobre la nueva superficie; iconos de la app regenerados con el ciruela. El tono rosa de Música queda cerca del acento ciruela (9° de matiz OKLCH): siempre va junto al nombre del equipo.
 
 
 ### Dirección H aplicada — 12/11/2026
 
-Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola tarjeta de énfasis por pantalla: oscura en el tema claro, clara en el oscuro (decidido 02/12/2026). Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#b4c2d6`/`#0f141b`/`#2b3646`/`#243b6b`/`#fdf8ea`: texto 10,2:1, secundario 6,8:1, botón 10,4:1; se eligió un tono medio para no encandilar). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. «Ahora» ya usa `--live-now-*` (etapa E7, 07/12/2026); los tokens de énfasis de Inicio se conservan. **Los valores oscuros de énfasis de este párrafo (`#b4c2d6`…) los reemplazó la etapa E1 (marino `#1e3157`, ver «Mejoras visuales, etapa E1»); manda la tabla «Tokens por función».** Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
+**Los colores de esta sección los reemplazó la paleta del 13/12/2026.** Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola tarjeta de énfasis por pantalla: oscura en el tema claro, clara en el oscuro (decidido 02/12/2026). Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#b4c2d6`/`#0f141b`/`#2b3646`/`#243b6b`/`#fdf8ea`: texto 10,2:1, secundario 6,8:1, botón 10,4:1; se eligió un tono medio para no encandilar). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. «Ahora» ya usa `--live-now-*` (etapa E7, 07/12/2026); los tokens de énfasis de Inicio se conservan. **Los valores oscuros de énfasis de este párrafo (`#b4c2d6`…) los reemplazó la etapa E1 (marino `#1e3157`, ver «Mejoras visuales, etapa E1»); manda la tabla «Tokens por función».** Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
 
 
 ### Typography
@@ -399,9 +401,9 @@ Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite d
 **Acento**
 - **Borde de atención (decidido 10/12/2026, propietario):** lo que todavía necesita a la persona (una nota sin leer, un pedido que espera tu respuesta, un aviso por decidir o sin leer) lleva la tarjeta entera con borde en `--accent` de 2 px, hecho con el borde de 1 px más un anillo interior de 1 px (`box-shadow: inset`) para que nada se corra. Sin barra lateral y sin punto aparte. Cuando se lee, se responde o se hace clic, vuelve al borde normal de 1 px. Es la única excepción a «1 px como máximo»; vale solo para lo que pide atención, no para todo. Aplicada en Notas (`.note-card[data-unread]`), Pedidos (`.request-item[data-attention]`, los que esperan tu respuesta) y Avisos (`.notice-item.unread` y `.notice-decide`). Los renglones compactos de «Para saber» (`.notice-dot`) no se tocaron.
 - Acento = relleno: solo lo que hay que atender (rojo o amarillo). Lo que está bien lleva reborde verde sin relleno; los datos, gris.
-- Una sola tarjeta de énfasis para «lo que sigue» (azul marino en claro, musgo en oscuro) y un solo botón primario.
+- Una sola tarjeta de énfasis para «lo que sigue» (ciruela en claro y en oscuro) y un solo botón primario.
 - Los colores salen solo de `src/app/tokens.css`.
-- **Borde de tarjeta en oscuro (decidido 02/12/2026):** token `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta); en claro conserva la mezcla anterior. El fondo oscuro global pasó a `#0b1017` (decidido 02/12/2026).
+- **Borde de tarjeta en oscuro (decidido 02/12/2026):** token `--card-edge` oscuro `#5f6b7d` (3,5:1 contra el fondo, 3,0:1 contra la tarjeta); en claro conserva la mezcla anterior. El fondo oscuro global pasó a `#0b1017` (decidido 02/12/2026). **Desde el 13/12/2026:** `--card-edge` oscuro `#7b7382` y fondo `#1c1b20`.
 
 **Antes de dar una pantalla por hecha**
 1. ¿Revisé la pantalla entera, de arriba a abajo, y no solo el bloque pedido?
@@ -587,7 +589,7 @@ Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi áre
 
 Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (plan: [docs/PLAN-MEJORAS-VISUALES.md](docs/PLAN-MEJORAS-VISUALES.md)).
 
-- **Tarjeta de énfasis en oscuro:** marino `#1e3157` con borde `--emphasis-edge` (3:1 sobre el fondo), letra y botón crema. Reemplaza a la tarjeta clara `#b4c2d6`, que encandilaba de noche. En claro no cambia.
+- **Tarjeta de énfasis en oscuro:** marino `#1e3157` con borde `--emphasis-edge` (3:1 sobre el fondo), letra y botón crema. Reemplaza a la tarjeta clara `#b4c2d6`, que encandilaba de noche. En claro no cambia. **Desde el 13/12/2026 la tarjeta es ciruela** (ver «Tokens por función»).
 - **Tres niveles de botón:** principal (`button-primary`, uno por pantalla), secundario (`button-outline`) y de texto (`button-text`, en el acento, sin caja: «Ver más», «Cancelar» al lado de una acción real). `button-ghost` y `button-danger` siguen para sus casos. «Volver» (`.back-link`) es de texto.
 - **Tono por persona:** sin foto, cada cara toma uno de seis tonos suaves (`--avatar-N-*`), calculado a partir de sus iniciales (`avatarTone` en `src/lib/avatar.ts`): siempre el mismo para la misma persona. El texto es del mismo tono, ≥ 6:1. Un lugar vacío («··») queda neutro. La foto lo reemplaza.
 - **Tonos de equipo:** seis pares `--team-N` / `--team-N-bg` (≥ 4,5:1 sobre panel, fondo y su tinte, en claro y oscuro). Siempre van junto al nombre del equipo, nunca solos. Se asignan en la etapa E5 (ver abajo). **08/12/2026 (propietario):** nunca usan el tono del rojo, el amarillo ni el verde de los estados (≥ 25° de matiz OKLCH; hoy 188, 353, 220, 255, 290 y 325) y se reparten por el orden de los equipos de la iglesia (por nombre), así dos equipos no comparten tono mientras sean seis o menos (`teamTones`; lo vigila `tests/team-tones.test.ts`). **09/12/2026 (propietario, opción B):** los tonos 0 y 1 dejan el oliva (115°, entre amarillo y verde) y el verde azulado (185°, pegado al verde) y pasan a cian (188°: claro `#027972` sobre `#defaf7`, oscuro `#0bbdb3` sobre `#032d2a`) y rosa (353°: claro `#aa3f73` sobre `#feeff4`, oscuro `#eb79ad` sobre `#371d28`); los otros cuatro no cambian.
@@ -1012,7 +1014,7 @@ Pedido y aprobado por el propietario. Al tocar «Iniciar reunión», si la reuni
 
 ### Mejoras visuales, etapa E7 (Vivo) — 07/12/2026
 
-- **«Ahora» en violeta (opción 8):** la actividad en curso usa los tokens `--live-now-*` en lugar del marino de énfasis (dentro de la tarjeta se redefinen las variables `--emphasis-*`, así todo lo que ya pintaba la tarjeta cambia junto). El tiempo que queda va a 64 px en un celular de 360 (`clamp(3rem, 17.8vw, 5rem)`), 800 y tabular; la línea de abajo y la barra no cambian de contenido.
+- **«Ahora» en violeta (opción 8):** la actividad en curso usa los tokens `--live-now-*` en lugar del color de la tarjeta de énfasis (dentro de la tarjeta se redefinen las variables `--emphasis-*`, así todo lo que ya pintaba la tarjeta cambia junto). El tiempo que queda va a 64 px en un celular de 360 (`clamp(3rem, 17.8vw, 5rem)`), 800 y tabular; la línea de abajo y la barra no cambian de contenido.
 - **Sobretiempo:** la tarjeta conserva el fondo `--live-over-bg` y la letra pasa a `--text`, para que se lea sobre ese fondo claro.
 - **Vivo siempre oscuro:** decidido por el propietario el 08/12/2026 («En vivo va siempre oscuro»); ver la sección de abajo.
 
@@ -1117,7 +1119,7 @@ Debajo de cada selector de rol (nivel por equipo y «Rol especial» en la ficha 
 
 ### Mejoras visuales, etapa E8 (Agenda pública) — 07/12/2026
 
-- **Cabecera (opción 16):** la próxima reunión va en la tarjeta de énfasis marino, con el rótulo «PRÓXIMA REUNIÓN» (mayúscula permitida dentro de la tarjeta de énfasis), el día, la hora de inicio y «Agendar» / «Cómo llegar» en la letra de la tarjeta. Sigue sin mostrar cuánto dura la reunión.
+- **Cabecera (opción 16):** la próxima reunión va en la tarjeta de énfasis, con el rótulo «PRÓXIMA REUNIÓN» (mayúscula permitida dentro de la tarjeta de énfasis), el día, la hora de inicio y «Agendar» / «Cómo llegar» en la letra de la tarjeta. Sigue sin mostrar cuánto dura la reunión.
 - **«El programa» a la vista:** debajo, las actividades públicas de esa reunión con su hora (800, tabular), separadas por líneas finas, y «Ver horario completo» como botón de texto. Salen de la misma lectura pública de antes (`public_agenda`): ni personas ni notas internas. Las reuniones siguientes quedan en una fila cada una.
 - **Iglesia, título y serie (08/12/2026):** el rótulo dice «Próxima reunión · {iglesia}»; debajo va el título de la reunión en 20/800, con la serie en gris claro al lado («· Serie»). Salen de `public_meeting_header`, solo de reuniones publicadas; si la lectura falla, la tarjeta queda como antes. «Agendar» usa el título.
 

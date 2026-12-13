@@ -113,13 +113,13 @@ const palettes = {
     scope: ":root",
     nextViolet: 0.12,
     colors: {
-      bg: "#f4f5f7",
-      panel: "#ffffff",
-      text: "#1c2430",
-      muted: "#4a5565",
-      control: "#7b8494",
-      accent: "#1d4ed8",
-      "primary-text": "#ffffff",
+      bg: "#ebeef2",
+      panel: "#f8f9fb",
+      text: "#24232b",
+      muted: "#504953",
+      control: "#756d79",
+      accent: "#71435e",
+      "primary-text": "#f8f9fb",
       "status-yellow": "#7a4a00",
       "coverage-yellow-bg": "#fdebc9",
       "status-red": "#b42318",
@@ -131,103 +131,106 @@ const palettes = {
     scope: ".dark",
     nextViolet: 0.18,
     colors: {
-      bg: "#0b1017",
-      panel: "#18202b",
-      text: "#e6ebf2",
-      muted: "#a3adbb",
-      control: "#6b7687",
-      accent: "#6cb6ff",
-      "primary-text": "#0b1220",
+      bg: "#1c1b20",
+      panel: "#2b2930",
+      text: "#ece8ed",
+      muted: "#c9c0cb",
+      control: "#988e9d",
+      accent: "#d9a8c3",
+      "primary-text": "#211b20",
       "status-yellow": "#f6c665",
       "coverage-yellow-bg": "#4a3a14",
-      "status-red": "#ff9b94",
+      "status-red": "#fd736a",
       "status-green": "#7ddc9a",
       "live-now-bg": "#c4a5ff",
     },
   },
 } as const;
 
-describe.each(Object.entries(palettes))("Tinta y celeste: %s", (_, palette) => {
-  const { scope, colors, nextViolet } = palette;
-  const get = (name: string) => color(name, scope);
+describe.each(Object.entries(palettes))(
+  "Grafito y Ciruela: %s",
+  (_, palette) => {
+    const { scope, colors, nextViolet } = palette;
+    const get = (name: string) => color(name, scope);
 
-  it("serves the approved palette and the derived live colors", () => {
-    for (const [name, expected] of Object.entries(colors))
-      expect(get(name), `--${name}`).toBe(expected);
-    const violet = colors["live-now-bg"];
-    const onViolet = colors["primary-text"];
-    for (const name of ["live-next-line", "live-next-tag", "live-nav"])
-      expect(get(name), `--${name}`).toBe(violet);
-    for (const name of ["live-now-fg", "live-tag-text"])
-      expect(get(name), `--${name}`).toBe(onViolet);
-    expect(get("live-now-muted")).toBe(mix(onViolet, violet, 0.88));
-    expect(get("live-next-bg")).toBe(mix(violet, colors.panel, nextViolet));
-  });
+    it("serves the approved palette and the derived live colors", () => {
+      for (const [name, expected] of Object.entries(colors))
+        expect(get(name), `--${name}`).toBe(expected);
+      const violet = colors["live-now-bg"];
+      const onViolet = colors["primary-text"];
+      for (const name of ["live-next-line", "live-next-tag", "live-nav"])
+        expect(get(name), `--${name}`).toBe(violet);
+      for (const name of ["live-now-fg", "live-tag-text"])
+        expect(get(name), `--${name}`).toBe(onViolet);
+      expect(get("live-now-muted")).toBe(mix(onViolet, violet, 0.88));
+      expect(get("live-next-bg")).toBe(mix(violet, colors.panel, nextViolet));
+    });
 
-  it("keeps existing status names as aliases of one color per state", () => {
-    for (const [alias, target] of Object.entries({
-      danger: "status-red",
-      "sync-offline": "status-red",
-      "sync-online": "status-green",
-      "coverage-stripe-red": "status-red",
-      "coverage-stripe-yellow": "status-yellow",
-      "coverage-stripe-green": "status-green",
-      "coverage-stripe-gray": "status-gray",
-      "coverage-red-fg": "status-red",
-      "coverage-yellow-fg": "status-yellow",
-      "coverage-green-fg": "status-green",
-    })) {
-      expect(token(alias, scope) ?? token(alias, ":root")).toBe(
-        `var(--${target})`,
+    it("keeps existing status names as aliases of one color per state", () => {
+      for (const [alias, target] of Object.entries({
+        danger: "status-red",
+        "sync-offline": "status-red",
+        "sync-online": "status-green",
+        "coverage-stripe-red": "status-red",
+        "coverage-stripe-yellow": "status-yellow",
+        "coverage-stripe-green": "status-green",
+        "coverage-stripe-gray": "status-gray",
+        "coverage-red-fg": "status-red",
+        "coverage-yellow-fg": "status-yellow",
+        "coverage-green-fg": "status-green",
+      })) {
+        expect(token(alias, scope) ?? token(alias, ":root")).toBe(
+          `var(--${target})`,
+        );
+        expect(get(alias)).toBe(get(target));
+      }
+    });
+
+    it("preserves the separate emphasis colors consumed by Inicio", () => {
+      const expected =
+        scope === ":root"
+          ? ["#4a2b3f", "#fbf4f7", "#dcc5d2"]
+          : ["#46303e", "#fbf4f7", "#dcc5d2"];
+      expect(["emphasis-bg", "emphasis-fg", "emphasis-muted"].map(get)).toEqual(
+        expected,
       );
-      expect(get(alias)).toBe(get(target));
-    }
-  });
+    });
 
-  it("preserves the separate emphasis colors consumed by Inicio", () => {
-    const expected =
-      scope === ":root"
-        ? ["#243b6b", "#fdf8ea", "#cfd8ec"]
-        : ["#1e3157", "#fdf8ea", "#cfd8ec"];
-    expect(["emphasis-bg", "emphasis-fg", "emphasis-muted"].map(get)).toEqual(
-      expected,
-    );
-  });
+    it.each([
+      ["text", "bg"],
+      ["text", "panel"],
+      ["muted", "bg"],
+      ["muted", "panel"],
+      ["accent", "bg"],
+      ["accent", "panel"],
+      ["primary-text", "primary-bg"],
+      ["coverage-red-fg", "coverage-red-bg"],
+      ["coverage-yellow-fg", "coverage-yellow-bg"],
+      ["coverage-green-fg", "coverage-green-bg"],
+      ["live-now-fg", "live-now-bg"],
+      ["live-now-muted", "live-now-bg"],
+      ["text", "live-next-bg"],
+      ["muted", "live-next-bg"],
+      ["live-tag-text", "live-next-tag"],
+      ["live-nav", "bg"],
+      ["live-nav", "wash"],
+    ])("--%s text on --%s reaches WCAG AA (4.5:1)", (fg, bg) => {
+      expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(4.5);
+    });
 
-  it.each([
-    ["text", "bg"],
-    ["text", "panel"],
-    ["muted", "bg"],
-    ["muted", "panel"],
-    ["accent", "bg"],
-    ["accent", "panel"],
-    ["primary-text", "primary-bg"],
-    ["coverage-red-fg", "coverage-red-bg"],
-    ["coverage-yellow-fg", "coverage-yellow-bg"],
-    ["coverage-green-fg", "coverage-green-bg"],
-    ["live-now-fg", "live-now-bg"],
-    ["live-now-muted", "live-now-bg"],
-    ["text", "live-next-bg"],
-    ["muted", "live-next-bg"],
-    ["live-tag-text", "live-next-tag"],
-    ["live-nav", "bg"],
-    ["live-nav", "wash"],
-  ])("--%s text on --%s reaches WCAG AA (4.5:1)", (fg, bg) => {
-    expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each([
-    ["control", "bg"],
-    ["control", "panel"],
-    ["control", "wash"],
-    ["live-next-line", "panel"],
-    ["live-next-line", "live-next-bg"],
-    ["live-next-tag", "panel"],
-    ["live-next-tag", "live-next-bg"],
-  ])("--%s UI on --%s reaches WCAG AA (3:1)", (fg, bg) => {
-    expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(3);
-  });
-});
+    it.each([
+      ["control", "bg"],
+      ["control", "panel"],
+      ["control", "wash"],
+      ["live-next-line", "panel"],
+      ["live-next-line", "live-next-bg"],
+      ["live-next-tag", "panel"],
+      ["live-next-tag", "live-next-bg"],
+    ])("--%s UI on --%s reaches WCAG AA (3:1)", (fg, bg) => {
+      expect(contrast(get(fg), get(bg))).toBeGreaterThanOrEqual(3);
+    });
+  },
+);
 
 const css = readFileSync("src/app/globals.css", "utf8");
 it("defines spacing, text and status tokens for light and dark themes", () => {
