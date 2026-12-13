@@ -41,7 +41,8 @@ const query = () => {
   const chain: Record<string, unknown> = {
     then: (done: (v: unknown) => unknown) => done({ data: [], error: null }),
   };
-  for (const name of ["select", "eq", "neq", "is", "order", "limit"]) chain[name] = () => chain;
+  for (const name of ["select", "eq", "neq", "is", "order", "limit"])
+    chain[name] = () => chain;
   return chain;
 };
 const page = async (params: Record<string, string> = {}) =>
