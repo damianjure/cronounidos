@@ -139,7 +139,7 @@ export function NoticeInbox({
         {newest &&
           notice.assignment_id &&
           (pending.get(notice.assignment_id) === userId ? (
-            <form action={cancelSwapFromNotice}>
+            <form action={cancelSwapFromNotice} className="answer-stack">
               <input type="hidden" name="noticeId" value={notice.id} />
               <p className="muted">
                 Pediste un cambio. Te avisamos cuando lo resuelvan.

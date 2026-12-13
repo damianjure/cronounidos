@@ -333,9 +333,10 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: "Coordinación aprobó tu pedido de cambio",
         detail: [
+          // Who goes now first: the row cuts what does not fit.
+          p.proposedPerson && `Va ${p.proposedPerson}`,
           p.role ?? p.activity,
           meeting,
-          p.proposedPerson && `Va ${p.proposedPerson}`,
         ]
           .filter(Boolean)
           .join(" · "),

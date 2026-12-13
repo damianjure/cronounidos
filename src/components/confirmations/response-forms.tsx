@@ -13,7 +13,7 @@ function Unsure({ hidden }: { hidden: React.ReactNode }) {
   return (
     <form action={respondAssignments}>
       {hidden}
-      <AnswerButton status="unsure" variant="ghost">
+      <AnswerButton status="unsure" variant="outline">
         Aún no lo sé
       </AnswerButton>
     </form>
