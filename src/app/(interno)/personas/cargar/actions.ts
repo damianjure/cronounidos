@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireApprovedAccess, settle } from "@/lib/action-guards";
-import { MAX_BULK_PEOPLE } from "@/lib/bulk-people";
+import { MAX_BULK_PEOPLE, type BulkRowResult } from "@/lib/bulk-people";
 import { personCreateInput } from "@/lib/person-create-input";
 
 const input = z.object({
@@ -21,21 +21,22 @@ const input = z.object({
     .max(MAX_BULK_PEOPLE),
 });
 
-export type BulkResult = { created: number; failed: string[]; message: string };
+export type BulkResult = { results: BulkRowResult[]; message: string };
 
 /**
  * One `create_directory_person` call per person: the same permission checks as
- * the single form, and no invitation. `requestId` makes a retry harmless.
+ * the single form, and no invitation. `requestId` makes a retry harmless: the
+ * same data answers with the same person, and other data is refused with
+ * «Retry input changed», which only happens when the first save went through.
  */
 export async function createPeople(raw: unknown): Promise<BulkResult> {
-  const nothing = (message: string) => ({ created: 0, failed: [], message });
+  const nothing = (message: string) => ({ results: [], message });
   const parsed = input.safeParse(raw);
   if (!parsed.success) return nothing("Revisá la lista.");
   const a = await requireApprovedAccess();
   if (!a) return nothing("Volvé a ingresar. Tus datos siguen acá.");
   const { teamId, roleIds, people } = parsed.data;
-  let created = 0;
-  const failed: string[] = [];
+  const results: BulkRowResult[] = [];
   for (const person of people) {
     const data = personCreateInput.safeParse({
       requestId: person.requestId,
@@ -49,9 +50,8 @@ export async function createPeople(raw: unknown): Promise<BulkResult> {
       teams: teamId ? [{ teamId, roleIds }] : [],
       access: null,
     });
-    const name = `${person.firstName} ${person.lastName}`;
     if (!data.success) {
-      failed.push(name);
+      results.push({ requestId: person.requestId, status: "failed" });
       continue;
     }
     const { requestId, ...payload } = data.data;
@@ -61,27 +61,56 @@ export async function createPeople(raw: unknown): Promise<BulkResult> {
         p_request: requestId,
         p_data: payload,
       }),
-      { data: null, error: { code: "unavailable" } },
+      { data: null, error: { code: "unavailable", message: "" } },
     );
-    if (result.error) {
+    if (!result.error) {
+      results.push({
+        requestId,
+        status: "saved",
+        personId: result.data as string,
+      });
+    } else if (result.error.message?.includes("Retry input changed")) {
+      results.push({ requestId, status: "changed" });
+    } else {
       console.error(
         "bulk person create failed",
         result.error.code ?? "unknown",
       );
-      failed.push(name);
-    } else created += 1;
+      results.push({ requestId, status: "failed" });
+    }
   }
-  if (created) {
+  if (results.some((r) => r.status !== "failed")) {
     revalidatePath("/personas");
     revalidatePath("/inicio");
   }
-  const done =
-    created === 1 ? "1 persona cargada." : `${created} personas cargadas.`;
-  return {
-    created,
-    failed,
-    message: failed.length
-      ? `${done} No entraron: ${failed.join(", ")}.`
-      : done,
-  };
+  return { results, message: "" };
+}
+
+/**
+ * «Usar esta»: adds the existing person to the chosen team through the same
+ * `add_team_members` as «Agregar integrantes» (it checks `can_edit_team_list`
+ * and refuses an inactive person). `addTeamMembers` itself redirects, which
+ * would lose the rows still on screen.
+ */
+export async function addExistingPerson(raw: unknown) {
+  const no = { ok: false, already: false };
+  const parsed = z
+    .object({ teamId: z.uuid(), personId: z.uuid() })
+    .safeParse(raw);
+  if (!parsed.success) return no;
+  const a = await requireApprovedAccess();
+  if (!a) return no;
+  const { error } = await settle(
+    a.client.rpc("add_team_members", {
+      p_org: a.orgId,
+      p_team: parsed.data.teamId,
+      p_people: [parsed.data.personId],
+    }),
+    { error: { code: "unavailable" } },
+  );
+  // 23505: the person is already in the team, which is what was asked.
+  if (error && error.code !== "23505") return no;
+  revalidatePath("/personas");
+  revalidatePath("/cronograma");
+  return { ok: true, already: Boolean(error) };
 }
