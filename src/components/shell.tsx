@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { usesPageStandard } from "@/lib/pantalla-estandar";
 import { Clock } from "lucide-react";
-import { MenuIcon } from "@/components/ui-icons";
+import { NavMenuIcon } from "@/components/ui-icons";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
@@ -236,7 +236,7 @@ export function Shell({
               icon: icons[entry.key],
               live: entry.key === "enVivo",
             })),
-            { href: "/mas", label: "Más", icon: MenuIcon, live: false },
+            { href: "/mas", label: "Más", icon: NavMenuIcon, live: false },
           ].map(({ href, label, icon: Icon, live }) => (
             <Link
               key={href}
