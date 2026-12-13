@@ -170,7 +170,7 @@ Preguntar de a una, al llegar a la etapa.
 
 1. ~~Si dos personas dijeron «puedo» para el mismo puesto, ¿quién entra?~~ **Decidido 12/12/2026:** quien contestó primero; la otra queda a la vista como disponible.
 2. ~~Quien ofreció el día por su cuenta, ¿entra confirmado o pendiente?~~ **Decidido 12/12/2026:** en pendiente (`20270122120000`).
-3. **Etapa 4:** ¿qué actividades y puestos lleva «Culto dominical»?
+3. ~~**Etapa 4:** ¿qué actividades y puestos lleva «Culto dominical»?~~ **Decidido 13/12/2026:** lo de [la maqueta aprobada](wireframes/tanda-5-primer-inicio/README.md).
 4. ~~Al mover una reunión de fecha, ¿qué pasa con los confirmados?~~ **Decidido 12/12/2026:** todos vuelven a pendiente.
 5. ~~¿«Copiar la anterior» trae a las personas?~~ **Decidido 12/12/2026:** sí, en pendiente; quien ya había dicho «puedo» para el día nuevo entra cargado (confirmado). 
 6. ~~Si la copiada no contestó y otra persona ya dijo «puedo» para el mismo puesto, ¿quién entra?~~ **Decidido 12/12/2026:** la que dijo «puedo», en lugar de la copiada.

@@ -1,6 +1,6 @@
 # Armar la reunión · tanda 5: primer inicio y plantillas
 
-**Propuesta del 12/12/2026. Sin aprobar y sin construir.** Boceto: [index.html](index.html). Etapa 4 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
+**Aprobada por el propietario el 13/12/2026** (boceto y textos, con el «Culto dominical» propuesto). Sin construir. Boceto: [index.html](index.html). Etapa 4 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
 
 ## Cómo queda
 
@@ -69,7 +69,7 @@
 
 - Cronograma vacío: hoy dice «Crear» no se repite y se ofrece «Ver historial». Pasa a valer solo si hay historial; si nunca hubo reuniones, el único botón es «Crear reunión», lleno.
 
-## Supuestos a confirmar
+## Contenido aprobado
 
 - **Culto dominical:** Bienvenida 5 · Alabanza 25 · Anuncios 5 · Ofrenda 5 · Prédica 35 · Oración final 5. Puestos: Voz 2, Guitarra, Teclado, Batería, Consola, Proyección y Cámara 1.
 - **Roles sugeridos:** los de arriba, más Bajo.
