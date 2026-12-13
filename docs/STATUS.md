@@ -1,6 +1,6 @@
 # Estado actual — Crono US
 
-> **13/12/2026 · Cambios aprobados, un solo aviso (rama `fix/tanda-4-detalles`, sin publicar; migración `20270201100000_swap_single_notice.sql` sin aplicar al Supabase real):** quien pidió el cambio recibe solo la aprobación, no también «ya no tenés la asignación». En la misma rama, el integrante ya no ve «Proponer reemplazo» (queda cableado y apagado con `memberSwapProposals`; el E2E de intercambio queda salteado).
+> **13/12/2026 · Cambios aprobados, un solo aviso ([PR #440](https://github.com/damianjure/cronounidos/pull/440), en producción, Vercel en verde; migración `20270201100000_swap_single_notice.sql` aplicada al Supabase real, historial de 414 sin diferencias):** quien pidió el cambio recibe solo la aprobación, no también «ya no tenés la asignación». En la misma rama, el integrante ya no ve «Proponer reemplazo» (queda cableado y apagado con `memberSwapProposals`; el E2E de intercambio queda salteado).
 
 > **13/12/2026 · Gestión de personas publicada (PR #437, en producción, Vercel en verde):** las siete tandas y el aviso de rechazo, con las siete migraciones `20270126100000`–`20270131100000` aplicadas al Supabase real (historial igual a los archivos). Reemplaza a #428–#436 y a las notas «sin fusionar» o «sin aplicar» de las entradas de abajo. Falta probarlo en celular real con todos los roles.
 
