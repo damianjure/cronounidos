@@ -16,6 +16,10 @@ import {
   templateBlocks,
 } from "@/lib/editor/templates";
 import {
+  parseActivityLines,
+  templateDefinition,
+} from "@/lib/editor/template-form";
+import {
   meetingBaseDefaults,
   meetingBaseInput,
   meetingBaseProblem,
@@ -171,6 +175,65 @@ export async function saveTemplate(form: FormData) {
   if (insertError) redirect(`${back}?guardada=error`);
   revalidatePath("/cronograma/catalogos");
   redirect(`${back}?guardada=plantilla`);
+}
+
+/** A template written in Ajustes; `insert` is gated by the `plan` policy. */
+export async function createTemplate(form: FormData) {
+  const a = await editorContext();
+  const name = nameSchema.safeParse(form.get("name"));
+  if (!name.success) return { message: SHORT_NAME };
+  const lines = parseActivityLines(
+    String(form.get("activities") || "").slice(0, 12000),
+  );
+  if (!lines.ok) return { message: lines.message };
+  const positions = z
+    .array(
+      z.object({
+        teamId: idSchema,
+        roleId: idSchema,
+        quantity: z.coerce.number().int().min(0).max(20),
+      }),
+    )
+    .max(200)
+    .safeParse(
+      form.getAll("position").map((value) => {
+        const [teamId, roleId, quantity] = String(value).split(":");
+        return { teamId, roleId, quantity };
+      }),
+    );
+  if (!positions.success) return { message: BAD_DATA };
+  if (!lines.activities.length && !positions.data.some((p) => p.quantity > 0))
+    return { message: "Escribí al menos una actividad o un puesto." };
+  const [types, roles] = await Promise.all([
+    a.client
+      .from("block_types")
+      .select("id,name,field_schema_json")
+      .eq("org_id", a.orgId),
+    a.client.from("roles").select("id,team_id").eq("org_id", a.orgId),
+  ]);
+  if (types.error || roles.error) return { message: NOT_SAVED };
+  // A position naming a role of another team or church would make the
+  // template unusable.
+  const known = new Set((roles.data ?? []).map((r) => `${r.team_id}:${r.id}`));
+  if (!positions.data.every((p) => known.has(`${p.teamId}:${p.roleId}`)))
+    return { message: BAD_DATA };
+  const definition = templateDefinition(
+    lines.activities,
+    positions.data,
+    (types.data ?? []).map((t) => ({
+      id: t.id as string,
+      name: t.name as string,
+      fieldSchema: fieldSchema.catch([]).parse(t.field_schema_json),
+    })),
+  );
+  const { error } = await a.client.from("meeting_templates").insert({
+    org_id: a.orgId,
+    name: name.data,
+    definition_json: definition,
+  });
+  if (error) return { message: NOT_SAVED };
+  revalidatePath("/cronograma/nueva");
+  done("plantilla");
 }
 
 export async function renameTemplate(form: FormData) {

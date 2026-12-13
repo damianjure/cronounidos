@@ -1,4 +1,4 @@
-import { Plus, SlidersHorizontal } from "lucide-react";
+import { Plus, SlidersHorizontal, CalendarPlus } from "lucide-react";
 import { weekdayDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
@@ -210,6 +210,17 @@ export default async function Schedule({
       if (entry.status === "interrupted") interruptedLive.add(entry.meeting_id);
     }
   }
+  // A church that never had a meeting gets one card: creating the first.
+  // Nothing to switch, filter or cover yet.
+  let firstRun = false;
+  if (permission.data && !rows.data?.length && filters.view === "upcoming") {
+    const any = await a.client
+      .from("meetings")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", a.orgId)
+      .is("parent_meeting_id", null);
+    firstRun = !any.error && any.count === 0;
+  }
   return (
     <>
       <div className="page-heading">
@@ -225,9 +236,11 @@ export default async function Schedule({
         )}
         {permission.data && (
           <div className="editor-toolbar">
-            <Link className="button button-primary" href="/cronograma/nueva">
-              <Plus size={18} aria-hidden="true" /> Crear
-            </Link>
+            {!firstRun && (
+              <Link className="button button-primary" href="/cronograma/nueva">
+                <Plus size={18} aria-hidden="true" /> Crear
+              </Link>
+            )}
             <OverflowMenu label="Más opciones del cronograma">
               <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
               <Link href="/recursos?tab=contenidos">Contenidos</Link>
@@ -235,12 +248,16 @@ export default async function Schedule({
           </div>
         )}
       </div>
-      <MeetingViews current="lista" month={selectedMonth} />
-      <MonthCoverage
-        month={month}
-        showPuestos={coverageOpens}
-        showPersonas={personasOpens}
-      />
+      {!firstRun && (
+        <>
+          <MeetingViews current="lista" month={selectedMonth} />
+          <MonthCoverage
+            month={month}
+            showPuestos={coverageOpens}
+            showPersonas={personasOpens}
+          />
+        </>
+      )}
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "cancelar"
@@ -259,273 +276,303 @@ export default async function Schedule({
           Reunión cancelada. Ya no aparece en la agenda pública.
         </p>
       )}
-      <section className="panel" aria-label="Listado de reuniones">
-        <nav className="folder-pills" aria-label="Qué reuniones ver">
-          {SCOPES.filter(
-            (option) => option.key !== "mine" || filters.view === "upcoming",
-          ).map((option) => (
+      {firstRun ? (
+        <EmptyState
+          framed
+          className="first-meeting-empty"
+          icon={<CalendarPlus size={30} />}
+          title="Armá tu primera reunión"
+          hint="Elegís cuándo es y qué equipos participan."
+          action={
             <Link
-              key={option.key}
-              aria-current={scope === option.key ? "page" : undefined}
-              href={withMonth(withScope(listHref(filters), option.key))}
+              className="button button-primary button-block"
+              href="/cronograma/nueva"
             >
-              {option.label}
-              {filters.view === "upcoming" &&
-                (option.key === "mine" ? mineCount : upcomingCount) !==
-                  null && (
-                  <span className="folder-pill-count">
-                    {option.key === "mine" ? mineCount : upcomingCount}
-                  </span>
-                )}
+              Crear reunión
             </Link>
-          ))}
-        </nav>
-        <div className="schedule-bar">
-          <div className="schedule-periods-row">
-            <nav className="schedule-periods" aria-label="Período de reuniones">
+          }
+        />
+      ) : (
+        <section className="panel" aria-label="Listado de reuniones">
+          <nav className="folder-pills" aria-label="Qué reuniones ver">
+            {SCOPES.filter(
+              (option) => option.key !== "mine" || filters.view === "upcoming",
+            ).map((option) => (
               <Link
-                className="button button-outline"
-                aria-current={filters.view === "upcoming" ? "page" : undefined}
-                href={href({ view: "upcoming" })}
+                key={option.key}
+                aria-current={scope === option.key ? "page" : undefined}
+                href={withMonth(withScope(listHref(filters), option.key))}
               >
-                Próximas
-              </Link>
-              <Link
-                className="button button-outline"
-                aria-current={filters.view === "history" ? "page" : undefined}
-                href={href({ view: "history" })}
-              >
-                Historial
-              </Link>
-            </nav>
-          </div>
-          {showFilters && (
-            <form className="schedule-filters" action={appPath("/cronograma")}>
-              <input type="hidden" name="view" value={filters.view} />
-              {selectedMonth && (
-                <input type="hidden" name="month" value={selectedMonth} />
-              )}
-              {scope !== "all" && (
-                <input type="hidden" name="scope" value={scope} />
-              )}
-              <label className="field schedule-search">
-                <span className="visually-hidden">Buscar reunión</span>
-                <input
-                  name="q"
-                  defaultValue={filters.q}
-                  maxLength={100}
-                  placeholder="Buscar reunión…"
-                />
-              </label>
-              <details className="schedule-more-filters">
-                <summary>
-                  <SlidersHorizontal size={18} aria-hidden="true" />
-                  {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
-                </summary>
-                <div className="schedule-filter-sheet">
-                  <label className="field">
-                    Estado
-                    <select name="status" defaultValue={filters.status}>
-                      <option value="all">Todos los estados</option>
-                      {statusesFor(filters.view).map((status) => (
-                        <option key={status} value={status}>
-                          {statusLabel(status)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <Button type="submit">Ver reuniones</Button>
-                </div>
-              </details>
-              {(filters.q || filters.status !== "all") && hasRows && (
-                <Link
-                  className="button button-outline"
-                  href={href({ q: "", status: "all" })}
-                >
-                  Limpiar filtros
-                </Link>
-              )}
-            </form>
-          )}
-        </div>
-        <ul className="member-list schedule-list">
-          {listed.map((m) => {
-            const cancelled = m.status === "cancelled";
-            const open = !cancelled && m.status !== "finished";
-            const cancellable = open && !startedLive.has(m.id);
-            const live = m.published_revision_id && !cancelled;
-            const teamContent = open && !permission.data ? editableTeams : [];
-            const hasMenu = permission.data
-              ? open || live || cancellable
-              : teamContent.length > 0 || live;
-            return (
-              <li key={m.id} data-state={m.status}>
-                <div className="schedule-row">
-                  <div className="schedule-row-main">
-                    <div className="schedule-head">
-                      <h2>
-                        <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
-                      </h2>
-                      <span
-                        className="pill schedule-state"
-                        data-state={m.status}
-                        data-tone={
-                          m.status === "draft"
-                            ? "pending"
-                            : m.status === "cancelled"
-                              ? "alert"
-                              : m.status === "published"
-                                ? "success"
-                                : undefined
-                        }
-                      >
-                        {m.status === "published" && (
-                          <span aria-hidden="true">✓ </span>
-                        )}
-                        {statusLabel(m.status)}
-                      </span>
-                      {interruptedLive.has(m.id) && (
-                        <span className="pill" data-tone="alert">
-                          Jornada interrumpida
-                        </span>
-                      )}
-                    </div>
-                    {(!titleHasDate(m.title, m.date) ||
-                      (m.draft_revision_id && m.published_revision_id)) && (
-                      <p className="muted">
-                        {!titleHasDate(m.title, m.date) && (
-                          <time dateTime={m.date}>
-                            {weekdayDateLabel(m.date)}
-                          </time>
-                        )}
-                        {m.draft_revision_id && m.published_revision_id
-                          ? `${titleHasDate(m.title, m.date) ? "" : " · "}Con cambios sin publicar`
-                          : ""}
-                      </p>
-                    )}
-                    {faces.get(m.id) && (
-                      // The team's coverage, apart from the program's state.
-                      <CronogramaTeams
-                        summary={faces.get(m.id)!}
-                        meetingId={m.id}
-                      />
-                    )}
-                  </div>
-                  {hasMenu && (
-                    <div className="meeting-row-actions">
-                      <OverflowMenu bare label={`Más opciones de ${m.title}`}>
-                        {open && permission.data && (
-                          <Link href={`/cronograma/${m.id}`}>Abrir editor</Link>
-                        )}
-                        {teamContent.map((team) => (
-                          <Link
-                            key={team.id}
-                            href={`/cronograma/${m.id}/equipos/${team.id}`}
-                          >
-                            Contenido de {team.name}
-                          </Link>
-                        ))}
-                        {live && (
-                          <Link href={`/en-vivo/${m.id}`}>
-                            {liveLabel(m.status)}
-                          </Link>
-                        )}
-                        {permission.data && cancellable && (
-                          <CancelMeetingForm id={m.id} version={m.version} />
-                        )}
-                      </OverflowMenu>
-                    </div>
+                {option.label}
+                {filters.view === "upcoming" &&
+                  (option.key === "mine" ? mineCount : upcomingCount) !==
+                    null && (
+                    <span className="folder-pill-count">
+                      {option.key === "mine" ? mineCount : upcomingCount}
+                    </span>
                   )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        {!rows.data?.length &&
-          (filters.q || filters.status !== "all" ? (
-            <EmptyState
-              title="No hay reuniones con esos filtros"
-              hint="Probá con otro nombre o con otro estado."
-              action={
+              </Link>
+            ))}
+          </nav>
+          <div className="schedule-bar">
+            <div className="schedule-periods-row">
+              <nav
+                className="schedule-periods"
+                aria-label="Período de reuniones"
+              >
                 <Link
                   className="button button-outline"
-                  href={href({ q: "", status: "all" })}
+                  aria-current={
+                    filters.view === "upcoming" ? "page" : undefined
+                  }
+                  href={href({ view: "upcoming" })}
                 >
-                  Limpiar filtros
+                  Próximas
                 </Link>
-              }
-            />
-          ) : filters.page > 1 ? (
-            <EmptyState
-              title="No hay más reuniones"
-              hint="Volvé a la primera página."
-              action={
-                <Link className="button button-outline" href={href()}>
-                  Ir a la primera página
-                </Link>
-              }
-            />
-          ) : scope === "mine" ? (
-            <EmptyState
-              title="No tenés reuniones asignadas"
-              hint="Cuando te asignen un puesto en una reunión publicada, la vas a ver acá."
-              action={
                 <Link
                   className="button button-outline"
-                  href={withScope(listHref(filters), "all")}
-                >
-                  Ver todas
-                </Link>
-              }
-            />
-          ) : filters.view === "upcoming" ? (
-            <EmptyState
-              title="Todavía no hay reuniones próximas"
-              hint={
-                permission.data
-                  ? "Creá una o mirá el historial."
-                  : "Cuando se publique una, la vas a ver acá."
-              }
-              action={
-                <Link
-                  className="button button-outline"
+                  aria-current={filters.view === "history" ? "page" : undefined}
                   href={href({ view: "history" })}
                 >
-                  Ver historial
+                  Historial
                 </Link>
-              }
-            />
-          ) : (
-            <EmptyState
-              title="Todavía no hay reuniones en el historial"
-              hint="Acá van a aparecer las reuniones que ya pasaron."
-            />
-          ))}
-        {(filters.page > 1 || (rows.data?.length ?? 0) > pageSize) && (
-          <nav
-            className="schedule-pagination"
-            aria-label="Paginación de reuniones"
-          >
-            {filters.page > 1 && (
-              <Link
-                className="button button-outline"
-                href={href({}, filters.page - 1)}
+              </nav>
+            </div>
+            {showFilters && (
+              <form
+                className="schedule-filters"
+                action={appPath("/cronograma")}
               >
-                Página anterior
-              </Link>
+                <input type="hidden" name="view" value={filters.view} />
+                {selectedMonth && (
+                  <input type="hidden" name="month" value={selectedMonth} />
+                )}
+                {scope !== "all" && (
+                  <input type="hidden" name="scope" value={scope} />
+                )}
+                <label className="field schedule-search">
+                  <span className="visually-hidden">Buscar reunión</span>
+                  <input
+                    name="q"
+                    defaultValue={filters.q}
+                    maxLength={100}
+                    placeholder="Buscar reunión…"
+                  />
+                </label>
+                <details className="schedule-more-filters">
+                  <summary>
+                    <SlidersHorizontal size={18} aria-hidden="true" />
+                    {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
+                  </summary>
+                  <div className="schedule-filter-sheet">
+                    <label className="field">
+                      Estado
+                      <select name="status" defaultValue={filters.status}>
+                        <option value="all">Todos los estados</option>
+                        {statusesFor(filters.view).map((status) => (
+                          <option key={status} value={status}>
+                            {statusLabel(status)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <Button type="submit">Ver reuniones</Button>
+                  </div>
+                </details>
+                {(filters.q || filters.status !== "all") && hasRows && (
+                  <Link
+                    className="button button-outline"
+                    href={href({ q: "", status: "all" })}
+                  >
+                    Limpiar filtros
+                  </Link>
+                )}
+              </form>
             )}
-            <span>Página {filters.page}</span>
-            {(rows.data?.length ?? 0) > pageSize && (
-              <Link
-                className="button button-outline"
-                href={href({}, filters.page + 1)}
-              >
-                Página siguiente
-              </Link>
-            )}
-          </nav>
-        )}
-      </section>
+          </div>
+          <ul className="member-list schedule-list">
+            {listed.map((m) => {
+              const cancelled = m.status === "cancelled";
+              const open = !cancelled && m.status !== "finished";
+              const cancellable = open && !startedLive.has(m.id);
+              const live = m.published_revision_id && !cancelled;
+              const teamContent = open && !permission.data ? editableTeams : [];
+              const hasMenu = permission.data
+                ? open || live || cancellable
+                : teamContent.length > 0 || live;
+              return (
+                <li key={m.id} data-state={m.status}>
+                  <div className="schedule-row">
+                    <div className="schedule-row-main">
+                      <div className="schedule-head">
+                        <h2>
+                          <Link href={`/cronograma/${m.id}/ver`}>
+                            {m.title}
+                          </Link>
+                        </h2>
+                        <span
+                          className="pill schedule-state"
+                          data-state={m.status}
+                          data-tone={
+                            m.status === "draft"
+                              ? "pending"
+                              : m.status === "cancelled"
+                                ? "alert"
+                                : m.status === "published"
+                                  ? "success"
+                                  : undefined
+                          }
+                        >
+                          {m.status === "published" && (
+                            <span aria-hidden="true">✓ </span>
+                          )}
+                          {statusLabel(m.status)}
+                        </span>
+                        {interruptedLive.has(m.id) && (
+                          <span className="pill" data-tone="alert">
+                            Jornada interrumpida
+                          </span>
+                        )}
+                      </div>
+                      {(!titleHasDate(m.title, m.date) ||
+                        (m.draft_revision_id && m.published_revision_id)) && (
+                        <p className="muted">
+                          {!titleHasDate(m.title, m.date) && (
+                            <time dateTime={m.date}>
+                              {weekdayDateLabel(m.date)}
+                            </time>
+                          )}
+                          {m.draft_revision_id && m.published_revision_id
+                            ? `${titleHasDate(m.title, m.date) ? "" : " · "}Con cambios sin publicar`
+                            : ""}
+                        </p>
+                      )}
+                      {faces.get(m.id) && (
+                        // The team's coverage, apart from the program's state.
+                        <CronogramaTeams
+                          summary={faces.get(m.id)!}
+                          meetingId={m.id}
+                        />
+                      )}
+                    </div>
+                    {hasMenu && (
+                      <div className="meeting-row-actions">
+                        <OverflowMenu bare label={`Más opciones de ${m.title}`}>
+                          {open && permission.data && (
+                            <Link href={`/cronograma/${m.id}`}>
+                              Abrir editor
+                            </Link>
+                          )}
+                          {teamContent.map((team) => (
+                            <Link
+                              key={team.id}
+                              href={`/cronograma/${m.id}/equipos/${team.id}`}
+                            >
+                              Contenido de {team.name}
+                            </Link>
+                          ))}
+                          {live && (
+                            <Link href={`/en-vivo/${m.id}`}>
+                              {liveLabel(m.status)}
+                            </Link>
+                          )}
+                          {permission.data && cancellable && (
+                            <CancelMeetingForm id={m.id} version={m.version} />
+                          )}
+                        </OverflowMenu>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {!rows.data?.length &&
+            (filters.q || filters.status !== "all" ? (
+              <EmptyState
+                title="No hay reuniones con esos filtros"
+                hint="Probá con otro nombre o con otro estado."
+                action={
+                  <Link
+                    className="button button-outline"
+                    href={href({ q: "", status: "all" })}
+                  >
+                    Limpiar filtros
+                  </Link>
+                }
+              />
+            ) : filters.page > 1 ? (
+              <EmptyState
+                title="No hay más reuniones"
+                hint="Volvé a la primera página."
+                action={
+                  <Link className="button button-outline" href={href()}>
+                    Ir a la primera página
+                  </Link>
+                }
+              />
+            ) : scope === "mine" ? (
+              <EmptyState
+                title="No tenés reuniones asignadas"
+                hint="Cuando te asignen un puesto en una reunión publicada, la vas a ver acá."
+                action={
+                  <Link
+                    className="button button-outline"
+                    href={withScope(listHref(filters), "all")}
+                  >
+                    Ver todas
+                  </Link>
+                }
+              />
+            ) : filters.view === "upcoming" ? (
+              <EmptyState
+                title="Todavía no hay reuniones próximas"
+                hint={
+                  permission.data
+                    ? "Creá una o mirá el historial."
+                    : "Cuando se publique una, la vas a ver acá."
+                }
+                action={
+                  <Link
+                    className="button button-outline"
+                    href={href({ view: "history" })}
+                  >
+                    Ver historial
+                  </Link>
+                }
+              />
+            ) : (
+              <EmptyState
+                title="Todavía no hay reuniones en el historial"
+                hint="Acá van a aparecer las reuniones que ya pasaron."
+              />
+            ))}
+          {(filters.page > 1 || (rows.data?.length ?? 0) > pageSize) && (
+            <nav
+              className="schedule-pagination"
+              aria-label="Paginación de reuniones"
+            >
+              {filters.page > 1 && (
+                <Link
+                  className="button button-outline"
+                  href={href({}, filters.page - 1)}
+                >
+                  Página anterior
+                </Link>
+              )}
+              <span>Página {filters.page}</span>
+              {(rows.data?.length ?? 0) > pageSize && (
+                <Link
+                  className="button button-outline"
+                  href={href({}, filters.page + 1)}
+                >
+                  Página siguiente
+                </Link>
+              )}
+            </nav>
+          )}
+        </section>
+      )}
     </>
   );
 }

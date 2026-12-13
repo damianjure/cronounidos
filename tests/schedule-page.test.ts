@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   rows: vi.fn(),
   rpc: vi.fn(),
   live: vi.fn(),
+  total: null as number | null,
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/rehearsal-meeting", () => ({
@@ -71,6 +72,7 @@ const menus = (html: string) =>
 
 beforeEach(() => {
   vi.resetAllMocks();
+  m.total = null;
   m.live.mockResolvedValue({ data: [], error: null });
   m.access.mockResolvedValue({
     state: "approved",
@@ -98,7 +100,9 @@ beforeEach(() => {
         // The rehearsals read of «Mis reuniones» is awaited as it stands.
         if (table === "meetings")
           chain.then = (resolve: (v: unknown) => unknown) =>
-            Promise.resolve({ data: [], error: null }).then(resolve);
+            Promise.resolve({ data: [], count: m.total, error: null }).then(
+              resolve,
+            );
         chain.range = m.rows;
         return chain;
       },
@@ -532,4 +536,28 @@ it("«Cobertura del mes» no ofrece Puestos si /cobertura va a dar 404", async (
     return base(name);
   });
   expect(await render()).not.toContain('aria-label="Cobertura del mes"');
+});
+it("primera vez: solo el título, el menú y una tarjeta para armar la primera", async () => {
+  m.total = 0;
+  setup(true, []);
+  const html = await render();
+  expect(html).toContain("<h1>Reuniones</h1>");
+  expect(menus(html)).toHaveLength(1);
+  expect(html).toContain("Armá tu primera reunión");
+  expect(html).toContain("Elegís cuándo es y qué equipos participan.");
+  expect(html.match(/href="\/cronograma\/nueva"/g)).toHaveLength(1);
+  for (const hidden of [
+    "Vista de reuniones",
+    "folder-pills",
+    "Período de reuniones",
+    "Cobertura del mes",
+  ])
+    expect(html).not.toContain(hidden);
+});
+it("primera vez no cambia lo que ve quien no edita reuniones", async () => {
+  m.total = 0;
+  setup(false, []);
+  const html = await render();
+  expect(html).not.toContain("Armá tu primera reunión");
+  expect(html).toContain("Vista de reuniones");
 });

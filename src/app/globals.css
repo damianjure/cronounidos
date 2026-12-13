@@ -8978,3 +8978,84 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .source-list { list-style: none; margin: 0; padding: 0; }
 .source-list button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 .source-list button > span:first-child { display: grid; }
+
+/* Roles de una plantilla: nombre y «− n +» (tanda 5). */
+/* Reuniones without a single meeting: one roomy card. */
+.panel.empty.empty-state.first-meeting-empty {
+  padding: var(--space-6) var(--space-4) var(--space-4);
+}
+.panel.first-meeting-empty > .empty-icon {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  background: var(--wash);
+}
+.first-meeting-empty > .button-block {
+  margin-top: var(--space-4);
+}
+.empty-state > .button-block {
+  align-self: stretch;
+  width: 100%;
+}
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.stepper-row > span {
+  flex: 1;
+}
+.stepper-row > button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.stepper-row > output {
+  min-width: 2ch;
+  text-align: center;
+}
+
+/* «Tu primera reunión» en Inicio (tanda 5). */
+.vista-inicio .panel.first-meeting {
+  display: grid;
+  gap: var(--space-2);
+  border: 2px solid var(--accent);
+}
+/* The team name sits inside the card, not across its border. */
+.bulk-roles-team > legend {
+  float: left;
+  width: 100%;
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}
+.bulk-roles-team > .filter-chips {
+  clear: both;
+}
+.first-meeting-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.first-meeting-step small {
+  display: block;
+}
+
+/* Boxed «more options»: the drawn box is 36 px, the touch target stays 44. */
+.overflow-menu:not(.overflow-menu-bare) > summary {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+.overflow-menu:not(.overflow-menu-bare) > summary::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  background: var(--panel);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  pointer-events: none;
+}

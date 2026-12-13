@@ -21,6 +21,7 @@ const EXACT = [
   "/administracion/diagnostico",
   "/feedback/admin",
   "/cronograma/catalogos",
+  "/cronograma/catalogos/plantilla-nueva",
   "/mi-area/equipo",
   "/cobertura",
   "/cobertura/personas",

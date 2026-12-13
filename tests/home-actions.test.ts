@@ -210,7 +210,7 @@ it("administrators see first-use steps until the organization is set up", async 
   m.rpc.mockImplementation(async (name: string) =>
     name === "onboarding_counts"
       ? {
-          data: { teams: 1, people: 0, roles: 0, meetings: 0, members: 1 },
+          data: { teams: 1, people: 1, roles: 0, meetings: 0, members: 1 },
           error: null,
         }
       : { data: true, error: null },
@@ -218,9 +218,9 @@ it("administrators see first-use steps until the organization is set up", async 
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Primeros pasos");
   // Only what is left is listed; finished steps become a count.
-  expect(html).toContain("1 de 5 listos");
+  expect(html).toContain("1 de 4 listos");
   expect(html).not.toContain("Crear los equipos");
-  expect(html).toContain('href="/personas?view=personas"');
+  expect(html).toContain('href="/personas?view=equipos"');
   m.rpc.mockImplementation(async (name: string) =>
     name === "onboarding_counts"
       ? {
@@ -248,7 +248,7 @@ it("first-use steps include linking the account while it has no person", async (
   expect(html).toContain("Primeros pasos");
   expect(html).toContain("Vincular tu cuenta a tu persona");
   expect(html).toContain('href="/respuestas?tab=disponibilidad"');
-  expect(html).toContain("5 de 6 listos");
+  expect(html).toContain("4 de 5 listos");
 });
 it("non-administrators never see the first-use steps", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
