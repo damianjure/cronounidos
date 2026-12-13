@@ -1410,3 +1410,6 @@ Decisión del propietario: **al mover una reunión de fecha, todos los confirmad
 ## Carga automática: dos «puedo» para un puesto — 12/12/2026
 
 Decisión del propietario: **entra quien contestó primero**; la otra persona no se carga y queda a la vista como disponible. Quien ofreció el día por su cuenta («Días que puedo») entra **en pendiente**, después de quienes contestaron «puedo», y en una copia no desplaza a la persona copiada (decidido 12/12/2026). Un ensayo de equipo no carga a nadie (así quedó construido).
+
+## La campana no suma el feedback sin responder — 13/12/2026
+El propietario decidió dejarlo así: la campana cuenta avisos sin leer y la línea «N feedback sin responder» de Inicio cuenta pedidos de feedback pendientes. Son cosas distintas y cada número dice qué cuenta; no se crea un aviso nuevo para igualarlos. Cierra el punto 3 de la tanda 7 de [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md).

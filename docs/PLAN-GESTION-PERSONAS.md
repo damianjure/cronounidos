@@ -61,7 +61,7 @@ Pantallas aprobadas por el propietario el 13/12/2026. Migraciones `2027012810000
 
 - [x] «Consulta» → «Pastor» en `person-create-panel.tsx:546`.
 - [x] «Accesos» → «Invitaciones» en `create-actions.ts:137` y `:151`.
-- [ ] La campana y la tarjeta de Inicio cuentan lo mismo (hoy leen tablas distintas).
+- [x] ~~La campana y la tarjeta de Inicio cuentan lo mismo.~~ Sin cambios: cuentan cosas distintas (avisos sin leer y feedback sin responder). Decisión del propietario, 13/12/2026.
 - [x] El menú «Avisos» (abre `/respuestas`) pasa a «Responder», y la campana (abre `/avisos`, hoy titulada «Notificaciones») queda como «Avisos» (decidido por el propietario, 13/12/2026).
 
 Pantallas aprobadas por el propietario el 13/12/2026.
