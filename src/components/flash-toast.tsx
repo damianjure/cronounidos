@@ -10,12 +10,19 @@ import { toast } from "sonner";
 export function FlashToast({
   message,
   description,
+  duration,
 }: {
   message: string;
   description?: string;
+  /** Shorter when the toast sits over the page's own title. */
+  duration?: number;
 }) {
   useEffect(() => {
-    toast.success(message, { id: `flash-${message}`, description });
-  }, [message, description]);
+    toast.success(message, {
+      id: `flash-${message}`,
+      description,
+      ...(duration ? { duration } : {}),
+    });
+  }, [message, description, duration]);
   return <span hidden data-flash-toast={message} />;
 }

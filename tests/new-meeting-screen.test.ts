@@ -41,7 +41,16 @@ const query = () => {
   const chain: Record<string, unknown> = {
     then: (done: (v: unknown) => unknown) => done({ data: [], error: null }),
   };
-  for (const name of ["select", "eq", "neq", "is", "order", "limit"])
+  for (const name of [
+    "select",
+    "eq",
+    "neq",
+    "is",
+    "lte",
+    "gt",
+    "order",
+    "limit",
+  ])
     chain[name] = () => chain;
   return chain;
 };

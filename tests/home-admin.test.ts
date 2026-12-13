@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   areaChip,
   areasReady,
+  meetingAreas,
   firstName,
   meetingPill,
   nextPendingArea,
@@ -49,6 +50,24 @@ describe("meetingPill", () => {
   it("keeps published and in-progress labels", () => {
     expect(meetingPill({ status: "published", live: false })).toBe("Publicado");
     expect(meetingPill({ status: "published", live: true })).toBe("En curso");
+  });
+});
+
+describe("meetingAreas", () => {
+  const areas = [
+    area({ teamId: "a", required: 0 }),
+    area({ teamId: "b", required: 0 }),
+    area({ teamId: "c", required: 1 }),
+    area({ teamId: "d", required: 0, state: "ready" }),
+    area({ teamId: "e", required: 0 }),
+  ];
+  const ids = (chosen: string[], posts: string[]) =>
+    meetingAreas(areas, chosen, posts).map((a) => a.teamId);
+  it("counts the chosen teams plus those with posts, tasks or ready", () => {
+    expect(ids(["a"], ["b"])).toEqual(["a", "b", "c", "d"]);
+  });
+  it("keeps every team when none was chosen", () => {
+    expect(ids([], ["b"])).toEqual(["a", "b", "c", "d", "e"]);
   });
 });
 

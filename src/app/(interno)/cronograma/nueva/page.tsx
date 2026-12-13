@@ -2,6 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { backTo } from "@/lib/back-to";
+import { argentinaDate } from "@/lib/schedule-list";
 import {
   EditorPermissionDeniedError,
   canEditMeetings,
@@ -83,8 +84,19 @@ export default async function NewMeeting({
     if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
-  const [catalog, result, baseRows, teamRows, previousRows] = await Promise.all(
-    [
+  // «Copiar la anterior»: recent meetings, never cancelled or team ones. Past
+  // and ahead are read apart so a long calendar cannot crowd out the past.
+  const today = argentinaDate(new Date());
+  const recent = () =>
+    a.client
+      .from("meetings")
+      .select("id,title,date,start_local_time,base_id")
+      .eq("org_id", a.orgId)
+      .neq("status", "cancelled")
+      .is("owner_team_id", null)
+      .is("parent_meeting_id", null);
+  const [catalog, result, baseRows, teamRows, pastRows, aheadRows] =
+    await Promise.all([
       loadCatalog(),
       a.client
         .from("meeting_templates")
@@ -106,18 +118,12 @@ export default async function NewMeeting({
         .eq("org_id", a.orgId)
         .eq("active", true)
         .order("name"),
-      // «Copiar la anterior»: recent meetings, never cancelled or team ones.
-      a.client
-        .from("meetings")
-        .select("id,title,date,start_local_time,base_id")
-        .eq("org_id", a.orgId)
-        .neq("status", "cancelled")
-        .is("owner_team_id", null)
-        .is("parent_meeting_id", null)
+      recent()
+        .lte("date", today)
         .order("date", { ascending: false })
         .limit(200),
-    ],
-  );
+      recent().gt("date", today).order("date").limit(50),
+    ]);
   if (result.error) throw new Error("No se pudieron consultar las plantillas.");
   // Bases are optional: a failed read just hides the selector.
   const bases = (baseRows.error ? [] : (baseRows.data ?? [])).map((b) => ({
@@ -134,13 +140,16 @@ export default async function NewMeeting({
   }));
   // A failed read hides «Copiar la anterior»; the other ways keep working.
   const previous = latestPerMeeting(
-    (previousRows.error ? [] : (previousRows.data ?? [])).map((m) => ({
-      id: String(m.id),
-      title: String(m.title),
-      date: String(m.date),
-      startLocalTime: String(m.start_local_time).slice(0, 5),
-      baseId: (m.base_id as string | null) ?? null,
-    })),
+    [pastRows, aheadRows]
+      .flatMap((r) => (r.error ? [] : (r.data ?? [])))
+      .map((m) => ({
+        id: String(m.id),
+        title: String(m.title),
+        date: String(m.date),
+        startLocalTime: String(m.start_local_time).slice(0, 5),
+        baseId: (m.base_id as string | null) ?? null,
+      })),
+    today,
   );
   const teams = (teamRows.error ? [] : (teamRows.data ?? [])).map((t) => ({
     id: String(t.id),

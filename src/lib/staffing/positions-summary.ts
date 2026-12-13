@@ -23,7 +23,7 @@ export function positionsSummary(view: Staffing, showNames = 2) {
   const missing =
     open.length === 0
       ? null
-      : `Faltan ${
+      : `${open.length === 1 ? "Falta" : "Faltan"} ${
           rest > 0
             ? `${names.join(", ")} y ${rest} más`
             : names.length > 1

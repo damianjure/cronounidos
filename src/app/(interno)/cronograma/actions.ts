@@ -1,4 +1,5 @@
 "use server";
+import { weekdayDateLabel } from "@/lib/date-label";
 import {
   PAST_DATE_WARNING,
   confirmWarnings,
@@ -332,6 +333,36 @@ async function timeWarnings(
 }
 // «Copiar la anterior»: the same operation as «Duplicar reunión», keeping the
 // source's type, series and time zone.
+/**
+ * A usual meeting already has one that day: ask first, as
+ * `create_meeting_from_base` does. A failed read creates nothing.
+ */
+async function usualAlreadyThere(
+  a: Extract<Awaited<ReturnType<typeof editorAccess>>, { ok: true }>["access"],
+  baseId: string,
+  dates: string[],
+): Promise<FormResult | null> {
+  const found = await a.client
+    .from("meetings")
+    .select("id,date")
+    .eq("org_id", a.orgId)
+    .eq("base_id", baseId)
+    .neq("status", "cancelled")
+    .in("date", dates)
+    .order("date")
+    .limit(1);
+  if (found.error)
+    return {
+      message:
+        "No pudimos comprobar si ya está creada. Reintentá en unos segundos.",
+    };
+  const existing = found.data?.[0];
+  if (!existing) return null;
+  return {
+    message: `Ya hay una reunión de esta reunión habitual el ${weekdayDateLabel(String(existing.date))}. Puede ser un duplicado.`,
+    fieldErrors: { duplicate: String(existing.id) },
+  };
+}
 async function copyPrevious(form: FormData): Promise<FormResult> {
   const source = z.uuid().safeParse(form.get("copySource"));
   if (!source.success) return { message: "Elegí de cuál copiar." };
@@ -340,7 +371,7 @@ async function copyPrevious(form: FormData): Promise<FormResult> {
   const a = editor.access;
   const row = await a.client
     .from("meetings")
-    .select("meeting_type_id,series_id,timezone")
+    .select("meeting_type_id,series_id,timezone,base_id")
     .eq("id", source.data)
     .eq("org_id", a.orgId)
     .maybeSingle();
@@ -359,9 +390,17 @@ async function copyPrevious(form: FormData): Promise<FormResult> {
   });
   if (!metadata.success)
     return { message: "Revisá la fecha, la hora y el título." };
-  if (form.get("ack") !== "yes") {
+  // «Crear otra reunión» already went through the time warnings.
+  const forced = form.get("forceDuplicate") === "yes";
+  if (!forced && form.get("ack") !== "yes") {
     const warned = await timeWarnings(a, metadata.data);
     if (warned) return warned;
+  }
+  if (!forced && row.data.base_id) {
+    const there = await usualAlreadyThere(a, String(row.data.base_id), [
+      metadata.data.date,
+    ]);
+    if (there) return there;
   }
   const options = Object.fromEntries(
     Object.keys(copyOptionsSchema.shape).map((key) => [
@@ -481,7 +520,8 @@ export async function createMeeting(
         };
     }
   }
-  if (form.get("ack") !== "yes") {
+  const forced = form.get("forceDuplicate") === "yes";
+  if (!forced && form.get("ack") !== "yes") {
     const warned = await timeWarnings(a, parsed.data, Boolean(until));
     if (warned) return warned;
   }
@@ -518,6 +558,10 @@ export async function createMeeting(
               : "Revisá la fecha final.",
         },
       };
+    }
+    if (baseId && !forced) {
+      const there = await usualAlreadyThere(a, baseId, dates);
+      if (there) return there;
     }
     const seriesFailure = await resolveSeries();
     if (seriesFailure) return seriesFailure;

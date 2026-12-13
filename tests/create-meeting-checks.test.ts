@@ -183,3 +183,65 @@ it("the same-start warning links to that meeting", async () => {
   );
   expect(result.fieldErrors).toEqual({ overlap: "overlap", see: other.id });
 });
+
+// A second meeting of a usual meeting on one day asks first, also when it is
+// copied or repeated weekly.
+const usual = "55555555-5555-4555-8555-555555555555";
+const existing = "66666666-6666-4666-8666-666666666666";
+function meetings(found: unknown) {
+  const query: Record<string, unknown> = {};
+  for (const name of ["select", "eq", "neq", "in", "order"])
+    query[name] = () => query;
+  query.limit = async () => found;
+  query.maybeSingle = async () => ({
+    data: {
+      meeting_type_id: null,
+      series_id: null,
+      timezone: "America/Argentina/Buenos_Aires",
+      base_id: usual,
+    },
+    error: null,
+  });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: m.rpc, from: () => query },
+  });
+}
+const there = { data: [{ id: existing, date: "2029-11-04" }], error: null };
+const copy = { copySource: template };
+const weekly = { baseId: usual, repeatUntil: "2029-11-25" };
+
+it.each([
+  ["a copy", copy, "duplicate_editor_meeting"],
+  ["a weekly series", weekly, "create_usual_meeting_series"],
+])(
+  "%s on a taken day asks first and creates nothing",
+  async (_name, extra, rpc) => {
+    reply({ meeting_time_overlaps: { data: [], error: null } });
+    meetings(there);
+    const result = await createMeeting({ message: "" }, form(extra));
+    expect(result.fieldErrors).toEqual({ duplicate: existing });
+    expect(result.message).toMatch(/duplicado/);
+    expect(call(rpc)).toBe(0);
+  },
+);
+it.each([
+  ["a copy", copy, "duplicate_editor_meeting"],
+  ["a weekly series", weekly, "create_usual_meeting_series"],
+])("«Crear otra reunión» goes ahead with %s", async (_name, extra, rpc) => {
+  reply({});
+  meetings(there);
+  await createMeeting(
+    { message: "" },
+    form({ ...extra, forceDuplicate: "yes" }),
+  );
+  expect(call(rpc)).toBe(1);
+  expect(call("meeting_time_overlaps")).toBe(0);
+});
+it("a failed duplicate check creates nothing", async () => {
+  reply({ meeting_time_overlaps: { data: [], error: null } });
+  meetings({ data: null, error: { message: "boom" } });
+  const result = await createMeeting({ message: "" }, form(copy));
+  expect(result.message).toMatch(/Reintentá/);
+  expect(call("duplicate_editor_meeting")).toBe(0);
+});

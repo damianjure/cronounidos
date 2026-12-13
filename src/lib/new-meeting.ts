@@ -32,24 +32,26 @@ export type PreviousMeeting = {
   baseId: string | null;
 };
 
-/** The latest of each meeting: by usual meeting, else by title. */
-export function latestPerMeeting(rows: PreviousMeeting[]) {
+/**
+ * The latest of each meeting up to today, by usual meeting, else by title. One
+ * that only has dates ahead offers its nearest, after all the others.
+ */
+export function latestPerMeeting(rows: PreviousMeeting[], today: string) {
+  const when = (m: PreviousMeeting) => `${m.date}T${m.startLocalTime}`;
+  const closer = (a: PreviousMeeting, b: PreviousMeeting) => {
+    const ahead = a.date > today;
+    if (ahead !== b.date > today) return ahead ? 1 : -1;
+    return ahead
+      ? when(a).localeCompare(when(b))
+      : when(b).localeCompare(when(a));
+  };
   const latest = new Map<string, PreviousMeeting>();
   for (const row of rows) {
     const key = row.baseId ?? `t:${row.title.trim().toLocaleLowerCase("es")}`;
     const seen = latest.get(key);
-    if (
-      !seen ||
-      `${row.date}T${row.startLocalTime}` >
-        `${seen.date}T${seen.startLocalTime}`
-    )
-      latest.set(key, row);
+    if (!seen || closer(row, seen) < 0) latest.set(key, row);
   }
-  return [...latest.values()].sort((a, b) =>
-    `${b.date}T${b.startLocalTime}`.localeCompare(
-      `${a.date}T${a.startLocalTime}`,
-    ),
-  );
+  return [...latest.values()].sort(closer);
 }
 
 /**

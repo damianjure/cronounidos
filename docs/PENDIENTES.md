@@ -7,17 +7,19 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 ## Armar la reunión con menos toques (12/12/2026)
 
 - [x] ~~Revisar las 9 observaciones de la revisión de la tanda 4.~~ Veredictos en [informes/ARMAR-REUNION-TANDA-6-2026-12-13.md](informes/ARMAR-REUNION-TANDA-6-2026-12-13.md); las reales quedan abajo. _(origen: tanda 6, 13/12/2026)_
-- [ ] Al copiar o repetir desde una habitual no se avisa que ya está creada ese día (`cronograma/actions.ts`; R3-001, R3-002). _(origen: tanda 6, 13/12/2026)_
-- [ ] La hora de una habitual o copia elegida queda al pasar a «En blanco» o «Plantilla» (`new-meeting-form.tsx`; R3-004). _(origen: tanda 6, 13/12/2026)_
-- [ ] «Copiar la anterior» lee solo 200 reuniones y pone primero las futuras (`cronograma/nueva/page.tsx`; R2-003). _(origen: tanda 6, 13/12/2026)_
+- [x] ~~Al copiar o repetir desde una habitual no se avisa que ya está creada ese día (`cronograma/actions.ts`; R3-001, R3-002).~~ Ahora pregunta antes de crear. (13/12/2026) _(origen: tanda 6, 13/12/2026)_
+- [x] ~~La hora de una habitual o copia elegida queda al pasar a «En blanco» o «Plantilla» (`new-meeting-form.tsx`; R3-004).~~ Vuelve a 10:00. (13/12/2026) _(origen: tanda 6, 13/12/2026)_
+- [x] ~~«Copiar la anterior» lee solo 200 reuniones y pone primero las futuras (`cronograma/nueva/page.tsx`; R2-003).~~ Ofrece la última hasta hoy; las futuras quedan al final y se leen aparte. (13/12/2026) _(origen: tanda 6, 13/12/2026)_
 - [x] ~~Decidir: aire fuera de regla en Nueva reunión, Cargar personas, Roles, Nueva plantilla y reunión publicada (tabla en el informe).~~ Aplicado (13/12/2026, PR #426). _(origen: tanda 6, 13/12/2026)_
 - [x] ~~«¿Cuándo?» dice «No hay respuestas para esa fecha.» y después carga a quienes dijeron «puedo».~~ Texto cambiado (13/12/2026, PR #426). _(origen: tanda 6, 13/12/2026)_
 - [ ] Decidir: en «Cargar personas», avisar «ya está cargada» mientras se escribe (hoy se marca recién al «Revisar»). _(origen: pregunta del propietario, 13/12/2026)_
-- [ ] «Faltan Guitarra»: concordancia cuando falta un solo puesto. _(origen: tanda 6, 13/12/2026)_
-- [ ] El aviso «Borrador creado» tapa el título. _(origen: tanda 6, 13/12/2026)_
+- [x] ~~«Faltan Guitarra»: concordancia cuando falta un solo puesto.~~ Dice «Falta Guitarra». (13/12/2026) _(origen: tanda 6, 13/12/2026)_
+- [x] ~~El aviso «Borrador creado» tapa el título.~~ Dura 3 s (elegido por el propietario). (13/12/2026) _(origen: tanda 6, 13/12/2026)_
 - [x] ~~Roles guardados deja «Guardar 0 roles» apagado y sin camino al paso siguiente.~~ Ofrece «Cargar personas» (13/12/2026, PR #426). _(origen: tanda 6, 13/12/2026)_
 - [x] ~~Iglesia vacía: el recorrido de la primera reunión no ofrece la plantilla de ejemplo.~~ Ofrece el ejemplo (13/12/2026, PR #426). _(origen: tanda 6, 13/12/2026)_
-- [ ] Comprobar «Equipos listos 0 de 3» en Inicio cuando se eligió un solo equipo y la plantilla trae puestos de otro. _(origen: tanda 6, 13/12/2026)_
+- [x] ~~Comprobar «Equipos listos 0 de 3» en Inicio cuando se eligió un solo equipo y la plantilla trae puestos de otro.~~ Se contaban todos los equipos activos; ahora cuentan los de la reunión. (13/12/2026) _(origen: tanda 6, 13/12/2026)_
+- [ ] «Nueva reunión»: con el aviso de duplicado en pantalla, «Copiar» y «Crear borrador» siguen debajo y repiten el aviso. _(origen: prueba de los seis pendientes, 13/12/2026)_
+- [ ] Inicio: 20 px entre grupos, fuera de la regla de aire (medido con `medir-aire.mjs`). _(origen: prueba de los seis pendientes, 13/12/2026)_
 - [ ] `pasada-android.mjs --limpiar` falla si queda otro usuario `@pasada.invalid` de otra iglesia. _(origen: tanda 6, 13/12/2026)_
 - [ ] El E2E de sesión no limpia `first_steps_dismissals` de cuentas descartables: una prueba que toque «Terminar después» u «Ocultar» hace fallar el cierre (`tests/e2e-auth/cleanup.ts`). _(origen: recorrido de la tanda 5, 13/12/2026)_
 - [ ] Tanda 5: sin pruebas de las acciones nuevas (roles, personas, plantilla) ni del lector de la tarjeta; hoy se cubren las funciones puras y un recorrido a mano (R3-004 de la revisión de la tanda 5). _(origen: revisión de la tanda 5, 13/12/2026)_
