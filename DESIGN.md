@@ -945,7 +945,7 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/asignar-2-toques](
 - **Tres toques:** puesto, persona y «Asignar a {nombre}». Nada se guarda ni se avisa antes de confirmar; reemplaza la casilla obligatoria.
 - **Puesto vacante:** la tarjeta no repite «Sin asignar» y «Vacante»; queda el nombre del puesto y «+ Asignar». Ocupado, «Reemplazar».
 - **Hoja:** título el puesto; debajo, equipo y día. Una fila de 44 px o más por persona, sin desplegable; más de 12 suma «Buscar». La fila elegida abre su botón debajo.
-- **Grupos:** «Pueden», «Sin respuesta» y «No pueden». Cada fila dice lo que se sabe: lo que contestó, «Última vez» (seis meses, solo puestos confirmados del equipo) y el otro puesto que ya tiene en esa reunión.
+- **Grupos:** «Pueden», «Sin respuesta» y «No pueden». Cada fila dice lo que se sabe: lo que contestó, «Última vez» (seis meses, solo puestos confirmados del equipo), «N veces este mes» y el otro puesto que ya tiene en esa reunión. **Aprobado el 13/12/2026:** «este mes» son las reuniones del equipo confirmadas en los 30 días anteriores a la reunión; dentro de cada grupo va primero quien sirvió menos y después por nombre. Quien cargó una ausencia no muestra ni «Última vez» ni el conteo.
 - **Sin consulta para el día:** una sola lista «Equipo», la frase «Todavía no se preguntó quién puede el dom 13.» y «Preguntar quién puede».
 - **Ausencia cargada:** pastilla «No disponible»; al elegirla pide el motivo y el botón dice «Asignar igual».
 - **Reunión publicada:** la hoja avisa «La reunión está publicada: se le avisa al asignar.».

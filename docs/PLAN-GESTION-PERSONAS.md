@@ -29,7 +29,7 @@ Problema: la lista no muestra cuánto sirvió cada uno; a igualdad gana el abece
 - [x] En la fila de cada persona, junto a «Última vez», «N veces este mes» (mismo dato que ya lee `board.ts:117-175`).
 - [x] Dentro de cada grupo, primero quien sirvió menos en el último mes; después el nombre.
 
-«Este mes» son los 30 días anteriores a la reunión (no el mes calendario, que dejaría a todos en cero el día 1), sobre las reuniones confirmadas de ese equipo. Observado en local a 360 px, claro y oscuro, el 13/12/2026; falta el OK del propietario a la pantalla.
+«Este mes» son los 30 días anteriores a la reunión (no el mes calendario, que dejaría a todos en cero el día 1), sobre las reuniones confirmadas de ese equipo. Observado en local a 360 px, claro y oscuro, y aprobado por el propietario el 13/12/2026.
 
 ### Tanda 3 · Cruces a la vista
 
