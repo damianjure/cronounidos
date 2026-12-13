@@ -210,6 +210,16 @@ export default async function Schedule({
       if (entry.status === "interrupted") interruptedLive.add(entry.meeting_id);
     }
   }
+  // A church that never had a meeting gets one button: creating the first.
+  let firstRun = false;
+  if (permission.data && !rows.data?.length && filters.view === "upcoming") {
+    const any = await a.client
+      .from("meetings")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", a.orgId)
+      .is("parent_meeting_id", null);
+    firstRun = !any.error && any.count === 0;
+  }
   return (
     <>
       <div className="page-heading">
@@ -225,9 +235,11 @@ export default async function Schedule({
         )}
         {permission.data && (
           <div className="editor-toolbar">
-            <Link className="button button-primary" href="/cronograma/nueva">
-              <Plus size={18} aria-hidden="true" /> Crear
-            </Link>
+            {!firstRun && (
+              <Link className="button button-primary" href="/cronograma/nueva">
+                <Plus size={18} aria-hidden="true" /> Crear
+              </Link>
+            )}
             <OverflowMenu label="Más opciones del cronograma">
               <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
               <Link href="/recursos?tab=contenidos">Contenidos</Link>
@@ -475,6 +487,19 @@ export default async function Schedule({
                   href={withScope(listHref(filters), "all")}
                 >
                   Ver todas
+                </Link>
+              }
+            />
+          ) : firstRun ? (
+            <EmptyState
+              title="Todavía no hay reuniones"
+              hint="Armá la primera."
+              action={
+                <Link
+                  className="button button-primary"
+                  href="/cronograma/nueva"
+                >
+                  Crear reunión
                 </Link>
               }
             />

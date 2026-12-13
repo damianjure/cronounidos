@@ -132,7 +132,7 @@ it("Nueva reunión says where templates are made, without a catalog link", () =>
     // With a habitual meeting, the only catalog link left would be for templates.
     bases: [{ id: "b", name: "Culto", weekdays: [0], startLocalTime: "10:00" }],
   });
-  expect(html).toContain("Guardar como plantilla");
+  expect(html).toContain("o desde el editor.");
   expect(html).not.toContain('href="/cronograma/catalogos"');
 });
 it("Nueva reunión has no timezone control but still sends Buenos Aires", () => {
