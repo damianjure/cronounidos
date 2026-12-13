@@ -571,7 +571,7 @@ Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eter
 
 Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi área › tarea (asignados + quién cierra). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
 - Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), (`editor/new-meeting-form` migrado el 04/12/2026).
-- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
+- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»; el reemplazo en vivo, el 13/12/2026), `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
 
 
@@ -950,6 +950,14 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/asignar-2-toques](
 - **Ausencia cargada:** pastilla «No disponible»; al elegirla pide el motivo y el botón dice «Asignar igual».
 - **Reunión publicada:** la hoja avisa «La reunión está publicada: se le avisa al asignar.».
 - **Nota:** no está en la hoja; se escribe en el puesto ya asignado.
+
+### Reemplazar en tres toques — 13/12/2026
+
+Aprobado por el propietario el 13/12/2026 sobre capturas a 360 px (PR #430).
+
+- **Aviso de «no puedo»:** para quien arma, la fila y el botón «Reemplazar» abren Personas con la hoja de ese puesto ya abierta; no suma «Gestionar puestos».
+- **Reemplazo en vivo:** usa la misma lista de «Asignar una persona», sin la persona original y sin desplegable. La fila elegida ofrece «Proponer a {nombre}» (lleno) y «Registrar sin cuenta» (contorno); «Ya no necesita reemplazo» también va de contorno.
+- **Puestos libres al copiar:** arriba del editor, «Quedó 1 puesto libre.» o «Quedaron N puestos libres.», y una línea por puesto: «Puesto 1: Nombre no puede ese día», «todavía no sabe si puede ese día» o «está en otra reunión a esa hora».
 
 ## Parte 8 · En vivo
 

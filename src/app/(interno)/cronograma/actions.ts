@@ -420,7 +420,10 @@ async function copyPrevious(form: FormData): Promise<FormResult> {
       message:
         "La copia se creó, pero no se pudo leer su respuesta. Buscala en Cronograma antes de volver a copiar.",
     };
-  redirect(`/cronograma/${copy.data.meetingId}?creada=1`);
+  // With people copied, the meeting says which posts stayed free and why.
+  const from =
+    options.structure && options.responsibles ? `&copiada=${source.data}` : "";
+  redirect(`/cronograma/${copy.data.meetingId}?creada=1${from}`);
 }
 export async function createMeeting(
   _previous: FormResult,

@@ -21,6 +21,7 @@ import { meetingOrigin } from "@/lib/meeting-origin";
 import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
+import { LeftFreeNotice } from "@/components/editor/left-free-notice";
 import {
   ParallelPrograms,
   type ParallelData,
@@ -39,6 +40,8 @@ export type EditorQuery = {
   guardada?: string;
   ensayo?: string;
   volver?: string;
+  /** La reunión de la que se copió esta, para decir qué quedó libre. */
+  copiada?: string;
 };
 
 export async function EditorContent({
@@ -263,6 +266,16 @@ export async function EditorContent({
   const pending = staffingView?.success
     ? meetingPending(staffingView.data, id, volver)
     : null;
+  // A failed read only drops the notice: the copy is already there.
+  const leftFree =
+    query.copiada && access.state === "approved" && access.client
+      ? (
+          await access.client.rpc("copy_left_free", {
+            p_source: query.copiada,
+            p_target: id,
+          })
+        ).data
+      : null;
   return (
     <>
       <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
@@ -277,6 +290,7 @@ export async function EditorContent({
       {query.creada === "1" && (
         <FlashToast message="Borrador creado" duration={3000} />
       )}
+      <LeftFreeNotice data={leftFree} />
       {query.guardada === "plantilla" && (
         <FlashToast message="Plantilla guardada" />
       )}
