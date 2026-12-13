@@ -1423,3 +1423,10 @@ Decisión del propietario, mirando los [bocetos por rol](wireframes/ux-por-rol/R
 - **Estados:** se conservan, salvo el rojo del tema oscuro, que pasa de `#ff9b94` a `#fd736a` para no confundirse con el ciruela. El vivo sigue en violeta.
 - **No cambian:** pestañas con subrayado, título de sección 18/800 y aire 12/8/20.
 - **Falta definir al aplicarla:** caras, tonos de equipo, estados de carga, «Sigue» del vivo y marca.
+
+## Pantallas por rol — 13/12/2026
+
+Decisión del propietario: **aprobados los [bocetos A a P](wireframes/ux-por-rol/README.md)** y el orden de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md). Todavía no están en el código; cada etapa actualiza `DESIGN.md` en el mismo cambio que la construye. Cambian dos decisiones anteriores:
+
+- **«Equipo», en la barra del Responsable, abre la próxima reunión del equipo** con lo que falta resolver. Personas, Disponibilidad y Formaciones quedan debajo, en la misma pantalla, y «Mi equipo» deja de ser una pantalla aparte. Reemplaza lo del 25/11/2026 (abría Personas).
+- **La barra de Coordinación dice «Reuniones».** El Integrante de Coordinación la recibe en lugar de «Mi servicio», que pasa a «Más» (reemplaza lo del 25/11/2026), y deja de usarse «Reus» (reemplaza lo del 10/12/2026).

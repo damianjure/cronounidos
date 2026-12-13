@@ -17,7 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Revisión de UX por rol (13/12/2026)
 
-Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Orden de trabajo y pruebas: [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md), **propuesto**. Bocetos, **sin aprobar**: [ux-por-rol](wireframes/ux-por-rol/README.md).
+Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Orden de trabajo y pruebas: [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md). Bocetos, **aprobados el 13/12/2026**: [ux-por-rol](wireframes/ux-por-rol/README.md).
 
 **1. Errores confirmados (primero)**
 
@@ -29,8 +29,8 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 
 - [ ] «¿Está lista la reunión?»: la pantalla Resumen ya reúne lo que falta, pero solo se llega desde Inicio. Ponerla a la vista dentro de la reunión.
 - [ ] Inicio: cada asunto de la próxima reunión abre Resumen y desde ahí hay que volver a tocar. Llevar directo al puesto o a la tarea.
-- [ ] Decidir: la barra del Integrante de Coordinación muestra «Mi servicio» y deja «Reuniones» en «Más», aunque su trabajo es editar borradores (decidido el 25/11/2026; se propone revisarlo).
-- [ ] Decidir: «Reus» en la barra de abajo no se entiende sola (decidido el 10/12/2026; se propone revisarlo).
+- [ ] Barra del Integrante de Coordinación: «Reuniones» en lugar de «Mi servicio», que pasa a «Más» (aprobado el 13/12/2026).
+- [ ] «Reuniones», la palabra entera, en vez de «Reus» en la barra de abajo (aprobado el 13/12/2026).
 - [ ] Antes de «Crear borrador», decir qué se va a crear: actividades, minutos, equipos y puestos.
 
 **3. Responsable de equipo**

@@ -1,6 +1,6 @@
 # Bocetos por rol
 
-**Pantallas sin aprobar** (13/12/2026); colores aprobados ese día: «Ciruela ajustada». No hay código de la app cambiado ni cambios en `DESIGN.md`.
+**Pantallas y colores aprobados por el propietario el 13/12/2026** (colores: «Ciruela ajustada»). No hay código de la app cambiado ni cambios en `DESIGN.md`.
 
 - Boceto: [index.html](index.html). Se genera con `node docs/wireframes/ux-por-rol/generar.mjs`, que copia los colores de `src/app/tokens.css`. Arriba hay botones para cambiar de paleta y de tema.
 - Plan: [PLAN-UX-POR-ROL.md](../../PLAN-UX-POR-ROL.md). Origen: `docs/PENDIENTES.md` › «Revisión de UX por rol (13/12/2026)» y los wireframes del plan externo del mismo día.
@@ -18,7 +18,7 @@
 | M, N, O, P | Integrante: contesta el turno, las consultas y el cambio de fecha en Inicio |
 | Colores | La misma pantalla con «Grafito y Ciruela» ajustada, como se recibió, y los colores de hoy |
 
-## Decisiones anteriores que cambiarían
+## Decisiones anteriores que cambian
 
 - La barra del Integrante de Coordinación (25/11/2026) y «Reus» (10/12/2026).
 - «Equipo» abre Personas (25/11/2026): pasaría a abrir la próxima reunión y absorbería «Mi equipo».

@@ -1,6 +1,6 @@
 # Plan: la experiencia de cada rol
 
-**Estado:** propuesto el 13/12/2026. Paleta aprobada ese día (etapa 2); las pantallas, sin aprobar. No hay código de la app cambiado.
+**Estado:** propuesto el 13/12/2026. Paleta y pantallas A a P aprobadas ese día ([DECISIONS.md](DECISIONS.md)). Etapa 1 en construcción.
 
 Junta tres cosas: la revisión de UX por rol ([PENDIENTES.md](PENDIENTES.md)), lo que sirve del plan externo «Plan de gestión y operación» y de sus wireframes (13/12/2026), y la paleta «Grafito y Ciruela». Pantallas: [bocetos por rol](wireframes/ux-por-rol/README.md), letras A a P.
 
@@ -121,11 +121,11 @@ No toca estas pantallas, así que puede avanzar en paralelo desde la etapa 3. **
 - **Metas de 30 % y 100 ms.** Son números propuestos sin medición previa.
 - **Canciones.** Guardar la búsqueda y la posición al volver es buena idea, para después de la etapa 7.
 
-## Lo que decide el propietario
+## Lo que decidió el propietario (13/12/2026)
 
-1. Los bocetos A a P.
-2. ~~La paleta: ajustada, como vino o la de hoy.~~ Ajustada (13/12/2026).
-3. Que «Equipo» deje de abrir la lista de personas (cambia lo decidido el 25/11/2026).
-4. La barra: «Reuniones» para el Integrante de Coordinación (25/11/2026) y en vez de «Reus» (10/12/2026).
+1. Los bocetos A a P, aprobados.
+2. La paleta, «Ciruela ajustada».
+3. «Equipo» deja de abrir la lista de personas (cambia lo decidido el 25/11/2026).
+4. «Reuniones» en la barra del Integrante de Coordinación (cambia el 25/11/2026) y en vez de «Reus» (cambia el 10/12/2026).
 
 Lo aprobado se anota en `DECISIONS.md` y `DESIGN.md` en el mismo cambio que lo construye.
