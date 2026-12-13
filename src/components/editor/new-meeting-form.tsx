@@ -25,6 +25,7 @@ import {
   type PreviousMeeting,
   canLeaveWhenStep,
 } from "@/lib/new-meeting";
+import { EXAMPLE_TEMPLATE } from "@/lib/editor/template-form";
 
 /**
  * Los pasos que sigue la reunión que se crea (flujo del 25/11/2026, decidido):
@@ -49,6 +50,7 @@ type Path = "copy" | "base" | "template" | "blank";
 type Step = "source" | "when" | "teams";
 
 const WEEKDAY_SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const EXAMPLE_ACTIVITIES = EXAMPLE_TEMPLATE.activities.split("\n").length;
 
 export function NewMeetingForm({
   types,
@@ -61,7 +63,10 @@ export function NewMeetingForm({
   teamsFailed = false,
   header,
   intro,
+  exampleHref,
 }: {
+  /** The example template, offered while the church has none of its own. */
+  exampleHref?: string;
   defaultDate?: string;
   types: CatalogItem[];
   series: CatalogItem[];
@@ -362,6 +367,16 @@ export function NewMeetingForm({
             {bases.length > 0 && usualCard}
             {templates.length > 0 &&
               card("template", "Plantilla", "Actividades y puestos", templates)}
+            {templates.length === 0 && exampleHref && (
+              <div className="panel source-card">
+                <Link className="source-pick" href={exampleHref}>
+                  <strong>Ejemplo «{EXAMPLE_TEMPLATE.name}»</strong>
+                  <span className="muted">
+                    {EXAMPLE_ACTIVITIES} actividades y sus puestos
+                  </span>
+                </Link>
+              </div>
+            )}
             {card("blank", "En blanco", "Sin nada cargado")}
             {bases.length === 0 && usualCard}
           </div>
@@ -440,7 +455,9 @@ export function NewMeetingForm({
                 </small>
               )}
               {base && values.date && answers.state === "none" && (
-                <small role="status">No hay respuestas para esa fecha.</small>
+                <small role="status">
+                  Al crear se suman quienes ya dijeron «puedo» ese día.
+                </small>
               )}
               {base && values.date && answers.state === "failed" && (
                 <small role="alert">

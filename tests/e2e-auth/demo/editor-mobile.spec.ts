@@ -64,8 +64,11 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
     "aria-pressed",
     "true",
   );
-  // On mobile, selecting opens the read-only sheet; Escape closes it.
-  const sheet = page.getByRole("dialog", { name: "Alabanza y Adoración" });
+  // On mobile, selecting opens the edit sheet; Escape closes it.
+  const sheet = page.getByRole("dialog", {
+    name: "Editar actividad",
+    exact: true,
+  });
   await expect(sheet).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);

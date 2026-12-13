@@ -158,6 +158,9 @@ export default async function NewMeeting({
     const text = next.toString();
     return text ? `/cronograma/nueva?${text}` : "/cronograma/nueva";
   };
+  const example = new URLSearchParams({ ejemplo: "1", back: "nueva" });
+  if (defaultDate) example.set("date", defaultDate);
+  if (volver === "inicio") example.set("volver", volver);
   const title = (
     <div className="page-heading">
       <h1>Nueva reunión</h1>
@@ -196,6 +199,7 @@ export default async function NewMeeting({
       header={{ back: backLink, title }}
       intro={choice}
       defaultDate={defaultDate}
+      exampleHref={`/cronograma/catalogos/plantilla-nueva?${example}`}
       types={catalog.meetingTypes}
       series={catalog.series}
       templates={result.data ?? []}
