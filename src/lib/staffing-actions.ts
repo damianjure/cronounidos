@@ -267,6 +267,16 @@ export async function liveReplacement(form: FormData) {
   const person = p.personId || null;
   if ((p.operation === "propose" || p.operation === "record") && !person)
     return await invalid(form, "datos");
+  // Same reason as assigning: someone who marked the day can still be chosen.
+  if (person) {
+    const rejected = await justifyIfGiven(
+      access.client,
+      p.meetingId,
+      person,
+      form.get("unavailableReason"),
+    );
+    if (rejected) return await finish(form, p.meetingId, rejected.message);
+  }
   const { error } =
     p.operation === "request"
       ? await access.client.rpc("request_live_replacement", {

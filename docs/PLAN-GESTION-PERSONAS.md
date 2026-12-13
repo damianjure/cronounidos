@@ -16,11 +16,11 @@ Cada tanda: boceto de antes y después para el OK del propietario cuando cambia 
 
 Problema: alguien se baja y quien planifica tarda unos 8 toques en reemplazarlo, sin ayuda.
 
-- [ ] El aviso de baja (`planner_unavailable_response`) lleva al puesto, no a la página entera (`noticeLink` en `src/lib/notifications/model.ts`, `notice-inbox.tsx:239`), con la hoja de asignar ya abierta.
-- [ ] La lista de reemplazo en vivo (`positions-replacements.tsx`) usa la misma lista que asignar (`src/lib/staffing/assign-list.ts`: «Pueden / Sin respuesta / No pueden» y «Última vez»), en vez de nombres sueltos.
-- [ ] Al copiar una reunión, decir qué puestos quedaron libres y por qué («Ana no puede ese día», «Juan está en otra reunión»). Hoy quedan libres sin aviso (`20270123100000`).
+- [x] El aviso de baja (`planner_unavailable_response`) lleva al puesto, no a la página entera (`noticeLink` en `src/lib/notifications/model.ts`, `notice-inbox.tsx:239`), con la hoja de asignar ya abierta.
+- [x] La lista de reemplazo en vivo (`positions-replacements.tsx`) usa la misma lista que asignar (`src/lib/staffing/assign-list.ts`: «Pueden / Sin respuesta / No pueden» y «Última vez»), en vez de nombres sueltos.
+- [x] Al copiar una reunión, decir qué puestos quedaron libres y por qué («Ana no puede ese día», «Juan está en otra reunión»). Hoy quedan libres sin aviso (`20270123100000`).
 
-Meta: del aviso al reemplazo en 3 toques.
+Meta: del aviso al reemplazo en 3 toques. Observado en local a 360 px el 13/12/2026 (aviso → persona → «Asignar a …»); falta el OK del propietario a las pantallas. Migración: `20270126100000_copy_left_free.sql`, sin aplicar al Supabase real.
 
 ### Tanda 2 · Repartir mejor
 

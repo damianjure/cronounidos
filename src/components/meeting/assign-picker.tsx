@@ -13,9 +13,18 @@ import { confirmLabel, type AssignGroup } from "@/lib/staffing/assign-list";
 export function AssignPicker({
   groups,
   idPrefix,
+  choices,
 }: {
   groups: AssignGroup[];
   idPrefix: string;
+  /** Instead of «Asignar a …»: what can be done with the picked person. Each
+   *  one is sent as `operation`; `named` adds the person's first name. */
+  choices?: {
+    value: string;
+    label: string;
+    named?: boolean;
+    variant?: "outline";
+  }[];
 }) {
   const [picked, setPicked] = useState("");
   const [query, setQuery] = useState("");
@@ -91,9 +100,24 @@ export function AssignPicker({
                         )}
                       </Field>
                     )}
-                    <SubmitButton name="ack" value="yes">
-                      {confirmLabel(person)}
-                    </SubmitButton>
+                    {choices ? (
+                      choices.map((choice) => (
+                        <SubmitButton
+                          key={choice.value}
+                          name="operation"
+                          value={choice.value}
+                          variant={choice.variant}
+                        >
+                          {choice.named
+                            ? `${choice.label} ${person.name.split(" ")[0]}`
+                            : choice.label}
+                        </SubmitButton>
+                      ))
+                    ) : (
+                      <SubmitButton name="ack" value="yes">
+                        {confirmLabel(person)}
+                      </SubmitButton>
+                    )}
                   </div>
                 )}
               </div>

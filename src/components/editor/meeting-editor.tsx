@@ -874,7 +874,12 @@ export function MeetingEditor({
         copy.options,
       );
       if (!copied.ok) return copied.message;
-      router.push(`/cronograma/${copied.snapshot.meetingId}`);
+      // With people copied, the copy says which posts stayed free and why.
+      const from =
+        copy.options.structure && copy.options.responsibles
+          ? `?copiada=${snapshot.meetingId}`
+          : "";
+      router.push(`/cronograma/${copied.snapshot.meetingId}${from}`);
       return null;
     } catch (err) {
       return err instanceof Error ? err.message : "No se pudo duplicar.";

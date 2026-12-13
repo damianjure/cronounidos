@@ -90,6 +90,8 @@ type Query = {
   volver?: string;
   /** Cuántas personas quitó «Deshacer». */
   quitadas?: string;
+  /** Aviso de baja: la asignación cuyo puesto se abre para reemplazar. */
+  asignar?: string;
 };
 
 /** The teams chosen for the meeting first; with none, one list as before. */
@@ -351,6 +353,7 @@ export default async function Personas({
                     id={id}
                     published={nav.published}
                     coordination={coordination.get(row.id)}
+                    assigning={query.asignar}
                     board={board}
                     teamId={row.id}
                     back={back}

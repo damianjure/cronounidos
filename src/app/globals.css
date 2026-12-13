@@ -9066,3 +9066,8 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   border-radius: var(--radius);
   pointer-events: none;
 }
+
+/* The replacement list is the assignment sheet's: full width, not a flex row. */
+.member-list form.replace-pick {
+  display: grid;
+}

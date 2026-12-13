@@ -79,7 +79,11 @@ export function NoticeInbox({
   const cards = inform.filter((i) => i.lane === "card");
   const card = ({ notice, current, newest, lane, cancelled }: NoticeItem) => {
     const text = noticeText(notice);
-    const link = noticeLink(notice.kind, notice.meeting_id);
+    const link = noticeLink(
+      notice.kind,
+      notice.meeting_id,
+      notice.assignment_id,
+    );
     const titleId = `aviso-${notice.id}`;
     return (
       <li
@@ -207,7 +211,7 @@ export function NoticeInbox({
                 {link.label}
               </Link>
             )}
-            {isPlannerNotice(notice.kind) && (
+            {isPlannerNotice(notice.kind) && !link && (
               <Link
                 className="button-text touch-link"
                 href={`/cronograma/${notice.meeting_id}/personas`}
@@ -228,7 +232,11 @@ export function NoticeInbox({
       text.detail = [text.detail, "Reunión cancelada"]
         .filter(Boolean)
         .join(" · ");
-    const link = noticeLink(notice.kind, notice.meeting_id);
+    const link = noticeLink(
+      notice.kind,
+      notice.meeting_id,
+      notice.assignment_id,
+    );
     // The day is the group title, so the row only says the hour, first in its
     // detail line: the title keeps the whole width and does not break in two.
     const when = (
@@ -236,12 +244,13 @@ export function NoticeInbox({
         {historyHour(notice.created_at)}
       </time>
     );
-    const href = isPlannerNotice(notice.kind)
-      ? `/cronograma/${notice.meeting_id}/personas`
-      : (link?.href ??
-        (notice.meeting_id
+    const href =
+      link?.href ??
+      (isPlannerNotice(notice.kind)
+        ? `/cronograma/${notice.meeting_id}/personas`
+        : notice.meeting_id
           ? `/cronograma/${notice.meeting_id}/ver?volver=notificaciones`
-          : null));
+          : null);
     const body = (
       <>
         {!notice.read_at ? (

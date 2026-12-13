@@ -49,6 +49,7 @@ export function PositionsTeam({
   head,
   published,
   coordination,
+  assigning,
 }: {
   id: string;
   board: PositionsBoard;
@@ -64,6 +65,8 @@ export function PositionsTeam({
   published?: boolean;
   /** Set for whoever coordinates this team from outside (see loadCoordination). */
   coordination?: TeamCoordination;
+  /** The assignment a notice points at: its post opens ready to replace. */
+  assigning?: string;
 }) {
   const { view, leadByTeam, assignGroups, nobodyAsked, day } = board;
   const team = view.teams.find((t) => t.id === teamId);
@@ -78,7 +81,11 @@ export function PositionsTeam({
     (p) => p.assignment?.status === "confirmed",
   ).length;
   // Collapsed once a team is fully confirmed, unless a filter is active.
-  const open = back !== "personas" || Boolean(only) || expanded !== false;
+  const open =
+    back !== "personas" ||
+    Boolean(only) ||
+    expanded !== false ||
+    team.positions.some((p) => p.assignment?.id === assigning);
   const vacancies = team.positions.filter(
     (p) => p.priority !== "optional" && !p.assignment,
   ).length;
@@ -290,6 +297,7 @@ export function PositionsTeam({
                   />
                 )}
                 <PositionActions
+                  open={Boolean(assigning) && p.assignment?.id === assigning}
                   title={`${p.role} #${p.index}`}
                   assignLabel={p.assignment ? "Reemplazar" : "Asignar"}
                   vacant={!p.assignment}

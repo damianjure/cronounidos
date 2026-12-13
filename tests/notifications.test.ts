@@ -509,3 +509,18 @@ it("no screen invents a reason when none was written", () => {
   ])
     expect(readFileSync(file, "utf8")).not.toContain("Sin motivo");
 });
+it("a planner notice about one post leads to that post's assignment sheet", () => {
+  const meeting = "00000000-0000-4000-8000-000000000003";
+  const assignment = "00000000-0000-4000-8000-000000000002";
+  for (const kind of [
+    "planner_unavailable_response",
+    "planner_unavailability_conflict",
+    "planner_unsure_pending",
+  ] as const)
+    expect(noticeLink(kind, meeting, assignment)).toEqual({
+      href: `/cronograma/${meeting}/personas?asignar=${assignment}`,
+      label: "Reemplazar",
+    });
+  // A swap is decided on the notice itself: its link stays as it was.
+  expect(noticeLink("planner_swap_request", meeting, assignment)).toBeNull();
+});
