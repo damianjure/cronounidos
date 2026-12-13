@@ -9021,6 +9021,19 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .source-list button > span:first-child { display: grid; }
 
 /* Roles de una plantilla: nombre y «− n +» (tanda 5). */
+/* Reuniones without a single meeting: one roomy card. */
+.panel.empty.empty-state.first-meeting-empty {
+  padding: var(--space-6) var(--space-4) var(--space-4);
+}
+.panel.first-meeting-empty > .empty-icon {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  background: var(--wash);
+}
+.first-meeting-empty > .button-block {
+  margin-top: var(--space-4);
+}
 .empty-state > .button-block {
   align-self: stretch;
   width: 100%;

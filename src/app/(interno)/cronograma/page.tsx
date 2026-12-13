@@ -279,7 +279,8 @@ export default async function Schedule({
       {firstRun ? (
         <EmptyState
           framed
-          icon={<CalendarPlus size={26} />}
+          className="first-meeting-empty"
+          icon={<CalendarPlus size={30} />}
           title="Armá tu primera reunión"
           hint="Elegís cuándo es y qué equipos participan."
           action={
