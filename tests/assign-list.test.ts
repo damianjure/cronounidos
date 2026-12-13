@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   assignList,
+  availabilityOf,
+  confirmHint,
   confirmLabel,
   servedSummary,
 } from "../src/lib/staffing/assign-list";
@@ -146,5 +148,65 @@ describe("assignList", () => {
   it("leaves out empty groups", () => {
     const list = assignList([{ id: "Ana", name: "Ana" }], facts);
     expect(list.map((g) => g.title)).toEqual(["Sin respuesta"]);
+  });
+
+  it("takes the group and the text from one decision", () => {
+    const one = (over: Partial<typeof facts>) => {
+      const [group] = assignList([{ id: "Ana", name: "Ana" }], {
+        ...facts,
+        canSaid: new Set(),
+        offered: new Set(),
+        cannot: new Set(),
+        away: new Set(),
+        ...over,
+      });
+      return [group.title, group.people[0].detail];
+    };
+    const ana = new Set(["Ana"]);
+    expect(one({ away: ana, canSaid: ana })).toEqual([
+      "No pueden",
+      "Cargó una ausencia",
+    ]);
+    expect(one({ cannot: ana, offered: ana })).toEqual([
+      "No pueden",
+      "Dijo que no puede",
+    ]);
+    expect(one({ canSaid: ana, offered: ana })).toEqual([
+      "Pueden",
+      "Dijo que puede",
+    ]);
+    expect(one({ offered: ana })).toEqual(["Pueden", "Ofreció este día"]);
+    expect(one({ unsure: ana })).toEqual([
+      "Sin respuesta",
+      "Dijo que aún no sabe",
+    ]);
+    expect(one({})).toEqual(["Sin respuesta", ""]);
+    expect(availabilityOf("Ana", facts)).toBe("none");
+  });
+
+  it("knows who is confirmed on assigning, and stays quiet otherwise", () => {
+    const confirms = (over: { answersRead?: boolean; sameDay?: boolean }) =>
+      Object.fromEntries(
+        assignList(people, { ...facts, ...over })
+          .flatMap((g) => g.people)
+          .map((p) => [p.id, p.confirms]),
+      );
+    expect(confirms({ answersRead: true, sameDay: true })).toEqual({
+      Ana: false,
+      Bruno: true,
+      Carla: false,
+      Diego: false,
+      Gina: false,
+    });
+    // The published day differs: the database leaves «puedo» unconfirmed.
+    expect(confirms({ answersRead: true, sameDay: false }).Bruno).toBe(false);
+    expect(confirms({ answersRead: true }).Bruno).toBeUndefined();
+    expect(confirms({ sameDay: true }).Bruno).toBeUndefined();
+    expect(confirms({ sameDay: true }).Gina).toBe(false);
+    expect(confirmHint({ confirms: true })).toBe(
+      "Queda confirmado: ya dijo que puede.",
+    );
+    expect(confirmHint({ confirms: false })).toBe("Le falta confirmar.");
+    expect(confirmHint({})).toBeNull();
   });
 });

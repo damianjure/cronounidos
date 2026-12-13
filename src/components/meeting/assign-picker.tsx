@@ -1,9 +1,37 @@
 "use client";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { ALL_PILLS_MAX, matchOptions } from "@/components/pick/pill-picker";
 import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { confirmLabel, type AssignGroup } from "@/lib/staffing/assign-list";
+import {
+  confirmHint,
+  confirmLabel,
+  type AssignGroup,
+} from "@/lib/staffing/assign-list";
+
+/** Who can that day could not be read. Refreshing keeps the sheet open. */
+function Unchecked() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <div className="notice" role="status">
+        <strong>Disponibilidad sin comprobar</strong>
+        <p>No pudimos leer quién puede ese día.</p>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={pending}
+        onClick={() => start(() => router.refresh())}
+      >
+        {pending ? "Reintentando…" : "Reintentar"}
+      </Button>
+    </>
+  );
+}
 
 /**
  * The person list of the assignment sheet: tap a person, then the button under
@@ -14,6 +42,7 @@ export function AssignPicker({
   groups,
   idPrefix,
   choices,
+  unchecked,
 }: {
   groups: AssignGroup[];
   idPrefix: string;
@@ -25,6 +54,7 @@ export function AssignPicker({
     named?: boolean;
     variant?: "outline";
   }[];
+  unchecked?: boolean;
 }) {
   const [picked, setPicked] = useState("");
   const [query, setQuery] = useState("");
@@ -36,6 +66,7 @@ export function AssignPicker({
   );
   return (
     <>
+      {unchecked && <Unchecked />}
       {people.length > ALL_PILLS_MAX && (
         <label className="field">
           Buscar
@@ -114,9 +145,14 @@ export function AssignPicker({
                         </SubmitButton>
                       ))
                     ) : (
-                      <SubmitButton name="ack" value="yes">
-                        {confirmLabel(person)}
-                      </SubmitButton>
+                      <>
+                        <SubmitButton name="ack" value="yes">
+                          {confirmLabel(person)}
+                        </SubmitButton>
+                        {confirmHint(person) && (
+                          <p className="muted">{confirmHint(person)}</p>
+                        )}
+                      </>
                     )}
                   </div>
                 )}

@@ -97,7 +97,7 @@ export function PositionsLeaders({
                         )
                         .map((p) => (
                           <option key={p.id} value={p.id}>
-                            {personLabel(p)}
+                            {personLabel(p, a.teamId)}
                           </option>
                         ))}
                     </select>
