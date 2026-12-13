@@ -112,10 +112,11 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
     .getByRole("button", { name: "Guardar actividad", exact: true })
     .click();
   await expect(edit).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Indicaciones de la actividad" })
-    .click();
-  await expect(page.getByRole("dialog")).toContainText("Nota guardada");
+  // Saving returns to the list: reopening shows what was saved.
+  await trigger.click();
+  await expect(edit.getByLabel("Notas privadas", { exact: true })).toHaveValue(
+    "Nota guardada",
+  );
 });
 
 test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste", async ({
