@@ -9114,3 +9114,13 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .bulk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .bulk-ready > summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; font-weight: var(--weight-strong); }
 .bulk-ready li { min-height: 44px; display: flex; align-items: center; }
+
+/* Inicio, contestar ahí mismo (13/12/2026). */
+.emphasis-dates { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: var(--space-2) 0; font-variant-numeric: tabular-nums; }
+.emphasis-dates dt, .emphasis-dates s { color: var(--emphasis-muted); }
+.emphasis-dates dd { margin: 0; }
+.emphasis-note { margin: var(--space-2) 0; overflow-wrap: anywhere; }
+.inicio-ask { display: grid; gap: var(--space-2); }
+.inicio-ask :is(h3, p) { margin: 0; }
+.inicio-ask-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.inicio-ask-actions .button { min-height: 44px; justify-content: center; }

@@ -256,11 +256,9 @@ it("Ahora · Responsable va a responder lo suyo antes de completar los puestos d
   const html = await render();
   const ahora = section(html, "Ahora", "Para hacer");
   expect(ahora).toContain(`<h2 id="next-step-title">${upcoming[0].title}</h2>`);
-  expect(ahora).toContain(">Responder<");
-  expect(ahora).toContain(
-    `/respuestas?tab=confirmar&amp;meeting=${M1}#respuesta-${M1}`,
-  );
-  expect(ahora).not.toContain('name="expected"');
+  expect(ahora).toContain(">Confirmar</button>");
+  expect(ahora).toContain(">No puedo</button>");
+  expect(ahora).toContain('name="expected"');
   expect(ahora).not.toContain("Completar puestos");
   expect(section(html, "Tus próximas fechas", "Después")).toContain(
     "Otro encuentro",
@@ -513,7 +511,7 @@ describe("E3 · option 1 on Inicio", () => {
     expect(html).not.toContain("Estás al día");
     expect(html).toContain('<h2 id="next-step-title">Ensayo general</h2>');
     expect(html).toMatch(
-      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Abrir reunión/,
+      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Ver programa/,
     );
     // Shown once: not repeated in «Tus próximas fechas».
     expect(html.match(/Ensayo general/g)).toHaveLength(1);
@@ -529,7 +527,7 @@ describe("E3 · option 1 on Inicio", () => {
     const html = await render();
     expect(html).toContain('<h2 id="next-step-title">Ensayo general</h2>');
     expect(html).toMatch(
-      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Abrir reunión/,
+      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Ver programa/,
     );
     expect(plain(section(html, "Para hacer"))).toContain("disponibilidad");
     expect(html).not.toContain("Estás al día");

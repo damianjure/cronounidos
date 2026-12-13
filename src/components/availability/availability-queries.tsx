@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
-import { z } from "zod";
+import { availabilityRequests } from "@/lib/availability/requests";
 import { respondAvailability } from "@/app/(interno)/disponibilidad/actions";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -9,25 +9,13 @@ import { SubmitButton } from "@/components/submit-button";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 
-const requestRows = z.array(
-  z.object({
-    team_id: z.uuid(),
-    team_name: z.string(),
-    date: z.string(),
-    answer: z.enum(["can", "cannot", "pending"]),
-    auto_absence: z.boolean(),
-    responded_at: z.string().nullable(),
-    role_name: z.string().nullish(),
-  }),
-);
-
 export async function AvailabilityQueries({
   client,
 }: {
   client: SupabaseClient;
 }) {
   const asked = await client.rpc("list_my_availability_requests");
-  const requests = requestRows.safeParse(asked.data);
+  const requests = availabilityRequests.safeParse(asked.data);
   const pendingRows = (requests.data ?? []).filter(
     (r) => r.answer === "pending" && !r.auto_absence,
   );
