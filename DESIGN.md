@@ -749,6 +749,9 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 ### Disponibilidad: función pedida y «Días que puedo» — 24/11/2026
 Consultar disponibilidad: fieldset «Para qué función» con un selector por persona (marcada la función principal, «(principal)»). La persona lee «Equipo · como <función>» en la consulta. Pantalla de disponibilidad de la persona: primero «Días que puedo servir» (domingos con casillas, «Otra fecha» y «Marcar los días que puedo»), después «Agregar días que no puedo». El responsable ve «Se ofrecieron», agrupado por fecha. Sin colores ni clases nuevas.
 
+### Días que no puedo: choque y confirmación — 13/12/2026
+Aprobado por el propietario sobre capturas a 360 px. Si un día bloqueado ya tiene un turno propio, entre el calendario y «Días marcados» aparece la tarjeta «Ya tenés algo esos días»: una fila por reunión (título, fecha · función) con «Avisar que no puedo» de contorno, que usa la misma confirmación que «No puedo»; ya avisado, la fila dice «Ya avisaste que no podés.». Recién guardado el día, la pantalla se desplaza hasta la tarjeta, por debajo del aviso flotante. Solo en la disponibilidad propia. «Quitar» un día bloqueado pregunta antes, con el botón en `--danger`.
+
 
 
 ## Parte 7 · Cronograma, Calendario y la reunión
