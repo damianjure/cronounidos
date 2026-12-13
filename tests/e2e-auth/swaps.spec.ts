@@ -146,13 +146,11 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     ),
   ).toBe(mateId);
   await page.reload();
-  // El aviso de la baja llega como fila informativa: la fila entera es el
-  // enlace y su nombre accesible suma el detalle.
+  // Un solo aviso: la aprobación, sin el de «ya no tenés la asignación».
   await expect(
-    page.getByRole("link", {
-      name: new RegExp(
-        `^Sin leer: Ya no tenés la asignación de Rol swap ${suffix}`,
-      ),
-    }),
+    page.getByText("Coordinación aprobó tu pedido de cambio"),
   ).toBeVisible();
+  await expect(
+    page.getByText(`Ya no tenés la asignación de Rol swap ${suffix}`),
+  ).toHaveCount(0);
 });
