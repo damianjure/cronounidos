@@ -95,6 +95,30 @@ export async function deleteFormation(form: FormData) {
   return redirect(back(team.data, "formaciones", "ok", "formacion-quitada"));
 }
 
+/**
+ * Tanda 6: take out of the team someone who has no account. The database
+ * decides who may, frees their future assignments and keeps their history.
+ */
+export async function removeUnlinkedMember(form: FormData) {
+  const team = z.uuid().safeParse(form.get("team"));
+  const person = z.uuid().safeParse(form.get("person"));
+  if (!team.success || !person.success || !isConfirmed(form))
+    return redirect(
+      back(team.success ? team.data : null, "personas", "error", "confirmar"),
+    );
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const base = `/mi-area/equipo?area=${team.data}`;
+  const { error } = await access.client.rpc("remove_team_member", {
+    p_org: access.orgId,
+    p_team: team.data,
+    p_person: person.data,
+  });
+  if (error) return redirect(`${base}&error=equipo`);
+  refresh(team.data);
+  return redirect(`${base}&ok=quitada`);
+}
+
 /** «Consultar a esta formación»: la consulta de disponibilidad, con su función. */
 export async function consultFormation(form: FormData) {
   const teamId = String(form.get("teamId") ?? "");

@@ -7845,6 +7845,17 @@ details > form .button {
 .team-members .member-remove {
   margin-top: var(--space-4);
 }
+/* 13/12/2026: «Consultar» sits apart from what the person can do. */
+.team-members .member-ask {
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.team-members .member-ask legend {
+  font-weight: var(--weight-strong);
+}
+.team-members .member-ask .page-help {
+  margin: 0;
+}
 
 
 /* 03/12/2026: person sheet · «Avanzado» fields and buttons never stick. */

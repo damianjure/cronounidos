@@ -51,9 +51,9 @@ Problema: poner a alguien en dos reuniones a la misma hora se ve solo en un plie
 
 ### Tanda 6 · Responsable de equipo
 
-- [ ] «Consultar» a una sola persona desde su fila (`requestAvailability` ya recibe `p_people`; hoy siempre manda `null`).
-- [ ] Sacar del equipo a quien no tiene cuenta (`mi-area/equipo/page.tsx:511-521`, hoy sin acciones).
-- [ ] La ayuda de la facultad «Asignar» dice que también le van a llegar las bajas del equipo.
+- [x] «Consultar» a una sola persona desde su fila (`requestAvailability` ya recibe `p_people`; hoy siempre manda `null`).
+- [x] Sacar del equipo a quien no tiene cuenta (`mi-area/equipo/page.tsx:511-521`, hoy sin acciones).
+- [x] La ayuda de la facultad «Asignar» dice que también le van a llegar las bajas del equipo.
 
 ### Tanda 7 · Nombres que no se contradicen
 
