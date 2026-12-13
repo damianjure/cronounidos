@@ -14,6 +14,7 @@ export function PositionActions({
   assign,
   adjust,
   history,
+  open,
 }: {
   title: string;
   assignLabel: string;
@@ -23,9 +24,11 @@ export function PositionActions({
   assign?: ReactNode;
   adjust?: ReactNode;
   history?: ReactNode;
+  /** Arrive with the assignment sheet already open (a decline notice). */
+  open?: boolean;
 }) {
   const [action, setAction] = useState<"assign" | "adjust" | "history" | null>(
-    null,
+    open && assign ? "assign" : null,
   );
   const labels = {
     assign: assignLabel,

@@ -33,6 +33,7 @@ it("roleLine names Admin, the team level or nothing", () => {
     }),
   ).toBe("Responsable · Música");
   expect(roleLine(base)).toBe("");
+  expect(roleLine({ ...base, special: "consulta" })).toBe("Pastor");
 });
 
 it("counts nothing when the reads fail, never throws", async () => {

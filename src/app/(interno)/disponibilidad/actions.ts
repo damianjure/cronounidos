@@ -235,21 +235,34 @@ export async function respondAvailability(form: FormData) {
 }
 export async function requestAvailability(form: FormData) {
   const teamId = String(form.get("teamId") ?? "");
-  const url = `/disponibilidad/equipo?equipo=${z.uuid().safeParse(teamId).success ? teamId : ""}`;
+  const validTeam = z.uuid().safeParse(teamId).success ? teamId : "";
+  // Tanda 6: a `person` field means «Consultar» from that person's row, and
+  // the answer goes back to the list.
+  const asked = form.get("person");
+  const row = `/mi-area/equipo?area=${validTeam}&tab=personas`;
+  const url =
+    asked === null ? `/disponibilidad/equipo?equipo=${validTeam}` : row;
+  const refusal = (code: string) =>
+    redirect(`${url}&error=${asked === null ? code : `consulta-${code}`}`);
+  // A bad id is refused here: it must never widen to the whole team.
+  const person = asked === null ? null : z.uuid().safeParse(asked);
+  if (person && !person.success) return refusal("guardar");
   const parsed = requestForm.safeParse({ teamId, dates: collectDates(form) });
-  if (!parsed.success) return redirect(`${url}&error=fechas`);
+  if (!parsed.success) return refusal("fechas");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const { error } = await access.client.rpc("request_availability", {
+  const { data, error } = await access.client.rpc("request_availability", {
     p_team: parsed.data.teamId,
     p_dates: parsed.data.dates,
-    p_people: null,
+    p_people: person ? [person.data] : null,
     p_functions: functionsOf(form),
   });
-  if (error)
-    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  if (error) return refusal(availabilityError(error.message));
   refresh();
-  return redirect(`${url}&ok=consultada`);
+  if (!person) return redirect(`${url}&ok=consultada`);
+  revalidatePath("/mi-area/equipo");
+  // The function counts the requests it created: none means it was there.
+  return redirect(`${url}&ok=${data === 0 ? "ya-consultada" : "consultada"}`);
 }
 // E19 T5: asking from a habitual base creates requests tagged with it, never a
 // meeting or a draft.

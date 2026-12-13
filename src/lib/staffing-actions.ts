@@ -6,10 +6,12 @@ import { requireAccess } from "@/lib/auth";
 import { z } from "zod";
 import {
   configureRequest,
+  conflicts,
   exceptionRequest,
   staffRequest,
   staffingMessages,
 } from "@/lib/staffing/model";
+import { overlapNotice } from "@/lib/staffing/personas-messages";
 import { staffingPage } from "@/lib/staffing/return-to";
 import type { FormResult } from "@/lib/ux-forms";
 export async function configurePosition(form: FormData) {
@@ -76,7 +78,21 @@ export async function staffPosition(
       return inForm("notaAsignacion");
     }
   }
-  return await finishInForm(form, p.meetingId, error?.message);
+  if (error) return inForm(errorCode(error.message));
+  // Saved. If the person is also in another meeting at that time, the page says
+  // which one; a failed read keeps the plain «saved».
+  const read = await access.client.rpc("get_staffing_conflicts", {
+    p_meeting: p.meetingId,
+  });
+  const found = conflicts.safeParse(read.data);
+  const busy =
+    !read.error && found.success && overlapNotice(found.data, p.personId);
+  return await finishInForm(
+    form,
+    p.meetingId,
+    undefined,
+    busy ? `ok=cruce&persona=${p.personId}` : undefined,
+  );
 }
 /**
  * Coordination asks a team to fill its posts instead of loading people itself.
@@ -140,10 +156,11 @@ async function finishInForm(
   form: FormData,
   id: string,
   error?: string,
+  done = "ok=1",
 ): Promise<FormResult> {
   if (error) return inForm(errorCode(error));
   revalidateStaffing(id);
-  return redirect(`${await staffingPage(form, id)}?ok=1`);
+  return redirect(`${await staffingPage(form, id)}?${done}`);
 }
 async function finish(form: FormData, id: string, error?: string) {
   revalidateStaffing(id);
@@ -267,6 +284,16 @@ export async function liveReplacement(form: FormData) {
   const person = p.personId || null;
   if ((p.operation === "propose" || p.operation === "record") && !person)
     return await invalid(form, "datos");
+  // Same reason as assigning: someone who marked the day can still be chosen.
+  if (person) {
+    const rejected = await justifyIfGiven(
+      access.client,
+      p.meetingId,
+      person,
+      form.get("unavailableReason"),
+    );
+    if (rejected) return await finish(form, p.meetingId, rejected.message);
+  }
   const { error } =
     p.operation === "request"
       ? await access.client.rpc("request_live_replacement", {

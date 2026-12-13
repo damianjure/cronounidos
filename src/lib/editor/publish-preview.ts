@@ -7,6 +7,8 @@ export const publishPreviewSchema = z.object({
   recipients: z.number(),
   assignedWithoutAccount: z.number().optional(),
   onPublicAgenda: z.boolean().optional(),
+  // Double bookings without a registered exception (get_staffing_conflicts).
+  overlaps: z.number().optional(),
   positions: z.object({
     unassigned: z.number(),
     pending: z.number(),
@@ -15,39 +17,58 @@ export const publishPreviewSchema = z.object({
 });
 export type PublishPreview = z.infer<typeof publishPreviewSchema>;
 
-/** Destinatarios y pendientes conocidos. Los pendientes no bloquean. */
+/**
+ * Lo que hay que revisar antes de publicar (la lista, lo más grave primero) y lo
+ * que va a pasar (una línea por hecho). Los pendientes no bloquean.
+ */
 export function describePublish(
   p: PublishPreview,
   move?: { from: string; to: string },
-): string {
-  const who =
-    p.recipients === 0
-      ? "No se avisará a nadie."
-      : `Se avisará a ${countLabel(p.recipients, "persona", "personas")}.`;
+): { review: string[]; facts: string[] } {
+  const critical = p.positions.criticalUnassigned;
+  const other = p.positions.unassigned - critical;
+  const review: string[] = [];
+  if (p.overlaps)
+    review.push(
+      `${countLabel(p.overlaps, "solapamiento", "solapamientos")} de horario`,
+    );
+  if (critical > 0)
+    review.push(
+      `${countLabel(critical, "puesto crítico", "puestos críticos")} sin asignar`,
+    );
+  if (other > 0)
+    review.push(`${countLabel(other, "puesto", "puestos")} sin asignar`);
+  // Con fecha nueva todos vuelven a confirmar: contarlos no dice nada.
+  if (!move && p.positions.pending > 0)
+    review.push(`${p.positions.pending} por confirmar`);
+
+  const facts: string[] = [];
+  if (move)
+    facts.push(
+      `Pasa del ${dateLabel(move.from)} al ${dateLabel(move.to)}.`,
+      "Quienes confirmaron confirman de nuevo.",
+    );
   const noAccount = p.assignedWithoutAccount ?? 0;
-  const why =
-    noAccount > 0
-      ? ` ${countLabel(noAccount, "persona asignada no tiene", "personas asignadas no tienen")} cuenta, así que no recibe${noAccount === 1 ? "" : "n"} aviso.`
-      : "";
-  const where = p.onPublicAgenda
-    ? " La reunión va a aparecer en la agenda pública."
-    : "";
-  if (move) {
-    const open = p.positions.unassigned;
-    const left = open
-      ? ` ${open === 1 ? "Queda" : "Quedan"} ${countLabel(open, "puesto", "puestos")} sin asignar.`
-      : "";
-    return `Pasa del ${dateLabel(move.from)} al ${dateLabel(move.to)}. Quienes confirmaron tienen que confirmar de nuevo. ${who}${why}${where}${left}`;
+  const without = countLabel(
+    noAccount,
+    "asignado no tiene cuenta",
+    "asignados no tienen cuenta",
+  );
+  if (p.recipients === 0)
+    facts.push(
+      noAccount > 0
+        ? `No se avisará a nadie: ${without}.`
+        : "No se avisará a nadie.",
+    );
+  else {
+    facts.push(
+      `Se avisará a ${countLabel(p.recipients, "persona", "personas")}.`,
+    );
+    if (noAccount > 0)
+      facts.push(
+        `${without} y no ${noAccount === 1 ? "recibe" : "reciben"} aviso.`,
+      );
   }
-  const items = [
-    p.positions.criticalUnassigned > 0 &&
-      `${countLabel(p.positions.criticalUnassigned, "puesto crítico", "puestos críticos")} sin asignar`,
-    p.positions.unassigned - p.positions.criticalUnassigned > 0 &&
-      `${countLabel(p.positions.unassigned - p.positions.criticalUnassigned, "puesto", "puestos")} sin asignar`,
-    p.positions.pending > 0 && `${p.positions.pending} por confirmar`,
-  ].filter(Boolean);
-  const pending = items.length
-    ? ` Pendientes: ${items.join(", ")}. Podés publicar igual.`
-    : "";
-  return `${who}${why}${where}${pending} Los cambios reemplazan la agenda que ven los lectores.`;
+  if (p.onPublicAgenda) facts.push("Va a aparecer en la agenda pública.");
+  return { review, facts };
 }

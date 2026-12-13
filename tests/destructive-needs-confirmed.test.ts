@@ -37,6 +37,7 @@ import {
   deleteAreaTask,
   removeAreaMember,
 } from "@/app/(interno)/mi-area/actions";
+import { removeUnlinkedMember } from "@/app/(interno)/mi-area/equipo/actions";
 import { isConfirmed } from "@/lib/confirmed";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -72,6 +73,11 @@ for (const [name, run, target] of [
   [
     "removeAreaMember",
     () => removeAreaMember(form({ team: id, user: id })),
+    "equipo",
+  ],
+  [
+    "removeUnlinkedMember",
+    () => removeUnlinkedMember(form({ team: id, person: id })),
     "equipo",
   ],
   [

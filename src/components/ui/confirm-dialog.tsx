@@ -32,7 +32,8 @@ export function confirmHost(root: {
 }
 export type ConfirmOptions = {
   title: string;
-  description?: string;
+  /** A sentence, or several blocks when the answer depends on reading them. */
+  description?: React.ReactNode;
   /** Contenido extra bajo la descripción (p. ej. la tabla de qué cambia). */
   body?: React.ReactNode;
   confirmLabel: string;
@@ -89,9 +90,13 @@ export function useConfirm() {
           }}
         >
           <AlertDialog.Title>{options?.title}</AlertDialog.Title>
-          {options?.description ? (
+          {typeof options?.description === "string" && options.description ? (
             <AlertDialog.Description>
               {options.description}
+            </AlertDialog.Description>
+          ) : options?.description ? (
+            <AlertDialog.Description asChild>
+              <div className="confirm-blocks">{options.description}</div>
             </AlertDialog.Description>
           ) : (
             <AlertDialog.Description className="visually-hidden">

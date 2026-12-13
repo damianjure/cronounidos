@@ -201,7 +201,7 @@ it("shows the pending number on each tab and opens on Confirmar when it has some
     feedback: [feedbackRequest(false)],
   });
   const html = await render();
-  expect(html).toContain("<h1>Avisos</h1>");
+  expect(html).toContain("<h1>Responder</h1>");
   expect(html).toMatch(
     /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>2</,
   );
@@ -663,7 +663,7 @@ it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado
   expect(html).toContain("Cuenta eliminada, 20 nov");
   expect(html).not.toContain("Cuenta eliminada, encargado");
 });
-it("each card offers only «Confirmar» and «No puedo», stacked", async () => {
+it("each card offers «Confirmar», «No puedo» and «Aún no lo sé», stacked", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -675,9 +675,8 @@ it("each card offers only «Confirmar» and «No puedo», stacked", async () => 
     },
   });
   const html = await render({ tab: "confirmar" });
-  // Owner, 04/12/2026: «Aún no lo sé» is no longer offered.
-  expect(html).not.toContain('value="unsure"');
-  expect(html).not.toContain("Aún no lo sé");
+  // Tanda 4 (13/12/2026): «Aún no lo sé» is offered again (removed 04/12/2026).
+  expect(html.match(/>Aún no lo sé<\/button>/g)).toHaveLength(2);
   expect(html.match(/class="request-actions answer-stack"/g)).toHaveLength(2);
   expect(
     html.match(/<button[^>]*type="button"[^>]*>Confirmar<\/button>/g),
@@ -812,7 +811,7 @@ it("a failed assignments read never says «Estás al día»", async () => {
 it("a failed feedback read stays inside the tab, with the tabs still there", async () => {
   setup({ failing: ["my_feedback_requests"] });
   const html = await render({ tab: "feedback" });
-  expect(html).toContain("<h1>Avisos</h1>");
+  expect(html).toContain("<h1>Responder</h1>");
   expect(html).toContain("No pudimos cargar tu feedback");
   expect(html).not.toContain("Estás al día");
   expect(await render()).not.toContain("Estás al día");

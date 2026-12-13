@@ -1,34 +1,9 @@
 import { SubmitButton } from "@/components/submit-button";
 import type { PositionsBoard } from "@/lib/staffing/board";
 import { liveReplacement } from "@/lib/staffing-actions";
+import { AssignPicker } from "./assign-picker";
 import { FoldPanel } from "./fold-panel";
 import { BackField, type Back } from "./personas-back";
-
-type Candidates = { id: string; name: string }[];
-
-function PersonSelect({
-  label,
-  people,
-}: {
-  label: string;
-  people: Candidates;
-}) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      <select name="personId" required defaultValue="">
-        <option value="" disabled>
-          Elegí una persona
-        </option>
-        {people.map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.name}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 /** Replacements asked during the meeting: propose, record by hand, undo. */
 export function PositionsReplacements({
@@ -69,9 +44,6 @@ export function PositionsReplacements({
       </details>
       <ul className="member-list">
         {replacements.map((r) => {
-          const candidates = (
-            view.teams.find((t) => t.id === r.team_id)?.people ?? []
-          ).filter((x) => x.id !== r.original_person_id);
           return (
             <li key={r.id}>
               <h3>
@@ -91,25 +63,42 @@ export function PositionsReplacements({
                   : ""}
                 {r.reason ? ` · Motivo: ${r.reason}` : ""}
               </p>
+              {r.status === "needed" && !view.closed && (
+                <form
+                  action={liveReplacement}
+                  className="auth-form replace-pick"
+                >
+                  <input name="meetingId" type="hidden" value={id} />
+                  <BackField back={back} />
+                  <input name="target" type="hidden" value={r.id} />
+                  <AssignPicker
+                    idPrefix={`reemplazo-${r.id}`}
+                    groups={board
+                      .assignGroups(r.team_id, r.position_id)
+                      .map((group) => ({
+                        ...group,
+                        people: group.people.filter(
+                          (x) => x.id !== r.original_person_id,
+                        ),
+                      }))
+                      .filter((group) => group.people.length > 0)}
+                    choices={[
+                      {
+                        value: "propose",
+                        label: "Proponer a",
+                        named: true,
+                      },
+                      {
+                        value: "record",
+                        label: "Registrar sin cuenta",
+                        variant: "outline",
+                      },
+                    ]}
+                  />
+                </form>
+              )}
               {!view.closed && (
                 <div className="row-actions">
-                  {r.status === "needed" && (
-                    <>
-                      <form action={liveReplacement} className="auth-form">
-                        {operation("propose", r.id)}
-                        <PersonSelect label="Proponer a" people={candidates} />
-                        <SubmitButton>Proponer</SubmitButton>
-                      </form>
-                      <form action={liveReplacement} className="auth-form">
-                        {operation("record", r.id)}
-                        <PersonSelect
-                          label="Registrar a mano (sin cuenta)"
-                          people={candidates}
-                        />
-                        <SubmitButton>Registrar</SubmitButton>
-                      </form>
-                    </>
-                  )}
                   {r.status === "proposed" && (
                     <form action={liveReplacement} className="auth-form">
                       {operation("cancel", r.id)}
@@ -118,7 +107,7 @@ export function PositionsReplacements({
                   )}
                   <form action={liveReplacement} className="auth-form">
                     {operation("return", r.id)}
-                    <SubmitButton>
+                    <SubmitButton variant="outline">
                       {r.status === "accepted"
                         ? "La persona original vuelve"
                         : "Ya no necesita reemplazo"}

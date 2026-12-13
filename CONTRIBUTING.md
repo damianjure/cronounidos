@@ -13,11 +13,11 @@ Repositorio privado. Antes de empezar leé [AGENTS.md](AGENTS.md) y [docs/STATUS
 GitHub Actions está apagado desde el 03/11/2026 ([DECISIONS](docs/DECISIONS.md#github-actions-apagado--03112026)). Un PR en rojo o en verde en GitHub no dice nada de su código: la verificación depende de quien contribuye. Hay dos barreras.
 
 1. **Antes de subir.** Con el commit listo y el árbol limpio, corré `npm run verify:push`: ejecuta lint, tipos, formato y tests antes de conectar con GitHub. Después hacé `git push` normal. El hook comprueba el commit exacto en el mismo worktree; si la conexión se corta, reintentá solo el push. Cuando cambia el commit, corré `verify:push` de nuevo. Para cambios solo Markdown sobre un destino conocido o una rama nueva desde `origin/main`, el hook conserva el chequeo rápido de formato. Se instala con `npm install` (`prepare`) o `git config core.hooksPath .githooks`; no lo saltees.
-2. **Antes de fusionar (manual, obligatoria).** `npm run verify` corre lint, tipos, formato, tests con cobertura, build y auditoría de dependencias, y al final imprime un bloque en Markdown con el commit y el resultado de cada paso. **Ese bloque se pega en el PR y tiene que ser del último commit**: si se cambió algo después, se vuelve a correr. Quien fusiona comprueba que el SHA coincide con la cabeza del PR y que ningún paso falló.
+2. **Antes de fusionar (manual, obligatoria).** `npm run verify` corre lint, tipos, formato, tests con cobertura, build y auditoría de dependencias, y al final imprime un bloque en Markdown con el commit y el resultado de cada paso. Si pasa con el árbol limpio, deja también la marca de `verify:push` para ese commit: no hace falta correr `verify:push` antes de subirlo. **Ese bloque se pega en el PR y tiene que ser del último commit**: si se cambió algo después, se vuelve a correr. Quien fusiona comprueba que el SHA coincide con la cabeza del PR y que ningún paso falló.
 
 ```sh
 npm run verify:push && git push   # verificar antes de conectar; ante corte, repetir solo git push
-npm run verify                   # obligatorio antes de fusionar
+npm run verify                   # obligatorio antes de fusionar; si pasa con el árbol limpio, deja la marca de verify:push
 npm run verify -- --e2e          # suma los E2E sin sesión (requiere Chromium)
 npm run verify -- --e2e-auth     # suma los E2E autenticados (requiere Docker y Supabase local)
 npm run check                    # versión corta: lint + tipos + formato + tests + build

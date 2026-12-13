@@ -69,8 +69,15 @@ vi.mock("@/components/ui/sheet-menu", async () => {
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
-    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
-      React.createElement("button", null, children),
+    SubmitButton: ({
+      children,
+      name,
+      value,
+    }: {
+      children: import("react").ReactNode;
+      name?: string;
+      value?: string;
+    }) => React.createElement("button", { name, value }, children),
   };
 });
 vi.mock("@/components/team/team-availability", () => ({
@@ -371,16 +378,76 @@ const withoutAccount = (html: string) =>
     (x) => x[1],
   );
 
-it("lists the team people who have no account, without actions", async () => {
+const rowOf = (html: string, name: string) => {
+  const row = html.slice(html.indexOf(`data-name="${name}"`));
+  return row.slice(0, row.indexOf("</li>"));
+};
+
+it("lets whoever manages members take out someone without account", async () => {
   mount(teamData(), [], undefined, [], roster, accounts);
   const html = await render();
   // Ana is a member with an account; Eva has an account outside the team.
   expect(withoutAccount(html)).toEqual(["Dora Ficticia"]);
-  const row = html.slice(html.indexOf('data-name="Dora Ficticia"'));
-  const only = row.slice(0, row.indexOf("</li>"));
+  const only = rowOf(html, "Dora Ficticia");
+  expect(only).toContain("Sin cuenta");
+  expect(only).toContain("Quitar del equipo");
+  expect(only).toContain(`name="person" value="${uid(31)}"`);
+  expect(only).toContain('name="confirmed"');
+});
+
+it("lists people without account with no actions for whoever cannot manage members", async () => {
+  mount(
+    teamData({ canManageMembers: false }),
+    [],
+    undefined,
+    [],
+    roster,
+    accounts,
+  );
+  const only = rowOf(await render(), "Dora Ficticia");
   expect(only).toContain("Sin cuenta");
   expect(only).not.toContain("<form");
   expect(only).not.toContain("<summary");
+});
+
+// Tanda 6: asking one person from their own row.
+const withPerson = () =>
+  teamData({
+    members: [{ ...teamData().members[0], personId: uid(30) }],
+  });
+const askingTeam = [{ teamId, name: "Media" }];
+
+it("offers to ask one person from their row, a date per button", async () => {
+  mount(withPerson(), [], undefined, [], {}, [], false, askingTeam);
+  const only = rowOf(await render(), "Ana Ficticia");
+  expect(only).toContain("Consultar si puede");
+  expect(only).toContain(`name="person" value="${uid(30)}"`);
+  expect(only.match(/value="\d{4}-\d{2}-\d{2}" name="dates"/g)).toHaveLength(3);
+  expect(only).toContain('name="extra"');
+});
+
+// Enter on the free date must not send the first Sunday too.
+it("keeps the free date in its own form, apart from the date buttons", async () => {
+  mount(withPerson(), [], undefined, [], {}, [], false, askingTeam);
+  const forms = rowOf(await render(), "Ana Ficticia").split("</form>");
+  const free = forms.find((f) => f.includes('name="extra"')) ?? "";
+  const own = free.slice(free.lastIndexOf("<form"));
+  expect(own).not.toContain('name="dates"');
+  expect(own).toContain(`name="person" value="${uid(30)}"`);
+});
+
+it("does not offer to ask without the permission to ask this team", async () => {
+  mount(withPerson());
+  expect(await render()).not.toContain("Consultar si puede");
+});
+
+it("says the one-person request was sent, or that it was already there", async () => {
+  mount(teamData());
+  expect(await render({ ok: "consultada" })).toContain("Consulta enviada.");
+  mount(teamData());
+  expect(await render({ ok: "ya-consultada" })).toContain(
+    "Ya tenía la consulta de ese día.",
+  );
 });
 
 it("says a person without account already has an invitation on the way", async () => {

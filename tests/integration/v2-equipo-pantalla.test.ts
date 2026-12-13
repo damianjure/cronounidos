@@ -65,6 +65,37 @@ describe("list_area_team", () => {
     expect(r.isProgramTeam).toBe(false);
   });
 
+  // Tanda 6: the row asks that person, so it needs their directory id, and only
+  // while the database would accept the request (on the list and active).
+  it("returns a member's directory id only while they can be asked", async () => {
+    const person = "95000000-0000-4000-8000-000000000001";
+    const personId = async () =>
+      (await listTeam(U.musicResp, w.teams.music)).members.find(
+        (x) => x.userId === id(U.musicCollab),
+      );
+    await w.db.exec("begin");
+    try {
+      await w.db.exec(
+        `insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Persona','Ficticia');
+       update public.profiles set org_id='${org}',person_id='${person}' where user_id='${id(U.musicCollab)}';
+       insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${w.teams.music}','${person}')
+         on conflict (team_id,person_id) do nothing;`,
+      );
+      expect(await personId()).toHaveProperty("personId", person);
+      await w.db.exec(
+        `update public.people set active=false where id='${person}'`,
+      );
+      expect(await personId()).toHaveProperty("personId", null);
+      await w.db.exec(
+        `update public.people set active=true where id='${person}';
+       delete from public.team_memberships where person_id='${person}'`,
+      );
+      expect(await personId()).toHaveProperty("personId", null);
+    } finally {
+      await w.db.exec("rollback");
+    }
+  });
+
   it("opens a Programa-run team without Responsable to Programa, faculties only", async () => {
     const r = await listTeam(U.programResp, jovenes);
     expect(r.canManageMembers).toBe(false);

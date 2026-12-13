@@ -35,7 +35,7 @@ const area = (level: "responsible" | "collaborator") => ({
 });
 
 const inicio = ["Inicio", "/inicio", "house"];
-const avisos = ["Avisos", "/respuestas", "user-check"];
+const avisos = ["Responder", "/respuestas", "user-check"];
 const mas = ["Más", "/mas", "menu"];
 const servicio = ["Mi servicio", "/mi-servicio", "clipboard-list"];
 const equipo = ["Equipo", "/mi-area/equipo", "clipboard-list"];
@@ -256,11 +256,11 @@ it.each(roles)(
 // «Calendario / Lista» visible arriba.» L2: la barra dice «Reus».
 it("la barra de abajo tiene solo lo que usa todo el rol y «Reuniones» reúne Calendario y Lista", () => {
   const expected: [string, NavContext, string[]][] = [
-    ["Integrante", member, ["Inicio", "Avisos", "Mi servicio", "Más"]],
-    ["Responsable", lead, ["Inicio", "Avisos", "Equipo", "Más"]],
-    ["Coordinador", coordinator, ["Inicio", "Avisos", "Reus", "Más"]],
-    ["Pastor", pastor, ["Inicio", "Avisos", "Pedidos", "Más"]],
-    ["Admin", admin, ["Inicio", "Avisos", "Reus", "Más"]],
+    ["Integrante", member, ["Inicio", "Responder", "Mi servicio", "Más"]],
+    ["Responsable", lead, ["Inicio", "Responder", "Equipo", "Más"]],
+    ["Coordinador", coordinator, ["Inicio", "Responder", "Reus", "Más"]],
+    ["Pastor", pastor, ["Inicio", "Responder", "Pedidos", "Más"]],
+    ["Admin", admin, ["Inicio", "Responder", "Reus", "Más"]],
   ];
   for (const [role, context, labels] of expected) {
     mock.context = context;
@@ -295,13 +295,13 @@ it("en día de reunión «En vivo» reemplaza la tercera entrada de quien opera"
     .split("</nav>")[0];
   expect(
     [...nav.matchAll(/bottom-nav-label">([^<]+)</g)].map((m) => m[1]),
-  ).toEqual(["Inicio", "Avisos", "En vivo", "Más"]);
+  ).toEqual(["Inicio", "Responder", "En vivo", "Más"]);
 });
 
 it("falls back to the common menu when the roles are unknown", () => {
   expect(navigationFor(null).all.map(({ label }) => label)).toEqual([
     "Inicio",
-    "Avisos",
+    "Responder",
     "Reuniones",
     "Recursos",
     "Notas y pedidos",

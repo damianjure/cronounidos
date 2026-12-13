@@ -18,6 +18,7 @@ import {
   publishPreviewSchema,
   type PublishPreview,
 } from "@/lib/editor/publish-preview";
+import { conflicts } from "@/lib/staffing/model";
 import {
   buildDayPrograms,
   dayOffer,
@@ -137,21 +138,31 @@ export async function loadPublishPreview(
   if (!id.success) return { ok: false, message: "Reunión inválida." };
   const editor = await meetingEditorAccess(id.data);
   if (!editor.ok) return editor;
-  const { data, error } = await editor.access.client.rpc("meeting_summary", {
-    p_meeting: id.data,
-  });
+  const [{ data, error }, clashes] = await Promise.all([
+    editor.access.client.rpc("meeting_summary", { p_meeting: id.data }),
+    editor.access.client.rpc("get_staffing_conflicts", { p_meeting: id.data }),
+  ]);
   // Quien publica sin poder planificar no recibe el resumen: se publica con el
   // aviso de siempre, sin inventar números.
   if (error?.message.includes("Forbidden"))
     return { ok: false, message: "forbidden" };
   const parsed = publishPreviewSchema.safeParse(data);
-  if (error || !parsed.success)
+  // Los solapamientos piden permiso para asignar: sin él no se cuentan.
+  const hidden = clashes.error?.message.includes("Forbidden");
+  const found = conflicts.safeParse(clashes.data);
+  if (
+    error ||
+    !parsed.success ||
+    (!hidden && (clashes.error || !found.success))
+  )
     return {
       ok: false,
       message:
         "No pudimos leer los pendientes de la reunión. Reintentá antes de publicar.",
     };
-  return { ok: true, preview: parsed.data };
+  if (!found.success) return { ok: true, preview: parsed.data };
+  const overlaps = found.data.filter((c) => !c.justification).length;
+  return { ok: true, preview: { ...parsed.data, overlaps } };
 }
 // Lámina 7A: los bloques de la versión publicada, para mostrar qué cambia.
 export async function loadPublishedBlocks(meetingId: string): Promise<
@@ -420,7 +431,10 @@ async function copyPrevious(form: FormData): Promise<FormResult> {
       message:
         "La copia se creó, pero no se pudo leer su respuesta. Buscala en Cronograma antes de volver a copiar.",
     };
-  redirect(`/cronograma/${copy.data.meetingId}?creada=1`);
+  // With people copied, the meeting says which posts stayed free and why.
+  const from =
+    options.structure && options.responsibles ? `&copiada=${source.data}` : "";
+  redirect(`/cronograma/${copy.data.meetingId}?creada=1${from}`);
 }
 export async function createMeeting(
   _previous: FormResult,

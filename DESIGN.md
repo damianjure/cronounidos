@@ -148,7 +148,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 - **«Setlist», no «Repertorio» (decidido 09/12/2026):** la pantalla de canciones de una reunión se llama «Setlist»; la ruta `/repertorio/…` y los identificadores no se renombran.
 - **Errores:** en impersonal y con una sola fórmula, «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.» Sin «Supabase», «Auth», «membresía», «migraciones», «instancias» ni nombres de variables; si algo es del servicio, «Avisá a Admin».
 
-- **Un estado, un nombre** (02/12/2026). Estado de una asignación, en tercera persona: **Confirmado · Pendiente · No puede · Aún no sabe**. En primera persona, en la tarjeta de quien responde: «No puedo» («Aún no lo sé» solo para respuestas anteriores al 04/12/2026). No se usan «Confirmó», «Confirmada», «Por confirmar», «Pendiente de confirmar», «Asignado sin responder» ni «No disponible» para una asignación. Lo vigila `tests/vocabulario-estados.test.ts`. «No disponible» y «Sin responder» quedan para la disponibilidad por fecha, que es otro concepto.
+- **Un estado, un nombre** (02/12/2026). Estado de una asignación, en tercera persona: **Confirmado · Pendiente · No puede · Aún no sabe**. En primera persona, en la tarjeta de quien responde: «No puedo» (y «Aún no lo sé», de vuelta desde el 13/12/2026). No se usan «Confirmó», «Confirmada», «Por confirmar», «Pendiente de confirmar», «Asignado sin responder» ni «No disponible» para una asignación. Lo vigila `tests/vocabulario-estados.test.ts`. «No disponible» y «Sin responder» quedan para la disponibilidad por fecha, que es otro concepto.
 
 **Nombres vigentes desde la etapa 2.2** ([decisión del 25/11/2026](docs/DECISIONS.md#nombres-campana-y-rol-25112026)), sin cambios de permisos:
 
@@ -158,12 +158,16 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Responsable de ese equipo | Coordinador de reunión |
 | Integrante de ese equipo | Integrante de Coordinación |
 | Pestaña de la reunión con los bloques en orden | Programa (no cambia) |
-| Campana y bandeja `/avisos` | Notificaciones |
-| Pantalla `/respuestas` | Avisos (no cambia) |
-| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Avisos · Mi servicio · Equipo · Crono · Pedidos · Más |
+| Campana y bandeja `/avisos` | Avisos |
+| Pantalla `/respuestas` | Responder |
+| Rol especial de quien pastorea | Pastor (nunca «Consulta») |
+| Pestaña de `/personas` con las invitaciones | Invitaciones (nunca «Accesos») |
+| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Responder · Mi servicio · Equipo · Reus · Pedidos · Más |
 | Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
 | Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 
+
+**«Responder» y «Avisos» (aprobado 13/12/2026, sobre capturas):** reemplaza lo escrito antes en este documento cuando dice «Avisos» para `/respuestas` o «Notificaciones» para `/avisos`. Los enlaces que llevan a responder dicen «Responder» (no «Responder en Avisos»), el de una respuesta ya dada «Cambiar respuesta», y en Mi servicio «Ver consultas en Responder». El bloque «Notificaciones» de Mi cuenta (hora del recordatorio de tareas) no cambia.
 
 ## Parte 2 · Fundamentos visuales
 
@@ -296,7 +300,7 @@ Una sola pantalla (`/personas`) con cuatro pestañas: Personas, Equipos, Por apr
 
 Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapar acciones ni navegación. Escritorio: lista a la izquierda y detalle a la derecha para la adaptación aprobada; no imponer esa distribución a todas las superficies. El ejemplo de escritorio es un Integrante en Sonido, no un panel administrador.
 
-**Nota (10/12/2026):** en la fila «Respuestas (17/11/2026)» el motivo opcional de «No puedo» y el botón «Aún no lo sé» los reemplazó el 04/12/2026: ver «Inicio y Avisos: seis arreglos» › «Responder un turno».
+**Nota (10/12/2026):** en la fila «Respuestas (17/11/2026)» el motivo opcional de «No puedo» y el botón «Aún no lo sé» los reemplazó el 04/12/2026: ver «Inicio y Avisos: seis arreglos» › «Responder un turno». El 13/12/2026 volvió «Aún no lo sé»: ver «El integrante responde como quiere».
 
 Anchuras, puntos de ruptura y columnas exactas se verifican en código y ventanas reales. La grilla de 4 px y los controles de al menos 44 px son antecedentes de ingeniería a conservar.
 
@@ -310,7 +314,7 @@ Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de ab
 
 ### Menú por rol — etapa 2.1
 
-Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Avisos · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
+Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Responder · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
 
 «Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area/equipo`. Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
 
@@ -372,6 +376,10 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 6. **¿Sigue siendo cierto en todos los casos?** Compactar no puede prometer de más: se coteja con el código cada variante (la casilla anterior decía que se borraban datos de perfil también cuando no se borraban).
 
 Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite del chequeo automático). Antes de cambiar textos de una pantalla se muestra la tabla de antes y después, con boceto si cambia la disposición; después se aplica a **todos** los textos de esa pantalla, para no volver, y se mide en claro y oscuro.
+
+**Confirmación con varias consecuencias (aprobado el 13/12/2026 sobre el diálogo de publicar).** Si una confirmación junta más de dos hechos, no va en un párrafo: primero «Para revisar», una lista con lo que puede frenar la acción (lo más grave arriba; sin pendientes no aparece), y después una línea por consecuencia, atenuada. Se borra lo que ya dicen los botones.
+
+**Aviso de cruce al asignar (aprobado el 13/12/2026).** Si la persona ya está en otra reunión a esa hora, el guardado dice «Cambios guardados. Ojo: {persona} también está en «{reunión}» el {fecha y hora}.»; si quien asigna no puede ver esa reunión, «en otra reunión». Informa, no bloquea.
 
 **Espacio** (tokens `--space-*`)
 - 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 12 entre cabecera y primer grupo, 20 entre grupos (`--space-group`). Dentro de una tarjeta: 12 de relleno, 8 entre sus elementos.
@@ -571,7 +579,7 @@ Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eter
 
 Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi área › tarea (asignados + quién cierra). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
 - Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), (`editor/new-meeting-form` migrado el 04/12/2026).
-- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»), `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
+- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»; el reemplazo en vivo, el 13/12/2026), `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
 
 
@@ -707,7 +715,7 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 - **Enlaces de Inicio y Avisos (04/12/2026):** las reuniones y tareas plegadas son filas enteras; «Ver los N pendientes» y «Panel de feedback» son botones de contorno; «‹ Inicio» es el chip de volver. Filas de lista de 44 px como mínimo; la caja de comentario usa el borde `--control`.
 - **Errores de lectura:** se dicen en su lugar, la pantalla sigue en pie y no aparece «Estás al día» encima.
 - **En vivo desde Inicio:** la barra aparece para todos; «Abrir en vivo» para quien edita y «Ver en vivo» para el resto.
-- **Responder un turno (04/12/2026):** «Confirmar» arriba y «No puedo» abajo, los dos a todo el ancho, con 8 px entre sí; «Deshacer» / «Volver a pendiente» va debajo de ambos. Los dos abren un modal que pregunta «¿Confirmás que vas?» o «¿Confirmás que no podés?» (con el nombre si se responde por otra persona: «¿Confirmás que Ana va?»), con «Sí, confirmo» y debajo «Cancelar» (de contorno); se cierra sin responder con «Cancelar», tocando afuera, con Atrás o con Escape, y ya no lleva ✕ (cambia lo del 04/12; decidido 10/12/2026). Al confirmar se vuelve a la misma página. Un doble toque no responde. Sin motivo y sin «Aún no lo sé» (lo respondido antes se sigue leyendo en su pastilla). Igual en Inicio, la reunión, Avisos, Confirmaciones, Personas y Notificaciones. Reemplaza el «Motivo (opcional)» y el «Aún no lo sé» del 17/11/2026 y la fila de tres botones de Respuestas.
+- **Responder un turno (04/12/2026):** «Confirmar» arriba y «No puedo» abajo, los dos a todo el ancho, con 8 px entre sí; «Deshacer» / «Volver a pendiente» va debajo de ambos. Los dos abren un modal que pregunta «¿Confirmás que vas?» o «¿Confirmás que no podés?» (con el nombre si se responde por otra persona: «¿Confirmás que Ana va?»), con «Sí, confirmo» y debajo «Cancelar» (de contorno); se cierra sin responder con «Cancelar», tocando afuera, con Atrás o con Escape, y ya no lleva ✕ (cambia lo del 04/12; decidido 10/12/2026). Al confirmar se vuelve a la misma página. Un doble toque no responde. Sin motivo. «Aún no lo sé» volvió el 13/12/2026 (ver «El integrante responde como quiere»). Igual en Inicio, la reunión, Avisos, Confirmaciones, Personas y Notificaciones. Reemplaza el «Motivo (opcional)» y el «Aún no lo sé» del 17/11/2026 y la fila de tres botones de Respuestas.
 
 
 ### Avisos que necesitan tu decisión — 09/12/2026
@@ -723,7 +731,7 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 
 ### Mejoras visuales, etapa E3 (Inicio) — 07/12/2026
 
-- **Tarjeta de énfasis (opción 1):** muestra tu próxima reunión con el rótulo «Tu próxima reunión · hoy / mañana / en N días» (días contados en Buenos Aires), el título en 20/800, «Dom 13/12 · 10:00» en números tabulares (`.emphasis-when`) y, bajo una línea, «Te toca» con el puesto (`.emphasis-turn`). Sin la ficha de fecha. Mientras falta responder, conserva «Confirmar» y «No puedo»; ya respondida, ofrece «Abrir reunión» (a `/cronograma/<id>/ver?volver=inicio`) y ocupa el lugar de «Estás al día». Sale siempre que «Ahora» no tenga otra tarjeta, aunque «Para hacer» tenga cosas (decisión del 07/12/2026); no sale si falló una lectura. En la reunión, «Te toca» sigue con su forma anterior.
+- **Tarjeta de énfasis (opción 1):** muestra tu próxima reunión con el rótulo «Tu próxima reunión · hoy / mañana / en N días» (días contados en Buenos Aires), el título en 20/800, «Dom 13/12 · 10:00» en números tabulares (`.emphasis-when`) y, bajo una línea, «Te toca» con el puesto (`.emphasis-turn`). Sin la ficha de fecha. Mientras falta responder, conserva «Confirmar» y «No puedo»; ya respondida, ofrece «Abrir reunión» (a `/cronograma/<id>/ver?volver=inicio`) y ocupa el lugar de «Estás al día». Sale siempre que «Ahora» no tenga otra tarjeta, aunque «Para hacer» tenga cosas (decisión del 07/12/2026); no sale si falló una lectura. En la reunión, «Te toca» sigue con su forma anterior. Desde el 13/12/2026, ya confirmada suma «Ya no puedo».
 - **Sin hora de llegada ni de fin (decidido por el propietario el 07/12/2026):** la reunión no guarda hora de llegada, y el fin de las asignaciones propias usa 2 h por defecto cuando no hay programa; para no mostrar un dato inventado, la tarjeta dice solo la hora de inicio.
 - **«Para hacer»:** junta lo que antes eran «Para vos» y «También te piden». Cada fila empieza con un punto de 10 px (`.todo-dot`) según la urgencia: rojo vencido o crítico, amarillo pendiente, verde listo y azul el resto; el tipo («Tarea», «Asignación») queda como detalle.
 - **«Próximas»:** sale de «Después» y muestra las tres primeras reuniones abiertas, con «Ver las N» a la derecha del título cuando hay más.
@@ -748,6 +756,12 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 
 ### Disponibilidad: función pedida y «Días que puedo» — 24/11/2026
 Consultar disponibilidad: fieldset «Para qué función» con un selector por persona (marcada la función principal, «(principal)»). La persona lee «Equipo · como <función>» en la consulta. Pantalla de disponibilidad de la persona: primero «Días que puedo servir» (domingos con casillas, «Otra fecha» y «Marcar los días que puedo»), después «Agregar días que no puedo». El responsable ve «Se ofrecieron», agrupado por fecha. Sin colores ni clases nuevas.
+
+### Días que no puedo: choque y confirmación — 13/12/2026
+Aprobado por el propietario sobre capturas a 360 px. Si un día bloqueado ya tiene un turno propio, entre el calendario y «Días marcados» aparece la tarjeta «Ya tenés algo esos días»: una fila por reunión (título, fecha · función) con «Avisar que no puedo» de contorno, que usa la misma confirmación que «No puedo»; ya avisado, la fila dice «Ya avisaste que no podés.». Recién guardado el día, la pantalla se desplaza hasta la tarjeta, por debajo del aviso flotante. Solo en la disponibilidad propia. «Quitar» un día bloqueado pregunta antes, con el botón en `--danger`.
+
+### Equipo: consultar a una persona y quitar a quien no tiene cuenta — 13/12/2026
+Aprobado por el propietario sobre capturas a 360 px, claro y oscuro. En «Personas del equipo», la fila abierta de alguien con cuenta empieza con «Consultar si puede el domingo» y un botón de contorno por cada uno de los tres próximos domingos («13 dic»): tocar la fecha consulta. «Otra fecha» queda plegada, en su propio formulario. Una línea fina separa el bloque de las casillas. Solo lo ve quien puede consultar a ese equipo, y nunca en su propia fila. Quien no tiene cuenta también abre su fila, con «Quitar del equipo» (solo quien maneja integrantes), que pregunta antes; con invitación pendiente, la pregunta avisa que si la acepta vuelve.
 
 
 
@@ -830,7 +844,7 @@ Reemplaza las descripciones de Personas como «puerta» o lista de enlaces (lín
 
 **Pestañas.** Programa y Personas llevan un ícono de `lucide-react` de 18 px (`aria-hidden`; el nombre sigue siendo el texto): Programa `LayoutList`, Personas `Users`. Música (`ListMusic`) y Material (`Library`) quedan decididos para 7.2. Son los íconos de `nav-icons.ts`. **Reemplazado el 07/12/2026 (etapa E4): la fila de pestañas de la reunión es solo texto, sin íconos.**
 
-**«Te toca».** Arriba de los momentos, solo en Preparar, es el `AssignmentCard` de «Ahora» de Inicio: solo la asignación propia pendiente, con Confirmar / «No puedo»; vuelve a Respuestas. Si la lectura falla dice «No se pudo cargar tu asignación…».
+**«Te toca».** Arriba de los momentos, solo en Preparar, es el `AssignmentCard` de «Ahora» de Inicio: la asignación propia pendiente, con Confirmar / «No puedo» (y desde el 13/12/2026 también la confirmada, ver «El integrante responde como quiere»); vuelve a Respuestas. Si la lectura falla dice «No se pudo cargar tu asignación…».
 
 **Caras.** En Personas, cada equipo muestra `Avatar sm` con iniciales y `.face-dot` con el tono de `answerChip` (verde confirmó, amarillo pendiente, rojo no puede), un chip «N por confirmar» (cuenta personas) y la leyenda con texto; el punto nunca va solo. Reglas nuevas al final de `globals.css` con los tokens existentes (`--dot-size`, `--status-*`, `--panel`). Derivado: el propietario debe confirmarlo (dónde va «Te toca», vuelta a Respuestas, solo iniciales, ícono de Material).
 
@@ -945,11 +959,29 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/asignar-2-toques](
 - **Tres toques:** puesto, persona y «Asignar a {nombre}». Nada se guarda ni se avisa antes de confirmar; reemplaza la casilla obligatoria.
 - **Puesto vacante:** la tarjeta no repite «Sin asignar» y «Vacante»; queda el nombre del puesto y «+ Asignar». Ocupado, «Reemplazar».
 - **Hoja:** título el puesto; debajo, equipo y día. Una fila de 44 px o más por persona, sin desplegable; más de 12 suma «Buscar». La fila elegida abre su botón debajo.
-- **Grupos:** «Pueden», «Sin respuesta» y «No pueden». Cada fila dice lo que se sabe: lo que contestó, «Última vez» (seis meses, solo puestos confirmados del equipo) y el otro puesto que ya tiene en esa reunión.
+- **Grupos:** «Pueden», «Sin respuesta» y «No pueden». Cada fila dice lo que se sabe: lo que contestó, «Última vez» (seis meses, solo puestos confirmados del equipo), «N veces este mes» y el otro puesto que ya tiene en esa reunión. **Aprobado el 13/12/2026:** «este mes» son las reuniones del equipo confirmadas en los 30 días anteriores a la reunión; dentro de cada grupo va primero quien sirvió menos y después por nombre. Quien cargó una ausencia no muestra ni «Última vez» ni el conteo.
 - **Sin consulta para el día:** una sola lista «Equipo», la frase «Todavía no se preguntó quién puede el dom 13.» y «Preguntar quién puede».
 - **Ausencia cargada:** pastilla «No disponible»; al elegirla pide el motivo y el botón dice «Asignar igual».
 - **Reunión publicada:** la hoja avisa «La reunión está publicada: se le avisa al asignar.».
 - **Nota:** no está en la hoja; se escribe en el puesto ya asignado.
+
+### Reemplazar en tres toques — 13/12/2026
+
+Aprobado por el propietario el 13/12/2026 sobre capturas a 360 px (PR #430).
+
+- **Aviso de «no puedo»:** para quien arma, la fila y el botón «Reemplazar» abren Personas con la hoja de ese puesto ya abierta; no suma «Gestionar puestos».
+- **Reemplazo en vivo:** usa la misma lista de «Asignar una persona», sin la persona original y sin desplegable. La fila elegida ofrece «Proponer a {nombre}» (lleno) y «Registrar sin cuenta» (contorno); «Ya no necesita reemplazo» también va de contorno.
+- **Puestos libres al copiar:** arriba del editor, «Quedó 1 puesto libre.» o «Quedaron N puestos libres.», y una línea por puesto: «Puesto 1: Nombre no puede ese día», «todavía no sabe si puede ese día» o «está en otra reunión a esa hora».
+
+### El integrante responde como quiere — 13/12/2026
+
+Aprobado por el propietario el 13/12/2026 sobre capturas a 360 px, claro y oscuro (tanda 4 de gestión de personas).
+
+- **«Aún no lo sé»:** tercer botón, de contorno, debajo de «No puedo», solo en el turno propio que todavía no tiene respuesta (Avisos › Confirmar y «Te toca» de la reunión). Pregunta «¿Confirmás que todavía no sabés?». Quien responde por otra persona no lo ve. Devuelve lo sacado el 04/12/2026.
+- **«Ya no puedo»:** de contorno, sobre lo ya confirmado: en la tarjeta de énfasis de Inicio (debajo de «Abrir reunión») y en «Te toca» de la reunión, con la pastilla «Confirmado». Desde Inicio deja la línea «Avisaste que no podés · <reunión>».
+- **Reemplazo después de «No puedo»:** el aviso sigue ofreciendo «Proponer reemplazo» mientras nadie haya tomado el puesto y la persona siga en el equipo.
+- **«Cancelar pedido»:** de contorno, a todo el ancho, bajo «Pediste un cambio…».
+- **Cambio aprobado:** fila «Coordinación aprobó tu pedido de cambio»; el detalle empieza por «Va <nombre>».
 
 ## Parte 8 · En vivo
 

@@ -151,3 +151,26 @@ export async function decideSwapFromNotice(form: FormData) {
     `/avisos?ok=${decision.data === "approve" ? "aprobado" : "rechazado"}`,
   );
 }
+// Whoever asked takes the request back while nobody has decided it.
+export async function cancelSwapFromNotice(form: FormData) {
+  const noticeId = z.uuid().safeParse(form.get("noticeId"));
+  if (!noticeId.success) return redirect("/avisos?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const notice = await loadNotice(access, noticeId.data, canRespond);
+  if (!notice) return redirect("/avisos?error=datos");
+  const pending = await access.client
+    .from("swap_requests")
+    .select("id")
+    .eq("assignment_id", notice.assignment_id)
+    .eq("status", "pending")
+    .maybeSingle();
+  if (pending.error || !pending.data) return redirect("/avisos?error=resuelto");
+  // The database only cancels the caller's own request.
+  const { error } = await access.client.rpc("cancel_swap", {
+    p_request: pending.data.id,
+  });
+  if (error) return redirect("/avisos?error=resuelto");
+  refresh(notice.meeting_id);
+  return redirect("/avisos?ok=cancelado");
+}

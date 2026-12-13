@@ -5882,6 +5882,21 @@ a.directory-person-link,
 .publish-diff caption{text-align:left;font-weight: var(--weight-strong);padding-bottom:.375rem}
 .publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--line)}
 .publish-diff th{color:var(--muted);font-weight:500}
+/* The publish dialog: what needs a look in text colour, the facts muted. */
+.confirm-blocks {
+  display: grid;
+  gap: var(--space-2);
+}
+.confirm-blocks p {
+  margin: 0;
+}
+.confirm-dialog .publish-review,
+.confirm-dialog .publish-review ul {
+  color: var(--text);
+}
+.confirm-dialog .publish-review ul {
+  list-style: disc;
+}
 
 /* R-7: the pending-interruption and resume panels sit above the fixed action
    bar, so they keep room for it and their controls are plainly boxed. */
@@ -7845,6 +7860,17 @@ details > form .button {
 .team-members .member-remove {
   margin-top: var(--space-4);
 }
+/* 13/12/2026: «Consultar» sits apart from what the person can do. */
+.team-members .member-ask {
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.team-members .member-ask legend {
+  font-weight: var(--weight-strong);
+}
+.team-members .member-ask .page-help {
+  margin: 0;
+}
 
 
 /* 03/12/2026: person sheet · «Avanzado» fields and buttons never stick. */
@@ -9065,4 +9091,9 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   border: 1px solid var(--control);
   border-radius: var(--radius);
   pointer-events: none;
+}
+
+/* The replacement list is the assignment sheet's: full width, not a flex row. */
+.member-list form.replace-pick {
+  display: grid;
 }

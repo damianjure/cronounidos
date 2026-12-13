@@ -1,7 +1,7 @@
 import type { requireAccess } from "@/lib/auth";
 import { unavailableOn } from "@/lib/availability/model";
 import { isWaiting } from "@/lib/confirmations/model";
-import { assignList } from "./assign-list";
+import { assignList, servedSummary } from "./assign-list";
 import { coverageProgress, type MatrixRow } from "./coverage";
 import { blockStaffing, conflicts, staffing } from "./model";
 
@@ -114,7 +114,7 @@ export async function loadPositionsBoard(
   const askedByTeam = new Map<string, boolean | null>();
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
-  const lastByTeam = new Map<string, Map<string, string>>();
+  const servedByTeam = new Map<string, ReturnType<typeof servedSummary>>();
   // Six months is enough to tell who has not served lately, and bounds the read.
   const since = day
     ? new Date(Date.parse(day) - 183 * 86_400_000).toISOString().slice(0, 10)
@@ -140,7 +140,7 @@ export async function loadPositionsBoard(
               access.client
                 .from("assignments")
                 .select(
-                  "person_id,meetings!inner(date),meeting_required_positions!inner(team_id)",
+                  "person_id,meetings!inner(id,date),meeting_required_positions!inner(team_id)",
                 )
                 .eq("meeting_required_positions.team_id", t.id)
                 .eq("status", "confirmed")
@@ -164,14 +164,14 @@ export async function loadPositionsBoard(
             if (Array.isArray(o.data))
               for (const x of o.data as { person_id: string; day: string }[])
                 if (x.day === day) offered.add(x.person_id);
-            const last = new Map<string, string>();
-            for (const x of (served.data ?? []) as unknown as {
-              person_id: string;
-              meetings: { date: string };
-            }[])
-              if (x.meetings.date > (last.get(x.person_id) ?? ""))
-                last.set(x.person_id, x.meetings.date);
-            lastByTeam.set(t.id, last);
+            if (served.data)
+              servedByTeam.set(
+                t.id,
+                servedSummary(
+                  served.data as unknown as Parameters<typeof servedSummary>[0],
+                  day,
+                ),
+              );
           }),
         )
       : null,
@@ -251,7 +251,8 @@ export async function loadPositionsBoard(
           unsure: unsureByTeam.get(teamId) ?? new Set(),
           away: unavailable,
           otherRoles,
-          lastServed: lastByTeam.get(teamId) ?? new Map(),
+          lastServed: servedByTeam.get(teamId)?.lastServed ?? new Map(),
+          recent: servedByTeam.get(teamId)?.recent,
         },
       );
     },

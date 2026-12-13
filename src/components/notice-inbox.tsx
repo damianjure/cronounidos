@@ -27,6 +27,7 @@ import {
   type NoticeLane,
 } from "@/lib/notifications/lanes";
 import {
+  cancelSwapFromNotice,
   decideSwapFromNotice,
   markAllNoticesRead,
   requestSwapFromNotice,
@@ -79,7 +80,11 @@ export function NoticeInbox({
   const cards = inform.filter((i) => i.lane === "card");
   const card = ({ notice, current, newest, lane, cancelled }: NoticeItem) => {
     const text = noticeText(notice);
-    const link = noticeLink(notice.kind, notice.meeting_id);
+    const link = noticeLink(
+      notice.kind,
+      notice.meeting_id,
+      notice.assignment_id,
+    );
     const titleId = `aviso-${notice.id}`;
     return (
       <li
@@ -117,7 +122,7 @@ export function NoticeInbox({
               href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
               aria-describedby={titleId}
             >
-              Responder en Avisos
+              Responder
             </Link>
           </>
         ) : newest && current && !isWaiting(current) ? (
@@ -127,16 +132,22 @@ export function NoticeInbox({
             <Link
               href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
             >
-              Cambiar en Avisos
+              Cambiar respuesta
             </Link>
           </p>
         ) : null}
         {newest &&
           notice.assignment_id &&
           (pending.get(notice.assignment_id) === userId ? (
-            <p className="muted">
-              Pediste un cambio. Te avisamos cuando lo resuelvan.
-            </p>
+            <form action={cancelSwapFromNotice} className="answer-stack">
+              <input type="hidden" name="noticeId" value={notice.id} />
+              <p className="muted">
+                Pediste un cambio. Te avisamos cuando lo resuelvan.
+              </p>
+              <SubmitButton variant="outline" aria-describedby={titleId}>
+                Cancelar pedido
+              </SubmitButton>
+            </form>
           ) : (candidates.get(notice.assignment_id) ?? []).length ? (
             <details>
               <summary>Proponer reemplazo</summary>
@@ -207,7 +218,7 @@ export function NoticeInbox({
                 {link.label}
               </Link>
             )}
-            {isPlannerNotice(notice.kind) && (
+            {isPlannerNotice(notice.kind) && !link && (
               <Link
                 className="button-text touch-link"
                 href={`/cronograma/${notice.meeting_id}/personas`}
@@ -228,7 +239,11 @@ export function NoticeInbox({
       text.detail = [text.detail, "Reunión cancelada"]
         .filter(Boolean)
         .join(" · ");
-    const link = noticeLink(notice.kind, notice.meeting_id);
+    const link = noticeLink(
+      notice.kind,
+      notice.meeting_id,
+      notice.assignment_id,
+    );
     // The day is the group title, so the row only says the hour, first in its
     // detail line: the title keeps the whole width and does not break in two.
     const when = (
@@ -236,12 +251,13 @@ export function NoticeInbox({
         {historyHour(notice.created_at)}
       </time>
     );
-    const href = isPlannerNotice(notice.kind)
-      ? `/cronograma/${notice.meeting_id}/personas`
-      : (link?.href ??
-        (notice.meeting_id
+    const href =
+      link?.href ??
+      (isPlannerNotice(notice.kind)
+        ? `/cronograma/${notice.meeting_id}/personas`
+        : notice.meeting_id
           ? `/cronograma/${notice.meeting_id}/ver?volver=notificaciones`
-          : null));
+          : null);
     const body = (
       <>
         {!notice.read_at ? (
@@ -296,7 +312,7 @@ export function NoticeInbox({
       <NoticeCountSync count={unread} />
       <div className="page-heading page-heading-row">
         <div>
-          <h1>Notificaciones</h1>
+          <h1>Avisos</h1>
         </div>
         {unread > 0 && (
           <form action={markAllNoticesRead}>
@@ -340,7 +356,7 @@ export function NoticeInbox({
       )}
       {items.length === 0 ? (
         <section className="panel empty">
-          <h2>Todavía no tenés notificaciones</h2>
+          <h2>Todavía no tenés avisos</h2>
           <p className="muted">
             Cuando te asignen o cambie algo, te avisamos acá.
           </p>

@@ -134,7 +134,7 @@ export async function createPerson(
   let message =
     "Persona, contactos y equipos guardados. No se envió ninguna invitación.";
   if (data.access && !invite)
-    message = "Persona guardada. Falta invitarla: hacelo desde Accesos.";
+    message = "Persona guardada. Falta invitarla: hacelo desde Invitaciones.";
   if (invite) {
     if (invitationId) {
       const sent = await sendDirectoryInvitation(
@@ -148,7 +148,7 @@ export async function createPerson(
       message = sent.message;
     } else
       message =
-        "Persona guardada. No pudimos confirmar la solicitud de acceso; no vuelvas a crear la persona. Consultá Accesos.";
+        "Persona guardada. No pudimos confirmar la solicitud de acceso; no vuelvas a crear la persona. Consultá Invitaciones.";
   }
   revalidatePath("/personas");
   return { ok: true, personId, requestId: invitationId, message };

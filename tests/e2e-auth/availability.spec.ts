@@ -178,6 +178,11 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       exact: true,
     })
     .click();
+  await page
+    .getByRole("dialog")
+    .or(page.getByRole("alertdialog"))
+    .getByRole("button", { name: "Quitar", exact: true })
+    .click();
   await expect(page.getByText("Días quitados")).toBeVisible();
   await expect(page.getByText("No hay días marcados.")).toBeVisible();
 
@@ -191,9 +196,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await expect(
     assigned.getByRole("button", { name: "No puedo", exact: true }),
   ).toHaveCount(0);
-  await assigned
-    .getByRole("link", { name: "Responder en Avisos", exact: true })
-    .click();
+  await assigned.getByRole("link", { name: "Responder", exact: true }).click();
   const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
   await expect(response).toBeVisible();
   await response.getByRole("button", { name: "No puedo", exact: true }).click();
@@ -221,9 +224,12 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       ),
     });
     await expect(notice).toBeVisible();
+    // The decline notice opens that post with the assign sheet ready.
     await expect(notice).toHaveAttribute(
       "href",
-      `/cronograma/${meeting.meetingId}/personas`,
+      new RegExp(
+        `^/cronograma/${meeting.meetingId}/personas\\?asignar=[0-9a-f-]{36}$`,
+      ),
     );
   } finally {
     await planning.close();

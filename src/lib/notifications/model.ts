@@ -11,6 +11,7 @@ export const noticeKind = z.enum([
   "planner_swap_request",
   "planner_unsure_pending",
   "swap_rejected",
+  "swap_approved",
   "live_message",
   "task_assigned",
   "task_removed",
@@ -328,6 +329,18 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .filter(Boolean)
           .join(" · "),
       };
+    case "swap_approved":
+      return {
+        title: "Coordinación aprobó tu pedido de cambio",
+        detail: [
+          // Who goes now first: the row cuts what does not fit.
+          p.proposedPerson && `Va ${p.proposedPerson}`,
+          p.role ?? p.activity,
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
     case "swap_rejected":
       return {
         title: "Coordinación rechazó tu pedido de cambio",
@@ -574,7 +587,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
 }
 // Where a repertoire, material or request notice leads; other kinds have
 // their own links in Avisos.
-export function noticeLink(kind: NoticeKind, meetingId: string | null) {
+export function noticeLink(
+  kind: NoticeKind,
+  meetingId: string | null,
+  assignmentId: string | null = null,
+) {
   if (kind === "note_received" || kind === "note_reply")
     return { href: "/notas", label: "Ver notas" };
   if (kind === "team_person_requested")
@@ -614,6 +631,16 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
         href: `/cronograma/${meetingId}/personas`,
         label: "Ver los puestos",
       };
+    // Someone's post needs another person: straight to its assignment sheet.
+    case "planner_unavailable_response":
+    case "planner_unavailability_conflict":
+    case "planner_unsure_pending":
+      return assignmentId
+        ? {
+            href: `/cronograma/${meetingId}/personas?asignar=${assignmentId}`,
+            label: "Reemplazar",
+          }
+        : null;
     default:
       return null;
   }
