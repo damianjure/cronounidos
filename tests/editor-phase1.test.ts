@@ -79,7 +79,7 @@ it("the editor explains moving in «Cómo funciona», not in a line above the li
   expect(component).not.toMatch(/editor-hint/);
   expect(component).toMatch(/<summary>Cómo funciona<\/summary>/);
   expect(component).toMatch(/Arrastrá la manija/);
-  expect(component).toMatch(/<MoveIcon size={16} className="drag-help-icon"/);
+  expect(component).toContain('<MoveIcon size={16} className="drag-help-icon"');
 });
 
 // A12
