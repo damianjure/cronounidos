@@ -42,6 +42,16 @@ export default async function BulkRoles({
     }));
   if (!editable.length) notFound();
   const saved = (await searchParams).ok === "1";
+  // «Cargar personas» needs the same permission that screen asks for.
+  const addPeople =
+    saved &&
+    (
+      await a.client.rpc("has_permission", {
+        p_org: a.orgId,
+        p_permission: "assign",
+        p_team: null,
+      })
+    ).data === true;
   return (
     <>
       <Link className="back-link" href="/inicio">
@@ -60,6 +70,7 @@ export default async function BulkRoles({
       <BulkRolesForm
         key={editable.map((t) => `${t.id}:${t.suggested}`).join("|")}
         teams={editable}
+        nextHref={addPeople ? "/personas/cargar" : undefined}
       />
     </>
   );

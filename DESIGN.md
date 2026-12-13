@@ -934,6 +934,7 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-4-armar](doc
 Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-5-primer-inicio](docs/wireframes/tanda-5-primer-inicio/README.md), que lleva la tabla de textos.
 
 - **Inicio:** mientras no se haya publicado ninguna reunión, quien arma reuniones ve «Tu primera reunión» (borde de acento de 2 px, cuatro pasos con «Falta» o «✓ Listo», un botón lleno y «Terminar después»). Lo urgente sigue ganando. «Primeros pasos» no repite esos pasos ni tiene «Crear los equipos».
+- **Cierre de «armar la reunión» (13/12/2026, propietario):** (1) al guardar «Roles» y no quedar ninguno por sumar, el botón es «Cargar personas» (si la persona puede cargarlas), no «Guardar 0 roles». (2) Sin plantillas propias, «¿Desde dónde arrancás?» ofrece «Ejemplo «Culto dominical»» con «6 actividades y sus puestos»; al guardar la plantilla vuelve a «Nueva reunión». (3) Un formulario bajo el título deja 12 px, no 16 (Cargar personas, Roles, Nueva plantilla, Nueva reunión). (4) En «¿Cuándo?», sin respuestas vinculadas: «Al crear se suman quienes ya dijeron «puedo» ese día.». (5) En la reunión: 12 entre el título y «Te toca», 16 antes de las pestañas.
 - **Roles y personas:** «Cargar varios roles» (sugeridos marcados) y «Cargar varias» (una por línea, con revisión antes de guardar; no invita).
 - **Plantillas:** se crean en Ajustes de reuniones; «Culto dominical» llega escrito y no existe hasta «Guardar plantilla».
 

@@ -19,6 +19,7 @@ import {
   parseActivityLines,
   templateDefinition,
 } from "@/lib/editor/template-form";
+import { newMeetingHref } from "@/lib/new-meeting";
 import {
   meetingBaseDefaults,
   meetingBaseInput,
@@ -233,6 +234,15 @@ export async function createTemplate(form: FormData) {
   });
   if (error) return { message: NOT_SAVED };
   revalidatePath("/cronograma/nueva");
+  if (form.get("back") === "nueva") {
+    revalidatePath("/cronograma/catalogos");
+    redirect(
+      newMeetingHref(
+        String(form.get("date") ?? ""),
+        String(form.get("volver") ?? ""),
+      ),
+    );
+  }
   done("plantilla");
 }
 

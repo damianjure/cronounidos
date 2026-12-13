@@ -1,13 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { KeepForm } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
 import { createRoles } from "@/app/(interno)/personas/roles/actions";
 
 export type RoleTeam = { id: string; name: string; suggested: string[] };
 
-export function BulkRolesForm({ teams }: { teams: RoleTeam[] }) {
+export function BulkRolesForm({
+  teams,
+  nextHref,
+}: {
+  teams: RoleTeam[];
+  /** Where to go once the roles are saved and nothing is left to add. */
+  nextHref?: string;
+}) {
   const all = teams.flatMap((t) => t.suggested.map((n) => `${t.id}:${n}`));
   const [chosen, setChosen] = useState(() => new Set(all));
   const [other, setOther] = useState("");
@@ -68,9 +77,15 @@ export function BulkRolesForm({ teams }: { teams: RoleTeam[] }) {
           </select>
         </label>
       </div>
-      <SubmitButton disabled={total === 0}>
-        {total === 1 ? "Guardar 1 rol" : `Guardar ${total} roles`}
-      </SubmitButton>
+      {nextHref && total === 0 ? (
+        <Button asChild>
+          <Link href={nextHref}>Cargar personas</Link>
+        </Button>
+      ) : (
+        <SubmitButton disabled={total === 0}>
+          {total === 1 ? "Guardar 1 rol" : `Guardar ${total} roles`}
+        </SubmitButton>
+      )}
     </KeepForm>
   );
 }

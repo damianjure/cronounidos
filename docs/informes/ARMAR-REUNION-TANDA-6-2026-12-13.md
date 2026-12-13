@@ -1,6 +1,6 @@
 # Armar la reunión — tanda 6 (cierre), 13/12/2026
 
-Probado contra la base local con datos ficticios, a 360 px, sobre `main` con las tandas 1-5 y el PR #424. Nada visual se cambió: las propuestas esperan el OK del propietario.
+Probado contra la base local con datos ficticios, a 360 px, sobre `main` con las tandas 1-5 y el PR #424. La medición se hizo sin cambiar nada; el propietario aprobó después cinco propuestas (ver «Aplicado»).
 
 ## Resultado
 
@@ -8,7 +8,17 @@ Probado contra la base local con datos ficticios, a 360 px, sobre `main` con las
 - **Permisos por rol:** Admin y Coordinación crean y editan; Pastor e integrantes no; responsables de equipo crean reuniones de equipo y ven «Personas» de la general, no el editor.
 - **Toques** (desde Inicio, reunión habitual): 5 hasta el borrador, 3 desde «¿Desde dónde?» (meta: 3 o menos). Primera reunión con plantilla: 8 hasta publicada, desde la tarjeta de Inicio.
 
-## Aire fuera de regla (propuestas, sin aplicar)
+## Aplicado (13/12/2026, aprobado por el propietario)
+
+1. Roles guardados → «Cargar personas».
+2. Primera reunión sin plantillas → «Ejemplo «Culto dominical»», y al guardar vuelve a «Nueva reunión».
+3. 12 px bajo el título en Cargar personas, Roles, Nueva plantilla y Nueva reunión.
+4. «¿Cuándo?»: «Al crear se suman quienes ya dijeron «puedo» ese día.».
+5. Reunión publicada: 12 px bajo el título y 16 antes de las pestañas.
+
+Las tablas de abajo describen lo que se midió antes de esos cambios.
+
+## Aire fuera de regla (antes de aplicar)
 
 | Pantalla | Hueco | Hoy | Debe |
 |---|---|---|---|

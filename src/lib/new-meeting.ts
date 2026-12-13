@@ -67,3 +67,12 @@ export function canLeaveWhenStep(form: HTMLFormElement) {
   }
   return true;
 }
+
+/** «Nueva reunión» again, keeping only a well formed date and a known origin. */
+export function newMeetingHref(date?: string, volver?: string) {
+  const query = new URLSearchParams();
+  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) query.set("date", date);
+  if (volver === "inicio") query.set("volver", volver);
+  const text = query.toString();
+  return text ? `/cronograma/nueva?${text}` : "/cronograma/nueva";
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { TemplateForm } from "@/components/catalog/template-form";
+import { newMeetingHref } from "@/lib/new-meeting";
 import { EditorPermissionDeniedError, loadCatalog } from "@/lib/editor/server";
 import { editorContext } from "@/lib/editor/server";
 import { EXAMPLE_TEMPLATE, exampleQuantity } from "@/lib/editor/template-form";
@@ -11,9 +12,17 @@ export const metadata = { title: "Nueva plantilla" };
 export default async function NewTemplate({
   searchParams,
 }: {
-  searchParams: Promise<{ ejemplo?: string }>;
+  searchParams: Promise<{
+    ejemplo?: string;
+    back?: string;
+    date?: string;
+    volver?: string;
+  }>;
 }) {
-  const example = (await searchParams).ejemplo === "1";
+  const { ejemplo, back, date, volver } = await searchParams;
+  const example = ejemplo === "1";
+  // Opened from «Nueva reunión»: saving or going back returns there.
+  const returnTo = back === "nueva" ? { date, volver } : undefined;
   let a: Awaited<ReturnType<typeof editorContext>>;
   try {
     a = await editorContext();
@@ -45,9 +54,12 @@ export default async function NewTemplate({
   );
   return (
     <>
-      <Link className="back-link" href="/cronograma/catalogos">
+      <Link
+        className="back-link"
+        href={returnTo ? newMeetingHref(date, volver) : "/cronograma/catalogos"}
+      >
         <ChevronLeft size={18} aria-hidden="true" />
-        Ajustes de reuniones
+        {returnTo ? "Nueva reunión" : "Ajustes de reuniones"}
       </Link>
       <div className="page-heading">
         <h1>Nueva plantilla</h1>
@@ -56,6 +68,7 @@ export default async function NewTemplate({
         name={example ? EXAMPLE_TEMPLATE.name : ""}
         activities={example ? EXAMPLE_TEMPLATE.activities : ""}
         positions={positions}
+        returnTo={returnTo}
       />
     </>
   );

@@ -7959,7 +7959,14 @@ details > form .button {
 .main > .page-heading:has(+ .reunion-moments),
 .vista-personas-reunion > .page-heading:has(+ .reunion-moments) { margin-bottom: 0; }
 /* «Te toca» above the meeting tabs keeps the same 16 px under the title. */
-.main > .page-heading:has(+ .home-step) { margin-bottom: var(--space-4); }
+.main > .page-heading:has(+ .home-step),
+.vista-personas-reunion > .page-heading:has(+ .home-step) { margin-bottom: var(--space-3); }
+.main .home-step + .reunion-moments { margin-block: var(--space-4); }
+/* A form right under the title keeps the standard 12 px, not the grid's 16. */
+.main.estandar > .page-heading + .field-grid { margin-top: 0; }
+/* «Nueva reunión»: the title already leaves 12 px; the form adds none. */
+.auth-form.new-meeting form { margin-top: 0; }
+.main > .folder-pills + .auth-form.new-meeting { margin-top: var(--space-4); }
 .main > .page-heading + .reunion-moments,
 .vista-personas-reunion > .page-heading + .reunion-moments { margin-block: var(--space-4); }
 .main > .reunion-moments ~ .panel { margin-block: 0; }
