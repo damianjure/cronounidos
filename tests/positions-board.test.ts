@@ -1,0 +1,190 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { AssignPicker } from "../src/components/meeting/assign-picker";
+import { type ApprovedAccess, loadPositionsBoard } from "@/lib/staffing/board";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+}));
+
+const uuid = (n: number) =>
+  `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const [MEETING, MUSIC, MEDIA, ANA] = [1, 2, 3, 4].map(uuid);
+const DAY = "2099-10-20";
+const team = (id: string, name: string) => ({
+  id,
+  name,
+  configure: false,
+  roles: [],
+  people: [{ id: ANA, name: "Ana Ficticia" }],
+  positions: [],
+});
+
+type Read = { data: unknown; error: { message: string } | null };
+const ok = (data: unknown): Read => ({ data, error: null });
+const broken: Read = { data: null, error: { message: "timeout" } };
+const forbidden: Read = { data: null, error: { message: "Forbidden" } };
+const answer = (value: string) => ok([{ person_id: ANA, answer: value }]);
+const offer = ok([{ person_id: ANA, day: DAY }]);
+
+function board({
+  availability = {},
+  offered = {},
+  away = [],
+  date = DAY,
+  day = DAY,
+}: {
+  availability?: Record<string, Read>;
+  offered?: Record<string, Read>;
+  away?: unknown[];
+  date?: string;
+  day?: string;
+}) {
+  const query = (result: Read) => {
+    const chain: Record<string, unknown> = {
+      then: (done: (value: Read) => unknown) =>
+        Promise.resolve(result).then(done),
+    };
+    for (const name of ["select", "eq", "in", "is", "gte", "lt", "lte"])
+      chain[name] = () => chain;
+    for (const name of ["order", "maybeSingle"]) chain[name] = () => chain;
+    return chain;
+  };
+  const client = {
+    rpc: async (name: string, args: { p_team: string }) => {
+      if (name === "get_meeting_staffing")
+        return ok({
+          meetingId: MEETING,
+          title: "Culto ficticio",
+          version: 1,
+          closed: false,
+          teams: [team(MUSIC, "Música"), team(MEDIA, "Multimedia")],
+        });
+      if (name === "team_availability")
+        return availability[args.p_team] ?? ok([]);
+      if (name === "team_offered_days") return offered[args.p_team] ?? ok([]);
+      return ok([]);
+    },
+    from: (table: string) =>
+      query(
+        table === "person_unavailability"
+          ? ok(away)
+          : table === "meetings"
+            ? ok({ date })
+            : ok([]),
+      ),
+  };
+  const access = { client, orgId: uuid(9) } as unknown as ApprovedAccess;
+  return loadPositionsBoard(access, MEETING, day).then((value) => value!);
+}
+
+const rows = (value: Awaited<ReturnType<typeof board>>, teamId: string) =>
+  value
+    .assignGroups(teamId, uuid(8))
+    .map((g) => [g.title, g.people[0].detail.split(" · ")[0]]);
+const ana = { id: ANA, name: "Ana Ficticia" };
+
+describe("loadPositionsBoard availability by team", () => {
+  it("keeps «puedo» inside the team that was answered", async () => {
+    const value = await board({ availability: { [MUSIC]: answer("can") } });
+    expect(rows(value, MUSIC)).toEqual([["Pueden", "Dijo que puede"]]);
+    expect(rows(value, MEDIA)).toEqual([["Equipo", "0 veces este mes"]]);
+    expect(value.personLabel(ana, MUSIC)).toBe("Ana Ficticia · disponible");
+    expect(value.personLabel(ana, MEDIA)).toBe("Ana Ficticia");
+    expect(value.personLabel(ana, null)).toBe("Ana Ficticia");
+  });
+
+  it("does not turn a «no puedo» into «puedo» from another team", async () => {
+    const value = await board({
+      availability: {
+        [MUSIC]: answer("can"),
+        [MEDIA]: answer("cannot"),
+      },
+    });
+    expect(rows(value, MEDIA)).toEqual([["No pueden", "Dijo que no puede"]]);
+    expect(value.personLabel(ana, MEDIA)).toBe(
+      "Ana Ficticia · dijo que no puede",
+    );
+  });
+
+  it("lets «no puedo» win over an offered day", async () => {
+    const value = await board({
+      availability: { [MEDIA]: answer("cannot") },
+      offered: { [MEDIA]: offer },
+    });
+    expect(rows(value, MEDIA)).toEqual([["No pueden", "Dijo que no puede"]]);
+    expect(rows(value, MUSIC)).toEqual([["Equipo", "0 veces este mes"]]);
+  });
+
+  it("lets an absence win over «puedo»", async () => {
+    const value = await board({
+      availability: { [MUSIC]: answer("can") },
+      away: [{ person_id: ANA, starts_on: DAY, ends_on: DAY }],
+    });
+    expect(rows(value, MUSIC)).toEqual([["No pueden", "Cargó una ausencia"]]);
+    expect(value.personLabel(ana, MUSIC)).toBe(
+      "Ana Ficticia · no disponible ese día",
+    );
+  });
+
+  it("says one team could not be read and leaves the other as it is", async () => {
+    const value = await board({
+      availability: { [MUSIC]: answer("can"), [MEDIA]: broken },
+      offered: { [MEDIA]: offer },
+    });
+    expect(value.unchecked(MEDIA)).toBe(true);
+    expect(value.unchecked(MUSIC)).toBe(false);
+    expect(value.nobodyAsked(MEDIA)).toBe(false);
+    expect(rows(value, MEDIA)).toEqual([["Equipo", "0 veces este mes"]]);
+    expect(rows(value, MUSIC)).toEqual([["Pueden", "Dijo que puede"]]);
+  });
+
+  it("claims no «Sin respuesta» when only the offered days fail", async () => {
+    const value = await board({
+      availability: { [MUSIC]: answer("cannot") },
+      offered: { [MUSIC]: broken },
+    });
+    expect(value.unchecked(MUSIC)).toBe(true);
+    expect(rows(value, MUSIC)).toEqual([["Equipo", "Dijo que no puede"]]);
+  });
+
+  it("does not offer a retry to whoever may not ask that team", async () => {
+    const value = await board({
+      availability: { [MUSIC]: forbidden },
+      offered: { [MUSIC]: forbidden },
+    });
+    expect(value.unchecked(MUSIC)).toBe(false);
+    expect(value.nobodyAsked(MUSIC)).toBe(false);
+    expect(value.assignGroups(MUSIC, uuid(8))[0].title).toBe("Equipo");
+    expect(
+      value.assignGroups(MUSIC, uuid(8))[0].people[0].confirms,
+    ).toBeUndefined();
+  });
+
+  it("promises the confirmation only when the published day matches", async () => {
+    const confirms = async (over: Parameters<typeof board>[0]) =>
+      (
+        await board({ availability: { [MUSIC]: answer("can") }, ...over })
+      ).assignGroups(MUSIC, uuid(8))[0].people[0].confirms;
+    expect(await confirms({})).toBe(true);
+    expect(await confirms({ date: "2099-10-13" })).toBe(false);
+  });
+});
+
+it("shows the failed reading with a retry over the plain team list", () => {
+  const groups = [
+    {
+      title: "Equipo" as const,
+      people: [{ id: ANA, name: "Ana Ficticia", detail: "", away: false }],
+    },
+  ];
+  const html = (unchecked: boolean) =>
+    renderToStaticMarkup(
+      createElement(AssignPicker, { groups, idPrefix: "p", unchecked }),
+    );
+  expect(html(true)).toContain("Disponibilidad sin comprobar");
+  expect(html(true)).toContain("No pudimos leer quién puede ese día.");
+  expect(html(true)).toContain("Reintentar");
+  expect(html(false)).not.toContain("Reintentar");
+});

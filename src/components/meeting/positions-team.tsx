@@ -400,6 +400,7 @@ export function PositionsTeam({
                         )}
                         <AssignPicker
                           groups={assignGroups(team.id, p.id)}
+                          unchecked={board.unchecked(team.id)}
                           idPrefix={p.id}
                         />
                         {/* Without the day (assigning without reading the
