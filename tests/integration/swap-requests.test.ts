@@ -260,3 +260,66 @@ it("after «No puedo» a replacement can still be proposed, approved and told (t
   );
   expect(await kinds(owner, "swap_approved")).toHaveLength(0);
 });
+it("someone taken off the team cannot hand over the post; approval shows the published plan", async () => {
+  const system = () =>
+    db.exec(
+      "reset role; select set_config('request.jwt.claim.sub','',false)",
+    );
+  await system();
+  await db.exec(
+    `update public.swap_requests set status='cancelled' where status='pending';
+     delete from public.assignment_notifications where kind='swap_approved';
+     update public.meetings set status='published' where id='${meeting}'`,
+  );
+  const current = (
+    await db.query<{ id: string; person_id: string }>(
+      `select id,person_id from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows[0];
+  await db.exec(
+    `update public.assignments set status='unavailable',responded_at=now() where id='${current.id}'`,
+  );
+  const owner = current.person_id === beto ? 6 : 4;
+  const mate = current.person_id === beto ? ana : beto;
+  const leave = () =>
+    db.exec(
+      `delete from public.team_memberships where team_id='${team}' and person_id='${current.person_id}'`,
+    );
+  const join = () =>
+    db.exec(
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${current.person_id}') on conflict do nothing`,
+    );
+  await leave();
+  await expect(
+    as(owner, `select public.request_swap('${current.id}','${mate}',null)`),
+  ).rejects.toThrow(/Invalid swap/);
+  expect(
+    (await as(owner, `select * from public.swap_candidates('${current.id}')`))
+      .rows,
+  ).toEqual([]);
+  // Leaving the team after asking makes the request stale too.
+  await system();
+  await join();
+  await as(owner, `select public.request_swap('${current.id}','${mate}',null)`);
+  const request = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  await system();
+  await leave();
+  await expect(
+    as(5, `select public.decide_swap('${request}',true)`),
+  ).rejects.toThrow(/stale/i);
+  await system();
+  await join();
+  // A draft nobody has published never reaches the requester.
+  const draft = id(311);
+  await db.exec(
+    `insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${draft}','${org}','${meeting}',2,'${id(3)}',now()+interval '9 days','Borrador secreto',current_date+9,'18:00');
+     update public.meetings set draft_revision_id='${draft}' where id='${meeting}'`,
+  );
+  await as(5, `select public.decide_swap('${request}',true)`);
+  const [told] = await kinds(owner, "swap_approved");
+  expect(told.payload_json).toMatchObject({ title: "Domingo", time: "10:00" });
+});
