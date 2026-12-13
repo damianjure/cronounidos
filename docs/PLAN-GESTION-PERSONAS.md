@@ -48,8 +48,8 @@ Problema: poner a alguien en dos reuniones a la misma hora se ve solo en un plie
 
 ### Tanda 5 · Días que no puedo
 
-- [ ] Al cargar un día que choca con algo asignado, decirlo y ofrecer «Avisar que no puedo» en el mismo lugar (hoy solo se entera quien planifica).
-- [ ] «Quitar» un día pide confirmación (hoy borra al tocar).
+- [x] Al cargar un día que choca con algo asignado, decirlo y ofrecer «Avisar que no puedo» en el mismo lugar (hoy solo se entera quien planifica).
+- [x] «Quitar» un día pide confirmación (hoy borra al tocar).
 
 ### Tanda 6 · Responsable de equipo
 

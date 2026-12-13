@@ -1,6 +1,9 @@
 import { ErrorState } from "@/components/error-state";
 import { FlashToast } from "@/components/flash-toast";
 import { AddDaysForm } from "@/components/availability/add-days-form";
+import { BlockedConflicts } from "@/components/availability/blocked-conflicts";
+import { ConfirmForm } from "@/components/confirm-form";
+import { loadConfirmar } from "@/lib/respuestas";
 import { AvailabilityCalendar } from "@/components/availability/availability-calendar";
 import { markedDays } from "@/lib/availability/calendar";
 import { RequiredLabel } from "@/components/ui/required";
@@ -259,6 +262,18 @@ export async function AvailabilityView({
     ? `${person.data.first_name} ${person.data.last_name}`
     : null;
   const today = argentinaDate();
+  // Only the person can decline their own turn, so only their view asks.
+  const assigned =
+    mine && days.data.length
+      ? await loadConfirmar(access.client, access.orgId, access.user.id)
+      : null;
+  const conflicts = (assigned?.meetings ?? []).filter(
+    (meeting) =>
+      meeting.own.length > 0 &&
+      days.data.some(
+        (d) => d.starts_on <= meeting.date && meeting.date <= d.ends_on,
+      ),
+  );
   return (
     <>
       {!embedded && (
@@ -388,6 +403,12 @@ export async function AvailabilityView({
           />
         </details>
       </section>
+      <BlockedConflicts
+        meetings={conflicts}
+        personId={personId}
+        failed={!!assigned?.failed}
+        saved={query.ok === "agregado" ? query.t : undefined}
+      />
       <section className="panel" aria-labelledby="days-title">
         <h2 id="days-title">Días marcados</h2>
         {days.data.length ? (
@@ -400,7 +421,17 @@ export async function AvailabilityView({
                     <strong id={`dias-${row.id}`}>{label}</strong>
                     {row.note && <p className="muted">{row.note}</p>}
                   </div>
-                  <form action={removeUnavailability}>
+                  <ConfirmForm
+                    action={removeUnavailability}
+                    confirm={{
+                      title: `¿Quitar ${label}?`,
+                      description: mine
+                        ? "Quien arma la reunión ya no va a ver que no podés."
+                        : "Quien arma la reunión ya no va a ver que no puede.",
+                      confirmLabel: "Quitar",
+                      destructive: true,
+                    }}
+                  >
                     <input type="hidden" name="id" value={row.id} />
                     <input type="hidden" name="personId" value={personId} />
                     <SubmitButton
@@ -410,7 +441,7 @@ export async function AvailabilityView({
                     >
                       Quitar
                     </SubmitButton>
-                  </form>
+                  </ConfirmForm>
                 </li>
               );
             })}
