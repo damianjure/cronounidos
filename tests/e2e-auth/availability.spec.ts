@@ -224,9 +224,12 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       ),
     });
     await expect(notice).toBeVisible();
+    // The decline notice opens that post with the assign sheet ready.
     await expect(notice).toHaveAttribute(
       "href",
-      `/cronograma/${meeting.meetingId}/personas`,
+      new RegExp(
+        `^/cronograma/${meeting.meetingId}/personas\\?asignar=[0-9a-f-]{36}$`,
+      ),
     );
   } finally {
     await planning.close();
