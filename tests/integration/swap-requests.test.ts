@@ -262,9 +262,7 @@ it("after «No puedo» a replacement can still be proposed, approved and told (t
 });
 it("someone taken off the team cannot hand over the post; approval shows the published plan", async () => {
   const system = () =>
-    db.exec(
-      "reset role; select set_config('request.jwt.claim.sub','',false)",
-    );
+    db.exec("reset role; select set_config('request.jwt.claim.sub','',false)");
   await system();
   await db.exec(
     `update public.swap_requests set status='cancelled' where status='pending';
