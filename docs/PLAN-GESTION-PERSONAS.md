@@ -59,10 +59,12 @@ Pantallas aprobadas por el propietario el 13/12/2026. Migraciones `2027012810000
 
 ### Tanda 7 · Nombres que no se contradicen
 
-- [ ] «Consulta» → «Pastor» en `person-create-panel.tsx:546`.
-- [ ] «Accesos» → «Invitaciones» en `create-actions.ts:137` y `:151`.
+- [x] «Consulta» → «Pastor» en `person-create-panel.tsx:546`.
+- [x] «Accesos» → «Invitaciones» en `create-actions.ts:137` y `:151`.
 - [ ] La campana y la tarjeta de Inicio cuentan lo mismo (hoy leen tablas distintas).
-- [ ] El menú «Avisos» (abre `/respuestas`) pasa a «Responder», y la campana (abre `/avisos`, hoy titulada «Notificaciones») queda como «Avisos» (decidido por el propietario, 13/12/2026).
+- [x] El menú «Avisos» (abre `/respuestas`) pasa a «Responder», y la campana (abre `/avisos`, hoy titulada «Notificaciones») queda como «Avisos» (decidido por el propietario, 13/12/2026).
+
+Pantallas aprobadas por el propietario el 13/12/2026.
 
 ## Fuera de este plan, a propósito
 
