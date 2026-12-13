@@ -42,6 +42,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Verificado:** comprobaciones previas al push (lint sin errores, tipos, formato, 6469 tests y 13 saltados); a 360 px en oscuro los estados «listo» y error (forzado en local). Deploy de Vercel correcto y pantalla vista en `unidos.digital/crono/salida` (escritorio).
 - **Sin verificar:** la variante «Cerrar sesión» (con sesión iniciada), el estado final en claro, el estado de error en una falla real y un celular real.
 
+## 13/12/2026 — Hallazgos 3–11 del editor (#424)
+
+- **PR #424:** la tanda aparte del informe del editor, rehecha sobre la tanda 4: «en simultáneo», estado vacío, explicaciones dentro de «Cómo funciona», edición directa desde la fila en celular y CSS sin uso. Sin migraciones.
+- **Verificado:** `npm run verify:push` (6684 pruebas, 13 saltadas) y `npm run build`.
+- **Sin verificar:** medición a 360 px, celular real y E2E con sesión (tanda 6).
+
 ## 12/12/2026 — Rediseño de Reuniones y del editor en `main` (#401)
 
 - **PR #401 (`3934c70`, fusionado):** la rama `claude/docs-informe-cronograma-294349` se fusionó con `origin/main` (10 commits) antes de entrar. Único conflicto: `docs/DECISIONS.md` (se conservaron las dos secciones: Reuniones/fotos y faltafinal F2); `cronograma/page.tsx` se fusionó sin conflicto.

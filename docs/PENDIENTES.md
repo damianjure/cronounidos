@@ -56,7 +56,7 @@ Comprobaciones y deudas de las ramas:
 - [ ] Historial: faltan pruebas del deshacer y el historial de acordes no se poda (detalle en la sección que trae #355).
 - [x] ~~Commits del 10/12 con `Co-Authored-By`, contra la regla del propietario: decidir si se reescriben.~~ Decidido el 11/12/2026: se dejan (F2.4, `docs/DECISIONS.md`).
 - [ ] Limpieza local: copias `crono-integracion`, `crono-main-e2e` y las de cada rama fusionada, rama `test/integracion-10-12` y la base local con las 9 migraciones aplicadas.
-- [ ] Sin revisar el 10/12: las ramas `docs/revision-celular` y `feat/escritorio-flujo`, y si STATUS sigue listando como sin fusionar ramas del 09/12 que ya no existen. (PR #328: cerrado el 12/12/2026, ver F6.1.)
+- [ ] Ramas viejas, revisadas el 13/12: `feat/escritorio-flujo` trae tablas de escritorio de cronograma y contenidos sin publicar (decidir si se rehacen); `docs/revision-celular` son capturas y notas; las de permisos y `fix/personas-create-rls-error` quedaron reemplazadas; `fix/editor-hallazgos-3-11` entró por #424. Falta borrar las que ya no sirven, con OK del propietario. _(origen: 10/12)_
 
 ## Lista de Reuniones, íconos y foto compartida (11/12/2026)
 
@@ -78,7 +78,7 @@ Hecho en la rama `claude/docs-informe-cronograma-294349`, fusionada en #401: tar
 - [x] ~~Aviso de consola «A tree hydrated but some attributes of the server rendered HTML didn't match» al cargar `/cronograma/[id]` en desarrollo~~: era el `aria-describedby="DndDescribedBy-N"` de `dnd-kit` (contador global distinto entre servidor y cliente); se arregló dándole `id="editor-blocks"` al `DndContext` del editor (12/12/2026). El editor carga con 0 errores de consola. (revisión, 12/12/2026)
 - [x] ~~`/cronograma/[id]/ver`: `texto-titulo` (h1 de 28 px contra 30)~~: el propietario decidió el 12/12/2026 que el título de la reunión mide 28 px; `--text-title`, DESIGN.md, el auditor y su test quedaron en 28.
 - [x] ~~Decidir si Administración reemplaza solo en equipos sin responsable~~: decidido el 12/12/2026, ve «Reemplazar» en todos, como hoy (`docs/DECISIONS.md`). (propietario)
-- [x] ~~Hallazgos 3–11 del informe `docs/auditoria-pantallas/cronograma-id.md` (capas CSS de la línea de tiempo, estado vacío, textos visibles, «paralela», `canPublish`). **Tanda aparte, decidido por el propietario el 12/12/2026: no entra en la entrega de la lista de Reuniones y del editor.** (informe 11/12/2026)~~ Hecho: rama `fix/editor-hallazgos-main`, rehecha sobre la tanda 4. Falta medir a 360 px.
+- [x] ~~Hallazgos 3–11 del informe `docs/auditoria-pantallas/cronograma-id.md` (capas CSS de la línea de tiempo, estado vacío, textos visibles, «paralela», `canPublish`). **Tanda aparte, decidido por el propietario el 12/12/2026: no entra en la entrega de la lista de Reuniones y del editor.** (informe 11/12/2026)~~ Hecho: #424, rehecho sobre la tanda 4. Falta medir a 360 px.
 - [x] ~~Cargar la reunión completa de prueba del propietario~~ (12/12/2026, base local: «Culto de prueba (Sonnet)», 11 bloques cargados con la misma operación que usa el editor, `save_editor_snapshot`). El modelo no admite tres niveles: «Especial › Coro» quedó como una actividad con partes (que deben sumar su duración) y la canción cuelga de la actividad; «Santa Cena» lleva una paralela. (propietario, 11/12/2026)
 
 ## Falta final (11/12/2026)
