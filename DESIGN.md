@@ -756,6 +756,9 @@ Consultar disponibilidad: fieldset «Para qué función» con un selector por pe
 ### Días que no puedo: choque y confirmación — 13/12/2026
 Aprobado por el propietario sobre capturas a 360 px. Si un día bloqueado ya tiene un turno propio, entre el calendario y «Días marcados» aparece la tarjeta «Ya tenés algo esos días»: una fila por reunión (título, fecha · función) con «Avisar que no puedo» de contorno, que usa la misma confirmación que «No puedo»; ya avisado, la fila dice «Ya avisaste que no podés.». Recién guardado el día, la pantalla se desplaza hasta la tarjeta, por debajo del aviso flotante. Solo en la disponibilidad propia. «Quitar» un día bloqueado pregunta antes, con el botón en `--danger`.
 
+### Equipo: consultar a una persona y quitar a quien no tiene cuenta — 13/12/2026
+Aprobado por el propietario sobre capturas a 360 px, claro y oscuro. En «Personas del equipo», la fila abierta de alguien con cuenta empieza con «Consultar si puede el domingo» y un botón de contorno por cada uno de los tres próximos domingos («13 dic»): tocar la fecha consulta. «Otra fecha» queda plegada, en su propio formulario. Una línea fina separa el bloque de las casillas. Solo lo ve quien puede consultar a ese equipo, y nunca en su propia fila. Quien no tiene cuenta también abre su fila, con «Quitar del equipo» (solo quien maneja integrantes), que pregunta antes; con invitación pendiente, la pregunta avisa que si la acepta vuelve.
+
 
 
 ## Parte 7 · Cronograma, Calendario y la reunión

@@ -39,7 +39,7 @@ export function facultyChanges(checked: string[], programTeam: boolean) {
 
 const help: Record<Faculty, string> = {
   assign:
-    "Pone personas en los puestos de las reuniones, pide la disponibilidad del equipo y propone reemplazos.",
+    "Pone personas en los puestos, pide la disponibilidad del equipo y propone reemplazos. También le llega el aviso cuando alguien del equipo no puede.",
   confirm: "Confirma o desconfirma a alguien del equipo.",
   edit_roles: "Crea y cambia las funciones del equipo.",
   manage_members:

@@ -142,6 +142,9 @@ export const areaTeamSchema = z.object({
   members: z.array(
     z.object({
       userId: z.uuid(),
+      // Tanda 6: absent until the migration runs, and then the row has no
+      // «Consultar».
+      personId: z.uuid().nullish(),
       name: z.string(),
       level: z.enum(["responsible", "collaborator"]),
       faculties: z.array(z.string()).default([]),

@@ -40,6 +40,10 @@ import {
   type LinkRow,
   type RosterPerson,
 } from "@/components/team-invitations";
+import { requestAvailability } from "@/app/(interno)/disponibilidad/actions";
+import { upcomingSundays } from "@/lib/availability/dates";
+import { shortDateLabel } from "@/lib/date-label";
+import { argentinaDate } from "@/lib/schedule-list";
 import {
   emailInvitationState,
   memberLinkState,
@@ -55,6 +59,7 @@ import {
   saveMemberFaculties,
   setTeamResponsible,
 } from "../actions";
+import { removeUnlinkedMember } from "./actions";
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
@@ -72,6 +77,16 @@ const messages: Record<string, string> = {
   formacion: "Formación guardada.",
   "formacion-quitada": "Formación quitada.",
   listo: "Listo. Al Coordinador le llegó el aviso.",
+  consultada: "Consulta enviada. La respuesta aparece en Disponibilidad.",
+  "ya-consultada": "Ya tenía la consulta de ese día.",
+};
+
+const consultErrors: Record<string, string> = {
+  "consulta-fechas": "Elegí una fecha que no haya pasado.",
+  "consulta-permiso": "No tenés permiso para consultar a este equipo.",
+  "consulta-asignada":
+    "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
+  "consulta-guardar": "No se pudo consultar. Intentá de nuevo.",
 };
 
 export const metadata = { title: "Equipo" };
@@ -149,7 +164,8 @@ export default async function AreaTeam({
       )}
       {params.error && (
         <p role="alert" className="notice error">
-          {formationErrors[params.error] ??
+          {consultErrors[params.error] ??
+            formationErrors[params.error] ??
             (params.error === "confirmar"
               ? "Confirmá el cambio para continuar."
               : params.error === "faltan"
@@ -372,6 +388,14 @@ export default async function AreaTeam({
   const pendingProposal =
     ((proposalRead.data ?? []) as { id: string; user_id: string }[])[0] ?? null;
   const faculties = facultiesFor(t.isProgramTeam);
+  // Tanda 6: «Consultar» from a row, only for whoever may ask this team.
+  const askableRead = await a.client.rpc("list_askable_teams", {
+    p_org: a.orgId,
+  });
+  const canAsk = ((askableRead.data ?? []) as { teamId: string }[]).some(
+    (x) => x.teamId === area.teamId,
+  );
+  const askDays = upcomingSundays(argentinaDate(), 3);
   // Whoever cannot open Ajustes de reuniones manages the team's own habitual
   // meetings here.
   const editsMeetings = t.canManageMembers
@@ -432,6 +456,57 @@ export default async function AreaTeam({
             ) : (
               <details className="member-fold" name="team-member">
                 <summary>{who}</summary>
+                {canAsk && m.personId && m.userId !== a.user.id && (
+                  <div className="member-ask">
+                    <form action={requestAvailability}>
+                      <input type="hidden" name="teamId" value={area.teamId} />
+                      <input type="hidden" name="person" value={m.personId} />
+                      <fieldset>
+                        <legend>Consultar si puede el domingo</legend>
+                        <div className="team-pills">
+                          {askDays.map((d) => (
+                            <SubmitButton
+                              key={d}
+                              variant="outline"
+                              name="dates"
+                              value={d}
+                              pendingText="Consultando…"
+                            >
+                              {shortDateLabel(d)}
+                            </SubmitButton>
+                          ))}
+                        </div>
+                      </fieldset>
+                    </form>
+                    {/* Its own form: Enter here must not send a Sunday too. */}
+                    <details className="page-help">
+                      <summary>Otra fecha</summary>
+                      <form action={requestAvailability}>
+                        <input
+                          type="hidden"
+                          name="teamId"
+                          value={area.teamId}
+                        />
+                        <input type="hidden" name="person" value={m.personId} />
+                        <label className="field">
+                          Fecha
+                          <input
+                            type="date"
+                            name="extra"
+                            min={argentinaDate()}
+                            required
+                          />
+                        </label>
+                        <SubmitButton
+                          variant="outline"
+                          pendingText="Consultando…"
+                        >
+                          Consultar
+                        </SubmitButton>
+                      </form>
+                    </details>
+                  </div>
+                )}
                 {m.level === "collaborator" && (
                   <>
                     <form action={saveMemberFaculties}>
@@ -508,18 +583,43 @@ export default async function AreaTeam({
           </li>
         );
       })}
-      {unlinked.map((p) => (
-        <li key={p.id} data-name={p.name} data-account="no">
-          <div className="member-still">
-            <span className="member-who">
-              <strong>{p.name}</strong>
-              <span className="muted">
-                {p.invited ? "Sin cuenta · invitación pendiente" : "Sin cuenta"}
-              </span>
+      {unlinked.map((p) => {
+        const who = (
+          <span className="member-who">
+            <strong>{p.name}</strong>
+            <span className="muted">
+              {p.invited ? "Sin cuenta · invitación pendiente" : "Sin cuenta"}
             </span>
-          </div>
-        </li>
-      ))}
+          </span>
+        );
+        return (
+          <li key={p.id} data-name={p.name} data-account="no">
+            {t.canManageMembers ? (
+              <details className="member-fold" name="team-member">
+                <summary>{who}</summary>
+                <ConfirmForm
+                  action={removeUnlinkedMember}
+                  confirm={{
+                    title: `¿Quitar a ${p.name.split(" ")[0]} del equipo?`,
+                    description: p.invited
+                      ? "Se quitan sus asignaciones futuras de este equipo. La invitación sigue: si la acepta, vuelve."
+                      : "Se quitan sus asignaciones futuras de este equipo. Su historial se conserva.",
+                    confirmLabel: "Quitar del equipo",
+                  }}
+                >
+                  <input type="hidden" name="team" value={area.teamId} />
+                  <input type="hidden" name="person" value={p.id} />
+                  <SubmitButton variant="outline">
+                    Quitar del equipo
+                  </SubmitButton>
+                </ConfirmForm>
+              </details>
+            ) : (
+              <div className="member-still">{who}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
   const people = t.members.length + unlinked.length;
