@@ -887,8 +887,10 @@ export function MeetingEditor({
     const current = snapshot;
     // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
     // publica con el texto de siempre; cualquier otro fallo pide reintentar.
-    let notice =
-      "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.";
+    let notice: { review: string[]; facts: string[] } = {
+      review: [],
+      facts: ["Los cambios reemplazan la agenda que ven los lectores."],
+    };
     // EDIT-13: both reads are independent, so they run together.
     const [preview, published] = demo
       ? [null, null]
@@ -903,16 +905,13 @@ export function MeetingEditor({
         ? { from: published.date, to: current.metadata.date }
         : undefined;
     if (preview) {
-      if (preview.ok)
-        notice = move
-          ? describePublish(preview.preview, move)
-          : `${describePublish(preview.preview)} Podés seguir editando un nuevo borrador después.`;
+      if (preview.ok) notice = describePublish(preview.preview, move);
       else if (preview.message !== "forbidden") {
         setError(preview.message);
         return;
       }
     }
-    let body: React.ReactNode = undefined;
+    let changesTable: React.ReactNode = undefined;
     if (published) {
       if (published.ok && published.blocks.length) {
         const changes = diffBlocks(
@@ -926,7 +925,7 @@ export function MeetingEditor({
             })),
         );
         if (changes.length)
-          body = (
+          changesTable = (
             <table className="publish-diff">
               <caption>Qué cambia</caption>
               <thead>
@@ -962,8 +961,24 @@ export function MeetingEditor({
               title: move
                 ? "¿Publicar la fecha nueva?"
                 : "¿Publicar los cambios?",
-              description: notice,
-              body,
+              description: (
+                <>
+                  {notice.review.length > 0 && (
+                    <div className="publish-review">
+                      <strong>Para revisar</strong>
+                      <ul>
+                        {notice.review.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {notice.facts.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </>
+              ),
+              body: changesTable,
               confirmLabel: "Publicar cambios",
               cancelLabel: "Seguir editando",
             },
