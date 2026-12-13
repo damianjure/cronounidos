@@ -2,26 +2,26 @@
 
 > **13/12/2026 · Gestión de personas publicada (PR #437, en producción, Vercel en verde):** las siete tandas y el aviso de rechazo, con las siete migraciones `20270126100000`–`20270131100000` aplicadas al Supabase real (historial igual a los archivos). Reemplaza a #428–#436 y a las notas «sin fusionar» o «sin aplicar» de las entradas de abajo. Falta probarlo en celular real con todos los roles.
 
-> **13/12/2026 · Gestión de personas: las siete tandas juntas (rama `release/gestion-personas`, un solo PR que reemplaza a #428–#436):** incluye el arreglo del aviso de rechazo y tres E2E actualizados. E2E autenticados sobre el conjunto: corrida completa más la repetición de los tres que fallaban, 185 pasan y 21 saltados. Migraciones a aplicar en este orden: `20270126100000`, `20270127100000`, `20270128100000`, `20270128100100`, `20270128100200`, `20270129100000`, `20270131100000`. Las notas «sin fusionar» de abajo quedan reemplazadas por este PR. Falta probar en celular real.
+> **13/12/2026 · Gestión de personas: las siete tandas juntas (rama `release/gestion-personas`, un solo PR que reemplaza a #428–#436):** incluye el arreglo del aviso de rechazo y tres E2E actualizados. E2E autenticados sobre el conjunto: corrida completa más la repetición de los tres que fallaban, 185 pasan y 21 saltados. Migraciones a aplicar en este orden: `20270126100000`, `20270127100000`, `20270128100000`, `20270128100100`, `20270128100200`, `20270129100000`, `20270131100000`. Las notas «sin fusionar» de abajo quedan reemplazadas por este PR. Falta probar en celular real. **Al 13/12/2026:** fusionado y en producción con sus migraciones ([#437](https://github.com/damianjure/cronounidos/pull/437)).
 
-> **13/12/2026 · Gestión de personas, tanda 7: un nombre por cosa (PR en borrador sobre el #433, sin fusionar; sin migración):** «Pastor» en vez de «Consulta», «Invitaciones» en vez de «Accesos», «Responder» para `/respuestas` y «Avisos» para la campana. Pantallas aprobadas; los E2E actualizados no se corrieron y falta el celular. La campana no suma el feedback sin responder (decisión del propietario).
->
-
-> **13/12/2026 · Aviso de rechazo de un cambio (rama `fix/aviso-rechazo-borrador`, sobre la tanda 4; PR en borrador sin fusionar; migración `20270131100000_swap_rejected_published_plan.sql` sin aplicar al Supabase real):** el aviso a quien pidió el cambio dice el título, la fecha y la hora publicados, no los de un borrador.
-
-> **13/12/2026 · Gestión de personas, tanda 4: el integrante responde como quiere (PR en borrador sobre el #430, sin fusionar; migraciones `20270128100000`–`100200` sin aplicar al Supabase real):** «Aún no lo sé», «Ya no puedo», reemplazo después de «No puedo», «Cancelar pedido» y aviso de cambio aprobado. Pantallas aprobadas; falta probar con los demás roles en pantalla y en celular.
->
-> **13/12/2026 · Gestión de personas, tanda 1: reemplazar en tres toques (PR #430, sin fusionar; migración `20270126100000_copy_left_free.sql` sin aplicar al Supabase real):** el aviso de «no puedo» abre el puesto con la hoja de asignar, el reemplazo en vivo usa la lista agrupada y al copiar se ve qué quedó libre. Pantallas aprobadas; falta probar con los demás roles y en celular.
+> **13/12/2026 · Gestión de personas, tanda 7: un nombre por cosa (PR en borrador sobre el #433, sin fusionar; sin migración):** «Pastor» en vez de «Consulta», «Invitaciones» en vez de «Accesos», «Responder» para `/respuestas` y «Avisos» para la campana. Pantallas aprobadas; los E2E actualizados no se corrieron y falta el celular. La campana no suma el feedback sin responder (decisión del propietario). **Al 13/12/2026:** fusionado y en producción con sus migraciones ([#437](https://github.com/damianjure/cronounidos/pull/437)).
 >
 
-> **13/12/2026 · Gestión de personas, tanda 3 «Cruces a la vista» (rama `feat/cruces-a-la-vista`, PR en borrador sin fusionar):** al asignar a alguien que ya está en otra reunión a esa hora, el mensaje de guardado dice en cuál y cuándo; la ventana de publicar cuenta los solapamientos sin excepción. Migración aditiva `20270127100000` **sin aplicar en producción**. Visto en la app local a 360 px, claro y oscuro, con Admin; faltan los otros roles y el celular. El propietario aprobó el formato del diálogo de publicar (lista «Para revisar» y una línea por consecuencia, en `DESIGN.md`); también aprobó el texto del aviso al asignar.
+> **13/12/2026 · Aviso de rechazo de un cambio (rama `fix/aviso-rechazo-borrador`, sobre la tanda 4; PR en borrador sin fusionar; migración `20270131100000_swap_rejected_published_plan.sql` sin aplicar al Supabase real):** el aviso a quien pidió el cambio dice el título, la fecha y la hora publicados, no los de un borrador. **Al 13/12/2026:** fusionado y en producción con sus migraciones ([#437](https://github.com/damianjure/cronounidos/pull/437)).
+
+> **13/12/2026 · Gestión de personas, tanda 4: el integrante responde como quiere (PR en borrador sobre el #430, sin fusionar; migraciones `20270128100000`–`100200` sin aplicar al Supabase real):** «Aún no lo sé», «Ya no puedo», reemplazo después de «No puedo», «Cancelar pedido» y aviso de cambio aprobado. Pantallas aprobadas; falta probar con los demás roles en pantalla y en celular. **Al 13/12/2026:** fusionado y en producción con sus migraciones ([#437](https://github.com/damianjure/cronounidos/pull/437)).
+>
+> **13/12/2026 · Gestión de personas, tanda 1: reemplazar en tres toques (PR #430, sin fusionar; migración `20270126100000_copy_left_free.sql` sin aplicar al Supabase real):** el aviso de «no puedo» abre el puesto con la hoja de asignar, el reemplazo en vivo usa la lista agrupada y al copiar se ve qué quedó libre. Pantallas aprobadas; falta probar con los demás roles y en celular. **Al 13/12/2026:** fusionado y en producción con sus migraciones ([#437](https://github.com/damianjure/cronounidos/pull/437)).
 >
 
-> **13/12/2026 · Gestión de personas, tanda 6 (rama `claude/tanda-6-responsable-equipo-9c49ca`, PR en borrador sobre `feat/dias-que-no-puedo`; migración `20270129100000` sin aplicar en producción):** «Consultar» a una persona desde su fila en «Equipo» (2 toques), «Quitar del equipo» para quien no tiene cuenta y la ayuda de «Asignar puestos» dice que llega el aviso de quien no puede. Probado en local con 7 cuentas y medido a 360 px; sin celular real.
+> **13/12/2026 · Gestión de personas, tanda 3 «Cruces a la vista» (rama `feat/cruces-a-la-vista`, PR en borrador sin fusionar):** al asignar a alguien que ya está en otra reunión a esa hora, el mensaje de guardado dice en cuál y cuándo; la ventana de publicar cuenta los solapamientos sin excepción. Migración aditiva `20270127100000` **sin aplicar en producción**. Visto en la app local a 360 px, claro y oscuro, con Admin; faltan los otros roles y el celular. El propietario aprobó el formato del diálogo de publicar (lista «Para revisar» y una línea por consecuencia, en `DESIGN.md`); también aprobó el texto del aviso al asignar. **Al 13/12/2026:** fusionado y en producción con sus migraciones ([#437](https://github.com/damianjure/cronounidos/pull/437)).
 >
-> **13/12/2026 · Armar la reunión, seis pendientes (rama `fix/armar-reunion-pendientes`, PR abierto sin fusionar; sin migración):** copiar o repetir una reunión habitual en un día ya tomado pregunta antes; la hora no se arrastra entre puntos de partida; «Copiar la anterior» ofrece la última hasta hoy; «Falta Guitarra» en singular; «Borrador creado» dura 3 s; «Equipos listos» cuenta solo los equipos de la reunión. Probado el 13/12: tipos, lint y formato; suite con 6704 en verde más los 4 archivos corregidos (62/62); build; recorrido a 360 px contra la base local con datos ficticios. Falta celular real.
+
+> **13/12/2026 · Gestión de personas, tanda 6 (rama `claude/tanda-6-responsable-equipo-9c49ca`, PR en borrador sobre `feat/dias-que-no-puedo`; migración `20270129100000` sin aplicar en producción):** «Consultar» a una persona desde su fila en «Equipo» (2 toques), «Quitar del equipo» para quien no tiene cuenta y la ayuda de «Asignar puestos» dice que llega el aviso de quien no puede. Probado en local con 7 cuentas y medido a 360 px; sin celular real. **Al 13/12/2026:** fusionado y en producción con sus migraciones ([#437](https://github.com/damianjure/cronounidos/pull/437)).
 >
-> **13/12/2026 · Armar la reunión, tanda 6 (cierre; rama `test/tanda-6-cierre`, sin fusionar):** pantallas medidas a 360 px y probadas por rol, toques contados, pruebas E2E viejas actualizadas. Aplicadas cinco propuestas aprobadas (siguiente paso tras guardar roles, plantilla de ejemplo en la primera reunión, texto de «¿Cuándo?», aire bajo el título y en la reunión); sin migración. Quedan defectos menores: [informe](informes/ARMAR-REUNION-TANDA-6-2026-12-13.md).
+> **13/12/2026 · Armar la reunión, seis pendientes (rama `fix/armar-reunion-pendientes`, PR abierto sin fusionar; sin migración):** copiar o repetir una reunión habitual en un día ya tomado pregunta antes; la hora no se arrastra entre puntos de partida; «Copiar la anterior» ofrece la última hasta hoy; «Falta Guitarra» en singular; «Borrador creado» dura 3 s; «Equipos listos» cuenta solo los equipos de la reunión. Probado el 13/12: tipos, lint y formato; suite con 6704 en verde más los 4 archivos corregidos (62/62); build; recorrido a 360 px contra la base local con datos ficticios. Falta celular real. **Al 13/12/2026:** fusionado ([#427](https://github.com/damianjure/cronounidos/pull/427)).
+>
+> **13/12/2026 · Armar la reunión, tanda 6 (cierre; rama `test/tanda-6-cierre`, sin fusionar):** pantallas medidas a 360 px y probadas por rol, toques contados, pruebas E2E viejas actualizadas. Aplicadas cinco propuestas aprobadas (siguiente paso tras guardar roles, plantilla de ejemplo en la primera reunión, texto de «¿Cuándo?», aire bajo el título y en la reunión); sin migración. Quedan defectos menores: [informe](informes/ARMAR-REUNION-TANDA-6-2026-12-13.md). **Al 13/12/2026:** fusionado ([#426](https://github.com/damianjure/cronounidos/pull/426)).
 
 > **13/12/2026 · Armar la reunión, tanda 5 (PR #425, en producción; sin migración):** tarjeta «Tu primera reunión» en Inicio hasta publicar la primera; «Cargar varios roles» y «Cargar varias» personas; plantillas desde Ajustes de reuniones con el ejemplo «Culto dominical»; Cronograma sin ninguna reunión ofrece «Crear reunión».
 
@@ -103,6 +103,8 @@ El dry-run confirmó esas cuatro versiones sin semillas ni roles; el lote se apl
 
 ## 11/12/2026 — Letras: carga, revisión y descarga para ProPresenter (rama local, sin push)
 
+**Al 13/12/2026:** fusionado en `main` ([#379](https://github.com/damianjure/cronounidos/pull/379)).
+
 - **Repertorio cargado en producción:** 413 canciones de `Repertorio_ProPresenter_Aprobadas` en «Unidos para Servir» (etiqueta Música; autor «Crédito pendiente» queda vacío; las 8 versiones repetidas, con letras distintas, quedaron separadas como «(2)», «(3)»). Total verificado: 416 canciones, 413 de ellas con letra. Script: `scripts/importar-canciones.mjs` (prueba en seco; `--sql` genera un `INSERT` idempotente).
 - **Descargar para ProPresenter:** botón junto a «Copiar letra» en la ficha de la canción, en el bloque de Multimedia y en la fila de revisión (`.txt`, una diapositiva por párrafo).
 - **Menos toques:** al agregar una canción se abre su ficha en Letra; guardar la letra deja la ficha abierta; la fila «Letras corregidas» trae copiar/descargar, «Qué cambió» y un tilde «también en las N reuniones abiertas».
@@ -110,6 +112,8 @@ El dry-run confirmó esas cuatro versiones sin semillas ni roles; el lote se apl
 - **Verificado:** `npm run build` y 6372 tests. Prueba con la app local en 360 px: 21 controles con Música, Multimedia, Sonido y Programa (descarga `.txt` con una diapositiva por párrafo, agregar y guardar dejan la ficha abierta, «Qué cambió», confirmar «en todas», roles sin permiso sin acciones de escritura). `auditar-diseno.mjs` en Multimedia y la ficha, claro y oscuro: sin fallas nuevas; quedan las de antes (tarjeta dentro de tarjeta en «Agregar enlace», encabezado de 125 caracteres) y 2 dudas de botón primario en fila de la ficha. Dos defectos hallados y corregidos: guardar la letra cerraba la ficha si venía de una búsqueda, y «Qué cambió» marcaba toda línea de una canción importada por mezclar saltos CRLF y LF. **No verificado:** contraste AA, y los roles Coordinación y Admin.
 
 ## 11/12/2026 — Migraciones de permisos en producción
+
+**Al 13/12/2026:** `fix/roster-insert-rights` y la carga de letras ya están fusionadas ([#380](https://github.com/damianjure/cronounidos/pull/380), [#379](https://github.com/damianjure/cronounidos/pull/379)); el pendiente de fusión que se menciona abajo está resuelto.
 
 Con autorización del propietario se aplicaron al Supabase de Crono Unidos las cuatro migraciones que faltaban de `main` (`ebed00e`), en este orden:
 
@@ -138,9 +142,13 @@ Aplicada después, el mismo 11/12/2026, con OK del propietario: `20270106190000_
 
 ## 10/12/2026 — Accesibilidad de Personas de la reunión (rama local)
 
+**Al 13/12/2026:** publicado en `main` ([#367](https://github.com/damianjure/cronounidos/pull/367)).
+
 - El bloque «Responsable de participación» de cada equipo ahora es un grupo con nombre (`role="group"`). Con la reunión cerrada y sin responsable elegido quedaba vacío, y axe lo marcaba como `aria-prohibited-attr`. Verificado: axe-core en Chromium con el bloque vacío pasa de 1 violación a 0, y pasan 16 pruebas enfocadas. No desplegado.
 
 ## 10/12/2026 — Volver al abrir un enlace sin sesión (rama local)
+
+**Al 13/12/2026:** publicado en `main` ([#367](https://github.com/damianjure/cronounidos/pull/367)).
 
 - El enlace interno se conserva al ingresar y el perfil incompleto se pide antes de canjearlo, en cualquier página y no sólo en Inicio; al guardar se continúa al enlace. Sin sesión previa no aparece el aviso de sesión vencida. No desplegado.
 
@@ -148,13 +156,19 @@ Aplicada después, el mismo 11/12/2026, con OK del propietario: `20270106190000_
 
 ## 10/12/2026 — Responder en Avisos (rama local)
 
+**Al 13/12/2026:** publicado en `main` ([#367](https://github.com/damianjure/cronounidos/pull/367)).
+
 - Inicio y Notificaciones enlazan a la misma tarjeta de la reunión en Avisos, sin duplicar allí el formulario. Marcar notificaciones como leídas no responde asignaciones; el detalle de la reunión y los pedidos de reemplazo mantienen sus acciones. Avisos muestra el total de pendientes propios cuando las tres categorías se pudieron cargar. Verificado con la suite local (6.165 pruebas pasan, 13 saltadas), build y Chromium autenticado (escritorio y móvil). No desplegado.
 
 ## 10/12/2026 — Privacidad del predicador (rama local)
 
+**Al 13/12/2026:** publicado en `main` ([#367](https://github.com/damianjure/cronounidos/pull/367)) y la migración aplicada al Supabase real (ver la entrada del 11/12: el historial de producción llega a `20270106180000` sin diferencias).
+
 - La migración `20270105090000_predicador_sin_multimedia.sql` retira al Responsable de Multimedia el acceso al nombre oculto. En PGlite, 2 pruebas fallaron con la regla anterior y las 16 del archivo pasaron con la corrección. No se aplicó al Supabase real.
 
 ## En rama — verificación antes del push (11/12/2026)
+
+**Al 13/12/2026:** fusionado ([#373](https://github.com/damianjure/cronounidos/pull/373)).
 
 `codex/push-gate`: los controles largos se ejecutan con `npm run verify:push` antes de conectar. El hook acepta la verificación local solo para el commit exacto, por lo que un reintento de transporte no vuelve a correr la suite. Se conserva el control de formato para Markdown sobre un destino conocido o una rama nueva desde `origin/main`, y `npm run verify` antes de fusionar. Las pruebas enfocadas cubren un envío rechazado y su reintento, commits distintos, árbol sucio, cambios ocultos por el índice de Git, fallo de un control y la ruta Markdown.
 ## Publicado el 10/12/2026 (PR #352–#358)
@@ -163,20 +177,28 @@ PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://g
 
 ## 10/12/2026 (canciones)
 
+**Al 13/12/2026:** fusionado ([#354](https://github.com/damianjure/cronounidos/pull/354)) y migración aplicada (ver «Publicado el 10/12/2026»).
+
 - **Título y artista de una canción** (rama `feat/musica-edita-titulo`, sin PR): quien carga canciones puede corregirlos desde «Datos de la canción» (migración `20270103120000_song_details_edit.sql`, falta aplicarla a producción). Verificación: pruebas de la función, de la acción y de la pantalla; tipos y lint limpios.
 
 ## 10/12/2026 (publicar el repertorio)
+
+**Al 13/12/2026:** fusionado ([#353](https://github.com/damianjure/cronounidos/pull/353)) y migración aplicada (ver «Publicado el 10/12/2026»).
 
 - **El Integrante de Música publica el repertorio** (rama `feat/integrante-publica-repertorio`, sin PR): migración `20270103130000_integrante_publica_repertorio.sql` (falta aplicarla a producción). Verificación: `tests/integration/integrante-publica-repertorio.test.ts` más los tests de repertorio, aviso de alabanza, vista, equipo del día, acordes, puerta de ensayos y biblioteca (114 pruebas).
 
 
 ## 10/12/2026 (permisos)
 
+**Al 13/12/2026:** fusionado ([#352](https://github.com/damianjure/cronounidos/pull/352), [#365](https://github.com/damianjure/cronounidos/pull/365)) y migraciones aplicadas al Supabase real.
+
 - **Auditoría de permisos de Música y Multimedia** (rama `fix/permisos-musica-multimedia`, sin PR): migraciones `20270103090000_permisos_musica_multimedia.sql` («Asignar puestos» trae «consultar personas» del equipo, el repertorio previo lo guarda y publica solo el Responsable de Música, `role_code` solo Administración) y `20270103100000_facultad_manejar_integrantes.sql` (nueva facultad «Manejar integrantes del equipo»; «Asignar puestos» deja de sumar y quitar gente). Faltan aplicarlas a producción y la pantalla del Integrante con la facultad nueva. Verificación: integración completa pasa (189 archivos, 2040 pruebas); unitarias pasan salvo lo corregido en `area-team-actions`. Detalle y pendientes en [DECISIONS.md](DECISIONS.md) y [PENDIENTES.md](PENDIENTES.md). Su revisión RLS pidió una tercera migración, `20270103110000_nomina_fija_y_permisos_manuales.sql`: por la API ya no se puede mover una fila de la nómina, y los permisos «asignar» manuales de un equipo siguen editando su lista.
 
 - **Canciones: un solo dueño** (rama `fix/permisos-etapa2-canciones`, sin PR; etapa 2 de `PLAN-PERMISOS.md`): migración `20270105120000_songs_single_owner.sql` (falta aplicarla a producción). Crear y editar canciones lo hace quien las carga (`is_library_writer`); borrar, solo el Responsable de Música y Admin (`can_delete_song`). El Integrante de Programa ya no escribe la biblioteca. «Eliminar canción» se oculta a quien no puede borrar y la acción responde «permiso» en vez de «en uso». Pruebas: `songs-write-owner.test.ts`.
 
 ## En rama, sin fusionar (09/12/2026)
+
+**Al 13/12/2026:** todo este bloque está fusionado en `main` ([#355](https://github.com/damianjure/cronounidos/pull/355), [#338](https://github.com/damianjure/cronounidos/pull/338), [#339](https://github.com/damianjure/cronounidos/pull/339), [#340](https://github.com/damianjure/cronounidos/pull/340)) y sus migraciones aplicadas al Supabase real. Siguen valiendo las comprobaciones en celular que se anotan.
 
 - **Dos defectos hallados por E2E (10/12/2026)** (rama `claude/trusting-meitner-f6f612`): un equipo sin puestos vuelve a verse en Personas para quien puede cargárselos; en el calendario de escritorio el «+» de un día vacío pasa a la franja de abajo. Specs viejos actualizados. Verificado con `npm run check` y `calendar-ux`, `live-stage` y dos pruebas de `flows` en escritorio y celular; sin probar en un celular real.
 - **Registro y deshacer de Música y Multimedia** (rama `claude/registro-deshacer-musica-ecebbf`, desde `main`, 10/12/2026; sin push ni PR): migraciones `20270104110000_song_details_log.sql` (título y artista, cubre `update_song_details` de `feat/musica-edita-titulo` sin depender de ella), `20270104090000_music_change_log.sql` (cada escritura de contenido queda en el Historial, sin copiar contenido; tipos `music` y `multimedia` en la pastilla «Reuniones») y `20270104100000_undo_song_lyrics.sql` (`undo_song_lyrics` y `list_song_lyrics_history`; el deshacer queda registrado y avisa si la letra cambió). Verificado con `tests/integration/music-change-log.test.ts` y `lyrics-undo.test.ts` (PGlite) y los vecinos de letras, repertorio, acordes y enlaces; revisión de `rls-reviewer` hecha. Sin pantalla para deshacer (falta wireframe) y sin aplicar a Supabase real. Decisiones en [DECISIONS.md](DECISIONS.md). Después se sumó `20270104120000_undo_repertoire_chords.sql` (`undo_repertoire`, `undo_song_chords` y sus listas), cubierto por `tests/integration/music-undo.test.ts`.
@@ -186,6 +208,8 @@ PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://g
 - **Tres decisiones del 09/12** (rama `feat/tres-decisiones-09-12`, encima de la anterior; [tarea](../odd/tasks/tres-decisiones-09-12.md)): Compartir todo junto en `/cronograma/[id]/compartir` (enlace, WhatsApp y PDF que arranca en «Público»; el ⋮ de «Ver» lleva ahí; la pantalla pasa al Estándar), «Marcar listo» de contorno en Mi equipo y «+» fantasma por canción con la reunión nombrada una vez arriba. Sin migraciones. Verificación: pruebas, tipos y build; `medir-aire` a 360 px en claro y oscuro de Compartir, Canciones, Recursos y Mi equipo sin huecos fuera de regla. Falta: verlo en el teléfono.
 
 ## Estado al 08/12/2026
+
+**Al 13/12/2026:** foto de esa fecha. Las 2 altas de la revisión con celular se corrigieron en [#336](https://github.com/damianjure/cronounidos/pull/336) y las medias en [#338](https://github.com/damianjure/cronounidos/pull/338), [#339](https://github.com/damianjure/cronounidos/pull/339), [#340](https://github.com/damianjure/cronounidos/pull/340).
 
 `main` está en `4f5551d` (PR [#331](https://github.com/damianjure/cronounidos/pull/331) fusionado el 08/12/2026). Entre el 07 y el 08/12/2026 se fusionaron los PR #320 a #331 (el #328, una actualización de dependencias, sigue abierto), todos de pantallas o rendimiento y sin migraciones salvo una lectura nueva para la agenda pública. Lo que falta, por prioridad, está en la sección «Ahora» de [PENDIENTES.md](PENDIENTES.md).
 
@@ -199,6 +223,8 @@ PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://g
 - **Falta:** corregir lo que encontró la revisión final en el celular (2 altas y unas 20 medias, en PENDIENTES › «Revisión con celular (09/12/2026)»), los puntos 7 a 9 del rediseño de escritorio y lo anotado en «Ahora» de PENDIENTES.md. Nada de esto se probó todavía en un celular real.
 
 ## En curso
+
+**Al 13/12/2026:** ninguna entrada de esta sección está en curso: es el registro del 27/11 al 07/12. Todo su código está en `main` ([#265](https://github.com/damianjure/cronounidos/pull/265), [#314](https://github.com/damianjure/cronounidos/pull/314), [#317](https://github.com/damianjure/cronounidos/pull/317), [#319](https://github.com/damianjure/cronounidos/pull/319)) y sus migraciones (hasta `20270101100000`) están aplicadas al Supabase real, según la comprobación del 08/12/2026. Las frases «sin commit», «sin push», «sin publicar» y «sin aplicar» de abajo describen el momento en que se escribieron. Las comprobaciones de pantalla, E2E o celular que se anotan como no hechas no se dan por hechas.
 
 
 ### Pantallas largas: catálogo y contenido de un equipo — 07/12/2026
