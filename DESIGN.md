@@ -979,7 +979,7 @@ Aprobado por el propietario el 13/12/2026 sobre capturas a 360 px, claro y oscur
 
 - **«Aún no lo sé»:** tercer botón, de contorno, debajo de «No puedo», solo en el turno propio que todavía no tiene respuesta (Avisos › Confirmar y «Te toca» de la reunión). Pregunta «¿Confirmás que todavía no sabés?». Quien responde por otra persona no lo ve. Devuelve lo sacado el 04/12/2026.
 - **«Ya no puedo»:** de contorno, sobre lo ya confirmado: en la tarjeta de énfasis de Inicio (debajo de «Abrir reunión») y en «Te toca» de la reunión, con la pastilla «Confirmado». Desde Inicio deja la línea «Avisaste que no podés · <reunión>».
-- **Reemplazo después de «No puedo»:** el aviso sigue ofreciendo «Proponer reemplazo» mientras nadie haya tomado el puesto y la persona siga en el equipo.
+- **Reemplazo (13/12/2026, pedido del propietario):** el integrante no propone reemplazo; solo responde. El encargado elige quién cubre. La propuesta del integrante queda cableada y apagada (`memberSwapProposals`).
 - **«Cancelar pedido»:** de contorno, a todo el ancho, bajo «Pediste un cambio…».
 - **Cambio aprobado:** fila «Coordinación aprobó tu pedido de cambio»; el detalle empieza por «Va <nombre>».
 

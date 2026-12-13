@@ -132,7 +132,9 @@ it("a member cannot approve; the leader approves and the replacement follows Pue
     (await db.query("select status,decided_by from public.swap_requests")).rows,
   ).toEqual([{ status: "approved", decided_by: id(5) }]);
   expect((await kinds(6, "assigned")).length).toBe(1);
-  expect((await kinds(4, "removed")).length).toBe(1);
+  // Ana asked for it: the approval is her only notice.
+  expect((await kinds(4, "removed")).length).toBe(0);
+  expect((await kinds(4, "swap_approved")).length).toBe(1);
   await expect(
     as(5, `select public.decide_swap('${request}',false)`),
   ).rejects.toThrow(/not pending/);
@@ -362,4 +364,38 @@ it("rejection shows the published plan, never a draft", async () => {
   const told = await kinds(owner, "swap_rejected");
   expect(told).toHaveLength(1);
   expect(told[0].payload_json).toMatchObject(published);
+});
+it("approving a swap tells the requester once, not twice", async () => {
+  await db.exec(
+    "reset role; select set_config('request.jwt.claim.sub','',false)",
+  );
+  await db.exec(
+    `update public.swap_requests set status='cancelled' where status='pending';
+     update public.meetings set status='published' where id='${meeting}';
+     insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${ana}'),('${org}','${team}','${beto}') on conflict do nothing`,
+  );
+  const current = (
+    await db.query<{ id: string; person_id: string }>(
+      `select id,person_id from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows[0];
+  const owner = current.person_id === beto ? 6 : 4;
+  const mate = current.person_id === beto ? ana : beto;
+  await db.exec(
+    `update public.assignments set status='confirmed',responded_at=now() where id='${current.id}';
+     delete from public.assignment_notifications where user_id='${id(owner)}'`,
+  );
+  await as(owner, `select public.request_swap('${current.id}','${mate}',null)`);
+  const request = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  await as(5, `select public.decide_swap('${request}',true)`);
+  const told = (
+    await db.query<{ kind: string }>(
+      `select kind from public.assignment_notifications where user_id='${id(owner)}' and assignment_id='${current.id}' order by kind`,
+    )
+  ).rows.map((row) => row.kind);
+  expect(told).toEqual(["swap_approved"]);
 });

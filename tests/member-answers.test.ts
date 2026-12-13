@@ -161,7 +161,8 @@ const draw = async (ok?: string) =>
   );
 
 it("3. after «No puedo» the notice still offers to propose a replacement", async () => {
-  expect(await draw()).toContain("Proponer reemplazo");
+  // Off in this version: the leader picks the replacement.
+  expect(await draw()).not.toContain("Proponer reemplazo");
   // Once somebody else took the post there is nothing left to hand over.
   m.replacedBy = MEETING;
   expect(await draw()).not.toContain("Proponer reemplazo");
