@@ -36,7 +36,6 @@ export type EditorQuery = {
   block?: string;
   paralelo?: string;
   creada?: string;
-  plantilla?: string;
   guardada?: string;
   ensayo?: string;
   volver?: string;
@@ -303,12 +302,6 @@ export async function EditorContent({
         <p className="notice error" role="alert">
           El ensayo se creó, pero no se pudieron invitar todos los equipos.
           Sumalos desde Personas.
-        </p>
-      )}
-      {query.plantilla === "tareas" && (
-        <p className="notice error" role="alert">
-          El borrador se creó, pero no se pudieron copiar las tareas de equipo
-          de la reunión habitual. Cargalas a mano desde Mi equipo.
         </p>
       )}
       <WorshipViewProvider value={worship}>

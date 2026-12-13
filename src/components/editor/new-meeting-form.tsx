@@ -1,10 +1,12 @@
 "use client";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
+import type { FormResult } from "@/lib/ux-forms";
 import { PillPicker } from "@/components/pick/pill-picker";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { useEffect, useState, useActionState } from "react";
+import { useEffect, useRef, useState, useActionState } from "react";
+import { unstable_rethrow } from "next/navigation";
 import {
   baseAnswerSummary,
   createMeeting,
@@ -24,6 +26,9 @@ import {
   proposedCopyDate,
   type PreviousMeeting,
   canLeaveWhenStep,
+  stampAttempt,
+  UNCONFIRMED_CREATION,
+  type CreateAttempt,
 } from "@/lib/new-meeting";
 import { EXAMPLE_TEMPLATE } from "@/lib/editor/template-form";
 
@@ -82,9 +87,31 @@ export function NewMeetingForm({
   /** Shown only on the first question (General / De mi equipo). */
   intro?: React.ReactNode;
 }) {
-  const [state, action, pending] = useActionState(createMeeting, {
-    message: "",
-  });
+  // The id of the attempt stays while the choices do (UX 1b).
+  const attempt = useRef<CreateAttempt | null>(null);
+  async function create(
+    previousState: FormResult,
+    data: FormData,
+  ): Promise<FormResult> {
+    // Copying and «Repetir cada semana» carry no attempt id.
+    if (data.get("copySource") || data.get("repeatUntil"))
+      return createMeeting(previousState, data);
+    attempt.current = stampAttempt(attempt.current, data);
+    try {
+      return await createMeeting(previousState, data);
+    } catch (error) {
+      // The redirect to the new meeting travels as a thrown error.
+      unstable_rethrow(error);
+      return {
+        message: UNCONFIRMED_CREATION,
+        fieldErrors: {
+          retry: "unconfirmed",
+          ...(data.get("pastDue") ? { pastDue: "pastDue" } : {}),
+        },
+      };
+    }
+  }
+  const [state, action, pending] = useActionState(create, { message: "" });
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [values, setValues] = useState<Record<string, string>>({
     title: "",
@@ -309,11 +336,8 @@ export function NewMeetingForm({
       {fieldError("title")}
     </label>
   );
-  const problem = state.message && (
-    <p className="form-message error" role="alert" tabIndex={-1}>
-      {state.message}
-    </p>
-  );
+  const problem = <CreationProblem state={state} />;
+  const retrying = !!state.fieldErrors?.retry;
   const final = copying ? "when" : "teams";
   return (
     <>
@@ -650,7 +674,11 @@ export function NewMeetingForm({
                 pending={pending}
               />
               <Button disabled={pending}>
-                {pending ? "Creando…" : "Crear borrador"}
+                {pending
+                  ? "Creando…"
+                  : retrying
+                    ? "Reintentar"
+                    : "Crear borrador"}
               </Button>
             </div>
           )}
@@ -672,6 +700,31 @@ export function NewMeetingForm({
         </details>
       </section>
     </>
+  );
+}
+
+/**
+ * Why nothing opened. «No se creó» is only said when it is certain (boceto J,
+ * 13/12/2026).
+ */
+export function CreationProblem({ state }: { state: FormResult }) {
+  if (!state.message) return null;
+  const retry = state.fieldErrors?.retry;
+  if (!retry)
+    return (
+      <p className="form-message error" role="alert" tabIndex={-1}>
+        {state.message}
+      </p>
+    );
+  return (
+    <div className="notice error" role="alert" tabIndex={-1}>
+      <strong>
+        {retry === "unconfirmed"
+          ? "No pudimos confirmar la reunión"
+          : "No se creó la reunión"}
+      </strong>
+      <p>{state.message}</p>
+    </div>
   );
 }
 

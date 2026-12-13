@@ -42,7 +42,7 @@ it("a failed overlap check asks to retry and creates nothing", async () => {
   reply({ meeting_time_overlaps: { data: null, error: { message: "boom" } } });
   const result = await createMeeting({ message: "" }, form());
   expect(result.message).toMatch(/Reintentá/);
-  expect(call("create_editor_meeting")).toBe(0);
+  expect(call("create_meeting_whole")).toBe(0);
 });
 it("a failed template-deadline check asks to retry and creates nothing", async () => {
   reply({
@@ -53,7 +53,7 @@ it("a failed template-deadline check asks to retry and creates nothing", async (
     form({ templateId: template }),
   );
   expect(result.message).toMatch(/plazos/);
-  expect(call("create_editor_meeting")).toBe(0);
+  expect(call("create_meeting_whole")).toBe(0);
 });
 
 // A bounced form never leaves a new series behind.
@@ -101,16 +101,16 @@ it("an invalid series name still reports its field error", async () => {
   expect(call("create_meeting_series")).toBe(0);
 });
 
-// CRONO-5: an unreadable answer is a value, never a throw. Where the write
-// already happened the message says so, so nobody retries into a duplicate.
+// CRONO-5: an unreadable answer is a value, never a throw. Where the write may
+// have happened the message says so; retrying the same attempt never duplicates.
 const id = "55555555-5555-4555-8555-555555555555";
-it("create: an unreadable answer says the meeting exists", async () => {
+it("create: an unreadable answer does not claim either way", async () => {
   reply({
     meeting_time_overlaps: { data: [], error: null },
-    create_editor_meeting: { data: { nope: 1 }, error: null },
+    create_meeting_whole: { data: { nope: 1 }, error: null },
   });
   const result = await createMeeting({ message: "" }, form());
-  expect(result.message).toMatch(/se creó/);
+  expect(result.message).toMatch(/No sabemos si la reunión se creó/);
 });
 it("duplicate: invalid input and unreadable answers are values", async () => {
   await expect(
@@ -159,12 +159,12 @@ it("warns about a past date and creates nothing until confirmed", async () => {
     "Esa fecha ya pasó. Marcá «Crear igual» para continuar.",
   );
   expect(result.fieldErrors).toEqual({ overlap: "overlap" });
-  expect(call("create_editor_meeting")).toBe(0);
+  expect(call("create_meeting_whole")).toBe(0);
   await createMeeting(
     { message: "" },
     form({ date: "2020-01-05", ack: "yes" }),
   );
-  expect(call("create_editor_meeting")).toBe(1);
+  expect(call("create_meeting_whole")).toBe(1);
 });
 it("also warns about a past date for a weekly series", async () => {
   reply({});
