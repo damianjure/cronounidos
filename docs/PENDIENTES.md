@@ -9,8 +9,10 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [ ] **Prioridad** · Avisos fuera de la app, **primero por correo**: asignación nueva, cambio de fecha u hora, que te saquen, y para quien planifica, que alguien se baje. Hoy todo queda solo en la campana; el correo existe solo para el feedback (Brevo, `src/lib/feedback/email.ts`), reusar esa cola. Notificaciones del celular, después. _(origen: auditoría de gestión de personas y decisión del propietario, 13/12/2026)_
 - [x] ~~Seguir [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md), 7 tandas: reemplazo en dos toques, reparto, cruces a la vista, respuestas del integrante, días que no puede, Responsable y nombres.~~ (publicado 13/12/2026, [#437](https://github.com/damianjure/cronounidos/pull/437)) _(origen: auditoría de gestión de personas, 13/12/2026)_
 - [x] ~~El aviso de cambio **rechazado** puede mostrar título, fecha u hora de un borrador sin publicar.~~ (corregido y publicado 13/12/2026, `20270131100000`, #437) _(origen: revisión RLS de la tanda 4)_
-- [ ] Al aprobarse un cambio, quien lo pidió recibe dos avisos («te sacaron» y «aprobado»). Origen: tanda 4.
-- [ ] Después de responder, el aviso queda leído y «Proponer reemplazo» solo se ve en «Todos». Origen: tanda 4.
+- [x] ~~Al aprobarse un cambio, quien lo pidió recibe dos avisos («te sacaron» y «aprobado»).~~ (corregido 13/12/2026, `20270201100000`, rama `fix/tanda-4-detalles`, sin publicar) _(origen: tanda 4)_
+- [x] ~~Después de responder, el aviso queda leído y «Proponer reemplazo» solo se ve en «Todos».~~ (13/12/2026: el propietario sacó la propuesta del integrante en esta versión; queda cableada y apagada) _(origen: tanda 4)_
+- [ ] Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`). _(13/12/2026, pedido del propietario)_
+- [ ] En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_
 - [ ] Probar la gestión de personas publicada en celular real, con todos los roles (Coordinación y Responsable casi no se probaron a mano; en producción no se probó nada). _(origen: cierre de las 7 tandas, 13/12/2026)_
 
 ## Revisión de UX por rol (13/12/2026)

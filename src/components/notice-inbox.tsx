@@ -35,6 +35,10 @@ import {
 
 const zone = "America/Argentina/Buenos_Aires";
 
+// Off for this version: members only answer and the team leader picks the
+// replacement. The action, the data and the database stay wired.
+const memberSwapProposals: boolean = false;
+
 export type NoticeItem = {
   notice: AssignmentNotice;
   current: ConfirmationStatus | undefined;
@@ -148,7 +152,8 @@ export function NoticeInbox({
                 Cancelar pedido
               </SubmitButton>
             </form>
-          ) : (candidates.get(notice.assignment_id) ?? []).length ? (
+          ) : memberSwapProposals &&
+            (candidates.get(notice.assignment_id) ?? []).length ? (
             <details>
               <summary>Proponer reemplazo</summary>
               <form action={requestSwapFromNotice} className="field-grid">
