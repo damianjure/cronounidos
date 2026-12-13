@@ -173,6 +173,19 @@ it("keeps the stored defaults when their options cannot be read", async () => {
   }
 });
 
+it("shows no usual meeting form when the templates cannot be read", async () => {
+  m.editor.mockResolvedValue({
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      from: (name: string) =>
+        name === "meeting_templates" ? failed() : table(tables[name] ?? []),
+      rpc: async () => ({ data: null, error: null }),
+    },
+  });
+  await expect(render()).rejects.toThrow("No se pudieron consultar");
+});
+
 it("offers a team Responsable only their own team", async () => {
   as({ areas: [{ teamId: SOUND, name: "Sonido", level: "responsible" }] });
   const html = await render();

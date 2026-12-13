@@ -51,3 +51,19 @@ export function latestPerMeeting(rows: PreviousMeeting[]) {
     ),
   );
 }
+
+/**
+ * Checks every field of «¿Cuándo?» before hiding the step: an invalid one left
+ * hidden would block the submit without a message.
+ */
+export function canLeaveWhenStep(form: HTMLFormElement) {
+  for (const name of ["date", "startLocalTime", "repeatUntil"]) {
+    const field = form.elements.namedItem(name) as HTMLInputElement | null;
+    if (!field || field.checkValidity()) continue;
+    const fold = field.closest("details");
+    if (fold) fold.open = true;
+    field.reportValidity();
+    return false;
+  }
+  return true;
+}

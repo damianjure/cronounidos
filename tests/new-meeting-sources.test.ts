@@ -1,3 +1,4 @@
+import { canLeaveWhenStep } from "@/lib/new-meeting";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -207,4 +208,47 @@ it("a weekly series keeps the usual meeting and the teams", async () => {
       p_dates: ["2029-11-11", "2029-11-18"],
     }),
   );
+});
+
+describe("leaving the «¿Cuándo?» step", () => {
+  const field = (valid: boolean) => {
+    const details = { open: false };
+    return {
+      details,
+      reported: 0,
+      checkValidity: () => valid,
+      reportValidity() {
+        this.reported += 1;
+        return valid;
+      },
+      closest: () => details,
+    };
+  };
+  const form = (fields: Record<string, unknown>) =>
+    ({
+      elements: { namedItem: (name: string) => fields[name] ?? null },
+    }) as unknown as HTMLFormElement;
+
+  it("stays and shows an invalid repeat date, opening its fold", () => {
+    const repeatUntil = field(false);
+    expect(
+      canLeaveWhenStep(
+        form({
+          date: field(true),
+          startLocalTime: field(true),
+          repeatUntil,
+        }),
+      ),
+    ).toBe(false);
+    expect(repeatUntil.details.open).toBe(true);
+    expect(repeatUntil.reported).toBe(1);
+  });
+
+  it("moves on when everything is valid", () => {
+    expect(
+      canLeaveWhenStep(
+        form({ date: field(true), startLocalTime: field(true) }),
+      ),
+    ).toBe(true);
+  });
 });

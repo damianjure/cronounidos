@@ -310,7 +310,7 @@ export default async function Catalogos({
     <MeetingBaseForm
       // Without its options a save would erase the stored defaults.
       defaults={
-        meetingTypes.error || teamRows.error
+        meetingTypes.error || templates.error || teamRows.error
           ? undefined
           : {
               types: meetingTypes.data ?? [],

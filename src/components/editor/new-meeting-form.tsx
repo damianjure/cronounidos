@@ -23,6 +23,7 @@ import {
   proposedBaseDate,
   proposedCopyDate,
   type PreviousMeeting,
+  canLeaveWhenStep,
 } from "@/lib/new-meeting";
 
 /**
@@ -213,13 +214,10 @@ export function NewMeetingForm({
       (usual?.teamIds ?? []).filter((t) => teams.some((x) => x.id === t)),
     );
   }
-  /** «Siguiente»: the date and the time are needed before moving on. */
+  /** «Siguiente»: an invalid field must be fixed before moving on. */
   function next() {
     const form = formRef.current as HTMLFormElement | null;
-    for (const name of ["date", "startLocalTime"]) {
-      const field = form?.elements.namedItem(name) as HTMLInputElement | null;
-      if (field && !field.reportValidity()) return;
-    }
+    if (form && !canLeaveWhenStep(form)) return;
     setStep("teams");
   }
   const count = (n: Step) => (n === "source" ? 1 : n === "when" ? 2 : 3);
