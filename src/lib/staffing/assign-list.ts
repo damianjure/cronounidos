@@ -12,6 +12,9 @@ export type AssignFacts = {
   otherRoles: Map<string, string[]>;
   /** ISO date of the last past meeting the person served in this team. */
   lastServed: Map<string, string>;
+  /** Meetings each person served in this team in the 30 days before this one.
+   *  Missing when the reading failed, so nobody is shown as «0 veces». */
+  recent?: Map<string, number>;
 };
 export type AssignPerson = {
   id: string;
@@ -33,6 +36,33 @@ const shortDay = (iso: string) =>
     .format(new Date(`${iso}T00:00:00Z`))
     .replace(".", "");
 
+/** «Última vez» and the 30 day count, from the confirmed assignments before
+ *  `day`. Rolling days, not the calendar month: a month would put everyone
+ *  back at zero on the 1st. */
+export function servedSummary(
+  rows: { person_id: string; meetings: { id: string; date: string } }[],
+  day: string,
+) {
+  const from = new Date(Date.parse(day) - 30 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const lastServed = new Map<string, string>();
+  const meetings = new Map<string, Set<string>>();
+  for (const { person_id, meetings: meeting } of rows) {
+    if (meeting.date > (lastServed.get(person_id) ?? ""))
+      lastServed.set(person_id, meeting.date);
+    if (meeting.date >= from)
+      meetings.set(
+        person_id,
+        (meetings.get(person_id) ?? new Set()).add(meeting.id),
+      );
+  }
+  const recent = new Map(
+    [...meetings].map(([personId, ids]) => [personId, ids.size]),
+  );
+  return { lastServed, recent };
+}
+
 export const confirmLabel = (person: { name: string; away: boolean }) =>
   person.away ? "Asignar igual" : `Asignar a ${person.name.split(" ")[0]}`;
 
@@ -46,7 +76,8 @@ export const meetingDayLabel = (iso: string) =>
     .format(new Date(`${iso}T00:00:00Z`))
     .replace(/[.,]/g, "");
 
-/** Groups the team for the assignment sheet, keeping the order received. */
+/** Groups the team for the assignment sheet. Inside each group, who served
+ *  less in the last 30 days goes first, then by name. */
 export function assignList(
   people: { id: string; name: string }[],
   facts: AssignFacts,
@@ -77,13 +108,22 @@ export function assignList(
       detail: [
         answer,
         !away && last && `Última vez: ${shortDay(last)}`,
+        !away &&
+          facts.recent &&
+          `${times(id)} ${times(id) === 1 ? "vez" : "veces"} este mes`,
         roles?.length && `Ya tiene ${roles.join(" y ")} en esta reunión`,
       ]
         .filter(Boolean)
         .join(" · "),
     };
   };
-  const sorted = [...people].sort((a, b) => rank(a.id) - rank(b.id));
+  const times = (id: string) => facts.recent?.get(id) ?? 0;
+  const sorted = [...people].sort(
+    (a, b) =>
+      rank(a.id) - rank(b.id) ||
+      times(a.id) - times(b.id) ||
+      a.name.localeCompare(b.name, "es"),
+  );
   if (!facts.asked)
     return sorted.length ? [{ title: "Equipo", people: sorted.map(row) }] : [];
   return (["Pueden", "Sin respuesta", "No pueden"] as const)
