@@ -207,14 +207,12 @@ it("ignora cualquier otro valor del filtro y no cambia lo que se envía al RPC",
   });
 });
 
-it("responder desde Inicio vuelve a Inicio marcando la reunión respondida; si falla, muestra el error en Respuestas", async () => {
+it("responder desde Inicio vuelve a Inicio marcando la reunión respondida; si falla, lo dice en Inicio", async () => {
   await run(form({ volver: "inicio" }));
   expect(m.redirect).toHaveBeenLastCalledWith(`/inicio?respondido=${meeting}`);
   m.rpc.mockResolvedValue({ error: { message: "boom" } });
   await run(form({ volver: "inicio" }));
-  expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
-  );
+  expect(m.redirect).toHaveBeenLastCalledWith("/inicio?fallo=guardar");
 });
 it("ignora cualquier otro valor de «volver»", async () => {
   await run(form({ volver: "//evil" }));
