@@ -15,7 +15,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Revisión de UX por rol (13/12/2026)
 
-Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Los cambios de pantalla se muestran en boceto antes de programar.
+Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Bocetos de los puntos 2 a 4, **sin aprobar**: [ux-por-rol](wireframes/ux-por-rol/README.md).
 
 **1. Errores confirmados (primero)**
 
@@ -38,6 +38,7 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 
 **4. Integrante**
 
+- [ ] Inicio: el turno se contesta ahí mismo. `DESIGN.md` dice que la tarjeta conserva «Confirmar» y «No puedo», pero desde el #367 muestra «Responder» y lleva a otra pantalla (`assignment-card.tsx`).
 - [ ] Inicio resuelve lo cotidiano (cuándo, qué, responder, preparar). Hoy los días propios se marcan en «Mi servicio» y las consultas se contestan en «Responder».
 - [ ] Después de un «puedo» que cargó a la persona en un puesto, la confirmación explica por qué vuelve a preguntar: «Dijiste que podías. Te toca Proyección, ¿confirmás?».
 

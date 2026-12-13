@@ -1,0 +1,334 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crono US · bocetos por rol</title><style>:root{
+  
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --text: #1c2430;
+  --muted: #4a5565;
+  --control: #7b8494;
+  --accent: #1d4ed8;
+  --primary-bg: var(--accent);
+  --primary-text: var(--panel);
+  
+  --line: #dee0e4;
+  --wash: #f1f4fd;
+  --skeleton: #e8e9ea;
+  --skeleton-shine: #f4f4f5;
+  --sidebar: var(--bg);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  
+  --dot-size: 10px;
+  
+  --radius-dialog: var(--radius);
+  
+  --toast-top: 72px;
+  
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-group: 20px;
+  --text-xs: 14px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 1.25rem;
+  --text-section: 1.125rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-title: 1.75rem;
+  
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-ui: 1.4;
+  --leading-body: 1.55;
+  
+  --z-scrim: 60;
+  --z-sheet: 61;
+  --z-top: 100;
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --weight-bold: 700;
+  
+  --weight-heavy: 800;
+  
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-press: 140ms;
+  --scale-press: 0.96;
+  
+  --icon-stroke: 1.5;
+  --icon-stroke-strong: 2;
+  
+  --icon-size-block: 19px;
+  
+  --google-red: #ea4335;
+  --google-blue: #4285f4;
+  --google-yellow: #fbbc05;
+  --google-green: #34a853;
+  
+  --status-red: #b42318;
+  --status-yellow: #7a4a00;
+  --status-green: #1f7a3a;
+  --status-gray: #4a5565;
+  --danger: var(--status-red);
+  
+  --live-now-bg: #6d28d9;
+  --live-now-fg: var(--primary-text);
+  
+  --live-now-muted: #ede5fa;
+  
+  --live-next-bg: #ede5fa;
+  --live-next-line: var(--live-now-bg);
+  --live-next-tag: var(--live-now-bg);
+  --live-tag-text: var(--primary-text);
+  --live-nav: var(--live-now-bg);
+  
+  --live-over-bg: #f6e5e3;
+  --live-over-line: var(--status-red);
+  --live-over-tag: var(--status-red);
+  
+  --live-over-tag-fg: #ffffff;
+
+  
+  --status-neutral-bg: #edeef0;
+  --status-neutral-fg: var(--muted);
+
+  
+  
+  --card-edge: color-mix(in srgb, var(--control) 45%, var(--line));
+  --emphasis-bg: #243b6b;
+  --emphasis-fg: #fdf8ea;
+  --emphasis-muted: #cfd8ec;
+  --emphasis-btn-bg: #fdf8ea;
+  --emphasis-btn-fg: #243b6b;
+  
+  --emphasis-edge: var(--emphasis-bg);
+
+  
+  --avatar-0-bg: #fde7c8;
+  --avatar-0-fg: #7a4a00;
+  --avatar-1-bg: #dbeafe;
+  --avatar-1-fg: #1e40af;
+  --avatar-2-bg: #d1fae5;
+  --avatar-2-fg: #065f46;
+  --avatar-3-bg: #fce7f3;
+  --avatar-3-fg: #9d174d;
+  --avatar-4-bg: #ede9fe;
+  --avatar-4-fg: #5b21b6;
+  --avatar-5-bg: #e0f2fe;
+  --avatar-5-fg: #075985;
+  
+  --team-0: #027972;
+  --team-0-bg: #defaf7;
+  --team-1: #aa3f73;
+  --team-1-bg: #feeff4;
+  --team-2: #03758e;
+  --team-2-bg: #dbf5fe;
+  --team-3: #186bc5;
+  --team-3-bg: #e7f1fe;
+  --team-4: #715ac5;
+  --team-4-bg: #efeefe;
+  --team-5: #9d49a2;
+  --team-5-bg: #fde9fd;
+
+  
+  --browser-chrome: #f4f5f7;
+  
+  --brand-mark-bg: var(--wash);
+  --brand-mark-fg: var(--accent);
+  --on-sidebar: var(--text);
+  --on-sidebar-muted: var(--muted);
+  --intro-link-bg: var(--primary-bg);
+  --intro-link-fg: var(--primary-text);
+  --status-dot: var(--status-green);
+  --sidebar-text: var(--text);
+  --sidebar-link: var(--muted);
+  --sidebar-active-bg: var(--wash);
+  --sidebar-active-fg: var(--accent);
+  --sidebar-footer: var(--muted);
+  
+  --coverage-stripe-gray: var(--status-gray);
+  --coverage-stripe-red: var(--status-red);
+  --coverage-stripe-yellow: var(--status-yellow);
+  --coverage-stripe-green: var(--status-green);
+  
+  --coverage-red-bg: #f9eded;
+  --coverage-red-fg: var(--status-red);
+  --coverage-yellow-bg: #fdebc9;
+  --coverage-yellow-fg: var(--status-yellow);
+  --coverage-green-bg: #f2f7f3;
+  --coverage-green-fg: var(--status-green);
+  --warning-line: var(--status-yellow);
+  
+  --sync-online: var(--status-green);
+  --sync-polling: var(--status-yellow);
+  --sync-offline: var(--status-red);
+  
+  --shadow-faint: #0001;
+  --shadow-soft: #0002;
+  --shadow-medium: #0003;
+  --shadow-strong: #0004;
+  
+  --scrim: rgb(0 0 0 / 55%);
+  
+  --paper: #fff;
+  --paper-ink: #000;
+  --paper-rule: #999;
+  --doc-ink: #1f1f1f;
+  --doc-muted: #616161;
+  --doc-rule: #d1d1d1;
+  --doc-blue: #1b4f89;
+  --doc-shadow: rgb(0 0 0 / 0.15);
+  color-scheme: light;}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg: #0b1017;
+  --panel: #18202b;
+  --text: #e6ebf2;
+  --muted: #a3adbb;
+  --control: #6b7687;
+  --accent: #6cb6ff;
+  --primary-text: #0b1220;
+  --line: #2d3642;
+  --wash: #1d2938;
+  --skeleton: #2d343f;
+  --skeleton-shine: #222a35;
+  --status-red: #ff9b94;
+  --status-yellow: #f6c665;
+  --status-green: #7ddc9a;
+  --status-gray: #a3adbb;
+  --live-now-bg: #c4a5ff;
+  --live-now-muted: #21243b;
+  --live-next-bg: #373851;
+  --live-nav: var(--live-now-bg);
+  --live-over-bg: #342f38;
+  
+  --live-over-tag-fg: var(--bg);
+  --status-neutral-bg: #262e39;
+  --coverage-red-bg: #2a2a33;
+  --coverage-yellow-bg: #4a3a14;
+  --coverage-green-bg: #1e2b32;
+  --card-edge: #5f6b7d;
+  
+  --emphasis-bg: #1e3157;
+  --emphasis-fg: #fdf8ea;
+  --emphasis-muted: #cfd8ec;
+  --emphasis-btn-bg: #fdf8ea;
+  --emphasis-btn-fg: #1e3157;
+  --emphasis-edge: #4a6299;
+  --avatar-0-bg: #3a2a12;
+  --avatar-0-fg: #f6c665;
+  --avatar-1-bg: #1e2b4a;
+  --avatar-1-fg: #a9c8ff;
+  --avatar-2-bg: #143027;
+  --avatar-2-fg: #7ddc9a;
+  --avatar-3-bg: #3a1a2a;
+  --avatar-3-fg: #f5a3c7;
+  --avatar-4-bg: #2a2148;
+  --avatar-4-fg: #c4a5ff;
+  --avatar-5-bg: #132c3d;
+  --avatar-5-fg: #8fd3ff;
+  --team-0: #0bbdb3;
+  --team-0-bg: #032d2a;
+  --team-1: #eb79ad;
+  --team-1-bg: #371d28;
+  --team-2: #0cb0d4;
+  --team-2-bg: #082e38;
+  --team-3: #54a0fe;
+  --team-3-bg: #192a3f;
+  --team-4: #9e8afa;
+  --team-4-bg: #29253e;
+  --team-5: #cf78d5;
+  --team-5-bg: #342135;
+  color-scheme: dark;}}:root[data-theme=dark]{
+  --bg: #0b1017;
+  --panel: #18202b;
+  --text: #e6ebf2;
+  --muted: #a3adbb;
+  --control: #6b7687;
+  --accent: #6cb6ff;
+  --primary-text: #0b1220;
+  --line: #2d3642;
+  --wash: #1d2938;
+  --skeleton: #2d343f;
+  --skeleton-shine: #222a35;
+  --status-red: #ff9b94;
+  --status-yellow: #f6c665;
+  --status-green: #7ddc9a;
+  --status-gray: #a3adbb;
+  --live-now-bg: #c4a5ff;
+  --live-now-muted: #21243b;
+  --live-next-bg: #373851;
+  --live-nav: var(--live-now-bg);
+  --live-over-bg: #342f38;
+  
+  --live-over-tag-fg: var(--bg);
+  --status-neutral-bg: #262e39;
+  --coverage-red-bg: #2a2a33;
+  --coverage-yellow-bg: #4a3a14;
+  --coverage-green-bg: #1e2b32;
+  --card-edge: #5f6b7d;
+  
+  --emphasis-bg: #1e3157;
+  --emphasis-fg: #fdf8ea;
+  --emphasis-muted: #cfd8ec;
+  --emphasis-btn-bg: #fdf8ea;
+  --emphasis-btn-fg: #1e3157;
+  --emphasis-edge: #4a6299;
+  --avatar-0-bg: #3a2a12;
+  --avatar-0-fg: #f6c665;
+  --avatar-1-bg: #1e2b4a;
+  --avatar-1-fg: #a9c8ff;
+  --avatar-2-bg: #143027;
+  --avatar-2-fg: #7ddc9a;
+  --avatar-3-bg: #3a1a2a;
+  --avatar-3-fg: #f5a3c7;
+  --avatar-4-bg: #2a2148;
+  --avatar-4-fg: #c4a5ff;
+  --avatar-5-bg: #132c3d;
+  --avatar-5-fg: #8fd3ff;
+  --team-0: #0bbdb3;
+  --team-0-bg: #032d2a;
+  --team-1: #eb79ad;
+  --team-1-bg: #371d28;
+  --team-2: #0cb0d4;
+  --team-2-bg: #082e38;
+  --team-3: #54a0fe;
+  --team-3-bg: #192a3f;
+  --team-4: #9e8afa;
+  --team-4-bg: #29253e;
+  --team-5: #cf78d5;
+  --team-5-bg: #342135;
+  color-scheme: dark;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 16px/1.4 "Nunito Sans","Avenir Next",system-ui,sans-serif;padding:24px 12px;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:0 auto}
+h1{font-size:28px;line-height:1.15}h2{font-size:20px;margin:40px 0 12px}
+.lead,small{color:var(--muted)}.lead{margin-top:8px;max-width:68ch}small{display:block;font-size:14px}
+.steps{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;max-width:80ch;margin-bottom:16px}.steps dt{font-weight:600}.steps dd{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,336px),360px));gap:24px;align-items:start}
+figcaption{margin-bottom:8px;min-height:44px}
+.phone{position:relative;background:var(--bg);border:1px solid var(--control);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:720px}
+.screen{padding:16px 12px 20px;flex:1}
+.hi{font-size:14px;color:var(--muted)}.title{font-size:28px;line-height:1.15;margin-bottom:12px}.back{display:flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600}
+.back+.title+.hi{margin:-8px 0 12px}
+h4{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:800;margin:20px 0 8px}h4 span{font-size:14px;font-weight:400;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--card-edge);border-radius:12px;padding:12px}.card+.card{margin-top:8px}.card.gap{margin-top:8px}.list{padding:0 12px}
+.row{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}.row>div:first-child,.grow{flex:1;min-width:0}b{font-weight:600}
+.hour{width:48px;color:var(--muted);font-size:14px}.go{color:var(--muted);font-size:20px;width:16px;text-align:center}
+.t20{display:block;font-size:20px;font-weight:700}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.state{margin-top:8px;padding:8px 12px;border-radius:8px;font-weight:600}.state.warn{background:var(--coverage-yellow-bg);color:var(--coverage-yellow-fg)}.state.ok{border:1px solid var(--status-green);color:var(--status-green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:8px;font-weight:600;white-space:nowrap}.btn.full{width:100%}.btn.primary{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-text)}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:var(--status-neutral-bg);color:var(--status-neutral-fg);font-size:14px;white-space:nowrap}.pill.bad{background:var(--coverage-red-bg);color:var(--coverage-red-fg)}.pill.onDark{background:none;border:1px solid var(--emphasis-muted);color:var(--emphasis-fg)}
+.stack{margin-top:12px}
+.emph{background:var(--emphasis-bg);color:var(--emphasis-fg);border:1px solid var(--emphasis-edge);border-radius:12px;padding:12px}.emph small{color:var(--emphasis-muted)}.emph .btn{margin-top:8px}.emph .light{background:var(--emphasis-btn-bg);border-color:var(--emphasis-btn-bg);color:var(--emphasis-btn-fg);margin-top:12px}.emph .ghost{border-color:var(--emphasis-muted);color:var(--emphasis-fg)}
+.turn{border-top:1px solid var(--emphasis-muted);margin-top:12px;padding-top:12px}.turn p{margin-top:4px}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-bottom:16px}.tabs span{display:flex;align-items:center;min-height:44px;color:var(--muted)}.tabs .on{color:var(--accent);font-weight:600;box-shadow:inset 0 -2px var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--control);border-radius:999px}.chips .on{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-text);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.field{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--control);border-radius:8px}
+.scrim{position:absolute;inset:0;background:var(--scrim)}.sheet{position:absolute;left:0;right:0;bottom:0;z-index:1;background:var(--panel);border-radius:12px 12px 0 0;padding:12px 12px 16px}.sheet h4{margin-top:16px}.x{width:44px;height:44px;display:grid;place-items:center}.pick{background:var(--wash);border-radius:8px;padding:12px}.pick .btn{margin-top:8px}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line)}.bar span{display:grid;place-items:center;min-height:56px;font-size:14px;color:var(--muted);white-space:nowrap}.bar .on{color:var(--accent);font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,336px),360px));gap:24px}.mini{margin:4px 0 12px;border:1px solid var(--control);border-radius:12px;overflow:hidden}
+</style></head><body><main><h1>Crono US: bocetos por rol</h1><p class="lead">Propuesta del 13/12/2026, sin aprobar y sin programar. Son dibujos con los colores y medidas de la app, no capturas. Nombres y datos ficticios.</p><section id="responsable"><h2>1 · Responsable de equipo</h2><dl class="steps"><dt>Hoy</dt><dd>La barra abre la lista de personas. Para cubrir un puesto: Inicio, Mi equipo, Personas de la reunión, puesto, persona y «Asignar».</dd><dt>Propuesta</dt><dd>La barra abre la próxima reunión del equipo. Para cubrir un puesto: puesto, persona y «Asignar», sin cambiar de pantalla.</dd></dl><div class="grid"><figure><figcaption><b>A</b> «Equipo» abre lo que falta para el domingo.</figcaption><div class="phone"><div class="screen"><p class="hi">Equipo</p><h3 class="title">Multimedia</h3><div class="card"><div class="between"><div><b class="t20">Culto dominical</b><small>Dom 20/12 · 10:00</small></div><span class="btn ">Cambiar</span></div><p class="state warn">Faltan 2 de 6 puestos</p></div><h4>Por resolver</h4><div class="card list"><div class="row"><div><b>Cámara 1</b><small>Bruno no puede</small></div><span class="btn ">Reemplazar</span></div><div class="row"><div><b>Proyección</b><small>Sin asignar</small></div><span class="btn ">Asignar</span></div></div><h4>Esperando respuesta</h4><div class="card list"><div class="row"><div><b>Cámara 2</b><small>Carla</small></div><span class="pill ">Aún no sabe</span></div></div><div class="card list gap"><div class="row"><div><b>Confirmados</b><small>3 personas</small></div><span class="go" aria-hidden="true">⌄</span></div></div><h4>El equipo</h4><div class="card list"><div class="row"><div><b>Personas</b><small>Sumar, quitar y qué hace cada una</small></div><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Disponibilidad</b><small>Preguntar y ver quién puede</small></div><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Formaciones</b><small>2 guardadas</small></div><span class="go" aria-hidden="true">›</span></div></div></div><nav class="bar"><span>Inicio</span><span>Responder</span><span class="on">Equipo</span><span>Más</span></nav></div></figure><figure><figcaption><b>B</b> «Reemplazar» abre la misma hoja de hoy, acá mismo.</figcaption><div class="phone"><div class="screen"><p class="hi">Equipo</p><h3 class="title">Multimedia</h3><div class="card"><div class="between"><div><b class="t20">Culto dominical</b><small>Dom 20/12 · 10:00</small></div><span class="btn ">Cambiar</span></div><p class="state warn">Faltan 2 de 6 puestos</p></div><h4>Por resolver</h4><div class="card list"><div class="row"><div><b>Cámara 1</b><small>Bruno no puede</small></div><span class="btn ">Reemplazar</span></div><div class="row"><div><b>Proyección</b><small>Sin asignar</small></div><span class="btn ">Asignar</span></div></div></div><div class="scrim"></div><div class="sheet"><div class="between"><div><b class="t20">Cámara 1</b><small>Multimedia · dom 20</small></div><span class="x" aria-hidden="true">✕</span></div><h4>Pueden</h4><div class="pick"><b>Diego Prueba</b><small>Dijo que puede · Última vez: 22 nov</small><span class="btn primary full">Asignar a Diego</span></div><div class="row"><div><b>Elena Prueba</b><small>Dijo que puede · Última vez: 6 dic</small></div></div><h4>Sin respuesta</h4><div class="row"><div><b>Fabián Prueba</b><small>Última vez: 15 nov</small></div></div></div><nav class="bar"><span>Inicio</span><span>Responder</span><span class="on">Equipo</span><span>Más</span></nav></div></figure><figure><figcaption><b>C</b> Con todo cubierto, queda un solo paso.</figcaption><div class="phone"><div class="screen"><p class="hi">Equipo</p><h3 class="title">Multimedia</h3><div class="card"><div class="between"><div><b class="t20">Culto dominical</b><small>Dom 20/12 · 10:00</small></div><span class="btn ">Cambiar</span></div><p class="state ok">6 de 6 confirmados</p></div><div class="stack"><span class="btn primary full">Marcar equipo listo</span></div><div class="card list gap"><div class="row"><div><b>Confirmados</b><small>6 personas</small></div><span class="go" aria-hidden="true">⌄</span></div></div><h4>Preparación</h4><div class="card list"><div class="row"><div><b>Tareas</b><small>1 por hacer</small></div><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Indicaciones por bloque</b><small>3 escritas</small></div><span class="go" aria-hidden="true">›</span></div></div><h4>El equipo</h4><div class="card list"><div class="row"><div><b>Personas</b><small>Sumar, quitar y qué hace cada una</small></div><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Disponibilidad</b><small>Preguntar y ver quién puede</small></div><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Formaciones</b><small>2 guardadas</small></div><span class="go" aria-hidden="true">›</span></div></div></div><nav class="bar"><span>Inicio</span><span>Responder</span><span class="on">Equipo</span><span>Más</span></nav></div></figure></div></section><section id="coordinacion"><h2>2 · Quien arma la reunión</h2><dl class="steps"><dt>Hoy</dt><dd>Lo que falta está en Resumen, una pantalla a la que solo se llega desde Inicio, y desde ahí hay que volver a tocar.</dd><dt>Propuesta</dt><dd>Lo que falta se ve en Inicio y arriba de la reunión. Cada línea abre directo el puesto o la tarea.</dd></dl><div class="grid"><figure><figcaption><b>D</b> Inicio: cada línea lleva a donde se arregla.</figcaption><div class="phone"><div class="screen"><p class="hi">Hola, Paula</p><h3 class="title">Inicio</h3><div class="emph"><small>Próxima reunión · en 7 días</small><b class="t20">Culto dominical</b><p>Dom 20/12 · 10:00</p><span class="btn light full">Seguir armando</span></div><h4>Falta para el domingo <span>3</span></h4><div class="card list"><div class="row"><div><b>Cámara 1 sin cubrir</b><small>Multimedia</small></div><span class="pill bad">Crítico</span><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Voz 2 sin asignar</b><small>Música</small></div><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Enviar la letra</b><small>Tarea de Música</small></div><span class="go" aria-hidden="true">›</span></div></div></div><nav class="bar"><span class="on">Inicio</span><span>Responder</span><span>Reuniones</span><span>Más</span></nav></div></figure><figure><figcaption><b>E</b> La reunión dice arriba si está lista.</figcaption><div class="phone"><div class="screen"><span class="back">‹ Reuniones</span><h3 class="title">Culto dominical</h3><p class="hi">Dom 20/12 · 10:00 · Borrador</p><div class="tabs"><span class="on">Programa</span><span>Personas</span><span>Música</span><span>Material</span></div><div class="card list"><div class="row"><div><b>Faltan 3 cosas</b><small>No impiden publicar</small></div><span class="go" aria-hidden="true">⌃</span></div><div class="row"><div><b>Cámara 1 sin cubrir</b><small>Multimedia</small></div><span class="pill bad">Crítico</span><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Voz 2 sin asignar</b><small>Música</small></div><span class="go" aria-hidden="true">›</span></div><div class="row"><div><b>Enviar la letra</b><small>Tarea de Música</small></div><span class="go" aria-hidden="true">›</span></div></div><h4>Actividades <span>80 min</span></h4><div class="card list"><div class="row"><span class="hour">10:00</span><div class="grow"><b>Bienvenida</b></div><small>5 min</small></div><div class="row"><span class="hour">10:05</span><div class="grow"><b>Alabanza</b></div><small>25 min</small></div><div class="row"><span class="hour">10:30</span><div class="grow"><b>Anuncios</b></div><small>5 min</small></div><div class="row"><span class="hour">10:35</span><div class="grow"><b>Prédica</b></div><small>40 min</small></div></div></div><nav class="bar"><span>Inicio</span><span>Responder</span><span class="on">Reuniones</span><span>Más</span></nav></div></figure><figure><figcaption><b>F</b> Nueva reunión: qué se va a crear, antes de crearla.</figcaption><div class="phone"><div class="screen"><span class="back">‹ Reuniones</span><h3 class="title">Nueva reunión</h3><div class="card"><b>¿Cómo empezar?</b><div class="chips"><span class="on">Copiar la anterior</span><span>Habitual</span><span>Plantilla</span><span>En blanco</span></div></div><div class="card"><b>¿Cuándo?</b><div class="two"><span class="field">20/12/2026</span><span class="field">10:00</span></div></div><h4>Se va a crear</h4><div class="card list"><div class="row"><div><b>6 actividades</b><small>80 minutos</small></div><span class="pill ">Programa</span></div><div class="row"><div><b>3 equipos · 8 puestos</b><small>Música, Multimedia y Sonido</small></div><span class="pill ">Personas</span></div><div class="row"><div><b>6 personas, por confirmar</b><small>Otras 2 no pueden ese día: sus puestos quedan libres</small></div></div></div><div class="stack"><span class="btn primary full">Crear borrador</span></div></div><nav class="bar"><span>Inicio</span><span>Responder</span><span class="on">Reuniones</span><span>Más</span></nav></div></figure></div></section><section id="barra"><h2>3 · La barra de abajo, para Coordinación</h2><div class="bars"><div><p><b>Integrante de Coordinación</b></p><small>Hoy</small><div class="mini"><nav class="bar"><span>Inicio</span><span>Responder</span><span>Mi servicio</span><span>Más</span></nav></div><small>Propuesta: su trabajo a un toque; «Mi servicio» pasa a «Más»</small><div class="mini"><nav class="bar"><span>Inicio</span><span>Responder</span><span class="on">Reuniones</span><span>Más</span></nav></div></div><div><p><b>Coordinador de reunión</b></p><small>Hoy</small><div class="mini"><nav class="bar"><span>Inicio</span><span>Responder</span><span>Reus</span><span>Más</span></nav></div><small>Propuesta: la palabra entera</small><div class="mini"><nav class="bar"><span>Inicio</span><span>Responder</span><span class="on">Reuniones</span><span>Más</span></nav></div></div></div></section><section id="integrante"><h2>4 · Integrante</h2><dl class="steps"><dt>Hoy</dt><dd>Inicio muestra el turno, pero «Responder» lleva a otra pantalla. Las preguntas de «¿podés tal día?» se contestan aparte.</dd><dt>Propuesta</dt><dd>Inicio alcanza para contestar el turno, contestar si puede otro día y ver qué preparar.</dd></dl><div class="grid"><figure><figcaption><b>G</b> Contesta ahí mismo, y sabe por qué se le pregunta.</figcaption><div class="phone"><div class="screen"><p class="hi">Hola, Ana</p><h3 class="title">Inicio</h3><div class="emph"><small>Tu próxima reunión · en 7 días</small><b class="t20">Culto dominical</b><p>Dom 20/12 · 10:00</p><div class="turn"><small>Te toca</small><b>Proyección</b><p>Dijiste que ese día podías. ¿Confirmás?</p></div><span class="btn light full">Confirmar</span><span class="btn ghost full">No puedo</span><span class="btn ghost full">Aún no lo sé</span></div><h4>Próximas</h4><div class="card list"><div class="row"><div><b>Culto dominical</b><small>Dom 27/12 · 10:00</small></div><span class="go" aria-hidden="true">›</span></div></div></div><nav class="bar"><span class="on">Inicio</span><span>Responder</span><span>Mi servicio</span><span>Más</span></nav></div></figure><figure><figcaption><b>H</b> Ya confirmó: la tarjeta pasa a ser lo que tiene que preparar.</figcaption><div class="phone"><div class="screen"><p class="hi">Hola, Ana</p><h3 class="title">Inicio</h3><div class="emph"><small>Tu próxima reunión · en 7 días</small><div class="between"><b class="t20">Culto dominical</b><span class="pill onDark">✓ Confirmado</span></div><p>Dom 20/12 · 10:00</p><div class="turn"><small>Te toca</small><b>Proyección</b><p>Nota de Marcos: «Traé el adaptador».</p></div><span class="btn light full">Ver programa</span><span class="btn ghost full">Ver material</span><span class="btn ghost full">Ya no puedo</span></div></div><nav class="bar"><span class="on">Inicio</span><span>Responder</span><span>Mi servicio</span><span>Más</span></nav></div></figure><figure><figcaption><b>I</b> La consulta por otro día también se contesta en Inicio.</figcaption><div class="phone"><div class="screen"><p class="hi">Hola, Ana</p><h3 class="title">Inicio</h3><div class="emph"><small>Tu próxima reunión · en 7 días</small><div class="between"><b class="t20">Culto dominical</b><span class="pill onDark">✓ Confirmado</span></div><p>Dom 20/12 · 10:00 · Proyección</p><span class="btn light full">Abrir reunión</span></div><h4>Multimedia te pregunta</h4><div class="card ask"><b>¿Podés el dom 27/12?</b><small>Todavía no es un turno: es para saber con quién contar.</small><div class="two"><span class="btn ">Puedo</span><span class="btn ">No puedo</span></div></div></div><nav class="bar"><span class="on">Inicio</span><span>Responder</span><span>Mi servicio</span><span>Más</span></nav></div></figure></div></section></main></body></html>
