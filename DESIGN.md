@@ -942,6 +942,7 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-4-armar](doc
 - **Copiar:** dos pasos; fecha, hora, título y «Qué se copia», como «Duplicar»; botón «Copiar».
 - **Ajustes de reuniones:** la habitual suma «Título de la reunión», «Tipo», «Plantilla» y «Equipos», opcionales.
 - **Personas:** «Equipos de esta reunión» y «Otros equipos»; sin equipos elegidos, una sola lista «Equipos».
+- **Si no se puede crear (13/12/2026, propietario, boceto J de [ux-por-rol](docs/wireframes/ux-por-rol/README.md)):** se crea entera o no se crea. El formulario conserva lo elegido, muestra el aviso de error «No se creó la reunión» con «No se guardó nada. Lo que elegiste sigue acá.» (o el motivo, si la base lo explica) y el botón pasa a «Reintentar». Si se perdió la respuesta, no se afirma que no se guardó: «No pudimos confirmar la reunión», «No sabemos si la reunión se creó. Reintentar no la duplica.».
 
 ### Armar la reunión, tanda 5: primer inicio y plantillas — 13/12/2026
 
