@@ -161,14 +161,55 @@ it("assigning with a note saves it on the new assignment; without a note nothing
   };
   m.rpc.mockResolvedValue({ data: successor, error: null });
   await staffPosition(none, form({ ...base })).catch(() => {});
-  expect(m.rpc.mock.calls.map((c) => c[0])).toEqual(["staff_meeting_position"]);
+  expect(m.rpc.mock.calls.map((c) => c[0])).toEqual([
+    "staff_meeting_position",
+    "get_staffing_conflicts",
+  ]);
   m.rpc.mockClear();
   await staffPosition(
     none,
     form({ ...base, note: "  Llegá a las 9:30 " }),
   ).catch(() => {});
-  expect(m.rpc).toHaveBeenLastCalledWith("set_assignment_note", {
+  expect(m.rpc).toHaveBeenCalledWith("set_assignment_note", {
     p_assignment: successor,
     p_note: "Llegá a las 9:30",
   });
+});
+
+const overlap = (over: Record<string, unknown> = {}) => ({
+  fingerprint: "a".repeat(32),
+  personId: person,
+  personName: "Ana Ficticia",
+  startsAt: "2026-12-20T13:00:00+00:00",
+  endsAt: "2026-12-20T14:00:00+00:00",
+  description: "Puesto de reunión / Puesto de reunión",
+  canExcept: true,
+  justification: null,
+  otherMeeting: {
+    title: "Jóvenes",
+    startsAt: "2026-12-20T13:00:00+00:00",
+  },
+  ...over,
+});
+it.each([
+  ["in another meeting", {}, `${back}?ok=cruce&persona=${person}`],
+  ["only inside this meeting", { otherMeeting: null }, `${back}?ok=1`],
+  ["already excepted", { justification: "Motivo ficticio" }, `${back}?ok=1`],
+  ["someone else", { personId: position }, `${back}?ok=1`],
+])("after assigning, an overlap %s decides the notice", async (_, over, to) => {
+  m.rpc.mockImplementation(async (name: string) => ({
+    data: name === "get_staffing_conflicts" ? [overlap(over)] : null,
+    error: null,
+  }));
+  await staffPosition(none, staff({ unavailableReason: "" }));
+  expect(m.redirect).toHaveBeenCalledWith(to);
+});
+it("a failed overlap read never hides that the assignment was saved", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_staffing_conflicts"
+      ? { data: null, error: { message: "Forbidden" } }
+      : { data: null, error: null },
+  );
+  await staffPosition(none, staff({ unavailableReason: "" }));
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?ok=1`);
 });

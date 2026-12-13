@@ -46,6 +46,7 @@ import {
 } from "@/lib/rehearsal-meeting";
 import {
   personasError,
+  overlapNotice,
   personasSuccess,
 } from "@/lib/staffing/personas-messages";
 import {
@@ -83,6 +84,8 @@ type Query = {
   ok?: string;
   disp?: string;
   guardada?: string;
+  /** Who was just assigned while busy in another meeting. */
+  persona?: string;
   estado?: string;
   ver?: string;
   /** Plan 4.3: resultado de invitar, cancelar o retirar un equipo del ensayo. */
@@ -254,6 +257,10 @@ export default async function Personas({
   ]);
   const error = personasError(query.error);
   const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
+  const clash =
+    query.ok === "cruce" && query.persona && board
+      ? overlapNotice(board.overlaps, query.persona)
+      : null;
   const tally = board ? positionTally(board.view) : null;
   const unlinked = board?.unlinkedAvailability ?? 0;
   // Accordion: only the first team with unconfirmed required posts starts open.
@@ -294,7 +301,7 @@ export default async function Personas({
           No se pudo cargar {failed.join(", ")}. Probá de nuevo en un rato.
         </p>
       )}
-      {success && <p role="status">{success}</p>}
+      {success && <p role="status">{clash ?? success}</p>}
       {removed > 0 && <p role="status">{removedText(removed)}</p>}
       {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
       {board?.view.closed && (

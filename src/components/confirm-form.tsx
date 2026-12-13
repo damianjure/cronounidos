@@ -24,10 +24,8 @@ export function ConfirmForm({
   className,
 }: {
   action: (form: FormData) => void | Promise<void>;
-  confirm: Pick<
-    ConfirmOptions,
-    "title" | "description" | "confirmLabel" | "destructive"
-  > & {
+  confirm: Pick<ConfirmOptions, "title" | "confirmLabel" | "destructive"> & {
+    description?: string;
     cancelLabel?: string;
   };
   children: React.ReactNode;

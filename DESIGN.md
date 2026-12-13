@@ -373,6 +373,10 @@ Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Pers
 
 Lo que quede a la vista entra en una frase de hasta 100 caracteres (el límite del chequeo automático). Antes de cambiar textos de una pantalla se muestra la tabla de antes y después, con boceto si cambia la disposición; después se aplica a **todos** los textos de esa pantalla, para no volver, y se mide en claro y oscuro.
 
+**Confirmación con varias consecuencias (aprobado el 13/12/2026 sobre el diálogo de publicar).** Si una confirmación junta más de dos hechos, no va en un párrafo: primero «Para revisar», una lista con lo que puede frenar la acción (lo más grave arriba; sin pendientes no aparece), y después una línea por consecuencia, atenuada. Se borra lo que ya dicen los botones.
+
+**Aviso de cruce al asignar (aprobado el 13/12/2026).** Si la persona ya está en otra reunión a esa hora, el guardado dice «Cambios guardados. Ojo: {persona} también está en «{reunión}» el {fecha y hora}.»; si quien asigna no puede ver esa reunión, «en otra reunión». Informa, no bloquea.
+
 **Espacio** (tokens `--space-*`)
 - 8 entre tarjetas de un mismo grupo, 8 entre rótulo de grupo y su tarjeta, 12 entre cabecera y primer grupo, 20 entre grupos (`--space-group`). Dentro de una tarjeta: 12 de relleno, 8 entre sus elementos.
 - Una fila de lista mide 44 px o más y no lleva relleno sobrante en la última fila.

@@ -2324,6 +2324,39 @@ it("conflictos de otro equipo avisan sin revelar contenido ni autorizar excepci�
       "Justificación fuera de alcance",
     ]),
   ).rejects.toThrow(/Forbidden/);
+  // The same clash against another meeting: its name and time only reach who
+  // can see that side.
+  let other = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, title: "Reunión ajena", date: "2029-05-18" },
+      null,
+    ]),
+  );
+  const busy = emptyBlock("Bloque de la otra");
+  busy.durationSeconds = 600;
+  busy.responsibles = [
+    { assignmentId: null, personId: id(101), teamId: id(202), roleId: null },
+  ];
+  other = await save(other, [busy]);
+  // Published: without `plan` the leader never sees other drafts.
+  await rpc(admin, "publish_editor_snapshot", [
+    other.meetingId,
+    other.version,
+    other.metadata,
+    other.blocks,
+  ]);
+  type Seen = { otherMeeting: { title: string | null } | null };
+  const elsewhere = async (user: string) =>
+    ((await rpc(user, "get_staffing_conflicts", [s.meetingId])) as Seen[])
+      .map((c) => c.otherMeeting)
+      .filter(Boolean);
+  const hidden = await elsewhere(leader);
+  expect(hidden.length).toBeGreaterThan(0);
+  for (const o of hidden) expect(o).toEqual({ title: null, startsAt: null });
+  expect((await elsewhere(admin)).map((o) => o?.title)).toContain(
+    "Reunión ajena",
+  );
 });
 
 it("varias propuestas antes de publicar enlazan al reemplazo final sin heredar confirmación", async () => {

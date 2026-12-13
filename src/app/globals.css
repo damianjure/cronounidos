@@ -5882,6 +5882,21 @@ a.directory-person-link,
 .publish-diff caption{text-align:left;font-weight: var(--weight-strong);padding-bottom:.375rem}
 .publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--line)}
 .publish-diff th{color:var(--muted);font-weight:500}
+/* The publish dialog: what needs a look in text colour, the facts muted. */
+.confirm-blocks {
+  display: grid;
+  gap: var(--space-2);
+}
+.confirm-blocks p {
+  margin: 0;
+}
+.confirm-dialog .publish-review,
+.confirm-dialog .publish-review ul {
+  color: var(--text);
+}
+.confirm-dialog .publish-review ul {
+  list-style: disc;
+}
 
 /* R-7: the pending-interruption and resume panels sit above the fixed action
    bar, so they keep room for it and their controls are plainly boxed. */
