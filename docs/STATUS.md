@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **13/12/2026 · Gestión de personas, tanda 4: el integrante responde como quiere (PR en borrador sobre el #430, sin fusionar; migraciones `20270128100000`–`100200` sin aplicar al Supabase real):** «Aún no lo sé», «Ya no puedo», reemplazo después de «No puedo», «Cancelar pedido» y aviso de cambio aprobado. Pantallas aprobadas; falta probar con los demás roles en pantalla y en celular.
+>
 > **13/12/2026 · Gestión de personas, tanda 1: reemplazar en tres toques (PR #430, sin fusionar; migración `20270126100000_copy_left_free.sql` sin aplicar al Supabase real):** el aviso de «no puedo» abre el puesto con la hoja de asignar, el reemplazo en vivo usa la lista agrupada y al copiar se ve qué quedó libre. Pantallas aprobadas; falta probar con los demás roles y en celular.
 >
 > **13/12/2026 · Armar la reunión, seis pendientes (rama `fix/armar-reunion-pendientes`, PR abierto sin fusionar; sin migración):** copiar o repetir una reunión habitual en un día ya tomado pregunta antes; la hora no se arrastra entre puntos de partida; «Copiar la anterior» ofrece la última hasta hoy; «Falta Guitarra» en singular; «Borrador creado» dura 3 s; «Equipos listos» cuenta solo los equipos de la reunión. Probado el 13/12: tipos, lint y formato; suite con 6704 en verde más los 4 archivos corregidos (62/62); build; recorrido a 360 px contra la base local con datos ficticios. Falta celular real.
