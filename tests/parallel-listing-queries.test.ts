@@ -21,6 +21,8 @@ const REVIEWED: Record<string, string> = {
     "por id (equipo propietario de reuniones ya listadas por calendar_overview)",
   "src/app/(interno)/cronograma/[id]/editor-content.tsx": "por id",
   "src/lib/agenda/server.ts": "por id",
+  // UX 1a: the published date of the one meeting being staffed.
+  "src/lib/staffing/board.ts": "por id",
   "src/lib/share-program/server.ts": "por id",
   // Choque de horario antes de crear: un ensayo hijo a esa hora también cuenta.
   "src/lib/rehearsal-actions.ts": "por equipo dueño, fecha y hora",

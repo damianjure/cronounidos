@@ -290,7 +290,10 @@ describe("la oferta se resuelve con la fecha del formulario y la puerta de siemp
 
   it("crear igual sigue igual: el alta de siempre no cambia", () => {
     const form = read("src/components/editor/new-meeting-form.tsx");
-    expect(form).toMatch(/useActionState\(createMeeting,/);
-    expect(form).toMatch(/\{pending \? "Creando…" : "Crear borrador"\}/);
+    // UX 1b: the form wraps the action to keep one id per attempt.
+    expect(form).toMatch(/return await createMeeting\(previousState, data\)/);
+    expect(form).toMatch(
+      /pending\s*\? "Creando…"\s*: retrying\s*\? "Reintentar"\s*: "Crear borrador"/,
+    );
   });
 });
