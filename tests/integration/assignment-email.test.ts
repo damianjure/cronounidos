@@ -70,6 +70,14 @@ const reminders = async (kind = "reminder_pending") =>
       [kind],
     )
   ).rows.map((r) => r.date);
+const day = async (offset: number) =>
+  (
+    await db.query<{ d: string }>(
+      "select ((now() at time zone 'America/Argentina/Buenos_Aires')::date + $1::int)::text d",
+      [offset],
+    )
+  ).rows[0].d;
+
 // Removing an assignment takes its history rows first (they reference it).
 const unassign = (where: string) =>
   db.exec(
@@ -220,6 +228,20 @@ it("only the machine role reaches the queue", async () => {
     (select relrowsecurity from pg_class where oid='private.assignment_email_outbox'::regclass) rls,
     has_function_privilege('service_role','public.claim_assignment_emails(text,text,integer)','execute') s`);
   expect(rows[0]).toEqual({ a: false, b: false, c: false, rls: true, s: true });
+});
+
+it("moving the date drops the old reminders and the new ones go out", async () => {
+  const soon = await day(2),
+    later = await day(3);
+  await db.exec("delete from public.assignment_notifications");
+  await publish(soon);
+  await db.query("select private.send_assignment_reminders()");
+  expect(await reminders()).toContain(soon);
+  await publish(later);
+  expect(await reminders()).toEqual([]);
+  await db.query("select private.send_assignment_reminders()");
+  expect(await reminders()).toContain(later);
+  expect(await reminders()).not.toContain(soon);
 });
 
 it("the scheduler also wakes the worker for assignment mail", async () => {
