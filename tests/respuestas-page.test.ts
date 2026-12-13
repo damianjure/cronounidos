@@ -663,7 +663,7 @@ it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado
   expect(html).toContain("Cuenta eliminada, 20 nov");
   expect(html).not.toContain("Cuenta eliminada, encargado");
 });
-it("each card offers only «Confirmar» and «No puedo», stacked", async () => {
+it("each card offers «Confirmar», «No puedo» and «Aún no lo sé», stacked", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -675,9 +675,8 @@ it("each card offers only «Confirmar» and «No puedo», stacked", async () => 
     },
   });
   const html = await render({ tab: "confirmar" });
-  // Owner, 04/12/2026: «Aún no lo sé» is no longer offered.
-  expect(html).not.toContain('value="unsure"');
-  expect(html).not.toContain("Aún no lo sé");
+  // Tanda 4 (13/12/2026): «Aún no lo sé» is offered again (removed 04/12/2026).
+  expect(html.match(/>Aún no lo sé<\/button>/g)).toHaveLength(2);
   expect(html.match(/class="request-actions answer-stack"/g)).toHaveLength(2);
   expect(
     html.match(/<button[^>]*type="button"[^>]*>Confirmar<\/button>/g),

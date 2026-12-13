@@ -27,6 +27,7 @@ import {
   type NoticeLane,
 } from "@/lib/notifications/lanes";
 import {
+  cancelSwapFromNotice,
   decideSwapFromNotice,
   markAllNoticesRead,
   requestSwapFromNotice,
@@ -138,9 +139,15 @@ export function NoticeInbox({
         {newest &&
           notice.assignment_id &&
           (pending.get(notice.assignment_id) === userId ? (
-            <p className="muted">
-              Pediste un cambio. Te avisamos cuando lo resuelvan.
-            </p>
+            <form action={cancelSwapFromNotice} className="answer-stack">
+              <input type="hidden" name="noticeId" value={notice.id} />
+              <p className="muted">
+                Pediste un cambio. Te avisamos cuando lo resuelvan.
+              </p>
+              <SubmitButton variant="outline" aria-describedby={titleId}>
+                Cancelar pedido
+              </SubmitButton>
+            </form>
           ) : (candidates.get(notice.assignment_id) ?? []).length ? (
             <details>
               <summary>Proponer reemplazo</summary>

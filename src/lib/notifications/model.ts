@@ -11,6 +11,7 @@ export const noticeKind = z.enum([
   "planner_swap_request",
   "planner_unsure_pending",
   "swap_rejected",
+  "swap_approved",
   "live_message",
   "task_assigned",
   "task_removed",
@@ -322,6 +323,18 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
                   ? "falta 1 día"
                   : `faltan ${p.daysLeft} días`
             }`,
+          p.role ?? p.activity,
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "swap_approved":
+      return {
+        title: "Coordinación aprobó tu pedido de cambio",
+        detail: [
+          // Who goes now first: the row cuts what does not fit.
+          p.proposedPerson && `Va ${p.proposedPerson}`,
           p.role ?? p.activity,
           meeting,
         ]

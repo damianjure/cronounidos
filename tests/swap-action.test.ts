@@ -11,6 +11,7 @@ vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 import {
+  cancelSwapFromNotice,
   decideSwapFromNotice,
   requestSwapFromNotice,
 } from "@/app/(interno)/avisos/actions";
@@ -109,4 +110,19 @@ it("planning decides the pending request behind its notice", async () => {
   m.pending.mockResolvedValue({ data: null, error: null });
   await decideSwapFromNotice(form({ noticeId: notice, decision: "reject" }));
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=resuelto");
+});
+it("cancels the caller's own pending request", async () => {
+  m.notice.mockResolvedValue({
+    data: {
+      id: notice,
+      kind: "assigned",
+      assignment_id: assignment,
+      meeting_id: meeting,
+    },
+    error: null,
+  });
+  m.pending.mockResolvedValue({ data: { id: request }, error: null });
+  await cancelSwapFromNotice(form({ noticeId: notice }));
+  expect(m.rpc).toHaveBeenCalledWith("cancel_swap", { p_request: request });
+  expect(m.redirect).toHaveBeenCalledWith("/avisos?ok=cancelado");
 });

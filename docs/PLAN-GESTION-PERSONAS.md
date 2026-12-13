@@ -42,11 +42,13 @@ Construida el 13/12/2026 en la rama `feat/cruces-a-la-vista` (el propietario apr
 
 ### Tanda 4 · El integrante responde como quiere
 
-- [ ] «Aún no lo sé» como tercera respuesta (el estado y sus recordatorios ya existen; falta el botón).
-- [ ] «Ya no puedo» en Inicio y en «Te toca» para lo ya confirmado (hoy solo en «Respuestas › Ya respondidas»).
-- [ ] Después de «No puedo», seguir ofreciendo «Proponer reemplazo» (`avisos/page.tsx:75-77`).
-- [ ] «Cancelar pedido» en un cambio pendiente (`cancel_swap` existe y no se usa).
-- [ ] Aviso a quien pidió el cambio cuando se aprueba (hoy solo se avisa el rechazo; migración aditiva en `decide_swap`).
+- [x] «Aún no lo sé» como tercera respuesta (el estado y sus recordatorios ya existen; falta el botón).
+- [x] «Ya no puedo» en Inicio y en «Te toca» para lo ya confirmado (hoy solo en «Respuestas › Ya respondidas»).
+- [x] Después de «No puedo», seguir ofreciendo «Proponer reemplazo» (`avisos/page.tsx:75-77`).
+- [x] «Cancelar pedido» en un cambio pendiente (`cancel_swap` existe y no se usa).
+- [x] Aviso a quien pidió el cambio cuando se aprueba (hoy solo se avisa el rechazo; migración aditiva en `decide_swap`).
+
+Pantallas aprobadas por el propietario el 13/12/2026. Migraciones `20270128100000`, `20270128100100` y `20270128100200`, sin aplicar al Supabase real.
 
 ### Tanda 5 · Días que no puedo
 

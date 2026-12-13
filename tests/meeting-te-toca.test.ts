@@ -155,10 +155,9 @@ it("solo muestra lo propio: las filas y el nombre de otra persona no salen", asy
   }
 });
 
-it("sin asignación pendiente en esta reunión no hay «Te toca» ni lecturas de más", async () => {
+it("sin asignación propia en esta reunión no hay «Te toca» ni lecturas de más", async () => {
   answers.my_assignment_calendar = ok([
     calendarRow({ meeting_id: otherMeeting }),
-    calendarRow({ status: "confirmed" }),
   ]);
   const html = await draw();
   expect(html).not.toContain("Te toca");
@@ -167,7 +166,23 @@ it("sin asignación pendiente en esta reunión no hay «Te toca» ni lecturas de
   expect(called("get_meeting_confirmations")).toBe(0);
 });
 
-it("una asignación ya respondida o de una fecha pasada no se ofrece", async () => {
+it("lo ya confirmado sigue en «Te toca», con «Ya no puedo» y sin «Confirmar»", async () => {
+  answers.my_assignment_calendar = ok([calendarRow({ status: "confirmed" })]);
+  answers.get_meeting_confirmations = ok(
+    snapshot([
+      confirmationRow(OWN_ROW, me, "Ana Pérez", "confirmed"),
+      confirmationRow(OTHER_ROW, someone, "Beto Gómez", "confirmed"),
+    ]),
+  );
+  const html = await draw();
+  expect(html).toContain("Te toca Guitarra · Música");
+  expect(html).toContain(">Ya no puedo</button>");
+  expect(html).not.toContain(">Confirmar</button>");
+  expect(html).toContain(OWN_ROW);
+  expect(html).not.toContain(OTHER_ROW);
+});
+
+it("una asignación rechazada o de una fecha pasada no se ofrece", async () => {
   answers.my_assignment_calendar = ok([calendarRow({ status: "unavailable" })]);
   expect(await draw()).not.toContain("Te toca");
   answers.my_assignment_calendar = ok([

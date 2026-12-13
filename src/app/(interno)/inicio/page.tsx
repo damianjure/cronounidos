@@ -26,7 +26,10 @@ import { AnsweredLine } from "@/components/inicio/answered-line";
 import { emphasisKicker } from "@/lib/home-emphasis";
 import { z } from "zod";
 import { logEvent } from "@/lib/log";
-import { participationMeetings } from "@/lib/home-participation";
+import {
+  participationMeetings,
+  type ParticipationMeeting,
+} from "@/lib/home-participation";
 import { showWelcome, welcome } from "@/lib/welcome";
 import {
   AssignmentCard,
@@ -63,6 +66,7 @@ import {
   meetingAreas,
   nextPendingArea,
 } from "@/lib/home-admin";
+import { loadInlineAnswer, loadOwnRows } from "@/lib/own-answer";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -314,9 +318,25 @@ export default async function Dashboard({
       )
     : [];
   const assignments = ownMeetings.slice(0, 3);
-  const answered = ownMeetings.find(
-    (meeting) => meeting.id === query?.respondido && !meeting.pending,
-  );
+  let answered:
+    Pick<ParticipationMeeting, "id" | "title" | "status"> | undefined =
+    ownMeetings.find(
+      (meeting) => meeting.id === query?.respondido && !meeting.pending,
+    );
+  // A declined meeting leaves the calendar: the saved rows say what happened.
+  const declined = z.uuid().safeParse(query?.respondido);
+  if (
+    declined.success &&
+    !ownMeetings.some((meeting) => meeting.id === declined.data)
+  ) {
+    const gone = await loadOwnRows(declined.data);
+    if (gone?.rows.every((row) => row.status === "unavailable"))
+      answered = {
+        id: declined.data,
+        title: gone.title,
+        status: "unavailable",
+      };
+  }
   // Which teams take part; a failed read keeps every team.
   const takingPart =
     overview?.success && nextMeeting
@@ -572,6 +592,13 @@ export default async function Dashboard({
     (ahora === "up-to-date" || (ahora === null && !readFailed)) && !answered
       ? ownMeetings.find((meeting) => meeting.status === "confirmed")
       : undefined;
+  // «Ya no puedo» on the confirmed one, without leaving Inicio.
+  const givenUp = answeredNext
+    ? await loadInlineAnswer(
+        answeredNext.id,
+        (status) => status === "confirmed",
+      )
+    : null;
   const emphasized = shownAssignment ?? answeredNext;
   const listedAssignments = emphasized
     ? assignments.filter((meeting) => meeting.id !== emphasized.id)
@@ -675,7 +702,7 @@ export default async function Dashboard({
           {answeredNext && (
             <AssignmentCard
               assignment={answeredNext}
-              inline={null}
+              inline={givenUp}
               answered
               emphasis={{
                 kicker: emphasisKicker(answeredNext.date, new Date()),

@@ -5,10 +5,11 @@ import { createPortal, useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 
-export type AnswerStatus = "confirmed" | "unavailable";
+export type AnswerStatus = "confirmed" | "unavailable" | "unsure";
 
 /** The modal's question; `who` is set when answering for somebody else. */
 export function answerQuestion(status: AnswerStatus, who?: string) {
+  if (status === "unsure") return "¿Confirmás que todavía no sabés?";
   if (status === "confirmed")
     return who ? `¿Confirmás que ${who} va?` : "¿Confirmás que vas?";
   return who ? `¿Confirmás que ${who} no puede?` : "¿Confirmás que no podés?";
@@ -164,7 +165,7 @@ export function AskButton({
   );
 }
 
-/** «Confirmar» and «No puedo» on a turn. */
+/** «Confirmar», «No puedo» and «Aún no lo sé» on a turn. */
 export function AnswerButton({
   status,
   who,

@@ -8,6 +8,18 @@ import {
 import { OverflowMenu } from "@/components/overflow-menu";
 import { respondAssignments } from "@/lib/confirmation-actions";
 
+/** «Aún no lo sé»: only on one's own turn that has no answer yet. */
+function Unsure({ hidden }: { hidden: React.ReactNode }) {
+  return (
+    <form action={respondAssignments}>
+      {hidden}
+      <AnswerButton status="unsure" variant="outline">
+        Aún no lo sé
+      </AnswerButton>
+    </form>
+  );
+}
+
 export function ResponseForm({
   meetingId,
   personId,
@@ -96,6 +108,7 @@ export function ResponseForm({
           </AnswerButton>
         </form>
       )}
+      {compact && status === "pending" && <Unsure hidden={hidden} />}
       {status !== "pending" && (
         <form action={respondAssignments}>
           {hidden}
@@ -202,6 +215,9 @@ export function PersonActions({
             No puedo
           </AnswerButton>
         </form>
+      )}
+      {compact && scoped.every((row) => row.status === "pending") && (
+        <Unsure hidden={hidden} />
       )}
       {canUndo && (
         <form action={respondAssignments}>
