@@ -93,6 +93,7 @@ begin
     delete from public.organizations where id=o;
     -- Sin org_id: quedan huérfanas y la limpieza de la suite e2e las rechaza.
     delete from private.assignment_decline_reasons r where not exists (select 1 from public.assignments a where a.id = r.assignment_id);
+    delete from private.auto_loaded r where not exists (select 1 from public.assignments a where a.id = r.assignment_id);
   end if;
   delete from public.profiles where user_id in (select id from auth.users where email like '%@${DOMAIN}');
 end $$`);

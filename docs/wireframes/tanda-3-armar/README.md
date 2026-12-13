@@ -1,6 +1,6 @@
 # Armar la reunión · tanda 3
 
-**Aprobada por el propietario el 12/12/2026** (boceto y textos). Sin construir. Boceto: [index.html](index.html) · [imagen](tanda-3.png). Etapa 1 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
+**Aprobada por el propietario el 12/12/2026** (boceto y textos). Construido. Boceto: [index.html](index.html) · [imagen](tanda-3.png). Etapa 1 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
 
 ## Textos
 

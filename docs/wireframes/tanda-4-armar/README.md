@@ -1,6 +1,6 @@
 # Armar la reunión · tanda 4: reunión habitual y «Copiar la anterior»
 
-**Aprobada por el propietario el 12/12/2026** (boceto y textos). Sin construir. Boceto: [index.html](index.html). Etapa 2 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md); aplica «Crear una reunión en 3 preguntas» (25/11/2026).
+**Aprobada por el propietario el 12/12/2026** (boceto y textos). Construido. Boceto: [index.html](index.html). Etapa 2 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md); aplica «Crear una reunión en 3 preguntas» (25/11/2026).
 
 ## Cómo queda
 

@@ -1,8 +1,10 @@
 # Estado actual — Crono US
 
-> **13/12/2026 · Armar la reunión, tanda 5 (rama `claude/elastic-dubinsky-6195e5`, sin fusionar; sin migración):** tarjeta «Tu primera reunión» en Inicio hasta publicar la primera; «Cargar varios roles» y «Cargar varias» personas; plantillas desde Ajustes de reuniones con el ejemplo «Culto dominical»; Cronograma sin ninguna reunión ofrece «Crear reunión».
+> **13/12/2026 · Armar la reunión, tanda 6 (cierre; rama `test/tanda-6-cierre`, sin fusionar):** pantallas medidas a 360 px y probadas por rol, toques contados, pruebas E2E viejas actualizadas. Sin cambios de la app. Hay huecos fuera de regla y defectos menores sin arreglar: [informe](informes/ARMAR-REUNION-TANDA-6-2026-12-13.md).
 
-> **12/12/2026 · Armar la reunión, tanda 4 (rama `claude/cool-dirac-61eaf6`, sin fusionar; migración `20270125100000` sin aplicar):** «Nueva reunión» hace una pregunta por pantalla con cuatro partidas; «Copiar la anterior» conserva equipos y reunión habitual; la habitual guarda título, tipo, plantilla y equipos (Ajustes de reuniones); «Repetir cada semana» acepta habitual y equipos; «Personas» muestra primero los equipos elegidos. La migración va **antes** de publicar el código: la pantalla lee las columnas nuevas. Falta medir las pantallas a 360 px (claro y oscuro) antes de fusionar.
+> **13/12/2026 · Armar la reunión, tanda 5 (PR #425, en producción; sin migración):** tarjeta «Tu primera reunión» en Inicio hasta publicar la primera; «Cargar varios roles» y «Cargar varias» personas; plantillas desde Ajustes de reuniones con el ejemplo «Culto dominical»; Cronograma sin ninguna reunión ofrece «Crear reunión».
+
+> **12/12/2026 · Armar la reunión, tanda 4 (PR #423, en producción; migración `20270125100000` aplicada):** «Nueva reunión» hace una pregunta por pantalla con cuatro partidas; «Copiar la anterior» conserva equipos y reunión habitual; la habitual guarda título, tipo, plantilla y equipos (Ajustes de reuniones); «Repetir cada semana» acepta habitual y equipos; «Personas» muestra primero los equipos elegidos.
 >
 > **12/12/2026 · Armar la reunión, tanda 3 (PR #422, en producción; migración `20270124100000` aplicada):** «Se cargaron N personas» con «Deshacer» en borradores; «Duplicar reunión» pide fecha y título antes de copiar; publicar una fecha nueva y su aviso dicen que hay que confirmar de nuevo.
 >
