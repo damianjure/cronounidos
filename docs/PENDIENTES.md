@@ -17,7 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Revisión de UX por rol (13/12/2026)
 
-Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Bocetos de los puntos 2 a 4, **sin aprobar**: [ux-por-rol](wireframes/ux-por-rol/README.md).
+Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Orden de trabajo y pruebas: [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md), **propuesto**. Bocetos, **sin aprobar**: [ux-por-rol](wireframes/ux-por-rol/README.md).
 
 **1. Errores confirmados (primero)**
 
@@ -46,6 +46,8 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 
 **5. Después**
 
+- [ ] Decidir: paleta «Grafito y Ciruela», con los ajustes medidos en el plan (etapa 2). Reemplazaría «Tinta y celeste» (25/11/2026). _(origen: sistema de diseño pasado por el propietario, 13/12/2026)_
+- [ ] Canciones: conservar la búsqueda y la posición al volver de una ficha. _(origen: wireframes del plan externo, 13/12/2026)_
 - [ ] Avisos por correo: ver «Gestión de personas», arriba.
 - [ ] Probar con un Integrante, un Responsable y alguien de Coordinación, en sus celulares y sin ayuda.
 - [ ] Preguntar a los equipos si necesitan hora de llegada y si arman los programas en WhatsApp o Docs, antes de construir algo de eso.
