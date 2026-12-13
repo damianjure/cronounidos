@@ -1,6 +1,6 @@
 # Armar la reunión · tanda 5: primer inicio y plantillas
 
-**Aprobada por el propietario el 13/12/2026** (boceto y textos, con el «Culto dominical» propuesto). Construida el 13/12/2026. Boceto: [index.html](index.html). Etapa 4 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
+**Aprobada por el propietario el 13/12/2026** (boceto y textos, con el «Culto dominical» propuesto). Construida el 13/12/2026. Cambio posterior del propietario (13/12/2026): Reuniones sin ninguna reunión muestra solo título, menú y la tarjeta «Armá tu primera reunión» (ver DESIGN.md). Boceto: [index.html](index.html). Etapa 4 de [PLAN-ARMAR-REUNION.md](../../PLAN-ARMAR-REUNION.md).
 
 ## Cómo queda
 

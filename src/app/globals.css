@@ -9021,6 +9021,10 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .source-list button > span:first-child { display: grid; }
 
 /* Roles de una plantilla: nombre y «− n +» (tanda 5). */
+.empty-state > .button-block {
+  align-self: stretch;
+  width: 100%;
+}
 .stepper-row {
   display: flex;
   align-items: center;
