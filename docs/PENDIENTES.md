@@ -10,7 +10,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [ ] Al copiar o repetir desde una habitual no se avisa que ya está creada ese día (`cronograma/actions.ts`; R3-001, R3-002). _(origen: tanda 6, 13/12/2026)_
 - [ ] La hora de una habitual o copia elegida queda al pasar a «En blanco» o «Plantilla» (`new-meeting-form.tsx`; R3-004). _(origen: tanda 6, 13/12/2026)_
 - [ ] «Copiar la anterior» lee solo 200 reuniones y pone primero las futuras (`cronograma/nueva/page.tsx`; R2-003). _(origen: tanda 6, 13/12/2026)_
-- [ ] Decidir: aire fuera de regla en Nueva reunión, Cargar personas, Roles, Nueva plantilla, Editor y reunión publicada (tabla en el informe). _(origen: tanda 6, 13/12/2026)_
+- [ ] Decidir: aire fuera de regla en Nueva reunión, Cargar personas, Roles, Nueva plantilla y reunión publicada (tabla en el informe). _(origen: tanda 6, 13/12/2026)_
 - [ ] «¿Cuándo?» dice «No hay respuestas para esa fecha.» y después carga a quienes dijeron «puedo». _(origen: tanda 6, 13/12/2026)_
 - [ ] «Faltan Guitarra»: concordancia cuando falta un solo puesto. _(origen: tanda 6, 13/12/2026)_
 - [ ] El aviso «Borrador creado» tapa el título. _(origen: tanda 6, 13/12/2026)_

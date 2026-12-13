@@ -15,10 +15,11 @@ Probado contra la base local con datos ficticios, a 360 px, sobre `main` con las
 | Nueva reunión | título → pregunta | 24 | 12 |
 | Nueva reunión, con «General / De mi equipo» | pastillas → pregunta | 24 | 16 |
 | Cargar personas, Roles, Nueva plantilla | título → formulario | 16 | 12 |
-| Editor | entre «Tocá para cambiar» y «Contenido por equipo» | 0 | 8 |
 | Reunión publicada, «Personas» | título → tarjeta azul | 24 | 12 |
 | Reunión publicada, «Programa» | título → tarjeta azul | 16 | 12 |
 | Reunión publicada | alrededor de las pestañas | 12 | 16 |
+
+El «0» que la medición marcó en el editor no se ve en pantalla (los bloques quedan separados): no es un defecto.
 
 ## Defectos visibles (sin arreglar)
 
