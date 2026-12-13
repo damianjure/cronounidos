@@ -7,10 +7,11 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 ## Gestión de personas (13/12/2026)
 
 - [ ] **Prioridad** · Avisos fuera de la app, **primero por correo**: asignación nueva, cambio de fecha u hora, que te saquen, y para quien planifica, que alguien se baje. Hoy todo queda solo en la campana; el correo existe solo para el feedback (Brevo, `src/lib/feedback/email.ts`), reusar esa cola. Notificaciones del celular, después. _(origen: auditoría de gestión de personas y decisión del propietario, 13/12/2026)_
-- [ ] Seguir [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md), 7 tandas: reemplazo en dos toques, reparto, cruces a la vista, respuestas del integrante, días que no puede, Responsable y nombres. _(origen: auditoría de gestión de personas, 13/12/2026)_
-- [ ] El aviso de cambio **rechazado** puede mostrar título, fecha u hora de un borrador sin publicar (`planner_notice_payload` prefiere el borrador). Origen: revisión RLS de la tanda 4.
+- [x] ~~Seguir [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md), 7 tandas: reemplazo en dos toques, reparto, cruces a la vista, respuestas del integrante, días que no puede, Responsable y nombres.~~ (publicado 13/12/2026, [#437](https://github.com/damianjure/cronounidos/pull/437)) _(origen: auditoría de gestión de personas, 13/12/2026)_
+- [x] ~~El aviso de cambio **rechazado** puede mostrar título, fecha u hora de un borrador sin publicar.~~ (corregido y publicado 13/12/2026, `20270131100000`, #437) _(origen: revisión RLS de la tanda 4)_
 - [ ] Al aprobarse un cambio, quien lo pidió recibe dos avisos («te sacaron» y «aprobado»). Origen: tanda 4.
 - [ ] Después de responder, el aviso queda leído y «Proponer reemplazo» solo se ve en «Todos». Origen: tanda 4.
+- [ ] Probar la gestión de personas publicada en celular real, con todos los roles (Coordinación y Responsable casi no se probaron a mano; en producción no se probó nada). _(origen: cierre de las 7 tandas, 13/12/2026)_
 
 ## Armar la reunión con menos toques (12/12/2026)
 
