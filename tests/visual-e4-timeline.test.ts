@@ -145,14 +145,13 @@ describe("E4 · option 3, the timeline draws one line and nothing over the time"
     );
   });
   it("the colour of the kind moves from the dot to the node, so it never covers the time", async () => {
-    expect(css).toMatch(
-      /\.agenda-workspace \.agenda-row\[data-tone\]::before \{ content: none; \}/,
-    );
+    // No old dot is drawn any more: neither the bar on the row nor the 14 px
+    // circle on the item.
+    expect(css).not.toMatch(/\.agenda-row\[data-tone\]::before/);
+    expect(css).not.toMatch(/\.agenda-list > li[^{]*::after/);
     for (const t of ["music", "speaker", "forum", "rest"])
       expect(css).toMatch(
-        new RegExp(
-          `\\.agenda-node\\[data-tone="${t}"\\] \\{ border-color: var\\(--`,
-        ),
+        new RegExp(`\\.agenda-node\\[data-tone="${t}"\\] \\{ --tone: var\\(--`),
       );
     const out = await text(
       createElement(AgendaView, {

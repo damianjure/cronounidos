@@ -66,25 +66,10 @@ describe("editor heading summary", () => {
       }).schedule,
     ).toBe("18/10/2026 · 10:00–00:30 (19/10/2026) · 870,5 min");
   });
-  it("keeps the publication state separate from the edit state", () => {
-    expect(editorHeadingSummary(base)).toMatchObject({
-      // The status pill already says there is no published version.
-      publication: "",
-    });
-    expect(editorHeadingSummary({ ...base, published: true })).toMatchObject({
-      publication: "La versión publicada no cambia hasta que publiques.",
-    });
-  });
-  it("explains nothing when the draft has no changes beyond the published version", () => {
+  it("does not repeat in the heading what the status pill says", () => {
     expect(
-      editorHeadingSummary({
-        ...base,
-        published: true,
-        unpublishedChanges: false,
-      }),
-    ).toMatchObject({
-      publication: "",
-    });
+      editorHeadingSummary({ ...base, published: true }),
+    ).not.toHaveProperty("publication");
   });
   it("forecasts the planned end, marking another day", () => {
     expect(editorHeadingSummary(base).endForecast).toBe(

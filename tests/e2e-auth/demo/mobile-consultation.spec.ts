@@ -85,9 +85,6 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
   await demoGoto(page, "/demo/editor");
   const trigger = page.locator(".block-select").first();
   await trigger.click();
-  await page
-    .getByRole("button", { name: "Editar actividad", exact: true })
-    .click();
   const edit = page.getByRole("dialog", {
     name: "Editar actividad",
     exact: true,
@@ -104,11 +101,7 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
   page.once("dialog", (dialog) => dialog.accept());
   await edit.getByRole("button", { name: "Cancelar", exact: true }).click();
   await expect(edit).toHaveCount(0);
-  await page.getByRole("button", { name: "Cerrar detalles" }).click();
   await trigger.click();
-  await page
-    .getByRole("button", { name: "Editar actividad", exact: true })
-    .click();
   await expect(edit.getByLabel("Notas privadas", { exact: true })).toHaveValue(
     "",
   );

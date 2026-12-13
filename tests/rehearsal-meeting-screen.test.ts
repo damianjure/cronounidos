@@ -43,9 +43,7 @@ describe("el ensayo se abre en la pantalla de la reunión", () => {
     const component = read("src/components/editor/meeting-editor.tsx");
     expect(component).toMatch(/simple\?: boolean;/);
     expect(component).toMatch(/if \(simple\)/);
-    expect(component).toMatch(
-      /Modo simple: actividades y minutos del ensayo\./,
-    );
+    expect(component).not.toMatch(/Modo simple: actividades y minutos/);
   });
 });
 

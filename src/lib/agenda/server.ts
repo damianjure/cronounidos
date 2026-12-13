@@ -421,7 +421,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             ),
           },
           {
-            title: "Actividades paralelas",
+            title: "Actividades en simultáneo",
             items: b.block_subactivities.map((s) => ({
               id: s.id,
               title: s.title,

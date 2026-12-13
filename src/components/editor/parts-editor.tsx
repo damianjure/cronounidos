@@ -90,7 +90,7 @@ export function PartsEditor({
           Dividir en partes
         </Button>
         <p className="muted">
-          Las partes van una después de otra. No son actividades paralelas.
+          Las partes van una después de otra. No son actividades en simultáneo.
         </p>
       </div>
     );
