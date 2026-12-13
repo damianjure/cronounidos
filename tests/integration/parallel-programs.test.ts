@@ -49,8 +49,10 @@ update public.profiles set person_id='${pCarla}',org_id='${org}' where user_id='
 insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(1)}','administer',null),('${org}','${id(3)}','plan',null),('${org}','${id(3)}','read_content',null),('${org}','${id(3)}','read_people',null),('${org}','${id(3)}','assign',null),('${org}','${id(3)}','edit_schedule',null),
  ${[3, 4, 5, 6, 7].map((n) => `('${org}','${id(n)}','read_agenda',null)`).join(",")};
 insert into public.meetings(id,org_id,title,date,start_local_time) values('${main}','${org}','Domingo',current_date+10,'10:00');
-insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${mainRev}','${org}','${main}',1,'${id(3)}',now()+interval '10 days','Domingo',current_date+10,'10:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${mainRev}','${org}','${main}',1,'${id(3)}',((current_date+10)+time '10:00') at time zone 'America/Argentina/Buenos_Aires','Domingo',current_date+10,'10:00');
 insert into public.meeting_blocks(id,org_id,revision_id,name,kind,visibility,duration_seconds,sort_order) values('${id(320)}','${org}','${mainRev}','Alabanza','activity','public',3600,1);
+insert into public.assignments(id,org_id,meeting_id,block_id,role_id,person_id,status) values('${id(332)}','${org}','${main}','${id(320)}','${role}','${pAna}','pending');
+insert into public.block_assignment_links(org_id,block_id,assignment_id) values('${org}','${id(320)}','${id(332)}');
 update public.meeting_revisions set published_at=now() where id='${mainRev}';
 update public.meetings set published_revision_id='${mainRev}',status='published' where id='${main}';`);
   child = (
@@ -71,7 +73,8 @@ update public.meetings set published_revision_id='${mainRev}',status='published'
   ).r;
   await db.exec(`insert into public.meeting_blocks(id,org_id,revision_id,name,kind,visibility,duration_seconds,sort_order) values('${id(321)}','${org}','${rev}','Clase','activity','public',3600,1);
 insert into public.assignments(id,org_id,meeting_id,block_id,role_id,person_id,status) values('${id(330)}','${org}','${child}','${id(321)}','${role}','${pAna}','pending'),('${id(331)}','${org}','${child}','${id(321)}','${role}','${pBeto}','pending');
-insert into public.assignments(id,org_id,meeting_id,block_id,role_id,person_id,status) values('${id(332)}','${org}','${main}','${id(320)}','${role}','${pAna}','pending'),('${id(333)}','${org}','${main}','${id(320)}','${role}','${pCarla}','pending');
+insert into public.assignments(id,org_id,meeting_id,block_id,role_id,person_id,status) values('${id(333)}','${org}','${main}','${id(320)}','${role}','${pCarla}','pending');
+insert into public.block_assignment_links(org_id,block_id,assignment_id) values('${org}','${id(321)}','${id(330)}');
 update public.meeting_revisions set published_at=now() where id='${rev}';
 update public.meetings set published_revision_id='${rev}',status='published' where id='${child}';`);
 });
@@ -150,6 +153,21 @@ it("regla 3: horario, publicación y cierre propios", async () => {
     `update public.meetings set status='published' where id='${child}'`,
   );
 });
+it("regla 5: persona en ambos programas se detecta como conflicto (etapa 4)", async () => {
+  const [row] = (
+    await as(3, `select public.get_staffing_conflicts('${child}') c`)
+  ).rows as {
+    c: {
+      personId: string;
+      otherMeeting: { title: string; startsAt: string } | null;
+    }[];
+  }[];
+  expect(row.c).toHaveLength(1);
+  // Who it is and where else, so the screen can name it.
+  expect(row.c[0].personId).toBe(pAna);
+  expect(row.c[0].otherMeeting?.title).toBe("Domingo");
+  expect(row.c[0].otherMeeting?.startsAt).toBeTruthy();
+});
 it("regla 4: cancelar el principal cancela los hijos y no quedan huérfanos visibles", async () => {
   const other = (
     (
@@ -176,12 +194,6 @@ it("regla 4: cancelar el principal cancela los hijos y no quedan huérfanos visi
       `select distinct meeting_id from public.public_agenda(null)`,
     ),
   ).toEqual([]);
-});
-it("regla 5: persona en ambos programas se detecta como conflicto (etapa 4)", async () => {
-  const c = (
-    await as(3, `select * from public.get_staffing_conflicts('${child}')`)
-  ).rows as { description?: string }[];
-  expect(c.length).toBeGreaterThan(0);
 });
 it("el vínculo es de un nivel y no cambia", async () => {
   await expect(

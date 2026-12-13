@@ -7,6 +7,8 @@ export const publishPreviewSchema = z.object({
   recipients: z.number(),
   assignedWithoutAccount: z.number().optional(),
   onPublicAgenda: z.boolean().optional(),
+  // Double bookings without a registered exception (get_staffing_conflicts).
+  overlaps: z.number().optional(),
   positions: z.object({
     unassigned: z.number(),
     pending: z.number(),
@@ -32,12 +34,16 @@ export function describePublish(
   const where = p.onPublicAgenda
     ? " La reunión va a aparecer en la agenda pública."
     : "";
+  const overlaps = p.overlaps
+    ? `${countLabel(p.overlaps, "solapamiento", "solapamientos")} por revisar`
+    : "";
   if (move) {
     const open = p.positions.unassigned;
     const left = open
       ? ` ${open === 1 ? "Queda" : "Quedan"} ${countLabel(open, "puesto", "puestos")} sin asignar.`
       : "";
-    return `Pasa del ${dateLabel(move.from)} al ${dateLabel(move.to)}. Quienes confirmaron tienen que confirmar de nuevo. ${who}${why}${where}${left}`;
+    const clash = overlaps ? ` Hay ${overlaps}.` : "";
+    return `Pasa del ${dateLabel(move.from)} al ${dateLabel(move.to)}. Quienes confirmaron tienen que confirmar de nuevo. ${who}${why}${where}${left}${clash}`;
   }
   const items = [
     p.positions.criticalUnassigned > 0 &&
@@ -45,6 +51,7 @@ export function describePublish(
     p.positions.unassigned - p.positions.criticalUnassigned > 0 &&
       `${countLabel(p.positions.unassigned - p.positions.criticalUnassigned, "puesto", "puestos")} sin asignar`,
     p.positions.pending > 0 && `${p.positions.pending} por confirmar`,
+    overlaps,
   ].filter(Boolean);
   const pending = items.length
     ? ` Pendientes: ${items.join(", ")}. Podés publicar igual.`

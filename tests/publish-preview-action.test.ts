@@ -11,21 +11,39 @@ import { loadPublishPreview } from "../src/app/(interno)/cronograma/actions";
 
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => vi.resetAllMocks());
-it("devuelve destinatarios y pendientes", async () => {
-  m.rpc.mockResolvedValue({
-    data: {
-      recipients: 3,
-      positions: { unassigned: 1, pending: 2, criticalUnassigned: 0 },
-    },
-    error: null,
-  });
+const summary = {
+  recipients: 3,
+  positions: { unassigned: 1, pending: 2, criticalUnassigned: 0 },
+};
+const overlap = (justification: string | null) => ({
+  fingerprint: "a".repeat(32),
+  personName: "Ana Ficticia",
+  startsAt: "2026-12-20T13:00:00+00:00",
+  endsAt: "2026-12-20T14:00:00+00:00",
+  description: "Puesto de reunión / Puesto de reunión",
+  canExcept: true,
+  justification,
+});
+const answers = (conflicts: { data: unknown; error: unknown }) =>
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_staffing_conflicts"
+      ? conflicts
+      : { data: summary, error: null },
+  );
+it("devuelve destinatarios, pendientes y solapamientos sin excepción", async () => {
+  answers({ data: [overlap(null), overlap("Motivo ficticio")], error: null });
   expect(await loadPublishPreview(id)).toEqual({
     ok: true,
-    preview: {
-      recipients: 3,
-      positions: { unassigned: 1, pending: 2, criticalUnassigned: 0 },
-    },
+    preview: { ...summary, overlaps: 1 },
   });
+});
+it("sin permiso para ver solapamientos no los inventa", async () => {
+  answers({ data: null, error: { message: "Forbidden" } });
+  expect(await loadPublishPreview(id)).toEqual({ ok: true, preview: summary });
+});
+it("si no puede leer los solapamientos pide reintentar", async () => {
+  answers({ data: null, error: { message: "boom" } });
+  expect(await loadPublishPreview(id)).toMatchObject({ ok: false });
 });
 it("una lectura fallida pide reintentar y no inventa ceros", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });

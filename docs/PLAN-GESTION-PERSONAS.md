@@ -33,8 +33,10 @@ Problema: la lista no muestra cuánto sirvió cada uno; a igualdad gana el abece
 
 Problema: poner a alguien en dos reuniones a la misma hora se ve solo en un pliegue.
 
-- [ ] Al asignar, si la persona ya está en otra reunión a esa hora, decirlo en el mensaje de guardado (`staffPosition`, `src/lib/staffing-actions.ts`), con la reunión y la hora.
-- [ ] El diálogo de publicar cuenta también los cruces (`publish-preview.ts`; ya cuenta vacíos y por confirmar).
+- [x] Al asignar, si la persona ya está en otra reunión a esa hora, decirlo en el mensaje de guardado (`staffPosition`, `src/lib/staffing-actions.ts`), con la reunión y la hora.
+- [x] El diálogo de publicar cuenta también los cruces (`publish-preview.ts`; ya cuenta vacíos y por confirmar).
+
+Construida el 13/12/2026 en la rama `feat/cruces-a-la-vista` (falta el OK del propietario sobre los textos; migración `20270127100000` sin aplicar en producción).
 
 ### Tanda 4 · El integrante responde como quiere
 

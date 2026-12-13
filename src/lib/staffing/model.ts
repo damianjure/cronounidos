@@ -74,8 +74,16 @@ export const conflicts = z.array(
     description: z.string(),
     canExcept: z.boolean(),
     justification: z.string().nullable(),
+    // Optional: a database that predates the migration does not send them.
+    personId: z.uuid().optional(),
+    // Null when the overlap is inside this meeting; title and time are null
+    // when the person looking cannot see that other side.
+    otherMeeting: z
+      .object({ title: z.string().nullable(), startsAt: z.string().nullable() })
+      .nullish(),
   }),
 );
+export type Overlap = z.infer<typeof conflicts>[number];
 export const exceptionRequest = z.object({
   meetingId: z.uuid(),
   fingerprint: z.string().regex(/^[a-f0-9]{32}$/),

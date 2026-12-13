@@ -74,3 +74,25 @@ describe("publicar con fecha nueva", () => {
     expect(text).not.toContain("por confirmar");
   });
 });
+
+describe("solapamientos en la ventana de publicación", () => {
+  it("los cuenta entre los pendientes, en singular y plural", () => {
+    expect(describePublish({ ...base, overlaps: 1 })).toContain(
+      "Pendientes: 1 solapamiento por revisar. Podés publicar igual.",
+    );
+    expect(describePublish({ ...base, overlaps: 2 })).toContain(
+      "2 solapamientos por revisar",
+    );
+    expect(describePublish({ ...base, overlaps: 0 })).not.toContain(
+      "solapamiento",
+    );
+  });
+  it("también al cambiar de fecha", () => {
+    expect(
+      describePublish(
+        { ...base, overlaps: 1 },
+        { from: "2026-12-20", to: "2026-12-27" },
+      ),
+    ).toContain("Hay 1 solapamiento por revisar.");
+  });
+});
