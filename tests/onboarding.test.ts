@@ -9,7 +9,6 @@ it("lists the first-use steps in order with links and completion", () => {
     members: 1,
   });
   expect(steps.map((s) => [s.label, s.done, s.href])).toEqual([
-    ["Crear los equipos", true, "/personas?view=equipos"],
     ["Cargar a las personas", false, "/personas?view=personas"],
     ["Definir los roles de cada equipo", false, "/personas?view=equipos"],
     ["Preparar la primera reunión", false, "/cronograma/nueva"],
@@ -37,11 +36,11 @@ it("starts with linking the account, done once the account has a person", () => 
     done: false,
   });
   expect(onboardingSteps(counts, { linked: true })[0].done).toBe(true);
-  expect(todo).toHaveLength(6);
+  expect(todo).toHaveLength(5);
 });
 it("leaves the step out when it is not known whether the account is linked", () => {
-  expect(onboardingSteps(counts)).toHaveLength(5);
-  expect(onboardingSteps(counts, { linked: null })).toHaveLength(5);
+  expect(onboardingSteps(counts)).toHaveLength(4);
+  expect(onboardingSteps(counts, { linked: null })).toHaveLength(4);
 });
 
 import { personalSteps } from "@/lib/onboarding";

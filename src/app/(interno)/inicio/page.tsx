@@ -13,7 +13,13 @@ import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { resumeMemberLink } from "@/lib/auth-pages";
 import { calendarAssignment } from "@/lib/calendar/ics";
-import { onboardingSteps, personalSteps } from "@/lib/onboarding";
+import {
+  IN_FIRST_MEETING,
+  onboardingSteps,
+  personalSteps,
+} from "@/lib/onboarding";
+import { FirstMeetingCard } from "@/components/inicio/first-meeting-card";
+import { loadFirstMeeting } from "@/lib/first-meeting-read";
 import { homeNextCard } from "@/lib/home-next";
 import { ahoraKind, forYou } from "@/lib/home-groups";
 import { AnsweredLine } from "@/components/inicio/answered-line";
@@ -173,14 +179,16 @@ export default async function Dashboard({
     canAdmin
       ? access.client.rpc("onboarding_counts", { p_org: access.orgId })
       : null,
-    personalEarly
-      ? Promise.resolve(
-          access.client
-            .from("first_steps_dismissals")
-            .select("user_id")
-            .eq("user_id", access.user.id)
-            .maybeSingle(),
-        ).catch(() => null) // shown as before
+    personalEarly || canEdit
+      ? Promise.resolve()
+          .then(() =>
+            access.client
+              .from("first_steps_dismissals")
+              .select("user_id")
+              .eq("user_id", access.user.id)
+              .maybeSingle(),
+          )
+          .catch(() => null) // shown as before
       : null,
     canEdit && nextMeeting
       ? access.client.rpc("meeting_summary", { p_meeting: nextMeeting.id })
@@ -497,6 +505,22 @@ export default async function Dashboard({
     teamStaffing: !!staffing && !seesAreas,
     readFailed,
   });
+  // Until something is published, whoever builds meetings sees the first one.
+  const firstRun =
+    canEdit &&
+    !dismissed &&
+    (ahora === "preparing" ||
+      ahora === "prepare-new" ||
+      ahora === "up-to-date" ||
+      ahora === null)
+      ? await loadFirstMeeting(access.client, access.orgId, today).catch(
+          () => null,
+        )
+      : null;
+  // Its four steps are not repeated in «Primeros pasos».
+  const foldSteps = firstRun
+    ? setup.filter((step) => !IN_FIRST_MEETING.has(step.label))
+    : setup;
   // The assignment that «Ahora» already shows is not repeated below it.
   const shownAssignment =
     ahora === "participation" ? stepAssignment : undefined;
@@ -530,7 +554,7 @@ export default async function Dashboard({
     ? assignments.filter((meeting) => meeting.id !== emphasized.id)
     : assignments;
   const quiet = nothingPending && foldedMeetings.length === 0;
-  const showSetup = setup.length > 0 && !welcomeCard;
+  const showSetup = foldSteps.length > 0 && !welcomeCard;
   const showAreas = seesAreas && !!nextMeeting;
   const showAfter =
     showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
@@ -598,12 +622,13 @@ export default async function Dashboard({
         )}
       </div>
       {answered && <AnsweredLine meeting={answered} />}
-      {(ahora || answeredNext) && (
+      {(ahora || answeredNext || firstRun) && (
         <section className="inicio-group" aria-labelledby="ahora-title">
           <h2 id="ahora-title" className="visually-hidden">
             Ahora
           </h2>
-          {nextInAhora && nextMeeting && nextCard && (
+          {firstRun && <FirstMeetingCard card={firstRun} />}
+          {!firstRun && nextInAhora && nextMeeting && nextCard && (
             <NextMeetingCard
               meeting={nextMeeting}
               card={nextCard}
@@ -641,7 +666,7 @@ export default async function Dashboard({
               teamId={firstResponsible?.teamId}
             />
           )}
-          {ahora === "prepare-new" && (
+          {!firstRun && ahora === "prepare-new" && (
             <div className="panel home-step">
               <h3>Prepará la próxima reunión</h3>
               <Button asChild>
@@ -658,7 +683,7 @@ export default async function Dashboard({
               </p>
             </div>
           )}
-          {ahora === "up-to-date" && !answeredNext && (
+          {!firstRun && ahora === "up-to-date" && !answeredNext && (
             <div className="panel home-step">
               <h3>Estás al día</h3>
               <Button asChild variant="outline">
@@ -666,7 +691,7 @@ export default async function Dashboard({
               </Button>
             </div>
           )}
-          {ahora === "up-to-date" && quiet && !answeredNext && (
+          {!firstRun && ahora === "up-to-date" && quiet && !answeredNext && (
             <p className="muted" role="status">
               Nada pendiente.
             </p>
@@ -756,11 +781,11 @@ export default async function Dashboard({
           <h2 id="despues-title" className="inicio-group-title">
             Después
           </h2>
-          {welcomeCard && <WelcomeFold card={welcomeCard} steps={setup} />}
+          {welcomeCard && <WelcomeFold card={welcomeCard} steps={foldSteps} />}
           {showSetup && (
             <FirstStepsFold
-              steps={setup}
-              total={steps.length}
+              steps={foldSteps}
+              total={steps.length - (setup.length - foldSteps.length)}
               personal={personal}
             />
           )}

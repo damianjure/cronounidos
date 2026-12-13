@@ -187,6 +187,6 @@ it("Administrador: sigue viendo los pasos de siempre", async () => {
   m.admin = true;
   m.roles.mockResolvedValue({ admin: true, special: null, areas: [] });
   const t = await render();
-  expect(t).toContain("Crear los equipos");
+  expect(t).toContain("Cargar a las personas");
   expect(t).not.toContain("Descartar");
 });
