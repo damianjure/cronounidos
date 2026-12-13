@@ -130,7 +130,7 @@ const member = section(
     phone(
       "G",
       "Contesta ahí mismo, y sabe por qué se le pregunta.",
-      `${inicio}<div class="emph">${turn("<p>Dijiste que ese día podías. ¿Confirmás?</p>")}${btn("Confirmar", "light full")}${btn("No puedo", "ghost full")}${btn("Aún no lo sé", "ghost full")}</div><h4>Próximas</h4><div class="card list">${row("Culto dominical", "Dom 27/12 · 10:00", go)}</div>`,
+      `${inicio}<div class="emph">${turn("<p>Ofreciste ese día. ¿Confirmás?</p>")}${btn("Confirmar", "light full")}${btn("No puedo", "ghost full")}${btn("Aún no lo sé", "ghost full")}</div><h4>Próximas</h4><div class="card list">${row("Culto dominical", "Dom 27/12 · 10:00", go)}</div>`,
       nav("Mi servicio", "Inicio"),
     ),
     phone(
@@ -142,7 +142,7 @@ const member = section(
     phone(
       "I",
       "La consulta por otro día también se contesta en Inicio.",
-      `${inicio}<div class="emph"><small>Tu próxima reunión · en 7 días</small><div class="between"><b class="t20">Culto dominical</b>${pill("✓ Confirmado", "onDark")}</div><p>Dom 20/12 · 10:00 · Proyección</p>${btn("Abrir reunión", "light full")}</div><h4>Multimedia te pregunta</h4><div class="card ask"><b>¿Podés el dom 27/12?</b><small>Todavía no es un turno: es para saber con quién contar.</small><div class="two">${btn("Puedo")}${btn("No puedo")}</div></div>`,
+      `${inicio}<div class="emph"><small>Tu próxima reunión · en 7 días</small><div class="between"><b class="t20">Culto dominical</b>${pill("✓ Confirmado", "onDark")}</div><p>Dom 20/12 · 10:00 · Proyección</p>${btn("Abrir reunión", "light full")}</div><h4>Multimedia te pregunta</h4><div class="card ask"><b>¿Podés el dom 27/12?</b><small>Si hay un puesto libre para vos, queda confirmado.</small><div class="two">${btn("Puedo")}${btn("No puedo")}</div></div>`,
       nav("Mi servicio", "Inicio"),
     ),
   ],

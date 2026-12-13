@@ -40,7 +40,7 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 
 - [ ] Inicio: el turno se contesta ahí mismo. `DESIGN.md` dice que la tarjeta conserva «Confirmar» y «No puedo», pero desde el #367 muestra «Responder» y lleva a otra pantalla (`assignment-card.tsx`).
 - [ ] Inicio resuelve lo cotidiano (cuándo, qué, responder, preparar). Hoy los días propios se marcan en «Mi servicio» y las consultas se contestan en «Responder».
-- [ ] Después de un «puedo» que cargó a la persona en un puesto, la confirmación explica por qué vuelve a preguntar: «Dijiste que podías. Te toca Proyección, ¿confirmás?».
+- [ ] Al preguntar «¿Podés?», avisar que «Puedo» puede dejar un puesto confirmado sin otra pregunta (`confirm_if_available`). Quien ofreció el día por su cuenta entra pendiente: ahí la tarjeta dice por qué se le pregunta («Ofreciste ese día. ¿Confirmás?»).
 
 **5. Después**
 
