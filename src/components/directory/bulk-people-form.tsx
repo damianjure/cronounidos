@@ -271,10 +271,14 @@ export function BulkPeopleForm({
           </ul>
         </details>
       )}
-      <p className="muted">No se envía ninguna invitación.</p>
-      <Button onClick={save} disabled={pending || !ready.length}>
-        {pending ? "Cargando…" : `Cargar ${count(ready.length)}`}
-      </Button>
+      {ready.length > 0 && (
+        <>
+          <p className="muted">No se envía ninguna invitación.</p>
+          <Button onClick={save} disabled={pending}>
+            {pending ? "Cargando…" : `Cargar ${count(ready.length)}`}
+          </Button>
+        </>
+      )}
       {!sent && (
         <Button
           variant="ghost"

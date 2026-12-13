@@ -1,6 +1,6 @@
 # Plan: la experiencia de cada rol
 
-**Estado:** propuesto el 13/12/2026. Paleta y pantallas A a P aprobadas ese día ([DECISIONS.md](DECISIONS.md)). Etapa 1 en construcción.
+**Estado:** propuesto el 13/12/2026. Paleta y pantallas A a P aprobadas ese día ([DECISIONS.md](DECISIONS.md)). Etapa 1 hecha; 2, 3, 4 y 6 en construcción.
 
 Junta tres cosas: la revisión de UX por rol ([PENDIENTES.md](PENDIENTES.md)), lo que sirve del plan externo «Plan de gestión y operación» y de sus wireframes (13/12/2026), y la paleta «Grafito y Ciruela». Pantallas: [bocetos por rol](wireframes/ux-por-rol/README.md), letras A a P.
 
@@ -16,7 +16,7 @@ Junta tres cosas: la revisión de UX por rol ([PENDIENTES.md](PENDIENTES.md)), l
 
 ### 1 · Los tres errores
 
-No dependen de la paleta. Son tres cambios separados, cada uno con su prueba que hoy falla.
+**Hecha en esta rama el 13/12/2026, sin publicar.** La migración `20270202100000` espera el OK para la base real. No dependen de la paleta. Son tres cambios separados, cada uno con su prueba que hoy falla.
 
 **1a. Disponibilidad por equipo** (bocetos B y D). `canSaid` y `offered` en `src/lib/staffing/board.ts` son globales; pasan a ser por equipo. El grupo y el texto de la fila salen de una sola decisión en `assign-list.ts`:
 
@@ -29,24 +29,24 @@ No dependen de la paleta. Son tres cambios separados, cada uno con su prueba que
 | Nada | Sin respuesta | (vacío) |
 | Falló la lectura | Equipo, sin grupos | «Disponibilidad sin comprobar» y «Reintentar» |
 
-- [ ] Una respuesta de Música no cambia lo que se ve en Multimedia.
-- [ ] Un «no puedo» del equipo gana sobre un día ofrecido en general.
-- [ ] Si falla la lectura, no aparecen «Pueden», «Sin respuesta» ni «No pueden».
-- [ ] La hoja dice cómo queda la persona: «Queda confirmado: ya dijo que puede.» o «Le falta confirmar.». Ya es así en la base (`confirm_if_available`); falta decirlo.
+- [x] Una respuesta de Música no cambia lo que se ve en Multimedia.
+- [x] Un «no puedo» del equipo gana sobre un día ofrecido en general.
+- [x] Si falla la lectura, no aparecen «Pueden», «Sin respuesta» ni «No pueden».
+- [x] La hoja dice cómo queda la persona: «Queda confirmado: ya dijo que puede.» o «Le falta confirmar.». Ya es así en la base (`confirm_if_available`); falta decirlo.
 
 **1b. Crear la reunión entera** (boceto J). Una sola función de base crea la reunión, copia las tareas y guarda los equipos, en ese orden. Antecedente: `create_usual_meeting_series` ya lo hace para las series.
 
-- [ ] Si falla cualquier paso, no queda ninguna reunión, el formulario conserva lo elegido y lo dice.
-- [ ] Con un identificador por intento, dos toques o una respuesta perdida crean una sola reunión.
-- [ ] Las cuatro formas de empezar y «Repetir cada semana» siguen igual.
-- [ ] Revisión de permisos con `rls-reviewer`. La migración se aplica al Supabase real solo con el OK del propietario.
+- [x] Si falla cualquier paso, no queda ninguna reunión, el formulario conserva lo elegido y lo dice.
+- [x] Con un identificador por intento, dos toques o una respuesta perdida crean una sola reunión.
+- [x] Las cuatro formas de empezar y «Repetir cada semana» siguen igual.
+- [x] Revisión de permisos con `rls-reviewer`. La migración se aplica al Supabase real solo con el OK del propietario.
 
 **1c. Cargar varias sin perder filas** (bocetos K y L). `bulk-people-form.tsx` y `bulk-people.ts`.
 
-- [ ] Con 20 filas, 17 válidas, 2 para corregir y 1 que falla al guardar, quedan exactamente esas 3, editables.
-- [ ] Reintentar no vuelve a crear las 17.
-- [ ] Nombre y apellido se corrigen por separado («María del Carmen» / «Pérez»).
-- [ ] «Ya está cargada» ofrece usar esa persona o decir que es otra. Nunca se duplica en silencio.
+- [x] Con 20 filas, 17 válidas, 2 para corregir y 1 que falla al guardar, quedan exactamente esas 3, editables.
+- [x] Reintentar no vuelve a crear las 17.
+- [x] Nombre y apellido se corrigen por separado («María del Carmen» / «Pérez»).
+- [x] «Ya está cargada» ofrece usar esa persona o decir que es otra. Nunca se duplica en silencio.
 
 ### 2 · Color
 
