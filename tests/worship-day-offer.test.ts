@@ -281,7 +281,10 @@ describe("la oferta se resuelve con la fecha del formulario y la puerta de siemp
   it("el formulario pide la oferta con la fecha que ya tiene", () => {
     const form = read("src/components/editor/new-meeting-form.tsx");
     expect(form).toMatch(/worshipDayOffer\(/);
-    expect(form).toMatch(/\[\s*values\.date,\s*values\.meetingTypeId\s*\]/);
+    // Copying another meeting brings its own program: nothing is offered then.
+    expect(form).toMatch(
+      /\[\s*values\.date,\s*values\.meetingTypeId,\s*copying\s*\]/,
+    );
     expect(form).toMatch(/<DayProgramNotice offer=\{/);
   });
 

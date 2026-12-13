@@ -113,6 +113,7 @@ export default async function NewMeeting({
         .eq("org_id", a.orgId)
         .neq("status", "cancelled")
         .is("owner_team_id", null)
+        .is("parent_meeting_id", null)
         .order("date", { ascending: false })
         .limit(200),
     ],
