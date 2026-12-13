@@ -20,7 +20,7 @@ Problema: alguien se baja y quien planifica tarda unos 8 toques en reemplazarlo,
 - [x] La lista de reemplazo en vivo (`positions-replacements.tsx`) usa la misma lista que asignar (`src/lib/staffing/assign-list.ts`: «Pueden / Sin respuesta / No pueden» y «Última vez»), en vez de nombres sueltos.
 - [x] Al copiar una reunión, decir qué puestos quedaron libres y por qué («Ana no puede ese día», «Juan está en otra reunión»). Hoy quedan libres sin aviso (`20270123100000`).
 
-Meta: del aviso al reemplazo en 3 toques. Observado en local a 360 px el 13/12/2026 (aviso → persona → «Asignar a …»); falta el OK del propietario a las pantallas. Migración: `20270126100000_copy_left_free.sql`, sin aplicar al Supabase real.
+Meta: del aviso al reemplazo en 3 toques. Observado en local a 360 px el 13/12/2026 (aviso → persona → «Asignar a …»); pantallas aprobadas por el propietario el 13/12/2026. Migración: `20270126100000_copy_left_free.sql`, sin aplicar al Supabase real.
 
 ### Tanda 2 · Repartir mejor
 
