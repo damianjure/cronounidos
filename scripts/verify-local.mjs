@@ -8,6 +8,8 @@
 //   npm run verify -- --e2e        suma los E2E sin sesión (requiere Chromium)
 //   npm run verify -- --e2e-auth   suma los E2E autenticados (requiere Docker y Supabase local)
 import { spawnSync } from "node:child_process";
+import { mkdirSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
 
 const OPTIONS = ["--e2e", "--e2e-auth"];
 const flags = new Set(process.argv.slice(2));
@@ -55,6 +57,19 @@ if (nodeMajor < 24) {
     `Aviso: se esperaba Node 24 (.nvmrc) y hay ${process.version}; el resultado puede diferir.`,
   );
 }
+
+// When the tree is clean, a passing run also leaves the receipt that
+// `npm run verify:push` leaves (same checks and more), so the same commit is
+// never tested twice before pushing. Any earlier receipt for this commit is
+// removed first, so a failing run cannot leave a stale one behind.
+const verifiedSha = git("rev-parse", "--verify", "HEAD");
+const isClean = () =>
+  git("status", "--porcelain", "--untracked-files=all") === "" &&
+  !/^[a-zS] /m.test(git("ls-files", "-v"));
+const receipt = isClean()
+  ? resolve(git("rev-parse", "--git-path", `push-verification/${verifiedSha}`))
+  : null;
+if (receipt) rmSync(receipt, { recursive: true, force: true });
 
 const results = [];
 let failed = false;
@@ -107,4 +122,13 @@ const lines = [
 ];
 console.log(`\n${"─".repeat(60)}\nPegar este bloque en el PR:\n`);
 console.log(lines.join("\n"));
+if (
+  receipt &&
+  !failed &&
+  isClean() &&
+  git("rev-parse", "--verify", "HEAD") === verifiedSha
+) {
+  mkdirSync(receipt, { recursive: true });
+  console.log(`\nverify:push: verified ${verifiedSha}`);
+}
 process.exit(failed || dirty ? 1 : 0);

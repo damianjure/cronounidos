@@ -235,6 +235,63 @@ describe("local push verification", () => {
     },
   );
 
+  describe("npm run verify", () => {
+    const fullChecks =
+      "run lint\nrun typecheck\nrun format:check\nrun test:coverage\nrun build\naudit --omit=dev\n";
+
+    function fullVerify() {
+      return run("node", ["scripts/verify-local.mjs"]);
+    }
+
+    beforeEach(() => {
+      mkdirSync(join(repo, "scripts"));
+      cpSync(
+        resolve("scripts/verify-local.mjs"),
+        join(repo, "scripts", "verify-local.mjs"),
+      );
+      git("add", "scripts");
+      git("commit", "-qm", "Add verify script");
+    });
+
+    it("leaves the push receipt so the same commit is not tested twice", () => {
+      const tested = commit("app.ts", "export const value = 2;\n");
+      const verified = fullVerify();
+      expect(verified.status).toBe(0);
+      expect(verified.stdout).toContain(`verify:push: verified ${tested}`);
+      const pushed = push();
+      expect(pushed.status).toBe(0);
+      expect(pushed.stderr).toBe("");
+      expect(remoteHead()).toBe(tested);
+      expect(readFileSync(log, "utf8")).toBe(fullChecks);
+    });
+
+    it("removes an earlier receipt when it fails", () => {
+      const previous = remoteHead();
+      commit("app.ts", "export const value = 2;\n");
+      expect(verify().status).toBe(0);
+      env.FAIL_CHECK = "run build";
+      const failed = fullVerify();
+      expect(failed.status).toBe(1);
+      expect(failed.stdout).not.toContain("verify:push: verified");
+      const rejected = push();
+      expect(rejected.status).toBe(1);
+      expect(rejected.stderr).toContain("npm run verify:push");
+      expect(remoteHead()).toBe(previous);
+    });
+
+    it("leaves no receipt for a dirty checkout", () => {
+      const previous = remoteHead();
+      commit("app.ts", "export const value = 2;\n");
+      writeFileSync(join(repo, "draft.ts"), "export const draft = true;\n");
+      const dirty = fullVerify();
+      expect(dirty.status).toBe(1);
+      expect(dirty.stdout).not.toContain("verify:push: verified");
+      rmSync(join(repo, "draft.ts"));
+      expect(push().status).toBe(1);
+      expect(remoteHead()).toBe(previous);
+    });
+  });
+
   it("keeps the format-only check for a Markdown update to an existing ref", () => {
     const doc = commit("README.md", "# Crono\n");
     const result = push();
