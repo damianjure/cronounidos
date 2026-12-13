@@ -132,10 +132,10 @@ describe("E4 · filters as chips", () => {
 });
 
 describe("E4 · measured spacing", () => {
-  it("«Te toca» sits 16 px under the meeting title, like the tabs", () => {
+  it("«Te toca» sits 12 px under the meeting title", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     expect(css).toMatch(
-      /\.main > \.page-heading:has\(\+ \.home-step\) \{ margin-bottom: var\(--space-4\); \}/,
+      /\.main > \.page-heading:has\(\+ \.home-step\),\s*\.vista-personas-reunion > \.page-heading:has\(\+ \.home-step\) \{ margin-bottom: var\(--space-3\); \}/,
     );
   });
 });
