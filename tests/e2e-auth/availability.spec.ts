@@ -178,6 +178,11 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       exact: true,
     })
     .click();
+  await page
+    .getByRole("dialog")
+    .or(page.getByRole("alertdialog"))
+    .getByRole("button", { name: "Quitar", exact: true })
+    .click();
   await expect(page.getByText("Días quitados")).toBeVisible();
   await expect(page.getByText("No hay días marcados.")).toBeVisible();
 

@@ -132,7 +132,11 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   expect(
     sql(`select status from public.assignments where id='${assignmentId}'`),
   ).toBe("pending");
-  await page.getByRole("link", { name: "Responder", exact: true }).click();
+  // The menu entry is also called «Responder»: take the one on the notice.
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Responder", exact: true })
+    .click();
   const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
   await expect(response).toBeVisible();
   await response

@@ -256,21 +256,21 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
       await page.getByRole("button", { name: button, exact: true }).click();
       await expect.poll(state).toBe(expected);
     };
-    const choose = async (button: string, expected: string) => {
+    const choose = async (operation: string, expected: string) => {
       await open();
-      const form = page.locator("form").filter({
-        has: page.getByRole("button", { name: button, exact: true }),
-      });
-      await form.locator('select[name="personId"]').selectOption(proposed);
-      await form.getByRole("button", { name: button, exact: true }).click();
+      const form = page.locator("form.replace-pick");
+      await form.locator(`input[name="personId"][value="${proposed}"]`).check();
+      await form
+        .locator(`button[name="operation"][value="${operation}"]`)
+        .click();
       await expect.poll(state).toBe(expected);
     };
 
     await request();
-    await choose("Proponer", "proposed:false");
+    await choose("propose", "proposed:false");
     await shot(page, "replacement-proposed");
     await act("Cancelar propuesta", "needed:false");
-    await choose("Proponer", "proposed:false");
+    await choose("propose", "proposed:false");
 
     const context = await browser.newContext({
       baseURL: new URL(page.url()).origin,
@@ -283,7 +283,7 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
       await other.getByRole("button", { name: "No puedo" }).first().click();
       await expect.poll(state).toBe("needed:false");
       // …and yes from «Personas», when proposed again.
-      await choose("Proponer", "proposed:false");
+      await choose("propose", "proposed:false");
       await other.goto(personas);
       await unfold(other);
       await shot(other, "replacement-answer-personas");
@@ -295,7 +295,7 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
 
     await act("La persona original vuelve", "returned:false");
     await request();
-    await choose("Registrar", "accepted:true");
+    await choose("record", "accepted:true");
     await shot(page, "replacement-recorded");
     await act("La persona original vuelve", "returned:true");
     await request();
