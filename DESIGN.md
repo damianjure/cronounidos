@@ -718,6 +718,17 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 - **Responder un turno (04/12/2026):** «Confirmar» arriba y «No puedo» abajo, los dos a todo el ancho, con 8 px entre sí; «Deshacer» / «Volver a pendiente» va debajo de ambos. Los dos abren un modal que pregunta «¿Confirmás que vas?» o «¿Confirmás que no podés?» (con el nombre si se responde por otra persona: «¿Confirmás que Ana va?»), con «Sí, confirmo» y debajo «Cancelar» (de contorno); se cierra sin responder con «Cancelar», tocando afuera, con Atrás o con Escape, y ya no lleva ✕ (cambia lo del 04/12; decidido 10/12/2026). Al confirmar se vuelve a la misma página. Un doble toque no responde. Sin motivo. «Aún no lo sé» volvió el 13/12/2026 (ver «El integrante responde como quiere»). Igual en Inicio, la reunión, Avisos, Confirmaciones, Personas y Notificaciones. Reemplaza el «Motivo (opcional)» y el «Aún no lo sé» del 17/11/2026 y la fila de tres botones de Respuestas.
 
 
+### Inicio: contestar ahí mismo — 13/12/2026
+
+Bocetos M a P de `docs/wireframes/ux-por-rol/` (etapa 3 de `docs/PLAN-UX-POR-ROL.md`). Reemplaza el «Responder» de la tarjeta de Inicio y el «Abrir reunión» de la confirmada.
+
+- **Turno sin confirmar:** «Confirmar» (principal), «No puedo» y «Aún no lo sé» de contorno, con la misma pregunta y la misma acción que «Responder». Si las filas no se pueden leer, queda el enlace «Responder». Las actividades que se contestan una por una se abren con «Responder cada actividad (N)».
+- **Confirmado:** pastilla, puestos, nota del encargado, «Ver programa» (principal), música o material y «Ya no puedo». La línea «Confirmaste · …» sigue apareciendo arriba.
+- **Cambio de fecha:** «Cambió la fecha», «Antes» tachado, «Ahora», «Contestá de nuevo: una confirmación vale para un solo día.» y «Confirmar el 27». La fecha anterior sale solo del aviso `schedule_changed` (plan publicado); sin aviso no se muestra nada.
+- **Consultas de disponibilidad:** «<Equipo> te pregunta», «¿Podés el dom 27/12?», «Si hay un puesto libre para vos, queda confirmado.», «Puedo» y «No puedo» (un toque). Hasta 3; el resto en «Responder».
+- **Si falla al guardar:** se vuelve a Inicio con el aviso fijo y la respuesta anterior.
+- Clases nuevas: `.emphasis-dates`, `.emphasis-note`, `.inicio-ask`. Sin tokens nuevos.
+
 ### Avisos que necesitan tu decisión — 09/12/2026
 
 Movido desde «Alcance y excepciones del Estándar».
