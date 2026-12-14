@@ -5,8 +5,14 @@ import type { FormResult } from "@/lib/ux-forms";
 import { PillPicker } from "@/components/pick/pill-picker";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { useEffect, useRef, useState, useActionState } from "react";
-import { unstable_rethrow } from "next/navigation";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useActionState,
+  useTransition,
+} from "react";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import {
   baseAnswerSummary,
   createMeeting,
@@ -65,6 +71,7 @@ export function NewMeetingForm({
   templates,
   defaultDate,
   bases = [],
+  basesFailed = false,
   previous = [],
   teams = [],
   teamsFailed = false,
@@ -79,6 +86,7 @@ export function NewMeetingForm({
   series: CatalogItem[];
   templates: CatalogItem[];
   bases?: UsualMeeting[];
+  basesFailed?: boolean;
   /** The latest of each meeting, for «Copiar la anterior». */
   previous?: PreviousMeeting[];
   teams?: { id: string; name: string }[];
@@ -301,7 +309,9 @@ export function NewMeetingForm({
       )}
     </div>
   );
-  const usualCard = bases.length ? (
+  const usualCard = basesFailed ? (
+    <UsualMeetingsFailed />
+  ) : bases.length ? (
     card(
       "base",
       "Reunión habitual",
@@ -412,7 +422,7 @@ export function NewMeetingForm({
                   hint: `${weekdayDateLabel(m.date)} · ${m.startLocalTime}`,
                 })),
               )}
-            {bases.length > 0 && usualCard}
+            {(bases.length > 0 || basesFailed) && usualCard}
             {templates.length > 0 &&
               card("template", "Plantilla", "Actividades y puestos", templates)}
             {templates.length === 0 && exampleHref && (
@@ -426,7 +436,7 @@ export function NewMeetingForm({
               </div>
             )}
             {card("blank", "En blanco", "Sin nada cargado")}
-            {bases.length === 0 && usualCard}
+            {bases.length === 0 && !basesFailed && usualCard}
           </div>
 
           <div className="new-step" hidden={step !== "when"}>
@@ -714,6 +724,31 @@ export function NewMeetingForm({
         </details>
       </section>
     </>
+  );
+}
+
+/**
+ * The refresh re-reads the page without remounting the form: what was already
+ * chosen stays.
+ */
+function UsualMeetingsFailed() {
+  const router = useRouter();
+  const [retrying, startRetry] = useTransition();
+  return (
+    <div className="panel source-card">
+      <strong>Reunión habitual</strong>
+      <span className="muted" role="alert">
+        No se pudieron cargar las reuniones habituales.
+      </span>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={retrying}
+        onClick={() => startRetry(() => router.refresh())}
+      >
+        Reintentar
+      </Button>
+    </div>
   );
 }
 

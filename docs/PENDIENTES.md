@@ -8,7 +8,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaron con `main` el 14/12/2026.
 
-- [x] ~~Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos).~~ Aplicada el 14/12/2026 con OK del propietario. _(origen: auditoría externa, V02 y F14)_
+- [x] ~~Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos), con OK del propietario. Construida y probada en local. _(origen: auditoría externa, V02 y F14)_~~ (aplicada y verificada en Supabase real; fusionada en #444, 14/12/2026)
 - [ ] Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. _(origen: revisión de permisos de `20270207100000`, 14/12/2026)_
 - [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
 - [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
@@ -55,6 +55,54 @@ Ya estaban en esta lista por otro origen: «Ceder el control» sin confirmar (F1
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
 
+## Auditoría UX externa (14/12/2026)
+
+- [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
+- [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
+- [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
+- [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
+- [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
+- [x] ~~V02 (conteo de En vivo) y F14 (agenda pública).~~ (#444 y migración `20270207100000`, 14/12/2026)
+
+Lo que sigue, contrastado con `main` el 14/12/2026 (la auditoría miró `3317dd0`; F19A, F19B, V04, S03, S04, F02A y V07 ya estaban resueltos; S05 choca con la decisión del 13/12 de llamarlo «Avisos»). Informe: `~/Downloads/Crono-Unidos-Auditoria-Final.md`.
+
+Etapa 1 · seguridad operativa (hecha):
+
+- [x] ~~F12A · Publicar sigue si no se pudo cargar la versión pública para comparar (`meeting-editor.tsx`); decirlo y ofrecer reintento.~~ (14/12/2026)
+- [x] ~~F15A · «Confirmar inicio» de En vivo deja los pendientes fuera de la decisión y dice «no disponible» en vez de «No puede» (`live-console.tsx`).~~ (14/12/2026)
+- [x] ~~F17 · Un error al leer menciones de Feedback se ve como bandeja vacía (`feedback-view.tsx`).~~ (14/12/2026)
+
+Etapa 2 · sistema de diseño:
+
+- [ ] S02 · P2 · El auditor de diseño clasifica títulos por etiqueta y no por función (`scripts/lib/auditar-diseno-reglas.mjs`); corregirlo antes que S01.
+- [ ] S01 · P2 · `.main.estandar h2` (20/700) le gana a `.section-heading` (18/800): secciones y estados vacíos pierden jerarquía.
+- [ ] S08 · P3 · `DESIGN.md` da valores incompatibles para títulos de sección (18/800 y 20/700) y otros dos patrones; dejar una sola regla vigente.
+- [ ] S09 · P3 · Parcial: quedan pesos 400/600 escritos a mano en `globals.css`.
+- [ ] S06 · P3 · El lateral de escritorio mide 40 px: subir a 44 o documentar la excepción.
+- [ ] S07 · P3 · Margen negativo en Observación y `padding: 2px 10px` repetido en `globals.css`.
+
+Etapa 3 · armar y editar la reunión:
+
+- [x] ~~F02B · Nueva reunión oculta el selector sin aviso si fallan las reuniones habituales.~~ (14/12/2026)
+- [x] ~~F03 · La serie no copia las tareas de equipo de la plantilla y el formulario dice que «se copian siempre» (`new-meeting-form.tsx`).~~ (14/12/2026)
+- [x] ~~F04 · Parcial: Duplicar ya pide fecha, pero no hora, y la casilla «Responsables» no explica qué copia.~~ (14/12/2026)
+- [x] ~~F05 · El aviso de duración no dice qué subactividad se pasa del bloque (`lib/editor/model.ts`).~~ (14/12/2026)
+- [x] ~~F06A · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.~~ (14/12/2026)
+- [x] ~~F06B · El formulario de programa paralelo pierde los datos si falla.~~ (14/12/2026)
+- [ ] F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).
+- [ ] F10 · P2 · Parcial: falta ir directo al reemplazo desde «No puedo» (ver también los ítems ya anotados de reemplazo).
+- [ ] F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».
+- [ ] F13 · P3 · Después de publicar no se ofrece el siguiente paso.
+- [ ] F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).
+- [ ] V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.
+
+Etapa 4 · textos y pruebas en dispositivo:
+
+- [x] ~~F01 · P3 · Completar perfil dice que Admin revisa la cuenta también a una cuenta aprobada (`profile-form.tsx`).~~ (hecho, 14/12/2026)
+- [ ] S10 · P3 · Sin verificar por código: la barra del navegador puede quedar clara al entrar a En vivo; probar en la PWA del teléfono.
+
+Ya anotados en otra sección: F15B, F18 y V06.
+
 ## Repaso en celular con todos los roles (14/12/2026)
 
 Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado.
@@ -78,7 +126,7 @@ Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12
 ## Gestión de personas (13/12/2026)
 
 - [ ] Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`). _(13/12/2026, pedido del propietario)_
-- [ ] En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_
+- [x] ~~En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_~~ (hecho, 14/12/2026)
 
 ## Revisión de UX por rol (13/12/2026)
 
@@ -91,7 +139,7 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 ## Armar la reunión con menos toques (12/12/2026)
 
 - [ ] Decidir: en «Cargar personas», avisar «ya está cargada» mientras se escribe (hoy se marca recién al «Revisar»). _(origen: pregunta del propietario, 13/12/2026)_
-- [ ] Inicio: 20 px entre grupos, fuera de la regla de aire (medido con `medir-aire.mjs`). _(origen: prueba de los seis pendientes, 13/12/2026)_
+- [x] ~~Inicio: 20 px entre grupos, fuera de la regla de aire (medido con `medir-aire.mjs`).~~ 20 px entre grupos es la regla vigente (DESIGN.md, aire compacto opción B, 10/12/2026); lo que estaba fuera era el hueco de 32 antes de «Equipo», arreglado en la rama `claude/blissful-satoshi-09ae79` (14/12/2026). _(origen: prueba de los seis pendientes, 13/12/2026)_
 - [ ] `pasada-android.mjs --limpiar` falla si queda otro usuario `@pasada.invalid` de otra iglesia. _(origen: tanda 6, 13/12/2026)_
 - [ ] El E2E de sesión no limpia `first_steps_dismissals` de cuentas descartables: una prueba que toque «Terminar después» u «Ocultar» hace fallar el cierre (`tests/e2e-auth/cleanup.ts`). _(origen: recorrido de la tanda 5, 13/12/2026)_
 - [ ] Tanda 5: sin pruebas de las acciones nuevas (roles, personas, plantilla) ni del lector de la tarjeta; hoy se cubren las funciones puras y un recorrido a mano (R3-004 de la revisión de la tanda 5). _(origen: revisión de la tanda 5, 13/12/2026)_
@@ -102,7 +150,7 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 ## «Sesión cerrada» (12/12/2026, #407)
 
 - [ ] Probar en la app la variante «Cerrar sesión» de `/salida` (con sesión iniciada); hoy ningún enlace lleva a ella. _(origen: revisión de tres reglas, 12/12/2026)_
-- [ ] La confirmación de cerrar sesión dice «en este celular» y «entrás con tu correo» aunque se use computadora o Google (`src/components/logout-form.tsx`). _(origen: revisión de tres reglas, 12/12/2026)_
+- [x] ~~La confirmación de cerrar sesión dice «en este celular» y «entrás con tu correo» aunque se use computadora o Google (`src/components/logout-form.tsx`). _(origen: revisión de tres reglas, 12/12/2026)_~~ (hecho, 14/12/2026)
 
 ## Cierre del 10/12/2026 (PR #352–#358)
 
@@ -456,7 +504,7 @@ Lo que no se pudo comprobar en el código (probablemente pendiente) o requiere c
 - [ ] **4. [ ] **Datos sin conexión y cierres de sesión** (E9, subido a seguridad): auditar qué guarda `src/lib/offlin** — Hecho al salir: `logout-cleanup.tsx` borra la base offline y se revocan las cookies. Falta comprobar cuenta suspendida o eliminada y cambio de usuario en un teléfono compartido (verificado 05/12/2026) _(h:355)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **5. [ ] **Pruebas RLS del directorio de personas**: para un Integrante, con «ver personas» encendido y apagado,** — Existe `tests/integration/collaborator-people-directory.test.ts` (cubre `person_contacts`). Falta confirmar `person_birthdays`, `person_notes` y «ver personas» encendido y apagado (verificado 05/12/2026) _(h:356)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **6. [ ] **Vivo robusto** (un solo paquete, E7)** — Texto vacío en el historial («un solo paquete, E7:» sin detalle): reescribir con su alcance o quitar (05/12/2026) _(h:357)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
-- [ ] **9. [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear programa paralelo, preguntar si copiar persona** — Existen «Agregar programa paralelo» y «Duplicar reunión»; no hay aviso al crear el programa paralelo, ni pregunta de copiar personas, ni pedido de fecha al duplicar (verificado 05/12/2026) _(h:367)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
+- [ ] **9. [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear programa paralelo, preguntar si copiar persona** — Existen «Agregar programa paralelo» y «Duplicar reunión»; no hay aviso al crear el programa paralelo, ni pregunta de copiar personas, ni pedido de fecha al duplicar (verificado 05/12/2026; el 14/12/2026 Duplicar ya pide fecha, falta la hora: ver F04) _(h:367)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **10. [ ] **Persona en uso** (M9): «Eliminar» da un error genérico; decir dónde se usa** — El mensaje mejoró («El registro está en uso o no se puede eliminar», `delete-form.tsx`) pero no dice dónde se usa (verificado 05/12/2026) _(h:368)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Confirmaciones: tras «No disponible», enlazar el reemplazo** — No encontré el enlace de reemplazo en la tarjeta tras «No puedo»; el «Reemplazar» de `respuestas/confirm-tab.tsx` es otro flujo; sin confirmar _(h:375)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Renombrar «Programa» a «Coordinación»** — Parcial: solo cambia la etiqueta en algunos lugares (`program-invites.ts:25`); `teams.name` sigue «Programa» en las migraciones (verificado 05/12/2026) _(h:393)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_

@@ -87,3 +87,8 @@ describe("Avisos: card links as text buttons", () => {
     expect(css).toMatch(/\.notice-links\s*\{[^}]*flex-wrap:\s*wrap/);
   });
 });
+
+it("«Responder» lines up with «Ver reunión»", async () => {
+  const html = await render([request(1, "2026-12-13")]);
+  expect(html).toMatch(/<div class="notice-links"><a [^>]*>Responder<\/a>/);
+});

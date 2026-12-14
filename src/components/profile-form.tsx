@@ -29,7 +29,7 @@ const FIELD: Record<
     autoComplete: "tel",
     type: "tel",
     inputMode: "tel",
-    hint: "Opcional. Solo lo ve Admin, que revisa tu cuenta.",
+    hint: "Opcional. Solo lo ve Admin.",
   },
   birthDate: {
     label: "Fecha de cumpleaños",
@@ -45,12 +45,14 @@ function PhotoField({
   initials,
   googlePhoto,
   shared,
+  inReview,
   error,
 }: {
   avatarUrl: string | null;
   initials: string;
   googlePhoto: boolean;
   shared: boolean;
+  inReview: boolean;
   error: React.ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -120,8 +122,8 @@ function PhotoField({
       </label>
       <span id="profile-photo-hint" className="muted">
         JPG, PNG o WebP. La achicamos antes de enviarla. Sin marcar, la ve solo
-        Admin, que revisa tu cuenta; marcada, la ven quienes tienen cuenta en tu
-        organización.
+        Admin{inReview && ", que revisa tu cuenta"}; marcada, la ven quienes
+        tienen cuenta en tu organización.
       </span>
       {problem && (
         <span className="field-error" role="alert">
@@ -143,6 +145,7 @@ export function ProfileForm({
   returnTo,
   volver,
   omitBirthDate = false,
+  inReview = false,
 }: {
   email: string | null;
   prefill: ProfilePrefill;
@@ -158,6 +161,8 @@ export function ProfileForm({
   volver?: string;
   // First entry (Fase 7): the birthday is asked in «Mi cuenta», not here.
   omitBirthDate?: boolean;
+  // The account is still waiting for Admin: say who looks at the data.
+  inReview?: boolean;
 }) {
   const [state, action] = useActionState(completeProfile, { message: "" });
   const { ref, attrs, error } = useFormFeedback(state);
@@ -173,6 +178,7 @@ export function ProfileForm({
       initials={initials}
       googlePhoto={googlePhoto}
       shared={photoShared}
+      inReview={inReview}
       error={error("photo")}
     />
   );
@@ -203,7 +209,11 @@ export function ProfileForm({
           const f = FIELD[key];
           const hintId = `profile-${key}-hint`;
           const fromProvider = prefill.fromProvider.includes(key);
-          const note = fromProvider ? "Tomado de tu cuenta de Google." : f.hint;
+          const note = fromProvider
+            ? "Tomado de tu cuenta de Google."
+            : key === "phone" && inReview
+              ? "Opcional. Solo lo ve Admin, que revisa tu cuenta."
+              : f.hint;
           return (
             <label className="field" key={key}>
               {f.required ? (

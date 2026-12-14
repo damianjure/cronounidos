@@ -69,6 +69,11 @@ const mount = (rows: unknown[], feedback: unknown[] = []) => {
         if (name === "pastor_recipients") return { data: [], error: null };
         if (name === "my_feedback_requests")
           return { data: feedback, error: null };
+        if (
+          name === "my_mentioned_feedback" ||
+          name === "feedback_request_mention_options"
+        )
+          return { data: [], error: null };
         return { data: false, error: null };
       },
       from: () => chain(),

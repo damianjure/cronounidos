@@ -109,3 +109,17 @@ export function stageOffsetLabel(seconds: number) {
     full,
   };
 }
+
+/** F15A: answers still missing before the start; null when there are none. */
+export function prestartSummary(
+  c: { unavailable: number; pending: number } | null,
+): string | null {
+  if (!c) return null;
+  const parts = [
+    c.unavailable > 0
+      ? `${c.unavailable} no ${c.unavailable === 1 ? "puede" : "pueden"}`
+      : null,
+    c.pending > 0 ? `${c.pending} sin responder` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}

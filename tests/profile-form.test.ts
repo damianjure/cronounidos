@@ -100,3 +100,23 @@ it("asks for an optional birthday with a date input", () => {
   expect(input).not.toContain("required");
   expect(html).toContain("Fecha de cumpleaños");
 });
+
+it("mentions the account review only while the account is waiting for it", () => {
+  const props = {
+    email: null,
+    prefill: profilePrefill(
+      { display_name: "Ana Pérez", profile_completed_at: null },
+      "email" as const,
+    ),
+    provider: "email" as const,
+    avatarUrl: null,
+    googlePhoto: false,
+  };
+  const approved = renderToStaticMarkup(createElement(ProfileForm, props));
+  expect(approved).not.toContain("revisa tu cuenta");
+  expect(approved).toContain("Solo lo ve Admin.");
+  const waiting = renderToStaticMarkup(
+    createElement(ProfileForm, { ...props, inReview: true }),
+  );
+  expect(waiting.match(/revisa tu cuenta/g)).toHaveLength(2);
+});

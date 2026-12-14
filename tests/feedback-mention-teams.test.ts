@@ -3,6 +3,7 @@ import { prerender } from "react-dom/static";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/feedback-form", async () => {
   const React = await import("react");
   return {

@@ -78,7 +78,7 @@ import { blockFromTemplate } from "@/lib/editor/templates";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
-import { describePublish } from "@/lib/editor/publish-preview";
+import { comparisonRetry, describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useEditorBackup } from "./use-editor-backup";
 import { ReviewPanel } from "./review-panel";
@@ -891,10 +891,15 @@ export function MeetingEditor({
   async function duplicate(copy: {
     title: string;
     date: string;
+    startLocalTime: string;
     options: CopyOptions;
   }) {
     if (pending.current) return "Esperá a que termine de guardar.";
-    const change = { title: copy.title, date: copy.date };
+    const change = {
+      title: copy.title,
+      date: copy.date,
+      startLocalTime: copy.startLocalTime,
+    };
     pending.current = true;
     setBusy(true);
     setError("");
@@ -960,6 +965,11 @@ export function MeetingEditor({
         setError(preview.message);
         return;
       }
+    }
+    const retry = comparisonRetry(published);
+    if (retry) {
+      if (await confirm(retry)) void askPublish();
+      return;
     }
     let changesTable: React.ReactNode = undefined;
     if (published) {
@@ -1765,6 +1775,7 @@ export function MeetingEditor({
         dialogRef={duplicateSheet}
         title={snapshot.metadata.title}
         date={snapshot.metadata.date}
+        startLocalTime={snapshot.metadata.startLocalTime}
         busy={busy}
         onDuplicate={duplicate}
       />

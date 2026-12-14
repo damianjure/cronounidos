@@ -72,3 +72,24 @@ export function describePublish(
   if (p.onPublicAgenda) facts.push("Va a aparecer en la agenda pública.");
   return { review, facts };
 }
+
+/**
+ * F12A: sin la versión publicada no se puede mostrar qué cambia. En vez de
+ * publicar a ciegas, la ventana avisa y ofrece reintentar. `null` = seguir.
+ */
+export function comparisonRetry<T extends { ok: boolean }>(
+  published: T | null,
+): {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel: string;
+} | null {
+  if (!published || published.ok) return null;
+  return {
+    title: "No se pudo cargar la comparación",
+    description: "Sin ella no ves qué cambia. Reintentá antes de publicar.",
+    confirmLabel: "Reintentar",
+    cancelLabel: "Seguir editando",
+  };
+}

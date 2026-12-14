@@ -154,6 +154,17 @@ export const metadataSchema = z.object({
   meetingTypeId: uuid.nullable(),
   seriesId: uuid.nullable(),
 });
+// Which field of the sub-activity to change so that it ends inside its block.
+const overflowFix = (
+  sub: { offsetSeconds: number; durationSeconds: number },
+  block: number,
+) => {
+  if (sub.offsetSeconds < block)
+    return `poné su duración en ${block - sub.offsetSeconds} o menos`;
+  if (sub.durationSeconds <= block)
+    return `poné su comienzo en ${block - sub.durationSeconds} o menos`;
+  return `poné su comienzo en 0 y su duración en ${block} o menos`;
+};
 export const snapshotSchema = z
   .object({
     meetingId: uuid,
@@ -207,11 +218,11 @@ export const snapshotSchema = z
         }),
       );
       for (const sub of b.subactivities) {
-        if (sub.offsetSeconds + sub.durationSeconds > b.durationSeconds)
+        const end = sub.offsetSeconds + sub.durationSeconds;
+        if (end > b.durationSeconds)
           ctx.addIssue({
             code: "custom",
-            message:
-              "La actividad en simultáneo debe entrar dentro del bloque.",
+            message: `«${sub.title}» va del segundo ${sub.offsetSeconds} al ${end} y «${b.name}» dura ${b.durationSeconds}: ${overflowFix(sub, b.durationSeconds)}.`,
             path: ["blocks", index, "subactivities"],
           });
         validateFields(sub.fieldSchema, sub.customFields, (msg) =>

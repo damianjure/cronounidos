@@ -121,13 +121,15 @@ export function NoticeInbox({
                   <strong>Confirmá de nuevo.</strong>
                 </p>
               )}
-            <Link
-              className="button-text touch-link"
-              href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
-              aria-describedby={titleId}
-            >
-              Responder
-            </Link>
+            <div className="notice-links">
+              <Link
+                className="button-text touch-link"
+                href={`/respuestas?tab=confirmar&meeting=${notice.meeting_id}&notice=${notice.id}#respuesta-${notice.meeting_id}`}
+                aria-describedby={titleId}
+              >
+                Responder
+              </Link>
+            </div>
           </>
         ) : newest && current && !isWaiting(current) ? (
           <p>
