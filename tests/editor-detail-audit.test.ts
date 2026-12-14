@@ -84,7 +84,7 @@ it("F06A: the start field names the block start as reference, in seconds", () =>
         series: [],
       },
       detailTab: "contenido",
-      snapshot: { blocks: [block] },
+      snapshot: { metadata: { date: "2027-01-01" }, blocks: [block] },
       unavailable: [],
       converting: null,
       edit: vi.fn(),
