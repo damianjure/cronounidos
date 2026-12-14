@@ -201,6 +201,13 @@ export function PersonCreateForm({
   });
   const accessEnabled = Boolean(access.special || access.levels.length);
   const teamNames = Object.fromEntries(teams.map((t) => [t.id, t.name]));
+  const inviteMissing = !accessEnabled
+    ? selected.length
+      ? "Para invitar, elegí el nivel de acceso."
+      : "Para invitar, marcá un equipo o un rol especial."
+    : values.accessEmail
+      ? null
+      : "Para invitar, falta el correo.";
   // A team with a Responsable is asked for on its own: the person does not
   // exist yet, so it cannot also be added to another team.
   const requestTeam = selected.find((s) => s.teamId in requestTeams)?.teamId;
@@ -697,12 +704,20 @@ export function PersonCreateForm({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={pending || !accessEnabled || !values.accessEmail}
+                  disabled={pending || Boolean(inviteMissing)}
+                  aria-describedby={
+                    inviteMissing ? `${id}-invite-missing` : undefined
+                  }
                   ref={reviewTrigger}
                   onClick={() => setConfirm(true)}
                 >
                   Guardar e invitar…
                 </Button>
+              )}
+              {!requestTeam && canAdmin && inviteMissing && (
+                <p id={`${id}-invite-missing`} className="muted">
+                  {inviteMissing}
+                </p>
               )}
             </div>
           )}
