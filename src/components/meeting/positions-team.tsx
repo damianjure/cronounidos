@@ -4,7 +4,6 @@ import { ActionForm } from "@/components/action-form";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { SubmitButton } from "@/components/submit-button";
 import type { TeamCoordination } from "@/lib/staffing/coordination";
-import { Field } from "@/components/ui/field";
 import {
   RequiredLabel,
   RequiredLegend,
@@ -19,11 +18,10 @@ import {
   askTeam,
   configurePosition,
   setParticipationLead,
-  staffPosition,
 } from "@/lib/staffing-actions";
 import { teamTone } from "@/lib/team-tone";
-import { AssignPicker } from "./assign-picker";
 import { BackField, type Back } from "./personas-back";
+import { PositionAssign } from "./positions-assign";
 import { TeamFaces } from "./team-faces";
 
 const labels = confirmationLabels;
@@ -68,7 +66,7 @@ export function PositionsTeam({
   /** The assignment a notice points at: its post opens ready to replace. */
   assigning?: string;
 }) {
-  const { view, leadByTeam, assignGroups, nobodyAsked, day } = board;
+  const { view, leadByTeam, nobodyAsked, day } = board;
   const team = view.teams.find((t) => t.id === teamId);
   if (!team) return null;
   const lead = leadByTeam.get(team.id);
@@ -354,78 +352,15 @@ export function PositionsTeam({
                   }
                   assign={
                     !view.closed ? (
-                      <ActionForm action={staffPosition} className="auth-form">
-                        <input type="hidden" name="meetingId" value={id} />
-                        <BackField back={back} />
-                        <input
-                          type="hidden"
-                          name="version"
-                          value={view.version}
-                        />
-                        <input type="hidden" name="positionId" value={p.id} />
-                        <input
-                          type="hidden"
-                          name="expected"
-                          value={p.assignment?.id ?? ""}
-                        />
-                        <input
-                          type="hidden"
-                          name="status"
-                          value={p.assignment?.status ?? ""}
-                        />
-                        <input
-                          type="hidden"
-                          name="respondedAt"
-                          value={p.assignment?.respondedAt ?? ""}
-                        />
-                        {published && (
-                          <p className="muted">
-                            La reunión está publicada: se le avisa al asignar.
-                          </p>
-                        )}
-                        {coordination?.responsible && (
-                          <p>
-                            <strong>{team.name} tiene responsable.</strong>{" "}
-                            Asignás como excepción.
-                          </p>
-                        )}
-                        {day && nobodyAsked(team.id) && (
-                          <div className="assign-ask">
-                            <p>
-                              Todavía no se preguntó quién puede el{" "}
-                              {meetingDayLabel(day)}.
-                            </p>
-                            <Link
-                              href={`/mi-area/equipo?tab=disponibilidad&equipo=${team.id}`}
-                            >
-                              Preguntar quién puede
-                            </Link>
-                          </div>
-                        )}
-                        <AssignPicker
-                          groups={assignGroups(team.id, p.id)}
-                          unchecked={board.unchecked(team.id)}
-                          idPrefix={p.id}
-                        />
-                        {/* Without the day (assigning without reading the
-                          meeting) absences are unknown: keep the reason at
-                          hand, or the database could only refuse. */}
-                        {!day && (
-                          <Field
-                            id={`motivo-${p.id}`}
-                            label="Motivo, si la persona marcó que no está disponible ese día"
-                            hint="Queda registrado para Coordinación. Entre 3 y 300 caracteres."
-                          >
-                            {(attrs) => (
-                              <input
-                                name="unavailableReason"
-                                maxLength={300}
-                                {...attrs}
-                              />
-                            )}
-                          </Field>
-                        )}
-                      </ActionForm>
+                      <PositionAssign
+                        id={id}
+                        board={board}
+                        team={team}
+                        position={p}
+                        back={back}
+                        published={published}
+                        coordination={coordination}
+                      />
                     ) : undefined
                   }
                   history={
