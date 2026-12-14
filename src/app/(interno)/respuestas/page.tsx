@@ -42,7 +42,7 @@ const availabilityErrors: Record<string, string> = {
 /**
  * «Respuestas»: Confirmar, Disponibilidad and Feedback in one screen. The
  * number on each tab is what still waits for an answer; opening without a tab
- * lands on the first one that has something, or says «Estás al día».
+ * lands on the first one that has something, else on Confirmar.
  */
 // «Respuesta guardada» when the card just answered holds a single assignment.
 function savedLabel(
@@ -109,7 +109,9 @@ export default async function Respuestas({
       : feedback === null
         ? "feedback"
         : null;
-  const current = parseTab(query.tab) ?? firstTabWithPending(counts) ?? unread;
+  // Always one marked tab: with none, the three read as loose text.
+  const current =
+    parseTab(query.tab) ?? firstTabWithPending(counts) ?? unread ?? "confirmar";
   const ownName = confirmar.meetings.find((m) => m.own.length)?.own[0]
     ?.personName;
   return (
@@ -124,15 +126,6 @@ export default async function Respuestas({
         <p role="alert" className="notice error">
           No pudimos cargar tus propuestas de reemplazo. Volvé a intentar.
         </p>
-      )}
-      {current === null && (
-        <section className="panel empty">
-          <h2>Estás al día</h2>
-          <p className="muted">Nada para responder.</p>
-          <p className="muted">
-            Cuando te asignen o te pregunten algo, lo ves acá.
-          </p>
-        </section>
       )}
       {current === "confirmar" && (
         <>

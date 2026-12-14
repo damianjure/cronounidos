@@ -533,7 +533,11 @@ it("says «Estás al día» with «Nada para responder.» when nothing waits any
   expect(html).toContain("Estás al día");
   expect(html).toContain("Nada para responder.");
   expect(html).not.toMatch(/respuestas-count/);
-  expect(html).not.toMatch(/aria-current="page"/);
+  // One tab is always marked, so the three never read as loose text.
+  expect(html).toMatch(
+    /<a aria-current="page" href="\/respuestas\?tab=confirmar"/,
+  );
+  expect(html.match(/Estás al día/g)).toHaveLength(1);
 });
 it("keeps working when the other tabs cannot be read", async () => {
   setup({
