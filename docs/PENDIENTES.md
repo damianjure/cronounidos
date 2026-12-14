@@ -64,7 +64,7 @@ Etapa 3 · armar y editar la reunión:
 
 Etapa 4 · textos y pruebas en dispositivo:
 
-- [ ] F01 · P3 · Completar perfil dice que Admin revisa la cuenta también a una cuenta aprobada (`profile-form.tsx`).
+- [x] ~~F01 · P3 · Completar perfil dice que Admin revisa la cuenta también a una cuenta aprobada (`profile-form.tsx`).~~ (hecho, 14/12/2026)
 - [ ] S10 · P3 · Sin verificar por código: la barra del navegador puede quedar clara al entrar a En vivo; probar en la PWA del teléfono.
 
 Ya anotados en otra sección: F15B, F18 y V06.
@@ -79,7 +79,7 @@ Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12
 - [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. «Ceder el control» se ofrece al elegir el nombre, sin confirmar. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta. _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta. _(origen: repaso en celular, 14/12/2026)_~~ (hecho, 14/12/2026)
 - [ ] Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas. _(origen: revisión de permisos, 14/12/2026)_
 - [ ] Media · Crear en un día y hora ya ocupados pregunta dos veces («Crear otra» y «Crear igual»). _(origen: repaso en celular, 14/12/2026)_
@@ -92,7 +92,7 @@ Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12
 ## Gestión de personas (13/12/2026)
 
 - [ ] Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`). _(13/12/2026, pedido del propietario)_
-- [ ] En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_
+- [x] ~~En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_~~ (hecho, 14/12/2026)
 
 ## Revisión de UX por rol (13/12/2026)
 
@@ -116,7 +116,7 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 ## «Sesión cerrada» (12/12/2026, #407)
 
 - [ ] Probar en la app la variante «Cerrar sesión» de `/salida` (con sesión iniciada); hoy ningún enlace lleva a ella. _(origen: revisión de tres reglas, 12/12/2026)_
-- [ ] La confirmación de cerrar sesión dice «en este celular» y «entrás con tu correo» aunque se use computadora o Google (`src/components/logout-form.tsx`). _(origen: revisión de tres reglas, 12/12/2026)_
+- [x] ~~La confirmación de cerrar sesión dice «en este celular» y «entrás con tu correo» aunque se use computadora o Google (`src/components/logout-form.tsx`). _(origen: revisión de tres reglas, 12/12/2026)_~~ (hecho, 14/12/2026)
 
 ## Cierre del 10/12/2026 (PR #352–#358)
 
@@ -258,7 +258,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] `/mi-area/equipo`, «Nombrar Responsable»: explicación larga a la vista y el botón queda pegado al selector. _(origen: Observaciones del propietario sobre las capturas (03/12/2026))_
 - [ ] Ficha de persona › «Avanzado» (permisos finos): revisar los textos y si la sección queda muy larga. _(origen: Observaciones del propietario sobre las capturas (03/12/2026))_
 - [ ] H5 (B): acciones sin confirmación (suspender, quitar Responsable, quitar participante/enlace/tarea). _(origen: Auditoría de flujos por rol (03/12/2026))_
-- [ ] H6 (B): «hacelo desde Accesos» apunta a una sección que no existe. _(origen: Auditoría de flujos por rol (03/12/2026))_
+- [x] ~~H6 (B): «hacelo desde Accesos» apunta a una sección que no existe. _(origen: Auditoría de flujos por rol (03/12/2026))_~~ (ya no aparece en el código, 14/12/2026)
 - [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario. _(origen: Equipo simplificado (03/12/2026))_
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir. _(origen: Equipo simplificado (03/12/2026))_
 - [ ] Aprobación de cuentas pendientes y cuentas sin persona: siguen con la lista de equipos «Sin rol». Decidir si usan «Agregar equipo». _(origen: Ficha de persona unificada (03/12/2026))_

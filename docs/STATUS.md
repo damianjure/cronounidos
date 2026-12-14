@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **14/12/2026 · Textos y avisos chicos (aprobados sobre un dibujo antes/después; sin migraciones):** Completar perfil y «Mi cuenta» solo mencionan la revisión de Admin mientras la cuenta espera; cerrar sesión ya no dice «celular» ni «correo»; «Guardar e invitar…» dice qué falta; «Responder» queda alineado en los avisos. No se vio en pantalla real.
+
 > **14/12/2026 · Auditoría UX externa, tres tandas más (publicación pedida por el propietario; sin migraciones):** publicar y En vivo ofrecen reintentar o muestran lo que falta antes de decidir; Feedback ya no se ve vacío cuando falla la lectura; crear y duplicar reintenta las reuniones habituales y pide la hora; el aviso de duración nombra la subactividad y el programa paralelo no pierde los datos. Puestos (F08, F07, V05, F10) queda afuera.
 
 > **14/12/2026 · Cuatro arreglos de la auditoría UX externa (rama `claude/arreglos-auditoria-ux-aaf15c`, sin publicar; sin migraciones):** en «Tiempo libre» el reloj vuelve a leerse; la casilla del cierre definitivo empieza desmarcada cada vez y no se comparte entre el menú y el pliegue; un guardado fallido del editor ya no dice «Guardado ✓» («No se guardó» o «Guardado sin confirmar», con «Recargar para comprobar»). Inicio dice «Te falta responder» cuando la tarjeta espera respuesta y «Tus próximas fechas» va por fecha sin perder la confirmada más cercana (aprobado por el propietario). Textos del cierre y del guardado fallido acortados. Comprobados en la app local a 360 y 1280 px.
