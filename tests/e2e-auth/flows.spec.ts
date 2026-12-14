@@ -1786,19 +1786,21 @@ test("new meeting: usual meeting fills its time and survives a rejected submit",
     await page.locator('input[name="date"]').fill(date);
     await page.getByRole("button", { name: "Siguiente" }).click();
     await page.locator('input[name="title"]').fill(baseName);
-    await page.getByRole("button", { name: "Crear borrador" }).click();
   };
   try {
     await login(page);
     await fill();
+    await page.getByRole("button", { name: "Crear borrador" }).click();
     await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
+    // The day is taken now: «Crear otra» replaces «Crear borrador», and the
+    // clash of hour is still asked on its own.
     await fill();
+    await page.getByRole("button", { name: "Crear otra" }).click();
     await expect(page.getByText("Ya hay una reunión a esa hora")).toBeVisible();
     await expect(chosen).toHaveValue(baseId);
     await page.getByLabel("Crear igual").check();
-    await page.getByRole("button", { name: "Crear borrador" }).click();
-    await expect(page.getByText("Posible reunión duplicada")).toBeVisible();
-    await expect(chosen).toHaveValue(baseId);
+    await page.getByRole("button", { name: "Crear otra" }).click();
+    await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   } finally {
     sql(
       `update public.meeting_bases set archived_at=now() where id='${baseId}';`,
