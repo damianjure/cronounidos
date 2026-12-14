@@ -15,20 +15,45 @@ const foto = (extra: Record<string, unknown> = {}) => ({
 const reglas = (r: { regla: string }[]) => r.map((h) => h.regla);
 
 describe("auditar-diseno · reglas", () => {
-  it("1 el título de grupo de Inicio ya no está exento: 20/800 pasa, 14 falla (E3)", () => {
-    const g = {
-      sel: "section > h2.inicio-group-title",
-      recorte: "x",
-      tag: "h2",
-      size: 20,
-      weight: 800,
-    };
-    expect(evaluar(foto({ textos: [g] })).fallas).toEqual([]);
-    expect(
-      reglas(
-        evaluar(foto({ textos: [{ ...g, size: 14, weight: 600 }] })).fallas,
-      ),
-    ).toContain("texto-titulo");
+  const titulo = (funcion: string, size: number, weight: number) =>
+    evaluar(foto({ textos: [{ ...it0, tag: "h2", funcion, size, weight }] }));
+
+  // DESIGN.md states 18/800 and 20/700 for section titles: the owner decides.
+  it("1 título de sección en cualquiera de los dos valores del documento es duda", () => {
+    for (const [size, weight] of [
+      [18, 800],
+      [20, 700],
+    ]) {
+      const r = titulo("seccion", size, weight);
+      expect(r.fallas).toEqual([]);
+      expect(reglas(r.dudas)).toEqual(["titulo-seccion"]);
+    }
+    for (const [size, weight] of [
+      [14, 600],
+      [20, 800],
+      [16, 600],
+    ])
+      expect(reglas(titulo("seccion", size, weight).fallas)).toEqual([
+        "texto-titulo",
+      ]);
+  });
+
+  it("1 título de tarjeta: 20 pasa, 16 es duda, 18 falla", () => {
+    expect(titulo("tarjeta", 20, 700)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("tarjeta", 16, 600).dudas)).toEqual([
+      "titulo-tarjeta",
+    ]);
+    expect(reglas(titulo("tarjeta", 18, 800).fallas)).toEqual(["texto-titulo"]);
+  });
+
+  it("1 título de estado vacío va en 20/800", () => {
+    expect(titulo("vacio", 20, 800)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("vacio", 20, 700).fallas)).toEqual(["texto-titulo"]);
+  });
+
+  it("1 el título de ítem va en 16 aunque sea un h2", () => {
+    expect(titulo("item", 16, 600)).toEqual({ fallas: [], dudas: [] });
+    expect(reglas(titulo("item", 20, 700).fallas)).toEqual(["texto-titulo"]);
   });
 
   it("1 texto bajo 14 px falla; 14 pasa", () => {
@@ -46,15 +71,19 @@ describe("auditar-diseno · reglas", () => {
 
   it("1 títulos 28/20/16 y pesos 400/600/700", () => {
     const mal = evaluar(
-      foto({ textos: [{ ...it0, tag: "h1", size: 24, weight: 500 }] }),
+      foto({
+        textos: [
+          { ...it0, tag: "h1", funcion: "pantalla", size: 24, weight: 500 },
+        ],
+      }),
     );
     expect(reglas(mal.fallas)).toEqual(["texto-peso", "texto-titulo"]);
     const bien = evaluar(
       foto({
         textos: [
-          { ...it0, tag: "h1", size: 28, weight: 700 },
-          { ...it0, tag: "h2", size: 20, weight: 700 },
-          { ...it0, tag: "h3", size: 16, weight: 600 },
+          { ...it0, tag: "h1", funcion: "pantalla", size: 28, weight: 700 },
+          { ...it0, tag: "h2", funcion: "tarjeta", size: 20, weight: 700 },
+          { ...it0, tag: "h3", funcion: "item", size: 16, weight: 600 },
         ],
       }),
     );
@@ -63,7 +92,9 @@ describe("auditar-diseno · reglas", () => {
       evaluar(
         foto({
           ancho: 1280,
-          textos: [{ ...it0, tag: "h1", size: 36, weight: 700 }],
+          textos: [
+            { ...it0, tag: "h1", funcion: "pantalla", size: 36, weight: 700 },
+          ],
         }),
       ).fallas,
     ).toEqual([]);
@@ -78,6 +109,7 @@ describe("auditar-diseno · reglas", () => {
             {
               ...it0,
               tag: "h1",
+              funcion: "pantalla",
               size,
               weight: 800,
               sel: "div.page-heading.meeting-heading > div > h1",
@@ -92,7 +124,11 @@ describe("auditar-diseno · reglas", () => {
 
   it("1 título de pantalla en 600 es duda, no falla", () => {
     const r = evaluar(
-      foto({ textos: [{ ...it0, tag: "h1", size: 28, weight: 600 }] }),
+      foto({
+        textos: [
+          { ...it0, tag: "h1", funcion: "pantalla", size: 28, weight: 600 },
+        ],
+      }),
     );
     expect(r.fallas).toEqual([]);
     expect(reglas(r.dudas)).toEqual(["texto-peso-titulo"]);

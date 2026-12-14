@@ -88,6 +88,22 @@ export function recolectar() {
       e.closest("fieldset")?.querySelector("legend")?.textContent ?? "",
     ].join(" ");
 
+  // The role a title plays on screen; the tag alone does not tell it.
+  const funcionDe = (e) => {
+    if (e.tagName === "H1") return "pantalla";
+    if (e.matches(".item-title")) return "item";
+    if (e.matches(".section-heading,.inicio-group-title,.section-title > h2"))
+      return "seccion";
+    if (!e.matches("h2,h3,h4")) return undefined;
+    if (e.closest(".empty,.empty-state")) return "vacio";
+    if (e.closest("li,tr,.member-row")) return "item";
+    const tarjeta = e.closest(CARDS);
+    if (tarjeta)
+      return tarjeta.querySelector("h1,h2,h3,h4") === e ? "tarjeta" : "item";
+    if (e.tagName === "H2") return "seccion";
+    return e.tagName === "H3" ? "item" : undefined;
+  };
+
   // Textos: elementos con texto propio.
   const textos = [];
   for (const e of main.querySelectorAll("*")) {
@@ -102,6 +118,7 @@ export function recolectar() {
       tag: e.tagName.toLowerCase(),
       size: px(s.fontSize),
       weight: Number(s.fontWeight),
+      funcion: funcionDe(e),
     });
   }
 

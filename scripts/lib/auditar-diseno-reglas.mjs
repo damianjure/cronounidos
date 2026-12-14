@@ -5,6 +5,54 @@
 
 const MAX_POR_REGLA = 12;
 
+// DESIGN.md gives two incompatible values for section titles. Until the owner
+// picks one, matching either is a doubt. Leaving a single entry here makes that
+// value pass silently and the other one fail.
+const TITULO_SECCION = [
+  { size: 18, weight: 800 },
+  { size: 20, weight: 700 },
+];
+
+const cerca = (size, esperado) => Math.abs(size - esperado) <= 1;
+
+// Title rules by the role the collector gave each heading (`funcion`).
+function revisarTitulo(t, ancho, F, D) {
+  const medido = `${t.funcion} ${t.size}px/${t.weight}`;
+  if (t.funcion === "seccion") {
+    const valores = TITULO_SECCION.map((v) => `${v.size}/${v.weight}`);
+    const coincide = TITULO_SECCION.some(
+      (v) => cerca(t.size, v.size) && t.weight === v.weight,
+    );
+    if (!coincide) F("texto-titulo", t, medido, valores.join(" o "));
+    else if (valores.length > 1)
+      D("titulo-seccion", t, medido, `sin decidir: ${valores.join(" o ")}`);
+    return;
+  }
+  if (t.funcion === "vacio") {
+    if (!cerca(t.size, 20) || t.weight !== 800)
+      F("texto-titulo", t, medido, "20/800");
+    return;
+  }
+  // The meeting title is 28 px at every width (owner, 12/12/2026; it was 30
+  // from 07/12/2026), so it is the one screen title that does not grow to 36.
+  const reunion = /meeting-heading/.test(t.sel ?? "");
+  const esperado = {
+    pantalla: !reunion && ancho >= 768 ? [28, 36] : [28],
+    tarjeta: [20],
+    item: [16],
+  }[t.funcion];
+  if (!esperado) return;
+  // DESIGN.md also lists a card under the 16/600 item title.
+  if (t.funcion === "tarjeta" && cerca(t.size, 16)) {
+    D("titulo-tarjeta", t, medido, "20/700 o 16/600");
+    return;
+  }
+  if (!esperado.some((e) => cerca(t.size, e)))
+    F("texto-titulo", t, medido, `${esperado.join(" o ")}px`);
+  if (t.funcion !== "item" && t.weight === 600)
+    D("texto-peso-titulo", t, medido, "700");
+}
+
 export function luminancia([r, g, b]) {
   const f = (v) => {
     v /= 255;
@@ -70,24 +118,7 @@ export function evaluar(foto) {
     // 800 is --weight-heavy, approved for titles and empty states (07/12/2026).
     if (![400, 600, 700, 800].includes(t.weight))
       F("texto-peso", t, String(t.weight), "400, 600, 700 o 800");
-    // The meeting title is 28 px at every width (owner, 12/12/2026; it was 30
-    // from 07/12/2026), so it is the one h1 that does not grow to 36 on desktop.
-    const meetingTitle = t.tag === "h1" && /meeting-heading/.test(t.sel ?? "");
-    const esperado = meetingTitle
-      ? [28]
-      : t.tag === "h1"
-        ? ancho >= 768
-          ? [28, 36]
-          : [28]
-        : t.tag === "h2"
-          ? [20]
-          : t.tag === "h3"
-            ? [16]
-            : null;
-    if (esperado && !esperado.some((e) => Math.abs(t.size - e) <= 1))
-      F("texto-titulo", t, `${t.tag} ${t.size}px`, `${esperado.join(" o ")}px`);
-    if ((t.tag === "h1" || t.tag === "h2") && t.weight === 600)
-      D("texto-peso-titulo", t, `${t.tag} 600`, "700");
+    if (t.funcion) revisarTitulo(t, ancho, F, D);
   }
 
   // 2. Espacio
