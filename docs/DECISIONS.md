@@ -1432,3 +1432,13 @@ Decisión del propietario: **aprobados los [bocetos A a P](wireframes/ux-por-rol
 
 - **«Equipo», en la barra del Responsable, abre la próxima reunión del equipo** con lo que falta resolver. Personas, Disponibilidad y Formaciones quedan debajo, en la misma pantalla, y «Mi equipo» deja de ser una pantalla aparte. Reemplaza lo del 25/11/2026 (abría Personas).
 - **La barra de Coordinación dice «Reuniones».** El Integrante de Coordinación la recibe en lugar de «Mi servicio», que pasa a «Más» (reemplaza lo del 25/11/2026), y deja de usarse «Reus» (reemplaza lo del 10/12/2026).
+
+## Elegir, preguntar y publicar — 14/12/2026
+
+Decisión del propietario. La primera entrega está en construcción; la segunda, sin empezar.
+
+- **Elegir:** los responsables de una actividad se eligen con la misma lista de los puestos: escribir, ver a las personas y tocarlas. El equipo y el rol no se piden antes que la persona.
+- **Preguntar (segunda entrega):** un solo botón, «Preguntar a N personas», en «Personas» de la reunión, también con la reunión en borrador. Cada uno les pregunta solo a quienes eligió: Coordinación, a las personas de las actividades y de los equipos sin responsable; cada responsable, a su equipo. El «no puedo» le llega a quien eligió a la persona.
+- **El mensaje dice solo la fecha.** Si ese mismo día aparece una segunda actividad, va otro mensaje que nombra la nueva. Quien ya dijo «puedo» no recibe la pregunta otra vez, salvo que cambie la fecha.
+- **Publicar** sigue igual; a quien no se le preguntó antes, le llega el aviso en ese momento.
+- **Cancelar una reunión con programas paralelos** manda un solo correo a cada persona, aunque sirva en varios. Hoy manda uno por programa.
