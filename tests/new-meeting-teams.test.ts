@@ -1,4 +1,8 @@
 import { expect, it, vi } from "vitest";
+vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
+  creationPreview: vi.fn(),
+  meetingsOnDay: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({
   createMeeting: vi.fn(),

@@ -16,6 +16,7 @@ import {
 import { pendingReviewsSchema } from "@/lib/review-inbox";
 import { PendingReviews } from "@/components/area/pending-reviews";
 import { SubmitButton } from "@/components/submit-button";
+import { MeetingBack } from "@/components/meeting/meeting-back";
 import { PositionsMissing } from "@/components/meeting/positions-missing";
 import { TapList, TapRow } from "@/components/tap-row";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
@@ -295,6 +296,15 @@ export default async function MyArea({
         </>
       ) : (
         <>
+          {/* Came from «Lo que falta»: one tap back to where they were. */}
+          {meeting &&
+            (params.volver === "inicio" || params.volver === "reunion") && (
+              <MeetingBack
+                id={meeting.id}
+                volver={params.volver}
+                date={meeting.date}
+              />
+            )}
           {requestedMissing && (
             <p role="alert" className="notice error">
               No encontramos esa reunión o no tenés permiso para abrirla.

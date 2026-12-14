@@ -53,10 +53,6 @@ export const menuGroups: { title: string; keys: NavKey[] }[] = [
   { title: "Cuenta", keys: ["administracion", "cuenta"] },
 ];
 
-/** Only the bottom bar uses the short label. */
-export const bottomLabel = (entry: Pick<NavItem, "key" | "label">) =>
-  entry.key === "cronograma" ? "Reus" : entry.label;
-
 /** Admin or Programa Responsable: the roles that replaced Producción. */
 export const isProducer = (
   context: Pick<NavContext, "admin" | "programLevel">,
@@ -96,9 +92,10 @@ const roleMenu: Record<MenuRole, MenuProfile> = {
     tabs: ["notas", "pedidos"],
     coverage: true,
   },
+  // DECISIONS 13/12/2026: quien arma la reunión tiene «Reuniones» en la barra.
   programMember: {
-    work: "miArea",
-    links: ["cronograma", "notas", "personas"],
+    work: "cronograma",
+    links: ["miArea", "notas", "personas"],
     tabs: ["notas", "pedidos"],
     coverage: true,
   },

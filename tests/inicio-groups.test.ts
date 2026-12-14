@@ -598,3 +598,59 @@ it("«Ya no puedo» on the confirmed next meeting, and the line after using it",
   );
   expect(after).toContain("Avisaste que no podés · Culto");
 });
+
+it("«Falta para el …»: cada cosa con su enlace, en lugar de los asuntos sueltos", async () => {
+  extra.meeting_summary = {
+    attention: [{ kind: "required", label: "Asunto suelto" }],
+  };
+  extra.get_meeting_staffing = {
+    meetingId: M1,
+    title: "Reunión dominical",
+    version: 1,
+    closed: false,
+    teams: [
+      {
+        id: T1,
+        name: "Música",
+        configure: false,
+        roles: [],
+        people: [],
+        positions: [
+          {
+            id: T2,
+            role: "Voz",
+            priority: "required",
+            index: 1,
+            assignment: null,
+            history: [],
+          },
+        ],
+      },
+    ],
+  };
+  const access = await m.access();
+  const from = access.client.from;
+  access.client.from = (table: string) => {
+    const empty = {
+      select: () => empty,
+      eq: () => empty,
+      then: (done: (v: unknown) => unknown) => done({ data: [], error: null }),
+    };
+    return table === "area_tasks" || table === "teams" ? empty : from(table);
+  };
+  const html = await render();
+  expect(plain(html)).toContain("Falta para el domingo");
+  expect(html).toContain(
+    `/cronograma/${M1}/personas?estado=vacant&amp;volver=inicio#puesto-${T2}`,
+  );
+  expect(html).not.toContain("Asunto suelto");
+});
+
+it("si los puestos no se pueden leer, quedan los asuntos como antes", async () => {
+  extra.meeting_summary = {
+    attention: [{ kind: "required", label: "Asunto suelto" }],
+  };
+  const html = await render();
+  expect(html).toContain("Asunto suelto");
+  expect(plain(html)).not.toContain("Falta para el");
+});

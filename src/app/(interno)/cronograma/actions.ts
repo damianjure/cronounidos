@@ -408,7 +408,7 @@ async function copyPrevious(form: FormData): Promise<FormResult> {
     const warned = await timeWarnings(a, metadata.data);
     if (warned) return warned;
   }
-  if (!forced && row.data.base_id) {
+  if (!forced && form.get("sameDayOk") !== "yes" && row.data.base_id) {
     const there = await usualAlreadyThere(a, String(row.data.base_id), [
       metadata.data.date,
     ]);
@@ -542,6 +542,9 @@ export async function createMeeting(
     .catch(() => crypto.randomUUID())
     .parse(form.get("requestId"));
   const forced = form.get("forceDuplicate") === "yes";
+  // «Crear otra» on «Ya hay una ese día» (boceto I): answers the duplicate of
+  // the usual meeting; the time warnings still run.
+  const another = forced || (!until && form.get("sameDayOk") === "yes");
   if (!forced && form.get("ack") !== "yes") {
     const warned = await timeWarnings(a, parsed.data, Boolean(until));
     // After a lost answer the clash is the meeting this attempt created.
@@ -616,7 +619,7 @@ export async function createMeeting(
     p_metadata: parsed.data,
     p_template: template,
     p_base: baseId || null,
-    p_force: forced,
+    p_force: another,
     p_teams: teams,
     // «Copiarlas» is the default; the area tasks always arrive empty (A18).
     p_copy_indications: form.get("indications") !== "empty",

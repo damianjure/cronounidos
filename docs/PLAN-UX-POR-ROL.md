@@ -91,10 +91,10 @@ Bocetos A a E.
 
 Bocetos F a I y la barra.
 
-- [ ] Lo que falta, en Inicio y arriba de la reunión. Cada línea abre el puesto o la tarea, y al volver se sigue donde estaba.
-- [ ] «Se va a crear» antes de «Crear borrador»: actividades, minutos, equipos, puestos y personas.
-- [ ] Si ya existe una ese día, la pregunta reemplaza a «Crear borrador».
-- [ ] «Reuniones» en la barra del Integrante de Coordinación, y la palabra entera en vez de «Reus».
+- [x] Lo que falta, en Inicio y arriba de la reunión. Cada línea abre el puesto o la tarea, y al volver se sigue donde estaba.
+- [x] «Se va a crear» antes de «Crear borrador»: actividades, minutos, equipos, puestos y personas.
+- [x] Si ya existe una ese día, la pregunta reemplaza a «Crear borrador».
+- [x] «Reuniones» en la barra del Integrante de Coordinación, y la palabra entera en vez de «Reus».
 
 ### 6 · Correo
 

@@ -163,7 +163,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 | Pantalla `/respuestas` | Responder |
 | Rol especial de quien pastorea | Pastor (nunca «Consulta») |
 | Pestaña de `/personas` con las invitaciones | Invitaciones (nunca «Accesos») |
-| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Responder · Mi servicio · Equipo · Reus · Pedidos · Más |
+| Barra de abajo (nombres cortos, decisión del 20/11/2026) | Inicio · Responder · Mi servicio · Equipo · Reuniones · Pedidos · Más |
 | Biblioteca musical y de material | Recursos (pestañas Canciones · Materiales · Contenidos reutilizables) |
 | Equipos de formación y estado de preparación | Formaciones · Equipo listo |
 
@@ -317,7 +317,7 @@ Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de ab
 
 ### Menú por rol — etapa 2.1
 
-Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Responder · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
+Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Responder · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes, «Equipo» para Responsables, «Reuniones» para Coordinación (Responsable e Integrante, cambiado el 13/12/2026) y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Reuniones». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
 
 «Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area` (desde el 13/12/2026; antes `/mi-area/equipo`). Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
 
@@ -953,10 +953,21 @@ Aprobado por el propietario sobre la maqueta [docs/wireframes/tanda-4-armar](doc
 
 - **Nueva reunión:** una pregunta por pantalla («¿Desde dónde arrancás?», «¿Cuándo?», «¿Qué equipos participan?»), con «Paso n de total» arriba y «‹ Atrás» desde el segundo paso, que no borra lo elegido.
 - **Partidas:** tarjetas «Copiar la anterior», «Reunión habitual» (abierta si hay), «Plantilla» y «En blanco»; las que no tienen nada para elegir no aparecen.
-- **Copiar:** dos pasos; fecha, hora, título y «Qué se copia», como «Duplicar»; botón «Copiar».
+- **Copiar:** dos pasos; fecha, hora, título y «Qué se copia», como «Duplicar»; botón «Crear borrador» (13/12/2026).
 - **Ajustes de reuniones:** la habitual suma «Título de la reunión», «Tipo», «Plantilla» y «Equipos», opcionales.
 - **Personas:** «Equipos de esta reunión» y «Otros equipos»; sin equipos elegidos, una sola lista «Equipos».
 - **Si no se puede crear (13/12/2026, propietario, boceto J de [ux-por-rol](docs/wireframes/ux-por-rol/README.md)):** se crea entera o no se crea. El formulario conserva lo elegido, muestra el aviso de error «No se creó la reunión» con «No se guardó nada. Lo que elegiste sigue acá.» (o el motivo, si la base lo explica) y el botón pasa a «Reintentar». Si se perdió la respuesta, no se afirma que no se guardó: «No pudimos confirmar la reunión», «No sabemos si la reunión se creó. Reintentar no la duplica.».
+
+### Quien arma la reunión — 13/12/2026
+
+Bocetos F a I y la barra de `docs/wireframes/ux-por-rol/` (etapa 5 de `docs/PLAN-UX-POR-ROL.md`).
+
+- **Lo que falta:** filas enteras (`TapRow`), una por puesto requerido o crítico sin confirmar y una por tarea requerida sin hacer. «Cámara sin cubrir» (crítico, con pastilla «Crítico»), «Voz 2 sin asignar», «Bajo sin confirmar», y debajo el equipo y la persona. Cada fila abre el puesto o la tarea; «‹» vuelve a Inicio o a la reunión.
+- **En Inicio:** «Falta para el <día>» con el número, hasta 5 filas y «Ver las N». Reemplaza esos asuntos en «Para hacer». Si no se puede leer, quedan como antes.
+- **En la reunión:** tarjeta «Faltan N cosas · No impiden publicar» sobre las actividades, abierta hasta 5. Sin nada que falte, la línea «Todo cubierto» de siempre.
+- **Nueva reunión:** en el último paso, «Se va a crear» (actividades y minutos; equipos y puestos; personas y quién no puede ese día) antes de «Crear borrador». Si no se puede calcular, se dice y se puede crear igual.
+- **Si ya hay una ese día:** «Ya hay una ese día», con «Abrir esa reunión» (principal) y «Crear otra», en lugar de «Crear borrador».
+- **Barra:** «Reuniones», palabra entera, para Coordinación y Admin.
 
 ### Armar la reunión, tanda 5: primer inicio y plantillas — 13/12/2026
 

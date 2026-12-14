@@ -17,6 +17,7 @@ import { createTeamRehearsal } from "@/lib/rehearsal-actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
 import { rehearsalTitle } from "@/lib/rehearsal";
+import { CreationCheck } from "@/components/editor/creation-check";
 import { CopyFold } from "@/components/editor/duplicate-sheet";
 import { defaultCopyOptions } from "@/lib/editor/model";
 import { argentinaDate } from "@/lib/schedule-list";
@@ -339,6 +340,22 @@ export function NewMeetingForm({
   const problem = <CreationProblem state={state} />;
   const retrying = !!state.fieldErrors?.retry;
   const final = copying ? "when" : "teams";
+  const check = (label: string) => (
+    <CreationCheck
+      active={step === final}
+      request={{
+        date: values.date,
+        copySource: values.copySource,
+        templateId: values.templateId,
+        teamIds,
+        structure: options.structure,
+        responsibles: options.responsibles,
+      }}
+      teams={teams}
+      pending={pending}
+      label={label}
+    />
+  );
   return (
     <>
       {header &&
@@ -511,9 +528,7 @@ export function NewMeetingForm({
                   fieldErrors={state.fieldErrors}
                   pending={pending}
                 />
-                <Button disabled={pending}>
-                  {pending ? "Copiando…" : "Copiar"}
-                </Button>
+                {check(pending ? "Creando…" : "Crear borrador")}
               </>
             ) : (
               <Button type="button" onClick={next}>
@@ -673,13 +688,13 @@ export function NewMeetingForm({
                 fieldErrors={state.fieldErrors}
                 pending={pending}
               />
-              <Button disabled={pending}>
-                {pending
+              {check(
+                pending
                   ? "Creando…"
                   : retrying
                     ? "Reintentar"
-                    : "Crear borrador"}
-              </Button>
+                    : "Crear borrador",
+              )}
             </div>
           )}
         </form>

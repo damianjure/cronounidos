@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **13/12/2026 · UX por rol, etapa 5 (rama `claude/ux-5-quien-arma-516658`, sin fusionar ni publicar; sin migración):** «lo que falta» en Inicio y en la reunión, «Se va a crear», «Ya hay una ese día» y «Reuniones» en la barra. Faltan la suite completa, el build, los E2E, mirar las pantallas a 360 px y el celular real.
+
 > **13/12/2026 · UX por rol, etapas 1, 2, 3, 4 y 6 juntas (rama `claude/sad-morse-986200`, sin push ni publicar; migraciones `20270202100000`, `20270205100000` y `20270205100100` sin aplicar al Supabase real):** disponibilidad por equipo, carga de varias personas y creación de reunión sin duplicar; paleta Grafito y Ciruela; contestar en Inicio; «Equipo» abre lo que falta; correo de asignaciones apagado (`ASSIGNMENT_EMAIL_ENABLED`). Faltan la etapa 5, la prueba con tres personas, los E2E, el celular real y un correo real. Plan: [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md).
 
 > **13/12/2026 · Cambios aprobados, un solo aviso (rama `fix/tanda-4-detalles`, sin publicar; migración `20270201100000_swap_single_notice.sql` sin aplicar al Supabase real):** quien pidió el cambio recibe solo la aprobación, no también «ya no tenés la asignación». En la misma rama, el integrante ya no ve «Proponer reemplazo» (queda cableado y apagado con `memberSwapProposals`; el E2E de intercambio queda salteado).
