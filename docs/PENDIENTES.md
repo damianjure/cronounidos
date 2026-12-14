@@ -8,7 +8,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaron con `main` el 14/12/2026.
 
-- [ ] Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos), con OK del propietario. Construida y probada en local. _(origen: auditoría externa, V02 y F14)_
+- [x] ~~Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos), con OK del propietario. Construida y probada en local. _(origen: auditoría externa, V02 y F14)_~~ (aplicada y verificada en Supabase real; fusionada en #444, 14/12/2026)
 - [ ] Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. _(origen: revisión de permisos de `20270207100000`, 14/12/2026)_
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
@@ -28,7 +28,7 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 - [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
 - [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
 - [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
-- [ ] V02 (conteo de En vivo) y F14 (agenda pública): van aparte, necesitan migración y OK del propietario.
+- [x] ~~V02 (conteo de En vivo) y F14 (agenda pública).~~ (#444 y migración `20270207100000`, 14/12/2026)
 
 Lo que sigue, contrastado con `main` el 14/12/2026 (la auditoría miró `3317dd0`; F19A, F19B, V04, S03, S04, F02A y V07 ya estaban resueltos; S05 choca con la decisión del 13/12 de llamarlo «Avisos»). Informe: `~/Downloads/Crono-Unidos-Auditoria-Final.md`.
 
