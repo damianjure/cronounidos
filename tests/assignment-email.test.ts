@@ -67,6 +67,11 @@ it.each([
     "Alguien se bajó: Reunión general",
     `${origin}/avisos`,
   ],
+  [
+    { ...base, kind: "meeting_cancelled" },
+    "Se canceló: Reunión general",
+    `${origin}/avisos`,
+  ],
 ] as const)("writes plain Spanish mail: %#", (message, subject, link) => {
   const mail = assignmentMail(message as AssignmentMessage, origin);
   expect(mail.subject).toBe(subject);

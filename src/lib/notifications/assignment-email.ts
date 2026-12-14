@@ -8,6 +8,7 @@ const message = z.strictObject({
     "schedule_changed",
     "removed",
     "planner_unavailable_response",
+    "meeting_cancelled",
   ]),
   meetingId: z.uuid(),
   title: z.string(),
@@ -58,6 +59,10 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
     planner_unavailable_response: [
       "Alguien se bajó",
       `${m.person ?? "Una persona"} no puede en ${meeting}.${roles ? `\nPuesto: ${roles}.` : ""}\n\nMiralo para buscar reemplazo: ${origin}/avisos`,
+    ],
+    meeting_cancelled: [
+      "Se canceló",
+      `Se canceló ${meeting}.${roles ? `\nTu tarea era: ${roles}.` : ""}\n\nNo hace falta que respondas. Podés verlo en tus avisos: ${origin}/avisos`,
     ],
   }[m.kind];
   return {

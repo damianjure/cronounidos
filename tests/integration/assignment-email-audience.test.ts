@@ -278,3 +278,36 @@ it("leaving after a move, before anything was sent, mails nothing", async () => 
   await unassign(`meeting_id='${meeting}' and person_id='${beto}'`);
   expect(await drain()).toEqual([]);
 });
+
+it("a cancelled meeting tells whoever still had a post, once", async () => {
+  await unassign(`meeting_id='${meeting}'`);
+  const p = await newPosition(meeting, org, team, role);
+  const other = await newPosition(meeting, org, team, role);
+  await assign(meeting, org, beto, p);
+  await assign(meeting, org, ana, other);
+  await drain();
+  await db.exec(
+    `update public.assignments set status='unavailable' where meeting_id='${meeting}' and person_id='${ana}'`,
+  );
+  await drain();
+  await clear();
+  await db.exec(
+    `update public.meetings set status='cancelled' where id='${meeting}'`,
+  );
+  const jobs = await drain();
+  expect(summary(jobs)).toEqual(["u6:meeting_cancelled"]);
+  expect(jobs[0].message.roles).toEqual(["Media · Operador"]);
+  expect(await drain()).toEqual([]);
+});
+
+it("cancelling what was never published mails nothing", async () => {
+  const draft = id(303);
+  await db.exec(
+    `insert into public.meetings(id,org_id,title,date,start_local_time) values('${draft}','${org}','Borrador','2099-05-03','10:00')`,
+  );
+  await assign(draft, org, beto, await newPosition(draft, org, team, role));
+  await db.exec(
+    `update public.meetings set status='cancelled' where id='${draft}'`,
+  );
+  expect(await drain()).toEqual([]);
+});

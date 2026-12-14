@@ -101,6 +101,7 @@ Bocetos F a I y la barra.
 No toca estas pantallas, así que puede avanzar en paralelo desde la etapa 3. **Tiene que estar antes de invitar a todos:** sin correo, nadie se entera de que le toca si no abre la app.
 
 - [x] Cuatro avisos, reusando la cola del feedback: te asignaron, cambió la fecha u hora, te sacaron y, para quien planifica, alguien se bajó.
+- [x] Quinto aviso (propietario, 14/12/2026): se canceló la reunión, a quien tenía un puesto publicado.
 - [x] Solo datos publicados; un borrador nunca manda su fecha.
 - [x] Un envío por hecho, versión, persona y canal: correr la cola dos veces no repite nada.
 - [x] Los permisos se miran al enviar. Si el correo falla, queda el aviso en la campana.
