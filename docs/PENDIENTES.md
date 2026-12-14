@@ -105,7 +105,7 @@ Origen de todos: informe externo contrastado con el código de `main` (`82f8066`
 ## Armar la reunión con menos toques (12/12/2026)
 
 - [ ] Decidir: en «Cargar personas», avisar «ya está cargada» mientras se escribe (hoy se marca recién al «Revisar»). _(origen: pregunta del propietario, 13/12/2026)_
-- [ ] Inicio: 20 px entre grupos, fuera de la regla de aire (medido con `medir-aire.mjs`). _(origen: prueba de los seis pendientes, 13/12/2026)_
+- [x] ~~Inicio: 20 px entre grupos, fuera de la regla de aire (medido con `medir-aire.mjs`).~~ 20 px entre grupos es la regla vigente (DESIGN.md, aire compacto opción B, 10/12/2026); lo que estaba fuera era el hueco de 32 antes de «Equipo», arreglado en la rama `claude/blissful-satoshi-09ae79` (14/12/2026). _(origen: prueba de los seis pendientes, 13/12/2026)_
 - [ ] `pasada-android.mjs --limpiar` falla si queda otro usuario `@pasada.invalid` de otra iglesia. _(origen: tanda 6, 13/12/2026)_
 - [ ] El E2E de sesión no limpia `first_steps_dismissals` de cuentas descartables: una prueba que toque «Terminar después» u «Ocultar» hace fallar el cierre (`tests/e2e-auth/cleanup.ts`). _(origen: recorrido de la tanda 5, 13/12/2026)_
 - [ ] Tanda 5: sin pruebas de las acciones nuevas (roles, personas, plantilla) ni del lector de la tarjeta; hoy se cubren las funciones puras y un recorrido a mano (R3-004 de la revisión de la tanda 5). _(origen: revisión de la tanda 5, 13/12/2026)_
