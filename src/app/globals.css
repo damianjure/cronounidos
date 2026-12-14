@@ -9237,3 +9237,9 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .creation-preview > .creation-rows { margin: 0; }
 .same-day .panel .button { margin-top: var(--space-2); }
 .panel.missing-card { margin-bottom: var(--space-4); }
+
+/* Modo práctica: 16 between sections, like the live control. */
+.practice-screen { display: grid; gap: var(--space-4); }
+.practice-screen > * { margin: 0; }
+/* Inicio, first visit: full width, 8 before the first card. */
+.practice-invite { display: flex; width: 100%; justify-content: center; margin-bottom: var(--space-2); }
