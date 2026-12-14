@@ -257,7 +257,7 @@ it("shows explicit closure only after all activities finish and only to a lead",
   expect(lead).toContain(
     'class="button button-primary">Cerrar reunión</summary>',
   );
-  expect(lead).toContain("Confirmo el cierre definitivo de la reunión");
+  expect(lead).toContain("Entiendo que es definitivo");
   expect(lead).not.toContain("Iniciar siguiente actividad");
   expect(lead).not.toContain("aún pendientes");
   expect(lead).not.toContain("live-all-done-note");
@@ -328,11 +328,11 @@ it("warns about pending activities at closing only when some are pending", () =>
   );
   // The text now lives in the closing dialog: its builder is what carries it.
   expect(pending).toContain("Siguiente: Prédica");
-  expect(closeWarning("Apertura")).toContain(
-    "aún pendientes quedarán sin ejecutar",
-  );
+  expect(closeWarning("Apertura")).toContain("Lo pendiente queda sin hacer");
   expect(closeWarning("Apertura")).toContain("«Apertura»");
-  expect(closeWarning(null)).not.toContain("actividad en curso");
+  expect(closeWarning(null)).not.toContain("termina ahora");
+  // DESIGN.md «Cómo compactar un texto largo»: one sentence up to 100.
+  expect(closeWarning("Apertura").length).toBeLessThanOrEqual(100);
 });
 
 // The Integrante who runs the live but is not confirmed used to tap «Iniciar

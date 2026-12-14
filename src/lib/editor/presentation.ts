@@ -77,6 +77,8 @@ export function editorHeadingSummary({
   totalMinutes,
   busy,
   dirty,
+  saveFailed = false,
+  unconfirmed = false,
   compact = false,
 }: {
   title?: string;
@@ -90,6 +92,8 @@ export function editorHeadingSummary({
   unpublishedChanges?: boolean;
   busy: boolean;
   dirty: boolean;
+  saveFailed?: boolean;
+  unconfirmed?: boolean;
   // Phone: always «Dom 22/11 · …», because that line is the only place the date is said.
   compact?: boolean;
 }) {
@@ -110,8 +114,18 @@ export function editorHeadingSummary({
         ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`
         : `${datePrefix}${startLocalTime} · sin actividades`,
     endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
-    status: busy ? "Guardando…" : dirty ? "Cambios sin guardar" : "Guardado ✓",
+    status: busy
+      ? "Guardando…"
+      : dirty && !unconfirmed
+        ? "Cambios sin guardar"
+        : (saveFailureLabel(saveFailed, unconfirmed) ?? "Guardado ✓"),
   };
+}
+// A failed save restores the previous snapshot, so nothing looks dirty: the
+// label has to say it, never «saved».
+function saveFailureLabel(saveFailed: boolean, unconfirmed: boolean) {
+  if (unconfirmed) return "Guardado sin confirmar";
+  return saveFailed ? "No se guardó" : null;
 }
 /**
  * One save/publish state for the whole editor (wireframe 24/11/2026): a single
@@ -124,29 +138,37 @@ export function editorSaveState({
   unpublishedChanges,
   busy,
   dirty,
+  saveFailed = false,
+  unconfirmed = false,
 }: {
   published: boolean;
   unpublishedChanges: boolean;
   busy: boolean;
   dirty: boolean;
+  saveFailed?: boolean;
+  unconfirmed?: boolean;
 }) {
   const pending = !published || unpublishedChanges || dirty;
+  const failure = saveFailureLabel(saveFailed, unconfirmed);
   const chip: {
     tone: "ok" | "warn";
     icon: "check" | "clock" | "edit";
     label: string;
   } = busy
     ? { tone: "warn", icon: "clock", label: "Guardando…" }
-    : dirty
+    : // Unconfirmed wins over «sin guardar»: the edit may already be stored.
+      dirty && !unconfirmed
       ? { tone: "warn", icon: "edit", label: "Cambios sin guardar" }
-      : !published
-        ? { tone: "warn", icon: "edit", label: "Borrador · sin publicar" }
-        : unpublishedChanges
-          ? { tone: "warn", icon: "edit", label: "Cambios sin publicar" }
-          : { tone: "ok", icon: "check", label: "Publicada · todo guardado" };
+      : failure
+        ? { tone: "warn", icon: "edit", label: failure }
+        : !published
+          ? { tone: "warn", icon: "edit", label: "Borrador · sin publicar" }
+          : unpublishedChanges
+            ? { tone: "warn", icon: "edit", label: "Cambios sin publicar" }
+            : { tone: "ok", icon: "check", label: "Publicada · todo guardado" };
   return {
     chip,
-    saveLabel: dirty || busy ? "Guardar ahora" : "Guardado ✓",
+    saveLabel: dirty || busy || failure ? "Guardar ahora" : "Guardado ✓",
     saveDisabled: busy || !dirty,
     publishPrimary: pending,
   };

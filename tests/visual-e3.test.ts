@@ -51,6 +51,11 @@ describe("emphasis kicker: when the next meeting is", () => {
       "Tu próxima reunión · en 2 días",
     );
   });
+  it("says the answer is missing instead of calling it the next meeting", () => {
+    expect(emphasisKicker("2026-12-13", now, true)).toBe(
+      "Te falta responder · en 2 días",
+    );
+  });
   it("uses Buenos Aires' day, not UTC's, late at night", () => {
     // 01:30 UTC on the 12th is still the 11th, 22:30, in Buenos Aires.
     const late = new Date("2026-12-12T01:30:00.000Z");
