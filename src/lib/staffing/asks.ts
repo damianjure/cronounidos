@@ -17,14 +17,14 @@ export const ASK_LABEL: Record<AskRow["state"], string> = {
   said_can: "Dijo que puede",
 };
 
-/** Pending assignments the viewer may ask about; empty when unreadable. */
+/** Pending assignments the viewer may ask about; null when unreadable. */
 export async function loadAskStates(
   client: SupabaseClient,
   meetingId: string,
-): Promise<AskRow[]> {
+): Promise<AskRow[] | null> {
   const read = await client.rpc("meeting_ask_states", { p_meeting: meetingId });
   const parsed = rows.safeParse(read.data);
-  return read.error || !parsed.success ? [] : parsed.data;
+  return read.error || !parsed.success ? null : parsed.data;
 }
 
 /** Distinct people still to ask. */

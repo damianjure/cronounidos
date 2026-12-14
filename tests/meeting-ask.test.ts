@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assignmentMail } from "@/lib/notifications/assignment-email";
 import { noticeText, parseNoticeList } from "@/lib/notifications/model";
-import { askCount, askLabels } from "@/lib/staffing/asks";
+import { askCount, askLabels, loadAskStates } from "@/lib/staffing/asks";
 
 const id = (n: number) =>
   `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -49,5 +49,20 @@ describe("Preguntar a N personas", () => {
       assignmentMail({ ...message, roles: ["Bienvenida"] }, "https://x.invalid")
         .text,
     ).toContain("Es por: Bienvenida.");
+  });
+});
+
+describe("loadAskStates", () => {
+  const client = (answer: unknown) =>
+    ({ rpc: async () => answer }) as unknown as Parameters<
+      typeof loadAskStates
+    >[0];
+  it("tells a failed read from nobody left to ask", async () => {
+    expect(await loadAskStates(client({ data: [], error: null }), "m")).toEqual(
+      [],
+    );
+    expect(
+      await loadAskStates(client({ data: null, error: { message: "x" } }), "m"),
+    ).toBeNull();
   });
 });

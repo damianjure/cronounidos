@@ -71,7 +71,10 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
   }
 }
 
-/** What a new invitation gives: a role in each team, or Administración. */
+/**
+ * What a new invitation gives: a role in each team, Pastor, or Administración.
+ * A team whose name could not be read keeps its role, without the name.
+ */
 export function invitationAccess(
   special: string | null,
   areas: { team: string; level: string }[],
@@ -79,16 +82,17 @@ export function invitationAccess(
 ): { role: string; label?: string } {
   if (special === "admin") return { role: "admin" };
   const named = areas
-    .filter((a) => teamNames[a.team])
     .map((a) => ({
       lead: a.level === "responsible",
-      text: `${a.level === "responsible" ? "Responsable" : "Integrante"} de ${teamNames[a.team]}`,
+      text: `${a.level === "responsible" ? "Responsable" : "Integrante"} de ${teamNames[a.team] ?? "un equipo"}`,
     }))
     .sort((a, b) => Number(b.lead) - Number(a.lead));
-  if (!named.length) return { role: "member" };
+  const labels = named.map((n) => n.text);
+  if (special === "consulta") labels.unshift("Pastor");
+  if (!labels.length) return { role: "member" };
   return {
-    role: named[0].lead ? "leader" : "member",
-    label: new Intl.ListFormat("es").format(named.map((n) => n.text)),
+    role: named[0]?.lead ? "leader" : "member",
+    label: new Intl.ListFormat("es").format(labels),
   };
 }
 

@@ -159,4 +159,19 @@ describe("invitationAccess", () => {
     expect(invitationAccess("admin", [], names).role).toBe("admin");
     expect(invitationAccess(null, [], names)).toEqual({ role: "member" });
   });
+  it("names Pastor, alone or with teams", () => {
+    expect(invitationAccess("consulta", [], names).label).toBe("Pastor");
+    expect(
+      invitationAccess(
+        "consulta",
+        [{ team: "b", level: "responsible" }],
+        names,
+      ),
+    ).toEqual({ role: "leader", label: "Pastor y Responsable de Sonido" });
+  });
+  it("keeps the role when the team name could not be read", () => {
+    expect(
+      invitationAccess(null, [{ team: "b", level: "responsible" }], {}),
+    ).toEqual({ role: "leader", label: "Responsable de un equipo" });
+  });
 });

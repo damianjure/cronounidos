@@ -210,7 +210,7 @@ async function newModelAccess(
       );
     }
   } catch {
-    /* The line is left out; it never blocks the invitation. */
+    /* The names are left out; it never blocks the invitation. */
   }
   const special =
     typeof request.special_role === "string" ? request.special_role : null;

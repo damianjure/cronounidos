@@ -14,6 +14,7 @@ import {
   removedText,
 } from "@/components/meeting/auto-loaded-card";
 import { AskPeople } from "@/components/meeting/ask-people";
+import { RetryNotice } from "@/components/retry-notice";
 import { BackField } from "@/components/meeting/personas-back";
 import { FoldPanel } from "@/components/meeting/fold-panel";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
@@ -228,10 +229,11 @@ export default async function Personas({
   const tones = orgTeamsRead?.data?.length
     ? teamTones(orgTeamsRead.data)
     : null;
-  const asks =
+  const asksRead =
     board && !board.view.closed && access.client
       ? await loadAskStates(access.client, id)
       : [];
+  const asks = asksRead ?? [];
   const askable = askCount(asks);
   const asking = askLabels(asks);
   const readyByTeam = new Map(ready.map((row) => [row.teamId, row]));
@@ -340,6 +342,9 @@ export default async function Personas({
               vacant: href(selected === "vacant" ? null : "vacant"),
             }}
           />
+          {asksRead === null && (
+            <RetryNotice text="No pudimos cargar a quién falta preguntarle." />
+          )}
           {askable > 0 && <AskPeople meetingId={id} count={askable} />}
           {loaded > 0 && !board.view.closed && (
             <AutoLoadedCard meetingId={id} count={loaded} />
