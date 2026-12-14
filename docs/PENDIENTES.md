@@ -62,10 +62,10 @@ Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12
 - [ ] Media · Al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. «Ceder el control» se ofrece al elegir el nombre, sin confirmar. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas. _(origen: revisión de permisos, 14/12/2026)_
+- [x] ~~Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio.~~ Hecho el 14/12/2026 (`20270215100000`, sin aplicar en el Supabase real). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas.~~ Cerrado el 14/12/2026: se mantiene; la ficha lo aclara. _(origen: revisión de permisos, 14/12/2026)_
 - [ ] Media · Crear en un día y hora ya ocupados pregunta dos veces («Crear otra» y «Crear igual»). _(origen: repaso en celular, 14/12/2026)_
 - [ ] Revisar · El Pastor a cargo de partes del programa no las ve en Inicio ni en «Mis reuniones». _(origen: repaso en celular, 14/12/2026)_
 - [ ] Revisar · Inicio de Coordinación pone la reunión de hoy antes que la propia asignación pendiente (regla del 25/11: lo mío primero). _(origen: repaso en celular, 14/12/2026)_
@@ -257,7 +257,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] «Equipo (`/mi-area/equipo`)»: Al cancelar una invitación no se muestra confirmación: la fila cambia de estado (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Equipo (`/mi-area/equipo`)»: Después de «Agregar al equipo» desde «Invitar por correo» sigue «Podés invitarla ahora» aunque ya se invitó (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Al guardar el rol de un Responsable (con confirmación) la hoja queda abierta y el aviso queda detrás (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
-- [ ] «Ficha de persona › Equipos»: «Solo participa» sigue dejando a alguien en la lista y sin acceso: decidir si se mantiene. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
+- [x] ~~«Ficha de persona › Equipos»: «Solo participa» sigue dejando a alguien en la lista y sin acceso: decidir si se mantiene.~~ Decidido el 14/12/2026: se mantiene (DECISIONS.md). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
