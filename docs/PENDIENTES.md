@@ -56,7 +56,7 @@ Etapa 3 · armar y editar la reunión:
 - [ ] F06A · P2 · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.
 - [ ] F06B · P2 · El formulario de programa paralelo pierde los datos si falla.
 - [ ] F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).
-- [ ] F10 · P2 · Pendiente de aprobación: mostrar en la consola En vivo el estado del reemplazo (necesario, propuesta pendiente o aceptada) a quien pueda gestionarlo.
+- [x] F10 · P2 · La consola En vivo muestra si falta reemplazo, hay propuesta pendiente o ya fue aceptada. Solo aparecen puestos de equipos que la persona puede gestionar.
 - [ ] F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».
 - [ ] F13 · P3 · Después de publicar no se ofrece el siguiente paso.
 - [ ] F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).

@@ -1,6 +1,12 @@
 "use client";
 import { newestOnly } from "@/lib/live/newest-only";
 import {
+  loadLiveReplacements,
+  showsLiveReplacements,
+  type LiveReplacementSummary,
+} from "@/lib/live/replacements";
+import { LiveReplacements } from "./live-replacements";
+import {
   STALE_MESSAGE,
   clearStale,
   recheckConnection,
@@ -105,11 +111,14 @@ const BROADCAST_JITTER_MS = 400;
 type Command = "start" | "next" | "next_part" | "finish_block" | "close";
 export function LiveConsole({
   initial,
+  initialReplacements = [],
   answersHref = `/cronograma/${initial.meetingId}/personas`,
 }: {
   initial: LiveSnapshot;
+  initialReplacements?: LiveReplacementSummary[];
   answersHref?: string;
 }) {
+  const [replacements, setReplacements] = useState(initialReplacements);
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(initial);
   const [now, setNow] = useState(Date.parse(initial.serverNow));
   const [message, setMessage] = useState("");
@@ -249,6 +258,17 @@ export function LiveConsole({
     setRelay(next);
     setControl(next);
   }, []);
+  const replacementReads = useRef(newestOnly());
+  const refreshReplacements = useCallback(async () => {
+    const isCurrent = replacementReads.current.start();
+    const client = supabase.current;
+    const rows =
+      client && !denied.current && showsLiveReplacements(latest.current.status)
+        ? await loadLiveReplacements(client, initial.meetingId).catch(() => [])
+        : [];
+    if (mounted.current && isCurrent() && !denied.current)
+      setReplacements(rows);
+  }, [initial.meetingId]);
   const reads = useRef(newestOnly());
   const refresh = useCallback(async () => {
     if (!navigator.onLine) return;
@@ -282,6 +302,7 @@ export function LiveConsole({
       if (!isCurrent()) return;
       lastReadOk.current = result.ok;
       apply(result, started);
+      if (result.ok) void refreshReplacements();
       if (!result.ok) readFailureShown.current = true;
       else if (mounted.current) {
         if (readFailureShown.current) {
@@ -393,7 +414,7 @@ export function LiveConsole({
         );
       }
     }
-  }, [apply, applyRelay, initial.meetingId]);
+  }, [apply, applyRelay, initial.meetingId, refreshReplacements]);
   const wasReachable = useRef(reachable);
   useEffect(() => {
     // Back from "unreachable": read now instead of waiting for the next poll.
@@ -419,6 +440,8 @@ export function LiveConsole({
       // With Realtime healthy, polling is only a safety net.
       const every = realtimeOk.current ? POLL_WITH_REALTIME_MS : POLL_MS;
       if (Date.now() - lastRead.current >= every - 500) void refresh();
+      // Replacement proposals and answers do not always change live state.
+      else if (navigator.onLine) void refreshReplacements();
     }, POLL_MS);
     const reconnect = () => {
       setOnline(navigator.onLine);
@@ -555,7 +578,7 @@ export function LiveConsole({
       if (channel) void client.removeChannel(channel);
       if (broadcast) void client.removeChannel(broadcast);
     };
-  }, [initial.meetingId, refresh]);
+  }, [initial.meetingId, refresh, refreshReplacements]);
   useEffect(() => {
     const dialog = stageDialog.current;
     if (!stage || !dialog || dialog.open) return;
@@ -1472,6 +1495,13 @@ export function LiveConsole({
           )}
         </div>
         <div className="live-side">
+          {showsLiveReplacements(snapshot.status) && (
+            <LiveReplacements
+              meetingId={snapshot.meetingId}
+              replacements={replacements}
+              canManageNow={snapshot.status === "running"}
+            />
+          )}
           <section
             className="panel live-plan"
             aria-label="Ejecución de actividades"

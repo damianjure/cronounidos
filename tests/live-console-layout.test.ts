@@ -350,3 +350,49 @@ it("asks whether the person may start and says why not instead of the button", (
   );
   expect(src).toMatch(/href="\/respuestas"/);
 });
+
+it("shows the three replacement states and opens management from the console", () => {
+  const html = renderToStaticMarkup(
+    h(LiveConsole, {
+      initial: snapshot(false),
+      initialReplacements: (["needed", "proposed", "accepted"] as const).map(
+        (status, index) => ({
+          positionId: uid(100 + index),
+          team: "Sonido",
+          position: `Consola #${index + 1}`,
+          status,
+          manual: false,
+        }),
+      ),
+    }),
+  );
+  expect(html.indexOf('aria-label="Reemplazos"')).toBeLessThan(
+    html.indexOf('aria-label="Ejecución de actividades"'),
+  );
+  expect(html).toContain("Necesita reemplazo");
+  expect(html).toContain("Propuesta pendiente");
+  expect(html).toContain("Reemplazo aceptado");
+  expect(html).toContain(
+    `/cronograma/${uid(1)}/personas?reemplazos=1#reemplazos`,
+  );
+  expect(render(false)).not.toContain('aria-label="Reemplazos"');
+});
+
+it("keeps current replacement states readable during an interruption", () => {
+  const html = renderToStaticMarkup(
+    h(LiveConsole, {
+      initial: { ...snapshot(true), status: "interrupted" },
+      initialReplacements: [
+        {
+          positionId: uid(100),
+          team: "Sonido",
+          position: "Consola #1",
+          status: "proposed",
+          manual: false,
+        },
+      ],
+    }),
+  );
+  expect(html).toContain("Propuesta pendiente");
+  expect(html).not.toContain("Gestionar en Personas");
+});

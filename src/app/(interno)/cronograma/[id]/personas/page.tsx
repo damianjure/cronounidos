@@ -99,6 +99,8 @@ type Query = {
   asignar?: string;
   /** Overlap link: an activity to show unfolded. */
   actividad?: string;
+  /** Abre la gestión de reemplazos desde la consola En vivo. */
+  reemplazos?: string;
 };
 
 /** The teams chosen for the meeting first; with none, one list as before. */
@@ -383,7 +385,13 @@ export default async function Personas({
               </Fragment>
             ),
           )}
-          <PositionsReplacements id={id} board={board} back={back} folded />
+          <PositionsReplacements
+            id={id}
+            board={board}
+            back={back}
+            open={query.reemplazos === "1"}
+            folded
+          />
           <PositionsOverlaps
             id={id}
             board={board}
