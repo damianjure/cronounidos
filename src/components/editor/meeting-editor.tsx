@@ -885,10 +885,15 @@ export function MeetingEditor({
   async function duplicate(copy: {
     title: string;
     date: string;
+    startLocalTime: string;
     options: CopyOptions;
   }) {
     if (pending.current) return "Esperá a que termine de guardar.";
-    const change = { title: copy.title, date: copy.date };
+    const change = {
+      title: copy.title,
+      date: copy.date,
+      startLocalTime: copy.startLocalTime,
+    };
     pending.current = true;
     setBusy(true);
     setError("");
@@ -1769,6 +1774,7 @@ export function MeetingEditor({
         dialogRef={duplicateSheet}
         title={snapshot.metadata.title}
         date={snapshot.metadata.date}
+        startLocalTime={snapshot.metadata.startLocalTime}
         busy={busy}
         onDuplicate={duplicate}
       />
