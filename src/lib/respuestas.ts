@@ -1,3 +1,4 @@
+import { loadMeetingAsks } from "@/lib/availability/asks";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
@@ -184,11 +185,16 @@ const availabilityRows = z.array(
 export async function loadDisponibilidadPending(
   client: SupabaseClient,
 ): Promise<number | null> {
-  const read = await client.rpc("list_my_availability_requests");
+  const [read, asks] = await Promise.all([
+    client.rpc("list_my_availability_requests"),
+    loadMeetingAsks(client),
+  ]);
   const parsed = availabilityRows.safeParse(read.data);
-  if (read.error || !parsed.success) return null;
-  return parsed.data.filter((r) => r.answer === "pending" && !r.auto_absence)
-    .length;
+  if (read.error || !parsed.success || !asks) return null;
+  return (
+    parsed.data.filter((r) => r.answer === "pending" && !r.auto_absence)
+      .length + asks.filter((a) => a.answer === "pending").length
+  );
 }
 
 /** Feedback requests not answered yet. */

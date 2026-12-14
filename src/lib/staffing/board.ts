@@ -249,6 +249,24 @@ export async function loadPositionsBoard(
   // Coverage counts required posts only. When there are none but activity
   // leaders still wait for an answer, say it so both read as one picture.
   const pendingLeaders = blockPeople.filter((a) => isWaiting(a.status)).length;
+  const listFacts = (teamId: string) => {
+    const otherRoles = new Map<string, string[]>();
+    for (const post of view.teams.flatMap((t) => t.positions)) {
+      const holder = post.assignment;
+      if (!holder || holder.status === "unavailable") continue;
+      otherRoles.set(holder.personId, [
+        ...(otherRoles.get(holder.personId) ?? []),
+        post.role,
+      ]);
+    }
+    return {
+      ...teamFacts(teamId),
+      asked: askedByTeam.get(teamId) ?? false,
+      otherRoles,
+      lastServed: servedByTeam.get(teamId)?.lastServed ?? new Map(),
+      recent: servedByTeam.get(teamId)?.recent,
+    };
+  };
   return {
     view,
     overlaps,
@@ -290,6 +308,13 @@ export async function loadPositionsBoard(
         },
       );
     },
+    /** The list of an activity's «Responsables», per team. */
+    pickerTeams: () =>
+      view.teams.map((t) => ({
+        id: t.id,
+        unchecked: uncheckedTeams.has(t.id),
+        groups: assignList(t.people, listFacts(t.id)),
+      })),
     /** True only when the reading worked and nobody was asked for the day. */
     nobodyAsked: (teamId: string) => askedByTeam.get(teamId) === false,
     /** True when who can that day could not be read: offer to retry. */

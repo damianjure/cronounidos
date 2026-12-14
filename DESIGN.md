@@ -582,9 +582,31 @@ Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eter
 
 Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi área › tarea (asignados + quién cierra). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
 - Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), (`editor/new-meeting-form` migrado el 04/12/2026).
-- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»; el reemplazo en vivo, el 13/12/2026), `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
+- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»; el reemplazo en vivo, el 13/12/2026), `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles` (los responsables del editor de la reunión, migrados el 14/12/2026), `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
 
+
+### Responsables de una actividad: tocar a la persona — 14/12/2026
+
+Aprobado por el propietario el 14/12/2026. En el editor, pestaña Personas, los responsables se eligen de una lista sin escribir.
+
+- **Orden:** «Equipo» (arranca en el equipo principal de la actividad; incluye «Todos»), «Buscar persona», la lista y abajo «Elegidas». Elegidas va debajo para que la lista no se mueva al tocar varias seguidas.
+- **Un toque** agrega y otro saca (casilla marcada y fila resaltada). Sin botón de confirmar. El responsable nuevo toma el equipo de la lista; en «Todos», queda sin equipo. Volver a tocar a alguien ya guardado lo recupera como estaba.
+- **Grupos y filas:** los de la hoja de asignar (`.assign-row`, «Pueden», «Sin respuesta», «No pueden»). Sin consulta previa o sin datos del equipo, una sola lista. «Todos» no dice «puede»; las ausencias sí se ven. Si falla la lectura: «No pudimos leer quién puede ese día.» y la lista sirve igual.
+- **Largo:** hasta 12 filas y «Ver las N»; lo elegido nunca se oculta. Buscar recorre todo el directorio; quien no es del equipo va en «Otras personas».
+- **Solo al escribir:** «Agregar «X» como invitado» y, con permiso, «Crear persona «X»» (crea y agrega).
+- **Ausencia:** pide motivo antes de agregar.
+- **Rol:** opcional, se elige en «Elegidas». En una asignación ya guardada no se cambia (la reemplazaría y se perdería la confirmación).
+- **Aire:** 12 entre campos y lista, 8 entre filas, 20 entre grupos.
+
+### Preguntar a quienes ya se eligió — 14/12/2026
+
+Aprobado por el propietario el 14/12/2026. En «Personas» de la reunión, también en borrador.
+
+- **Un solo botón**, arriba de los equipos: «Preguntar a N personas». N son personas distintas sin preguntar, de lo que maneja quien mira (el Responsable, su equipo; quien planifica, actividades y equipos sin Responsable). Con N = 0 no se dibuja. No se repite en la actividad.
+- **Sin cuenta:** no cuenta en N ni se le registra la pregunta; se ve «Sin cuenta» y se la elige como a cualquiera. Cuando tenga cuenta y siga pendiente, pasa a «Sin preguntar».
+- **Estados** en el lugar de «Pendiente»: «Sin preguntar», «Esperando respuesta», «Sin cuenta», «Dijo que puede». Ya publicado, se ven los de siempre.
+- **La pregunta** lleva solo la fecha: «¿Podés el dom 20/12?», con «Puedo», «No puedo» y «Aún no lo sé», en Inicio («Te preguntan») y en Responder › Disponibilidad. Desde la segunda vez suma «Es por: …». Nunca el título, el programa ni otras personas.
 
 ### Mejoras visuales, etapa E1 — 07/12/2026
 

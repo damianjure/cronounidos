@@ -21,7 +21,9 @@ export function PositionsLeaders({
   back,
   style,
   folded = false,
+  asking,
 }: {
+  asking?: Map<string, string>;
   id: string;
   board: PositionsBoard;
   back?: Back;
@@ -54,7 +56,7 @@ export function PositionsLeaders({
             <h3>
               {a.personName} · {a.roleName}
             </h3>
-            <p>{confirmationLabels[a.status]}</p>
+            <p>{asking?.get(a.id) ?? confirmationLabels[a.status]}</p>
             {a.note && <p className="muted">Nota: {a.note}</p>}
             {!view.closed && (
               <AssignmentNoteForm

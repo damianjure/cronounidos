@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
+import { MeetingAskCard } from "@/components/availability/meeting-ask";
+import { loadMeetingAsks } from "@/lib/availability/asks";
 import { availabilityRequests } from "@/lib/availability/requests";
 import { respondAvailability } from "@/app/(interno)/disponibilidad/actions";
 import { EmptyState } from "@/components/empty-state";
@@ -14,7 +16,10 @@ export async function AvailabilityQueries({
 }: {
   client: SupabaseClient;
 }) {
-  const asked = await client.rpc("list_my_availability_requests");
+  const [asked, meetingAsked] = await Promise.all([
+    client.rpc("list_my_availability_requests"),
+    loadMeetingAsks(client),
+  ]);
   const requests = availabilityRequests.safeParse(asked.data);
   const pendingRows = (requests.data ?? []).filter(
     (r) => r.answer === "pending" && !r.auto_absence,
@@ -25,10 +30,16 @@ export async function AvailabilityQueries({
   const pendingCount = pendingRows.length;
   return (
     <>
+      {meetingAsked === null && <ErrorState title="No se pudo cargar" />}
+      {meetingAsked?.map((ask) => (
+        <MeetingAskCard key={`${ask.meeting_id}`} ask={ask} />
+      ))}
       {asked.error || !requests.success ? (
         <ErrorState title="No se pudo cargar" />
       ) : requests.data.length === 0 ? (
-        <EmptyState title="No hay consultas de disponibilidad" />
+        meetingAsked?.length ? null : (
+          <EmptyState title="No hay consultas de disponibilidad" />
+        )
       ) : (
         <section className="panel" aria-labelledby="asked-title">
           <h2 id="asked-title">¿Podés servir en estas fechas?</h2>

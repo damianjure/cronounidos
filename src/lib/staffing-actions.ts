@@ -349,6 +349,22 @@ export async function retryAvailabilityLink(form: FormData) {
   );
 }
 
+/** «Preguntar a N personas»: a second tap finds nobody left to ask. */
+export async function askPeople(form: FormData) {
+  const meetingId = String(form.get("meetingId") ?? "");
+  if (!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(meetingId))
+    redirect("/cronograma");
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("ask_meeting_people", {
+    p_meeting: meetingId,
+  });
+  revalidateStaffing(meetingId);
+  redirect(
+    `/cronograma/${meetingId}/personas?${error ? "error=guardar" : "ok=preguntadas"}`,
+  );
+}
+
 /** «Deshacer» lo que la reunión en borrador cargó sola. */
 export async function undoAutoLoad(form: FormData) {
   const meetingId = String(form.get("meetingId") ?? "");
