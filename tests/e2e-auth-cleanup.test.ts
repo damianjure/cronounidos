@@ -30,6 +30,15 @@ describe("E2E auth teardown", () => {
     expect(sql.trim().endsWith("commit;")).toBe(true);
   });
 
+  it("removes the disposable users' dismissals before the ownership check", () => {
+    const sql = cleanupSql(org, [user]);
+    const dismissals = sql.indexOf(
+      "delete from public.first_steps_dismissals where user_id=any(",
+    );
+    expect(dismissals).toBeGreaterThan(-1);
+    expect(dismissals).toBeLessThan(sql.indexOf("do $owners$"));
+  });
+
   it("refuses cascades into other orgs before deleting auth users", () => {
     const sql = cleanupSql(org, [user]);
     const guard = sql.indexOf("$owners$");

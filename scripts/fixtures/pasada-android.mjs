@@ -18,6 +18,7 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { limpiarSql } from "./pasada-limpiar.mjs";
 
 const require = createRequire(import.meta.url);
 const { createClient } = require("@supabase/supabase-js");
@@ -78,27 +79,16 @@ const sunday2 = sunday1 + 7;
 const sunday3 = sunday1 + 14;
 const friday = nextDow(5, sunday1); // viernes después del primer domingo
 
-// --limpiar: borra solo esta organización y las cuentas @pasada.invalid (nada más).
+// --limpiar: borra solo esta organización y las cuentas @pasada.invalid que no
+// pertenezcan a otra iglesia (ver pasada-limpiar.mjs).
 if (process.argv.includes("--limpiar")) {
-  sql(`do $$
-declare o uuid := (select id from public.organizations where slug='${SLUG}'); t record;
-begin
-  set local session_replication_role = replica;
-  if o is not null then
-    for t in select c.table_schema, c.table_name from information_schema.columns c
-      join information_schema.tables x on x.table_schema=c.table_schema and x.table_name=c.table_name and x.table_type='BASE TABLE'
-      where c.column_name='org_id' and c.table_schema in ('public','private') loop
-      execute format('delete from %I.%I where org_id=$1', t.table_schema, t.table_name) using o;
-    end loop;
-    delete from public.organizations where id=o;
-    -- Sin org_id: quedan huérfanas y la limpieza de la suite e2e las rechaza.
-    delete from private.assignment_decline_reasons r where not exists (select 1 from public.assignments a where a.id = r.assignment_id);
-    delete from private.auto_loaded r where not exists (select 1 from public.assignments a where a.id = r.assignment_id);
-  end if;
-  delete from public.profiles where user_id in (select id from auth.users where email like '%@${DOMAIN}');
-end $$`);
-  // Las cuentas se borran fuera del modo réplica para que Auth limpie sus tablas.
-  sql(`delete from auth.users where email like '%@${DOMAIN}'`);
+  const kept = execFileSync(
+    "psql",
+    [DB, "-v", "ON_ERROR_STOP=1", "-Atq", "-f", "-"],
+    { encoding: "utf8", input: limpiarSql(SLUG, DOMAIN) },
+  ).trim();
+  if (kept !== "0")
+    console.log(`Cuentas @${DOMAIN} de otra iglesia que quedan: ${kept}.`);
   console.log("Organización de la pasada borrada.");
   if (!process.argv.includes("--cargar")) process.exit(0);
 }
