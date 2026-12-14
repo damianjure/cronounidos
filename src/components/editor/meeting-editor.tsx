@@ -82,6 +82,7 @@ import { comparisonRetry, describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useEditorBackup } from "./use-editor-backup";
 import { ReviewPanel } from "./review-panel";
+import { PublishedNext } from "./published-next";
 import { reviewAfterSave } from "@/lib/editor/review";
 import type { MeetingReview } from "@/lib/editor/review";
 import {
@@ -110,6 +111,7 @@ export function MeetingEditor({
   unavailability = [],
   canCreatePerson = demo,
   canPublish = true,
+  canShare = false,
   pickerData = null,
   initialReview = null,
   tabs,
@@ -127,6 +129,8 @@ export function MeetingEditor({
   canCreatePerson?: boolean;
   // Drafting and publishing are separate permissions; the database enforces it.
   canPublish?: boolean;
+  /** Whether «Compartir» is offered after publishing. */
+  canShare?: boolean;
   // Who can, per team, for the saved date. Null without that reading.
   pickerData?: PickerData | null;
   // Pending or returned review of the draft (S6); null when there is none.
@@ -194,6 +198,7 @@ export function MeetingEditor({
   // The server may or may not have written the last save.
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [justPublished, setJustPublished] = useState(false);
   const [failDemo, setFailDemo] = useState(false);
   const duplicateSheet = useRef<HTMLDialogElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -694,6 +699,7 @@ export function MeetingEditor({
     if (result.ok) {
       setLastSaved(result.snapshot);
       // Publishing the draft closes its pending review (the database clears it).
+      setJustPublished(publish && !demo);
       if (publish) {
         setReview(null);
         setPublishedPublic(
@@ -704,7 +710,9 @@ export function MeetingEditor({
       } else setReview(reviewAfterSave);
       // Success is transient; errors stay inline next to the work. The silent
       // autosave only updates the status next to the title.
-      if (!silent)
+      // Publishing says it in the page, with what to do next.
+      if (publish && !demo) toast.dismiss("editor-save");
+      else if (!silent)
         toast.success(
           demo
             ? "Cambio simulado. No se guardaron datos reales."
@@ -1318,6 +1326,11 @@ export function MeetingEditor({
         {leaveDialog}
       </>
     );
+  const publishedNext = justPublished &&
+    !dirty &&
+    snapshot.revisionId === snapshot.publishedRevisionId && (
+      <PublishedNext meetingId={snapshot.meetingId} canShare={canShare} />
+    );
   return (
     <>
       {mobile ? (
@@ -1340,6 +1353,7 @@ export function MeetingEditor({
             {publishNote}
             {reviewNode}
           </div>
+          {publishedNext}
           {statusLine}
           {tabs}
           {/* Fixed above the bottom navigation; first in DOM so focus order
@@ -1361,20 +1375,24 @@ export function MeetingEditor({
             >
               {saveState.saveLabel}
             </Button>
-            <Button
-              disabled={publish.disabled}
-              variant={saveState.publishPrimary ? "default" : "outline"}
-              aria-describedby={
-                snapshot.blocks.length ? undefined : "publish-reason"
-              }
-              onClick={() => void requestPublish()}
-            >
-              {demo ? "Simular publicación" : "Publicar"}
-            </Button>
-            {!snapshot.blocks.length && (
-              <p id="publish-reason" className="editor-publish-reason">
-                {PUBLISH_BLOCKED_REASON}
-              </p>
+            {canPublish && (
+              <>
+                <Button
+                  disabled={publish.disabled}
+                  variant={saveState.publishPrimary ? "default" : "outline"}
+                  aria-describedby={
+                    snapshot.blocks.length ? undefined : "publish-reason"
+                  }
+                  onClick={() => void requestPublish()}
+                >
+                  {demo ? "Simular publicación" : "Publicar"}
+                </Button>
+                {!snapshot.blocks.length && (
+                  <p id="publish-reason" className="editor-publish-reason">
+                    {PUBLISH_BLOCKED_REASON}
+                  </p>
+                )}
+              </>
             )}
           </section>
         </>
@@ -1403,19 +1421,22 @@ export function MeetingEditor({
               >
                 {saveState.saveLabel}
               </Button>
-              <Button
-                disabled={publish.disabled}
-                variant={saveState.publishPrimary ? "default" : "outline"}
-                onClick={() => void requestPublish()}
-              >
-                {demo ? "Simular publicación" : "Publicar"}
-              </Button>
+              {canPublish && (
+                <Button
+                  disabled={publish.disabled}
+                  variant={saveState.publishPrimary ? "default" : "outline"}
+                  onClick={() => void requestPublish()}
+                >
+                  {demo ? "Simular publicación" : "Publicar"}
+                </Button>
+              )}
               <details className="editor-secondary" data-menu>
                 <summary>Más acciones</summary>
                 {secondaryActions}
               </details>
             </div>
           </div>
+          {publishedNext}
           {statusLine}
         </>
       )}

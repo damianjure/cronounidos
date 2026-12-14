@@ -77,6 +77,7 @@ import { InterruptionPanel } from "./interruption-panel";
 import { LiveMessageComposer } from "./live-message-composer";
 import { LiveActionsMenu } from "./live-actions-menu";
 import { LiveDialog } from "./live-dialog";
+import { HandoverPicker } from "./handover-picker";
 import { LiveCloseConfirm } from "./live-close-confirm";
 import { LiveStartConfirm } from "./live-start-confirm";
 import { useBlockSongs } from "./use-block-songs";
@@ -1979,33 +1980,16 @@ export function LiveConsole({
         description="La persona que elijas recibe el control del vivo cuando lo acepte. Hasta entonces lo seguís teniendo vos."
         onClose={() => setDialog(null)}
       >
-        <label className="field">
-          Persona que recibe el control
-          <select
-            defaultValue=""
-            disabled={pending || !online}
-            onChange={(e) => {
-              void handOver(e.target.value);
-              setDialog(null);
-            }}
-          >
-            <option value="" disabled>
-              Elegir quién recibe
-            </option>
-            {candidates
-              .filter((c) => c.name)
-              .map((c) => (
-                <option key={c.userId} value={c.userId}>
-                  {c.detail ? `${c.name} · ${c.detail}` : c.name}
-                </option>
-              ))}
-          </select>
-          {candidateError && (
-            <span role="alert" className="muted">
-              {candidateError}
-            </span>
-          )}
-        </label>
+        <HandoverPicker
+          candidates={candidates}
+          disabled={pending || !online}
+          error={candidateError}
+          onSend={(userId) => {
+            void handOver(userId);
+            setDialog(null);
+          }}
+          onCancel={() => setDialog(null)}
+        />
       </LiveDialog>
       <LiveDialog
         open={dialog === "interrupt"}

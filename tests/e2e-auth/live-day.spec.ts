@@ -298,6 +298,7 @@ commit;`,
         await page
           .getByLabel("Persona que recibe el control")
           .selectOption(operatorId);
+        await page.getByRole("button", { name: "Enviar oferta" }).click();
         await expect(page.getByTestId("live-handover-offer")).toBeVisible({
           timeout: 20000,
         });

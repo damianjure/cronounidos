@@ -1074,6 +1074,14 @@ Movido desde «Alcance y excepciones del Estándar».
 
 - **Vivo, revisión 09/12/2026 (decidido):** control: título en una línea y debajo «19:16 · termina 21:01 · En línea»; «Vista escenario» con texto; el reloj dice «quedan 7:59 de 8 min»; en «Sigue» la voz de cada canción solo si hay alguien asignado (nunca «Sin voz»); «Después» alineado con el margen interno de las tarjetas; «Soltar el control» pasa al ⋮ de la barra de abajo. Vista escenario: el desfase dice «+27 min» / «−5 min» para entrar a 360 px. Aire 16 entre secciones en el control y en la pantalla de quien sigue el vivo. Si en la barra de abajo no entra «Siguiente: {actividad}», el botón muestra «» {actividad}» (el nombre accesible sigue diciendo «Siguiente: …»). Cuando la actividad se pasa de tiempo, «AHORA» usa `--live-over-tag-fg` sobre el rojo (blanco en claro, fondo en oscuro) para llegar a 4.5:1; lo que sigue y arranca ya dice «ya», nunca «en 0 min»; «Prepararse» es un recuadro de esquinas chicas (`--radius-sm`), no una pastilla. En la vista escenario, ir atrasado un minuto o más pinta la pastilla de ritmo en rojo (estado «late»), nunca en verde. Construido 09/12/2026. En la vista escenario «Ahora» va en su propio recuadro (fondo `--panel`, borde `--card-edge`, esquinas `--radius`, 16 por dentro; si se pasa de tiempo, borde `--live-over-line`) y «Sigue» queda afuera, más quieto (10/12/2026). **10/12/2026:** en la vista escenario, si la pastilla del ritmo («Pasado 4 h 31 min») no entra junto a «AHORA», baja a su propia línea y se lee entera; nunca se corta. En el ⋮ de la barra, «Cerrar reunión» va sola bajo su propio separador y en `--danger`, y el grupo de «Finalizar actividad sin avanzar», «Sincronizar ahora» y «Soltar el control» lleva el rótulo «Control». Construido 10/12/2026.
 
+### Ceder el control, después de publicar y enviar a revisión — 14/12/2026
+
+Aprobado por el propietario sobre un boceto de antes y después.
+
+- **«Ceder el control» (En vivo):** elegir a la persona no manda nada. La oferta sale con «Enviar oferta», apagado hasta elegir; debajo va «Cancelar».
+- **Después de publicar (editor):** en lugar del aviso que desaparece, queda el bloque «Cambios publicados.» con «Ver publicado» y, si la persona puede compartir esa reunión, «Compartir». Se va con la próxima edición.
+- **Sin permiso de publicar (editor):** «Publicar» no se muestra y «Enviar a revisión» es la acción principal.
+
 ### Cierre y guardado fallido: textos cortos — 14/12/2026
 
 Aprobado por el propietario («que le pase la regla de texto»). El diálogo de cierre dice solo «{actividad} termina ahora. Lo pendiente queda sin hacer.»; la casilla, «Entiendo que es definitivo»; el pliegue de cierre no lleva párrafo. En el editor, un guardado que falló nunca dice «Guardado ✓»: «No se guardó» o, si no se pudo saber, «Guardado sin confirmar», con «Sin conexión. No sabemos si se guardó.» y el botón «Recargar para comprobar».

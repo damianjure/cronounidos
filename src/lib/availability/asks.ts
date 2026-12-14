@@ -7,7 +7,8 @@ export const meetingAsks = z.array(
     meeting_id: z.uuid(),
     date: z.iso.date(),
     new_items: z.string().nullable(),
-    answer: z.enum(["pending", "unsure"]),
+    // «confirmed»: a «puedo» still changeable because nothing is published.
+    answer: z.enum(["pending", "unsure", "confirmed"]),
   }),
 );
 export type MeetingAsk = z.infer<typeof meetingAsks>[number];

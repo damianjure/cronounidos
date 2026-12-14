@@ -267,6 +267,7 @@ export async function answerAsk(form: FormData) {
   const { error } = await access.client.rpc("answer_my_ask", {
     p_meeting: parsed.data.meetingId,
     p_status: parsed.data.response,
+    ...(form.get("change") === "1" && { p_change: true }),
   });
   if (error)
     return done(

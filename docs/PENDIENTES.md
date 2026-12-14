@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 405 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 397 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
@@ -17,7 +17,7 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 - [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
 - [x] ~~Responsables de actividad: elegir con la misma lista de los puestos (escribir, tocar a la persona).~~ Hecho el 14/12/2026. _(origen: propietario, 14/12/2026)_
 - [x] ~~«Preguntar a N personas» antes de publicar, con un solo mensaje por persona que dice solo la fecha.~~ Hecho el 14/12/2026 (`20270208100000` y `20270208100100`, aplicada al Supabase real el 14/12/2026). _(origen: propietario, 14/12/2026)_
-- [ ] Media · Un «Puedo» dado a una pregunta en borrador no se puede cambiar hasta que se publique la reunión. _(origen: construcción de «Preguntar a N personas», 14/12/2026)_
+- [x] ~~Media · Un «Puedo» dado a una pregunta en borrador no se puede cambiar hasta que se publique la reunión.~~ Hecho el 14/12/2026 (`20270216100000` y `20270216100100`). _(origen: construcción de «Preguntar a N personas», 14/12/2026)_
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. _(origen: revisión de código, 14/12/2026)_
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. _(origen: revisión de código, 14/12/2026)_
 - [ ] Baja, pruebas · Falta probar el texto final de dos correos (segunda pregunta y cancelación con programas paralelos) y una oferta que falla al aceptar la invitación. Inicio hace una consulta en serie que podría ir en paralelo. _(origen: revisión de código, 14/12/2026)_
@@ -27,7 +27,7 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 
 Arrancan cuando estén en `main` «Elegir, preguntar y publicar» y Puestos. El detalle de cada hallazgo sigue en su línea.
 
-1. **Funcionamiento:** F18 (Avisos pide confirmar reuniones pasadas), F15B con los botones del control a la vista, F12B, F13 y cambiar un «Puedo» dado en borrador. Toca Avisos, En vivo, el editor y las consultas.
+1. ~~**Funcionamiento:** F18, F15B (ceder con «Enviar oferta»), F12B, F13 y cambiar un «Puedo» dado en borrador.~~ Aprobada y hecha el 14/12/2026. Los botones de control que quedan debajo del programa siguen abiertos en su línea.
 2. ~~**Diseño:** S02, S01, S08, S09, S07 y S06.~~ Aprobada y hecha el 14/12/2026.
 3. **Cierre:** V06 (Inicio en dos columnas, escritorio), S10 y el recorrido en el celular real. Va después de la 2, porque comparten `globals.css`.
 
@@ -77,8 +77,8 @@ Etapa 3 · armar y editar la reunión:
 - [x] ~~F06B · El formulario de programa paralelo pierde los datos si falla.~~ (14/12/2026)
 - [x] ~~F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).~~ (14/12/2026)
 - [x] F10 · P2 · La consola En vivo muestra si falta reemplazo, hay propuesta pendiente o ya fue aceptada. Solo aparecen puestos de equipos que la persona puede gestionar.
-- [ ] F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».
-- [ ] F13 · P3 · Después de publicar no se ofrece el siguiente paso.
+- [x] ~~F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».~~ (14/12/2026)
+- [x] ~~F13 · P3 · Después de publicar no se ofrece el siguiente paso.~~ (14/12/2026)
 - [x] ~~F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).~~ (14/12/2026)
 - [x] ~~V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.~~ (14/12/2026)
 
@@ -97,7 +97,7 @@ Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12
 - [ ] Media · Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. «Ceder el control» se ofrece al elegir el nombre, sin confirmar. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. ~~«Ceder el control» se ofrece al elegir el nombre, sin confirmar~~ (F15B, hecho el 14/12/2026: se manda con «Enviar oferta»). _(origen: repaso en celular, 14/12/2026)_
 - [x] ~~Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
 - [x] ~~Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
 - [x] ~~Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio.~~ Hecho el 14/12/2026 (`20270215100000`, aplicada al Supabase real el 14/12/2026). _(origen: repaso en celular, 14/12/2026)_
@@ -207,7 +207,7 @@ Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12
 
 Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [informe](informes/revision-celular-2026-12-09/INFORME.md). Las decisiones pendientes del propietario están al final del informe.
 
-- [ ] **Media** · Avisos › «Necesitan tu decisión»: reuniones pasadas o terminadas siguen pidiendo «Confirmar»; el código solo aparta las canceladas. Además, si falla la lectura del estado de las reuniones, la pantalla sigue como si no hubiera ninguna cancelada. [#387](https://github.com/damianjure/cronounidos/pull/387) lo arregló en Responder, no en Avisos (revisado el 14/12/2026). _(origen: verificación con celular 09/12/2026 y auditoría externa, F18)_
+- [x] ~~**Media** · Avisos › «Necesitan tu decisión»: reuniones pasadas o terminadas siguen pidiendo «Confirmar»; el código solo aparta las canceladas. Además, si falla la lectura del estado de las reuniones, la pantalla sigue como si no hubiera ninguna cancelada. [#387](https://github.com/damianjure/cronounidos/pull/387) lo arregló en Responder, no en Avisos (revisado el 14/12/2026).~~ Hecho el 14/12/2026. _(origen: verificación con celular 09/12/2026 y auditoría externa, F18)_
 - [ ] **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y los circulitos con dibujo de la línea del cronograma (a veces se superponen); flujo + textos + roles, hallazgos antes de tocar _(origen: propietario, 09/12/2026, después de la pasada)_
 - [ ] **Pedido** · Materiales, cambio más grande: poder agregar el enlace o la letra **desde el bloque en el programa** («Pasar material a Multimedia», sin salir de ahí), y desde «Material de Multimedia» un botón «Pedir algo a…» que abra un Pedido con la reunión y el bloque ya cargados. Hoy llegar al material son cuatro toques desde «Más» y Multimedia no puede enviar nada a otro equipo (los Pedidos son de texto, sin adjuntos). Los dos cambios chicos (pestaña «Material» también para Programa y Admin, y estado por reunión en la lista) ya están hechos (10/12/2026) _(origen: pregunta del propietario sobre el flujo de Materiales, 10/12/2026)_
 - [x] ~~**Media** · Recursos › Canciones, lo que faltó del 8: un solo control de paginación (hoy conviven «Ver las N restantes» y «Página 1 · Siguiente») y un contador con el total real («50 de 120»; hoy cuenta solo la página)~~ (cerrado al 13/12/2026: un solo control de páginas y total real, [#374](https://github.com/damianjure/cronounidos/pull/374); ver F4.2) _(origen: auditoría del recorrido en celular, 10/12/2026)_

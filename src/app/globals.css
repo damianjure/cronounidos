@@ -716,6 +716,9 @@ form.auth-form {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.published-next a {
+  text-decoration: none;
+}
 .auth-links {
   display: flex;
   flex-wrap: wrap;
