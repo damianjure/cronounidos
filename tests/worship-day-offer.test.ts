@@ -15,6 +15,10 @@ import { DayProgramNotice } from "@/components/editor/new-meeting-form";
 // «Nueva reunión» le ofrece retomarlo en el editor que ya tiene, sin permiso
 // nuevo y sin que queden dos reuniones. La decisión es una función pura; la
 // lectura y el botón se verifican por su forma (abajo).
+vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
+  creationPreview: vi.fn(),
+  meetingsOnDay: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ children, ...props }: React.ComponentProps<"a">) =>

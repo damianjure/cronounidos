@@ -7,6 +7,10 @@ const m = vi.hoisted(() => ({
   redirect: vi.fn(),
   insert: vi.fn(),
 }));
+vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
+  creationPreview: vi.fn(),
+  meetingsOnDay: vi.fn(),
+}));
 vi.mock("@/lib/editor/server", () => ({
   editorContext: m.context,
   meetingEditorContext: m.context,
