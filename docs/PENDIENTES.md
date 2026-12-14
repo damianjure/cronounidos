@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 406 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 433 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
@@ -17,6 +17,31 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 - [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
 - [ ] Responsables de actividad: elegir con la misma lista de los puestos (escribir, tocar a la persona). Aprobado por el propietario el 14/12/2026; en construcción en su propia rama.
 - [ ] «Preguntar a N personas»: en «Personas», cada uno les pregunta a los que eligió antes de publicar; un solo mensaje por persona, sin repetir a quien ya dijo «puedo», y otra vez si cambia la fecha. Aprobado el 14/12/2026 como segunda entrega. El mensaje dice solo la fecha; si ese mismo día aparece una segunda actividad, va otro mensaje con la nueva (propietario, 14/12/2026).
+
+- [ ] Media · Nueva reunión: si falla la lectura de las reuniones habituales, el selector desaparece como si no hubiera ninguna. Decirlo y ofrecer reintentar sin perder lo cargado. _(origen: auditoría externa, F02B)_
+- [ ] Media · Publicar: si no se puede comparar con la versión publicada, la confirmación se abre igual y sin avisarlo. Avisar y ofrecer reintentar. _(origen: auditoría externa, F12A)_
+- [ ] Media · Programa paralelo: si falla al crearlo, se pierden el nombre y la hora. Conservarlos y, al crearlo, confirmar y dejar un enlace al programa principal. _(origen: auditoría externa, F06B)_
+- [ ] Media · En vivo: «Antes de empezar» queda fuera de «Confirmar inicio». Mostrar ahí lo que falta, con «No puede». _(origen: auditoría externa, F15A)_
+- [ ] Media · Cruces: la fila no lleva al puesto o la actividad que hay que corregir. _(origen: auditoría externa, F08)_
+- [ ] Media · Feedback: si fallan las menciones, parece que no hubiera ninguna. Mostrar el error sin perder el comentario. _(origen: auditoría externa, F17)_
+- [ ] Media · Crear en serie desde una plantilla no copia las tareas de equipo, y la ayuda de la pantalla dice que «se copian siempre». Corregir el texto y avisar antes de crear. _(origen: auditoría externa, F03)_
+- [ ] Baja · El aviso de duración no dice qué actividad en simultáneo se pasa ni qué campo cambiar. _(origen: auditoría externa, F05)_
+- [ ] Baja · «Comienza a los (segundos)», en una actividad en simultáneo, no dice desde cuándo se cuenta. _(origen: auditoría externa, F06A)_
+- [ ] Baja · El editor muestra «Publicar» a quien solo puede enviar a revisión. _(origen: auditoría externa, F12B)_
+- [ ] Baja · Después de publicar, el editor no ofrece ver lo publicado ni compartirlo. _(origen: auditoría externa, F13)_
+- [ ] Baja, visual · Mi servicio: «Próximas», «Pasadas» y los títulos de los vacíos salen con el tamaño de título de tarjeta. _(origen: auditoría externa, S01)_
+- [ ] Baja, herramienta · `scripts/auditar-diseno.mjs` mide los títulos por etiqueta y no por función: marca correctos y omite incorrectos. _(origen: auditoría externa, S02)_
+- [ ] Baja · Comprobar en un celular si la barra del navegador queda clara al entrar en En vivo. _(origen: auditoría externa, S10)_
+- [ ] Baja, quedó a medias · Completar perfil dice que la cuenta ya está aprobada y pide el teléfono como si estuviera en revisión. _(origen: auditoría externa, F01)_
+- [ ] Baja, quedó a medias · Un puesto vacío puede mostrar «Sin asignar» y «Vacante» a la vez; con la reunión abierta ya está resuelto, falta la cerrada. _(origen: auditoría externa, F07)_
+- [ ] Sin volver a comprobar · Tras un «No puedo», llegar directo al reemplazo también durante el vivo. _(origen: auditoría externa, F10)_
+- [ ] Sin volver a comprobar · La misma fecha aparece dos veces en cada fila de «Próximas». _(origen: auditoría externa, V07)_
+- [ ] Sin volver a comprobar · En escritorio, los enlaces del lateral miden 40 px y la regla pide 44. _(origen: auditoría externa, S06)_
+- [ ] Sin volver a comprobar · Márgenes hechos a mano en Invitaciones, Observación e Inicio. _(origen: auditoría externa, S07)_
+- [ ] Sin volver a comprobar · `DESIGN.md` da valores distintos para títulos de sección, espaciado de tarjetas y encabezado ausente. _(origen: auditoría externa, S08)_
+- [ ] Sin volver a comprobar · Tamaños y pesos de letra sin token compartido. _(origen: auditoría externa, S09)_
+
+Ya estaban en esta lista por otro origen: «Ceder el control» sin confirmar (F15B), Inicio en dos columnas (V06) y Avisos de reuniones pasadas (F18).
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
@@ -146,7 +171,7 @@ Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12
 
 Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [informe](informes/revision-celular-2026-12-09/INFORME.md). Las decisiones pendientes del propietario están al final del informe.
 
-- [x] ~~**Media** · Avisos › «Necesitan tu decisión»: reuniones pasadas o terminadas («Reunión pasada» del 3/12, «Domingo completo») siguen pidiendo «Confirmar»~~ (cerrado al 13/12/2026: las reuniones pasadas son informativas y sin botones, [#387](https://github.com/damianjure/cronounidos/pull/387)) _(origen: verificación con celular 09/12/2026)_
+- [ ] **Media** · Avisos › «Necesitan tu decisión»: reuniones pasadas o terminadas siguen pidiendo «Confirmar»; el código solo aparta las canceladas. Además, si falla la lectura del estado de las reuniones, la pantalla sigue como si no hubiera ninguna cancelada. [#387](https://github.com/damianjure/cronounidos/pull/387) lo arregló en Responder, no en Avisos (revisado el 14/12/2026). _(origen: verificación con celular 09/12/2026 y auditoría externa, F18)_
 - [ ] **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y los circulitos con dibujo de la línea del cronograma (a veces se superponen); flujo + textos + roles, hallazgos antes de tocar _(origen: propietario, 09/12/2026, después de la pasada)_
 - [ ] **Pedido** · Materiales, cambio más grande: poder agregar el enlace o la letra **desde el bloque en el programa** («Pasar material a Multimedia», sin salir de ahí), y desde «Material de Multimedia» un botón «Pedir algo a…» que abra un Pedido con la reunión y el bloque ya cargados. Hoy llegar al material son cuatro toques desde «Más» y Multimedia no puede enviar nada a otro equipo (los Pedidos son de texto, sin adjuntos). Los dos cambios chicos (pestaña «Material» también para Programa y Admin, y estado por reunión en la lista) ya están hechos (10/12/2026) _(origen: pregunta del propietario sobre el flujo de Materiales, 10/12/2026)_
 - [x] ~~**Media** · Recursos › Canciones, lo que faltó del 8: un solo control de paginación (hoy conviven «Ver las N restantes» y «Página 1 · Siguiente») y un contador con el total real («50 de 120»; hoy cuenta solo la página)~~ (cerrado al 13/12/2026: un solo control de páginas y total real, [#374](https://github.com/damianjure/cronounidos/pull/374); ver F4.2) _(origen: auditoría del recorrido en celular, 10/12/2026)_
