@@ -43,15 +43,18 @@ begin
   return null;
  end if;
  item:=jsonb_strip_nulls(jsonb_build_object('assignmentId',new.assignment_id,'team',p->>'team','role',p->>'role',
-  'activity',p->>'activity','previousDate',p->>'previousDate','previousTime',p->>'previousTime'));
+  'activity',p->>'activity','date',p->>'date','time',p->>'time',
+  'previousDate',p->>'previousDate','previousTime',p->>'previousTime'));
  if fact_kind in('assigned','removed') then
-  -- The opposite fact about the same task cancels out: neither is sent.
+  -- The opposite fact about the same task cancels out: neither is sent. Coming
+  -- back on another date or time is news; an unsent «assigned» dies either way.
   for old in select * from private.assignment_email_outbox q
     where q.user_id=new.user_id and q.meeting_id=new.meeting_id and q.status='pending' and q.attempts=0
     and q.kind=case when new.kind::text='assigned' then 'removed' else 'assigned' end
     order by q.created_at for update
   loop
-   select min(e.n) into hit from jsonb_array_elements(old.items) with ordinality e(v,n) where private.mail_role(e.v)=private.mail_role(item);
+   select min(e.n) into hit from jsonb_array_elements(old.items) with ordinality e(v,n) where private.mail_role(e.v)=private.mail_role(item)
+    and (fact_kind='removed' or (e.v->>'date',e.v->>'time') is not distinct from (item->>'date',item->>'time'));
    if hit is not null then
     rest:=old.items-(hit-1);
     if jsonb_array_length(rest)=0 then delete from private.assignment_email_outbox where id=old.id;

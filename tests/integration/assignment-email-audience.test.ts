@@ -256,3 +256,25 @@ it("moving the date keeps every notice that is not a reminder", async () => {
   await publish(meeting, org, "2099-03-01");
   expect(await kept()).toBe(before);
 });
+
+it("coming back on another date mails the new «assigned»", async () => {
+  await unassign(`meeting_id='${meeting}'`);
+  await clear();
+  const p = await newPosition(meeting, org, team, role);
+  await assign(meeting, org, beto, p);
+  await drain();
+  await unassign(`meeting_id='${meeting}' and person_id='${beto}'`);
+  await publish(meeting, org, "2099-04-05");
+  await assign(meeting, org, beto, p);
+  expect(summary(await drain())).toEqual(["u6:assigned"]);
+});
+
+it("leaving after a move, before anything was sent, mails nothing", async () => {
+  await unassign(`meeting_id='${meeting}'`);
+  await clear();
+  const p = await newPosition(meeting, org, team, role);
+  await assign(meeting, org, beto, p);
+  await publish(meeting, org, "2099-04-12");
+  await unassign(`meeting_id='${meeting}' and person_id='${beto}'`);
+  expect(await drain()).toEqual([]);
+});
