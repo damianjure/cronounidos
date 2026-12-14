@@ -900,7 +900,7 @@ export default async function Dashboard({
         </section>
       )}
       {responsibleArea && (
-        <TapList label="Mi equipo">
+        <TapList label="Equipo">
           <TapRow
             href="/mi-area"
             lead={
@@ -908,7 +908,7 @@ export default async function Dashboard({
                 <Users size={18} />
               </span>
             }
-            title="Mi equipo"
+            title="Equipo"
           />
         </TapList>
       )}

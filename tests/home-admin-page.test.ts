@@ -207,7 +207,7 @@ it("says so when there is no meeting after the main one", async () => {
   expect(plain(html)).not.toContain("No hay más reuniones próximas");
 });
 
-it("a Responsable without admin rights gets a link to Mi equipo", async () => {
+it("a Responsable without admin rights gets a link to Equipo", async () => {
   m.roles.mockResolvedValue({
     admin: false,
     special: null,
@@ -215,7 +215,7 @@ it("a Responsable without admin rights gets a link to Mi equipo", async () => {
   });
   const html = await render();
   expect(html).toContain('href="/mi-area"');
-  expect(html).toContain("<strong>Mi equipo</strong>");
+  expect(html).toContain("<strong>Equipo</strong>");
   // Not an admin: no area overview, no completion button.
   expect(html).not.toContain("Completar equipos pendientes");
 });

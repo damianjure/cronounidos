@@ -130,7 +130,10 @@ export async function PositionsMissing({
       )}
       <section className="panel team-meeting" aria-labelledby="team-meeting">
         <h2 id="team-meeting">{meeting.title}</h2>
-        <p className="muted">{dateLabel(meeting.date)}</p>
+        <p className="muted">
+          {dateLabel(meeting.date)}
+          {board?.startTime && ` · ${board.startTime}`}
+        </p>
         {card && (
           <>
             <p className="coverage-badge" data-coverage={card.coverage.color}>
@@ -193,11 +196,14 @@ export async function PositionsMissing({
                     <strong>{name(p)}</strong>
                     <small>{p.assignment?.personName}</small>
                   </span>
-                  <StatusPill tone="neutral" icon="clock">
-                    {p.assignment?.status === "unsure"
-                      ? "Aún no sabe"
-                      : "Por confirmar"}
-                  </StatusPill>
+                  <span className="team-post-waiting">
+                    <StatusPill tone="neutral" icon="clock">
+                      {p.assignment?.status === "unsure"
+                        ? "Aún no sabe"
+                        : "Por confirmar"}
+                    </StatusPill>
+                    {action(p)}
+                  </span>
                 </li>
               ))}
             </ul>

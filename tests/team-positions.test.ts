@@ -150,6 +150,7 @@ describe("teamBoard", () => {
 const loaded = (v: ReturnType<typeof view>) => ({
   view: v,
   day: "2099-11-01",
+  startTime: "10:00",
   overlaps: [],
 });
 const draw = async (
@@ -183,6 +184,12 @@ describe("PositionsMissing", () => {
     expect(html).toMatch(
       /Por resolver[\s\S]*Esperando respuesta[\s\S]*Confirmados/,
     );
+    expect(html).toContain(" · 10:00</p>");
+    // Whoever has not answered can be replaced here too.
+    const waiting = html
+      .split("Esperando respuesta")[1]
+      .split("Confirmados")[0];
+    expect(waiting.match(/>Reemplazar</g)).toHaveLength(2);
     expect(html).toContain("Dani Ficticio no puede");
     expect(html).toContain("Sin asignar");
     expect(html).toContain("Por confirmar");

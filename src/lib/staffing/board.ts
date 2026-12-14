@@ -192,14 +192,22 @@ export async function loadPositionsBoard(
       : null,
     // A «puedo» only confirms when the published date is that same day.
     day
-      ? access.client.from("meetings").select("date").eq("id", id).maybeSingle()
+      ? access.client
+          .from("meetings")
+          .select("date,start_local_time")
+          .eq("id", id)
+          .maybeSingle()
       : null,
   ]);
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const unavailable = day
     ? unavailableOn(away.data ?? [], day)
     : new Set<string>();
-  const publishedDate = (published?.data as { date?: string } | null)?.date;
+  const meetingRow = published?.data as {
+    date?: string;
+    start_local_time?: string;
+  } | null;
+  const publishedDate = meetingRow?.date;
   const sameDay = publishedDate ? publishedDate === day : undefined;
   // The database only returns answers from today on.
   const pastDay = Boolean(day && day < new Date().toISOString().slice(0, 10));
@@ -287,6 +295,8 @@ export async function loadPositionsBoard(
     /** True when who can that day could not be read: offer to retry. */
     unchecked: (teamId: string) => uncheckedTeams.has(teamId),
     day,
+    /** «10:00», or undefined when the meeting could not be read. */
+    startTime: meetingRow?.start_local_time?.slice(0, 5),
     /** A person of one team in a `<select>`; without a team nothing is known. */
     personLabel: (
       p: { id: string; name: string },
