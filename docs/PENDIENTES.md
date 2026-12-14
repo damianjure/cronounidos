@@ -9,7 +9,8 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Guía: [GUIA-TESTERS](GUIA-TESTERS.md).
 - [ ] «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
 - [x] ~~Aplicar al Supabase real `20270202100000`, `20270205100000`, `20270205100100`, `20270206100000`, `20270206100100` y `20270206100200`, con OK del propietario.~~ (OK del propietario y publicación, 14/12/2026)
-- [ ] Encender el correo, después de probar uno real: textos aprobados, `ASSIGNMENT_EMAIL_ENABLED=true` en Vercel y el secreto `crono_unidos_assignment_email_enabled` en Vault.
+- [x] ~~Encender el correo de asignaciones.~~ (encendido en producción el 14/12/2026 con OK del propietario; probados «asignación» y «se canceló» con su casilla)
+- [ ] Probar con una casilla real «cambió la fecha», «te sacaron» y «alguien se bajó».
 - [ ] Decidir: al cancelar una reunión con programas paralelos, quien sirve en varios recibe un correo por cada uno (revisión del 14/12/2026).
 - [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora).
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
