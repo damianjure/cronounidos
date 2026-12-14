@@ -1,12 +1,13 @@
 "use client";
 import { appPath } from "@/lib/app-path";
-import { designTokens } from "@/lib/design-tokens";
+import { browserBarColor } from "@/lib/design-tokens";
 import { ThemeProvider, useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { ensureOfflineShell } from "@/lib/pwa-shell";
 import { z } from "zod";
 import { DisplayModeProvider } from "./display-mode";
+import { FORCE_DARK_EVENT } from "./force-dark-theme";
 import { InstallProvider } from "./install-app";
 import { Toaster } from "./ui/sonner";
 // Sin compilación JIT: zod prueba `new Function` y la CSP (sin 'unsafe-eval')
@@ -16,16 +17,33 @@ function BrowserThemeColor() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
     if (!resolvedTheme) return;
-    const color =
-      resolvedTheme === "dark"
-        ? designTokens.background.dark
-        : designTokens.background.light;
-    document
-      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
-      .forEach((meta) => {
-        meta.removeAttribute("media");
-        meta.content = color;
-      });
+    const paint = () => {
+      const color = browserBarColor(
+        resolvedTheme,
+        !!document.querySelector("[data-force-dark]"),
+      );
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((meta) => {
+          if (!meta.media && meta.content === color) return;
+          meta.removeAttribute("media");
+          meta.content = color;
+        });
+    };
+    paint();
+    window.addEventListener(FORCE_DARK_EVENT, paint);
+    // Every navigation writes these tags again for the phone's theme, not the
+    // screen's: the bar turned light over a dark En vivo.
+    const observer = new MutationObserver(paint);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["content", "media"],
+    });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(FORCE_DARK_EVENT, paint);
+    };
   }, [resolvedTheme]);
   return null;
 }

@@ -5347,7 +5347,9 @@ section:not(.panel) > .empty-state .empty-icon {
 .live-facts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--space-2) var(--space-3); margin-block:var(--space-3); }
 .live-facts dt { color:var(--muted); }
 .live-facts dd { margin:0; overflow-wrap:anywhere; }
-.live-control-panel { margin-top:var(--space-4); }
+.live-control-panel, .live-control-offer, .live-control-lost { margin-block:0 var(--space-4); }
+.live-control-panel, .live-control-offer { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+.live-control-panel > :not(button), .live-control-offer > p { flex-basis:100%; margin:0; }
 .live-handover { flex-direction:column; align-items:stretch; max-width:28rem; }
 
 /* Priority is importance, not confirmation: neutral shapes, labelled states. */

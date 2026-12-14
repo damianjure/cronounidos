@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 397 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 395 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
@@ -27,9 +27,9 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 
 Arrancan cuando estén en `main` «Elegir, preguntar y publicar» y Puestos. El detalle de cada hallazgo sigue en su línea.
 
-1. ~~**Funcionamiento:** F18, F15B (ceder con «Enviar oferta»), F12B, F13 y cambiar un «Puedo» dado en borrador.~~ Aprobada y hecha el 14/12/2026. Los botones de control que quedan debajo del programa siguen abiertos en su línea.
+1. ~~**Funcionamiento:** F18, F15B (ceder con «Enviar oferta»), F12B, F13 y cambiar un «Puedo» dado en borrador.~~ Aprobada y hecha el 14/12/2026.
 2. ~~**Diseño:** S02, S01, S08, S09, S07 y S06.~~ Aprobada y hecha el 14/12/2026.
-3. **Cierre:** V06 (Inicio en dos columnas, escritorio), S10 y el recorrido en el celular real. Va después de la 2, porque comparten `globals.css`.
+3. **Cierre:** ~~S10~~ (hecha) y el recorrido en el celular real. **V06 (Inicio en dos columnas, escritorio) queda para después, por decisión del propietario (14/12/2026).**
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
@@ -85,7 +85,7 @@ Etapa 3 · armar y editar la reunión:
 Etapa 4 · textos y pruebas en dispositivo:
 
 - [x] ~~F01 · P3 · Completar perfil dice que Admin revisa la cuenta también a una cuenta aprobada (`profile-form.tsx`).~~ (hecho, 14/12/2026)
-- [ ] S10 · P3 · Sin verificar por código: la barra del navegador puede quedar clara al entrar a En vivo; probar en la PWA del teléfono.
+- [x] ~~S10 · P3 · La barra del navegador quedaba clara al entrar a En vivo.~~ Reproducido y corregido el 14/12/2026; falta verlo en la PWA del teléfono, con el recorrido en celular real.
 
 Ya anotados en otra sección: F15B, F18 y V06.
 
@@ -97,7 +97,7 @@ Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12
 - [ ] Media · Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. ~~«Ceder el control» se ofrece al elegir el nombre, sin confirmar~~ (F15B, hecho el 14/12/2026: se manda con «Enviar oferta»). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos.~~ Hecho el 14/12/2026: van arriba. «Ceder el control» se manda con «Enviar oferta» (F15B). _(origen: repaso en celular, 14/12/2026)_
 - [x] ~~Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
 - [x] ~~Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
 - [x] ~~Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio.~~ Hecho el 14/12/2026 (`20270215100000`, aplicada al Supabase real el 14/12/2026). _(origen: repaso en celular, 14/12/2026)_
