@@ -252,6 +252,7 @@ export default async function Schedule({
               </Link>
             )}
             <OverflowMenu label="Más opciones del cronograma">
+              <Link href="/practica">Reunión de ejemplo</Link>
               <Link href="/cronograma/catalogos">Ajustes de reuniones</Link>
               <Link href="/recursos?tab=contenidos">Contenidos</Link>
             </OverflowMenu>

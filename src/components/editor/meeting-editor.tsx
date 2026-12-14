@@ -107,6 +107,7 @@ export function MeetingEditor({
   initial,
   catalog: baseCatalog,
   demo = false,
+  practice,
   initialBlock,
   unavailability = [],
   canCreatePerson = demo,
@@ -124,6 +125,8 @@ export function MeetingEditor({
   initial: EditorSnapshot;
   catalog: Catalog;
   demo?: boolean;
+  /** «Modo práctica»: a demo that moves on once it is «published». */
+  practice?: { onPublished: (snapshot: EditorSnapshot) => void };
   initialBlock?: string;
   // «Crear persona» needs the directory create permission (`assign`).
   canCreatePerson?: boolean;
@@ -700,6 +703,7 @@ export function MeetingEditor({
       setLastSaved(result.snapshot);
       // Publishing the draft closes its pending review (the database clears it).
       setJustPublished(publish && !demo);
+      if (publish) practice?.onPublished(result.snapshot);
       if (publish) {
         setReview(null);
         setPublishedPublic(
@@ -711,7 +715,7 @@ export function MeetingEditor({
       // Success is transient; errors stay inline next to the work. The silent
       // autosave only updates the status next to the title.
       // Publishing says it in the page, with what to do next.
-      if (publish && !demo) toast.dismiss("editor-save");
+      if ((publish && !demo) || practice) toast.dismiss("editor-save");
       else if (!silent)
         toast.success(
           demo
@@ -1100,7 +1104,8 @@ export function MeetingEditor({
       )}
     </div>
   );
-  const demoNotice = demo && (
+  // «Modo práctica» says it under the title, through `statusLine`.
+  const demoNotice = demo && !practice && (
     <div className="notice editor-demo-notice">
       <strong>Demostración con datos ficticios</strong>
       <p>Es solo una prueba: no se guardan ni publican datos reales.</p>

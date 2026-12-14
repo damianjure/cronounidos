@@ -305,6 +305,8 @@ Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapa
 
 **Nota (14/12/2026, propietario):** en `/respuestas` siempre hay una pestaña marcada: sin nada pendiente se abre en Confirmar, que dice «Estás al día» con «Nada para responder.»; sin marca, las tres pestañas parecían texto suelto.
 
+**Modo práctica (14/12/2026, propietario):** `/practica`, para quien puede armar reuniones, desde «⋮» › «Reunión de ejemplo» en Reuniones. Además, Inicio muestra «Probar con una reunión de ejemplo» bajo el título hasta que se abre una vez en ese dispositivo (14/12/2026). Tres pasos sobre una reunión de ejemplo sin personas: borrador (el editor en modo demostración), publicada (la agenda) y en vivo (actividad actual con reloj y «Sigue»). Nada se guarda ni avisa. 16 entre secciones.
+
 **Nota (10/12/2026):** en la fila «Respuestas (17/11/2026)» el motivo opcional de «No puedo» y el botón «Aún no lo sé» los reemplazó el 04/12/2026: ver «Inicio y Avisos: seis arreglos» › «Responder un turno». El 13/12/2026 volvió «Aún no lo sé»: ver «El integrante responde como quiere».
 
 Anchuras, puntos de ruptura y columnas exactas se verifican en código y ventanas reales. La grilla de 4 px y los controles de al menos 44 px son antecedentes de ingeniería a conservar.

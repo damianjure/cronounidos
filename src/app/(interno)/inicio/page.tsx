@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PracticeInvite } from "@/components/practice/practice-invite";
 import { Users } from "lucide-react";
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -742,6 +743,7 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
+      {canEdit && <PracticeInvite />}
       {/* A confirmed answer is not repeated (owner, 14/12/2026): only a declined
       one, whose meeting leaves Inicio, keeps its way back. */}
       {answered?.status === "unavailable" && (
