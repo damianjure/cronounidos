@@ -149,12 +149,20 @@ it("moving the date sends the change; an older move is cancelled", async () => {
   expect(jobs[0].message).toMatchObject({
     date: "2099-01-18",
     time: "11:00",
-    previousDate: "2099-01-11",
+    // The date in between was never mailed, so «before» is the one they knew.
+    previousDate: "2099-01-04",
   });
 });
 
 it("removal sends one mail; being put back before sending cancels it", async () => {
+  // Ana still holds that role in the other post: nothing to say.
   await unassign(`id='${asgAna2}'`);
+  expect(await drain()).toEqual([]);
+  await db.exec(
+    `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${position2}','${beto}')`,
+  );
+  await drain();
+  await unassign(`person_id='${beto}'`);
   const jobs = await drain();
   expect(jobs.map((j) => j.message.kind)).toEqual(["removed"]);
   expect(jobs[0].message.date).toBe("2099-01-18");
@@ -260,6 +268,11 @@ it("the scheduler also wakes the worker for assignment mail", async () => {
   expect(await kick()).toBeNull();
   await db.exec(
     `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${position}','${beto}')`,
+  );
+  // With the channel off, pending mail never wakes the worker.
+  expect(await kick()).toBeNull();
+  await db.exec(
+    "insert into vault.decrypted_secrets values('crono_unidos_assignment_email_enabled','true')",
   );
   expect(await kick()).not.toBeNull();
 });
