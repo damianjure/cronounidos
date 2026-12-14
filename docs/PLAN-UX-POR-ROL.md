@@ -1,6 +1,6 @@
 # Plan: la experiencia de cada rol
 
-**Estado:** propuesto el 13/12/2026. Paleta y pantallas A a P aprobadas ese día ([DECISIONS.md](DECISIONS.md)). Etapa 1 hecha; 2, 3, 4 y 6 en construcción.
+**Estado:** propuesto el 13/12/2026. Paleta y pantallas A a P aprobadas ese día ([DECISIONS.md](DECISIONS.md)). Etapas 1 a 6 publicadas el 14/12/2026 (#441); falta la 7.
 
 Junta tres cosas: la revisión de UX por rol ([PENDIENTES.md](PENDIENTES.md)), lo que sirve del plan externo «Plan de gestión y operación» y de sus wireframes (13/12/2026), y la paleta «Grafito y Ciruela». Pantallas: [bocetos por rol](wireframes/ux-por-rol/README.md), letras A a P.
 
@@ -16,7 +16,7 @@ Junta tres cosas: la revisión de UX por rol ([PENDIENTES.md](PENDIENTES.md)), l
 
 ### 1 · Los tres errores
 
-**Hecha en esta rama el 13/12/2026, sin publicar.** La migración `20270202100000` espera el OK para la base real. No dependen de la paleta. Son tres cambios separados, cada uno con su prueba que hoy falla.
+**Publicada el 14/12/2026** con su migración `20270202100000`. No dependen de la paleta. Son tres cambios separados, cada uno con su prueba que hoy falla.
 
 **1a. Disponibilidad por equipo** (bocetos B y D). `canSaid` y `offered` en `src/lib/staffing/board.ts` son globales; pasan a ser por equipo. El grupo y el texto de la fila salen de una sola decisión en `assign-list.ts`:
 
