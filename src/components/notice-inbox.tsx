@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { TapList, TapRow } from "@/components/tap-row";
 import { SubmitButton } from "@/components/submit-button";
+import { RetryNotice } from "@/components/retry-notice";
 import { NoticeCountSync } from "@/components/notice-bell";
 import { groupRowsByDay, historyHour } from "@/lib/action-history";
 import { dateTimeLabel } from "@/lib/date-label";
@@ -46,6 +47,8 @@ export type NoticeItem = {
   lane: NoticeLane;
   /** The meeting was cancelled: the notice only informs. */
   cancelled?: boolean;
+  /** The meeting already happened or was finished: nothing to answer. */
+  past?: boolean;
 };
 
 /**
@@ -60,6 +63,7 @@ export function NoticeInbox({
   userId,
   candidates,
   pending,
+  meetingsUnread,
   ok,
   error,
 }: {
@@ -69,6 +73,8 @@ export function NoticeInbox({
   userId: string;
   candidates: Map<string, { person_id: string; name: string }[]>;
   pending: Map<string, string>;
+  /** The meetings' state could not be read. */
+  meetingsUnread?: boolean;
   ok?: string;
   error?: string;
 }) {
@@ -82,7 +88,14 @@ export function NoticeInbox({
   const inform = shown.filter((i) => i.lane !== "decide");
   const infoRows = inform.filter((i) => i.lane === "row");
   const cards = inform.filter((i) => i.lane === "card");
-  const card = ({ notice, current, newest, lane, cancelled }: NoticeItem) => {
+  const card = ({
+    notice,
+    current,
+    newest,
+    lane,
+    cancelled,
+    past,
+  }: NoticeItem) => {
     const text = noticeText(notice);
     const link = noticeLink(
       notice.kind,
@@ -103,6 +116,7 @@ export function NoticeInbox({
           {text.title}
         </h2>
         <p>{text.detail}</p>
+        {past && <p className="muted">Reunión pasada</p>}
         <p className="muted">
           <time dateTime={notice.created_at}>
             {dateTimeLabel(notice.created_at, zone)}
@@ -240,12 +254,15 @@ export function NoticeInbox({
   };
   // One line per notice that only informs; the row opens where the notice
   // leads (the planner's seats, the note, the order...) or the meeting.
-  const row = ({ notice, cancelled }: (typeof items)[number]) => {
+  const row = ({ notice, cancelled, past }: (typeof items)[number]) => {
     const text = noticeText(notice);
-    if (cancelled && notice.kind !== "meeting_cancelled")
-      text.detail = [text.detail, "Reunión cancelada"]
-        .filter(Boolean)
-        .join(" · ");
+    const closed =
+      cancelled && notice.kind !== "meeting_cancelled"
+        ? "Reunión cancelada"
+        : past
+          ? "Reunión pasada"
+          : null;
+    if (closed) text.detail = [text.detail, closed].filter(Boolean).join(" · ");
     const link = noticeLink(
       notice.kind,
       notice.meeting_id,
@@ -360,6 +377,9 @@ export function NoticeInbox({
         <p className="notice error" role="alert">
           {error}
         </p>
+      )}
+      {meetingsUnread && (
+        <RetryNotice text="No pudimos comprobar el estado de las reuniones." />
       )}
       {items.length === 0 ? (
         <section className="panel empty">

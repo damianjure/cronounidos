@@ -25,9 +25,15 @@ export function MeetingAskCard({
       {ask.answer === "unsure" && (
         <p className="muted">Respondiste «Aún no lo sé».</p>
       )}
+      {ask.answer === "confirmed" && (
+        <p className="muted">Respondiste «Puedo».</p>
+      )}
       <form action={answerAsk} className="inicio-ask-actions">
         {home && <input type="hidden" name="volver" value="inicio" />}
         <input type="hidden" name="meetingId" value={ask.meeting_id} />
+        {ask.answer === "confirmed" && (
+          <input type="hidden" name="change" value="1" />
+        )}
         {ANSWERS.map(([value, label]) => (
           <SubmitButton
             key={value}

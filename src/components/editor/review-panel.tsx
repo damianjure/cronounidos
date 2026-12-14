@@ -114,8 +114,9 @@ export function ReviewPanel({
       )}
       {state.showSubmit && (
         <>
+          {/* The publisher's button is not shown: this is the main action. */}
           <Button
-            variant="outline"
+            variant={state.submitDisabled ? "outline" : "default"}
             disabled={state.submitDisabled || working}
             onClick={() => void send()}
           >

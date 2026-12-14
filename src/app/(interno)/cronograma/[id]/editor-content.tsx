@@ -20,6 +20,7 @@ import { loadMissing } from "@/lib/meeting-missing-read";
 import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { loadMeetingNav } from "@/lib/meeting-nav";
 import { ShareProgramLink } from "@/components/meeting/share-program-link";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
@@ -140,6 +141,12 @@ export async function EditorContent({
       notFound();
     throw error;
   }
+  // «Compartir» after publishing: the same permission as the share page.
+  const nav = await loadMeetingNav(id);
+  const canShare =
+    nav.kind === "loaded" &&
+    nav.data.canShare &&
+    nav.data.status !== "cancelled";
   // «Qué falta»: the coverage line under the title. It answers only to who the
   // database lets read the staffing; a failed or forbidden read hides it.
   const staffingRead =
@@ -356,6 +363,7 @@ export async function EditorContent({
           pickerData={pickerData}
           canCreatePerson={canCreatePerson}
           canPublish={canPublish}
+          canShare={canShare}
           initialReview={review}
           publicAgenda={publicAgenda}
           userId={access.state === "approved" ? access.user.id : null}

@@ -50,6 +50,13 @@ const answer = async (user: string, status: string) => {
   await as(user);
   await db.query(`select public.answer_my_ask('${meeting}','${status}')`);
 };
+/** Changing a «puedo» already given says so, so a resent form cannot. */
+const change = async (user: string, status: string) => {
+  await as(user);
+  await db.query(
+    `select public.answer_my_ask('${meeting}','${status}',null,true)`,
+  );
+};
 const status = async (assignment: string) =>
   (
     await rows<{ s: string }>(
@@ -175,6 +182,70 @@ it("an answer to the draft's new date survives publishing it", () =>
     expect(await status(asAna)).toBe("confirmed");
   }));
 
+it("a «puedo» given to a draft can be changed before publishing", () =>
+  scratch(async () => {
+    await ask(lead);
+    await answer(anaUser, "confirmed");
+    expect(await mine(anaUser)).toEqual([
+      { date: DAY, new_items: null, answer: "confirmed" },
+    ]);
+    await expect(change(betoUser, "unavailable")).rejects.toThrow("Not asked");
+  }));
+
+it("a «puedo» is changed only on purpose", () =>
+  scratch(async () => {
+    await ask(lead);
+    await answer(anaUser, "confirmed");
+    await change(anaUser, "unavailable");
+    expect(await status(asAna)).toBe("unavailable");
+    expect(
+      (await notices("planner_unavailable_response")).map((n) => n.user_id),
+    ).toEqual([lead]);
+  }));
+
+it("a resent answer leaves the earlier «puedo» alone", () =>
+  scratch(async () => {
+    await ask(planner);
+    await answer(betoUser, "confirmed");
+    await db.exec(
+      `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(331)}','${org}','${meeting}','${media}','${role}','required',2);
+       insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${asWelcome}','${org}','${meeting}','${id(331)}','${beto}')`,
+    );
+    await ask(lead);
+    await answer(betoUser, "unavailable");
+    await db.exec("savepoint again");
+    await expect(answer(betoUser, "unavailable")).rejects.toThrow("Not asked");
+    await db.exec("rollback to again");
+    expect(await status(asBeto)).toBe("confirmed");
+  }));
+
+it("a published «puedo» is not changed here, nor without a meeting", () =>
+  scratch(async () => {
+    await ask(lead);
+    await answer(anaUser, "confirmed");
+    await db.exec("savepoint s");
+    await expect(
+      db.query(`select public.answer_my_ask(null,'unsure',null,true)`),
+    ).rejects.toThrow("Not asked");
+    await db.exec("rollback to s");
+    await db.exec(publish(rev, DAY));
+    await expect(change(anaUser, "unavailable")).rejects.toThrow("Not asked");
+  }));
+
+it("answering a new question leaves the earlier «puedo» alone", () =>
+  scratch(async () => {
+    await ask(planner);
+    await answer(betoUser, "confirmed");
+    await db.exec(
+      `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(331)}','${org}','${meeting}','${media}','${role}','required',2);
+       insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${asWelcome}','${org}','${meeting}','${id(331)}','${beto}')`,
+    );
+    await ask(lead);
+    await answer(betoUser, "unsure");
+    expect(await status(asBeto)).toBe("confirmed");
+    expect(await status(asWelcome)).toBe("unsure");
+  }));
+
 it("an answer for another date is asked again", () =>
   scratch(async () => {
     await answer(anaUser, "confirmed");
@@ -231,6 +302,7 @@ it("anonymous and outsiders get nothing", async () => {
     `ask_meeting_people('${meeting}')`,
     "list_my_asks()",
     `answer_my_ask('${meeting}','confirmed')`,
+    `answer_my_ask('${meeting}','confirmed',null,true)`,
   ])
     await expect(db.query(`select public.${call}`)).rejects.toThrow(
       /permission denied/,
@@ -294,7 +366,10 @@ it("another person in the place takes the question with it", async () => {
   await db.exec(
     `update public.assignments set person_id='${dana}' where id='${asWelcome}'`,
   );
-  expect(await mine(betoUser)).toEqual([]);
+  // Only the earlier «puedo» is left, still changeable.
+  expect(await mine(betoUser)).toEqual([
+    { date: DAY, new_items: null, answer: "confirmed" },
+  ]);
   expect(
     await rows(
       `select 1 from private.assignment_asks where assignment_id='${asWelcome}'`,
@@ -351,4 +426,20 @@ it("cancelling a meeting with parallel programmes mails each person once", async
       "select meeting_id,jsonb_array_length(items) n from private.assignment_email_outbox",
     ),
   ).toEqual([{ meeting_id: meeting, n: 2 }]);
+});
+
+it("lets only signed-in people answer, and nobody call the helpers", async () => {
+  const may = async (role: string, fn: string) =>
+    (
+      await rows<{ ok: boolean }>(
+        `select has_function_privilege('${role}','${fn}','execute') ok`,
+      )
+    )[0].ok;
+  const answer =
+    "public.answer_my_ask(uuid,public.confirmation_status,text,boolean)";
+  expect(await may("authenticated", answer)).toBe(true);
+  expect(await may("anon", answer)).toBe(false);
+  for (const helper of ["my_asks", "my_answerable_asks"])
+    for (const role of ["anon", "authenticated"])
+      expect(await may(role, `private.${helper}(uuid)`)).toBe(false);
 });

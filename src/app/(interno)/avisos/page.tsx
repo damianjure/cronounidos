@@ -7,6 +7,7 @@ import {
 import { requireAccess } from "@/lib/auth";
 import { confirmationLabels, isWaiting } from "@/lib/confirmations/model";
 import { parseNoticeList, canRespond } from "@/lib/notifications/model";
+import { argentinaDate } from "@/lib/schedule-list";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",
   unavailable: "Listo, avisamos que no podés.",
@@ -83,7 +84,8 @@ export default async function Notices({
         .map((n) => n.assignment_id!),
     ),
   ];
-  // A cancelled meeting no longer asks for anything: its old notices inform.
+  // A cancelled, finished or past meeting no longer asks for anything: its old
+  // notices only inform.
   const meetingIds = [
     ...new Set(
       notices.data.flatMap((n) => (n.meeting_id ? [n.meeting_id] : [])),
@@ -92,12 +94,21 @@ export default async function Notices({
   const meetingRows = meetingIds.length
     ? await access.client
         .from("meetings")
-        .select("id,status")
+        .select("id,status,date")
         .in("id", meetingIds)
     : { data: [], error: null };
+  const today = argentinaDate();
+  const meetings = (meetingRows.data ?? []) as {
+    id: string;
+    status: string;
+    date: string;
+  }[];
   const cancelledMeetings = new Set(
-    ((meetingRows.data ?? []) as { id: string; status: string }[])
-      .filter((m) => m.status === "cancelled")
+    meetings.filter((m) => m.status === "cancelled").map((m) => m.id),
+  );
+  const pastMeetings = new Set(
+    meetings
+      .filter((m) => m.status === "finished" || m.date < today)
       .map((m) => m.id),
   );
   const [candidateLists, pendingSwaps] = await Promise.all([
@@ -140,12 +151,15 @@ export default async function Notices({
   const items = notices.data.map((notice) => {
     const cancelled =
       !!notice.meeting_id && cancelledMeetings.has(notice.meeting_id);
+    const past =
+      !cancelled && !!notice.meeting_id && pastMeetings.has(notice.meeting_id);
+    const closed = cancelled || past;
     const current =
-      notice.assignment_id && !cancelled
+      notice.assignment_id && !closed
         ? status.get(notice.assignment_id)
         : undefined;
     const newest =
-      !cancelled &&
+      !closed &&
       !!notice.assignment_id &&
       canRespond(notice.kind) &&
       !answered.has(notice.assignment_id);
@@ -158,10 +172,10 @@ export default async function Notices({
         waiting: !!current && isWaiting(current),
         swapPending:
           !!notice.assignment_id && pending.has(notice.assignment_id),
-        cancelled,
+        cancelled: closed,
       },
     );
-    return { notice, current, newest, lane, cancelled };
+    return { notice, current, newest, lane, cancelled, past };
   });
   return (
     <NoticeInbox
@@ -171,6 +185,7 @@ export default async function Notices({
       userId={access.user.id}
       candidates={candidates}
       pending={pending}
+      meetingsUnread={!!meetingRows.error}
       ok={query.ok ? okMessages[query.ok] : undefined}
       error={query.error ? errorMessages[query.error] : undefined}
     />
