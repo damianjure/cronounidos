@@ -1,4 +1,5 @@
 "use server";
+import { UNREADABLE_SAVE_ANSWER } from "@/lib/editor/save-outcome";
 import { weekdayDateLabel } from "@/lib/date-label";
 import {
   PAST_DATE_WARNING,
@@ -103,8 +104,7 @@ export async function saveMeeting(
   if (!saved.success)
     return {
       ok: false,
-      message:
-        "No se pudo leer la respuesta del guardado. Recargá para ver el estado actual.",
+      message: UNREADABLE_SAVE_ANSWER,
     };
   return { ok: true, snapshot: saved.data };
 }

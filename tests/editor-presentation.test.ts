@@ -188,3 +188,45 @@ describe("la fecha se dice una vez en el celular", () => {
     expect(durationText(7200)).toBe("2 h");
   });
 });
+
+// V08: a failed save restores the previous snapshot, so nothing looks dirty.
+describe("a failed save never reads as saved", () => {
+  const base = {
+    published: true,
+    unpublishedChanges: false,
+    busy: false,
+    dirty: false,
+  };
+  it.each([
+    [{ saveFailed: true }, "No se guardó"],
+    [{ saveFailed: true, unconfirmed: true }, "Guardado sin confirmar"],
+  ])("%o", (failure, label) => {
+    const state = editorSaveState({ ...base, ...failure });
+    expect(state.chip).toMatchObject({ tone: "warn", label });
+    expect(state.saveLabel).not.toContain("✓");
+    expect(
+      editorHeadingSummary({
+        date: "2026-12-20",
+        startLocalTime: "10:00",
+        endLabel: "11:00",
+        endDate: "2026-12-20",
+        totalMinutes: 60,
+        busy: false,
+        dirty: false,
+        ...failure,
+      }).status,
+    ).toBe(label);
+  });
+});
+
+it("keeps «sin confirmar» even with the edit still on screen", () => {
+  const state = editorSaveState({
+    published: true,
+    unpublishedChanges: false,
+    busy: false,
+    dirty: true,
+    saveFailed: true,
+    unconfirmed: true,
+  });
+  expect(state.chip.label).toBe("Guardado sin confirmar");
+});
