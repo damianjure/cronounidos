@@ -70,6 +70,7 @@ import { InterruptionPanel } from "./interruption-panel";
 import { LiveMessageComposer } from "./live-message-composer";
 import { LiveActionsMenu } from "./live-actions-menu";
 import { LiveDialog } from "./live-dialog";
+import { LiveCloseConfirm } from "./live-close-confirm";
 import { useBlockSongs } from "./use-block-songs";
 import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
@@ -123,7 +124,8 @@ export function LiveConsole({
   const reachable = useReachability() === "reachable";
   const online = readOnline && reachable;
   const [realtime, setRealtime] = useState(false);
-  const [closeAcknowledged, setCloseAcknowledged] = useState(false);
+  // Remounts the fold's confirmation box each time the fold is closed.
+  const [closeFoldRound, setCloseFoldRound] = useState(0);
   const [confirmStart, setConfirmStart] = useState(false);
   const [stage, setStage] = useState(false);
   const mobileLayout = useMobileLayout();
@@ -1863,7 +1865,12 @@ export function LiveConsole({
             onSelect={chooseMenuAction}
           />
           {allDone && canStartClose && (
-            <details>
+            <details
+              onToggle={(e) => {
+                if (!e.currentTarget.open)
+                  setCloseFoldRound((round) => round + 1);
+              }}
+            >
               <summary className="button button-primary">
                 Cerrar reunión
               </summary>
@@ -1871,21 +1878,11 @@ export function LiveConsole({
                 El cierre es irreversible. El feedback se programará desde el
                 cierre efectivo, no desde la hora prevista.
               </p>
-              <label className="live-close-confirm">
-                <input
-                  type="checkbox"
-                  checked={closeAcknowledged}
-                  onChange={(e) => setCloseAcknowledged(e.target.checked)}
-                />{" "}
-                Confirmo el cierre definitivo de la reunión.
-              </label>
-              <Button
-                variant="outline"
-                disabled={pending || !online || !closeAcknowledged}
-                onClick={() => void operate("close")}
-              >
-                Cerrar reunión definitivamente
-              </Button>
+              <LiveCloseConfirm
+                key={closeFoldRound}
+                disabled={pending || !online}
+                onConfirm={() => void operate("close")}
+              />
             </details>
           )}
           {snapshot.status === "ready" && !canStartClose ? (
@@ -2026,24 +2023,13 @@ export function LiveConsole({
         description={closeWarning(active?.name ?? null)}
         onClose={() => setDialog(null)}
       >
-        <label className="live-close-confirm">
-          <input
-            type="checkbox"
-            checked={closeAcknowledged}
-            onChange={(e) => setCloseAcknowledged(e.target.checked)}
-          />{" "}
-          Confirmo el cierre definitivo de la reunión.
-        </label>
-        <Button
-          variant="outline"
-          disabled={pending || !online || !closeAcknowledged}
-          onClick={() => {
+        <LiveCloseConfirm
+          disabled={pending || !online}
+          onConfirm={() => {
             setDialog(null);
             void operate("close");
           }}
-        >
-          Cerrar reunión definitivamente
-        </Button>
+        />
       </LiveDialog>
       {stage && (
         <dialog
