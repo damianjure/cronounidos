@@ -2,7 +2,7 @@
 
 Gracias por ayudar. Son unos 15 minutos, desde el celular. No hay respuestas malas: si algo no se entiende, el problema es de la app.
 
-**Antes de empezar:** te llega una invitación por correo. Abrila en el celular, elegí una clave y completá tu nombre. Las reuniones de prueba no son reales. Los avisos se ven en la campana; por ahora no llegan por correo.
+**Antes de empezar:** te llega una invitación por correo. Abrila en el celular, elegí una clave y completá tu nombre. Las reuniones de prueba no son reales. Los avisos se ven en la campana y los más importantes también llegan por correo: si no los ves, mirá en spam.
 
 ## Si sos Integrante
 
