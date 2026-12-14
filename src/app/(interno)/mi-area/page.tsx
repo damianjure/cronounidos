@@ -16,7 +16,10 @@ import {
 import { pendingReviewsSchema } from "@/lib/review-inbox";
 import { PendingReviews } from "@/components/area/pending-reviews";
 import { SubmitButton } from "@/components/submit-button";
-import { TeamPositions } from "@/components/area/team-positions";
+import { PositionsMissing } from "@/components/meeting/positions-missing";
+import { TapList, TapRow } from "@/components/tap-row";
+import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
+import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import { TaskForm } from "@/components/area/task-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import {
@@ -60,12 +63,17 @@ const messages: Record<string, string> = {
   "ok=indicacion": "Indicación guardada.",
   "ok=propuesta-aceptada": "Propuesta aceptada: ya es una tarea del equipo.",
   "ok=propuesta-rechazada": "Propuesta rechazada.",
+  "ok=1": "Cambios guardados.",
+  "ok=listo": "Listo. Al Coordinador le llegó el aviso.",
   "ok=propuesta-enviada":
     "Propuesta enviada. Esperá al Responsable del equipo.",
 };
 
-/** Responsable «Mi equipo» / Colabora: tasks and area state for one meeting. */
-export const metadata = { title: "Mi equipo" };
+/**
+ * «Equipo»: the next meeting of the team with what is missing, its preparation
+ * (tasks, state, indications) and, for the Responsable, the team's own pages.
+ */
+export const metadata = { title: "Equipo" };
 
 export default async function MyArea({
   searchParams,
@@ -128,7 +136,7 @@ export default async function MyArea({
     return (
       <>
         <div className="page-heading">
-          <h1>Mi equipo</h1>
+          <h1>Equipo</h1>
         </div>
         <EmptyState framed title="Sin equipo asignado" />
       </>
@@ -152,6 +160,24 @@ export default async function MyArea({
   let meeting = params.meeting
     ? listed.find((m) => m.id === params.meeting)
     : listed[0];
+  if (!params.meeting && listed.length > 1) {
+    const ids = listed.map((m) => m.id);
+    const takesPart = await Promise.all(
+      ["meeting_teams", "meeting_required_positions"].map((table) =>
+        a.client
+          .from(table)
+          .select("meeting_id")
+          .eq("team_id", area.id)
+          .in("meeting_id", ids),
+      ),
+    );
+    const inTeam = new Set(
+      takesPart.flatMap((read) =>
+        (read.data ?? []).map((r) => r.meeting_id as string),
+      ),
+    );
+    meeting = listed.find((m) => inTeam.has(m.id)) ?? meeting;
+  }
   let requestedMissing = false;
   let requestedFailed = false;
   if (params.meeting && !meeting && !listFailed) {
@@ -186,6 +212,19 @@ export default async function MyArea({
     !(params.ok === "indicacion" && params.bloque)
       ? flagKey
       : undefined;
+  const responsible =
+    mine.find((x) => x.teamId === area.id)?.level === "responsible";
+  let waitingRequests = 0;
+  if (responsible) {
+    const [joins, people] = await Promise.all([
+      loadTeamRequestInbox(a.client, a.orgId, area.id),
+      loadTeamPersonRequests(a.client, a.orgId, area.id),
+    ]);
+    waitingRequests =
+      joins.rows.length +
+      people.rows.filter((r) => r.status === "pending").length;
+  }
+  const teamPages = (id: string) => `/mi-area/equipo?area=${id}`;
   return (
     <>
       <div className="page-heading">
@@ -198,14 +237,6 @@ export default async function MyArea({
             </p>
           )}
         </div>
-        {mine.find((x) => x.teamId === area.id)?.level === "responsible" && (
-          <Link
-            className="button button-outline"
-            href={`/mi-area/equipo?area=${area.id}`}
-          >
-            Gestionar equipo
-          </Link>
-        )}
       </div>
       {flag && (
         <p role="status" className="notice mi-area-flash">
@@ -277,13 +308,26 @@ export default async function MyArea({
               </Link>
             </p>
           )}
-          <AreaPicker
-            areas={areas}
-            area={area.id}
-            meetings={meetings}
-            meeting={meeting?.id}
-          />
-          {meeting && <h2 className="section-heading">{meeting.title}</h2>}
+          {meeting ? (
+            <PositionsMissing
+              access={a}
+              meeting={meeting}
+              teamId={area.id}
+              responsible={responsible}
+              assigned={params.ok === "asignado" ? params.puesto : undefined}
+              busyPerson={params.ok === "cruce" ? params.persona : undefined}
+              picker={
+                <AreaPicker
+                  areas={areas}
+                  area={area.id}
+                  meetings={meetings}
+                  meeting={meeting.id}
+                />
+              }
+            />
+          ) : (
+            <AreaPicker areas={areas} area={area.id} meetings={meetings} />
+          )}
           {meeting && (
             <Preparation
               client={a.client}
@@ -297,6 +341,32 @@ export default async function MyArea({
               }
             />
           )}
+        </>
+      )}
+      {responsible && (
+        <>
+          <h2 className="section-heading">El equipo</h2>
+          <TapList label="El equipo">
+            <TapRow
+              href={teamPages(area.id)}
+              title="Personas"
+              detail={
+                waitingRequests
+                  ? `${waitingRequests} ${waitingRequests === 1 ? "pedido espera" : "pedidos esperan"} respuesta`
+                  : "Sumar, quitar y qué hace cada una"
+              }
+            />
+            <TapRow
+              href={`${teamPages(area.id)}&tab=disponibilidad`}
+              title="Disponibilidad"
+              detail="Preguntar y ver quién puede"
+            />
+            <TapRow
+              href={`${teamPages(area.id)}&tab=formaciones`}
+              title="Formaciones"
+              detail="Guardar grupos de siempre"
+            />
+          </TapList>
         </>
       )}
     </>
@@ -472,7 +542,6 @@ async function Preparation({
           </p>
         )}
       </section>
-      <TeamPositions client={client} meeting={meeting} team={team} />
       <section className="panel area-tasks" aria-labelledby="tasks-title">
         <h2 id="tasks-title">Tareas</h2>
         {tasks.length === 0 && <p className="muted">Todavía no hay tareas.</p>}

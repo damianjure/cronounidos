@@ -71,3 +71,12 @@ it("words the warning in singular and plural", () => {
   expect(missingWarning(1)).toBe("Falta 1 puesto. ¿Marcar listo igual?");
   expect(missingWarning(2)).toBe("Faltan 2 puestos. ¿Marcar listo igual?");
 });
+
+it("marked from «Equipo» returns there, with the same meeting", async () => {
+  withTeam(0, 1);
+  const data = form(false);
+  data.set("back", "equipo");
+  await expect(markTeamReady(data)).rejects.toThrow(
+    /\/mi-area\?area=.+&meeting=.+&error=faltan/,
+  );
+});

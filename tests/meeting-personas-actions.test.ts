@@ -96,6 +96,13 @@ describe("Puestos: vuelve a Personas solo cuando el formulario lo pide", () => {
       `/cronograma/${meeting}/personas?ok=1`,
     );
   });
+  it("con back=equipo vuelve a «Equipo», con el equipo y la reunión", async () => {
+    expect(
+      await lands(() =>
+        setParticipationLead(form({ ...lead, back: "equipo", backTeam: team })),
+      ),
+    ).toBe(`/mi-area?area=${team}&meeting=${meeting}&ok=1`);
+  });
   it("un valor de back desconocido no cambia el destino", async () => {
     expect(
       await lands(() =>
