@@ -47,7 +47,17 @@ export function CopyFold({
                   onChange({ ...options, [key]: e.target.checked })
                 }
               />
-              {copyLabels[key]}
+              {key === "responsibles" ? (
+                <span>
+                  {copyLabels[key]}
+                  <br />
+                  <small className="muted">
+                    Quién está a cargo de cada actividad y puesto.
+                  </small>
+                </span>
+              ) : (
+                copyLabels[key]
+              )}
             </label>
           ))}
         </fieldset>
@@ -65,16 +75,19 @@ export function DuplicateSheet({
   dialogRef,
   title,
   date,
+  startLocalTime,
   busy,
   onDuplicate,
 }: {
   dialogRef: React.RefObject<HTMLDialogElement | null>;
   title: string;
   date: string;
+  startLocalTime: string;
   busy: boolean;
   onDuplicate: (copy: {
     title: string;
     date: string;
+    startLocalTime: string;
     options: CopyOptions;
   }) => Promise<string | null>;
 }) {
@@ -84,7 +97,7 @@ export function DuplicateSheet({
     <SheetDialog id="duplicar" title="Duplicar reunión" dialogRef={dialogRef}>
       <form
         // The meeting can change while the sheet is closed: fresh defaults.
-        key={`${date}|${title}`}
+        key={`${date}|${startLocalTime}|${title}`}
         className="field-grid"
         onSubmit={async (event) => {
           event.preventDefault();
@@ -93,6 +106,7 @@ export function DuplicateSheet({
           const failed = await onDuplicate({
             title: String(data.get("title")),
             date: String(data.get("date")),
+            startLocalTime: String(data.get("startLocalTime")),
             options,
           });
           if (failed) setError(failed);
@@ -105,6 +119,15 @@ export function DuplicateSheet({
             type="date"
             name="date"
             defaultValue={weekAfter(date)}
+            required
+          />
+        </label>
+        <label className="field">
+          <RequiredLabel>Hora de inicio</RequiredLabel>
+          <input
+            type="time"
+            name="startLocalTime"
+            defaultValue={startLocalTime}
             required
           />
         </label>

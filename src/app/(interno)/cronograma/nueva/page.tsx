@@ -125,7 +125,7 @@ export default async function NewMeeting({
       recent().gt("date", today).order("date").limit(50),
     ]);
   if (result.error) throw new Error("No se pudieron consultar las plantillas.");
-  // Bases are optional: a failed read just hides the selector.
+  // Bases are optional: a failed read says so and offers to retry.
   const bases = (baseRows.error ? [] : (baseRows.data ?? [])).map((b) => ({
     id: String(b.id),
     name: String(b.name),
@@ -213,6 +213,7 @@ export default async function NewMeeting({
       series={catalog.series}
       templates={result.data ?? []}
       bases={bases}
+      basesFailed={Boolean(baseRows.error)}
       previous={previous}
       teams={teams}
       teamsFailed={Boolean(teamRows.error)}

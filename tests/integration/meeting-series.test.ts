@@ -166,6 +166,24 @@ describe("series from a template", () => {
     ])) as string[];
     expect(await stats(ids)).toEqual({ tasks: 2, indications: 0, note: 0 });
   });
+  // The path the form takes with «Repetir cada semana» (audit F03).
+  it("the app's weekly call copies the team tasks to every date", async () => {
+    const before = await db.query<{ n: number }>(
+      `select count(*)::int n from public.area_tasks`,
+    );
+    await rpc(admin, "create_meeting_series_once", [
+      org,
+      id(779),
+      { ...series, title: "Serie desde el formulario" },
+      template,
+      ["2031-05-04", "2031-05-11"],
+      true,
+    ]);
+    const after = await db.query<{ n: number }>(
+      `select count(*)::int n from public.area_tasks`,
+    );
+    expect(after.rows[0].n - before.rows[0].n).toBe(2);
+  });
   it("anon cannot call it, and a member without editor access creates nothing", async () => {
     await expect(
       actor(
