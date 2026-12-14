@@ -5917,7 +5917,7 @@ a.directory-person-link,
 .publish-diff{width:100%;border-collapse:collapse;font-size:var(--text-sm);margin:.75rem 0}
 .publish-diff caption{text-align:left;font-weight: var(--weight-strong);padding-bottom:.375rem}
 .publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--line)}
-.publish-diff th{color:var(--muted);font-weight:500}
+.publish-diff th{color:var(--muted);font-weight: var(--weight-strong)}
 /* The publish dialog: what needs a look in text colour, the facts muted. */
 .confirm-blocks {
   display: grid;
@@ -6598,7 +6598,7 @@ a.directory-person-link,
 .status-line > span:first-child { flex: 1; min-width: 0; }
 .status-line > svg { flex: none; color: var(--muted); }
 .status-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; }
-.status-action { flex: none; white-space: nowrap; font-weight: 600; color: var(--accent); }
+.status-action { flex: none; white-space: nowrap; font-weight: var(--weight-strong); color: var(--accent); }
 .status-item small { display: block; color: var(--muted); font-size: var(--text-sm); }
 .people-list { margin-bottom: var(--space-3); }
 .people-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding-block: var(--space-2); }
@@ -7052,11 +7052,11 @@ a.directory-person-link,
 .vista-personas-reunion h2,
 .vista-personas-reunion h3,
 .vista-personas-reunion strong {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .vista-personas-reunion .pill,
 .vista-personas-reunion .st {
-  padding: 2px 10px;
+  padding: var(--pill-padding);
   font-size: var(--text-xs);
   line-height: 20px;
 }
@@ -7181,12 +7181,12 @@ a.directory-person-link,
 .vista-inicio h2,
 .vista-inicio h3,
 .vista-inicio strong {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .vista-inicio .pill,
 .vista-inicio .st {
-  padding: 2px 10px;
+  padding: var(--pill-padding);
   font-size: var(--text-xs);
   line-height: 20px;
 }
@@ -7510,6 +7510,25 @@ a.directory-person-link,
   line-height: 1.2;
 }
 
+/* Section titles (18/800) and empty states (20/800) keep their own scale: the
+   rule above is the card title's (DESIGN.md, Tipografía). */
+.main.estandar :is(.section-heading, .section-title > h2, .notice-group > h2),
+.main.estandar h2.inicio-group-title {
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
+}
+
+/* Cobertura: sentence case, like every section title. */
+.main.estandar h2.inicio-group-title {
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
+.main.estandar .empty-state > h2 {
+  font-weight: var(--weight-heavy);
+}
+
 .main.estandar h3,
 .main.estandar .item-title {
   font-size: var(--text-md);
@@ -7537,7 +7556,7 @@ a.directory-person-link,
 
 .main.estandar .pill,
 .main.estandar .st {
-  padding: 2px 10px;
+  padding: var(--pill-padding);
   font-size: var(--text-xs);
   line-height: 20px;
 }
@@ -7584,6 +7603,19 @@ a.directory-person-link,
 
 .area-team-panel .area-team-list li + li {
   border-top: 1px solid var(--line);
+}
+
+/* Rows under a section title: the first one starts at the title's own gap. */
+.main.estandar .section-heading + .member-list > li {
+  padding-block: var(--space-3);
+}
+.main.estandar .section-heading + .member-list > li:first-child {
+  padding-top: 0;
+}
+
+.service-summary .member-list > li {
+  padding-block: var(--space-1);
+  border-bottom: 0;
 }
 
 .service-summary > * + * {
@@ -7688,14 +7720,6 @@ a.directory-person-link,
   margin-top: var(--space-2);
 }
 
-/* Section title (DESIGN.md rule 11, applied to Avisos in E6): 20/800 in
-   sentence case. Must win over the generic .estandar h2 (20/700). */
-.main.estandar .notice-group > h2 {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-heavy);
-  line-height: 1.3;
-}
-
 /* The «no encontramos esta página» card is not a screen title: keep its own size. */
 .main.estandar .empty-state-page {
   padding: var(--space-6);
@@ -7728,7 +7752,7 @@ a.directory-person-link,
 
 .main.estandar .auth-form small {
   font-size: var(--text-xs);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: var(--muted);
 }
 
@@ -7825,7 +7849,7 @@ a.directory-person-link,
   padding-top: var(--space-4);
 }
 .estandar .task-fold-block .field { justify-self: stretch; }
-.estandar .task-fold-block h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+.estandar .task-fold-block h4 { margin: 0; font-size: 1rem; font-weight: var(--weight-strong); }
 .estandar .task-fold-block .field input { min-height: 44px; }
 /* Mi área · estado del equipo: la opción elegida se marca igual que un chip
    activo (relleno primario), sea cual sea el estado; el amarillo queda fuera. */
@@ -7840,7 +7864,7 @@ a.directory-person-link,
 .estandar .area-blocks .member-list li.block-fold { padding: 0; }
 .estandar .area-blocks .member-list li.block-fold:first-child > details { border-top: 0; }
 .estandar .area-blocks .block-fold > details > summary { gap: var(--space-2); }
-.estandar .area-blocks .block-fold > details > summary > span:first-child { flex: 1; font-weight: 600; }
+.estandar .area-blocks .block-fold > details > summary > span:first-child { flex: 1; font-weight: var(--weight-strong); }
 .estandar .area-blocks .block-fold > details > :not(summary) { margin-top: var(--space-2); }
 .estandar .area-blocks .block-fold > details[open] { padding-bottom: var(--space-4); }
 /* Mi área · propuestas: título, nota y botones a 8 entre sí; Aceptar y
@@ -8426,8 +8450,8 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .follow-next { margin: 0 0 var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); max-width: none; font-variant-numeric: tabular-nums; }
 .follow-next strong { font-weight: var(--weight-strong); }
 /* Observación 08/12/2026: la ayuda va dentro de la tarjeta, bajo su título. */
-/* Pegada al título: resta el hueco de la grilla (.stack) y el margen del h2. */
-.panel.stack > h2 + .obs-help { margin: calc(var(--space-1) - var(--space-6) - var(--space-2)) 0 0; font-size: var(--text-sm); max-width: none; width: auto; text-wrap: wrap; }
+h2:has(+ .obs-help) { margin-bottom: 0; }
+.obs-help { margin-top: var(--space-1); font-size: var(--text-sm); max-width: none; text-wrap: wrap; }
 /* Menú ⋮ abierto: su panel es absoluto, así que no pasa a una fila propia. */
 .person-actions > details.overflow-menu[open],
 .editor-toolbar > details.overflow-menu[open] { flex-basis: auto; }
@@ -9107,7 +9131,7 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .bulk-roles-team > legend {
   float: left;
   width: 100%;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   margin-bottom: var(--space-2);
 }
 .bulk-roles-team > .filter-chips {

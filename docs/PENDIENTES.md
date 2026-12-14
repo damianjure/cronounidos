@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 411 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 405 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
@@ -28,7 +28,7 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 Arrancan cuando estén en `main` «Elegir, preguntar y publicar» y Puestos. El detalle de cada hallazgo sigue en su línea.
 
 1. **Funcionamiento:** F18 (Avisos pide confirmar reuniones pasadas), F15B con los botones del control a la vista, F12B, F13 y cambiar un «Puedo» dado en borrador. Toca Avisos, En vivo, el editor y las consultas.
-2. **Diseño:** S02 primero; después S01 y S08 con un antes y después para el propietario; S09, S07 y S06. Toca `globals.css`, `DESIGN.md` y el auditor. Puede ir a la vez que la 1.
+2. ~~**Diseño:** S02, S01, S08, S09, S07 y S06.~~ Aprobada y hecha el 14/12/2026.
 3. **Cierre:** V06 (Inicio en dos columnas, escritorio), S10 y el recorrido en el celular real. Va después de la 2, porque comparten `globals.css`.
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
@@ -60,12 +60,12 @@ Etapa 1 · seguridad operativa (hecha):
 
 Etapa 2 · sistema de diseño:
 
-- [ ] S02 · P2 · El auditor de diseño clasifica títulos por etiqueta y no por función (`scripts/lib/auditar-diseno-reglas.mjs`); corregirlo antes que S01.
-- [ ] S01 · P2 · `.main.estandar h2` (20/700) le gana a `.section-heading` (18/800): secciones y estados vacíos pierden jerarquía.
-- [ ] S08 · P3 · `DESIGN.md` da valores incompatibles para títulos de sección (18/800 y 20/700) y otros dos patrones; dejar una sola regla vigente.
-- [ ] S09 · P3 · Parcial: quedan pesos 400/600 escritos a mano en `globals.css`.
-- [ ] S06 · P3 · El lateral de escritorio mide 40 px: subir a 44 o documentar la excepción.
-- [ ] S07 · P3 · Margen negativo en Observación y `padding: 2px 10px` repetido en `globals.css`.
+- [x] ~~S02 · P2 · El auditor de diseño clasifica títulos por etiqueta y no por función (`scripts/lib/auditar-diseno-reglas.mjs`); corregirlo antes que S01.~~ (14/12/2026)
+- [x] ~~S01 · P2 · `.main.estandar h2` (20/700) le gana a `.section-heading` (18/800): secciones y estados vacíos pierden jerarquía.~~ (14/12/2026)
+- [x] ~~S08 · P3 · `DESIGN.md` da valores incompatibles para títulos de sección (18/800 y 20/700) y otros dos patrones; dejar una sola regla vigente.~~ (14/12/2026)
+- [x] ~~S09 · P3 · Parcial: quedan pesos 400/600 escritos a mano en `globals.css`.~~ (14/12/2026)
+- [x] ~~S06 · P3 · El lateral de escritorio mide 40 px: subir a 44 o documentar la excepción.~~ (14/12/2026)
+- [x] ~~S07 · P3 · Margen negativo en Observación y `padding: 2px 10px` repetido en `globals.css`.~~ (14/12/2026)
 
 Etapa 3 · armar y editar la reunión:
 

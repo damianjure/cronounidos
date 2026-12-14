@@ -18,17 +18,10 @@ describe("auditar-diseno · reglas", () => {
   const titulo = (funcion: string, size: number, weight: number) =>
     evaluar(foto({ textos: [{ ...it0, tag: "h2", funcion, size, weight }] }));
 
-  // DESIGN.md states 18/800 and 20/700 for section titles: the owner decides.
-  it("1 título de sección en cualquiera de los dos valores del documento es duda", () => {
+  it("1 título de sección: 18/800 pasa, cualquier otro falla", () => {
+    expect(titulo("seccion", 18, 800)).toEqual({ fallas: [], dudas: [] });
     for (const [size, weight] of [
-      [18, 800],
       [20, 700],
-    ]) {
-      const r = titulo("seccion", size, weight);
-      expect(r.fallas).toEqual([]);
-      expect(reglas(r.dudas)).toEqual(["titulo-seccion"]);
-    }
-    for (const [size, weight] of [
       [14, 600],
       [20, 800],
       [16, 600],

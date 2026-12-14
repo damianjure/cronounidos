@@ -96,8 +96,12 @@ export function recolectar() {
       return "seccion";
     if (!e.matches("h2,h3,h4")) return undefined;
     if (e.closest(".empty,.empty-state")) return "vacio";
-    if (e.closest("li,tr,.member-row")) return "item";
+    // A label sharing a row with buttons (the month) is not a section title.
+    if (e.closest("nav")) return undefined;
     const tarjeta = e.closest(CARDS);
+    const fila = e.closest("li,tr,.member-row");
+    // A row inside a card is an item; a row that is the card is a card.
+    if (fila && !(tarjeta && fila.contains(tarjeta))) return "item";
     if (tarjeta)
       return tarjeta.querySelector("h1,h2,h3,h4") === e ? "tarjeta" : "item";
     if (e.tagName === "H2") return "seccion";

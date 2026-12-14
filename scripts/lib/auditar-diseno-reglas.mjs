@@ -5,13 +5,8 @@
 
 const MAX_POR_REGLA = 12;
 
-// DESIGN.md gives two incompatible values for section titles. Until the owner
-// picks one, matching either is a doubt. Leaving a single entry here makes that
-// value pass silently and the other one fail.
-const TITULO_SECCION = [
-  { size: 18, weight: 800 },
-  { size: 20, weight: 700 },
-];
+// Section titles are 18/800 (owner, 10/12/2026).
+const TITULO_SECCION = { size: 18, weight: 800 };
 
 const cerca = (size, esperado) => Math.abs(size - esperado) <= 1;
 
@@ -19,13 +14,9 @@ const cerca = (size, esperado) => Math.abs(size - esperado) <= 1;
 function revisarTitulo(t, ancho, F, D) {
   const medido = `${t.funcion} ${t.size}px/${t.weight}`;
   if (t.funcion === "seccion") {
-    const valores = TITULO_SECCION.map((v) => `${v.size}/${v.weight}`);
-    const coincide = TITULO_SECCION.some(
-      (v) => cerca(t.size, v.size) && t.weight === v.weight,
-    );
-    if (!coincide) F("texto-titulo", t, medido, valores.join(" o "));
-    else if (valores.length > 1)
-      D("titulo-seccion", t, medido, `sin decidir: ${valores.join(" o ")}`);
+    const { size, weight } = TITULO_SECCION;
+    if (!cerca(t.size, size) || t.weight !== weight)
+      F("texto-titulo", t, medido, `${size}/${weight}`);
     return;
   }
   if (t.funcion === "vacio") {

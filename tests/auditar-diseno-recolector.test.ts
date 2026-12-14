@@ -88,6 +88,8 @@ describe("auditar-diseno · recolector (Chrome real)", () => {
       <section class="panel"><h3>Tarjeta h3</h3></section>
       <h2 class="item-title">Item h2</h2>
       <ul><li><h3>Item de lista</h3></li></ul>
+      <ul><li class="panel"><h2>Tarjeta de lista</h2></li></ul>
+      <nav><h2>Mes</h2></nav>
       <div class="panel empty empty-state"><h2>Vacio</h2></div>
       <div class="panel empty empty-state empty-state-page"><h1>Sin acceso</h1></div>
       <p>Texto</p>`);
@@ -107,6 +109,8 @@ describe("auditar-diseno · recolector (Chrome real)", () => {
       "Tarjeta h3": "tarjeta",
       "Item h2": "item",
       "Item de lista": "item",
+      "Tarjeta de lista": "tarjeta",
+      Mes: undefined,
       Vacio: "vacio",
       "Sin acceso": "pantalla",
       Texto: undefined,
