@@ -66,7 +66,10 @@ import {
   meetingAreas,
   nextPendingArea,
 } from "@/lib/home-admin";
-import { loadInlineAnswer, loadOwnRows } from "@/lib/own-answer";
+import { loadOwnRows } from "@/lib/own-answer";
+import { loadDateChange, loadHomeTurn } from "@/lib/home-turn";
+import { AvailabilityAsks } from "@/components/inicio/availability-asks";
+import { availabilityRequests } from "@/lib/availability/requests";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -80,6 +83,10 @@ export default async function Dashboard({
     equipos?: string;
     /** The meeting just answered from «Te toca» (see AnsweredLine). */
     respondido?: string;
+    /** An answer given on Inicio that could not be saved. */
+    fallo?: string;
+    /** The outcome of an availability answer given on Inicio. */
+    consulta?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -411,6 +418,11 @@ export default async function Dashboard({
   };
   const askedFailed = !!asked.error;
   const pendingDates = askedPending ?? 0;
+  const askedRows = availabilityRequests.safeParse(asked.data);
+  const asks =
+    !askedFailed && askedRows.success
+      ? askedRows.data.filter((r) => r.answer === "pending" && !r.auto_absence)
+      : [];
   const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
   const todoBase = [
     ...(summaryFailed && nextMeeting
@@ -575,8 +587,13 @@ export default async function Dashboard({
   const shownAssignmentHref = shownAssignment
     ? `/respuestas?tab=confirmar&meeting=${shownAssignment.id}`
     : null;
+  // The availability questions are answered right here, not listed again.
   const forYouList = forYou(
-    forYouAll.filter((entry) => entry.href !== shownAssignmentHref),
+    forYouAll.filter(
+      (entry) =>
+        entry.href !== shownAssignmentHref &&
+        !(asks.length && entry.href === "/respuestas?tab=disponibilidad"),
+    ),
   );
   const nextInAhora = ahora === "live" || ahora === "preparing";
   // The next meeting joins the folded list when «Ahora» is not showing it.
@@ -588,18 +605,36 @@ export default async function Dashboard({
   // Option 1: when «Ahora» has nothing else to show (even with «Para hacer»
   // full, owner 07/12/2026), the emphasis card shows your next confirmed
   // meeting and opens it (unless the answer line just said it).
+  // The one just confirmed comes first: its note and program are what's next.
   const answeredNext =
-    (ahora === "up-to-date" || (ahora === null && !readFailed)) && !answered
-      ? ownMeetings.find((meeting) => meeting.status === "confirmed")
+    ahora === "up-to-date" || (ahora === null && !readFailed)
+      ? (ownMeetings.find(
+          (meeting) =>
+            meeting.id === query?.respondido && meeting.status === "confirmed",
+        ) ?? ownMeetings.find((meeting) => meeting.status === "confirmed"))
       : undefined;
-  // «Ya no puedo» on the confirmed one, without leaving Inicio.
-  const givenUp = answeredNext
-    ? await loadInlineAnswer(
-        answeredNext.id,
-        (status) => status === "confirmed",
-      )
-    : null;
   const emphasized = shownAssignment ?? answeredNext;
+  // Posts, notes, what the buttons cover and, if it moved, the previous date.
+  const [turn, movedFrom, preparedContents] = emphasized
+    ? await Promise.all([
+        loadHomeTurn(
+          emphasized.id,
+          emphasized.pending ? "waiting" : "confirmed",
+        ),
+        loadDateChange(
+          access.client,
+          access.user.id,
+          emphasized.id,
+          emphasized.date,
+        ),
+        answeredNext
+          ? loadMeetingContents(answeredNext.id).then((read) => read.tabs)
+          : assignmentContents,
+      ])
+    : [null, null, []];
+  const emphasisLinks = emphasized
+    ? contenidoLinks(emphasized.id, preparedContents)
+    : [];
   const listedAssignments = emphasized
     ? assignments.filter((meeting) => meeting.id !== emphasized.id)
     : assignments;
@@ -672,6 +707,27 @@ export default async function Dashboard({
         )}
       </div>
       {answered && <AnsweredLine meeting={answered} />}
+      {query?.fallo && (
+        <p className="notice error" role="alert">
+          {query.fallo === "conflicto"
+            ? "Tu turno cambió mientras respondías. Mirá cómo quedó y contestá de nuevo."
+            : "No se pudo guardar tu respuesta. Quedó como estaba; probá de nuevo."}
+        </p>
+      )}
+      {query?.consulta && (
+        <p
+          className={query.consulta === "ok" ? "notice" : "notice error"}
+          role={query.consulta === "ok" ? "status" : "alert"}
+        >
+          {query.consulta === "ok"
+            ? "Respuesta guardada."
+            : query.consulta === "asignada"
+              ? "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta."
+              : query.consulta === "noconsultada"
+                ? "Esa fecha ya no está en tus consultas."
+                : "No se pudo guardar. Probá de nuevo."}
+        </p>
+      )}
       {(ahora || answeredNext || firstRun) && (
         <section className="inicio-group" aria-labelledby="ahora-title">
           <h2 id="ahora-title" className="visually-hidden">
@@ -689,23 +745,16 @@ export default async function Dashboard({
             />
           )}
           {ahora === "respond" && responses}
-          {shownAssignment && (
+          {emphasized && (
             <AssignmentCard
-              assignment={shownAssignment}
-              inline={null}
-              links={contenidoLinks(shownAssignment.id, assignmentContents)}
+              assignment={emphasized}
+              inline={turn?.inline ?? null}
+              turn={turn}
+              movedFrom={movedFrom}
+              answered={!emphasized.pending}
+              links={emphasisLinks}
               emphasis={{
-                kicker: emphasisKicker(shownAssignment.date, new Date()),
-              }}
-            />
-          )}
-          {answeredNext && (
-            <AssignmentCard
-              assignment={answeredNext}
-              inline={givenUp}
-              answered
-              emphasis={{
-                kicker: emphasisKicker(answeredNext.date, new Date()),
+                kicker: emphasisKicker(emphasized.date, new Date()),
               }}
             />
           )}
@@ -757,6 +806,7 @@ export default async function Dashboard({
           </form>
         </section>
       )}
+      <AvailabilityAsks requests={asks} />
       {toDoTotal > 0 && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
           <h2 id="para-vos-title" className="inicio-group-title">

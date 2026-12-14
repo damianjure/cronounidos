@@ -49,6 +49,9 @@ export async function respondAssignments(form: FormData) {
     ? "/respuestas?tab=confirmar"
     : `/cronograma/${personasId}/personas?`;
   const sep = toRespuestas ? "&" : "";
+  // Answering from Inicio returns there, also when it could not be saved.
+  const fromHome = form.get("volver") === "inicio";
+  if (!parsed.success && fromHome) redirect("/inicio?fallo=datos");
   if (!parsed.success)
     redirect(
       parsed.error.issues.some((i) => i.path[0] === "reason")
@@ -57,8 +60,6 @@ export async function respondAssignments(form: FormData) {
     );
   const value = parsed.data;
   // Keep the "Todos" view the person was working in; any other value is dropped.
-  // Answering from Inicio returns there; any other value is dropped.
-  const fromHome = form.get("volver") === "inicio";
   const showAll = form.get("ver") === "todos";
   const url = toRespuestas
     ? `/respuestas?tab=confirmar&meeting=${value.meetingId}`
@@ -77,10 +78,12 @@ export async function respondAssignments(form: FormData) {
     p_expected: value.expected,
     p_reason: value.status === "unavailable" ? value.reason : null,
   });
-  if (error)
+  if (error) {
+    const code = error.message.includes("conflict") ? "conflicto" : "guardar";
     redirect(
-      `${url}&error=${error.message.includes("conflict") ? "conflicto" : "guardar"}${noticeQuery}`,
+      fromHome ? `/inicio?fallo=${code}` : `${url}&error=${code}${noticeQuery}`,
     );
+  }
   let unmatchedNotice = false;
   if (
     form.get("volver") === "respuestas" &&

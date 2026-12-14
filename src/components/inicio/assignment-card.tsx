@@ -10,6 +10,7 @@ import type { expectedRows } from "@/lib/confirmations/model";
 import { timeLabel } from "@/lib/date-label";
 import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
+import type { OwnTurn } from "@/lib/home-turn";
 import { shortDayLabel } from "@/lib/home-emphasis";
 
 export type InlineAnswer = {
@@ -31,6 +32,8 @@ export function AssignmentCard({
   links = [],
   emphasis,
   answered = false,
+  turn,
+  movedFrom,
 }: {
   assignment: ParticipationMeeting;
   inline: InlineAnswer | null;
@@ -41,6 +44,10 @@ export function AssignmentCard({
   emphasis?: { kicker: string };
   /** Already answered: no question; `inline` then holds what can still be declined. */
   answered?: boolean;
+  /** Inicio only: posts and notes of the person's own rows. */
+  turn?: OwnTurn | null;
+  /** The published date the person was told before this one. */
+  movedFrom?: { date: string; time: string | null } | null;
 }) {
   const time = (
     <time dateTime={assignment.startsAt}>
@@ -69,6 +76,16 @@ export function AssignmentCard({
   );
   // Waiting and never answered: «Aún no lo sé» is still to be said.
   const canDoubt = inline?.expected.every((row) => row.status === "pending");
+  // Inicio's card answers in place; the meeting's «Te toca» too.
+  const answersHere = !!hidden && inline.expected.length > 0;
+  const mixed = new Set(turn?.posts.map((post) => post.status)).size > 1;
+  const materials = links.map((link) => (
+    <Link key={link.key} className="button button-outline" href={link.href}>
+      {link.label}
+    </Link>
+  ));
+  // In Inicio's confirmed card the material is part of the one stack.
+  const stacked = !!emphasis && answered;
   return (
     <div
       className={emphasis ? "panel home-step emphasis-card" : "panel home-step"}
@@ -78,13 +95,65 @@ export function AssignmentCard({
         <>
           <p className="home-next-kicker">{emphasis.kicker}</p>
           <h2 id="next-step-title">{assignment.title}</h2>
-          <p className="emphasis-when">
-            {shortDayLabel(assignment.date)} · {time}
-          </p>
-          {assignment.post && (
-            <p className="emphasis-turn">
+          {(answered || assignment.status === "unsure") && (
+            <p>
+              <ChipPill chip={answerChip(assignment.status)} />
+            </p>
+          )}
+          {movedFrom ? (
+            <>
+              <p>Cambió la fecha</p>
+              <dl className="emphasis-dates">
+                <dt>Antes</dt>
+                <dd>
+                  <s>
+                    {shortDayLabel(movedFrom.date)}
+                    {movedFrom.time && ` · ${movedFrom.time}`}
+                  </s>
+                </dd>
+                <dt>Ahora</dt>
+                <dd>
+                  {shortDayLabel(assignment.date)} · {time}
+                </dd>
+              </dl>
+              {!answered && (
+                <p className="muted">
+                  Contestá de nuevo: una confirmación vale para un solo día.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="emphasis-when">
+              {shortDayLabel(assignment.date)} · {time}
+            </p>
+          )}
+          {turn?.posts.some((post) => post.label) ? (
+            <div className="emphasis-turn">
               <span>Te toca</span>
-              <strong>{assignment.post}</strong>
+              {turn.posts.map((post) => (
+                <strong key={post.key}>
+                  {post.label}
+                  {mixed && ` (${answerChip(post.status).label})`}
+                </strong>
+              ))}
+            </div>
+          ) : (
+            assignment.post && (
+              <p className="emphasis-turn">
+                <span>Te toca</span>
+                <strong>{assignment.post}</strong>
+              </p>
+            )
+          )}
+          {turn?.notes.map((note) => (
+            <p key={note.key} className="emphasis-note">
+              «{note.text}»
+              {note.by && <span className="muted"> {note.by}</span>}
+            </p>
+          ))}
+          {assignment.status === "unsure" && (
+            <p className="muted">
+              Te vamos a recordar 7 y 2 días antes de la reunión.
             </p>
           )}
         </>
@@ -108,13 +177,14 @@ export function AssignmentCard({
             {volver === "inicio" && (
               <Button asChild>
                 <Link href={`/cronograma/${assignment.id}/ver?volver=inicio`}>
-                  Abrir reunión
+                  {emphasis ? "Ver programa" : "Abrir reunión"}
                 </Link>
               </Button>
             )}
+            {stacked && materials}
             {giveUp}
           </>
-        ) : volver === "inicio" ? (
+        ) : volver === "inicio" && !answersHere ? (
           <Button asChild>
             <Link
               href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}
@@ -123,11 +193,15 @@ export function AssignmentCard({
               Responder
             </Link>
           </Button>
-        ) : hidden ? (
+        ) : answersHere ? (
           <>
             <form action={respondAssignments}>
               {hidden}
-              <AnswerButton status="confirmed">Confirmar</AnswerButton>
+              <AnswerButton status="confirmed">
+                {movedFrom
+                  ? `Confirmar el ${Number(assignment.date.slice(8))}`
+                  : "Confirmar"}
+              </AnswerButton>
             </form>
             <form action={respondAssignments}>
               {hidden}
@@ -163,18 +237,17 @@ export function AssignmentCard({
           </>
         )}
       </div>
-      {links.length > 0 && (
-        <p className="editor-toolbar">
-          {links.map((link) => (
-            <Link
-              key={link.key}
-              className="button button-outline"
-              href={link.href}
-            >
-              {link.label}
-            </Link>
-          ))}
+      {!!turn?.others && (
+        <p>
+          <Link
+            href={`${answerHref(assignment.id)}#respuesta-${assignment.id}`}
+          >
+            Responder cada actividad ({turn.others})
+          </Link>
         </p>
+      )}
+      {!stacked && links.length > 0 && (
+        <p className="editor-toolbar">{materials}</p>
       )}
     </div>
   );
