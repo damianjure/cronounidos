@@ -449,6 +449,7 @@ Aprobado por el propietario sobre [el informe de la auditoría](docs/auditoria-p
   - Gris (`.pill` sin tono, `--status-neutral-*`): es un dato, no un estado (BPM, equipo, cargo).
 - **Nada ensancha la pantalla al abrirse (aplicado 03/12/2026):** el panel «···» se corre hacia adentro si se sale por un costado; un botón dentro de un pliegue parte en dos líneas; los selectores de «Avanzado» no pasan su columna.
 - **Personas del equipo (aprobado 03/12/2026):** una fila por persona con lo que puede hacer («Solo participa» si no tiene nada extra); se abre una a la vez; adentro, casillas de nombre corto, «Guardar» y «Quitar del equipo» (que pregunta antes); las explicaciones van una sola vez en «Cómo funciona»; con más de 12 personas aparece un buscador.
+- **Cuentas y personas (aprobado 14/12/2026):** en «Invitar a alguien», debajo de «Guardar e invitar…» apagado, una línea atenuada dice qué falta. La ficha de una cuenta sin persona se titula con el nombre que cargó, con «Sin persona vinculada» debajo. Al elegir «Solo participa», una línea: «Sigue en el equipo, sin acceso para manejarlo.»
 - **Cobertura en porcentaje:** rojo para lo incompleto; 100 % en gris.
 - **Primario por fila en bandejas (decidido 09/12/2026, después de la revisión con celular):** en Avisos (`/avisos`), Pedidos (`/pedidos`) y Notas (`/notas`) cada fila puede llevar su botón primario, porque cada fila es algo para responder. Es una excepción a «Botón primario» (uno solo fuera de un formulario abierto); en el resto de las listas, incluida «Mi área › Equipo» («Marcar listo»), las acciones por fila siguen de contorno.
 - **Auditoría del recorrido en celular (10/12/2026):** (1) el aviso «Sin conexión» deja 16 px de aire antes de lo que sigue, en toda pantalla. (2) Una acción que suspende, quita o cierra sin vuelta atrás usa `--danger` en su botón de confirmación (`destructive` en `ConfirmForm`): «Suspender acceso», «Quitar canción», «Cerrar reunión». (3) «‹ destino» va siempre arriba a la izquierda, con el ícono `ChevronLeft`, también en la ficha de persona y en Setlist. (4) El ⋮ de la tarjeta de canción usa filas con ícono (Subir, Bajar) y «Quitar canción» sola, bajo un separador y en rojo, como el ⋮ del vivo. (5) Mi servicio muestra «Última» y «Próxima» en fecha corta («10 dic»). (6) La tarjeta de canción no repite «Sin tono»: si no hay tono, el subtítulo muestra solo el bloque. (7) Quien observa el vivo antes de empezar ve «Por empezar», no «Ahora». (8) «Equipo listo» avisa «Falta 1 puesto. ¿Marcar listo igual?» y su explicación cabe en una línea. El modal de responder un turno pasa de ✕ a «Cancelar». (9) **Recursos › Canciones:** sin el título repetido (queda para lectores de pantalla); buscador y «Filtros» en una fila (con un número cuando hay filtros activos y, debajo, cuáles); un contador «N canciones» con «+ Agregar» a la derecha y, pegado, «El «＋» agrega a {reunión} · Cambiar»; cada fila reserva tres columnas de 44 px (＋ ▷ ⌄) para que alineen, sin el ícono decorativo, con «artista · BPM» y «usada …» en dos líneas y «Sin letra» como chip amarillo visible. Construido 10/12/2026.
@@ -582,9 +583,31 @@ Regla predeterminada: **nunca una lista larga de casillas ni un desplegable eter
 
 Ya aplicado: Alabanza › «Equipo del día» (equipo + quién lidera) y Mi área › tarea (asignados + quién cierra). **Por migrar, de uno en uno** (auditoría 02/12/2026; ver `docs/PENDIENTES.md`):
 - Varias personas con casillas: `directory/add-members`, `directory/person-create-panel` (equipos; ya busca), (`editor/new-meeting-form` migrado el 04/12/2026).
-- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»; el reemplazo en vivo, el 13/12/2026), `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
+- Una persona en `<select>`: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team` (líder; asignar y reemplazar migrados el 12/12/2026, ver «Asignar una persona»; el reemplazo en vivo, el 13/12/2026), `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles` (los responsables del editor de la reunión, migrados el 14/12/2026), `cross-team-request`, `mi-area` (persona y usuario, 3 sitios), `personas/access-block`.
 - Un equipo en `<select>` (pocos, revisar solo si crecen): `ensayo-invitations`, `cross-team-request`, `team-request-form`, `admin/approve-role-fields`, `cronograma/catalogos`, `personas/[id]`.
 
+
+### Responsables de una actividad: tocar a la persona — 14/12/2026
+
+Aprobado por el propietario el 14/12/2026. En el editor, pestaña Personas, los responsables se eligen de una lista sin escribir.
+
+- **Orden:** «Equipo» (arranca en el equipo principal de la actividad; incluye «Todos»), «Buscar persona», la lista y abajo «Elegidas». Elegidas va debajo para que la lista no se mueva al tocar varias seguidas.
+- **Un toque** agrega y otro saca (casilla marcada y fila resaltada). Sin botón de confirmar. El responsable nuevo toma el equipo de la lista; en «Todos», queda sin equipo. Volver a tocar a alguien ya guardado lo recupera como estaba.
+- **Grupos y filas:** los de la hoja de asignar (`.assign-row`, «Pueden», «Sin respuesta», «No pueden»). Sin consulta previa o sin datos del equipo, una sola lista. «Todos» no dice «puede»; las ausencias sí se ven. Si falla la lectura: «No pudimos leer quién puede ese día.» y la lista sirve igual.
+- **Largo:** hasta 12 filas y «Ver las N»; lo elegido nunca se oculta. Buscar recorre todo el directorio; quien no es del equipo va en «Otras personas».
+- **Solo al escribir:** «Agregar «X» como invitado» y, con permiso, «Crear persona «X»» (crea y agrega).
+- **Ausencia:** pide motivo antes de agregar.
+- **Rol:** opcional, se elige en «Elegidas». En una asignación ya guardada no se cambia (la reemplazaría y se perdería la confirmación).
+- **Aire:** 12 entre campos y lista, 8 entre filas, 20 entre grupos.
+
+### Preguntar a quienes ya se eligió — 14/12/2026
+
+Aprobado por el propietario el 14/12/2026. En «Personas» de la reunión, también en borrador.
+
+- **Un solo botón**, arriba de los equipos: «Preguntar a N personas». N son personas distintas sin preguntar, de lo que maneja quien mira (el Responsable, su equipo; quien planifica, actividades y equipos sin Responsable). Con N = 0 no se dibuja. No se repite en la actividad.
+- **Sin cuenta:** no cuenta en N ni se le registra la pregunta; se ve «Sin cuenta» y se la elige como a cualquiera. Cuando tenga cuenta y siga pendiente, pasa a «Sin preguntar».
+- **Estados** en el lugar de «Pendiente»: «Sin preguntar», «Esperando respuesta», «Sin cuenta», «Dijo que puede». Ya publicado, se ven los de siempre.
+- **La pregunta** lleva solo la fecha: «¿Podés el dom 20/12?», con «Puedo», «No puedo» y «Aún no lo sé», en Inicio («Te preguntan») y en Responder › Disponibilidad. Desde la segunda vez suma «Es por: …». Nunca el título, el programa ni otras personas.
 
 ### Mejoras visuales, etapa E1 — 07/12/2026
 

@@ -255,7 +255,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 | `20261029090600_live_participants` | Aditiva: `get_live_snapshot` suma `participants` por bloque (`kind`, `name`, `role`). El nombre de una persona solo para Producción, `read_people` o la propia persona; un grupo solo por su nombre; los «No disponible» no salen |
 | `20261029090700_admin_report_participants` | Aditiva: `admin_report` suma una fila «Participantes» en `teams` (participantes y grupos del período, un grupo = uno; confirmados aparte). La carga por persona sigue contando solo asignaciones |
 | `20270101100000_public_meeting_header` | `public_meeting_header(p_meeting)` ejecutable por `anon`: devuelve solo el nombre de la iglesia, el título y la serie de la revisión **publicada** de una reunión publicada (nada más; problema viejo 9, 08/12/2026) |
-| `20270207100000_live_counts_and_public_scope` | **Local, sin aplicar al Supabase real.** Sin cambios de datos. `get_live_snapshot`: «Antes de empezar» cuenta con `private.confirmation_current` (el programa publicado y los puestos), igual que Personas; antes sumaba también las asignaciones del borrador. `public_meeting_header` y `public_meeting_place` dejan de responder por ensayos de equipo y programas paralelos publicados, igual que `public_agenda` y `public_now` |
+| `20270207100000_live_counts_and_public_scope` | **Aplicada al Supabase real el 14/12/2026.** Sin cambios de datos. `get_live_snapshot`: «Antes de empezar» cuenta con `private.confirmation_current` (el programa publicado y los puestos), igual que Personas; antes sumaba también las asignaciones del borrador. `public_meeting_header` y `public_meeting_place` dejan de responder por ensayos de equipo y programas paralelos publicados, igual que `public_agenda` y `public_now` |
 
 - `participant_coverage` rechaza con SQLSTATE `42501` (`Forbidden`); la app distingue ese código del resto de las fallas en vez de leer el texto. `meeting_list` no cuenta puestos (solo metadatos), así que no cambia.
 - Confirmar un participante: la propia persona (cuenta vinculada), el referente del grupo o Producción/Admin; `confirmed_by` (cuenta) y `confirmed_by_kind` (`self`/`referent`/`production`) quedan registrados y solo se muestra el tipo. Pasar a «pendiente» es solo de Producción.
@@ -314,3 +314,13 @@ Migración `20261216120000_meeting_teams` (plan 4.1 🔒, tramo de almacenamient
 - Relleno idempotente al migrar: una fila por cada `(reunión, equipo)` que ya tiene puestos; no usa bloques ni invitaciones de ensayo ni crea filas para reuniones sin puestos. Una sola lectura de los puestos sobre una tabla nueva y vacía, sin bloqueos sobre tablas existentes.
 - Límite conocido: `configure_meeting_position`/`adjust_meeting_position` y `create_editor_meeting` no mantienen `meeting_teams`; hasta que la acción de crear la llame, un equipo con puestos puede no figurar. La reunión publicada y su borrador comparten este conjunto (no se versiona por revisión).
 - Reversa: `drop function public.set_meeting_teams(uuid, integer, uuid[]); drop table public.meeting_teams;` (nada más depende de ellos). Pruebas: `tests/integration/meeting-teams.test.ts`.
+
+## Preguntar a quienes ya se eligió (migraciones `20270208100000` a `20270208100300`, **locales, sin aplicar**)
+
+En orden: tipo de aviso `availability_asked` (solo el valor del enum); `private.assignment_asks` (una fila por asignación preguntada, sin acceso de cliente) con las funciones `meeting_ask_states`, `ask_meeting_people`, `list_my_asks` y `answer_my_ask` (solo `authenticated`); la lista de disponibilidad deja de incluir fechas ya asignadas; y al cancelar una reunión con programas paralelos sale un solo correo por persona.
+
+- Pregunta el Responsable del equipo, o quien tiene `plan` en actividades y equipos sin Responsable. Bloquea la reunión: un doble toque no repite. Un aviso y un correo por persona y tanda, solo con la fecha (y lo nuevo desde la segunda).
+- La respuesta vive en `assignments.status`. `answer_my_ask` solo la propia persona, sobre lo preguntado y no visible todavía en el plan publicado.
+- «No puedo» avisa solo a quien preguntó mientras pueda recibirlo; si no, a los destinatarios habituales.
+- Cambio de fecha, reemplazo o quitar a la persona borran la pregunta.
+- Pruebas: `tests/integration/assignment-asks.test.ts`.

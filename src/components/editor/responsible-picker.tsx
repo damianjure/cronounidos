@@ -1,69 +1,63 @@
 "use client";
-import { useId, useState } from "react";
+import { useState } from "react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { matchPeople, splitFullName } from "@/lib/editor/model";
+import { splitFullName } from "@/lib/editor/model";
+import {
+  responsibleGroups,
+  typedActions,
+  type PickerData,
+} from "@/lib/staffing/responsible-list";
 type Person = { id: string; name: string };
-type Option =
-  { kind: "person"; person: Person } | { kind: "guest" } | { kind: "create" };
-// One field for responsibles: directory suggestions while typing, then
-// «Agregar como invitado» (this activity only) and, for who can create
-// people, «Crear persona» (stays in the directory).
+/** Past this many rows the rest stays behind a button. */
+const SHOWN = 12;
+
+// The people of an activity: tap a person to add them, tap again to take them
+// out. Typing narrows the list over the whole directory and offers «invitado»
+// (this activity only) and, for who can create people, «Crear persona».
 export function ResponsiblePicker({
   people,
+  data,
+  teams,
+  teamId,
+  onTeam,
+  day,
   unavailable,
   selected,
   canCreatePerson,
   disabled,
-  onSelect,
+  onToggle,
   onGuest,
   onCreatePerson,
 }: {
   people: Person[];
+  data: PickerData | null;
+  teams: Person[];
+  /** Empty for «Todos». */
+  teamId: string;
+  onTeam: (teamId: string) => void;
+  day: string;
   unavailable: Set<string>;
-  selected: string;
+  selected: Set<string>;
   canCreatePerson: boolean;
   disabled: boolean;
-  onSelect: (personId: string) => void;
+  onToggle: (personId: string) => void;
   onGuest: (name: string) => void;
   onCreatePerson: (firstName: string, lastName: string) => Promise<boolean>;
 }) {
-  const listId = useId();
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const [all, setAll] = useState(false);
   const [creating, setCreating] = useState<{
     firstName: string;
     lastName: string;
   } | null>(null);
   const name = query.trim();
-  const chosen = people.find((p) => p.id === selected);
-  const options: Option[] = name
-    ? [
-        ...matchPeople(people, name).map(
-          (person) => ({ kind: "person", person }) as const,
-        ),
-        { kind: "guest" },
-        ...(canCreatePerson ? [{ kind: "create" } as const] : []),
-      ]
-    : [];
-  const shown = open && options.length > 0;
-  function pick(option: Option) {
-    if (option.kind === "person") {
-      onSelect(option.person.id);
-      setQuery("");
-    } else if (option.kind === "guest") {
-      onGuest(name);
-      setQuery("");
-    } else setCreating(splitFullName(name));
-    setOpen(false);
-    setActive(0);
-  }
   if (creating)
     return (
       <QuickPersonForm
         initial={creating}
         disabled={disabled}
-        submitLabel="Crear y elegir"
+        submitLabel="Crear y agregar"
         onCancel={() => setCreating(null)}
         onSubmit={async (firstName, lastName) => {
           if (!(await onCreatePerson(firstName, lastName))) return;
@@ -72,70 +66,127 @@ export function ResponsiblePicker({
         }}
       />
     );
+  const { groups, notice } = responsibleGroups({
+    people,
+    data,
+    teamId,
+    query,
+    day,
+    unavailable,
+  });
+  const total = groups.reduce((n, group) => n + group.people.length, 0);
+  let room = all || name ? Infinity : SHOWN;
+  const actions = typedActions(query, canCreatePerson);
   return (
     <div className="responsible-picker">
       <label className="field">
-        Persona o invitado
-        <input
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={shown}
-          aria-controls={listId}
-          aria-activedescendant={shown ? `${listId}-${active}` : undefined}
-          autoComplete="off"
-          placeholder="Escribí un nombre"
-          autoCapitalize="words"
-          value={query}
+        Equipo
+        <select
+          value={teamId}
           disabled={disabled}
           onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
-            setActive(0);
+            onTeam(e.target.value);
+            setAll(false);
           }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
-          onKeyDown={(e) => {
-            if (!shown) return;
-            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-              e.preventDefault();
-              const step = e.key === "ArrowDown" ? 1 : -1;
-              setActive((i) => (i + step + options.length) % options.length);
-            } else if (e.key === "Enter") {
-              e.preventDefault();
-              pick(options[active]);
-            } else if (e.key === "Escape") setOpen(false);
-          }}
+        >
+          <option value="">Todos</option>
+          {teams.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        Buscar persona
+        <input
+          type="search"
+          autoComplete="off"
+          autoCapitalize="words"
+          placeholder="Escribí un nombre"
+          value={query}
+          disabled={disabled}
+          onChange={(e) => setQuery(e.target.value)}
         />
       </label>
-      {shown && (
-        <ul id={listId} role="listbox" className="responsible-options">
-          {options.map((option, index) => (
-            <li
-              key={option.kind === "person" ? option.person.id : option.kind}
-              id={`${listId}-${index}`}
-              role="option"
-              aria-selected={index === active}
-              data-kind={option.kind}
-              // Keep focus in the field until the option is picked.
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(option)}
-            >
-              {option.kind === "person"
-                ? unavailable.has(option.person.id)
-                  ? `${option.person.name} · no disponible ese día`
-                  : option.person.name
-                : option.kind === "guest"
-                  ? `+ Agregar “${name}” como invitado`
-                  : `+ Crear persona “${name}”`}
-            </li>
-          ))}
-        </ul>
-      )}
-      {chosen && (
+      {notice && (
         <p className="muted" role="status">
-          Elegida: <strong>{chosen.name}</strong>
-          {unavailable.has(chosen.id) ? " · no disponible ese día" : ""}
+          {notice}
         </p>
+      )}
+      {groups.map((group) => {
+        // A picked person is never hidden behind «Ver todas».
+        const rows = group.people.filter(
+          (person) => room-- > 0 || selected.has(person.id),
+        );
+        if (!rows.length) return null;
+        return (
+          <div
+            className="assign-group"
+            role="group"
+            aria-label={group.title}
+            key={group.title}
+          >
+            <p className="assign-group-title">
+              {group.title} <span className="muted">{group.people.length}</span>
+            </p>
+            {rows.map((person) => (
+              <div
+                className="assign-row"
+                data-picked={selected.has(person.id) || undefined}
+                key={person.id}
+              >
+                <button
+                  type="button"
+                  aria-pressed={selected.has(person.id)}
+                  disabled={disabled}
+                  onClick={() => onToggle(person.id)}
+                >
+                  <span className="assign-check" aria-hidden="true">
+                    {selected.has(person.id) && <Check size={16} />}
+                  </span>
+                  <span>
+                    <strong>{person.name}</strong>
+                    {person.detail && <small>{person.detail}</small>}
+                  </span>
+                  {person.away && (
+                    <span className="pill" data-state="unavailable">
+                      No disponible
+                    </span>
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+      {!all && !name && total > SHOWN && (
+        <Button type="button" variant="outline" onClick={() => setAll(true)}>
+          Ver las {total}
+        </Button>
+      )}
+      {actions.guest && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled}
+          onClick={() => {
+            onGuest(name);
+            setQuery("");
+          }}
+        >
+          Agregar «{name}» como invitado
+        </Button>
+      )}
+      {actions.create && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled}
+          onClick={() => setCreating(splitFullName(name))}
+        >
+          Crear persona «{name}»
+        </Button>
       )}
     </div>
   );

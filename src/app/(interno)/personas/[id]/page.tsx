@@ -89,12 +89,21 @@ export default async function Ficha({
 
   if (query.cuenta === "1") {
     if (!canAdmin) notFound();
-    const linked = await a.client
-      .from("profiles")
-      .select("person_id")
-      .eq("org_id", a.orgId)
-      .eq("user_id", id)
-      .maybeSingle();
+    const [linked, member] = await Promise.all([
+      a.client
+        .from("profiles")
+        .select("person_id")
+        .eq("org_id", a.orgId)
+        .eq("user_id", id)
+        .maybeSingle(),
+      // Through the membership: an unlinked profile has no organization yet.
+      a.client
+        .from("memberships")
+        .select("profiles(display_name)")
+        .eq("org_id", a.orgId)
+        .eq("user_id", id)
+        .maybeSingle(),
+    ]);
     if (linked.error) throw new Error("No se pudo cargar la ficha.");
     // Linked meanwhile: the ficha of the person, keeping the notice.
     if (linked.data?.person_id) {
@@ -106,11 +115,18 @@ export default async function Ficha({
       const path = fichaPath(linked.data.person_id, id);
       redirect(flag ? withFlag(path, flag) : path);
     }
+    const typed = (
+      member.data?.profiles as unknown as { display_name: string | null } | null
+    )?.display_name?.trim();
+    const name = typed === "Nueva cuenta" ? undefined : typed;
     return (
       <>
         {back}
         <div className="page-heading">
-          <h1>Cuenta sin persona vinculada</h1>
+          <div>
+            <h1>{name || "Cuenta sin persona vinculada"}</h1>
+            {name && <p className="muted">Sin persona vinculada</p>}
+          </div>
         </div>
         {flags}
         <AccessBlock

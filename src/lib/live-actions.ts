@@ -6,13 +6,22 @@ import { requireAccess } from "@/lib/auth";
 import { recordDiagnostic } from "@/lib/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
 import {
+  loadLiveReplacements,
+  showsLiveReplacements,
+  type LiveReplacementSummary,
+} from "@/lib/live/replacements";
+import {
   liveCommand,
   liveMessageInput,
   liveSnapshot,
   type LiveSnapshot,
 } from "@/lib/live/model";
 export type LiveResult =
-  | { ok: true; snapshot: LiveSnapshot }
+  | {
+      ok: true;
+      snapshot: LiveSnapshot;
+      replacements?: LiveReplacementSummary[];
+    }
   | { ok: false; message: string; denied: boolean; unavailable?: boolean };
 // Pilot backlog: which live commands fail and why (no message text stored).
 async function recordLiveError(
@@ -27,7 +36,10 @@ async function recordLiveError(
     (await headers()).get("user-agent"),
   );
 }
-export async function readLive(id: string): Promise<LiveResult> {
+export async function readLive(
+  id: string,
+  options?: { includeReplacements?: boolean },
+): Promise<LiveResult> {
   if (!z.uuid().safeParse(id).success)
     return {
       ok: false,
@@ -50,6 +62,15 @@ export async function readLive(id: string): Promise<LiveResult> {
         "No se pudo leer el estado del vivo. Reintentá en unos segundos.",
       denied: false,
     };
+  if (
+    options?.includeReplacements &&
+    showsLiveReplacements(snapshot.data.status)
+  ) {
+    const replacements = await loadLiveReplacements(access.client, id).catch(
+      () => [],
+    );
+    return { ok: true, snapshot: snapshot.data, replacements };
+  }
   return { ok: true, snapshot: snapshot.data };
 }
 export async function operateLive(input: unknown): Promise<LiveResult> {

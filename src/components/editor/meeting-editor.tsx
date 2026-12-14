@@ -35,6 +35,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { StatusPill } from "@/components/status-pill";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
+import type { PickerData } from "@/lib/staffing/responsible-list";
 import { unavailableOn } from "@/lib/availability/model";
 import {
   saveMeeting,
@@ -109,6 +110,7 @@ export function MeetingEditor({
   unavailability = [],
   canCreatePerson = demo,
   canPublish = true,
+  pickerData = null,
   initialReview = null,
   tabs,
   shareAction,
@@ -125,6 +127,8 @@ export function MeetingEditor({
   canCreatePerson?: boolean;
   // Drafting and publishing are separate permissions; the database enforces it.
   canPublish?: boolean;
+  // Who can, per team, for the saved date. Null without that reading.
+  pickerData?: PickerData | null;
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
   tabs?: React.ReactNode;
@@ -201,9 +205,6 @@ export function MeetingEditor({
     n: number;
   } | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
-  const [person, setPerson] = useState("");
-  const [team, setTeam] = useState("");
-  const [role, setRole] = useState("");
   const router = useRouter();
   const [keyboardDrag, setKeyboardDrag] = useState<{
     key: string;
@@ -327,9 +328,6 @@ export function MeetingEditor({
   function selectBlock(key: string) {
     setSelected(key);
     setDetailTab("datos");
-    setPerson("");
-    setTeam("");
-    setRole("");
     setConverting(null);
   }
   // EDIT-5: a retry of the same person after a network failure reuses the same
@@ -338,8 +336,12 @@ export function MeetingEditor({
   // One id per copy: asking again for the same one after a lost answer opens
   // the copy already made. A finished copy forgets it.
   const copyRequest = useRef<{ key: string; id: string } | null>(null);
-  function createRequestId(firstName: string, lastName: string) {
-    const key = `${firstName}\u0000${lastName}\u0000${team || ""}`;
+  function createRequestId(
+    firstName: string,
+    lastName: string,
+    teamId: string | null,
+  ) {
+    const key = `${firstName}\u0000${lastName}\u0000${teamId ?? ""}`;
     if (createRequest.current?.key !== key)
       createRequest.current = { key, id: crypto.randomUUID() };
     return createRequest.current.id;
@@ -374,7 +376,11 @@ export function MeetingEditor({
     return { id: created.id, name: created.name, url: created.url };
   }
   // Directory add from the editor; the new person joins the catalog.
-  async function createPerson(firstName: string, lastName: string) {
+  async function createPerson(
+    firstName: string,
+    lastName: string,
+    teamId: string | null,
+  ) {
     const created = demo
       ? {
           ok: true as const,
@@ -382,10 +388,10 @@ export function MeetingEditor({
           name: `${firstName} ${lastName}`,
         }
       : await quickCreatePerson({
-          requestId: createRequestId(firstName, lastName),
+          requestId: createRequestId(firstName, lastName, teamId),
           firstName,
           lastName,
-          teamId: team || null,
+          teamId,
         }).catch(() => ({
           ok: false as const,
           message:
@@ -1736,25 +1742,20 @@ export function MeetingEditor({
             detailTab={detailTab}
             edit={edit}
             editSub={editSub}
-            person={person}
             onMove={(key, offset) => {
               // The move saves the sheet's draft too, so «Cancelar» must not
               // roll the list back to the order from before it was opened.
               editBefore.current = null;
               void move(key, offset);
             }}
+            pickerData={pickerData}
             requestDelete={requestDelete}
-            role={role}
             selectBlock={selectBlock}
             setConverting={setConverting}
             setDetailTab={setDetailTab}
             setError={setError}
-            setPerson={setPerson}
-            setRole={setRole}
             setSnapshot={setSnapshot}
-            setTeam={setTeam}
             snapshot={snapshot}
-            team={team}
             unavailable={unavailable}
           />
         </EditorDetail>

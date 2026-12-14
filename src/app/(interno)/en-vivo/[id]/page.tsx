@@ -15,7 +15,7 @@ export default async function LivePage({
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const result = await readLive(id);
+  const result = await readLive(id, { includeReplacements: true });
   // Same 404 as a meeting that does not exist: no hint about which ones do.
   if (!result.ok && result.denied) notFound();
   if (!result.ok)
@@ -52,6 +52,7 @@ export default async function LivePage({
       <LiveConsole
         key={result.snapshot.meetingId}
         initial={result.snapshot}
+        initialReplacements={result.replacements}
         answersHref={answersHref}
       />
     </>

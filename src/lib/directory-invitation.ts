@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "./supabase/admin";
 import { appBaseUrl } from "./app-path";
-import { invitationData } from "./invitation-roles";
+import { invitationAccess, invitationData } from "./invitation-roles";
 import type { FormResult } from "./ux-forms";
 const claimSchema = z.object({
   ready: z.boolean(),
@@ -20,7 +20,9 @@ export async function sendDirectoryInvitation(
 ): Promise<FormResult> {
   const request = await client
     .from("directory_access_requests")
-    .select("status,user_id,email,person_id,requested_role,team_id")
+    .select(
+      "status,user_id,email,person_id,requested_role,team_id,special_role,area_levels",
+    )
     .eq("org_id", orgId)
     .eq("id", requestId)
     .maybeSingle();
@@ -105,6 +107,9 @@ export async function sendDirectoryInvitation(
   // person knows what they are being asked to join. Any failed read just leaves
   // that line out; it never blocks the invitation.
   const context = await inviteContext(client, orgId, request.data.team_id);
+  const access = request.data.requested_role
+    ? { role: request.data.requested_role as string }
+    : await newModelAccess(client, orgId, request.data);
   let userId: string | null = null;
   let existingAccount = false;
   try {
@@ -114,7 +119,7 @@ export async function sendDirectoryInvitation(
         displayName: `${person.data.first_name} ${person.data.last_name}`,
         inviter: context.inviter,
         org: context.org,
-        role: request.data.requested_role,
+        ...access,
         team: context.team,
       }),
     });
@@ -182,6 +187,34 @@ export async function sendDirectoryInvitation(
 function isAlreadyRegistered(error: unknown) {
   const e = error as { code?: string; status?: number } | null;
   return Boolean(e) && (e?.code === "email_exists" || e?.status === 422);
+}
+
+async function newModelAccess(
+  client: SupabaseClient,
+  orgId: string,
+  request: { special_role?: unknown; area_levels?: unknown },
+) {
+  const areas = z
+    .array(z.object({ team: z.string(), level: z.string() }))
+    .catch([])
+    .parse(request.area_levels);
+  let names: Record<string, string> = {};
+  try {
+    if (areas.length) {
+      const teams = await client
+        .from("teams")
+        .select("id,name")
+        .eq("org_id", orgId);
+      names = Object.fromEntries(
+        (teams.data ?? []).map((t) => [t.id as string, t.name as string]),
+      );
+    }
+  } catch {
+    /* The names are left out; it never blocks the invitation. */
+  }
+  const special =
+    typeof request.special_role === "string" ? request.special_role : null;
+  return invitationAccess(special, areas, names);
 }
 
 async function inviteContext(

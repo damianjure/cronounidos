@@ -9,9 +9,11 @@ const message = z.strictObject({
     "removed",
     "planner_unavailable_response",
     "meeting_cancelled",
+    "availability_asked",
   ]),
   meetingId: z.uuid(),
-  title: z.string(),
+  // Absent only on a question about a date.
+  title: z.string().optional(),
   date: z.iso.date(),
   time: z.string().optional(),
   previousDate: z.iso.date().optional(),
@@ -38,11 +40,18 @@ const day = new Intl.DateTimeFormat("es-AR", {
 const when = (date: string, time?: string) =>
   `${day.format(new Date(`${date}T00:00:00Z`))}${time ? ` a las ${time}` : ""}`;
 
+const footer = "Recibís este correo porque tenés una cuenta en Crono US.";
+
 export function assignmentMail(m: AssignmentMessage, origin: string) {
-  const title = m.title.replace(/[\r\n]+/g, " ").trim();
+  const title = (m.title ?? "").replace(/[\r\n]+/g, " ").trim();
   const meeting = `«${title}», ${when(m.date, m.time)}`;
   const roles = m.roles.filter(Boolean).join(", ");
   const task = roles ? `\nTu tarea: ${roles}.` : "";
+  if (m.kind === "availability_asked")
+    return {
+      subject: `¿Podés el ${when(m.date)}?`,
+      text: `¿Podés el ${when(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/respuestas?tab=disponibilidad\n\n${footer}`,
+    };
   const [subject, body] = {
     assigned: [
       "Te asignaron",
@@ -67,7 +76,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
   }[m.kind];
   return {
     subject: `${subject}: ${title}`,
-    text: `${body}\n\nRecibís este correo porque tenés una cuenta en Crono US.`,
+    text: `${body}\n\n${footer}`,
   };
 }
 

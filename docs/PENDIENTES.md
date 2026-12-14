@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 419 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 413 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
@@ -10,13 +10,33 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 
 - [x] ~~Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos), con OK del propietario. Construida y probada en local. _(origen: auditoría externa, V02 y F14)_~~ (aplicada y verificada en Supabase real; fusionada en #444, 14/12/2026)
 - [ ] Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. _(origen: revisión de permisos de `20270207100000`, 14/12/2026)_
+- [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
+- [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
+- [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
+- [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
+- [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
+- [x] ~~Responsables de actividad: elegir con la misma lista de los puestos (escribir, tocar a la persona).~~ Hecho el 14/12/2026. _(origen: propietario, 14/12/2026)_
+- [x] ~~«Preguntar a N personas» antes de publicar, con un solo mensaje por persona que dice solo la fecha.~~ Hecho el 14/12/2026 (`20270208100000` y `20270208100100`, sin aplicar en el Supabase real). _(origen: propietario, 14/12/2026)_
+- [ ] Media · Un «Puedo» dado a una pregunta en borrador no se puede cambiar hasta que se publique la reunión. _(origen: construcción de «Preguntar a N personas», 14/12/2026)_
+- [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. _(origen: revisión de código, 14/12/2026)_
+- [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. _(origen: revisión de código, 14/12/2026)_
+- [ ] Baja, pruebas · Falta probar el texto final de dos correos (segunda pregunta y cancelación con programas paralelos) y una oferta que falla al aceptar la invitación. Inicio hace una consulta en serie que podría ir en paralelo. _(origen: revisión de código, 14/12/2026)_
+- [ ] Baja, pruebas · Cuatro casos de `editor-queue.spec.ts` fallan también sin los cambios de «Preguntar a N personas», según la subsesión; falta confirmarlo y corregirlos. _(origen: 14/12/2026)_
+
+### Tandas para cerrar la auditoría (propuestas el 14/12/2026)
+
+Arrancan cuando estén en `main` «Elegir, preguntar y publicar» y Puestos. El detalle de cada hallazgo sigue en su línea.
+
+1. **Funcionamiento:** F18 (Avisos pide confirmar reuniones pasadas), F15B con los botones del control a la vista, F12B, F13 y cambiar un «Puedo» dado en borrador. Toca Avisos, En vivo, el editor y las consultas.
+2. **Diseño:** S02 primero; después S01 y S08 con un antes y después para el propietario; S09, S07 y S06. Toca `globals.css`, `DESIGN.md` y el auditor. Puede ir a la vez que la 1.
+3. **Cierre:** V06 (Inicio en dos columnas, escritorio), S10 y el recorrido en el celular real. Va después de la 2, porque comparten `globals.css`.
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Es lo próximo: un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md).
 - [ ] «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
 - [ ] Probar con una casilla real «cambió la fecha», «te sacaron» y «alguien se bajó».
-- [ ] Decidir: al cancelar una reunión con programas paralelos, quien sirve en varios recibe un correo por cada uno (revisión del 14/12/2026).
+- [x] ~~Al cancelar una reunión con programas paralelos, quien sirve en varios recibe un solo correo.~~ Hecho el 14/12/2026 (`20270208100300`, sin aplicar en el Supabase real).
 - [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora).
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
@@ -55,12 +75,12 @@ Etapa 3 · armar y editar la reunión:
 - [x] ~~F05 · El aviso de duración no dice qué subactividad se pasa del bloque (`lib/editor/model.ts`).~~ (14/12/2026)
 - [x] ~~F06A · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.~~ (14/12/2026)
 - [x] ~~F06B · El formulario de programa paralelo pierde los datos si falla.~~ (14/12/2026)
-- [ ] F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).
-- [ ] F10 · P2 · Parcial: falta ir directo al reemplazo desde «No puedo» (ver también los ítems ya anotados de reemplazo).
+- [x] ~~F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).~~ (14/12/2026)
+- [x] F10 · P2 · La consola En vivo muestra si falta reemplazo, hay propuesta pendiente o ya fue aceptada. Solo aparecen puestos de equipos que la persona puede gestionar.
 - [ ] F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».
 - [ ] F13 · P3 · Después de publicar no se ofrece el siguiente paso.
-- [ ] F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).
-- [ ] V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.
+- [x] ~~F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).~~ (14/12/2026)
+- [x] ~~V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.~~ (14/12/2026)
 
 Etapa 4 · textos y pruebas en dispositivo:
 
@@ -73,15 +93,15 @@ Ya anotados en otra sección: F15B, F18 y V06.
 
 Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado.
 
-- [ ] Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder).~~ Hecho el 14/12/2026 (`20270208100200`, sin aplicar en el Supabase real). _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. «Ceder el control» se ofrece al elegir el nombre, sin confirmar. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona. _(origen: repaso en celular, 14/12/2026)_
-- [x] ~~Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta. _(origen: repaso en celular, 14/12/2026)_~~ (hecho, 14/12/2026)
-- [ ] Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas. _(origen: revisión de permisos, 14/12/2026)_
+- [x] ~~Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio.~~ Hecho el 14/12/2026 (`20270215100000`, sin aplicar en el Supabase real). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas.~~ Cerrado el 14/12/2026: se mantiene; la ficha lo aclara. _(origen: revisión de permisos, 14/12/2026)_
 - [ ] Media · Crear en un día y hora ya ocupados pregunta dos veces («Crear otra» y «Crear igual»). _(origen: repaso en celular, 14/12/2026)_
 - [ ] Revisar · El Pastor a cargo de partes del programa no las ve en Inicio ni en «Mis reuniones». _(origen: repaso en celular, 14/12/2026)_
 - [ ] Revisar · Inicio de Coordinación pone la reunión de hoy antes que la propia asignación pendiente (regla del 25/11: lo mío primero). _(origen: repaso en celular, 14/12/2026)_
@@ -187,10 +207,10 @@ Los diez primeros, por prioridad (de las secciones más recientes, 07/12–08/12
 
 Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [informe](informes/revision-celular-2026-12-09/INFORME.md). Las decisiones pendientes del propietario están al final del informe.
 
-- [ ] **Media** · Avisos › «Necesitan tu decisión»: reuniones pasadas o terminadas («Reunión pasada» del 3/12, «Domingo completo») siguen pidiendo «Confirmar» _(origen: verificación con celular 09/12/2026)_
+- [ ] **Media** · Avisos › «Necesitan tu decisión»: reuniones pasadas o terminadas siguen pidiendo «Confirmar»; el código solo aparta las canceladas. Además, si falla la lectura del estado de las reuniones, la pantalla sigue como si no hubiera ninguna cancelada. [#387](https://github.com/damianjure/cronounidos/pull/387) lo arregló en Responder, no en Avisos (revisado el 14/12/2026). _(origen: verificación con celular 09/12/2026 y auditoría externa, F18)_
 - [ ] **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y los circulitos con dibujo de la línea del cronograma (a veces se superponen); flujo + textos + roles, hallazgos antes de tocar _(origen: propietario, 09/12/2026, después de la pasada)_
 - [ ] **Pedido** · Materiales, cambio más grande: poder agregar el enlace o la letra **desde el bloque en el programa** («Pasar material a Multimedia», sin salir de ahí), y desde «Material de Multimedia» un botón «Pedir algo a…» que abra un Pedido con la reunión y el bloque ya cargados. Hoy llegar al material son cuatro toques desde «Más» y Multimedia no puede enviar nada a otro equipo (los Pedidos son de texto, sin adjuntos). Los dos cambios chicos (pestaña «Material» también para Programa y Admin, y estado por reunión en la lista) ya están hechos (10/12/2026) _(origen: pregunta del propietario sobre el flujo de Materiales, 10/12/2026)_
-- [ ] **Media** · Recursos › Canciones, lo que faltó del 8: un solo control de paginación (hoy conviven «Ver las N restantes» y «Página 1 · Siguiente») y un contador con el total real («50 de 120»; hoy cuenta solo la página) _(origen: auditoría del recorrido en celular, 10/12/2026)_
+- [x] ~~**Media** · Recursos › Canciones, lo que faltó del 8: un solo control de paginación (hoy conviven «Ver las N restantes» y «Página 1 · Siguiente») y un contador con el total real («50 de 120»; hoy cuenta solo la página)~~ (cerrado al 13/12/2026: un solo control de páginas y total real, [#374](https://github.com/damianjure/cronounidos/pull/374); ver F4.2) _(origen: auditoría del recorrido en celular, 10/12/2026)_
 - [ ] **Baja** · Setlist: el buscador de «Agregar canción» es blanco y sin ejemplo y los demás campos son grises; «Escribí el título…» y las etiquetas en letra más chica; «Salir del repertorio» no dice qué hace _(origen: verificación con celular 09/12/2026)_
 - [ ] **Media** · ~~`/mi-servicio` a 360 px corta «diciembre» a mitad de palabra (B1b); `/actualizar-clave` con objetivos táctiles de 22–24 px~~ (hecho 09/12/2026 en `fix/errores-celular-09-12`); falta: escala de títulos del vivo (B1) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
 - [ ] **Media** · ~~Sin red, confirmar una respuesta tira toda la pantalla a «No pudimos cargar esta página» y «Reintentar» recupera al tercer toque (B10)~~ (hecho 09/12/2026 en `fix/errores-celular-09-12`); falta: letra grande del sistema no agranda la página (B10, a verificar) _(origen: revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))_
@@ -200,14 +220,14 @@ Hallazgos de la revisión final en el S23; detalle, pasos y capturas en el [info
 
 Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](auditoria-pantallas/07-reunion.md), [Puestos](auditoria-pantallas/08-puestos.md), [análisis posterior a la publicación](auditoria-pantallas/18-analisis-post-publicacion.md). El alcance aprobado de las subrutas está en `DESIGN.md › Alcance y excepciones del Estándar`.
 
-- [x] ~~Editor de reunión a 1280 px: los enlaces de «Contenido por equipo» (`a.team-content-link`) miden 32 px de alto, debajo de los 44 px de la regla.~~ (resuelto: `globals.css` les da 44 px; visto el 14/12/2026) _(origen: medición con `scripts/auditar-diseno.mjs`, 08/12/2026; ya estaba antes de este cambio)_
-- [ ] «Ver» y «Equipos» de una reunión abiertos desde Canciones y Mi servicio no llevan `?volver=`, así que «‹» vuelve a Cronograma (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`). Origen: Revisión de flujo de la opción 3, 07/12/2026. _(origen: Análisis después de publicar (07/12/2026))_
+- [x] ~~Editor de reunión a 1280 px: los enlaces de «Contenido por equipo» (`a.team-content-link`) miden 32 px de alto, debajo de los 44 px de la regla.~~ (cerrado al 13/12/2026: `.team-content-link` mide 44 px, [#389](https://github.com/damianjure/cronounidos/pull/389)) _(origen: medición con `scripts/auditar-diseno.mjs`, 08/12/2026; ya estaba antes de este cambio)_
+- [x] ~~«Ver» y «Equipos» de una reunión abiertos desde Canciones y Mi servicio no llevan `?volver=`, así que «‹» vuelve a Cronograma (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`). Origen: Revisión de flujo de la opción 3, 07/12/2026.~~ (cerrado al 13/12/2026: se conserva el origen, [#388](https://github.com/damianjure/cronounidos/pull/388); ver F4.4) _(origen: Análisis después de publicar (07/12/2026))_
 - [ ] Programa: un integrante no ve los responsables de las actividades de otros (la base no se los muestra), así que su vista «General» tampoco los muestra. Decidir si es lo buscado. Origen: medición de la opción 3, 07/12/2026. _(origen: Análisis después de publicar (07/12/2026))_
 - [ ] Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026. _(origen: Análisis después de publicar (07/12/2026))_
 - [ ] Al terminar el vivo en `/en-vivo/[id]` no hay un enlace directo a Cierre (hoy: Reunión › En vivo › «Ver cierre») _(no estaba en lo aprobado)_ _(origen: Después de la revisión de Cierre (07/12/2026))_
 - [ ] `/personas` — Personas (ya tiene diseño propio, fue el modelo) _(origen: Revisión a ojo de las subrutas de la reunión)_
 - [ ] Sin probar: gesto de Android en el Samsung, «Me encargo» y «Terminar», PDF y WhatsApp, En vivo y Cierre, asignar desde Puestos, «Ver las N» con más de 5. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
-- [ ] El editor muestra en desarrollo un aviso de hidratación (`DndDescribedBy`, arrastrar actividades), visto el 04/12/2026. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
+- [x] ~~El editor muestra en desarrollo un aviso de hidratación (`DndDescribedBy`, arrastrar actividades), visto el 04/12/2026.~~ (cerrado al 13/12/2026: identificador de arrastre estable, [#409](https://github.com/damianjure/cronounidos/pull/409)) _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Después de guardar en Personas, el gesto de volver puede mostrar primero la pantalla anterior al guardado. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Asignar desde Calendario › Personas lleva a otra pantalla, sin vuelta al mes. _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
 - [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado». _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
@@ -241,7 +261,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] **E15 T9, límites conocidos** — Cuenta regresiva por sondeo y correo enmascarado en consola _(h:83)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
 - [ ] **E15 T8, límites conocidos** — Control se pierde a los 30 s sin señal; autoconfirmación posible _(h:84)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
 - [ ] **E15 T6/T7, límites conocidos** — Aplicar sube meetings.version; Jornada interrumpida sin cubrir _(h:86)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
-- [ ] **Reemplazo en vivo** — Puestos y Confirmaciones sí; sin aviso en consola ni al original _(h:137)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_
+- [ ] **Reemplazo en vivo** — Puestos y Confirmaciones sí; sin aviso en consola ni al original _(h:137)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_ **Avance 14/12/2026:** la consola En vivo ya muestra el estado del reemplazo; falta el aviso a quien fue reemplazado.
 
 ## Personas y equipos
 
@@ -258,7 +278,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] `/mi-area/equipo`, «Nombrar Responsable»: explicación larga a la vista y el botón queda pegado al selector. _(origen: Observaciones del propietario sobre las capturas (03/12/2026))_
 - [ ] Ficha de persona › «Avanzado» (permisos finos): revisar los textos y si la sección queda muy larga. _(origen: Observaciones del propietario sobre las capturas (03/12/2026))_
 - [ ] H5 (B): acciones sin confirmación (suspender, quitar Responsable, quitar participante/enlace/tarea). _(origen: Auditoría de flujos por rol (03/12/2026))_
-- [x] ~~H6 (B): «hacelo desde Accesos» apunta a una sección que no existe. _(origen: Auditoría de flujos por rol (03/12/2026))_~~ (ya no aparece en el código, 14/12/2026)
+- [x] ~~H6 (B): «hacelo desde Accesos» apunta a una sección que no existe.~~ (cerrado al 13/12/2026: el texto «desde Accesos» ya no está en `src/`) _(origen: Auditoría de flujos por rol (03/12/2026))_
 - [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario. _(origen: Equipo simplificado (03/12/2026))_
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir. _(origen: Equipo simplificado (03/12/2026))_
 - [ ] Aprobación de cuentas pendientes y cuentas sin persona: siguen con la lista de equipos «Sin rol». Decidir si usan «Agregar equipo». _(origen: Ficha de persona unificada (03/12/2026))_
@@ -273,7 +293,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] «Equipo (`/mi-area/equipo`)»: Al cancelar una invitación no se muestra confirmación: la fila cambia de estado (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Equipo (`/mi-area/equipo`)»: Después de «Agregar al equipo» desde «Invitar por correo» sigue «Podés invitarla ahora» aunque ya se invitó (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Al guardar el rol de un Responsable (con confirmación) la hoja queda abierta y el aviso queda detrás (origen: arreglo del 05/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
-- [ ] «Ficha de persona › Equipos»: «Solo participa» sigue dejando a alguien en la lista y sin acceso: decidir si se mantiene. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
+- [x] ~~«Ficha de persona › Equipos»: «Solo participa» sigue dejando a alguien en la lista y sin acceso: decidir si se mantiene.~~ Decidido el 14/12/2026: se mantiene (DECISIONS.md). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 - [ ] «Ficha de persona › Equipos»: Cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan. _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
@@ -301,8 +321,8 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] **Canciones: sugerencias al escribir el título** — suggest_library_songs existe; íconos/BPM/letra no verificados _(h:344)_ _(origen: Pendientes nuevos del 14/11/2026)_
 - [ ] **12. [ ] **Biblioteca de canciones** (pedido del propietario): sugerencias al escribir el título e indicadores** — RPC sugerencias existe; indicadores no hallados _(h:370)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Ficha de canción en 3 tramos** — Ficha canción tramos 1 y 2 hechos, 3 fuera _(h:383)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
-- [ ] **Canciones: letra, íconos y «Cargar letra»** — Cargar letra existe; ícono unificado hecho el 29/11/2026 (`SongProviderIcon`) _(h:514)_ _(origen: Agrupación y navegación (16/11/2026))_
-- [ ] **Canciones** — buscador sigue con botón _(h:859)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
+- [x] ~~**Canciones: letra, íconos y «Cargar letra»** — Cargar letra existe; ícono unificado hecho el 29/11/2026 (`SongProviderIcon`) _(h:514)_~~ (cerrado al 13/12/2026: «Cargar letra» e ícono unificado (`SongProviderIcon`) hechos) _(origen: Agrupación y navegación (16/11/2026))_
+- [x] ~~**Canciones** — buscador sigue con botón _(h:859)_~~ (cerrado al 13/12/2026: el botón «Buscar» ya no se ve (`sr-only` en `songs-library.tsx`)) _(origen: UI en el celular: lo elegido el 24/11/2026)_
 - [ ] Recordatorio de letras: decidir si se repite (hoy avisa una sola vez, a quien guardó el repertorio; migración `20261222100200`). _(origen: Estándar de pantalla · tanda 3 (02/12/2026))_
 
 ## Inicio y avisos
@@ -316,7 +336,7 @@ Fuente: [06-inicio-avisos.md](auditoria-pantallas/06-inicio-avisos.md) (los seis
 - [ ] Sin probar: lo listado en §7 y un integrante sin ningún cargo. _(origen: Inicio y Avisos: lo que quedó de la revisión (04/12/2026))_
 - [ ] **Canciones y Confirmaciones** — «Sacar de archivadas» ya está en la lista de notas (carpeta Archivadas, vuelve a la misma carpeta); el historial de Puestos ahora dice por quién fue reemplazado, con enlace a la ficha (migración 20261221130000, aplicada). Falta la tarjeta «Te reemplazó X» en Respuestas para la persona reemplazada: hoy esa lectura devuelve Forbidden cuando no queda nada vigente, hay que decidir cómo cambiarlo _(h:791)_ _(origen: Verificación contra el código (20/11/2026))_
 - [ ] **Tarjeta de Respuestas: la nota del encargado no dice quién la dejó** — Hecho y aplicado (migración 20261221110000): la nota guarda autor y fecha («Lucas, encargado, 20 nov»; cuenta eliminada = «Cuenta eliminada»; notas viejas sin autor siguen como antes). Falta: quién respondió por un tercero (`responded_by`, decisión 5 del bloque D, aparte) y que Inicio diga Aún no lo sé _(h:544)_ _(origen: Recorrido por rol 18/11/2026)_
-- [ ] **Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_ **Avance 30/11/2026:** Inicio ya enlaza a /respuestas; quedan enlaces a /confirmaciones desde otras pantallas y decidir si la ruta vieja se borra. _(origen: Recorrido por rol 18/11/2026)_
+- [x] ~~**Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_ **Avance 30/11/2026:** Inicio ya enlaza a /respuestas; quedan enlaces a /confirmaciones desde otras pantallas y decidir si la ruta vieja se borra.~~ (cerrado al 13/12/2026: no quedan enlaces a `/confirmaciones` en `src/` y la ruta vieja ya no tiene carpeta y redirige en `next.config`) _(origen: Recorrido por rol 18/11/2026)_
 - [ ] «Aún no lo sé» queda como pendiente en Inicio (es lo buscado, 13/12/2026); falta el contador en Entre equipos (estado de contenido por equipo y autor de la nota ya hechos, #306). _(h:792)_ _(origen: Verificación contra el código (20/11/2026))_
 - [ ] Responder desde la reunión no muestra «Respuesta guardada»: la tarjeta «Te toca» desaparece (origen: modal del 04/12/2026). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
 
@@ -341,7 +361,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 - [ ] **Pedidos, «De Multimedia»** — pedidos/page.tsx:119 _(h:856)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
 - [ ] **Notas, «De Música»** — sin equipo _(h:857)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
 - [ ] **Contenidos** — sin cálculo _(h:860)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
-- [ ] **Historial** — Hecho el 30/11/2026: frases con autor (#288) y 4 pastillas (#289, migración `20261220090000` aplicada a producción). Hecho el 30/11/2026: el Admin ve la fila «Historial» en «Más»; Reportes, Diagnóstico e Iglesia quedan dentro de Administración y Accesos dentro de Personas (decisión del propietario). _(h:864)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
+- [x] ~~**Historial** — Hecho el 30/11/2026: frases con autor (#288) y 4 pastillas (#289, migración `20261220090000` aplicada a producción). Hecho el 30/11/2026: el Admin ve la fila «Historial» en «Más»; Reportes, Diagnóstico e Iglesia quedan dentro de Administración y Accesos dentro de Personas (decisión del propietario). _(h:864)_~~ (cerrado al 13/12/2026: frases con autor y pastillas, [#288](https://github.com/damianjure/cronounidos/pull/288) y [#289](https://github.com/damianjure/cronounidos/pull/289); el propio ítem lo declara hecho) _(origen: UI en el celular: lo elegido el 24/11/2026)_
 - [ ] **No encontrado / sin acceso** — sin botón _(h:866)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
 - [ ] **Cerrar sesión** — src/app/salida existe _(h:867)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
 - [ ] **Avisos** — sin agrupar _(h:873)_ _(origen: UI en el celular: lo elegido el 24/11/2026)_
@@ -444,7 +464,7 @@ Regla de pills: `DESIGN.md › Elegir personas y equipos` (componente `src/compo
 ## Documentos y limpieza de código
 
 - [ ] Revisar el estado en vivo real (reunión publicada y en curso) del seguimiento y del control: solo se vieron en borrador. Alineados el 10/12: cabecera del editor con punto, `back-link`, hueco bajo el título y «Programas paralelos».
-- [ ] Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio _(origen: migración de las 7 pantallas, 10/12/2026)_
+- [x] ~~Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio~~ (cerrado al 13/12/2026: decidido el 12/12: el editor y En vivo siguen con medidas propias (`DECISIONS.md` F2.1, [#391](https://github.com/damianjure/cronounidos/pull/391))) _(origen: migración de las 7 pantallas, 10/12/2026)_
 - [ ] **Revisar si «Mi servicio» (confirmaciones pendientes) y la tarjeta «Ahora» de Inicio deben llevar el borde de atención** · regla nueva del 10/12/2026 en DESIGN.md › Estándar › Acento; ya está en Notas, Pedidos y Avisos _(origen: propietario, 10/12/2026)_
 
 - [ ] **Ayuda y manual de uso para personas nuevas** — Escribir la ayuda de la app y un manual por rol a partir de los flujos reales anotados en `docs/informes/revision-celular-2026-12-09/FLUJOS-MANUAL.md` _(origen: pedido del propietario en la revisión con celular, 09/12/2026)_
@@ -485,7 +505,7 @@ Lo que no se pudo comprobar en el código (probablemente pendiente) o requiere c
 - [ ] **Etapa 4.1: cuatro avisos de la revisión** — Sigue: `meeting-teams.test.ts` prueba «Invalid team» pero no hay caso de 201 UUID (verificado 05/12/2026) _(h:446)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Specs `tests/e2e-auth/demo/editor-desktop.spec.ts:184` omitido sin condición** — Sigue: el `test.skip` incondicional está ahora en la línea 198 (verificado 05/12/2026) _(h:448)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Historial y diagnóstico** — Sigue: «p95» y «ms» siguen en `administracion/diagnostico/page.tsx`; «Instalar app» ya depende de `beforeinstallprompt` (verificado 05/12/2026) _(h:451)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
-- [ ] **Accesibilidad** — Sin verificar: no hallé un nombre accesible propio de la campana de avisos _(h:452)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
+- [x] ~~**Accesibilidad** — Sin verificar: no hallé un nombre accesible propio de la campana de avisos _(h:452)_~~ (cerrado al 13/12/2026: la campana tiene nombre accesible «Avisos» (`notice-bell.tsx`)) _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Notas** — Hecho: «Sacar de archivadas» en la lista (`notas/page.tsx:165`). Sigue sin evidencia: filtrar «Mencionar a» por equipos y distinguir homónimos _(h:453)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Ficha de persona** — Hecho el 03/12/2026 (bloque «Equipos» único y «Quitar del equipo»). Falta distinguir homónimos _(h:454)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_
 - [ ] **Bajas del informe sin ítem propio** — Sigue: un «Guardar» por bloque en Mi área (`mi-area/page.tsx:978`). El resto sin verificar _(h:455)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_

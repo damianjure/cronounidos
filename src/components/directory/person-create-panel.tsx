@@ -210,10 +210,12 @@ export function PersonCreateForm({
     requestTeam || !canAdmin
       ? ""
       : !accessEnabled
-        ? "Para invitar, elegí un acceso."
-        : !values.accessEmail
-          ? "Para invitar, escribí el correo."
-          : "";
+        ? selected.length
+          ? "Para invitar, elegí el nivel de acceso."
+          : "Para invitar, marcá un equipo o un rol especial."
+        : values.accessEmail
+          ? ""
+          : "Para invitar, falta el correo.";
   const birthdayParts = birthdayPartsFromDate(values.birthday, values.noYear);
   const [allowDuplicate, setAllowDuplicate] = useState(false);
   const matches = findPersonMatches(people, values);
@@ -706,9 +708,9 @@ export function PersonCreateForm({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={pending || !accessEnabled || !values.accessEmail}
+                  disabled={pending || Boolean(inviteMissing)}
                   aria-describedby={
-                    inviteMissing ? "invite-missing" : undefined
+                    inviteMissing ? `${id}-invite-missing` : undefined
                   }
                   ref={reviewTrigger}
                   onClick={() => setConfirm(true)}
@@ -717,7 +719,7 @@ export function PersonCreateForm({
                 </Button>
               )}
               {inviteMissing && (
-                <p className="muted" id="invite-missing">
+                <p id={`${id}-invite-missing`} className="muted">
                   {inviteMissing}
                 </p>
               )}

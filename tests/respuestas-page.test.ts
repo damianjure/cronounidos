@@ -119,6 +119,8 @@ function setup(opts: {
           return { data: meetings[args!.p_meeting!], error: null };
         case "my_live_replacement_proposals":
           return { data: [], error: null };
+        case "list_my_asks":
+          return { data: [], error: null };
         case "list_my_availability_requests":
           return { data: opts.availability ?? [], error: null };
         case "my_feedback_requests":

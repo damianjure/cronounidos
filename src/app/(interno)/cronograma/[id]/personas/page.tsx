@@ -13,6 +13,8 @@ import {
   AutoLoadedCard,
   removedText,
 } from "@/components/meeting/auto-loaded-card";
+import { AskPeople } from "@/components/meeting/ask-people";
+import { RetryNotice } from "@/components/retry-notice";
 import { BackField } from "@/components/meeting/personas-back";
 import { FoldPanel } from "@/components/meeting/fold-panel";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
@@ -33,7 +35,9 @@ import {
   hasPersonasScreen,
   loadConfirmationScope,
   loadPersonasNav,
+  programaHref,
 } from "@/lib/meeting-nav";
+import { askCount, askLabels, loadAskStates } from "@/lib/staffing/asks";
 import { loadPositionsBoard } from "@/lib/staffing/board";
 import {
   loadCoordination,
@@ -58,6 +62,7 @@ import {
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
+import { replaceLinks } from "@/lib/staffing/replace-links";
 import { countsState, countStatuses } from "@/lib/program/participants";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
@@ -95,6 +100,10 @@ type Query = {
   quitadas?: string;
   /** Aviso de baja: la asignación cuyo puesto se abre para reemplazar. */
   asignar?: string;
+  /** Overlap link: an activity to show unfolded. */
+  actividad?: string;
+  /** Abre la gestión de reemplazos desde la consola En vivo. */
+  reemplazos?: string;
 };
 
 /** The teams chosen for the meeting first; with none, one list as before. */
@@ -220,6 +229,13 @@ export default async function Personas({
   const tones = orgTeamsRead?.data?.length
     ? teamTones(orgTeamsRead.data)
     : null;
+  const asksRead =
+    board && !board.view.closed && access.client
+      ? await loadAskStates(access.client, id)
+      : [];
+  const asks = asksRead ?? [];
+  const askable = askCount(asks);
+  const asking = askLabels(asks);
   const readyByTeam = new Map(ready.map((row) => [row.teamId, row]));
   // Who plans sees what each Responsable still has to do, instead of loading
   // people into their teams.
@@ -326,6 +342,10 @@ export default async function Personas({
               vacant: href(selected === "vacant" ? null : "vacant"),
             }}
           />
+          {asksRead === null && (
+            <RetryNotice text="No pudimos cargar a quién falta preguntarle." />
+          )}
+          {askable > 0 && <AskPeople meetingId={id} count={askable} />}
           {loaded > 0 && !board.view.closed && (
             <AutoLoadedCard meetingId={id} count={loaded} />
           )}
@@ -361,6 +381,7 @@ export default async function Personas({
                     published={nav.published}
                     coordination={coordination.get(row.id)}
                     assigning={query.asignar}
+                    asking={asking}
                     board={board}
                     teamId={row.id}
                     back={back}
@@ -379,9 +400,28 @@ export default async function Personas({
               </Fragment>
             ),
           )}
-          <PositionsReplacements id={id} board={board} back={back} folded />
-          <PositionsOverlaps id={id} board={board} back={back} folded />
-          <PositionsLeaders id={id} board={board} back={back} folded />
+          <PositionsReplacements
+            id={id}
+            board={board}
+            back={back}
+            open={query.reemplazos === "1"}
+            folded
+          />
+          <PositionsOverlaps
+            id={id}
+            board={board}
+            back={back}
+            programHref={programaHref(id, nav)}
+            folded
+          />
+          <PositionsLeaders
+            id={id}
+            board={board}
+            back={back}
+            activityId={query.actividad}
+            asking={asking}
+            folded
+          />
           <details className="page-help">
             <summary>Cómo funciona</summary>
             <p>
@@ -399,6 +439,7 @@ export default async function Personas({
           proposals={proposals}
           showAll={showAll}
           savedPerson={savedPerson}
+          replace={replaceLinks(id, board)}
           hrefs={{
             pending: `${href(selected, false)}#respuestas`,
             all: `${href(selected, true)}#respuestas`,

@@ -12,12 +12,15 @@ export function RoleSelect({
   name,
   label,
   emptyLabel,
+  emptyNote,
   defaultValue,
   options,
 }: {
   name: string;
   label: string;
   emptyLabel: string;
+  /** What choosing the empty option leaves as it is. */
+  emptyNote?: string;
   defaultValue: string;
   options: { value: string; label: string; description: RoleDescription }[];
 }) {
@@ -42,6 +45,7 @@ export function RoleSelect({
         </select>
       </label>
       <div id={describedBy} aria-live="polite">
+        {value === "" && emptyNote && <p className="muted">{emptyNote}</p>}
         <RoleDescriptionView
           description={
             options.find((o) => o.value === value)?.description ?? null

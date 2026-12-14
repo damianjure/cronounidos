@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dateLabel, titleWithoutDate } from "@/lib/date-label";
+import { shortDayLabel } from "@/lib/home-emphasis";
 export const noticeKind = z.enum([
   "assigned",
   "removed",
@@ -72,11 +73,14 @@ export const noticeKind = z.enum([
   "alabanza_habilitada",
   // Alabanza: 48 h antes de la reunión, Música recibe cuántas letras faltan.
   "lyrics_missing_reminder",
+  // «¿Podés el …?»: only the date, the meeting may still be a draft.
+  "availability_asked",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
 const noticePayload = z.object({
-  title: z.string(),
+  // A question about a date carries no title.
+  title: z.string().default(""),
   date: z.string(),
   time: z.string().optional(),
   team: z.string().optional(),
@@ -156,6 +160,13 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     .filter(Boolean)
     .join(" · ");
   switch (kind) {
+    case "availability_asked": {
+      const day = shortDayLabel(p.date);
+      return {
+        title: `¿Podés el ${day.charAt(0).toLowerCase() + day.slice(1)}?`,
+        detail: p.activity ? `Es por: ${p.activity}.` : "Contestá si podés.",
+      };
+    }
     case "assigned":
       return {
         title: `Te asignaron ${what}`,
@@ -631,6 +642,8 @@ export function noticeLink(
         href: `/cronograma/${meetingId}/personas`,
         label: "Ver los puestos",
       };
+    case "availability_asked":
+      return { href: "/respuestas?tab=disponibilidad", label: "Responder" };
     // Someone's post needs another person: straight to its assignment sheet.
     case "planner_unavailable_response":
     case "planner_unavailability_conflict":

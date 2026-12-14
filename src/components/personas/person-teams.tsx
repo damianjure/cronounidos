@@ -100,6 +100,9 @@ export function PersonTeams({
         name="level"
         label="Rol"
         emptyLabel={inTeam ? "Solo participa" : "Quitar el rol"}
+        emptyNote={
+          inTeam ? "Sigue en el equipo, sin acceso para manejarlo." : undefined
+        }
         defaultValue={level}
         options={options(team.area_key)}
       />
