@@ -183,7 +183,7 @@ begin
     select person_id into p from public.profiles where user_id=u;
     if p is null then
       insert into public.people(org_id,first_name,last_name) values(o,'Persona','Carga '||n) returning id into p;
-      insert into public.team_memberships(org_id,team_id,person_id) values(o,t,p);
+      insert into public.team_memberships(org_id,team_id,person_id) values(o,t,p) on conflict (team_id,person_id) do nothing;
     end if;
     update public.profiles set org_id=o, person_id=p, approved_at=coalesce(approved_at,now()) where user_id=u;
     insert into public.memberships(org_id,user_id,status) values(o,u,'approved') on conflict(org_id,user_id) do update set status='approved';

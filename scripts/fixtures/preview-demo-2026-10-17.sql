@@ -604,7 +604,7 @@ begin
  for pe in select value from jsonb_array_elements(d->'people') loop
    insert into public.people(id,org_id,first_name,last_name) values((pe->>'id')::uuid,org,pe->>'first',pe->>'last');
    insert into public.roles(id,org_id,team_id,name) values((pe->>'role')::uuid,org,(pe->>'team')::uuid,pe->>'roleName');
-   insert into public.team_memberships(org_id,team_id,person_id) values(org,(pe->>'team')::uuid,(pe->>'id')::uuid);
+   insert into public.team_memberships(org_id,team_id,person_id) values(org,(pe->>'team')::uuid,(pe->>'id')::uuid) on conflict (team_id,person_id) do nothing;
  end loop;
  for t in select value from jsonb_array_elements(d->'types') loop
    insert into public.block_types(id,org_id,name) values((t->>'id')::uuid,org,t->>'name');

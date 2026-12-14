@@ -85,7 +85,7 @@ describe("area_tasks read access", () => {
       `'${pSound}'`,
     );
     await db.exec(
-      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${music}','${pMusic}'),('${org}','${sound}','${pSound}');
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${music}','${pMusic}'),('${org}','${sound}','${pSound}') on conflict (team_id,person_id) do nothing;
        insert into public.area_tasks(org_id,meeting_id,team_id,title,note,required) values
        ('${org}','${meeting}','${music}','Afinar','nota interna de música',true),
        ('${org}','${meeting}','${sound}','Cables',null,true)`,
