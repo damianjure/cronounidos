@@ -32,11 +32,11 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 
 Lo que sigue, contrastado con `main` el 14/12/2026 (la auditoría miró `3317dd0`; F19A, F19B, V04, S03, S04, F02A y V07 ya estaban resueltos; S05 choca con la decisión del 13/12 de llamarlo «Avisos»). Informe: `~/Downloads/Crono-Unidos-Auditoria-Final.md`.
 
-Etapa 1 · seguridad operativa (sesión abierta el 14/12/2026):
+Etapa 1 · seguridad operativa (hecha):
 
-- [ ] F12A · P2 · Publicar sigue si no se pudo cargar la versión pública para comparar (`meeting-editor.tsx`); decirlo y ofrecer reintento.
-- [ ] F15A · P2 · «Confirmar inicio» de En vivo deja los pendientes fuera de la decisión y dice «no disponible» en vez de «No puede» (`live-console.tsx`).
-- [ ] F17 · P2 · Un error al leer menciones de Feedback se ve como bandeja vacía (`feedback-view.tsx`).
+- [x] ~~F12A · Publicar sigue si no se pudo cargar la versión pública para comparar (`meeting-editor.tsx`); decirlo y ofrecer reintento.~~ (14/12/2026)
+- [x] ~~F15A · «Confirmar inicio» de En vivo deja los pendientes fuera de la decisión y dice «no disponible» en vez de «No puede» (`live-console.tsx`).~~ (14/12/2026)
+- [x] ~~F17 · Un error al leer menciones de Feedback se ve como bandeja vacía (`feedback-view.tsx`).~~ (14/12/2026)
 
 Etapa 2 · sistema de diseño:
 
@@ -49,12 +49,12 @@ Etapa 2 · sistema de diseño:
 
 Etapa 3 · armar y editar la reunión:
 
-- [ ] F02B · P2 · Nueva reunión oculta el selector sin aviso si fallan las reuniones habituales.
-- [ ] F03 · P2 · La serie no copia las tareas de equipo de la plantilla y el formulario dice que «se copian siempre» (`new-meeting-form.tsx`).
-- [ ] F04 · P2 · Parcial: Duplicar ya pide fecha, pero no hora, y la casilla «Responsables» no explica qué copia.
-- [ ] F05 · P2 · El aviso de duración no dice qué subactividad se pasa del bloque (`lib/editor/model.ts`).
-- [ ] F06A · P2 · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.
-- [ ] F06B · P2 · El formulario de programa paralelo pierde los datos si falla.
+- [x] ~~F02B · Nueva reunión oculta el selector sin aviso si fallan las reuniones habituales.~~ (14/12/2026)
+- [x] ~~F03 · La serie no copia las tareas de equipo de la plantilla y el formulario dice que «se copian siempre» (`new-meeting-form.tsx`).~~ (14/12/2026)
+- [x] ~~F04 · Parcial: Duplicar ya pide fecha, pero no hora, y la casilla «Responsables» no explica qué copia.~~ (14/12/2026)
+- [x] ~~F05 · El aviso de duración no dice qué subactividad se pasa del bloque (`lib/editor/model.ts`).~~ (14/12/2026)
+- [x] ~~F06A · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.~~ (14/12/2026)
+- [x] ~~F06B · El formulario de programa paralelo pierde los datos si falla.~~ (14/12/2026)
 - [ ] F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).
 - [ ] F10 · P2 · Parcial: falta ir directo al reemplazo desde «No puedo» (ver también los ítems ya anotados de reemplazo).
 - [ ] F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».
