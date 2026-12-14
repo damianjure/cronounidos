@@ -336,3 +336,19 @@ it("availability stops listing a day where the person already holds a place", as
     await rows("select date::text from public.list_my_availability_requests()"),
   ).toEqual([{ date: "2099-01-18" }]);
 });
+
+it("cancelling a meeting with parallel programmes mails each person once", async () => {
+  const child = id(301);
+  await db.exec(`delete from private.assignment_email_outbox;
+    insert into public.meetings(id,org_id,title,date,start_local_time,parent_meeting_id) values('${child}','${org}','Chicos','2099-01-11','10:00','${meeting}');
+    begin;
+    insert into public.assignment_notifications(org_id,user_id,meeting_id,assignment_id,kind,payload_json)
+     values('${org}','${anaUser}','${child}','${id(600)}','meeting_cancelled','{"role":"Sala","date":"2099-01-11"}'),
+           ('${org}','${anaUser}','${meeting}','${asAna}','meeting_cancelled','{"role":"Stream","date":"2099-01-11"}');
+    commit;`);
+  expect(
+    await rows(
+      "select meeting_id,jsonb_array_length(items) n from private.assignment_email_outbox",
+    ),
+  ).toEqual([{ meeting_id: meeting, n: 2 }]);
+});
