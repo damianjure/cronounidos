@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
 import { PositionActions } from "@/components/editor/position-actions";
 import { StatusPill } from "@/components/status-pill";
@@ -52,8 +53,13 @@ export async function PositionsMissing({
     board && card
       ? (await loadCoordination(access, board.view)).get(teamId)
       : undefined;
+  // Parts of the programme whose person of this team said they cannot.
+  const dropped = (board?.blockPeople ?? []).filter(
+    (a) => a.teamId === teamId && a.status === "unavailable",
+  );
   const covered =
     !!card &&
+    dropped.length === 0 &&
     card.coverage.total > 0 &&
     card.coverage.confirmed === card.coverage.total;
   const readyState =
@@ -92,6 +98,9 @@ export async function PositionsMissing({
         }
       />
     );
+  const droppedCount =
+    dropped.length &&
+    `${plural(dropped.length, "parte", "partes")} del programa por resolver`;
   const counts = card
     ? [
         card.unresolved.length &&
@@ -107,10 +116,11 @@ export async function PositionsMissing({
         card.coverage.color === "yellow" &&
           card.coverage.criticalMissing &&
           "falta confirmar un puesto crítico",
+        droppedCount,
       ]
         .filter(Boolean)
         .join(" · ")
-    : "";
+    : droppedCount || "";
   return (
     <>
       {busy && (
@@ -145,12 +155,12 @@ export async function PositionsMissing({
                 · {coverageStateLabel(card.coverage)}
               </span>
             </p>
-            {counts && <p className="muted">{counts}</p>}
           </>
         )}
         {board && !card && (
           <p className="muted">Sin puestos en esta reunión.</p>
         )}
+        {counts && <p className="muted">{counts}</p>}
         {failed && (
           <p className="notice error" role="alert">
             No pudimos cargar los puestos. Probá de nuevo en un rato.
@@ -163,12 +173,12 @@ export async function PositionsMissing({
           </details>
         )}
       </section>
-      {!!card?.unresolved.length && (
+      {(!!card?.unresolved.length || dropped.length > 0) && (
         <>
           <h2 className="section-heading">Por resolver</h2>
           <section className="panel">
             <ul className="member-list team-posts">
-              {card.unresolved.map((p) => (
+              {card?.unresolved.map((p) => (
                 <li key={p.id} id={`puesto-${p.id}`}>
                   <span>
                     <strong>{name(p)}</strong>
@@ -179,6 +189,22 @@ export async function PositionsMissing({
                     </small>
                   </span>
                   {action(p)}
+                </li>
+              ))}
+              {dropped.map((a) => (
+                <li key={a.id}>
+                  <span>
+                    <strong>{a.roleName}</strong>
+                    <small>{a.personName} no puede</small>
+                  </span>
+                  {!board?.view.closed && (
+                    <Link
+                      className="button button-outline"
+                      href={`/cronograma/${meeting.id}/personas#responsables-actividades`}
+                    >
+                      Reemplazar
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -215,7 +241,7 @@ export async function PositionsMissing({
         !card.closed &&
         readyState !== undefined &&
         (readyState === "ready" ? (
-          <p>
+          <p className="team-ready-form">
             <StatusPill tone="ok" icon="check">
               Equipo listo
             </StatusPill>

@@ -492,7 +492,7 @@ async function Preparation({
       )}
       <section className="panel area-state" aria-labelledby="state-title">
         <h2 id="state-title">
-          Estado del equipo{" "}
+          Preparación{" "}
           <span className="pill" data-tone="neutral">
             <span aria-hidden="true">
               {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}

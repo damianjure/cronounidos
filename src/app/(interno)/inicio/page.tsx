@@ -64,11 +64,13 @@ import {
   areasReady,
   firstName,
   meetingAreas,
+  withTeamMarks,
   nextPendingArea,
 } from "@/lib/home-admin";
 import { MissingRows } from "@/components/meeting/missing-rows";
 import { missingHeading } from "@/lib/meeting-missing";
 import { loadMissing } from "@/lib/meeting-missing-read";
+import { loadTeamReady } from "@/lib/team-ready";
 import { loadOwnRows } from "@/lib/own-answer";
 import { loadDateChange, loadHomeTurn } from "@/lib/home-turn";
 import { AvailabilityAsks } from "@/components/inicio/availability-asks";
@@ -230,16 +232,16 @@ export default async function Dashboard({
         liveStatus: nextLive?.data?.status ?? null,
       })
     : null;
-  const overview =
+  const [overviewRead, teamMarks] =
     seesAreas && nextMeeting
-      ? areaOverviewSchema.safeParse(
-          (
-            await access.client.rpc("area_overview", {
-              p_meeting: nextMeeting.id,
-            })
-          ).data,
-        )
-      : null;
+      ? await Promise.all([
+          access.client.rpc("area_overview", { p_meeting: nextMeeting.id }),
+          loadTeamReady(access, nextMeeting.id),
+        ])
+      : [null, null];
+  const overview = overviewRead
+    ? areaOverviewSchema.safeParse(overviewRead.data)
+    : null;
   // First-use checklist: administrators only, hidden once complete or if
   // the counts cannot be read (never blocks the page).
   const counts = canAdmin
@@ -363,7 +365,11 @@ export default async function Dashboard({
         )
       : null;
   const involved = overview?.success
-    ? meetingAreas(overview.data, takingPart?.[0] ?? [], takingPart?.[1] ?? [])
+    ? meetingAreas(
+        withTeamMarks(overview.data, teamMarks),
+        takingPart?.[0] ?? [],
+        takingPart?.[1] ?? [],
+      )
     : null;
   const areas = seesAreas && involved ? involved : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;

@@ -147,8 +147,12 @@ describe("teamBoard", () => {
   });
 });
 
-const loaded = (v: ReturnType<typeof view>) => ({
+const loaded = (
+  v: ReturnType<typeof view>,
+  blockPeople: Record<string, unknown>[] = [],
+) => ({
   view: v,
+  blockPeople,
   day: "2099-11-01",
   startTime: "10:00",
   overlaps: [],
@@ -250,5 +254,40 @@ describe("PositionsMissing", () => {
   it("a team with no posts in the meeting says so", async () => {
     m.board.mockResolvedValue(loaded(view([])));
     expect(await draw()).toContain("Sin puestos en esta reunión");
+  });
+  // A person can be in charge of a part of the programme without a post: their
+  // «no puedo» was only said in a notice.
+  const leader = (n: number, status: Status, teamId = team) => ({
+    id: uid(400 + n),
+    personId: uid(500 + n),
+    personName: `Elena Ficticia ${n}`,
+    teamId,
+    roleName: "Anuncios",
+    status,
+  });
+  it("lists who cannot take a part of the programme, only of this team", async () => {
+    m.board.mockResolvedValue(
+      loaded(view(done), [
+        leader(1, "unavailable"),
+        leader(2, "confirmed"),
+        leader(3, "unavailable", uid(3)),
+      ]),
+    );
+    const html = await draw();
+    expect(html).toContain("Por resolver");
+    expect(html).toContain("Anuncios");
+    expect(html).toContain("Elena Ficticia 1 no puede");
+    expect(html).not.toContain("Elena Ficticia 2");
+    expect(html).not.toContain("Elena Ficticia 3");
+    expect(html).toContain("1 parte del programa por resolver");
+    expect(html).toContain(
+      `/cronograma/${meeting}/personas#responsables-actividades`,
+    );
+    // Not ready to be marked while somebody is missing.
+    expect(html).not.toContain("Marcar equipo listo");
+  });
+  it("lists them too when the team has no posts", async () => {
+    m.board.mockResolvedValue(loaded(view([]), [leader(1, "unavailable")]));
+    expect(await draw()).toContain("Elena Ficticia 1 no puede");
   });
 });

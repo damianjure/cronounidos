@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   areaChip,
   areasReady,
+  withTeamMarks,
   meetingAreas,
   firstName,
   meetingPill,
@@ -116,5 +117,31 @@ describe("nextPendingArea", () => {
   });
   it("is undefined when none is pending", () => {
     expect(nextPendingArea([area({ state: "ready" })])).toBeUndefined();
+  });
+});
+
+describe("withTeamMarks", () => {
+  const areas = [
+    area({ teamId: "a" }),
+    area({ teamId: "b", state: "ready" }),
+    area({ teamId: "c", state: "not_involved" }),
+    area({ teamId: "d" }),
+  ];
+  it("counts as ready the team its Responsable marked", () => {
+    const merged = withTeamMarks(areas, [
+      { teamId: "a", state: "ready" },
+      { teamId: "c", state: "ready" },
+      { teamId: "d", state: "building" },
+    ]);
+    expect(merged.map((a) => a.state)).toEqual([
+      "ready",
+      "ready",
+      "not_involved",
+      "pending",
+    ]);
+    expect(areasReady(merged)).toEqual({ ready: 2, total: 3 });
+  });
+  it("without the marks keeps the states as they came", () => {
+    expect(withTeamMarks(areas, null)).toEqual(areas);
   });
 });

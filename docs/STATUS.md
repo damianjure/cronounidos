@@ -1,6 +1,6 @@
 # Estado actual — Crono US
 
-> **13/12/2026 · UX por rol, etapa 5 (rama `claude/ux-5-quien-arma-516658`, sin fusionar ni publicar; sin migración):** «lo que falta» en Inicio y en la reunión, «Se va a crear», «Ya hay una ese día» y «Reuniones» en la barra. Faltan la suite completa, el build, los E2E, mirar las pantallas a 360 px y el celular real.
+> **14/12/2026 · Repaso en celular con todos los roles (rama `claude/sad-morse-986200`, sin push ni publicar):** además de las etapas 1 a 6, correo al cancelar una reunión, copiar o repetir sin duplicar y cinco arreglos del repaso. Seis migraciones sin aplicar al Supabase real (la última, `20270206100200`). Falta probar con tres personas y un correo real. [Informe](informes/REPASO-CELULAR-ROLES-2026-12-14.md).
 
 > **13/12/2026 · UX por rol, etapas 1 a 6 juntas (rama `claude/sad-morse-986200`, sin push ni publicar; migraciones `20270202100000`, `20270205100000` y `20270205100100` sin aplicar al Supabase real):** disponibilidad por equipo, carga de varias personas y creación de reunión sin duplicar; paleta Grafito y Ciruela; contestar en Inicio; «Equipo» abre lo que falta; correo de asignaciones apagado (`ASSIGNMENT_EMAIL_ENABLED`). Faltan la prueba con tres personas (etapa 7), los E2E, el celular real y un correo real. Plan: [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md).
 

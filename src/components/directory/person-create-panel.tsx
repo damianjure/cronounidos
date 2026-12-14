@@ -646,8 +646,8 @@ export function PersonCreateForm({
               <p>
                 Persona: {values.firstName} {values.lastName}. Destinatario:{" "}
                 {values.accessEmail}. Acceso pedido:{" "}
-                {describeAccess(access, teamNames)}. La cuenta seguirá
-                pendiente; no se vinculan cuentas existentes automáticamente.
+                {describeAccess(access, teamNames)}. Con ese mismo correo entra
+                directo, sin otra aprobación.
               </p>
               <div className="toolbar">
                 <Button

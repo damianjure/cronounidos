@@ -334,3 +334,19 @@ it("warns about pending activities at closing only when some are pending", () =>
   expect(closeWarning("Apertura")).toContain("«Apertura»");
   expect(closeWarning(null)).not.toContain("actividad en curso");
 });
+
+// The Integrante who runs the live but is not confirmed used to tap «Iniciar
+// reunión» and only then be refused, with the reason out of sight.
+it("asks whether the person may start and says why not instead of the button", () => {
+  const src = readFileSync("src/components/live/live-console.tsx", "utf8");
+  expect(src).toMatch(
+    /\(result\.snapshot\.status === "running" \|\|\s*result\.snapshot\.status === "ready"\)/,
+  );
+  expect(src).toMatch(
+    /snapshot\.status === "ready" && canTake === false \? \(/,
+  );
+  expect(src).toContain(
+    "Para iniciar tenés que estar confirmado en esta reunión.",
+  );
+  expect(src).toMatch(/href="\/respuestas"/);
+});

@@ -7,13 +7,33 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). La 5 está construida (13/12/2026), sin publicar.
-- [ ] Etapa 5: medir las pantallas a 360 px y probar en celular real. «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
-- [ ] Aplicar al Supabase real `20270202100000`, `20270205100000`, `20270205100100`, `20270206100000` y `20270206100100`, con OK del propietario.
+- [ ] «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
+- [ ] Aplicar al Supabase real `20270202100000`, `20270205100000`, `20270205100100`, `20270206100000`, `20270206100100` y `20270206100200`, con OK del propietario.
 - [ ] Encender el correo: textos aprobados, `ASSIGNMENT_EMAIL_ENABLED=true` en Vercel y el secreto `crono_unidos_assignment_email_enabled` en Vault.
 - [ ] Decidir: al cancelar una reunión con programas paralelos, quien sirve en varios recibe un correo por cada uno (revisión del 14/12/2026).
 - [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora).
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
+
+## Repaso en celular con todos los roles (14/12/2026)
+
+Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado en la rama.
+
+- [ ] Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder). _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. «Ceder el control» se ofrece al elegir el nombre, sin confirmar. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas. _(origen: revisión de permisos, 14/12/2026)_
+- [ ] Media · Crear en un día y hora ya ocupados pregunta dos veces («Crear otra» y «Crear igual»). _(origen: repaso en celular, 14/12/2026)_
+- [ ] Revisar · El Pastor a cargo de partes del programa no las ve en Inicio ni en «Mis reuniones». _(origen: repaso en celular, 14/12/2026)_
+- [ ] Revisar · Inicio de Coordinación pone la reunión de hoy antes que la propia asignación pendiente (regla del 25/11: lo mío primero). _(origen: repaso en celular, 14/12/2026)_
+- [ ] Decidir · El correo «alguien se bajó» llegó a 7 personas: definir a quién va. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; la reunión de hoy ya confirmada no sale en «Tus próximas fechas»; «Equipo › Cambiar» muestra solo 6 reuniones. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Baja, visual o de texto · En Responder la fecha se parte en 4 líneas con «Aún no lo sé»; «Program 0/1» cortado; «Por aprobar» y su número cortados en Personas; «Coordinación» y «Programa» nombran al mismo equipo; «Crono Unidos» al ingresar y «Crono US» adentro. _(origen: repaso en celular, 14/12/2026)_
 
 ## Gestión de personas (13/12/2026)
 

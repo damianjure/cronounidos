@@ -8578,6 +8578,10 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   .live-heading h1 { grid-column: 1; grid-row: 1; }
   .live-heading > div:first-child > p:not(.live-clock):not(.live-sync),
   .live-heading .live-meta { grid-column: 1 / -1; grid-row: 2; }
+  /* «Solo ver» shares the row with the clock, on the right, instead of lying under it. */
+  .live-heading > div:first-child > p:not(.live-clock):not(.live-sync) { grid-column: 2; justify-self: end; margin: 0; }
+  .live-heading > div:first-child > p + .live-meta { grid-column: 1; }
+  .live-heading .pill.live-readonly { display: inline-flex; }
   .live-meta { display: flex; flex-wrap: wrap; align-items: center; }
   .live-heading > .editor-toolbar { display: contents; }
   .live-heading .editor-toolbar .button.live-exit { grid-column: 2; grid-row: 1; align-self: start; }
@@ -9148,6 +9152,7 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .team-posts small { font-size: var(--text-sm); color: var(--muted); }
 .team-post-waiting { display: grid; justify-items: end; gap: var(--space-1); }
 .team-confirmed > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.team-ready-form { margin-block: var(--space-4); }
 .team-ready-form button { width: 100%; }
 
 /* Who builds the meeting: «Se va a crear» and «Faltan N cosas» (13/12/2026). */

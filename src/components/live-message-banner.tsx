@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
 export function LiveMessageBanner() {
   const [notice, setNotice] = useState<AssignmentNotice | null>(null);
   const [failed, setFailed] = useState(false);
+  const pathname = usePathname();
   // COMP-5: after «Entendido» the next waiting message is loaded (without it, it
   // would only appear on the next INSERT).
   const reload = useRef<() => Promise<void>>(async () => {});
@@ -42,8 +44,27 @@ export function LiveMessageBanner() {
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(5);
+      const notices = parseNoticeList(data);
+      const meetings = [...new Set(notices.map((n) => n.meeting_id))].filter(
+        (id): id is string => !!id,
+      );
+      // A message of a meeting that already closed has nothing left to ask for.
+      // If that cannot be read, it shows as before.
+      const closed = meetings.length
+        ? await client
+            .from("meeting_live_state")
+            .select("meeting_id")
+            .eq("status", "finished")
+            .in("meeting_id", meetings)
+        : null;
+      const over = new Set((closed?.data ?? []).map((r) => r.meeting_id));
       if (active)
-        setNotice(latestLiveMessage(parseNoticeList(data), Date.now()));
+        setNotice(
+          latestLiveMessage(
+            notices.filter((n) => !over.has(n.meeting_id)),
+            Date.now(),
+          ),
+        );
     }
     reload.current = load;
     async function connect() {
@@ -72,6 +93,10 @@ export function LiveMessageBanner() {
       if (channel) void client.removeChannel(channel);
     };
   }, []);
+  // The shell stays mounted between screens: look again on each one.
+  useEffect(() => {
+    void reload.current().catch(() => {});
+  }, [pathname]);
   if (!notice) return null;
   async function acknowledge() {
     const shown = notice!;
