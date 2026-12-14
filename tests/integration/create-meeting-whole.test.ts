@@ -262,3 +262,92 @@ describe("create_meeting_whole: who", () => {
     expect(rls.rows[0].on).toBe(true);
   });
 });
+
+// 14/12/2026: copying and repeating weekly keep the same promise.
+describe("copy_meeting_once and create_meeting_series_once", () => {
+  const options = JSON.stringify({
+    structure: true,
+    responsibles: true,
+    songs: false,
+    announcements: false,
+    notes: false,
+    resources: false,
+  });
+  const copy = async (
+    source: string,
+    request: string,
+    date: string,
+    who: number = U.programResp,
+    at = org,
+  ) =>
+    (
+      await t.w.as<{ r: { meetingId: string } }>(
+        who,
+        `select public.copy_meeting_once('${at}','${request}','${source}','${meta(date)}'::jsonb,'${options}'::jsonb) r`,
+      )
+    ).rows[0].r.meetingId;
+  const weekly = async (
+    request: string,
+    dates: string[],
+    { series = null as string | null, who = U.programResp as number } = {},
+  ) =>
+    (
+      await t.w.as<{ r: { meetingId: string } }>(
+        who,
+        `select public.create_meeting_series_once('${org}','${request}','${meta(dates[0])}'::jsonb,'${template}','{${dates.join(",")}}'::date[],true,'${base}','{${team}}'::uuid[],${q(series)}) r`,
+      )
+    ).rows[0].r.meetingId;
+
+  it("the same copy twice is one meeting; another attempt is another", async () => {
+    const source = (await create({ request: id(950), date: "2031-01-05" }))
+      .meetingId;
+    const [a, b] = await Promise.all([
+      copy(source, id(951), "2031-01-12"),
+      copy(source, id(951), "2031-01-12"),
+    ]);
+    expect(b).toBe(a);
+    expect(await count("public.meetings", "date='2031-01-12'")).toBe(1);
+    expect(await failure(copy(source, id(951), "2031-01-19"))).toMatch(
+      /Retry input changed/,
+    );
+    expect(await copy(source, id(952), "2031-01-12")).not.toBe(a);
+  });
+
+  it("the same weekly series twice creates each date once", async () => {
+    const dates = ["2031-02-02", "2031-02-09", "2031-02-16"];
+    const first = await weekly(id(953), dates, { series: "Febrero" });
+    expect(await weekly(id(953), dates, { series: "Febrero" })).toBe(first);
+    const where = "date between '2031-02-02' and '2031-02-16'";
+    expect(
+      await count("public.meetings", `${where} and base_id='${base}'`),
+    ).toBe(3);
+    expect(await count("public.series", "title='Febrero'")).toBe(1);
+  });
+
+  it("a failed series leaves nothing, not even the attempt", async () => {
+    const before = await totals();
+    const message = await breaking("public.meeting_teams", () =>
+      failure(
+        weekly(id(954), ["2031-03-02", "2031-03-09"], { series: "No queda" }),
+      ),
+    );
+    expect(message).toMatch(/broken/);
+    expect(await totals()).toEqual(before);
+  });
+
+  it("only whoever edits this organization can, and never across two", async () => {
+    const source = (await create({ request: id(955), date: "2031-04-06" }))
+      .meetingId;
+    expect(
+      await failure(copy(source, id(956), "2031-04-13", U.musicCollab)),
+    ).toMatch(/Forbidden/);
+    expect(
+      await failure(copy(source, id(957), "2031-04-13", U.admin, otherOrg)),
+    ).toMatch(/Forbidden/);
+    expect(
+      await failure(
+        weekly(id(958), ["2031-04-13", "2031-04-20"], { who: U.musicCollab }),
+      ),
+    ).toMatch(/Forbidden/);
+  });
+});

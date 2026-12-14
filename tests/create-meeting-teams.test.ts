@@ -140,11 +140,10 @@ it("equipos con «Repetir cada semana» van en la llamada de la serie", async ()
     { message: "" },
     form({ teamIds: [teamA], repeatUntil: "2029-11-25" }),
   );
-  expect(args("create_usual_meeting_series")).toMatchObject({
+  expect(args("create_meeting_series_once")).toMatchObject({
     p_base: null,
     p_teams: [teamA],
   });
-  expect(call("create_meeting_series")).toBe(0);
   expect(call("set_meeting_teams")).toBe(0);
 });
 

@@ -332,6 +332,9 @@ export function MeetingEditor({
   // EDIT-5: a retry of the same person after a network failure reuses the same
   // requestId, so the server's idempotency prevents creating them twice.
   const createRequest = useRef<{ key: string; id: string } | null>(null);
+  // One id per copy: asking again for the same one after a lost answer opens
+  // the copy already made. A finished copy forgets it.
+  const copyRequest = useRef<{ key: string; id: string } | null>(null);
   function createRequestId(firstName: string, lastName: string) {
     const key = `${firstName}\u0000${lastName}\u0000${team || ""}`;
     if (createRequest.current?.key !== key)
@@ -868,18 +871,23 @@ export function MeetingEditor({
         return null;
       }
       if (dirty) return "Guardá el borrador antes de duplicarlo.";
+      const key = JSON.stringify([change, copy.options]);
+      if (copyRequest.current?.key !== key)
+        copyRequest.current = { key, id: crypto.randomUUID() };
       const copied = await duplicateMeeting(
         snapshot.meetingId,
         { ...snapshot.metadata, ...change },
         copy.options,
+        copyRequest.current.id,
       );
       if (!copied.ok) return copied.message;
+      copyRequest.current = null;
       // With people copied, the copy says which posts stayed free and why.
       const from =
         copy.options.structure && copy.options.responsibles
           ? `?copiada=${snapshot.meetingId}`
           : "";
-      router.push(`/cronograma/${copied.snapshot.meetingId}${from}`);
+      router.push(`/cronograma/${copied.meetingId}${from}`);
       return null;
     } catch (err) {
       return err instanceof Error ? err.message : "No se pudo duplicar.";

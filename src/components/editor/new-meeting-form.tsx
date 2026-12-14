@@ -339,6 +339,11 @@ export function NewMeetingForm({
   );
   const problem = <CreationProblem state={state} />;
   const retrying = !!state.fieldErrors?.retry;
+  const createLabel = pending
+    ? "Creando…"
+    : retrying
+      ? "Reintentar"
+      : "Crear borrador";
   const final = copying ? "when" : "teams";
   const check = (label: string) => (
     <CreationCheck
@@ -528,7 +533,7 @@ export function NewMeetingForm({
                   fieldErrors={state.fieldErrors}
                   pending={pending}
                 />
-                {check(pending ? "Creando…" : "Crear borrador")}
+                {check(createLabel)}
               </>
             ) : (
               <Button type="button" onClick={next}>
@@ -688,13 +693,7 @@ export function NewMeetingForm({
                 fieldErrors={state.fieldErrors}
                 pending={pending}
               />
-              {check(
-                pending
-                  ? "Creando…"
-                  : retrying
-                    ? "Reintentar"
-                    : "Crear borrador",
-              )}
+              {check(createLabel)}
             </div>
           )}
         </form>

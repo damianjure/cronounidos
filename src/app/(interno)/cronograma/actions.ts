@@ -267,34 +267,32 @@ export async function duplicateMeeting(
   sourceId: string,
   metadata: Metadata,
   options: CopyOptions,
-): Promise<EditorResult> {
+  requestId: string,
+): Promise<{ ok: true; meetingId: string } | { ok: false; message: string }> {
   if (
     !z.uuid().safeParse(sourceId).success ||
     !metadataSchema.safeParse(metadata).success ||
-    !copyOptionsSchema.safeParse(options).success
+    !copyOptionsSchema.safeParse(options).success ||
+    !z.uuid().safeParse(requestId).success
   )
     return { ok: false, message: "Los datos de la copia no son válidos." };
   const editor = await editorAccess();
   if (!editor.ok) return editor;
-  const { data, error } = await editor.access.client.rpc(
-    "duplicate_editor_meeting",
+  const { data, error, status } = await editor.access.client.rpc(
+    "copy_meeting_once",
     {
+      p_org: editor.access.orgId,
+      p_request: requestId,
       p_source: sourceId,
       p_metadata: metadata,
       p_options: options,
     },
   );
-  if (error) return { ok: false, message: readableError(error) };
-  // The copy is already stored: say so instead of throwing, or a retry would
-  // make a second one.
-  const copy = snapshotSchema.safeParse(data);
-  if (!copy.success)
-    return {
-      ok: false,
-      message:
-        "La copia se creó, pero no se pudo leer su respuesta. Buscala en Cronograma antes de volver a copiar.",
-    };
-  return { ok: true, snapshot: copy.data };
+  if (error)
+    return { ok: false, message: creationFailure(error, status, {}).message };
+  const copy = copiedSchema.safeParse(data);
+  if (!copy.success) return { ok: false, message: UNCONFIRMED_CREATION };
+  return { ok: true, meetingId: copy.data.meetingId };
 }
 // A past date or a meeting already at that time is allowed, but only after
 // «Crear igual»; every warning is said at once. A series skips the overlaps.
@@ -404,15 +402,17 @@ async function copyPrevious(form: FormData): Promise<FormResult> {
     return { message: "Revisá la fecha, la hora y el título." };
   // «Crear otra reunión» already went through the time warnings.
   const forced = form.get("forceDuplicate") === "yes";
+  const requestId = attemptId(form);
   if (!forced && form.get("ack") !== "yes") {
     const warned = await timeWarnings(a, metadata.data);
-    if (warned) return warned;
+    // After a lost answer the clash is the copy this attempt created.
+    if (warned && !(await alreadyCreated(a, requestId))) return warned;
   }
   if (!forced && form.get("sameDayOk") !== "yes" && row.data.base_id) {
     const there = await usualAlreadyThere(a, String(row.data.base_id), [
       metadata.data.date,
     ]);
-    if (there) return there;
+    if (there && !(await alreadyCreated(a, requestId))) return there;
   }
   const options = Object.fromEntries(
     Object.keys(copyOptionsSchema.shape).map((key) => [
@@ -420,18 +420,16 @@ async function copyPrevious(form: FormData): Promise<FormResult> {
       form.get(`copy_${key}`) === "on",
     ]),
   );
-  const { data, error } = await a.client.rpc("duplicate_editor_meeting", {
+  const { data, error, status } = await a.client.rpc("copy_meeting_once", {
+    p_org: a.orgId,
+    p_request: requestId,
     p_source: source.data,
     p_metadata: metadata.data,
     p_options: options,
   });
-  if (error) return { message: readableError(error) };
-  const copy = snapshotSchema.safeParse(data);
-  if (!copy.success)
-    return {
-      message:
-        "La copia se creó, pero no se pudo leer su respuesta. Buscala en Cronograma antes de volver a copiar.",
-    };
+  if (error) return creationFailure(error, status, {});
+  const copy = copiedSchema.safeParse(data);
+  if (!copy.success) return unconfirmedCreation({});
   // With people copied, the meeting says which posts stayed free and why.
   const from =
     options.structure && options.responsibles ? `&copiada=${source.data}` : "";
@@ -475,29 +473,9 @@ export async function createMeeting(
   const a = editor.access;
   // E19 T7: «Nombre de la serie» is a free name below the title: an existing
   // series with that name (ignoring case) is reused, otherwise it is created.
-  // It runs only after every validation that can still bounce the form, so a
-  // rejected submit never leaves an orphan series behind. A single meeting
-  // finds or creates it inside its own transaction.
+  // It happens inside the transaction that creates the meeting or the weekly
+  // series, so a rejected submit never leaves an orphan series behind.
   const seriesName = String(form.get("seriesName") || "").trim();
-  const metadata = parsed.data;
-  async function resolveSeries(): Promise<FormResult | null> {
-    if (!seriesName) return null;
-    const found = await a.client.rpc("find_or_create_series", {
-      p_org: a.orgId,
-      p_name: seriesName,
-    });
-    if (found.error)
-      return {
-        message: "Revisá el nombre de la serie.",
-        fieldErrors: {
-          seriesName: found.error.message.includes("Series archived")
-            ? "Esa serie está archivada. Reactivala para usarla."
-            : "Ingresá un nombre de hasta 120 caracteres.",
-        },
-      };
-    metadata.seriesId = String(found.data);
-    return null;
-  }
   const template = form.get("templateId") || null;
   if (template && !z.uuid().safeParse(template).success)
     return {
@@ -537,10 +515,7 @@ export async function createMeeting(
     }
   }
   // One id per attempt, made by the form: repeating it never creates twice.
-  const requestId = z
-    .uuid()
-    .catch(() => crypto.randomUUID())
-    .parse(form.get("requestId"));
+  const requestId = attemptId(form);
   const forced = form.get("forceDuplicate") === "yes";
   // «Crear otra» on «Ya hay una ese día» (boceto I): answers the duplicate of
   // the usual meeting; the time warnings still run.
@@ -548,8 +523,7 @@ export async function createMeeting(
   if (!forced && form.get("ack") !== "yes") {
     const warned = await timeWarnings(a, parsed.data, Boolean(until));
     // After a lost answer the clash is the meeting this attempt created.
-    if (warned && (until || !(await alreadyCreated(a, requestId))))
-      return warned;
+    if (warned && !(await alreadyCreated(a, requestId))) return warned;
   }
   // Plan 4.1: qué equipos participan. Se valida antes de llamar a la base.
   const teams: string[] = [];
@@ -585,27 +559,25 @@ export async function createMeeting(
     }
     if (baseId && !forced) {
       const there = await usualAlreadyThere(a, baseId, dates);
-      if (there) return there;
+      if (there && !(await alreadyCreated(a, requestId))) return there;
     }
-    const seriesFailure = await resolveSeries();
-    if (seriesFailure) return seriesFailure;
-    const request = {
-      p_org: a.orgId,
-      p_metadata: parsed.data,
-      p_template: template,
-      p_dates: dates,
-      // «Copiarlas» is the default; «Empezar vacías» applies to every date.
-      p_copy_indications: form.get("indications") !== "empty",
-    };
-    const { error } =
-      baseId || teams.length
-        ? await a.client.rpc("create_usual_meeting_series", {
-            ...request,
-            p_base: baseId || null,
-            p_teams: teams,
-          })
-        : await a.client.rpc("create_meeting_series", request);
-    if (error) return { message: readableError(error) };
+    const { data, error, status } = await a.client.rpc(
+      "create_meeting_series_once",
+      {
+        p_org: a.orgId,
+        p_request: requestId,
+        p_metadata: parsed.data,
+        p_template: template,
+        p_dates: dates,
+        // «Copiarlas» is the default; «Empezar vacías» applies to every date.
+        p_copy_indications: form.get("indications") !== "empty",
+        p_base: baseId || null,
+        p_teams: teams,
+        p_series_name: seriesName || null,
+      },
+    );
+    if (error) return creationFailure(error, status, {});
+    if (!copiedSchema.safeParse(data).success) return unconfirmedCreation({});
     revalidatePath("/cronograma");
     return redirect(`/cronograma?serie=${dates.length}`);
   }
@@ -639,6 +611,15 @@ export async function createMeeting(
     };
   redirect(`/cronograma/${made.data.meetingId}?creada=1`);
 }
+
+const copiedSchema = z.object({ meetingId: z.uuid() });
+
+/** One id per attempt, made by the form: repeating it never creates twice. */
+const attemptId = (form: FormData) =>
+  z
+    .uuid()
+    .catch(() => crypto.randomUUID())
+    .parse(form.get("requestId"));
 
 const madeMeetingSchema = z.object({
   duplicate: z.boolean(),

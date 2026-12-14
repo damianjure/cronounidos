@@ -71,34 +71,29 @@ it("an overlap warning does not create the typed series", async () => {
   expect(result.fieldErrors).toHaveProperty("overlap");
   expect(call("find_or_create_series")).toBe(0);
 });
-it("an accepted weekly series creates the series once, after validation", async () => {
-  reply({
-    find_or_create_series: {
-      data: "44444444-4444-4444-8444-444444444444",
-      error: null,
-    },
-  });
+it("a weekly series carries the typed series into its own transaction", async () => {
+  reply({});
   await createMeeting(
     { message: "" },
     form({ seriesName: "Serie nueva", repeatUntil: "2029-11-25" }),
   );
-  expect(call("find_or_create_series")).toBe(1);
+  expect(call("find_or_create_series")).toBe(0);
   expect(
-    m.rpc.mock.calls.find(([fn]) => fn === "create_meeting_series")?.[1],
-  ).toMatchObject({
-    p_metadata: { seriesId: "44444444-4444-4444-8444-444444444444" },
-  });
+    m.rpc.mock.calls.find(([fn]) => fn === "create_meeting_series_once")?.[1],
+  ).toMatchObject({ p_series_name: "Serie nueva" });
 });
-it("an invalid series name still reports its field error", async () => {
+it("an archived series still reports its field error", async () => {
   reply({
-    find_or_create_series: { data: null, error: { message: "bad name" } },
+    create_meeting_series_once: {
+      data: null,
+      error: { code: "P0001", message: "Series archived" },
+    },
   });
   const result = await createMeeting(
     { message: "" },
     form({ seriesName: "x", repeatUntil: "2029-11-25" }),
   );
   expect(result.fieldErrors).toHaveProperty("seriesName");
-  expect(call("create_meeting_series")).toBe(0);
 });
 
 // CRONO-5: an unreadable answer is a value, never a throw. Where the write may
@@ -114,7 +109,7 @@ it("create: an unreadable answer does not claim either way", async () => {
 });
 it("duplicate: invalid input and unreadable answers are values", async () => {
   await expect(
-    duplicateMeeting("not-a-uuid", {} as never, {} as never),
+    duplicateMeeting("not-a-uuid", {} as never, {} as never, id),
   ).resolves.toMatchObject({ ok: false });
   const metadata = {
     title: "Copia",
@@ -124,8 +119,8 @@ it("duplicate: invalid input and unreadable answers are values", async () => {
     meetingTypeId: null,
     seriesId: null,
   };
-  reply({ duplicate_editor_meeting: { data: { nope: 1 }, error: null } });
-  const result = await duplicateMeeting(id, metadata, {} as never);
+  reply({ copy_meeting_once: { data: { nope: 1 }, error: null } });
+  const result = await duplicateMeeting(id, metadata, {} as never, id);
   expect(result).toMatchObject({ ok: false });
 });
 it("read snapshot: an unreadable answer is a value", async () => {
@@ -173,7 +168,7 @@ it("also warns about a past date for a weekly series", async () => {
     form({ date: "2020-01-05", repeatUntil: "2020-01-19" }),
   );
   expect(result.message).toMatch(/Esa fecha ya pasó/);
-  expect(call("create_meeting_series")).toBe(0);
+  expect(call("create_meeting_series_once")).toBe(0);
 });
 it("the same-start warning links to that meeting", async () => {
   reply({ meeting_time_overlaps: { data: [other], error: null } });
@@ -212,8 +207,8 @@ const copy = { copySource: template };
 const weekly = { baseId: usual, repeatUntil: "2029-11-25" };
 
 it.each([
-  ["a copy", copy, "duplicate_editor_meeting"],
-  ["a weekly series", weekly, "create_usual_meeting_series"],
+  ["a copy", copy, "copy_meeting_once"],
+  ["a weekly series", weekly, "create_meeting_series_once"],
 ])(
   "%s on a taken day asks first and creates nothing",
   async (_name, extra, rpc) => {
@@ -226,8 +221,8 @@ it.each([
   },
 );
 it.each([
-  ["a copy", copy, "duplicate_editor_meeting"],
-  ["a weekly series", weekly, "create_usual_meeting_series"],
+  ["a copy", copy, "copy_meeting_once"],
+  ["a weekly series", weekly, "create_meeting_series_once"],
 ])("«Crear otra reunión» goes ahead with %s", async (_name, extra, rpc) => {
   reply({});
   meetings(there);
@@ -243,5 +238,27 @@ it("a failed duplicate check creates nothing", async () => {
   meetings({ data: null, error: { message: "boom" } });
   const result = await createMeeting({ message: "" }, form(copy));
   expect(result.message).toMatch(/Reintentá/);
-  expect(call("duplicate_editor_meeting")).toBe(0);
+  expect(call("copy_meeting_once")).toBe(0);
+});
+
+// A lost answer: the retry finds its own meeting there and must not be stopped.
+it.each([
+  ["a copy", copy, "copy_meeting_once"],
+  ["a weekly series", weekly, "create_meeting_series_once"],
+])("the retry of %s is not stopped by itself", async (_name, extra, rpc) => {
+  reply({
+    meeting_time_overlaps: { data: [other], error: null },
+    meeting_create_done: { data: true, error: null },
+    [rpc]: { data: null, error: { message: "fetch failed" } },
+  });
+  meetings(there);
+  const result = await createMeeting(
+    { message: "" },
+    form({ ...extra, requestId: id }),
+  );
+  expect(m.rpc).toHaveBeenCalledWith(
+    rpc,
+    expect.objectContaining({ p_request: id }),
+  );
+  expect(result.fieldErrors).toEqual({ retry: "unconfirmed" });
 });

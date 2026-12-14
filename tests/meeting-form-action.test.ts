@@ -56,8 +56,12 @@ it("a weekly series creates every date through one transactional call", async ()
     { message: "" },
     meetingForm({ repeatUntil: "2029-11-18" }),
   );
-  expect(rpc).toHaveBeenCalledWith("create_meeting_series", {
+  expect(rpc).toHaveBeenCalledWith("create_meeting_series_once", {
     p_org: "org",
+    p_request: expect.any(String),
+    p_base: null,
+    p_teams: [],
+    p_series_name: null,
     p_metadata: expect.objectContaining({
       date: "2029-11-04",
       title: "Serie ficticia",
@@ -82,7 +86,7 @@ it("«Empezar vacías» applies to every date of the series", async () => {
     }),
   );
   expect(rpc).toHaveBeenCalledWith(
-    "create_meeting_series",
+    "create_meeting_series_once",
     expect.objectContaining({ p_copy_indications: false }),
   );
 });

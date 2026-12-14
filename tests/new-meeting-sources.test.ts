@@ -185,7 +185,9 @@ describe("copying the previous meeting", () => {
       { message: "" },
       form({ copySource: source, copy_structure: "on", copy_songs: "on" }),
     );
-    expect(m.rpc).toHaveBeenCalledWith("duplicate_editor_meeting", {
+    expect(m.rpc).toHaveBeenCalledWith("copy_meeting_once", {
+      p_org: "org",
+      p_request: expect.any(String),
       p_source: source,
       p_metadata: expect.objectContaining({ date: "2029-11-11" }),
       p_options: {
@@ -211,7 +213,7 @@ describe("copying the previous meeting", () => {
       await createMeeting({ message: "" }, form({ copySource: source })),
     ).toMatchObject({ fieldErrors: { overlap: "overlap", see: copy } });
     expect(m.rpc).not.toHaveBeenCalledWith(
-      "duplicate_editor_meeting",
+      "copy_meeting_once",
       expect.anything(),
     );
   });
@@ -224,7 +226,7 @@ it("a weekly series keeps the usual meeting and the teams", async () => {
     form({ repeatUntil: "2029-11-18", baseId: base, teamIds: team }),
   );
   expect(m.rpc).toHaveBeenCalledWith(
-    "create_usual_meeting_series",
+    "create_meeting_series_once",
     expect.objectContaining({
       p_base: base,
       p_teams: [team],
