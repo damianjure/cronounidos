@@ -97,8 +97,9 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Setlist, tarjeta de canción, Materiales y «Agregar a…» — 09/12 y 10/12/2026](#setlist-tarjeta-de-canción-materiales-y-agregar-a--0912-y-10122026)
 - [Parte 10 · Personas, equipos y agenda pública](#parte-10--personas-equipos-y-agenda-pública)
   - [Ficha de persona: «Equipos» — 03/12/2026](#ficha-de-persona-equipos--03122026)
-  - [Equipo (`/mi-area/equipo`) — 03/12/2026](#equipo-mi-areaequipo--03122026)
-  - [Mi área (`/mi-area`) — revisada entera el 02/12/2026](#mi-área-mi-area--revisada-entera-el-02122026)
+  - [Equipo: lo que falta (`/mi-area`) — 13/12/2026](#equipo-lo-que-falta-mi-area--13122026)
+  - [Equipo › Personas, Formaciones y Disponibilidad (`/mi-area/equipo`) — 03/12/2026](#equipo--personas-formaciones-y-disponibilidad-mi-areaequipo--03122026)
+  - [Mi área, hoy «Equipo» (`/mi-area`) — revisada entera el 02/12/2026](#mi-área-hoy-equipo-mi-area--revisada-entera-el-02122026)
   - [Descripción del rol al elegirlo — etapa 6.2 (25/11/2026)](#descripción-del-rol-al-elegirlo--etapa-62-25112026)
   - [Mejoras visuales, etapa E8 (Agenda pública) — 07/12/2026](#mejoras-visuales-etapa-e8-agenda-pública--07122026)
 - [Parte 11 · Proceso, historial y referencias](#parte-11--proceso-historial-y-referencias)
@@ -316,7 +317,7 @@ Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de ab
 
 Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/DECISIONS.md#menú-desde-una-tabla-por-rol-25112026)). En móvil: Inicio · Responder · acceso de trabajo · Más. El tercero es «Mi servicio» para Integrantes (también de Coordinación), «Equipo» para Responsables, «Crono» para Coordinador y Admin, y «Pedidos» para Pastor solo. Si combina roles, se usa la barra del rol más alto; Pastor combinado entra a pedidos desde «Notas y pedidos». Sin rol se conserva «Crono». Cuando hay una reunión publicada hoy que la persona puede seguir, «En vivo» reemplaza solo el tercer acceso, que pasa a «Más».
 
-«Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area/equipo`. Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
+«Más» reúne, sin repetir, los accesos que no están en la barra; el lateral mantiene todos los del rol. «Calendario» (`/calendario`) va a «Más» para todos y conserva las pestañas según los permisos de cada persona. Sale «Próxima». «Mi servicio» abre `/mi-servicio` desde la etapa 5.2 (antes `/mi-area`); «Equipo» abre `/mi-area` (desde el 13/12/2026; antes `/mi-area/equipo`). Los enlaces actuales de recursos se mantienen hasta la etapa 7.1. Se reutilizan los íconos y estilos existentes, sin cambios de datos ni permisos.
 
 
 ### Escritorio — 07/12/2026
@@ -1081,9 +1082,19 @@ Una fila por equipo (nombre, funciones debajo, rol en pastilla gris) que abre un
 Aprobado el 05/12/2026: «estar en el equipo» y «tener acceso» van juntos. «Quitar del equipo» saca de la lista y también el acceso; sumar a alguien con cuenta le da acceso de Integrante (aquí y en Equipo). Un Responsable solo lo puede quitar quien puede sacarle el rol, y la pantalla lo dice. Cambiar el rol de un Responsable pregunta antes. Cada acción tiene su aviso («Rol guardado.», «Persona sumada al equipo.», «Persona quitada del equipo.», «No había cambios para guardar.»). La hoja de un equipo tiene un solo botón principal. Una confirmación abierta desde una hoja se dibuja **dentro** de la hoja.
 
 
-### Equipo (`/mi-area/equipo`) — 03/12/2026
+### Equipo: lo que falta (`/mi-area`) — 13/12/2026
 
-- «‹ Mi equipo» arriba, título sin párrafo, pestañas y los equipos como pastillas (`.team-pills`).
+Aprobado por el propietario sobre los bocetos A a E de [ux-por-rol](docs/wireframes/ux-por-rol/README.md). «Mi equipo» y «Equipo» son una sola pantalla.
+
+- **Qué reunión:** la del enlace; si no, la próxima en la que el equipo participa (equipos de la reunión o puestos) y, si ninguna, la próxima. La tarjeta lleva título, fecha y «N de M confirmados» con los colores de cobertura; quien falta confirmar no cuenta. «Cambiar» (44 px) pliega los selectores de equipo y reunión.
+- **Listas:** «Por resolver» (vacío o «no puede», con «Asignar» o «Reemplazar»), «Esperando respuesta» (pastilla «Por confirmar» o «Aún no sabe») y «Confirmados» plegado. Asignar y reemplazar usan la hoja de «Asignar una persona» y vuelven acá con «{persona} quedó en {puesto}. Falta que confirme.» o «Queda confirmado.».
+- **Todo cubierto:** el Responsable ve «Marcar equipo listo».
+- **Debajo:** la preparación (estado, tareas, indicaciones) y, para el Responsable, «El equipo» con las filas «Personas» (dice cuántos pedidos esperan), «Disponibilidad» y «Formaciones».
+- Sin permiso para los puestos se ve la reunión sin las listas.
+
+### Equipo › Personas, Formaciones y Disponibilidad (`/mi-area/equipo`) — 03/12/2026
+
+- «‹ Equipo» arriba, título sin párrafo, pestañas y los equipos como pastillas (`.team-pills`).
 - «Personas del equipo» primero; termina en «Agregar persona»: una hoja que pregunta cómo («Ya tiene cuenta», «Invitar por correo», «Enlace o QR»; componente `SheetMenu`).
 - Quien está en el equipo sin cuenta aparece al final de «Personas del equipo», con «Sin cuenta» (o «Sin cuenta · invitación pendiente») y sin acciones (aprobado el 03/12).
 - «Reuniones habituales» es una fila de «Gestión del equipo» para quien gestiona el equipo y no puede abrir Ajustes de reuniones: solo las de su equipo, sin elegir alcance (aprobado el 03/12; formulario compartido `MeetingBaseForm`).
@@ -1091,7 +1102,7 @@ Aprobado el 05/12/2026: «estar en el equipo» y «tener acceso» van juntos. «
 - Disponibilidad: un solo formulario «Consultar fechas»; el origen de las fechas son pastillas y «Para qué función» va plegado.
 - «Quitar como Responsable» pregunta antes («¿Quitar a … como Responsable?», «Quitar»); la persona queda en el equipo como Integrante y el aviso lo dice (aprobado el 05/12).
 
-### Mi área (`/mi-area`) — revisada entera el 02/12/2026
+### Mi área, hoy «Equipo» (`/mi-area`) — revisada entera el 02/12/2026
 
 Pantalla revisada de arriba a abajo contra el Estándar de pantalla (antes solo tenía la base compartida): una sola frase bajo el título («Ves todos los equipos porque sos Admin.»), «Tu próximo paso» sin repetir el progreso que ya muestra «Estado del equipo», pastillas «Necesaria», «Opcional», «Pendiente» y el estado del equipo en gris (el único acento es «Vencida», en rojo), tarea vacía sin explicación, textos largos de «Editar» y «Cancelar tarea» en un pliegue «Cómo funciona», «Indicaciones por bloque» sin la frase explicativa, título de reunión a 8 de su primera tarjeta y botón «Guardar» alineado con su campo. Medida a 360 px en claro y oscuro: sin desborde y contraste AA sin fallas.
 

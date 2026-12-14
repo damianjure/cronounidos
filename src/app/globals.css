@@ -9114,3 +9114,14 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .bulk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .bulk-ready > summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; font-weight: var(--weight-strong); }
 .bulk-ready li { min-height: 44px; display: flex; align-items: center; }
+/* «Equipo»: what is missing in the next meeting (13/12/2026). */
+.team-meeting h2 { margin: 0; }
+.team-meeting p { margin: var(--space-1) 0 0; }
+.team-meeting .coverage-badge { display: inline-block; margin-top: var(--space-2); }
+.team-change > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+.team-posts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; }
+.team-posts li:last-child { border-bottom: 0; }
+.team-posts li > span:first-child { display: grid; min-width: 0; }
+.team-posts small { font-size: var(--text-sm); color: var(--muted); }
+.team-confirmed > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.team-ready-form button { width: 100%; }

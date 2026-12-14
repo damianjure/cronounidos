@@ -20,7 +20,7 @@ const destinations = {
   cronograma: { href: "/cronograma", label: "Reuniones" },
   enVivo: { href: "/en-vivo", label: "En vivo" },
   calendario: { href: "/calendario", label: "Calendario" },
-  equipo: { href: "/mi-area/equipo", label: "Equipo" },
+  equipo: { href: "/mi-area", label: "Equipo" },
   miArea: { href: "/mi-servicio", label: "Mi servicio" },
   recursos: { href: "/recursos", label: "Recursos" },
   notas: { href: "/notas", label: "Notas" },

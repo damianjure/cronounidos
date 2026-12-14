@@ -1,43 +1,44 @@
 import type { z } from "zod";
+import { coverageProgress } from "./coverage";
 import type { staffing } from "./model";
 
 type Staffing = z.infer<typeof staffing>;
-type AnswerStatus = NonNullable<
-  Staffing["teams"][number]["positions"][number]["assignment"]
->["status"];
-
-export type TeamPositionRow = {
-  id: string;
-  role: string;
-  optional: boolean;
-  personName: string | null;
-  status: AnswerStatus | null;
-  /** Empty, or the person said they cannot: the Responsable has to act. */
-  needsSomeone: boolean;
-};
 
 /**
- * The «Puestos 3/5» card of Mi equipo, from the same staffing read the meeting's
- * Puestos screen uses. It counts like Inicio (`teamStaffing`): optional posts do
- * not count, and a post counts once its person confirmed. `null` when the team
- * has no post in this meeting (or this person cannot staff it).
+ * One team's posts in a meeting, split the way «Equipo» reads them: what has to
+ * be solved (empty, or the person cannot), who has not answered yet and who
+ * confirmed. The count and its colour are the coverage ones, so someone who has
+ * not confirmed never counts. `null` when the team has no post here.
  */
-export function teamPositions(view: Staffing, teamId: string) {
+export function teamBoard(view: Staffing, teamId: string) {
   const team = view.teams.find((t) => t.id === teamId);
   if (!team || team.positions.length === 0) return null;
-  const rows: TeamPositionRow[] = team.positions.map((p) => ({
-    id: p.id,
-    role: p.role,
-    optional: p.priority === "optional",
-    personName: p.assignment?.personName ?? null,
-    status: p.assignment?.status ?? null,
-    needsSomeone: !p.assignment || p.assignment.status === "unavailable",
-  }));
-  const required = rows.filter((r) => !r.optional);
+  const unresolved = team.positions.filter(
+    (p) => !p.assignment || p.assignment.status === "unavailable",
+  );
+  const confirmed = team.positions.filter(
+    (p) => p.assignment?.status === "confirmed",
+  );
+  const waiting = team.positions.filter(
+    (p) => !unresolved.includes(p) && !confirmed.includes(p),
+  );
+  const coverage = coverageProgress(
+    team.positions.map((p) => ({
+      meetingId: view.meetingId,
+      teamId: team.id,
+      teamName: team.name,
+      roleId: p.id,
+      roleName: p.role,
+      priority: p.priority,
+      status: p.assignment?.status ?? null,
+    })),
+  );
   return {
-    confirmed: required.filter((r) => r.status === "confirmed").length,
-    total: required.length,
+    team,
     closed: view.closed,
-    rows,
+    coverage,
+    unresolved,
+    waiting,
+    confirmed,
   };
 }
