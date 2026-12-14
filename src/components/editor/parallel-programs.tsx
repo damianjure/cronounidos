@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { addParallelProgram } from "@/app/(interno)/cronograma/[id]/actions";
-import { SubmitButton } from "@/components/submit-button";
+import { ParallelProgramForm } from "@/components/editor/parallel-program-form";
+import { isUuid } from "@/lib/is-uuid";
 
 export type ParallelData = {
   programs: {
@@ -12,17 +12,26 @@ export type ParallelData = {
   others: number;
 };
 
+/** Confirmación en el programa paralelo recién creado, con la vuelta al principal. */
+export function ParallelCreated({ parentId }: { parentId: string }) {
+  if (!isUuid(parentId)) return null;
+  return (
+    <p className="notice" role="status">
+      Programa paralelo creado.{" "}
+      <Link href={`/cronograma/${parentId}`}>Ver el programa principal</Link>
+    </p>
+  );
+}
+
 /** Programas paralelos del programa principal, y «Otra actividad en curso» para quien no participa. */
 export function ParallelPrograms({
   parentId,
   data,
   canAdd,
-  error,
 }: {
   parentId: string;
   data: ParallelData;
   canAdd: boolean;
-  error?: string;
 }) {
   if (!canAdd && data.programs.length === 0 && data.others === 0) return null;
   return (
@@ -41,27 +50,7 @@ export function ParallelPrograms({
         </div>
       )}
       {data.others > 0 && <p className="muted">Otra actividad en curso</p>}
-      {error && (
-        <p className="notice" role="alert">
-          No se pudo agregar el programa paralelo.
-        </p>
-      )}
-      {canAdd && (
-        <form action={addParallelProgram} className="parallel-form">
-          <input type="hidden" name="parentId" value={parentId} />
-          <label className="field">
-            Nombre
-            <input name="name" required maxLength={80} />
-          </label>
-          <label className="field">
-            Hora
-            <input name="start" type="time" required defaultValue="10:00" />
-          </label>
-          <SubmitButton variant="outline" pendingText="Agregando…">
-            Agregar programa paralelo
-          </SubmitButton>
-        </form>
-      )}
+      {canAdd && <ParallelProgramForm parentId={parentId} />}
     </section>
   );
 }

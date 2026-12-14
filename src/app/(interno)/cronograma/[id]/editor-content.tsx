@@ -25,6 +25,7 @@ import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 import { LeftFreeNotice } from "@/components/editor/left-free-notice";
 import {
+  ParallelCreated,
   ParallelPrograms,
   type ParallelData,
 } from "@/components/editor/parallel-programs";
@@ -36,7 +37,8 @@ import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 
 export type EditorQuery = {
   block?: string;
-  paralelo?: string;
+  /** Programa principal del paralelo que se acaba de crear. */
+  principal?: string;
   creada?: string;
   guardada?: string;
   ensayo?: string;
@@ -298,6 +300,7 @@ export async function EditorContent({
         <FlashToast message="Borrador creado" duration={3000} />
       )}
       <LeftFreeNotice data={leftFree} />
+      {query.principal && <ParallelCreated parentId={query.principal} />}
       {query.guardada === "plantilla" && (
         <FlashToast message="Plantilla guardada" />
       )}
@@ -359,7 +362,6 @@ export async function EditorContent({
           parentId={id}
           data={parallel.data as ParallelData}
           canAdd={canAddParallel}
-          error={query.paralelo}
         />
       )}
     </>
