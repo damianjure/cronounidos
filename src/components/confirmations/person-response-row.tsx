@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import {
   PersonActions,
@@ -31,6 +32,7 @@ export function PersonResponseRow({
   saved,
   open,
   volver,
+  replace,
 }: {
   meetingId: string;
   person: Person;
@@ -38,6 +40,8 @@ export function PersonResponseRow({
   saved: boolean;
   open: boolean;
   volver?: "personas";
+  /** By assignment id; a declined row links to its replacement. */
+  replace?: Record<string, string>;
 }) {
   const status = personStatus(person.rows);
   return (
@@ -93,6 +97,16 @@ export function PersonResponseRow({
               </p>
               {row.status === "unavailable" && row.declineReason && (
                 <p className="muted">Motivo: {row.declineReason}</p>
+              )}
+              {row.status === "unavailable" && replace?.[row.id] && (
+                <p>
+                  <Link
+                    className="button button-outline"
+                    href={replace[row.id]}
+                  >
+                    Buscar reemplazo
+                  </Link>
+                </p>
               )}
               {row.note && (
                 <p className="muted">Nota para la persona: {row.note}</p>

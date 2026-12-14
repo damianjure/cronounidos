@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 427 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 410 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
@@ -20,37 +20,20 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 - [ ] Media · Un «Puedo» dado a una pregunta en borrador no se puede cambiar hasta que se publique la reunión. _(origen: construcción de «Preguntar a N personas», 14/12/2026)_
 - [ ] Baja, pruebas · Cuatro casos de `editor-queue.spec.ts` fallan también sin los cambios de «Preguntar a N personas», según la subsesión; falta confirmarlo y corregirlos. _(origen: 14/12/2026)_
 
-- [ ] Media · Nueva reunión: si falla la lectura de las reuniones habituales, el selector desaparece como si no hubiera ninguna. Decirlo y ofrecer reintentar sin perder lo cargado. _(origen: auditoría externa, F02B)_
-- [ ] Media · Publicar: si no se puede comparar con la versión publicada, la confirmación se abre igual y sin avisarlo. Avisar y ofrecer reintentar. _(origen: auditoría externa, F12A)_
-- [ ] Media · Programa paralelo: si falla al crearlo, se pierden el nombre y la hora. Conservarlos y, al crearlo, confirmar y dejar un enlace al programa principal. _(origen: auditoría externa, F06B)_
-- [ ] Media · En vivo: «Antes de empezar» queda fuera de «Confirmar inicio». Mostrar ahí lo que falta, con «No puede». _(origen: auditoría externa, F15A)_
-- [ ] Media · Cruces: la fila no lleva al puesto o la actividad que hay que corregir. _(origen: auditoría externa, F08)_
-- [ ] Media · Feedback: si fallan las menciones, parece que no hubiera ninguna. Mostrar el error sin perder el comentario. _(origen: auditoría externa, F17)_
-- [ ] Media · Crear en serie desde una plantilla no copia las tareas de equipo, y la ayuda de la pantalla dice que «se copian siempre». Corregir el texto y avisar antes de crear. _(origen: auditoría externa, F03)_
-- [ ] Baja · El aviso de duración no dice qué actividad en simultáneo se pasa ni qué campo cambiar. _(origen: auditoría externa, F05)_
-- [ ] Baja · «Comienza a los (segundos)», en una actividad en simultáneo, no dice desde cuándo se cuenta. _(origen: auditoría externa, F06A)_
-- [ ] Baja · El editor muestra «Publicar» a quien solo puede enviar a revisión. _(origen: auditoría externa, F12B)_
-- [ ] Baja · Después de publicar, el editor no ofrece ver lo publicado ni compartirlo. _(origen: auditoría externa, F13)_
-- [ ] Baja, visual · Mi servicio: «Próximas», «Pasadas» y los títulos de los vacíos salen con el tamaño de título de tarjeta. _(origen: auditoría externa, S01)_
-- [ ] Baja, herramienta · `scripts/auditar-diseno.mjs` mide los títulos por etiqueta y no por función: marca correctos y omite incorrectos. _(origen: auditoría externa, S02)_
-- [ ] Baja · Comprobar en un celular si la barra del navegador queda clara al entrar en En vivo. _(origen: auditoría externa, S10)_
-- [ ] Baja, quedó a medias · Completar perfil dice que la cuenta ya está aprobada y pide el teléfono como si estuviera en revisión. _(origen: auditoría externa, F01)_
-- [ ] Baja, quedó a medias · Un puesto vacío puede mostrar «Sin asignar» y «Vacante» a la vez; con la reunión abierta ya está resuelto, falta la cerrada. _(origen: auditoría externa, F07)_
-- [ ] Sin volver a comprobar · Tras un «No puedo», llegar directo al reemplazo también durante el vivo. _(origen: auditoría externa, F10)_
-- [ ] Sin volver a comprobar · La misma fecha aparece dos veces en cada fila de «Próximas». _(origen: auditoría externa, V07)_
-- [ ] Sin volver a comprobar · En escritorio, los enlaces del lateral miden 40 px y la regla pide 44. _(origen: auditoría externa, S06)_
-- [ ] Sin volver a comprobar · Márgenes hechos a mano en Invitaciones, Observación e Inicio. _(origen: auditoría externa, S07)_
-- [ ] Sin volver a comprobar · `DESIGN.md` da valores distintos para títulos de sección, espaciado de tarjetas y encabezado ausente. _(origen: auditoría externa, S08)_
-- [ ] Sin volver a comprobar · Tamaños y pesos de letra sin token compartido. _(origen: auditoría externa, S09)_
+### Tandas para cerrar la auditoría (propuestas el 14/12/2026)
 
-Ya estaban en esta lista por otro origen: «Ceder el control» sin confirmar (F15B), Inicio en dos columnas (V06) y Avisos de reuniones pasadas (F18).
+Arrancan cuando estén en `main` «Elegir, preguntar y publicar» y Puestos. El detalle de cada hallazgo sigue en su línea.
+
+1. **Funcionamiento:** F18 (Avisos pide confirmar reuniones pasadas), F15B con los botones del control a la vista, F12B, F13 y cambiar un «Puedo» dado en borrador. Toca Avisos, En vivo, el editor y las consultas.
+2. **Diseño:** S02 primero; después S01 y S08 con un antes y después para el propietario; S09, S07 y S06. Toca `globals.css`, `DESIGN.md` y el auditor. Puede ir a la vez que la 1.
+3. **Cierre:** V06 (Inicio en dos columnas, escritorio), S10 y el recorrido en el celular real. Va después de la 2, porque comparten `globals.css`.
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Es lo próximo: un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md).
 - [ ] «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
 - [ ] Probar con una casilla real «cambió la fecha», «te sacaron» y «alguien se bajó».
-- [ ] Al cancelar una reunión con programas paralelos, quien sirve en varios tiene que recibir un solo correo; hoy recibe uno por programa. Decidido por el propietario el 14/12/2026.
+- [x] ~~Al cancelar una reunión con programas paralelos, quien sirve en varios recibe un solo correo.~~ Hecho el 14/12/2026 (`20270208100300`, sin aplicar en el Supabase real).
 - [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora).
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
@@ -89,12 +72,12 @@ Etapa 3 · armar y editar la reunión:
 - [x] ~~F05 · El aviso de duración no dice qué subactividad se pasa del bloque (`lib/editor/model.ts`).~~ (14/12/2026)
 - [x] ~~F06A · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.~~ (14/12/2026)
 - [x] ~~F06B · El formulario de programa paralelo pierde los datos si falla.~~ (14/12/2026)
-- [ ] F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).
-- [ ] F10 · P2 · Parcial: falta ir directo al reemplazo desde «No puedo» (ver también los ítems ya anotados de reemplazo).
+- [x] ~~F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).~~ (14/12/2026)
+- [x] F10 · P2 · La consola En vivo muestra si falta reemplazo, hay propuesta pendiente o ya fue aceptada. Solo aparecen puestos de equipos que la persona puede gestionar.
 - [ ] F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».
 - [ ] F13 · P3 · Después de publicar no se ofrece el siguiente paso.
-- [ ] F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).
-- [ ] V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.
+- [x] ~~F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).~~ (14/12/2026)
+- [x] ~~V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.~~ (14/12/2026)
 
 Etapa 4 · textos y pruebas en dispositivo:
 
@@ -275,7 +258,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] **E15 T9, límites conocidos** — Cuenta regresiva por sondeo y correo enmascarado en consola _(h:83)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
 - [ ] **E15 T8, límites conocidos** — Control se pierde a los 30 s sin señal; autoconfirmación posible _(h:84)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
 - [ ] **E15 T6/T7, límites conocidos** — Aplicar sube meetings.version; Jornada interrumpida sin cubrir _(h:86)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
-- [ ] **Reemplazo en vivo** — Puestos y Confirmaciones sí; sin aviso en consola ni al original _(h:137)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_
+- [ ] **Reemplazo en vivo** — Puestos y Confirmaciones sí; sin aviso en consola ni al original _(h:137)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_ **Avance 14/12/2026:** la consola En vivo ya muestra el estado del reemplazo; falta el aviso a quien fue reemplazado.
 
 ## Personas y equipos
 

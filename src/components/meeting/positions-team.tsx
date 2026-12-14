@@ -86,7 +86,8 @@ export function PositionsTeam({
     back !== "personas" ||
     Boolean(only) ||
     expanded !== false ||
-    team.positions.some((p) => p.assignment?.id === assigning);
+    (assigning !== undefined &&
+      team.positions.some((p) => p.assignment?.id === assigning));
   const vacancies = team.positions.filter(
     (p) => p.priority !== "optional" && !p.assignment,
   ).length;
@@ -157,7 +158,7 @@ export function PositionsTeam({
             )}
           </div>
         )}
-        {lead && (
+        {lead && (lead.chosen || !view.closed) && (
           <div
             role="group"
             aria-label={`Responsable de participación de ${team.name}`}
@@ -167,7 +168,7 @@ export function PositionsTeam({
                 Responsable de participación:{" "}
                 <strong>{lead.personName ?? "ya elegido"}</strong>
               </p>
-            ) : view.closed ? null : (
+            ) : (
               <p>
                 <span className="pill">Falta elegir responsable</span>
               </p>
@@ -275,24 +276,21 @@ export function PositionsTeam({
                     {priorityLabels[p.priority]}
                   </span>
                 </div>
-                {/* A vacant post is just its «+ Asignar» button. */}
-                {(p.assignment || view.closed) && (
-                  <p className="position-holder">
-                    {p.assignment ? p.assignment.personName : "Sin asignar"}
-                    <span
-                      className="pill"
-                      data-state={p.assignment?.status ?? "vacant"}
-                    >
-                      {p.assignment?.status === "confirmed" && (
-                        <span aria-hidden="true">✓ </span>
-                      )}
-                      {p.assignment
-                        ? (asking?.get(p.assignment.id) ??
-                          labels[p.assignment.status])
-                        : "Vacante"}
-                    </span>
-                  </p>
-                )}
+                <p className="position-holder">
+                  {p.assignment?.personName}
+                  <span
+                    className="pill"
+                    data-state={p.assignment?.status ?? "vacant"}
+                  >
+                    {p.assignment?.status === "confirmed" && (
+                      <span aria-hidden="true">✓ </span>
+                    )}
+                    {p.assignment
+                      ? (asking?.get(p.assignment.id) ??
+                        labels[p.assignment.status])
+                      : "Vacante"}
+                  </span>
+                </p>
                 {p.assignment?.note && (
                   <p className="muted">Nota: {p.assignment.note}</p>
                 )}
@@ -304,7 +302,14 @@ export function PositionsTeam({
                     back={back ?? "personas"}
                   />
                 )}
+                {/* A new key mounts the post again, so a link from this same
+                  screen also opens its sheet. */}
                 <PositionActions
+                  key={
+                    assigning && p.assignment?.id === assigning
+                      ? "linked"
+                      : "idle"
+                  }
                   open={Boolean(assigning) && p.assignment?.id === assigning}
                   title={`${p.role} #${p.index}`}
                   assignLabel={p.assignment ? "Reemplazar" : "Asignar"}

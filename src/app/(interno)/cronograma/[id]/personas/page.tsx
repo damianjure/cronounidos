@@ -34,6 +34,7 @@ import {
   hasPersonasScreen,
   loadConfirmationScope,
   loadPersonasNav,
+  programaHref,
 } from "@/lib/meeting-nav";
 import { askCount, askLabels, loadAskStates } from "@/lib/staffing/asks";
 import { loadPositionsBoard } from "@/lib/staffing/board";
@@ -60,6 +61,7 @@ import {
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
+import { replaceLinks } from "@/lib/staffing/replace-links";
 import { countsState, countStatuses } from "@/lib/program/participants";
 import { loadTeamReady } from "@/lib/team-ready";
 import { z } from "zod";
@@ -97,6 +99,10 @@ type Query = {
   quitadas?: string;
   /** Aviso de baja: la asignación cuyo puesto se abre para reemplazar. */
   asignar?: string;
+  /** Overlap link: an activity to show unfolded. */
+  actividad?: string;
+  /** Abre la gestión de reemplazos desde la consola En vivo. */
+  reemplazos?: string;
 };
 
 /** The teams chosen for the meeting first; with none, one list as before. */
@@ -389,12 +395,25 @@ export default async function Personas({
               </Fragment>
             ),
           )}
-          <PositionsReplacements id={id} board={board} back={back} folded />
-          <PositionsOverlaps id={id} board={board} back={back} folded />
+          <PositionsReplacements
+            id={id}
+            board={board}
+            back={back}
+            open={query.reemplazos === "1"}
+            folded
+          />
+          <PositionsOverlaps
+            id={id}
+            board={board}
+            back={back}
+            programHref={programaHref(id, nav)}
+            folded
+          />
           <PositionsLeaders
             id={id}
             board={board}
             back={back}
+            activityId={query.actividad}
             asking={asking}
             folded
           />
@@ -415,6 +434,7 @@ export default async function Personas({
           proposals={proposals}
           showAll={showAll}
           savedPerson={savedPerson}
+          replace={replaceLinks(id, board)}
           hrefs={{
             pending: `${href(selected, false)}#respuestas`,
             all: `${href(selected, true)}#respuestas`,
