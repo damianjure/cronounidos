@@ -21,6 +21,7 @@ export function PositionsLeaders({
   back,
   style,
   folded = false,
+  activityId,
 }: {
   id: string;
   board: PositionsBoard;
@@ -28,9 +29,12 @@ export function PositionsLeaders({
   style?: React.CSSProperties;
   /** Personas: a closed row that says how many are not confirmed. */
   folded?: boolean;
+  /** The assignment a conflict link points to. */
+  activityId?: string;
 }) {
   const { view, blockPeople, unscopedPeople, unavailable, personLabel } = board;
   const counts = countStatuses(blockPeople.map((a) => a.status));
+  const targetIndex = blockPeople.findIndex((a) => a.id === activityId);
   const body = (
     <>
       <details className="page-help">
@@ -49,8 +53,11 @@ export function PositionsLeaders({
         )}
       </details>
       <ul className="member-list">
-        {blockPeople.map((a) => (
-          <li key={a.id}>
+        {blockPeople.map((a, index) => (
+          <li
+            key={a.id}
+            id={index === targetIndex ? `actividad-${a.id}` : undefined}
+          >
             <h3>
               {a.personName} · {a.roleName}
             </h3>
@@ -135,6 +142,7 @@ export function PositionsLeaders({
       <FoldPanel
         id="responsables-actividades"
         title="Responsables de actividades"
+        open={targetIndex >= 0}
         tone={
           !counts.total
             ? "neutral"

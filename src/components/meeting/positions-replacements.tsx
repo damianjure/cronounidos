@@ -1,4 +1,5 @@
 import { SubmitButton } from "@/components/submit-button";
+import { liveReplacementLabel } from "@/lib/live/replacements";
 import type { PositionsBoard } from "@/lib/staffing/board";
 import { liveReplacement } from "@/lib/staffing-actions";
 import { AssignPicker } from "./assign-picker";
@@ -11,12 +12,14 @@ export function PositionsReplacements({
   board,
   back,
   folded = false,
+  open = false,
 }: {
   id: string;
   board: PositionsBoard;
   back?: Back;
   /** Personas: a closed row that says how many are open. */
   folded?: boolean;
+  open?: boolean;
 }) {
   const { view, replacements, positionLabel, staffNames } = board;
   if (!replacements.length && view.closed) return null;
@@ -28,7 +31,7 @@ export function PositionsReplacements({
       <input name="target" type="hidden" value={target} />
     </>
   );
-  const open = replacements.filter(
+  const unresolved = replacements.filter(
     (r) => r.status === "needed" || r.status === "proposed",
   ).length;
   const body = (
@@ -48,13 +51,7 @@ export function PositionsReplacements({
             <li key={r.id}>
               <h3>
                 {positionLabel.get(r.position_id) ?? "Puesto"} ·{" "}
-                {r.status === "needed"
-                  ? "Necesita reemplazo"
-                  : r.status === "proposed"
-                    ? "Propuesta pendiente"
-                    : r.manual
-                      ? "Reemplazo registrado a mano"
-                      : "Reemplazo aceptado"}
+                {liveReplacementLabel(r.status, r.manual)}
               </h3>
               <p>
                 Persona original: {staffNames.get(r.original_person_id) ?? "—"}
@@ -163,10 +160,11 @@ export function PositionsReplacements({
       <FoldPanel
         id="reemplazos"
         title="Reemplazos"
-        tone={open ? "pending" : "success"}
+        open={open}
+        tone={unresolved ? "pending" : "success"}
         state={
-          open
-            ? `${open} ${open === 1 ? "abierto" : "abiertos"}`
+          unresolved
+            ? `${unresolved} ${unresolved === 1 ? "abierto" : "abiertos"}`
             : "ninguno abierto"
         }
       >

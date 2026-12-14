@@ -1,22 +1,86 @@
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { SubmitButton } from "@/components/submit-button";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { dateTimeLabel } from "@/lib/date-label";
 import type { PositionsBoard } from "@/lib/staffing/board";
+import type { Overlap } from "@/lib/staffing/model";
+import { postHref } from "@/lib/staffing/replace-links";
 import { justifyConflict } from "@/lib/staffing-actions";
 import { FoldPanel } from "./fold-panel";
 import { BackField, type Back } from "./personas-back";
+
+const when = (at: string) =>
+  dateTimeLabel(at, "America/Argentina/Buenos_Aires");
+
+/**
+ * The RPC identifies the person and slot kinds, but does not send the slot IDs.
+ * Link to the visible matches in this meeting, including the program for parallel activities.
+ */
+function targets(
+  id: string,
+  board: PositionsBoard,
+  programHref: string,
+  conflict: Overlap,
+) {
+  const { personId, description } = conflict;
+  const posts = board.view.teams.flatMap((t) =>
+    t.positions.flatMap((p) =>
+      p.assignment && p.assignment.personId === personId
+        ? [
+            {
+              href: postHref(id, p.assignment.id, p.id),
+              label: `${board.view.closed ? "Ver" : "Reemplazar en"} ${p.role} #${p.index}`,
+            },
+          ]
+        : [],
+    ),
+  );
+  const blocks = new Map(
+    board.blockPeople
+      .filter((a) => a.personId === personId)
+      .map((a) => [a.id, a]),
+  );
+  const kinds = description.split(" / ");
+  const includes = (kind: string) => kinds.length === 1 || kinds.includes(kind);
+  const links = includes("Puesto de reunión") ? posts : [];
+  if (includes("Actividad principal")) {
+    for (const block of blocks.values()) {
+      links.push({
+        href: `/cronograma/${id}/personas?actividad=${block.id}#actividad-${block.id}`,
+        label: `Ver actividad · ${block.roleName}`,
+      });
+    }
+  }
+  if (!links.length || kinds.includes("Actividad paralela")) {
+    links.push({ href: programHref, label: "Ver el cronograma" });
+  }
+  return links;
+}
+
+function OtherMeeting({ other }: { other: Overlap["otherMeeting"] }) {
+  if (!other) return null;
+  return (
+    <p>
+      {other.title && other.startsAt
+        ? `Otra reunión: ${other.title} · ${when(other.startsAt)}`
+        : "Otra reunión que no podés ver."}
+    </p>
+  );
+}
 
 /** Double bookings against other meetings, with the exception with a reason. */
 export function PositionsOverlaps({
   id,
   board,
   back,
+  programHref,
   folded = false,
 }: {
   id: string;
   board: PositionsBoard;
   back?: Back;
+  programHref: string;
   /** Personas: a closed row that says how many are left to review. */
   folded?: boolean;
 }) {
@@ -46,9 +110,16 @@ export function PositionsOverlaps({
             <h3>{c.personName}</h3>
             <p>{c.description}</p>
             <p>
-              {dateTimeLabel(c.startsAt, "America/Argentina/Buenos_Aires")} —{" "}
-              {dateTimeLabel(c.endsAt, "America/Argentina/Buenos_Aires")}
+              {when(c.startsAt)} — {when(c.endsAt)}
             </p>
+            <OtherMeeting other={c.otherMeeting} />
+            {targets(id, board, programHref, c).map((target) => (
+              <p key={target.href}>
+                <Link className="button button-outline" href={target.href}>
+                  {target.label}
+                </Link>
+              </p>
+            ))}
             {c.justification ? (
               <p>Excepción registrada: {c.justification}</p>
             ) : c.canExcept && !view.closed ? (
