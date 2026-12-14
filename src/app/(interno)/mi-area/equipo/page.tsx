@@ -89,7 +89,7 @@ const consultErrors: Record<string, string> = {
   "consulta-guardar": "No se pudo consultar. Intentá de nuevo.",
 };
 
-export const metadata = { title: "Equipo" };
+export const metadata = { title: "Detalle del equipo" };
 
 /** Plan 6.1: Personas (lo de siempre), Formaciones y Disponibilidad. */
 type TeamTab = "personas" | "formaciones" | "disponibilidad";
