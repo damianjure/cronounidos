@@ -77,6 +77,16 @@ describe("«Ya hay una ese día»", () => {
     expect(html).not.toContain("Crear borrador");
   });
 
+  it("counts them when there are several", () => {
+    const one = {
+      id: "m",
+      title: "Culto",
+      startTime: "10:00",
+      status: "draft",
+    };
+    expect(draw([one, { ...one, id: "n" }])).toContain("Ya hay 2 ese día");
+  });
+
   it("keeps «Crear borrador» on a free day", () => {
     expect(draw([])).toContain("Crear borrador");
   });

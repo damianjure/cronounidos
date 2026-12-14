@@ -7322,6 +7322,11 @@ a.directory-person-link,
   grid-column: 2;
 }
 
+/* Without a lead the text starts at the edge instead of after an empty column. */
+.vista-inicio .tap-row > a > .tap-row-text:first-child {
+  grid-column: 1 / span 2;
+}
+
 .vista-inicio .tap-row > a > .tap-row-icon,
 .vista-inicio .tap-row > a > :first-child:not(.tap-row-text) {
   grid-row: 1 / span 2;
@@ -9144,3 +9149,15 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .team-post-waiting { display: grid; justify-items: end; gap: var(--space-1); }
 .team-confirmed > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
 .team-ready-form button { width: 100%; }
+
+/* Who builds the meeting: «Se va a crear» and «Faltan N cosas» (13/12/2026). */
+.creation-rows li { min-height: 44px; padding: var(--space-2) 0; }
+.creation-rows li:last-child { border-bottom: 0; }
+.creation-rows li > span { display: grid; min-width: 0; }
+.creation-rows small { font-size: var(--text-sm); color: var(--muted); }
+.missing-card > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.missing-card > .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.creation-preview { display: grid; gap: var(--space-2); }
+.creation-preview > .creation-rows { margin: 0; }
+.same-day .panel .button { margin-top: var(--space-2); }
+.panel.missing-card { margin-bottom: var(--space-4); }

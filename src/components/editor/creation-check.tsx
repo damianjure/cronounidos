@@ -70,11 +70,11 @@ export function CreationCheck({
   return (
     <>
       {shown?.value && (
-        <section aria-labelledby="preview-title">
+        <section aria-labelledby="preview-title" className="creation-preview">
           <h2 id="preview-title" className="section-heading">
             Se va a crear
           </h2>
-          <ul className="member-list panel">
+          <ul className="member-list panel creation-rows">
             {previewRows(shown.value, teams).map(([title, detail]) => (
               <li key={title}>
                 <span>
@@ -115,9 +115,11 @@ export function CreateButtons({
 }) {
   if (there.length === 0) return <Button disabled={pending}>{label}</Button>;
   return (
-    <section aria-labelledby="same-day-title" className="field">
+    <section aria-labelledby="same-day-title" className="field same-day">
       <h2 id="same-day-title" className="section-heading">
-        Ya hay una ese día
+        {there.length === 1
+          ? "Ya hay una ese día"
+          : `Ya hay ${there.length} ese día`}
       </h2>
       {/* The first submit button answers «Enter»: it must not create another. */}
       <button type="submit" disabled hidden />
