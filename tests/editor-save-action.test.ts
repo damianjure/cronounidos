@@ -160,6 +160,6 @@ it("CRONO-5: an unreadable save answer is a message, not a thrown parse error", 
   const result = await saveMeeting(snapshot);
   expect(result.ok).toBe(false);
   expect(result).toMatchObject({
-    message: expect.stringContaining("No se pudo leer la respuesta"),
+    message: "No sabemos si se guardó.",
   });
 });

@@ -1645,7 +1645,7 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
       .click();
     await page
       .getByRole("checkbox", {
-        name: "Confirmo el cierre definitivo de la reunión.",
+        name: "Entiendo que es definitivo",
       })
       .check();
     await page

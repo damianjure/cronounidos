@@ -39,9 +39,6 @@ export function liveMenu(input: LiveMenuInput): {
 /** Text of the closing dialog: closing is irreversible and ends the running
  *  activity now. */
 export function closeWarning(activeName: string | null) {
-  return `El cierre es irreversible. ${
-    activeName
-      ? `La actividad en curso («${activeName}») terminará ahora, a la hora del cierre. `
-      : ""
-  }Las actividades aún pendientes quedarán sin ejecutar. El feedback se programará desde el cierre efectivo, no desde la hora prevista.`;
+  const running = activeName ? `«${activeName}» termina ahora. ` : "";
+  return `${running}Lo pendiente queda sin hacer.`;
 }

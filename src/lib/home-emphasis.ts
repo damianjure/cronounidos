@@ -16,10 +16,12 @@ export function daysUntil(dateIso: string, now: Date) {
   return dayNumber(dateIso) - dayNumber(dayFormatter.format(now));
 }
 
-export function emphasisKicker(dateIso: string, now: Date) {
+// A meeting still waiting for an answer may not be the nearest one, so its
+// title says what is missing instead of «next».
+export function emphasisKicker(dateIso: string, now: Date, waiting = false) {
   const days = daysUntil(dateIso, now);
   const when = days <= 0 ? "hoy" : days === 1 ? "mañana" : `en ${days} días`;
-  return `Tu próxima reunión · ${when}`;
+  return `${waiting ? "Te falta responder" : "Tu próxima reunión"} · ${when}`;
 }
 
 /** «Dom 13/12»: the short day for the card's time line. */

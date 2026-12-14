@@ -149,3 +149,18 @@ it("a raw network error never reaches the screen in English", async () => {
   expect(out.ok === false && out.error).toMatch(/conexión/);
   expect(out.ok === false && out.error).not.toContain("Failed to fetch");
 });
+
+// DESIGN.md «Cómo compactar un texto largo»: what stays on screen fits in 100,
+// and does not repeat the «Recargar para comprobar» button under it.
+it("an unconfirmed save says it in one short line", async () => {
+  const lost = async (): Promise<never> => {
+    throw new TypeError("Failed to fetch");
+  };
+  const err = await saveWithRecovery({
+    send: lost,
+    read: lost,
+    sent: { version: 1 } as never,
+    publish: false,
+  }).catch((e: Error) => e.message);
+  expect(err).toBe("Sin conexión. No sabemos si se guardó.");
+});
