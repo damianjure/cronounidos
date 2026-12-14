@@ -91,7 +91,21 @@ it("2. 16 px between the heading, the layout and the control panel", () => {
   expect(cssValue(".live-heading", "margin-bottom", mobile)).toBe(
     "var(--space-4)",
   );
-  expect(cssValue(".live-control-panel", "margin-top")).toBe("var(--space-4)");
+  expect(cssValue(".live-control-panel", "margin-block")).toBe(
+    "0 var(--space-4)",
+  );
+});
+
+it("2b. who has the control comes before the program, so an offer is seen in time", () => {
+  const program = source.indexOf('className="live-layout"');
+  for (const notice of [
+    "notice live-control-panel",
+    "notice live-control-offer",
+    "notice live-control-lost",
+  ]) {
+    expect(source).toContain(notice);
+    expect(source.indexOf(notice)).toBeLessThan(program);
+  }
 });
 
 it("3. the clock sub-line says «quedan 7:59 de 8 min»", () => {

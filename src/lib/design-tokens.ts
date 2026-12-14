@@ -9,3 +9,7 @@ export const designTokens = {
   /** --paper: exported images always read as paper. */
   paper: "#fff",
 } as const;
+
+/** Phone browser bar: the color of the screen shown, not of the saved theme. */
+export const browserBarColor = (theme: string, forcedDark: boolean) =>
+  designTokens.background[forcedDark || theme === "dark" ? "dark" : "light"];
