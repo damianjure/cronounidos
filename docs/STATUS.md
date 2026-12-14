@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **14/12/2026 · Puestos de la auditoría UX (F07, F08, F10, V05; hecho con Codex; sin migraciones):** los cruces llevan al puesto, «No puedo» lleva al reemplazo, un puesto vacío dice un solo estado y la consola En vivo muestra el estado de los reemplazos. Sin prueba en celular real.
+
 > **14/12/2026 · Textos y avisos chicos (aprobados sobre un dibujo antes/después; sin migraciones):** Completar perfil y «Mi cuenta» solo mencionan la revisión de Admin mientras la cuenta espera; cerrar sesión ya no dice «celular» ni «correo»; «Guardar e invitar…» dice qué falta; «Responder» queda alineado en los avisos. No se vio en pantalla real.
 
 > **14/12/2026 · Auditoría UX externa, tres tandas más (publicación pedida por el propietario; sin migraciones):** publicar y En vivo ofrecen reintentar o muestran lo que falta antes de decidir; Feedback ya no se ve vacío cuando falla la lectura; crear y duplicar reintenta las reuniones habituales y pide la hora; el aviso de duración nombra la subactividad y el programa paralelo no pierde los datos. Puestos (F08, F07, V05, F10) queda afuera.

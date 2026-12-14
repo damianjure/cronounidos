@@ -55,12 +55,12 @@ Etapa 3 · armar y editar la reunión:
 - [x] ~~F05 · El aviso de duración no dice qué subactividad se pasa del bloque (`lib/editor/model.ts`).~~ (14/12/2026)
 - [x] ~~F06A · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.~~ (14/12/2026)
 - [x] ~~F06B · El formulario de programa paralelo pierde los datos si falla.~~ (14/12/2026)
-- [ ] F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).
+- [x] ~~F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).~~ (14/12/2026)
 - [x] F10 · P2 · La consola En vivo muestra si falta reemplazo, hay propuesta pendiente o ya fue aceptada. Solo aparecen puestos de equipos que la persona puede gestionar.
 - [ ] F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».
 - [ ] F13 · P3 · Después de publicar no se ofrece el siguiente paso.
-- [ ] F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).
-- [ ] V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.
+- [x] ~~F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).~~ (14/12/2026)
+- [x] ~~V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.~~ (14/12/2026)
 
 Etapa 4 · textos y pruebas en dispositivo:
 
@@ -241,7 +241,7 @@ Fuentes: [auditoría de flujos](auditoria-flujos/README.md), [la reunión](audit
 - [ ] **E15 T9, límites conocidos** — Cuenta regresiva por sondeo y correo enmascarado en consola _(h:83)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
 - [ ] **E15 T8, límites conocidos** — Control se pierde a los 30 s sin señal; autoconfirmación posible _(h:84)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
 - [ ] **E15 T6/T7, límites conocidos** — Aplicar sube meetings.version; Jornada interrumpida sin cubrir _(h:86)_ _(origen: primera carga 12/11/2026, §2 Defectos y pulido ya identificados)_
-- [ ] **Reemplazo en vivo** — Puestos y Confirmaciones sí; sin aviso en consola ni al original _(h:137)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_
+- [ ] **Reemplazo en vivo** — Puestos y Confirmaciones sí; sin aviso en consola ni al original _(h:137)_ _(origen: primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)_ **Avance 14/12/2026:** la consola En vivo ya muestra el estado del reemplazo; falta el aviso a quien fue reemplazado.
 
 ## Personas y equipos
 
