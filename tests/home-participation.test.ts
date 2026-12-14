@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { participationMeetings } from "../src/lib/home-participation";
+import {
+  participationMeetings,
+  upcomingDates,
+} from "../src/lib/home-participation";
 
 const row = (
   meeting: string,
@@ -105,4 +108,36 @@ it("«Faltan Bajo y Voz 2»: singular, plural y recorte", () => {
   expect(missingLine(["A", "B", "C", "D", "E"])).toBe(
     "Faltan A, B y C y 2 más",
   );
+});
+
+it("«Tus próximas fechas» va por fecha y no pierde la confirmada más cercana", () => {
+  const list = participationMeetings(
+    [
+      row("1", "confirmed"),
+      row("2", "pending"),
+      row("3", "pending"),
+      row("4", "pending"),
+    ],
+    "2030-01-01",
+    dateOf,
+  );
+  // The card shows meeting 2, the first one waiting.
+  expect(upcomingDates(list, "2", 3).map((m) => m.id)).toEqual(["1", "3", "4"]);
+});
+it("una confirmada lejana no desordena la lista y entra en lugar de la última", () => {
+  const list = participationMeetings(
+    [
+      row("1", "pending"),
+      row("2", "pending"),
+      row("3", "pending"),
+      row("4", "confirmed"),
+    ],
+    "2030-01-01",
+    dateOf,
+  );
+  expect(upcomingDates(list, undefined, 3).map((m) => m.id)).toEqual([
+    "1",
+    "2",
+    "4",
+  ]);
 });

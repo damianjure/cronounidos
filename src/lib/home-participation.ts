@@ -51,3 +51,21 @@ export function participationMeetings(
     .filter((meeting) => meeting.date >= today)
     .sort((a, b) => Number(b.pending) - Number(a.pending));
 }
+
+/**
+ * «Tus próximas fechas»: by date, without the meeting the card already shows,
+ * and never dropping the nearest confirmed one.
+ */
+export function upcomingDates(
+  meetings: ParticipationMeeting[],
+  shownId: string | undefined,
+  limit: number,
+) {
+  const byDate = meetings
+    .filter((meeting) => meeting.id !== shownId)
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const list = byDate.slice(0, limit);
+  const confirmed = byDate.find((meeting) => meeting.status === "confirmed");
+  if (confirmed && !list.includes(confirmed)) list[limit - 1] = confirmed;
+  return list;
+}
