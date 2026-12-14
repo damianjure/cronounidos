@@ -426,6 +426,8 @@ Queda sin decidir (en PENDIENTES): que el Integrante escriba en Música y Multim
 
 Decisión del propietario: «Quitar del equipo» saca a la persona de la lista y le quita el acceso; sumar a alguien con cuenta le da acceso de Integrante. Se mantiene que un Responsable no quita Responsables ni se quita a sí mismo. Sumarse a uno mismo asignando no da acceso.
 
+Aplicado también al aprobar (14/12/2026, `20270206100200`): quien tiene acceso de Integrante en un equipo entra en su lista al vincularse o crearse su persona. Reemplaza, solo para ese cargo ya concedido, «vincular identidad no agrega pertenencias» del 05/11/2026.
+
 ## Paso 5 — repertorio compartido, material y pedidos — 28/10/2026
 
 Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de producto nuevas):
