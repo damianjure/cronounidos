@@ -21,7 +21,8 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
 - [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
 - [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
-- [ ] V03 · Inicio confunde cuándo te toca servir: propuesta a aprobar por el propietario.
+- [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
+- [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
 - [ ] V02 (conteo de En vivo) y F14 (agenda pública): van aparte, necesitan migración y OK del propietario.
 
 ## Repaso en celular con todos los roles (14/12/2026)
@@ -41,7 +42,7 @@ Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12
 - [ ] Revisar · El Pastor a cargo de partes del programa no las ve en Inicio ni en «Mis reuniones». _(origen: repaso en celular, 14/12/2026)_
 - [ ] Revisar · Inicio de Coordinación pone la reunión de hoy antes que la propia asignación pendiente (regla del 25/11: lo mío primero). _(origen: repaso en celular, 14/12/2026)_
 - [ ] Decidir · El correo «alguien se bajó» llegó a 7 personas: definir a quién va. _(origen: repaso en celular, 14/12/2026)_
-- [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; la reunión de hoy ya confirmada no sale en «Tus próximas fechas»; «Equipo › Cambiar» muestra solo 6 reuniones. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; «Equipo › Cambiar» muestra solo 6 reuniones. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Baja, visual o de texto · En Responder la fecha se parte en 4 líneas con «Aún no lo sé»; «Program 0/1» cortado; «Por aprobar» y su número cortados en Personas; «Coordinación» y «Programa» nombran al mismo equipo; «Crono Unidos» al ingresar y «Crono US» adentro. _(origen: repaso en celular, 14/12/2026)_
 
 ## Gestión de personas (13/12/2026)
