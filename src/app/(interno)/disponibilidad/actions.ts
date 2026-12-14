@@ -218,9 +218,16 @@ export async function respondAvailability(form: FormData) {
     date: form.get("date"),
     response: form.get("response"),
   });
-  // The answer form lives in Avisos, so the outcome is said there.
-  const back = "/respuestas?tab=disponibilidad";
-  if (!parsed.success) return redirect(`${back}&error=guardar`);
+  // Answered from Inicio or from Respuestas: the outcome is said where the
+  // form was. Any other value is dropped.
+  const home = form.get("volver") === "inicio";
+  const fail = (code: string) =>
+    redirect(
+      home
+        ? `/inicio?consulta=${code}`
+        : `/respuestas?tab=disponibilidad&error=${code}`,
+    );
+  if (!parsed.success) return fail("guardar");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("respond_availability", {
@@ -228,10 +235,13 @@ export async function respondAvailability(form: FormData) {
     p_date: parsed.data.date,
     p_response: parsed.data.response,
   });
-  if (error)
-    return redirect(`${back}&error=${availabilityError(error.message)}`);
+  if (error) return fail(availabilityError(error.message));
   refresh();
-  return redirect(`${back}&ok=respuesta`);
+  return redirect(
+    home
+      ? "/inicio?consulta=ok"
+      : "/respuestas?tab=disponibilidad&ok=respuesta",
+  );
 }
 export async function requestAvailability(form: FormData) {
   const teamId = String(form.get("teamId") ?? "");

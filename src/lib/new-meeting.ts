@@ -78,3 +78,51 @@ export function newMeetingHref(date?: string, volver?: string) {
   const text = query.toString();
   return text ? `/cronograma/nueva?${text}` : "/cronograma/nueva";
 }
+
+/** «Nueva reunión»: what a failed create may claim (boceto J, 13/12/2026). */
+export const NOTHING_SAVED = "No se guardó nada. Lo que elegiste sigue acá.";
+export const UNCONFIRMED_CREATION =
+  "No sabemos si la reunión se creó. Reintentar no la duplica.";
+
+/** The id of one create attempt and what was already confirmed for it. */
+export type CreateAttempt = {
+  signature: string;
+  id: string;
+  confirmed: Record<string, string>;
+};
+/** Answers to a warning, not part of what was chosen. */
+const CONFIRMATIONS = ["ack", "forceDuplicate", "sameDayOk"];
+
+/**
+ * Writes on the form the id of this attempt: it stays while the choices are the
+ * same, so a retry (or a second tap) never creates a second meeting.
+ */
+export function stampAttempt(
+  previous: CreateAttempt | null,
+  form: FormData,
+  newId: () => string = () => crypto.randomUUID(),
+): CreateAttempt {
+  const signature = JSON.stringify(
+    [...form.entries()]
+      .filter(
+        ([key]) =>
+          key !== "requestId" &&
+          !CONFIRMATIONS.includes(key) &&
+          !key.startsWith("$"),
+      )
+      .map(([key, value]) => `${key}=${String(value)}`)
+      .sort(),
+  );
+  const attempt =
+    previous?.signature === signature
+      ? previous
+      : { signature, id: newId(), confirmed: {} };
+  const confirmed: Record<string, string> = { ...attempt.confirmed };
+  for (const key of CONFIRMATIONS) {
+    const value = form.get(key);
+    if (value) confirmed[key] = String(value);
+    if (confirmed[key]) form.set(key, confirmed[key]);
+  }
+  form.set("requestId", attempt.id);
+  return { ...attempt, confirmed };
+}

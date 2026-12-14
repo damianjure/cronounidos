@@ -362,46 +362,49 @@ it("R-25: a single area gets no switcher when there are no meetings", async () =
   expect(html).not.toContain('aria-label="Equipos"');
 });
 
-// UI celular (24/11/2026): «Puestos 3/5» sits between the team state and tasks.
-it("shows the team's posts card from the meeting's staffing read", async () => {
-  withPrep(() => prep([task(21, {})]));
-  const staffingView = {
-    meetingId: uid(1),
-    title: "Encuentro A",
-    version: 1,
-    closed: false,
-    teams: [
-      {
-        id: uid(10),
-        name: "Música",
-        configure: false,
-        roles: [],
-        people: [],
-        positions: [
-          {
-            id: uid(50),
-            role: "Teclado",
-            priority: "required",
-            index: 1,
-            assignment: null,
-            history: [],
-          },
-        ],
-      },
-    ],
-  };
+// Etapa 4 (13/12/2026): «Mi equipo» y «Equipo» son una sola pantalla.
+it("shows the meeting once, with the selects behind «Cambiar»", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  const html = await render();
+  expect(html).toMatch(/<h2[^>]*>Encuentro A<\/h2>/);
+  expect(html).toMatch(/<summary>Cambiar<\/summary>/);
+});
+
+it("the Responsable reaches Personas, Disponibilidad and Formaciones below", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "responsible" }]);
+  const html = await render();
+  expect(html).toContain(`href="/mi-area/equipo?area=${uid(10)}"`);
+  expect(html).toContain(
+    `href="/mi-area/equipo?area=${uid(10)}&amp;tab=disponibilidad"`,
+  );
+  expect(html).toContain(
+    `href="/mi-area/equipo?area=${uid(10)}&amp;tab=formaciones"`,
+  );
+});
+
+it("an Integrante gets no team pages", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  expect(await render()).not.toContain("/mi-area/equipo");
+});
+
+it("a Responsable with no upcoming meeting still reaches the team pages", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "responsible" }]);
+  m.meetings.mockReturnValue({ data: [], error: null });
+  const html = await render();
+  expect(html).toContain("No hay próximas reuniones para preparar");
+  expect(html).toContain("Personas");
+});
+
+it("opens the next meeting the team takes part in", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "responsible" }]);
   const access = await m.access();
-  access.client.rpc = (fn: string) =>
-    Promise.resolve(
-      fn === "get_meeting_staffing"
-        ? { data: staffingView, error: null }
-        : prep([task(21, {})]),
-    );
+  access.client.from = (table: string) =>
+    table === "meeting_teams"
+      ? chain(m.meetings, [{ meeting_id: uid(2) }])
+      : chain(m.meetings);
   m.access.mockResolvedValue(access);
   const html = await render();
-  expect(html).toMatch(/Estado del equipo[\s\S]*Puestos[\s\S]*Tareas/);
-  expect(html).toContain("0/1");
-  expect(html).toContain(`/cronograma/${uid(1)}/personas#puesto-${uid(50)}`);
+  expect(html).toMatch(/<h2[^>]*>Encuentro B<\/h2>/);
 });
 
 // E18 T13: a person who left the team waits «en revisión» on a restored task.

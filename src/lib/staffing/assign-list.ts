@@ -15,12 +15,19 @@ export type AssignFacts = {
   /** Meetings each person served in this team in the 30 days before this one.
    *  Missing when the reading failed, so nobody is shown as «0 veces». */
   recent?: Map<string, number>;
+  /** True when the team's answers for the day could be read. */
+  answersRead?: boolean;
+  /** True when the published date is the day that was asked about; missing
+   *  when it is unknown, so nothing is promised. */
+  sameDay?: boolean;
 };
 export type AssignPerson = {
   id: string;
   name: string;
   detail: string;
   away: boolean;
+  /** Whether assigning leaves the post confirmed; missing when unknown. */
+  confirms?: boolean;
 };
 export type AssignGroup = {
   title: "Pueden" | "Sin respuesta" | "No pueden" | "Equipo";
@@ -63,6 +70,47 @@ export function servedSummary(
   return { lastServed, recent };
 }
 
+/** What is known about one person of one team for the day. The group and the
+ *  text of a row both come from this single decision, in this order. */
+export type Availability =
+  "away" | "cannot" | "can" | "offered" | "unsure" | "none";
+export function availabilityOf(
+  id: string,
+  facts: Pick<
+    AssignFacts,
+    "away" | "cannot" | "canSaid" | "offered" | "unsure"
+  >,
+): Availability {
+  if (facts.away.has(id)) return "away";
+  if (facts.cannot.has(id)) return "cannot";
+  if (facts.canSaid.has(id)) return "can";
+  if (facts.unsure.has(id)) return "unsure";
+  return facts.offered.has(id) ? "offered" : "none";
+}
+const shown: Record<Availability, { group: number; text: string }> = {
+  away: { group: 2, text: "Cargó una ausencia" },
+  cannot: { group: 2, text: "Dijo que no puede" },
+  can: { group: 0, text: "Dijo que puede" },
+  offered: { group: 0, text: "Ofreció este día" },
+  unsure: { group: 1, text: "Dijo que aún no sabe" },
+  none: { group: 1, text: "" },
+};
+
+/** The rule of `private.confirm_if_available`: only «puedo» in this team, with
+ *  no absence, for the published date. */
+function confirmsOnAssign(state: Availability, facts: AssignFacts) {
+  if (state === "away") return false;
+  if (!facts.answersRead) return undefined;
+  return state === "can" ? facts.sameDay : false;
+}
+
+export const confirmHint = (person: { confirms?: boolean }) =>
+  person.confirms === undefined
+    ? null
+    : person.confirms
+      ? "Queda confirmado: ya dijo que puede."
+      : "Le falta confirmar.";
+
 export const confirmLabel = (person: { name: string; away: boolean }) =>
   person.away ? "Asignar igual" : `Asignar a ${person.name.split(" ")[0]}`;
 
@@ -82,29 +130,18 @@ export function assignList(
   people: { id: string; name: string }[],
   facts: AssignFacts,
 ): AssignGroup[] {
-  const rank = (id: string) => {
-    if (facts.away.has(id) || facts.cannot.has(id)) return 2;
-    return facts.canSaid.has(id) || facts.offered.has(id) ? 0 : 1;
-  };
+  const rank = (id: string) => shown[availabilityOf(id, facts)].group;
   const row = ({ id, name }: { id: string; name: string }): AssignPerson => {
-    const away = facts.away.has(id);
-    const answer = away
-      ? "Cargó una ausencia"
-      : facts.offered.has(id)
-        ? "Ofreció este día"
-        : facts.canSaid.has(id)
-          ? "Dijo que puede"
-          : facts.cannot.has(id)
-            ? "Dijo que no puede"
-            : facts.unsure.has(id)
-              ? "Dijo que aún no sabe"
-              : "";
+    const state = availabilityOf(id, facts);
+    const away = state === "away";
+    const answer = shown[state].text;
     const last = facts.lastServed.get(id);
     const roles = facts.otherRoles.get(id);
     return {
       id,
       name,
       away,
+      confirms: confirmsOnAssign(state, facts),
       detail: [
         answer,
         !away && last && `Última vez: ${shortDay(last)}`,

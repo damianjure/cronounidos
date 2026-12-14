@@ -506,6 +506,15 @@ describe("coordinación: mira qué falta y lo pide", () => {
     expect(html).toContain("Pedirle que complete");
   });
 
+  it("si no se pudo leer, no afirma que ya preguntó", async () => {
+    const html = await sectionOf({
+      ...led,
+      team_availability: { data: null, error: { message: "timeout" } },
+    });
+    expect(html).toContain("No pudimos comprobar si preguntó");
+    expect(html).not.toContain("Ya preguntó");
+  });
+
   it("quien planifica pero la base no deja mandar pedidos no ve el botón", async () => {
     const html = await sectionOf({
       ...led,

@@ -32,7 +32,7 @@ export default async function BulkPeople() {
       .order("name"),
     a.client
       .from("people")
-      .select("first_name,last_name")
+      .select("id,first_name,last_name")
       .eq("org_id", a.orgId),
     a.client.rpc("directory_team_references", { p_org: a.orgId }),
   ]);
@@ -80,9 +80,10 @@ export default async function BulkPeople() {
             name: r.name as string,
             teamId: r.team_id as string,
           }))}
-        existing={(people.data ?? []).map(
-          (p) => `${p.first_name} ${p.last_name}`,
-        )}
+        existing={(people.data ?? []).map((p) => ({
+          id: p.id as string,
+          name: `${p.first_name} ${p.last_name}`,
+        }))}
       />
     </>
   );

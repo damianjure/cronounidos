@@ -56,8 +56,12 @@ it("a weekly series creates every date through one transactional call", async ()
     { message: "" },
     meetingForm({ repeatUntil: "2029-11-18" }),
   );
-  expect(rpc).toHaveBeenCalledWith("create_meeting_series", {
+  expect(rpc).toHaveBeenCalledWith("create_meeting_series_once", {
     p_org: "org",
+    p_request: expect.any(String),
+    p_base: null,
+    p_teams: [],
+    p_series_name: null,
     p_metadata: expect.objectContaining({
       date: "2029-11-04",
       title: "Serie ficticia",
@@ -82,7 +86,7 @@ it("«Empezar vacías» applies to every date of the series", async () => {
     }),
   );
   expect(rpc).toHaveBeenCalledWith(
-    "create_meeting_series",
+    "create_meeting_series_once",
     expect.objectContaining({ p_copy_indications: false }),
   );
 });
@@ -160,22 +164,11 @@ it("«Crear persona» valida el nombre y usa el alta del directorio", async () =
 it("redirects to the new draft flagging the success, never on an error", async () => {
   const { redirect } = await import("next/navigation");
   vi.mocked(redirect).mockClear();
-  const snapshot = {
+  const made = {
+    duplicate: false,
     meetingId: "11111111-1111-4111-8111-111111111111",
-    version: 1,
-    revisionId: null,
-    publishedRevisionId: null,
-    metadata: {
-      title: "Reunión ficticia",
-      date: "2029-11-04",
-      startLocalTime: "10:00",
-      timezone: "America/Argentina/Buenos_Aires",
-      meetingTypeId: null,
-      seriesId: null,
-    },
-    blocks: [],
   };
-  const rpc = vi.fn().mockResolvedValue({ data: snapshot, error: null });
+  const rpc = vi.fn().mockResolvedValue({ data: made, error: null });
   m.context.mockResolvedValue({
     orgId: "org",
     client: { rpc: withOverlaps(rpc) },
@@ -209,7 +202,7 @@ it("accepts a form without timezone and uses Buenos Aires", async () => {
   f.delete("timezone");
   await createMeeting({ message: "" }, f);
   expect(rpc).toHaveBeenCalledWith(
-    "create_editor_meeting",
+    "create_meeting_whole",
     expect.objectContaining({
       p_metadata: expect.objectContaining({
         timezone: "America/Argentina/Buenos_Aires",
@@ -219,7 +212,7 @@ it("accepts a form without timezone and uses Buenos Aires", async () => {
 });
 
 const baseId = "00000000-0000-4000-8000-0000000000b1";
-it("a meeting from a base goes through create_meeting_from_base with that base", async () => {
+it("a meeting from a base is created with that base", async () => {
   const snapshot = {
     meetingId: "00000000-0000-4000-8000-0000000000c1",
     version: 1,
@@ -249,7 +242,7 @@ it("a meeting from a base goes through create_meeting_from_base with that base",
   });
   await createMeeting({ message: "" }, meetingForm({ baseId }));
   expect(rpc).toHaveBeenCalledWith(
-    "create_meeting_from_base",
+    "create_meeting_whole",
     expect.objectContaining({ p_base: baseId, p_force: false }),
   );
 });
@@ -272,7 +265,7 @@ it("a duplicate from the same base and date warns and creates nothing else", asy
     meetingForm({ baseId, forceDuplicate: "yes" }),
   );
   expect(rpc).toHaveBeenLastCalledWith(
-    "create_meeting_from_base",
+    "create_meeting_whole",
     expect.objectContaining({ p_force: true }),
   );
 });
@@ -289,20 +282,16 @@ it("a template deadline already past asks for another one before creating", asyn
     ),
   ).toMatchObject({ fieldErrors: { pastDue: "pastDue" } });
   expect(rpc).not.toHaveBeenCalledWith(
-    "create_editor_meeting",
+    "create_meeting_whole",
     expect.anything(),
   );
 });
 
-it("«Nombre de la serie» finds or creates the series and sends its id", async () => {
-  const seriesId = "00000000-0000-4000-8000-0000000000d1";
+// The series is found or created inside the same transaction as the meeting.
+it("«Nombre de la serie» travels with the create, without a separate write", async () => {
   const rpc = vi
     .fn()
-    .mockImplementation(async (name: string) =>
-      name === "find_or_create_series"
-        ? { data: seriesId, error: null }
-        : { data: null, error: { message: "stop" } },
-    );
+    .mockResolvedValue({ data: null, error: { message: "stop" } });
   m.context.mockResolvedValue({
     orgId: "org",
     client: { rpc: withOverlaps(rpc) },
@@ -311,21 +300,17 @@ it("«Nombre de la serie» finds or creates the series and sends its id", async 
     { message: "" },
     meetingForm({ seriesName: " Fe en acción " }),
   );
-  expect(rpc).toHaveBeenCalledWith("find_or_create_series", {
-    p_org: "org",
-    p_name: "Fe en acción",
-  });
+  expect(rpc).toHaveBeenCalledTimes(1);
   expect(rpc).toHaveBeenCalledWith(
-    "create_editor_meeting",
-    expect.objectContaining({
-      p_metadata: expect.objectContaining({ seriesId }),
-    }),
+    "create_meeting_whole",
+    expect.objectContaining({ p_series_name: "Fe en acción" }),
   );
 });
-it("an archived series name asks to reactivate it, without creating the meeting", async () => {
-  const rpc = vi
-    .fn()
-    .mockResolvedValue({ data: null, error: { message: "Series archived" } });
+it("an archived series name asks to reactivate it", async () => {
+  const rpc = vi.fn().mockResolvedValue({
+    data: null,
+    error: { code: "P0001", message: "Series archived" },
+  });
   m.context.mockResolvedValue({
     orgId: "org",
     client: { rpc: withOverlaps(rpc) },
@@ -335,5 +320,4 @@ it("an archived series name asks to reactivate it, without creating the meeting"
   ).toMatchObject({
     fieldErrors: { seriesName: expect.stringContaining("archivada") },
   });
-  expect(rpc).toHaveBeenCalledTimes(1);
 });

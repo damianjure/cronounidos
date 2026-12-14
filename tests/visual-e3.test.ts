@@ -62,11 +62,11 @@ describe("emphasis kicker: when the next meeting is", () => {
 
 describe("option 1: the emphasis card on Inicio", () => {
   const kicker = "Tu próxima reunión · en 2 días";
-  it("shows kicker, title, when and «Te toca», and links to Avisos while pending", () => {
+  it("shows kicker, title, when and «Te toca», and links to Responder when the rows are unknown", () => {
     const html = renderToStaticMarkup(
       h(AssignmentCard, {
         assignment: meeting(),
-        inline: { personId: "p1", expected: [] },
+        inline: null,
         emphasis: { kicker },
       }),
     );
@@ -80,9 +80,9 @@ describe("option 1: the emphasis card on Inicio", () => {
     expect(html).toContain(">Responder<");
     expect(html).not.toContain(">Confirmar<");
     expect(html).not.toContain(">No puedo<");
-    expect(html).not.toContain("Abrir reunión");
+    expect(html).not.toContain("Ver programa");
   });
-  it("once answered, offers «Abrir reunión» instead of the answer", () => {
+  it("once answered, offers «Ver programa» instead of the answer", () => {
     const html = renderToStaticMarkup(
       h(AssignmentCard, {
         assignment: meeting({ pending: false, status: "confirmed" }),
@@ -92,7 +92,7 @@ describe("option 1: the emphasis card on Inicio", () => {
       }),
     );
     expect(html).toMatch(
-      /href="\/cronograma\/m1\/ver\?volver=inicio"[^>]*>Abrir reunión/,
+      /href="\/cronograma\/m1\/ver\?volver=inicio"[^>]*>Ver programa/,
     );
     expect(html).not.toContain("Confirmar");
     expect(html).not.toContain("No puedo");

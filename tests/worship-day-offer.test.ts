@@ -15,6 +15,10 @@ import { DayProgramNotice } from "@/components/editor/new-meeting-form";
 // «Nueva reunión» le ofrece retomarlo en el editor que ya tiene, sin permiso
 // nuevo y sin que queden dos reuniones. La decisión es una función pura; la
 // lectura y el botón se verifican por su forma (abajo).
+vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
+  creationPreview: vi.fn(),
+  meetingsOnDay: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/link", () => ({
   default: ({ children, ...props }: React.ComponentProps<"a">) =>
@@ -290,7 +294,10 @@ describe("la oferta se resuelve con la fecha del formulario y la puerta de siemp
 
   it("crear igual sigue igual: el alta de siempre no cambia", () => {
     const form = read("src/components/editor/new-meeting-form.tsx");
-    expect(form).toMatch(/useActionState\(createMeeting,/);
-    expect(form).toMatch(/\{pending \? "Creando…" : "Crear borrador"\}/);
+    // UX 1b: the form wraps the action to keep one id per attempt.
+    expect(form).toMatch(/return await createMeeting\(previousState, data\)/);
+    expect(form).toMatch(
+      /pending\s*\? "Creando…"\s*: retrying\s*\? "Reintentar"\s*: "Crear borrador"/,
+    );
   });
 });

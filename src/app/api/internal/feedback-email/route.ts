@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { adminClient } from "@/lib/supabase/admin";
 import { mailConfig, processFeedbackEmails } from "@/lib/feedback/email";
+import { processAssignmentEmails } from "@/lib/notifications/assignment-email";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function POST(request: Request) {
@@ -22,19 +23,30 @@ export async function POST(request: Request) {
       { error: "unauthorized" },
       { status: 401, headers: { "Cache-Control": "no-store" } },
     );
-  const config = mailConfig(process.env);
-  if (!config)
+  const feedback = mailConfig(process.env);
+  const assignment = mailConfig(process.env, "ASSIGNMENT_EMAIL_ENABLED");
+  if (!feedback && !assignment)
     return Response.json(
       { error: "email_not_configured" },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   try {
     const client = adminClient();
-    const result = await processFeedbackEmails(
-      (name, args) => client.rpc(name, args),
-      config,
+    const rpc = (name: string, args: Record<string, unknown>) =>
+      client.rpc(name, args);
+    const result = feedback
+      ? await processFeedbackEmails(rpc, feedback)
+      : { processed: 0, accepted: 0, deferred: 0, failed: 0 };
+    // Both channels share the five sends that fit in one invocation.
+    const limit = 5 - result.processed;
+    const assignments =
+      assignment && limit > 0
+        ? await processAssignmentEmails(rpc, assignment, limit)
+        : undefined;
+    return Response.json(
+      { ...result, assignments },
+      { headers: { "Cache-Control": "no-store" } },
     );
-    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     // Do not log provider bodies, recipients, authorization headers or API keys.
     return Response.json(

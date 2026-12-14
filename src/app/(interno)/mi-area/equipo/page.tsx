@@ -89,7 +89,7 @@ const consultErrors: Record<string, string> = {
   "consulta-guardar": "No se pudo consultar. Intentá de nuevo.",
 };
 
-export const metadata = { title: "Equipo" };
+export const metadata = { title: "Detalle del equipo" };
 
 /** Plan 6.1: Personas (lo de siempre), Formaciones y Disponibilidad. */
 type TeamTab = "personas" | "formaciones" | "disponibilidad";
@@ -204,7 +204,7 @@ export default async function AreaTeam({
         {area && (
           <Link className="back-link" href={`/mi-area?area=${area.teamId}`}>
             <ChevronLeft size={18} aria-hidden="true" />
-            Mi equipo
+            Equipo
           </Link>
         )}
         <div className="page-heading">
@@ -836,7 +836,7 @@ export default async function AreaTeam({
     <>
       <Link className="back-link" href={`/mi-area?area=${area.teamId}`}>
         <ChevronLeft size={18} aria-hidden="true" />
-        Mi equipo
+        Equipo
       </Link>
       <div className="page-heading">
         <h1>Equipo · {teamName}</h1>

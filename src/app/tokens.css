@@ -13,20 +13,20 @@
  */
 :root,
 ::backdrop {
-  /* Tinta y celeste: DECISIONS.md, 25/11/2026. */
-  --bg: #f4f5f7;
-  --panel: #ffffff;
-  --text: #1c2430;
-  --muted: #4a5565;
-  --control: #7b8494;
-  --accent: #1d4ed8;
+  /* Grafito y Ciruela, adjusted: DECISIONS.md, 13/12/2026. */
+  --bg: #ebeef2;
+  --panel: #f8f9fb;
+  --text: #24232b;
+  --muted: #504953;
+  --control: #756d79;
+  --accent: #71435e;
   --primary-bg: var(--accent);
   --primary-text: var(--panel);
-  /* Rounded sRGB tints on --panel: 25% control, 6% accent, 10%/5% text. */
-  --line: #dee0e4;
-  --wash: #f1f4fd;
-  --skeleton: #e8e9ea;
-  --skeleton-shine: #f4f4f5;
+  /* --line and --wash are approved values; skeleton is 10%/5% text on --panel. */
+  --line: #d9d5dc;
+  --wash: #f1ebf0;
+  --skeleton: #e3e4e6;
+  --skeleton-shine: #edeef1;
   --sidebar: var(--bg);
   --radius: 12px;
   --radius-sm: 8px;
@@ -86,39 +86,39 @@
   --status-red: #b42318;
   --status-yellow: #7a4a00;
   --status-green: #1f7a3a;
-  --status-gray: #4a5565;
+  --status-gray: #504953;
   --danger: var(--status-red);
   /* Live mode: violet Ahora/Sigue, red overtime; always labelled. */
   --live-now-bg: #6d28d9;
   --live-now-fg: var(--primary-text);
   /* Rounded sRGB mix: 88% Ahora text over Ahora fill. */
-  --live-now-muted: #ede5fa;
+  --live-now-muted: #e7e0f7;
   /* Rounded sRGB mix: 12% violet over --panel (18% in dark). */
-  --live-next-bg: #ede5fa;
+  --live-next-bg: #e7e0f7;
   --live-next-line: var(--live-now-bg);
   --live-next-tag: var(--live-now-bg);
   --live-tag-text: var(--primary-text);
   --live-nav: var(--live-now-bg);
   /* Rounded sRGB mix: 12% red over --panel. */
-  --live-over-bg: #f6e5e3;
+  --live-over-bg: #f0dfe0;
   --live-over-line: var(--status-red);
   --live-over-tag: var(--status-red);
   /* Text on the red overtime tag: white on the light theme's dark red. */
   --live-over-tag-fg: #ffffff;
 
-  /* Status pills: neutral uses 10% muted over --panel; others reuse coverage-*. */
-  --status-neutral-bg: #edeef0;
+  /* Status pills: neutral is an approved fill; others reuse coverage-*. */
+  --status-neutral-bg: #e9e7ec;
   --status-neutral-fg: var(--muted);
 
-  /* Emphasis card (direction H): the single dark card per screen. Values from
-     design/wireframes/v2. Light recolored to marino 2026-12-02: fg/bg 10.3, muted/bg 8.2, btn 10.3; dark unchanged: fg/bg 7.45, muted/bg 5.67, btn-fg/btn-bg 8.35. */
+  /* Emphasis card (direction H): the single dark card per screen. Plum since
+     13/12/2026: fg/bg and btn 11 in light, muted/bg 7.6. */
   /* Card border: light keeps the 45% control mix; dark uses a fixed 3:1 edge. */
   --card-edge: color-mix(in srgb, var(--control) 45%, var(--line));
-  --emphasis-bg: #243b6b;
-  --emphasis-fg: #fdf8ea;
-  --emphasis-muted: #cfd8ec;
-  --emphasis-btn-bg: #fdf8ea;
-  --emphasis-btn-fg: #243b6b;
+  --emphasis-bg: #4a2b3f;
+  --emphasis-fg: #fbf4f7;
+  --emphasis-muted: #dcc5d2;
+  --emphasis-btn-bg: #fbf4f7;
+  --emphasis-btn-fg: #4a2b3f;
   /* Edge of the emphasis card: invisible in light, a 3:1 line in dark. */
   --emphasis-edge: var(--emphasis-bg);
 
@@ -156,7 +156,7 @@
   --team-5-bg: #fde9fd;
 
   /* Browser toolbar color before the theme is known (mirrored in TS). */
-  --browser-chrome: #f4f5f7;
+  --browser-chrome: #ebeef2;
   /* Brand mark, public intro and sidebar follow the theme's base colors. */
   --brand-mark-bg: var(--wash);
   --brand-mark-fg: var(--accent);
@@ -209,41 +209,41 @@
    <ForceDarkTheme /> takes the dark tokens whatever the app theme is. */
 :root:has([data-force-dark]),
 .dark {
-  --bg: #0b1017;
-  --panel: #18202b;
-  --text: #e6ebf2;
-  --muted: #a3adbb;
-  --control: #6b7687;
-  --accent: #6cb6ff;
-  --primary-text: #0b1220;
-  --line: #2d3642;
-  --wash: #1d2938;
-  --skeleton: #2d343f;
-  --skeleton-shine: #222a35;
-  --status-red: #ff9b94;
+  --bg: #1c1b20;
+  --panel: #2b2930;
+  --text: #ece8ed;
+  --muted: #c9c0cb;
+  --control: #988e9d;
+  --accent: #d9a8c3;
+  --primary-text: #211b20;
+  --line: #514b56;
+  --wash: #3b333b;
+  --skeleton: #3e3c43;
+  --skeleton-shine: #353339;
+  --status-red: #fd736a;
   --status-yellow: #f6c665;
   --status-green: #7ddc9a;
-  --status-gray: #a3adbb;
+  --status-gray: #c9c0cb;
   --live-now-bg: #c4a5ff;
-  --live-now-muted: #21243b;
-  --live-next-bg: #373851;
+  --live-now-muted: #352c3b;
+  --live-next-bg: #473f55;
   --live-nav: var(--live-now-bg);
-  --live-over-bg: #342f38;
+  --live-over-bg: #443237;
   /* Dark text on the dark theme's light red overtime tag. */
   --live-over-tag-fg: var(--bg);
-  --status-neutral-bg: #262e39;
-  --coverage-red-bg: #2a2a33;
+  --status-neutral-bg: #3a3640;
+  --coverage-red-bg: #3d2a2d;
   --coverage-yellow-bg: #4a3a14;
-  --coverage-green-bg: #1e2b32;
-  --card-edge: #5f6b7d;
-  /* Navy card with a 3:1 edge instead of a light card at night (07/12/2026):
-     fg/bg 12.1, muted/bg 9.0, btn 12.1. */
-  --emphasis-bg: #1e3157;
-  --emphasis-fg: #fdf8ea;
-  --emphasis-muted: #cfd8ec;
-  --emphasis-btn-bg: #fdf8ea;
-  --emphasis-btn-fg: #1e3157;
-  --emphasis-edge: #4a6299;
+  --coverage-green-bg: #25342d;
+  --card-edge: #7b7382;
+  /* Plum card with a 3:1 edge instead of a light card at night (07/12/2026,
+     recolored 13/12/2026). */
+  --emphasis-bg: #46303e;
+  --emphasis-fg: #fbf4f7;
+  --emphasis-muted: #dcc5d2;
+  --emphasis-btn-bg: #fbf4f7;
+  --emphasis-btn-fg: #46303e;
+  --emphasis-edge: #8f6f82;
   --avatar-0-bg: #3a2a12;
   --avatar-0-fg: #f6c665;
   --avatar-1-bg: #1e2b4a;

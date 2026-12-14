@@ -41,6 +41,22 @@ export function meetingAreas(
   );
 }
 
+/**
+ * «Equipo listo», marked by the Responsable in «Equipo», counts here too: the
+ * preparation state alone kept saying «Pendiente» for a team already marked.
+ */
+export function withTeamMarks(
+  areas: OverviewArea[],
+  marks: { teamId: string; state: string }[] | null,
+): OverviewArea[] {
+  const ready = new Set(
+    (marks ?? []).filter((m) => m.state === "ready").map((m) => m.teamId),
+  );
+  return areas.map((a) =>
+    a.state === "pending" && ready.has(a.teamId) ? { ...a, state: "ready" } : a,
+  );
+}
+
 /** «Equipos listos 1 de 2»: areas that do not take part are not counted. */
 export function areasReady(areas: OverviewArea[]) {
   const taking = areas.filter((a) => a.state !== "not_involved");

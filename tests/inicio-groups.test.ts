@@ -256,11 +256,9 @@ it("Ahora · Responsable va a responder lo suyo antes de completar los puestos d
   const html = await render();
   const ahora = section(html, "Ahora", "Para hacer");
   expect(ahora).toContain(`<h2 id="next-step-title">${upcoming[0].title}</h2>`);
-  expect(ahora).toContain(">Responder<");
-  expect(ahora).toContain(
-    `/respuestas?tab=confirmar&amp;meeting=${M1}#respuesta-${M1}`,
-  );
-  expect(ahora).not.toContain('name="expected"');
+  expect(ahora).toContain(">Confirmar</button>");
+  expect(ahora).toContain(">No puedo</button>");
+  expect(ahora).toContain('name="expected"');
   expect(ahora).not.toContain("Completar puestos");
   expect(section(html, "Tus próximas fechas", "Después")).toContain(
     "Otro encuentro",
@@ -513,7 +511,7 @@ describe("E3 · option 1 on Inicio", () => {
     expect(html).not.toContain("Estás al día");
     expect(html).toContain('<h2 id="next-step-title">Ensayo general</h2>');
     expect(html).toMatch(
-      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Abrir reunión/,
+      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Ver programa/,
     );
     // Shown once: not repeated in «Tus próximas fechas».
     expect(html.match(/Ensayo general/g)).toHaveLength(1);
@@ -529,7 +527,7 @@ describe("E3 · option 1 on Inicio", () => {
     const html = await render();
     expect(html).toContain('<h2 id="next-step-title">Ensayo general</h2>');
     expect(html).toMatch(
-      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Abrir reunión/,
+      /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Ver programa/,
     );
     expect(plain(section(html, "Para hacer"))).toContain("disponibilidad");
     expect(html).not.toContain("Estás al día");
@@ -590,6 +588,19 @@ it("«Ya no puedo» on the confirmed next meeting, and the line after using it",
   const html = await render();
   expect(html).toContain(">Ya no puedo</button>");
   expect(html).toContain('name="volver" value="inicio"');
+  // Just confirmed: no line, even when the card moved on to another meeting.
+  const answered = async () =>
+    renderToStaticMarkup(
+      await Dashboard({ searchParams: Promise.resolve({ respondido: M1 }) }),
+    );
+  const confirmed = await answered();
+  expect(confirmed).not.toContain("Confirmaste · Culto");
+  expect(confirmed).toContain("Confirmado");
+  extra.my_assignment_calendar = [
+    { ...own, status: "confirmed" },
+    ROW(2, "Ensayo", "2099-11-02"),
+  ];
+  expect(await answered()).not.toContain("Confirmaste · Culto");
   // Declined meetings leave the calendar: the saved rows say what happened.
   extra.my_assignment_calendar = [];
   extra.get_meeting_confirmations = rows("unavailable");
@@ -599,4 +610,60 @@ it("«Ya no puedo» on the confirmed next meeting, and the line after using it",
     }),
   );
   expect(after).toContain("Avisaste que no podés · Culto");
+});
+
+it("«Falta para el …»: cada cosa con su enlace, en lugar de los asuntos sueltos", async () => {
+  extra.meeting_summary = {
+    attention: [{ kind: "required", label: "Asunto suelto" }],
+  };
+  extra.get_meeting_staffing = {
+    meetingId: M1,
+    title: "Reunión dominical",
+    version: 1,
+    closed: false,
+    teams: [
+      {
+        id: T1,
+        name: "Música",
+        configure: false,
+        roles: [],
+        people: [],
+        positions: [
+          {
+            id: T2,
+            role: "Voz",
+            priority: "required",
+            index: 1,
+            assignment: null,
+            history: [],
+          },
+        ],
+      },
+    ],
+  };
+  const access = await m.access();
+  const from = access.client.from;
+  access.client.from = (table: string) => {
+    const empty = {
+      select: () => empty,
+      eq: () => empty,
+      then: (done: (v: unknown) => unknown) => done({ data: [], error: null }),
+    };
+    return table === "area_tasks" || table === "teams" ? empty : from(table);
+  };
+  const html = await render();
+  expect(plain(html)).toContain("Falta para el domingo");
+  expect(html).toContain(
+    `/cronograma/${M1}/personas?estado=vacant&amp;volver=inicio#puesto-${T2}`,
+  );
+  expect(html).not.toContain("Asunto suelto");
+});
+
+it("si los puestos no se pueden leer, quedan los asuntos como antes", async () => {
+  extra.meeting_summary = {
+    attention: [{ kind: "required", label: "Asunto suelto" }],
+  };
+  const html = await render();
+  expect(html).toContain("Asunto suelto");
+  expect(plain(html)).not.toContain("Falta para el");
 });

@@ -20,8 +20,14 @@ export type MailOutcome = {
     | "configuration_changed";
   messageId: string | null;
 };
-export function mailConfig(env: Record<string, string | undefined>) {
-  if (env.FEEDBACK_EMAIL_ENABLED !== "true") return null;
+// Sender, key and origin are shared by every mail; each channel has its switch.
+export function mailConfig(
+  env: Record<string, string | undefined>,
+  flag:
+    | "FEEDBACK_EMAIL_ENABLED"
+    | "ASSIGNMENT_EMAIL_ENABLED" = "FEEDBACK_EMAIL_ENABLED",
+) {
+  if (env[flag] !== "true") return null;
   const sender = z.email().max(254).safeParse(env.FEEDBACK_FROM_EMAIL);
   if (!sender.success || !env.BREVO_API_KEY || env.BREVO_API_KEY.length < 12)
     return null;
@@ -53,8 +59,28 @@ export function mailConfig(env: Record<string, string | undefined>) {
     return null;
   }
 }
-export async function sendFeedbackEmail(
+export type MailEnvelope = Pick<
+  EmailJob,
+  "requestId" | "recipient" | "sender" | "origin"
+>;
+export function sendFeedbackEmail(
   job: EmailJob,
+  apiKey: string,
+  fetcher: typeof fetch = fetch,
+) {
+  return sendMail(
+    job,
+    {
+      subject: "Tu feedback en Crono US",
+      text: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/respuestas?tab=feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.`,
+    },
+    apiKey,
+    fetcher,
+  );
+}
+export async function sendMail(
+  job: MailEnvelope,
+  mail: { subject: string; text: string },
   apiKey: string,
   fetcher: typeof fetch = fetch,
 ): Promise<MailOutcome> {
@@ -91,8 +117,8 @@ export async function sendFeedbackEmail(
       body: JSON.stringify({
         sender: { name: "Crono US", email: job.sender },
         to: [{ email: job.recipient }],
-        subject: "Tu feedback en Crono US",
-        textContent: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/respuestas?tab=feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.`,
+        subject: mail.subject,
+        textContent: mail.text,
         headers: { idempotencyKey: job.requestId },
       }),
     });

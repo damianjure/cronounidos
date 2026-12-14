@@ -1,17 +1,72 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { TeamPositions } from "@/components/area/team-positions";
-import { teamPositions } from "@/lib/staffing/team-positions";
+
+const m = vi.hoisted(() => ({
+  board: vi.fn(),
+  ready: vi.fn(),
+  coordination: vi.fn(),
+}));
+vi.mock("@/lib/staffing/board", () => ({ loadPositionsBoard: m.board }));
+vi.mock("@/lib/staffing/coordination", () => ({
+  loadCoordination: m.coordination,
+}));
+vi.mock("@/lib/team-ready", () => ({ loadTeamReady: m.ready }));
+vi.mock("@/app/(interno)/mi-area/equipo/actions", () => ({
+  markTeamReady: vi.fn(),
+}));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+// The sheet only mounts on tap: draw what it would hold.
+vi.mock("@/components/editor/position-actions", async () => {
+  const React = await import("react");
+  return {
+    PositionActions: (p: {
+      assignLabel: string;
+      assignSubtitle?: string;
+      assign?: import("react").ReactNode;
+    }) =>
+      React.createElement(
+        "div",
+        null,
+        React.createElement("button", null, p.assignLabel),
+        p.assignSubtitle,
+        p.assign,
+      ),
+  };
+});
+vi.mock("@/components/meeting/positions-assign", async () => {
+  const React = await import("react");
+  return {
+    PositionAssign: (p: {
+      position: { id: string };
+      back?: string;
+      backTeam?: string;
+    }) =>
+      React.createElement("form", {
+        "data-position": p.position.id,
+        "data-back": p.back,
+        "data-team": p.backTeam,
+      }),
+  };
+});
+import { PositionsMissing } from "@/components/meeting/positions-missing";
+import { teamBoard } from "@/lib/staffing/team-positions";
 
 const uid = (n: number) =>
   `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const meeting = uid(1);
 const team = uid(2);
 type Status = "pending" | "confirmed" | "unavailable" | "unsure";
+type Priority = "critical" | "required" | "optional";
 const post = (
   n: number,
   role: string,
-  priority: "critical" | "required" | "optional",
+  priority: Priority,
   status: Status | null,
   name = `Persona ${n}`,
 ) => ({
@@ -54,83 +109,185 @@ const view = (positions: ReturnType<typeof post>[], closed = false) => ({
     },
   ],
 });
-const five = [
+const mixed = [
   post(1, "Consola", "critical", "confirmed", "Ana Ficticia"),
-  post(2, "Monitores", "required", "pending"),
-  post(3, "Escenario", "required", "confirmed"),
+  post(2, "Monitores", "required", "pending", "Beto Ficticio"),
+  post(3, "Escenario", "required", "unsure", "Carla Ficticia"),
   post(4, "Cámara", "required", null),
   post(5, "Asistente", "optional", null),
-  post(6, "Micrófonos", "required", "unavailable"),
+  post(6, "Micrófonos", "required", "unavailable", "Dani Ficticio"),
+];
+const done = [
+  post(1, "Consola", "critical", "confirmed", "Ana Ficticia"),
+  post(2, "Monitores", "required", "confirmed", "Beto Ficticio"),
 ];
 
-describe("teamPositions", () => {
-  it("cuenta como Inicio: sin opcionales, y solo lo confirmado suma", () => {
-    const card = teamPositions(view(five), team)!;
-    expect([card.confirmed, card.total]).toEqual([2, 5]);
-    expect(card.rows.map((r) => r.role)).toEqual(five.map((p) => p.role));
-  });
-
-  it("pide a alguien en los puestos vacíos y en los que dijeron que no pueden", () => {
-    const card = teamPositions(view(five), team)!;
-    expect(card.rows.filter((r) => r.needsSomeone).map((r) => r.role)).toEqual([
+describe("teamBoard", () => {
+  it("separates what to solve, who has not answered and who confirmed", () => {
+    const card = teamBoard(view(mixed), team)!;
+    expect(card.unresolved.map((p) => p.role)).toEqual([
       "Cámara",
       "Asistente",
       "Micrófonos",
     ]);
+    expect(card.waiting.map((p) => p.role)).toEqual(["Monitores", "Escenario"]);
+    expect(card.confirmed.map((p) => p.role)).toEqual(["Consola"]);
   });
-
-  it("no hay tarjeta si el equipo no tiene puestos o no aparece", () => {
-    expect(teamPositions(view([]), team)).toBeNull();
-    expect(teamPositions(view(five), uid(99))).toBeNull();
+  it("uses the coverage count and colour: pending and optional do not count", () => {
+    const { coverage } = teamBoard(view(mixed), team)!;
+    expect([coverage.confirmed, coverage.total, coverage.color]).toEqual([
+      1,
+      5,
+      "red",
+    ]);
+  });
+  it("is null when the team has no posts or is not there", () => {
+    expect(teamBoard(view([]), team)).toBeNull();
+    expect(teamBoard(view(mixed), uid(99))).toBeNull();
   });
 });
 
-const client = (result: {
-  data: unknown;
-  error: { message: string } | null;
-}) => ({
-  rpc: vi.fn().mockResolvedValue(result),
+const loaded = (
+  v: ReturnType<typeof view>,
+  blockPeople: Record<string, unknown>[] = [],
+) => ({
+  view: v,
+  blockPeople,
+  day: "2099-11-01",
+  startTime: "10:00",
+  overlaps: [],
 });
-const render = async (c: ReturnType<typeof client>) =>
-  renderToStaticMarkup((await TeamPositions({ client: c, meeting, team }))!);
+const draw = async (
+  props: Partial<Parameters<typeof PositionsMissing>[0]> = {},
+) => {
+  m.coordination.mockResolvedValue(new Map());
+  return renderToStaticMarkup(
+    await PositionsMissing({
+      access: {} as never,
+      meeting: {
+        id: meeting,
+        title: "Culto dominical",
+        date: "2099-11-01",
+        status: "published",
+      },
+      teamId: team,
+      responsible: true,
+      picker: null,
+      ...props,
+    }),
+  );
+};
 
-describe("TeamPositions", () => {
-  it("muestra 2/5, quién está y lleva «Asignar» al puesto en la pantalla de Puestos", async () => {
-    const c = client({ data: view(five), error: null });
-    const html = await render(c);
-    expect(c.rpc).toHaveBeenCalledWith("get_meeting_staffing", {
-      p_meeting: meeting,
-    });
-    expect(html).toContain("2/5");
-    expect(html).toContain("2 de 5 confirmados");
-    expect(html).toContain("Ana Ficticia");
-    expect(html).toContain(">AF<");
+describe("PositionsMissing", () => {
+  it("draws the three lists and the coverage line in its colour", async () => {
+    m.board.mockResolvedValue(loaded(view(mixed)));
+    const html = await draw();
+    expect(html).toContain("Culto dominical");
+    expect(html).toMatch(/data-coverage="red"[^>]*>1 de 5 confirmados/);
+    expect(html).toContain("3 puestos por resolver · 2 sin respuesta");
+    expect(html).toMatch(
+      /Por resolver[\s\S]*Esperando respuesta[\s\S]*Confirmados/,
+    );
+    expect(html).toContain(" · 10:00</p>");
+    // Whoever has not answered can be replaced here too.
+    const waiting = html
+      .split("Esperando respuesta")[1]
+      .split("Confirmados")[0];
+    expect(waiting.match(/>Reemplazar</g)).toHaveLength(2);
+    expect(html).toContain("Dani Ficticio no puede");
     expect(html).toContain("Sin asignar");
-    expect(html).toContain("(opcional)");
-    expect(html).toContain(
-      `href="/cronograma/${meeting}/personas#puesto-${uid(104)}"`,
-    );
-    expect(html).toContain(">Reemplazar<");
-    // Luces es de otro equipo.
+    expect(html).toContain("Por confirmar");
+    expect(html).toContain("Aún no sabe");
     expect(html).not.toContain("Persona 9");
+    expect(html).not.toContain("Marcar equipo listo");
   });
-
-  it("con la reunión cerrada no ofrece asignar", async () => {
-    const html = await render(client({ data: view(five, true), error: null }));
-    expect(html).toContain("2/5");
-    expect(html).not.toContain("Asignar");
-    expect(html).not.toContain("Reemplazar");
-  });
-
-  it("sin permiso para el equipo no dibuja nada", async () => {
-    const c = client({ data: null, error: { message: "Forbidden" } });
-    expect(await TeamPositions({ client: c, meeting, team })).toBeNull();
-  });
-
-  it("si la lectura falla lo dice, en vez de esconder la tarjeta", async () => {
-    const html = await render(
-      client({ data: null, error: { message: "timeout" } }),
+  it("assigns on this screen: each open post carries the form that returns here", async () => {
+    m.board.mockResolvedValue(loaded(view(mixed)));
+    const html = await draw();
+    expect(html).toContain(
+      `data-position="${uid(104)}" data-back="equipo" data-team="${team}"`,
     );
-    expect(html).toContain("No pudimos cargar los puestos");
+    expect(html).toContain(">Asignar<");
+    expect(html).toContain(">Reemplazar<");
+    expect(html).not.toContain("/personas#puesto-");
+  });
+  it("with a closed meeting offers no assignment", async () => {
+    m.board.mockResolvedValue(loaded(view(mixed, true)));
+    const html = await draw();
+    expect(html).not.toContain("<button");
+  });
+  it("all covered: only «Marcar equipo listo» is left", async () => {
+    m.board.mockResolvedValue(loaded(view(done)));
+    m.ready.mockResolvedValue([{ teamId: team, state: "building" }]);
+    const html = await draw();
+    expect(html).toMatch(/data-coverage="green"[^>]*>2 de 2 confirmados/);
+    expect(html).not.toContain("Por resolver");
+    expect(html).not.toContain("Esperando respuesta");
+    expect(html).toContain("Marcar equipo listo");
+    expect(html).toContain('name="back" value="equipo"');
+  });
+  it("already ready, or not the Responsable: no button", async () => {
+    m.board.mockResolvedValue(loaded(view(done)));
+    m.ready.mockResolvedValue([{ teamId: team, state: "ready" }]);
+    expect(await draw()).toContain("Equipo listo");
+    expect(await draw()).not.toContain("Marcar equipo listo");
+    expect(await draw({ responsible: false })).not.toContain(
+      "Marcar equipo listo",
+    );
+  });
+  it("says how the person just assigned stays", async () => {
+    m.board.mockResolvedValue(loaded(view(mixed)));
+    const html = await draw({ assigned: uid(102) });
+    expect(html).toContain("Beto Ficticio quedó en Monitores");
+    expect(html).toContain("Falta que confirme.");
+  });
+  it("without permission shows the meeting and nothing about posts", async () => {
+    m.board.mockResolvedValue(null);
+    const html = await draw();
+    expect(html).toContain("Culto dominical");
+    expect(html).not.toContain("confirmados");
+  });
+  it("a failed read is said, not hidden", async () => {
+    m.board.mockRejectedValue(new Error("timeout"));
+    expect(await draw()).toContain("No pudimos cargar los puestos");
+  });
+  it("a team with no posts in the meeting says so", async () => {
+    m.board.mockResolvedValue(loaded(view([])));
+    expect(await draw()).toContain("Sin puestos en esta reunión");
+  });
+  // A person can be in charge of a part of the programme without a post: their
+  // «no puedo» was only said in a notice.
+  const leader = (n: number, status: Status, teamId = team) => ({
+    id: uid(400 + n),
+    personId: uid(500 + n),
+    personName: `Elena Ficticia ${n}`,
+    teamId,
+    roleName: "Anuncios",
+    status,
+  });
+  it("lists who cannot take a part of the programme, only of this team", async () => {
+    m.board.mockResolvedValue(
+      loaded(view(done), [
+        leader(1, "unavailable"),
+        leader(2, "confirmed"),
+        leader(3, "unavailable", uid(3)),
+      ]),
+    );
+    const html = await draw();
+    expect(html).toContain("Por resolver");
+    expect(html).toContain("Anuncios");
+    expect(html).toContain("Elena Ficticia 1 no puede");
+    expect(html).not.toContain("Elena Ficticia 2");
+    expect(html).not.toContain("Elena Ficticia 3");
+    expect(html).toContain("1 parte del programa por resolver");
+    expect(html).toContain(
+      `/cronograma/${meeting}/personas#responsables-actividades`,
+    );
+    // Not ready to be marked while somebody is missing.
+    expect(html).not.toContain("Marcar equipo listo");
+  });
+  it("lists them too when the team has no posts", async () => {
+    m.board.mockResolvedValue(loaded(view([]), [leader(1, "unavailable")]));
+    expect(await draw()).toContain("Elena Ficticia 1 no puede");
   });
 });

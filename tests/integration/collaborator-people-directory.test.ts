@@ -15,7 +15,7 @@ beforeAll(async () => {
     insert into public.team_memberships(org_id,team_id,person_id) values
     ('${org}','${music}','${id(U.musicResp + 1000)}'),
     ('${org}','${music}','${id(U.musicCollab + 1000)}'),
-    ('${org}','${music}','${id(U.musicViewer + 1000)}')`);
+    ('${org}','${music}','${id(U.musicViewer + 1000)}') on conflict (team_id,person_id) do nothing`);
 });
 afterAll(async () => db.close());
 const names = async (user: number) =>

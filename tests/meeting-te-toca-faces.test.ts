@@ -117,6 +117,7 @@ it("el bloque del equipo en Personas las muestra y no pierde lo que ya tenía", 
     leadByTeam: new Map(),
     assignGroups: () => [],
     nobodyAsked: () => false,
+    unchecked: () => false,
   } as unknown as PositionsBoard;
   const html = renderToStaticMarkup(
     h(PositionsTeam, {

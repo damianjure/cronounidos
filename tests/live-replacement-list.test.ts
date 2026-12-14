@@ -33,6 +33,7 @@ it("offers replacements with the same grouped list as assigning", () => {
     ],
     positionLabel: new Map([["s1", "Guitarra 1"]]),
     staffNames: new Map(),
+    unchecked: () => false,
     assignGroups: () =>
       assignList(people, {
         asked: true,

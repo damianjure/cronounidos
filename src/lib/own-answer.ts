@@ -14,13 +14,17 @@ export async function loadOwnRows(meetingId: string) {
   try {
     const scope = await loadConfirmationScope(meetingId);
     if (!scope.snapshot || !scope.ownPersonId) return null;
-    const rows = topActionRows(
-      scope.snapshot.assignments.filter(
-        (row) => row.personId === scope.ownPersonId,
-      ),
+    const all = scope.snapshot.assignments.filter(
+      (row) => row.personId === scope.ownPersonId,
     );
+    const rows = topActionRows(all);
     if (rows.length === 0) return null;
-    return { personId: scope.ownPersonId, title: scope.snapshot.title, rows };
+    return {
+      personId: scope.ownPersonId,
+      title: scope.snapshot.title,
+      rows,
+      all,
+    };
   } catch {
     return null;
   }

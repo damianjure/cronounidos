@@ -64,9 +64,17 @@ import {
   areasReady,
   firstName,
   meetingAreas,
+  withTeamMarks,
   nextPendingArea,
 } from "@/lib/home-admin";
-import { loadInlineAnswer, loadOwnRows } from "@/lib/own-answer";
+import { MissingRows } from "@/components/meeting/missing-rows";
+import { missingHeading } from "@/lib/meeting-missing";
+import { loadMissing } from "@/lib/meeting-missing-read";
+import { loadTeamReady } from "@/lib/team-ready";
+import { loadOwnRows } from "@/lib/own-answer";
+import { loadDateChange, loadHomeTurn } from "@/lib/home-turn";
+import { AvailabilityAsks } from "@/components/inicio/availability-asks";
+import { availabilityRequests } from "@/lib/availability/requests";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -80,6 +88,10 @@ export default async function Dashboard({
     equipos?: string;
     /** The meeting just answered from «Te toca» (see AnsweredLine). */
     respondido?: string;
+    /** An answer given on Inicio that could not be saved. */
+    fallo?: string;
+    /** The outcome of an availability answer given on Inicio. */
+    consulta?: string;
   }>;
 }) {
   const query = await searchParams;
@@ -220,16 +232,16 @@ export default async function Dashboard({
         liveStatus: nextLive?.data?.status ?? null,
       })
     : null;
-  const overview =
+  const [overviewRead, teamMarks] =
     seesAreas && nextMeeting
-      ? areaOverviewSchema.safeParse(
-          (
-            await access.client.rpc("area_overview", {
-              p_meeting: nextMeeting.id,
-            })
-          ).data,
-        )
-      : null;
+      ? await Promise.all([
+          access.client.rpc("area_overview", { p_meeting: nextMeeting.id }),
+          loadTeamReady(access, nextMeeting.id),
+        ])
+      : [null, null];
+  const overview = overviewRead
+    ? areaOverviewSchema.safeParse(overviewRead.data)
+    : null;
   // First-use checklist: administrators only, hidden once complete or if
   // the counts cannot be read (never blocks the page).
   const counts = canAdmin
@@ -353,7 +365,11 @@ export default async function Dashboard({
         )
       : null;
   const involved = overview?.success
-    ? meetingAreas(overview.data, takingPart?.[0] ?? [], takingPart?.[1] ?? [])
+    ? meetingAreas(
+        withTeamMarks(overview.data, teamMarks),
+        takingPart?.[0] ?? [],
+        takingPart?.[1] ?? [],
+      )
     : null;
   const areas = seesAreas && involved ? involved : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
@@ -404,6 +420,12 @@ export default async function Dashboard({
     /** The status chip at the right of the row, when the item has a state. */
     chip?: Chip;
   };
+  // Boceto F: whoever builds meetings sees each missing thing with its own
+  // link. A failed read keeps the summary's lines below.
+  const missing =
+    canEdit && !summaryDenied && nextMeeting && !nextCard?.live
+      ? await loadMissing(access, nextMeeting.id, "inicio")
+      : null;
   const KIND_TAG: Record<string, string> = {
     critical: "Crítico",
     required: "Requerido",
@@ -411,9 +433,14 @@ export default async function Dashboard({
   };
   const askedFailed = !!asked.error;
   const pendingDates = askedPending ?? 0;
+  const askedRows = availabilityRequests.safeParse(asked.data);
+  const asks =
+    !askedFailed && askedRows.success
+      ? askedRows.data.filter((r) => r.answer === "pending" && !r.auto_absence)
+      : [];
   const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
   const todoBase = [
-    ...(summaryFailed && nextMeeting
+    ...(!missing && summaryFailed && nextMeeting
       ? [
           {
             tag: "Coordinación",
@@ -424,7 +451,7 @@ export default async function Dashboard({
           },
         ]
       : []),
-    ...attention.map((a) => ({
+    ...(missing ? [] : attention).map((a) => ({
       tag: KIND_TAG[a.kind] ?? "Asunto",
       label: a.label,
       action: "Ver",
@@ -516,14 +543,25 @@ export default async function Dashboard({
       href: `/respuestas?tab=confirmar&meeting=${a.id}`,
       chip: answerChip("pending"),
     })),
-    ...myTasks.map((t) => ({
-      tag: "Tarea",
-      label: `${t.title}${t.dueDate ? ` · vence ${dateLabel(t.dueDate)}` : ""}`,
-      action: "Ver",
-      description: `Ver la tarea ${t.title}`,
-      href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
-      ...(t.overdue ? { chip: dueChip(true) } : {}),
-    })),
+    // A task already listed under «Falta» is not repeated.
+    ...myTasks
+      .filter(
+        (t) =>
+          !missing?.some(
+            (m) =>
+              m.task &&
+              t.meetingId === nextMeeting?.id &&
+              m.task.title === t.title,
+          ),
+      )
+      .map((t) => ({
+        tag: "Tarea",
+        label: `${t.title}${t.dueDate ? ` · vence ${dateLabel(t.dueDate)}` : ""}`,
+        action: "Ver",
+        description: `Ver la tarea ${t.title}`,
+        href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
+        ...(t.overdue ? { chip: dueChip(true) } : {}),
+      })),
     ...(count > 0
       ? [
           {
@@ -544,7 +582,7 @@ export default async function Dashboard({
     preparing,
     canEdit,
     permissionsFailed,
-    forYouTotal: forYouAll.length,
+    forYouTotal: forYouAll.length + (missing?.length ?? 0),
     teamStaffing: !!staffing && !seesAreas,
     readFailed,
   });
@@ -575,8 +613,13 @@ export default async function Dashboard({
   const shownAssignmentHref = shownAssignment
     ? `/respuestas?tab=confirmar&meeting=${shownAssignment.id}`
     : null;
+  // The availability questions are answered right here, not listed again.
   const forYouList = forYou(
-    forYouAll.filter((entry) => entry.href !== shownAssignmentHref),
+    forYouAll.filter(
+      (entry) =>
+        entry.href !== shownAssignmentHref &&
+        !(asks.length && entry.href === "/respuestas?tab=disponibilidad"),
+    ),
   );
   const nextInAhora = ahora === "live" || ahora === "preparing";
   // The next meeting joins the folded list when «Ahora» is not showing it.
@@ -588,18 +631,36 @@ export default async function Dashboard({
   // Option 1: when «Ahora» has nothing else to show (even with «Para hacer»
   // full, owner 07/12/2026), the emphasis card shows your next confirmed
   // meeting and opens it (unless the answer line just said it).
+  // The one just confirmed comes first: its note and program are what's next.
   const answeredNext =
-    (ahora === "up-to-date" || (ahora === null && !readFailed)) && !answered
-      ? ownMeetings.find((meeting) => meeting.status === "confirmed")
+    ahora === "up-to-date" || (ahora === null && !readFailed)
+      ? (ownMeetings.find(
+          (meeting) =>
+            meeting.id === query?.respondido && meeting.status === "confirmed",
+        ) ?? ownMeetings.find((meeting) => meeting.status === "confirmed"))
       : undefined;
-  // «Ya no puedo» on the confirmed one, without leaving Inicio.
-  const givenUp = answeredNext
-    ? await loadInlineAnswer(
-        answeredNext.id,
-        (status) => status === "confirmed",
-      )
-    : null;
   const emphasized = shownAssignment ?? answeredNext;
+  // Posts, notes, what the buttons cover and, if it moved, the previous date.
+  const [turn, movedFrom, preparedContents] = emphasized
+    ? await Promise.all([
+        loadHomeTurn(
+          emphasized.id,
+          emphasized.pending ? "waiting" : "confirmed",
+        ),
+        loadDateChange(
+          access.client,
+          access.user.id,
+          emphasized.id,
+          emphasized.date,
+        ),
+        answeredNext
+          ? loadMeetingContents(answeredNext.id).then((read) => read.tabs)
+          : assignmentContents,
+      ])
+    : [null, null, []];
+  const emphasisLinks = emphasized
+    ? contenidoLinks(emphasized.id, preparedContents)
+    : [];
   const listedAssignments = emphasized
     ? assignments.filter((meeting) => meeting.id !== emphasized.id)
     : assignments;
@@ -671,7 +732,32 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
-      {answered && <AnsweredLine meeting={answered} />}
+      {/* A confirmed answer is not repeated (owner, 14/12/2026): only a declined
+      one, whose meeting leaves Inicio, keeps its way back. */}
+      {answered?.status === "unavailable" && (
+        <AnsweredLine meeting={answered} />
+      )}
+      {query?.fallo && (
+        <p className="notice error" role="alert">
+          {query.fallo === "conflicto"
+            ? "Tu turno cambió mientras respondías. Mirá cómo quedó y contestá de nuevo."
+            : "No se pudo guardar tu respuesta. Quedó como estaba; probá de nuevo."}
+        </p>
+      )}
+      {query?.consulta && (
+        <p
+          className={query.consulta === "ok" ? "notice" : "notice error"}
+          role={query.consulta === "ok" ? "status" : "alert"}
+        >
+          {query.consulta === "ok"
+            ? "Respuesta guardada."
+            : query.consulta === "asignada"
+              ? "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta."
+              : query.consulta === "noconsultada"
+                ? "Esa fecha ya no está en tus consultas."
+                : "No se pudo guardar. Probá de nuevo."}
+        </p>
+      )}
       {(ahora || answeredNext || firstRun) && (
         <section className="inicio-group" aria-labelledby="ahora-title">
           <h2 id="ahora-title" className="visually-hidden">
@@ -689,23 +775,16 @@ export default async function Dashboard({
             />
           )}
           {ahora === "respond" && responses}
-          {shownAssignment && (
+          {emphasized && (
             <AssignmentCard
-              assignment={shownAssignment}
-              inline={null}
-              links={contenidoLinks(shownAssignment.id, assignmentContents)}
+              assignment={emphasized}
+              inline={turn?.inline ?? null}
+              turn={turn}
+              movedFrom={movedFrom}
+              answered={!emphasized.pending}
+              links={emphasisLinks}
               emphasis={{
-                kicker: emphasisKicker(shownAssignment.date, new Date()),
-              }}
-            />
-          )}
-          {answeredNext && (
-            <AssignmentCard
-              assignment={answeredNext}
-              inline={givenUp}
-              answered
-              emphasis={{
-                kicker: emphasisKicker(answeredNext.date, new Date()),
+                kicker: emphasisKicker(emphasized.date, new Date()),
               }}
             />
           )}
@@ -757,6 +836,27 @@ export default async function Dashboard({
           </form>
         </section>
       )}
+      {!!missing?.length && nextMeeting && (
+        <section className="inicio-group" aria-labelledby="missing-title">
+          <h2 id="missing-title" className="inicio-group-title">
+            {missingHeading(nextMeeting.date)}
+            <span className="inicio-count">{missing.length}</span>
+            {missing.length > MISSING_SHOWN && (
+              <Link
+                className="title-action"
+                href={`/cronograma/${nextMeeting.id}?volver=inicio`}
+              >
+                Ver las {missing.length}
+              </Link>
+            )}
+          </h2>
+          <MissingRows
+            items={missing.slice(0, MISSING_SHOWN)}
+            label={missingHeading(nextMeeting.date)}
+          />
+        </section>
+      )}
+      <AvailabilityAsks requests={asks} />
       {toDoTotal > 0 && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
           <h2 id="para-vos-title" className="inicio-group-title">
@@ -850,7 +950,7 @@ export default async function Dashboard({
         </section>
       )}
       {responsibleArea && (
-        <TapList label="Mi equipo">
+        <TapList label="Equipo">
           <TapRow
             href="/mi-area"
             lead={
@@ -858,7 +958,7 @@ export default async function Dashboard({
                 <Users size={18} />
               </span>
             }
-            title="Mi equipo"
+            title="Equipo"
           />
         </TapList>
       )}
@@ -866,6 +966,8 @@ export default async function Dashboard({
   );
 }
 
+// The first five of «Falta»; the rest are on the meeting itself.
+const MISSING_SHOWN = 5;
 // «Próximas» shows the first three; «Ver las N» opens the whole list.
 const UPCOMING_SHOWN = 3;
 

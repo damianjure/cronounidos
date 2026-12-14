@@ -106,7 +106,7 @@ try {
   sql(`begin;insert into public.organizations(id,name,slug) values('${org}','Concurrencia DEMO','concurrency-${org}');
     insert into public.teams(id,org_id,name) values('${team}','${org}','Demo A'),('${other}','${org}','Demo B');
     insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Persona','Ficticia');
-    insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${person}');
+    insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${person}') on conflict (team_id,person_id) do nothing;
     insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${team}','Función DEMO');commit;`);
 
   sql(`insert into auth.users(id,email) values('${actor}','concurrency-${actor}@example.invalid');

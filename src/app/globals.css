@@ -5800,6 +5800,7 @@ h3:has(> .pill) {
   color: var(--text);
   text-decoration: none;
 }
+.tap-list > .tap-row > a { display: flex; }
 .tap-row-text { line-height: var(--leading-snug); display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .tap-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
 .tap-row-text > small { color: var(--muted); font-size: var(--text-sm); }
@@ -7321,6 +7322,11 @@ a.directory-person-link,
   grid-column: 2;
 }
 
+/* Without a lead the text starts at the edge instead of after an empty column. */
+.vista-inicio .tap-row > a > .tap-row-text:first-child {
+  grid-column: 1 / span 2;
+}
+
 .vista-inicio .tap-row > a > .tap-row-icon,
 .vista-inicio .tap-row > a > :first-child:not(.tap-row-text) {
   grid-row: 1 / span 2;
@@ -8572,6 +8578,10 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
   .live-heading h1 { grid-column: 1; grid-row: 1; }
   .live-heading > div:first-child > p:not(.live-clock):not(.live-sync),
   .live-heading .live-meta { grid-column: 1 / -1; grid-row: 2; }
+  /* «Solo ver» shares the row with the clock, on the right, instead of lying under it. */
+  .live-heading > div:first-child > p:not(.live-clock):not(.live-sync) { grid-column: 2; justify-self: end; margin: 0; }
+  .live-heading > div:first-child > p + .live-meta { grid-column: 1; }
+  .live-heading .pill.live-readonly { display: inline-flex; }
   .live-meta { display: flex; flex-wrap: wrap; align-items: center; }
   .live-heading > .editor-toolbar { display: contents; }
   .live-heading .editor-toolbar .button.live-exit { grid-column: 2; grid-row: 1; align-self: start; }
@@ -9097,3 +9107,62 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 .member-list form.replace-pick {
   display: grid;
 }
+
+/* Cargar varias (13/12/2026): rows to review as cards, ready ones folded. */
+.bulk-review { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.bulk-review > * { margin: 0; }
+.bulk-status { grid-column: 1 / -1; }
+.bulk-status:empty { position: absolute; }
+.bulk-status > .notice { margin: 0 0 var(--space-3); }
+.bulk-review section { margin-bottom: var(--space-3); }
+.bulk-heading { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.bulk-review ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.main.estandar .panel.bulk-card { display: grid; gap: var(--space-2); }
+.bulk-card > p { margin: 0; font-size: var(--text-sm); }
+.bulk-names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
+.bulk-names input { min-width: 0; min-height: 44px; }
+/* A name too long for half the card takes the whole width instead of being cut. */
+@supports (field-sizing: content) {
+  .bulk-names { display: flex; flex-wrap: wrap; }
+  .bulk-names > .field { flex: 1 1 auto; min-width: calc(50% - var(--space-1)); max-width: 100%; }
+  .bulk-names input { field-sizing: content; width: 100%; max-width: 100%; }
+}
+.bulk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.bulk-ready > summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; font-weight: var(--weight-strong); }
+.bulk-ready li { min-height: 44px; display: flex; align-items: center; }
+
+/* Inicio, contestar ahí mismo (13/12/2026). */
+.emphasis-dates { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: var(--space-2) 0; font-variant-numeric: tabular-nums; }
+.emphasis-dates dt, .emphasis-dates s { color: var(--emphasis-muted); }
+.emphasis-dates dd { margin: 0; }
+.emphasis-note { margin: var(--space-2) 0; overflow-wrap: anywhere; }
+.inicio-ask { display: grid; gap: var(--space-2); }
+.inicio-ask :is(h3, p) { margin: 0; }
+.inicio-ask-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.inicio-ask-actions .button { min-height: 44px; justify-content: center; }
+
+/* «Equipo»: what is missing in the next meeting (13/12/2026). */
+.team-meeting h2 { margin: 0; }
+.team-meeting p { margin: var(--space-1) 0 0; }
+.team-meeting .coverage-badge { display: inline-block; margin-top: var(--space-2); }
+.team-change > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+.team-posts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; }
+.team-posts li:last-child { border-bottom: 0; }
+.team-posts li > span:first-child { display: grid; min-width: 0; }
+.team-posts small { font-size: var(--text-sm); color: var(--muted); }
+.team-post-waiting { display: grid; justify-items: end; gap: var(--space-1); }
+.team-confirmed > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.team-ready-form { margin-block: var(--space-4); }
+.team-ready-form button { width: 100%; }
+
+/* Who builds the meeting: «Se va a crear» and «Faltan N cosas» (13/12/2026). */
+.creation-rows li { min-height: 44px; padding: var(--space-2) 0; }
+.creation-rows li:last-child { border-bottom: 0; }
+.creation-rows li > span { display: grid; min-width: 0; }
+.creation-rows small { font-size: var(--text-sm); color: var(--muted); }
+.missing-card > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.missing-card > .tap-list { margin: 0; padding: 0; border: 0; background: none; }
+.creation-preview { display: grid; gap: var(--space-2); }
+.creation-preview > .creation-rows { margin: 0; }
+.same-day .panel .button { margin-top: var(--space-2); }
+.panel.missing-card { margin-bottom: var(--space-4); }

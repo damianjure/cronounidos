@@ -60,9 +60,9 @@ describe("Respuestas: one primary «Confirmar»", () => {
   it("only the first pending meeting is primary", async () => {
     const classes = confirmClasses(
       await render([
-        meeting(1, "2026-12-13"),
-        meeting(2, "2026-12-20"),
-        meeting(3, "2026-12-27"),
+        meeting(1, "2099-12-13"),
+        meeting(2, "2099-12-20"),
+        meeting(3, "2099-12-27"),
       ]),
     );
     expect(classes).toHaveLength(3);
@@ -75,7 +75,7 @@ describe("Respuestas: one primary «Confirmar»", () => {
   it("a card answered post by post has one primary, on its first post", async () => {
     const classes = confirmClasses(
       await render([
-        meeting(1, "2026-12-13", [row(1, "Alabanza"), row(2, "Ofrendas")]),
+        meeting(1, "2099-12-13", [row(1, "Alabanza"), row(2, "Ofrendas")]),
       ]),
     );
     expect(classes).toHaveLength(2);

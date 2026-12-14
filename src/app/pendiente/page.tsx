@@ -177,7 +177,9 @@ export default async function Pending({
       )}
       {params.perfil && (
         <p role="status" className="form-message">
-          Datos guardados. Ahora pedí acceso para que Admin apruebe tu cuenta.
+          {requested
+            ? "Datos guardados."
+            : "Datos guardados. Ahora pedí acceso para que Admin apruebe tu cuenta."}
         </p>
       )}
       {params.foto && (

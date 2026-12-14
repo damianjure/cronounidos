@@ -1,7 +1,7 @@
 import type { requireAccess } from "@/lib/auth";
 import { unavailableOn } from "@/lib/availability/model";
 import { isWaiting } from "@/lib/confirmations/model";
-import { assignList, servedSummary } from "./assign-list";
+import { assignList, availabilityOf, servedSummary } from "./assign-list";
 import { coverageProgress, type MatrixRow } from "./coverage";
 import { blockStaffing, conflicts, staffing } from "./model";
 
@@ -101,16 +101,16 @@ export async function loadPositionsBoard(
       t.positions.map((x) => [x.id, `${x.role} ${x.index}`] as const),
     ),
   );
-  // V2 · etapa 4: quienes dijeron «puedo» para esta fecha van primero. Solo lo
-  // ve quien puede consultar al equipo; si la lectura falla, queda el orden de
-  // siempre.
-  const canSaid = new Set<string>();
-  // Quienes ofrecieron ese día por adelantado («Ofrecer días») van junto a los
-  // que dijeron «puedo»; también es una lectura opcional del equipo.
-  const offered = new Set<string>();
-  // The assignment sheet, per team: who was asked and said no (or not sure),
-  // and when each person last served. `asked` stays null when the reading
-  // fails, so the sheet never claims that nobody was asked.
+  // The assignment sheet, everything per team: who said «puedo», «no puedo» or
+  // not sure, who offered the day («Ofrecer días») and when each person last
+  // served. Only whoever may ask the team reads the answers. `asked` stays null
+  // when they cannot be read, so the sheet never claims that nobody was asked.
+  const canByTeam = new Map<string, Set<string>>();
+  const offeredByTeam = new Map<string, Set<string>>();
+  // Teams whose answers the database was asked for and returned.
+  const answeredTeams = new Set<string>();
+  // A reading that broke (not a «Forbidden»): the sheet says so and retries.
+  const uncheckedTeams = new Set<string>();
   const askedByTeam = new Map<string, boolean | null>();
   const cannotByTeam = new Map<string, Set<string>>();
   const unsureByTeam = new Map<string, Set<string>>();
@@ -119,7 +119,7 @@ export async function loadPositionsBoard(
   const since = day
     ? new Date(Date.parse(day) - 183 * 86_400_000).toISOString().slice(0, 10)
     : "";
-  const [away] = await Promise.all([
+  const [away, , published] = await Promise.all([
     day
       ? access.client
           .from("person_unavailability")
@@ -148,22 +148,37 @@ export async function loadPositionsBoard(
                 .gte("meetings.date", since)
                 .lt("meetings.date", day),
             ]);
+            const broke = (read: { error?: { message: string } | null }) =>
+              Boolean(read.error) && !read.error!.message.includes("Forbidden");
             const answers = Array.isArray(r.data)
               ? (r.data as { person_id: string; answer: string }[])
               : null;
-            askedByTeam.set(t.id, answers ? answers.length > 0 : null);
+            // Either reading broken leaves the groups unproven.
+            const unchecked = broke(r) || broke(o);
+            if (unchecked) uncheckedTeams.add(t.id);
+            if (answers) answeredTeams.add(t.id);
+            askedByTeam.set(
+              t.id,
+              answers && !unchecked ? answers.length > 0 : null,
+            );
             const said = (answer: string) =>
               new Set(
                 (answers ?? [])
                   .filter((x) => x.answer === answer)
                   .map((x) => x.person_id),
               );
-            for (const personId of said("can")) canSaid.add(personId);
+            canByTeam.set(t.id, said("can"));
             cannotByTeam.set(t.id, said("cannot"));
             unsureByTeam.set(t.id, said("unsure"));
-            if (Array.isArray(o.data))
-              for (const x of o.data as { person_id: string; day: string }[])
-                if (x.day === day) offered.add(x.person_id);
+            if (answers && Array.isArray(o.data))
+              offeredByTeam.set(
+                t.id,
+                new Set(
+                  (o.data as { person_id: string; day: string }[])
+                    .filter((x) => x.day === day)
+                    .map((x) => x.person_id),
+                ),
+              );
             if (served.data)
               servedByTeam.set(
                 t.id,
@@ -175,11 +190,34 @@ export async function loadPositionsBoard(
           }),
         )
       : null,
+    // A «puedo» only confirms when the published date is that same day.
+    day
+      ? access.client
+          .from("meetings")
+          .select("date,start_local_time")
+          .eq("id", id)
+          .maybeSingle()
+      : null,
   ]);
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const unavailable = day
     ? unavailableOn(away.data ?? [], day)
     : new Set<string>();
+  const meetingRow = published?.data as {
+    date?: string;
+    start_local_time?: string;
+  } | null;
+  const publishedDate = meetingRow?.date;
+  const sameDay = publishedDate ? publishedDate === day : undefined;
+  // The database only returns answers from today on.
+  const pastDay = Boolean(day && day < new Date().toISOString().slice(0, 10));
+  const teamFacts = (teamId: string) => ({
+    canSaid: canByTeam.get(teamId) ?? new Set<string>(),
+    offered: offeredByTeam.get(teamId) ?? new Set<string>(),
+    cannot: cannotByTeam.get(teamId) ?? new Set<string>(),
+    unsure: unsureByTeam.get(teamId) ?? new Set<string>(),
+    away: unavailable,
+  });
   let unscopedPeople: { id: string; name: string }[] = [];
   if (blockPeople.some((a) => a.teamId === null)) {
     const people = await access.client
@@ -221,8 +259,6 @@ export async function loadPositionsBoard(
     staffNames,
     positionLabel,
     unavailable,
-    canSaid,
-    offered,
     unscopedPeople,
     coverage,
     pendingLeaders,
@@ -244,12 +280,10 @@ export async function loadPositionsBoard(
       return assignList(
         team.people.filter((p) => p.id !== position?.assignment?.personId),
         {
+          ...teamFacts(teamId),
           asked: askedByTeam.get(teamId) ?? false,
-          canSaid,
-          offered,
-          cannot: cannotByTeam.get(teamId) ?? new Set(),
-          unsure: unsureByTeam.get(teamId) ?? new Set(),
-          away: unavailable,
+          answersRead: answeredTeams.has(teamId) && !pastDay,
+          sameDay,
           otherRoles,
           lastServed: servedByTeam.get(teamId)?.lastServed ?? new Map(),
           recent: servedByTeam.get(teamId)?.recent,
@@ -258,15 +292,30 @@ export async function loadPositionsBoard(
     },
     /** True only when the reading worked and nobody was asked for the day. */
     nobodyAsked: (teamId: string) => askedByTeam.get(teamId) === false,
+    /** True when who can that day could not be read: offer to retry. */
+    unchecked: (teamId: string) => uncheckedTeams.has(teamId),
     day,
-    personLabel: (p: { id: string; name: string }) =>
-      unavailable.has(p.id)
-        ? `${p.name} · no disponible ese día`
-        : offered.has(p.id)
-          ? `${p.name} · ofreció este día`
-          : canSaid.has(p.id)
-            ? `${p.name} · disponible`
-            : p.name,
+    /** What is known of one person of a team for `day`. */
+    availability: (personId: string, teamId: string) =>
+      availabilityOf(personId, teamFacts(teamId)),
+    /** «10:00», or undefined when the meeting could not be read. */
+    startTime: meetingRow?.start_local_time?.slice(0, 5),
+    /** A person of one team in a `<select>`; without a team nothing is known. */
+    personLabel: (
+      p: { id: string; name: string },
+      teamId: string | null,
+    ): string => {
+      const state = availabilityOf(p.id, teamFacts(teamId ?? ""));
+      const note = {
+        away: "no disponible ese día",
+        cannot: "dijo que no puede",
+        can: "disponible",
+        offered: "ofreció este día",
+        unsure: null,
+        none: null,
+      }[state];
+      return note ? `${p.name} · ${note}` : p.name;
+    },
   };
 }
 export type PositionsBoard = NonNullable<

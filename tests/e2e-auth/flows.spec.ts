@@ -777,7 +777,8 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   );
   const metadata = {
     title: `Confirmaciones ${info.project.name}-${person.data!.id}`,
-    date: "2029-11-20",
+    // Its own day: the calendar shows two chips and folds the rest in «+N más».
+    date: "2029-11-13",
     startLocalTime: "10:00",
     timezone: "America/Argentina/Buenos_Aires",
     meetingTypeId: null,
@@ -875,23 +876,23 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     page.getByRole("heading", { name: "noviembre de 2029" }),
   ).toBeVisible();
   // The day button's accessible name carries the day's meetings.
-  const day20 = page.getByRole("button", {
-    name: /^Ver reuniones del 20 de noviembre(:|$)/,
+  const day13 = page.getByRole("button", {
+    name: /^Ver reuniones del 13 de noviembre(:|$)/,
   });
   if (info.project.name === "desktop-auth") {
     // Desktop cells draw one-line chips; the link lives in the day panel.
-    await expect(day20).toHaveAccessibleName(
+    await expect(day13).toHaveAccessibleName(
       new RegExp(`${metadata.title}[^;]*Sin puestos requeridos`),
     );
     await expect(
       page
-        .locator('section.calendar-day[aria-label="2029-11-20"] .calendar-chip')
+        .locator('section.calendar-day[aria-label="2029-11-13"] .calendar-chip')
         .filter({ hasText: metadata.title }),
     ).toBeVisible();
   } else {
     await expect(
       page.locator(
-        'section.calendar-day[aria-label="2029-11-20"] .calendar-day-dots',
+        'section.calendar-day[aria-label="2029-11-13"] .calendar-day-dots',
       ),
     ).toBeVisible();
     expect(
@@ -900,7 +901,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
         .evaluate((el) => el.getBoundingClientRect().height),
     ).toBeLessThan(700);
   }
-  await day20.click();
+  await day13.click();
   await expect(
     page.getByRole("region", { name: "Agenda del día seleccionado" }),
   ).toContainText(metadata.title);
@@ -1786,19 +1787,21 @@ test("new meeting: usual meeting fills its time and survives a rejected submit",
     await page.locator('input[name="date"]').fill(date);
     await page.getByRole("button", { name: "Siguiente" }).click();
     await page.locator('input[name="title"]').fill(baseName);
-    await page.getByRole("button", { name: "Crear borrador" }).click();
   };
   try {
     await login(page);
     await fill();
+    await page.getByRole("button", { name: "Crear borrador" }).click();
     await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
+    // The day is taken now: «Crear otra» replaces «Crear borrador», and the
+    // clash of hour is still asked on its own.
     await fill();
+    await page.getByRole("button", { name: "Crear otra" }).click();
     await expect(page.getByText("Ya hay una reunión a esa hora")).toBeVisible();
     await expect(chosen).toHaveValue(baseId);
     await page.getByLabel("Crear igual").check();
-    await page.getByRole("button", { name: "Crear borrador" }).click();
-    await expect(page.getByText("Posible reunión duplicada")).toBeVisible();
-    await expect(chosen).toHaveValue(baseId);
+    await page.getByRole("button", { name: "Crear otra" }).click();
+    await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   } finally {
     sql(
       `update public.meeting_bases set archived_at=now() where id='${baseId}';`,

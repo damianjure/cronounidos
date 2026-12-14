@@ -18,3 +18,8 @@ it("COMP-5: tras guardar, carga el siguiente mensaje en espera", () => {
   expect(src).toContain("reload.current = load;");
   expect(src).toMatch(/await reload\.current\(\)\.catch/);
 });
+it("no muestra mensajes de una reunión que ya cerró, y lo revisa al cambiar de pantalla", () => {
+  expect(src).toMatch(/from\("meeting_live_state"\)/);
+  expect(src).toMatch(/\.eq\("status", "finished"\)/);
+  expect(src).toContain("usePathname()");
+});

@@ -20,7 +20,7 @@ const destinations = {
   cronograma: { href: "/cronograma", label: "Reuniones" },
   enVivo: { href: "/en-vivo", label: "En vivo" },
   calendario: { href: "/calendario", label: "Calendario" },
-  equipo: { href: "/mi-area/equipo", label: "Equipo" },
+  equipo: { href: "/mi-area", label: "Equipo" },
   miArea: { href: "/mi-servicio", label: "Mi servicio" },
   recursos: { href: "/recursos", label: "Recursos" },
   notas: { href: "/notas", label: "Notas" },
@@ -52,10 +52,6 @@ export const menuGroups: { title: string; keys: NavKey[] }[] = [
   { title: "Personas", keys: ["personas", "historial"] },
   { title: "Cuenta", keys: ["administracion", "cuenta"] },
 ];
-
-/** Only the bottom bar uses the short label. */
-export const bottomLabel = (entry: Pick<NavItem, "key" | "label">) =>
-  entry.key === "cronograma" ? "Reus" : entry.label;
 
 /** Admin or Programa Responsable: the roles that replaced Producción. */
 export const isProducer = (
@@ -96,9 +92,10 @@ const roleMenu: Record<MenuRole, MenuProfile> = {
     tabs: ["notas", "pedidos"],
     coverage: true,
   },
+  // DECISIONS 13/12/2026: quien arma la reunión tiene «Reuniones» en la barra.
   programMember: {
-    work: "miArea",
-    links: ["cronograma", "notas", "personas"],
+    work: "cronograma",
+    links: ["miArea", "notas", "personas"],
     tabs: ["notas", "pedidos"],
     coverage: true,
   },

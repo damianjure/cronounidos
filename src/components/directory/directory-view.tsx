@@ -362,7 +362,10 @@ export function DirectoryView({
                     <h3>{t.name}</h3>
                     <p className="muted">
                       {t.active ? "Activo" : "Inactivo"} · {t.members}{" "}
-                      integrantes visibles · {t.roles} roles
+                      {t.members === 1
+                        ? "integrante visible"
+                        : "integrantes visibles"}{" "}
+                      · {t.roles} {t.roles === 1 ? "rol" : "roles"}
                     </p>
                     <Link
                       className="button button-outline"

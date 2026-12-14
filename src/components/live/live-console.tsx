@@ -349,7 +349,8 @@ export function LiveConsole({
       if (result.ok) {
         if (
           result.snapshot.canOperate &&
-          result.snapshot.status === "running"
+          (result.snapshot.status === "running" ||
+            result.snapshot.status === "ready")
         ) {
           // T4-c: the same rule take_live_control applies, so the button is not
           // offered to someone the server will refuse.
@@ -1890,6 +1891,13 @@ export function LiveConsole({
           {snapshot.status === "ready" && !canStartClose ? (
             <p className="muted" data-testid="live-lead-note">
               Solo el Coordinador de reunión o Admin puede iniciar la reunión.
+            </p>
+          ) : snapshot.status === "ready" && canTake === false ? (
+            <p role="status">
+              Para iniciar tenés que estar confirmado en esta reunión.{" "}
+              <Link href="/respuestas" className="link-action">
+                Ver mis pendientes
+              </Link>
             </p>
           ) : snapshot.status === "ready" ? (
             confirmStart ? (

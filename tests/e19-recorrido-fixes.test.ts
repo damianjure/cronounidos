@@ -8,6 +8,10 @@ import { cssValue } from "./helpers/css-rules";
 const m = vi.hoisted(() => ({ editor: vi.fn() }));
 // Plan 4.3: la tarjeta «Ensayo de mi equipo» vive en el mismo archivo y usa
 // sus propias acciones; acá solo se prueban las del alta común.
+vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
+  creationPreview: vi.fn(),
+  meetingsOnDay: vi.fn(),
+}));
 vi.mock("@/lib/rehearsal-actions", () => ({ createTeamRehearsal: vi.fn() }));
 vi.mock("@/lib/editor/server", () => ({
   editorContext: m.editor,

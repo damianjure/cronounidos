@@ -27,7 +27,7 @@ select '10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000
 from unnest(array['10000000-0000-4000-8000-000000000111','10000000-0000-4000-8000-000000000112',
                   '10000000-0000-4000-8000-000000000113','10000000-0000-4000-8000-000000000114']::uuid[]) p
 where not exists (select 1 from public.team_memberships m
-                  where m.team_id='10000000-0000-4000-8000-000000000211' and m.person_id=p);
+                  where m.team_id='10000000-0000-4000-8000-000000000211' and m.person_id=p) on conflict (team_id,person_id) do nothing;
 
 -- 2) Canciones: letra, BPM, etiqueta y enlaces de ejemplo -------------------------
 insert into public.songs(id,org_id,title,artist,active)
@@ -304,7 +304,7 @@ begin
    i := i + 1;
    insert into public.team_memberships(org_id,team_id,person_id)
    select org,r.team::uuid,free[i] where not exists
-    (select 1 from public.team_memberships x where x.team_id=r.team::uuid and x.person_id=free[i]);
+    (select 1 from public.team_memberships x where x.team_id=r.team::uuid and x.person_id=free[i]) on conflict (team_id,person_id) do nothing;
    insert into public.assignments(org_id,meeting_id,position_id,person_id,status,team_id,role_id)
    values(org,m,pos,free[i],case when r.ok then 'confirmed' else 'pending' end::public.confirmation_status,r.team::uuid,r.role::uuid);
   end if;
@@ -345,7 +345,7 @@ begin
    if not found then
     insert into public.team_memberships(org_id,team_id,person_id)
     select org,r.team::uuid,r.person::uuid where not exists
-     (select 1 from public.team_memberships x where x.team_id=r.team::uuid and x.person_id=r.person::uuid);
+     (select 1 from public.team_memberships x where x.team_id=r.team::uuid and x.person_id=r.person::uuid) on conflict (team_id,person_id) do nothing;
     insert into public.assignments(org_id,meeting_id,position_id,person_id,status,team_id,role_id)
     values(org,m,pos,r.person::uuid,'pending',r.team::uuid,r.role::uuid);
    end if;

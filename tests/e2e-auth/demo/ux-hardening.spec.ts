@@ -47,8 +47,8 @@ test("color del navegador sigue tema manual y no el sistema", async ({
   await page.getByRole("button", { name: /Este dispositivo/ }).click();
   const device = page.getByRole("dialog");
   for (const [theme, color] of [
-    ["dark", "#0b1017"],
-    ["light", "#f4f5f7"],
+    ["dark", "#1c1b20"],
+    ["light", "#ebeef2"],
   ]) {
     await device.getByLabel("Tema", { exact: true }).selectOption(theme);
     await expect

@@ -91,25 +91,34 @@ it("duplicateMeeting returns the readable message instead of throwing", async ()
   });
   m.context.mockResolvedValue({ client: { rpc } });
   await expect(
-    duplicateMeeting(snapshot.meetingId, snapshot.metadata, defaultCopyOptions),
+    duplicateMeeting(
+      snapshot.meetingId,
+      snapshot.metadata,
+      defaultCopyOptions,
+      "99999999-9999-4999-8999-999999999999",
+    ),
   ).resolves.toEqual({
     ok: false,
     message: "No tenés permisos suficientes para editar esta reunión.",
   });
 });
 
-it("duplicateMeeting still returns the copied snapshot", async () => {
-  const copy = {
-    ...snapshot,
-    meetingId: "22222222-2222-4222-8222-222222222222",
-    version: 1,
-  };
-  const rpc = vi.fn().mockResolvedValue({ data: copy, error: null });
-  m.context.mockResolvedValue({ client: { rpc } });
+const attempt = "99999999-9999-4999-8999-999999999999";
+it("duplicateMeeting sends its attempt and returns the copy", async () => {
+  const meetingId = "22222222-2222-4222-8222-222222222222";
+  const rpc = vi.fn().mockResolvedValue({ data: { meetingId }, error: null });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
   await expect(
-    duplicateMeeting(snapshot.meetingId, snapshot.metadata, defaultCopyOptions),
-  ).resolves.toEqual({ ok: true, snapshot: copy });
-  expect(rpc).toHaveBeenCalledWith("duplicate_editor_meeting", {
+    duplicateMeeting(
+      snapshot.meetingId,
+      snapshot.metadata,
+      defaultCopyOptions,
+      attempt,
+    ),
+  ).resolves.toEqual({ ok: true, meetingId });
+  expect(rpc).toHaveBeenCalledWith("copy_meeting_once", {
+    p_org: "org",
+    p_request: attempt,
     p_source: snapshot.meetingId,
     p_metadata: snapshot.metadata,
     p_options: defaultCopyOptions,
@@ -122,7 +131,12 @@ it("save and duplicate return the access message when permission was lost", asyn
   m.context.mockRejectedValue(new Error(message));
   await expect(saveMeeting(snapshot)).resolves.toEqual({ ok: false, message });
   await expect(
-    duplicateMeeting(snapshot.meetingId, snapshot.metadata, defaultCopyOptions),
+    duplicateMeeting(
+      snapshot.meetingId,
+      snapshot.metadata,
+      defaultCopyOptions,
+      "99999999-9999-4999-8999-999999999999",
+    ),
   ).resolves.toEqual({ ok: false, message });
 });
 

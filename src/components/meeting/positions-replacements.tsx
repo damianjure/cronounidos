@@ -73,6 +73,7 @@ export function PositionsReplacements({
                   <input name="target" type="hidden" value={r.id} />
                   <AssignPicker
                     idPrefix={`reemplazo-${r.id}`}
+                    unchecked={board.unchecked(r.team_id)}
                     groups={board
                       .assignGroups(r.team_id, r.position_id)
                       .map((group) => ({

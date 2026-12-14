@@ -444,21 +444,16 @@ const withOwnPerson = (snap: unknown, personId: string | null = ME) => {
   };
   m.access.mockResolvedValue(access);
 };
-it("links to the exact Avisos card even when Inicio could render its own response form", async () => {
+it("answers the pending turn on the card itself, over the caller's rows", async () => {
   m.mine.mockResolvedValue({
     data: [row(MEETING, "Encuentro A", "2099-11-01T13:30:00Z")],
     error: null,
   });
   withOwnPerson(snapshot(ME));
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain(
-    `href="/respuestas?tab=confirmar&amp;meeting=${MEETING}#respuesta-${MEETING}">Responder</a>`,
-  );
-  expect(html).not.toContain('name="expected"');
-  expect(html).not.toContain(">Confirmar<");
-  expect(html).not.toContain(">No puedo<"); // The answer lives in Avisos, so Inicio no longer reads the rows to answer.
-  expect(m.rpc).not.toHaveBeenCalledWith(
-    "get_meeting_confirmations",
-    expect.anything(),
-  );
+  expect(html).toContain('name="expected"');
+  expect(html).toContain('name="volver" value="inicio"');
+  expect(html).toContain(">Confirmar</button>");
+  expect(html).toContain(">No puedo</button>");
+  expect(html).not.toContain(">Responder</a>");
 });

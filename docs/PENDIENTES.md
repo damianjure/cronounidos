@@ -4,6 +4,37 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (08/12/2026):** 357 abiertos, recontados sobre este archivo. Revisado contra `main` el 08/12/2026 (PR #331). Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## UX por rol, lo que quedó al juntar (13/12/2026)
+
+- [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Guía: [GUIA-TESTERS](GUIA-TESTERS.md).
+- [ ] «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
+- [x] ~~Aplicar al Supabase real `20270202100000`, `20270205100000`, `20270205100100`, `20270206100000`, `20270206100100` y `20270206100200`, con OK del propietario.~~ (OK del propietario y publicación, 14/12/2026)
+- [ ] Encender el correo, después de probar uno real: textos aprobados, `ASSIGNMENT_EMAIL_ENABLED=true` en Vercel y el secreto `crono_unidos_assignment_email_enabled` en Vault.
+- [ ] Decidir: al cancelar una reunión con programas paralelos, quien sirve en varios recibe un correo por cada uno (revisión del 14/12/2026).
+- [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora).
+- [ ] Los ensayos de equipo pueden quedar creados a medias.
+- [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
+
+## Repaso en celular con todos los roles (14/12/2026)
+
+Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado.
+
+- [ ] Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder). _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos. «Ceder el control» se ofrece al elegir el nombre, sin confirmar. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas. _(origen: revisión de permisos, 14/12/2026)_
+- [ ] Media · Crear en un día y hora ya ocupados pregunta dos veces («Crear otra» y «Crear igual»). _(origen: repaso en celular, 14/12/2026)_
+- [ ] Revisar · El Pastor a cargo de partes del programa no las ve en Inicio ni en «Mis reuniones». _(origen: repaso en celular, 14/12/2026)_
+- [ ] Revisar · Inicio de Coordinación pone la reunión de hoy antes que la propia asignación pendiente (regla del 25/11: lo mío primero). _(origen: repaso en celular, 14/12/2026)_
+- [ ] Decidir · El correo «alguien se bajó» llegó a 7 personas: definir a quién va. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; la reunión de hoy ya confirmada no sale en «Tus próximas fechas»; «Equipo › Cambiar» muestra solo 6 reuniones. _(origen: repaso en celular, 14/12/2026)_
+- [ ] Baja, visual o de texto · En Responder la fecha se parte en 4 líneas con «Aún no lo sé»; «Program 0/1» cortado; «Por aprobar» y su número cortados en Personas; «Coordinación» y «Programa» nombran al mismo equipo; «Crono Unidos» al ingresar y «Crono US» adentro. _(origen: repaso en celular, 14/12/2026)_
+
 ## Gestión de personas (13/12/2026)
 
 - [ ] **Prioridad** · Avisos fuera de la app, **primero por correo**: asignación nueva, cambio de fecha u hora, que te saquen, y para quien planifica, que alguien se baje. Hoy todo queda solo en la campana; el correo existe solo para el feedback (Brevo, `src/lib/feedback/email.ts`), reusar esa cola. Notificaciones del celular, después. _(origen: auditoría de gestión de personas y decisión del propietario, 13/12/2026)_
@@ -14,6 +45,43 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [ ] Más adelante, evaluar que el integrante vuelva a proponer quién lo cubre (`memberSwapProposals`). _(13/12/2026, pedido del propietario)_
 - [ ] En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_
 - [ ] Probar la gestión de personas publicada en celular real, con todos los roles (Coordinación y Responsable casi no se probaron a mano; en producción no se probó nada). _(origen: cierre de las 7 tandas, 13/12/2026)_
+
+## Revisión de UX por rol (13/12/2026)
+
+Origen de todos: informe externo contrastado con el código de `main` (`82f8066`) y opinión pedida por el propietario, 13/12/2026. Sin probar con cuentas reales. Orden de trabajo y pruebas: [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md). Bocetos, **aprobados el 13/12/2026**: [ux-por-rol](wireframes/ux-por-rol/README.md).
+
+**1. Errores confirmados (primero)**
+
+- [ ] Crear una reunión desde plantilla: si falla la copia de tareas, se abre el editor sin guardar los equipos elegidos y el aviso no lo dice (`cronograma/actions.ts`, después de `copy_template_area_prep`).
+- [ ] «Cargar varias»: al guardar las filas válidas se borran también las que no entraron (`bulk-people-form.tsx`). Conservarlas y permitir corregir nombre y apellido (hoy «María del Carmen Pérez» queda con nombre «María»).
+- [ ] Lista de asignar: «puedo» se junta entre todos los equipos que ve quien asigna (`canSaid` en `staffing/board.ts`). Quien dijo «puedo» en Música y no contestó en Multimedia sale en «Pueden» de Multimedia; con «no puedo», sale en «No pueden» con el texto «Dijo que puede». Mismo choque de texto con «Ofreció este día».
+
+**2. Quien arma la reunión (Coordinación)**
+
+- [ ] «¿Está lista la reunión?»: la pantalla Resumen ya reúne lo que falta, pero solo se llega desde Inicio. Ponerla a la vista dentro de la reunión.
+- [ ] Inicio: cada asunto de la próxima reunión abre Resumen y desde ahí hay que volver a tocar. Llevar directo al puesto o a la tarea.
+- [ ] Barra del Integrante de Coordinación: «Reuniones» en lugar de «Mi servicio», que pasa a «Más» (aprobado el 13/12/2026).
+- [ ] «Reuniones», la palabra entera, en vez de «Reus» en la barra de abajo (aprobado el 13/12/2026).
+- [ ] Antes de «Crear borrador», decir qué se va a crear: actividades, minutos, equipos y puestos.
+
+**3. Responsable de equipo**
+
+- [ ] Que «Equipo», en la barra, abra la próxima reunión y sus puestos. Hoy abre la lista de personas, y los puestos están en otra pantalla llamada «Mi equipo».
+- [ ] Asignar y reemplazar sin salir de los puestos del equipo. Hoy «Completar puestos» lleva a «Mi equipo» y «Asignar» lleva a Personas de la reunión.
+
+**4. Integrante**
+
+- [ ] Inicio: el turno se contesta ahí mismo. `DESIGN.md` dice que la tarjeta conserva «Confirmar» y «No puedo», pero desde el #367 muestra «Responder» y lleva a otra pantalla (`assignment-card.tsx`).
+- [ ] Inicio resuelve lo cotidiano (cuándo, qué, responder, preparar). Hoy los días propios se marcan en «Mi servicio» y las consultas se contestan en «Responder».
+- [ ] Al preguntar «¿Podés?», avisar que «Puedo» puede dejar un puesto confirmado sin otra pregunta (`confirm_if_available`). Quien ofreció el día por su cuenta entra pendiente: ahí la tarjeta dice por qué se le pregunta («Ofreciste ese día. ¿Confirmás?»).
+
+**5. Después**
+
+- [ ] Aplicar la paleta «Grafito y Ciruela» ajustada (aprobada el 13/12/2026, etapa 2 del plan): `tokens.css`, `design-tokens.ts`, pruebas de contraste y `DESIGN.md` en el mismo cambio. Reemplaza a «Tinta y celeste». _(origen: sistema de diseño pasado por el propietario, 13/12/2026)_
+- [ ] Canciones: conservar la búsqueda y la posición al volver de una ficha. _(origen: wireframes del plan externo, 13/12/2026)_
+- [ ] Avisos por correo: ver «Gestión de personas», arriba.
+- [ ] Probar con un Integrante, un Responsable y alguien de Coordinación, en sus celulares y sin ayuda.
+- [ ] Preguntar a los equipos si necesitan hora de llegada y si arman los programas en WhatsApp o Docs, antes de construir algo de eso.
 
 ## Armar la reunión con menos toques (12/12/2026)
 
