@@ -77,6 +77,7 @@ export default async function CompleteProfile({
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
         photoShared={data.photo_shared === true}
         omitBirthDate={omitBirthDate}
+        inReview={access.state !== "approved"}
         volver={volver}
       />
       <TeamChoice notice={notice} />

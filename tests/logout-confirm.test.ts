@@ -8,7 +8,7 @@ it("asks once, in the same words everywhere, before signing out", () => {
   expect(LOGOUT_CONFIRM).toEqual({
     title: "¿Cerrar sesión?",
     description:
-      "Se borran los datos guardados en este celular. Para volver, entrás con tu correo.",
+      "Se borran los datos guardados en este dispositivo. Para volver, ingresás de nuevo.",
     confirmLabel: "Cerrar sesión",
     destructive: true,
   });

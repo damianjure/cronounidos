@@ -205,6 +205,15 @@ export function PersonCreateForm({
   // exist yet, so it cannot also be added to another team.
   const requestTeam = selected.find((s) => s.teamId in requestTeams)?.teamId;
   const mixedRequest = Boolean(requestTeam) && selected.length > 1;
+  // Why «Guardar e invitar…» is disabled, when the button is offered at all.
+  const inviteMissing =
+    requestTeam || !canAdmin
+      ? ""
+      : !accessEnabled
+        ? "Para invitar, elegí un acceso."
+        : !values.accessEmail
+          ? "Para invitar, escribí el correo."
+          : "";
   const birthdayParts = birthdayPartsFromDate(values.birthday, values.noYear);
   const [allowDuplicate, setAllowDuplicate] = useState(false);
   const matches = findPersonMatches(people, values);
@@ -698,11 +707,19 @@ export function PersonCreateForm({
                   type="button"
                   variant="outline"
                   disabled={pending || !accessEnabled || !values.accessEmail}
+                  aria-describedby={
+                    inviteMissing ? "invite-missing" : undefined
+                  }
                   ref={reviewTrigger}
                   onClick={() => setConfirm(true)}
                 >
                   Guardar e invitar…
                 </Button>
+              )}
+              {inviteMissing && (
+                <p className="muted" id="invite-missing">
+                  {inviteMissing}
+                </p>
               )}
             </div>
           )}

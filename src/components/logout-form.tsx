@@ -8,7 +8,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 export const LOGOUT_CONFIRM = {
   title: "¿Cerrar sesión?",
   description:
-    "Se borran los datos guardados en este celular. Para volver, entrás con tu correo.",
+    "Se borran los datos guardados en este dispositivo. Para volver, ingresás de nuevo.",
   confirmLabel: "Cerrar sesión",
   destructive: true,
 } as const;
