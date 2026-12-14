@@ -397,7 +397,12 @@ describe("the ficha", () => {
     last_name: "Prueba",
     active: true,
   };
-  const mount = (opts: { view: boolean; admin: boolean; account?: boolean }) =>
+  const mount = (opts: {
+    view: boolean;
+    admin: boolean;
+    account?: boolean;
+    name?: string;
+  }) =>
     m.access.mockResolvedValue({
       state: "approved",
       orgId: "org",
@@ -422,7 +427,7 @@ describe("the ficha", () => {
             memberships: {
               status: "approved",
               profiles: {
-                display_name: "Ana",
+                display_name: opts.name ?? "Ana",
                 email: "ana@x.test",
                 person_id: uid(9),
               },
@@ -518,6 +523,17 @@ describe("the ficha", () => {
   it("a person without account says so", async () => {
     mount({ view: true, admin: true, account: false });
     expect(await render()).toContain("Sin cuenta vinculada");
+  });
+  it("names an unlinked account by what the person typed", async () => {
+    mount({ view: true, admin: true, account: true, name: "Marta Ficticia" });
+    const html = await render({ cuenta: "1" });
+    expect(html).toContain("<h1>Marta Ficticia</h1>");
+    expect(html).toContain("Sin persona vinculada");
+  });
+  it("keeps the generic title for an account that never typed a name", async () => {
+    mount({ view: true, admin: true, account: true, name: "Nueva cuenta" });
+    const html = await render({ cuenta: "1" });
+    expect(html).toContain("<h1>Cuenta sin persona vinculada</h1>");
   });
   it("an unlinked account opens only for Admin", async () => {
     mount({ view: true, admin: false });
