@@ -72,4 +72,30 @@ describe("public meeting header", () => {
     const [row] = await header(plain);
     expect(row).toMatchObject({ title: "Sin serie", series: null });
   });
+
+  // Same rule as the public agenda: a published rehearsal or parallel program
+  // never reaches a visitor, not even with its exact id (F14).
+  it.each([
+    ["team rehearsal", "owner_team_id", 7111],
+    ["parallel program", "parent_meeting_id", 7113],
+  ])("a published %s gives neither header nor place", async (_, column, n) => {
+    const meeting = id(n),
+      revision = id(n + 1),
+      team = id(7120);
+    await db.exec(
+      `update public.organizations set address='Calle Ficticia 1' where id='${ids.org}';
+       insert into public.teams(id,org_id,name) values('${team}','${ids.org}','Equipo de prueba F14') on conflict do nothing;
+       insert into public.meetings(id,org_id,title,date,start_local_time,status,${column}) values('${meeting}','${ids.org}','Interna',current_date+6,'10:00','draft','${column === "owner_team_id" ? team : published}');
+       insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,published_at,title,local_date,start_local_time)
+         values('${revision}','${ids.org}','${meeting}',1,'${id(1)}',now()+interval '6 days',now(),'Interna',current_date+6,'10:00');
+       update public.meetings set published_revision_id='${revision}',status='published' where id='${meeting}';`,
+    );
+    const place = async (of: string) =>
+      (await as(null, `select public.public_meeting_place('${of}') p`)).rows[0]
+        .p;
+    expect(await header(meeting)).toEqual([]);
+    expect(await place(meeting)).toBeNull();
+    // The public meeting next to it keeps answering.
+    expect(await place(published)).toBe("Calle Ficticia 1");
+  });
 });

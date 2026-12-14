@@ -4,6 +4,13 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (14/12/2026):** 419 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## Auditoría externa de UX contrastada con el código (14/12/2026)
+
+La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaron con `main` el 14/12/2026.
+
+- [ ] Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos), con OK del propietario. Construida y probada en local. _(origen: auditoría externa, V02 y F14)_
+- [ ] Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. _(origen: revisión de permisos de `20270207100000`, 14/12/2026)_
+
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Es lo próximo: un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md).
