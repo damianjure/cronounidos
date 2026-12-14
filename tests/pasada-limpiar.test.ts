@@ -24,6 +24,13 @@ describe("pasada --limpiar", () => {
       expect(sql).toContain(`where ${column}=any($1)`);
   });
 
+  it("leaves alone the orphans that existed before the run", () => {
+    expect(sql.indexOf("insert into pasada_prior")).toBeLessThan(
+      sql.indexOf("do $limpiar$"),
+    );
+    expect(sql).toContain("not exists(select 1 from pasada_prior");
+  });
+
   it("deletes everything in one transaction, accounts under FK rules", () => {
     expect(sql.startsWith("begin;")).toBe(true);
     expect(sql.endsWith("commit;")).toBe(true);
