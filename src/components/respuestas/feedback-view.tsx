@@ -2,6 +2,7 @@ import Link from "next/link";
 import { dateTimeLabel } from "@/lib/date-label";
 import { requireAccess } from "@/lib/auth";
 import { FeedbackForm } from "@/components/feedback-form";
+import { RetryNotice } from "@/components/retry-notice";
 import {
   feedbackLabels,
   mentionOptions,
@@ -43,7 +44,7 @@ export async function FeedbackView({
   const open = requests.filter((r) => !r.submittedAt);
   const sent = requests.filter((r) => r.submittedAt);
   // R-20: each open request offers only the teams that worked in its own
-  // meeting. A failed read leaves that form without mentions (never blocks it).
+  // meeting.
   const teamsByRequest = new Map(
     await Promise.all(
       open.map(async (r) => {
@@ -52,9 +53,10 @@ export async function FeedbackView({
           { p_request: r.id },
         );
         const parsed = mentionOptions.safeParse(read.data);
+        // F17: null = the read failed, said next to the form (never blocks it).
         return [
           r.id,
-          parsed.success && !read.error ? parsed.data : [],
+          parsed.success && !read.error ? parsed.data : null,
         ] as const;
       }),
     ),
@@ -63,6 +65,7 @@ export async function FeedbackView({
     p_org: access.orgId,
   });
   const mentioned = mentionedFeedbackRows.safeParse(mentionedResult.data);
+  const mentionedFailed = Boolean(mentionedResult.error) || !mentioned.success;
   const admin = await access.client.rpc("has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
@@ -106,6 +109,9 @@ export async function FeedbackView({
             Disponible desde{" "}
             {dateTimeLabel(request.dueAt, "America/Argentina/Buenos_Aires")}
           </p>
+          {teamsByRequest.get(request.id) === null && (
+            <RetryNotice text="No pudimos cargar los equipos para avisar." />
+          )}
           <FeedbackForm
             requestId={request.id}
             teams={teamsByRequest.get(request.id) ?? []}
@@ -147,7 +153,13 @@ export async function FeedbackView({
           ))}
         </section>
       )}
-      {mentioned.success && mentioned.data.length > 0 && (
+      {mentionedFailed && (
+        <section className="panel" aria-labelledby="mentioned">
+          <h2 id="mentioned">Te mencionaron</h2>
+          <RetryNotice text="No pudimos cargar dónde te mencionaron." />
+        </section>
+      )}
+      {!mentionedFailed && mentioned.success && mentioned.data.length > 0 && (
         <section className="panel" aria-labelledby="mentioned">
           <h2 id="mentioned">Te mencionaron</h2>
           <ul className="stack" style={{ listStyle: "none", padding: 0 }}>

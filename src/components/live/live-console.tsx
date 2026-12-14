@@ -43,6 +43,7 @@ import {
   closingOffsetLabel,
   substituteCandidates,
   otherDayStartWarning,
+  prestartSummary,
 } from "@/lib/live/presentation";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import {
@@ -71,6 +72,7 @@ import { LiveMessageComposer } from "./live-message-composer";
 import { LiveActionsMenu } from "./live-actions-menu";
 import { LiveDialog } from "./live-dialog";
 import { LiveCloseConfirm } from "./live-close-confirm";
+import { LiveStartConfirm } from "./live-start-confirm";
 import { useBlockSongs } from "./use-block-songs";
 import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
@@ -1133,17 +1135,7 @@ export function LiveConsole({
       {snapshot.status === "ready" && pendingAnswers > 0 && (
         <p className="live-prestart">
           <span>
-            Antes de empezar:{" "}
-            {[
-              snapshot.confirmations!.unavailable > 0
-                ? `${snapshot.confirmations!.unavailable} no disponible${snapshot.confirmations!.unavailable === 1 ? "" : "s"}`
-                : null,
-              snapshot.confirmations!.pending > 0
-                ? `${snapshot.confirmations!.pending} sin responder`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            Antes de empezar: {prestartSummary(snapshot.confirmations)}
           </span>
           <Link className="button button-outline" href={answersHref}>
             Ver respuestas
@@ -1890,23 +1882,16 @@ export function LiveConsole({
             </p>
           ) : snapshot.status === "ready" ? (
             confirmStart ? (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => setConfirmStart(false)}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  disabled={pending || !online || !snapshot.blocks.length}
-                  onClick={() => {
-                    setConfirmStart(false);
-                    void operate("start");
-                  }}
-                >
-                  Confirmar inicio
-                </Button>
-              </>
+              <LiveStartConfirm
+                summary={prestartSummary(snapshot.confirmations)}
+                answersHref={answersHref}
+                disabled={pending || !online || !snapshot.blocks.length}
+                onCancel={() => setConfirmStart(false)}
+                onConfirm={() => {
+                  setConfirmStart(false);
+                  void operate("start");
+                }}
+              />
             ) : (
               <Button
                 disabled={pending || !online || !snapshot.blocks.length}

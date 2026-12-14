@@ -472,6 +472,17 @@ p {
   background: color-mix(in srgb, var(--danger) 10%, var(--bg));
   color: var(--text);
 }
+/* F17: a failed read with its retry, said in place. */
+.retry-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.retry-notice p {
+  margin-top: 0;
+}
 /* Secondary navigation under a page title: quiet pills, not loose text. */
 .page-links {
   display: flex;
@@ -1585,6 +1596,8 @@ h1 {
 .live-prestart { max-width:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-2) var(--space-3); margin:var(--space-4) 0; padding:var(--space-3) var(--space-4); border:1px solid var(--warning-line); border-radius:var(--radius); background:var(--coverage-yellow-bg); color:var(--coverage-yellow-fg); font-weight:var(--weight-strong); }
 .live-prestart .button { min-height:44px; }
 .live-actionbar:has(> .live-start-warning) { flex-wrap:wrap; }
+.live-actionbar:has(> .live-start-pending) { flex-wrap:wrap; }
+.live-start-pending { flex-basis:100%; max-width:none; margin:0; font-size:var(--text-sm); }
 .live-start-warning { flex-basis:100%; margin:0; padding:var(--space-3) var(--space-4); border:1px solid var(--warning-line); border-radius:var(--radius); background:var(--coverage-yellow-bg); color:var(--coverage-yellow-fg); font-weight:var(--weight-strong); }
 .live-actionbar > .live-more-trigger { flex:none; display:flex; align-items:center; justify-content:center; width:52px; min-width:52px; padding:0; background:transparent; color:var(--text); border:1px solid var(--control); border-radius:var(--radius); cursor:pointer; }
 .menu-content { z-index:var(--z-top); min-width:260px; max-width:calc(100vw - 24px); display:grid; gap:var(--space-1); padding:var(--space-2); background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 8px 24px var(--shadow-medium); }
