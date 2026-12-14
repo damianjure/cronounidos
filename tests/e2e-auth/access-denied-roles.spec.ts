@@ -121,7 +121,12 @@ commit;`);
     localSql(`begin;
 delete from public.permission_grants where org_id='${orgId}'::uuid and subject_user_id=any(${ids});
 delete from public.memberships where org_id='${orgId}'::uuid and user_id=any(${ids});
-${teamId ? `delete from public.teams where org_id='${orgId}'::uuid and id='${teamId}'::uuid;` : ""}
+${
+  teamId
+    ? `delete from public.team_memberships where org_id='${orgId}'::uuid and team_id='${teamId}'::uuid;
+delete from public.teams where org_id='${orgId}'::uuid and id='${teamId}'::uuid;`
+    : ""
+}
 commit;`);
     const removed = await service.auth.admin.deleteUser(userId);
     expect(removed.error).toBeNull();

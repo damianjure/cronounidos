@@ -6,10 +6,10 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
-- [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). La 5 está construida (13/12/2026), sin publicar.
+- [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Guía: [GUIA-TESTERS](GUIA-TESTERS.md).
 - [ ] «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
-- [ ] Aplicar al Supabase real `20270202100000`, `20270205100000`, `20270205100100`, `20270206100000`, `20270206100100` y `20270206100200`, con OK del propietario.
-- [ ] Encender el correo: textos aprobados, `ASSIGNMENT_EMAIL_ENABLED=true` en Vercel y el secreto `crono_unidos_assignment_email_enabled` en Vault.
+- [x] ~~Aplicar al Supabase real `20270202100000`, `20270205100000`, `20270205100100`, `20270206100000`, `20270206100100` y `20270206100200`, con OK del propietario.~~ (OK del propietario y publicación, 14/12/2026)
+- [ ] Encender el correo, después de probar uno real: textos aprobados, `ASSIGNMENT_EMAIL_ENABLED=true` en Vercel y el secreto `crono_unidos_assignment_email_enabled` en Vault.
 - [ ] Decidir: al cancelar una reunión con programas paralelos, quien sirve en varios recibe un correo por cada uno (revisión del 14/12/2026).
 - [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora).
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
@@ -17,7 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Repaso en celular con todos los roles (14/12/2026)
 
-Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado en la rama.
+Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado.
 
 - [ ] Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder). _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. _(origen: repaso en celular, 14/12/2026)_
