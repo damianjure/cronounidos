@@ -26,3 +26,16 @@ describe("live stage card", () => {
     expect(rule).toContain("line-height: 1");
   });
 });
+
+// V01: «Tiempo libre» turns the running card grey, so the violet card's
+// foreground (dark in the dark theme) must give way to the page text.
+describe("live stage card during free time", () => {
+  it("re-points the foreground to the page text after the violet tokens", () => {
+    const fix =
+      ".live-now[data-active][data-free] { --emphasis-fg: var(--text); --emphasis-muted: var(--muted); }";
+    expect(css).toContain(fix);
+    expect(css.indexOf(fix)).toBeGreaterThan(
+      css.indexOf(".live-now[data-active] { --emphasis-bg: var(--live-now-bg)"),
+    );
+  });
+});
