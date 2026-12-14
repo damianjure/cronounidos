@@ -28,6 +28,7 @@ import { z } from "zod";
 import { logEvent } from "@/lib/log";
 import {
   participationMeetings,
+  upcomingDates,
   type ParticipationMeeting,
 } from "@/lib/home-participation";
 import { showWelcome, welcome } from "@/lib/welcome";
@@ -661,9 +662,11 @@ export default async function Dashboard({
   const emphasisLinks = emphasized
     ? contenidoLinks(emphasized.id, preparedContents)
     : [];
-  const listedAssignments = emphasized
-    ? assignments.filter((meeting) => meeting.id !== emphasized.id)
-    : assignments;
+  const listedAssignments = upcomingDates(
+    ownMeetings,
+    emphasized?.id,
+    UPCOMING_SHOWN,
+  );
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = foldSteps.length > 0 && !welcomeCard;
   const showAreas = seesAreas && !!nextMeeting;
@@ -784,7 +787,11 @@ export default async function Dashboard({
               answered={!emphasized.pending}
               links={emphasisLinks}
               emphasis={{
-                kicker: emphasisKicker(emphasized.date, new Date()),
+                kicker: emphasisKicker(
+                  emphasized.date,
+                  new Date(),
+                  emphasized.pending,
+                ),
               }}
             />
           )}

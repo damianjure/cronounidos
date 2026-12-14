@@ -3,8 +3,8 @@ import type { EditorSnapshot } from "./model";
 type Result =
   { ok: true; snapshot: EditorSnapshot } | { ok: false; message: string };
 
-export const NETWORK_MESSAGE =
-  "No hay conexión con el servidor. Revisá tu conexión y volvé a intentar.";
+export const NETWORK_MESSAGE = "Sin conexión. Volvé a intentar.";
+const OFFLINE = "Sin conexión.";
 
 export const isNetworkError = (error: unknown) =>
   error instanceof TypeError ||
@@ -56,7 +56,7 @@ export async function saveWithRecovery({
       stored = await read();
     } catch {
       throw new Error(
-        `${NETWORK_MESSAGE} No pudimos confirmar si ${publish ? "se publicó" : "se guardó"}: recargá la página para ver el estado real antes de repetirlo.`,
+        `${OFFLINE} No sabemos si ${publish ? "se publicó" : "se guardó"}.`,
       );
     }
     if (!stored.ok) throw new Error(stored.message);
@@ -70,12 +70,10 @@ export async function saveWithRecovery({
     if (landed && s.version === sent.version + 1 && mine) return s;
     if (s.version === sent.version)
       throw new Error(
-        `${NETWORK_MESSAGE} El cambio no se ${publish ? "publicó" : "guardó"}.`,
+        `${OFFLINE} El cambio no se ${publish ? "publicó" : "guardó"}.`,
       );
     if (s.version === sent.version + 1 && mine)
-      throw new Error(
-        `${NETWORK_MESSAGE} La reunión se guardó, pero no se publicó. Recargá la página y volvé a publicar.`,
-      );
+      throw new Error("Se guardó, pero no se publicó.");
     throw new Error(
       "Otra persona modificó la reunión. Recargá antes de volver a guardar.",
     );
@@ -123,7 +121,7 @@ export async function cancelWithRecovery({
       return {
         kind: "failed",
         retry: false,
-        message: `${NETWORK_MESSAGE} No pudimos confirmar si se canceló: recargá la página para ver el estado real antes de repetirlo.`,
+        message: `${OFFLINE} No sabemos si se canceló: recargá para comprobar.`,
       };
     if (stored.state.status === "cancelled")
       return {
@@ -135,7 +133,7 @@ export async function cancelWithRecovery({
       return {
         kind: "failed",
         retry: true,
-        message: `${NETWORK_MESSAGE} La reunión no se canceló.`,
+        message: `${OFFLINE} La reunión no se canceló.`,
       };
     return {
       kind: "failed",

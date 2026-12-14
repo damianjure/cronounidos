@@ -1,5 +1,6 @@
 "use client";
 import { diffBlocks } from "@/lib/editor/block-diff";
+import { trackSaveOutcome } from "@/lib/editor/save-outcome";
 import { saveWithRecovery } from "@/lib/editor/recovery";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
@@ -186,6 +187,8 @@ export function MeetingEditor({
   const [error, setError] = useState("");
   // Only a failed save pauses the silent autosave; other errors do not.
   const [saveFailed, setSaveFailed] = useState(false);
+  // The server may or may not have written the last save.
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [failDemo, setFailDemo] = useState(false);
   const duplicateSheet = useRef<HTMLDialogElement>(null);
@@ -637,17 +640,27 @@ export function MeetingEditor({
     if (pending.current) return false;
     const validated = snapshotSchema.safeParse(next);
     if (!validated.success) {
+      // No success notice may stay next to the error.
+      toast.dismiss("editor-save");
+      setMessage("");
       setError(validated.error.issues[0].message);
       setSaveFailed(true);
+      setUnconfirmed(false);
       return false;
     }
     pending.current = true;
     setBusy(true);
     setError("");
     setSaveFailed(false);
+    setUnconfirmed(false);
     setMessage("");
     // The save toast reflects the save in flight, never a previous success.
     if (!silent) toast.loading("Guardando…", { id: "editor-save" });
+    const outcome = trackSaveOutcome({
+      sent: next,
+      send: () => saveMeeting(next, publish),
+      read: () => readEditorSnapshot(next.meetingId),
+    });
     const result = await optimisticSave(
       before,
       next,
@@ -664,8 +677,8 @@ export function MeetingEditor({
           };
         }
         return saveWithRecovery({
-          send: () => saveMeeting(s, publish),
-          read: () => readEditorSnapshot(s.meetingId),
+          send: outcome.send,
+          read: outcome.read,
           sent: s,
           publish,
         });
@@ -701,6 +714,7 @@ export function MeetingEditor({
     } else {
       toast.dismiss("editor-save");
       setSaveFailed(true);
+      setUnconfirmed(outcome.unconfirmed());
       setError(
         silent ? `No se pudo guardar solo. ${result.error}` : result.error,
       );
@@ -806,6 +820,8 @@ export function MeetingEditor({
       snapshot.revisionId !== snapshot.publishedRevisionId,
     busy,
     dirty,
+    saveFailed,
+    unconfirmed,
     compact: mobile,
   });
   const saveState = editorSaveState({
@@ -815,6 +831,8 @@ export function MeetingEditor({
       snapshot.revisionId !== snapshot.publishedRevisionId,
     busy,
     dirty,
+    saveFailed,
+    unconfirmed,
   });
   const publish = publishAction({
     canPublish,
@@ -826,6 +844,19 @@ export function MeetingEditor({
     <p className="editor-publication-note" role="note">
       {publish.note}
     </p>
+  );
+  // With an unconfirmed save, reloading is the way to see what is stored.
+  const errorNotice = error && (
+    <div className="notice error" role="alert">
+      <p>{error}</p>
+      {unconfirmed && (
+        <div className="meeting-row-actions">
+          <Button variant="outline" onClick={() => window.location.reload()}>
+            Recargar para comprobar
+          </Button>
+        </div>
+      )}
+    </div>
   );
   const reviewNode = !demo && (
     <ReviewPanel
@@ -1183,11 +1214,7 @@ export function MeetingEditor({
             </div>
           </div>
         )}
-        {error && (
-          <p className="notice error" role="alert">
-            {error}
-          </p>
-        )}
+        {errorNotice}
         {message && (
           <p className="notice" role="status">
             {message}
@@ -1452,11 +1479,7 @@ export function MeetingEditor({
           </div>
         </div>
       )}
-      {error && (
-        <p className="notice error" role="alert">
-          {error}
-        </p>
-      )}
+      {errorNotice}
       {message && (
         <p className="notice" role="status">
           {message}

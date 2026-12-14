@@ -8101,6 +8101,8 @@ details > form .button {
 /* E7 · option 8: «Ahora» is the violet stage card and the time left reads at 64 px. */
 .live-now[data-active] { --emphasis-bg: var(--live-now-bg); --emphasis-fg: var(--live-now-fg); --emphasis-muted: var(--live-now-muted); --emphasis-edge: var(--live-now-bg); }
 .live-now[data-active][data-overtime] { --emphasis-fg: var(--text); --emphasis-muted: var(--muted); }
+/* Free time greys the card, so the violet card's foreground gives way to page text. */
+.live-now[data-active][data-free] { --emphasis-fg: var(--text); --emphasis-muted: var(--muted); }
 .live-now .live-timer { font-size: clamp(3rem, 17.8vw, 5rem); font-weight: var(--weight-heavy); line-height: 1; }
 .live-now[data-active] .live-timer-caption { color: var(--emphasis-muted); }
 /* E8 · option 16: the public agenda opens with the navy emphasis header and the program in view. */
