@@ -303,6 +303,8 @@ Una sola pantalla (`/personas`) con cuatro pestañas: Personas, Equipos, Por apr
 
 Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapar acciones ni navegación. Escritorio: lista a la izquierda y detalle a la derecha para la adaptación aprobada; no imponer esa distribución a todas las superficies. El ejemplo de escritorio es un Integrante en Sonido, no un panel administrador.
 
+**Nota (14/12/2026, propietario):** en `/respuestas` siempre hay una pestaña marcada: sin nada pendiente se abre en Confirmar, que dice «Estás al día» con «Nada para responder.»; sin marca, las tres pestañas parecían texto suelto.
+
 **Nota (10/12/2026):** en la fila «Respuestas (17/11/2026)» el motivo opcional de «No puedo» y el botón «Aún no lo sé» los reemplazó el 04/12/2026: ver «Inicio y Avisos: seis arreglos» › «Responder un turno». El 13/12/2026 volvió «Aún no lo sé»: ver «El integrante responde como quiere».
 
 Anchuras, puntos de ruptura y columnas exactas se verifican en código y ventanas reales. La grilla de 4 px y los controles de al menos 44 px son antecedentes de ingeniería a conservar.
