@@ -77,10 +77,12 @@ export default async function Observation({
       ) : (
         <form action={sendObservation} className="panel stack">
           <input type="hidden" name="meetingId" value={id} />
-          <h2>Enviar una observación</h2>
-          <p className="muted obs-help">
-            Le llega a Coordinación y Admin. No tiene respuesta.
-          </p>
+          <div>
+            <h2>Enviar una observación</h2>
+            <p className="muted obs-help">
+              Le llega a Coordinación y Admin. No tiene respuesta.
+            </p>
+          </div>
           <label className="field">
             Actividad (opcional)
             <select

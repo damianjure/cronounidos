@@ -68,6 +68,8 @@
   --weight-bold: 700;
   /* Display weight for section and empty-state titles (07/12/2026). */
   --weight-heavy: 800;
+  /* Status pill: 24 px tall with its 20 px line. */
+  --pill-padding: 2px 10px;
   /* Motion: only for occasional feedback; frequent actions stay instant. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-press: 140ms;

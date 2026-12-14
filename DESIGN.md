@@ -336,6 +336,7 @@ Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html`
 - **Calendario sin selector de día:** el día se elige solo tocando la grilla, en celular y en escritorio. El panel del día arranca a la altura de la grilla.
 - **Puestos:** la ruta dice «Calendario › Puestos» (y «› Personas»). Las filas de «Para atender» ocupan toda la lista, con la flecha al borde. La tabla se desplaza dentro de su caja con columnas de 128 px; el título, «Equipo y rol» y «Total de la reunión» quedan fijos.
 - **Editor de reunión:** el estado se dice una sola vez, en una pastilla bajo el título («Publicada · todo guardado»), igual que en el celular. Los botones de agregar bajan de línea dentro de su panel. Textos: «Clic para cambiar» y «Arrastrá para ordenar, o usá las flechas».
+- **Menú lateral, alto de cada opción:** 40 px, excepción a los 44 solo con mouse (≥1024 px con puntero fino), para que entren más opciones sin desplazar. En pantallas táctiles siguen los 44.
 - **Menú lateral desde el servidor:** llega armado con la página (`loadInitialNav`), sin el corrimiento de 248 px (PR #320).
 
 **Aprobado, sin construir** (orden y detalle en `docs/PENDIENTES.md` › «Rediseño de escritorio»): Cronograma y Recursos como tabla compacta (Table de shadcn) con la barra de Recursos en una línea y los formularios armados al abrir; Inicio en dos columnas.
@@ -349,7 +350,7 @@ Las reglas que toda pantalla cumple (texto, espacio, estructura, acento), cómo 
 
 Sale de las dos pantallas migradas, Inicio (`.vista-inicio`) y Preparar › Personas (`.vista-personas-reunion`), y se aplica al resto una por una. Motivo: 14→16 px es 1,14× (menos de 1,2×), cerca del 98 % del texto caía en 14/16 px y el espaciado era 24 px en casi todos lados, así que la jerarquía era plana. Aprobado por el propietario el 02/12/2026; las demás pantallas siguen con el estilo anterior hasta migrarlas.
 
-**Cómo se aplica.** Inicio y Personas tienen su clase propia (`.vista-inicio`, `.vista-personas-reunion`). Las demás entran por la lista `src/lib/pantalla-estandar.ts`: el shell agrega `estandar` a `<main>` y rige el bloque «Page standard» al final de `globals.css` (cabecera en fila con la acción a la derecha, títulos 28/20/16, tarjeta con borde mezclado y relleno 16, 8 entre tarjetas, pastilla de 24 px, pliegue compacto). Migrar una pantalla es agregarla a esa lista y anotarla acá y en `docs/PENDIENTES.md`.
+**Cómo se aplica.** Inicio y Personas tienen su clase propia (`.vista-inicio`, `.vista-personas-reunion`). Las demás entran por la lista `src/lib/pantalla-estandar.ts`: el shell agrega `estandar` a `<main>` y rige el bloque «Page standard» al final de `globals.css` (cabecera en fila con la acción a la derecha, título de pantalla 28/700, de sección 18/800, de tarjeta 20/700, de ítem 16/600 y de estado vacío 20/800; tarjeta con borde mezclado y relleno 12, 8 entre tarjetas, pastilla de 24 px, pliegue compacto). Migrar una pantalla es agregarla a esa lista y anotarla acá y en `docs/PENDIENTES.md`.
 
 **Migradas el 10/12/2026:** Observación (`/cronograma/[id]/observacion`), Nota (`/notas/[id]`), Material (`/material/[id]`) y Resumen (`/cronograma/[id]/resumen`). Medidas a 360 px, claro y oscuro, sin huecos fuera de regla (16 bajo la cabecera, 8 entre tarjetas, 16 alrededor de las pestañas de la reunión); en Nota se dejó de dibujar la lista de respuestas cuando no hay ninguna.
 
@@ -441,7 +442,7 @@ Aprobado por el propietario sobre [el informe de la auditoría](docs/auditoria-p
 - **Cumplen solo color, campos y enlaces:** editor de la reunión, En vivo, ingreso y registro, agenda pública.
 - **Tamaños del editor y En vivo:** conservan los propios (excepción a 28/20/16).
 - **Sección vacía:** una tarjeta con título y una línea gris («Todavía no hay…») vale como estado vacío de sección; `EmptyState` queda para la pantalla entera.
-- **«No encontramos esta página»:** título de 20 px.
+- **«No encontramos esta página»** y «No tenés acceso»: son la pantalla entera, con título de pantalla (28, y 36 desde 768 px).
 - **Urgencia:** «Requerido» (amarillo) y «Crítico» (rojo) cuentan como un solo acento; las demás pastillas, en gris.
 - **Tres niveles de pastilla (aprobado 03/12/2026):**
   - Rellena roja o amarilla (`data-tone="alert"`/`"pending"`, `.st` `bad`/`warn`): hay algo que atender.
@@ -476,7 +477,9 @@ Aprobados por el propietario tras el recorrido completo en el celular (claro y o
 |---|---|---|---|
 | Título de pantalla (`h1`) | 28/700 (36 desde 768 px) | `--leading-tight` | Uno por pantalla |
 | Título de sección (`h2`) | 18/800 | `--leading-snug` | Una sección dentro de la pantalla |
-| Título de ítem (`h3` o `strong`) | 16/600 | `--leading-snug` | Fila, tarjeta, actividad |
+| Título de tarjeta (`h2`) | 20/700 | 1.2 | El primer título de una tarjeta |
+| Título de estado vacío (`EmptyState`) | 20/800 | `--leading-snug` | «Todavía no hay…» a pantalla entera |
+| Título de ítem (`h3` o `strong`) | 16/600 | `--leading-snug` | Fila, actividad, ítem dentro de una tarjeta |
 | Cuerpo | 16/400 | `--leading-body` | Texto que se lee |
 | Secundario | 14 | `--leading-ui` | Bajada, fecha, autor, estado, ayuda |
 
@@ -625,7 +628,7 @@ Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (
 - **Vacíos:** `EmptyState` va centrado, con el ícono de la pantalla (o la bandeja de lucide si no trae uno) en un círculo `--wash` de 56 px, el título en 20/800 (`--text-lg`, `--weight-heavy`), la pista de 14 y la acción debajo. Sin borde punteado; enmarcado, lleva el borde `--card-edge`. Los `.empty` sueltos (avisos de error, párrafos) siguen como fila punteada. Mi servicio › Próximas vacío ofrece «Marcar días que puedo».
 - **Esqueletos con forma real:** `SkeletonTapList` copia la fila `.tap-list > .tap-row` (fecha de 48 × 52 y dos líneas). Inicio carga con la tarjeta de énfasis y las filas de fechas, no con paneles genéricos.
 - **La respuesta en el lugar de la tarjeta (opción 15, elegida el 07/12/2026):** al responder un turno desde Inicio, la app vuelve con `?respondido=<reunión>` y, donde estaba «Te toca», muestra una fila verde suave con «✓ Confirmaste · <reunión>» o «Avisaste que no podés · <reunión>» y «Cambiar respuesta» (a Respuestas). El estado sale de lo guardado, no de la dirección; si la reunión todavía espera respuesta, no se muestra; desde el 14/12/2026 (propietario) «Confirmaste» ya no se muestra nunca, queda solo «Avisaste que no podés», porque esa reunión deja Inicio y ahí se cambia la respuesta. El diálogo «¿Confirmás que vas?» no cambia.
-- **Medición del 07/12/2026 (aprobada por el propietario):** una lista de fechas vacía en Mi servicio conserva su título («Pasadas») y el primer título bajo las pestañas queda a 16, no a 32. En Personas de la reunión, «Estado por equipo», «Puestos por equipo» y «Respuestas» son títulos de sección de 20/700 en minúscula normal, no etiquetas de 14 en mayúsculas (`reunion-kicker` sigue chico en las demás pantallas). «Todavía no hay participantes» y «Sin cuenta vinculada» van con `EmptyState`, y un enlace subrayado va siempre dentro de un párrafo. Para sumar un participante, la persona se elige con el buscador `PillPicker` (modo single), no con un desplegable del directorio entero.
+- **Medición del 07/12/2026 (aprobada por el propietario):** una lista de fechas vacía en Mi servicio conserva su título («Pasadas») y el primer título bajo las pestañas queda a 16, no a 32. En Personas de la reunión, «Estado por equipo», «Puestos por equipo» y «Respuestas» son títulos de sección (18/800 desde el 10/12/2026) en minúscula normal, no etiquetas de 14 en mayúsculas (`reunion-kicker` sigue chico en las demás pantallas). «Todavía no hay participantes» y «Sin cuenta vinculada» van con `EmptyState`, y un enlace subrayado va siempre dentro de un párrafo. Para sumar un participante, la persona se elige con el buscador `PillPicker` (modo single), no con un desplegable del directorio entero.
 
 
 ### Deshacer el último cambio — 12/12/2026
