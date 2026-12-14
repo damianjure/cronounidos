@@ -176,7 +176,7 @@ it("omits zero confirmation categories from the prestart notice", () => {
   };
   const html = renderToStaticMarkup(h(LiveConsole, { initial }));
   expect(html).toContain("Antes de empezar: 4 sin responder");
-  expect(html).not.toContain("0 no disponible");
+  expect(html).not.toContain("0 no puede");
 });
 
 it("the stage scales the clock, the title and the status up for a distant reader", () => {

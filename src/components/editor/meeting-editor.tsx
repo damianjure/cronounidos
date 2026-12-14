@@ -77,7 +77,7 @@ import { blockFromTemplate } from "@/lib/editor/templates";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
-import { describePublish } from "@/lib/editor/publish-preview";
+import { comparisonRetry, describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useEditorBackup } from "./use-editor-backup";
 import { ReviewPanel } from "./review-panel";
@@ -954,6 +954,11 @@ export function MeetingEditor({
         setError(preview.message);
         return;
       }
+    }
+    const retry = comparisonRetry(published);
+    if (retry) {
+      if (await confirm(retry)) void askPublish();
+      return;
     }
     let changesTable: React.ReactNode = undefined;
     if (published) {
