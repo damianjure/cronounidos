@@ -6746,9 +6746,9 @@ a.directory-person-link,
 .song-list { list-style: none; margin: 0 0 var(--space-4); padding: 0 var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .song-row { position: relative; }
 .song-row + .song-row { border-top: 1px solid var(--line); }
-.song-row > details > summary { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 44px var(--space-2) 0; cursor: pointer; list-style: none; }
-.song-row > details > summary::-webkit-details-marker { display: none; }
-.song-cover { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); }
+.song-summary { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 132px var(--space-2) 0; color: inherit; text-decoration: none; }
+.song-summary-chevron { position: absolute; top: 28px; right: var(--space-4); transform: translateY(-50%); }
+.song-summary[aria-expanded="true"] .song-summary-chevron { transform: translateY(-50%) rotate(180deg); }
 .song-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
 .song-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
 .song-row-text > small { color: var(--muted); font-size: var(--text-sm); }
@@ -6759,7 +6759,6 @@ a.directory-person-link,
 .main.estandar .song-add-target { margin-top: var(--space-2); }
 .song-add-form { position: absolute; top: 6px; right: 44px; margin: 0; }
 .song-add-form .song-add-plus { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; }
-.song-row:has(.song-add-form) > details > summary { padding-right: 88px; }
 
 /* Recursos › Canciones (audit 10/12/2026): search and «Filtros» on one row, the
    count with «+ Agregar», and three fixed 44 px action columns per row (＋ ▷ ⌄)
@@ -6781,14 +6780,10 @@ a.directory-person-link,
 .song-count-row .add-song[open] { flex-basis: 100%; order: 3; }
 .song-count-row + .song-add-target { margin-top: var(--space-1); }
 .song-count-row ~ .song-list { margin-top: var(--space-2); }
-.song-row .song-cover { display: none; }
 .song-row-text .song-bpm, .song-nowrap { white-space: nowrap; }
 .song-add-target { line-height: var(--leading-snug); }
 /* The last row of links in a card needs no extra air below it. */
 .panel > .page-links:last-child { margin-bottom: 0; }
-.song-row > details > summary,
-.song-row:has(.song-add-form) > details > summary { padding-right: 132px; }
-.song-row > details > summary::after { position: absolute; top: 24px; right: 18px; margin: 0; }
 .song-play { right: 44px; }
 .song-add-form { right: 88px; }
 
