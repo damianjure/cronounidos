@@ -76,4 +76,40 @@ describe("auditar-diseno · recolector (Chrome real)", () => {
     expect(por["Sin enlace ⟨"]).toBe(1);
     expect(f.vacios.find((v: { meta: boolean }) => v.meta)).toBeTruthy();
   });
+
+  it("clasifica cada título por su función, no por su etiqueta", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const f = await medir(`
+      <h1>Pantalla</h1>
+      <h2>Grupo</h2>
+      <section class="panel"><h2 class="section-heading">Seccion en tarjeta</h2></section>
+      <div class="section-title"><h2>Seccion envuelta</h2></div>
+      <section class="panel"><h2>Tarjeta</h2><h3>Fila de tarjeta</h3></section>
+      <section class="panel"><h3>Tarjeta h3</h3></section>
+      <h2 class="item-title">Item h2</h2>
+      <ul><li><h3>Item de lista</h3></li></ul>
+      <div class="panel empty empty-state"><h2>Vacio</h2></div>
+      <div class="panel empty empty-state empty-state-page"><h1>Sin acceso</h1></div>
+      <p>Texto</p>`);
+    const por = Object.fromEntries(
+      f.textos.map((t: { recorte: string; funcion?: string }) => [
+        t.recorte.split(" ⟨")[0],
+        t.funcion,
+      ]),
+    );
+    expect(por).toEqual({
+      Pantalla: "pantalla",
+      Grupo: "seccion",
+      "Seccion en tarjeta": "seccion",
+      "Seccion envuelta": "seccion",
+      Tarjeta: "tarjeta",
+      "Fila de tarjeta": "item",
+      "Tarjeta h3": "tarjeta",
+      "Item h2": "item",
+      "Item de lista": "item",
+      Vacio: "vacio",
+      "Sin acceso": "pantalla",
+      Texto: undefined,
+    });
+  });
 });
