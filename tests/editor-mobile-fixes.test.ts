@@ -45,7 +45,7 @@ it("«Publicar» is primary only when there is something to publish; «Guardar a
 });
 
 it("EDIT-5: crear persona reintenta con el mismo requestId y no se traga el fallo de red", () => {
-  expect(editor).toContain("createRequestId(firstName, lastName)");
+  expect(editor).toContain("createRequestId(firstName, lastName, teamId)");
   expect(editor).toContain("createRequest.current = null");
   expect(editor).toMatch(/quickCreatePerson\(\{[\s\S]*?\}\)\.catch\(/);
   expect(editor).not.toMatch(/requestId: crypto\.randomUUID\(\),\s*firstName/);

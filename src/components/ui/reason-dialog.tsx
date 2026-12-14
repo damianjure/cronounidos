@@ -22,6 +22,9 @@ export function useReasonPrompt() {
   const [invalid, setInvalid] = useState(false);
   const resolver = useRef<((value: string | null) => void) | null>(null);
   const opener = useRef<HTMLElement | null>(null);
+  // A modal <dialog> (the mobile sheet) covers everything outside it, so the
+  // prompt has to be drawn inside the one it was asked from.
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const fieldId = useId();
   const settle = useCallback((value: string | null) => {
     resolver.current?.(value);
@@ -38,6 +41,7 @@ export function useReasonPrompt() {
           document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null;
+        setHost(opener.current?.closest("dialog") ?? null);
         setText("");
         setInvalid(false);
         setOptions(next);
@@ -53,7 +57,7 @@ export function useReasonPrompt() {
         if (!open) settle(null);
       }}
     >
-      <AlertDialog.Portal>
+      <AlertDialog.Portal container={host ?? undefined}>
         <AlertDialog.Overlay className="confirm-overlay" />
         <AlertDialog.Content
           className="confirm-dialog"

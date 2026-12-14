@@ -9,6 +9,8 @@ import {
   MeetingNotFoundError,
   loadCatalog,
 } from "@/lib/editor/server";
+import { loadPositionsBoard } from "@/lib/staffing/board";
+import type { PickerData } from "@/lib/staffing/responsible-list";
 import { emptyCatalog } from "@/lib/editor/model";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { StatusLine } from "@/components/meeting/status-line";
@@ -283,6 +285,19 @@ export async function EditorContent({
           })
         ).data
       : null;
+  // Who can, per team, for the responsibles list: the same reading as the
+  // posts. A failed one leaves the plain list, which says so.
+  const day = snapshot.metadata.date;
+  let pickerData: PickerData | null = null;
+  if (access.state === "approved") {
+    try {
+      const board = await loadPositionsBoard(access, id, day);
+      if (board)
+        pickerData = { day, failed: false, teams: board.pickerTeams() };
+    } catch {
+      pickerData = { day, failed: true, teams: [] };
+    }
+  }
   return (
     <>
       <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
@@ -335,6 +350,7 @@ export async function EditorContent({
           catalog={catalog}
           initialBlock={query.block}
           unavailability={away.data ?? []}
+          pickerData={pickerData}
           canCreatePerson={canCreatePerson}
           canPublish={canPublish}
           initialReview={review}

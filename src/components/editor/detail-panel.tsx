@@ -1,6 +1,6 @@
 "use client";
 import { appPath } from "@/lib/app-path";
-import { type Dispatch, type SetStateAction, useState } from "react";
+import { type Dispatch, type SetStateAction, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Trash2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,10 @@ import { QuickPersonForm, ResponsiblePicker } from "./responsible-picker";
 import { CustomFields } from "./custom-fields";
 import { PartsEditor } from "./parts-editor";
 import { CatalogChoices as Choices } from "./catalog-choices";
+import {
+  toggleResponsible,
+  type PickerData,
+} from "@/lib/staffing/responsible-list";
 import { PasteLink, type NewLink } from "./paste-link";
 import { blockPresentation } from "@/lib/editor/presentation";
 import {
@@ -45,6 +49,7 @@ export type DetailTab = (typeof DETAIL_TABS)[number][0];
 type CreatePerson = (
   firstName: string,
   lastName: string,
+  teamId: string | null,
 ) => Promise<{ personId: string; name: string } | null>;
 
 export function DetailPanel({
@@ -65,20 +70,15 @@ export function DetailPanel({
   detailTab,
   edit,
   editSub,
-  person,
   onMove,
+  pickerData,
   requestDelete,
-  role,
   selectBlock,
   setConverting,
   setDetailTab,
   setError,
-  setPerson,
-  setRole,
   setSnapshot,
-  setTeam,
   snapshot,
-  team,
   unavailable,
 }: {
   active: EditorBlock | undefined;
@@ -105,20 +105,15 @@ export function DetailPanel({
     index: number,
     patch: Partial<EditorBlock["subactivities"][number]>,
   ) => void;
-  person: string;
   onMove: (key: string, offset: number) => void;
+  pickerData: PickerData | null;
   requestDelete: (key: string) => void;
-  role: string;
   selectBlock: (key: string) => void;
   setConverting: (index: number | null) => void;
   setDetailTab: (tab: DetailTab) => void;
   setError: (message: string) => void;
-  setPerson: (id: string) => void;
-  setRole: (role: string) => void;
   setSnapshot: Dispatch<SetStateAction<EditorSnapshot>>;
-  setTeam: (id: string) => void;
   snapshot: EditorSnapshot;
-  team: string;
   unavailable: ReturnType<typeof unavailableOn>;
 }) {
   const [templateState, setTemplateState] = useState<TemplateSaveState>({
@@ -137,6 +132,45 @@ export function DetailPanel({
     setNoticeKey(active?.clientKey);
     setTemplateState({ status: "idle" });
     setFlash(null);
+  }
+  // The list starts on the activity's main team until another one is chosen.
+  const [chosenTeam, setChosenTeam] = useState<{
+    key: string;
+    id: string;
+  } | null>(null);
+  const listKey = `${active?.clientKey}:${active?.teamId ?? ""}`;
+  const team =
+    chosenTeam?.key === listKey ? chosenTeam.id : (active?.teamId ?? "");
+  // Rows taken out with a tap, to give them back as they were.
+  const removed = useRef(new Map<string, EditorBlock["responsibles"]>());
+  async function toggle(personId: string) {
+    if (!active) return;
+    const key = `${active.clientKey}:${personId}`;
+    const before = removed.current.get(key);
+    const next = toggleResponsible(active.responsibles, personId, team, before);
+    if (next.removed) removed.current.set(key, next.removed);
+    else if (!before && unavailable.has(personId)) {
+      const name =
+        catalog.people.find((p) => p.id === personId)?.name ?? "Esta persona";
+      const reason = await askReason({
+        title: `${name} marcó que no está disponible ese día`,
+        description:
+          "Podés agregarla igual: el motivo queda registrado para Coordinación.",
+        confirmLabel: "Agregar con motivo",
+        cancelLabel: "Elegir a otra persona",
+      });
+      if (!reason) return;
+      const justified = await justifyUnavailable(
+        snapshot.meetingId,
+        personId,
+        reason,
+      );
+      if (!justified.ok) {
+        setError(justified.message);
+        return;
+      }
+    }
+    edit({ responsibles: next.responsibles });
   }
   const position = active
     ? snapshot.blocks.findIndex((b) => b.clientKey === active.clientKey)
@@ -430,6 +464,7 @@ export function DetailPanel({
                           const created = await createPerson(
                             firstName,
                             lastName,
+                            team || null,
                           );
                           if (!created) return;
                           edit({
@@ -510,91 +545,23 @@ export function DetailPanel({
                       </div>
                     ),
                   )}
-                  {active.responsibles.map((r, index) => (
-                    <div
-                      className="selection-row"
-                      key={r.assignmentId || `${r.personId}-${index}`}
-                    >
-                      <span>
-                        {catalog.people.find((p) => p.id === r.personId)
-                          ?.name || "Persona no disponible"}
-                        <small>
-                          {catalog.roles.find((role) => role.id === r.roleId)
-                            ?.name || "Responsable"}{" "}
-                          ·{" "}
-                          {r.assignmentId
-                            ? "Asignación existente"
-                            : "Confirmación pendiente al guardar"}
-                        </small>
-                      </span>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        disabled={busy}
-                        aria-label="Quitar responsable"
-                        onClick={() =>
-                          edit({
-                            responsibles: active.responsibles.filter(
-                              (_, i) => i !== index,
-                            ),
-                          })
-                        }
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  ))}
-                  <div className="field-grid">
-                    <label className="field">
-                      Equipo del responsable
-                      <select
-                        value={team}
-                        onChange={(e) => {
-                          setTeam(e.target.value);
-                          setRole("");
-                        }}
-                        disabled={busy}
-                      >
-                        <option value="">Sin equipo</option>
-                        {catalog.teams.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="field">
-                      Rol
-                      <select
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                        disabled={busy}
-                      >
-                        <option value="">Sin rol</option>
-                        {catalog.roles
-                          .filter((r) => !r.teamId || r.teamId === team)
-                          .map((r) => (
-                            <option key={r.id} value={r.id}>
-                              {r.name}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                  </div>
                   <ResponsiblePicker
-                    key={active.clientKey}
+                    key={listKey}
                     people={catalog.people}
+                    data={pickerData}
+                    teams={catalog.teams}
+                    teamId={team}
+                    onTeam={(id) => setChosenTeam({ key: listKey, id })}
+                    day={snapshot.metadata.date}
                     unavailable={unavailable}
-                    selected={person}
+                    selected={
+                      new Set(active.responsibles.map((r) => r.personId))
+                    }
                     canCreatePerson={canCreatePerson}
                     disabled={busy}
-                    onSelect={setPerson}
+                    onToggle={(id) => void toggle(id)}
                     onGuest={(name) => {
-                      const added = addGuest(
-                        active.guests,
-                        name,
-                        catalog.roles.find((r) => r.id === role)?.name ?? "",
-                      );
+                      const added = addGuest(active.guests, name, "");
                       if (added.ok) edit({ guests: added.guests });
                       else
                         setError(
@@ -604,57 +571,102 @@ export function DetailPanel({
                         );
                     }}
                     onCreatePerson={async (firstName, lastName) => {
-                      const created = await createPerson(firstName, lastName);
+                      const created = await createPerson(
+                        firstName,
+                        lastName,
+                        team || null,
+                      );
                       if (!created) return false;
-                      setPerson(created.personId);
+                      edit({
+                        responsibles: toggleResponsible(
+                          active.responsibles,
+                          created.personId,
+                          team,
+                        ).responsibles,
+                      });
                       announce(
-                        `${created.name} quedó en el directorio. Tocá «Agregar responsable» para sumarla.`,
+                        `${created.name} quedó en el directorio y como responsable.`,
                       );
                       return true;
                     }}
                   />
-                  <Button
-                    variant="outline"
-                    disabled={busy || !person}
-                    onClick={async () => {
-                      if (unavailable.has(person)) {
-                        const name =
-                          catalog.people.find((p) => p.id === person)?.name ??
-                          "Esta persona";
-                        const reason = await askReason({
-                          title: `${name} marcó que no está disponible ese día`,
-                          description:
-                            "Podés agregarla igual: el motivo queda registrado para Coordinación.",
-                          confirmLabel: "Agregar con motivo",
-                          cancelLabel: "Elegir a otra persona",
-                        });
-                        if (!reason) return;
-                        const justified = await justifyUnavailable(
-                          snapshot.meetingId,
-                          person,
-                          reason,
-                        );
-                        if (!justified.ok) {
-                          setError(justified.message);
-                          return;
-                        }
-                      }
-                      edit({
-                        responsibles: [
-                          ...active.responsibles,
-                          {
-                            assignmentId: null,
-                            personId: person,
-                            teamId: team || null,
-                            roleId: role || null,
-                          },
-                        ],
-                      });
-                      setPerson("");
-                    }}
-                  >
-                    Agregar responsable
-                  </Button>
+                  {active.responsibles.length > 0 && (
+                    <p className="assign-group-title responsible-chosen">
+                      Elegidas
+                    </p>
+                  )}
+                  {active.responsibles.map((r, index) => {
+                    const name =
+                      catalog.people.find((p) => p.id === r.personId)?.name ||
+                      "Persona no disponible";
+                    const roles = catalog.roles.filter(
+                      (role) => !role.teamId || role.teamId === r.teamId,
+                    );
+                    return (
+                      <div
+                        className="selection-row"
+                        key={r.assignmentId || `${r.personId}-${index}`}
+                      >
+                        <span>
+                          {name}
+                          <small>
+                            {r.assignmentId
+                              ? `${
+                                  catalog.roles.find(
+                                    (role) => role.id === r.roleId,
+                                  )?.name || "Responsable"
+                                } · Asignación existente`
+                              : "Confirmación pendiente al guardar"}
+                          </small>
+                          {/* A saved assignment keeps its role: changing it
+                              would replace it and lose the confirmation. */}
+                          {!r.assignmentId && roles.length > 0 && (
+                            <select
+                              className="guest-role"
+                              aria-label={`Rol de ${name}`}
+                              value={r.roleId ?? ""}
+                              disabled={busy}
+                              onChange={(e) =>
+                                edit({
+                                  responsibles: active.responsibles.map(
+                                    (other, i) =>
+                                      i === index
+                                        ? {
+                                            ...other,
+                                            roleId: e.target.value || null,
+                                          }
+                                        : other,
+                                  ),
+                                })
+                              }
+                            >
+                              <option value="">Sin rol</option>
+                              {roles.map((role) => (
+                                <option key={role.id} value={role.id}>
+                                  {role.name}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          disabled={busy}
+                          aria-label={`Quitar responsable ${name}`}
+                          onClick={() =>
+                            edit({
+                              responsibles: active.responsibles.filter(
+                                (_, i) => i !== index,
+                              ),
+                            })
+                          }
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </details>
               </div>
               <div

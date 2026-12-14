@@ -3338,31 +3338,53 @@ h3 {
   font-weight: var(--weight-strong);
 }
 
-/* Responsible field: directory suggestions, guest and create options. */
+/* «Responsables»: the people list reuses the assignment rows. */
 .responsible-picker {
-  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
-.responsible-options {
-  list-style: none;
-  margin: var(--space-1) 0 0;
-  padding: var(--space-1);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  max-height: 280px;
-  overflow-y: auto;
+.responsible-picker .field {
+  margin: 0;
 }
-.responsible-options li {
-  padding: var(--space-3) var(--space-3);
-  border-radius: var(--radius-sm);
+.responsible-picker .assign-group + .assign-group {
+  margin-top: calc(var(--space-group) - var(--space-3));
+}
+.assign-group-title.responsible-chosen {
+  margin-top: var(--space-group);
+}
+.assign-group-title {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+.assign-row > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.responsible-options li[aria-selected="true"] {
-  background: var(--wash);
+.assign-row > button > span:not(.pill, .assign-check) {
+  display: grid;
+  flex: 1;
 }
-.responsible-options li[data-kind="guest"],
-.responsible-options li[data-kind="create"] {
-  font-weight: var(--weight-strong);
+.assign-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
 }
 .guest-tag {
   font-weight: var(--weight-bold);
