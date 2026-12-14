@@ -211,7 +211,7 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 Aprobada por el propietario sobre los [bocetos por rol](docs/wireframes/ux-por-rol/README.md). Los valores están en «Tokens por función». Se conservan los colores de estado, salvo el rojo del tema oscuro (`#fd736a`, para no confundirse con el ciruela), y el violeta del vivo. No cambian pestañas, tamaños ni aire. El contraste lo vigilan `tests/design-tokens.test.ts`, `tests/contrast-tokens.test.ts` y `tests/team-tones.test.ts`.
 
-Valores que la decisión no fijaba (13/12/2026, **pendientes de aprobación del propietario**): caras (`--avatar-N-*`) y tonos de equipo (`--team-N`) sin cambios; fondos de carga `--coverage-*-bg` en claro y amarillo oscuro sin cambios; esqueleto de carga, «Sigue», texto secundario de «Ahora» y fondo de sobretiempo recalculados con las mismas mezclas sobre la nueva superficie; iconos de la app regenerados con el ciruela. El tono rosa de Música queda cerca del acento ciruela (9° de matiz OKLCH): siempre va junto al nombre del equipo.
+Valores que la decisión no fijaba (13/12/2026, aprobados por el propietario el 13/12/2026): caras (`--avatar-N-*`) y tonos de equipo (`--team-N`) sin cambios; fondos de carga `--coverage-*-bg` en claro y amarillo oscuro sin cambios; esqueleto de carga, «Sigue», texto secundario de «Ahora» y fondo de sobretiempo recalculados con las mismas mezclas sobre la nueva superficie; iconos de la app regenerados con el ciruela. El tono rosa de Música queda cerca del acento ciruela (9° de matiz OKLCH): siempre va junto al nombre del equipo.
 
 
 ### Dirección H aplicada — 12/11/2026
