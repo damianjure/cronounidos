@@ -3,9 +3,9 @@
 // tests/design-tokens.test.ts fails if the two drift apart.
 export const designTokens = {
   /** --bg, light and dark: page background and installed-app splash. */
-  background: { light: "#f4f5f7", dark: "#0b1017" },
+  background: { light: "#ebeef2", dark: "#1c1b20" },
   /** --browser-chrome: browser toolbar before the theme is known. */
-  browserChrome: "#f4f5f7",
+  browserChrome: "#ebeef2",
   /** --paper: exported images always read as paper. */
   paper: "#fff",
 } as const;
