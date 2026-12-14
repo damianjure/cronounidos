@@ -71,6 +71,27 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
   }
 }
 
+/** What a new invitation gives: a role in each team, or Administración. */
+export function invitationAccess(
+  special: string | null,
+  areas: { team: string; level: string }[],
+  teamNames: Record<string, string>,
+): { role: string; label?: string } {
+  if (special === "admin") return { role: "admin" };
+  const named = areas
+    .filter((a) => teamNames[a.team])
+    .map((a) => ({
+      lead: a.level === "responsible",
+      text: `${a.level === "responsible" ? "Responsable" : "Integrante"} de ${teamNames[a.team]}`,
+    }))
+    .sort((a, b) => Number(b.lead) - Number(a.lead));
+  if (!named.length) return { role: "member" };
+  return {
+    role: named[0].lead ? "leader" : "member",
+    label: new Intl.ListFormat("es").format(named.map((n) => n.text)),
+  };
+}
+
 // The values the email template reads as {{ .Data.* }}. Set by the
 // administrator when inviting; the person cannot change what an email already
 // sent says.
@@ -84,6 +105,7 @@ export function invitationData(input: {
   org?: string | null;
   role: string;
   team?: string | null;
+  label?: string;
 }) {
   const copy = invitationRole(
     input.role,
@@ -91,7 +113,7 @@ export function invitationData(input: {
   );
   const data: Record<string, string> = {
     display_name: plain(input.displayName).slice(0, 100),
-    role_label: copy.label,
+    role_label: input.label ? plain(input.label) : copy.label,
     role_summary: copy.summary,
     role_limits: copy.limits,
   };

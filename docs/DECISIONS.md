@@ -1442,3 +1442,11 @@ Decisión del propietario. La primera entrega está en construcción; la segunda
 - **El mensaje dice solo la fecha.** Si ese mismo día aparece una segunda actividad, va otro mensaje que nombra la nueva. Quien ya dijo «puedo» no recibe la pregunta otra vez, salvo que cambie la fecha.
 - **Publicar** sigue igual; a quien no se le preguntó antes, le llega el aviso en ese momento.
 - **Cancelar una reunión con programas paralelos** manda un solo correo a cada persona, aunque sirva en varios. Hoy manda uno por programa.
+
+## La invitación del alta se acepta al crear la cuenta — 14/12/2026
+
+Decisión del propietario («de la manera más simplificada»). **Reemplaza en parte** «Aceptación por equipo siempre» (12/11/2026): quien crea su cuenta desde la invitación queda en los equipos de esa misma invitación, sin «Aceptar» en Inicio. A una cuenta que ya existía se le sigue preguntando, equipo por equipo; ninguna otra oferta pendiente se acepta sola. El correo dice a qué equipo y con qué función entra. Migración `20270215100000`.
+
+## «Solo participa» se mantiene — 14/12/2026
+
+Decisión del propietario. No cambia lo que hacen las acciones: «Solo participa» saca el acceso y la persona sigue en el equipo; «Quitar del equipo» la saca de la lista y de sus turnos futuros; al cambiar la persona de una cuenta, la anterior sigue en el equipo. La ficha lo aclara en una línea.

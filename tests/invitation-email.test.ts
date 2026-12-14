@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { invitationData, invitationRole } from "@/lib/invitation-roles";
+import {
+  invitationAccess,
+  invitationData,
+  invitationRole,
+} from "@/lib/invitation-roles";
 
 const html = readFileSync("supabase/templates/invite.html", "utf8");
 
@@ -129,5 +133,30 @@ describe("invite.html", () => {
     expect(html).toContain("display:none");
     expect(html).toContain("copiá esta dirección");
     expect(html).not.toMatch(/class="/);
+  });
+});
+
+describe("invitationAccess", () => {
+  const names = { a: "Música", b: "Sonido" };
+  it("names every team and the role in each, Responsable first", () => {
+    const access = invitationAccess(
+      null,
+      [
+        { team: "a", level: "collaborator" },
+        { team: "b", level: "responsible" },
+      ],
+      names,
+    );
+    expect(access).toEqual({
+      role: "leader",
+      label: "Responsable de Sonido e Integrante de Música",
+    });
+    expect(invitationData({ displayName: "Ana", ...access }).role_label).toBe(
+      access.label,
+    );
+  });
+  it("says Admin for Administración and plain Integrante without teams", () => {
+    expect(invitationAccess("admin", [], names).role).toBe("admin");
+    expect(invitationAccess(null, [], names)).toEqual({ role: "member" });
   });
 });
