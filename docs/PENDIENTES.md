@@ -4,6 +4,16 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (08/12/2026):** 357 abiertos, recontados sobre este archivo. Revisado contra `main` el 08/12/2026 (PR #331). Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## UX por rol, lo que quedó al juntar (13/12/2026)
+
+- [ ] Etapa 5 y etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md).
+- [ ] Aplicar al Supabase real `20270202100000`, `20270205100000` y `20270205100100`, con OK del propietario.
+- [ ] Encender el correo: textos aprobados, `ASSIGNMENT_EMAIL_ENABLED=true` en Vercel y el secreto `crono_unidos_assignment_email_enabled` en Vault.
+- [ ] Decidir: correo al cancelar una reunión, y sacar la línea «Confirmaste…» de Inicio.
+- [ ] «Copiar la anterior» y «Repetir cada semana» no llevan identificador de intento: una respuesta perdida puede duplicar.
+- [ ] Los ensayos de equipo pueden quedar creados a medias.
+- [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
+
 ## Gestión de personas (13/12/2026)
 
 - [ ] **Prioridad** · Avisos fuera de la app, **primero por correo**: asignación nueva, cambio de fecha u hora, que te saquen, y para quien planifica, que alguien se baje. Hoy todo queda solo en la campana; el correo existe solo para el feedback (Brevo, `src/lib/feedback/email.ts`), reusar esa cola. Notificaciones del celular, después. _(origen: auditoría de gestión de personas y decisión del propietario, 13/12/2026)_

@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **13/12/2026 · UX por rol, etapas 1, 2, 3, 4 y 6 juntas (rama `claude/sad-morse-986200`, sin push ni publicar; migraciones `20270202100000`, `20270205100000` y `20270205100100` sin aplicar al Supabase real):** disponibilidad por equipo, carga de varias personas y creación de reunión sin duplicar; paleta Grafito y Ciruela; contestar en Inicio; «Equipo» abre lo que falta; correo de asignaciones apagado (`ASSIGNMENT_EMAIL_ENABLED`). Faltan la etapa 5, la prueba con tres personas, los E2E, el celular real y un correo real. Plan: [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md).
+
 > **13/12/2026 · Cambios aprobados, un solo aviso (rama `fix/tanda-4-detalles`, sin publicar; migración `20270201100000_swap_single_notice.sql` sin aplicar al Supabase real):** quien pidió el cambio recibe solo la aprobación, no también «ya no tenés la asignación». En la misma rama, el integrante ya no ve «Proponer reemplazo» (queda cableado y apagado con `memberSwapProposals`; el E2E de intercambio queda salteado).
 
 > **13/12/2026 · Gestión de personas publicada (PR #437, en producción, Vercel en verde):** las siete tandas y el aviso de rechazo, con las siete migraciones `20270126100000`–`20270131100000` aplicadas al Supabase real (historial igual a los archivos). Reemplaza a #428–#436 y a las notas «sin fusionar» o «sin aplicar» de las entradas de abajo. Falta probarlo en celular real con todos los roles.

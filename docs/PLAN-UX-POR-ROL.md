@@ -64,28 +64,28 @@ Va antes que las pantallas para revisarlas una sola vez con los colores definiti
 | Pestañas con subrayado, como hoy | Rellenas compiten con el único botón principal |
 | Título de sección 18/800 y aire 12/8/20, como hoy | Decididos el 10/12/2026; la propuesta traía 20 y 24 |
 
-- [ ] Completar lo que la propuesta no define: caras, tonos de equipo, carga, «Sigue» del vivo y marca.
-- [ ] Mirar Música (rosa) junto al ciruela: es el par de equipo y botón más cercano. Es menos parecido que el azul de hoy con el equipo azul, así que no bloquea.
-- [ ] Contraste AA en claro y oscuro, y el vivo, que es siempre oscuro.
+- [x] Completar lo que la propuesta no define: caras, tonos de equipo, carga, «Sigue» del vivo y marca.
+- [x] Mirar Música (rosa) junto al ciruela: es el par de equipo y botón más cercano. Es menos parecido que el azul de hoy con el equipo azul, así que no bloquea.
+- [x] Contraste AA en claro y oscuro, y el vivo, que es siempre oscuro.
 
 ### 3 · Integrante: contestar en Inicio
 
 Bocetos M a P. Es lo que más personas usan.
 
-- [ ] «Confirmar», «No puedo» y «Aún no lo sé» en la tarjeta de Inicio, con la misma pregunta de confirmación de hoy.
-- [ ] Después de confirmar, la tarjeta muestra la nota, el programa y el material.
-- [ ] Las consultas «¿Podés el dom 27/12?» se contestan en Inicio y avisan que «Puedo» puede dejar un puesto confirmado.
-- [ ] Al cambiar la fecha se ve la anterior, la nueva y por qué vuelve a contestar. Antes de construir, comprobar de dónde se lee la fecha anterior publicada.
-- [ ] Inicio y «Responder» muestran siempre lo mismo. Si falla al guardar, queda la respuesta anterior y se puede reintentar.
+- [x] «Confirmar», «No puedo» y «Aún no lo sé» en la tarjeta de Inicio, con la misma pregunta de confirmación de hoy.
+- [x] Después de confirmar, la tarjeta muestra la nota, el programa y el material.
+- [x] Las consultas «¿Podés el dom 27/12?» se contestan en Inicio y avisan que «Puedo» puede dejar un puesto confirmado.
+- [x] Al cambiar la fecha se ve la anterior, la nueva y por qué vuelve a contestar. Antes de construir, comprobar de dónde se lee la fecha anterior publicada.
+- [x] Inicio y «Responder» muestran siempre lo mismo. Si falla al guardar, queda la respuesta anterior y se puede reintentar.
 
 ### 4 · Responsable: «Equipo» abre lo que falta
 
 Bocetos A a E.
 
-- [ ] La barra abre la próxima reunión del equipo, con «Por resolver», «Esperando respuesta» y «Confirmados». Personas, Disponibilidad y Formaciones quedan debajo.
-- [ ] Asignar y reemplazar sin salir de la pantalla: puesto, persona y «Asignar».
-- [ ] «3 de 6 confirmados» usa la cuenta y los colores de cobertura de siempre. Quien falta confirmar no cuenta como cubierto.
-- [ ] «Mi equipo» y «Equipo» pasan a ser una sola pantalla; los enlaces viejos siguen llegando.
+- [x] La barra abre la próxima reunión del equipo, con «Por resolver», «Esperando respuesta» y «Confirmados». Personas, Disponibilidad y Formaciones quedan debajo.
+- [x] Asignar y reemplazar sin salir de la pantalla: puesto, persona y «Asignar».
+- [x] «3 de 6 confirmados» usa la cuenta y los colores de cobertura de siempre. Quien falta confirmar no cuenta como cubierto.
+- [x] «Mi equipo» y «Equipo» pasan a ser una sola pantalla; los enlaces viejos siguen llegando.
 
 ### 5 · Quien arma la reunión
 
@@ -100,11 +100,11 @@ Bocetos F a I y la barra.
 
 No toca estas pantallas, así que puede avanzar en paralelo desde la etapa 3. **Tiene que estar antes de invitar a todos:** sin correo, nadie se entera de que le toca si no abre la app.
 
-- [ ] Cuatro avisos, reusando la cola del feedback: te asignaron, cambió la fecha u hora, te sacaron y, para quien planifica, alguien se bajó.
-- [ ] Solo datos publicados; un borrador nunca manda su fecha.
-- [ ] Un envío por hecho, versión, persona y canal: correr la cola dos veces no repite nada.
-- [ ] Los permisos se miran al enviar. Si el correo falla, queda el aviso en la campana.
-- [ ] Al mover la fecha se cancelan los recordatorios de la anterior y salen los de la nueva (hoy no vuelven a salir a quien ya lo recibió).
+- [x] Cuatro avisos, reusando la cola del feedback: te asignaron, cambió la fecha u hora, te sacaron y, para quien planifica, alguien se bajó.
+- [x] Solo datos publicados; un borrador nunca manda su fecha.
+- [x] Un envío por hecho, versión, persona y canal: correr la cola dos veces no repite nada.
+- [x] Los permisos se miran al enviar. Si el correo falla, queda el aviso en la campana.
+- [x] Al mover la fecha se cancelan los recordatorios de la anterior y salen los de la nueva (hoy no vuelven a salir a quien ya lo recibió).
 
 ### 7 · Probar con tres personas
 

@@ -5800,6 +5800,7 @@ h3:has(> .pill) {
   color: var(--text);
   text-decoration: none;
 }
+.tap-list > .tap-row > a { display: flex; }
 .tap-row-text { line-height: var(--leading-snug); display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .tap-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
 .tap-row-text > small { color: var(--muted); font-size: var(--text-sm); }
