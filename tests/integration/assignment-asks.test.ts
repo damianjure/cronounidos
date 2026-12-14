@@ -326,3 +326,13 @@ it("another date puts everyone back to not asked", async () => {
   expect(await rows("select 1 from private.assignment_asks")).toEqual([]);
   expect(await mine(anaUser)).toEqual([]);
 });
+
+it("availability stops listing a day where the person already holds a place", async () => {
+  await db.exec(
+    `insert into private.availability_requests(org_id,team_id,person_id,date) values('${org}','${media}','${ana}','2099-01-11'),('${org}','${media}','${ana}','2099-01-18')`,
+  );
+  await as(anaUser);
+  expect(
+    await rows("select date::text from public.list_my_availability_requests()"),
+  ).toEqual([{ date: "2099-01-18" }]);
+});
