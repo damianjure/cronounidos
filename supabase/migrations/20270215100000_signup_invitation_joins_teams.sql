@@ -3,8 +3,10 @@
 -- the teams of that same invitation without a second «Aceptar». An account that
 -- already existed is still asked, and so is every other pending offer.
 --
--- «Created from the invitation» = the account was invited by email
--- (auth.users.invited_at) and had no access yet. The join goes through
+-- «Created from the invitation» = the account had no access yet and its invite
+-- email (auth.users.invited_at) is the one of this request's send
+-- (attempted_at; 2 minutes of clock slack). An older invitation that was
+-- cancelled or expired does not count. The join goes through
 -- respond_invitation_offer, so every check of a manual «Aceptar» applies; one
 -- that fails stays pending and is asked in Inicio, without blocking the entry.
 -- invited_at is read through to_jsonb because the schema tests' auth.users
@@ -14,7 +16,8 @@ declare fid oid; def text;
   old_text constant text := $a$    perform private.approve_directory_request(r.org_id, r.id, 'invitation', r.created_by);
 $a$;
   new_text constant text := $a$    perform private.approve_directory_request(r.org_id, r.id, 'invitation', r.created_by);
-    if exists(select 1 from auth.users a where a.id = auth.uid() and to_jsonb(a) ->> 'invited_at' is not null) then
+    if exists(select 1 from auth.users a where a.id = auth.uid()
+                and (to_jsonb(a) ->> 'invited_at')::timestamptz >= r.attempted_at - interval '2 minutes') then
       for offer in select id from public.invitation_team_offers
                     where request_id = r.id and user_id = auth.uid() and status = 'pending' order by id loop
         begin

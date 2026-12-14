@@ -18,6 +18,7 @@ async function seed(
     days?: number;
     email?: string;
     areas?: [string, string][];
+    invitedAgo?: string;
   } = {},
 ) {
   const {
@@ -26,13 +27,14 @@ async function seed(
     days = 30,
     email = mail(n),
     areas = [[t.music, "collaborator"]],
+    invitedAgo = "0 minutes",
   } = options;
   await w.db.exec(
-    `insert into auth.users(id,email,email_confirmed_at,invited_at) values('${user(n)}','${mail(n)}',now(),${invited ? "now()" : "null"});
+    `insert into auth.users(id,email,email_confirmed_at,invited_at) values('${user(n)}','${mail(n)}',now(),${invited ? `now()-interval '${invitedAgo}'` : "null"});
      insert into public.memberships(org_id,user_id,status) values('${org}','${user(n)}','pending');
      insert into public.people(id,org_id,first_name,last_name) values('${person(n)}','${org}','Persona','S${n}');
-     insert into public.directory_access_requests(org_id,person_id,email,area_levels,created_by,status,user_id,invited_at,expires_at)
-     values('${org}','${person(n)}','${email}','${JSON.stringify(areas.map(([team, level]) => ({ team, level })))}'::jsonb,'${id(U.admin)}','${status}','${user(n)}',now(),now()+interval '${days} days')`,
+     insert into public.directory_access_requests(org_id,person_id,email,area_levels,created_by,status,user_id,invited_at,attempted_at,expires_at)
+     values('${org}','${person(n)}','${email}','${JSON.stringify(areas.map(([team, level]) => ({ team, level })))}'::jsonb,'${id(U.admin)}','${status}','${user(n)}',now(),now(),now()+interval '${days} days')`,
   );
 }
 async function claim(n: number) {
@@ -100,6 +102,13 @@ describe("claiming the invitation that created the account", () => {
     expect(await claim(2)).toMatchObject({ approved: true });
     expect(await roles(2)).toEqual([]);
     expect(await offers(2)).toEqual([{ status: "pending" }]);
+  });
+
+  it("an account left over from an older invitation is still asked", async () => {
+    await seed(7, { invitedAgo: "1 day" });
+    expect(await claim(7)).toMatchObject({ approved: true });
+    expect(await roles(7)).toEqual([]);
+    expect(await offers(7)).toEqual([{ status: "pending" }]);
   });
 
   it("leaves any other pending offer of the account asking", async () => {
