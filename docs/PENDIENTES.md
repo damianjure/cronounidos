@@ -16,6 +16,14 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
 
+## Auditoría UX externa (14/12/2026)
+
+- [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
+- [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
+- [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
+- [ ] V03 · Inicio confunde cuándo te toca servir: propuesta a aprobar por el propietario.
+- [ ] V02 (conteo de En vivo) y F14 (agenda pública): van aparte, necesitan migración y OK del propietario.
+
 ## Repaso en celular con todos los roles (14/12/2026)
 
 Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado.
