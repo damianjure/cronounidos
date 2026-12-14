@@ -168,13 +168,18 @@ export async function markTeamReady(form: FormData) {
     );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
+  // Marked from «Equipo»: go back there, with the same meeting.
+  const answer = (key: "ok" | "error", code: string) =>
+    form.get("back") === "equipo"
+      ? `/mi-area?area=${team.data}&meeting=${meeting.data}&${key}=${code}`
+      : back(team.data, "personas", key, code);
   // An incomplete team may still be marked, but only after the warning: the
   // missing count comes from the base, never from the client.
   if (!isConfirmed(form)) {
     const meetings = await loadTeamReadyMeetings(access, team.data);
     const row = meetings?.find((m) => m.meetingId === meeting.data);
     if (row && row.required > row.confirmed)
-      return redirect(back(team.data, "personas", "error", "faltan"));
+      return redirect(answer("error", "faltan"));
   }
   const { error } = await access.client.rpc("mark_team_ready", {
     p_meeting: meeting.data,
@@ -183,9 +188,7 @@ export async function markTeamReady(form: FormData) {
   if (error) {
     const message = error.message;
     return redirect(
-      back(
-        team.data,
-        "personas",
+      answer(
         "error",
         message.includes("Meeting closed")
           ? "cerrada"
@@ -198,5 +201,6 @@ export async function markTeamReady(form: FormData) {
   refresh(team.data);
   revalidatePath(`/cronograma/${meeting.data}/personas`);
   revalidatePath(`/cronograma/${meeting.data}/personas`);
-  return redirect(back(team.data, "personas", "ok", "listo"));
+  revalidatePath("/mi-area");
+  return redirect(answer("ok", "listo"));
 }

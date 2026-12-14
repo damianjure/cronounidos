@@ -12,7 +12,7 @@ import {
   staffingMessages,
 } from "@/lib/staffing/model";
 import { overlapNotice } from "@/lib/staffing/personas-messages";
-import { staffingPage } from "@/lib/staffing/return-to";
+import { staffingPage, withQuery } from "@/lib/staffing/return-to";
 import type { FormResult } from "@/lib/ux-forms";
 export async function configurePosition(form: FormData) {
   const value = configureRequest.safeParse(Object.fromEntries(form));
@@ -91,7 +91,11 @@ export async function staffPosition(
     form,
     p.meetingId,
     undefined,
-    busy ? `ok=cruce&persona=${p.personId}` : undefined,
+    busy
+      ? `ok=cruce&persona=${p.personId}`
+      : form.get("back") === "equipo"
+        ? `ok=asignado&puesto=${p.positionId}`
+        : undefined,
   );
 }
 /**
@@ -119,7 +123,9 @@ export async function askTeam(
     p_body: value.data.body,
   });
   if (error) return inForm("permiso");
-  redirect(`${await staffingPage(form, value.data.meetingId)}?ok=pedido`);
+  redirect(
+    withQuery(await staffingPage(form, value.data.meetingId), "ok=pedido"),
+  );
 }
 function errorCode(error: string) {
   if (error.includes("Person unavailable")) return "disponibilidad";
@@ -134,12 +140,13 @@ async function invalid(form: FormData, code: string) {
   const id = String(form.get("meetingId") ?? "");
   redirect(
     /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id)
-      ? `${await staffingPage(form, id)}?error=${code}`
+      ? withQuery(await staffingPage(form, id), `error=${code}`)
       : "/cronograma",
   );
 }
 function revalidateStaffing(id: string) {
   for (const path of [
+    "/mi-area",
     "/calendario",
     "/cobertura",
     "/cronograma",
@@ -160,12 +167,15 @@ async function finishInForm(
 ): Promise<FormResult> {
   if (error) return inForm(errorCode(error));
   revalidateStaffing(id);
-  return redirect(`${await staffingPage(form, id)}?${done}`);
+  return redirect(withQuery(await staffingPage(form, id), done));
 }
 async function finish(form: FormData, id: string, error?: string) {
   revalidateStaffing(id);
   redirect(
-    `${await staffingPage(form, id)}${error ? `?error=${errorCode(error)}` : "?ok=1"}`,
+    withQuery(
+      await staffingPage(form, id),
+      error ? `error=${errorCode(error)}` : "ok=1",
+    ),
   );
 }
 
