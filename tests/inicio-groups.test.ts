@@ -588,6 +588,19 @@ it("«Ya no puedo» on the confirmed next meeting, and the line after using it",
   const html = await render();
   expect(html).toContain(">Ya no puedo</button>");
   expect(html).toContain('name="volver" value="inicio"');
+  // Just confirmed: no line, even when the card moved on to another meeting.
+  const answered = async () =>
+    renderToStaticMarkup(
+      await Dashboard({ searchParams: Promise.resolve({ respondido: M1 }) }),
+    );
+  const confirmed = await answered();
+  expect(confirmed).not.toContain("Confirmaste · Culto");
+  expect(confirmed).toContain("Confirmado");
+  extra.my_assignment_calendar = [
+    { ...own, status: "confirmed" },
+    ROW(2, "Ensayo", "2099-11-02"),
+  ];
+  expect(await answered()).not.toContain("Confirmaste · Culto");
   // Declined meetings leave the calendar: the saved rows say what happened.
   extra.my_assignment_calendar = [];
   extra.get_meeting_confirmations = rows("unavailable");

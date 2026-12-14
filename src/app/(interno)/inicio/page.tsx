@@ -726,7 +726,11 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
-      {answered && <AnsweredLine meeting={answered} />}
+      {/* A confirmed answer is not repeated (owner, 14/12/2026): only a declined
+      one, whose meeting leaves Inicio, keeps its way back. */}
+      {answered?.status === "unavailable" && (
+        <AnsweredLine meeting={answered} />
+      )}
       {query?.fallo && (
         <p className="notice error" role="alert">
           {query.fallo === "conflicto"
