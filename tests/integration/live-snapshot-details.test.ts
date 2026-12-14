@@ -106,6 +106,40 @@ it("linked files follow the resources rule: read_content, not just the agenda", 
   ]);
   expect(planner.blocks[1].files).toEqual([]);
 });
+it("the draft's copies of the assignments do not count twice (V02)", async () => {
+  // Editing a published meeting copies its blocks and assignments to a draft.
+  await db.exec("begin");
+  try {
+    await db.exec(`insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${id(311)}','${org}','${meeting}',2,'${id(3)}',now()+interval '3 days','Celebración',current_date+3,'10:00');
+insert into public.meeting_blocks(id,org_id,revision_id,team_id,sort_order,name,duration_seconds) values('${id(330)}','${org}','${id(311)}','${team}',0,'Alabanza',1200);
+insert into public.assignments(id,org_id,meeting_id,block_id,person_id,team_id,role_id,status) values
+ ('${id(511)}','${org}','${meeting}','${id(330)}','${beto}','${team}','${role}','pending'),
+ ('${id(512)}','${org}','${meeting}','${id(330)}','${caro}','${team}','${role}','unavailable');
+update public.meetings set draft_revision_id='${id(311)}' where id='${meeting}';`);
+    expect((await snapshot(3)).confirmations).toEqual({
+      unavailable: 1,
+      pending: 1,
+    });
+    // Who only operates the live reads the same numbers.
+    await db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(4)}','operate_live',null);`,
+    );
+    expect((await snapshot(4)).confirmations).toEqual({
+      unavailable: 1,
+      pending: 1,
+    });
+    // Posts belong to the meeting, not to a revision: they always count, and
+    // «Aún no lo sé» still waits for an answer.
+    await db.exec(`insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(520)}','${org}','${meeting}','${team}','${role}','critical',1);
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id,team_id,role_id,status) values('${id(513)}','${org}','${meeting}','${id(520)}','${ana}','${team}','${role}','unsure');`);
+    expect((await snapshot(3)).confirmations).toEqual({
+      unavailable: 1,
+      pending: 2,
+    });
+  } finally {
+    await db.exec("rollback");
+  }
+});
 it("before the start, planning sees declined and unanswered counts; after, nobody", async () => {
   expect((await snapshot(3)).confirmations).toEqual({
     unavailable: 1,
