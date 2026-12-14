@@ -66,6 +66,9 @@ import {
   meetingAreas,
   nextPendingArea,
 } from "@/lib/home-admin";
+import { MissingRows } from "@/components/meeting/missing-rows";
+import { missingHeading } from "@/lib/meeting-missing";
+import { loadMissing } from "@/lib/meeting-missing-read";
 import { loadOwnRows } from "@/lib/own-answer";
 import { loadDateChange, loadHomeTurn } from "@/lib/home-turn";
 import { AvailabilityAsks } from "@/components/inicio/availability-asks";
@@ -411,6 +414,12 @@ export default async function Dashboard({
     /** The status chip at the right of the row, when the item has a state. */
     chip?: Chip;
   };
+  // Boceto F: whoever builds meetings sees each missing thing with its own
+  // link. A failed read keeps the summary's lines below.
+  const missing =
+    canEdit && !summaryDenied && nextMeeting && !nextCard?.live
+      ? await loadMissing(access, nextMeeting.id, "inicio")
+      : null;
   const KIND_TAG: Record<string, string> = {
     critical: "Crítico",
     required: "Requerido",
@@ -425,7 +434,7 @@ export default async function Dashboard({
       : [];
   const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
   const todoBase = [
-    ...(summaryFailed && nextMeeting
+    ...(!missing && summaryFailed && nextMeeting
       ? [
           {
             tag: "Coordinación",
@@ -436,7 +445,7 @@ export default async function Dashboard({
           },
         ]
       : []),
-    ...attention.map((a) => ({
+    ...(missing ? [] : attention).map((a) => ({
       tag: KIND_TAG[a.kind] ?? "Asunto",
       label: a.label,
       action: "Ver",
@@ -528,14 +537,25 @@ export default async function Dashboard({
       href: `/respuestas?tab=confirmar&meeting=${a.id}`,
       chip: answerChip("pending"),
     })),
-    ...myTasks.map((t) => ({
-      tag: "Tarea",
-      label: `${t.title}${t.dueDate ? ` · vence ${dateLabel(t.dueDate)}` : ""}`,
-      action: "Ver",
-      description: `Ver la tarea ${t.title}`,
-      href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
-      ...(t.overdue ? { chip: dueChip(true) } : {}),
-    })),
+    // A task already listed under «Falta» is not repeated.
+    ...myTasks
+      .filter(
+        (t) =>
+          !missing?.some(
+            (m) =>
+              m.task &&
+              t.meetingId === nextMeeting?.id &&
+              m.task.title === t.title,
+          ),
+      )
+      .map((t) => ({
+        tag: "Tarea",
+        label: `${t.title}${t.dueDate ? ` · vence ${dateLabel(t.dueDate)}` : ""}`,
+        action: "Ver",
+        description: `Ver la tarea ${t.title}`,
+        href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
+        ...(t.overdue ? { chip: dueChip(true) } : {}),
+      })),
     ...(count > 0
       ? [
           {
@@ -556,7 +576,7 @@ export default async function Dashboard({
     preparing,
     canEdit,
     permissionsFailed,
-    forYouTotal: forYouAll.length,
+    forYouTotal: forYouAll.length + (missing?.length ?? 0),
     teamStaffing: !!staffing && !seesAreas,
     readFailed,
   });
@@ -806,6 +826,26 @@ export default async function Dashboard({
           </form>
         </section>
       )}
+      {!!missing?.length && nextMeeting && (
+        <section className="inicio-group" aria-labelledby="missing-title">
+          <h2 id="missing-title" className="inicio-group-title">
+            {missingHeading(nextMeeting.date)}
+            <span className="inicio-count">{missing.length}</span>
+            {missing.length > MISSING_SHOWN && (
+              <Link
+                className="title-action"
+                href={`/cronograma/${nextMeeting.id}?volver=inicio`}
+              >
+                Ver las {missing.length}
+              </Link>
+            )}
+          </h2>
+          <MissingRows
+            items={missing.slice(0, MISSING_SHOWN)}
+            label={missingHeading(nextMeeting.date)}
+          />
+        </section>
+      )}
       <AvailabilityAsks requests={asks} />
       {toDoTotal > 0 && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
@@ -916,6 +956,8 @@ export default async function Dashboard({
   );
 }
 
+// The first five of «Falta»; the rest are on the meeting itself.
+const MISSING_SHOWN = 5;
 // «Próximas» shows the first three; «Ver las N» opens the whole list.
 const UPCOMING_SHOWN = 3;
 

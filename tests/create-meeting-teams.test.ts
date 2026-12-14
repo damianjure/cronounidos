@@ -261,3 +261,16 @@ it("un cruce con otra reunión se sigue avisando", async () => {
   expect(result.fieldErrors).toHaveProperty("overlap");
   expect(call("create_meeting_whole")).toBe(0);
 });
+
+it("«Crear otra» confirma la habitual sin saltear el aviso de horario", async () => {
+  reply();
+  await createMeeting({ message: "" }, form({ sameDayOk: "yes" }));
+  expect(args("create_meeting_whole")).toMatchObject({ p_force: true });
+  expect(call("meeting_time_overlaps")).toBe(1);
+});
+
+it("sin responder esa pregunta, la habitual duplicada sigue preguntando", async () => {
+  reply();
+  await createMeeting({ message: "" }, form());
+  expect(args("create_meeting_whole")).toMatchObject({ p_force: false });
+});

@@ -295,6 +295,9 @@ export async function loadPositionsBoard(
     /** True when who can that day could not be read: offer to retry. */
     unchecked: (teamId: string) => uncheckedTeams.has(teamId),
     day,
+    /** What is known of one person of a team for `day`. */
+    availability: (personId: string, teamId: string) =>
+      availabilityOf(personId, teamFacts(teamId)),
     /** «10:00», or undefined when the meeting could not be read. */
     startTime: meetingRow?.start_local_time?.slice(0, 5),
     /** A person of one team in a `<select>`; without a team nothing is known. */

@@ -39,7 +39,7 @@ const avisos = ["Responder", "/respuestas", "user-check"];
 const mas = ["Más", "/mas", "menu"];
 const servicio = ["Mi servicio", "/mi-servicio", "clipboard-list"];
 const equipo = ["Equipo", "/mi-area", "clipboard-list"];
-const crono = ["Reus", "/cronograma", "layout-list"];
+const crono = ["Reuniones", "/cronograma", "layout-list"];
 const pedidos = ["Pedidos", "/pedidos", "sticky-note"];
 const vivo = ["En vivo", "/en-vivo/m1", "radio"];
 const cronoMenu = ["Reuniones", "/cronograma"];
@@ -79,7 +79,7 @@ const leadMore = [
   personas,
   historial,
 ];
-const programMemberMore = [cronoMenu, notasYPedidos, personas];
+const programMemberMore = [servicio.slice(0, 2), notasYPedidos, personas];
 const coordinatorMore = [
   servicio.slice(0, 2),
   notasYPedidos,
@@ -108,7 +108,7 @@ const roles = [
   {
     name: "Integrante de Coordinación",
     context: programMember,
-    third: servicio,
+    third: crono,
     more: programMemberMore,
     coverage: true,
     tabs: [true, true],
@@ -156,7 +156,7 @@ const roles = [
   {
     name: "Pastor + Integrante de Coordinación",
     context: withPastor(programMember),
-    third: servicio,
+    third: crono,
     more: programMemberMore,
     coverage: true,
     tabs: [true, true],
@@ -254,13 +254,14 @@ it.each(roles)(
 // reemplazando a la tercera para quien opera.» Y «Calendario pasa a «Más»».
 // DECISIONS 10/12/2026: «Una sola entrada «Reuniones» con la elección
 // «Calendario / Lista» visible arriba.» L2: la barra dice «Reus».
+// DECISIONS 13/12/2026: dice «Reuniones», la palabra entera.
 it("la barra de abajo tiene solo lo que usa todo el rol y «Reuniones» reúne Calendario y Lista", () => {
   const expected: [string, NavContext, string[]][] = [
     ["Integrante", member, ["Inicio", "Responder", "Mi servicio", "Más"]],
     ["Responsable", lead, ["Inicio", "Responder", "Equipo", "Más"]],
-    ["Coordinador", coordinator, ["Inicio", "Responder", "Reus", "Más"]],
+    ["Coordinador", coordinator, ["Inicio", "Responder", "Reuniones", "Más"]],
     ["Pastor", pastor, ["Inicio", "Responder", "Pedidos", "Más"]],
-    ["Admin", admin, ["Inicio", "Responder", "Reus", "Más"]],
+    ["Admin", admin, ["Inicio", "Responder", "Reuniones", "Más"]],
   ];
   for (const [role, context, labels] of expected) {
     mock.context = context;

@@ -8,6 +8,10 @@ const m = vi.hoisted(() => ({
   teams: vi.fn(),
   active: vi.fn(),
 }));
+vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
+  creationPreview: vi.fn(),
+  meetingsOnDay: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/editor/server", () => ({
   canEditMeetings: m.canEdit,

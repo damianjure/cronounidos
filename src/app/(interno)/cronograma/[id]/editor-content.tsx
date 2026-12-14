@@ -13,6 +13,8 @@ import { emptyCatalog } from "@/lib/editor/model";
 import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
 import { StatusLine } from "@/components/meeting/status-line";
 import { staffing } from "@/lib/staffing/model";
+import { MissingCard } from "@/components/meeting/missing-rows";
+import { loadMissing } from "@/lib/meeting-missing-read";
 import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
@@ -265,6 +267,12 @@ export async function EditorContent({
   const pending = staffingView?.success
     ? meetingPending(staffingView.data, id, volver)
     : null;
+  // Boceto G: what is left, with its link, above the activities. With nothing
+  // missing (or a failed read) the status line stays as it was.
+  const missing =
+    staffingView?.success && access.state === "approved"
+      ? await loadMissing(access, id, "reunion")
+      : null;
   // A failed read only drops the notice: the copy is already there.
   const leftFree =
     query.copiada && access.state === "approved" && access.client
@@ -316,7 +324,13 @@ export async function EditorContent({
             />
           }
           shareAction={<ShareProgramLink id={id} />}
-          statusLine={pending ? <StatusLine pending={pending} /> : null}
+          statusLine={
+            missing?.length ? (
+              <MissingCard items={missing} />
+            ) : pending ? (
+              <StatusLine pending={pending} />
+            ) : null
+          }
           initial={snapshot}
           catalog={catalog}
           initialBlock={query.block}

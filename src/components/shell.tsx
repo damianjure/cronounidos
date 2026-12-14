@@ -14,7 +14,6 @@ import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { MenuDismiss } from "./menu-dismiss";
 import {
-  bottomLabel,
   menuGroups,
   navCrumbs,
   bottomCurrent,
@@ -232,7 +231,7 @@ export function Shell({
             ...navigation.primary.map((entry) => ({
               ...entry,
               // The bottom bar has no room for long or two-line labels.
-              label: bottomLabel(entry),
+              label: entry.label,
               icon: icons[entry.key],
               live: entry.key === "enVivo",
             })),

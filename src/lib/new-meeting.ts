@@ -91,7 +91,7 @@ export type CreateAttempt = {
   confirmed: Record<string, string>;
 };
 /** Answers to a warning, not part of what was chosen. */
-const CONFIRMATIONS = ["ack", "forceDuplicate"];
+const CONFIRMATIONS = ["ack", "forceDuplicate", "sameDayOk"];
 
 /**
  * Writes on the form the id of this attempt: it stays while the choices are the

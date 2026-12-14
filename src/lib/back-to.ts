@@ -25,6 +25,10 @@ export function backTo(
   meetingId?: string,
 ) {
   const month = date ? `?month=${date.slice(0, 7)}` : "";
+  // From the meeting's own «Lo que falta». Not in ORIGINS: the meeting's tabs
+  // must not keep it, or «Programa» would point back at itself.
+  if (volver === "reunion" && meetingId)
+    return { href: `/cronograma/${meetingId}`, label: "Reunión" };
   if (volver === "inicio") return { href: "/inicio", label: "Inicio" };
   if (volver === "calendario")
     return { href: `/calendario${month}`, label: "Calendario" };

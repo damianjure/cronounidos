@@ -6,7 +6,8 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
-- [ ] Etapa 5 y etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md).
+- [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). La 5 está construida (13/12/2026), sin publicar.
+- [ ] Etapa 5: medir las pantallas a 360 px y probar en celular real. «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. _(origen: etapa 5)_
 - [ ] Aplicar al Supabase real `20270202100000`, `20270205100000` y `20270205100100`, con OK del propietario.
 - [ ] Encender el correo: textos aprobados, `ASSIGNMENT_EMAIL_ENABLED=true` en Vercel y el secreto `crono_unidos_assignment_email_enabled` en Vault.
 - [ ] Decidir: correo al cancelar una reunión, y sacar la línea «Confirmaste…» de Inicio.
