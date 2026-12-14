@@ -28,6 +28,7 @@ export function PersonasConfirmations({
   showAll,
   savedPerson,
   hrefs,
+  replace,
 }: {
   id: string;
   snapshot: Snapshot;
@@ -35,6 +36,8 @@ export function PersonasConfirmations({
   showAll: boolean;
   savedPerson?: string;
   hrefs: { pending: string; all: string };
+  /** Where to replace each assignment this person can staff. */
+  replace?: Record<string, string>;
 }) {
   const totals = summarize(snapshot.assignments);
   const everyone = groupByPerson(snapshot.assignments);
@@ -60,6 +63,7 @@ export function PersonasConfirmations({
       saved={person.personId === savedPerson}
       open={person.personId === savedPerson || first === person}
       volver="personas"
+      replace={replace}
     />
   );
   return (
