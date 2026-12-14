@@ -1,8 +1,7 @@
 import type { EditorSnapshot } from "./model";
 
 // Answered by the server when it wrote but its reply cannot be read.
-export const UNREADABLE_SAVE_ANSWER =
-  "No se pudo leer la respuesta del guardado. Recargá para ver el estado actual.";
+export const UNREADABLE_SAVE_ANSWER = "No sabemos si se guardó.";
 
 type Result =
   { ok: true; snapshot: EditorSnapshot } | { ok: false; message: string };

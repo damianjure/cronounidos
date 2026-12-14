@@ -20,7 +20,7 @@ export function LiveCloseConfirm({
           checked={acknowledged}
           onChange={(e) => setAcknowledged(e.target.checked)}
         />{" "}
-        Confirmo el cierre definitivo de la reunión.
+        Entiendo que es definitivo
       </label>
       <Button
         variant="outline"

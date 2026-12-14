@@ -1800,18 +1800,14 @@ export function LiveConsole({
             </Button>
             <details>
               <summary>Cerrar jornada</summary>
-              <p>
-                El cierre es definitivo: la jornada ya no se podrá reanudar y el
-                feedback se programará desde este cierre. Las actividades
-                pendientes quedarán sin ejecutar.
-              </p>
+              <p>No se podrá reanudar. Lo pendiente queda sin hacer.</p>
               <label className="live-close-confirm">
                 <input
                   type="checkbox"
                   checked={closeDayAck}
                   onChange={(e) => setCloseDayAck(e.target.checked)}
                 />{" "}
-                Confirmo el cierre definitivo de la jornada.
+                Entiendo que es definitivo
               </label>
               <Button
                 variant="outline"
@@ -1874,10 +1870,6 @@ export function LiveConsole({
               <summary className="button button-primary">
                 Cerrar reunión
               </summary>
-              <p>
-                El cierre es irreversible. El feedback se programará desde el
-                cierre efectivo, no desde la hora prevista.
-              </p>
               <LiveCloseConfirm
                 key={closeFoldRound}
                 disabled={pending || !online}
