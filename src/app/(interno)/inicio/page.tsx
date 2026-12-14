@@ -76,6 +76,8 @@ import { loadOwnRows } from "@/lib/own-answer";
 import { loadDateChange, loadHomeTurn } from "@/lib/home-turn";
 import { AvailabilityAsks } from "@/components/inicio/availability-asks";
 import { availabilityRequests } from "@/lib/availability/requests";
+import { MeetingAskCard } from "@/components/availability/meeting-ask";
+import { loadMeetingAsks } from "@/lib/availability/asks";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -159,6 +161,9 @@ export default async function Dashboard({
       // V2 · etapa 4: consultas de disponibilidad por responder.
       access.client.rpc("list_my_availability_requests"),
     ]);
+  // «¿Podés el …?» of a meeting; a failed read counts as unknown, not as none.
+  const meetingAsked = await loadMeetingAsks(access.client);
+  const dateAsks = (meetingAsked ?? []).filter((a) => a.answer === "pending");
   // «Completá tus datos» is enforced once, in requireAccess, for every page.
   const greeting = firstName(profile.data?.display_name);
   // A failed or malformed summary just hides the card.
@@ -299,13 +304,12 @@ export default async function Dashboard({
   // A failed read shows the card as before (never hides on a guess).
   const dismissed = !!dismissalRead?.data;
   // CONF-13: how many dates the person still has to answer (null if unknown).
-  const askedPending = asked.error
-    ? null
-    : Array.isArray(asked.data)
-      ? (asked.data as { answer?: string; auto_absence?: boolean }[]).filter(
+  const askedPending =
+    asked.error || !meetingAsked || !Array.isArray(asked.data)
+      ? null
+      : (asked.data as { answer?: string; auto_absence?: boolean }[]).filter(
           (r) => r.answer === "pending" && !r.auto_absence,
-        ).length
-      : null;
+        ).length + dateAsks.length;
   const steps = counts?.success
     ? onboardingSteps(counts.data, { linked })
     : personal && !dismissed
@@ -432,7 +436,7 @@ export default async function Dashboard({
     required: "Requerido",
     task: "Tarea",
   };
-  const askedFailed = !!asked.error;
+  const askedFailed = !!asked.error || !meetingAsked;
   const pendingDates = askedPending ?? 0;
   const askedRows = availabilityRequests.safeParse(asked.data);
   const asks =
@@ -619,7 +623,10 @@ export default async function Dashboard({
     forYouAll.filter(
       (entry) =>
         entry.href !== shownAssignmentHref &&
-        !(asks.length && entry.href === "/respuestas?tab=disponibilidad"),
+        !(
+          (asks.length || dateAsks.length) &&
+          entry.href === "/respuestas?tab=disponibilidad"
+        ),
     ),
   );
   const nextInAhora = ahora === "live" || ahora === "preparing";
@@ -861,6 +868,16 @@ export default async function Dashboard({
             items={missing.slice(0, MISSING_SHOWN)}
             label={missingHeading(nextMeeting.date)}
           />
+        </section>
+      )}
+      {dateAsks.length > 0 && (
+        <section className="inicio-group" aria-labelledby="date-asks-title">
+          <h2 id="date-asks-title" className="inicio-group-title">
+            Te preguntan
+          </h2>
+          {dateAsks.map((ask) => (
+            <MeetingAskCard key={ask.meeting_id} ask={ask} home />
+          ))}
         </section>
       )}
       <AvailabilityAsks requests={asks} />

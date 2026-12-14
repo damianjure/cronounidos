@@ -243,6 +243,40 @@ export async function respondAvailability(form: FormData) {
       : "/respuestas?tab=disponibilidad&ok=respuesta",
   );
 }
+const askAnswer = z.object({
+  meetingId: z.uuid(),
+  response: z.enum(["confirmed", "unavailable", "unsure"]),
+});
+
+/** The answer to «¿Podés el …?», said where the form was. */
+export async function answerAsk(form: FormData) {
+  const home = form.get("volver") === "inicio";
+  const done = (ok: boolean, code = "guardar") =>
+    redirect(
+      home
+        ? `/inicio?consulta=${ok ? "ok" : code}`
+        : `/respuestas?tab=disponibilidad&${ok ? "ok=respuesta" : `error=${code}`}`,
+    );
+  const parsed = askAnswer.safeParse({
+    meetingId: form.get("meetingId"),
+    response: form.get("response"),
+  });
+  if (!parsed.success) return done(false);
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("answer_my_ask", {
+    p_meeting: parsed.data.meetingId,
+    p_status: parsed.data.response,
+  });
+  if (error)
+    return done(
+      false,
+      error.message.includes("Not asked") ? "noconsultada" : "guardar",
+    );
+  refresh();
+  return done(true);
+}
+
 export async function requestAvailability(form: FormData) {
   const teamId = String(form.get("teamId") ?? "");
   const validTeam = z.uuid().safeParse(teamId).success ? teamId : "";

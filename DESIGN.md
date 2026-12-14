@@ -599,6 +599,15 @@ Aprobado por el propietario el 14/12/2026. En el editor, pestaña Personas, los 
 - **Rol:** opcional, se elige en «Elegidas». En una asignación ya guardada no se cambia (la reemplazaría y se perdería la confirmación).
 - **Aire:** 12 entre campos y lista, 8 entre filas, 20 entre grupos.
 
+### Preguntar a quienes ya se eligió — 14/12/2026
+
+Aprobado por el propietario el 14/12/2026. En «Personas» de la reunión, también en borrador.
+
+- **Un solo botón**, arriba de los equipos: «Preguntar a N personas». N son personas distintas sin preguntar, de lo que maneja quien mira (el Responsable, su equipo; quien planifica, actividades y equipos sin Responsable). Con N = 0 no se dibuja. No se repite en la actividad.
+- **Sin cuenta:** no cuenta en N ni se le registra la pregunta; se ve «Sin cuenta» y se la elige como a cualquiera. Cuando tenga cuenta y siga pendiente, pasa a «Sin preguntar».
+- **Estados** en el lugar de «Pendiente»: «Sin preguntar», «Esperando respuesta», «Sin cuenta», «Dijo que puede». Ya publicado, se ven los de siempre.
+- **La pregunta** lleva solo la fecha: «¿Podés el dom 20/12?», con «Puedo», «No puedo» y «Aún no lo sé», en Inicio («Te preguntan») y en Responder › Disponibilidad. Desde la segunda vez suma «Es por: …». Nunca el título, el programa ni otras personas.
+
 ### Mejoras visuales, etapa E1 — 07/12/2026
 
 Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (plan: [docs/PLAN-MEJORAS-VISUALES.md](docs/PLAN-MEJORAS-VISUALES.md)).

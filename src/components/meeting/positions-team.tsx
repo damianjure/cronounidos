@@ -42,6 +42,7 @@ export function PositionsTeam({
   teamId,
   back,
   only,
+  asking,
   style,
   expanded,
   head,
@@ -53,6 +54,8 @@ export function PositionsTeam({
   board: PositionsBoard;
   teamId: string;
   back?: Back;
+  /** How each pending post stands with «Preguntar». */
+  asking?: Map<string, string>;
   only?: TallyKey | null;
   style?: React.CSSProperties;
   /** Personas screen: whether this team's row starts open (default: yes). */
@@ -283,7 +286,10 @@ export function PositionsTeam({
                       {p.assignment?.status === "confirmed" && (
                         <span aria-hidden="true">✓ </span>
                       )}
-                      {p.assignment ? labels[p.assignment.status] : "Vacante"}
+                      {p.assignment
+                        ? (asking?.get(p.assignment.id) ??
+                          labels[p.assignment.status])
+                        : "Vacante"}
                     </span>
                   </p>
                 )}

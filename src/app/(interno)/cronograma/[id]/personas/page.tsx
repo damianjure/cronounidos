@@ -13,6 +13,7 @@ import {
   AutoLoadedCard,
   removedText,
 } from "@/components/meeting/auto-loaded-card";
+import { AskPeople } from "@/components/meeting/ask-people";
 import { BackField } from "@/components/meeting/personas-back";
 import { FoldPanel } from "@/components/meeting/fold-panel";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
@@ -34,6 +35,7 @@ import {
   loadConfirmationScope,
   loadPersonasNav,
 } from "@/lib/meeting-nav";
+import { askCount, askLabels, loadAskStates } from "@/lib/staffing/asks";
 import { loadPositionsBoard } from "@/lib/staffing/board";
 import {
   loadCoordination,
@@ -220,6 +222,12 @@ export default async function Personas({
   const tones = orgTeamsRead?.data?.length
     ? teamTones(orgTeamsRead.data)
     : null;
+  const asks =
+    board && !board.view.closed && access.client
+      ? await loadAskStates(access.client, id)
+      : [];
+  const askable = askCount(asks);
+  const asking = askLabels(asks);
   const readyByTeam = new Map(ready.map((row) => [row.teamId, row]));
   // Who plans sees what each Responsable still has to do, instead of loading
   // people into their teams.
@@ -326,6 +334,7 @@ export default async function Personas({
               vacant: href(selected === "vacant" ? null : "vacant"),
             }}
           />
+          {askable > 0 && <AskPeople meetingId={id} count={askable} />}
           {loaded > 0 && !board.view.closed && (
             <AutoLoadedCard meetingId={id} count={loaded} />
           )}
@@ -361,6 +370,7 @@ export default async function Personas({
                     published={nav.published}
                     coordination={coordination.get(row.id)}
                     assigning={query.asignar}
+                    asking={asking}
                     board={board}
                     teamId={row.id}
                     back={back}
@@ -381,7 +391,13 @@ export default async function Personas({
           )}
           <PositionsReplacements id={id} board={board} back={back} folded />
           <PositionsOverlaps id={id} board={board} back={back} folded />
-          <PositionsLeaders id={id} board={board} back={back} folded />
+          <PositionsLeaders
+            id={id}
+            board={board}
+            back={back}
+            asking={asking}
+            folded
+          />
           <details className="page-help">
             <summary>Cómo funciona</summary>
             <p>
