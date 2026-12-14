@@ -53,3 +53,7 @@ it("keeps the normal save flow when nothing matches", () => {
   expect(html).toContain('value="save"');
   expect(html).not.toContain("Crear de todos modos");
 });
+it("says what is missing before «Guardar e invitar…» can be used", () => {
+  const html = render({ firstName: "Eva", lastName: "Ficticia" });
+  expect(html).toContain("Para invitar, marcá un equipo o un rol especial.");
+});
