@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 433 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 427 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
@@ -15,8 +15,10 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 - [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
 - [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
 - [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
-- [ ] Responsables de actividad: elegir con la misma lista de los puestos (escribir, tocar a la persona). Aprobado por el propietario el 14/12/2026; en construcción en su propia rama.
-- [ ] «Preguntar a N personas»: en «Personas», cada uno les pregunta a los que eligió antes de publicar; un solo mensaje por persona, sin repetir a quien ya dijo «puedo», y otra vez si cambia la fecha. Aprobado el 14/12/2026 como segunda entrega. El mensaje dice solo la fecha; si ese mismo día aparece una segunda actividad, va otro mensaje con la nueva (propietario, 14/12/2026).
+- [x] ~~Responsables de actividad: elegir con la misma lista de los puestos (escribir, tocar a la persona).~~ Hecho el 14/12/2026. _(origen: propietario, 14/12/2026)_
+- [x] ~~«Preguntar a N personas» antes de publicar, con un solo mensaje por persona que dice solo la fecha.~~ Hecho el 14/12/2026 (`20270208100000` y `20270208100100`, sin aplicar en el Supabase real). _(origen: propietario, 14/12/2026)_
+- [ ] Media · Un «Puedo» dado a una pregunta en borrador no se puede cambiar hasta que se publique la reunión. _(origen: construcción de «Preguntar a N personas», 14/12/2026)_
+- [ ] Baja, pruebas · Cuatro casos de `editor-queue.spec.ts` fallan también sin los cambios de «Preguntar a N personas», según la subsesión; falta confirmarlo y corregirlos. _(origen: 14/12/2026)_
 
 - [ ] Media · Nueva reunión: si falla la lectura de las reuniones habituales, el selector desaparece como si no hubiera ninguna. Decirlo y ofrecer reintentar sin perder lo cargado. _(origen: auditoría externa, F02B)_
 - [ ] Media · Publicar: si no se puede comparar con la versión publicada, la confirmación se abre igual y sin avisarlo. Avisar y ofrecer reintentar. _(origen: auditoría externa, F12A)_
@@ -57,7 +59,7 @@ Ya estaban en esta lista por otro origen: «Ceder el control» sin confirmar (F1
 
 Informe: [REPASO-CELULAR-ROLES-2026-12-14](informes/REPASO-CELULAR-ROLES-2026-12-14.md). Lo que frenaba ya está arreglado.
 
-- [ ] Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder).~~ Hecho el 14/12/2026 (`20270208100200`, sin aplicar en el Supabase real). _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · Al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. _(origen: repaso en celular, 14/12/2026)_
 - [ ] Media · La pregunta de cancelar una reunión no dice a cuántas personas se avisa. _(origen: repaso en celular, 14/12/2026)_

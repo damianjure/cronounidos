@@ -1435,13 +1435,14 @@ Decisión del propietario: **aprobados los [bocetos A a P](wireframes/ux-por-rol
 
 ## Elegir, preguntar y publicar — 14/12/2026
 
-Decisión del propietario. La primera entrega está en construcción; la segunda, sin empezar.
+Decisión del propietario. Las dos entregas están construidas (14/12/2026); falta publicarlas con sus migraciones.
 
 - **Elegir:** los responsables de una actividad se eligen con la misma lista de los puestos: escribir, ver a las personas y tocarlas. El equipo y el rol no se piden antes que la persona.
-- **Preguntar (segunda entrega):** un solo botón, «Preguntar a N personas», en «Personas» de la reunión, también con la reunión en borrador. Cada uno les pregunta solo a quienes eligió: Coordinación, a las personas de las actividades y de los equipos sin responsable; cada responsable, a su equipo. El «no puedo» le llega a quien eligió a la persona.
+- **Preguntar:** un solo botón, «Preguntar a N personas», en «Personas» de la reunión, también con la reunión en borrador. Cada uno les pregunta solo a quienes eligió: Coordinación, a las personas de las actividades y de los equipos sin responsable; cada responsable, a su equipo. El «no puedo» le llega a quien eligió a la persona.
 - **El mensaje dice solo la fecha.** Si ese mismo día aparece una segunda actividad, va otro mensaje que nombra la nueva. Quien ya dijo «puedo» no recibe la pregunta otra vez, salvo que cambie la fecha.
+- **Quien no tiene cuenta** no cuenta en el botón ni recibe la pregunta: se ve «Sin cuenta» y se la puede elegir igual.
 - **Publicar** sigue igual; a quien no se le preguntó antes, le llega el aviso en ese momento.
-- **Cancelar una reunión con programas paralelos** manda un solo correo a cada persona, aunque sirva en varios. Hoy manda uno por programa.
+- **Cancelar una reunión con programas paralelos** manda un solo correo a cada persona, aunque sirva en varios.
 
 ## La invitación del alta se acepta al crear la cuenta — 14/12/2026
 
