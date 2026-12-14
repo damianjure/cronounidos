@@ -7397,7 +7397,7 @@ a.directory-person-link,
 }
 
 .vista-inicio > .tap-list {
-  margin-top: var(--space-6);
+  margin-top: var(--space-group);
   margin-bottom: 0;
   border-color: color-mix(in srgb, var(--control) 45%, var(--line));
 }
