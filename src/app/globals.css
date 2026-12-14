@@ -6416,6 +6416,8 @@ a.directory-person-link,
   text-align: center;
 }
 .personas-block { margin-top: var(--space-4); }
+/* Under the title the header already leaves its 12. */
+.page-heading + .personas-block { margin-top: 0; }
 .personas-block h3 { margin-top: var(--space-4); }
 .personas-advanced { margin-top: var(--space-4); }
 .personas-advanced > summary { min-height: 44px; display: flex; align-items: center; }

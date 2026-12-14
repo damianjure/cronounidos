@@ -123,9 +123,11 @@ export default async function Ficha({
       <>
         {back}
         <div className="page-heading">
-          <h1>{name || "Cuenta sin persona vinculada"}</h1>
+          <div>
+            <h1>{name || "Cuenta sin persona vinculada"}</h1>
+            {name && <p className="muted">Sin persona vinculada</p>}
+          </div>
         </div>
-        {name && <p className="muted">Sin persona vinculada</p>}
         {flags}
         <AccessBlock
           client={a.client}
