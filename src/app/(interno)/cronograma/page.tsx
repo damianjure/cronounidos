@@ -210,17 +210,27 @@ export default async function Schedule({
       if (entry.status === "interrupted") interruptedLive.add(entry.meeting_id);
     }
   }
-  // A church that never had a meeting gets one card: creating the first.
-  // Nothing to switch, filter or cover yet.
-  let firstRun = false;
-  if (permission.data && !rows.data?.length && filters.view === "upcoming") {
+  // With nothing upcoming, whoever plans gets one card: there is nothing to
+  // switch, filter or cover. A church with past meetings also gets the way back
+  // to them. A failed count keeps the plain list.
+  let meetingCount: number | null = null;
+  if (
+    permission.data &&
+    !rows.data?.length &&
+    filters.view === "upcoming" &&
+    scope === "all" &&
+    !filters.q &&
+    filters.status === "all" &&
+    filters.page === 1
+  ) {
     const any = await a.client
       .from("meetings")
       .select("id", { count: "exact", head: true })
       .eq("org_id", a.orgId)
       .is("parent_meeting_id", null);
-    firstRun = !any.error && any.count === 0;
+    meetingCount = any.error ? null : any.count;
   }
+  const nothingUpcoming = meetingCount !== null;
   return (
     <>
       <div className="page-heading">
@@ -236,7 +246,7 @@ export default async function Schedule({
         )}
         {permission.data && (
           <div className="editor-toolbar">
-            {!firstRun && (
+            {!nothingUpcoming && (
               <Link className="button button-primary" href="/cronograma/nueva">
                 <Plus size={18} aria-hidden="true" /> Crear
               </Link>
@@ -248,7 +258,7 @@ export default async function Schedule({
           </div>
         )}
       </div>
-      {!firstRun && (
+      {!nothingUpcoming && (
         <>
           <MeetingViews current="lista" month={selectedMonth} />
           <MonthCoverage
@@ -276,20 +286,34 @@ export default async function Schedule({
           Reunión cancelada. Ya no aparece en la agenda pública.
         </p>
       )}
-      {firstRun ? (
+      {nothingUpcoming ? (
         <EmptyState
           framed
           className="first-meeting-empty"
           icon={<CalendarPlus size={30} />}
-          title="Armá tu primera reunión"
+          title={
+            meetingCount === 0
+              ? "Armá tu primera reunión"
+              : "Armá la próxima reunión"
+          }
           hint="Elegís cuándo es y qué equipos participan."
           action={
-            <Link
-              className="button button-primary button-block"
-              href="/cronograma/nueva"
-            >
-              Crear reunión
-            </Link>
+            <>
+              <Link
+                className="button button-primary button-block"
+                href="/cronograma/nueva"
+              >
+                Crear reunión
+              </Link>
+              {meetingCount !== 0 && (
+                <Link
+                  className="button button-outline button-block"
+                  href={href({ view: "history" })}
+                >
+                  Ver historial
+                </Link>
+              )}
+            </>
           }
         />
       ) : (

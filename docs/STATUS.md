@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **14/12/2026 · Reuniones sin ninguna próxima (aprobado por el propietario; sin migraciones; sin publicar):** quien puede crear ve solo la tarjeta para armar la reunión, también cuando quedan pasadas o canceladas; en ese caso dice «Armá la próxima reunión» y ofrece «Ver historial».
+
 > **14/12/2026 · En vivo: control arriba y barra oscura (S10; sin migraciones):** los avisos y botones del control pasan arriba del programa, y quien recibe una oferta ve solo esa; la barra del navegador queda oscura en En vivo aunque la app esté en claro. V06 (Inicio en dos columnas, escritorio) queda para después por decisión del propietario. Falta celular real.
 
 > **14/12/2026 · Tanda de funcionamiento de la auditoría UX (F18, F15B, F12B, F13 y cambiar un «Puedo»; aprobada por el propietario):** Avisos deja de pedir respuesta por reuniones pasadas o terminadas y avisa si no pudo leer su estado; ceder el control se manda con «Enviar oferta», no al elegir el nombre; quien no publica ve «Enviar a revisión» como acción principal; después de publicar se ofrecen «Ver publicado» y «Compartir»; un «Puedo» sobre un borrador se puede cambiar hasta que se publique. Migraciones `20270216100000_change_puedo_on_draft` y `20270216100100_change_puedo_on_purpose`, **aplicadas al Supabase real** el 14/12/2026 (428 migraciones, historial sin diferencias). Publicada en [#452](https://github.com/damianjure/cronounidos/pull/452). Sin prueba en celular real.

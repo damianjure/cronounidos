@@ -1451,3 +1451,7 @@ Decisión del propietario («de la manera más simplificada»). **Reemplaza en p
 ## «Solo participa» se mantiene — 14/12/2026
 
 Decisión del propietario. No cambia lo que hacen las acciones: «Solo participa» saca el acceso y la persona sigue en el equipo; «Quitar del equipo» la saca de la lista y de sus turnos futuros; al cambiar la persona de una cuenta, la anterior sigue en el equipo. La ficha lo aclara en una línea.
+
+## Reuniones sin ninguna próxima muestra solo la tarjeta — 14/12/2026
+
+Decisión del propietario. **Amplía** la del 13/12/2026, que la mostraba solo si nunca había habido reuniones: con nada próximo, cobertura, personas y filtros no se usan. Si ya hubo reuniones cambia el título a «Armá la próxima reunión» y suma «Ver historial».

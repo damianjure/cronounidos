@@ -554,6 +554,26 @@ it("primera vez: solo el título, el menú y una tarjeta para armar la primera",
   ])
     expect(html).not.toContain(hidden);
 });
+it("sin próximas pero con historial: la misma tarjeta, «la próxima», y «Ver historial»", async () => {
+  setup(true, []);
+  m.total = 3;
+  const html = await render();
+  expect(html).toContain("Armá la próxima reunión");
+  expect(html).not.toContain("Armá tu primera reunión");
+  expect(html).toContain('href="/cronograma/nueva"');
+  expect(html).toContain('href="/cronograma?view=history');
+  expect(html).toContain("Ver historial");
+  expect(html).not.toContain("Vista de reuniones");
+  expect(html).not.toContain("folder-pills");
+  expect(html).not.toContain("Cobertura del mes");
+});
+
+it("la primera vez no ofrece historial", async () => {
+  setup(true, []);
+  m.total = 0;
+  expect(await render()).not.toContain("Ver historial");
+});
+
 it("primera vez no cambia lo que ve quien no edita reuniones", async () => {
   m.total = 0;
   setup(false, []);

@@ -9104,6 +9104,9 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .first-meeting-empty > .button-block {
   margin-top: var(--space-4);
 }
+.first-meeting-empty > .button-block + .button-block {
+  margin-top: 0; /* the card's own 8 gap is enough */
+}
 .empty-state > .button-block {
   align-self: stretch;
   width: 100%;
