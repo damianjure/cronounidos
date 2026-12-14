@@ -835,7 +835,7 @@ export function DetailPanel({
                       </label>
                       <div className="field-grid">
                         <label className="field">
-                          Comienza a los (segundos)
+                          Comienza (segundos desde el inicio del bloque)
                           <input
                             type="number"
                             min={0}
