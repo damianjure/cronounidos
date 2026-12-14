@@ -10,6 +10,13 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 
 - [ ] Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos), con OK del propietario. Construida y probada en local. _(origen: auditoría externa, V02 y F14)_
 - [ ] Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. _(origen: revisión de permisos de `20270207100000`, 14/12/2026)_
+- [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
+- [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
+- [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
+- [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
+- [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
+- [ ] Responsables de actividad: elegir con la misma lista de los puestos (escribir, tocar a la persona). Aprobado por el propietario el 14/12/2026; en construcción en su propia rama.
+- [ ] «Preguntar a N personas»: en «Personas», cada uno les pregunta a los que eligió antes de publicar; un solo mensaje por persona, sin repetir a quien ya dijo «puedo», y otra vez si cambia la fecha. Aprobado el 14/12/2026 como segunda entrega. Falta decidir si la pregunta dice la actividad o solo la fecha.
 
 ## UX por rol, lo que quedó al juntar (13/12/2026)
 
@@ -20,15 +27,6 @@ La auditoría corrió sobre `3317dd0` (11/12/2026); sus hallazgos se contrastaro
 - [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora).
 - [ ] Los ensayos de equipo pueden quedar creados a medias.
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo.
-
-## Auditoría UX externa (14/12/2026)
-
-- [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
-- [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
-- [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
-- [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
-- [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
-- [ ] V02 (conteo de En vivo) y F14 (agenda pública): van aparte, necesitan migración y OK del propietario.
 
 ## Repaso en celular con todos los roles (14/12/2026)
 
