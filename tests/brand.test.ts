@@ -13,7 +13,7 @@ it("la PWA conserva su identidad técnica y muestra Crono Us", () => {
   });
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   expect(layout).toContain('default: "Crono Us"');
-  expect(layout).not.toContain("Crono Us");
+  expect(layout).not.toContain("Crono Unidos");
   expect(readFileSync("public/offline.html", "utf8")).toContain("Crono Us");
 });
 
