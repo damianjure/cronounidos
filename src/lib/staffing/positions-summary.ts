@@ -87,6 +87,23 @@ export function positionTally(view: Staffing): Record<TallyKey, number> {
  * Coverage of each team (the same rule as the coverage bar). It says how many
  * required posts are confirmed; it does not say the team is «ready».
  */
+/**
+ * A team that needs nothing from the person: it has required posts, all of
+ * them confirmed, and it was marked «Listo». With the ready state unknown it
+ * is never complete, so nothing is hidden on a guess.
+ */
+export function isTeamComplete(
+  team: { waitingPosts: boolean; total: number; open: string[] },
+  ready?: { state: string },
+) {
+  return (
+    !team.waitingPosts &&
+    team.total > 0 &&
+    team.open.length === 0 &&
+    ready?.state === "ready"
+  );
+}
+
 export function teamCoverage(
   view: Staffing,
   meetingId: string,

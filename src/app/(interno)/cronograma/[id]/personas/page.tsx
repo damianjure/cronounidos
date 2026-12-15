@@ -58,6 +58,7 @@ import {
   parseTally,
   positionTally,
   positionsSummary,
+  isTeamComplete,
   teamCoverage,
   type TallyKey,
 } from "@/lib/staffing/positions-summary";
@@ -379,36 +380,54 @@ export default async function Personas({
                 >
                   {group.title}
                 </h2>
-                {group.rows.map((row) =>
-                  row.waitingPosts ? (
-                    <p key={row.id} className="panel">
-                      <strong>{row.name}</strong> · Sin puestos en esta reunión.
-                      Los carga Coordinación.
-                    </p>
-                  ) : (
-                    <PositionsTeam
-                      key={row.id}
-                      id={id}
-                      published={nav.published}
-                      coordination={coordination.get(row.id)}
-                      assigning={query.asignar}
-                      asking={asking}
-                      board={board}
-                      teamId={row.id}
-                      back={back}
-                      only={selected}
-                      expanded={row.id === firstOpenTeamId}
-                      head={
-                        <TeamCoverageHead
-                          team={row}
-                          tone={tones?.get(row.id) ?? teamTone(row.id)}
-                          ready={readyByTeam.get(row.id)}
-                          content={contentByTeam.get(row.id)}
-                        />
-                      }
-                    />
-                  ),
-                )}
+                {(() => {
+                  const drawTeam = (row: (typeof group.rows)[number]) =>
+                    row.waitingPosts ? (
+                      <p key={row.id} className="panel">
+                        <strong>{row.name}</strong> · Sin puestos en esta
+                        reunión. Los carga Coordinación.
+                      </p>
+                    ) : (
+                      <PositionsTeam
+                        key={row.id}
+                        id={id}
+                        published={nav.published}
+                        coordination={coordination.get(row.id)}
+                        assigning={query.asignar}
+                        asking={asking}
+                        board={board}
+                        teamId={row.id}
+                        back={back}
+                        only={selected}
+                        expanded={row.id === firstOpenTeamId}
+                        head={
+                          <TeamCoverageHead
+                            team={row}
+                            tone={tones?.get(row.id) ?? teamTone(row.id)}
+                            ready={readyByTeam.get(row.id)}
+                            content={contentByTeam.get(row.id)}
+                          />
+                        }
+                      />
+                    );
+                  const done = group.rows.filter((row) =>
+                    isTeamComplete(row, readyByTeam.get(row.id)),
+                  );
+                  const open = group.rows.filter((row) => !done.includes(row));
+                  // Teams that need nothing fold into one row; with all of
+                  // them complete there is nothing to tuck away.
+                  if (done.length === 0 || open.length === 0)
+                    return group.rows.map(drawTeam);
+                  return (
+                    <>
+                      {open.map(drawTeam)}
+                      <details className="panel">
+                        <summary>Equipos completos ({done.length})</summary>
+                        {done.map(drawTeam)}
+                      </details>
+                    </>
+                  );
+                })()}
               </Fragment>
             ),
           )}
