@@ -4,6 +4,7 @@ import {
 } from "@/components/inicio/assignment-card";
 import { requireAccess } from "@/lib/auth";
 import { calendarAssignment } from "@/lib/calendar/ics";
+import { timeLabel } from "@/lib/date-label";
 import { isWaiting } from "@/lib/confirmations/model";
 import {
   participationMeetings,
@@ -67,8 +68,11 @@ export async function loadTeToca(id: string): Promise<TeToca> {
 export function TeTocaCard({
   read,
   contents = [],
+  draftTime,
 }: {
   read: TeToca;
+  /** Editor only: the draft's start time, which may differ from the published one. */
+  draftTime?: string;
   /** Música and Material of this meeting, in order (`loadMeetingContents`). */
   contents?: ContenidoTab[];
 }) {
@@ -85,6 +89,12 @@ export function TeTocaCard({
       inline={read.inline}
       volver="aqui"
       answered={!read.assignment.pending}
+      draftTime={
+        draftTime !==
+        timeLabel(read.assignment.startsAt, "America/Argentina/Buenos_Aires")
+          ? draftTime
+          : undefined
+      }
       links={contenidoLinks(read.assignment.id, contents)}
     />
   );

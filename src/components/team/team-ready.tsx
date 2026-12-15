@@ -24,7 +24,7 @@ export function TeamReadyList({
         Avisa a Coordinación. Si alguien se baja, el equipo vuelve a «Armando».
       </p>
       {meetings.length === 0 ? (
-        <p className="muted">Todavía no hay reuniones con este equipo.</p>
+        <p className="muted">No hay reuniones por venir con este equipo.</p>
       ) : (
         <ul className="member-list">
           {meetings.map((meeting) => (
