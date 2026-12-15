@@ -72,7 +72,8 @@ export function blockFromTemplate(
 /**
  * What a meeting template holds, for its row in «Plantillas»: how many
  * activities and how long they run in total. Only the main schedule counts
- * (the parallel subactivities sit inside their activity).
+ * (the parallel subactivities sit inside their activity), and a section
+ * header is a title, not an activity.
  */
 export function templateSummary(definition: unknown) {
   const blocks = (definition as { blocks?: unknown } | null)?.blocks;
@@ -84,7 +85,10 @@ export function templateSummary(definition: unknown) {
     if (typeof value === "number" && Number.isFinite(value) && value > 0)
       seconds += value;
   }
-  return { count: blocks.length, seconds };
+  const headers = blocks.filter(
+    (block) => (block as { kind?: unknown } | null)?.kind === "header",
+  ).length;
+  return { count: blocks.length - headers, seconds };
 }
 
 /** «6 actividades · 1 h 15 min», «1 actividad · 30 min» or «Sin actividades». */
