@@ -9246,3 +9246,42 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 /* Title and data wrap: cut text hides what the song is. */
 .detail-sheet:has(.song-open) .detail-sheet-title :is(h2, p) { white-space: normal; }
 .detail-sheet .song-open > .muted { margin: var(--space-6) 0 0; }
+/* Canciones, trial of a calmer feel (15/12/2026): the sheet slides up, the
+   open tab is boxed in the accent, and every tap answers. */
+.detail-sheet:has(.song-open)[open] { animation: song-sheet-up var(--duration-sheet) var(--ease-sheet); }
+.detail-sheet:has(.song-open)::backdrop { animation: song-scrim-in var(--duration-sheet) var(--ease-sheet); }
+@keyframes song-sheet-up { from { translate: 0 100%; } }
+@keyframes song-scrim-in { from { opacity: 0; } }
+.song-loading { display: grid; gap: var(--space-2); }
+.song-loading-tabs { height: 52px; margin-bottom: var(--space-4); }
+.detail-sheet .lyrics-text { border-left: 0; padding-left: 0; }
+.detail-sheet .song-open .enlaces-tabs a { border: 1px solid transparent; }
+.detail-sheet .song-open .enlaces-tabs a[aria-current="page"] { border-color: var(--accent); }
+/* Instant on press, slow on release: a quick tap is still seen. */
+.song-summary, .song-play, .song-add-plus, .detail-sheet .song-open .enlaces-tabs a, .detail-sheet .song-open summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.song-summary:active, .song-play:active, .detail-sheet .song-add-plus:active, .song-add-plus:active, .detail-sheet .song-open .enlaces-tabs a:active, .detail-sheet .song-open summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
+.detail-sheet .song-open .button:active:not(:disabled) { filter: brightness(0.92); }
+@media (prefers-reduced-motion: reduce) {
+  .detail-sheet:has(.song-open)[open], .detail-sheet:has(.song-open)::backdrop { animation: none; }
+  .song-summary:active, .song-play:active, .song-add-plus:active, .detail-sheet .song-open .enlaces-tabs a:active, .detail-sheet .song-open summary:active { scale: none; }
+}
+/* The Recursos row above gets the same box, so the three rows of tabs read alike. */
+.main .enlaces-tabs a { border: 1px solid transparent; }
+.main .enlaces-tabs a[aria-current="page"] { border-color: var(--accent); }
+/* Contenidos in one selector (15/12/2026): the add button shares its row. */
+.main .catalog-view { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.main .catalog-picker { flex: 1; min-width: 0; min-height: 44px; }
+.main .catalog-panel:not([hidden]), .main .catalog-panel > section { display: contents; }
+.main .catalog-panel > :not(section), .main .catalog-panel > section > * { flex-basis: 100%; }
+.main .catalog-panel > section > .catalog-head { flex-basis: auto; margin-top: 0; }
+.main .catalog-panel > section > .catalog-head:has(details[open]) { flex-basis: 100%; }
+/* Catalog rows: each title sits with its detail, and the rows apart from each other. */
+.main .catalog-panel .fold-row > summary { padding-block: var(--space-3); line-height: var(--leading-snug); }
+.main .catalog-panel .fold-row > summary, .main .catalog-add > summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.main .catalog-panel .fold-row > summary:active, .main .catalog-add > summary:active, .main .enlaces-tabs a:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .main .catalog-panel .fold-row > summary:active, .main .catalog-add > summary:active, .main .enlaces-tabs a:active { scale: none; }
+}
+.main .catalog-view { margin-top: var(--space-4); }
+/* «Próximas · Con faltantes · Pasadas»: boxed in the accent like the other tabs. */
+.main .catalog-view .enlaces-filter a[aria-current="true"] { background: var(--panel); color: var(--text); border-color: var(--accent); }
