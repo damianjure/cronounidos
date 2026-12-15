@@ -10,6 +10,10 @@ import {
 import { dateLabel } from "@/lib/date-label";
 import { absenceRows, groupAbsences } from "@/lib/availability/absences";
 import { TeamAbsences } from "@/components/availability/team-absences";
+import { PostWarnings } from "@/components/team/post-warnings";
+import { dayPosts } from "@/lib/availability/post-warnings";
+import { matrixRows } from "@/lib/staffing/coverage";
+import { staffing } from "@/lib/staffing/model";
 import {
   requestAvailability,
   requestAvailabilityFromBase,
@@ -232,35 +236,29 @@ export async function TeamAvailability({
   for (const r of rows.success ? rows.data : [])
     byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
   const wholeTeam = formations.filter((f) => f.members.length > 0);
-  return (
+  const dayPostMap = await upcomingPosts(access, team.teamId, today);
+  const boards = await consultedBoards(
+    access,
+    team.teamId,
+    (rows.success ? rows.data : [])
+      .filter((r) => r.answer === "can" && !r.assigned && r.meeting_id)
+      .map((r) => r.meeting_id as string),
+  );
+  const askSource = {
+    people: [...askPeople.entries()].map(([id, p]) => ({
+      id,
+      roles: p.roles,
+    })),
+  };
+  const formationSource = {
+    formations: Object.fromEntries(
+      wholeTeam.map((f) => [f.id, f.members.map((m) => m.roleName)]),
+    ),
+  };
+  // With a consultation out, what came back goes first and asking is folded.
+  const sent = byDate.size > 0;
+  const askForms = (
     <>
-      {!titled && <h2>Disponibilidad de {team.name}</h2>}
-      {managed.length > 1 && (
-        <nav aria-label="Equipos">
-          <ul className="team-pills">
-            {managed.map((t) => (
-              <li key={t.teamId}>
-                <Link
-                  aria-current={t.teamId === team.teamId ? "page" : undefined}
-                  href={href(t.teamId)}
-                >
-                  {t.teamId === programTeamId ? "Coordinación" : t.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      {ok && okMessages[ok] && (
-        <p className="notice" role="status">
-          {okMessages[ok]}
-        </p>
-      )}
-      {error && errorMessages[error] && (
-        <p className="notice error" role="alert">
-          {errorMessages[error]}
-        </p>
-      )}
       <section className="panel" aria-labelledby="ask-title">
         <h2 id="ask-title">Consultar fechas</h2>
         {usableBases.length > 0 && (
@@ -306,6 +304,7 @@ export async function TeamAvailability({
             </label>
           )}
           {hasPicks && functionPicks}
+          <PostWarnings days={dayPostMap} source={askSource} />
           <div>
             <SubmitButton pendingText="Consultando…">
               Consultar a todo el equipo
@@ -349,6 +348,7 @@ export async function TeamAvailability({
               Otra fecha (opcional)
               <input type="date" name="extra" min={today} />
             </label>
+            <PostWarnings days={dayPostMap} source={formationSource} />
             <div>
               <SubmitButton pendingText="Consultando…">
                 Consultar a esta formación
@@ -357,113 +357,272 @@ export async function TeamAvailability({
           </form>
         </section>
       )}
-      <TeamAbsences people={absentPeople} />
-      {offeredByDate.size > 0 && (
-        <section className="panel" aria-labelledby="offered-title">
-          <h2 id="offered-title">Se ofrecieron</h2>
-          <p className="muted">
-            Personas que marcaron por su cuenta los días en que pueden servir.
-            Es un aviso, no una asignación.
+    </>
+  );
+  const offeredNote = (
+    <>
+      <p className="muted">
+        Personas que marcaron por su cuenta los días en que pueden servir. Es un
+        aviso, no una asignación.
+      </p>
+      {[...offeredByDate.entries()].map(([date, people]) => (
+        <div key={date}>
+          <h3>{dateLabel(date)}</h3>
+          <ul className="member-list">
+            {people.map((p) => (
+              <li key={p.person_id} className="home-assignment">
+                <div>
+                  <strong>{p.name}</strong>
+                  <p className="muted">
+                    {p.assigned
+                      ? "Con puesto"
+                      : p.role_name
+                        ? `Puede como ${p.role_name}`
+                        : "Puede servir"}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+  const offeredPeople = [...offeredByDate.values()].reduce(
+    (total, people) => total + people.length,
+    0,
+  );
+  const offered =
+    offeredByDate.size === 0 ? null : sent ? (
+      <details className="panel">
+        <summary>{`Se ofrecieron · ${offeredPeople}`}</summary>
+        {offeredNote}
+      </details>
+    ) : (
+      <section className="panel" aria-labelledby="offered-title">
+        <h2 id="offered-title">Se ofrecieron</h2>
+        {offeredNote}
+      </section>
+    );
+  const results = failed ? (
+    <p className="notice error" role="alert">
+      No se pudieron cargar las respuestas. Las demás pantallas siguen al día.{" "}
+      <Link href={href(team.teamId)}>Reintentar</Link>
+    </p>
+  ) : (
+    [...byDate.entries()].map(([date, people]) => {
+      const count = (a: string) => people.filter((p) => p.answer === a).length;
+      return (
+        <section className="panel" key={date} aria-labelledby={`fecha-${date}`}>
+          <h2 id={`fecha-${date}`}>{dateLabel(date)}</h2>
+          <p>
+            <span className="pill" data-tone="success">
+              <span aria-hidden="true">✓ </span>
+              Disponibles {count("can")}
+            </span>{" "}
+            <span className="pill" data-tone="pending">
+              Sin responder {count("pending")}
+            </span>{" "}
+            <span className="pill" data-tone="alert">
+              No disponibles {count("cannot")}
+            </span>
           </p>
-          {[...offeredByDate.entries()].map(([date, people]) => (
-            <div key={date}>
-              <h3>{dateLabel(date)}</h3>
-              <ul className="member-list">
-                {people.map((p) => (
-                  <li key={p.person_id} className="home-assignment">
-                    <div>
-                      <strong>{p.name}</strong>
-                      <p className="muted">
-                        {p.assigned
-                          ? "Asignada"
-                          : p.role_name
-                            ? `Puede como ${p.role_name}`
-                            : "Puede servir"}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
-      {failed ? (
-        <p className="notice error" role="alert">
-          No se pudieron cargar las respuestas. Las demás pantallas siguen al
-          día. <Link href={href(team.teamId)}>Reintentar</Link>
-        </p>
-      ) : (
-        [...byDate.entries()].map(([date, people]) => {
-          const count = (a: string) =>
-            people.filter((p) => p.answer === a).length;
-          return (
-            <section
-              className="panel"
-              key={date}
-              aria-labelledby={`fecha-${date}`}
-            >
-              <h2 id={`fecha-${date}`}>{dateLabel(date)}</h2>
-              <p>
-                <span className="pill" data-tone="success">
-                  <span aria-hidden="true">✓ </span>
-                  Disponibles {count("can")}
-                </span>{" "}
-                <span className="pill" data-tone="pending">
-                  Sin responder {count("pending")}
-                </span>{" "}
-                <span className="pill" data-tone="alert">
-                  No disponibles {count("cannot")}
-                </span>
-              </p>
-              <ul className="member-list">
-                {people.map((p) => (
-                  <li key={p.person_id} className="home-assignment">
-                    <div>
-                      <strong>{p.name}</strong>
-                      {p.role_name && (
-                        <p className="muted">Consultada como {p.role_name}</p>
-                      )}
-                      <p className="muted">
-                        {p.assigned
-                          ? "Asignada"
-                          : p.answer === "can"
-                            ? "Disponible · sin puesto"
-                            : answerLabel[p.answer]}
-                        {p.auto_absence ? " · por ausencia cargada" : ""}
-                      </p>
-                      {otherTeam.has(`${p.person_id}|${date}`) && (
-                        <p className="notice">
-                          También sirve en{" "}
-                          {otherTeam.get(`${p.person_id}|${date}`)} ese día.
-                          Podés asignarla igual indicando un motivo.
-                        </p>
-                      )}
-                    </div>
-                    {p.answer === "can" && !p.assigned && p.meeting_id && (
-                      <Link
-                        className="button button-outline"
-                        href={`/cronograma/${p.meeting_id}/personas`}
-                      >
-                        Asignar
-                      </Link>
+          <ul className="member-list">
+            {people.map((p) => {
+              // The linked meeting's posts for the asked function; unknown
+              // (no access, failed read) claims nothing.
+              const waiting = p.answer === "can" && !p.assigned;
+              const read = p.meeting_id ? boards.get(p.meeting_id) : undefined;
+              const open = read && !read.closed ? read : null;
+              const free = !!open?.positions.some(
+                (post) =>
+                  (!p.role_name || post.role === p.role_name) &&
+                  (!post.assignment ||
+                    post.assignment.status === "unavailable"),
+              );
+              return (
+                <li key={p.person_id} className="home-assignment">
+                  <div>
+                    <strong>{p.name}</strong>
+                    {p.role_name && (
+                      <p className="muted">Se consultó como {p.role_name}</p>
                     )}
-                  </li>
-                ))}
-              </ul>
-              {count("pending") > 0 && (
-                <form action={resendAvailability}>
-                  <input type="hidden" name="teamId" value={team.teamId} />
-                  <input type="hidden" name="date" value={date} />
-                  <SubmitButton variant="outline" pendingText="Reenviando…">
-                    Reenviar consulta
-                  </SubmitButton>
-                </form>
-              )}
-            </section>
-          );
-        })
+                    <p className="muted">
+                      {p.assigned
+                        ? "Con puesto"
+                        : p.answer === "can"
+                          ? "Disponible · sin puesto"
+                          : answerLabel[p.answer]}
+                      {p.auto_absence ? " · por ausencia cargada" : ""}
+                    </p>
+                    {waiting && (!p.meeting_id || (open && !free)) && (
+                      <p className="muted">
+                        Falta el puesto. Lo crea Coordinación.
+                      </p>
+                    )}
+                    {otherTeam.has(`${p.person_id}|${date}`) && (
+                      <p className="notice">
+                        También sirve en{" "}
+                        {otherTeam.get(`${p.person_id}|${date}`)} ese día. Podés
+                        asignarla igual indicando un motivo.
+                      </p>
+                    )}
+                  </div>
+                  {waiting && open && (free || open.configure) && (
+                    <Link
+                      className="button button-outline"
+                      href={`/cronograma/${p.meeting_id}/personas`}
+                    >
+                      {free ? "Asignar" : "Agregar puesto"}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {count("pending") > 0 && (
+            <form action={resendAvailability}>
+              <input type="hidden" name="teamId" value={team.teamId} />
+              <input type="hidden" name="date" value={date} />
+              <SubmitButton variant="outline" pendingText="Reenviando…">
+                Reenviar consulta
+              </SubmitButton>
+            </form>
+          )}
+        </section>
+      );
+    })
+  );
+  return (
+    <>
+      {!titled && <h2>Disponibilidad de {team.name}</h2>}
+      {managed.length > 1 && (
+        <nav aria-label="Equipos">
+          <ul className="team-pills">
+            {managed.map((t) => (
+              <li key={t.teamId}>
+                <Link
+                  aria-current={t.teamId === team.teamId ? "page" : undefined}
+                  href={href(t.teamId)}
+                >
+                  {t.teamId === programTeamId ? "Coordinación" : t.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {ok && okMessages[ok] && (
+        <p className="notice" role="status">
+          {okMessages[ok]}
+        </p>
+      )}
+      {error && errorMessages[error] && (
+        <p className="notice error" role="alert">
+          {errorMessages[error]}
+        </p>
+      )}
+      {sent && !failed ? (
+        <>
+          {results}
+          <details
+            className="panel ask-fold"
+            open={!!base || !!(error && errorMessages[error])}
+          >
+            <summary>Consultar otra fecha</summary>
+            {askForms}
+          </details>
+          <TeamAbsences people={absentPeople} />
+          {offered}
+        </>
+      ) : (
+        <>
+          {askForms}
+          <TeamAbsences people={absentPeople} />
+          {offered}
+          {results}
+        </>
       )}
     </>
   );
+}
+
+/** Posts per date of the meetings ahead. A complement: unread means no warning. */
+async function upcomingPosts(
+  access: ApprovedAccess,
+  teamId: string,
+  today: string,
+) {
+  const listed = z
+    .array(z.object({ id: z.uuid(), date: z.string(), status: z.string() }))
+    .safeParse(
+      (
+        await access.client
+          .from("meeting_list")
+          .select("id,date,status")
+          .eq("org_id", access.orgId)
+          .gte("date", today)
+          .order("date")
+          .limit(100)
+      ).data,
+    );
+  const rehearsals = z
+    .array(z.object({ id: z.uuid() }))
+    .safeParse(
+      (
+        await access.client
+          .from("meetings")
+          .select("id")
+          .eq("org_id", access.orgId)
+          .not("owner_team_id", "is", null)
+      ).data,
+    );
+  // A rehearsal does not take the answers of that day.
+  const skip = new Set((rehearsals.data ?? []).map((m) => m.id));
+  let meetings = (listed.data ?? []).filter(
+    (m) =>
+      !skip.has(m.id) && m.status !== "finished" && m.status !== "cancelled",
+  );
+  // The coverage read takes up to 42 days; four reads cover about six months,
+  // and nothing is said about meetings beyond them.
+  const rows: z.infer<typeof matrixRows> = [];
+  let covered: typeof meetings = [];
+  for (let i = 0; i < 4 && meetings.length > 0; i++) {
+    const from = meetings[0].date;
+    const end = new Date(`${from}T00:00:00Z`);
+    end.setUTCDate(end.getUTCDate() + 42);
+    const to = end.toISOString().slice(0, 10);
+    const read = await access.client.rpc("coverage_matrix", {
+      p_org: access.orgId,
+      p_from: from,
+      p_to: to,
+    });
+    const parsed = matrixRows.safeParse(read.data);
+    if (read.error || !parsed.success) break;
+    rows.push(...parsed.data);
+    covered = covered.concat(meetings.filter((m) => m.date < to));
+    meetings = meetings.filter((m) => m.date >= to);
+  }
+  return dayPosts(covered, rows, teamId);
+}
+
+/** The team's posts in each consulted meeting, read as «Personas» reads them. */
+async function consultedBoards(
+  access: ApprovedAccess,
+  teamId: string,
+  meetingIds: string[],
+) {
+  const boards = await Promise.all(
+    [...new Set(meetingIds)].map(async (id) => {
+      const read = await access.client.rpc("get_meeting_staffing", {
+        p_meeting: id,
+      });
+      const view = staffing.safeParse(read.data);
+      const team = view.data?.teams.find((t) => t.id === teamId);
+      return view.success && team
+        ? ([id, { ...team, closed: view.data.closed }] as const)
+        : null;
+    }),
+  );
+  return new Map(boards.filter((entry) => entry !== null));
 }

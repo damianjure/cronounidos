@@ -111,7 +111,7 @@ export async function AvailabilityQueries({
                     </div>
                     {r.answer === "can" && !r.auto_absence ? (
                       <StatusPill tone="ok" icon="check">
-                        Disponible
+                        Disponible · todavía sin puesto
                       </StatusPill>
                     ) : (
                       <StatusPill tone="bad" icon="alert">
