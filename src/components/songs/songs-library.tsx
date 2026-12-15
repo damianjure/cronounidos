@@ -543,13 +543,18 @@ export async function SongsLibrary({
             ),
         }
       : null;
+    const subtitle = [
+      s.artist ?? "Sin artista",
+      bpm ? `${bpm} BPM` : "",
+      tagText,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     function sheetOf() {
       return {
         id: s.id,
         title: s.title,
-        subtitle: [s.artist ?? "Sin artista", bpm ? `${bpm} BPM` : "", tagText]
-          .filter(Boolean)
-          .join(" · "),
+        subtitle,
         actions: addButton(true),
         body: (
           <>
@@ -659,6 +664,9 @@ export async function SongsLibrary({
       <li className="song-row" key={s.id}>
         <Link
           className="song-summary"
+          data-song-id={s.id}
+          data-song-title={s.title}
+          data-song-subtitle={subtitle}
           aria-expanded={open}
           aria-haspopup="dialog"
           prefetch={false}

@@ -70,13 +70,12 @@ async function catalog(query: Record<string, string> = {}) {
 
 it("shows one type at a time, announcements first, without songs", async () => {
   const { html, tables } = await catalog();
-  expect(html).toContain("23 anuncios");
+  expect(html).toContain("Anuncio 1<");
   expect(html).toContain("+ Anuncio");
   expect(html).not.toContain("Mensaje de prueba");
   expect(tables).not.toContain("songs");
   const messages = await catalog({ tipo: "messages" });
   expect(messages.html).toContain("Mensaje de prueba");
-  expect(messages.html).toContain("1 mensaje");
   expect(messages.html).not.toContain("Anuncio 1");
 });
 

@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Fluidez en Canciones y Catálogo (aprobado por el propietario; sin migraciones):** la hoja de la canción sube al tocar, con esqueleto y animación; la pestaña elegida lleva borde del acento; filas y pestañas responden al apretar; Contenidos quedó con un solo selector (sin segundo título ni cantidad) y elegir ya no pide nada al servidor. Es una prueba antes de llevarlo al resto de la app.
+
 > **15/12/2026 · La canción se abre en una hoja (aprobado por el propietario; sin migraciones; publicado el 15/12/2026):** al tocar una canción sube una hoja alta sobre la lista, con título, datos, «＋» y ✕ fijos y las pestañas; la lista queda donde estaba. ✕, Escape o «atrás» cierran; con algo escrito sin guardar pregunta; guardar deja la hoja abierta con su aviso adentro. Probado en local a 360 px con Música, Admin, Multimedia, Programa y Sonido; falta el celular real.
 
 > **14/12/2026 · Tanda 1 de la auditoría por rol (aprobada por el propietario; sin migraciones; PR abierto, sin publicar):** Disponibilidad avisa antes de consultar cuando la fecha no tiene puesto libre y muestra primero las respuestas; Personas enseña el equipo propio aunque no tenga puestos; el editor aclara la hora publicada; el setlist dice por qué está bloqueado. Sin prueba en celular real.

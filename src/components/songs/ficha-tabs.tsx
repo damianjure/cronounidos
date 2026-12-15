@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { appPath } from "@/lib/app-path";
-import { mine } from "@/components/songs/song-sheet";
+import { mine } from "@/components/ui/use-back-dismiss";
 import {
   FICHA_TAB_LABEL,
   fichaTab,
