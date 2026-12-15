@@ -159,6 +159,7 @@ export async function MeetingNav({
   volver,
   bare,
   share,
+  draftTime,
 }: {
   id: string;
   moment: Moment;
@@ -166,6 +167,8 @@ export async function MeetingNav({
   volver?: string;
   bare?: boolean;
   share?: boolean;
+  /** Editor only: see `TeTocaCard`. */
+  draftTime?: string;
 }) {
   const outcome = await loadMeetingNav(id);
   if (outcome.kind === "failure") return renderLoadProblem(outcome, false);
@@ -179,7 +182,13 @@ export async function MeetingNav({
   ]);
   return (
     <>
-      {teToca && <TeTocaCard read={teToca} contents={contents.tabs} />}
+      {teToca && (
+        <TeTocaCard
+          read={teToca}
+          contents={contents.tabs}
+          draftTime={draftTime}
+        />
+      )}
       <MeetingMoments
         id={id}
         nav={outcome.data}

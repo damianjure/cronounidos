@@ -87,11 +87,18 @@ export function positionTally(view: Staffing): Record<TallyKey, number> {
  * Coverage of each team (the same rule as the coverage bar). It says how many
  * required posts are confirmed; it does not say the team is «ready».
  */
-export function teamCoverage(view: Staffing, meetingId: string) {
+export function teamCoverage(
+  view: Staffing,
+  meetingId: string,
+  ownEmpty = false,
+) {
   return view.teams
     .filter(
-      // A team with no posts stays listed for whoever can add its first one.
-      (team) => team.positions.length > 0 || (team.configure && !view.closed),
+      // A team with no posts stays listed for whoever can add its first one
+      // and, with `ownEmpty`, for the person who staffs it.
+      (team) =>
+        team.positions.length > 0 ||
+        (!view.closed && (team.configure || ownEmpty)),
     )
     .map((team) => {
       const progress = coverageProgress(
@@ -116,6 +123,8 @@ export function teamCoverage(view: Staffing, meetingId: string) {
       return {
         id: team.id,
         name: team.name,
+        /** No posts, and this person cannot add them. */
+        waitingPosts: team.positions.length === 0 && !team.configure,
         ...progress,
         faces: [...faces].map(([id, name]) => ({ id, name })),
         // «Voz 1», «Voz 2» when a role has more than one post in the team.

@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
 import { SongProviderIcon } from "@/components/song-provider-icon";
 import { externalService } from "@/lib/media-links";
-import { errorText } from "@/lib/music/errors";
+import { errorMessage, lockedText } from "@/lib/music/errors";
 import {
   blockLinks,
   receivedPlaylist,
@@ -105,6 +105,9 @@ export default async function RepertoirePage({
   if (a.state !== "approved") return null;
   const found = await a.client.rpc("get_repertoire", { p_meeting: id });
   const view = repertoireView.safeParse(found.data);
+  // Read first: a refused save says why the meeting is locked.
+  const navOutcome = await loadMeetingNav(id);
+  const nav = navOutcome.kind === "loaded" ? navOutcome.data : null;
   const message = (
     <>
       {(query.ok === "agregada" || query.ok === "agregada-sin-letra") && (
@@ -123,7 +126,7 @@ export default async function RepertoirePage({
       )}
       {query.error && (
         <p className="notice" role="alert">
-          {errorText[query.error] ?? errorText.datos}
+          {errorMessage(query.error, nav?.status)}
         </p>
       )}
     </>
@@ -140,10 +143,8 @@ export default async function RepertoirePage({
   );
   const linkRows = links.success ? links.data : [];
   const data = view.data;
-  const navOutcome = await loadMeetingNav(id);
   if (navOutcome.kind === "failure")
     return renderLoadProblem(navOutcome, false);
-  const nav = navOutcome.kind === "loaded" ? navOutcome.data : null;
 
   const retry =
     query.error === "parcial" &&
@@ -364,7 +365,7 @@ async function MusicScreen({
         nav={nav}
         status={
           data.locked
-            ? "Bloqueado: el vivo ya empezó"
+            ? lockedText(nav?.status)
             : data.sharedVersion
               ? `Compartido · versión ${data.sharedVersion}`
               : "Todavía sin compartir"

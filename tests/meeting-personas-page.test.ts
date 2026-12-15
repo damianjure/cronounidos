@@ -775,3 +775,24 @@ describe("equipos de esta reunión", () => {
     expect(html).toMatch(/>\s*Equipos\s*</);
   });
 });
+
+describe("own team without posts", () => {
+  const empty = { ...team(musica, "Música", []), configure: false };
+  const noPosts = () =>
+    answers({
+      get_meeting_staffing: ok({ ...staffingView(), teams: [empty] }),
+    });
+  const ROW = "Música · Sin puestos en esta reunión. Los carga Coordinación.";
+  const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it("shows the viewer's team and who adds its posts", async () => {
+    m.rpc = noPosts();
+    m.nav.mockResolvedValue(loaded({ canPlan: false }));
+    expect(text(await draw())).toContain(ROW);
+  });
+
+  it("is not added for whoever plans without configuring that team", async () => {
+    m.rpc = noPosts();
+    expect(text(await draw())).not.toContain(ROW);
+  });
+});

@@ -23,6 +23,20 @@ export function rpcErrorCode(message: string | undefined): string {
   if (m.includes("Nothing to undo")) return "nada";
   return "datos";
 }
+/** Why a meeting no longer takes content: the live run, its end or its cancel. */
+export function lockedText(status?: string) {
+  if (status === "finished") return "Bloqueado: la reunión terminó.";
+  if (status === "cancelled") return "Bloqueado: la reunión se canceló.";
+  return "Bloqueado: el vivo ya empezó";
+}
+
+/** `errorText`, with the real reason when the caller knows the meeting's state. */
+export function errorMessage(code: string, status?: string) {
+  if (code === "vivo" && (status === "finished" || status === "cancelled"))
+    return lockedText(status);
+  return errorText[code] ?? errorText.datos;
+}
+
 export const errorText: Record<string, string> = {
   conflicto:
     "El contenido cambió desde que abriste la pantalla. Revisalo antes de volver a guardar.",
