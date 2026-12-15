@@ -5,11 +5,10 @@ import {
 } from "@/lib/offline/identity";
 import { z } from "zod";
 import { accessContext } from "@/lib/auth";
-import { loadAgenda } from "@/lib/agenda/server";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { listFilters } from "@/lib/schedule-list";
-import { logEvent, errorFields } from "@/lib/log";
-import { offlineSnapshot, projectAgenda } from "@/lib/offline/model";
+import { loadOfflineMeetings } from "@/lib/offline/meetings";
+import { offlineSnapshot } from "@/lib/offline/model";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store" };
 const NEXT_MEETINGS = 3;
@@ -37,23 +36,17 @@ export async function GET() {
   const own = z.array(calendarAssignment).safeParse(mine.data);
   if (mine.error || !own.success || upcoming.error)
     return new Response(null, { status: 500, headers });
-  // Loaded in parallel; allSettled keeps the list order and lets one failure
-  // leave out only that meeting while the rest still syncs.
-  const loaded = await Promise.allSettled(
-    (upcoming.data ?? []).map((row) => loadAgenda(row.id)),
-  );
-  const meetings = [];
-  for (const result of loaded) {
-    if (result.status === "rejected") {
-      logEvent(
-        "warn",
-        "offline_snapshot_meeting_skipped",
-        errorFields(result.reason),
-      );
-      continue;
-    }
-    if (!result.value.draft) meetings.push(projectAgenda(result.value));
-  }
+  // As before, an incomplete profile gets no program: the pages send that
+  // person to complete it first.
+  const meetings =
+    access.profileComplete === false
+      ? []
+      : await loadOfflineMeetings(
+          access.client,
+          access.orgId,
+          (upcoming.data ?? []).map((row) => row.id),
+        );
+  if (!meetings) return new Response(null, { status: 500, headers });
   const snapshot = offlineSnapshot.safeParse({
     version: 1,
     userId: access.user.id,

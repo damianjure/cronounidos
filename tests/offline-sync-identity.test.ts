@@ -96,11 +96,11 @@ function start() {
   OfflineSync({ userId });
   cleanup = m.effects[0]();
 }
-function response(id = userId) {
+function response(id = userId, ageMs = 0) {
   const snapshot = {
     version: 1,
     userId: id,
-    syncedAt: new Date().toISOString(),
+    syncedAt: new Date(Date.now() - ageMs).toISOString(),
     mine: [],
     meetings: [],
   };
@@ -288,7 +288,8 @@ it("serializes two same-user synchronizers so the latest cookie still matches th
   try {
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalled());
     expect(fetcher).toHaveBeenCalledTimes(1);
-    finish(response());
+    // Already 15 minutes old, so the waiting synchronizer asks too.
+    finish(response(userId, 15 * 60 * 1000));
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     await queue;
     const snapshot = (await b.get("snapshot")) as {
@@ -316,4 +317,69 @@ it("does not enable an uncoordinated copy if cross-tab locks are unavailable", (
   m.effects[0]();
   expect(data.has(offlineGrantKey())).toBe(false);
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+const settle = () => new Promise((r) => setTimeout(r, 10));
+async function grantedCopy(ageMs = 0) {
+  const syncedAt = new Date(Date.now() - ageMs).toISOString();
+  await saveSnapshot(b, {
+    version: 1,
+    userId,
+    syncedAt,
+    mine: [],
+    meetings: [],
+  });
+  doc.cookie = `crono-offline-identity-root=${encodeURIComponent(`${userId}:${syncedAt}`)}`;
+  data.set(offlineGrantKey(), `${userId}:${syncedAt}|`);
+}
+function returnToApp() {
+  doc.addEventListener.mock.calls.find(
+    ([name]) => name === "visibilitychange",
+  )![1]();
+}
+
+it("does not ask again on mount or on return while the granted copy is under 15 minutes old", async () => {
+  await grantedCopy();
+  const fetcher = vi.fn(async () => response());
+  vi.stubGlobal("fetch", fetcher);
+  start();
+  await settle();
+  returnToApp();
+  await settle();
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+it("asks again once the granted copy is 15 minutes old", async () => {
+  await grantedCopy(15 * 60 * 1000);
+  const fetcher = vi.fn(async () => response());
+  vi.stubGlobal("fetch", fetcher);
+  start();
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledOnce());
+});
+
+it("always asks again when the connection comes back", async () => {
+  await grantedCopy();
+  const fetcher = vi.fn(async () => response());
+  vi.stubGlobal("fetch", fetcher);
+  start();
+  await settle();
+  window.dispatchEvent(new Event("online"));
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledOnce());
+});
+
+it.each([
+  ["the grant was removed", () => void data.delete(offlineGrantKey())],
+  ["the identity cookie is gone", () => void (doc.cookie = "")],
+  [
+    "the session changed",
+    () =>
+      void (doc.cookie += "; crono-offline-identity-root-auth-epoch=new-one"),
+  ],
+])("asks again for a recent copy when %s", async (_case, change) => {
+  await grantedCopy();
+  change();
+  const fetcher = vi.fn(async () => response());
+  vi.stubGlobal("fetch", fetcher);
+  start();
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledOnce());
 });

@@ -1459,3 +1459,8 @@ Decisión del propietario. **Amplía** la del 13/12/2026, que la mostraba solo s
 ## La canción se edita en un solo lugar — 14/12/2026
 
 Decisión del propietario. El cifrado, la letra, el BPM, los links y la etiqueta se editan en la ficha de la canción; la pestaña «Video» pasa a llamarse «Link» y solo lleva enlaces. **Reemplaza** la edición del cifrado desde el setlist, que queda con la nota interna y un acceso a la canción.
+
+## Cada cuánto se pide la copia sin conexión — 14/12/2026
+
+- Aprobado por el propietario. Al entrar al área interna o volver a la app, una copia de menos de 15 minutos que el navegador puede abrir (misma sesión y permiso vigente) no se vuelve a pedir. Al recuperar la conexión se pide siempre.
+- Costo aceptado: una cuenta suspendida, un programa recién publicado o una respuesta recién dada pueden tardar hasta 15 minutos en reflejarse en la copia. La copia sigue venciendo a los 7 días y se borra al cerrar sesión.
