@@ -48,3 +48,10 @@ it("S8: when the answer is missing the link is not offered", async () => {
   mount(null);
   expect(await render()).not.toContain("Material de Multimedia");
 });
+
+it("each row dates the meeting short, with the year when it is not this one", async () => {
+  mount(true);
+  const html = await render();
+  expect(html).toContain("Sáb 05/01/2030");
+  expect(html).not.toContain("de enero de 2030");
+});
