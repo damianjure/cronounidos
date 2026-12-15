@@ -574,7 +574,16 @@ export function NewMeetingForm({
                     elegirlos antes de crear la reunión.
                   </small>
                 ) : (
-                  <small>Todavía no hay equipos activos.</small>
+                  <small>
+                    Todavía no hay equipos activos. Creá el primero en Mi área.{" "}
+                    <Link
+                      href="/mi-area/equipo"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Crear un equipo
+                    </Link>
+                  </small>
                 )}
                 {fieldError("teamIds")}
               </div>

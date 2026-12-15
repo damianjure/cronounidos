@@ -21,6 +21,7 @@ export function UpcomingMeetings({
   address = null,
   header = null,
   program = [],
+  laterTitles = {},
 }: {
   next: PublicMeeting;
   later: PublicMeeting[];
@@ -30,6 +31,8 @@ export function UpcomingMeetings({
   header?: MeetingHeader | null;
   /** Public blocks of the next meeting, already ordered by start. */
   program?: PublicRow[];
+  /** Public title of each following meeting that has one, by meeting id. */
+  laterTitles?: Record<string, string>;
 }) {
   const directions = directionsLink(address);
   return (
@@ -117,9 +120,12 @@ export function UpcomingMeetings({
                 }
                 title={upperFirst(meetingDayLabel(m.startsAt, m.timezone))}
                 detail={
-                  <time dateTime={m.startsAt}>
-                    {timeLabel(m.startsAt, m.timezone)}
-                  </time>
+                  <>
+                    <time dateTime={m.startsAt}>
+                      {timeLabel(m.startsAt, m.timezone)}
+                    </time>
+                    {laterTitles[m.id] && ` · ${laterTitles[m.id]}`}
+                  </>
                 }
               />
             ))}

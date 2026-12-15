@@ -813,6 +813,14 @@ Aprobado por el propietario (textos y boceto del orden).
 - **«Equipo listo» vacío:** «No hay reuniones por venir con este equipo.»
 - **Setlist bloqueado**, según el motivo: «Bloqueado: el vivo ya empezó», «Bloqueado: la reunión terminó.» o «Bloqueado: la reunión se canceló.»; el error al guardar dice el mismo motivo.
 
+### Tres detalles de la revisión independiente — 15/12/2026
+
+Aprobados por el propietario sobre boceto.
+
+- **Nueva reunión, paso «Equipos», sin equipos activos:** «Todavía no hay equipos activos. Creá el primero en Mi área.» y, a continuación, el enlace «Crear un equipo» a `/mi-area/equipo`, que se abre en otra pestaña para no perder lo escrito.
+- **Pedido en Inicio («Te piden una respuesta»):** el detalle de cada fila es «Reunión · Para Equipo», por ejemplo «Domingo completo · Para Multimedia».
+- **Agenda pública, «Después»:** el detalle es «10:00 · Título» cuando la reunión tiene título público (el mismo que ya muestra la próxima); sin título, solo la hora. Se leen los títulos de las primeras seis reuniones siguientes.
+
 ### Días que no puedo: choque y confirmación — 13/12/2026
 Aprobado por el propietario sobre capturas a 360 px. Si un día bloqueado ya tiene un turno propio, entre el calendario y «Días marcados» aparece la tarjeta «Ya tenés algo esos días»: una fila por reunión (título, fecha · función) con «Avisar que no puedo» de contorno, que usa la misma confirmación que «No puedo»; ya avisado, la fila dice «Ya avisaste que no podés.». Recién guardado el día, la pantalla se desplaza hasta la tarjeta, por debajo del aviso flotante. Solo en la disponibilidad propia. «Quitar» un día bloqueado pregunta antes, con el botón en `--danger`.
 

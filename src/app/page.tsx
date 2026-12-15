@@ -48,6 +48,21 @@ export default async function Home() {
       ? await client.rpc("public_meeting_header", { p_meeting: next.id })
       : null;
   const header = parseMeetingHeader(head?.error ? null : head?.data);
+  // The title of each following meeting, when it has one; a failed read
+  // leaves that row with day and time only.
+  const laterTitles: Record<string, string> = {};
+  if (client) {
+    const heads = await Promise.all(
+      later.slice(0, 6).map(async (m) => {
+        const res = await client.rpc("public_meeting_header", {
+          p_meeting: m.id,
+        });
+        return [m.id, parseMeetingHeader(res.error ? null : res.data)] as const;
+      }),
+    );
+    for (const [id, head] of heads)
+      if (head?.title) laterTitles[id] = head.title;
+  }
   const guest = !(await signedIn());
   return (
     <>
@@ -69,6 +84,7 @@ export default async function Home() {
           later={later}
           address={address}
           header={header}
+          laterTitles={laterTitles}
           program={rows.filter((row) => row.meeting_id === next.id)}
         />
       ) : (
