@@ -651,7 +651,7 @@ export async function SongsLibrary({
               </details>
             )}
             <FichaTabs
-              key={`${s.id}:${openTab}`}
+              key={s.id}
               label={`Ficha de «${s.title}»`}
               initial={openTab ?? "letra"}
               tabs={FICHA_TABS.map((name) => ({

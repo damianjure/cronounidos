@@ -1108,7 +1108,7 @@ Bajo el buscador va un pliegue «Filtros» (resumen de lo activo o «Ninguno»; 
 
 ### Ficha de canción, tramo 2: acordes y tono — etapa 7.4 (27/11/2026)
 
-**Vigente desde el 14/12/2026 (propietario; reemplaza los chips y la pestaña «Video»).** La fila de la canción ya muestra título, artista y BPM; abierta, la ficha dice en una línea «etiqueta · la cargó X», ofrece «Editar canción» y debajo las pestañas **Letra · Acordes · Link · Historial** (`.enlaces-tabs`), que cambian sin volver a cargar la lista. La canción y su pestaña siguen en la dirección (`?song=` y `?ficha=`; el viejo `ficha=video` abre Link). Cada dato se ve y se edita en un solo lugar:
+**Vigente desde el 14/12/2026 (propietario; reemplaza los chips y la pestaña «Video»).** La fila de la canción ya muestra título, artista y BPM; abierta, la ficha dice en una línea «etiqueta · la cargó X», ofrece «Editar canción» y debajo las pestañas **Letra · Acordes · Link · Historial** (`.enlaces-tabs`), que cambian sin volver a cargar la lista («atrás» vuelve a la pestaña anterior). La canción y su pestaña siguen en la dirección (`?song=` y `?ficha=`; el viejo `ficha=video` abre Link). Cada dato se ve y se edita en un solo lugar:
 
 - **Letra:** el texto, «Copiar letra», «Descargar para ProPresenter» y, plegado, «Editar letra». Sin letra, el formulario a la vista.
 - **Acordes:** «Tono C · 72 BPM», el cifrado por secciones y, para Música, el pliegue «Editar acordes y BPM» con el **tono en que está escrito**. Sin cifrado, los campos a la vista. El BPM se edita solo acá.

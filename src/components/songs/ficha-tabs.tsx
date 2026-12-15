@@ -1,12 +1,17 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { appPath } from "@/lib/app-path";
-import { FICHA_TAB_LABEL, type FichaTab } from "@/components/songs/ficha";
+import {
+  FICHA_TAB_LABEL,
+  fichaTab,
+  type FichaTab,
+} from "@/components/songs/ficha";
 
 /**
  * Las pestañas de la ficha abierta. Todo lo de la canción llega junto y cambiar
- * de pestaña no vuelve a pedir nada: solo actualiza la dirección, así un enlace
- * o un recargo abren la misma parte. Siguen siendo enlaces (se pueden abrir en
+ * de pestaña no vuelve a pedir nada: solo cambia la dirección, y la pestaña se
+ * lee de ahí, así «atrás», un enlace o un recargo abren la misma parte. Siguen siendo enlaces (se pueden abrir en
  * otra pestaña del navegador); `data-local` evita el aviso de cambios sin
  * guardar, porque el formulario no se desmonta.
  */
@@ -19,7 +24,8 @@ export function FichaTabs({
   initial: FichaTab;
   tabs: { name: FichaTab; href: string; panel: ReactNode }[];
 }) {
-  const [current, setCurrent] = useState(initial);
+  const asked = useSearchParams()?.get("ficha");
+  const current = asked ? fichaTab({ ficha: asked }) : initial;
   return (
     <>
       <nav className="enlaces-tabs" aria-label={label}>
@@ -32,8 +38,7 @@ export function FichaTabs({
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey) return;
               event.preventDefault();
-              setCurrent(name);
-              window.history.replaceState(null, "", appPath(href));
+              window.history.pushState(null, "", appPath(href));
             }}
           >
             {FICHA_TAB_LABEL[name]}

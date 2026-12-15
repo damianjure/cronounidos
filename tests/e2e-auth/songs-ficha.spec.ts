@@ -74,7 +74,7 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   await expect(page).toHaveURL(/song=.*ficha=letra|ficha=letra.*song=/);
   const songUrl = page.url();
 
-  for (const tab of ["Acordes", "Video", "Historial", "Letra"]) {
+  for (const tab of ["Acordes", "Link", "Historial", "Letra"]) {
     const link = row.getByRole("link", { name: tab, exact: true });
     await keepsScroll(tab, link, () =>
       expect(link).toHaveAttribute("aria-current", "page"),
@@ -104,7 +104,7 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   await page.goto(songUrl.replace("ficha=letra", "ficha=video"));
   await expect(row.locator(".song-open")).toHaveCount(1);
   await expect(
-    row.getByRole("link", { name: "Video", exact: true }),
+    row.getByRole("link", { name: "Link", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 
   // Editing keeps the song open.
@@ -115,8 +115,10 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   await expect(row.locator(".lyrics-text")).toHaveText(
     "Primera letra ficticia",
   );
+  // The editor is folded once the song has lyrics.
+  await row.getByText("Editar letra", { exact: true }).click();
   await lyrics.fill("Segunda letra ficticia");
-  await row.getByRole("button", { name: "Editar letra" }).click();
+  await row.getByRole("button", { name: "Guardar letra" }).click();
   await expect(row.locator(".lyrics-text")).toHaveText(
     "Segunda letra ficticia",
   );
@@ -126,7 +128,7 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   );
   await expect(open).toHaveCount(1);
 
-  const data = row.locator("details.song-data");
+  const data = row.locator(".song-open > details.song-data");
   await data.locator("summary").click();
   await data.getByLabel("Artista", { exact: true }).fill("Grupo ficticio");
   await data.getByRole("button", { name: "Guardar cambios" }).click();
