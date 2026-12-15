@@ -1,10 +1,11 @@
+import { SongSheet } from "@/components/songs/song-sheet";
 import { appPath } from "@/lib/app-path";
 import { FlashToast } from "@/components/flash-toast";
 import { shortDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
-import { ChevronDown, Play, Plus, Search } from "lucide-react";
+import { ChevronRight, Play, Plus, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import {
@@ -162,41 +163,40 @@ export async function SongsLibrary({
       </form>
     </details>
   ) : null;
+  const okMessage = !query.ok
+    ? ""
+    : query.ok === "letra-deshecha"
+      ? "Letra deshecha"
+      : query.ok === "cifrado-deshecho"
+        ? "Cifrado deshecho"
+        : query.ok === "letra"
+          ? "Letra guardada"
+          : query.ok === "cifrado"
+            ? "Cifrado guardado"
+            : query.ok === "agregada-reunion"
+              ? "Agregada a la reunión"
+              : query.ok === "eliminada"
+                ? "Canción eliminada"
+                : "Canción agregada";
+  const okDescription = !query.ok
+    ? ""
+    : query.ok === "letra-deshecha"
+      ? "Volvió la versión anterior en todas las reuniones."
+      : query.ok === "cifrado-deshecho"
+        ? "Volvieron el cifrado y el tono anteriores."
+        : query.ok === "letra"
+          ? "Llega a todas las reuniones que usan la canción."
+          : query.ok === "cifrado"
+            ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
+            : query.ok === "agregada-reunion"
+              ? "Quedó en el primer bloque de música de la próxima reunión."
+              : query.ok === "eliminada"
+                ? "Ya no está en la biblioteca."
+                : "Quedó en la biblioteca.";
   const flash = (
     <>
-      {query.ok && (
-        <FlashToast
-          message={
-            query.ok === "letra-deshecha"
-              ? "Letra deshecha"
-              : query.ok === "cifrado-deshecho"
-                ? "Cifrado deshecho"
-                : query.ok === "letra"
-                  ? "Letra guardada"
-                  : query.ok === "cifrado"
-                    ? "Cifrado guardado"
-                    : query.ok === "agregada-reunion"
-                      ? "Agregada a la reunión"
-                      : query.ok === "eliminada"
-                        ? "Canción eliminada"
-                        : "Canción agregada"
-          }
-          description={
-            query.ok === "letra-deshecha"
-              ? "Volvió la versión anterior en todas las reuniones."
-              : query.ok === "cifrado-deshecho"
-                ? "Volvieron el cifrado y el tono anteriores."
-                : query.ok === "letra"
-                  ? "Llega a todas las reuniones que usan la canción."
-                  : query.ok === "cifrado"
-                    ? "Se guarda una sola vez para todas las reuniones: cada reunión elige su tono."
-                    : query.ok === "agregada-reunion"
-                      ? "Quedó en el primer bloque de música de la próxima reunión."
-                      : query.ok === "eliminada"
-                        ? "Ya no está en la biblioteca."
-                        : "Quedó en la biblioteca."
-          }
-        />
+      {query.ok && !query.song && (
+        <FlashToast message={okMessage} description={okDescription} />
       )}
       {query.error && (
         <p className="notice" role="alert">
@@ -378,6 +378,12 @@ export async function SongsLibrary({
     lyricsFilter ? (lyricsFilter === "con" ? "Con letra" : "Sin letra") : null,
     artistFilter,
   ].filter(Boolean) as string[];
+  // El aviso de éxito va adentro: el toast queda tapado por la hoja.
+  const sheetNotice = query.ok && (
+    <p className="notice" role="status">
+      {okMessage}. {okDescription}
+    </p>
+  );
   const rowOf = (s: (typeof filtered)[number]) => {
     const links = songLinks({
       spotifyUrl: s.spotify_url,
@@ -537,62 +543,33 @@ export async function SongsLibrary({
             ),
         }
       : null;
-    return (
-      <li className="song-row" key={s.id}>
-        <Link
-          className="song-summary"
-          aria-expanded={open}
-          prefetch={false}
-          scroll={false}
-          href={
-            open
-              ? recursosHref("canciones", fichaBase)
-              : fichaHref("letra", { song: s.id, ...fichaBase })
-          }
-        >
-          <span className="song-row-text">
-            <strong>{s.title}</strong>
-            <small>
-              {s.artist ?? "Sin artista"}
-              {bpm ? (
-                <>
-                  {" · "}
-                  <span className="song-bpm">{bpm} BPM</span>
-                </>
-              ) : null}
-            </small>
-            <small>
-              {played ? `usada ${shortDateLabel(played)}` : "nunca usada"}
-            </small>
-            {(!s.active || !lyrics) && (
-              <span className="song-flags">
-                {!s.active && <span className="pill">Inactiva</span>}
-                {!lyrics && (
-                  <span className="pill" data-tone="pending">
-                    Sin letra
-                  </span>
-                )}
-              </span>
-            )}
-          </span>
-          <ChevronDown
-            className="song-summary-chevron"
-            size={16}
-            aria-hidden="true"
-          />
-        </Link>
-        {open && (
-          <div className="song-open">
-            <p className="muted">
-              {[tagText, addedBy ? `la cargó ${addedBy}` : ""]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+    function sheetOf() {
+      return {
+        id: s.id,
+        title: s.title,
+        subtitle: [s.artist ?? "Sin artista", bpm ? `${bpm} BPM` : "", tagText]
+          .filter(Boolean)
+          .join(" · "),
+        actions: addButton(true),
+        body: (
+          <>
+            {sheetNotice}
             {nextMeeting?.songIds.has(s.id) && (
               <p className="song-add-meeting">
                 <span className="pill">Ya está en {nextMeeting.title}</span>
               </p>
             )}
+            <FichaTabs
+              key={s.id}
+              label={`Ficha de «${s.title}»`}
+              initial={openTab ?? "letra"}
+              tabs={FICHA_TABS.map((name) => ({
+                name,
+                href: fichaHref(name, { song: s.id, ...fichaBase }),
+                panel: panels![name],
+              }))}
+            />
+            {addedBy && <p className="muted">La cargó {addedBy}</p>}
             {canLoad && (
               <details className="song-data">
                 <summary>Editar canción</summary>
@@ -650,32 +627,80 @@ export async function SongsLibrary({
                 )}
               </details>
             )}
-            <FichaTabs
-              key={s.id}
-              label={`Ficha de «${s.title}»`}
-              initial={openTab ?? "letra"}
-              tabs={FICHA_TABS.map((name) => ({
-                name,
-                href: fichaHref(name, { song: s.id, ...fichaBase }),
-                panel: panels![name],
-              }))}
-            />
-          </div>
-        )}
-        {nextMeeting && !nextMeeting.songIds.has(s.id) && (
-          <form action={addSongToNextMeeting} className="song-add-form">
-            <input type="hidden" name="songId" value={s.id} />
-            <SubmitButton
-              variant="ghost"
-              className="song-add-plus"
-              pendingText="…"
-              aria-label={`Agregar “${s.title}” a ${nextMeeting.title}`}
-              title={`Agregar “${s.title}” a ${nextMeeting.title}`}
-            >
-              <Plus size={18} aria-hidden="true" />
-            </SubmitButton>
-          </form>
-        )}
+          </>
+        ),
+      };
+    }
+    const addButton = (inSheet: boolean) =>
+      nextMeeting &&
+      !nextMeeting.songIds.has(s.id) && (
+        <form action={addSongToNextMeeting} className="song-add-form">
+          <input type="hidden" name="songId" value={s.id} />
+          {inSheet && (
+            <>
+              <input type="hidden" name="volver" value="ficha" />
+              {Object.entries(keepFields).map(([name, value]) => (
+                <input key={name} type="hidden" name={name} value={value} />
+              ))}
+            </>
+          )}
+          <SubmitButton
+            variant="ghost"
+            className="song-add-plus"
+            pendingText="…"
+            aria-label={`Agregar “${s.title}” a ${nextMeeting.title}`}
+            title={`Agregar “${s.title}” a ${nextMeeting.title}`}
+          >
+            <Plus size={18} aria-hidden="true" />
+          </SubmitButton>
+        </form>
+      );
+    const row = (
+      <li className="song-row" key={s.id}>
+        <Link
+          className="song-summary"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          prefetch={false}
+          scroll={false}
+          href={
+            open
+              ? recursosHref("canciones", fichaBase)
+              : fichaHref("letra", { song: s.id, ...fichaBase })
+          }
+        >
+          <span className="song-row-text">
+            <strong>{s.title}</strong>
+            <small>
+              {s.artist ?? "Sin artista"}
+              {bpm ? (
+                <>
+                  {" · "}
+                  <span className="song-bpm">{bpm} BPM</span>
+                </>
+              ) : null}
+            </small>
+            <small>
+              {played ? `usada ${shortDateLabel(played)}` : "nunca usada"}
+            </small>
+            {(!s.active || !lyrics) && (
+              <span className="song-flags">
+                {!s.active && <span className="pill">Inactiva</span>}
+                {!lyrics && (
+                  <span className="pill" data-tone="pending">
+                    Sin letra
+                  </span>
+                )}
+              </span>
+            )}
+          </span>
+          <ChevronRight
+            className="song-summary-chevron"
+            size={16}
+            aria-hidden="true"
+          />
+        </Link>
+        {addButton(false)}
         {links[0] && (
           <a
             className="song-play"
@@ -689,7 +714,10 @@ export async function SongsLibrary({
         )}
       </li>
     );
+    return { row, sheet: open ? sheetOf() : null };
   };
+  // Antes de dibujar: al recorrer las filas se arma la hoja abierta.
+  const songRows = filtered.map(rowOf);
   return (
     <>
       {/* The tab already says «Canciones»: the heading stays for readers only. */}
@@ -827,7 +855,11 @@ export async function SongsLibrary({
           <Link href={recursosHref("materiales", {})}>Cambiar</Link>
         </p>
       )}
-      <ul className="song-list">{filtered.map(rowOf)}</ul>
+      <ul className="song-list">{songRows.map((entry) => entry.row)}</ul>
+      <SongSheet
+        song={songRows.find((entry) => entry.sheet)?.sheet ?? null}
+        closeHref={recursosHref("canciones", fichaBase)}
+      />
       {(page > 1 || hasNext) && (
         <nav
           aria-label="Páginas de canciones"

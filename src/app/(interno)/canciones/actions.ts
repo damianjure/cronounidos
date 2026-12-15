@@ -1,5 +1,5 @@
 "use server";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -66,7 +66,8 @@ export async function saveSongLyrics(form: FormData) {
     songId: form.get("songId"),
     lyrics: form.get("lyrics"),
   });
-  if (!p.success) return redirect("/canciones?error=letra");
+  if (!p.success)
+    return redirect("/canciones?error=letra", RedirectType.replace);
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("save_song_lyrics", {
@@ -74,7 +75,11 @@ export async function saveSongLyrics(form: FormData) {
     p_song: p.data.songId,
     p_lyrics: p.data.lyrics,
   });
-  if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
+  if (error)
+    return redirect(
+      `/canciones?error=${rpcErrorCode(error.message)}`,
+      RedirectType.replace,
+    );
   revalidatePath("/canciones");
   return redirect(
     recursosHref("canciones", {
@@ -83,6 +88,7 @@ export async function saveSongLyrics(form: FormData) {
       ficha: "letra",
       ok: "letra",
     }),
+    RedirectType.replace,
   );
 }
 
@@ -96,7 +102,8 @@ export async function undoSongLyrics(form: FormData) {
     songId: form.get("songId"),
     entryId: form.get("entryId"),
   });
-  if (!p.success) return redirect("/canciones?error=datos");
+  if (!p.success)
+    return redirect("/canciones?error=datos", RedirectType.replace);
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const keep = lyricsKeep(form);
@@ -112,6 +119,7 @@ export async function undoSongLyrics(form: FormData) {
         ficha: "letra",
         error: rpcErrorCode(error.message),
       }),
+      RedirectType.replace,
     );
   revalidatePath("/canciones");
   return redirect(
@@ -121,6 +129,7 @@ export async function undoSongLyrics(form: FormData) {
       ficha: "letra",
       ok: "letra-deshecha",
     }),
+    RedirectType.replace,
   );
 }
 
@@ -130,19 +139,21 @@ const nextInput = z.object({ songId: z.uuid() });
 // a buscar acá; del formulario solo sale la canción.
 export async function addSongToNextMeeting(form: FormData) {
   const p = nextInput.safeParse({ songId: form.get("songId") });
-  if (!p.success) return redirect("/canciones?error=datos");
+  if (!p.success)
+    return redirect("/canciones?error=datos", RedirectType.replace);
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const next = await findNextMusicMeeting(access.client, argentinaDate());
-  if (!next) return redirect("/canciones?error=sin-reunion");
+  if (!next)
+    return redirect("/canciones?error=sin-reunion", RedirectType.replace);
   if (next.songIds.has(p.data.songId))
-    return redirect("/canciones?error=repetida");
+    return redirect("/canciones?error=repetida", RedirectType.replace);
   const current = await access.client.rpc("get_repertoire", {
     p_meeting: next.id,
   });
   const view = repertoireView.safeParse(current.data);
   if (current.error || !view.success || view.data.scope !== "music")
-    return redirect("/canciones?error=permiso");
+    return redirect("/canciones?error=permiso", RedirectType.replace);
   const items = addItem(
     view.data.items.map((i) => ({
       songId: i.songId,
@@ -157,7 +168,25 @@ export async function addSongToNextMeeting(form: FormData) {
     p_playlist: view.data.playlist ?? null,
     p_expected_version: view.data.version,
   });
-  if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
+  if (error)
+    return redirect(
+      `/canciones?error=${rpcErrorCode(error.message)}`,
+      RedirectType.replace,
+    );
   revalidatePath(`/repertorio/${next.id}`);
-  return redirect(`/canciones?ok=agregada-reunion&reunion=${next.id}`);
+  // Desde la hoja se vuelve a la canción, no a la lista.
+  if (form.get("volver") === "ficha")
+    return redirect(
+      recursosHref("canciones", {
+        ...fichaKeep(form),
+        song: p.data.songId,
+        ok: "agregada-reunion",
+        reunion: next.id,
+      }),
+      RedirectType.replace,
+    );
+  return redirect(
+    `/canciones?ok=agregada-reunion&reunion=${next.id}`,
+    RedirectType.replace,
+  );
 }

@@ -74,66 +74,74 @@ test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", as
   await expect(page).toHaveURL(/song=.*ficha=letra|ficha=letra.*song=/);
   const songUrl = page.url();
 
+  const sheet = page.locator("dialog.detail-sheet");
+  const close = () =>
+    sheet.getByRole("button", { name: "Cerrar detalles" }).click();
+  const tabLink = (name: string) =>
+    sheet.getByRole("link", { name, exact: true });
   for (const tab of ["Acordes", "Link", "Historial", "Letra"]) {
-    const link = row.getByRole("link", { name: tab, exact: true });
-    await keepsScroll(tab, link, () =>
-      expect(link).toHaveAttribute("aria-current", "page"),
-    );
+    await tabLink(tab).click();
+    await expect(tabLink(tab)).toHaveAttribute("aria-current", "page");
     await expect(open).toHaveCount(1);
   }
 
+  // Back closes the sheet, whatever tab was open, and the list stays put.
   await page.goBack();
-  await expect(page).toHaveURL(/ficha=historial/);
-  await expect(
-    row.getByRole("link", { name: "Historial", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-
-  await keepsScroll("cerrar", summary, () => expect(open).toHaveCount(0));
+  await expect(sheet).toHaveCount(0);
   await expect(page).not.toHaveURL(/song=/);
   await expect(rows).toHaveCount(10);
 
-  // Opening another song closes the previous one.
-  await summary.click();
-  await expect(open).toHaveCount(1);
+  // So does the close button.
+  await keepsScroll("reabrir", summary, () => expect(sheet).toHaveCount(1));
+  await close();
+  await expect(sheet).toHaveCount(0);
+
+  // Another song opens in its own sheet.
   const other = rows.filter({ hasText: `${prefix} 07` });
   await other.locator(".song-summary").click();
-  await expect(other.locator(".song-open")).toHaveCount(1);
-  await expect(open).toHaveCount(1);
+  await expect(sheet.getByRole("heading", { level: 2 })).toHaveText(
+    `${prefix} 07`,
+  );
+  await close();
+  await expect(sheet).toHaveCount(0);
 
-  // Direct link, including the tab.
+  // Direct link, including the tab; closing it leaves the list.
   await page.goto(songUrl.replace("ficha=letra", "ficha=video"));
-  await expect(row.locator(".song-open")).toHaveCount(1);
-  await expect(
-    row.getByRole("link", { name: "Link", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
+  await expect(open).toHaveCount(1);
+  await expect(tabLink("Link")).toHaveAttribute("aria-current", "page");
 
   // Editing keeps the song open.
-  await row.getByRole("link", { name: "Letra", exact: true }).click();
-  const lyrics = row.locator('textarea[name="lyrics"]');
+  await tabLink("Letra").click();
+  const lyrics = sheet.locator('textarea[name="lyrics"]');
   await lyrics.fill("Primera letra ficticia");
-  await row.getByRole("button", { name: "Guardar letra" }).click();
-  await expect(row.locator(".lyrics-text")).toHaveText(
+  await sheet.getByRole("button", { name: "Guardar letra" }).click();
+  await expect(sheet.locator(".lyrics-text")).toHaveText(
     "Primera letra ficticia",
   );
   // The editor is folded once the song has lyrics.
-  await row.getByText("Editar letra", { exact: true }).click();
+  await sheet.getByText("Editar letra", { exact: true }).click();
   await lyrics.fill("Segunda letra ficticia");
-  await row.getByRole("button", { name: "Guardar letra" }).click();
-  await expect(row.locator(".lyrics-text")).toHaveText(
+  await sheet.getByRole("button", { name: "Guardar letra" }).click();
+  await expect(sheet.locator(".lyrics-text")).toHaveText(
     "Segunda letra ficticia",
   );
-  await row.getByRole("button", { name: "Deshacer", exact: true }).click();
-  await expect(row.locator(".lyrics-text")).toHaveText(
+  await sheet.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(sheet.locator(".lyrics-text")).toHaveText(
     "Primera letra ficticia",
   );
   await expect(open).toHaveCount(1);
 
-  const data = row.locator(".song-open > details.song-data");
+  const data = sheet.locator(".song-open > details.song-data");
   await data.locator("summary").click();
   await data.getByLabel("Artista", { exact: true }).fill("Grupo ficticio");
   await data.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(data.getByRole("status")).toHaveText("Catálogo actualizado.");
   await expect(open).toHaveCount(1);
+  await expect(sheet.locator(".detail-sheet-title")).toContainText(
+    "Grupo ficticio",
+  );
+  await close();
+  await expect(sheet).toHaveCount(0);
   await expect(row.locator(".song-summary")).toContainText("Grupo ficticio");
 
   // Pagination keeps working, with nothing open.

@@ -8,7 +8,10 @@ const m = vi.hoisted(() => ({
   }),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
-vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+vi.mock("next/navigation", () => ({
+  redirect: m.redirect,
+  RedirectType: { replace: "replace" },
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 import { saveSongLyrics } from "../src/app/(interno)/canciones/actions";
 
@@ -71,5 +74,13 @@ it("maps a refusal from a non-music writer to «permiso»", async () => {
   m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
   await expect(saveSongLyrics(form("Letra"))).rejects.toThrow(
     "redirect:/canciones?error=permiso",
+  );
+});
+
+it("replaces the entry, so closing the sheet returns to the list", async () => {
+  await expect(saveSongLyrics(form("Verso"))).rejects.toThrow("redirect:");
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    expect.stringContaining("ok=letra"),
+    "replace",
   );
 });
