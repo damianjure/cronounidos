@@ -138,10 +138,19 @@ for (const failure of [0, 1, 2]) {
     } else {
       await expect.poll(() => posts).toBe(2);
     }
-    // Con la cola vacía y el guardado terminado no queda nada que guardar: el
-    // botón deja de ofrecer «Guardar ahora» y queda «Guardado ✓» deshabilitado.
-    await expect(saveButton("Guardado ✓")).toBeVisible();
-    await expect(saveButton("Guardado ✓")).toBeDisabled();
+    if (failure) {
+      // Un guardado fallido nunca se muestra como guardado (5473155): el
+      // botón sigue en «Guardar ahora» (deshabilitado, nada nuevo que guardar)
+      // y el estado avisa «Guardado sin confirmar» hasta recargar.
+      await expect(page.getByText("Guardado sin confirmar")).toBeVisible();
+      await expect(saveButton("Guardar ahora")).toBeDisabled();
+      await expect(saveButton("Guardado ✓")).toHaveCount(0);
+    } else {
+      // Con la cola vacía y el guardado terminado no queda nada que guardar:
+      // el botón queda «Guardado ✓» deshabilitado.
+      await expect(saveButton("Guardado ✓")).toBeVisible();
+      await expect(saveButton("Guardado ✓")).toBeDisabled();
+    }
     const expected =
       failure === 1
         ? ["A", "B", "C"]
