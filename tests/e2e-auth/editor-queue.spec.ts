@@ -145,6 +145,10 @@ for (const failure of [0, 1, 2]) {
       await expect(page.getByText("Guardado sin confirmar")).toBeVisible();
       await expect(saveButton("Guardar ahora")).toBeDisabled();
       await expect(saveButton("Guardado ✓")).toHaveCount(0);
+      // Los movimientos en cola se descartaron: el aviso «en cola» ya no vale.
+      await expect(
+        page.getByText("Movimiento en cola:", { exact: false }),
+      ).toHaveCount(0);
     } else {
       // Con la cola vacía y el guardado terminado no queda nada que guardar:
       // el botón queda «Guardado ✓» deshabilitado.
