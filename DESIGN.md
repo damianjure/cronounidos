@@ -817,8 +817,9 @@ Aprobado por el propietario (textos y boceto del orden).
 
 Aprobados por el propietario sobre boceto.
 
-- **Nueva reunión, paso «Equipos», sin equipos activos:** «Todavía no hay equipos activos. Creá el primero en Mi área.» y, a continuación, el enlace «Crear un equipo» a `/mi-area/equipo`, que se abre en otra pestaña para no perder lo escrito.
+- **Nueva reunión, paso «Equipos», sin equipos activos:** «Todavía no hay equipos activos. Creá el primero en Equipo.» y, a continuación, el enlace «Crear un equipo» a Equipo (`/mi-area/equipo`), que se abre en otra pestaña para no perder lo escrito.
 - **Pedido en Inicio («Te piden una respuesta»):** el detalle de cada fila es «Reunión · Para Equipo», por ejemplo «Domingo completo · Para Multimedia».
+- **Inicio del Responsable de equipo, tarjeta de puestos:** habla de la primera reunión por venir (de las próximas cuatro) en la que su equipo tiene un puesto requerido sin confirmar; si no falta nada en ninguna, sigue con la próxima, como antes. «Estás al día» ya no tapa una vacante que está en la segunda reunión o más allá.
 - **Agenda pública, «Después»:** el detalle es «10:00 · Título» cuando la reunión tiene título público (el mismo que ya muestra la próxima); sin título, solo la hora. Se leen los títulos de las primeras seis reuniones siguientes.
 
 ### Días que no puedo: choque y confirmación — 13/12/2026

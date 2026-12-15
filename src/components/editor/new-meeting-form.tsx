@@ -575,7 +575,7 @@ export function NewMeetingForm({
                   </small>
                 ) : (
                   <small>
-                    Todavía no hay equipos activos. Creá el primero en Mi área.{" "}
+                    Todavía no hay equipos activos. Creá el primero en Equipo.{" "}
                     <Link
                       href="/mi-area/equipo"
                       target="_blank"

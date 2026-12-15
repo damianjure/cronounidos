@@ -1,6 +1,6 @@
 # Estado actual — Crono US
 
-> **15/12/2026 · Tres detalles más de la revisión (aprobados por el propietario sobre boceto; sin migraciones; sin publicar):** Nueva reunión sin equipos dice dónde crearlos y enlaza a Mi área en otra pestaña; el pedido de Inicio nombra el equipo («Para Multimedia»); «Después» de la agenda pública suma el título de cada reunión que lo tiene (hasta seis, una lectura más por reunión). Quedan de la revisión el Inicio del Responsable con vacante lejana, los recortes de pantalla y el recorrido largo (vivo y relevo).
+> **15/12/2026 · Tres detalles más de la revisión (aprobados por el propietario sobre boceto; sin migraciones; sin publicar):** Nueva reunión sin equipos dice dónde crearlos y enlaza a Equipo en otra pestaña; el pedido de Inicio nombra el equipo («Para Multimedia»); «Después» de la agenda pública suma el título de cada reunión que lo tiene (hasta seis, una lectura más por reunión). El Inicio del Responsable ya no dice «Estás al día» si falta un puesto de su equipo en una de las próximas cuatro reuniones. Quedan de la revisión los recortes de pantalla y el recorrido largo (vivo y relevo).
 
 > **15/12/2026 · Tres detalles de la tanda 1 (aprobados por el propietario sobre boceto; sin migraciones; publicado el 15/12/2026, #464):** el aviso de Disponibilidad es una sola caja con una línea por fecha; quien no planifica y no tiene puestos a la vista no ve totales en cero; «Falta 1 cosa · No impide publicar». La tanda 1 se probó en el Galaxy S23 contra la app local (12 pasos).
 

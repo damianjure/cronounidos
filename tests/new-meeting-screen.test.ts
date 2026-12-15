@@ -220,7 +220,7 @@ it("with no active teams says where to create one, in a link that opens apart", 
     h(NewMeetingForm, { types: [], series: [], templates: [] }),
   );
   expect(html).toContain(
-    "Todavía no hay equipos activos. Creá el primero en Mi área.",
+    "Todavía no hay equipos activos. Creá el primero en Equipo.",
   );
   const link = html.match(/<a[^>]*>Crear un equipo<\/a>/)?.[0] ?? "";
   expect(link).toContain('href="/mi-area/equipo"');
