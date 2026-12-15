@@ -1671,3 +1671,9 @@ Siete migraciones revisadas con `rls-reviewer`, en solo lectura: sin hallazgos g
 - [x] Revisión con `rls-reviewer` de `20261216180000_qr_invitation` (permisos nuevos: Administración entrega Responsable y Coordinador de reunión por QR) y `npm run test:rls` completo; sin aplicar a ninguna base. (Pendientes de la pasada en Android, 14/11/2026)
 - [x] Revisión con `rls-reviewer` de `20261216130000_responsable_edita_ensayo` (permiso nuevo: el Responsable edita/publica el ensayo de su equipo) y `npm run test:rls` completo; no está aplicada a ninguna base. (Pendientes de la pasada en Android, 14/11/2026)
 - [x] Revisión con `rls-reviewer` de `20261216190000_song_chords` (columna nueva en `song_private`, RPC `save_song_chords`, trigger sobre `repertoire_items.musical_key` y `get_repertoire` reemplazado) y `npm run test:rls` completo; la migración no se aplica sin el OK puntual del propietario y su versión registrada. (Pendientes de la pasada en Android, 14/11/2026)
+
+## Nombre de marca (15/12/2026)
+
+Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
+
+- [x] Nombre visible: el encabezado sin sesión dice «Crono Unidos» y el resto de la app «Crono US». Decidir cuál queda en todos lados (hay `tests/brand.test.ts`). (Pasada por el cronograma, 12/12/2026)

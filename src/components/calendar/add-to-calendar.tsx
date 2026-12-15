@@ -168,7 +168,7 @@ export function AddToCalendar({ as }: { as: "row" | "icon" }) {
                 <li className="tap-row">
                   <Link href="/calendario">
                     <span className="tap-row-text">
-                      <strong>Solo en Crono US</strong>
+                      <strong>Solo en Crono Us</strong>
                       <small>Ya está en Calendario</small>
                     </span>
                     <ChevronRight

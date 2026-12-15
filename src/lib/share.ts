@@ -19,8 +19,8 @@ export function whatsappShareUrl(input: {
 // WhatsApp. Only the display name travels; no recipient, email or id.
 export function linkRequestWhatsappUrl(displayName: string) {
   const name = displayName.trim();
-  const who = name ? `soy ${name}` : "tengo una cuenta en Crono US";
-  const text = `Hola, ${who}. Mi cuenta de Crono US todavía no está vinculada a mi persona del directorio. ¿Pueden vincularla para que pueda cargar mi disponibilidad?`;
+  const who = name ? `soy ${name}` : "tengo una cuenta en Crono Us";
+  const text = `Hola, ${who}. Mi cuenta de Crono Us todavía no está vinculada a mi persona del directorio. ¿Pueden vincularla para que pueda cargar mi disponibilidad?`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
@@ -30,7 +30,7 @@ export function linkRequestWhatsappUrl(displayName: string) {
 export const SHARE_NOTE =
   "Compartir abre las opciones de tu teléfono y no confirma que el enlace haya llegado ni que lo hayan leído.";
 export function invitationShareText(url: string) {
-  return `Te invito a sumarte a un equipo en Crono US: ${url}`;
+  return `Te invito a sumarte a un equipo en Crono Us: ${url}`;
 }
 export type ShareEnv = {
   share?: (data: { title: string; text: string; url: string }) => Promise<void>;
@@ -43,7 +43,7 @@ export async function shareInvitation(
   if (env.share) {
     try {
       await env.share({
-        title: "Invitación a Crono US",
+        title: "Invitación a Crono Us",
         text: invitationShareText(url),
         url,
       });

@@ -12,7 +12,7 @@ it("lists the first-use steps in order with links and completion", () => {
     ["Cargar a las personas", false, "/personas?view=personas"],
     ["Definir los roles de cada equipo", false, "/personas?view=equipos"],
     ["Preparar la primera reunión", false, "/cronograma/nueva"],
-    ["Invitar a tu equipo a Crono US", false, "/personas?view=invitaciones"],
+    ["Invitar a tu equipo a Crono Us", false, "/personas?view=invitaciones"],
   ]);
 });
 it("is complete once every step is done", () => {

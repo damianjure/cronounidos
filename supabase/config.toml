@@ -244,15 +244,15 @@ otp_expiry = 3600
 # sender_name = "Admin"
 
 [auth.email.template.confirmation]
-subject = "Verificá tu correo en Crono Unidos"
+subject = "Verificá tu correo en Crono Us"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.invite]
-subject = "Te invitaron a Crono US"
+subject = "Te invitaron a Crono Us"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.recovery]
-subject = "Restablecer contraseña de Crono Unidos"
+subject = "Restablecer contraseña de Crono Us"
 content_path = "./supabase/templates/recovery.html"
 
 # Security notification: the person is told by email when their password changes.
@@ -260,7 +260,7 @@ content_path = "./supabase/templates/recovery.html"
 # not used: it would overwrite site_url and the redirect list).
 [auth.email.notification.password_changed]
 enabled = true
-subject = "Cambió tu contraseña de Crono Unidos"
+subject = "Cambió tu contraseña de Crono Us"
 content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]

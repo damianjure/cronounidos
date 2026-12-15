@@ -753,7 +753,7 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 
 ### Inicio del Responsable: quién se bajó — 15/12/2026
 
-Decidido por el propietario («con nombre y puesto»). En la tarjeta del equipo de Inicio, debajo de «Faltan …», una línea más: «Ana Ficticia se bajó de Bajo»; con varios, «Se bajaron: Ana F. (Bajo), Beto G. (Voz 2)» (hasta tres y «y N más»). Solo aparece si hay alguien que se bajó de un puesto que nadie cubrió, en una reunión publicada. Sin tokens ni componentes nuevos: es un `<p>` más dentro de la misma tarjeta. Medición de aire a 360 px pendiente (no se pudo medir con sesión real).
+Decidido por el propietario («con nombre y puesto»). En la tarjeta del equipo de Inicio, debajo de «Faltan …», una línea más: «Ana Ficticia se bajó de Bajo»; con varios, «Se bajaron: Ana F. (Bajo), Beto G. (Voz 2)» (hasta tres y «y N más»). Solo aparece si hay alguien que se bajó de un puesto que nadie cubrió, en una reunión publicada. Sin tokens ni componentes nuevos: es un `<p>` más dentro de la misma tarjeta. Medido el 15/12/2026 a 360 px con un Responsable de prueba, claro y oscuro: 12 bajo la cabecera y 20 entre grupos (en regla); dentro de la tarjeta, 8 entre cabecera y barra, 0 entre las dos líneas de texto y 8 hasta el botón; `auditar-diseno.mjs`: 0 fallas y 0 dudas.
 
 ### Inicio: contestar ahí mismo — 13/12/2026
 
