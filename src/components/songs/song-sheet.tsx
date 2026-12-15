@@ -1,9 +1,16 @@
 "use client";
-import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { DetailSheet } from "@/components/ui/detail-sheet";
-import { stampSeq } from "@/components/ui/use-back-dismiss";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { mine, stampSeq } from "@/components/ui/use-back-dismiss";
 
 type Song = {
   id: string;
@@ -19,6 +26,9 @@ type Song = {
  * dirección (`?song=`), y por eso el anfitrión se monta siempre: si vio la lista
  * sin canción, cerrar es volver atrás; si se llegó con un enlace directo, se
  * reemplaza la dirección por la de la lista.
+ *
+ * La hoja sube al tocar la fila, con su título y un esqueleto, sin esperar al
+ * servidor (15/12/2026): la fila lleva esos datos en `data-song-*`.
  */
 export function SongSheet({
   song,
@@ -28,17 +38,63 @@ export function SongSheet({
   closeHref: string;
 }) {
   const sawList = useRef(false);
+  const [tapped, setTapped] = useState<Song | null>(null);
+  if (song && tapped) setTapped(null);
   useEffect(() => {
     if (!song) sawList.current = true;
   }, [song]);
-  return song ? (
+  useEffect(() => {
+    const tap = (event: MouseEvent) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey)
+        return;
+      const row =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>("a[data-song-id]")
+          : null;
+      const { songId, songTitle, songSubtitle } = row?.dataset ?? {};
+      if (songId)
+        setTapped({
+          id: songId,
+          title: songTitle ?? "",
+          subtitle: songSubtitle ?? "",
+          body: <Loading />,
+        });
+    };
+    document.addEventListener("click", tap, true);
+    return () => document.removeEventListener("click", tap, true);
+  }, []);
+  const shown = song ?? tapped;
+  return shown ? (
     <OpenSheet
-      key={song.id}
-      song={song}
+      key={shown.id}
+      song={shown}
       closeHref={closeHref}
       sawList={sawList}
+      // Todavía sin respuesta: cerrar reemplaza la navegación en curso.
+      cancel={
+        song
+          ? undefined
+          : () => {
+              setTapped(null);
+            }
+      }
     />
   ) : null;
+}
+
+function Loading() {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando la canción"
+      className="song-loading"
+    >
+      <Skeleton className="song-loading-tabs" />
+      {["70%", "90%", "55%", "85%", "65%", "80%"].map((width) => (
+        <SkeletonText key={width} width={width} />
+      ))}
+    </div>
+  );
 }
 
 const guarded = () =>
@@ -50,10 +106,12 @@ function OpenSheet({
   song,
   closeHref,
   sawList,
+  cancel,
 }: {
   song: Song;
   closeHref: string;
   sawList: { current: boolean };
+  cancel?: () => void;
 }) {
   const router = useRouter();
   const [dialog, confirm] = useConfirm();
@@ -72,6 +130,11 @@ function OpenSheet({
     );
   };
   const leave = () => {
+    if (cancel) {
+      cancel();
+      router.replace(closeHref, { scroll: false });
+      return;
+    }
     const extra = pushed.current ? 1 : 0;
     pushed.current = false;
     dirty.current.clear();
@@ -139,14 +202,4 @@ function OpenSheet({
       {dialog}
     </>
   );
-}
-
-/** El estado del historial sin lo que Next agrega solo. */
-export function mine() {
-  const state = {
-    ...(window.history.state as Record<string, unknown> | null),
-  };
-  delete state.__NA;
-  delete state.__PRIVATE_NEXTJS_INTERNALS_TREE;
-  return state;
 }

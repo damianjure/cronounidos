@@ -190,3 +190,13 @@ export function menuHistoryReducer(
       return { state: { pushed: false }, effects: ["close-menus"] };
   }
 }
+
+/** The current history state without what Next adds by itself. */
+export function mine() {
+  const state = {
+    ...(window.history.state as Record<string, unknown> | null),
+  };
+  delete state.__NA;
+  delete state.__PRIVATE_NEXTJS_INTERNALS_TREE;
+  return state;
+}
