@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (15/12/2026):** 335 abiertos: 3 en «Ahora», 36 por decidir, 170 de código, 62 para probar en celular o cuenta real, 62 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (15/12/2026):** 335 abiertos: 3 en «Ahora», 37 por decidir, 169 de código, 62 para probar en celular o cuenta real, 62 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -54,6 +54,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · No se hicieron las Mezclas no elegidas: no construidas (h:890) (UI en el celular: lo elegido el 24/11/2026)
 - [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». (ficha de canción, 14/12/2026)
 - [ ] Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. Plan pantalla por pantalla en `docs/PLAN-FLUIDEZ.md` (tandas 1 y 2 publicadas, tanda 3 de animaciones construida; falta mirar esqueletos y fundidos en un celular real). (prueba de fluidez, 15/12/2026)
+- [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
 
 ## Por construir o arreglar (código)
 
@@ -101,9 +102,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Al terminar el vivo en `/en-vivo/[id]` no hay un enlace directo a Cierre (hoy: Reunión › En vivo › «Ver cierre»); no estaba en lo aprobado. (Después de la revisión de Cierre, 07/12/2026)
 - [ ] `/mi-servicio` a 360 px corta «diciembre» a mitad de palabra (B1b) y `/actualizar-clave` con objetivos táctiles de 22–24 px: hecho 09/12/2026 en `fix/errores-celular-09-12`. Falta: escala de títulos del vivo (B1). (revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))
 
-### Personas, equipos y permisos (27)
+### Personas, equipos y permisos (26)
 
-- [ ] Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. (revisión de permisos de `20270207100000`, 14/12/2026)
 - [ ] Auditoría de E12 (12/11/2026, subagente de solo lectura): `redeem_member_link` sin distinct (20261120090000:60-70); carrera por correo sin test. (h:45) (primera carga 12/11/2026, §1)
 - [ ] El control de cruce no ve borradores ajenos si quien dispara la carga no planifica (borrar una ausencia, publicar un ensayo movido): puede cargar o confirmar a alguien ocupado en un borrador. `respond_availability` ya se comportaba así. (revisión de permisos de la tanda 2, 12/12/2026)
   - Repetido en otra sección: Además: el aviso antes de consultar no ve reuniones en borrador para quien no planifica, ni más allá de unos seis meses; las lecturas actuales no lo permiten sin ampliar permisos. (tanda 1, 14/12/2026)

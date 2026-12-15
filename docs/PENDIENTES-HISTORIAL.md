@@ -1658,3 +1658,7 @@ Se sacaron del grupo de código por decisión del propietario: el recorrido nuev
 - [ ] Reestructurar la página de entrada: sin evidencia de cambio en `/` ni `/ingresar`. (h:563) (Pasada en el celular, versión eficiente, 18/11/2026)
 - [ ] Baja · Agenda pública `/` sin red sin aviso de copia (info; F7-19). (h:681) (Pasada F7, 19/11/2026)
 - [ ] Baja · Detalles de formularios de clave (baja): sin evidencia de cambio. (h:612) (Pasada F1, 18/11/2026)
+
+### Doble conteo en reportes (revisado el 15/12/2026)
+
+- [x] ~~Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. (revisión de permisos de `20270207100000`, 14/12/2026)~~ (cerrado al 15/12/2026: no se reproduce. `assignments` no tiene revisión: el informe cuenta una fila por persona y puesto o parte, solo de reuniones publicadas o finalizadas, y el guardado del editor reutiliza la asignación existente (`20261107090000_section_headers.sql`, líneas 54-58) en vez de crear otra. `account_deletion_preview` cuenta cada fila confirmada una vez. Queda una decisión chica sobre puesto + parte)
