@@ -59,3 +59,21 @@ it("offers «Agendar» always, and «Cómo llegar» only when the church has an 
   expect(html).toContain("Agendar");
   expect(html).not.toContain("Cómo llegar");
 });
+
+it("adds the public title to a following meeting only when it has one", () => {
+  const titled = renderToStaticMarkup(
+    createElement(UpcomingMeetings, {
+      next: meeting("m1", "2026-11-22T13:00:00Z"),
+      later: [
+        meeting("m2", "2026-11-29T13:00:00Z"),
+        meeting("m3", "2026-11-29T22:00:00Z"),
+      ],
+      laterTitles: { m2: "Culto de Navidad" },
+    }),
+  );
+  expect(titled.replace(/<[^>]+>|<!-- -->/g, "")).toContain(
+    "10:00 · Culto de Navidad",
+  );
+  expect(titled.match(/Culto de Navidad/g)).toHaveLength(1);
+  expect(html).not.toContain(" · ");
+});

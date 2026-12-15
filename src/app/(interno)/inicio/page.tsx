@@ -5,7 +5,7 @@ import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
 import { matrixRows } from "@/lib/staffing/coverage";
-import { teamStaffing } from "@/lib/home-team";
+import { nextTeamStaffing } from "@/lib/home-team";
 import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel } from "@/lib/date-label";
@@ -283,21 +283,29 @@ export default async function Dashboard({
   }
   // A team Responsable who is not Programa sees how their team stands for the
   // next meeting. A failed or forbidden read leaves Inicio as it was.
-  let staffing: ReturnType<typeof teamStaffing> = null;
+  let staffing:
+    NonNullable<ReturnType<typeof nextTeamStaffing>>["staffing"] | null = null;
+  let staffingMeeting = nextMeeting;
   if (firstResponsible && nextMeeting && !seesAreas) {
     try {
+      const soon = (upcoming.data ?? []).slice(0, 4);
       const read = await access.client.rpc("coverage_matrix", {
         p_org: access.orgId,
         p_from: nextMeeting.date,
-        p_to: nextMeeting.date,
+        p_to: soon[soon.length - 1].date,
       });
       const rows = matrixRows.safeParse(read.error ? null : read.data);
-      if (rows.success)
-        staffing = teamStaffing(
+      if (rows.success) {
+        const found = nextTeamStaffing(
           rows.data,
           firstResponsible.teamId,
-          nextMeeting.id,
+          soon,
         );
+        if (found) {
+          staffing = found.staffing;
+          staffingMeeting = soon.find((m) => m.id === found.meetingId);
+        }
+      }
     } catch {
       /* the card is left out */
     }
@@ -804,9 +812,9 @@ export default async function Dashboard({
               }}
             />
           )}
-          {ahora === "team" && staffing && nextMeeting && (
+          {ahora === "team" && staffing && staffingMeeting && (
             <TeamStaffingCard
-              meeting={nextMeeting}
+              meeting={staffingMeeting}
               staffing={staffing}
               teamId={firstResponsible?.teamId}
             />

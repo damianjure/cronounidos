@@ -214,3 +214,25 @@ it("the general form offers teams as pills, not a list of boxes", () => {
   expect(html).toMatch(/class="team-pill"[^>]*>Programa</);
   expect(html).not.toContain('type="checkbox"');
 });
+
+it("with no active teams says where to create one, in a link that opens apart", () => {
+  const html = renderToStaticMarkup(
+    h(NewMeetingForm, { types: [], series: [], templates: [] }),
+  );
+  expect(html).toContain(
+    "Todavía no hay equipos activos. Creá el primero en Equipo.",
+  );
+  const link = html.match(/<a[^>]*>Crear un equipo<\/a>/)?.[0] ?? "";
+  expect(link).toContain('href="/mi-area/equipo"');
+  expect(link).toContain('target="_blank"');
+  const withTeam = renderToStaticMarkup(
+    h(NewMeetingForm, {
+      types: [],
+      series: [],
+      templates: [],
+      teams: [team],
+    }),
+  );
+  expect(withTeam).not.toContain("Todavía no hay equipos activos");
+  expect(withTeam).not.toContain("Crear un equipo");
+});

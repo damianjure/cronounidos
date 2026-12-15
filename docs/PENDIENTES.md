@@ -7,13 +7,18 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 ## Tanda 1 de la auditoría por rol (14/12/2026)
 
 - [x] ~~Aviso antes de consultar, resultado primero, fila sin puesto, equipo propio sin puestos, «todavía sin puesto», hora publicada en el editor, «Equipo listo» vacío y motivo del setlist bloqueado.~~ (14/12/2026; sin migraciones)
-- [ ] Probar la tanda en un celular real. _(origen: tanda 1, 14/12/2026)_
-- [ ] Media · Personas de la reunión dice «Sin puestos requeridos» a quien no ve los puestos de otros equipos. _(origen: prueba local de la tanda 1, 14/12/2026)_
+- [x] ~~Probar la tanda en un celular real.~~ (15/12/2026, Galaxy S23 contra la app local: 12 pasos bien, sin desborde) _(origen: tanda 1, 14/12/2026)_
+- [x] ~~Media · Personas de la reunión dice «Sin puestos requeridos» a quien no ve los puestos de otros equipos.~~ (15/12/2026, #464) _(origen: prueba local de la tanda 1, 14/12/2026)_
 - [ ] Baja · Textos a revisar en Disponibilidad: el párrafo de «Consultar a esta formación» pasa los 100 caracteres, y el aviso nuevo los pasa con nombres de función largos. _(origen: tanda 1, 14/12/2026)_
 - [ ] Baja · `medir-aire.mjs` marca dos huecos en el editor por la barra de acciones pegajosa; salen también sin la tanda. _(origen: tanda 1, 14/12/2026)_
 - [ ] Baja · El aviso antes de consultar no ve reuniones en borrador para quien no planifica, ni más allá de unos seis meses. _(origen: tanda 1, 14/12/2026; las lecturas actuales no lo permiten sin ampliar permisos)_
-- [ ] Baja · Consultar a todo el equipo en una reunión sin puestos muestra un aviso por función y por fecha; ver si conviene juntarlos. _(origen: tanda 1, 14/12/2026)_
-- [ ] Media · Con una vacante a meses de distancia, el Inicio del Responsable dice «Estás al día». Sin investigar si depende de la distancia. _(origen: comprobación local de la auditoría, 14/12/2026)_
+- [x] ~~Baja · Consultar a todo el equipo en una reunión sin puestos muestra un aviso por función y por fecha; ver si conviene juntarlos.~~ (15/12/2026, #464: una caja, una línea por fecha) _(origen: tanda 1, 14/12/2026)_
+- [x] ~~Media · Con una vacante a meses de distancia, el Inicio del Responsable dice «Estás al día».~~ (15/12/2026; sin publicar: no era la distancia, la tarjeta miraba solo la próxima reunión; ahora mira las próximas cuatro) _(origen: comprobación local de la auditoría, 14/12/2026)_
+
+- [x] ~~Nueva reunión sin equipos sin enlace, pedido de Inicio sin el equipo y título en «Después» de la agenda pública.~~ (15/12/2026; sin publicar) _(origen: revisión independiente de la auditoría, 14/12/2026)_
+- [ ] Media · Revisión independiente, lo que sigue: recortes de «Te toca», Personas, Cobertura y Materiales (con boceto y tokens vigentes); Confirmar, cuando haya pendientes reales. _(origen: revisión independiente, 14/12/2026)_
+- [ ] Media · Recorrido de comprobación R2–R9: actividad que se pierde al cerrar, invitación, permisos sueltos, «Equipo listo» y vivo con relevo en el celular (unas 4 horas). _(origen: revisión independiente, 14/12/2026)_
+- [ ] Baja · «Sin asignar» y «Vacante» juntos en un puesto; «Volver al calendario» en el ensayo sin acceso; pestañas al borde en Cobertura y Personas. _(origen: revisión independiente, 14/12/2026)_
 
 ## Ficha de canción (14/12/2026)
 

@@ -17,7 +17,7 @@ export function RequestRows({
           href={`/pedidos?ver=me-piden#pedido-${request.id}`}
           lead={<DateTile date={request.date} kind="weekday" />}
           title={request.body}
-          detail={request.meetingTitle}
+          detail={`${request.meetingTitle} · Para ${request.to}`}
         />
       ))}
     </TapList>
