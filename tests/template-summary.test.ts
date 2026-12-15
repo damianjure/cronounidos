@@ -33,3 +33,15 @@ describe("resumen de una plantilla de reunión", () => {
     ).toEqual({ count: 2, seconds: 0 });
   });
 });
+
+it("does not count section headers as activities", () => {
+  const blocks = [
+    { kind: "header", durationSeconds: 0 },
+    { durationSeconds: 1800 },
+    { kind: "free", durationSeconds: 600 },
+  ];
+  expect(templateSummaryLabel({ blocks })).toBe("2 actividades · 40 min");
+  expect(templateSummaryLabel({ blocks: blocks.slice(0, 1) })).toBe(
+    "Sin actividades",
+  );
+});

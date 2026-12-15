@@ -27,11 +27,11 @@ const SECTIONS: [string, "public" | "internal", [string, number][]][] = [
     "public",
     [
       ["A&A", 30],
+      ["Bienvenida", 5],
+      ["Anuncios", 10],
       ["Ofrendas", 5],
       ["Especial", 5],
-      ["Bienvenida, anuncios y oración por matrimonio", 15],
       ["Mensaje", 45],
-      ["Entrega de certificados", 10],
       ["Cierre", 5],
     ],
   ],

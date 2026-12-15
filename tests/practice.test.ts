@@ -14,7 +14,18 @@ it("loads the Sunday structure with chained times and no people", () => {
     date: "2026-12-20",
     startLocalTime: "08:45",
   });
-  expect(agenda().at(-1)?.end).toBe("12:25");
+  expect(agenda().at(-1)?.end).toBe("12:15");
+  expect(
+    snapshot.blocks.map((b) => [b.name, b.durationSeconds / 60]).slice(5),
+  ).toEqual([
+    ["A&A", 30],
+    ["Bienvenida", 5],
+    ["Anuncios", 10],
+    ["Ofrendas", 5],
+    ["Especial", 5],
+    ["Mensaje", 45],
+    ["Cierre", 5],
+  ]);
   expect(snapshot.blocks.filter((b) => b.kind === "header")).toHaveLength(2);
   expect(snapshot.blocks.every((b) => !b.responsibles.length)).toBe(true);
   expect(catalog.people).toEqual([]);
