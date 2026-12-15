@@ -17,6 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
+- [ ] Aplicar al Supabase real la migración `20270218120100_live_state_single_read` (`get_live_state`, una sola lectura para la pantalla en vivo; solo agrega una función). Hasta entonces la consola usa las 7 llamadas de antes; después de aplicarla, borrar `readLiveStateOneByOne` en `src/lib/live/read-state.ts`. (revisión de código, 15/12/2026)
 - [ ] «Equipo (`/mi-area/equipo`)»: Admin no tiene ningún enlace a Equipo (decidir si se agrega). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] **Alta con aprobación · decisiones y detalles** · El nombre rechazado queda en los avisos después de la purga de 90 días; el tope de 20 pendientes no es estricto ante envíos simultáneos. (construcción y revisión RLS, 12/12/2026)
 - [ ] «Ficha de persona › Equipos»: quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar. (Prueba de funcionamiento por rol, 04/12/2026)

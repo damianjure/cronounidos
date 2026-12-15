@@ -26,9 +26,6 @@ import {
   timerStatus,
   durationLabel,
   liveSnapshot,
-  liveInterruption,
-  livePendingChanges,
-  liveResumeOptions,
   liveFocus,
   liveTiming,
   minutesLabel,
@@ -55,7 +52,6 @@ import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import {
   canActAsController,
   liveBroadcastAdvance,
-  liveControl,
   liveRelay,
   LIVE_HEARTBEAT_MS,
   type LiveControl,
@@ -68,6 +64,7 @@ import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
+import { readLiveState } from "@/lib/live/read-state";
 import { runLiveAction } from "@/lib/live/run-action";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
@@ -279,11 +276,11 @@ export function LiveConsole({
     const isCurrent = reads.current.start();
     try {
       lastRead.current = Date.now();
-      const { data, error } = await (supabase.current ??= browserClient()).rpc(
-        "get_live_snapshot",
-        {
-          p_meeting: initial.meetingId,
-        },
+      // One round trip: the snapshot and everything that goes with it
+      // (get_live_state), instead of up to seven reads in a row per device.
+      const { data, error, parts } = await readLiveState(
+        (supabase.current ??= browserClient()),
+        initial.meetingId,
       );
       // supabase-js reports transport failures as errors without a PostgREST
       // code: treat them like a thrown network error (offline handling below).
@@ -313,79 +310,17 @@ export function LiveConsole({
           setMessage("");
         } else setMessage((current) => clearStale(current, true));
       }
-      if (result.ok) {
-        if (result.snapshot.status === "running") {
-          const asked = await supabase.current!.rpc("get_live_interruption", {
-            p_meeting: initial.meetingId,
-          });
-          const parsedAsk = asked.error
-            ? null
-            : liveInterruption.safeParse(asked.data);
-          if (mounted.current && isCurrent())
-            setInterruption(parsedAsk?.data ?? null);
-        } else if (mounted.current && isCurrent()) setInterruption(null);
-        if (
-          result.snapshot.canOperate &&
-          (result.snapshot.status === "running" ||
-            result.snapshot.status === "interrupted")
-        ) {
-          const askedChanges = await supabase.current!.rpc(
-            "get_live_pending_changes",
-            { p_meeting: initial.meetingId },
-          );
-          const parsedPending = askedChanges.error
-            ? null
-            : livePendingChanges.safeParse(askedChanges.data);
-          if (mounted.current && isCurrent())
-            setPendingChanges(parsedPending?.data ?? null);
-        } else if (mounted.current && isCurrent()) setPendingChanges(null);
-        if (
-          result.snapshot.status === "interrupted" &&
-          result.snapshot.canLead
-        ) {
-          const asked = await supabase.current!.rpc("get_live_resume_options", {
-            p_meeting: initial.meetingId,
-          });
-          const parsedOptions = asked.error
-            ? null
-            : liveResumeOptions.safeParse(asked.data);
-          if (mounted.current && isCurrent())
-            setResumeOptions(parsedOptions?.data ?? null);
-        } else if (mounted.current && isCurrent()) setResumeOptions(null);
-        const relayRead = await supabase.current!.rpc("get_live_relay", {
-          p_meeting: initial.meetingId,
-        });
-        const parsedRelay = relayRead.error
-          ? null
-          : liveRelay.safeParse(relayRead.data);
-        if (parsedRelay?.success) {
-          if (mounted.current && isCurrent()) applyRelay(parsedRelay.data);
-        } else {
-          // Database without the relay migration: plain control state.
-          const held = await supabase.current!.rpc("get_live_control", {
-            p_meeting: initial.meetingId,
-          });
-          const parsedControl = held.error
-            ? null
-            : liveControl.safeParse(held.data);
-          if (mounted.current && parsedControl?.success)
-            setControl(parsedControl.data);
-        }
-      }
-      if (result.ok) {
-        if (
-          result.snapshot.canOperate &&
-          (result.snapshot.status === "running" ||
-            result.snapshot.status === "ready")
-        ) {
-          // T4-c: the same rule take_live_control applies, so the button is not
-          // offered to someone the server will refuse.
-          const asked = await supabase.current!.rpc("live_can_take_control", {
-            p_meeting: initial.meetingId,
-          });
-          if (mounted.current && isCurrent())
-            setCanTake(typeof asked.data === "boolean" ? asked.data : null);
-        } else if (mounted.current && isCurrent()) setCanTake(null);
+      // Each part is null when it does not apply to this status or role, or
+      // could not be read (the same conditions the console used to check).
+      if (result.ok && parts && mounted.current && isCurrent()) {
+        setInterruption(parts.interruption);
+        setPendingChanges(parts.pendingChanges);
+        setResumeOptions(parts.resumeOptions);
+        if (parts.relay) applyRelay(parts.relay);
+        else if (parts.control) setControl(parts.control);
+        // T4-c: the same rule take_live_control applies, so the button is not
+        // offered to someone the server will refuse.
+        setCanTake(parts.canTake);
       }
       if (result.ok) {
         if (disconnectedAt.current !== null) {
