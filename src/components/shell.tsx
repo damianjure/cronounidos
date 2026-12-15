@@ -93,12 +93,12 @@ export function Shell({
           <Link
             href="/"
             className="logo"
-            aria-label="Crono Unidos · agenda pública"
+            aria-label="Crono Us · agenda pública"
           >
             <span className="brand-mark">
               <Clock size={25} aria-hidden="true" />
             </span>
-            <span>Crono Unidos</span>
+            <span>Crono Us</span>
           </Link>
         </header>
         <main id="contenido" className="auth-main">
@@ -132,7 +132,7 @@ export function Shell({
               <Clock size={25} />
             </span>
             <span>
-              Crono US<small>Unidos para Servir</small>
+              Crono Us<small>Unidos para Servir</small>
             </span>
           </Link>
           <nav aria-label="Navegación principal">
@@ -162,12 +162,12 @@ export function Shell({
         <Link
           href="/"
           className="logo"
-          aria-label={guest ? "Crono US · agenda pública" : undefined}
+          aria-label={guest ? "Crono Us · agenda pública" : undefined}
         >
           <span className="brand-mark">
             <Clock size={23} aria-hidden={guest || undefined} />
           </span>
-          <span>Crono US</span>
+          <span>Crono Us</span>
         </Link>
         {guest ? (
           (navigation.access === "anonymous" ||

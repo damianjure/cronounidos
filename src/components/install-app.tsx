@@ -146,22 +146,22 @@ export function InstallApp() {
             }
           }}
         >
-          <h3 id="install-guide-title">Instalar Crono US, paso a paso</h3>
+          <h3 id="install-guide-title">Instalar Crono Us, paso a paso</h3>
           {installed ? (
             <p className="notice" role="status">
-              Crono US está instalada o abierta como aplicación en este
+              Crono Us está instalada o abierta como aplicación en este
               dispositivo.
             </p>
           ) : (
             <>
               <p>
-                Se agregará un icono para abrir Crono US como aplicación. No
+                Se agregará un icono para abrir Crono Us como aplicación. No
                 cambia tu cuenta ni tus permisos; los datos del equipo siguen
                 necesitando conexión.
               </p>
               <ol className="install-steps">
                 <li>
-                  Revisá que estés en la dirección de Crono US que querés
+                  Revisá que estés en la dirección de Crono Us que querés
                   instalar.
                 </li>
                 <li>
@@ -173,7 +173,7 @@ export function InstallApp() {
                   cancelar sin cambiar tu cuenta.
                 </li>
                 <li>
-                  Abrí Crono US desde el nuevo icono. Si pide acceso, ingresá
+                  Abrí Crono Us desde el nuevo icono. Si pide acceso, ingresá
                   con tu cuenta.
                 </li>
               </ol>
@@ -241,7 +241,7 @@ export function InstallApp() {
                     Compartir.
                   </li>
                   <li>
-                    Revisá el nombre Crono US y confirmá. Las opciones dependen
+                    Revisá el nombre Crono Us y confirmá. Las opciones dependen
                     del navegador.
                   </li>
                 </ol>

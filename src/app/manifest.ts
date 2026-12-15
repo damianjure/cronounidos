@@ -4,8 +4,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: appPath("/"),
-    name: "Crono US",
-    short_name: "Crono US",
+    name: "Crono Us",
+    short_name: "Crono Us",
     description: "Coordinación de reuniones y equipos",
     start_url: appPath("/"),
     scope: appPath("/"),

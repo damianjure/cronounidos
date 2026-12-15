@@ -60,7 +60,7 @@ export function buildIcs(
   events: CalendarAssignment[],
   { now = new Date(), origin }: { now?: Date; origin: string },
 ) {
-  const lines = calendarHeader("Mis asignaciones · Crono US");
+  const lines = calendarHeader("Mis asignaciones · Crono Us");
   for (const event of events) {
     const what = event.role ?? event.activity ?? "Asignación";
     lines.push(

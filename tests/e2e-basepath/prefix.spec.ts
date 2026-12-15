@@ -28,7 +28,7 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
   expect(root.headers().location).toBe("http://127.0.0.1:3102/crono/");
   await page.goto(prefix);
   await expect(page).toHaveURL(/\/crono\/$/);
-  await expect(page).toHaveTitle(/Crono US/);
+  await expect(page).toHaveTitle(/Crono Us/);
   const links = await page
     .locator('a[href^="/"]')
     .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")));
