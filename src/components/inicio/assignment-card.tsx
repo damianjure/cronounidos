@@ -160,6 +160,20 @@ export function AssignmentCard({
             </p>
           )}
         </>
+      ) : volver === "aqui" ? (
+        // Inside the meeting the title and the date are already on top: the
+        // card only says what the person has to do and when.
+        <div>
+          <h3 id="next-step-title">
+            Te toca{assignment.post && ` ${assignment.post}`} · {time}
+          </h3>
+          {draftTime && (
+            <p className="muted">
+              Hora publicada. En el borrador pasa a las {draftTime}.
+            </p>
+          )}
+          {answered && <ChipPill chip={answerChip(assignment.status)} />}
+        </div>
       ) : (
         <div className="home-card-head">
           <DateTile date={assignment.date} kind="weekday" />
