@@ -28,7 +28,11 @@ const row = (song: string, key?: string) => ({
   blockKey,
   ...(key ? { key } : {}),
 });
-const saveRep = (u: number, items: object[], playlist: string | null = null) =>
+const saveRep = (
+  u: number | null,
+  items: object[],
+  playlist: string | null = null,
+) =>
   as(
     db,
     u,
