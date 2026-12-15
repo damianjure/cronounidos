@@ -5,10 +5,10 @@
 | Tanda | Estado | Cómo quedó |
 |---|---|---|
 | 1. Selección y respuesta al tocar (A y B) | ✔ **Publicada** (PR #470, 15/12/2026) | Los conmutadores grises (`.coverage-tabs`, `.reunion-tabs`) marcan lo elegido con borde de acento de 1 px. Token nuevo `--press-dim` (0,92): los botones a todo el ancho se oscurecen, las filas de listas y los pliegues se tiñen, y lo chico sigue achicándose. Las filas de `.tap-row` no tenían respuesta al tocar (la regla apuntaba a `.more-links`, clase que ya no se usa): ahora se tiñen. Prueba: `tests/fluidez-tanda1.test.ts`. Regla en `DESIGN.md › Al apretar`. |
-| 2. Esqueletos (C) | ✔ **Construida, pendiente de publicar** (rama `feat/esqueletos`) | 17 pantallas de detalle con su `loading.tsx` (ver C). «Armar la reunión» ya tenía esqueleto con `Suspense` en `[id]/page.tsx` y una prueba que impide poner `loading.tsx` ahí; no se tocó. Prueba: `tests/loading-skeletons.test.ts` (existe, usa `PageSkeleton` y se dibuja). **No se vio en un navegador:** el esqueleto solo aparece si el servidor tarda, y la prueba con la petición retrasada no sirve en desarrollo. Mirar en el celular con red lenta. |
-| 3. Animaciones (D) | ☐ Sin empezar | Hacerla marcando antes las filas de D. Incluye escribir la regla en `DESIGN.md` y el token `--duration-fade`. |
+| 2. Esqueletos (C) | ✔ **Publicada** (PR #471, 15/12/2026) | 17 pantallas de detalle con su `loading.tsx` (ver C). «Armar la reunión» ya tenía esqueleto con `Suspense` en `[id]/page.tsx` y una prueba que impide poner `loading.tsx` ahí; no se tocó. Prueba: `tests/loading-skeletons.test.ts` (existe, usa `PageSkeleton` y se dibuja). **No se vio en un navegador:** el esqueleto solo aparece si el servidor tarda, y la prueba con la petición retrasada no sirve en desarrollo. Mirar en el celular con red lenta. |
+| 3. Animaciones (D) | ✔ **Construida, pendiente de publicar** (rama `feat/animaciones`) | Token `--duration-fade` (150 ms) y un solo fundido de opacidad: el contenido de los pliegues al abrirse. La pantalla ya entraba con `RouteArrival` (160 ms, en `shell.tsx`); no se duplicó. «Guardado» cambia de color con el mismo tiempo. Sin animación: En vivo, matrices y tablas (`.coverage-table-scroll`), ingreso. Con «reducir movimiento» no hay ninguna. Visto en un navegador a 360 px. Prueba: `tests/fluidez-tanda3.test.ts`. Regla en `DESIGN.md › Animaciones`. |
 
-**Lo siguiente:** publicar la tanda 2 si el propietario lo aprueba y seguir con la 3.
+**Lo siguiente:** publicar la tanda 3. Después de eso, este plan está terminado; solo queda mirar en un celular real los esqueletos (red lenta) y los fundidos. Lo que sigue en la app es `docs/PLAN-COBERTURA.md` (sin aprobar).
 
 ## Lo que ya existe (no hay que inventarlo)
 
@@ -55,7 +55,7 @@ La pantalla de armar la reunión (`cronograma/[id]`) ya tenía esqueleto propio 
 
 **Cómo quedó:** cada pantalla usa `PageSkeleton` con su etiqueta «Cargando…»; algunas con filtros o dos paneles según su forma. No tienen la forma exacta del contenido real (solo paneles de filas); si alguna se ve distinta al cargar, afinarla con `SkeletonTapList` o `children`.
 
-## D. Animaciones: dónde sirven y dónde no
+## D. Animaciones: dónde sirven y dónde no (✔ tanda 3)
 
 **Sirven** (cambian de estado y la persona necesita verlo): abrir y cerrar pliegues, cambio de pestaña o vista, aparición de la lista tras el esqueleto (entrada suave), confirmación de «Guardado», avisos que entran y salen.
 
@@ -65,10 +65,10 @@ La pantalla de armar la reunión (`cronograma/[id]`) ya tenía esqueleto propio 
 
 | Dónde | Propuesta | Marca |
 |---|---|---|
-| Pliegues y cambio de pestaña | Entrada suave | |
-| Lista tras esqueleto | Aparece con fundido | |
-| «Guardado» y avisos | Entra y sale | |
-| En vivo, matrices, tablas | **Nada** | |
+| Pliegues y cambio de pestaña | Entrada suave | ✔ pliegues; el cambio de pestaña y de pantalla ya lo hacía `RouteArrival` |
+| Lista tras esqueleto | Aparece con fundido | ✔ ya cubierto por `RouteArrival` |
+| «Guardado» y avisos | Entra y sale | ✔ «Guardado» cambia de color; los avisos no se tocaron |
+| En vivo, matrices, tablas | **Nada** | ✔ |
 
 ## Orden y costo
 

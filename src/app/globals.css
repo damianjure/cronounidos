@@ -9326,3 +9326,16 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .coverage-tabs a:active, .reunion-tabs a:active { scale: none; }
 }
+
+/* Tanda 3 de fluidez (15/12/2026). The screen arrival already fades (RouteArrival, 160 ms), so
+   only what opens inside a screen is added: fold contents fade in (opacity only, 150 ms, once);
+   nothing moves under the finger. Not in En vivo, not in matrices or tables. */
+@keyframes fade-in { from { opacity: 0; } }
+details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters, .coverage-table-scroll *, table *, .live-stage *) > :not(summary) {
+  animation: fade-in var(--duration-fade) var(--ease-out) backwards;
+}
+.editor-save-state { transition: color var(--duration-fade) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  details[open] > :not(summary) { animation: none; }
+  .editor-save-state { transition: none; }
+}
