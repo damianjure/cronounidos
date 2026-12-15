@@ -743,6 +743,8 @@ export function MeetingEditor({
     queuedMoves.current = [];
     if (!queued.length) return result.ok;
     if (!result.ok) {
+      // The queued moves are discarded: drop the «en cola» notice too.
+      setMessage("");
       setSaveFailed(true);
       setError(
         `${result.error} Los movimientos pendientes también se descartaron.`,
