@@ -1,7 +1,7 @@
 import { emptyBlock, type Catalog } from "@/lib/editor/model";
 import { normalizeDirectorySearch } from "@/lib/directory-presentation";
 
-export const DEFAULT_MINUTES = 5;
+const DEFAULT_MINUTES = 5;
 const MAX_ACTIVITIES = 50;
 
 export type Activity = { name: string; minutes: number };

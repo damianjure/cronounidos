@@ -11,15 +11,14 @@ import type { ApprovedAccess } from "@/lib/staffing/board";
 export const MAX_FORMATION_NAME = 60;
 export const MAX_FORMATION_MEMBERS = 40;
 
-export const formationMemberSchema = z.object({
+const formationMemberSchema = z.object({
   personId: z.uuid(),
   name: z.string(),
   roleId: z.uuid(),
   roleName: z.string(),
 });
-export type FormationMember = z.infer<typeof formationMemberSchema>;
 
-export const teamFormationSchema = z.object({
+const teamFormationSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   members: z.array(formationMemberSchema),

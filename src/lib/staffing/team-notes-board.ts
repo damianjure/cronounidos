@@ -3,7 +3,7 @@ import { teamResponsiblesSchema } from "@/components/editor/team-responsibles";
 import { fieldDefinition } from "@/lib/editor/model";
 import type { ApprovedAccess } from "./board";
 
-export const teamNotesSnapshot = z.object({
+const teamNotesSnapshot = z.object({
   meetingId: z.uuid(),
   version: z.number().int().positive(),
   // H47 (28/11/2026): el integrante del equipo lee en consulta. Se cierra por

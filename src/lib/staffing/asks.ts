@@ -10,7 +10,7 @@ const rows = z.array(
 );
 export type AskRow = z.infer<typeof rows>[number];
 
-export const ASK_LABEL: Record<AskRow["state"], string> = {
+const ASK_LABEL: Record<AskRow["state"], string> = {
   askable: "Sin preguntar",
   asked: "Esperando respuesta",
   no_account: "Sin cuenta",

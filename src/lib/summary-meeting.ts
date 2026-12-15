@@ -49,16 +49,3 @@ export function readMeetingSummary(access: ApprovedAccess, id: string) {
 
 export const summaryIsOver = (status: string) =>
   status === "finished" || status === "cancelled";
-
-export async function readMissingParticipationLeads(
-  access: ApprovedAccess,
-  id: string,
-) {
-  const rows = await readCierreSection(
-    () => access.client.rpc("participation_leads", { p_meeting: id }),
-    z.array(z.object({ teamName: z.string(), chosen: z.boolean() })),
-  );
-  return rows.kind === "loaded"
-    ? rows.data.filter((lead) => !lead.chosen).map((lead) => lead.teamName)
-    : [];
-}

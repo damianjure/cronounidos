@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 /** Rows of `list_my_asks`: meetings that ask the person only for the date. */
-export const meetingAsks = z.array(
+const meetingAsks = z.array(
   z.object({
     meeting_id: z.uuid(),
     date: z.iso.date(),
