@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Tanda 2 de fluidez: esqueletos (aprobada por el propietario; sin migraciones; sin publicar):** 17 pantallas de detalle muestran un esqueleto mientras el servidor lee (personas, equipos, resumen, ver y cierre de la reunión; persona, nota, equipo, repertorio, material; disponibilidad; cobertura por personas; catálogos, contenidos, nueva reunión; práctica). No visto en un navegador: solo aparece si el servidor tarda. Dónde quedamos y qué sigue: `docs/PLAN-FLUIDEZ.md`.
+
 > **15/12/2026 · Recortes de pantalla de la revisión independiente (aprobados por el propietario; sin migraciones):** «Te toca» dentro de la reunión es una tarjeta de tres líneas, sin fecha ni título repetidos ni los botones que ya son pestañas; Personas pliega en «Equipos completos (N)» los equipos confirmados y marcados listos; las filas de Materiales llevan fecha corta y el año solo si no es el actual. Publicado en el PR 468; aire medido a 360 px en claro y oscuro (huecos dentro de regla), sin probar en celular.
 
 > **15/12/2026 · Tanda 1 de fluidez (aprobada por el propietario; sin migraciones; sin publicar):** lo elegido en los conmutadores grises (Reuniones, Cobertura, secciones de la reunión) lleva borde de acento de 1 px; lo ancho (botones a todo el ancho, filas de «Más» y de listas, pliegues) ya no se achica al apretar: se tiñe o se oscurece. Plan completo en `docs/PLAN-FLUIDEZ.md`.

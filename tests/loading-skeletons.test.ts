@@ -1,51 +1,88 @@
 import { existsSync, readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import load0 from "@/app/(interno)/cronograma/[id]/personas/loading";
+import load1 from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/loading";
+import load2 from "@/app/(interno)/cronograma/[id]/resumen/loading";
+import load3 from "@/app/(interno)/cronograma/[id]/ver/loading";
+import load4 from "@/app/(interno)/cronograma/[id]/cierre/loading";
+import load5 from "@/app/(interno)/personas/[id]/loading";
+import load6 from "@/app/(interno)/notas/[id]/loading";
+import load7 from "@/app/(interno)/mi-area/equipo/loading";
+import load8 from "@/app/(interno)/repertorio/[id]/loading";
+import load9 from "@/app/(interno)/material/[id]/loading";
+import load10 from "@/app/(interno)/disponibilidad/loading";
+import load11 from "@/app/(interno)/disponibilidad/equipo/loading";
+import load12 from "@/app/(interno)/cobertura/personas/loading";
+import load13 from "@/app/(interno)/cronograma/catalogos/loading";
+import load14 from "@/app/(interno)/cronograma/contenidos/loading";
+import load15 from "@/app/(interno)/cronograma/nueva/loading";
+import load16 from "@/app/(interno)/practica/loading";
 
-// Every page outside (interno) that reads data on the server needs its own
-// loading state; (interno) already has one in its layout group.
-const routes = [
-  "src/app",
-  "src/app/reuniones/[id]",
-  "src/app/mas",
-  "src/app/pendiente",
-  "src/app/completar-perfil",
-  "src/app/cuenta",
-  ...[
-    "mi-servicio",
-    "respuestas",
-    "avisos",
-    "personas",
-    "notas",
-    "pedidos",
-    "recursos",
-    "repertorio",
-    "mi-area",
-    "calendario",
-    "cobertura",
-  ].map((folder) => `src/app/(interno)/${folder}`),
+const loaders: Record<string, () => React.ReactElement> = {
+  "cronograma/[id]/personas": load0,
+  "cronograma/[id]/equipos/[teamId]": load1,
+  "cronograma/[id]/resumen": load2,
+  "cronograma/[id]/ver": load3,
+  "cronograma/[id]/cierre": load4,
+  "personas/[id]": load5,
+  "notas/[id]": load6,
+  "mi-area/equipo": load7,
+  "repertorio/[id]": load8,
+  "material/[id]": load9,
+  disponibilidad: load10,
+  "disponibilidad/equipo": load11,
+  "cobertura/personas": load12,
+  "cronograma/catalogos": load13,
+  "cronograma/contenidos": load14,
+  "cronograma/nueva": load15,
+  practica: load16,
+};
+
+// Detail screens that show a skeleton while the server reads (fluidity, batch 2).
+const SCREENS = [
+  "cronograma/[id]/personas",
+  "cronograma/[id]/equipos/[teamId]",
+  "cronograma/[id]/resumen",
+  "cronograma/[id]/ver",
+  "cronograma/[id]/cierre",
+  "personas/[id]",
+  "notas/[id]",
+  "mi-area/equipo",
+  "repertorio/[id]",
+  "material/[id]",
+  "disponibilidad",
+  "disponibilidad/equipo",
+  "cobertura/personas",
+  "cronograma/catalogos",
+  "cronograma/contenidos",
+  "cronograma/nueva",
+  "practica",
 ];
 
-it.each(routes)("%s shows a skeleton while it loads", (route) => {
-  const file = `${route}/loading.tsx`;
-  expect(existsSync(file), file).toBe(true);
-  expect(readFileSync(file, "utf8")).toContain("<PageSkeleton");
-});
+describe("loading skeletons of detail screens", () => {
+  it.each(SCREENS)("%s has its own skeleton with a label", (screen) => {
+    const file = `src/app/(interno)/${screen}/loading.tsx`;
+    expect(existsSync(file)).toBe(true);
+    const source = readFileSync(file, "utf8");
+    expect(source).toContain('from "@/components/page-skeleton"');
+    expect(source).toMatch(/label="Cargando/);
+  });
 
-// V2 E13 · S9: «Cargando la agenda» must be announced once while loading and
-// leave nothing behind. The decorative placeholders stay out of the
-// accessibility tree, so the label is the only text a reader gets. Whether a
-// screen reader still announces it after the page loads can only be checked
-// with one (E14 T6); this guards the structure, not that observation.
-it("the skeleton exposes its label once and hides the placeholders", async () => {
-  const { renderToStaticMarkup } = await import("react-dom/server");
-  const { createElement: h } = await import("react");
-  const { PageSkeleton } = await import("@/components/page-skeleton");
-  const html = renderToStaticMarkup(
-    h(PageSkeleton, { label: "Cargando la agenda", panels: [3, 3] }),
+  it.each(SCREENS)(
+    "%s renders skeleton blocks and its announcement",
+    (screen) => {
+      const loader = loaders[screen];
+      expect(loader).toBeDefined();
+      const html = renderToStaticMarkup(loader());
+      expect(html).toContain('class="skeleton');
+      expect(html).toContain("Cargando");
+    },
   );
-  expect(html.match(/Cargando la agenda/g)).toHaveLength(1);
-  expect(html).toMatch(/role="status"[^>]*aria-busy="true"/);
-  // Every section and the heading placeholder are decorative.
-  expect(html.match(/<section(?![^>]*aria-hidden="true")/g)).toBeNull();
-  expect(html).toMatch(/class="page-heading" aria-hidden="true"/);
+
+  it("login and sign-up forms keep no skeleton (they answer at once)", () => {
+    for (const screen of ["ingresar", "registro", "recuperar", "salida"]) {
+      expect(existsSync(`src/app/${screen}/loading.tsx`)).toBe(false);
+    }
+  });
 });

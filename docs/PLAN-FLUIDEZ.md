@@ -1,6 +1,14 @@
 # Plan: fluidez en toda la app, pantalla por pantalla (15/12/2026)
 
-**Estado:** la tanda 1 (A y B) está construida, sin publicar; las tandas 2 y 3 siguen sin construir. Se armó leyendo el CSS y las rutas (55 pantallas); nada se midió en pantalla todavía. Marcar cada fila con ✔ (sí), ✘ (no sirve aquí) o una nota.
+## Dónde quedamos (leer esto primero al retomar)
+
+| Tanda | Estado | Cómo quedó |
+|---|---|---|
+| 1. Selección y respuesta al tocar (A y B) | ✔ **Publicada** (PR #470, 15/12/2026) | Los conmutadores grises (`.coverage-tabs`, `.reunion-tabs`) marcan lo elegido con borde de acento de 1 px. Token nuevo `--press-dim` (0,92): los botones a todo el ancho se oscurecen, las filas de listas y los pliegues se tiñen, y lo chico sigue achicándose. Las filas de `.tap-row` no tenían respuesta al tocar (la regla apuntaba a `.more-links`, clase que ya no se usa): ahora se tiñen. Prueba: `tests/fluidez-tanda1.test.ts`. Regla en `DESIGN.md › Al apretar`. |
+| 2. Esqueletos (C) | ✔ **Construida, pendiente de publicar** (rama `feat/esqueletos`) | 17 pantallas de detalle con su `loading.tsx` (ver C). «Armar la reunión» ya tenía esqueleto con `Suspense` en `[id]/page.tsx` y una prueba que impide poner `loading.tsx` ahí; no se tocó. Prueba: `tests/loading-skeletons.test.ts` (existe, usa `PageSkeleton` y se dibuja). **No se vio en un navegador:** el esqueleto solo aparece si el servidor tarda, y la prueba con la petición retrasada no sirve en desarrollo. Mirar en el celular con red lenta. |
+| 3. Animaciones (D) | ☐ Sin empezar | Hacerla marcando antes las filas de D. Incluye escribir la regla en `DESIGN.md` y el token `--duration-fade`. |
+
+**Lo siguiente:** publicar la tanda 2 si el propietario lo aprueba y seguir con la 3.
 
 ## Lo que ya existe (no hay que inventarlo)
 
@@ -8,41 +16,44 @@
 - **Respuesta al tocar:** tokens `--scale-press` (0,96) y `--duration-press` (140 ms) y unas 20 reglas `:active`.
 - **Hoja:** `--duration-sheet` y `--ease-sheet`, ya en las hojas.
 
-## A. Selección: de la caja gris al borde de acento de 1 px
+## A. Selección: de la caja gris al borde de acento de 1 px (✔ tanda 1)
 
 El problema es una familia concreta: el conmutador con fondo gris donde lo elegido es otra caja (la de «Calendario | Lista»). Hay tres familias; solo esa cambia.
 
 | Familia | Dónde está | Propuesta | Marca |
 |---|---|---|---|
-| Caja gris que confunde | `.coverage-tabs` (Reuniones: Calendario/Lista; Cobertura), `.reunion-tabs` (secciones de la reunión), `.enlaces-tabs` en la ficha de canción (`ficha-tabs.tsx`) | **Borde de acento de 1 px** en lo elegido, sin caja. Recursos ya lo tiene. | |
-| Subrayado de 2 px | `.admin-tabs`, `.directory-tabs`, `.editor-tabs`, `.meeting-tabs`, `.schedule-periods`, `.detail-section-nav` | **Dejar.** Son pestañas de contenido y se leen bien. | |
-| Relleno de acento | `.pill`, `.filter-chips`, `.enlaces-filter` | **Dejar.** Son filtros; el relleno es claro. | |
-| Barra de abajo y menú lateral | `.bottom-nav`, `.sidebar` | **Dejar.** | |
-| Día del calendario y estado de disponibilidad | `.calendar-day-select`, `.area-state-choice` | **Revisar** al medirlos; hoy no se sabe si confunden. | |
+| Caja gris que confunde | `.coverage-tabs` (Reuniones: Calendario/Lista; Cobertura), `.reunion-tabs` (secciones de la reunión), `.enlaces-tabs` en la ficha de canción (`ficha-tabs.tsx`) | **Borde de acento de 1 px** en lo elegido, sin caja. Recursos ya lo tiene. | ✔ |
+| Subrayado de 2 px | `.admin-tabs`, `.directory-tabs`, `.editor-tabs`, `.meeting-tabs`, `.schedule-periods`, `.detail-section-nav` | **Dejar.** Son pestañas de contenido y se leen bien. | ✔ |
+| Relleno de acento | `.pill`, `.filter-chips`, `.enlaces-filter` | **Dejar.** Son filtros; el relleno es claro. | ✔ |
+| Barra de abajo y menú lateral | `.bottom-nav`, `.sidebar` | **Dejar.** | ✔ |
+| Día del calendario y estado de disponibilidad | `.calendar-day-select`, `.area-state-choice` | **Revisar** al medirlos; hoy no se sabe si confunden. | ✔ |
 
-## B. Respuesta al tocar: una regla, dos tamaños
+## B. Respuesta al tocar: una regla, dos tamaños (✔ tanda 1)
 
 **Regla propuesta:** lo chico (íconos, pestañas, botones de ancho propio) se achica al apretar; **lo ancho** (que ocupa todo el ancho) **solo cambia de color**, porque al achicarse el borde se corre del dedo y el toque se pierde.
 
 | Elemento ancho | Hoy | Propuesta | Marca |
 |---|---|---|---|
 | Fila de canción | Ya corregido (PR #465) | — | ✔ |
-| Botones a todo el ancho («Guardar» de hojas y formularios) | `.button:active` achica | Solo color | |
-| Filas de «Más» (`.more-links a`) | Achica | Solo color | |
-| Pliegues (`.fold-form > summary`, `.catalog-panel .fold-row`) | Achica | Solo color | |
-| Filas de listas (`.tap-row`) | A medir | Solo color si ocupan todo el ancho | |
+| Botones a todo el ancho («Guardar» de hojas y formularios) | `.button:active` achica | Solo color | ✔ |
+| Filas de «Más» (`.more-links a`) | Achica | Solo color | ✔ |
+| Pliegues (`.fold-form > summary`, `.catalog-panel .fold-row`) | Achica | Solo color | ✔ |
+| Filas de listas (`.tap-row`) | A medir | Solo color si ocupan todo el ancho | ✔ |
 
-## C. Esqueleto: dónde falta
+## C. Esqueleto: dónde falta (✔ hecho el 15/12/2026)
 
-Sin `loading.tsx` hoy. Prioridad según uso:
+La pantalla de armar la reunión (`cronograma/[id]`) ya tenía esqueleto propio con `Suspense`; el plan original la daba por faltante y estaba mal.
 
 | Pantalla | Prioridad | Marca |
 |---|---|---|
-| `cronograma/[id]` (armar la reunión) y sus subpantallas: personas, equipos, resumen, ver, cierre | Alta | |
-| `personas/[id]`, `notas/[id]`, `mi-area/equipo`, `repertorio/[id]`, `material/[id]` | Media | |
-| `disponibilidad`, `disponibilidad/equipo`, `cobertura/personas` | Media | |
-| `cronograma/catalogos`, `cronograma/contenidos`, `cronograma/nueva`, `practica` | Baja | |
-| Ingreso, registro, recuperar, salida | **No.** Son formularios rápidos; un esqueleto sobra. | |
+| `cronograma/[id]/personas`, `equipos/[teamId]`, `resumen`, `ver`, `cierre` | Alta | ✔ |
+| `personas/[id]`, `notas/[id]`, `mi-area/equipo`, `repertorio/[id]`, `material/[id]` | Media | ✔ |
+| `disponibilidad`, `disponibilidad/equipo`, `cobertura/personas` | Media | ✔ |
+| `cronograma/catalogos`, `cronograma/contenidos`, `cronograma/nueva`, `practica` | Baja | ✔ |
+| Ingreso, registro, recuperar, salida | **No.** Son formularios rápidos; un esqueleto sobra. | ✔ (se dejaron sin) |
+| `cronograma/[id]/compartir`, `observacion`, `en-vivo` | Sin decidir | ☐ no se tocaron: compartir y observación son cortas, y En vivo no debe distraer |
+
+**Cómo quedó:** cada pantalla usa `PageSkeleton` con su etiqueta «Cargando…»; algunas con filtros o dos paneles según su forma. No tienen la forma exacta del contenido real (solo paneles de filas); si alguna se ve distinta al cargar, afinarla con `SkeletonTapList` o `children`.
 
 ## D. Animaciones: dónde sirven y dónde no
 
