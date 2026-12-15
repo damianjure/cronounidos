@@ -1437,3 +1437,160 @@ Nota del 08/12/2026: la revisión de Personas y Calendario con Impeccable y Make
 - [x] `20270111100000_program_parts_read.sql` aplicada en producción (12/12/2026, con OK del propietario) con la versión del archivo; verificado: sin acceso `anon`, no lee notas. Código publicado en #409.
 - [x] Integrante de Programa: `/ver` muestra los mismos responsables que el editor (`20270112100000_program_people_read.sql`), probado en local.
 - [x] `20270112100000_program_people_read.sql` aplicada en producción (12/12/2026, con OK del propietario) con la versión del archivo.
+
+## Movido el 15/12/2026 desde PENDIENTES.md (reorganización)
+
+Ítems tachados que estaban repartidos en las secciones por fecha de origen, agrupados por la sección donde estaban.
+
+### Tanda 1 de la auditoría por rol (14/12/2026)
+
+- [x] ~~Aviso antes de consultar, resultado primero, fila sin puesto, equipo propio sin puestos, «todavía sin puesto», hora publicada en el editor, «Equipo listo» vacío y motivo del setlist bloqueado.~~ (14/12/2026; sin migraciones)
+- [x] ~~Probar la tanda en un celular real.~~ (15/12/2026, Galaxy S23 contra la app local: 12 pasos bien, sin desborde) _(origen: tanda 1, 14/12/2026)_
+- [x] ~~Media · Personas de la reunión dice «Sin puestos requeridos» a quien no ve los puestos de otros equipos.~~ (15/12/2026, #464) _(origen: prueba local de la tanda 1, 14/12/2026)_
+- [x] ~~Baja · Consultar a todo el equipo en una reunión sin puestos muestra un aviso por función y por fecha; ver si conviene juntarlos.~~ (15/12/2026, #464: una caja, una línea por fecha) _(origen: tanda 1, 14/12/2026)_
+- [x] ~~Media · Con una vacante a meses de distancia, el Inicio del Responsable dice «Estás al día».~~ (15/12/2026; sin publicar: no era la distancia, la tarjeta miraba solo la próxima reunión; ahora mira las próximas cuatro) _(origen: comprobación local de la auditoría, 14/12/2026)_
+- [x] ~~Nueva reunión sin equipos sin enlace, pedido de Inicio sin el equipo y título en «Después» de la agenda pública.~~ (15/12/2026; sin publicar) _(origen: revisión independiente de la auditoría, 14/12/2026)_
+- [x] ~~Recortes de «Te toca» en el editor, «Equipos completos» en Personas y fecha corta en Materiales.~~ (15/12/2026; sin publicar)
+- [x] ~~Medir el aire a 360 px (claro y oscuro) de «Te toca», «Equipos completos» y Materiales.~~ (15/12/2026; huecos dentro de regla, con reunión de prueba local; sin probar en celular)
+
+### Ficha de canción (14/12/2026)
+
+- [x] ~~Alta · La fila de canción no abría al tocar cerca del borde; la flecha se quitó.~~ _(origen: aviso del propietario, 15/12/2026)_
+- [x] ~~Media · Mi cuenta sin jerarquía y orden de canciones con botones sueltos.~~ _(origen: capturas del propietario, 15/12/2026)_
+- [x] ~~Aplicar al Supabase real `20270217100000_song_tag_and_note` antes de publicar la ficha nueva.~~ (aplicada el 14/12/2026)
+- [x] ~~Media, carga · Cada pantalla pide además la copia sin conexión (`/api/offline/snapshot`), unas 50 consultas por detrás. Ver si se puede pedir menos seguido. _(origen: medición de la ficha, 14/12/2026)_~~ (cerrado al 15/12/2026: resuelto en el PR #473 (borrador, sin fusionar): tres consultas y se pide cada 15 minutos como máximo)
+
+### Auditoría externa de UX contrastada con el código (14/12/2026)
+
+- [x] ~~Aplicar al Supabase real `20270207100000_live_counts_and_public_scope` (conteo de En vivo sin el borrador y agenda pública sin ensayos ni programas paralelos), con OK del propietario. Construida y probada en local. _(origen: auditoría externa, V02 y F14)_~~ (aplicada y verificada en Supabase real; fusionada en #444, 14/12/2026)
+- [x] ~~V01 · El reloj casi no se ve en «Tiempo libre» (En vivo).~~ (14/12/2026)
+- [x] ~~F16 · La casilla del cierre definitivo queda marcada y la comparten dos lugares.~~ (14/12/2026)
+- [x] ~~V08 · «Guardado ✓» junto a un error de guardado en el editor.~~ (14/12/2026)
+- [x] ~~V03 · Inicio confunde cuándo te toca servir.~~ (aprobado y hecho el 14/12/2026)
+- [x] ~~Textos del cierre y del guardado fallido según «Cómo compactar un texto largo».~~ (14/12/2026)
+- [x] ~~Responsables de actividad: elegir con la misma lista de los puestos (escribir, tocar a la persona).~~ Hecho el 14/12/2026. _(origen: propietario, 14/12/2026)_
+- [x] ~~«Preguntar a N personas» antes de publicar, con un solo mensaje por persona que dice solo la fecha.~~ Hecho el 14/12/2026 (`20270208100000` y `20270208100100`, aplicada al Supabase real el 14/12/2026). _(origen: propietario, 14/12/2026)_
+- [x] ~~Media · Un «Puedo» dado a una pregunta en borrador no se puede cambiar hasta que se publique la reunión.~~ Hecho el 14/12/2026 (`20270216100000` y `20270216100100`). _(origen: construcción de «Preguntar a N personas», 14/12/2026)_
+
+### UX por rol, lo que quedó al juntar (13/12/2026)
+
+- [x] ~~Al cancelar una reunión con programas paralelos, quien sirve en varios recibe un solo correo.~~ Hecho el 14/12/2026 (`20270208100300`, aplicada al Supabase real el 14/12/2026).
+
+### Auditoría UX externa (14/12/2026)
+
+- [x] ~~F12A · Publicar sigue si no se pudo cargar la versión pública para comparar (`meeting-editor.tsx`); decirlo y ofrecer reintento.~~ (14/12/2026)
+- [x] ~~F15A · «Confirmar inicio» de En vivo deja los pendientes fuera de la decisión y dice «no disponible» en vez de «No puede» (`live-console.tsx`).~~ (14/12/2026)
+- [x] ~~F17 · Un error al leer menciones de Feedback se ve como bandeja vacía (`feedback-view.tsx`).~~ (14/12/2026)
+- [x] ~~S02 · P2 · El auditor de diseño clasifica títulos por etiqueta y no por función (`scripts/lib/auditar-diseno-reglas.mjs`); corregirlo antes que S01.~~ (14/12/2026)
+- [x] ~~S01 · P2 · `.main.estandar h2` (20/700) le gana a `.section-heading` (18/800): secciones y estados vacíos pierden jerarquía.~~ (14/12/2026)
+- [x] ~~S08 · P3 · `DESIGN.md` da valores incompatibles para títulos de sección (18/800 y 20/700) y otros dos patrones; dejar una sola regla vigente.~~ (14/12/2026)
+- [x] ~~S09 · P3 · Parcial: quedan pesos 400/600 escritos a mano en `globals.css`.~~ (14/12/2026)
+- [x] ~~S06 · P3 · El lateral de escritorio mide 40 px: subir a 44 o documentar la excepción.~~ (14/12/2026)
+- [x] ~~S07 · P3 · Margen negativo en Observación y `padding: 2px 10px` repetido en `globals.css`.~~ (14/12/2026)
+- [x] ~~F02B · Nueva reunión oculta el selector sin aviso si fallan las reuniones habituales.~~ (14/12/2026)
+- [x] ~~F03 · La serie no copia las tareas de equipo de la plantilla y el formulario dice que «se copian siempre» (`new-meeting-form.tsx`).~~ (14/12/2026)
+- [x] ~~F04 · Parcial: Duplicar ya pide fecha, pero no hora, y la casilla «Responsables» no explica qué copia.~~ (14/12/2026)
+- [x] ~~F05 · El aviso de duración no dice qué subactividad se pasa del bloque (`lib/editor/model.ts`).~~ (14/12/2026)
+- [x] ~~F06A · «Comienza a los (segundos)»: nombrar el inicio del bloque como referencia.~~ (14/12/2026)
+- [x] ~~F06B · El formulario de programa paralelo pierde los datos si falla.~~ (14/12/2026)
+- [x] ~~F08 · P2 · Las filas de cruce no llevan al puesto; `otherMeeting` ya llega y no se usa (`positions-overlaps.tsx`).~~ (14/12/2026)
+- [x] F10 · P2 · La consola En vivo muestra si falta reemplazo, hay propuesta pendiente o ya fue aceptada. Solo aparecen puestos de equipos que la persona puede gestionar.
+- [x] ~~F12B · P3 · Se ve «Publicar» deshabilitado en vez de priorizar «Enviar a revisión».~~ (14/12/2026)
+- [x] ~~F13 · P3 · Después de publicar no se ofrece el siguiente paso.~~ (14/12/2026)
+- [x] ~~F07 · P3 · Un puesto vacío dice «Sin asignar» y «Vacante» a la vez (`positions-team.tsx`).~~ (14/12/2026)
+- [x] ~~V05 · P2 · Parcial: el grupo de responsables queda vacío con la reunión cerrada.~~ (14/12/2026)
+- [x] ~~F01 · P3 · Completar perfil dice que Admin revisa la cuenta también a una cuenta aprobada (`profile-form.tsx`).~~ (hecho, 14/12/2026)
+- [x] ~~S10 · P3 · La barra del navegador quedaba clara al entrar a En vivo.~~ Reproducido y corregido el 14/12/2026; falta verlo en la PWA del teléfono, con el recorrido en celular real.
+
+### Repaso en celular con todos los roles (14/12/2026)
+
+- [x] ~~Media · «¿Podés el dom 27/12?» se pregunta a quien ya tiene una asignación ese día, y la pregunta no se va (Inicio y Responder).~~ Hecho el 14/12/2026 (`20270208100200`, aplicada al Supabase real el 14/12/2026). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · En vivo, «Aceptar el control» y «Tomar el control» quedan debajo del programa; la oferta vence en 2 minutos.~~ Hecho el 14/12/2026: van arriba. «Ceder el control» se manda con «Enviar oferta» (F15B). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · Al aprobar una cuenta, la pantalla dice «Cuenta sin persona vinculada» y el correo, no el nombre que cargó la persona.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · En «Invitar a alguien», «Guardar e invitar…» está apagado sin decir qué falta.~~ Hecho el 14/12/2026. _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · Quien acepta la invitación por correo tiene que volver a aceptarla en Inicio.~~ Hecho el 14/12/2026 (`20270215100000`, aplicada al Supabase real el 14/12/2026). _(origen: repaso en celular, 14/12/2026)_
+- [x] ~~Media · Quitar el rol de un equipo desde la ficha no saca a la persona de la lista del equipo, y cambiar la persona de una cuenta deja a la anterior en la lista. «Quitar del equipo» sí saca las dos cosas.~~ Cerrado el 14/12/2026: se mantiene; la ficha lo aclara. _(origen: revisión de permisos, 14/12/2026)_
+
+### Gestión de personas (13/12/2026)
+
+- [x] ~~En el aviso, «Responder» queda con sangría respecto de «Ver reunión». _(visto en la captura del 13/12)_~~ (hecho, 14/12/2026)
+
+### Armar la reunión con menos toques (12/12/2026)
+
+- [x] ~~Inicio: 20 px entre grupos, fuera de la regla de aire (medido con `medir-aire.mjs`).~~ 20 px entre grupos es la regla vigente (DESIGN.md, aire compacto opción B, 10/12/2026); lo que estaba fuera era el hueco de 32 antes de «Equipo», arreglado en la rama `claude/blissful-satoshi-09ae79` (14/12/2026). _(origen: prueba de los seis pendientes, 13/12/2026)_
+- [x] ~~El E2E de sesión no limpia `first_steps_dismissals` de cuentas descartables: una prueba que toque «Terminar después» u «Ocultar» hace fallar el cierre (`tests/e2e-auth/cleanup.ts`). _(origen: recorrido de la tanda 5, 13/12/2026)_~~ (cerrado al 15/12/2026: `tests/e2e-auth/cleanup.ts:67` ya la borra)
+
+### «Sesión cerrada» (12/12/2026, #407)
+
+- [x] ~~La confirmación de cerrar sesión dice «en este celular» y «entrás con tu correo» aunque se use computadora o Google (`src/components/logout-form.tsx`). _(origen: revisión de tres reglas, 12/12/2026)_~~ (hecho, 14/12/2026)
+
+### Falta final (11/12/2026)
+
+- [x] ~~**F1.4** · Prueba en celular real (primer puesto de un equipo, día vacío del calendario, permisos de Música y Multimedia); ya figura arriba en «Probar en el celular con sesión». _(origen: faltafinal 11/12)_~~ (cerrado al 15/12/2026: duplicado de «Probar en el celular con sesión» de «Cierre del 10/12/2026»)
+
+### Ahora
+
+1. [x] ~~Revisión final en el celular con todos los roles~~ (hecha 09/12/2026, B0–B11; ver [informe](informes/revision-celular-2026-12-09/INFORME.md) y la sección «Revisión con celular (09/12/2026)» abajo).
+2. [x] «Editor de reunión»: El editor se arma como celular y después pasa a escritorio: salto de diseño de 0,08 a 1280 px (venía de antes con 0,025; visto el 08/12/2026) (medido el 08/12/2026: 0,000 a 1280 px en tres reuniones, Admin y Responsable de programa, también con CPU y red lentas; ya no ocurre). **Por qué primero:** es una regresión medida en la pantalla central (salto de diseño 0,08 a 1280 px, antes 0,025) y se nota al abrir cualquier reunión. _(origen: Rediseño de escritorio (07/12/2026))_
+3. [x] «Editor de reunión»: «Agregar actividad» aparece dos veces en el panel de escritorio (visto el 08/12/2026, sin decidir) (hecho 08/12/2026). **Por qué primero:** es un defecto visible del mismo editor; hay que decidir cuál de los dos botones queda. _(origen: Rediseño de escritorio (07/12/2026))_
+4. [x] Calendario: el mes completo todavía no entra a 1280×800 (grilla de 354 a 989 px) (hecho 08/12/2026, falta medir en el navegador). **Por qué primero:** es el último punto abierto de la revisión de Personas y Calendario del 08/12/2026. _(origen: Rediseño de escritorio (07/12/2026))_
+8. [x] ~~Programa (`/cronograma/[id]/ver`): «Hay cambios sin publicar.» sale también en una reunión finalizada, donde nadie puede editar. Es un aviso sin acción posible. Origen: Revisión de flujo de la opción 3, 07/12/2026. **Por qué primero:** es un aviso sin acción posible en una reunión finalizada; arreglo chico y acotado. _(origen: Análisis después de publicar (07/12/2026))_~~ _(hecho 08/12/2026)_
+10. [x] ~~Borrar código sin uso: `respondLiveReplacement` (queda una sola definición, en `src/lib/staffing-actions.ts`; confirmar que ya no se llama), `positionRows`, `TeamReadyStrip` y `linkPerson` (verificados con grep el 08/12/2026). `positions-coverage.tsx` ya se borró. **Por qué primero:** limpieza chica y ya verificada (quedan cuatro de los cinco nombres; `positions-coverage.tsx` ya se borró). _(origen: Análisis después de publicar (07/12/2026))_~~ _(hecho 08/12/2026)_
+
+### Revisión con celular (09/12/2026)
+
+- [x] ~~**Media** · Avisos › «Necesitan tu decisión»: reuniones pasadas o terminadas siguen pidiendo «Confirmar»; el código solo aparta las canceladas. Además, si falla la lectura del estado de las reuniones, la pantalla sigue como si no hubiera ninguna cancelada. [#387](https://github.com/damianjure/cronounidos/pull/387) lo arregló en Responder, no en Avisos (revisado el 14/12/2026).~~ Hecho el 14/12/2026. _(origen: verificación con celular 09/12/2026 y auditoría externa, F18)_
+- [x] ~~**Media** · Recursos › Canciones, lo que faltó del 8: un solo control de paginación (hoy conviven «Ver las N restantes» y «Página 1 · Siguiente») y un contador con el total real («50 de 120»; hoy cuenta solo la página)~~ (cerrado al 13/12/2026: un solo control de páginas y total real, [#374](https://github.com/damianjure/cronounidos/pull/374); ver F4.2) _(origen: auditoría del recorrido en celular, 10/12/2026)_
+
+### Reunión y editor
+
+- [x] ~~Editor de reunión a 1280 px: los enlaces de «Contenido por equipo» (`a.team-content-link`) miden 32 px de alto, debajo de los 44 px de la regla.~~ (cerrado al 13/12/2026: `.team-content-link` mide 44 px, [#389](https://github.com/damianjure/cronounidos/pull/389)) _(origen: medición con `scripts/auditar-diseno.mjs`, 08/12/2026; ya estaba antes de este cambio)_
+- [x] ~~«Ver» y «Equipos» de una reunión abiertos desde Canciones y Mi servicio no llevan `?volver=`, así que «‹» vuelve a Cronograma (hallazgos 1.1 a 1.7 de `docs/auditoria-pantallas/07-reunion.md`). Origen: Revisión de flujo de la opción 3, 07/12/2026.~~ (cerrado al 13/12/2026: se conserva el origen, [#388](https://github.com/damianjure/cronounidos/pull/388); ver F4.4) _(origen: Análisis después de publicar (07/12/2026))_
+- [x] ~~El editor muestra en desarrollo un aviso de hidratación (`DndDescribedBy`, arrastrar actividades), visto el 04/12/2026.~~ (cerrado al 13/12/2026: identificador de arrastre estable, [#409](https://github.com/damianjure/cronounidos/pull/409)) _(origen: La reunión y Puestos: cambios aprobados, construidos (04/12/2026))_
+- [x] ~~**Revisar la pantalla de bloques y subbloques del editor (`/cronograma/[id]`, pestaña Programa): subir y bajar.** Ver cómo se muestran los bloques y sus subbloques, cómo funcionan «Subir» y «Bajar» (orden, subbloques que se mueven con su bloque, límites arriba y abajo, mensaje al no poder), el aire y el tamaño de los botones a 360 px, y hacer la «Revisión de flujo» de `DESIGN.md` antes de cambiar código. Se pidió con las demás tareas de esta sesión; se supone que «subirlo, bajarlo» son esos botones: confirmar con el propietario si se refería a otra cosa. _(origen: pedido del propietario, 10/12/2026)_~~ (cerrado al 15/12/2026: incluido en «Revisión completa de la pantalla de armado del programa»)
+
+### Personas y equipos
+
+- [x] ~~**QR para sumar en persona** — QR construido; sin aplicar _(h:402)_~~ (cerrado al 13/12/2026: migración aplicada: el 07/12/2026 la base real tenía las mismas 356 migraciones que el repositorio, STATUS.md; `20261216180000_qr_invitation`) _(origen: Pendientes de la pasada en Android (14/11/2026))_
+- [x] ~~H6 (B): «hacelo desde Accesos» apunta a una sección que no existe.~~ (cerrado al 13/12/2026: el texto «desde Accesos» ya no está en `src/`) _(origen: Auditoría de flujos por rol (03/12/2026))_
+- [x] ~~«Ficha de persona › Equipos»: «Solo participa» sigue dejando a alguien en la lista y sin acceso: decidir si se mantiene.~~ Decidido el 14/12/2026: se mantiene (DECISIONS.md). _(origen: Prueba de funcionamiento por rol en pantallas ya reestructuradas (04/12/2026))_
+
+### Música y recursos
+
+- [x] ~~**Canciones: sugerencias al escribir el título** — suggest_library_songs existe; íconos/BPM/letra no verificados _(h:344)_ _(origen: Pendientes nuevos del 14/11/2026)_~~ (cerrado al 15/12/2026: `suggest_library_songs` se usa en `songs-library.tsx`; los indicadores siguen en la línea de «Biblioteca de canciones»)
+- [x] ~~**Canciones: letra, íconos y «Cargar letra»** — Cargar letra existe; ícono unificado hecho el 29/11/2026 (`SongProviderIcon`) _(h:514)_~~ (cerrado al 13/12/2026: «Cargar letra» e ícono unificado (`SongProviderIcon`) hechos) _(origen: Agrupación y navegación (16/11/2026))_
+- [x] ~~**Canciones** — buscador sigue con botón _(h:859)_~~ (cerrado al 13/12/2026: el botón «Buscar» ya no se ve (`sr-only` en `songs-library.tsx`)) _(origen: UI en el celular: lo elegido el 24/11/2026)_
+
+### Inicio y avisos
+
+- [x] ~~**Inicio enlaza a las rutas viejas** — Inicio apunta a /respuestas; confirmaciones/page.tsx:102 redirige solo a quien no gestiona otros _(h:546)_ **Avance 30/11/2026:** Inicio ya enlaza a /respuestas; quedan enlaces a /confirmaciones desde otras pantallas y decidir si la ruta vieja se borra.~~ (cerrado al 13/12/2026: no quedan enlaces a `/confirmaciones` en `src/` y la ruta vieja ya no tiene carpeta y redirige en `next.config`) _(origen: Recorrido por rol 18/11/2026)_
+
+### Textos y diseño de pantallas
+
+- [x] ~~**Historial** — Hecho el 30/11/2026: frases con autor (#288) y 4 pastillas (#289, migración `20261220090000` aplicada a producción). Hecho el 30/11/2026: el Admin ve la fila «Historial» en «Más»; Reportes, Diagnóstico e Iglesia quedan dentro de Administración y Accesos dentro de Personas (decisión del propietario). _(h:864)_~~ (cerrado al 13/12/2026: frases con autor y pastillas, [#288](https://github.com/damianjure/cronounidos/pull/288) y [#289](https://github.com/damianjure/cronounidos/pull/289); el propio ítem lo declara hecho) _(origen: UI en el celular: lo elegido el 24/11/2026)_
+
+### Celular, PWA y sensación nativa
+
+- [x] ~~**18 carpetas de `(interno)` sin `loading.tsx` propio** — Solo 3 loading.tsx en (interno) _(h:586)_ **Avance 30/11/2026:** 12 pantallas con esqueleto propio (#297); recuento del 05/12/2026: 14 `loading.tsx` en `(interno)`; `cronograma/[id]` queda sin él a propósito (lo prohíbe `editor-skeleton.test.ts`). _(origen: Auditoría de sensación nativa (18/11/2026))_~~ (cerrado al 15/12/2026: hay 31 `loading.tsx`; sin él quedan 5 carpetas (`administracion`, `canciones`, `en-vivo`, `feedback`, `material`), cubiertas por las tandas de esqueletos #471)
+- [x] ~~**`viewport-fit=cover` (H3)** — Sin viewportFit; requiere iPhone **Nota 29/11:** no conviene sin un iPhone real. _(h:637)_ _(origen: Arreglos antes de seguir con el teléfono (18/11/2026))_~~ (cerrado al 15/12/2026: duplicado de H3 (línea de «Auditoría de sensación nativa»))
+- [x] ~~**Atrás del sistema con un diálogo abierto (media; F3-10, F4-06, F4-11, S2/S18)** — use-back-dismiss cubre varios diálogos _(h:647)_ **Avance 30/11/2026:** selector de actividad resuelto (#300); falta `TeamRequestForm`. _(origen: Pasada F3+F4 (19/11/2026))_~~ (cerrado al 15/12/2026: duplicado de H9 (mismo avance, falta `TeamRequestForm`))
+- [x] ~~**Vista escenario del vivo (baja; F9-12)** — useBackDismiss; sin prueba _(h:694)_ _(origen: Pasada F8 y F9 (19/11/2026))_~~ (cerrado al 15/12/2026: duplicado de «Atrás en la vista escenario del vivo»)
+
+### Documentos y limpieza de código
+
+- [x] ~~Decidir si el editor `/cronograma/[id]`, `/cronograma/[id]/en-vivo` y `/en-vivo/[id]` migran al Estándar o siguen con layout propio~~ (cerrado al 13/12/2026: decidido el 12/12: el editor y En vivo siguen con medidas propias (`DECISIONS.md` F2.1, [#391](https://github.com/damianjure/cronounidos/pull/391))) _(origen: migración de las 7 pantallas, 10/12/2026)_
+
+### Probablemente pendiente, sin confirmar en código (verificado contra `main` el 05/12/2026)
+
+- [x] ~~**6. [ ] **Vivo robusto** (un solo paquete, E7)** — Texto vacío en el historial («un solo paquete, E7:» sin detalle): reescribir con su alcance o quitar (05/12/2026) _(h:357)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_~~ (cerrado al 15/12/2026: texto vacío, sin alcance que comprobar; quitado)
+- [x] ~~**Etapa 2: menciones de Feedback** — No encontré «Menciones» en `src`; sin verificar _(h:426)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_~~ (cerrado al 15/12/2026: «Menciones» existe en `notas/page.tsx` y `lib/feedback/model.ts`)
+- [x] ~~**Etapa 3.1: borrar las rutas viejas** — Obsoleto probable: `puestos`, `participantes`, `equipos/[teamId]` y `confirmaciones` siguen existiendo y hoy son pantallas vigentes (ver «Revisión a ojo de las subrutas»). Confirmar con el propietario si se cierra este ítem _(h:433)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_~~ (cerrado al 15/12/2026: `puestos`, `participantes` y `confirmaciones` ya no existen en `src/app`)
+- [x] ~~**Etapa 3.4: borrar las rutas viejas** — Obsoleto probable: `resumen`, `participacion`, `observacion` y `feedback/admin` siguen existiendo y hoy son pantallas vigentes. Confirmar con el propietario si se cierra este ítem _(h:443)_ _(origen: Pendientes de la pasada en Android (14/11/2026))_~~ (cerrado al 15/12/2026: `resumen` y `observacion` son subrutas vigentes de `cronograma/[id]`; ítem obsoleto)
+- [x] ~~**Accesibilidad** — Sin verificar: no hallé un nombre accesible propio de la campana de avisos _(h:452)_~~ (cerrado al 13/12/2026: la campana tiene nombre accesible «Avisos» (`notice-bell.tsx`)) _(origen: Pendientes de la pasada en Android (14/11/2026))_
+
+### Dados por hechos al reorganizar
+
+- [x] ~~`/personas` — Personas: el propio texto dice que ya tiene diseño propio y fue el modelo (nada que hacer). (Revisión a ojo de las subrutas de la reunión)~~ (cerrado al 15/12/2026: lo dice su propio texto)
+- [x] ~~**Bloque «Te toca» en la reunión y resumen del equipo en Puestos** — te-toca.tsx existe; el texto dice que «Te toca» ya estaba y que el resumen por equipo en Puestos está hecho (#300), avance 30/11/2026 (h:396). (Pendientes de la pasada en Android, 14/11/2026)~~ (cerrado al 15/12/2026: lo dice su propio texto)
+- [x] ~~Enlaces viejos a `/ensayos*` (correos ya enviados, marcadores, `respond_rehearsal_invitation` desde Inicio): el texto dice «404 aceptado», o sea decidido y cerrado. (h:412) (Pendientes de la pasada en Android, 14/11/2026)~~ (cerrado al 15/12/2026: lo dice su propio texto)
+
