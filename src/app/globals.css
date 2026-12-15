@@ -9315,3 +9315,14 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 /* Nothing shows under the pinned button, and the photo note stays quiet. */
 .account-sheet form > button[type="submit"]:not(.button-outline) { box-shadow: 0 var(--space-6) 0 var(--panel), 0 calc(-1 * var(--space-2)) 0 var(--panel); }
 .account-sheet .photo-field > .muted { font-size: var(--text-sm); text-align: center; }
+/* Tanda 1 de fluidez (15/12/2026). A: the grey switchers mark the chosen one with the
+   accent line of 1 px, like Recursos. B: what spans the width dims, it does not shrink. */
+.coverage-tabs a, .reunion-tabs a { border: 1px solid transparent; transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.coverage-tabs a[aria-current="page"], .reunion-tabs a[aria-current="page"] { border-color: var(--accent); }
+.coverage-tabs a:active, .reunion-tabs a:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
+.main .answer-stack .button:active:not(:disabled), .calendar-selected-day > .button:active:not(:disabled), .more-signout-button:active:not(:disabled), .song-filters > .button:active:not(:disabled), .team-ready-form button:active:not(:disabled), .account-sheet form > button[type="submit"]:active:not(:disabled), .button.live-stage-open:active:not(:disabled) { scale: none; filter: brightness(var(--press-dim)); }
+.tap-row > a, .tap-row > button { transition: background-color var(--duration-sheet) var(--ease-out); }
+.tap-row > a:active, .tap-row > button:active, .fold-form > summary:active { scale: none; background-color: var(--wash); transition-duration: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .coverage-tabs a:active, .reunion-tabs a:active { scale: none; }
+}

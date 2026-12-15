@@ -1141,7 +1141,8 @@ Se prueba en estas dos pantallas antes de llevarlo al resto de la app (reemplaza
 
 - **Pestaña elegida:** caja con borde de 1 px del acento (Recursos, la hoja de la canción y «Próximas · Con faltantes · Pasadas»).
 - **Contenidos con un solo selector** (reemplaza «Por reunión · Catálogo» y las cuatro pastillas): «Por reunión» y, bajo «Catálogo», Series, Anuncios, Mensajes y Recursos (`CatalogPicker`), con «＋» en la misma fila. Sin el título «Contenidos reutilizables» (queda para lectores de pantalla) ni la cantidad. Elegir no vuelve a pedir nada y lo escrito se conserva.
-- **Al apretar:** las filas se tiñen y las pestañas y botones además se achican, al instante y volviendo despacio. **Una fila ancha no se achica:** el borde se corre del dedo y el toque se pierde. La fila de canción no lleva flecha: toda la fila abre.
+- **Al apretar:** las filas se tiñen y las pestañas y botones además se achican, al instante y volviendo despacio. **Lo ancho no se achica** (botones a todo el ancho, filas de «Más» y de listas, pliegues): el borde se corre del dedo y el toque se pierde. Las filas se tiñen y los botones anchos se oscurecen (`--press-dim`, 0,92). La fila de canción no lleva flecha: toda la fila abre.
+- **Lo elegido en un conmutador gris** (Calendario/Lista, Puestos/Personas, secciones de la reunión, pestañas de Recursos) lleva un borde de acento de 1 px, no una caja más clara (15/12/2026). Los subrayados de las pestañas de contenido y los filtros rellenos no cambian.
 - **Filas del Catálogo:** 12 px arriba y abajo, título y detalle juntos; 16 px entre las pestañas de Recursos y el selector.
 
 ### Mi cuenta y orden de canciones (wireframes aprobados 15/12/2026)

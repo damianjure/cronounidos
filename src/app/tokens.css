@@ -74,6 +74,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-press: 140ms;
   --scale-press: 0.96;
+  /* Wide things do not shrink when pressed (the edge would leave the finger); they dim. */
+  --press-dim: 0.92;
   /* The song sheet rising (15/12/2026). */
   --duration-sheet: 360ms;
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
