@@ -39,7 +39,9 @@ export function MissingCard({ items }: { items: MissingItem[] }) {
     <details className="panel missing-card" open={items.length <= 5}>
       <summary>
         <strong>{title}</strong>{" "}
-        <span className="muted">No impiden publicar</span>
+        <span className="muted">
+          {items.length === 1 ? "No impide publicar" : "No impiden publicar"}
+        </span>
       </summary>
       <MissingRows items={items} label={title} />
     </details>

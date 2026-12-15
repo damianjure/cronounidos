@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   askSelection,
   postWarnings,
@@ -35,11 +35,16 @@ export function PostWarnings({
   }, [days, source]);
   return (
     <div ref={ref} role="status">
-      {lines.map((line) => (
-        <p key={line} className="notice">
-          {line}
+      {lines.length > 0 && (
+        <p className="notice">
+          {lines.map((line, i) => (
+            <Fragment key={line}>
+              {i > 0 && <br />}
+              {line}
+            </Fragment>
+          ))}
         </p>
-      ))}
+      )}
     </div>
   );
 }

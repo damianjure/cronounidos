@@ -1,12 +1,13 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Tres detalles de la tanda 1 (aprobados por el propietario sobre boceto; sin migraciones; sin publicar):** el aviso de Disponibilidad es una sola caja con una línea por fecha; quien no planifica y no tiene puestos a la vista no ve totales en cero; «Falta 1 cosa · No impide publicar». La tanda 1 se probó en el Galaxy S23 contra la app local (12 pasos).
+
 > **15/12/2026 · Toques perdidos, Mi cuenta y orden de canciones (wireframes aprobados; sin migraciones):** la fila de canción ya no se achica al apretar (los toques cerca del borde se perdían) y perdió la flecha; las hojas de Mi cuenta miden su contenido; en la actividad las canciones se ordenan arrastrando. Sin publicar.
 
 > **15/12/2026 · Fluidez en Canciones y Catálogo (aprobado por el propietario; sin migraciones):** la hoja de la canción sube al tocar, con esqueleto y animación; la pestaña elegida lleva borde del acento; filas y pestañas responden al apretar; Contenidos quedó con un solo selector (sin segundo título ni cantidad) y elegir ya no pide nada al servidor. Es una prueba antes de llevarlo al resto de la app.
-
 > **15/12/2026 · La canción se abre en una hoja (aprobado por el propietario; sin migraciones; publicado el 15/12/2026):** al tocar una canción sube una hoja alta sobre la lista, con título, datos, «＋» y ✕ fijos y las pestañas; la lista queda donde estaba. ✕, Escape o «atrás» cierran; con algo escrito sin guardar pregunta; guardar deja la hoja abierta con su aviso adentro. Probado en local a 360 px con Música, Admin, Multimedia, Programa y Sonido; falta el celular real.
 
-> **14/12/2026 · Tanda 1 de la auditoría por rol (aprobada por el propietario; sin migraciones; PR abierto, sin publicar):** Disponibilidad avisa antes de consultar cuando la fecha no tiene puesto libre y muestra primero las respuestas; Personas enseña el equipo propio aunque no tenga puestos; el editor aclara la hora publicada; el setlist dice por qué está bloqueado. Sin prueba en celular real.
+> **14/12/2026 · Tanda 1 de la auditoría por rol (aprobada por el propietario; sin migraciones; publicada el 15/12/2026, #462):** Disponibilidad avisa antes de consultar cuando la fecha no tiene puesto libre y muestra primero las respuestas; Personas enseña el equipo propio aunque no tenga puestos; el editor aclara la hora publicada; el setlist dice por qué está bloqueado. Sin prueba en celular real.
 
 > **14/12/2026 · Ficha de canción ordenada y más rápida (aprobado por el propietario; migración `20270217100000_song_tag_and_note`, aplicada al Supabase real el 14/12/2026):** la pestaña «Video» es «Link» y solo lleva enlaces; el BPM se edita en «Acordes»; un solo «Editar canción» con la etiqueta editable; letra y acordes se editan plegados; el setlist edita solo la nota interna; guardar o deshacer acordes vuelve a la misma ficha; cambiar de pestaña no recarga. Medido en local con 40 ms por consulta: abrir la ficha 26 → 21 consultas (1,3 → 0,8 s); cada pestaña 20 → 0 consultas (0,8 → 0,04 s). Publicado en [#459](https://github.com/damianjure/cronounidos/pull/459), verificado sobre `d9c94ca`. Falta celular real.
 
