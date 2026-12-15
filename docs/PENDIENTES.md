@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (15/12/2026):** 340 abiertos: 3 en «Ahora», 36 por decidir, 175 de código, 62 para probar en celular o cuenta real, 62 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (15/12/2026):** 335 abiertos: 3 en «Ahora», 36 por decidir, 170 de código, 62 para probar en celular o cuenta real, 62 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -58,7 +58,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por construir o arreglar (código)
 
 
-### Reunión y editor (29)
+### Reunión y editor (27)
 
 - [ ] Asignar desde Calendario › Personas lleva a otra pantalla, sin vuelta al mes. (La reunión y Puestos, 04/12/2026)
 - [ ] H1: el atrás y `beforeunload` no protegen el editor con cambios sin guardar: use-editor-backup hecho; use-unsaved-changes sin popstate. (h:572) (Auditoría de sensación nativa, 18/11/2026)
@@ -66,7 +66,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] El aviso de faltantes del editor puede repetir el nombre («PRUEBA Operador y PRUEBA Operador») y no se distingue cuál es cuál; mostrar también el equipo. (prueba en producción, 12/12/2026)
 - [ ] «Ajustes de reuniones (`/cronograma/catalogos`)»: los campos propios de una actividad, en el editor: revisar si un campo escrito y no agregado también se pierde (origen: arreglo del 04/12/2026). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] La pregunta de cancelar una reunión no dice a cuántas personas se avisa. (repaso en celular, 14/12/2026)
-- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** — meeting-editor.tsx:274 (h:776). (Hallazgos de la segunda pasada corta F10, 20/11/2026)
 - [ ] «Se va a crear» no descuenta a quien ya está en otra reunión a esa hora al copiar. (etapa 5; UX por rol, 13/12/2026)
   - Repetido en otra sección: Además: al copiar una reunión, quien ya está ocupado queda fuera de los puestos pero sigue en las partes del programa. (repaso en celular, 14/12/2026)
 - [ ] Crear en un día y hora ya ocupados pregunta dos veces («Crear otra» y «Crear igual»). (repaso en celular, 14/12/2026)
@@ -84,7 +83,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Sin puestos requeridos, el resumen del mes puede decir a la vez «Sin puestos requeridos» y «Todo confirmado». (La reunión y Puestos, 04/12/2026)
 - [ ] **Pedido** · Revisión completa de la pantalla de armado del programa (`/cronograma/[id]`): cómo funciona hoy, cómo se arman bloques y subbloques, y los circulitos con dibujo de la línea del cronograma (a veces se superponen); flujo + textos + roles, hallazgos antes de tocar. Incluye «Subir» y «Bajar» de bloques y subbloques (pedido del 10/12/2026; confirmar que «subirlo, bajarlo» sean esos botones). (propietario, 09/12/2026, después de la pasada)
 - [ ] Programa: símbolo de atención por actividad. Para «tu actividad sin confirmar» hace falta que `get_agenda_relevance` devuelva el estado de la asignación. Para «cambió desde la última vez» hace falta una tabla de visitas, o leer los avisos `schedule_changed`. Las dos cosas necesitan migración. Origen: pedido del propietario, 07/12/2026. (Análisis después de publicar, 07/12/2026)
-- [ ] Sin red al enviar un formulario (media; F6-08): sin mensaje de sin conexión en el editor. (h:663) (Pasada F5+F6, 19/11/2026)
 - [ ] Después de guardar en Personas, el gesto de volver puede mostrar primero la pantalla anterior al guardado. (La reunión y Puestos, 04/12/2026)
 - [ ] La vuelta «‹ Calendario» / «‹ Inicio» se pierde al pasar a otra pestaña de la reunión. (Cronograma y Calendario: revisión de flujo, 04/12/2026)
 - [ ] Baja · **Advertir al publicar** — Hacer después (29/11/2026). describepublish sin campo; solo Reintentar carga (h:139). (primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)
@@ -152,18 +150,16 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Saltos de dirección al guardar — canciones/actions.ts:22-57 y upload.ts. Nota 29/11: sin urgencia; las rutas viejas ya redirigen a Recursos. (h:930) (Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material, 27/11/2026)
 - [ ] Baja · Setlist: el buscador de «Agregar canción» es blanco y sin ejemplo y los demás campos son grises; «Escribí el título…» y las etiquetas en letra más chica; «Salir del repertorio» no dice qué hace. (verificación con celular 09/12/2026)
 
-### Inicio y avisos (12)
+### Inicio y avisos (10)
 
 - [ ] «Aún no lo sé» queda como pendiente en Inicio (es lo buscado, 13/12/2026); falta el contador en Entre equipos (estado de contenido por equipo y autor de la nota ya hechos, #306). (h:792) (Verificación contra el código, 20/11/2026)
 - [ ] Canciones y Confirmaciones: «Sacar de archivadas» ya está en la lista de notas (carpeta Archivadas, vuelve a la misma carpeta); el historial de Puestos ahora dice por quién fue reemplazado, con enlace a la ficha (migración 20261221130000, aplicada). Falta la tarjeta «Te reemplazó X» en Respuestas para la persona reemplazada: hoy esa lectura devuelve Forbidden cuando no queda nada vigente, hay que decidir cómo cambiarlo (h:791) (Verificación contra el código, 20/11/2026)
 - [ ] Revisar: Inicio de Coordinación pone la reunión de hoy antes que la propia asignación pendiente (regla del 25/11: lo mío primero). (repaso en celular, 14/12/2026)
 - [ ] Inicio del Responsable no dice que alguien se bajó ni que un cambio espera aprobación; solo está en Avisos. (repaso en celular, 14/12/2026)
 - [ ] Revisar: el Pastor a cargo de partes del programa no las ve en Inicio ni en «Mis reuniones». (repaso en celular, 14/12/2026)
-- [ ] Reestructurar la página de entrada: sin evidencia de cambio en `/` ni `/ingresar`. (h:563) (Pasada en el celular, versión eficiente, 18/11/2026)
 - [ ] Responder desde la reunión no muestra «Respuesta guardada»: la tarjeta «Te toca» desaparece (modal del 04/12/2026). (Prueba de funcionamiento por rol en pantallas ya reestructuradas, 04/12/2026)
 - [ ] Tarjeta de Respuestas: la nota del encargado no dice quién la dejó — hecho y aplicado (migración 20261221110000): la nota guarda autor y fecha («Lucas, encargado, 20 nov»; cuenta eliminada = «Cuenta eliminada»; notas viejas sin autor siguen como antes). Falta: quién respondió por un tercero (`responded_by`, decisión 5 del bloque D, aparte) y que Inicio diga Aún no lo sé (h:544) (Recorrido por rol 18/11/2026)
 - [ ] Tanda 5: «Terminar después» usa la misma marca que «Ocultar» de «Primeros pasos»: a Coordinación también le oculta ese pliegue. (construcción de la tanda 5, 13/12/2026)
-- [ ] Baja · Agenda pública `/` sin red sin aviso de copia (info; F7-19). (h:681) (Pasada F7, 19/11/2026)
 - [ ] Baja · «Mi área (`/mi-area`)»: menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Calendario: sumar el botón de Apple a «Ver en el calendario del teléfono»; la ruta de descarga `api/calendario/mis-asignaciones` quedó sin uso (¿se borra?). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 
@@ -252,14 +248,13 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] ~300 KB comprimidos de JS por página; Supabase (53 KB) y zod (27 KB) entran en todas. Zod se usa en muchos componentes del navegador, así que sacarlo no es un cambio chico. (Revisión del escritorio, 07/12/2026)
 - [ ] Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()` (red a Supabase Auth). Evaluar `auth.getClaims()` de `@supabase/ssr` (necesita claves de firma asimétricas en el proyecto). Toca autenticación: revisión aparte. Por qué primero: es el mayor ahorro de red por precarga que queda; toca autenticación, por eso pide revisión aparte. (Revisión del escritorio, 07/12/2026)
 
-### Correos y cuenta (7)
+### Correos y cuenta (6)
 
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo. (UX por rol, 13/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
 - [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora). (UX por rol, 13/12/2026)
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)
 - [ ] Mensajes que faltan: cuenta eliminada y oferta repetida (h:790) (Verificación contra el código, 20/11/2026)
-- [ ] Baja · Detalles de formularios de clave (baja): sin evidencia de cambio. (h:612) (Pasada F1, 18/11/2026)
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. (revisión de código, 14/12/2026)
 
 ## Por probar en celular o con cuenta real

@@ -1648,3 +1648,13 @@ Se sacaron de los abiertos porque se hará un recorrido nuevo con la app actual;
 - [ ] Editor a 200 % (media; F8-05) y a 133 % (media; F8-03): navegador o celular. (Pasada F8 y F9, 19/11/2026)
 - [ ] Letra grande aún sin probar en el celular: sin evidencia. (Hallazgos de la segunda pasada corta F10, 20/11/2026)
 - [ ] TalkBack (S31) sobre el menú «⋯» vertical, `/inicio` y el editor. (Segunda pasada corta en el celular, 19/11/2026)
+
+### Defectos de código hallados en las pasadas del 18 al 20/11/2026 (material para el nuevo recorrido)
+
+Se sacaron del grupo de código por decisión del propietario: el recorrido nuevo con la app actual dirá cuáles siguen.
+
+- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** — meeting-editor.tsx:274 (h:776). (Hallazgos de la segunda pasada corta F10, 20/11/2026)
+- [ ] Sin red al enviar un formulario (media; F6-08): sin mensaje de sin conexión en el editor. (h:663) (Pasada F5+F6, 19/11/2026)
+- [ ] Reestructurar la página de entrada: sin evidencia de cambio en `/` ni `/ingresar`. (h:563) (Pasada en el celular, versión eficiente, 18/11/2026)
+- [ ] Baja · Agenda pública `/` sin red sin aviso de copia (info; F7-19). (h:681) (Pasada F7, 19/11/2026)
+- [ ] Baja · Detalles de formularios de clave (baja): sin evidencia de cambio. (h:612) (Pasada F1, 18/11/2026)
