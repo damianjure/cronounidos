@@ -18,6 +18,9 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 ## Ficha de canción (14/12/2026)
 
 - [ ] Media · Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. _(origen: prueba de fluidez, 15/12/2026)_
+- [x] ~~Alta · La fila de canción no abría al tocar cerca del borde; la flecha se quitó.~~ _(origen: aviso del propietario, 15/12/2026)_
+- [x] ~~Media · Mi cuenta sin jerarquía y orden de canciones con botones sueltos.~~ _(origen: capturas del propietario, 15/12/2026)_
+- [ ] Media · Lo que ocupa todo el ancho y se achica al apretar (botones a lo ancho, filas de «Más», pliegues) puede perder toques en el borde, como le pasó a la canción. _(origen: falla de la flecha, 15/12/2026)_
 - [ ] Baja · Mientras la canción carga, «atrás» sale de Canciones en vez de cerrar la hoja. _(origen: prueba de fluidez, 15/12/2026)_
 - [ ] Media · Probar la hoja de la canción en el celular real, sobre todo con el teclado abierto. _(origen: hoja de la canción, 15/12/2026)_
 - [ ] Baja · En la hoja, un error al guardar letra o cifrado cierra la hoja y muestra el aviso en la lista (igual que antes, cuando se cerraba la ficha). Ver si conviene dejarla abierta. _(origen: hoja de la canción, 15/12/2026)_

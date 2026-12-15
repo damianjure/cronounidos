@@ -81,7 +81,7 @@ it("shows the five blocks in order, then «Cerrar sesión»", async () => {
   expect([...at].sort((a, b) => a - b)).toEqual(at);
   expect(html.lastIndexOf("Cerrar sesión")).toBeGreaterThan(at[4]);
   expect(html).toContain("<h1>Mi cuenta</h1>");
-  expect(html).toContain("ana@example.test");
+  expect(html).toContain("ana<wbr/>@example.test");
   expect(html).toContain("[form cuenta]");
 });
 

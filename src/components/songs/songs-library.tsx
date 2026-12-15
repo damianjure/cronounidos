@@ -5,7 +5,7 @@ import { shortDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
-import { ChevronRight, Play, Plus, Search } from "lucide-react";
+import { Play, Plus, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import {
@@ -702,11 +702,6 @@ export async function SongsLibrary({
               </span>
             )}
           </span>
-          <ChevronRight
-            className="song-summary-chevron"
-            size={16}
-            aria-hidden="true"
-          />
         </Link>
         {addButton(false)}
         {links[0] && (

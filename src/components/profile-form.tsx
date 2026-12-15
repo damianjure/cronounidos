@@ -198,11 +198,12 @@ export function ProfileForm({
         description="Lo que cargaste se pierde si salís ahora."
         confirmLabel="Salir sin guardar"
       />
+      {!firstEntry && photo}
       {!firstEntry && <RequiredLegend />}
       {returnTo && <input type="hidden" name="from" value={returnTo} />}
       {volver && <input type="hidden" name="volver" value={volver} />}
       {!firstEntry && account}
-      {(firstEntry || provider === "google") && photo}
+      {firstEntry && photo}
       {prefill.order
         .filter((key) => !(omitBirthDate && key === "birthDate"))
         .map((key) => {
@@ -247,7 +248,6 @@ export function ProfileForm({
           );
         })}
       {firstEntry && account}
-      {!firstEntry && provider !== "google" && photo}
       {state.message && (
         <p
           className={`form-message ${state.ok ? "" : "error"}`}

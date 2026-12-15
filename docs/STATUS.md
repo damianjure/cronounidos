@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Toques perdidos, Mi cuenta y orden de canciones (wireframes aprobados; sin migraciones):** la fila de canción ya no se achica al apretar (los toques cerca del borde se perdían) y perdió la flecha; las hojas de Mi cuenta miden su contenido; en la actividad las canciones se ordenan arrastrando. Sin publicar.
+
 > **15/12/2026 · Fluidez en Canciones y Catálogo (aprobado por el propietario; sin migraciones):** la hoja de la canción sube al tocar, con esqueleto y animación; la pestaña elegida lleva borde del acento; filas y pestañas responden al apretar; Contenidos quedó con un solo selector (sin segundo título ni cantidad) y elegir ya no pide nada al servidor. Es una prueba antes de llevarlo al resto de la app.
 
 > **15/12/2026 · La canción se abre en una hoja (aprobado por el propietario; sin migraciones; publicado el 15/12/2026):** al tocar una canción sube una hoja alta sobre la lista, con título, datos, «＋» y ✕ fijos y las pestañas; la lista queda donde estaba. ✕, Escape o «atrás» cierran; con algo escrito sin guardar pregunta; guardar deja la hoja abierta con su aviso adentro. Probado en local a 360 px con Música, Admin, Multimedia, Programa y Sonido; falta el celular real.

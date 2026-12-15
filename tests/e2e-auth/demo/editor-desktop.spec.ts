@@ -76,8 +76,8 @@ test("búsqueda de biblioteca conserva selección y permite quitarla con filtro 
     has: page.locator("summary", { hasText: "Canciones en orden" }),
   });
   await choices
-    .getByRole("checkbox", { name: "Canción de prueba", exact: true })
-    .check();
+    .getByRole("button", { name: "Agregar Canción de prueba", exact: true })
+    .click();
   const search = choices.getByLabel("Buscar en Canciones en orden");
   await search.fill("no existe");
   await expect(
@@ -91,8 +91,11 @@ test("búsqueda de biblioteca conserva selección y permite quitarla con filtro 
     .click();
   await search.fill("artista ficticio");
   await expect(
-    choices.getByRole("checkbox", { name: "Canción de prueba", exact: true }),
-  ).not.toBeChecked();
+    choices.getByRole("button", {
+      name: "Agregar Canción de prueba",
+      exact: true,
+    }),
+  ).toBeVisible();
 });
 
 test("salir con cambios advierte, guardar elimina el aviso y las notas no se pierden al navegar", async ({
