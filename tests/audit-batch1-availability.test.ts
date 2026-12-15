@@ -39,10 +39,8 @@ const text = async (element: import("react").ReactNode) => {
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 
-const NO_POST =
-  "El 20/12 no tiene puesto de Guitarra. Quien pueda queda sin puesto hasta que Coordinación lo cree.";
-const FULL_POST =
-  "El 20/12 no queda puesto libre de Guitarra. Quien pueda queda sin puesto.";
+const MISSING =
+  "El 20/12 falta puesto libre de Guitarra. Quien pueda queda sin puesto.";
 
 describe("warning before asking", () => {
   const meetings = [{ id: MEETING, date: DAY }];
@@ -55,12 +53,19 @@ describe("warning before asking", () => {
 
   it("says there is no post of that function in the meeting of the date", () => {
     const days = dayPosts(meetings, [row(null, uid(9))], T);
-    expect(postWarnings(days, [DAY], ["Guitarra"])).toEqual([NO_POST]);
+    expect(postWarnings(days, [DAY], ["Guitarra"])).toEqual([MISSING]);
   });
 
   it("says no post is free when all of them are taken", () => {
     const days = dayPosts(meetings, [row("confirmed")], T);
-    expect(postWarnings(days, [DAY], ["Guitarra"])).toEqual([FULL_POST]);
+    expect(postWarnings(days, [DAY], ["Guitarra"])).toEqual([MISSING]);
+  });
+
+  it("names every function without a free post in one line per date", () => {
+    const days = dayPosts(meetings, [row("confirmed")], T);
+    expect(postWarnings(days, [DAY], ["Voz", "Guitarra", "Bajo"])).toEqual([
+      "El 20/12 falta puesto libre de Voz, Guitarra y Bajo. Quien pueda queda sin puesto.",
+    ]);
   });
 
   it("stays quiet with a free post and on a date without a meeting", () => {

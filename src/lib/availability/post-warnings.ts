@@ -3,8 +3,8 @@
  * whoever answers «puedo» for a function without a free post stays without one.
  */
 
-/** Per date that has a meeting: functions with a free post, and all taken. */
-export type DayPosts = Record<string, { free: string[]; full: string[] }>;
+/** Per date that has a meeting: the functions that still have a free post. */
+export type DayPosts = Record<string, string[]>;
 
 export function dayPosts(
   meetings: { id: string; date: string }[],
@@ -18,18 +18,22 @@ export function dayPosts(
 ): DayPosts {
   const days: DayPosts = {};
   for (const meeting of meetings) {
-    const day = (days[meeting.date] ??= { free: [], full: [] });
+    const free = (days[meeting.date] ??= []);
     for (const row of rows) {
       if (row.meetingId !== meeting.id || row.teamId !== teamId) continue;
       // A post whose holder said no can still be given to someone else.
-      (row.status === null || row.status === "unavailable"
-        ? day.free
-        : day.full
-      ).push(row.roleName);
+      if (row.status === null || row.status === "unavailable")
+        free.push(row.roleName);
     }
   }
   return days;
 }
+
+/** «Voz», «Voz y Guitarra», «Voz, Guitarra y Bajo». */
+const listed = (names: string[]) =>
+  names.length < 2
+    ? names.join("")
+    : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
 
 export function postWarnings(
   days: DayPosts,
@@ -38,17 +42,14 @@ export function postWarnings(
 ): string[] {
   const lines: string[] = [];
   for (const date of [...new Set(dates)].sort()) {
-    const day = days[date];
-    if (!day) continue;
+    const free = days[date];
+    if (!free) continue;
+    const missing = [...new Set(roles)].filter((role) => !free.includes(role));
+    if (missing.length === 0) continue;
     const label = `${date.slice(8, 10)}/${date.slice(5, 7)}`;
-    for (const role of new Set(roles)) {
-      if (day.free.includes(role)) continue;
-      lines.push(
-        day.full.includes(role)
-          ? `El ${label} no queda puesto libre de ${role}. Quien pueda queda sin puesto.`
-          : `El ${label} no tiene puesto de ${role}. Quien pueda queda sin puesto hasta que Coordinación lo cree.`,
-      );
-    }
+    lines.push(
+      `El ${label} falta puesto libre de ${listed(missing)}. Quien pueda queda sin puesto.`,
+    );
   }
   return lines;
 }

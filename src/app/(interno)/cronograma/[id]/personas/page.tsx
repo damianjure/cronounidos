@@ -328,20 +328,25 @@ export default async function Personas({
       )}
       {board && tally && (
         <>
-          <PersonasSummary
-            summary={positionsSummary(board.view)}
-            critical={criticalOpen(board.view)}
-            tally={tally}
-            selected={selected}
-            hrefs={{
-              confirmed: href(selected === "confirmed" ? null : "confirmed"),
-              pending: href(selected === "pending" ? null : "pending"),
-              unavailable: href(
-                selected === "unavailable" ? null : "unavailable",
-              ),
-              vacant: href(selected === "vacant" ? null : "vacant"),
-            }}
-          />
+          {/* Totals come from the teams this person sees: with no post among
+            them, someone who does not plan would read «none» of the meeting. */}
+          {(nav.canPlan ||
+            board.view.teams.some((team) => team.positions.length > 0)) && (
+            <PersonasSummary
+              summary={positionsSummary(board.view)}
+              critical={criticalOpen(board.view)}
+              tally={tally}
+              selected={selected}
+              hrefs={{
+                confirmed: href(selected === "confirmed" ? null : "confirmed"),
+                pending: href(selected === "pending" ? null : "pending"),
+                unavailable: href(
+                  selected === "unavailable" ? null : "unavailable",
+                ),
+                vacant: href(selected === "vacant" ? null : "vacant"),
+              }}
+            />
+          )}
           {asksRead === null && (
             <RetryNotice text="No pudimos cargar a quién falta preguntarle." />
           )}
