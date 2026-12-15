@@ -212,6 +212,51 @@ it("each organization only hears about its own people", async () => {
   expect(summary(await drain())).toEqual(["u10:planner_unavailable_response"]);
 });
 
+// Someone steps down from a fresh position of the Media team; returns who was mailed.
+async function stepDown() {
+  const p = await newPosition(meeting, org, team, role);
+  await assign(meeting, org, ana, p);
+  await drain();
+  await db.exec(
+    `update public.assignments set status='unavailable' where position_id='${p}'`,
+  );
+  return summary(await drain());
+}
+
+it("the Responsable of another team is not mailed about this team", async () => {
+  const other = id(7001);
+  await db.exec(`insert into public.teams(id,org_id,name) values('${other}','${org}','Otra');
+    insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(6)}','${other}','responsible');
+    insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(6)}','assign',null);`);
+  try {
+    // u6 is a valid recipient (org-wide assign) but answers for another team.
+    expect(await stepDown()).toEqual(["u5:planner_unavailable_response"]);
+  } finally {
+    await db.exec(`delete from public.permission_grants where subject_user_id='${id(6)}';
+      delete from public.area_roles where user_id='${id(6)}';`);
+  }
+});
+
+it("an inactive team's Responsable is not mailed", async () => {
+  await db.exec(`update public.teams set active=false where id='${team}'`);
+  try {
+    expect(await stepDown()).toEqual([]);
+  } finally {
+    await db.exec(`update public.teams set active=true where id='${team}'`);
+  }
+});
+
+it("someone who only asked, without being Responsable, is not mailed", async () => {
+  const p = await newPosition(meeting, org, team, role);
+  await assign(meeting, org, ana, p);
+  await drain();
+  await db.exec(`insert into private.assignment_asks(assignment_id,org_id,meeting_id,person_id,date,asked_by,batch)
+    select a.id,a.org_id,a.meeting_id,a.person_id,'2099-02-01','${id(1)}',gen_random_uuid()
+    from public.assignments a where a.position_id='${p}';
+    update public.assignments set status='unavailable' where position_id='${p}'`);
+  expect(summary(await drain())).toEqual(["u5:planner_unavailable_response"]);
+});
+
 it("an expired lease is taken over and the old token is refused", async () => {
   const p = await newPosition(meeting, org, team, role);
   await assign(meeting, org, ana, p);
