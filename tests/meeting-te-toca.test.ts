@@ -126,7 +126,9 @@ const called = (name: string) =>
 it("arriba de la reunión: «Te toca» con el puesto propio, hora y Confirmar / No puedo", async () => {
   const html = await draw();
   expect(html).toContain("Te toca Guitarra · Música");
-  expect(html).toContain("Culto del domingo");
+  // Dentro de la reunión no repite el título ni la ficha de fecha.
+  expect(html).not.toContain("Culto del domingo");
+  expect(html).not.toContain("date-tile");
   expect(html).toContain("<time");
   expect(html).toContain(">Confirmar</button>");
   expect(html).toContain(">No puedo</button>");
@@ -298,19 +300,19 @@ const functions = (rows: { team_id: string; is_primary: boolean }[]) => {
   answers.my_team_functions = ok(rows);
 };
 
-it("«Te toca» lleva a la música en un toque cuando el equipo de Música tiene canciones", async () => {
+it("la música se abre desde la pestaña, no desde un botón de «Te toca», cuando el equipo de Música tiene canciones", async () => {
   functions([{ team_id: MUSIC_TEAM, is_primary: true }]);
   answers.repertoire_song_counts = ok([{ meeting_id: id, songs: 2 }]);
   withTeams([{ team_id: MUSIC_TEAM, area_key: "music", primary: true }]);
   const html = await draw();
-  expect(html).toContain("Ver la música");
+  expect(html).not.toContain("Ver la música");
   expect(html).toContain(`href="/repertorio/${id}"`);
   // Sin equipo de Multimedia no se ofrece el material, y el repertorio no se lee.
   expect(html).not.toContain("Ver el material");
   expect(called("get_material")).toBe(0);
 });
 
-it("«Te toca» ofrece el material cuando el equipo de Multimedia recibió algo", async () => {
+it("el material se abre desde la pestaña cuando el equipo de Multimedia recibió algo", async () => {
   functions([{ team_id: MEDIA_TEAM, is_primary: true }]);
   answers.get_material = ok({
     locked: false,
@@ -328,7 +330,7 @@ it("«Te toca» ofrece el material cuando el equipo de Multimedia recibió algo"
   });
   withTeams([{ team_id: MEDIA_TEAM, area_key: "multimedia", primary: true }]);
   const html = await draw();
-  expect(html).toContain("Ver el material");
+  expect(html).not.toContain("Ver el material");
   expect(html).toContain(`href="/material/${id}"`);
   expect(html).not.toContain("Ver la música");
   expect(called("repertoire_song_counts")).toBe(0);
@@ -361,12 +363,7 @@ it("con los dos equipos, primero la pestaña de la función principal", async ()
     { team_id: MEDIA_TEAM, area_key: "multimedia", primary: true },
   ]);
   const html = await draw();
-  const material = html.indexOf("Ver el material");
-  const musi = html.indexOf("Ver la música");
-  expect(material).toBeGreaterThan(-1);
-  expect(musi).toBeGreaterThan(-1);
-  expect(material).toBeLessThan(musi);
-  // Y las pestañas de la reunión respetan el mismo orden.
+  // Las pestañas de la reunión ponen primero la de la función principal.
   const sub = html.match(
     /<nav[^>]*aria-label="Secciones de la reunión"[^>]*>(.*?)<\/nav>/,
   )?.[1];

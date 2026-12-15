@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
-import { dateLabel } from "@/lib/date-label";
+import { shortDayLabelYear } from "@/lib/home-emphasis";
 import { EmptyState } from "@/components/empty-state";
 import { z } from "zod";
 import {
@@ -26,6 +26,7 @@ export async function MaterialsLibrary() {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const today = argentinaDate();
+  const thisYear = today.slice(0, 4);
   const found = await a.client
     .from("meetings")
     .select("id,title,date")
@@ -103,7 +104,7 @@ export async function MaterialsLibrary() {
           <li className="panel" key={m.id}>
             <h3>{m.title}</h3>
             <p className="muted">
-              {dateLabel(m.date)}
+              {shortDayLabelYear(m.date, thisYear)}
               {counts.get(m.id) ? ` · ${counts.get(m.id)}` : ""}
               {states.get(m.id) ? (
                 <>

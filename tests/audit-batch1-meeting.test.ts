@@ -44,6 +44,21 @@ describe("«Te toca» in the editor", () => {
     expect(card("10:30")).toContain(MOVED);
   });
 
+  it("is one compact card: no date tile or meeting title, no material buttons", () => {
+    const html = render(
+      h(TeTocaCard, {
+        read: { kind: "own", assignment, inline: null },
+        contents: ["musica", "material"],
+      } as never),
+    );
+    expect(html).toContain("Te toca Guitarra · ");
+    expect(html).toContain("10:00");
+    expect(html).not.toContain("date-tile");
+    expect(html).not.toContain("Domingo");
+    expect(html).not.toContain("Ver la música");
+    expect(html).not.toContain("Ver el material");
+  });
+
   it("says nothing when the draft keeps the time", () => {
     expect(card("10:00")).not.toContain("Hora publicada");
   });

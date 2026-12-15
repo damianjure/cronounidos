@@ -813,6 +813,14 @@ Aprobado por el propietario (textos y boceto del orden).
 - **«Equipo listo» vacío:** «No hay reuniones por venir con este equipo.»
 - **Setlist bloqueado**, según el motivo: «Bloqueado: el vivo ya empezó», «Bloqueado: la reunión terminó.» o «Bloqueado: la reunión se canceló.»; el error al guardar dice el mismo motivo.
 
+### Recortes de pantalla de la revisión independiente — 15/12/2026
+
+Aprobados por el propietario sobre boceto y por pregunta; sin migraciones.
+
+- **«Te toca» dentro de la reunión (editor):** una tarjeta chica: «Te toca Guitarra · 10:00», la nota «Hora publicada. En el borrador pasa a las 10:30.» cuando el borrador la cambia, la respuesta (Confirmar / No puedo, o «Ya no puedo» si ya confirmó) y el estado. Ya no repite la ficha de fecha ni el título, que están arriba, ni los botones «Ver la música» y «Ver el material», que son las pestañas Música y Material de abajo. Inicio no cambia.
+- **Personas de la reunión, «Equipos completos (N)»:** los equipos con todos sus puestos requeridos confirmados **y** marcados «Listo» se pliegan en una fila debajo de los demás. Un equipo que sigue armando, o cuyo estado no se pudo leer, nunca entra al grupo. Si todos están completos se muestran como siempre.
+- **Materiales por reunión:** la fecha de cada fila es corta («Lun 14/12»), con el año («Dom 03/01/2027») solo cuando no es el actual.
+
 ### Tres detalles de la revisión independiente — 15/12/2026
 
 Aprobados por el propietario sobre boceto.

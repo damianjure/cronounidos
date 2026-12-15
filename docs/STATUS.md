@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Recortes de pantalla de la revisión independiente (aprobados por el propietario; sin migraciones; sin publicar):** «Te toca» dentro de la reunión es una tarjeta de tres líneas, sin fecha ni título repetidos ni los botones que ya son pestañas; Personas pliega en «Equipos completos (N)» los equipos confirmados y marcados listos; las filas de Materiales llevan fecha corta y el año solo si no es el actual. Falta medir el aire a 360 px en claro y oscuro.
+
 > **15/12/2026 · Tres detalles más de la revisión (aprobados por el propietario sobre boceto; sin migraciones; sin publicar):** Nueva reunión sin equipos dice dónde crearlos y enlaza a Equipo en otra pestaña; el pedido de Inicio nombra el equipo («Para Multimedia»); «Después» de la agenda pública suma el título de cada reunión que lo tiene (hasta seis, una lectura más por reunión). El Inicio del Responsable ya no dice «Estás al día» si falta un puesto de su equipo en una de las próximas cuatro reuniones. Quedan de la revisión los recortes de pantalla y el recorrido largo (vivo y relevo).
 
 > **15/12/2026 · Tres detalles de la tanda 1 (aprobados por el propietario sobre boceto; sin migraciones; publicado el 15/12/2026, #464):** el aviso de Disponibilidad es una sola caja con una línea por fecha; quien no planifica y no tiene puestos a la vista no ve totales en cero; «Falta 1 cosa · No impide publicar». La tanda 1 se probó en el Galaxy S23 contra la app local (12 pasos).

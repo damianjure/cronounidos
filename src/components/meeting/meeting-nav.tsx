@@ -182,13 +182,7 @@ export async function MeetingNav({
   ]);
   return (
     <>
-      {teToca && (
-        <TeTocaCard
-          read={teToca}
-          contents={contents.tabs}
-          draftTime={draftTime}
-        />
-      )}
+      {teToca && <TeTocaCard read={teToca} draftTime={draftTime} />}
       <MeetingMoments
         id={id}
         nav={outcome.data}

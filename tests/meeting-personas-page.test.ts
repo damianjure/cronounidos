@@ -810,4 +810,39 @@ describe("own team without posts", () => {
     expect(html).toContain("Sin puestos requeridos");
     expect(html).toContain("Confirman");
   });
+
+  it("folds the teams that are complete and marked ready, and never hides one still building", async () => {
+    const readyBoard = (cameraState: string) => [
+      {
+        teamId: camara,
+        name: "Cámara",
+        state: cameraState,
+        confirmed: 1,
+        required: 1,
+      },
+      {
+        teamId: musica,
+        name: "Música",
+        state: "building",
+        confirmed: 3,
+        required: 7,
+      },
+    ];
+    m.rpc = answers({ team_ready_board: ok(readyBoard("ready")) });
+    let html = await draw();
+    expect(html).toContain("Equipos completos (1)");
+    const fold = html.slice(html.indexOf("Equipos completos (1)"));
+    expect(fold).toContain("Cámara");
+    expect(html.indexOf(">Música<")).toBeLessThan(
+      html.indexOf("Equipos completos (1)"),
+    );
+    // 1 of 1 confirmed but the team still says it is building: stays in view.
+    m.rpc = answers({ team_ready_board: ok(readyBoard("building")) });
+    html = await draw();
+    expect(html).not.toContain("Equipos completos");
+    // Nobody marked ready (or the board could not be read): nothing is hidden.
+    m.rpc = answers();
+    html = await draw();
+    expect(html).not.toContain("Equipos completos");
+  });
 });
