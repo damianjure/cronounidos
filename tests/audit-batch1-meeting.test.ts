@@ -1,3 +1,4 @@
+import { MissingCard } from "@/components/meeting/missing-rows";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -111,5 +112,21 @@ describe("teams of a meeting without posts", () => {
       "Música",
     ]);
     expect(teamCoverage(view(true), "m", true)).toEqual([]);
+  });
+});
+
+describe("the editor's pending card", () => {
+  const item = (key: string) => ({
+    key,
+    title: "Voz sin asignar",
+    detail: "Música",
+    href: "/cronograma",
+  });
+  const draw = (keys: string[]) =>
+    render(h(MissingCard, { items: keys.map(item) as never }));
+
+  it("agrees in number with what is missing", () => {
+    expect(draw(["a"])).toContain("No impide publicar");
+    expect(draw(["a", "b"])).toContain("No impiden publicar");
   });
 });

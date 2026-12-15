@@ -805,9 +805,9 @@ Consultar disponibilidad: fieldset «Para qué función» con un selector por pe
 Aprobado por el propietario (textos y boceto del orden).
 
 - **Disponibilidad del equipo, con al menos una consulta enviada:** primero el resultado por fecha; después los dos formularios («Consultar fechas» y «Consultar a esta formación») dentro de un pliegue cerrado «Consultar otra fecha», «Marcaron «no puedo»» y «Se ofrecieron · N» plegado. Sin consultas enviadas, la pantalla queda como antes, con los formularios abiertos.
-- **Aviso antes de enviar**, encima del botón, uno por fecha elegida con reunión y función pedida: sin puesto de la función, «El 20/12 no tiene puesto de Guitarra. Quien pueda queda sin puesto hasta que Coordinación lo cree.»; con puestos pero todos ocupados, «El 20/12 no queda puesto libre de Guitarra. Quien pueda queda sin puesto.»
+- **Aviso antes de enviar**, encima del botón: una sola caja, una línea por fecha elegida con reunión en la que falta puesto libre de alguna función pedida (no creado u ocupado): «El 07/03 falta puesto libre de Voz y Guitarra. Quien pueda queda sin puesto.» (cambiado el 15/12/2026; antes, una caja por función).
 - **Fila del resultado:** «Se consultó como X», «Con puesto» (también en «Se ofrecieron») y, sin puesto libre, «Falta el puesto. Lo crea Coordinación.». «Asignar» solo con un puesto libre de la función; si no, «Agregar puesto» (lleva a Personas de la reunión) solo para quien puede crear puestos.
-- **Personas de la reunión:** quien no planifica ve su equipo aunque no tenga puestos, en una fila: «Música · Sin puestos en esta reunión. Los carga Coordinación.»
+- **Personas de la reunión:** quien no planifica ve su equipo aunque no tenga puestos, en una fila: «Música · Sin puestos en esta reunión. Los carga Coordinación.» Si además no hay ningún puesto entre los equipos que ve, no se muestran el resumen ni «Confirman · Pendientes · No pueden»: dirían que la reunión no tiene puestos (15/12/2026).
 - **«Ya enviadas»** de la persona: «Disponible · todavía sin puesto».
 - **«Te toca» en el editor:** muestra la hora publicada; si el borrador la cambia, debajo «Hora publicada. En el borrador pasa a las 10:30.». Inicio no cambia.
 - **«Equipo listo» vacío:** «No hay reuniones por venir con este equipo.»
@@ -1006,7 +1006,7 @@ Bocetos F a I y la barra de `docs/wireframes/ux-por-rol/` (etapa 5 de `docs/PLAN
 
 - **Lo que falta:** filas enteras (`TapRow`), una por puesto requerido o crítico sin confirmar y una por tarea requerida sin hacer. «Cámara sin cubrir» (crítico, con pastilla «Crítico»), «Voz 2 sin asignar», «Bajo sin confirmar», y debajo el equipo y la persona. Cada fila abre el puesto o la tarea; «‹» vuelve a Inicio o a la reunión.
 - **En Inicio:** «Falta para el <día>» con el número, hasta 5 filas y «Ver las N». Reemplaza esos asuntos en «Para hacer». Si no se puede leer, quedan como antes.
-- **En la reunión:** tarjeta «Faltan N cosas · No impiden publicar» sobre las actividades, abierta hasta 5. Sin nada que falte, la línea «Todo cubierto» de siempre.
+- **En la reunión:** tarjeta «Faltan N cosas · No impiden publicar» (con una, «Falta 1 cosa · No impide publicar») sobre las actividades, abierta hasta 5. Sin nada que falte, la línea «Todo cubierto» de siempre.
 - **Nueva reunión:** en el último paso, «Se va a crear» (actividades y minutos; equipos y puestos; personas y quién no puede ese día) antes de «Crear borrador». Si no se puede calcular, se dice y se puede crear igual.
 - **Si ya hay una ese día:** «Ya hay una ese día», con «Abrir esa reunión» (principal) y «Crear otra», en lugar de «Crear borrador».
 - **Barra:** «Reuniones», palabra entera, para Coordinación y Admin.

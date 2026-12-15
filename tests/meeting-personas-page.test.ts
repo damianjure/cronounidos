@@ -795,4 +795,19 @@ describe("own team without posts", () => {
     m.rpc = noPosts();
     expect(text(await draw())).not.toContain(ROW);
   });
+
+  it("claims no totals from the teams this person cannot see", async () => {
+    m.rpc = noPosts();
+    m.nav.mockResolvedValue(loaded({ canPlan: false }));
+    const html = await draw();
+    expect(html).not.toContain("Sin puestos requeridos");
+    expect(html).not.toContain("Confirman");
+  });
+
+  it("keeps the totals for whoever plans", async () => {
+    m.rpc = noPosts();
+    const html = await draw();
+    expect(html).toContain("Sin puestos requeridos");
+    expect(html).toContain("Confirman");
+  });
 });
