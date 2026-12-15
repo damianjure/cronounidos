@@ -1124,8 +1124,17 @@ Se prueba en estas dos pantallas antes de llevarlo al resto de la app (reemplaza
 
 - **Pestaña elegida:** caja con borde de 1 px del acento (Recursos, la hoja de la canción y «Próximas · Con faltantes · Pasadas»).
 - **Contenidos con un solo selector** (reemplaza «Por reunión · Catálogo» y las cuatro pastillas): «Por reunión» y, bajo «Catálogo», Series, Anuncios, Mensajes y Recursos (`CatalogPicker`), con «＋» en la misma fila. Sin el título «Contenidos reutilizables» (queda para lectores de pantalla) ni la cantidad. Elegir no vuelve a pedir nada y lo escrito se conserva.
-- **Al apretar:** filas, pestañas y pliegues se achican y se tiñen al instante y vuelven despacio, para que un toque corto se vea.
+- **Al apretar:** las filas se tiñen y las pestañas y botones además se achican, al instante y volviendo despacio. **Una fila ancha no se achica:** el borde se corre del dedo y el toque se pierde. La fila de canción no lleva flecha: toda la fila abre.
 - **Filas del Catálogo:** 12 px arriba y abajo, título y detalle juntos; 16 px entre las pestañas de Recursos y el selector.
+
+### Mi cuenta y orden de canciones (wireframes aprobados 15/12/2026)
+
+- **Hojas de Mi cuenta:** miden lo que mide su contenido; el botón principal va a lo ancho y queda fijo abajo. 16 px entre campos.
+- **Mi cuenta:** «Cambiar foto» bajo el correo; un correo largo corta antes del @.
+- **Mis datos:** la foto arriba de todo.
+- **Equipos y función:** una tarjeta por equipo con el nivel (Responsable o Integrante) y la función principal.
+- **Notificaciones:** una tarjeta con la hora del recordatorio.
+- **Lo elegido en una actividad** (canciones, anuncios, mensaje, recursos): una línea por ítem, se ordena arrastrando del asa (también con teclado) y se quita con ✕; lo elegido no se repite en la lista para agregar. Reemplaza las flechas.
 
 ### Ficha de canción, tramo 2: acordes y tono — etapa 7.4 (27/11/2026)
 

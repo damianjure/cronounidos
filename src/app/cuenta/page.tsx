@@ -19,6 +19,8 @@ import { profilePrefill } from "@/lib/profile";
 import { avatarUrls } from "@/lib/profile-photo";
 import { serverClient } from "@/lib/supabase/server";
 import { accountTeamsSummary } from "@/lib/account-teams";
+import { levelLabel } from "@/lib/invitation-offers";
+import { loadNavContext } from "@/lib/nav-context";
 import { savePrimaryFunction, saveReminderHour } from "./actions";
 import { fetchMyTeamNames } from "./my-teams";
 
@@ -92,6 +94,17 @@ export default async function Account({
     member: await fetchMyTeamNames(client, data.person_id),
   });
 
+  // Without it the cards just do not say the level.
+  const nav = await loadNavContext(access.client, undefined, access.user.id)
+    .then((context) => context?.areas ?? [])
+    .catch(() => []);
+  const levelOf = (team: string) =>
+    levelLabel(
+      nav.find((area) => area.name === team)?.level === "responsible"
+        ? "responsible"
+        : "collaborator",
+    );
+
   const withPassword = hasPassword(access.user);
   const needsFreshGoogle = !withPassword && !signedInRecently(access.user);
   const name =
@@ -156,11 +169,16 @@ export default async function Account({
         />
         <div className="account-cover-text">
           {name && <strong>{name}</strong>}
-          {access.user.email && <small>{access.user.email}</small>}
+          {access.user.email && (
+            <small>
+              {access.user.email.split("@")[0]}
+              <wbr />@{access.user.email.split("@")[1]}
+            </small>
+          )}
+          <OpenSheetButton target="sheet-account-data" className="link-action">
+            Cambiar foto
+          </OpenSheetButton>
         </div>
-        <OpenSheetButton target="sheet-account-data" className="link-action">
-          Cambiar foto
-        </OpenSheetButton>
       </section>
 
       <ul className="tap-list" aria-label="Tu cuenta">
@@ -190,23 +208,22 @@ export default async function Account({
           {summary.none && (
             <p className="muted">Todavía no estás en ningún equipo.</p>
           )}
-          {summary.withoutFunction.length > 0 && (
-            <p className="muted">
-              También participás en {summary.withoutFunction.join(", ")}.
-            </p>
-          )}
           {teamIds.map((teamId) => {
             const own = rows.filter((r) => r.team_id === teamId);
             return (
               <form
                 key={teamId}
                 action={savePrimaryFunction}
-                className="settings-row"
+                className="account-card"
               >
                 <input type="hidden" name="team" value={teamId} />
                 <input type="hidden" name="person" value={own[0].person_id} />
-                <label>
-                  {own[0].team_name}
+                <p className="account-card-head">
+                  <strong>{own[0].team_name}</strong>
+                  <span className="pill">{levelOf(own[0].team_name)}</span>
+                </p>
+                <label className="field">
+                  <span className="field-label">Función principal</span>
                   <select
                     name="role"
                     defaultValue={own.find((r) => r.is_primary)?.role_id ?? ""}
@@ -223,6 +240,15 @@ export default async function Account({
               </form>
             );
           })}
+          {summary.withoutFunction.map((team) => (
+            <div key={team} className="account-card">
+              <p className="account-card-head">
+                <strong>{team}</strong>
+                <span className="pill">{levelOf(team)}</span>
+              </p>
+              <p className="muted">Todavía no tenés funciones cargadas.</p>
+            </div>
+          ))}
           {teamIds.length > 0 && (
             <p className="muted">
               Al decir que estás disponible para una reunión, se te asigna al
@@ -282,10 +308,17 @@ export default async function Account({
           summary={`Tareas el día anterior a las ${String(reminderHour).padStart(2, "0")}:00`}
           icon={<Bell size={18} aria-hidden="true" />}
         >
-          <form action={saveReminderHour} className="settings-row">
-            <label>
-              Recordarme tareas el día anterior a las
-              <select name="hour" defaultValue={String(reminderHour)}>
+          <form action={saveReminderHour} className="account-reminder">
+            <label className="account-card">
+              <span>
+                <strong>Recordatorio de tareas</strong>
+                <small>El día anterior</small>
+              </span>
+              <select
+                name="hour"
+                aria-label="Recordarme tareas el día anterior a las"
+                defaultValue={String(reminderHour)}
+              >
                 {Array.from({ length: 24 }, (_, h) => (
                   <option key={h} value={h}>
                     {String(h).padStart(2, "0")}:00
@@ -293,7 +326,7 @@ export default async function Account({
                 ))}
               </select>
             </label>
-            <SubmitButton variant="outline">Guardar</SubmitButton>
+            <SubmitButton>Guardar</SubmitButton>
           </form>
         </AccountSheet>
 

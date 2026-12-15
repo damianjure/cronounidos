@@ -55,6 +55,8 @@ it("8. Recursos › Canciones: controls row, count with «+ Agregar», fixed act
   expect(lib).toContain('className="song-controls"');
   expect(lib).toContain('className="song-count-row"');
   const css = read("src/app/globals.css");
-  expect(css).toMatch(/\.song-play \{ right: 44px; \}/);
-  expect(css).toMatch(/\.song-add-form \{ right: 88px; \}/);
+  // Two fixed columns at the right edge (no chevron): play, then «+».
+  expect(css).toMatch(/\.song-play \{[^}]*right: 0;/);
+  expect(css).toMatch(/\.song-add-form \{[^}]*right: 44px;/);
+  expect(css).toMatch(/\.song-summary \{[^}]*padding: var\(--space-2\) 88px/);
 });
