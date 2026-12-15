@@ -1662,3 +1662,12 @@ Se sacaron del grupo de código por decisión del propietario: el recorrido nuev
 ### Doble conteo en reportes (revisado el 15/12/2026)
 
 - [x] ~~Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. (revisión de permisos de `20270207100000`, 14/12/2026)~~ (cerrado al 15/12/2026: no se reproduce. `assignments` no tiene revisión: el informe cuenta una fila por persona y puesto o parte, solo de reuniones publicadas o finalizadas, y el guardado del editor reutiliza la asignación existente (`20261107090000_section_headers.sql`, líneas 54-58) en vez de crear otra. `account_deletion_preview` cuenta cada fila confirmada una vez. Queda una decisión chica sobre puesto + parte)
+
+## Revisión de seguridad de migraciones ya aplicadas (15/12/2026)
+
+Siete migraciones revisadas con `rls-reviewer`, en solo lectura: sin hallazgos graves ni medios. Las observaciones menores quedaron como pendientes «Baja»; `save_repertoire` se arregló en la migración `20270218120000`.
+
+- [x] Revisión nativa de las cuatro migraciones `20270104090000` a `20270104120000`. Ya están aplicadas al Supabase real (registradas `…090000`, `…100000`, `…110000` y `…120000`; verificado el 10/12/2026 en sólo lectura): solo falta la revisión (pedir OK; corregir la versión de `apply_migration` a la del archivo) y revisión nativa. (registro y deshacer, 10/12/2026)
+- [x] Revisión con `rls-reviewer` de `20261216180000_qr_invitation` (permisos nuevos: Administración entrega Responsable y Coordinador de reunión por QR) y `npm run test:rls` completo; sin aplicar a ninguna base. (Pendientes de la pasada en Android, 14/11/2026)
+- [x] Revisión con `rls-reviewer` de `20261216130000_responsable_edita_ensayo` (permiso nuevo: el Responsable edita/publica el ensayo de su equipo) y `npm run test:rls` completo; no está aplicada a ninguna base. (Pendientes de la pasada en Android, 14/11/2026)
+- [x] Revisión con `rls-reviewer` de `20261216190000_song_chords` (columna nueva en `song_private`, RPC `save_song_chords`, trigger sobre `repertoire_items.musical_key` y `get_repertoire` reemplazado) y `npm run test:rls` completo; la migración no se aplica sin el OK puntual del propietario y su versión registrada. (Pendientes de la pasada en Android, 14/11/2026)

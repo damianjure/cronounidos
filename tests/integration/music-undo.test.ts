@@ -276,4 +276,13 @@ describe("undo_song_chords", () => {
       as(db, U.admin, "select * from private.repertoire_history"),
     ).rejects.toThrow();
   });
+
+  it("save_repertoire refuses anyone outside Música before touching anything", async () => {
+    const before = (await entries()).length;
+    for (const u of [U.plain, U.musicViewer, U.foreignResp, null])
+      await expect(saveRep(u, [row(s1)])).rejects.toThrow(
+        u === null ? /permission denied/ : /Forbidden/,
+      );
+    expect((await entries()).length).toBe(before);
+  });
 });
