@@ -11,7 +11,7 @@ Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El esta
 
 ## Reglas rápidas
 - Colores solo en `src/app/tokens.css` (lo vigila `tests/design-tokens.test.ts`).
-- Migraciones aditivas en `supabase/migrations/`: nunca editar una ya versionada (lo bloquea `.claude/hooks/protect-files.mjs`).
+- Migraciones aditivas en `supabase/migrations/`: nunca editar una ya versionada (lo bloquea `.claude/hooks/protect-files.mjs`). Crear con `npm run migracion:nueva -- nombre` (versión posterior a todas; lo vigila `tests/migration-order.test.ts`).
 - No tocar los Supabase de caja-chica ni docu-media-us; datos de semilla ficticios.
 - Para cambios de RLS o acceso a datos usá el agente `rls-reviewer`.
 - Todo cambio de UI/UX aprobado por el propietario que afecte a la app se registra en `DESIGN.md` (tokens en `src/app/tokens.css`) en el mismo cambio; sin aprobación, no se documenta como vigente.

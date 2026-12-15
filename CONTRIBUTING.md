@@ -31,7 +31,7 @@ Si Playwright dice que no encuentra el navegador (hay otra versión instalada), 
 Prettier es obligatorio para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz: `npm run format` lo aplica y `npm run format:check` lo comprueba (también lo corren `verify:push`, `verify` y el hook para cambios solo Markdown). El reformateo masivo del 03/11/2026 está en `.git-blame-ignore-revs`; `npm install` configura `git blame` para ignorarlo (a mano: `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 
 ## Base de datos
-- Migraciones nuevas en `supabase/migrations/`, con prueba RLS/SQL. **Nunca se editan migraciones ya aplicadas.**
+- Migraciones nuevas en `supabase/migrations/`, con prueba RLS/SQL. **Nunca se editan migraciones ya aplicadas.** Se crean con `npm run migracion:nueva -- nombre_en_snake_case`, que les da una versión posterior a todas las existentes; `tests/migration-order.test.ts` lo verifica.
 - **El Supabase compartido también lo usa Production.** Una migración que cambia un contrato (por ejemplo un parámetro obligatorio) rompe la versión desplegada hasta que se publique la interfaz nueva: aplicarla junto con el release, no antes.
 - Nada se aplica a Supabase remoto ni a Vercel sin autorización explícita del propietario. Registrar en STATUS qué se aplicó y cómo se verificó.
 
