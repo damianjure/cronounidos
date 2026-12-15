@@ -46,7 +46,19 @@ export function offlineExpired(syncedAt: string, now: number) {
     now - synced >= OFFLINE_TTL_MS
   );
 }
-export function projectAgenda(agenda: Agenda): OfflineMeeting {
+// Only the fields the copy keeps: a full `Agenda` fits too.
+type AgendaItem = Agenda["blocks"][number]["sections"][number]["items"][number];
+type ProjectableItem = Partial<AgendaItem> & Pick<AgendaItem, "title">;
+type Block = Agenda["blocks"][number];
+type ProjectableBlock = Partial<Omit<Block, "sections">> &
+  Pick<Block, "name" | "start" | "durationSeconds"> & {
+    sections: { title: string; items: ProjectableItem[] }[];
+  };
+type ProjectableAgenda = Partial<Omit<Agenda, "blocks">> &
+  Pick<Agenda, "meetingId" | "title" | "date"> & {
+    blocks: ProjectableBlock[];
+  };
+export function projectAgenda(agenda: ProjectableAgenda): OfflineMeeting {
   return {
     id: agenda.meetingId,
     title: agenda.title,

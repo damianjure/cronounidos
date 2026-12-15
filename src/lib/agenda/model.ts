@@ -140,6 +140,24 @@ export function consultationRevision(meeting: {
   // Never prefer an editable draft to an existing published plan.
   return meeting.published_revision_id ?? meeting.draft_revision_id;
 }
+/** Start and end of consecutive blocks, in the meeting's own timezone. */
+export function blockClock(scheduledStart: string, timeZone: string) {
+  const format = new Intl.DateTimeFormat("es-AR", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  let cursor = Date.parse(scheduledStart);
+  return (durationSeconds: number) => {
+    const start = format.format(new Date(cursor));
+    cursor += durationSeconds * 1000;
+    return { start, end: format.format(new Date(cursor)) };
+  };
+}
+export function songTitle(title: string, key?: string | null) {
+  return key ? `${title} (${key})` : title;
+}
 export function resourceHref(id: string, url: string | null, hasFile: boolean) {
   if (hasFile) return appPath(`/recursos/${z.uuid().parse(id)}`);
   return safeUrl.safeParse(url).success ? url! : undefined;

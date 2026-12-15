@@ -7,8 +7,10 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import {
   agendaParts,
+  blockClock,
   consultationRevision,
   resourceHref,
+  songTitle,
   type Agenda,
   type AgendaBlock,
   type AgendaPerson,
@@ -260,13 +262,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     for (const row of agendaFactRows.parse(relevance.data))
       facts.set(row.blockKey, { mine: row.mine, teamIds: row.teamIds });
   }
-  const format = new Intl.DateTimeFormat("es-AR", {
-    timeZone: r.timezone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
-  let cursor = Date.parse(r.scheduled_start);
+  const clock = blockClock(r.scheduled_start, r.timezone);
   // A program that cannot read the parts still shows its activities.
   const readParts = partRows.safeParse(partRead.data);
   const partsByBlock = new Map(
@@ -282,9 +278,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   const projected: AgendaBlock[] = blockRows
     .parse(blocks.data ?? [])
     .map((b) => {
-      const start = format.format(new Date(cursor));
-      cursor += b.duration_seconds * 1000;
-      const end = format.format(new Date(cursor));
+      const { start, end } = clock(b.duration_seconds);
       const linked = b.block_assignment_links.flatMap((l) => {
         const a = l.assignments;
         return a?.people
@@ -363,7 +357,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
                   ? [
                       {
                         id: s.id,
-                        title: key ? `${s.title} (${key})` : s.title,
+                        title: songTitle(s.title, key),
                         text: s.artist ?? undefined,
                         links: songLinks({
                           spotifyUrl: s.spotify_url,
