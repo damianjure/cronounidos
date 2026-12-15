@@ -24,7 +24,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Ficha de canción (14/12/2026)
 
-- [ ] Media · Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. Plan pantalla por pantalla, para marcar, en `docs/PLAN-FLUIDEZ.md`. _(origen: prueba de fluidez, 15/12/2026)_
+- [ ] Media · Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. Plan pantalla por pantalla en `docs/PLAN-FLUIDEZ.md` (tanda 1 publicada, tanda 2 de esqueletos construida; falta la tanda 3 de animaciones y mirar los esqueletos en el celular con red lenta). _(origen: prueba de fluidez, 15/12/2026)_
 - [x] ~~Alta · La fila de canción no abría al tocar cerca del borde; la flecha se quitó.~~ _(origen: aviso del propietario, 15/12/2026)_
 - [x] ~~Media · Mi cuenta sin jerarquía y orden de canciones con botones sueltos.~~ _(origen: capturas del propietario, 15/12/2026)_
 - [ ] Media · Ordenar dónde se muestra la cobertura (Puestos, Personas, equipos): propuesta de dónde sacarla y dónde ponerla en `docs/PLAN-COBERTURA.md`, sin aprobar; la lámina «Reuniones» del lienzo de wireframes muestra el primer paso. _(origen: revisión de Reuniones, 15/12/2026)_
