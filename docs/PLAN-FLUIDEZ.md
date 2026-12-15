@@ -1,6 +1,6 @@
 # Plan: fluidez en toda la app, pantalla por pantalla (15/12/2026)
 
-**Estado:** lista para que el propietario marque, **sin construir**. Se armó leyendo el CSS y las rutas (55 pantallas); nada se midió en pantalla todavía. Marcar cada fila con ✔ (sí), ✘ (no sirve aquí) o una nota.
+**Estado:** la tanda 1 (A y B) está construida, sin publicar; las tandas 2 y 3 siguen sin construir. Se armó leyendo el CSS y las rutas (55 pantallas); nada se midió en pantalla todavía. Marcar cada fila con ✔ (sí), ✘ (no sirve aquí) o una nota.
 
 ## Lo que ya existe (no hay que inventarlo)
 
