@@ -375,6 +375,22 @@ export async function saveSongDetails(
           : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
   }
+  const tag = z
+    .enum(["music", "choir", "both"])
+    .safeParse(form.get("tag") ?? undefined);
+  if (tag.success) {
+    const saved = await a.client.rpc("update_song_tag", {
+      p_song: values.id,
+      p_tag: tag.data,
+    });
+    if (saved.error) {
+      // El título y el artista ya quedaron: que la lista lo muestre.
+      revalidatePath("/recursos");
+      return {
+        message: "Se guardaron el título y el artista, no la etiqueta.",
+      };
+    }
+  }
   revalidatePath("/recursos");
   revalidatePath("/canciones");
   return { ok: true, message: "Datos guardados." };

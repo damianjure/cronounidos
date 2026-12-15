@@ -2,7 +2,14 @@
 
 Lista única de lo que falta construir, decidir o comprobar. Ordenada por prioridad («Ahora») y luego por tema. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md) (lo movido el 08/12 y el 14/12/2026 está al final; lo anterior conserva la línea original `h:N`). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (14/12/2026):** 395 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+**Resumen (14/12/2026):** 399 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
+
+## Ficha de canción (14/12/2026)
+
+- [ ] Aplicar al Supabase real `20270217100000_song_tag_and_note` **antes** de publicar la ficha nueva, con OK del propietario. _(origen: ficha de canción, 14/12/2026)_
+- [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». _(origen: ficha de canción, 14/12/2026)_
+- [ ] Baja · El cambio de etiqueta de una canción no queda en el registro de cambios. _(origen: revisión de permisos, 14/12/2026)_
+- [ ] Media, carga · Cada pantalla pide además la copia sin conexión (`/api/offline/snapshot`), unas 50 consultas por detrás. Ver si se puede pedir menos seguido. _(origen: medición de la ficha, 14/12/2026)_
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 

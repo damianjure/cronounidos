@@ -23,6 +23,7 @@ vi.mock("@/app/(interno)/cronograma/contenidos/actions", () => ({
   saveCatalogItem: vi.fn(),
   deleteCatalogItem: vi.fn(),
   saveSongMedia: vi.fn(),
+  saveSongDetails: vi.fn(),
 }));
 vi.mock("@/lib/music/next-meeting", () => ({ findNextMusicMeeting: m.next }));
 vi.mock("@/components/copy-lyrics-button", () => ({
@@ -69,6 +70,7 @@ const song = (n: number, title: string): Song => ({
   spotify_url: null,
   youtube_url: null,
 });
+let editor = true;
 const mount = ({
   songs = [] as Song[],
   write = true,
@@ -83,6 +85,7 @@ const mount = ({
   bpm = {} as Record<string, number>,
   chords = {} as Record<string, { chords: string; key: string | null }>,
 } = {}) => {
+  editor = edit;
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
     if (name === "can_edit_meetings") return { data: edit, error: null };
@@ -163,7 +166,9 @@ const mount = ({
   });
 };
 const render = async (params: Record<string, string> = {}) => {
-  const { prelude } = await prerender(await SongsLibrary({ query: params }));
+  const { prelude } = await prerender(
+    await SongsLibrary({ query: params, canEdit: editor }),
+  );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 beforeEach(() => vi.resetAllMocks());
@@ -480,7 +485,7 @@ it("la ficha de cada canción muestra letra, BPM, YouTube, Spotify e historial (
   );
 });
 
-it("la ficha tiene las pestañas de la decisión y los chips de tono, BPM y etiqueta (7.4)", async () => {
+it("la ficha tiene sus cuatro pestañas y el tono y el BPM van en «Acordes»", async () => {
   const cifrada = song(1, "Cuán grande es Él");
   mount({
     songs: [cifrada],
@@ -488,11 +493,12 @@ it("la ficha tiene las pestañas de la decisión y los chips de tono, BPM y etiq
     chords: { [cifrada.id]: { chords: "# Intro\n[C] [G]", key: "C" } },
   });
   const html = await render({ song: cifrada.id });
-  for (const tab of ["Letra", "Acordes", "Video", "Historial"])
+  for (const tab of ["Letra", "Acordes", "Link", "Historial"])
     expect(html).toContain(`ficha=${tab.toLowerCase()}`);
-  expect(html).toContain("Tono: C");
-  expect(html).toContain("BPM: 72");
-  expect(html).toContain("Etiqueta: Música");
+  expect(html).toContain("Tono C · 72 BPM");
+  expect(html).not.toContain("BPM: 72");
+  // La etiqueta se dice una sola vez, arriba de la ficha.
+  expect(html.match(/<p class="muted">Música<\/p>/g)).toHaveLength(1);
 });
 
 it("la pestaña Acordes muestra el cifrado por secciones y lo edita con su tono", async () => {
@@ -514,7 +520,10 @@ it("la pestaña Acordes muestra el cifrado por secciones y lo edita con su tono"
   expect(html).toContain('name="chords"');
   expect(html).toContain('name="key"');
   expect(html).toContain('<option value="C" selected="">C</option>');
-  expect(html).toContain("Editar cifrado");
+  expect(html).toContain("Editar acordes y BPM");
+  // La edición queda plegada: el cifrado no se ve dos veces.
+  expect(html).not.toMatch(/<details class="song-data" open/);
+  expect(html).toContain("Guardar BPM");
 });
 
 it("los acordes son de Música: quien no escribe no los ve ni tiene el formulario", async () => {
@@ -615,31 +624,41 @@ it("lets Multimedia add songs and lyrics, without chords or music actions", asyn
 it("keeps the song's data and its removal on the song, for who edits meetings", async () => {
   mount({ songs: [song(1, "Cuán grande es Él")] });
   const html = await render({ song: song(1, "x").id });
-  expect(html).toContain("Datos de la canción");
+  expect(html).toContain("Editar canción");
   expect(html).toContain("Eliminar canción");
   expect(html).not.toContain("Gestionar");
   // Removal follows the songs delete rule, not the right to edit meetings.
   mount({ songs: [song(1, "Cuán grande es Él")], canDelete: false });
   const noDelete = await render({ song: song(1, "x").id });
-  expect(noDelete).toContain("Datos de la canción");
+  expect(noDelete).toContain("Editar canción");
   expect(noDelete).not.toContain("Eliminar canción");
   mount({ songs: [song(1, "Cuán grande es Él")], edit: false, write: false });
   const reader = await render({ song: song(1, "x").id });
-  expect(reader).not.toContain("Datos de la canción");
+  expect(reader).not.toContain("Editar canción");
   expect(reader).not.toContain("Eliminar canción");
 });
 
-it("still lets who edits meetings add a song without writing music", async () => {
-  mount({ write: false, library: false });
-  expect(await render()).toContain("Agregar al catálogo");
-  mount({ write: false, library: false, edit: false });
-  expect(await render()).not.toContain("Agregar al catálogo");
+it("coordinar reuniones no alcanza para agregar ni editar canciones: la base lo rechaza", async () => {
+  mount({
+    songs: [song(1, "Cuán grande es Él")],
+    write: false,
+    library: false,
+  });
+  const html = await render({ song: song(1, "x").id });
+  expect(html).not.toContain("+ Agregar");
+  expect(html).not.toContain("Editar canción");
+  expect(html).not.toContain("Guardar canción");
 });
 
 it("S7: Música edits title, artist, BPM and links of a song, but not its removal", async () => {
-  mount({ songs: [song(1, "Cuán grande es Él")], write: true, edit: false });
+  mount({
+    songs: [song(1, "Cuán grande es Él")],
+    write: true,
+    edit: false,
+    canDelete: false,
+  });
   const html = await render({ song: song(1, "x").id });
-  expect(html).toContain("Datos de la canción");
+  expect(html).toContain("Editar canción");
   expect(html).toContain('aria-label="Título"');
   expect(html).toContain("Artista (opcional)");
   expect(html).toContain("BPM");
@@ -648,16 +667,18 @@ it("S7: Música edits title, artist, BPM and links of a song, but not its remova
   expect(html).not.toContain("Eliminar canción");
 });
 
-it("who loads songs without being Música (Multimedia) fixes title and artist only", async () => {
+it("who loads songs without being Música (Multimedia) fixes title, artist and tag only", async () => {
   mount({
     songs: [song(1, "Cuán grande es Él")],
     write: false,
     library: true,
     edit: false,
+    canDelete: false,
   });
   const html = await render({ song: song(1, "x").id });
   expect(html).toContain('aria-label="Título"');
-  expect(html).not.toContain("BPM");
+  expect(html).toContain('name="tag"');
+  expect(html).not.toContain('name="bpm"');
   expect(html).not.toContain("Spotify");
   expect(html).not.toContain("Eliminar canción");
 });
@@ -685,9 +706,12 @@ it("solo monta la ficha abierta y limita la lectura del historial", async () => 
   const detail = await render({ page: "2", song: songs[11].id });
   expect(detail.match(/class="song-open"/g)).toHaveLength(1);
   expect(detail.match(/name="lyrics"/g)).toHaveLength(1);
-  await render({ page: "2", song: songs[0].id, ficha: "historial" });
+  // Una canción que no está en la página no abre nada ni pide su historial.
+  m.historyIds.mockClear();
+  await render({ page: "2", song: songs[0].id });
   expect(m.historyIds).not.toHaveBeenCalled();
-  await render({ page: "2", song: songs[11].id, ficha: "historial" });
+  // La abierta trae todo junto: cambiar de pestaña ya no vuelve a pedir.
+  await render({ page: "2", song: songs[11].id });
   expect(m.historyIds).toHaveBeenCalledExactlyOnceWith("song_id", [
     songs[11].id,
   ]);

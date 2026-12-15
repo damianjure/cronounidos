@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { FormResult } from "@/lib/ux-forms";
 
 /**
- * BPM and Spotify/YouTube links of a song, for Música (DECISIONS «Precisión
+ * Spotify/YouTube links of a song, for Música (DECISIONS «Precisión
  * posterior para Música»). Title, lyrics and removal stay with who edits the
  * library; this form never sends them.
  */
@@ -29,6 +29,8 @@ export function SongMediaForm({
   return (
     <form ref={ref} action={action} className="editor-fields">
       <input type="hidden" name="id" value={songId} />
+      {/* El BPM se edita en «Acordes»; acá viaja sin cambios. */}
+      <input type="hidden" name="bpm" value={bpm} />
       <div className="field-grid">
         <label className="field">
           Spotify (opcional)
@@ -58,20 +60,6 @@ export function SongMediaForm({
           {error("youtubeUrl")}
         </label>
       </div>
-      <label className="field">
-        BPM (opcional)
-        <input
-          aria-label="BPM (opcional)"
-          type="number"
-          inputMode="numeric"
-          name="bpm"
-          min={20}
-          max={300}
-          defaultValue={bpm}
-          {...attrs("bpm")}
-        />
-        {error("bpm")}
-      </label>
       {state.message && (
         <p
           className={`form-message ${state.ok ? "" : "error"}`}
@@ -82,7 +70,7 @@ export function SongMediaForm({
         </p>
       )}
       <Button type="submit" variant="outline" disabled={pending}>
-        {pending ? "Guardando…" : "Guardar cambios"}
+        {pending ? "Guardando…" : "Guardar links"}
       </Button>
     </form>
   );

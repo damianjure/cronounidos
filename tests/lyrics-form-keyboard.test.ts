@@ -25,5 +25,7 @@ it("the songs page uses that form for both loading and editing", () => {
     /import \{ LyricsForm \} from "@\/components\/songs\/lyrics-form"/,
   );
   expect(page).not.toMatch(/function LyricsForm/);
-  expect(page.match(/<LyricsForm/g)).toHaveLength(2);
+  // Una sola definición sirve para cargar y para editar.
+  expect(page.match(/<LyricsForm/g)).toHaveLength(1);
+  expect(page.match(/lyricsForm\(/g)).toHaveLength(2);
 });

@@ -576,7 +576,7 @@ Aprobado con wireframes (`docs/auditoria-pantallas/wireframes-pantallas-largas/`
 
 - **Contenido de un equipo** (`/cronograma/[id]/equipos/[teamId]`, ya en el Estándar): «‹ reunión», un pliegue por momento; adentro Nota interna, campos, «Responsables» con «+ Persona» plegado y «Enlaces» con «+ Enlace» plegado. Las explicaciones van una sola vez, en «Cómo funciona» al pie. Conserva las pestañas de la reunión.
 - **Recursos › Contenidos › Catálogo:** chips Series · Anuncios · Mensajes · Recursos en una fila (un tipo por vez, abre Anuncios), cantidad y «+ tipo» en el mismo renglón, las primeras 20 filas y «Ver N más».
-- **Canciones se edita solo en Recursos › Canciones:** «Datos de la canción» dentro de la canción abierta, con «Eliminar canción», para quien ya podía editar el catálogo. Quien carga canciones (Música, Multimedia) ve ahí también «Título» y «Artista (opcional)» (decisión del 10/12/2026); «Eliminar canción» sigue siendo solo de quien edita el catálogo.
+- **Canciones se edita solo en Recursos › Canciones (14/12/2026):** un solo pliegue «Editar canción» arriba de las pestañas, para quien carga canciones (Música, Multimedia y Admin): título, artista y etiqueta; Música además los links. «Eliminar canción» sigue la regla de borrado de la base. Coordinar reuniones no alcanza para agregar ni editar.
 
 
 ### Elegir personas y equipos — 02/12/2026
@@ -1108,11 +1108,18 @@ Bajo el buscador va un pliegue «Filtros» (resumen de lo activo o «Ninguno»; 
 
 ### Ficha de canción, tramo 2: acordes y tono — etapa 7.4 (27/11/2026)
 
-La ficha de cada canción (Recursos · Canciones) lleva arriba los chips **Tono · BPM · Etiqueta** —sin chip vacío: si el dato falta, ese chip no se dibuja— y debajo las pestañas **Letra · Acordes · Video · Historial** (`.enlaces-tabs`). La canción abierta y su pestaña viven en la dirección (`?song=` y `?ficha=`), como en «Recursos», y la lista sigue siendo una fila con ▶. «Letra» es lo de siempre (con «Copiar letra» y la edición de Música); «Acordes» muestra el cifrado por secciones y, para Música, el formulario con el **tono en que está escrito**; «Video» reúne Spotify, YouTube y el «Acordes ↗» externo; «Historial», las últimas cinco reuniones publicadas.
+**Vigente desde el 14/12/2026 (propietario; reemplaza los chips y la pestaña «Video»).** La fila de la canción ya muestra título, artista y BPM; abierta, la ficha dice en una línea «etiqueta · la cargó X», ofrece «Editar canción» y debajo las pestañas **Letra · Acordes · Link · Historial** (`.enlaces-tabs`), que cambian sin volver a cargar la lista. La canción y su pestaña siguen en la dirección (`?song=` y `?ficha=`; el viejo `ficha=video` abre Link). Cada dato se ve y se edita en un solo lugar:
+
+- **Letra:** el texto, «Copiar letra», «Descargar para ProPresenter» y, plegado, «Editar letra». Sin letra, el formulario a la vista.
+- **Acordes:** «Tono C · 72 BPM», el cifrado por secciones y, para Música, el pliegue «Editar acordes y BPM» con el **tono en que está escrito**. Sin cifrado, los campos a la vista. El BPM se edita solo acá.
+- **Link:** solo los botones que llevan afuera (Spotify, YouTube, «Letra o acordes ↗»). Sin ninguno, «Todavía no hay links.»
+- **Historial:** las reuniones, sin repetir el título de la pestaña.
+
+En el setlist de una reunión el cifrado no se edita: queda la «Nota interna» y «Editar acordes» lleva a la canción.
 
 **El cifrado es texto de la canción:** acordes entre corchetes dentro de la letra y las secciones en una línea que empieza con `#` («# Intro», «# Verso 1», «# Coro»). Una línea sin corchetes es letra y no se transporta. Los acordes se guardan una sola vez y **cada reunión elige solo el tono**: en el repertorio de la reunión cada canción trae **«Tono de esta reunión»** (los 26 tonos de siempre más «Sin tono») y el cifrado **ya transportado** al tono elegido. Si falta el tono en que está escrito el cifrado o hay un acorde que no se entiende, el cifrado se muestra como está con el aviso de la línea y el corchete culpables: nunca a medias ni con un transporte inventado.
 
-**Privacidad:** los acordes siguen siendo de Música (Responsable, Integrante) y Administración; quien no escribe música ve «Los acordes son de Música.» y ningún formulario, y su portada no muestra el chip de tono. Multimedia, Sonido Stream y la copia compartida del repertorio siguen sin acordes ni tono escrito.
+**Privacidad:** los acordes siguen siendo de Música (Responsable, Integrante) y Administración; quien no escribe música ve «Los acordes son de Música.» y ningún formulario, y tampoco ven el tono. Multimedia, Sonido Stream y la copia compartida del repertorio siguen sin acordes ni tono escrito.
 
 **Sin clases ni tokens nuevos:** se reutilizan `.enlaces-tabs`, `.song-flags`, `.pill`, `.notice` y el `pre` del repertorio; ningún color literal. Derivado a confirmar por el propietario: el formato de secciones con `#`, la regla del acorde sin corchetes y el aviso en vez del transporte cuando falta un tono.
 

@@ -3,25 +3,25 @@ import {
   FICHA_TABS,
   FICHA_TAB_LABEL,
   TAG_TEXT,
-  fichaChips,
+  chordsSummary,
+  fichaKeep,
   fichaHref,
   fichaTab,
 } from "../src/components/songs/ficha";
 
-// 7.4 · Ficha de canción, tramo 2 (DECISIONS 25/11/2026): pestañas
-// Letra · Acordes · Video · Historial y arriba los chips de tono, BPM y
-// etiqueta. La pestaña vive en la dirección para que un enlace abra la que
+// Ficha de canción (7.4; ajustada el 14/12/2026): pestañas
+// Letra · Acordes · Link · Historial; el tono y el BPM van en «Acordes». La pestaña vive en la dirección para que un enlace abra la que
 // importa, como en «Recursos» y en la reunión.
 
 const song = "40000000-0000-4000-8000-000000000001";
 const params = (href: string) => new URL(href, "http://crono");
 
 it("las pestañas de la ficha son las cuatro de la decisión, en ese orden", () => {
-  expect(FICHA_TABS).toEqual(["letra", "acordes", "video", "historial"]);
+  expect(FICHA_TABS).toEqual(["letra", "acordes", "link", "historial"]);
   expect(FICHA_TABS.map((tab) => FICHA_TAB_LABEL[tab])).toEqual([
     "Letra",
     "Acordes",
-    "Video",
+    "Link",
     "Historial",
   ]);
 });
@@ -30,7 +30,9 @@ it("sin pestaña pedida abre Letra; una que no existe no inventa una quinta", ()
   expect(fichaTab({})).toBe("letra");
   expect(fichaTab({ ficha: "letra" })).toBe("letra");
   expect(fichaTab({ ficha: "acordes" })).toBe("acordes");
-  expect(fichaTab({ ficha: "video" })).toBe("video");
+  expect(fichaTab({ ficha: "link" })).toBe("link");
+  // Un enlace guardado antes del cambio de nombre sigue abriendo la parte.
+  expect(fichaTab({ ficha: "video" })).toBe("link");
   expect(fichaTab({ ficha: "historial" })).toBe("historial");
   expect(fichaTab({ ficha: "Acordes" })).toBe("letra");
   expect(fichaTab({ ficha: "partituras" })).toBe("letra");
@@ -48,19 +50,20 @@ it("el enlace de una pestaña conserva la canción y la búsqueda de la lista", 
   expect(url.searchParams.get("ficha")).toBe("acordes");
 });
 
-it("los chips son tono, BPM y etiqueta, y no se dibuja un chip vacío", () => {
-  expect(fichaChips({ chordsKey: "C", bpm: 72, tag: "music" })).toEqual([
-    { label: "Tono", text: "C" },
-    { label: "BPM", text: "72" },
-    { label: "Etiqueta", text: "Música" },
-  ]);
-  expect(fichaChips({ chordsKey: null, bpm: null, tag: "both" })).toEqual([
-    { label: "Etiqueta", text: "Coro y Música" },
-  ]);
-  expect(fichaChips({ chordsKey: "F#m", bpm: 0, tag: "choir" })).toEqual([
-    { label: "Tono", text: "F#m" },
-    { label: "Etiqueta", text: "Coro" },
-  ]);
+it("el resumen de «Acordes» nombra solo lo que está cargado", () => {
+  expect(chordsSummary({ chordsKey: "C", bpm: 72 })).toBe("Tono C · 72 BPM");
+  expect(chordsSummary({ chordsKey: null, bpm: 72 })).toBe("72 BPM");
+  expect(chordsSummary({ chordsKey: "F#m", bpm: null })).toBe("Tono F#m");
+  expect(chordsSummary({})).toBe("");
+});
+
+it("una acción vuelve con la búsqueda, los filtros y la página", () => {
+  const form = new FormData();
+  form.set("keep_q", "cuán");
+  form.set("keep_page", "3");
+  form.set("keep_letra", "sin");
+  form.set("keep_otra", "x");
+  expect(fichaKeep(form)).toEqual({ q: "cuán", letra: "sin", page: "3" });
 });
 
 it("la etiqueta se nombra igual que en el resto de la biblioteca", () => {

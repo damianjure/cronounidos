@@ -19,11 +19,14 @@ export function SongChordsForm({
   initial,
   initialKey,
   label,
+  keep = {},
 }: {
   songId: string;
   initial: string;
   initialKey: string | null;
   label: string;
+  /** La búsqueda, los filtros y la página a los que vuelve la ficha. */
+  keep?: Record<string, string>;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   return (
@@ -34,6 +37,9 @@ export function SongChordsForm({
         confirmLabel="Salir sin guardar"
       />
       <input type="hidden" name="songId" value={songId} />
+      {Object.entries(keep).map(([k, v]) => (
+        <input key={k} type="hidden" name={`keep_${k}`} value={v} />
+      ))}
       <label className="field">
         Cifrado
         <textarea
@@ -72,12 +78,9 @@ export function SongChordsForm({
         </select>
       </label>
       <p className="muted">
-        Poné cada acorde entre corchetes en la línea de la letra y separá las
-        partes con una línea que empiece con # («# Intro», «# Verso», «# Coro»).
-        Se guarda una sola vez para todas las reuniones: cada reunión elige su
-        tono. Máximo {MAX_CHORDS} caracteres.
+        Acordes entre corchetes; cada parte empieza con # («# Coro»).
       </p>
-      <SubmitButton>{label}</SubmitButton>
+      <SubmitButton variant="outline">{label}</SubmitButton>
     </form>
   );
 }

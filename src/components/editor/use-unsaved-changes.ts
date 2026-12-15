@@ -39,6 +39,8 @@ export function useUnsavedChanges(
       if (
         !(link instanceof HTMLAnchorElement) ||
         link.download ||
+        // Cambia de pestaña sin desmontar el formulario: no hay nada que perder.
+        link.dataset?.local !== undefined ||
         (link.target && link.target !== "_self")
       )
         return;

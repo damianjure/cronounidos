@@ -45,7 +45,9 @@ export function parseCatalogInput(kind: CatalogKind, form: FormData) {
           active: z.boolean(),
           spotify_url: providerUrl("spotify"),
           youtube_url: providerUrl("youtube"),
-          bpm: z.coerce.number().int().min(20).max(300).nullable(),
+          // Sin el campo en el formulario no se toca: se edita en «Acordes».
+          bpm: z.coerce.number().int().min(20).max(300).nullable().optional(),
+          area_tag: z.enum(["music", "choir", "both"]).optional(),
           lyrics_url: safeUrl.nullable(),
         })
         .parse({
@@ -53,7 +55,8 @@ export function parseCatalogInput(kind: CatalogKind, form: FormData) {
           artist: nullable("artist"),
           spotify_url: nullable("spotifyUrl"),
           youtube_url: nullable("youtubeUrl"),
-          bpm: nullable("bpm"),
+          bpm: form.has("bpm") ? nullable("bpm") : undefined,
+          area_tag: form.has("tag") ? text("tag") : undefined,
           lyrics_url: nullable("lyricsUrl"),
           active: form.get("active") === "on",
         });

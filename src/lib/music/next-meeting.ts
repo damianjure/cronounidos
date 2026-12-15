@@ -29,20 +29,29 @@ export async function findNextMusicMeeting(
     .order("date", { ascending: true })
     .limit(5);
   if (rows.error || !Array.isArray(rows.data)) return null;
-  for (const m of rows.data as { id: string; title: string; date: string }[]) {
-    const found = await client.rpc("get_repertoire", { p_meeting: m.id });
-    const view = repertoireView.safeParse(found.data);
-    if (found.error || !view.success || view.data.scope !== "music") continue;
-    const v = view.data;
-    if (!v.canWrite || v.locked || !v.blocks[0]) continue;
-    return {
-      id: m.id,
-      title: m.title,
-      date: m.date,
-      version: v.version,
-      blockKey: v.blocks[0].blockKey,
-      songIds: new Set(v.items.map((i) => i.songId)),
-    };
+  const meetings = rows.data as { id: string; title: string; date: string }[];
+  const read = async (m: (typeof meetings)[number]) => ({
+    m,
+    found: await client.rpc("get_repertoire", { p_meeting: m.id }),
+  });
+  // The first one usually qualifies, so it is asked alone; only when it does
+  // not, the rest are asked together instead of one after another.
+  const first = meetings.slice(0, 1);
+  for (const batch of [first, meetings.slice(1)]) {
+    for (const { m, found } of await Promise.all(batch.map(read))) {
+      const view = repertoireView.safeParse(found.data);
+      if (found.error || !view.success || view.data.scope !== "music") continue;
+      const v = view.data;
+      if (!v.canWrite || v.locked || !v.blocks[0]) continue;
+      return {
+        id: m.id,
+        title: m.title,
+        date: m.date,
+        version: v.version,
+        blockKey: v.blocks[0].blockKey,
+        songIds: new Set(v.items.map((i) => i.songId)),
+      };
+    }
   }
   return null;
 }

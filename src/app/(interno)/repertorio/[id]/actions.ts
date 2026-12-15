@@ -274,22 +274,20 @@ export async function removeLink(form: FormData) {
 
 const privateInput = z.object({
   songId: z.uuid(),
-  chords: z.string().max(20000),
   notes: z.string().max(5000),
 });
-// Chords and the internal note are per song (not per meeting) and Música-only.
+// The internal note is per song (not per meeting) and Música-only. Chords are
+// edited in the song itself, with the key they are written in.
 export async function saveSongPrivate(form: FormData) {
   const { access, meetingId } = await context(form);
   const p = privateInput.safeParse({
     songId: form.get("songId"),
-    chords: form.get("chords") ?? "",
     notes: form.get("notes") ?? "",
   });
   if (!p.success) return back(meetingId, "error", "datos");
-  const { error } = await access.client.rpc("save_song_private", {
+  const { error } = await access.client.rpc("save_song_note", {
     p_org: access.orgId,
     p_song: p.data.songId,
-    p_chords: p.data.chords.trim() || null,
     p_notes: p.data.notes.trim() || null,
   });
   if (error) return back(meetingId, "error", rpcErrorCode(error.message));

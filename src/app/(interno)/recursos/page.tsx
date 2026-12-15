@@ -36,7 +36,9 @@ export default async function Recursos({
         <h1>Recursos</h1>
       </div>
       <RecursosTabs current={tab} canCoordinate={canCoordinate} />
-      {tab === "canciones" && <SongsLibrary query={query} />}
+      {tab === "canciones" && (
+        <SongsLibrary query={query} canEdit={canCoordinate} />
+      )}
       {tab === "materiales" && <MaterialsLibrary />}
       {tab === "contenidos" && <ContenidosView query={query} />}
     </>

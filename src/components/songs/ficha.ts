@@ -2,24 +2,24 @@ import { recursosHref } from "@/app/(interno)/recursos/tabs";
 
 /**
  * La ficha de una canción en «Recursos · Canciones» (DECISIONS 25/11/2026,
- * tramo 2 de 7.4): arriba los chips de tono, BPM y etiqueta y debajo las
- * pestañas Letra · Acordes · Video · Historial. La pestaña y la canción abierta
+ * tramo 2 de 7.4): las pestañas son
+ * Letra · Acordes · Link · Historial; el tono y el BPM viven en «Acordes». La pestaña y la canción abierta
  * viven en la dirección (`?song=&ficha=`), como en «Recursos», para que un
  * enlace abra exactamente la parte que importa.
  */
-export type FichaTab = "letra" | "acordes" | "video" | "historial";
+export type FichaTab = "letra" | "acordes" | "link" | "historial";
 
 export const FICHA_TABS: readonly FichaTab[] = [
   "letra",
   "acordes",
-  "video",
+  "link",
   "historial",
 ];
 
 export const FICHA_TAB_LABEL: Record<FichaTab, string> = {
   letra: "Letra",
   acordes: "Acordes",
-  video: "Video",
+  link: "Link",
   historial: "Historial",
 };
 
@@ -32,7 +32,9 @@ export const TAG_TEXT: Record<string, string> = {
 
 /** `?ficha=` elige la pestaña; sin ella (o con una que no existe) abre Letra. */
 export function fichaTab(query: { ficha?: string }): FichaTab {
-  return FICHA_TABS.find((tab) => tab === query.ficha) ?? "letra";
+  // «Video» pasó a llamarse «Link» (14/12/2026): un enlace viejo sigue abriendo.
+  const asked = query.ficha === "video" ? "link" : query.ficha;
+  return FICHA_TABS.find((tab) => tab === asked) ?? "letra";
 }
 
 /** Enlace a una pestaña de la ficha, conservando lo demás de la dirección. */
@@ -40,26 +42,29 @@ export function fichaHref(tab: FichaTab, extra: Record<string, string> = {}) {
   return recursosHref("canciones", { ...extra, ficha: tab });
 }
 
-export type FichaChip = { label: string; text: string };
-
 /**
- * Los chips de la ficha: tono, BPM y etiqueta. El tono es el de la canción (el
- * que se usa para transportar los acordes) y solo aparece si la persona ve el
- * cifrado; un dato que falta no deja un chip vacío.
+ * «Tono G · 72 BPM», arriba de los acordes: el dato que falta no se nombra. El
+ * tono solo llega a quien ve el cifrado.
  */
-export function fichaChips({
+export function chordsSummary({
   chordsKey,
   bpm,
-  tag,
 }: {
   chordsKey?: string | null;
   bpm?: number | null;
-  tag?: string | null;
-}): FichaChip[] {
-  const chips: FichaChip[] = [];
-  if (chordsKey) chips.push({ label: "Tono", text: chordsKey });
-  if (bpm) chips.push({ label: "BPM", text: String(bpm) });
-  const label = tag ? TAG_TEXT[tag] : undefined;
-  if (label) chips.push({ label: "Etiqueta", text: label });
-  return chips;
+}) {
+  return [chordsKey ? `Tono ${chordsKey}` : "", bpm ? `${bpm} BPM` : ""]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Lo que una acción de la ficha devuelve a la dirección: búsqueda, filtros y página. */
+export function fichaKeep(form: FormData) {
+  const keep: Record<string, string> = {};
+  for (const key of ["q", "etiqueta", "letra", "interprete", "page"]) {
+    const value = form.get(`keep_${key}`);
+    if (typeof value === "string" && value && value.length <= 200)
+      keep[key] = value;
+  }
+  return keep;
 }

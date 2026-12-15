@@ -63,3 +63,21 @@ it("un fallo de lectura no inventa una reunión", async () => {
   const c = client([], {});
   expect(await findNextMusicMeeting(c as never, "2026-12-01")).toBeNull();
 });
+
+// 14/12/2026 · La primera casi siempre sirve y se pregunta sola; si no, las
+// demás se piden juntas y gana la primera en fecha.
+it("con la primera editable no pregunta por las demás", async () => {
+  const rows = [meeting(1), meeting(2), meeting(3)];
+  const c = client(rows, Object.fromEntries(rows.map((m) => [m.id, view()])));
+  const next = await findNextMusicMeeting(c as never, "2026-12-01");
+  expect(next?.id).toBe(rows[0].id);
+  expect(c.rpc).toHaveBeenCalledTimes(1);
+});
+
+it("si la primera no sirve, pide el resto junto y elige la primera en fecha", async () => {
+  const [m1, m2, m3] = [meeting(1), meeting(2), meeting(3)];
+  const c = client([m1, m2, m3], { [m2.id]: view(), [m3.id]: view() });
+  const next = await findNextMusicMeeting(c as never, "2026-12-01");
+  expect(next?.id).toBe(m2.id);
+  expect(c.rpc).toHaveBeenCalledTimes(3);
+});
