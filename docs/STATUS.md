@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Documentos nuevos y rutas del respaldo (solo documentación; sin migraciones; sin publicar):** se suman los diagramas C4 de contexto y contenedores (`docs/architecture/`) y la propuesta de reportar un problema desde la app (`docs/producto/REPORTES-DE-LA-APP.md`), rescatados de la carpeta principal; el respaldo de la rama vieja de turnos pasa a `.archivo/respaldos/` y se corrigen las dos rutas que lo nombran.
+
 > **15/12/2026 · Tanda 3 de fluidez: animaciones (aprobada por el propietario; sin migraciones; sin publicar):** el contenido de los pliegues entra con un fundido de 150 ms (`--duration-fade`); «Guardado» cambia de color con el mismo tiempo; la pantalla ya entraba con `RouteArrival` y no se duplicó. Sin animación en En vivo, matrices y tablas; con «reducir movimiento» no hay ninguna. Regla en `DESIGN.md › Animaciones`. Con esto el plan `docs/PLAN-FLUIDEZ.md` queda cerrado.
 
 > **15/12/2026 · Tanda 2 de fluidez: esqueletos (aprobada por el propietario; sin migraciones; sin publicar):** 17 pantallas de detalle muestran un esqueleto mientras el servidor lee (personas, equipos, resumen, ver y cierre de la reunión; persona, nota, equipo, repertorio, material; disponibilidad; cobertura por personas; catálogos, contenidos, nueva reunión; práctica). No visto en un navegador: solo aparece si el servidor tarda. Dónde quedamos y qué sigue: `docs/PLAN-FLUIDEZ.md`.

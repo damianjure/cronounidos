@@ -4,6 +4,11 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (14/12/2026):** 398 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## Documentos nuevos (15/12/2026)
+
+- [ ] Reportar un problema o sugerir una mejora desde la app: decidir el alcance antes de construir. Propuesta en [REPORTES-DE-LA-APP.md](producto/REPORTES-DE-LA-APP.md). _(origen: propuesta del 14/12/2026, rescatada de la carpeta principal)_
+- [ ] Diagramas C4 de contexto y contenedores ([c4-context.md](architecture/c4-context.md), [c4-containers.md](architecture/c4-containers.md)): tienen `owner: TBD`; asignar responsable y revisarlos contra el código actual. _(origen: 14/12/2026, rescatados de la carpeta principal)_
+
 ## Tanda 1 de la auditoría por rol (14/12/2026)
 
 - [x] ~~Aviso antes de consultar, resultado primero, fila sin puesto, equipo propio sin puestos, «todavía sin puesto», hora publicada en el editor, «Equipo listo» vacío y motivo del setlist bloqueado.~~ (14/12/2026; sin migraciones)
