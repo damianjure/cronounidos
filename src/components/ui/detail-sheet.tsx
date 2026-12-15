@@ -127,6 +127,7 @@ export function DetailSheet({
   subtitle,
   label,
   footer,
+  actions,
   frameKey = title,
   side = false,
   onBack,
@@ -138,6 +139,8 @@ export function DetailSheet({
   /** Names the dialog when the visible title is the edited record. */
   label?: string;
   footer?: ReactNode;
+  /** Buttons of the record, beside the close button. */
+  actions?: ReactNode;
   frameKey?: string;
   side?: boolean;
   onBack?: () => void;
@@ -180,7 +183,9 @@ export function DetailSheet({
       index === undefined
         ? undefined
         : element.querySelectorAll<HTMLElement>(focusable)[index];
-    (target ?? surface.querySelector<HTMLButtonElement>("button"))?.focus({
+    (
+      target ?? surface.querySelector<HTMLButtonElement>("header .icon-button")
+    )?.focus({
       preventScroll: true,
     });
     const savedPositions = positions.current;
@@ -205,6 +210,7 @@ export function DetailSheet({
           <h2 id={heading}>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
+        {actions}
         <button
           type="button"
           className="icon-button"

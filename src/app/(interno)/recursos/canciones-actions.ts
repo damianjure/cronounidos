@@ -1,5 +1,5 @@
 "use server";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -27,6 +27,7 @@ export async function saveSongChords(form: FormData) {
   if (!p.success)
     return redirect(
       `/canciones?error=${["cifrado", "tono"].includes(p.error.issues[0]?.message ?? "") ? p.error.issues[0]!.message : "datos"}`,
+      RedirectType.replace,
     );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
@@ -36,7 +37,11 @@ export async function saveSongChords(form: FormData) {
     p_chords: p.data.chords,
     p_key: p.data.key,
   });
-  if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
+  if (error)
+    return redirect(
+      `/canciones?error=${rpcErrorCode(error.message)}`,
+      RedirectType.replace,
+    );
   revalidatePath("/recursos");
   return redirect(
     fichaHref("acordes", {
@@ -44,6 +49,7 @@ export async function saveSongChords(form: FormData) {
       song: p.data.songId,
       ok: "cifrado",
     }),
+    RedirectType.replace,
   );
 }
 
@@ -58,7 +64,8 @@ export async function undoSongChords(form: FormData) {
     songId: form.get("songId"),
     entryId: form.get("entryId"),
   });
-  if (!p.success) return redirect("/canciones?error=datos");
+  if (!p.success)
+    return redirect("/canciones?error=datos", RedirectType.replace);
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const back = (result: Record<string, string>) =>
@@ -71,7 +78,11 @@ export async function undoSongChords(form: FormData) {
     p_org: access.orgId,
     p_entry: p.data.entryId,
   });
-  if (error) return redirect(back({ error: rpcErrorCode(error.message) }));
+  if (error)
+    return redirect(
+      back({ error: rpcErrorCode(error.message) }),
+      RedirectType.replace,
+    );
   revalidatePath("/recursos");
-  return redirect(back({ ok: "cifrado-deshecho" }));
+  return redirect(back({ ok: "cifrado-deshecho" }), RedirectType.replace);
 }

@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · La canción se abre en una hoja (aprobado por el propietario; sin migraciones; publicado el 15/12/2026):** al tocar una canción sube una hoja alta sobre la lista, con título, datos, «＋» y ✕ fijos y las pestañas; la lista queda donde estaba. ✕, Escape o «atrás» cierran; con algo escrito sin guardar pregunta; guardar deja la hoja abierta con su aviso adentro. Probado en local a 360 px con Música, Admin, Multimedia, Programa y Sonido; falta el celular real.
+
 > **14/12/2026 · Ficha de canción ordenada y más rápida (aprobado por el propietario; migración `20270217100000_song_tag_and_note`, aplicada al Supabase real el 14/12/2026):** la pestaña «Video» es «Link» y solo lleva enlaces; el BPM se edita en «Acordes»; un solo «Editar canción» con la etiqueta editable; letra y acordes se editan plegados; el setlist edita solo la nota interna; guardar o deshacer acordes vuelve a la misma ficha; cambiar de pestaña no recarga. Medido en local con 40 ms por consulta: abrir la ficha 26 → 21 consultas (1,3 → 0,8 s); cada pestaña 20 → 0 consultas (0,8 → 0,04 s). Publicado en [#459](https://github.com/damianjure/cronounidos/pull/459), verificado sobre `d9c94ca`. Falta celular real.
 
 > **14/12/2026 · Plantillas y Modo práctica (sin migraciones):** el resumen de una plantilla ya no cuenta los títulos de sección como actividades. La reunión de ejemplo sigue el orden vigente de la reunión general: A&A, Bienvenida, Anuncios, Ofrendas, Especial, Mensaje y Cierre (210 min). La plantilla «Reunión Domingo» quedó cargada en producción.

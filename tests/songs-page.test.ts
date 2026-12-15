@@ -498,7 +498,7 @@ it("la ficha tiene sus cuatro pestañas y el tono y el BPM van en «Acordes»", 
   expect(html).toContain("Tono C · 72 BPM");
   expect(html).not.toContain("BPM: 72");
   // La etiqueta se dice una sola vez, arriba de la ficha.
-  expect(html.match(/<p class="muted">Música<\/p>/g)).toHaveLength(1);
+  expect(html.match(/· Música<\/p>/g)).toHaveLength(1);
 });
 
 it("la pestaña Acordes muestra el cifrado por secciones y lo edita con su tono", async () => {
