@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Prueba de lo que lee la copia sin conexión (solo pruebas; sin migraciones; sin publicar):** `tests/integration/offline-meetings-read.test.ts` comprueba con las políticas reales qué reciben, al armar la copia, quien gestiona el plan, Música, un Integrante, un equipo ajeno, una cuenta sin equipo y alguien de otra organización: solo la revisión publicada (nunca el borrador), las canciones solo para quien puede leerlas, el ensayo solo para su equipo y nada de otra organización. Cierra el hueco que dejó la revisión de acceso a datos del PR #473.
+
 > **15/12/2026 · Tanda 3 de fluidez: animaciones (aprobada por el propietario; sin migraciones; sin publicar):** el contenido de los pliegues entra con un fundido de 150 ms (`--duration-fade`); «Guardado» cambia de color con el mismo tiempo; la pantalla ya entraba con `RouteArrival` y no se duplicó. Sin animación en En vivo, matrices y tablas; con «reducir movimiento» no hay ninguna. Regla en `DESIGN.md › Animaciones`. Con esto el plan `docs/PLAN-FLUIDEZ.md` queda cerrado.
 
 > **15/12/2026 · Tanda 2 de fluidez: esqueletos (aprobada por el propietario; sin migraciones; sin publicar):** 17 pantallas de detalle muestran un esqueleto mientras el servidor lee (personas, equipos, resumen, ver y cierre de la reunión; persona, nota, equipo, repertorio, material; disponibilidad; cobertura por personas; catálogos, contenidos, nueva reunión; práctica). No visto en un navegador: solo aparece si el servidor tarda. Dónde quedamos y qué sigue: `docs/PLAN-FLUIDEZ.md`.
