@@ -799,7 +799,19 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 
 
 ### Disponibilidad: función pedida y «Días que puedo» — 24/11/2026
-Consultar disponibilidad: fieldset «Para qué función» con un selector por persona (marcada la función principal, «(principal)»). La persona lee «Equipo · como <función>» en la consulta. Pantalla de disponibilidad de la persona: primero «Días que puedo servir» (domingos con casillas, «Otra fecha» y «Marcar los días que puedo»), después «Agregar días que no puedo». El responsable ve «Se ofrecieron», agrupado por fecha. Sin colores ni clases nuevas.
+Consultar disponibilidad: fieldset «Para qué función» con un selector por persona (marcada la función principal, «(principal)»). La persona lee «Equipo · como <función>» en la consulta. Pantalla de disponibilidad de la persona: primero «Días que puedo servir» (domingos con casillas, «Otra fecha» y «Marcar los días que puedo»), después «Agregar días que no puedo». El responsable ve «Se ofrecieron», agrupado por fecha (desde el 14/12/2026, plegado cuando hay una consulta enviada). Sin colores ni clases nuevas.
+
+### Tanda 1 de la auditoría UX — 14/12/2026
+Aprobado por el propietario (textos y boceto del orden).
+
+- **Disponibilidad del equipo, con al menos una consulta enviada:** primero el resultado por fecha; después los dos formularios («Consultar fechas» y «Consultar a esta formación») dentro de un pliegue cerrado «Consultar otra fecha», «Marcaron «no puedo»» y «Se ofrecieron · N» plegado. Sin consultas enviadas, la pantalla queda como antes, con los formularios abiertos.
+- **Aviso antes de enviar**, encima del botón, uno por fecha elegida con reunión y función pedida: sin puesto de la función, «El 20/12 no tiene puesto de Guitarra. Quien pueda queda sin puesto hasta que Coordinación lo cree.»; con puestos pero todos ocupados, «El 20/12 no queda puesto libre de Guitarra. Quien pueda queda sin puesto.»
+- **Fila del resultado:** «Se consultó como X», «Con puesto» (también en «Se ofrecieron») y, sin puesto libre, «Falta el puesto. Lo crea Coordinación.». «Asignar» solo con un puesto libre de la función; si no, «Agregar puesto» (lleva a Personas de la reunión) solo para quien puede crear puestos.
+- **Personas de la reunión:** quien no planifica ve su equipo aunque no tenga puestos, en una fila: «Música · Sin puestos en esta reunión. Los carga Coordinación.»
+- **«Ya enviadas»** de la persona: «Disponible · todavía sin puesto».
+- **«Te toca» en el editor:** muestra la hora publicada; si el borrador la cambia, debajo «Hora publicada. En el borrador pasa a las 10:30.». Inicio no cambia.
+- **«Equipo listo» vacío:** «No hay reuniones por venir con este equipo.»
+- **Setlist bloqueado**, según el motivo: «Bloqueado: el vivo ya empezó», «Bloqueado: la reunión terminó.» o «Bloqueado: la reunión se canceló.»; el error al guardar dice el mismo motivo.
 
 ### Días que no puedo: choque y confirmación — 13/12/2026
 Aprobado por el propietario sobre capturas a 360 px. Si un día bloqueado ya tiene un turno propio, entre el calendario y «Días marcados» aparece la tarjeta «Ya tenés algo esos días»: una fila por reunión (título, fecha · función) con «Avisar que no puedo» de contorno, que usa la misma confirmación que «No puedo»; ya avisado, la fila dice «Ya avisaste que no podés.». Recién guardado el día, la pantalla se desplaza hasta la tarjeta, por debajo del aviso flotante. Solo en la disponibilidad propia. «Quitar» un día bloqueado pregunta antes, con el botón en `--danger`.
@@ -1174,7 +1186,7 @@ Aprobado por el propietario sobre los bocetos A a E de [ux-por-rol](docs/wirefra
 - Quien está en el equipo sin cuenta aparece al final de «Personas del equipo», con «Sin cuenta» (o «Sin cuenta · invitación pendiente») y sin acciones (aprobado el 03/12).
 - «Reuniones habituales» es una fila de «Gestión del equipo» para quien gestiona el equipo y no puede abrir Ajustes de reuniones: solo las de su equipo, sin elegir alcance (aprobado el 03/12; formulario compartido `MeetingBaseForm`).
 - «Gestión del equipo»: lo poco frecuente como filas que abren una hoja. Lo vacío no se dibuja y una sola opción no se pregunta.
-- Disponibilidad: un solo formulario «Consultar fechas»; el origen de las fechas son pastillas y «Para qué función» va plegado.
+- Disponibilidad: el origen de las fechas de «Consultar fechas» son pastillas y «Para qué función» va plegado. Desde el 14/12/2026 el orden de la pantalla es el de «Tanda 1 de la auditoría UX» (Parte 6).
 - «Quitar como Responsable» pregunta antes («¿Quitar a … como Responsable?», «Quitar»); la persona queda en el equipo como Integrante y el aviso lo dice (aprobado el 05/12).
 
 ### Mi área, hoy «Equipo» (`/mi-area`) — revisada entera el 02/12/2026
