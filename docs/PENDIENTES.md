@@ -17,7 +17,8 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 - [x] ~~Nueva reunión sin equipos sin enlace, pedido de Inicio sin el equipo y título en «Después» de la agenda pública.~~ (15/12/2026; sin publicar) _(origen: revisión independiente de la auditoría, 14/12/2026)_
 - [x] ~~Recortes de «Te toca» en el editor, «Equipos completos» en Personas y fecha corta en Materiales.~~ (15/12/2026; sin publicar)
-- [ ] Media · Revisión independiente, lo que sigue: medir el aire a 360 px (claro y oscuro) de los tres recortes; Cobertura y Confirmar, cuando haya pendientes reales. _(origen: revisión independiente, 14/12/2026)_
+- [x] ~~Medir el aire a 360 px (claro y oscuro) de «Te toca», «Equipos completos» y Materiales.~~ (15/12/2026; huecos dentro de regla, con reunión de prueba local; sin probar en celular)
+- [ ] Media · Revisión independiente, lo que sigue: Cobertura y Confirmar, cuando haya pendientes reales.
 - [ ] Media · Recorrido de comprobación R2–R9: actividad que se pierde al cerrar, invitación, permisos sueltos, «Equipo listo» y vivo con relevo en el celular (unas 4 horas). _(origen: revisión independiente, 14/12/2026)_
 - [ ] Baja · «Sin asignar» y «Vacante» juntos en un puesto; «Volver al calendario» en el ensayo sin acceso; pestañas al borde en Cobertura y Personas. _(origen: revisión independiente, 14/12/2026)_
 
