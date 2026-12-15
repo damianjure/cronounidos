@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (15/12/2026):** 382 abiertos: 3 en «Ahora», 37 por decidir, 179 de código, 95 para probar en celular o cuenta real y 68 de pruebas y deuda técnica. Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (15/12/2026):** 340 abiertos: 3 en «Ahora», 36 por decidir, 175 de código, 62 para probar en celular o cuenta real, 62 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -46,7 +46,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Recordatorio de letras: decidir si se repite (hoy avisa una sola vez, a quien guardó el repertorio; migración `20261222100200`). (Estándar de pantalla · tanda 3, 02/12/2026)
 - [ ] Registro de lo que hoy no se cubre: la eliminación de la canción y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. (registro y deshacer, 10/12/2026)
 - [ ] El Responsable de equipo no tiene entrada a «Nueva reunión» desde Calendario ni Inicio, solo desde Cronograma: decidir si se agrega. (Textos largos, 03/12/2026)
-- [ ] Sin JavaScript, las acciones que ahora abren una hoja no se alcanzan: aceptado como el resto de las hojas; confirmar con el propietario. (Equipo simplificado, 03/12/2026)
 - [ ] Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver». (La reunión y Puestos, 04/12/2026)
 - [ ] Título de la tarjeta destacada: mide 20 px (nivel de tarjeta) y §3 pedía 28; sin cambiar, a decidir. (Inicio y Avisos, 04/12/2026)
 - [ ] Quien sirve no ve las canciones de la actividad en `/ver` (`block_songs` exige `read_content`): decidir si es correcto. (Pasada por el cronograma, 12/12/2026)
@@ -104,10 +103,9 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Al terminar el vivo en `/en-vivo/[id]` no hay un enlace directo a Cierre (hoy: Reunión › En vivo › «Ver cierre»); no estaba en lo aprobado. (Después de la revisión de Cierre, 07/12/2026)
 - [ ] `/mi-servicio` a 360 px corta «diciembre» a mitad de palabra (B1b) y `/actualizar-clave` con objetivos táctiles de 22–24 px: hecho 09/12/2026 en `fix/errores-celular-09-12`. Falta: escala de títulos del vivo (B1). (revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))
 
-### Personas, equipos y permisos (29)
+### Personas, equipos y permisos (27)
 
 - [ ] Reportes de administración: la carga y los rechazos por persona (`admin_report`) pueden sumar dos veces a quien está en el programa publicado y en su borrador; `account_deletion_preview` puede contar doble las asignaciones futuras. Visto en el código, sin reproducir. (revisión de permisos de `20270207100000`, 14/12/2026)
-- [ ] Alta directa en `team_memberships` (sin la función): la parte de la persona inactiva quedó cerrada el 10/12/2026 (`20270106100000`, política con persona activa). Sigue abierto sumar por la tabla a alguien con cuenta sin darle acceso a «area_roles»: no se puede expresar en una política y deja a la persona con menos acceso, no más. (revisión RLS del 10/12/2026)
 - [ ] Auditoría de E12 (12/11/2026, subagente de solo lectura): `redeem_member_link` sin distinct (20261120090000:60-70); carrera por correo sin test. (h:45) (primera carga 12/11/2026, §1)
 - [ ] El control de cruce no ve borradores ajenos si quien dispara la carga no planifica (borrar una ausencia, publicar un ensayo movido): puede cargar o confirmar a alguien ocupado en un borrador. `respond_availability` ya se comportaba así. (revisión de permisos de la tanda 2, 12/12/2026)
   - Repetido en otra sección: Además: el aviso antes de consultar no ve reuniones en borrador para quien no planifica, ni más allá de unos seis meses; las lecturas actuales no lo permiten sin ampliar permisos. (tanda 1, 14/12/2026)
@@ -132,8 +130,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] «Ficha de persona › Equipos»: un Responsable suspendido sale de la lista y conserva el rol; la pantalla solo lo avisa a Admin. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] «Equipo (`/mi-area/equipo`)»: «Retirar la propuesta» quita el cargo sin preguntar si la persona aceptó con la pantalla ya abierta (revisión de permisos del 05/12/2026). (Prueba de funcionamiento por rol en pantallas ya reestructuradas, 04/12/2026)
 - [ ] «Mi área (`/mi-area`)»: se puede asignar una tarea de ensayo a alguien que no puede abrirla; la ve en sus pendientes (revisión de permisos del 05/12/2026). (Prueba de funcionamiento por rol, 04/12/2026)
-- [ ] Baja · `accessContext.membership` no filtra por organización (baja, aviso de la revisión): sin acotar a ACCESS_REQUEST_ORG_SLUG. (h:640) (Arreglos antes de seguir con el teléfono, 18/11/2026)
-  - Repetido en otra sección: (ownMembership sin org; baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, aplicada en producción). (h:788) (Verificación contra el código, 20/11/2026)
 - [ ] Baja · Bajas del informe sin ítem propio: sigue un «Guardar» por bloque en Mi área (`mi-area/page.tsx:978`). El resto sin verificar. (h:455) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Baja · Notas: hecho «Sacar de archivadas» en la lista (`notas/page.tsx:165`). Sigue sin evidencia: filtrar «Mencionar a» por equipos y distinguir homónimos. (h:453) (Pendientes de la pasada en Android, 14/11/2026)
   - Repetido en otra sección: (distinguir homónimos). Ficha de persona: hecho el 03/12/2026 el bloque «Equipos» único y «Quitar del equipo». (h:454) (Pendientes de la pasada en Android, 14/11/2026)
@@ -171,7 +167,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · «Mi área (`/mi-area`)»: menores de la segunda pasada: borrador en espera no se ve en Inicio y Admin no recibe notificación; reunión terminada «No encontramos esa reunión»; fecha límite que parece fecha de la reunión en la notificación de tarea vencida. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Calendario: sumar el botón de Apple a «Ver en el calendario del teléfono»; la ruta de descarga `api/calendario/mis-asignaciones` quedó sin uso (¿se borra?). (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 
-### Diseño, textos y pantallas (76)
+### Diseño, textos y pantallas (75)
 
 - [ ] Acento: pantallas que todavía mezclan familias (por ejemplo `/cronograma/[id]/personas` y `/confirmaciones`); volver a medir. (Correcciones de la auditoría de pantallas)
 - [ ] Fase 2 · línea base del largo de cada pantalla (`archivo/auditoria-pantallas/03-largo-pantallas.md`, `scripts/medir-largo.mjs`): anotar las que pasan de 3 pantallas a 360 px y revisarlas una a una; después de corregir, volver a medir y comparar contra la línea base. Re-medido el 06/12/2026 con datos del tamaño de Pasada: no se corrigió ninguna (`personas` 14737 px, `puestos` 9473, `confirmaciones` 9075, `recursos` 5025). Plan propuesto, sin aplicar: `docs/auditoria-pantallas/16-plan-acortar-pantallas.md` (origen: `15-prueba-roles.md §4.1`); espera la aprobación del propietario, pantalla por pantalla. Personas hecha el 06/12/2026 (T4a, 3 945 px); línea de estado «Qué falta» hecha (T4b); Confirmaciones hecha (T5a, 1 970 px); sigue Recursos y Puestos. Pendiente de la línea: «Recomendados» y reemplazos en la hoja. Rutas (`docs/auditoria-pantallas/17-rutas-candidatas-a-retirar.md`, 4 páginas retirables): HECHO, cerrado al 13/12/2026, las cuatro páginas ya no existen en `src/app` (`participacion` y `participantes` el 06/12/2026; [#317](https://github.com/damianjure/cronounidos/pull/317)). Pasada final de lo no probado (acortar pantallas), al cerrar T6: acciones de En vivo irreversibles, reemplazos y conflictos, 768/1280 px, modo oscuro y medición, roles consulta/colabora/solo-ve, residuos de la base local; lista completa en `odd/tasks/acortar-pantallas.md › Pendiente de probar`. (Auditoría de pantallas, 02/12/2026; L415-L417 fundidas)
@@ -182,7 +178,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Campos sin caja visible. (Correcciones de la auditoría de pantallas)
 - [ ] «Equipo (`/mi-area/equipo`)»: al cancelar una invitación no se muestra confirmación: la fila cambia de estado (arreglo del 05/12/2026). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Cierre con asistencia: los formularios por persona están todos abiertos (hasta 4 iguales en un equipo; `repetido-con-form`), «Feedback» tiene tarjeta dentro de tarjeta y dos vacíos van fuera de `EmptyState`. Origen: T7 de acortar pantallas, 06/12/2026 (`evidencia/f17/t7-pasada-final.md`). (Correcciones de la auditoría de pantallas)
-- [ ] Revisar los colores de todo el diseño contra `DESIGN.md` y `tokens.css`: paleta, estados (verde, ámbar, rojo), acento, contraste AA en claro y oscuro, y los colores sueltos fuera de los tokens. Recordar que la paleta Everforest/carbón le resulta demasiado sobria al propietario. Pedido del 12/12/2026. (Lista de Reuniones, 11/12/2026)
 - [ ] Revisar los colores de los toasts (avisos que aparecen y desaparecen: «Borrador creado», «Actividad agregada…», errores): contraste, color por tipo (éxito, aviso, error) y que usen solo los tokens de `src/app/tokens.css`, en claro y oscuro. Pedido del propietario el 12/12/2026. (Lista de Reuniones, 11/12/2026)
 - [ ] «Contenido por equipo» dice «bloques» y lista equipos con 0. (Pasada por el cronograma, 12/12/2026)
 - [ ] Construir Crono reordenada: 8 etapas, varias hechas (h:420) (Pendientes de la pasada en Android, 14/11/2026)
@@ -250,12 +245,11 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Textos a revisar en Disponibilidad: el párrafo de «Consultar a esta formación» pasa los 100 caracteres, y el aviso nuevo los pasa con nombres de función largos. (tanda 1, 14/12/2026)
 - [ ] Baja · El título de las hojas mide 20/700 y el auditor pide 18/800; es del componente común. (auditor de diseño, 15/12/2026)
 
-### Rendimiento y sensación nativa (5)
+### Rendimiento y sensación nativa (4)
 
 - [ ] Auditoría de sensación nativa (H1 a H6) casi sin tocar: faltan `--touch-min`, `enterKeyHint`, popstate, `loading.tsx`, manifest oscuro (solapa con H1, H3 y H9 de «Rendimiento y sensación nativa»). (h:794) (Verificación contra el código, 20/11/2026)
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026. (Análisis después de publicar, 07/12/2026)
 - [ ] ~300 KB comprimidos de JS por página; Supabase (53 KB) y zod (27 KB) entran en todas. Zod se usa en muchos componentes del navegador, así que sacarlo no es un cambio chico. (Revisión del escritorio, 07/12/2026)
-- [ ] Mejorar la carga de páginas y el pedido de datos: sin evidencia; falta medir TTFB y LCP (h:564) (Pasada en el celular, versión eficiente, 18/11/2026)
 - [ ] Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()` (red a Supabase Auth). Evaluar `auth.getClaims()` de `@supabase/ssr` (necesita claves de firma asimétricas en el proyecto). Toca autenticación: revisión aparte. Por qué primero: es el mayor ahorro de red por precarga que queda; toca autenticación, por eso pide revisión aparte. (Revisión del escritorio, 07/12/2026)
 
 ### Correos y cuenta (7)
@@ -273,21 +267,12 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 
-### En el Android (Samsung S23) (57)
+### En el Android (Samsung S23) (28)
 
 - [ ] A7: requiere celular. A7b y A7c ya pasaron; queda la barra de Puestos del editor, el error de validación de «Nueva reunión» y «mensaje + predicador». (h:505) (Pasada en Android físico del 16/11/2026)
 - [ ] Acordeón del bloque abierto frente al arrastre de filas (parte 1, pantalla 5): comprobar que reordenar siga siendo posible. (UI en el celular: lo elegido el 24/11/2026)
 - [ ] Probar en el teléfono: Atrás de Android con una hoja de Mi cuenta abierta (el `<dialog>` nativo lo cierra en Chrome reciente), y las hojas del integrante en Equipo abierto. (UI en el celular: lo elegido el 24/11/2026)
-- [ ] Atrás con cada menú y modal: cierra el menú o el diálogo sin salir de la pantalla ni deshacer una navegación (T1: F9-04, F9-05, F9-12, F7-12); diálogo abierto dentro de la hoja de detalle. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Atrás en la vista escenario del vivo (media; F7-12, S19): `useBackDismiss(stage)`; sin prueba en celular. (h:677) (Pasada F7, 19/11/2026)
-- [ ] Aviso de falta de conexión en formularios y en el vivo con el servidor caído (F6-08, F7-15): celular. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Borradores de notas y pedidos: se conservan tras un `?error=` y se barren al cerrar sesión; selector de pedidos sin reuniones cerradas (F6-03, F6-05). (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Cancelar con texto en todos los diálogos de confirmar/eliminar (F5-11, F4-05, F9-15): celular. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas en modo oscuro. Falta: pantallas internas por rol (con sesión iniciada) y modo claro. (Relevamiento de UI en el celular, 18/11/2026)
-- [ ] Cargar letra con el teclado abierto (info; F5-16): celular. (Pasada F5+F6, 19/11/2026)
 - [ ] Censo de modales, toasts y `?error=`: se hace en el recorrido del celular, no como spec. Decisión 29/11. (Falta comprobar a mano, 29/11/2026)
-- [ ] Contraste (axe, grave): 20 hallazgos `color-contrast`. Hecho: botones deshabilitados y ocupados sin `opacity` (eran 3,1:1 y 3,6:1); todos los pares de tokens miden 4,5:1 o más. Falta repetir axe en el celular para ver si queda algo. (h:599) (Preparación de la pasada sin celular, 18/11/2026)
-- [ ] Cuenta pendiente atrapada (media): hecho: `/completar-perfil` ofrece «Cambiar la clave» a quien no está aprobado (misma acción que Mi cuenta). Falta verlo en el celular. (h:610) (Pasada F1, 18/11/2026)
 - [ ] Cuenta suspendida, «Pedir que revisen mi caso» (#304): falta verlo en el celular. (UI en el celular: lo elegido el 24/11/2026)
 - [ ] 4. Datos sin conexión y cierres de sesión (E9, subido a seguridad): hecho al salir: `logout-cleanup.tsx` borra la base offline y se revocan las cookies. Falta comprobar cuenta suspendida o eliminada y cambio de usuario en un teléfono compartido (verificado 05/12/2026). (h:355) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Desborde horizontal en el editor y en la ficha de actividad (celular). (Pendientes nuevos del 14/11/2026)
@@ -296,44 +281,22 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Editor: probar el campo rápido con el teclado abierto en un celular real (la barra fija «Guardado / Publicar» puede taparlo); en local solo se probó a 360 px sin teclado. (Lista de Reuniones, 11/12/2026)
 - [ ] En vivo, Fase 4 (lo usa el domingo): requiere dispositivo. (UI en el celular: lo elegido el 24/11/2026)
 - [ ] Probar en pantalla: alta del ensayo desde Nueva reunión, modo simple, invitaciones en Personas e Inicio; falta a mano y E2E. (Pendientes de la pasada en Android, 14/11/2026)
-- [ ] H7. «Arrastrar actividades salta»: arreglado el 15/11 pero sin ver en el Samsung; sin `DragOverlay` ni `autoScroll` propios. (Auditoría de sensación nativa, 18/11/2026)
 - [ ] Probar la hoja de la canción en el celular real, sobre todo con el teclado abierto. (hoja de la canción, 15/12/2026)
-- [ ] Medir Realtime frente al sondeo (info): medición en celular. (Pasada F7, 19/11/2026)
-- [ ] Menú de cuenta queda abierto tras navegar (media-baja; F9-05, S21): celular. (Pasada F8 y F9, 19/11/2026)
-- [ ] Menú «⋯» de reuniones en `/cronograma`: se abre hacia arriba cuando no entra por abajo: celular. (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] «Mi área (`/mi-area`)»: Mi área en celular real (necesita el Samsung del propietario). (Prueba de funcionamiento por rol en pantallas ya reestructuradas, 04/12/2026)
-- [ ] H6 + F9-11 (S29/S32): quedan separaciones de 4 px y enlaces de texto chicos; sin cambios verificados. En el código los 4 casos ya miden 44 px (el 21–25 px era el dibujo): medir con el inspector en el celular. `--touch-min` descartado: 178 repeticiones sin cambio visible. (h:577, h:692) (Auditoría de sensación nativa, 18/11/2026; Pasada F8 y F9, 19/11/2026)
-- [ ] Preparar → Personas: N de M confirmados en Puestos y estado de contenido por equipo (RPC `meeting_content_by_team`): falta verlo en el celular. (Recorrido por rol 18/11/2026)
 - [ ] Probar en el celular con sesión: cargar el primer puesto de un equipo, tocar un día vacío del calendario de escritorio y los permisos de Música y Multimedia. (Cierre del 10/12/2026, PR #352–#358)
 - [ ] Comprobar en un celular que la app se pueda instalar: en el navegador integrado el service worker no se registra aunque `sw.js` se sirve bien. (prueba en producción, 12/12/2026)
 - [ ] Probar en pantalla y con un teléfono real: abrir el QR, escanearlo, crear la cuenta, aceptar la oferta en Inicio y ver el rol puesto; después, que el mismo código no sirva de nuevo ni al cerrar la pantalla. Falta a mano y E2E. (Pendientes de la pasada en Android, 14/11/2026)
-- [ ] Confirmar de verdad «Rechazar» una cuenta y «Devolver» desde Admin (F4); formularios de S15 que faltan (solo se probó «Confirmaciones»); S8 (ConfirmForm con red lenta). (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Recorrido de comprobación R2–R9 en el celular: actividad que se pierde al cerrar, invitación, permisos sueltos, «Equipo listo» y vivo con relevo (unas 4 horas). (revisión independiente, 14/12/2026)
 - [ ] Relevamiento de UI (capturas). (Pendientes de la pasada en Android, 14/11/2026)
-- [ ] Repertorio: «Quitar» una canción (ahora con confirmación desde el 29/11); un `?ok=` real de ensayos (invitar equipo, publicar) y de «Respondidos» en pedidos. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Respaldo local, ciclo «cerrar y volver» (F3-15): celular con red cortada. (Pasada F3+F4, 19/11/2026)
-  - Repetido en otra sección: F3-15: cierre y regreso del editor con la red cortada hasta después de cerrar la pestaña, con un valor válido; C7 «Aplicar definición actual». (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Cuenta: probar en el celular real la pantalla «Revisá tu correo» y el reenvío al pasar los 60 s (no se esperó la cuenta regresiva); probar con sesión de una cuenta aprobada que `/recuperar` redirige a Inicio. (Pasada por el cronograma, 12/12/2026)
-- [ ] Otros riesgos de layout sin confirmar (en celular). (Auditoría de sensación nativa, 18/11/2026)
-- [ ] Rotación con el sensor (la primera pasada solo forzó `user_rotation`); atrás real con las apps de Spotify y YouTube ya probado el 19/11. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] S26 (pestaña vieja tras un deploy); S6/S27 con Admin a 375 px (barra de 5 ítems); S7 con captura de apretado: tras deploy, celular. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] «Sesión venció» y volver a donde estaba; oferta repetida de equipo bloqueada; invitación rechazada que no diga «Aceptada» (decisiones de `DECISIONS.md` del 19/11). (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Sin globo nativo: falta mirar en teléfono. (UI en el celular: lo elegido el 24/11/2026)
 - [ ] Sin probar todavía: envío de formularios de alta, invitaciones/QR, cesión y suplente del vivo, sin conexión. (Auditoría de flujos por rol, 03/12/2026)
-- [ ] Sin probar: celular. (Pasada F8 y F9, 19/11/2026)
 - [ ] Sin probar: gesto de Android en el Samsung, «Me encargo» y «Terminar», PDF y WhatsApp, En vivo y Cierre, asignar desde Puestos, «Ver las N» con más de 5. (La reunión y Puestos, 04/12/2026)
-- [ ] Sospecha sin reproducir: falta DOM real en celular. (Hallazgos menores de la revisión de la ola 2, 19/11/2026)
-- [ ] Terminar F1: recorrido en celular. (Pasada F1, 18/11/2026)
-- [ ] Terminar F2: reportes con Admin y feedback en celular. (Pasada F2, 18/11/2026)
 - [ ] Ver Cierre en el celular real. (Después de la revisión de Cierre, 07/12/2026)
 - [ ] Ver en pantalla real: sin evidencia de navegador. (Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo», 27/11/2026)
 - [ ] Ver en pantalla real: sin evidencia. (Etapa 7.1–7.3 de la Crono reordenada: Recursos, Música y Material, 27/11/2026)
 - [ ] Ver en pantalla real: sin evidencia. (Pedido del propietario: «Alabanza» se arma desde Música y el programa solo la muestra, 27/11/2026)
-- [ ] Vivo: cesión a Resp. Sonido, suplente del control, «Interrumpir jornada», «Cambios en vivo»; Realtime separado: celular. (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Control del vivo sin red: sin prueba. (primera carga 12/11/2026, §4)
-- [ ] Baja · Asa de arrastre con teclado abierto (baja; F3-20, S5): celular. (Pasada F3+F4, 19/11/2026)
-  - Repetido en otra sección: Editor: asa de arrastre intacta y alternativa de teclado de mover (el «Subir/Bajar» del detalle se retiró el 20/11), aviso al guardar plantilla de bloque (F9-07), esqueleto propio del editor (F9-09), doble guardado. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Baja · Vista escenario a 375 px (baja; F7-14): medir en celular. (Pasada F7, 19/11/2026)
 
 ### En un iPhone (3)
 
@@ -341,17 +304,13 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] H3: falta `viewportFit: "cover"` en src/app/layout.tsx mientras `env(safe-area-inset-*)` se usa en 10+ sitios. Nota 29/11: no conviene sin un iPhone real (hay que ajustar el área segura de arriba). (h:574) (Auditoría de sensación nativa, 18/11/2026)
 - [ ] Calendario: probar la suscripción con Google real y en iPhone. (04/12/2026) (Inicio y Avisos: lo que quedó de la revisión)
 
-### Lector de pantalla, TalkBack y letra grande (11)
+### Lector de pantalla, TalkBack y letra grande (7)
 
 - [ ] «Cargando la agenda»: loading-region ok; falta lector real. (primera carga 12/11/2026, §2 Defectos y pulido)
-- [ ] Claro a 133 %/200 % y oscuro a 133 %; PWA instalada con letra grande y tema del sistema: celular. (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Editor a 200 % (media; F8-05) y a 133 % (media; F8-03): navegador o celular. (Pasada F8 y F9, 19/11/2026)
 - [ ] Formaciones como Responsable y pantalla como Integrante, Coordinación y Pastor: sin medir. (Equipo simplificado, 03/12/2026)
 - [ ] Lector de pantalla: sin lector real. (primera carga 12/11/2026, §4)
-- [ ] Letra grande aún sin probar en el celular: sin evidencia. (Hallazgos de la segunda pasada corta F10, 20/11/2026)
 - [ ] Sin red, confirmar una respuesta tiraba toda la pantalla a «No pudimos cargar esta página» y «Reintentar» recuperaba al tercer toque (B10): hecho 09/12/2026 en `fix/errores-celular-09-12`. Falta: letra grande del sistema no agranda la página (B10, a verificar). (revisión con celular 09/12/2026, [informe](informes/revision-celular-2026-12-09/INFORME.md))
 - [ ] Segunda pasada corta: TalkBack, letra grande y rotación reales, aceptación de invitación, feedback tras 10 min, instalación y sin red en iOS (`https` local), suplente y vista escenario del vivo. (Pendientes de la pasada en Android, 14/11/2026)
-- [ ] TalkBack (S31) sobre el menú «⋯» vertical, `/inicio` y el editor. (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Etapa 3.2: «Te toca» vuelve a Respuestas: probablemente resuelto (`confirmaciones/actions.ts` maneja `volver=personas`, `aqui` y `respuestas`). Falta verlo en pantalla a 375 px, en oscuro y con letra grande. (h:435) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Baja · R-23 · Personas con aviso · sev. 1: solo comprobable con lector de pantalla o navegador; el nodo viene de `loading-region.tsx` y `page-skeleton.tsx`. (h:313) (Defectos del recorrido en navegador, 13/11/2026)
 
@@ -390,7 +349,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin. (Sin verificar, 03/12/2026)
 - [ ] Auditoría de diseño antes de empujar y desplegar: revisión antes del push. (Puerta antes del push y del deploy, 19/11/2026)
 - [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver». (Auditoría de pantallas, 02/12/2026)
-- [ ] Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14): ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace antes de sumar una segunda iglesia; con una sola no protege a nadie. (h:168) (primera carga 12/11/2026, §4)
 - [ ] Corrida automática pendiente: pruebas del vivo no hechas. (Pasada F7, 19/11/2026)
 - [ ] `DECISIONS.md`: sin entrada en DECISIONS.md (también: DECISIONS 21.4 sin anotar). (h:185) (primera carga 12/11/2026, §5)
   - Repetido en otra sección: (DECISIONS 21.4 sin anotar). (h:796) (Verificación contra el código, 20/11/2026)
@@ -407,8 +365,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Ingreso en un solo paso: correr los e2e de ingreso uno por uno (`tests/e2e-auth/flows.spec.ts`, `tests/e2e/foundation.spec.ts`, `tests/helpers/demo-login.ts` y el resto): se quitó el clic en «Continuar con mi correo» de 33 archivos sin poder ejecutarlos. Probar también el error de contraseña y el ojo en el navegador real con un login verdadero. `npm run build` ya pasó (12/12). (Pasada por el cronograma, 12/12/2026)
 - [ ] E2E y navegador real: sin evidencia de corrida. (primera carga 12/11/2026, §4)
 - [ ] E2E: `v2-axe.spec.ts:85` usa dirección vieja. (Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo», 27/11/2026)
-- [ ] Dos pasos del fixture siguen «omitidos»: sin revisión del fixture. (h:600) (Preparación de la pasada sin celular, 18/11/2026)
-- [ ] Fixture: participante con cuenta en «Reunión cerrada hace 10 min»: sin cambio en fixture. (h:671) (Pasada F5+F6, 19/11/2026)
 - [ ] Historial: faltan pruebas del deshacer y el historial de acordes no se poda (detalle en la sección que trae #355). (Cierre del 10/12/2026)
 - [ ] Sin probar: lo listado en §7 y un integrante sin ningún cargo. (Inicio y Avisos, 04/12/2026)
 - [ ] Integración: un no Admin con `assign` no lee roles ajenos ni los guarda; `remove_team_member` sobre un Responsable. (Ficha de persona unificada, 03/12/2026)
@@ -443,7 +399,6 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Sin probar: aviso de permiso denegado del Calendario y el contenido de Puestos y Personas. (Cronograma y Calendario: revisión de flujo, 04/12/2026)
 - [ ] `STATUS.md`: sigue «Pendiente para después» (STATUS.md:651). (h:188) (primera carga 12/11/2026, §5)
 - [ ] Tanda 5: sin pruebas de las acciones nuevas (roles, personas, plantilla) ni del lector de la tarjeta; hoy se cubren las funciones puras y un recorrido a mano (R3-004 de la revisión de la tanda 5). (revisión de la tanda 5, 13/12/2026)
-- [ ] Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (no verifica p_meeting). Avance 30/11/2026: `confirmations-page.test.ts` fortalecido (#298); falta `connectivity.test.ts` (requiere refactor del latido). (h:771) (Hallazgos menores de la revisión de la ola 2, 19/11/2026)
 - [ ] Etapa 3.6: dos avisos de la revisión: los tests cubren membresía pendiente; falta el caso sin `approved_at` y el de revisión viva contra publicada (verificado 05/12/2026). (h:440) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Etapa 3.5: dos avisos de la revisión: los tests de `meeting-summary-team` no cubren `meeting_live_state` ni `rehearsal_ok` (verificado 05/12/2026). (h:437) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Etapa 4.1: cuatro avisos de la revisión: `meeting-teams.test.ts` prueba «Invalid team» pero no hay caso de 201 UUID (verificado 05/12/2026). (h:446) (Pendientes de la pasada en Android, 14/11/2026)
@@ -453,11 +408,17 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · Cuatro casos de `editor-queue.spec.ts` fallan también sin los cambios de «Preguntar a N personas», según la subsesión; falta confirmarlo y corregirlos. (14/12/2026)
 - [ ] Baja · Limpieza sin UX: ui/calendar.tsx sin importadores. Nota 29/11: borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). (h:590) (Auditoría de sensación nativa, 18/11/2026)
   - Repetido en otra sección: (calendar.tsx sin uso); además `mi-area/equipo/page.tsx:337` y el config.toml de la pasada. (h:795) (Verificación contra el código, 20/11/2026)
-- [ ] Baja · Prueba intermitente: `offline-theme.spec.ts` «system light» falló una vez en la suite completa (ya había datos sin conexión guardados) y pasó sola, 8 de 8 (05/12/2026). (Prueba de funcionamiento por rol en pantallas ya reestructuradas, 04/12/2026)
 - [ ] Baja · Falta probar el texto final de dos correos (segunda pregunta y cancelación con programas paralelos) y una oferta que falla al aceptar la invitación. Inicio hace una consulta en serie que podría ir en paralelo. (revisión de código, 14/12/2026)
-- [ ] Baja · Tercera pasada de lectura del informe (§9): lectura pendiente sin entregable. (h:591) (Auditoría de sensación nativa, 18/11/2026)
 - [ ] Baja · Probar `setTeamMeetingBaseArchived` con dato inválido y con error de la base. (Cobertura menor señalada por la revisión nativa, 04/12/2026)
 - [ ] Baja · Probar `saveTeamMeetingBase` al editar con `id`. (Cobertura menor señalada por la revisión nativa, 04/12/2026)
+
+## Fuera de alcance por ahora (tercera etapa: varias iglesias)
+
+Decidido el 15/12/2026: lo que solo importa al sumar una segunda iglesia queda para una tercera etapa y no se hace ahora.
+
+- [ ] Baja · `accessContext.membership` no filtra por organización (baja, aviso de la revisión): sin acotar a ACCESS_REQUEST_ORG_SLUG. (h:640) (Arreglos antes de seguir con el teléfono, 18/11/2026)
+  - Repetido en otra sección: (ownMembership sin org; baja: hay una sola iglesia). Hecho: my-teams ya filtra `teams.active`; `set_primary_function` exige persona activa (migración 20261221090000, aplicada en producción). (h:788) (Verificación contra el código, 20/11/2026)
+- [ ] Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14): ningún test cross-org de SECURITY DEFINER. Decisión 30/11: se hace antes de sumar una segunda iglesia; con una sola no protege a nadie. (h:168) (primera carga 12/11/2026, §4)
 
 ## Notas vigentes
 
