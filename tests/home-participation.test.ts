@@ -61,7 +61,11 @@ it("«Aún no lo sé» sigue contando como pendiente en «Por confirmar»", () =
   ]);
 });
 
-import { missingLine, teamStaffing } from "../src/lib/home-team";
+import {
+  missingLine,
+  steppedDownLine,
+  teamStaffing,
+} from "../src/lib/home-team";
 
 it("«Te toca»: el puesto sale del primer registro y el estado es el que más espera", () => {
   const rows = [
@@ -140,4 +144,14 @@ it("una confirmada lejana no desordena la lista y entra en lugar de la última",
     "2",
     "4",
   ]);
+});
+
+it("«Ana se bajó de Bajo»: nadie, uno, varios y recorte", () => {
+  const s = (n: number) => ({ personName: `P${n}`, roleName: `R${n}` });
+  expect(steppedDownLine([])).toBeNull();
+  expect(steppedDownLine([s(1)])).toBe("P1 se bajó de R1");
+  expect(steppedDownLine([s(1), s(2)])).toBe("Se bajaron: P1 (R1), P2 (R2)");
+  expect(steppedDownLine([s(1), s(2), s(3), s(4), s(5)])).toBe(
+    "Se bajaron: P1 (R1), P2 (R2), P3 (R3) y 2 más",
+  );
 });

@@ -1,4 +1,24 @@
+import { z } from "zod";
 import type { MatrixRow } from "@/lib/staffing/coverage";
+
+/** Who stepped down from the team's posts (rpc team_stepped_down). */
+export const steppedDownRows = z.array(
+  z.object({ personName: z.string(), roleName: z.string() }),
+);
+export type SteppedDown = z.infer<typeof steppedDownRows>;
+
+/** «Ana Ficticia se bajó de Bajo» / «Se bajaron: Ana F. (Bajo), Beto G. (Voz 2)»; null with nobody. */
+export function steppedDownLine(list: SteppedDown) {
+  if (list.length === 0) return null;
+  if (list.length === 1)
+    return `${list[0].personName} se bajó de ${list[0].roleName}`;
+  const shown = list
+    .slice(0, 3)
+    .map((s) => `${s.personName} (${s.roleName})`)
+    .join(", ");
+  const rest = list.length - 3;
+  return `Se bajaron: ${shown}${rest > 0 ? ` y ${rest} más` : ""}`;
+}
 
 /**
  * How a team stands for one meeting, from the coverage matrix: required posts
