@@ -74,12 +74,15 @@ describe("la pantalla", () => {
 
   it("ya no deja la fila de orden al pie ni el selector de tono aparte", () => {
     expect(card).not.toContain("<SongKeyPicker");
-    expect(card).toContain("Cifrado y nota interna");
+    expect(card).toContain("Nota interna");
+    // El cifrado se edita en la canción, donde se guarda con su tono.
+    expect(card).not.toContain('name="chords"');
+    expect(card).toContain("Editar acordes");
     expect(card.lastIndexOf("action={moveSong}")).toBeLessThan(
-      card.indexOf("Cifrado y nota interna"),
+      card.indexOf("Nota interna"),
     );
     expect(card.lastIndexOf("action={removeSong}")).toBeLessThan(
-      card.indexOf("Cifrado y nota interna"),
+      card.indexOf("Nota interna"),
     );
   });
 });

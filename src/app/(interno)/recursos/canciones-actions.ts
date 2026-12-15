@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { isSongKey, MAX_CHORDS } from "@/lib/chords";
 import { rpcErrorCode } from "@/lib/music/errors";
+import { fichaHref, fichaKeep } from "@/components/songs/ficha";
 
 const input = z.object({
   songId: z.uuid(),
@@ -38,7 +39,11 @@ export async function saveSongChords(form: FormData) {
   if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
   revalidatePath("/recursos");
   return redirect(
-    `/recursos?tab=canciones&song=${p.data.songId}&ficha=acordes&ok=cifrado`,
+    fichaHref("acordes", {
+      ...fichaKeep(form),
+      song: p.data.songId,
+      ok: "cifrado",
+    }),
   );
 }
 
@@ -56,12 +61,17 @@ export async function undoSongChords(form: FormData) {
   if (!p.success) return redirect("/canciones?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const ficha = `/recursos?tab=canciones&song=${p.data.songId}&ficha=acordes`;
+  const back = (result: Record<string, string>) =>
+    fichaHref("acordes", {
+      ...fichaKeep(form),
+      song: p.data.songId,
+      ...result,
+    });
   const { error } = await access.client.rpc("undo_song_chords", {
     p_org: access.orgId,
     p_entry: p.data.entryId,
   });
-  if (error) return redirect(`${ficha}&error=${rpcErrorCode(error.message)}`);
+  if (error) return redirect(back({ error: rpcErrorCode(error.message) }));
   revalidatePath("/recursos");
-  return redirect(`${ficha}&ok=cifrado-deshecho`);
+  return redirect(back({ ok: "cifrado-deshecho" }));
 }

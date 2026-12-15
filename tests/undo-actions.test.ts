@@ -88,7 +88,7 @@ describe("undoSongChords", () => {
     await expect(
       undoSongChords(form({ songId: SONG, entryId: ENTRY })),
     ).rejects.toThrow(
-      `redirect:/recursos?tab=canciones&song=${SONG}&ficha=acordes&ok=cifrado-deshecho`,
+      `redirect:/recursos?tab=canciones&song=${SONG}&ok=cifrado-deshecho&ficha=acordes`,
     );
     expect(m.rpc).toHaveBeenCalledWith("undo_song_chords", {
       p_org: "org",

@@ -36,7 +36,7 @@ it("guarda el cifrado con su tono y vuelve a la pestaña Acordes de esa canción
   await expect(
     saveSongChords(form({ songId: song, chords: `  ${chart}  `, key: "C" })),
   ).rejects.toThrow(
-    `/recursos?tab=canciones&song=${song}&ficha=acordes&ok=cifrado`,
+    `/recursos?tab=canciones&song=${song}&ok=cifrado&ficha=acordes`,
   );
   expect(m.rpc).toHaveBeenCalledWith("save_song_chords", {
     p_org: "org",
@@ -80,4 +80,20 @@ it("quien no tiene sesión vuelve a ingresar", async () => {
     saveSongChords(form({ songId: song, chords: chart, key: "C" })),
   ).rejects.toThrow("/ingresar");
   expect(m.rpc).not.toHaveBeenCalled();
+});
+
+it("vuelve con la búsqueda y la página, así la ficha se reabre donde estaba", async () => {
+  await expect(
+    saveSongChords(
+      form({
+        songId: song,
+        chords: chart,
+        key: "C",
+        keep_q: "grande",
+        keep_page: "3",
+      }),
+    ),
+  ).rejects.toThrow(
+    `/recursos?tab=canciones&q=grande&page=3&song=${song}&ok=cifrado&ficha=acordes`,
+  );
 });

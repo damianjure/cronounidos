@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { FormResult } from "@/lib/ux-forms";
 
 /**
- * Title and artist of a song, for whoever loads songs (DECISIONS 10/12/2026).
+ * Title, artist and tag of a song, for whoever loads songs (DECISIONS 10/12/2026).
  * Lyrics, BPM, links and removal keep their own owners; this form sends none
  * of them.
  */
@@ -14,10 +14,12 @@ export function SongDetailsForm({
   songId,
   title,
   artist,
+  tag,
 }: {
   songId: string;
   title: string;
   artist: string;
+  tag: string;
 }) {
   const [state, action, pending] = useActionState(
     (previous: FormResult, form: FormData) => saveSongDetails(previous, form),
@@ -50,6 +52,14 @@ export function SongDetailsForm({
         />
         {error("artist")}
       </label>
+      <label className="field">
+        Etiqueta
+        <select name="tag" defaultValue={tag}>
+          <option value="music">Música</option>
+          <option value="choir">Coro</option>
+          <option value="both">Coro y Música</option>
+        </select>
+      </label>
       {state.message && (
         <p
           className={`form-message ${state.ok ? "" : "error"}`}
@@ -60,7 +70,7 @@ export function SongDetailsForm({
         </p>
       )}
       <Button type="submit" variant="outline" disabled={pending}>
-        {pending ? "Guardando…" : "Guardar título y artista"}
+        {pending ? "Guardando…" : "Guardar canción"}
       </Button>
     </form>
   );

@@ -247,9 +247,9 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     "href",
     "https://open.spotify.com/track/1234567890123456789012",
   );
-  // Los dos servicios viven en la ficha, pestaña «Video».
+  // Los dos servicios viven en la ficha, pestaña «Link».
   await libraryRow.locator(".song-summary").click();
-  await libraryRow.getByRole("link", { name: "Video", exact: true }).click();
+  await libraryRow.getByRole("link", { name: "Link", exact: true }).click();
   for (const [service, href] of [
     ["Spotify", "https://open.spotify.com/track/1234567890123456789012"],
     ["YouTube", "https://www.youtube.com/watch?v=abcdefghijk"],

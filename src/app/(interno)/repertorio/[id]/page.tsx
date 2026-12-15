@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { recursosHref } from "@/app/(interno)/recursos/tabs";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
@@ -52,7 +54,7 @@ const okText: Record<string, string> = {
   compartido: "Setlist compartido. Los otros equipos reciben un aviso.",
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
-  privado: "Cifrado y nota interna guardados.",
+  privado: "Nota interna guardada.",
   tono: "Tono guardado.",
   "tono-voces": "Tono y voces guardados.",
   equipo: "Equipo del día guardado.",
@@ -509,23 +511,14 @@ async function MusicScreen({
               {s.notes && <p className="muted">Nota interna: {s.notes}</p>}
               {editable && (
                 <details>
-                  <summary>Cifrado y nota interna</summary>
+                  <summary>Nota interna</summary>
                   <form action={saveSongPrivate} className="stack">
                     <Hidden id={id} version={data.version} />
                     <input type="hidden" name="songId" value={s.songId} />
                     <p className="muted">
-                      Solo Música lo ve y vale para todas las reuniones donde
+                      Solo Música la ve y vale para todas las reuniones donde
                       esté esta canción.
                     </p>
-                    <label className="field">
-                      Cifrado
-                      <textarea
-                        name="chords"
-                        rows={5}
-                        maxLength={20000}
-                        defaultValue={s.chords ?? ""}
-                      />
-                    </label>
                     <label className="field">
                       Nota interna
                       <textarea
@@ -535,8 +528,20 @@ async function MusicScreen({
                         defaultValue={s.notes ?? ""}
                       />
                     </label>
-                    <SubmitButton variant="outline">Guardar</SubmitButton>
+                    <SubmitButton variant="outline">Guardar nota</SubmitButton>
                   </form>
+                  <p>
+                    <Link
+                      className="button button-outline"
+                      href={recursosHref("canciones", {
+                        q: s.title,
+                        song: s.songId,
+                        ficha: "acordes",
+                      })}
+                    >
+                      Editar acordes
+                    </Link>
+                  </p>
                 </details>
               )}
             </li>

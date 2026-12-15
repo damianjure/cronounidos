@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { rpcErrorCode } from "@/lib/music/errors";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
+import { fichaKeep } from "@/components/songs/ficha";
 import { MAX_LYRICS } from "@/lib/music/lyrics";
 import { findNextMusicMeeting } from "@/lib/music/next-meeting";
 import { addItem, repertoireView, toSaveItems } from "@/lib/music/repertoire";
@@ -52,6 +53,12 @@ const lyricsInput = z.object({
   songId: z.uuid(),
   lyrics: z.string().trim().min(1).max(MAX_LYRICS),
 });
+// After saving, «Sin letra» would hide the song that just got its lyrics.
+function lyricsKeep(form: FormData) {
+  const keep = fichaKeep(form);
+  if (keep.letra === "sin") delete keep.letra;
+  return keep;
+}
 // Only Música and Multimedia save lyrics: the database function enforces it and
 // the correction reaches every meeting that uses the song.
 export async function saveSongLyrics(form: FormData) {
@@ -71,27 +78,12 @@ export async function saveSongLyrics(form: FormData) {
   revalidatePath("/canciones");
   return redirect(
     recursosHref("canciones", {
-      ...fichaKeep(form),
+      ...lyricsKeep(form),
       song: p.data.songId,
       ficha: "letra",
       ok: "letra",
     }),
   );
-}
-
-// Stay on the ficha. The ficha only opens for a song that is on the list page being
-// shown, so the search, filters and page it came from travel with it (only the
-// known ones, and not «Sin letra»: once the lyrics change the song may no longer
-// match it).
-function fichaKeep(form: FormData) {
-  const keep: Record<string, string> = {};
-  for (const key of ["q", "etiqueta", "letra", "interprete", "page"]) {
-    const value = form.get(`keep_${key}`);
-    if (typeof value === "string" && value && value.length <= 200)
-      keep[key] = value;
-  }
-  if (keep.letra === "sin") delete keep.letra;
-  return keep;
 }
 
 const undoInput = z.object({ songId: z.uuid(), entryId: z.uuid() });
@@ -107,7 +99,7 @@ export async function undoSongLyrics(form: FormData) {
   if (!p.success) return redirect("/canciones?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const keep = fichaKeep(form);
+  const keep = lyricsKeep(form);
   const { error } = await access.client.rpc("undo_song_lyrics", {
     p_org: access.orgId,
     p_entry: p.data.entryId,

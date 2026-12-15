@@ -1455,3 +1455,7 @@ Decisión del propietario. No cambia lo que hacen las acciones: «Solo participa
 ## Reuniones sin ninguna próxima muestra solo la tarjeta — 14/12/2026
 
 Decisión del propietario. **Amplía** la del 13/12/2026, que la mostraba solo si nunca había habido reuniones: con nada próximo, cobertura, personas y filtros no se usan. Si ya hubo reuniones cambia el título a «Armá la próxima reunión» y suma «Ver historial».
+
+## La canción se edita en un solo lugar — 14/12/2026
+
+Decisión del propietario. El cifrado, la letra, el BPM, los links y la etiqueta se editan en la ficha de la canción; la pestaña «Video» pasa a llamarse «Link» y solo lleva enlaces. **Reemplaza** la edición del cifrado desde el setlist, que queda con la nota interna y un acceso a la canción.

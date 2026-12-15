@@ -23,12 +23,13 @@ import { undoSongLyrics } from "@/app/(interno)/canciones/actions";
 import { undoSongChords } from "@/app/(interno)/recursos/canciones-actions";
 import {
   FICHA_TABS,
-  FICHA_TAB_LABEL,
   TAG_TEXT,
-  fichaChips,
+  chordsSummary,
   fichaHref,
   fichaTab,
 } from "@/components/songs/ficha";
+import { FichaTabs } from "@/components/songs/ficha-tabs";
+import { SongBpmForm } from "@/components/songs/song-bpm-form";
 import { CatalogForm } from "@/components/catalog/catalog-form";
 import { ConfirmForm } from "@/components/confirm-form";
 import { deleteCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
@@ -64,40 +65,43 @@ export type SongsQuery = {
  * (7.3, tramo 1), letra, YouTube, Spotify, BPM e historial de reuniones. Lee con
  * las mismas funciones y permisos que la pantalla que reemplaza.
  */
-export async function SongsLibrary({ query }: { query: SongsQuery }) {
+export async function SongsLibrary({
+  query,
+  canEdit,
+}: {
+  query: SongsQuery;
+  /** `can_edit_meetings`, ya preguntado por «Recursos»: no se repite. */
+  canEdit: boolean;
+}) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const { data: canRead, error: permissionError } = await a.client.rpc(
-    "has_permission",
-    { p_org: a.orgId, p_permission: "read_content", p_team: null },
-  );
+  // Todos los permisos juntos: en fila eran cinco esperas.
+  const [read, leads, music, library, remove] = await Promise.all([
+    a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "read_content",
+      p_team: null,
+    }),
+    // Every team Responsable reads the library too. A failed or missing answer
+    // (migration pending) only leaves the general permission above.
+    a.client.rpc("can_read_song_library", { p_org: a.orgId }),
+    a.client.rpc("can_write_music", { p_org: a.orgId }),
+    // Songs and lyrics are also Multimedia's to load; chords and meetings stay
+    // behind `canWrite` (Música).
+    a.client.rpc("can_write_library", { p_org: a.orgId }),
+    // Removal belongs to the Música Responsable and Admin (songs delete policy).
+    a.client.rpc("can_delete_song", { p_org: a.orgId }),
+  ]);
+  const { data: canRead, error: permissionError } = read;
+  const leadsRead = leads.data;
+  const canWrite = music.data;
+  const libraryWrite = library.data;
+  const canDeleteSong = remove.data;
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos de la biblioteca.");
-  // Every team Responsable reads the library too. A failed or missing answer
-  // (migration pending) only leaves the general permission above.
-  const { data: leadsRead } = await a.client.rpc("can_read_song_library", {
-    p_org: a.orgId,
-  });
-  const { data: canWrite } = await a.client.rpc("can_write_music", {
-    p_org: a.orgId,
-  });
-  // Songs and lyrics are also Multimedia's to load; chords and meetings stay
-  // behind `canWrite` (Música).
-  const { data: libraryWrite } = await a.client.rpc("can_write_library", {
-    p_org: a.orgId,
-  });
+  // La base solo deja escribir la biblioteca a Música, Multimedia y Admin:
+  // coordinar reuniones no alcanza, y ofrecerlo terminaba en un error.
   const canLoad = Boolean(canWrite) || libraryWrite === true;
-  // The song's own data and its removal belong to who edits meetings, as when
-  // they lived in the content catalog.
-  const { data: canEdit, error: editError } = await a.client.rpc(
-    "can_edit_meetings",
-    { p_org: a.orgId },
-  );
-  const canAdd = canLoad || canEdit === true;
-  // Removal belongs to the Música Responsable and Admin (songs delete policy).
-  const { data: canDeleteSong } = await a.client.rpc("can_delete_song", {
-    p_org: a.orgId,
-  });
   const nuevo = (query.nuevo ?? "").slice(0, 200);
   const suggestions =
     canLoad && nuevo.trim().length >= 2
@@ -156,11 +160,6 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         </label>
         <SubmitButton>Agregar</SubmitButton>
       </form>
-    </details>
-  ) : canEdit === true ? (
-    <details className="panel add-song" open={addOpen || undefined}>
-      <summary>+ Agregar</summary>
-      <CatalogForm kind="songs" series={[]} people={[]} />
     </details>
   ) : null;
   const flash = (
@@ -260,8 +259,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
   // Filters not available yet (migration pending): show the full list and say so.
   const tagUnavailable = filtering && Boolean(first.error);
   const { data: songs, error } = tagUnavailable ? await search(false) : first;
-  if (error || editError)
-    throw new Error("No se pudo cargar la biblioteca de canciones.");
+  if (error) throw new Error("No se pudo cargar la biblioteca de canciones.");
   const rows = (songs ?? []) as {
     id: string;
     title: string;
@@ -324,12 +322,14 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     ).map((row) => [row.id, row]),
   );
   // «Agregar a una reunión»: solo quien escribe música, y solo si hay una
-  // próxima reunión con música editable; un fallo oculta el botón.
-  const [history, nextMeeting] = await Promise.all([
-    openSong && openTab === "historial"
-      ? loadSongHistory(a.client, a.orgId, [openSong])
-      : null,
+  // próxima reunión con música editable; un fallo oculta el botón. De la canción
+  // abierta se trae todo junto, así cambiar de pestaña no pide nada más.
+  const [history, nextMeeting, lyricsOffer, chordsOffer] = await Promise.all([
+    openSong ? loadSongHistory(a.client, a.orgId, [openSong]) : null,
     canWrite ? findNextMusicMeeting(a.client, argentinaDate()) : null,
+    // «Deshacer» el último cambio: solo para la canción abierta.
+    openSong && canLoad ? lyricsUndoOffer(a.client, a.orgId, openSong) : null,
+    openSong && canWrite ? chordsUndoOffer(a.client, a.orgId, openSong) : null,
   ]);
   const privateById = new Map(
     (
@@ -373,15 +373,6 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     ...filterParams({}),
     ...(page > 1 ? { page: String(page) } : {}),
   };
-  // «Deshacer» el último cambio: solo para la canción abierta y la pestaña que se ve.
-  const lyricsOffer =
-    openSong && openTab === "letra" && canLoad
-      ? await lyricsUndoOffer(a.client, a.orgId, openSong)
-      : null;
-  const chordsOffer =
-    openSong && openTab === "acordes" && canWrite
-      ? await chordsUndoOffer(a.client, a.orgId, openSong)
-      : null;
   const activeFilters = [
     tag ? (tag === "music" ? "Música" : "Coro") : null,
     lyricsFilter ? (lyricsFilter === "con" ? "Con letra" : "Sin letra") : null,
@@ -399,13 +390,153 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     const chords = privateById.get(s.id)?.chords ?? null;
     const chordsKey = privateById.get(s.id)?.chords_key ?? null;
     const open = openSong === s.id;
-    const tab = openTab;
-    const chips = fichaChips({
-      chordsKey,
-      bpm,
-      tag: metaById.get(s.id)?.area_tag,
-    });
+    const tagText = TAG_TEXT[metaById.get(s.id)?.area_tag ?? ""];
+    const summary = chordsSummary({ chordsKey, bpm });
+    const media = {
+      songId: s.id,
+      bpm: bpm == null ? "" : String(bpm),
+      spotifyUrl: s.spotify_url ?? "",
+      youtubeUrl: s.youtube_url ?? "",
+    };
+    const externalChart = extra.get(s.id)?.lyrics_url;
     const uses = history?.get(s.id) ?? [];
+    const keepFields = Object.fromEntries(
+      Object.entries(fichaBase).map(([k, v]) => [`keep_${k}`, v]),
+    );
+    const lyricsForm = (initial: string) => (
+      <LyricsForm
+        songId={s.id}
+        initial={initial}
+        label="Guardar letra"
+        keep={fichaBase}
+      />
+    );
+    const chordsForm = (initial: string) => (
+      <SongChordsForm
+        songId={s.id}
+        initial={initial}
+        initialKey={chordsKey}
+        label="Guardar cifrado"
+        keep={fichaBase}
+      />
+    );
+    // Solo la canción abierta arma sus paneles.
+    const panels = open
+      ? {
+          letra: lyrics ? (
+            <>
+              <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
+              <LyricsActions
+                lyrics={extra.get(s.id)!.lyrics!}
+                title={s.title}
+              />
+              {lyricsOffer && (
+                <UndoCard
+                  offer={lyricsOffer}
+                  action={undoSongLyrics}
+                  fields={{ songId: s.id, ...keepFields }}
+                  note="Se avisa a Multimedia."
+                />
+              )}
+              {canLoad && (
+                <details className="song-data">
+                  <summary>Editar letra</summary>
+                  {lyricsForm(extra.get(s.id)!.lyrics!)}
+                </details>
+              )}
+            </>
+          ) : canLoad ? (
+            lyricsForm("")
+          ) : (
+            <p className="muted">Música tiene que cargarla.</p>
+          ),
+          acordes: (
+            <>
+              {/* Sin cifrado el BPM ya está en su campo: no se dice dos veces. */}
+              {summary && (chords || !canWrite) && <p>{summary}</p>}
+              {chords ? (
+                <>
+                  <SongChart sections={chartSections(chords)} notice={null} />
+                  {chordsOffer && (
+                    <UndoCard
+                      offer={chordsOffer}
+                      action={undoSongChords}
+                      fields={{ songId: s.id, ...keepFields }}
+                    />
+                  )}
+                  {canWrite && (
+                    <details className="song-data">
+                      <summary>Editar acordes y BPM</summary>
+                      <SongBpmForm {...media} />
+                      {chordsForm(chords)}
+                    </details>
+                  )}
+                </>
+              ) : canWrite ? (
+                <>
+                  <SongBpmForm {...media} />
+                  {chordsForm("")}
+                </>
+              ) : (
+                <p className="muted">Los acordes son de Música.</p>
+              )}
+            </>
+          ),
+          link: (
+            <>
+              <div className="editor-toolbar">
+                {links.map((l) => (
+                  <a
+                    key={l.label}
+                    className="button button-outline"
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${l.label} (se abre en otra pestaña)`}
+                  >
+                    {l.label} ↗
+                  </a>
+                ))}
+                {externalChart && (
+                  <a
+                    className="button button-outline"
+                    href={externalChart}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Letra o acordes ↗
+                  </a>
+                )}
+              </div>
+              {!links.length && !externalChart && (
+                <p className="muted">Todavía no hay links.</p>
+              )}
+            </>
+          ),
+          historial:
+            uses.length > 0 ? (
+              <ul
+                className="song-history"
+                aria-label={`Historial de «${s.title}»`}
+              >
+                {uses.map((use) => (
+                  <li key={use.meetingId}>
+                    <Link
+                      href={`/cronograma/${use.meetingId}/ver?volver=canciones`}
+                    >
+                      {use.title}
+                    </Link>{" "}
+                    <span className="muted">· {shortDateLabel(use.date)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">
+                Todavía no se usó en ninguna reunión publicada.
+              </p>
+            ),
+        }
+      : null;
     return (
       <li className="song-row" key={s.id}>
         <Link
@@ -452,226 +583,54 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
         </Link>
         {open && (
           <div className="song-open">
-            {chips.length > 0 && (
-              <p className="song-flags">
-                {chips.map((chip) => (
-                  <span className="pill" key={chip.label}>
-                    {chip.label}: {chip.text}
-                  </span>
-                ))}
-              </p>
-            )}
+            <p className="muted">
+              {[tagText, addedBy ? `la cargó ${addedBy}` : ""]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
             {nextMeeting?.songIds.has(s.id) && (
               <p className="song-add-meeting">
                 <span className="pill">Ya está en {nextMeeting.title}</span>
               </p>
             )}
-            <nav className="enlaces-tabs" aria-label={`Ficha de «${s.title}»`}>
-              {FICHA_TABS.map((name) => (
-                <Link
-                  key={name}
-                  scroll={false}
-                  href={fichaHref(name, {
-                    song: s.id,
-                    ...fichaBase,
-                  })}
-                  aria-current={tab === name ? "page" : undefined}
-                >
-                  {FICHA_TAB_LABEL[name]}
-                </Link>
-              ))}
-            </nav>
-            {tab === "letra" && (
-              <>
-                <p className="muted">
-                  {addedBy ? `La cargó ${addedBy} · ` : ""}
-                  {metaById.get(s.id)
-                    ? TAG_TEXT[metaById.get(s.id)!.area_tag]
-                    : ""}
-                </p>
-                {lyrics ? (
+            {canLoad && (
+              <details className="song-data">
+                <summary>Editar canción</summary>
+                {canEdit ? (
+                  <CatalogForm
+                    kind="songs"
+                    series={[]}
+                    people={[]}
+                    item={{
+                      id: s.id,
+                      title: s.title,
+                      artist: s.artist ?? "",
+                      tag: metaById.get(s.id)?.area_tag ?? "music",
+                      spotifyUrl: media.spotifyUrl,
+                      youtubeUrl: media.youtubeUrl,
+                      bpm: "",
+                      lyricsUrl: externalChart ?? "",
+                      active: s.active,
+                      description: "",
+                      seriesId: "",
+                      preacherPersonId: "",
+                      url: "",
+                      resourceType: "link",
+                      slidesUrl: "",
+                      note: "",
+                    }}
+                  />
+                ) : (
                   <>
-                    <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
-                    <LyricsActions
-                      lyrics={extra.get(s.id)!.lyrics!}
+                    <SongDetailsForm
+                      songId={s.id}
                       title={s.title}
+                      artist={s.artist ?? ""}
+                      tag={metaById.get(s.id)?.area_tag ?? "music"}
                     />
-                    {open && lyricsOffer && (
-                      <UndoCard
-                        offer={lyricsOffer}
-                        action={undoSongLyrics}
-                        fields={{
-                          songId: s.id,
-                          ...Object.fromEntries(
-                            Object.entries(fichaBase).map(([k, v]) => [
-                              `keep_${k}`,
-                              v,
-                            ]),
-                          ),
-                        }}
-                        note="Se avisa a Multimedia."
-                      />
-                    )}
-                    {canLoad && (
-                      <LyricsForm
-                        songId={s.id}
-                        initial={extra.get(s.id)!.lyrics!}
-                        label="Editar letra"
-                        keep={fichaBase}
-                      />
-                    )}
+                    {Boolean(canWrite) && <SongMediaForm {...media} />}
                   </>
-                ) : canLoad ? (
-                  <LyricsForm
-                    songId={s.id}
-                    initial=""
-                    label="Guardar letra"
-                    keep={fichaBase}
-                  />
-                ) : (
-                  <p className="muted">Música tiene que cargarla.</p>
                 )}
-              </>
-            )}
-            {tab === "acordes" && (
-              <>
-                {chords ? (
-                  <>
-                    <SongChart sections={chartSections(chords)} notice={null} />
-                    <p className="muted">
-                      Se guarda una sola vez para todas las reuniones; en cada
-                      reunión se elige el tono.
-                    </p>
-                    {open && chordsOffer && (
-                      <UndoCard
-                        offer={chordsOffer}
-                        action={undoSongChords}
-                        fields={{ songId: s.id }}
-                      />
-                    )}
-                    {canWrite && (
-                      <SongChordsForm
-                        songId={s.id}
-                        initial={chords}
-                        initialKey={chordsKey}
-                        label="Editar cifrado"
-                      />
-                    )}
-                  </>
-                ) : canWrite ? (
-                  <SongChordsForm
-                    songId={s.id}
-                    initial=""
-                    initialKey={null}
-                    label="Guardar cifrado"
-                  />
-                ) : (
-                  <p className="muted">Los acordes son de Música.</p>
-                )}
-              </>
-            )}
-            {tab === "video" && (
-              <>
-                <div className="editor-toolbar">
-                  {links.map((l) => (
-                    <a
-                      key={l.label}
-                      className="button button-outline"
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${l.label} (se abre en otra pestaña)`}
-                    >
-                      {l.label} ↗
-                    </a>
-                  ))}
-                  {extra.get(s.id)?.lyrics_url && (
-                    <a
-                      className="button button-outline"
-                      href={extra.get(s.id)!.lyrics_url!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Acordes ↗
-                    </a>
-                  )}
-                </div>
-                {!links.length && !extra.get(s.id)?.lyrics_url && (
-                  <p className="muted">
-                    Música todavía no cargó un video ni un enlace.
-                  </p>
-                )}
-              </>
-            )}
-            {tab === "historial" &&
-              (uses.length > 0 ? (
-                <section aria-label={`Historial de «${s.title}»`}>
-                  <h3>Historial</h3>
-                  <ul className="song-history">
-                    {uses.map((use) => (
-                      <li key={use.meetingId}>
-                        <Link
-                          href={`/cronograma/${use.meetingId}/ver?volver=canciones`}
-                        >
-                          {use.title}
-                        </Link>{" "}
-                        <span className="muted">
-                          · {shortDateLabel(use.date)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : (
-                <p className="muted">
-                  Todavía no se usó en ninguna reunión publicada.
-                </p>
-              ))}
-            {canEdit !== true && canLoad && (
-              // Whoever loads songs fixes title and artist; Música also edits BPM
-              // and links. Removal stays with who edits meetings.
-              <details className="song-data">
-                <summary>Datos de la canción</summary>
-                <SongDetailsForm
-                  songId={s.id}
-                  title={s.title}
-                  artist={s.artist ?? ""}
-                />
-                {Boolean(canWrite) && (
-                  <SongMediaForm
-                    songId={s.id}
-                    bpm={bpm == null ? "" : String(bpm)}
-                    spotifyUrl={s.spotify_url ?? ""}
-                    youtubeUrl={s.youtube_url ?? ""}
-                  />
-                )}
-              </details>
-            )}
-            {canEdit === true && (
-              <details className="song-data">
-                <summary>Datos de la canción</summary>
-                <CatalogForm
-                  kind="songs"
-                  series={[]}
-                  people={[]}
-                  item={{
-                    id: s.id,
-                    title: s.title,
-                    artist: s.artist ?? "",
-                    spotifyUrl: s.spotify_url ?? "",
-                    youtubeUrl: s.youtube_url ?? "",
-                    bpm: bpm == null ? "" : String(bpm),
-                    lyricsUrl: extra.get(s.id)?.lyrics_url ?? "",
-                    active: s.active,
-                    description: "",
-                    seriesId: "",
-                    preacherPersonId: "",
-                    url: "",
-                    resourceType: "link",
-                    slidesUrl: "",
-                    note: "",
-                  }}
-                />
                 {canDeleteSong === true && (
                   <ConfirmForm
                     action={deleteCatalogItem}
@@ -691,6 +650,16 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
                 )}
               </details>
             )}
+            <FichaTabs
+              key={s.id}
+              label={`Ficha de «${s.title}»`}
+              initial={openTab ?? "letra"}
+              tabs={FICHA_TABS.map((name) => ({
+                name,
+                href: fichaHref(name, { song: s.id, ...fichaBase }),
+                panel: panels![name],
+              }))}
+            />
           </div>
         )}
         {nextMeeting && !nextMeeting.songIds.has(s.id) && (
@@ -889,14 +858,14 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       {!filtered.length &&
         (q ? (
           <EmptyState
-            title={`No encontramos “${q}”.${canAdd ? " ¿La agregás?" : ""}`}
+            title={`No encontramos “${q}”.${canLoad ? " ¿La agregás?" : ""}`}
             hint={
-              canAdd
+              canLoad
                 ? undefined
                 : "Probá con otra búsqueda o pedí a Coordinación que la agregue."
             }
             action={
-              canAdd ? (
+              canLoad ? (
                 <Link
                   className="button button-outline"
                   href={recursosHref("canciones", { nuevo: q })}
@@ -911,7 +880,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
             title="Ninguna canción cumple esos filtros."
             hint="Probá con menos filtros."
           />
-        ) : canAdd ? (
+        ) : canLoad ? (
           <EmptyState
             title="Todavía no cargaste canciones"
             hint="Agregá las que usan en las reuniones y quedan listas para armar el setlist."

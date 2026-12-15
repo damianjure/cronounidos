@@ -10,6 +10,7 @@ import type { FormResult } from "@/lib/ux-forms";
 type Values = {
   title: string;
   artist: string;
+  tag?: string;
   spotifyUrl: string;
   youtubeUrl: string;
   bpm: string;
@@ -27,6 +28,7 @@ export type CatalogFormItem = { id: string; preacherHidden?: boolean } & Values;
 const empty: Values = {
   title: "",
   artist: "",
+  tag: "music",
   spotifyUrl: "",
   youtubeUrl: "",
   bpm: "",
@@ -148,20 +150,15 @@ export function CatalogForm({
               </small>
             </label>
           </div>
+          <label className="field">
+            Etiqueta
+            <select aria-label="Etiqueta" name="tag" {...control("tag")}>
+              <option value="music">Música</option>
+              <option value="choir">Coro</option>
+              <option value="both">Coro y Música</option>
+            </select>
+          </label>
           <div className="field-grid">
-            <label className="field">
-              BPM (opcional)
-              <input
-                aria-label="BPM (opcional)"
-                type="number"
-                inputMode="numeric"
-                name="bpm"
-                min={20}
-                max={300}
-                {...control("bpm")}
-              />
-              {fieldError("bpm")}
-            </label>
             <label className="field">
               Letra o acordes (opcional)
               <input
