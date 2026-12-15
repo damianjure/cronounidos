@@ -6,6 +6,9 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 ## Ficha de canción (14/12/2026)
 
+- [ ] Media · Probar la hoja de la canción en el celular real, sobre todo con el teclado abierto. _(origen: hoja de la canción, 15/12/2026)_
+- [ ] Baja · En la hoja, un error al guardar letra o cifrado cierra la hoja y muestra el aviso en la lista (igual que antes, cuando se cerraba la ficha). Ver si conviene dejarla abierta. _(origen: hoja de la canción, 15/12/2026)_
+- [ ] Baja · El título de las hojas mide 20/700 y el auditor pide 18/800; es del componente común. _(origen: auditor de diseño, 15/12/2026)_
 - [x] ~~Aplicar al Supabase real `20270217100000_song_tag_and_note` antes de publicar la ficha nueva.~~ (aplicada el 14/12/2026)
 - [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». _(origen: ficha de canción, 14/12/2026)_
 - [ ] Baja · El cambio de etiqueta de una canción no queda en el registro de cambios. _(origen: revisión de permisos, 14/12/2026)_

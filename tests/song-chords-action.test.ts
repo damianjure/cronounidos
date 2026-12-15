@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  RedirectType: { replace: "replace" },
   redirect: (url: string) => {
     throw new Error(url);
   },

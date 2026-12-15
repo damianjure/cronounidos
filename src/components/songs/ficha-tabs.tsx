@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { appPath } from "@/lib/app-path";
+import { mine } from "@/components/songs/song-sheet";
 import {
   FICHA_TAB_LABEL,
   fichaTab,
@@ -11,7 +12,8 @@ import {
 /**
  * Las pestañas de la ficha abierta. Todo lo de la canción llega junto y cambiar
  * de pestaña no vuelve a pedir nada: solo cambia la dirección, y la pestaña se
- * lee de ahí, así «atrás», un enlace o un recargo abren la misma parte. Siguen siendo enlaces (se pueden abrir en
+ * lee de ahí, así un enlace o un recargo abren la misma parte. No suma entradas
+ * al historial: «atrás» cierra la hoja. Siguen siendo enlaces (se pueden abrir en
  * otra pestaña del navegador); `data-local` evita el aviso de cambios sin
  * guardar, porque el formulario no se desmonta.
  */
@@ -38,7 +40,7 @@ export function FichaTabs({
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey) return;
               event.preventDefault();
-              window.history.pushState(null, "", appPath(href));
+              window.history.replaceState(mine(), "", appPath(href));
             }}
           >
             {FICHA_TAB_LABEL[name]}
