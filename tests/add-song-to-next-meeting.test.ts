@@ -9,7 +9,10 @@ const m = vi.hoisted(() => ({
   }),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
-vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+vi.mock("next/navigation", () => ({
+  redirect: m.redirect,
+  RedirectType: { replace: "replace" },
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/music/next-meeting", () => ({ findNextMusicMeeting: m.next }));
 import { addSongToNextMeeting } from "../src/app/(interno)/canciones/actions";
