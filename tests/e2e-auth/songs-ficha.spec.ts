@@ -1,0 +1,144 @@
+import { createClient } from "@supabase/supabase-js";
+import { test, expect, type Page } from "../helpers/local-browser";
+
+async function login(page: Page) {
+  await page.goto("/ingresar");
+  await page
+    .getByLabel("Correo electrónico", { exact: true })
+    .fill("e2e-admin@cronounidos.invalid");
+  await page
+    .getByLabel("Contraseña", { exact: true })
+    .fill(process.env.E2E_TEST_PASSWORD!);
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+}
+
+/** Twelve fictitious songs: one full page of ten plus a second one. */
+async function seedSongs(prefix: string) {
+  const service = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const { data: org, error } = await service
+    .from("organizations")
+    .select("id")
+    .eq("slug", "crono-e2e")
+    .single();
+  if (error) throw error;
+  const inserted = await service.from("songs").insert(
+    Array.from({ length: 12 }, (_, i) => ({
+      org_id: org.id,
+      title: `${prefix} ${String(i + 1).padStart(2, "0")}`,
+    })),
+  );
+  if (inserted.error) throw inserted.error;
+}
+
+test("canciones: la ficha abre, navega, edita y vuelve sin perder el scroll", async ({
+  page,
+}, info) => {
+  const prefix = `QA Ficha ${info.project.name}-${Date.now()}`;
+  await seedSongs(prefix);
+  await login(page);
+  const list = "/recursos?tab=canciones&q=" + encodeURIComponent(prefix);
+  await page.goto(list);
+  const rows = page.locator("li.song-row");
+  const open = page.locator(".song-open");
+  await expect(rows).toHaveCount(10);
+  await expect(open).toHaveCount(0);
+
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+  const shifts: Record<string, [number, number]> = {};
+  /** Clicks a link already in view and records the scroll before and after. */
+  async function keepsScroll(
+    step: string,
+    target: ReturnType<Page["locator"]>,
+    done: () => Promise<void>,
+  ) {
+    await target.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const before = await scrollY();
+    await target.click();
+    await done();
+    // Next restores or moves the scroll after the new tree is committed.
+    await page.waitForLoadState("networkidle");
+    const after = await scrollY();
+    shifts[step] = [before, after];
+    expect.soft(Math.abs(after - before), step).toBeLessThanOrEqual(2);
+  }
+
+  const row = rows.filter({ hasText: `${prefix} 06` });
+  const summary = row.locator(".song-summary");
+  await keepsScroll("abrir", summary, () => expect(open).toHaveCount(1));
+  await expect(summary).toHaveAttribute("aria-expanded", "true");
+  await expect(page).toHaveURL(/song=.*ficha=letra|ficha=letra.*song=/);
+  const songUrl = page.url();
+
+  for (const tab of ["Acordes", "Video", "Historial", "Letra"]) {
+    const link = row.getByRole("link", { name: tab, exact: true });
+    await keepsScroll(tab, link, () =>
+      expect(link).toHaveAttribute("aria-current", "page"),
+    );
+    await expect(open).toHaveCount(1);
+  }
+
+  await page.goBack();
+  await expect(page).toHaveURL(/ficha=historial/);
+  await expect(
+    row.getByRole("link", { name: "Historial", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+
+  await keepsScroll("cerrar", summary, () => expect(open).toHaveCount(0));
+  await expect(page).not.toHaveURL(/song=/);
+  await expect(rows).toHaveCount(10);
+
+  // Opening another song closes the previous one.
+  await summary.click();
+  await expect(open).toHaveCount(1);
+  const other = rows.filter({ hasText: `${prefix} 07` });
+  await other.locator(".song-summary").click();
+  await expect(other.locator(".song-open")).toHaveCount(1);
+  await expect(open).toHaveCount(1);
+
+  // Direct link, including the tab.
+  await page.goto(songUrl.replace("ficha=letra", "ficha=video"));
+  await expect(row.locator(".song-open")).toHaveCount(1);
+  await expect(
+    row.getByRole("link", { name: "Video", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+
+  // Editing keeps the song open.
+  await row.getByRole("link", { name: "Letra", exact: true }).click();
+  const lyrics = row.locator('textarea[name="lyrics"]');
+  await lyrics.fill("Primera letra ficticia");
+  await row.getByRole("button", { name: "Guardar letra" }).click();
+  await expect(row.locator(".lyrics-text")).toHaveText(
+    "Primera letra ficticia",
+  );
+  await lyrics.fill("Segunda letra ficticia");
+  await row.getByRole("button", { name: "Editar letra" }).click();
+  await expect(row.locator(".lyrics-text")).toHaveText(
+    "Segunda letra ficticia",
+  );
+  await row.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(row.locator(".lyrics-text")).toHaveText(
+    "Primera letra ficticia",
+  );
+  await expect(open).toHaveCount(1);
+
+  const data = row.locator("details.song-data");
+  await data.locator("summary").click();
+  await data.getByLabel("Artista", { exact: true }).fill("Grupo ficticio");
+  await data.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(data.getByRole("status")).toHaveText("Catálogo actualizado.");
+  await expect(open).toHaveCount(1);
+  await expect(row.locator(".song-summary")).toContainText("Grupo ficticio");
+
+  // Pagination keeps working, with nothing open.
+  await page.goto(list + "&page=2");
+  await expect(rows).toHaveCount(2);
+  await expect(open).toHaveCount(0);
+
+  info.annotations.push({ type: "scroll", description: "before/after" });
+  console.log(`scroll ${info.project.name}`, JSON.stringify(shifts));
+});
