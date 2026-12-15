@@ -18,7 +18,7 @@ Branch `claude/tanda1-auditoria-134e6f` from `origin/main` (bcf2d0f) · one PR, 
 - T3 S6 · inline · done · 9c0a2b6
 - T4 S5 · inline · done · 9c0a2b6
 - T5 S7 · inline · done · 9c0a2b6
-- T6 DESIGN, STATUS, PENDIENTES, measurements, PR · inline · pending
+- T6 DESIGN, STATUS, PENDIENTES, measurements, PR · inline · done · c5109d7 + follow-up commit; checked at 360 px light and dark
 
 ## Log
 - L1 Brief: «Build "tanda 1" of the UX audit fixes, all approved by the owner on 14/12/2026, and finish with an open PR that you do NOT merge.»
