@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **15/12/2026 · Tanda 3 de fluidez: animaciones (aprobada por el propietario; sin migraciones; sin publicar):** el contenido de los pliegues entra con un fundido de 150 ms (`--duration-fade`); «Guardado» cambia de color con el mismo tiempo; la pantalla ya entraba con `RouteArrival` y no se duplicó. Sin animación en En vivo, matrices y tablas; con «reducir movimiento» no hay ninguna. Regla en `DESIGN.md › Animaciones`. Con esto el plan `docs/PLAN-FLUIDEZ.md` queda cerrado.
+
 > **15/12/2026 · Tanda 2 de fluidez: esqueletos (aprobada por el propietario; sin migraciones; sin publicar):** 17 pantallas de detalle muestran un esqueleto mientras el servidor lee (personas, equipos, resumen, ver y cierre de la reunión; persona, nota, equipo, repertorio, material; disponibilidad; cobertura por personas; catálogos, contenidos, nueva reunión; práctica). No visto en un navegador: solo aparece si el servidor tarda. Dónde quedamos y qué sigue: `docs/PLAN-FLUIDEZ.md`.
 
 > **15/12/2026 · Recortes de pantalla de la revisión independiente (aprobados por el propietario; sin migraciones):** «Te toca» dentro de la reunión es una tarjeta de tres líneas, sin fecha ni título repetidos ni los botones que ya son pestañas; Personas pliega en «Equipos completos (N)» los equipos confirmados y marcados listos; las filas de Materiales llevan fecha corta y el año solo si no es el actual. Publicado en el PR 468; aire medido a 360 px en claro y oscuro (huecos dentro de regla), sin probar en celular.

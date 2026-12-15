@@ -73,6 +73,8 @@
   /* Motion: only for occasional feedback; frequent actions stay instant. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-press: 140ms;
+  /* Things that appear (a fold opening, a screen after its skeleton): opacity only, never movement. */
+  --duration-fade: 150ms;
   --scale-press: 0.96;
   /* Wide things do not shrink when pressed (the edge would leave the finger); they dim. */
   --press-dim: 0.92;
