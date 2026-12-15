@@ -214,7 +214,12 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await expect(page).toHaveURL(/ok=agregada/);
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(songName));
   const added = page.locator("li.song-row").filter({ hasText: songName });
-  await added.locator("summary").first().click();
+  await expect(added.locator(".song-open")).toHaveCount(0);
+  await added.locator(".song-summary").click();
+  await expect(added.locator(".song-summary")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   const data = added.locator("details.song-data");
   await data.locator("summary").click();
   await data
@@ -226,8 +231,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await data.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(data.getByRole("status")).toHaveText("Catálogo actualizado.");
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(songName));
-  // Pestaña Canciones: cada fila es un <li class="song-row"> con el título en
-  // <strong> dentro del <summary>, no un encabezado (songs-library.tsx:346-353).
+  // El título identifica el enlace que abre la ficha de esa canción.
   const libraryRow = page.locator("li.song-row").filter({ hasText: songName });
   await expect(libraryRow).toHaveCount(1);
   await expect(libraryRow.locator(".song-row-text > strong")).toHaveText(
@@ -244,7 +248,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     "https://open.spotify.com/track/1234567890123456789012",
   );
   // Los dos servicios viven en la ficha, pestaña «Video».
-  await libraryRow.locator("summary").first().click();
+  await libraryRow.locator(".song-summary").click();
   await libraryRow.getByRole("link", { name: "Video", exact: true }).click();
   for (const [service, href] of [
     ["Spotify", "https://open.spotify.com/track/1234567890123456789012"],

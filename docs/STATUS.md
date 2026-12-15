@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **14/12/2026 · Carga de la ficha de Canciones (sin migraciones):** la página de diez resultados monta el detalle y los formularios solo para la canción abierta. Consulta el cifrado de esa canción y el historial solo al abrir Historial. Las pestañas indican a Next.js que preserve el scroll. Se conservan búsqueda, filtros, página, enlaces directos y el botón de deshacer. Publicado en [#457](https://github.com/damianjure/cronounidos/pull/457), aprobado por el propietario. Verificado el 14/12/2026 en local: 614 pruebas dirigidas, lint, tipos y el recorrido autenticado en Chrome, escritorio y celular emulado (6/6: abrir, cerrar, las cuatro pestañas, atrás, enlace directo, editar, deshacer y paginación); el scroll se movió 0 px al abrir, cambiar de pestaña y cerrar. Vista a 360 px en claro y oscuro. No se midió el tiempo de carga y falta celular real.
+
 > **14/12/2026 · Modo práctica (aprobado por el propietario; sin migraciones):** `/practica`, desde Inicio la primera vez y siempre desde «⋮» en Reuniones, carga la reunión de ejemplo sin personas; se edita, se «publica» y se recorre en vivo en el navegador, sin guardar ni avisar a nadie.
 
 > **14/12/2026 · Responder: siempre una pestaña marcada (aprobado por el propietario; sin migraciones):** sin nada pendiente, `/respuestas` abre en Confirmar con «Estás al día»; antes no marcaba ninguna y las tres pestañas parecían texto suelto.

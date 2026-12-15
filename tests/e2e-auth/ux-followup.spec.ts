@@ -25,7 +25,7 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await expect(page).toHaveURL(/ok=agregada/);
   await page.goto("/recursos?tab=canciones&q=" + encodeURIComponent(title));
   const row = page.locator("li.song-row").filter({ hasText: title });
-  await row.locator("summary").first().click();
+  await row.locator(".song-summary").click();
   const form = row.locator("details.song-data");
   await form.locator("summary").click();
   const save = form.getByRole("button", {

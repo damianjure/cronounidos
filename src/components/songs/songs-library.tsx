@@ -4,7 +4,7 @@ import { shortDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
-import { Music, Play, Plus, Search } from "lucide-react";
+import { ChevronDown, Play, Plus, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import {
@@ -279,6 +279,8 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
   const total =
     Number.isFinite(totalRaw) && rows[0]?.total != null ? totalRaw : null;
   const firstShown = (page - 1) * PAGE_SIZE + 1;
+  const openSong = filtered.find((song) => song.id === query.song)?.id;
+  const openTab = openSong ? fichaTab(query) : null;
   const ids = filtered.map((s) => s.id);
   const [details, played, meta, secret] = await Promise.all([
     ids.length
@@ -293,11 +295,11 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     // Los acordes y su tono son de Música: la política de `song_private` deja
     // esta lectura vacía para las demás áreas, sin error. Si la migración de
     // 7.4 todavía no está, la ficha sigue sin la pestaña de acordes.
-    ids.length
+    openSong
       ? a.client
           .from("song_private")
           .select("song_id,chords,chords_key")
-          .in("song_id", ids)
+          .in("song_id", [openSong])
       : Promise.resolve({ data: [], error: null }),
   ]);
   const metaById = new Map(
@@ -321,12 +323,14 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
       }[]
     ).map((row) => [row.id, row]),
   );
-  const history = await loadSongHistory(a.client, a.orgId, ids);
   // «Agregar a una reunión»: solo quien escribe música, y solo si hay una
   // próxima reunión con música editable; un fallo oculta el botón.
-  const nextMeeting = canWrite
-    ? await findNextMusicMeeting(a.client, argentinaDate())
-    : null;
+  const [history, nextMeeting] = await Promise.all([
+    openSong && openTab === "historial"
+      ? loadSongHistory(a.client, a.orgId, [openSong])
+      : null,
+    canWrite ? findNextMusicMeeting(a.client, argentinaDate()) : null,
+  ]);
   const privateById = new Map(
     (
       (secret.data ?? []) as {
@@ -369,12 +373,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     ...filterParams({}),
     ...(page > 1 ? { page: String(page) } : {}),
   };
-  // La ficha abierta (7.4): `?song=` elige la canción y `?ficha=` la pestaña.
-  const openSong = filtered.some((s) => s.id === query.song)
-    ? query.song
-    : undefined;
   // «Deshacer» el último cambio: solo para la canción abierta y la pestaña que se ve.
-  const openTab = openSong ? fichaTab(query) : null;
   const lyricsOffer =
     openSong && openTab === "letra" && canLoad
       ? await lyricsUndoOffer(a.client, a.orgId, openSong)
@@ -400,47 +399,58 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
     const chords = privateById.get(s.id)?.chords ?? null;
     const chordsKey = privateById.get(s.id)?.chords_key ?? null;
     const open = openSong === s.id;
-    // Las pestañas solo cambian en la ficha abierta; las demás siguen en Letra.
-    const tab = open ? fichaTab(query) : "letra";
+    const tab = openTab;
     const chips = fichaChips({
       chordsKey,
       bpm,
       tag: metaById.get(s.id)?.area_tag,
     });
-    const uses = history.get(s.id) ?? [];
+    const uses = history?.get(s.id) ?? [];
     return (
       <li className="song-row" key={s.id}>
-        <details open={open || undefined}>
-          <summary>
-            <span className="song-cover" aria-hidden="true">
-              <Music size={20} />
-            </span>
-            <span className="song-row-text">
-              <strong>{s.title}</strong>
-              <small>
-                {s.artist ?? "Sin artista"}
-                {bpm ? (
-                  <>
-                    {" · "}
-                    <span className="song-bpm">{bpm} BPM</span>
-                  </>
-                ) : null}
-              </small>
-              <small>
-                {played ? `usada ${shortDateLabel(played)}` : "nunca usada"}
-              </small>
-              {(!s.active || !lyrics) && (
-                <span className="song-flags">
-                  {!s.active && <span className="pill">Inactiva</span>}
-                  {!lyrics && (
-                    <span className="pill" data-tone="pending">
-                      Sin letra
-                    </span>
-                  )}
-                </span>
-              )}
-            </span>
-          </summary>
+        <Link
+          className="song-summary"
+          aria-expanded={open}
+          prefetch={false}
+          scroll={false}
+          href={
+            open
+              ? recursosHref("canciones", fichaBase)
+              : fichaHref("letra", { song: s.id, ...fichaBase })
+          }
+        >
+          <span className="song-row-text">
+            <strong>{s.title}</strong>
+            <small>
+              {s.artist ?? "Sin artista"}
+              {bpm ? (
+                <>
+                  {" · "}
+                  <span className="song-bpm">{bpm} BPM</span>
+                </>
+              ) : null}
+            </small>
+            <small>
+              {played ? `usada ${shortDateLabel(played)}` : "nunca usada"}
+            </small>
+            {(!s.active || !lyrics) && (
+              <span className="song-flags">
+                {!s.active && <span className="pill">Inactiva</span>}
+                {!lyrics && (
+                  <span className="pill" data-tone="pending">
+                    Sin letra
+                  </span>
+                )}
+              </span>
+            )}
+          </span>
+          <ChevronDown
+            className="song-summary-chevron"
+            size={16}
+            aria-hidden="true"
+          />
+        </Link>
+        {open && (
           <div className="song-open">
             {chips.length > 0 && (
               <p className="song-flags">
@@ -460,6 +470,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
               {FICHA_TABS.map((name) => (
                 <Link
                   key={name}
+                  scroll={false}
                   href={fichaHref(name, {
                     song: s.id,
                     ...fichaBase,
@@ -681,7 +692,7 @@ export async function SongsLibrary({ query }: { query: SongsQuery }) {
               </details>
             )}
           </div>
-        </details>
+        )}
         {nextMeeting && !nextMeeting.songIds.has(s.id) && (
           <form action={addSongToNextMeeting} className="song-add-form">
             <input type="hidden" name="songId" value={s.id} />
