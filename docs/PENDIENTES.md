@@ -36,7 +36,7 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 - [x] ~~Aplicar al Supabase real `20270217100000_song_tag_and_note` antes de publicar la ficha nueva.~~ (aplicada el 14/12/2026)
 - [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». _(origen: ficha de canción, 14/12/2026)_
 - [ ] Baja · El cambio de etiqueta de una canción no queda en el registro de cambios. _(origen: revisión de permisos, 14/12/2026)_
-- [ ] Media, carga · Cada pantalla pide además la copia sin conexión (`/api/offline/snapshot`), unas 50 consultas por detrás. Ver si se puede pedir menos seguido. _(origen: medición de la ficha, 14/12/2026)_
+- [x] ~~Media, carga · Cada pantalla pide además la copia sin conexión (`/api/offline/snapshot`), unas 50 consultas por detrás. Ver si se puede pedir menos seguido.~~ _(origen: medición de la ficha, 14/12/2026)_ (hecho 15/12/2026: tres consultas y se pide menos seguido; ver DECISIONS › «Cada cuánto se pide la copia sin conexión»; falta medir en producción)
 
 ## Auditoría externa de UX contrastada con el código (14/12/2026)
 
