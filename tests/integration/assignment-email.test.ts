@@ -101,7 +101,8 @@ insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${te
 insert into public.people(id,org_id,first_name,last_name) values('${ana}','${org}','Ana','Ficticia'),('${beto}','${org}','Beto','Ficticio');
 update public.profiles set person_id='${ana}',org_id='${org}' where user_id='${id(4)}';
 update public.profiles set person_id='${beto}',org_id='${org}' where user_id='${id(6)}';
-insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(3)}','plan',null);
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(3)}','plan',null),('${org}','${id(3)}','assign','${team}'),('${org}','${id(1)}','plan',null);
+insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(3)}','${team}','responsible');
 insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Reunión pública','2099-01-04','10:00');
 insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${position}','${org}','${meeting}','${team}','${role}','critical',1),('${position2}','${org}','${meeting}','${team}','${role}','required',2);`);
 });
@@ -173,6 +174,7 @@ it("the planner hears that someone stepped down, checked at send time", async ()
     `update public.assignments set status='unavailable' where id='${asgAna}'`,
   );
   const jobs = await drain();
+  // Only the Responsable of the team (u3); Coordinación (u1) is not mailed.
   expect(jobs.map((j) => [j.recipient, j.message.kind])).toEqual([
     ["u3@example.invalid", "planner_unavailable_response"],
   ]);
@@ -185,7 +187,7 @@ it("the planner hears that someone stepped down, checked at send time", async ()
   );
   expect(await claim()).toEqual([]);
   await db.exec(
-    `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(3)}','plan',null)`,
+    `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(3)}','plan',null),('${org}','${id(3)}','assign','${team}')`,
   );
 });
 

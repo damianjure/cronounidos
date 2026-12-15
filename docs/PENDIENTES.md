@@ -29,7 +29,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Verificar si es intencional que Coordinación vea «No encontramos esta reunión» en Puestos y Participantes. (Correcciones de la auditoría de pantallas)
 - [ ] Correo de aprobación de cuenta: hacer al final (decisión del 30/11/2026). Antes hay que elegir el servicio de correo: hoy solo existe Brevo, usado para el feedback. Nunca enviar el correo del propietario a ningún servicio sin pedirlo. (UI en el celular: lo elegido el 24/11/2026)
   - Repetido en otra sección: (aprobar una cuenta no envía correo: sin proveedor). (h:888) (UI en el celular: lo elegido el 24/11/2026)
-- [ ] El correo «alguien se bajó» llegó a 7 personas: definir a quién va. (repaso en celular, 14/12/2026)
+- [x] El correo «alguien se bajó» llegó a 7 personas: ahora solo llega al Responsable del equipo (decidido 15/12/2026; migración 20270218100000, falta aplicarla al Supabase real). (repaso en celular, 14/12/2026)
 - [ ] «Ficha de persona › Equipos»: cuentas que hoy ya tienen lista y acceso desparejos: decidir si se emparejan. (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Aprobación de cuentas pendientes y cuentas sin persona: siguen con la lista de equipos «Sin rol». Decidir si usan «Agregar equipo». (Ficha de persona unificada, 03/12/2026)
 - [ ] Ordenar dónde se muestra la cobertura (Puestos, Personas, equipos): propuesta de dónde sacarla y dónde ponerla en `docs/PLAN-COBERTURA.md`, sin aprobar; la lámina «Reuniones» del lienzo de wireframes muestra el primer paso. (revisión de Reuniones, 15/12/2026)

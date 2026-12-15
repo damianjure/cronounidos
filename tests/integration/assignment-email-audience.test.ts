@@ -93,11 +93,11 @@ beforeAll(async () => {
   );
   for (const f of readdirSync("supabase/migrations").sort())
     await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
-  const users = [1, 3, 4, 6, 8, 9];
+  const users = [1, 3, 4, 5, 6, 8, 9, 10];
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','A','aud-a'),('${orgB}','B','aud-b');
 insert into auth.users(id,email,email_confirmed_at) values ${users.map((n) => `('${id(n)}','u${n}@example.invalid',now())`).join(",")};
 update public.profiles set approved_at=now();
-insert into public.memberships(org_id,user_id,status) values ${[1, 3, 4, 6].map((n) => `('${org}','${id(n)}','approved')`).join(",")},('${orgB}','${id(8)}','approved'),('${orgB}','${id(9)}','approved');
+insert into public.memberships(org_id,user_id,status) values ${[1, 3, 4, 5, 6].map((n) => `('${org}','${id(n)}','approved')`).join(",")},('${orgB}','${id(8)}','approved'),('${orgB}','${id(9)}','approved'),('${orgB}','${id(10)}','approved');
 insert into public.teams(id,org_id,name) values('${team}','${org}','Media'),('${teamB}','${orgB}','Sonido');
 insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${team}','Operador'),('${roleB}','${orgB}','${teamB}','Consola');
 insert into public.people(id,org_id,first_name,last_name) values('${ana}','${org}','Ana','Ficticia'),('${beto}','${org}','Beto','Ficticio'),('${carla}','${orgB}','Carla','Ficticia');
@@ -105,6 +105,8 @@ update public.profiles set person_id='${ana}',org_id='${org}' where user_id='${i
 update public.profiles set person_id='${beto}',org_id='${org}' where user_id='${id(6)}';
 update public.profiles set person_id='${carla}',org_id='${orgB}' where user_id='${id(9)}';
 insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(3)}','plan',null),('${orgB}','${id(8)}','plan',null);
+insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(5)}','${team}','responsible'),('${orgB}','${id(10)}','${teamB}','responsible');
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(5)}','assign','${team}'),('${orgB}','${id(10)}','assign','${teamB}');
 insert into public.meetings(id,org_id,title,date,start_local_time,owner_team_id) values('${rehearsal}','${org}','Ensayo','2099-01-04','10:00','${team}');
 insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Reunión','2099-02-01','10:00'),('${meetingB}','${orgB}','Reunión B','2099-02-01','10:00');`);
 });
@@ -125,7 +127,8 @@ it("a planner outside the rehearsal audience hears nothing of it", async () => {
   await db.exec(
     `update public.assignments set status='unavailable' where meeting_id='${rehearsal}'`,
   );
-  expect(await drain()).toEqual([]);
+  // The team's Responsable (u5) is inside the rehearsal audience and is mailed.
+  expect(summary(await drain())).toEqual(["u5:planner_unavailable_response"]);
   // The planner got the in-app row queued; the send-time audience check stops it.
   expect(
     (
@@ -182,7 +185,8 @@ it("declining twice before sending mails the planner once", async () => {
     await db.exec(
       `update public.assignments set status='${status}' where meeting_id='${meeting}'`,
     );
-  expect(summary(await drain())).toEqual(["u3:planner_unavailable_response"]);
+  // Coordinación (u3) is not mailed: only the Responsable of the team (u5).
+  expect(summary(await drain())).toEqual(["u5:planner_unavailable_response"]);
 });
 
 it("a block that exists only in the draft is never mentioned", async () => {
@@ -205,7 +209,7 @@ it("each organization only hears about its own people", async () => {
   await db.exec(
     `update public.assignments set status='unavailable' where meeting_id='${meetingB}'`,
   );
-  expect(summary(await drain())).toEqual(["u8:planner_unavailable_response"]);
+  expect(summary(await drain())).toEqual(["u10:planner_unavailable_response"]);
 });
 
 it("an expired lease is taken over and the old token is refused", async () => {
