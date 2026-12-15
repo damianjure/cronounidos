@@ -36,3 +36,10 @@ export function shortDayLabel(dateIso: string) {
   const [, month, dayOfMonth] = dateIso.split("-");
   return `${day.charAt(0).toUpperCase()}${day.slice(1)} ${dayOfMonth}/${month}`;
 }
+
+/** «Lun 14/12»; with the year («Dom 03/01/2027») when it is not `currentYear`. */
+export function shortDayLabelYear(dateIso: string, currentYear: string) {
+  const label = shortDayLabel(dateIso);
+  const year = dateIso.slice(0, 4);
+  return year === currentYear || label === dateIso ? label : `${label}/${year}`;
+}

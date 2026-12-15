@@ -110,8 +110,9 @@ describe("option 1: the emphasis card on Inicio", () => {
         volver: "aqui",
       }),
     );
-    expect(html).toContain('<h3 id="next-step-title">Domingo completo</h3>');
-    expect(html).toContain("Te toca Multimedia");
+    // Inside the meeting the title is not repeated as a heading: it is on top.
+    expect(html).not.toContain('<h3 id="next-step-title">Domingo completo');
+    expect(html).toContain('<h3 id="next-step-title">Te toca Multimedia · ');
     expect(html).not.toContain("home-next-kicker");
   });
 });
