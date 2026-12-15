@@ -751,6 +751,10 @@ Aprobados tras la revisión con las tres reglas; reemplazan lo anterior donde ch
 - **Responder un turno (04/12/2026):** «Confirmar» arriba y «No puedo» abajo, los dos a todo el ancho, con 8 px entre sí; «Deshacer» / «Volver a pendiente» va debajo de ambos. Los dos abren un modal que pregunta «¿Confirmás que vas?» o «¿Confirmás que no podés?» (con el nombre si se responde por otra persona: «¿Confirmás que Ana va?»), con «Sí, confirmo» y debajo «Cancelar» (de contorno); se cierra sin responder con «Cancelar», tocando afuera, con Atrás o con Escape, y ya no lleva ✕ (cambia lo del 04/12; decidido 10/12/2026). Al confirmar se vuelve a la misma página. Un doble toque no responde. Sin motivo. «Aún no lo sé» volvió el 13/12/2026 (ver «El integrante responde como quiere»). Igual en Inicio, la reunión, Avisos, Confirmaciones, Personas y Notificaciones. Reemplaza el «Motivo (opcional)» y el «Aún no lo sé» del 17/11/2026 y la fila de tres botones de Respuestas.
 
 
+### Inicio del Responsable: quién se bajó — 15/12/2026
+
+Decidido por el propietario («con nombre y puesto»). En la tarjeta del equipo de Inicio, debajo de «Faltan …», una línea más: «Ana Ficticia se bajó de Bajo»; con varios, «Se bajaron: Ana F. (Bajo), Beto G. (Voz 2)» (hasta tres y «y N más»). Solo aparece si hay alguien que se bajó de un puesto que nadie cubrió, en una reunión publicada. Sin tokens ni componentes nuevos: es un `<p>` más dentro de la misma tarjeta. Medición de aire a 360 px pendiente (no se pudo medir con sesión real).
+
 ### Inicio: contestar ahí mismo — 13/12/2026
 
 Bocetos M a P de `docs/wireframes/ux-por-rol/` (etapa 3 de `docs/PLAN-UX-POR-ROL.md`). Reemplaza el «Responder» de la tarjeta de Inicio y el «Abrir reunión» de la confirmada.

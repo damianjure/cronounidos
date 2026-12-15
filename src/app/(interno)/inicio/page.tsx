@@ -5,7 +5,11 @@ import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
 import { matrixRows } from "@/lib/staffing/coverage";
-import { nextTeamStaffing } from "@/lib/home-team";
+import {
+  nextTeamStaffing,
+  steppedDownRows,
+  type SteppedDown,
+} from "@/lib/home-team";
 import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel } from "@/lib/date-label";
@@ -286,6 +290,7 @@ export default async function Dashboard({
   let staffing:
     NonNullable<ReturnType<typeof nextTeamStaffing>>["staffing"] | null = null;
   let staffingMeeting = nextMeeting;
+  let steppedDown: SteppedDown = [];
   if (firstResponsible && nextMeeting && !seesAreas) {
     try {
       const soon = (upcoming.data ?? []).slice(0, 4);
@@ -304,6 +309,16 @@ export default async function Dashboard({
         if (found) {
           staffing = found.staffing;
           staffingMeeting = soon.find((m) => m.id === found.meetingId);
+          // Who stepped down is a nicety: a failed read keeps the card as it was.
+          const gone = await access.client.rpc("team_stepped_down", {
+            p_org: access.orgId,
+            p_team: firstResponsible.teamId,
+            p_meeting: found.meetingId,
+          });
+          const names = steppedDownRows.safeParse(
+            gone.error ? null : gone.data,
+          );
+          if (names.success) steppedDown = names.data;
         }
       }
     } catch {
@@ -817,6 +832,7 @@ export default async function Dashboard({
               meeting={staffingMeeting}
               staffing={staffing}
               teamId={firstResponsible?.teamId}
+              steppedDown={steppedDown}
             />
           )}
           {!firstRun && ahora === "prepare-new" && (

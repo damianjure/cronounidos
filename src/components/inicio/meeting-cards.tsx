@@ -5,7 +5,12 @@ import { StatusPill } from "@/components/status-pill";
 import { dateLabel } from "@/lib/date-label";
 import { meetingPill } from "@/lib/home-admin";
 import type { homeNextCard } from "@/lib/home-next";
-import { missingLine, type teamStaffing } from "@/lib/home-team";
+import {
+  missingLine,
+  steppedDownLine,
+  type SteppedDown,
+  type teamStaffing,
+} from "@/lib/home-team";
 
 type Meeting = { id: string; title: string; date: string; status: string };
 
@@ -103,11 +108,14 @@ export function TeamStaffingCard({
   meeting,
   staffing,
   teamId,
+  steppedDown = [],
 }: {
   meeting: Meeting;
   staffing: NonNullable<ReturnType<typeof teamStaffing>>;
   teamId?: string;
+  steppedDown?: SteppedDown;
 }) {
+  const stepped = steppedDownLine(steppedDown);
   const percent = (staffing.confirmed / staffing.total) * 100;
   const coverage = `${staffing.confirmed} de ${staffing.total}`;
   return (
@@ -133,6 +141,7 @@ export function TeamStaffingCard({
         <span style={{ width: `${percent}%` }} />
       </div>
       <p>{missingLine(staffing.missing)}</p>
+      {stepped && <p>{stepped}</p>}
       {staffing.missing.length > 0 && teamId && (
         <Link
           className="button button-primary"
