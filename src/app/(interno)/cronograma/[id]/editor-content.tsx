@@ -101,6 +101,7 @@ export async function EditorContent({
               sub="programa"
               volver={volver}
               share={false}
+              draftTime={snapshot.metadata.startLocalTime}
             />
           }
           shareAction={<ShareProgramLink id={id} />}
@@ -346,6 +347,7 @@ export async function EditorContent({
               sub="programa"
               volver={volver}
               share={false}
+              draftTime={snapshot.metadata.startLocalTime}
             />
           }
           shareAction={<ShareProgramLink id={id} />}

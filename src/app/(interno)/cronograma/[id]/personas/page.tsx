@@ -365,7 +365,7 @@ export default async function Personas({
           )}
           {/* 08/12/2026 (owner): one list of teams. Each folded row is the
             team's coverage; opening it shows its posts. */}
-          {teamGroups(teamCoverage(board.view, id), chosen).map(
+          {teamGroups(teamCoverage(board.view, id, !nav.canPlan), chosen).map(
             (group, index) => (
               <Fragment key={group.title}>
                 <h2
@@ -374,29 +374,36 @@ export default async function Personas({
                 >
                   {group.title}
                 </h2>
-                {group.rows.map((row) => (
-                  <PositionsTeam
-                    key={row.id}
-                    id={id}
-                    published={nav.published}
-                    coordination={coordination.get(row.id)}
-                    assigning={query.asignar}
-                    asking={asking}
-                    board={board}
-                    teamId={row.id}
-                    back={back}
-                    only={selected}
-                    expanded={row.id === firstOpenTeamId}
-                    head={
-                      <TeamCoverageHead
-                        team={row}
-                        tone={tones?.get(row.id) ?? teamTone(row.id)}
-                        ready={readyByTeam.get(row.id)}
-                        content={contentByTeam.get(row.id)}
-                      />
-                    }
-                  />
-                ))}
+                {group.rows.map((row) =>
+                  row.waitingPosts ? (
+                    <p key={row.id} className="panel">
+                      <strong>{row.name}</strong> · Sin puestos en esta reunión.
+                      Los carga Coordinación.
+                    </p>
+                  ) : (
+                    <PositionsTeam
+                      key={row.id}
+                      id={id}
+                      published={nav.published}
+                      coordination={coordination.get(row.id)}
+                      assigning={query.asignar}
+                      asking={asking}
+                      board={board}
+                      teamId={row.id}
+                      back={back}
+                      only={selected}
+                      expanded={row.id === firstOpenTeamId}
+                      head={
+                        <TeamCoverageHead
+                          team={row}
+                          tone={tones?.get(row.id) ?? teamTone(row.id)}
+                          ready={readyByTeam.get(row.id)}
+                          content={contentByTeam.get(row.id)}
+                        />
+                      }
+                    />
+                  ),
+                )}
               </Fragment>
             ),
           )}

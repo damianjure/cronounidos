@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { externalService } from "@/lib/media-links";
-import { errorText } from "@/lib/music/errors";
+import { errorMessage } from "@/lib/music/errors";
+import { loadMeetingNav } from "@/lib/meeting-nav";
 import {
   blockLinks,
   lyricsReviewChanges,
@@ -65,6 +66,9 @@ export default async function Material({
         </p>
       </>
     );
+  // A refused save says why the meeting is locked.
+  const locked = query.error === "vivo" ? await loadMeetingNav(id) : null;
+  const status = locked?.kind === "loaded" ? locked.data.status : undefined;
   // MC-8: three independent reads, one round.
   const [linksRaw, reviewsRaw, capsRaw, changesRaw] = await Promise.all([
     a.client.rpc("list_block_links", { p_meeting: id }),
@@ -119,7 +123,7 @@ export default async function Material({
       )}
       {query.error && (
         <p className="notice" role="alert">
-          {errorText[query.error] ?? errorText.datos}
+          {errorMessage(query.error, status)}
         </p>
       )}
       {reviewRows.length > 0 && (

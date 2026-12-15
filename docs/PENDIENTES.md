@@ -4,6 +4,17 @@ Lista única de lo que falta construir, decidir o comprobar. Ordenada por priori
 
 **Resumen (14/12/2026):** 398 abiertos, recontados sobre este archivo; 51 cerrados ese día contra el código, la base real y las pruebas (PR #441 y #442). Lo que pide celular, iPhone o cuentas reales no se volvió a comprobar. Cada ítem lleva su origen y fecha entre paréntesis. Las 43 decisiones del propietario se respondieron el 29/11/2026 (ver [DECISIONS.md](DECISIONS.md)); no hay decisiones esperando al propietario: las dudas que sí necesitan su palabra dicen «decidir» o «confirmar» dentro de cada tema.
 
+## Tanda 1 de la auditoría por rol (14/12/2026)
+
+- [x] ~~Aviso antes de consultar, resultado primero, fila sin puesto, equipo propio sin puestos, «todavía sin puesto», hora publicada en el editor, «Equipo listo» vacío y motivo del setlist bloqueado.~~ (14/12/2026; sin migraciones)
+- [ ] Probar la tanda en un celular real. _(origen: tanda 1, 14/12/2026)_
+- [ ] Media · Personas de la reunión dice «Sin puestos requeridos» a quien no ve los puestos de otros equipos. _(origen: prueba local de la tanda 1, 14/12/2026)_
+- [ ] Baja · Textos a revisar en Disponibilidad: el párrafo de «Consultar a esta formación» pasa los 100 caracteres, y el aviso nuevo los pasa con nombres de función largos. _(origen: tanda 1, 14/12/2026)_
+- [ ] Baja · `medir-aire.mjs` marca dos huecos en el editor por la barra de acciones pegajosa; salen también sin la tanda. _(origen: tanda 1, 14/12/2026)_
+- [ ] Baja · El aviso antes de consultar no ve reuniones en borrador para quien no planifica, ni más allá de unos seis meses. _(origen: tanda 1, 14/12/2026; las lecturas actuales no lo permiten sin ampliar permisos)_
+- [ ] Baja · Consultar a todo el equipo en una reunión sin puestos muestra un aviso por función y por fecha; ver si conviene juntarlos. _(origen: tanda 1, 14/12/2026)_
+- [ ] Media · Con una vacante a meses de distancia, el Inicio del Responsable dice «Estás al día». Sin investigar si depende de la distancia. _(origen: comprobación local de la auditoría, 14/12/2026)_
+
 ## Ficha de canción (14/12/2026)
 
 - [ ] Media · Probar la hoja de la canción en el celular real, sobre todo con el teclado abierto. _(origen: hoja de la canción, 15/12/2026)_

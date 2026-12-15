@@ -26,6 +26,9 @@ const REVIEWED: Record<string, string> = {
   "src/lib/share-program/server.ts": "por id",
   // Choque de horario antes de crear: un ensayo hijo a esa hora también cuenta.
   "src/lib/rehearsal-actions.ts": "por equipo dueño, fecha y hora",
+  // Trae solo ensayos para descartarlos del aviso de Disponibilidad; los
+  // programas paralelos sí cuentan, porque también reciben puestos.
+  "src/components/team/team-availability.tsx": "solo ensayos, para excluirlos",
 };
 const walk = (d: string): string[] =>
   readdirSync(d).flatMap((n) => {

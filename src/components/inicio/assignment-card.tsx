@@ -34,6 +34,7 @@ export function AssignmentCard({
   answered = false,
   turn,
   movedFrom,
+  draftTime,
 }: {
   assignment: ParticipationMeeting;
   inline: InlineAnswer | null;
@@ -48,6 +49,8 @@ export function AssignmentCard({
   turn?: OwnTurn | null;
   /** The published date the person was told before this one. */
   movedFrom?: { date: string; time: string | null } | null;
+  /** Editor only: the time the draft moves this meeting to. */
+  draftTime?: string;
 }) {
   const time = (
     <time dateTime={assignment.startsAt}>
@@ -166,6 +169,11 @@ export function AssignmentCard({
               {time}
               {assignment.post && ` · Te toca ${assignment.post}`}
             </p>
+            {draftTime && (
+              <p className="muted">
+                Hora publicada. En el borrador pasa a las {draftTime}.
+              </p>
+            )}
             {answered && <ChipPill chip={answerChip(assignment.status)} />}
           </div>
         </div>

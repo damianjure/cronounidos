@@ -48,7 +48,7 @@ const access = {
     }),
     from: () => {
       const c: Record<string, unknown> = {};
-      c.select = c.eq = c.is = c.order = () => c;
+      c.select = c.eq = c.is = c.order = c.gte = c.not = c.limit = () => c;
       c.then = (ok: (v: unknown) => unknown) =>
         Promise.resolve({
           data: [
