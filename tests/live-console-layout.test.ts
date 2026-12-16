@@ -351,7 +351,9 @@ it("asks whether the person may start and says why not instead of the button", (
   expect(readFileSync("src/lib/live/read-state.ts", "utf8")).toMatch(
     /canOperate && \(status === "running" \|\| status === "ready"\)\)\s*raw\.canTake/,
   );
-  expect(src).toContain("setCanTake(parts.canTake)");
+  expect(
+    readFileSync("src/components/live/use-live-sync.ts", "utf8"),
+  ).toContain("setCanTake(parts.canTake)");
   expect(src).toMatch(
     /snapshot\.status === "ready" && canTake === false \? \(/,
   );
