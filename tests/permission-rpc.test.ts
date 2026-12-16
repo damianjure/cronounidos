@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // que sí, con la misma regla (mismos argumentos por identidad = misma respuesta),
 // para probar lo que agrega permissionRpc encima.
 const memo = vi.hoisted(() => ({ store: new Map<string, unknown>() }));
-vi.mock("server-only", () => ({}));
 vi.mock("react", async (importOriginal) => {
   const ids = new WeakMap<object, number>();
   let next = 0;

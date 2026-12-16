@@ -1,4 +1,6 @@
-import "server-only";
+// Sin `server-only`: no guarda nada secreto y fuera del servidor `cache` no
+// memoriza, así que importarlo desde el cliente no rompe nada (y los tests de
+// páginas no necesitan simular ese módulo).
 import { cache } from "react";
 
 // Preguntas de permiso que una misma carga de página hacía varias veces con los
