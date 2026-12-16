@@ -1,3 +1,4 @@
+import { cache } from "react";
 import {
   AssignmentCard,
   type InlineAnswer,
@@ -31,7 +32,8 @@ const NONE: TeToca = { kind: "none" };
  * plus, to answer from here, the caller's own rows of the meeting. Nothing of
  * anyone else is kept. A failed read is reported, never read as «no assignment».
  */
-export async function loadTeToca(id: string): Promise<TeToca> {
+// Once per request: the editor starts it before its own reads.
+export const loadTeToca = cache(async (id: string): Promise<TeToca> => {
   try {
     const access = await requireAccess();
     if (access.state !== "approved") return NONE;
@@ -61,7 +63,7 @@ export async function loadTeToca(id: string): Promise<TeToca> {
   } catch {
     return { kind: "failed" };
   }
-}
+});
 
 /** «Te toca» at the top of the meeting: the same card as «Ahora» in Inicio. */
 export function TeTocaCard({
