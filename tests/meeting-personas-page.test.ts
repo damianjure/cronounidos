@@ -646,9 +646,9 @@ describe("accesos que ya existían", () => {
     expect(m.rpc).not.toHaveBeenCalled();
   });
 
-  it("una reunión ausente o de otra iglesia es «no encontrada» y no lee nada", async () => {
+  it("una reunión ausente o de otra iglesia es «no encontrada» (como HTML) y no lee nada", async () => {
     m.nav.mockResolvedValue({ kind: "not-found" });
-    await expect(draw()).rejects.toThrow();
+    expect(await draw()).toContain("<h1>No encontramos esta reunión</h1>");
     expect(m.rpc).not.toHaveBeenCalled();
   });
 

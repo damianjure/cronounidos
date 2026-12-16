@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (p: string) => readFileSync(p, "utf8");
-const page = read("src/app/(interno)/cronograma/[id]/ver/page.tsx");
+const page = read("src/app/(interno)/cronograma/[id]/ver/consultation.tsx");
 const server = read("src/lib/agenda/server.ts");
 
 describe("Programa · «Hay cambios sin publicar.»", () => {

@@ -23,7 +23,7 @@ describe("D. one primary button per screen", () => {
   });
 
   it("Programa tab: «Editar» is not primary (the «Te toca» «Confirmar» is)", () => {
-    const src = read("src/app/(interno)/cronograma/[id]/ver/page.tsx");
+    const src = read("src/app/(interno)/cronograma/[id]/ver/consultation.tsx");
     expect(src).not.toContain("button-primary");
     const links = src.match(
       /className="button button-outline"\s+href=\{`\/cronograma\/\$\{id\}\$\{origin\}`\}\s*>\s*Editar/g,
