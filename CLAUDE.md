@@ -10,6 +10,7 @@ Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El esta
 - El hook `.githooks/pre-push` corre lint, typecheck, format y tests.
 
 ## Reglas rápidas
+- **Evidencia, no solo tests** (AGENTS.md, regla 10): cada cambio se entrega mostrando que funciona en la app corriendo —recorrido por rol, medición antes/después, consulta antes/después, test que falla si se rompe lo que cuida— y diciendo qué no se pudo comprobar. Sin evidencia no está terminado.
 - Colores solo en `src/app/tokens.css` (lo vigila `tests/design-tokens.test.ts`).
 - Migraciones aditivas en `supabase/migrations/`: nunca editar una ya versionada (lo bloquea `.claude/hooks/protect-files.mjs`). Crear con `npm run migracion:nueva -- nombre` (versión posterior a todas; lo vigila `tests/migration-order.test.ts`).
 - No tocar los Supabase de caja-chica ni docu-media-us; datos de semilla ficticios.
