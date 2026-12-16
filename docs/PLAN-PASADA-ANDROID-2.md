@@ -34,7 +34,7 @@ Admin · Pastor · Resp. Programa (con vivo) · Int. Programa con facultad de vi
 | A1–A9 | useActionState inline (clave, perfil, solicitudes, pedidos entre equipos, feedback, invitaciones, tarea, catálogo, ingreso): éxito y error | formulario | varias |
 | G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 |
 | X1 | «Abrir en Spotify/YouTube» abre la app nativa y el gesto atrás vuelve a Crono | tocar | 6 |
-| S1–S32 | **Sensación nativa** (atrás con cada modal, borrador sin guardar, doble envío, toast bajo hoja modal, safe-area, teclado, splash oscuro, esqueletos, arrastre, objetivos táctiles). Filas completas en `docs/informes/AUDITORIA-SENSACION-NATIVA-2026-11-18.md` §7 y §8 | ver «Cómo se prueba» de cada fila del informe | 3, 1, 6 |
+| S1–S32 | **Sensación nativa** (atrás con cada modal, borrador sin guardar, doble envío, toast bajo hoja modal, safe-area, teclado, splash oscuro, esqueletos, arrastre, objetivos táctiles). Filas completas en [Crono-Docu: https://github.com/damianjure/Crono-Docu/blob/main/informes/AUDITORIA-SENSACION-NATIVA-2026-11-18.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/AUDITORIA-SENSACION-NATIVA-2026-11-18.md) §7 y §8 | ver «Cómo se prueba» de cada fila del informe | 3, 1, 6 |
 
 **Estados de asignación (cuenta 6, sesión F2):** pendiente→confirmado; pendiente→«No puedo» (con y sin motivo); pendiente→«Aún no lo sé» (con la nota del encargado visible); «Aún no lo sé»→confirmado; confirmado→«No puedo». Se recorren **una sola vez** las 8 vistas (`/confirmaciones`, `/respuestas`, `/avisos`, `/inicio`, puestos, `/cobertura`, `/calendario`, reportes) con la cuenta 5 y otra con la 3, con los 4 estados ya presentes.
 
@@ -66,7 +66,7 @@ Motivo: repetían lo ya cubierto por F0 (347 capturas por rol) y por `tests/e2e-
 - Pendiente tras F1: actualizar `CHECKLIST.md` con estos criterios (F1 la está editando).
 
 ## 6. Evidencia
-`docs/informes/pasada-android-2/`: `F<n>.md` con filas `F3-07` (cuenta y estado · ruta y pasos · esperado con fuente · obtenido · estado · severidad · evidencia), `CHECKLIST.md` con enlace a la captura por fila, capturas por CDP o `capture_adb_screen`, video solo para gestos. Hallazgos: `review-refuter` (generales) y `rls-reviewer` (seguridad); al final, informe y pase a `PENDIENTES.md`.
+[Crono-Docu: https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2): `F<n>.md` con filas `F3-07` (cuenta y estado · ruta y pasos · esperado con fuente · obtenido · estado · severidad · evidencia), `CHECKLIST.md` con enlace a la captura por fila, capturas por CDP o `capture_adb_screen`, video solo para gestos. Hallazgos: `review-refuter` (generales) y `rls-reviewer` (seguridad); al final, informe y pase a `PENDIENTES.md`.
 
 ## 7. Íconos de Spotify y YouTube (planificado, no se ejecuta ahora)
 - **Los conseguimos:** el glifo SVG de `simple-icons` (CC0) para `spotify` y `youtube`, contrastado con las guías oficiales (Spotify Design Guidelines, YouTube Brand Resources): sin deformar, con tamaño mínimo y área libre, acompañando al texto.

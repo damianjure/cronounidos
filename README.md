@@ -9,7 +9,7 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 | Necesito… | Ver |
 | --- | --- |
 | Saber en qué estado está el proyecto | [docs/STATUS.md](docs/STATUS.md) (vigente, se actualiza con cada cambio) |
-| Un panorama del proyecto verificado contra el código | [docs/informes/INFORME-PROYECTO-2026-11-03.md](docs/informes/INFORME-PROYECTO-2026-11-03.md) (arquitectura, seguridad, calidad, hallazgos y qué leer) |
+| Un panorama del proyecto verificado contra el código | [Crono-Docu: informes/INFORME-PROYECTO-2026-11-03.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/INFORME-PROYECTO-2026-11-03.md) (arquitectura, seguridad, calidad, hallazgos y qué leer) |
 | Qué se lanzó y cómo volver atrás | [docs/archivo/PRODUCTION-RELEASE.md](docs/archivo/PRODUCTION-RELEASE.md), [docs/RECUPERACION.md](docs/RECUPERACION.md) |
 | Alcance aprobado y decisiones | [docs/PRD.md](docs/PRD.md), [docs/DECISIONS.md](docs/DECISIONS.md), [AGENTS.md](AGENTS.md) |
 | Qué queda pendiente ahora | [docs/PENDIENTES.md](docs/PENDIENTES.md) (por prioridad y por tema); lo hecho está en [docs/STATUS.md](docs/STATUS.md); [PENDIENTES-2026-10-27](docs/archivo/PENDIENTES-2026-10-27.md) es histórico |

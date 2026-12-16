@@ -1,6 +1,6 @@
 # Prueba de usabilidad con personas: 5 tareas
 
-- **Objetivo:** saber, con evidencia, si una persona real resuelve sola las tareas más frecuentes de cada rol. Hoy no hay ningún registro de uso real (la hoja de [pasada-android-E11-tareas.md](../informes/pasada-android-E11-tareas.md) está en blanco).
+- **Objetivo:** saber, con evidencia, si una persona real resuelve sola las tareas más frecuentes de cada rol. Hoy no hay ningún registro de uso real (la hoja de [pasada-android-E11-tareas.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-E11-tareas.md) está en blanco).
 - **Qué reemplaza y qué conserva:** completa el ítem 13 de [PENDIENTES.md](../PENDIENTES.md). Las tareas T2 a T5 de esa hoja siguen valiendo como extras; esta prueba suma las tareas donde el informe de producto del 24/11/2026 sospecha más fricción.
 - **Estado:** preparada, sin ejecutar.
 - **Duración:** unos 20 minutos por persona. Tres a cinco personas, una sesión cada una.
@@ -80,7 +80,7 @@ Al final, tres preguntas abiertas: «¿Qué fue lo más confuso?», «¿Qué esp
 - **Gravedad de cada problema:** 1 = molestia, 2 = demora, 3 = no pudo terminar, 4 = lo habría llevado a dejar la app.
 - **Regla de decisión:** una tarea que fracasa (gravedad 3 o 4) en 2 de 3 personas se arregla **antes** de construir algo nuevo.
 - **Qué no se concluye:** con 3 a 5 personas no se mide un porcentaje. Se buscan problemas repetidos, no estadísticas.
-- **Informe:** al terminar, un resumen en `docs/informes/` con la tabla de tareas, los problemas ordenados por gravedad y repetición, y las decisiones. Los hallazgos nuevos se agregan a [PENDIENTES.md](../PENDIENTES.md) con su origen.
+- **Informe:** al terminar, un resumen en [Crono-Docu: informes](https://github.com/damianjure/Crono-Docu/blob/main/informes) con la tabla de tareas, los problemas ordenados por gravedad y repetición, y las decisiones. Los hallazgos nuevos se agregan a [PENDIENTES.md](../PENDIENTES.md) con su origen.
 
 ## 6. Preparación
 
