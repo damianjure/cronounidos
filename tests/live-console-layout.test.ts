@@ -339,9 +339,19 @@ it("warns about pending activities at closing only when some are pending", () =>
 // reunión» and only then be refused, with the reason out of sight.
 it("asks whether the person may start and says why not instead of the button", () => {
   const src = readFileSync("src/components/live/live-console.tsx", "utf8");
-  expect(src).toMatch(
-    /\(result\.snapshot\.status === "running" \|\|\s*result\.snapshot\.status === "ready"\)/,
+  // «¿Puedo tomar el control?» se pregunta en vivo y también antes de empezar:
+  // lo decide get_live_state (y su compatibilidad en read-state.ts).
+  const sql = readFileSync(
+    "supabase/migrations/20270218120100_live_state_single_read.sql",
+    "utf8",
   );
+  expect(sql).toMatch(
+    /v_operate and v_status in \('running', 'ready'\)[\s\S]*live_can_take_control/,
+  );
+  expect(readFileSync("src/lib/live/read-state.ts", "utf8")).toMatch(
+    /canOperate && \(status === "running" \|\| status === "ready"\)\)\s*raw\.canTake/,
+  );
+  expect(src).toContain("setCanTake(parts.canTake)");
   expect(src).toMatch(
     /snapshot\.status === "ready" && canTake === false \? \(/,
   );

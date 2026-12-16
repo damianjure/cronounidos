@@ -1547,7 +1547,8 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
       readReady = resolve;
     });
     let intercepted = false;
-    await page.route(`**/rest/v1/rpc/get_live_snapshot`, async (route) => {
+    // The console reads everything in one call (get_live_state).
+    await page.route(`**/rest/v1/rpc/get_live_state`, async (route) => {
       if (route.request().method() !== "POST" || intercepted)
         return route.continue();
       intercepted = true;
@@ -1588,7 +1589,7 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     await expect(page.locator(".live-sync")).toContainText("Sin conexión");
     const delayedRead = page.waitForResponse(
       (response) =>
-        response.url().endsWith("/rest/v1/rpc/get_live_snapshot") &&
+        response.url().endsWith("/rest/v1/rpc/get_live_state") &&
         response.request().method() === "POST",
     );
     releaseRead();
@@ -1608,7 +1609,7 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
       }),
     ).toBeDisabled();
     await expect(page.locator(".live-sync")).toContainText("Sin conexión");
-    await page.unroute(`**/rest/v1/rpc/get_live_snapshot`);
+    await page.unroute(`**/rest/v1/rpc/get_live_state`);
     await page.context().setOffline(true);
     await page.evaluate(() => Reflect.deleteProperty(navigator, "onLine"));
     await expect(page.locator(".live-sync")).toContainText("Sin conexión");
