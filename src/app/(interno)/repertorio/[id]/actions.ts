@@ -227,7 +227,7 @@ const undoEntry = z.object({ entryId: z.uuid() });
 
 // «Deshacer» el último guardado del repertorio (F5.1, variante A): vuelve la lista,
 // el orden, los bloques, el tono y la playlist anteriores. La base solo deja
-// deshacer el último guardado, lo bloquea con el vivo iniciado y avisa (40001) si
+// deshacer el último guardado, lo bloquea con el vivo iniciado y avisa (CU403) si
 // alguien guardó otra cosa en el medio.
 export async function undoRepertoire(form: FormData) {
   const { access, meetingId } = await context(form);
