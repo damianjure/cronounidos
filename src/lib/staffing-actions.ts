@@ -1,5 +1,6 @@
 "use server";
 import { justifyIfGiven } from "@/lib/justify-unavailable";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
@@ -28,7 +29,7 @@ export async function configurePosition(form: FormData) {
     p_priority: p.priority,
     p_quantity: p.quantity,
   });
-  await finish(form, p.meetingId, error?.message);
+  await finish(form, p.meetingId, error);
 }
 export async function staffPosition(
   _previous: FormResult,
@@ -52,7 +53,7 @@ export async function staffPosition(
     p.personId,
     form.get("unavailableReason"),
   );
-  if (rejected) return await finishInForm(form, p.meetingId, rejected.message);
+  if (rejected) return await finishInForm(form, p.meetingId, rejected);
   const { data: successor, error } = await access.client.rpc(
     "staff_meeting_position",
     {
@@ -78,7 +79,7 @@ export async function staffPosition(
       return inForm("notaAsignacion");
     }
   }
-  if (error) return inForm(errorCode(error.message));
+  if (error) return inForm(errorCode(error));
   // Saved. If the person is also in another meeting at that time, the page says
   // which one; a failed read keeps the plain «saved».
   const read = await access.client.rpc("get_staffing_conflicts", {
@@ -127,12 +128,13 @@ export async function askTeam(
     withQuery(await staffingPage(form, value.data.meetingId), "ok=pedido"),
   );
 }
-function errorCode(error: string) {
-  if (error.includes("Person unavailable")) return "disponibilidad";
-  if (error.includes("Invalid reason")) return "motivo";
-  if (error.includes("Replacement changed")) return "reemplazo";
-  if (error.includes("Not live")) return "envivo";
-  return error.toLowerCase().includes("conflict") ? "conflicto" : "guardar";
+function errorCode(error: DbErrorLike) {
+  const message = error.message ?? "";
+  if (isDbError(error, "personUnavailable")) return "disponibilidad";
+  if (message.includes("Invalid reason")) return "motivo";
+  if (message.includes("Replacement changed")) return "reemplazo";
+  if (message.includes("Not live")) return "envivo";
+  return message.toLowerCase().includes("conflict") ? "conflicto" : "guardar";
 }
 // Invalid input goes back to the page with a code the page explains: a thrown
 // message never reaches the browser in production.
@@ -162,14 +164,14 @@ const inForm = (code: string): FormResult => ({
 async function finishInForm(
   form: FormData,
   id: string,
-  error?: string,
+  error?: DbErrorLike | null,
   done = "ok=1",
 ): Promise<FormResult> {
   if (error) return inForm(errorCode(error));
   revalidateStaffing(id);
   return redirect(withQuery(await staffingPage(form, id), done));
 }
-async function finish(form: FormData, id: string, error?: string) {
+async function finish(form: FormData, id: string, error?: DbErrorLike | null) {
   revalidateStaffing(id);
   redirect(
     withQuery(
@@ -193,7 +195,7 @@ export async function justifyConflict(
     p_fingerprint: p.fingerprint,
     p_reason: p.reason,
   });
-  return await finishInForm(form, p.meetingId, error?.message);
+  return await finishInForm(form, p.meetingId, error);
 }
 
 export async function adjustPosition(form: FormData) {
@@ -217,7 +219,7 @@ export async function adjustPosition(form: FormData) {
     p_priority: p.priority,
     p_remove: p.operation === "remove",
   });
-  await finish(form, p.meetingId, error?.message);
+  await finish(form, p.meetingId, error);
 }
 
 export async function replaceBlockPerson(
@@ -245,14 +247,14 @@ export async function replaceBlockPerson(
     p.personId,
     form.get("unavailableReason"),
   );
-  if (rejected) return await finishInForm(form, p.meetingId, rejected.message);
+  if (rejected) return await finishInForm(form, p.meetingId, rejected);
   const { error } = await access.client.rpc("replace_block_person", {
     p_meeting: p.meetingId,
     p_version: p.version,
     p_assignment: p.assignmentId,
     p_person: p.personId,
   });
-  return await finishInForm(form, p.meetingId, error?.message);
+  return await finishInForm(form, p.meetingId, error);
 }
 
 /** Responsable de participación del equipo en esta reunión (E17 T11). Vacío lo deja sin elegir. */
@@ -273,7 +275,7 @@ export async function setParticipationLead(form: FormData) {
     p_team: p.teamId,
     p_person: p.personId || null,
   });
-  await finish(form, p.meetingId, error?.message);
+  await finish(form, p.meetingId, error);
 }
 
 /** E18 T8: reemplazo durante la reunión (pedir, proponer, registrar, cancelar propuesta, volver). */
@@ -302,7 +304,7 @@ export async function liveReplacement(form: FormData) {
       person,
       form.get("unavailableReason"),
     );
-    if (rejected) return await finish(form, p.meetingId, rejected.message);
+    if (rejected) return await finish(form, p.meetingId, rejected);
   }
   const { error } =
     p.operation === "request"
@@ -327,7 +329,7 @@ export async function liveReplacement(form: FormData) {
             : await access.client.rpc("return_live_replacement", {
                 p_request: p.target,
               });
-  await finish(form, p.meetingId, error?.message);
+  await finish(form, p.meetingId, error);
 }
 
 /** E18 T10: «Reintentar carga» de la disponibilidad que no se vinculó a la reunión. */

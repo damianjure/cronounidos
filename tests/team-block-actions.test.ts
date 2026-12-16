@@ -155,6 +155,12 @@ it("editTeamResponsible: indisponible y motivo demasiado largo", async () => {
   expect(await redirected(() => editTeamResponsible(form(edit)))).toBe(
     `redirect:${path}?error=disponibilidad&momento=2`,
   );
+  m.rpc.mockResolvedValue({
+    error: { code: "CU101", message: "texto reescrito" },
+  });
+  expect(await redirected(() => editTeamResponsible(form(edit)))).toBe(
+    `redirect:${path}?error=disponibilidad&momento=2`,
+  );
   expect(
     await redirected(() =>
       editTeamResponsible(
