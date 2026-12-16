@@ -23,7 +23,8 @@ it("el hook refresca la página ante cambios de estado y de control", () => {
 
 it("el sondeo de respaldo no es más rápido que el de la consola", () => {
   const hook = read(hookPath);
-  const console_ = read("src/components/live/live-console.tsx");
+  // The console's polling lives in its sync hook.
+  const console_ = read("src/components/live/use-live-sync.ts");
   const num = (s: string, n: string) =>
     Number(new RegExp(`const ${n} = (\\d+)`).exec(s)![1]);
   expect(num(hook, "POLL_MS")).toBeGreaterThanOrEqual(num(console_, "POLL_MS"));
@@ -33,7 +34,7 @@ it("el sondeo de respaldo no es más rápido que el de la consola", () => {
 });
 
 it("la consola sigue suscrita igual", () => {
-  const c = read("src/components/live/live-console.tsx");
+  const c = read("src/components/live/use-live-sync.ts");
   expect(c).toContain('table: "meeting_live_state"');
   expect(c).toContain('event: "live_state"');
   expect(c).toContain('event: "live_control"');

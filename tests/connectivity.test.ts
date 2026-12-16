@@ -96,7 +96,10 @@ describe("banner and error state consume the shared state", () => {
 });
 
 describe("live console", () => {
-  const source = read("src/components/live/live-console.tsx");
+  // The console and its sync hook (use-live-sync.ts) together.
+  const source =
+    read("src/components/live/live-console.tsx") +
+    read("src/components/live/use-live-sync.ts");
   it("shares the reachability state with the banner", () => {
     expect(source).toContain("useReachability");
     expect(source).toMatch(/const online = readOnline && reachable/);
