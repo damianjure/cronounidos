@@ -186,7 +186,7 @@ const write = (
   state?: string,
   note?: string,
 ) => as(user, writeSql(target, state, note));
-const denied = { code: "P0001", message: "Forbidden" };
+const denied = { code: "42501", message: "Forbidden" };
 const permission = { code: "42501" };
 async function refuse(user: number | null, target: Subject) {
   await expect(read(user, target)).rejects.toMatchObject(denied);

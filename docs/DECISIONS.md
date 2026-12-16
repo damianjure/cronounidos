@@ -1472,10 +1472,12 @@ El propietario decidió que el nombre de marca es **Crono Us** (con «s» minús
 ## Códigos de error estables en vez de texto — 16/12/2026
 
 - La app no decide más por el texto de un error de la base (`message.includes("...")`): lee `error.code`. Un texto se reescribe sin querer; un código no.
-- Convención: sin permiso → `42501`; choque de versión → `40001`; el resto, SQLSTATE propio de clase `CU` + tres dígitos (0xx transversales, 1xx disponibilidad y dotación, 2xx en vivo, 3xx editor y revisión, 4xx música, 5xx personas y equipos). La tabla vigente es `DB_ERRORS` en `src/lib/db-errors.ts`.
+- Convención: sin permiso → `42501`; el resto (choques de versión incluidos), SQLSTATE propio de clase `CU` + tres dígitos (0xx transversales, 1xx disponibilidad y dotación, 2xx en vivo, 3xx editor y revisión, 4xx música, 5xx personas y equipos). La tabla vigente es `DB_ERRORS` en `src/lib/db-errors.ts`.
 - La base emite `raise exception '<texto>' using errcode = '<código>'` y **conserva el texto**. La app acepta el código nuevo o el texto viejo hasta que la migración esté aplicada en todos los entornos; recién entonces se retira el texto de cada entrada.
-- Un errcode propio deja de ser `raise_exception` (P0001): todo `exception when raise_exception` que dependa de ese error se pasa a `when sqlstate '<código>'` en la misma migración (hoy: `load_position` y `copy_meeting_staffing` para `CU101`; pendientes: `save_usual_meeting`, `repertoire_song_counts`).
-- Se hace por grupos de una función o error a la vez, con un test que falla si se rompe el código y otro por cada handler SQL.
+- Un errcode propio deja de ser `raise_exception` (P0001): todo `exception when raise_exception` que dependa de ese error se pasa a `when sqlstate '<código>'` en la misma migración (`load_position`, `copy_meeting_staffing`, `save_usual_meeting` y `repertoire_song_counts`).
+- Después de «Person unavailable», todo lo que resta va en **una sola migración generada** desde `DB_ERRORS` (decisión del propietario), con un test de contrato sobre el esquema final y otro por cada captura SQL.
+- Los choques de versión no usan `40001`: en PostgREST responde HTTP 500 (medido en el Supabase local); con `CU…` responde 400.
+- «Base team is locked» queda fuera de la tabla: ya sale con `42501` y la app la distingue por el texto.
 
 ## El «No encontramos» de quien no edita llega como HTML — 16/12/2026
 

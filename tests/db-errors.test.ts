@@ -1,23 +1,31 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DB_ERRORS, isDbError } from "@/lib/db-errors";
+import { DB_ERRORS, isDbError, type DbErrorKey } from "@/lib/db-errors";
+
+const entries = Object.entries(DB_ERRORS) as [
+  DbErrorKey,
+  { code: string; messages: readonly string[] },
+][];
 
 describe("isDbError", () => {
-  it("reconoce el código nuevo aunque el mensaje no diga nada", () => {
-    expect(
-      isDbError({ code: "CU101", message: "otro texto" }, "personUnavailable"),
-    ).toBe(true);
+  it("reconoce cada clave por su código aunque el mensaje no diga nada", () => {
+    for (const [key, { code }] of entries)
+      expect(isDbError({ code, message: "otro texto" }, key), key).toBe(true);
   });
-  it("reconoce el texto viejo si todavía no llega el código (migración sin aplicar)", () => {
-    expect(
-      isDbError({ message: "Person unavailable" }, "personUnavailable"),
-    ).toBe(true);
+  it("reconoce cada texto viejo si todavía no llega el código (migración sin aplicar)", () => {
+    for (const [key, { messages }] of entries)
+      for (const message of messages)
+        expect(isDbError({ code: "P0001", message }, key), message).toBe(true);
   });
-  it("no confunde otros errores", () => {
-    expect(
-      isDbError({ code: "42501", message: "Forbidden" }, "personUnavailable"),
-    ).toBe(false);
+  it("ni el código ni el texto de una clave se toman por otra", () => {
+    for (const [key, { code, messages }] of entries)
+      for (const [other] of entries) {
+        if (other === key) continue;
+        expect(isDbError({ code, message: messages[0] }, other), other).toBe(
+          false,
+        );
+      }
+  });
+  it("sin error, o sin código ni mensaje, no es ninguno", () => {
     expect(isDbError(null, "personUnavailable")).toBe(false);
     expect(isDbError({ code: null, message: null }, "personUnavailable")).toBe(
       false,
@@ -25,37 +33,17 @@ describe("isDbError", () => {
   });
 });
 
-// El registro y la base tienen que decir lo mismo: cada código del registro lo
-// tiene que emitir alguna migración con su texto, y ninguna migración puede
-// usar un código `CU` que el registro no conozca (así no hay códigos sueltos
-// que el cliente nunca lee, ni dos significados para el mismo código).
-const sql = readdirSync("supabase/migrations")
-  .filter((f) => f.endsWith(".sql"))
-  .map((f) => readFileSync(join("supabase/migrations", f), "utf8"))
-  .join("\n");
-
-describe("códigos de error: registro de la app ↔ migraciones", () => {
-  it("cada código del registro sale de un raise con su texto", () => {
-    for (const [key, { code, legacyText }] of Object.entries(DB_ERRORS)) {
-      const raise = new RegExp(
-        `raise\\s+exception\\s+'{1,2}${legacyText}'{1,2}[^;]*errcode\\s*=\\s*'{1,2}${code}'{1,2}`,
-        "i",
+describe("tabla de códigos", () => {
+  it("cada código es 42501 (sin permiso) o CU + 3 dígitos", () => {
+    for (const [key, { code }] of entries)
+      expect(code, key).toMatch(
+        key === "forbidden" ? /^42501$/ : /^CU[0-5]\d{2}$/,
       );
-      expect(
-        raise.test(sql),
-        `${key}: ningún raise '${legacyText}' con ${code}`,
-      ).toBe(true);
-    }
   });
-  it("no hay códigos CU en las migraciones fuera del registro", () => {
-    const known = new Set(Object.values(DB_ERRORS).map((e) => e.code));
-    const used = new Set(
-      [...sql.matchAll(/errcode\s*=\s*''?(CU\d{3})''?/gi)].map((m) => m[1]),
-    );
-    expect([...used].filter((c) => !known.has(c as never))).toEqual([]);
-  });
-  it("los códigos del registro no se repiten", () => {
-    const codes = Object.values(DB_ERRORS).map((e) => e.code);
+  it("no se repiten códigos ni textos", () => {
+    const codes = entries.map(([, e]) => e.code);
+    const messages = entries.flatMap(([, e]) => e.messages);
     expect(new Set(codes).size).toBe(codes.length);
+    expect(new Set(messages).size).toBe(messages.length);
   });
 });
