@@ -240,6 +240,19 @@ export function useLiveSync(
   }, [reachable, refresh]);
   useEffect(() => {
     mounted.current = true;
+    // This run's own flag: `mounted` is shared, so a run cleaned up while
+    // `connect()` awaited would see the next run's `true` and open channels
+    // nobody closes (the effect reruns on a new meeting and on a new `refresh`).
+    let active = true;
+    // The jittered reads, so cleanup can cancel the ones still waiting.
+    const jitters = new Set<ReturnType<typeof setTimeout>>();
+    const later = (ms: number) => {
+      const timer = setTimeout(() => {
+        jitters.delete(timer);
+        if (active) void refresh();
+      }, ms);
+      jitters.add(timer);
+    };
     reference.current ??= {
       server: Date.parse(firstServerNow.current),
       local: performance.now(),
@@ -292,13 +305,13 @@ export function useLiveSync(
     let broadcast: RealtimeChannel | null = null;
     async function connect() {
       const { data, error } = await client.auth.getSession();
-      if (!mounted.current) return;
+      if (!active) return;
       if (error || !data.session) {
         setRealtime(false);
         return;
       }
       await client.realtime.setAuth(data.session.access_token);
-      if (!mounted.current) return;
+      if (!active) return;
       channel = client
         .channel(`meeting-live-pg:${initial.meetingId}`, {
           config: { postgres_changes_options: { wait: true } },
@@ -313,10 +326,7 @@ export function useLiveSync(
           },
           () => {
             // Spread the refetch so every device does not hit at once.
-            setTimeout(
-              () => void refresh(),
-              Math.random() * REALTIME_JITTER_MS,
-            );
+            later(Math.random() * REALTIME_JITTER_MS);
           },
         )
         .on("system", {}, (payload) => {
@@ -365,13 +375,13 @@ export function useLiveSync(
         .on("broadcast", { event: "live_state" }, ({ payload }) => {
           if (!mounted.current) return;
           if (!liveBroadcastAdvance(payload, latest.current.version)) return;
-          setTimeout(() => void refresh(), Math.random() * BROADCAST_JITTER_MS);
+          later(Math.random() * BROADCAST_JITTER_MS);
         })
         .on("broadcast", { event: "live_control" }, () => {
           if (!mounted.current) return;
           // VIVO-11: spread it like the other broadcasts, so every device does
           // not read at the same instant when control changes hands.
-          setTimeout(() => void refresh(), Math.random() * BROADCAST_JITTER_MS);
+          later(Math.random() * BROADCAST_JITTER_MS);
         })
         .subscribe((status) => {
           if (mounted.current && status === "CHANNEL_ERROR")
@@ -381,10 +391,12 @@ export function useLiveSync(
         });
     }
     void connect().catch(() => {
-      if (mounted.current) setRealtime(false);
+      if (active) setRealtime(false);
     });
     return () => {
+      active = false;
       mounted.current = false;
+      for (const timer of jitters) clearTimeout(timer);
       clearTimeout(initialize);
       clearInterval(tick);
       clearInterval(poll);
