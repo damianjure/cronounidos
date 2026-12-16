@@ -25,7 +25,7 @@ it("keeps invalid and unpublished resources separate from permission denial", as
 
   m.rpc.mockResolvedValue({
     data: null,
-    error: { message: "Published meeting" },
+    error: { message: "Published meeting required" },
   });
   const unpublished = await readLive("11111111-1111-4111-8111-111111111111");
   expect(unpublished).toMatchObject({

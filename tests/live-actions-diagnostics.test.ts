@@ -78,7 +78,7 @@ it("gives start and close their own message when the person cannot lead the live
 it("uses the shared denial reason for a Forbidden live transition", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "transition_live"
-      ? { error: { message: "Forbidden: operator required" } }
+      ? { error: { message: "Forbidden" } }
       : { error: null },
   );
   expect(await operateLive(command)).toMatchObject({
