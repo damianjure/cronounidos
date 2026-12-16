@@ -9,6 +9,10 @@ export type ApprovedAccess = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
   { state: "approved" }
 >;
+type StaffingRead = {
+  data: unknown;
+  error: { message: string } | null;
+};
 type ParticipationLead = {
   teamId: string;
   personId: string | null;
@@ -40,10 +44,11 @@ export async function loadPositionsBoard(
   access: ApprovedAccess,
   id: string,
   day: string | undefined,
+  /** The same `get_meeting_staffing` read when the caller already started it. */
+  staffingRead?: PromiseLike<StaffingRead>,
 ) {
-  const { data, error } = await access.client.rpc("get_meeting_staffing", {
-    p_meeting: id,
-  });
+  const { data, error } = await (staffingRead ??
+    access.client.rpc("get_meeting_staffing", { p_meeting: id }));
   if (error) {
     if (error.message.includes("Forbidden")) return null;
     throw new Error("No se pudieron consultar los puestos.");

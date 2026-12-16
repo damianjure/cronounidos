@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { originQuery } from "@/lib/back-to";
@@ -13,6 +14,32 @@ import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
  * (02/12/2026): it is about the content of the meeting, not about who serves.
  * A read that does not answer for a team leaves that row out.
  */
+type TeamContentRow = { team: { id: string; name: string }; blocks: number };
+
+/**
+ * The rows of the section, once per request: the editor starts it before its
+ * own reads so it does not wait for them (only read during render, never in
+ * an action, so it cannot hold a value from before a write).
+ */
+export const loadTeamContentRows = cache(
+  async (id: string): Promise<TeamContentRow[]> => {
+    const outcome = await loadPersonasNav(id);
+    if (outcome.kind !== "loaded" || outcome.data.teams.length === 0) return [];
+    const access = await requireAccess();
+    if (access.state !== "approved") return [];
+    return (
+      await Promise.all(
+        outcome.data.teams.map(async (team) => {
+          const notes = await loadTeamNotes(access, id, team.id).catch(
+            () => null,
+          );
+          return notes ? { team, blocks: notes.snapshot.blocks.length } : null;
+        }),
+      )
+    ).filter((row): row is TeamContentRow => row !== null);
+  },
+);
+
 export async function ProgramaTeamContent({
   id,
   volver,
@@ -22,23 +49,7 @@ export async function ProgramaTeamContent({
   volver?: string;
 }) {
   const origin = originQuery(volver);
-  const outcome = await loadPersonasNav(id);
-  if (outcome.kind !== "loaded" || outcome.data.teams.length === 0) return null;
-  const access = await requireAccess();
-  if (access.state !== "approved") return null;
-  const rows = (
-    await Promise.all(
-      outcome.data.teams.map(async (team) => {
-        const notes = await loadTeamNotes(access, id, team.id).catch(
-          () => null,
-        );
-        return notes ? { team, blocks: notes.snapshot.blocks.length } : null;
-      }),
-    )
-  ).filter(
-    (row): row is { team: { id: string; name: string }; blocks: number } =>
-      row !== null,
-  );
+  const rows = await loadTeamContentRows(id);
   if (rows.length === 0) return null;
   const filled = rows.filter((row) => row.blocks > 0);
   const empty = rows.filter((row) => row.blocks === 0);

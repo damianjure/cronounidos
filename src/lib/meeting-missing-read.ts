@@ -21,10 +21,13 @@ export async function loadMissing(
   access: Pick<ApprovedAccess, "client" | "orgId">,
   meetingId: string,
   volver: "inicio" | "reunion",
+  /** The same `get_meeting_staffing` read when the caller already started it. */
+  staffingRead?: PromiseLike<{ data: unknown; error: unknown }>,
 ): Promise<MissingItem[] | null> {
   try {
     const [posts, tasks, teams] = await Promise.all([
-      access.client.rpc("get_meeting_staffing", { p_meeting: meetingId }),
+      staffingRead ??
+        access.client.rpc("get_meeting_staffing", { p_meeting: meetingId }),
       access.client
         .from("area_tasks")
         .select("id,title,team_id,due_date,required,done")

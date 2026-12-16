@@ -20,10 +20,14 @@ import { loadMissing } from "@/lib/meeting-missing-read";
 import { meetingPending } from "@/lib/staffing/pending";
 import { MeetingBack } from "@/components/meeting/meeting-back";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
-import { loadMeetingNav } from "@/lib/meeting-nav";
+import { loadMeetingContents, loadMeetingNav } from "@/lib/meeting-nav";
 import { ShareProgramLink } from "@/components/meeting/share-program-link";
 import { meetingOrigin } from "@/lib/meeting-origin";
-import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
+import {
+  ProgramaTeamContent,
+  loadTeamContentRows,
+} from "@/components/meeting/programa-team-content";
+import { loadTeToca } from "@/components/meeting/te-toca";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 import { LeftFreeNotice } from "@/components/editor/left-free-notice";
@@ -67,6 +71,7 @@ export async function EditorContent({
     // se convierte en una pantalla vacía: se resuelve como reunión no visible.
     const rehearsal = await loadRehearsalInfo(id).catch(() => null);
     if (!rehearsal?.manages) notFound();
+    warmTabs(id);
     let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
     let access: Awaited<ReturnType<typeof requireAccess>>;
     try {
@@ -122,6 +127,10 @@ export async function EditorContent({
       </>
     );
   }
+  // Solo para quien edita (sin gastar consultas en quien no entra): lo que
+  // los hijos van a pedir sale ya, junto con las lecturas propias del editor.
+  warmTabs(id);
+  warm(loadTeamContentRows(id));
   let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
   let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   let access: Awaited<ReturnType<typeof requireAccess>>;
@@ -143,136 +152,91 @@ export async function EditorContent({
       notFound();
     throw error;
   }
-  // «Compartir» after publishing: the same permission as the share page.
-  const nav = await loadMeetingNav(id);
+  const approved = access.state === "approved" ? access : null;
+  const day = snapshot.metadata.date;
+  // De acá en adelante cada lectura depende solo de la sesión y de la reunión,
+  // así que salen todas juntas. Una consulta de Supabase no sale hasta que
+  // alguien la espera, y sale otra vez por cada espera: `Promise.resolve` la
+  // dispara ahora y deja una sola respuesta para quien la comparta.
+  //
+  // «Qué falta» y la lista de responsables leen los mismos puestos: una vez.
+  const staffingRead = approved
+    ? Promise.resolve(
+        approved.client.rpc("get_meeting_staffing", { p_meeting: id }),
+      )
+    : null;
+  const [
+    nav,
+    away,
+    canCreatePerson,
+    parallelPart,
+    live,
+    series,
+    worship,
+    staffingResult,
+    missing,
+    leftFree,
+    pickerData,
+  ] = await Promise.all([
+    // «Compartir» after publishing: the same permission as the share page.
+    loadMeetingNav(id),
+    // Future marked days only; RLS limits rows to people this session can assign.
+    approved
+      ? approved.client
+          .from("person_unavailability")
+          .select("person_id,starts_on,ends_on")
+          .gte("ends_on", argentinaDate())
+      : { data: [], error: null },
+    // «Crear persona» is offered only to who can already create people.
+    approved
+      ? permissionRpc(approved.client, "has_permission", {
+          p_org: approved.orgId,
+          p_permission: "assign",
+          p_team: null,
+        }).then((r) => r.data === true)
+      : false,
+    approved ? readParallel(approved, id) : null,
+    approved ? readLive(approved, id) : null,
+    approved ? readSeries(approved, id) : null,
+    // Alabanza (S9, S10): la lectura acotada del día, una sola vez para toda la
+    // tarjeta cerrada. Trae solo posición, título, si tiene letra, los enlaces y
+    // las voces como ids; una lectura fallida deja la tarjeta como hoy.
+    approved
+      ? Promise.resolve(
+          approved.client.rpc("get_worship_view", { p_meeting: id }),
+        ).then((r) => parseWorshipView(r.data))
+      : null,
+    staffingRead,
+    // Boceto G: what is left, with its link, above the activities. A failed
+    // read (of the posts or the tasks) gives null and the status line stays.
+    approved ? loadMissing(approved, id, "reunion", staffingRead!) : null,
+    // A failed read only drops the notice: the copy is already there.
+    query.copiada && approved
+      ? Promise.resolve(
+          approved.client.rpc("copy_left_free", {
+            p_source: query.copiada,
+            p_target: id,
+          }),
+        ).then((r) => r.data)
+      : null,
+    // Who can, per team, for the responsibles list: the same reading as the
+    // posts. A failed one leaves the plain list, which says so.
+    approved
+      ? loadPositionsBoard(approved, id, day, staffingRead!)
+          .then(
+            (board): PickerData | null =>
+              board && { day, failed: false, teams: board.pickerTeams() },
+          )
+          .catch((): PickerData => ({ day, failed: true, teams: [] }))
+      : null,
+  ]);
+  if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const canShare =
     nav.kind === "loaded" &&
     nav.data.canShare &&
     nav.data.status !== "cancelled";
   // «Qué falta»: the coverage line under the title. It answers only to who the
   // database lets read the staffing; a failed or forbidden read hides it.
-  const staffingRead =
-    access.state === "approved"
-      ? access.client.rpc("get_meeting_staffing", { p_meeting: id })
-      : null;
-  // Future marked days only; RLS limits rows to people this session can assign.
-  const away =
-    access.state === "approved"
-      ? await access.client
-          .from("person_unavailability")
-          .select("person_id,starts_on,ends_on")
-          .gte("ends_on", argentinaDate())
-      : { data: [], error: null };
-  if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
-  // «Crear persona» is offered only to who can already create people.
-  const canCreatePerson =
-    access.state === "approved" &&
-    (
-      await permissionRpc(access.client, "has_permission", {
-        p_org: access.orgId,
-        p_permission: "assign",
-        p_team: null,
-      })
-    ).data === true;
-  // Only a main program has parallel programs; a child answers Forbidden.
-  const parallel =
-    access.state === "approved"
-      ? await access.client.rpc("parallel_programs", { p_parent: id })
-      : null;
-  const isMain =
-    !!parallel &&
-    !parallel.error &&
-    Array.isArray((parallel.data as ParallelData | null)?.programs);
-  const canAddParallel =
-    isMain &&
-    access.state === "approved" &&
-    (
-      await permissionRpc(access.client, "has_permission", {
-        p_org: access.orgId,
-        p_permission: "plan",
-        p_team: null,
-      })
-    ).data === true;
-  // The public agenda link follows what an anonymous reader would actually get:
-  // a finished or cancelled meeting has none. Parallel programs never do.
-  const agenda =
-    isMain && access.state === "approved"
-      ? await access.client.rpc("public_agenda", { p_meeting: id })
-      : null;
-  const publicAgenda = agenda
-    ? Array.isArray(agenda.data) && agenda.data.length > 0
-    : null;
-  // E15 T7: once the meeting is live, who leads it can send changes to the live.
-  const liveRow =
-    access.state === "approved"
-      ? await access.client
-          .from("meeting_live_state")
-          .select("status")
-          .eq("meeting_id", id)
-          .maybeSingle()
-      : null;
-  const liveStatus =
-    liveRow?.data?.status === "running" ||
-    liveRow?.data?.status === "interrupted"
-      ? liveRow.data.status
-      : null;
-  let liveChanges: {
-    pending: ReturnType<typeof livePendingChanges.parse>;
-    history: ReturnType<typeof liveChangeHistory.parse>;
-  } | null = null;
-  if (liveStatus && access.state === "approved") {
-    // The history answers only to who can lead the live: that is who may send.
-    const history = await access.client.rpc("get_live_change_history", {
-      p_meeting: id,
-    });
-    const parsedHistory = history.error
-      ? null
-      : liveChangeHistory.safeParse(history.data);
-    if (parsedHistory?.success) {
-      const pending = await access.client.rpc("get_live_pending_changes", {
-        p_meeting: id,
-      });
-      const parsedPending = pending.error
-        ? null
-        : livePendingChanges.safeParse(pending.data);
-      liveChanges = {
-        pending: parsedPending?.success
-          ? parsedPending.data
-          : { pending: false },
-        history: parsedHistory.data,
-      };
-    }
-  }
-  // E19 T8: name and number of the series, together, in the internal view
-  // only (the public agenda shows neither: P13). A failed read just hides it.
-  const seriesRow =
-    access.state === "approved"
-      ? await access.client
-          .from("meetings")
-          .select("series_id,series_number")
-          .eq("id", id)
-          .maybeSingle()
-      : null;
-  const seriesTitle =
-    access.state === "approved" && seriesRow?.data?.series_id
-      ? (
-          await access.client
-            .from("series")
-            .select("title")
-            .eq("id", seriesRow?.data?.series_id)
-            .maybeSingle()
-        ).data?.title
-      : null;
-  // Alabanza (S9, S10): la lectura acotada del día, una sola vez para toda la
-  // tarjeta cerrada. Trae solo posición, título, si tiene letra, los enlaces y
-  // las voces como ids; una lectura fallida deja la tarjeta como hoy.
-  const worship =
-    access.state === "approved"
-      ? parseWorshipView(
-          (await access.client.rpc("get_worship_view", { p_meeting: id })).data,
-        )
-      : null;
-  const staffingResult = staffingRead ? await staffingRead : null;
   const staffingView =
     staffingResult && !staffingResult.error
       ? staffing.safeParse(staffingResult.data)
@@ -280,44 +244,19 @@ export async function EditorContent({
   const pending = staffingView?.success
     ? meetingPending(staffingView.data, id, volver)
     : null;
-  // Boceto G: what is left, with its link, above the activities. With nothing
-  // missing (or a failed read) the status line stays as it was.
-  const missing =
-    staffingView?.success && access.state === "approved"
-      ? await loadMissing(access, id, "reunion")
-      : null;
-  // A failed read only drops the notice: the copy is already there.
-  const leftFree =
-    query.copiada && access.state === "approved" && access.client
-      ? (
-          await access.client.rpc("copy_left_free", {
-            p_source: query.copiada,
-            p_target: id,
-          })
-        ).data
-      : null;
-  // Who can, per team, for the responsibles list: the same reading as the
-  // posts. A failed one leaves the plain list, which says so.
-  const day = snapshot.metadata.date;
-  let pickerData: PickerData | null = null;
-  if (access.state === "approved") {
-    try {
-      const board = await loadPositionsBoard(access, id, day);
-      if (board)
-        pickerData = { day, failed: false, teams: board.pickerTeams() };
-    } catch {
-      pickerData = { day, failed: true, teams: [] };
-    }
-  }
+  const isMain = parallelPart?.isMain ?? false;
+  const parallel = parallelPart?.parallel ?? null;
+  const canAddParallel = parallelPart?.canAdd ?? false;
+  const publicAgenda = parallelPart?.publicAgenda ?? null;
+  const liveStatus = live?.status ?? null;
+  const liveChanges = live?.changes ?? null;
   return (
     <>
       <MeetingBack id={id} volver={volver} date={snapshot.metadata.date} />
-      {seriesTitle && (
+      {series && (
         <p className="muted meeting-series">
-          Serie: {seriesTitle}
-          {seriesRow?.data?.series_number
-            ? ` · N.º ${seriesRow?.data?.series_number}`
-            : ""}
+          Serie: {series.title}
+          {series.number ? ` · N.º ${series.number}` : ""}
         </p>
       )}
       {query.creada === "1" && (
@@ -384,7 +323,7 @@ export async function EditorContent({
       )}
       <ProgramaTeamContent id={id} volver={volver} />
       {/* Secondary block: the title and activities come first (V2 E13 · S7). */}
-      {isMain && (
+      {isMain && parallel && (
         <ParallelPrograms
           parentId={id}
           data={parallel.data as ParallelData}
@@ -393,4 +332,109 @@ export async function EditorContent({
       )}
     </>
   );
+}
+
+type Approved = Extract<
+  Awaited<ReturnType<typeof requireAccess>>,
+  { state: "approved" }
+>;
+
+/** Starts a memoized read now; whoever awaits it later gets its outcome. */
+function warm(read: Promise<unknown>) {
+  read.catch(() => {});
+}
+
+/**
+ * What the tabs (`MeetingNav`) will ask for: memoized per request, so starting
+ * it here means the tabs find the answer on its way instead of starting last.
+ */
+function warmTabs(id: string) {
+  warm(loadMeetingNav(id));
+  warm(loadTeToca(id));
+  warm(loadMeetingContents(id));
+}
+
+/**
+ * Only a main program has parallel programs; a child answers Forbidden. The
+ * permission and the public agenda go out with it and are used only for a main
+ * program. The agenda link follows what an anonymous reader would actually get:
+ * a finished or cancelled meeting has none. Parallel programs never do.
+ */
+async function readParallel(access: Approved, id: string) {
+  const [parallel, plan, agenda] = await Promise.all([
+    access.client.rpc("parallel_programs", { p_parent: id }),
+    permissionRpc(access.client, "has_permission", {
+      p_org: access.orgId,
+      p_permission: "plan",
+      p_team: null,
+    }),
+    access.client.rpc("public_agenda", { p_meeting: id }),
+  ]);
+  const isMain =
+    !parallel.error &&
+    Array.isArray((parallel.data as ParallelData | null)?.programs);
+  return {
+    parallel,
+    isMain,
+    canAdd: isMain && plan.data === true,
+    publicAgenda: isMain
+      ? Array.isArray(agenda.data) && agenda.data.length > 0
+      : null,
+  };
+}
+
+/** E15 T7: once the meeting is live, who leads it can send changes to the live. */
+async function readLive(access: Approved, id: string) {
+  const row = await access.client
+    .from("meeting_live_state")
+    .select("status")
+    .eq("meeting_id", id)
+    .maybeSingle();
+  const status =
+    row.data?.status === "running" || row.data?.status === "interrupted"
+      ? (row.data.status as "running" | "interrupted")
+      : null;
+  if (!status) return null;
+  // The history answers only to who can lead the live: that is who may send.
+  const [history, pending] = await Promise.all([
+    access.client.rpc("get_live_change_history", { p_meeting: id }),
+    access.client.rpc("get_live_pending_changes", { p_meeting: id }),
+  ]);
+  const parsedHistory = history.error
+    ? null
+    : liveChangeHistory.safeParse(history.data);
+  if (!parsedHistory?.success) return { status, changes: null };
+  const parsedPending = pending.error
+    ? null
+    : livePendingChanges.safeParse(pending.data);
+  return {
+    status,
+    changes: {
+      pending: parsedPending?.success ? parsedPending.data : { pending: false },
+      history: parsedHistory.data,
+    },
+  };
+}
+
+/**
+ * E19 T8: name and number of the series, together, in the internal view only
+ * (the public agenda shows neither: P13). A failed read just hides it.
+ */
+async function readSeries(access: Approved, id: string) {
+  const row = await access.client
+    .from("meetings")
+    .select("series_id,series_number")
+    .eq("id", id)
+    .maybeSingle();
+  if (!row.data?.series_id) return null;
+  const title = (
+    await access.client
+      .from("series")
+      .select("title")
+      .eq("id", row.data.series_id)
+      .maybeSingle()
+  ).data?.title as string | undefined;
+  return title
+    ? { title, number: row.data.series_number as number | null }
+    : null;
 }
