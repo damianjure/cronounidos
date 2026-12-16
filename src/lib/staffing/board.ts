@@ -9,7 +9,7 @@ export type ApprovedAccess = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
   { state: "approved" }
 >;
-export type ParticipationLead = {
+type ParticipationLead = {
   teamId: string;
   personId: string | null;
   personName: string | null;
@@ -17,7 +17,7 @@ export type ParticipationLead = {
   canSet: boolean;
   candidates: { id: string; name: string }[];
 };
-export type LiveReplacement = {
+type LiveReplacement = {
   id: string;
   team_id: string;
   position_id: string;

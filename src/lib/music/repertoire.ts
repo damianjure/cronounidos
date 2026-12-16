@@ -48,7 +48,7 @@ export const toSaveItems = (list: RepertoireEntry[]) =>
   });
 
 const nullableText = z.string().nullable().optional();
-export const musicScope = z.object({
+const musicScope = z.object({
   scope: z.literal("music"),
   version: z.number().int().nonnegative(),
   playlist: nullableText,
@@ -84,7 +84,7 @@ const sharedItem = z.object({
   key: nullableText,
 });
 const linkFields = { spotifyUrl: nullableText, youtubeUrl: nullableText };
-export const multimediaScope = z.object({
+const multimediaScope = z.object({
   scope: z.literal("multimedia"),
   playlist: nullableText,
   inPreparation: z.boolean(),
@@ -93,19 +93,19 @@ export const multimediaScope = z.object({
 // Sonido y Sonido Stream ven las canciones desde la carga (E20 T5). Sonido suma
 // los cifrados; las notas privadas de Música nunca llegan.
 const soundItem = sharedItem.extend(linkFields);
-export const soundScope = z.object({
+const soundScope = z.object({
   scope: z.literal("sound"),
   playlist: nullableText,
   items: z.array(
     soundItem.extend({ chords: nullableText, chordsKey: nullableText }),
   ),
 });
-export const soundStreamScope = z.object({
+const soundStreamScope = z.object({
   scope: z.literal("sound_stream"),
   playlist: nullableText,
   items: z.array(soundItem),
 });
-export const sharedScope = z.object({
+const sharedScope = z.object({
   scope: z.literal("shared"),
   shared: z
     .object({

@@ -4,7 +4,7 @@
 // 08/12/2026 (owner): tones follow the order of the church's teams (by name),
 // so two teams never share a tone while there are six or fewer. `teamTone` is
 // the fallback when that list is not at hand: same id, same tone.
-export const TEAM_TONES = 6;
+const TEAM_TONES = 6;
 
 export function teamTone(teamId: string): number {
   let hash = 0;

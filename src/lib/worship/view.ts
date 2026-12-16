@@ -5,7 +5,7 @@ import { z } from "zod";
 // y «Sigue» en En vivo. No trae letra, artista ni acordes —tampoco acá se piden—
 // y las voces viajan como ids de persona: el nombre se resuelve con los permisos
 // de siempre. El único nombre resuelto es el responsable del día (fue pedido).
-export const worshipSong = z.object({
+const worshipSong = z.object({
   position: z.number().int().nonnegative(),
   title: z.string(),
   hasLyrics: z.boolean(),

@@ -17,7 +17,7 @@ async function closeDevice(page: import("@playwright/test").Page) {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 const home = (page: import("@playwright/test").Page) =>
-  page.getByRole("link", { name: /^Crono US/ }).first();
+  page.getByRole("link", { name: /^Crono Us/ }).first();
 
 test("instalar muestra pasos, no instala por abrir y permite volver con Escape", async ({
   page,
@@ -33,7 +33,7 @@ test("instalar muestra pasos, no instala por abrir y permite volver con Escape",
   ).toHaveCount(0);
   await button.click();
   const guide = page.getByRole("region", {
-    name: "Instalar Crono US, paso a paso",
+    name: "Instalar Crono Us, paso a paso",
   });
   await expect(guide).toBeFocused();
   await expect(guide).toContainText("No cambia tu cuenta ni tus permisos");
@@ -122,7 +122,7 @@ for (const outcome of ["accepted", "dismissed", "error"] as const)
     ).toHaveCount(0);
     await expect(
       page.getByText(
-        "Crono US está instalada o abierta como aplicación en este dispositivo.",
+        "Crono Us está instalada o abierta como aplicación en este dispositivo.",
         { exact: true },
       ),
     ).toHaveCount(0);
@@ -131,7 +131,7 @@ for (const outcome of ["accepted", "dismissed", "error"] as const)
         window.dispatchEvent(new Event("appinstalled")),
       );
       await expect(page.getByRole("status")).toContainText(
-        "Crono US está instalada",
+        "Crono Us está instalada",
       );
     }
   });
@@ -160,7 +160,7 @@ test("standalone: no ofrece vista desktop y reconoce app instalada sin volver a 
     .getByRole("button", { name: "Instalar app", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "Crono US está instalada",
+    "Crono Us está instalada",
   );
   await expect(
     page.getByRole("button", {

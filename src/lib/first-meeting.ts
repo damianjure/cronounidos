@@ -10,7 +10,7 @@ export type FirstMeetingInput = {
   date: string;
 };
 
-export type FirstStep = { name: string; detail: string; done: boolean };
+type FirstStep = { name: string; detail: string; done: boolean };
 
 /** The Sunday after `today` (YYYY-MM-DD). */
 export function nextSunday(today: string) {

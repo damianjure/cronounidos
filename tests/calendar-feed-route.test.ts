@@ -40,7 +40,7 @@ it("serves my calendar without a session, uncached and never echoing the token",
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(response.headers.get("x-robots-tag")).toBe("noindex");
   const body = await response.text();
-  expect(body).toContain("X-WR-CALNAME:Mis asignaciones · Crono US");
+  expect(body).toContain("X-WR-CALNAME:Mis asignaciones · Crono Us");
   expect(body).toContain("SUMMARY:Cámaras · Domingo");
   // The card was unanswered: it shows as tentative in the phone calendar.
   expect(body).toContain("STATUS:TENTATIVE");

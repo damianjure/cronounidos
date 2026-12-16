@@ -12,7 +12,7 @@ const dayFormatter = new Intl.DateTimeFormat("en-CA", {
 const dayNumber = (iso: string) =>
   Math.round(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 
-export function daysUntil(dateIso: string, now: Date) {
+function daysUntil(dateIso: string, now: Date) {
   return dayNumber(dateIso) - dayNumber(dayFormatter.format(now));
 }
 

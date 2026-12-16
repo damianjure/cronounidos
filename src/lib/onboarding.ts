@@ -47,7 +47,7 @@ export function onboardingSteps(
       done: c.meetings > 0,
     },
     {
-      label: "Invitar a tu equipo a Crono US",
+      label: "Invitar a tu equipo a Crono Us",
       href: "/personas?view=invitaciones",
       done: c.members > 1,
     },

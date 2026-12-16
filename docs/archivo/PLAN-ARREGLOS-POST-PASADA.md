@@ -1,6 +1,6 @@
 # Plan de arreglos tras la pasada Android (19/11/2026)
 
-Origen: [informe final](../informes/PASADA-ANDROID-2026-11-19.md), [F1–F9](../informes/pasada-android-2) y [CHECKLIST](../informes/pasada-android-2/CHECKLIST.md). Base: `main` en `e4a44ff`. Gestiona el plan Opus; el código lo escriben sesiones Sonnet 5.5 (una por tanda, ver §4). Este documento no cambia código.
+Origen: [informe final](https://github.com/damianjure/Crono-Docu/blob/main/informes/PASADA-ANDROID-2026-11-19.md), [F1–F9](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2) y [CHECKLIST](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2/CHECKLIST.md). Base: `main` en `e4a44ff`. Gestiona el plan Opus; el código lo escriben sesiones Sonnet 5.5 (una por tanda, ver §4). Este documento no cambia código.
 
 **Estado: aprobado por el propietario (19/11/2026) con las correcciones de §7**, tras una revisión crítica que verificó el plan contra el código. Las rutas `archivo:línea` están verificadas contra `main` salvo donde dice «ubicar»: ahí la tanda busca el archivo con `grep` antes de editar y anota la ruta real en su commit.
 
@@ -10,7 +10,7 @@ Ninguna de estas cosas la puede hacer una sesión de código. La parte del celul
 
 1. **Pegar la plantilla de invitación en el Supabase de producción (F1-01, alta).** Es lo único que hoy deja a una persona invitada sin poder entrar. El archivo es `supabase/templates/invite.html` (ya corregido en el repo): copiarlo al panel de Supabase de producción → Authentication → Email Templates → «Invite user». Antes de invitar a alguien real. En local no se puede probar: cae a la plantilla inglesa.
 2. **Responder F1-18 y F1-19 (§3).** Solo frenan la T6.
-3. **Con el teléfono en la mano:** X1 (Spotify/YouTube), S31 (TalkBack), rotación y modo oscuro a mano, S9 (gesto Inicio), bloqueo de pantalla con el vivo abierto, PWA desde el menú de Chrome. Lista completa en [PARA-EL-PROPIETARIO.md](../informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
+3. **Con el teléfono en la mano:** X1 (Spotify/YouTube), S31 (TalkBack), rotación y modo oscuro a mano, S9 (gesto Inicio), bloqueo de pantalla con el vivo abierto, PWA desde el menú de Chrome. Lista completa en [PARA-EL-PROPIETARIO.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
 4. **iPhone/Safari (E12):** S14, S17, S22, S24, S28.
 
 ## 1. Lista priorizada de lo arreglable en código

@@ -2,7 +2,7 @@ import { dateLabel, titleWithoutDate } from "@/lib/date-label";
 import { liveTiming, minutesLabel, type LiveSnapshot } from "@/lib/live/model";
 
 /** An activity that ran longer than planned (a full minute or more). */
-export type Overrun = {
+type Overrun = {
   id: string;
   name: string;
   planSeconds: number;
