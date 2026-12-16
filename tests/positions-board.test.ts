@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { AssignPicker } from "../src/components/meeting/assign-picker";
 import { type ApprovedAccess, loadPositionsBoard } from "@/lib/staffing/board";
+import { dbErrorVariants } from "./helpers/db-error-variants";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
@@ -21,7 +22,10 @@ const team = (id: string, name: string) => ({
   positions: [],
 });
 
-type Read = { data: unknown; error: { message: string } | null };
+type Read = {
+  data: unknown;
+  error: { code?: string; message: string } | null;
+};
 const ok = (data: unknown): Read => ({ data, error: null });
 const broken: Read = { data: null, error: { message: "timeout" } };
 const forbidden: Read = { data: null, error: { message: "Forbidden" } };
@@ -187,4 +191,26 @@ it("shows the failed reading with a retry over the plain team list", () => {
   expect(html(true)).toContain("No pudimos leer quién puede ese día.");
   expect(html(true)).toContain("Reintentar");
   expect(html(false)).not.toContain("Reintentar");
+});
+
+// PR C, grupo 3: «sin permiso» se lee por código (42501) y no solo por texto.
+describe("sin permiso por código o por texto", () => {
+  for (const { label, error } of dbErrorVariants("forbidden"))
+    it(`${label}: no ofrece reintentar a quien no puede consultar el equipo`, async () => {
+      const denied: Read = { data: null, error };
+      const value = await board({
+        availability: { [MUSIC]: denied },
+        offered: { [MUSIC]: denied },
+      });
+      expect(value.unchecked(MUSIC)).toBe(false);
+      expect(value.nobodyAsked(MUSIC)).toBe(false);
+    });
+  it("un error ajeno sí deja el equipo sin comprobar", async () => {
+    const value = await board({
+      availability: {
+        [MUSIC]: { data: null, error: { code: "XX000", message: "boom" } },
+      },
+    });
+    expect(value.unchecked(MUSIC)).toBe(true);
+  });
 });

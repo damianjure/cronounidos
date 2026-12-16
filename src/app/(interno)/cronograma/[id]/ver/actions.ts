@@ -3,14 +3,15 @@ import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { originQuery } from "@/lib/back-to";
 
 // V2 · etapa 7: «Me encargo» sobre las tareas del equipo en la vista de consulta.
 const form = z.object({ meetingId: z.uuid(), taskId: z.uuid() });
-function errorCode(message: string) {
-  if (message.includes("Already taken")) return "tomada";
-  if (message.includes("Meeting closed")) return "cerrada";
-  if (message.includes("Forbidden")) return "permiso";
+function errorCode(error: DbErrorLike) {
+  if (isDbError(error, "alreadyTaken")) return "tomada";
+  if (isDbError(error, "meetingClosed")) return "cerrada";
+  if (isDbError(error, "forbidden")) return "permiso";
   return "guardar";
 }
 async function run(
@@ -39,7 +40,7 @@ async function run(
       : { p_task: parsed.data.taskId };
   const { error } = await access.client.rpc(rpc, args);
   revalidatePath(base);
-  if (error) return back(errorCode(error.message));
+  if (error) return back(errorCode(error));
   return back(ok);
 }
 export async function claimTask(data: FormData) {

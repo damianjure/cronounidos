@@ -100,9 +100,9 @@ export async function requestSwapFromNotice(form: FormData) {
   if (error)
     return redirect(
       `/avisos?error=${
-        error.message.includes("already pending")
+        isDbError(error, "swapAlreadyPending")
           ? "cambio-pendiente"
-          : error.message.includes("Invalid swap")
+          : isDbError(error, "invalidSwap")
             ? "vigente"
             : "datos"
       }`,
@@ -141,8 +141,9 @@ export async function decideSwapFromNotice(form: FormData) {
       `/avisos?error=${
         isDbError(error, "personUnavailable")
           ? "disponibilidad"
-          : error.message.includes("stale") ||
-              error.message.includes("not pending")
+          : // «Swap is stale» todavía no tiene clave: se sigue leyendo por texto.
+            isDbError(error, "swapNotPending") ||
+              error.message.includes("stale")
             ? "resuelto"
             : "guardar"
       }`,

@@ -59,7 +59,7 @@ export async function editTeamResponsible(form: FormData) {
     );
     if (rejected)
       redirect(
-        `${path}?error=${rejected.message === "Invalid reason" ? "motivo" : "guardar"}${open}`,
+        `${path}?error=${isDbError(rejected, "invalidReason") ? "motivo" : "guardar"}${open}`,
       );
   }
   const { error } = await a.client.rpc("edit_team_block_responsible", {
@@ -74,7 +74,7 @@ export async function editTeamResponsible(form: FormData) {
   });
   if (error)
     redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : isDbError(error, "personUnavailable") ? "disponibilidad" : "guardar"}${open}`,
+      `${path}?error=${isDbError(error, "versionConflict") ? "conflicto" : isDbError(error, "personUnavailable") ? "disponibilidad" : "guardar"}${open}`,
     );
   revalidatePath(path);
   revalidatePath("/cronograma");
@@ -108,7 +108,7 @@ async function callTeamBlockRpc(
   });
   if (error)
     redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}${open}`,
+      `${path}?error=${isDbError(error, "versionConflict") ? "conflicto" : "guardar"}${open}`,
     );
   revalidatePath(path);
   revalidatePath("/cronograma");

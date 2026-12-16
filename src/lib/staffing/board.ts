@@ -1,4 +1,5 @@
 import type { requireAccess } from "@/lib/auth";
+import { isDbError } from "@/lib/db-errors";
 import { unavailableOn } from "@/lib/availability/model";
 import { isWaiting } from "@/lib/confirmations/model";
 import { assignList, availabilityOf, servedSummary } from "./assign-list";
@@ -50,7 +51,7 @@ export async function loadPositionsBoard(
   const { data, error } = await (staffingRead ??
     access.client.rpc("get_meeting_staffing", { p_meeting: id }));
   if (error) {
-    if (error.message.includes("Forbidden")) return null;
+    if (isDbError(error, "forbidden")) return null;
     throw new Error("No se pudieron consultar los puestos.");
   }
   const view = staffing.parse(data);
@@ -153,8 +154,9 @@ export async function loadPositionsBoard(
                 .gte("meetings.date", since)
                 .lt("meetings.date", day),
             ]);
-            const broke = (read: { error?: { message: string } | null }) =>
-              Boolean(read.error) && !read.error!.message.includes("Forbidden");
+            const broke = (read: {
+              error?: { code?: string; message: string } | null;
+            }) => Boolean(read.error) && !isDbError(read.error, "forbidden");
             const answers = Array.isArray(r.data)
               ? (r.data as { person_id: string; answer: string }[])
               : null;

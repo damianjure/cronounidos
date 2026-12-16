@@ -46,8 +46,8 @@ describe("fechas de disponibilidad", () => {
     );
   });
   it("traduce los errores de la base", () => {
-    expect(availabilityError("Already assigned")).toBe("asignada");
-    expect(availabilityError("Forbidden")).toBe("permiso");
-    expect(availabilityError("boom")).toBe("guardar");
+    expect(availabilityError({ message: "Already assigned" })).toBe("asignada");
+    expect(availabilityError({ message: "Forbidden" })).toBe("permiso");
+    expect(availabilityError({ message: "boom" })).toBe("guardar");
   });
 });

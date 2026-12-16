@@ -1,8 +1,9 @@
 import type { ApprovedAccess } from "@/lib/action-guards";
+import { DB_ERRORS } from "@/lib/db-errors";
 import { reasonLengthOk } from "@/lib/reason-length";
 
 type Client = ApprovedAccess["client"];
-export type JustifyError = { message: string };
+export type JustifyError = { code?: string; message: string };
 
 /** Registra el motivo de quien marcó el día como no disponible (RPC). */
 export async function justifyUnavailableAssignment(
@@ -16,7 +17,7 @@ export async function justifyUnavailableAssignment(
     p_person: personId,
     p_reason: reason,
   });
-  return error ? { message: error.message } : null;
+  return error ? { code: error.code, message: error.message } : null;
 }
 
 /**
@@ -31,6 +32,7 @@ export async function justifyIfGiven(
 ): Promise<JustifyError | null> {
   const reason = String(rawReason ?? "").trim();
   if (!reason) return null;
-  if (!reasonLengthOk(reason)) return { message: "Invalid reason" };
+  if (!reasonLengthOk(reason))
+    return { code: DB_ERRORS.invalidReason.code, message: "Invalid reason" };
   return justifyUnavailableAssignment(client, meetingId, personId, reason);
 }

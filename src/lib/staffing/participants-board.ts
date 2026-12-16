@@ -1,9 +1,10 @@
+import { isDbError } from "@/lib/db-errors";
 import { programTimes } from "@/lib/rehearsal";
 import { groupRows, participantRows } from "@/lib/program/participants";
 import type { ApprovedAccess } from "./board";
 
 function forbidden(error: { code?: string; message: string }) {
-  return error.code === "42501" || error.message.includes("Forbidden");
+  return isDbError(error, "forbidden");
 }
 
 /**

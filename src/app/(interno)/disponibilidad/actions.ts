@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import {
   availabilityRequest,
   unavailabilityErrors,
@@ -11,10 +12,10 @@ import { pickedDays } from "@/lib/availability/calendar";
 import type { FormResult } from "@/lib/ux-forms";
 const back = (personId: unknown) =>
   `/disponibilidad?persona=${z.uuid().safeParse(personId).success ? personId : ""}`;
-function databaseError(message: string) {
-  if (message.includes("Invalid range") || message.includes("Invalid note"))
+function databaseError(error: DbErrorLike) {
+  if (isDbError(error, "invalidRange") || isDbError(error, "invalidNote"))
     return "rango";
-  if (message.includes("Forbidden")) return "permiso";
+  if (isDbError(error, "forbidden")) return "permiso";
   return "guardar";
 }
 function refresh() {
@@ -39,8 +40,7 @@ export async function addUnavailability(
     p_ends: value.endsOn,
     p_note: value.note,
   });
-  if (error)
-    return { message: unavailabilityErrors[databaseError(error.message)] };
+  if (error) return { message: unavailabilityErrors[databaseError(error)] };
   refresh();
   // `t` makes each success a different URL, so the page can remount the form empty (CONF-14).
   return redirect(`${url}&ok=agregado&t=${Date.now()}`);
@@ -78,7 +78,7 @@ export async function addUnavailabilityDays(
     });
     if (error) {
       if (saved) refresh();
-      const text = unavailabilityErrors[databaseError(error.message)];
+      const text = unavailabilityErrors[databaseError(error)];
       return {
         message: saved
           ? `Se guardaron ${saved} de ${checked.length} días. ${text}`
@@ -99,7 +99,7 @@ export async function removeUnavailability(form: FormData) {
   const { error } = await access.client.rpc("remove_unavailability", {
     p_id: id.data,
   });
-  if (error) return redirect(`${url}&error=${databaseError(error.message)}`);
+  if (error) return redirect(`${url}&error=${databaseError(error)}`);
   refresh();
   return redirect(`${url}&ok=quitado`);
 }
@@ -129,7 +129,7 @@ export async function justifyUnavailable(
   if (error)
     return {
       ok: false,
-      message: error.message.includes("Forbidden")
+      message: isDbError(error, "forbidden")
         ? "No tenés permiso para asignar a esta persona."
         : "No se pudo registrar el motivo.",
     };
@@ -236,7 +236,7 @@ export async function respondAvailability(form: FormData) {
     p_date: parsed.data.date,
     p_response: parsed.data.response,
   });
-  if (error) return fail(availabilityError(error.message));
+  if (error) return fail(availabilityError(error));
   refresh();
   return redirect(
     home
@@ -273,7 +273,7 @@ export async function answerAsk(form: FormData) {
   if (error)
     return done(
       false,
-      error.message.includes("Not asked") ? "noconsultada" : "guardar",
+      isDbError(error, "notAsked") ? "noconsultada" : "guardar",
     );
   refresh();
   return done(true);
@@ -303,7 +303,7 @@ export async function requestAvailability(form: FormData) {
     p_people: person ? [person.data] : null,
     p_functions: functionsOf(form),
   });
-  if (error) return refusal(availabilityError(error.message));
+  if (error) return refusal(availabilityError(error));
   refresh();
   if (!person) return redirect(`${url}&ok=consultada`);
   revalidatePath("/mi-area/equipo");
@@ -327,8 +327,7 @@ export async function requestAvailabilityFromBase(form: FormData) {
     p_people: null,
     p_functions: functionsOf(form),
   });
-  if (error)
-    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
   refresh();
   return redirect(`${url}&ok=consultada`);
 }
@@ -347,8 +346,7 @@ export async function resendAvailability(form: FormData) {
     p_team: teamId.data,
     p_date: date.data,
   });
-  if (error)
-    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
   refresh();
   return redirect(`${url}&ok=reenviada`);
 }
@@ -366,8 +364,7 @@ export async function offerDays(form: FormData) {
     p_person: person.data,
     p_days: dates,
   });
-  if (error)
-    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
   refresh();
   return redirect(`${url}&ok=ofrecidos`);
 }
@@ -380,8 +377,7 @@ export async function removeOfferedDay(form: FormData) {
   const { error } = await access.client.rpc("remove_offered_day", {
     p_id: id.data,
   });
-  if (error)
-    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
   refresh();
   return redirect(`${url}&ok=quitado`);
 }

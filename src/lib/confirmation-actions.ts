@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { openMoment } from "@/lib/open-moment";
 import { requireAccess } from "@/lib/auth";
+import { isDbError } from "@/lib/db-errors";
 import { logEvent } from "@/lib/log";
 import { returnsToPersonas } from "@/lib/staffing/return-to";
 import {
@@ -79,7 +80,9 @@ export async function respondAssignments(form: FormData) {
     p_reason: value.status === "unavailable" ? value.reason : null,
   });
   if (error) {
-    const code = error.message.includes("conflict") ? "conflicto" : "guardar";
+    const code = isDbError(error, "confirmationConflict")
+      ? "conflicto"
+      : "guardar";
     redirect(
       fromHome ? `/inicio?fallo=${code}` : `${url}&error=${code}${noticeQuery}`,
     );
@@ -219,7 +222,7 @@ export async function setAssignmentNote(form: FormData) {
   });
   if (error)
     redirect(
-      `${dest.path}${join}error=${error.message.includes("closed") ? "cerrada" : "guardar"}`,
+      `${dest.path}${join}error=${isDbError(error, "meetingClosed") ? "cerrada" : "guardar"}`,
     );
   for (const path of ["/respuestas", "/inicio"]) revalidatePath(path);
   revalidatePath(dest.path.split("?")[0]);
