@@ -1468,3 +1468,10 @@ Decisión del propietario. El cifrado, la letra, el BPM, los links y la etiqueta
 ## El nombre es «Crono Us», en todos lados — 15/12/2026
 
 El propietario decidió que el nombre de marca es **Crono Us** (con «s» minúscula). Reemplaza a «Crono US» y a «Crono Unidos» arriba del ingreso (12/12/2026). Se unificó en la app, los correos, las plantillas de `supabase/templates/`, los asuntos de `supabase/config.toml` y los tests. Se dejó sin tocar el `PRODID` del calendario (`-//Unidos para Servir//Crono US//ES`): es un identificador técnico que no se muestra. Los documentos históricos (informes, evidencias, wireframes) conservan el nombre con el que se escribieron. «Unidos para Servir» sigue siendo el nombre de la organización.
+
+## El «No encontramos» de quien no edita llega como HTML — 16/12/2026
+
+- **Causa medida:** un `notFound()` o `redirect()` lanzado después de que salió el esqueleto (los `loading.tsx` de la raíz, de `(interno)` y de `cronograma`) no viaja como HTML: el navegador debe hidratar para pintarlo. Con CPU ×4, 9 Mbps y 70 ms: ~1,4–1,8 s contra ~0,3 s si el panel es un elemento del servidor. El estado 200 no era la causa.
+- **Decisión:** en `/cronograma/[id]`, quien no edita ve la vista de consulta en el lugar (`Consultation`, la misma de `/ver`, sin redirigir: la redirección medía ~2,4 s) y, si la reunión no le es visible, `MeetingMissing` como elemento. Lo mismo para la reunión no visible en `/cronograma/[id]/personas`.
+- **Descartado con medición:** decidirlo en el `proxy` (misma llegada, ~0,75 s, pero 2 consultas más en cada apertura del editor y la regla de permiso duplicada); quitar los `loading.tsx` (da 404 real pero sigue en ~1,3 s: el cuerpo llega vacío y se pinta en el cliente, y cambia la navegación de todo el árbol); enlazar a `/ver` desde el origen (ya está condicionado por rol; no cubre marcadores ni enlaces pegados).
+- **No cambia:** H7 (estado 200 en rutas sin permiso). Otros `notFound()` del árbol (unos 35) tienen el mismo costo; el ajuste se aplica pantalla por pantalla al tocarlas.
