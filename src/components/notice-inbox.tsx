@@ -1,5 +1,6 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
+import { MEMBER_SWAP_PROPOSALS } from "@/lib/member-swap-proposals";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { TapList, TapRow } from "@/components/tap-row";
 import { SubmitButton } from "@/components/submit-button";
@@ -35,10 +36,6 @@ import {
 } from "@/app/(interno)/avisos/actions";
 
 const zone = "America/Argentina/Buenos_Aires";
-
-// Off for this version: members only answer and the team leader picks the
-// replacement. The action, the data and the database stay wired.
-const memberSwapProposals: boolean = false;
 
 export type NoticeItem = {
   notice: AssignmentNotice;
@@ -168,7 +165,7 @@ export function NoticeInbox({
                 Cancelar pedido
               </SubmitButton>
             </form>
-          ) : memberSwapProposals &&
+          ) : MEMBER_SWAP_PROPOSALS &&
             (candidates.get(notice.assignment_id) ?? []).length ? (
             <details>
               <summary>Proponer reemplazo</summary>

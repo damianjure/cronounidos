@@ -14,6 +14,9 @@ const query = (table: string) => {
   return chain;
 };
 
+const rpc = vi.hoisted(() =>
+  vi.fn(async (_name: string) => ({ data: [], error: null })),
+);
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({
   requireAccess: async () => ({
@@ -21,7 +24,7 @@ vi.mock("@/lib/auth", () => ({
     user: { id: id(99) },
     client: {
       from: query,
-      rpc: async () => ({ data: [], error: null }),
+      rpc,
     },
   }),
 }));
@@ -79,6 +82,7 @@ const render = async (
 
 beforeEach(() => {
   for (const key of Object.keys(db)) delete db[key];
+  rpc.mockClear();
 });
 
 it("asks for a decision on an open meeting", async () => {
@@ -112,4 +116,36 @@ it("a swap request on a cancelled meeting no longer asks for a decision", async 
   };
   const html = await render(meeting, "planner_swap_request");
   expect(html).not.toContain("Necesitan tu decisión");
+});
+
+it("does not read swap candidates while the member's proposal is off", async () => {
+  db.assignment_notifications = {
+    data: [notice("2099-01-04", "assigned")],
+    error: null,
+  };
+  // A meeting position nobody took over: the kind a member could swap.
+  db.assignments = {
+    data: [
+      {
+        id: id(101),
+        status: "pending",
+        position_id: id(301),
+        replaced_by_id: null,
+      },
+    ],
+    error: null,
+  };
+  db.meetings = {
+    data: [{ id: id(201), date: "2099-01-04", status: "published" }],
+    error: null,
+  };
+  const { prelude } = await prerender(
+    (await Notices({
+      searchParams: Promise.resolve({ ver: "todos" }),
+    })) as never,
+  );
+  const html = await new Response(prelude).text();
+  expect(html).toContain("Responder");
+  expect(html).not.toContain("Proponer reemplazo");
+  expect(rpc.mock.calls.map(([name]) => name)).not.toContain("swap_candidates");
 });
