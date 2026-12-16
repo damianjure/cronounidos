@@ -44,8 +44,6 @@ beforeEach(() => {
   m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: m.admin, error: null };
-    if (name === "ensure_my_person")
-      return { data: { linked: m.linked }, error: null };
     if (name === "my_assignment_calendar")
       return { data: m.assignments, error: null };
     if (name === "list_my_availability_requests")
@@ -109,7 +107,14 @@ beforeEach(() => {
                   select: () => ({
                     eq: () => ({
                       maybeSingle: () =>
-                        Promise.resolve({ data: person, error: null }),
+                        Promise.resolve({
+                          // linked comes from the profile, never a write.
+                          data: {
+                            ...person,
+                            person_id: m.linked ? person.person_id : null,
+                          },
+                          error: null,
+                        }),
                     }),
                   }),
                 }
