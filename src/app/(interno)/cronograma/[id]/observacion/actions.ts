@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { isDbError } from "@/lib/db-errors";
 
 // «Enviar una observación»: un solo sentido, a Programa y Administración. No
 // modifica el borrador y no se mezcla con el feedback privado ni con mensajes.
@@ -31,9 +32,9 @@ export async function sendObservation(form: FormData) {
   });
   const base = `/cronograma/${parsed.data.meetingId}/observacion`;
   if (error) {
-    const code = error.message.includes("Meeting closed")
+    const code = isDbError(error, "meetingClosed")
       ? "cerrada"
-      : error.message.includes("Forbidden")
+      : isDbError(error, "forbidden")
         ? "permiso"
         : "guardar";
     return redirect(`${base}?error=${code}`);

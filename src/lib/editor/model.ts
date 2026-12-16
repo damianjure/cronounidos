@@ -642,17 +642,16 @@ export function readableError(
   error: { code?: string; message?: string } | null,
 ) {
   if (!error) return "No se pudo guardar. Intentá nuevamente.";
-  if (error.message?.includes("Version conflict"))
+  if (isDbError(error, "versionConflict"))
     return "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
-  if (error.message?.includes("Publish permission required"))
+  if (isDbError(error, "publishPermissionRequired"))
     return "No tenés permiso para publicar. El borrador no se publicó; pedile a quien publica que lo revise y lo publique.";
-  if (error.message?.includes("Review out of date"))
+  if (isDbError(error, "reviewOutOfDate"))
     return "El borrador cambió después de enviarse a revisión. Pedí que lo reenvíen (o devolvelo) antes de publicar.";
-  if (error.message?.includes("Draft revision required"))
-    return DRAFT_REQUIRED_MESSAGE;
-  if (error.message?.includes("No pending review"))
+  if (isDbError(error, "draftRevisionRequired")) return DRAFT_REQUIRED_MESSAGE;
+  if (isDbError(error, "noPendingReview"))
     return "Ya no hay cambios pendientes de revisión. Recargá la página.";
-  if (error.message?.includes("Forbidden"))
+  if (isDbError(error, "forbidden"))
     return "No tenés permisos suficientes para editar esta reunión.";
   if (isDbError(error, "personUnavailable"))
     return "Una persona marcó que no está disponible ese día. Registrá el motivo al agregarla o quitala.";

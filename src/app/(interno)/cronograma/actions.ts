@@ -13,6 +13,7 @@ import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext, meetingEditorContext } from "@/lib/editor/server";
 import { safeUrl } from "@/lib/editor/model";
+import { isDbError } from "@/lib/db-errors";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { NOTHING_SAVED, UNCONFIRMED_CREATION } from "@/lib/new-meeting";
 import { cancelErrorMessage } from "@/lib/editor/cancel-message";
@@ -145,11 +146,10 @@ export async function loadPublishPreview(
   ]);
   // Quien publica sin poder planificar no recibe el resumen: se publica con el
   // aviso de siempre, sin inventar números.
-  if (error?.message.includes("Forbidden"))
-    return { ok: false, message: "forbidden" };
+  if (isDbError(error, "forbidden")) return { ok: false, message: "forbidden" };
   const parsed = publishPreviewSchema.safeParse(data);
   // Los solapamientos piden permiso para asignar: sin él no se cuentan.
-  const hidden = clashes.error?.message.includes("Forbidden");
+  const hidden = isDbError(clashes.error, "forbidden");
   const found = conflicts.safeParse(clashes.data);
   if (
     error ||
@@ -657,8 +657,7 @@ function creationFailure(
     status !== 0 &&
     /^(PGRST\d+|(?!08|40003)[0-9A-Z]{5})$/.test(error.code ?? "");
   if (!rolledBack) return unconfirmedCreation(keep);
-  const said = error.message ?? "";
-  if (said.includes("Series archived"))
+  if (isDbError(error, "seriesArchived"))
     return {
       message: "Revisá el nombre de la serie.",
       fieldErrors: {
@@ -666,21 +665,23 @@ function creationFailure(
         seriesName: "Esa serie está archivada. Reactivala para usarla.",
       },
     };
-  const explained =
-    said === "Past deadline"
-      ? "Algunos plazos de la plantilla ya pasaron para esta fecha. Elegí «Sin plazo» u otra fecha límite."
-      : said === "Invalid deadline"
-        ? "La nueva fecha límite no puede haber pasado."
-        : said === "Retry input changed"
-          ? "Este intento ya creó una reunión con otros datos. Buscala en Cronograma."
-          : said.includes("Forbidden")
-            ? readableError(error)
-            : NOTHING_SAVED;
+  const explained = isDbError(error, "pastDeadline")
+    ? "Algunos plazos de la plantilla ya pasaron para esta fecha. Elegí «Sin plazo» u otra fecha límite."
+    : isDbError(error, "invalidDeadline")
+      ? "La nueva fecha límite no puede haber pasado."
+      : isDbError(error, "retryInputChanged")
+        ? "Este intento ya creó una reunión con otros datos. Buscala en Cronograma."
+        : isDbError(error, "forbidden")
+          ? readableError(error)
+          : NOTHING_SAVED;
   return {
     message: explained,
     fieldErrors: {
       ...keep,
-      ...(/deadline/i.test(said) ? { pastDue: "pastDue" } : {}),
+      ...(isDbError(error, "pastDeadline") ||
+      isDbError(error, "invalidDeadline")
+        ? { pastDue: "pastDue" }
+        : {}),
       retry: "notCreated",
     },
   };

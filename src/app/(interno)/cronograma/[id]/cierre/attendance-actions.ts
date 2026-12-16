@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormResult } from "@/components/keep-form";
 import { requireAccess } from "@/lib/auth";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import {
   participationNote,
   participationState,
@@ -35,8 +36,8 @@ function attendanceFields(form: FormData) {
 const invalid = {
   message: "Elegí un estado válido y una nota de hasta 200 caracteres.",
 };
-const writeError = (message: string) => ({
-  message: message.includes("Forbidden")
+const writeError = (error: DbErrorLike) => ({
+  message: isDbError(error, "forbidden")
     ? "No tenés permiso para corregir esta participación."
     : "No se pudo guardar. Intentá de nuevo.",
 });
@@ -60,7 +61,7 @@ export async function setCierreParticipation(
     p_state: state,
     p_note: note ?? null,
   });
-  if (error) return writeError(error.message);
+  if (error) return writeError(error);
   revalidatePath(cierrePath(meetingId));
   return { message: "" };
 }
@@ -84,7 +85,7 @@ export async function setNonTeamParticipation(
     p_state: state,
     p_note: note ?? null,
   });
-  if (error) return writeError(error.message);
+  if (error) return writeError(error);
   revalidatePath(cierrePath(meetingId));
   return { message: "" };
 }
