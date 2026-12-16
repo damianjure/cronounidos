@@ -23,6 +23,7 @@ import { levelLabel } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { savePrimaryFunction, saveReminderHour } from "./actions";
 import { fetchMyTeamNames } from "./my-teams";
+import { permissionAsker } from "@/lib/permission-rpc";
 
 // Session-dependent page: never freeze the unconfigured build state.
 export const dynamic = "force-dynamic";
@@ -95,7 +96,12 @@ export default async function Account({
   });
 
   // Without it the cards just do not say the level.
-  const nav = await loadNavContext(access.client, undefined, access.user.id)
+  const nav = await loadNavContext(
+    access.client,
+    undefined,
+    access.user.id,
+    permissionAsker(access.client),
+  )
     .then((context) => context?.areas ?? [])
     .catch(() => []);
   const levelOf = (team: string) =>

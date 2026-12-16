@@ -6,6 +6,7 @@ import { requireAccess } from "@/lib/auth";
 import { saveAccessInput } from "@/lib/area-roles";
 import { isConfirmed } from "@/lib/confirmed";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 // The «Equipos» block of the ficha: one place for taking part in a team and for
 // the account's role in it. No new authority: the database still decides.
@@ -62,7 +63,7 @@ async function context(data: Input, permission: "list" | "administer") {
           p_org: a.orgId,
           p_team: data.teamId,
         })
-      : await a.client.rpc("has_permission", {
+      : await permissionRpc(a.client, "has_permission", {
           p_org: a.orgId,
           p_permission: "administer",
           p_team: null,

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import type { PublishedProgram, ShareProgramState } from "./model";
+import { permissionRpc } from "@/lib/permission-rpc";
 const one = <T extends z.ZodType>(schema: T) =>
   z.preprocess(
     (v) => (Array.isArray(v) ? (v[0] ?? null) : v),
@@ -75,7 +76,7 @@ async function canShareProgram(
   },
   orgId: string,
 ) {
-  const { data, error } = await client.rpc("can_share_program", {
+  const { data, error } = await permissionRpc(client, "can_share_program", {
     p_org: orgId,
   });
   if (error) throw new Error("No se pudo comprobar el permiso para compartir.");

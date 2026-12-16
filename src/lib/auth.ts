@@ -1,12 +1,19 @@
 import "server-only";
+import type { User } from "@supabase/supabase-js";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { EXPIRED_HEADER, PATH_HEADER, signInUrl } from "./session-expired";
+import {
+  EXPIRED_HEADER,
+  PATH_HEADER,
+  SESSION_HEADER,
+  signInUrl,
+} from "./session-expired";
 import { profileCompletion } from "./profile";
 import { authUnavailable } from "./auth-errors";
 import { supabaseConfig } from "./env";
 import { serverClient } from "./supabase/server";
+import { permissionRpc } from "@/lib/permission-rpc";
 /** What the person's own membership says when they are not approved yet. */
 export type OwnMembership = "none" | "pending" | "suspended";
 
@@ -34,13 +41,56 @@ async function ownMembership(
   return "none";
 }
 
+/** Lo que la app usa de la persona que navega. */
+export type SessionUser = Pick<
+  User,
+  "id" | "email" | "app_metadata" | "user_metadata"
+>;
+
+async function proxySession() {
+  try {
+    const value = (await headers()).get(SESSION_HEADER);
+    return value === "valid" || value === "none" ? value : null;
+  } catch {
+    return null; // Sin pedido del que leer cabeceras.
+  }
+}
+
+// El proxy ya consultó a Auth en este mismo pedido (getUser). Si dijo que la
+// sesión vale, alcanza con verificar la firma del token, que con las claves
+// asimétricas del proyecto no sale a la red: un viaje a Supabase menos en cada
+// página. Si dijo que no hay sesión, no la hay aunque el token esté firmado.
+// Sin su dato (ruta fuera del proxy, Auth caída), la consulta completa de antes.
+async function sessionUser(
+  client: Awaited<ReturnType<typeof serverClient>>,
+): Promise<{
+  user: SessionUser | null;
+  error: { name?: string; status?: number } | null;
+}> {
+  const verdict = await proxySession();
+  if (verdict === "none") return { user: null, error: null };
+  if (verdict === "valid") {
+    const { data, error } = await client.auth.getClaims();
+    const claims = data?.claims;
+    if (error || !claims?.sub) return { user: null, error };
+    return {
+      user: {
+        id: claims.sub,
+        email: claims.email,
+        app_metadata: claims.app_metadata ?? {},
+        user_metadata: claims.user_metadata ?? {},
+      },
+      error: null,
+    };
+  }
+  const { data, error } = await client.auth.getUser();
+  return { user: data.user, error };
+}
+
 export const accessContext = cache(async function accessContext() {
   if (!supabaseConfig()) return { state: "unconfigured" as const };
   const client = await serverClient();
-  const {
-    data: { user },
-    error,
-  } = await client.auth.getUser();
+  const { user, error } = await sessionUser(client);
   if (authUnavailable(error))
     throw new Error("No se pudo verificar la sesión.");
   if (!user) return { state: "anonymous" as const };
@@ -148,7 +198,7 @@ async function currentPath() {
 export async function requireAdmin(orgId: string) {
   const access = await accessContext();
   if (access.state !== "approved") throw new Error("Acceso no autorizado.");
-  const { data, error } = await access.client.rpc("has_permission", {
+  const { data, error } = await permissionRpc(access.client, "has_permission", {
     p_org: orgId,
     p_permission: "administer",
     p_team: null,

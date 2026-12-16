@@ -10,6 +10,7 @@ import { supabaseConfig } from "@/lib/env";
 import {
   EXPIRED_HEADER,
   PATH_HEADER,
+  SESSION_HEADER,
   hasAuthCookie,
 } from "@/lib/session-expired";
 // Pages that work without a session: a 503 here would block the login itself.
@@ -32,6 +33,8 @@ export async function proxy(request: NextRequest) {
   // expired. The return path always comes from the request URL.
   let expired = false;
   let revokeOffline = false;
+  // Lo que se sabe de la sesión; null = no se pudo saber (la página pregunta).
+  let session: "valid" | "none" | null = null;
   const c = supabaseConfig();
   if (c) {
     const supabase = createServerClient(c.url, c.key, {
@@ -53,6 +56,7 @@ export async function proxy(request: NextRequest) {
         "No se pudo verificar la sesión. Intentá nuevamente.",
         { status: 503, headers: { "Cache-Control": "private, no-store" } },
       );
+    if (!authUnavailable(error)) session = user ? "valid" : "none";
     expired =
       !user &&
       !authUnavailable(error) &&
@@ -66,6 +70,8 @@ export async function proxy(request: NextRequest) {
   }
   const headers = new Headers(request.headers);
   headers.delete(EXPIRED_HEADER);
+  headers.delete(SESSION_HEADER);
+  if (session) headers.set(SESSION_HEADER, session);
   headers.set(PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   if (expired) headers.set(EXPIRED_HEADER, "1");
   const response = NextResponse.next({ request: { headers } });

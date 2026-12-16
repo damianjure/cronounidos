@@ -39,6 +39,7 @@ import {
   saveMeetingType,
   setMeetingBaseArchived,
 } from "./actions";
+import { permissionAsker } from "@/lib/permission-rpc";
 
 const messages: Record<string, string> = {
   datos: "Los datos enviados no son válidos.",
@@ -102,7 +103,7 @@ export default async function Catalogos({
         .select("id,name")
         .eq("org_id", a.orgId)
         .order("name"),
-      loadNavContext(a.client, a.orgId, a.user.id),
+      loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
     ]);
   const teamName = new Map((teamRows.data ?? []).map((t) => [t.id, t.name]));
   // Mirrors private.can_edit_base so nothing is offered that the database

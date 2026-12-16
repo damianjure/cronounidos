@@ -14,6 +14,7 @@ import { loadNavContext } from "@/lib/nav-context";
 import { menuGroups, navigationFor } from "@/lib/nav";
 import { Bell } from "lucide-react";
 import { navIcons as icons } from "@/components/nav-icons";
+import { permissionAsker } from "@/lib/permission-rpc";
 export const metadata = { title: "Más" };
 
 const detailFor = (key: string, counts: MoreCounts) =>
@@ -40,7 +41,12 @@ export default async function More() {
   // Unknown roles fall back to today's menu (visitors, failed lookups).
   const context =
     access.state === "approved"
-      ? await loadNavContext(access.client, access.orgId, access.user.id)
+      ? await loadNavContext(
+          access.client,
+          access.orgId,
+          access.user.id,
+          permissionAsker(access.client),
+        )
       : null;
   const navigation = navigationFor(
     context,

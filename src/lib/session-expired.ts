@@ -7,6 +7,13 @@ const SESSION_PARAM = "sesion";
 /** Cabeceras que el proxy le pasa a las páginas (nunca las manda el navegador). */
 export const EXPIRED_HEADER = "x-crono-expired";
 export const PATH_HEADER = "x-crono-path";
+/**
+ * Lo que el proxy averiguó de la sesión con `getUser()` (que consulta a Auth):
+ * "valid" o "none". La página ya no repite esa consulta: con "valid" le alcanza
+ * con verificar la firma del token (`getClaims()`), y con "none" la persona es
+ * anónima aunque traiga un token firmado (sesión cerrada en otro lado).
+ */
+export const SESSION_HEADER = "x-crono-session";
 /** Cookie corta que lleva la ruta de vuelta durante el ingreso con Google. */
 export const RETURN_COOKIE = "crono-volver";
 

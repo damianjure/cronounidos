@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { firstMeetingCard, nextSunday } from "@/lib/first-meeting";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 const DEFAULT_TIME = "10:00";
 // Teams the roles screen suggests roles for: the ones worth naming.
@@ -50,7 +51,7 @@ export async function loadFirstMeeting(
       .eq("active", true)
       .in("area_key", WITH_ROLES)
       .order("name"),
-    client.rpc("has_permission", {
+    permissionRpc(client, "has_permission", {
       p_org: orgId,
       p_permission: "assign",
       p_team: null,

@@ -19,6 +19,7 @@ import {
   agendaRelevance,
 } from "./model";
 import { safeUrl } from "@/lib/editor/model";
+import { permissionRpc } from "@/lib/permission-rpc";
 const person = z.object({
   id: z.string(),
   first_name: z.string(),
@@ -161,13 +162,13 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .eq("org_id", a.orgId)
       .eq("id", id)
       .maybeSingle(),
-    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+    permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
     a.client
       .from("profiles")
       .select("person_id")
       .eq("user_id", a.user.id)
       .maybeSingle(),
-    a.client.rpc("can_share_program", { p_org: a.orgId }),
+    permissionRpc(a.client, "can_share_program", { p_org: a.orgId }),
   ]);
   if (meeting.error || edit.error || own.error || share.error)
     throw new Error("No se pudo consultar la reunión.");

@@ -24,6 +24,7 @@ import {
 } from "@/app/(interno)/disponibilidad/actions";
 import { dateLabel } from "@/lib/date-label";
 import { argentinaDate } from "@/lib/schedule-list";
+import { permissionRpc } from "@/lib/permission-rpc";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Coordinación los verá al asignar.",
   ofrecidos: "Listo. Quienes planifican verán que podés esos días.",
@@ -121,7 +122,7 @@ export async function AvailabilityView({
       !suggestionError && parsedSuggestion.success
         ? parsedSuggestion.data
         : null;
-    const admin = await access.client.rpc("has_permission", {
+    const admin = await permissionRpc(access.client, "has_permission", {
       p_org: access.orgId,
       p_permission: "administer",
       p_team: null,

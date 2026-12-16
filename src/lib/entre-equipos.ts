@@ -3,6 +3,7 @@ import { loadNavContext } from "./nav-context";
 import { menuTabsFor } from "./nav";
 import { requestList } from "./music/repertoire";
 import { noteList, type TeamNote } from "./team-notes";
+import { permissionAsker } from "@/lib/permission-rpc";
 
 export type EntreEquiposTab = "notas" | "pedidos";
 
@@ -35,7 +36,12 @@ export async function loadTabs(
   current: EntreEquiposTab,
   own: { notes?: TeamNote[]; requests?: RequestRow[] },
 ): Promise<TabsState> {
-  const context = await loadNavContext(client, orgId, userId).catch(() => null);
+  const context = await loadNavContext(
+    client,
+    orgId,
+    userId,
+    permissionAsker(client),
+  ).catch(() => null);
   const visible = visibleTabs(context);
   visible[current] = true;
   const counts: TabsState["counts"] = {};

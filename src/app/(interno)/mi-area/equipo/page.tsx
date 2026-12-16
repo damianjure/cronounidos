@@ -60,6 +60,7 @@ import {
   setTeamResponsible,
 } from "../actions";
 import { removeUnlinkedMember } from "./actions";
+import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
@@ -103,7 +104,12 @@ export default async function AreaTeam({
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const params = await searchParams;
-  const ctx = await loadNavContext(a.client, a.orgId, a.user.id);
+  const ctx = await loadNavContext(
+    a.client,
+    a.orgId,
+    a.user.id,
+    permissionAsker(a.client),
+  );
   // The database says which teams this person manages (Responsable, Admin, or
   // Programa for the teams it runs).
   const listed = manageableTeamsSchema.safeParse(
@@ -399,8 +405,8 @@ export default async function AreaTeam({
   // Whoever cannot open Ajustes de reuniones manages the team's own habitual
   // meetings here.
   const editsMeetings = t.canManageMembers
-    ? (await a.client.rpc("can_edit_meetings", { p_org: a.orgId })).data ===
-      true
+    ? (await permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }))
+        .data === true
     : false;
   const basesRead =
     t.canManageMembers && !editsMeetings

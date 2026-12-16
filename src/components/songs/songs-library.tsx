@@ -40,6 +40,7 @@ import { SongChordsForm } from "@/components/songs/song-chords-form";
 import { SongChart } from "@/components/songs/song-chart";
 import { chartSections } from "@/lib/chords";
 import { recursosHref } from "@/app/(interno)/recursos/tabs";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 /** Canciones por pantalla (10/12/2026): páginas de 10 con «Anterior / Siguiente». */
 const PAGE_SIZE = 10;
@@ -78,7 +79,7 @@ export async function SongsLibrary({
   if (a.state !== "approved") return null;
   // Todos los permisos juntos: en fila eran cinco esperas.
   const [read, leads, music, library, remove] = await Promise.all([
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "read_content",
       p_team: null,

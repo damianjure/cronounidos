@@ -17,6 +17,7 @@ import { TapList, TapRow } from "@/components/tap-row";
 import { coverageChip } from "@/lib/status-chip";
 import { CoverageMatrix } from "@/components/coverage-matrix";
 import { CoverageMonthNav, CoverageTabs } from "@/components/coverage-tabs";
+import { permissionRpc } from "@/lib/permission-rpc";
 export const metadata = { title: "Calendario · Puestos" };
 
 export default async function Coverage({
@@ -45,7 +46,7 @@ export default async function Coverage({
     access.client.rpc("calendar_overview", args),
     access.client.rpc("coverage_matrix", args),
     access.client.rpc("participant_coverage", args),
-    access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+    permissionRpc(access.client, "can_edit_meetings", { p_org: access.orgId }),
     access.client.rpc("coverage_scope", { p_org: access.orgId }),
   ]);
   if (calendar.error || matrix.error) {

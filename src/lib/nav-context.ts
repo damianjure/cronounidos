@@ -94,6 +94,11 @@ function liveMeeting(rows: unknown, now: Date): NavContext["live"] {
   return today ? { meetingId: today.id } : null;
 }
 
+export type PermissionAsker = (
+  fn: "has_permission",
+  args: Record<string, unknown>,
+) => PromiseLike<{ data: unknown; error: unknown }>;
+
 /**
  * The caller's own roles; null when anything fails so the menu falls back.
  * Filtered by user explicitly: under RLS an admin can read everyone's rows.
@@ -102,6 +107,9 @@ export async function loadNavContext(
   client: SupabaseClient,
   orgId?: string,
   knownUserId?: string,
+  // En el servidor, `permissionAsker` (permission-rpc.ts): la misma pregunta de
+  // «administer» que ya hizo la página se responde sin otra consulta.
+  askPermission: PermissionAsker = (fn, args) => client.rpc(fn, args),
 ): Promise<NavContext | null> {
   const userId =
     knownUserId ?? (await client.auth.getUser()).data.user?.id ?? undefined;
@@ -135,7 +143,7 @@ export async function loadNavContext(
     org ? areasQuery.eq("org_id", org) : areasQuery,
     org ? specialQuery.eq("org_id", org) : specialQuery,
     org
-      ? client.rpc("has_permission", {
+      ? askPermission("has_permission", {
           p_org: org,
           p_permission: "administer",
           p_team: null,

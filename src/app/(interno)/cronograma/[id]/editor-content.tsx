@@ -37,6 +37,7 @@ import { parseWorshipView } from "@/lib/worship/view";
 import { WorshipViewProvider } from "@/lib/worship/context";
 import { LiveChangesPanel } from "@/components/live/live-changes-panel";
 import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 export type EditorQuery = {
   block?: string;
@@ -167,7 +168,7 @@ export async function EditorContent({
   const canCreatePerson =
     access.state === "approved" &&
     (
-      await access.client.rpc("has_permission", {
+      await permissionRpc(access.client, "has_permission", {
         p_org: access.orgId,
         p_permission: "assign",
         p_team: null,
@@ -186,7 +187,7 @@ export async function EditorContent({
     isMain &&
     access.state === "approved" &&
     (
-      await access.client.rpc("has_permission", {
+      await permissionRpc(access.client, "has_permission", {
         p_org: access.orgId,
         p_permission: "plan",
         p_team: null,

@@ -9,6 +9,7 @@ import {
   mentionedFeedbackRows,
   ownFeedbackRequests,
 } from "@/lib/feedback/model";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 type ApprovedAccess = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
@@ -66,7 +67,7 @@ export async function FeedbackView({
   });
   const mentioned = mentionedFeedbackRows.safeParse(mentionedResult.data);
   const mentionedFailed = Boolean(mentionedResult.error) || !mentioned.success;
-  const admin = await access.client.rpc("has_permission", {
+  const admin = await permissionRpc(access.client, "has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
     p_team: null,

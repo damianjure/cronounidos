@@ -12,6 +12,7 @@ import {
   teamMemberInput,
   teamMembersInput,
 } from "@/lib/directory-input";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 type Kind = "people" | "teams" | "roles";
 const kindSchema = z.enum(["people", "teams", "roles"]);
@@ -71,7 +72,7 @@ async function context(
 ) {
   const a = await requireAccess();
   if (a.state !== "approved") fail("acceso");
-  const { data, error } = await a.client.rpc("has_permission", {
+  const { data, error } = await permissionRpc(a.client, "has_permission", {
     p_org: a.orgId,
     p_permission: permission,
     p_team: teamId,
@@ -124,7 +125,7 @@ export async function saveDirectoryItem(
       : null;
   const a = await requireApprovedAccess();
   if (!a) return { message: "Tu sesión no permite guardar. Volvé a ingresar." };
-  const permission = await a.client.rpc("has_permission", {
+  const permission = await permissionRpc(a.client, "has_permission", {
     p_org: a.orgId,
     p_permission: kind.data === "people" ? "assign" : "edit_roles",
     p_team: teamId,
@@ -148,7 +149,7 @@ export async function saveDirectoryItem(
   ) {
     // Only Administración deactivates a person (the database enforces it too).
     // Everyone else saves the rest of the form and the person stays as it was.
-    const admin = await a.client.rpc("has_permission", {
+    const admin = await permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "administer",
       p_team: null,
@@ -353,7 +354,7 @@ export async function savePersonContact(
     };
   const a = await requireApprovedAccess();
   if (!a) return { message: "Volvé a ingresar para guardar." };
-  const permission = await a.client.rpc("has_permission", {
+  const permission = await permissionRpc(a.client, "has_permission", {
     p_org: a.orgId,
     p_permission: "manage_contacts",
     p_team: null,

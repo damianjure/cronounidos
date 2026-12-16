@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 /**
  * ADM-7: the check every Administración page starts with. Returns the approved
@@ -10,7 +11,7 @@ import { requireAccess } from "@/lib/auth";
 export async function requireAdminPage() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const { data, error } = await access.client.rpc("has_permission", {
+  const { data, error } = await permissionRpc(access.client, "has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
     p_team: null,
