@@ -47,6 +47,7 @@ import {
 } from "@/lib/program-invites";
 import { SubmitButton } from "@/components/submit-button";
 import { addTeamMember, setTeamResponsibleForPerson } from "./actions";
+import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
 
 type Person = {
   id: string;
@@ -122,17 +123,17 @@ export default async function People({
       .from("team_memberships")
       .select("id,team_id,person_id")
       .eq("org_id", a.orgId),
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "assign",
       p_team: null,
     }),
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "edit_roles",
       p_team: null,
     }),
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "administer",
       p_team: null,
@@ -141,7 +142,7 @@ export default async function People({
       .from("person_contacts")
       .select("person_id,email,phone")
       .eq("org_id", a.orgId),
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "manage_contacts",
       p_team: null,
@@ -209,7 +210,7 @@ export default async function People({
                 p_org: a.orgId,
                 p_team: teamId,
               })
-            : a.client.rpc("has_permission", {
+            : permissionRpc(a.client, "has_permission", {
                 p_org: a.orgId,
                 p_permission: permission,
                 p_team: teamId,
@@ -218,7 +219,7 @@ export default async function People({
       teamListPermissions(teams, false, (teamId) =>
         a.client.rpc("can_edit_team_list", { p_org: a.orgId, p_team: teamId }),
       ),
-      loadNavContext(a.client, a.orgId, a.user.id),
+      loadNavContext(a.client, a.orgId, a.user.id, permissionAsker(a.client)),
       canAdmin
         ? a.client
             .from("memberships")

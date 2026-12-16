@@ -118,3 +118,46 @@ it("con sesión vigente no hay marca de vencida", async () => {
   });
   expect(forwarded(response, "x-crono-expired")).toBeNull();
 });
+
+// x-crono-session: lo que el proxy averiguó con getUser() para que la página
+// no repita la consulta. Nunca se toma del navegador.
+const sessionPassed = (response: Response) =>
+  response.headers.get("x-middleware-request-x-crono-session");
+const authUser = (user: { id: string } | null) =>
+  vi.mocked(createServerClient).mockReturnValue({
+    auth: { getUser: async () => ({ data: { user }, error: null }) },
+  } as never);
+const forged = (path = "/inicio") => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable");
+  return proxy(
+    new NextRequest(`http://localhost${path}`, {
+      headers: { "x-crono-session": "valid" },
+    }),
+  );
+};
+it("le pasa a la página que la sesión vale cuando Auth la confirmó", async () => {
+  authUser({ id: "test-id" });
+  expect(sessionPassed(await authRequest())).toBe("valid");
+});
+it("sin usuario le pasa «none», aunque el navegador haya mandado «valid»", async () => {
+  authUser(null);
+  expect(sessionPassed(await forged())).toBe("none");
+});
+it("si Auth no respondió no afirma nada: borra lo que mandó el navegador y la página pregunta", async () => {
+  authError({ name: "AuthApiError", status: 503 });
+  const response = await forged("/ingresar");
+  expect(response.status).toBe(200);
+  expect(sessionPassed(response)).toBeNull();
+});
+it("sin Supabase configurado tampoco deja pasar la cabecera del navegador", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+  const response = await proxy(
+    new NextRequest("http://localhost/inicio", {
+      headers: { "x-crono-session": "valid" },
+    }),
+  );
+  expect(sessionPassed(response)).toBeNull();
+});

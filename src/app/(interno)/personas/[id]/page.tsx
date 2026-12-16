@@ -17,6 +17,7 @@ import { PersonasNotices } from "@/components/personas/notices";
 import { fichaPath, withFlag } from "@/lib/personas-tabs";
 import { accountLabel } from "@/lib/directory-presentation";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 export const metadata = { title: "Ficha de persona" };
 
@@ -66,7 +67,7 @@ export default async function Ficha({
   if (a.state !== "approved") return null;
   const query = await searchParams;
   const rpc = (permission: string, team: string | null = null) =>
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: permission,
       p_team: team,

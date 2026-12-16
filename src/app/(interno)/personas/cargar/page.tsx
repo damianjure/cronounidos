@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { BulkPeopleForm } from "@/components/directory/bulk-people-form";
 import { requireAccess } from "@/lib/auth";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 export const metadata = { title: "Cargar personas" };
 
@@ -10,7 +11,7 @@ export default async function BulkPeople() {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const permission = (name: "assign" | "administer") =>
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: name,
       p_team: null,

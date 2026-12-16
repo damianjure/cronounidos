@@ -41,6 +41,7 @@ import {
 } from "./actions";
 import { z } from "zod";
 import { dateLabel } from "@/lib/date-label";
+import { permissionAsker } from "@/lib/permission-rpc";
 
 const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
@@ -84,7 +85,12 @@ export default async function MyArea({
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const params = await searchParams;
-  const ctx = await loadNavContext(a.client, a.orgId, a.user.id);
+  const ctx = await loadNavContext(
+    a.client,
+    a.orgId,
+    a.user.id,
+    permissionAsker(a.client),
+  );
   const privileged = !!ctx && isProducer(ctx);
   const mine = ctx?.areas ?? [];
   // Every active team: Admin and the Programa Responsable follow all of them,

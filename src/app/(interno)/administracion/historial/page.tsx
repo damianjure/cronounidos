@@ -15,6 +15,7 @@ import {
   type HistoryFilters,
   type HistoryQuery,
 } from "@/lib/action-history";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 export const metadata = { title: "Historial" };
 
@@ -39,7 +40,7 @@ export default async function History({
   if (access.state !== "approved") return null;
   // Administración reads everything; a Responsable only their own teams. The
   // database decides: «Forbidden» (neither) is the shared 404.
-  const admin = await access.client.rpc("has_permission", {
+  const admin = await permissionRpc(access.client, "has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
     p_team: null,

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { teamResponsiblesSchema } from "@/components/editor/team-responsibles";
 import { fieldDefinition } from "@/lib/editor/model";
 import type { ApprovedAccess } from "./board";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 const teamNotesSnapshot = z.object({
   meetingId: z.uuid(),
@@ -59,7 +60,7 @@ export async function loadTeamNotes(
   if (!team.data) return null;
   const permissions = await Promise.all(
     ["assign", "read_people"].map((permission) =>
-      access.client.rpc("has_permission", {
+      permissionRpc(access.client, "has_permission", {
         p_org: access.orgId,
         p_permission: permission,
         p_team: teamId,

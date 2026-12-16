@@ -83,6 +83,7 @@ import { AvailabilityAsks } from "@/components/inicio/availability-asks";
 import { availabilityRequests } from "@/lib/availability/requests";
 import { MeetingAskCard } from "@/components/availability/meeting-ask";
 import { loadMeetingAsks } from "@/lib/availability/asks";
+import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
 export const metadata = { title: "Inicio" };
 
 export default async function Dashboard({
@@ -116,8 +117,10 @@ export default async function Dashboard({
         .from("personal_notifications")
         .select("id", { count: "exact", head: true })
         .is("read_at", null),
-      access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
-      access.client.rpc("has_permission", {
+      permissionRpc(access.client, "can_edit_meetings", {
+        p_org: access.orgId,
+      }),
+      permissionRpc(access.client, "has_permission", {
         p_org: access.orgId,
         p_permission: "administer",
         p_team: null,
@@ -181,7 +184,12 @@ export default async function Dashboard({
     invitations,
     requestsRead,
   ] = await Promise.all([
-    loadNavContext(access.client, access.orgId, access.user.id),
+    loadNavContext(
+      access.client,
+      access.orgId,
+      access.user.id,
+      permissionAsker(access.client),
+    ),
     // A failed read just keeps the planned label.
     nextMeeting
       ? access.client

@@ -4,6 +4,7 @@ import { MaterialsLibrary } from "@/components/material/materials-library";
 import { SongsLibrary } from "@/components/songs/songs-library";
 import { RecursosTabs } from "./tab-links";
 import { queryToStrings, recursosTab } from "./tabs";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 export const metadata = { title: "Recursos" };
 
@@ -25,7 +26,7 @@ export default async function Recursos({
   // Contenidos reutilizables conserva la puerta de siempre (editorContext pide
   // `can_edit_meetings`): se pregunta acá para no dibujar una pestaña que la
   // pantalla de adentro va a negar.
-  const permission = await access.client.rpc("can_edit_meetings", {
+  const permission = await permissionRpc(access.client, "can_edit_meetings", {
     p_org: access.orgId,
   });
   const canCoordinate = !permission.error && permission.data === true;

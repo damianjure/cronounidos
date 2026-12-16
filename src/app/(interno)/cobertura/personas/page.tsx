@@ -13,6 +13,7 @@ import {
   peopleMatrix,
 } from "@/lib/staffing/people-matrix";
 import { staffPosition } from "@/lib/staffing-actions";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists
@@ -70,9 +71,13 @@ export default async function PeopleMatrix({
   if (!selected) {
     // An empty month and a missing permission look the same here (the
     // calendar RPC returns no rows instead of failing), so check first.
-    const { data: canPlan } = await access.client.rpc("can_edit_meetings", {
-      p_org: access.orgId,
-    });
+    const { data: canPlan } = await permissionRpc(
+      access.client,
+      "can_edit_meetings",
+      {
+        p_org: access.orgId,
+      },
+    );
     if (!canPlan) notFound();
     return (
       <>

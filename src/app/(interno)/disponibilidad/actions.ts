@@ -182,7 +182,7 @@ export async function linkOwnPerson(form: FormData) {
   if (!parsed.success) return redirect("/disponibilidad?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const allowed = await access.client.rpc("has_permission", {
+  const allowed = await permissionRpc(access.client, "has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
     p_team: null,
@@ -207,6 +207,7 @@ import {
   requestForm,
   responseForm,
 } from "@/lib/availability/dates";
+import { permissionRpc } from "@/lib/permission-rpc";
 // No selects shown (nobody has a function) means no function is sent.
 const functionsOf = (form: FormData) => {
   const picked = collectFunctions(form);

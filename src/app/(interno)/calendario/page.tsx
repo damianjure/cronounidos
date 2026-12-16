@@ -22,6 +22,7 @@ import {
   withParticipants,
 } from "@/lib/staffing/coverage";
 import { CalendarSubscription } from "@/components/calendar/calendar-subscription";
+import { permissionRpc } from "@/lib/permission-rpc";
 const subscriptionStatus = z.object({
   canChurch: z.boolean(),
   personal: z.object({ version: z.number(), createdAt: z.string() }).nullable(),
@@ -175,7 +176,7 @@ export default async function Calendar({
       p_from: range.from,
       p_to: range.to,
     }),
-    access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+    permissionRpc(access.client, "can_edit_meetings", { p_org: access.orgId }),
     access.client.rpc("can_view_coverage", { p_org: access.orgId }),
     access.client.rpc("coverage_scope", { p_org: access.orgId }),
   ]);

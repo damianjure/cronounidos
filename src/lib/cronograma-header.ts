@@ -7,6 +7,7 @@ import {
 } from "@/lib/confirmations/model";
 import type { AnswerStatus } from "@/lib/status-chip";
 import { avatarUrls } from "@/lib/profile-photo";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 // Etapa 4.2 · encabezado de Crono (decisión del 25/11/2026): contadores
 // tocables, píldoras «Mis reuniones · Todas» con su cuenta y las caras de la
@@ -212,7 +213,7 @@ async function adminOwnTeams(
   orgId: string,
   userId: string,
 ): Promise<string[] | undefined | null> {
-  const admin = await client.rpc("has_permission", {
+  const admin = await permissionRpc(client, "has_permission", {
     p_org: orgId,
     p_permission: "administer",
     p_team: null,

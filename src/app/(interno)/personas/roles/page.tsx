@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { BulkRolesForm } from "@/components/directory/bulk-roles-form";
 import { requireAccess } from "@/lib/auth";
 import { suggestedRoles } from "@/lib/role-suggestions";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 export const metadata = { title: "Roles" };
 
@@ -46,7 +47,7 @@ export default async function BulkRoles({
   const addPeople =
     saved &&
     (
-      await a.client.rpc("has_permission", {
+      await permissionRpc(a.client, "has_permission", {
         p_org: a.orgId,
         p_permission: "assign",
         p_team: null,

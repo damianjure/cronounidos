@@ -7,6 +7,7 @@ import {
 } from "@/lib/confirmations/model";
 import { loadOutcome } from "@/lib/load-outcome";
 import { blockLinks, materialView } from "@/lib/music/repertoire";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 // «Reunión por momento»: what the meeting header needs to decide which moments
 // and shortcuts to draw. It only reads; every page and every RPC behind a link
@@ -81,10 +82,10 @@ export const loadMeetingNav = cache((id: string) =>
 
     // Do not infer membership or existence from permissions RPCs.
     const [plan, share, staff, editable] = await Promise.all([
-      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-      a.client.rpc("can_share_program", { p_org: a.orgId }),
-      a.client.rpc("can_staff_meeting", { p_meeting: id }),
-      a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
+      permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
+      permissionRpc(a.client, "can_share_program", { p_org: a.orgId }),
+      permissionRpc(a.client, "can_staff_meeting", { p_meeting: id }),
+      permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
     ]);
     for (const result of [plan, share, staff, editable]) {
       if (result.error) throw result.error;
@@ -247,10 +248,10 @@ export const loadPersonasNav = cache((id: string) =>
               .select("id,title,local_date,start_local_time")
               .in("id", revisionIds)
           : { data: [], error: null },
-        a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-        a.client.rpc("can_share_program", { p_org: a.orgId }),
-        a.client.rpc("can_staff_meeting", { p_meeting: id }),
-        a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
+        permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
+        permissionRpc(a.client, "can_share_program", { p_org: a.orgId }),
+        permissionRpc(a.client, "can_staff_meeting", { p_meeting: id }),
+        permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
         loadConfirmationScope(id),
       ]);
     for (const result of [revisions, plan, share, staff, editable]) {

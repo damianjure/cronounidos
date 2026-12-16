@@ -1,8 +1,9 @@
 import type { ApprovedAccess } from "@/lib/staffing/board";
 import { adminFeedbackRows } from "@/lib/feedback/model";
+import { permissionRpc } from "@/lib/permission-rpc";
 
 export async function hasAdminFeedbackAccess(access: ApprovedAccess) {
-  const permission = await access.client.rpc("has_permission", {
+  const permission = await permissionRpc(access.client, "has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
     p_team: null,

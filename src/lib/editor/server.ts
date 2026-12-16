@@ -9,6 +9,7 @@ import {
 } from "./model";
 import { z } from "zod";
 import { reviewSchema, type MeetingReview } from "./review";
+import { permissionRpc } from "@/lib/permission-rpc";
 export class EditorPermissionDeniedError extends Error {
   readonly reason =
     "Crear y editar reuniones es para Admin y el equipo de Coordinación.";
@@ -32,7 +33,7 @@ export class MeetingNotFoundError extends Error {
 export const editorContext = cache(async function editorContext() {
   const a = await accessContext();
   if (a.state !== "approved") throw new Error("Acceso no autorizado.");
-  const { data, error } = await a.client.rpc("can_edit_meetings", {
+  const { data, error } = await permissionRpc(a.client, "can_edit_meetings", {
     p_org: a.orgId,
   });
   if (error) throw new Error("No se pudieron verificar los permisos.");
@@ -51,7 +52,7 @@ export const meetingEditorContext = cache(async function meetingEditorContext(
   const a = await accessContext();
   if (a.state !== "approved") throw new Error("Acceso no autorizado.");
   const [editor, rehearsal] = await Promise.all([
-    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+    permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
     a.client.rpc("can_edit_rehearsal", { p_meeting: meetingId }),
   ]);
   if (editor.error || rehearsal.error)
@@ -64,7 +65,7 @@ export const meetingEditorContext = cache(async function meetingEditorContext(
 export async function canEditMeetings(): Promise<boolean> {
   const a = await accessContext();
   if (a.state !== "approved") return false;
-  const { data, error } = await a.client.rpc("can_edit_meetings", {
+  const { data, error } = await permissionRpc(a.client, "can_edit_meetings", {
     p_org: a.orgId,
   });
   if (error) {

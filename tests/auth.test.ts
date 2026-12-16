@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   cookieGet: vi.fn(() => ({ value: "1" })),
   headerGet: vi.fn(),
   getUser: vi.fn(),
+  getClaims: vi.fn(),
   from: vi.fn(),
   rpc: vi.fn(),
   signup: vi.fn(),
@@ -35,6 +36,7 @@ vi.mock("@/lib/supabase/server", () => ({
   serverClient: async () => ({
     auth: {
       getUser: mocks.getUser,
+      getClaims: mocks.getClaims,
       signUp: mocks.signup,
       signInWithPassword: mocks.login,
       resetPasswordForEmail: mocks.recover,
@@ -1370,3 +1372,67 @@ it("sign-up answers neutrally and offers a way in if no email arrives", async ()
       "Revisá tu correo para verificar la cuenta. Si no llega, puede que ya tengas una: ingresá con Google o usá «Olvidé mi contraseña». Las cuentas nuevas las aprueba Admin.",
   });
 });
+
+// El proxy ya consultó a Auth en el mismo pedido y deja su respuesta en
+// x-crono-session; la página no repite el viaje (medición 16/12/2026).
+const proxySaid = (value: string | null) =>
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-session" ? value : null,
+  );
+it("con la sesión ya validada por el proxy verifica la firma del token y no vuelve a consultar Auth", async () => {
+  proxySaid("valid");
+  mocks.getClaims.mockResolvedValue({
+    data: {
+      claims: {
+        sub: "test-id",
+        email: "ficticio@example.invalid",
+        app_metadata: { provider: "email" },
+      },
+    },
+    error: null,
+  });
+  expect(await accessContext()).toMatchObject({
+    state: "approved",
+    orgId: "org-a",
+    user: { id: "test-id", email: "ficticio@example.invalid" },
+  });
+  expect(mocks.getClaims).toHaveBeenCalledOnce();
+  expect(mocks.getUser).not.toHaveBeenCalled();
+});
+it("si el proxy dijo que no hay sesión, es anónima aunque traiga un token firmado (sesión cerrada en otro lado)", async () => {
+  proxySaid("none");
+  mocks.getClaims.mockResolvedValue({
+    data: { claims: { sub: "test-id" } },
+    error: null,
+  });
+  expect(await accessContext()).toEqual({ state: "anonymous" });
+  expect(mocks.getClaims).not.toHaveBeenCalled();
+  expect(mocks.getUser).not.toHaveBeenCalled();
+});
+it("un token con firma inválida no entra aunque el proxy haya dicho que la sesión vale", async () => {
+  proxySaid("valid");
+  mocks.getClaims.mockResolvedValue({
+    data: null,
+    error: { name: "AuthInvalidJwtError", status: 400 },
+  });
+  expect(await accessContext()).toEqual({ state: "anonymous" });
+});
+it("si Auth no responde al verificar el token, falla cerrado como antes", async () => {
+  proxySaid("valid");
+  mocks.getClaims.mockResolvedValue({
+    data: null,
+    error: { name: "AuthRetryableFetchError", status: 0 },
+  });
+  await expect(accessContext()).rejects.toThrow(
+    "No se pudo verificar la sesión.",
+  );
+});
+it.each([null, "otra-cosa"])(
+  "sin un dato válido del proxy (%s) hace la consulta completa de siempre",
+  async (value) => {
+    proxySaid(value);
+    expect(await accessContext()).toMatchObject({ state: "approved" });
+    expect(mocks.getUser).toHaveBeenCalledOnce();
+    expect(mocks.getClaims).not.toHaveBeenCalled();
+  },
+);

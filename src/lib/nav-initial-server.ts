@@ -2,6 +2,7 @@ import "server-only";
 import { accessContext } from "./auth";
 import { loadNavContext } from "./nav-context";
 import { toInitialNav, type InitialNav } from "./nav-initial";
+import { permissionAsker } from "./permission-rpc";
 
 /**
  * Reuses the request's cached access check (the internal layout asks the
@@ -16,6 +17,7 @@ export async function loadInitialNav(): Promise<InitialNav | undefined> {
       access.client,
       access.orgId,
       access.user.id,
+      permissionAsker(access.client),
     );
     return toInitialNav(access, context);
   } catch {

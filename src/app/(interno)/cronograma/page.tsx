@@ -30,6 +30,7 @@ import {
   scopeFrom,
   withScope,
 } from "@/lib/cronograma-header";
+import { permissionRpc } from "@/lib/permission-rpc";
 export const metadata = { title: "Cronograma" };
 
 export default async function Schedule({
@@ -92,8 +93,8 @@ export default async function Schedule({
           .order("date", { ascending: filters.view === "upcoming" })
           .order("id")
           .range(start, start + pageSize),
-    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-    a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
+    permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
+    permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
     countUpcoming(a.client, a.orgId, filters.today),
     mineIds
       ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
@@ -103,12 +104,12 @@ export default async function Schedule({
     a.client.rpc("can_view_coverage", { p_org: a.orgId }),
     // `/cobertura` also asks for `plan` or `read_agenda` (calendar_overview):
     // without either it is a 404, so the link is not offered.
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "plan",
       p_team: null,
     }),
-    a.client.rpc("has_permission", {
+    permissionRpc(a.client, "has_permission", {
       p_org: a.orgId,
       p_permission: "read_agenda",
       p_team: null,
@@ -136,7 +137,7 @@ export default async function Schedule({
         // The destination checks editor access instead when the month is empty.
         personasOpens = permission.data === true;
       } else {
-        const canStaff = await a.client.rpc("can_staff_meeting", {
+        const canStaff = await permissionRpc(a.client, "can_staff_meeting", {
           p_meeting: selected.id,
         });
         if (!canStaff.error && canStaff.data === true) {
