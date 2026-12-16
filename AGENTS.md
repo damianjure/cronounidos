@@ -13,6 +13,12 @@ Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente 
 7. Push y PR solo cuando hagan falta para seguir; si no, una sola vez al final. Sin atribución de IA en los commits. No mires los checks de GitHub Actions (están apagados). Publicá con el hook del worktree: `git -c core.hooksPath="$PWD/.githooks" push …`, porque el checkout raíz conserva un `pre-push` viejo (sin recibos de verificación).
 8. En el celular abrí http://127.0.0.1:3000, no localhost: localhost tiene cookies viejas que rompen el login.
 9. Informes de pasadas, capturas y videos van al repo [Crono-Docu](https://github.com/damianjure/Crono-Docu), no a este. Acá entran solo imágenes de hasta 300 KB que use un documento vigente (lo vigila `tests/repo-weight.test.ts`).
+10. **Evidencia, no solo tests.** Tests, lint y build en verde son el piso, no la prueba de que algo funciona. Un cambio está terminado cuando se muestra que funciona en la app corriendo (local, con el Supabase local y logins reales):
+    - **Comportamiento o pantalla:** recorrer el caso cambiado y los vecinos que podría romper (E2E con `npm run test:e2e:auth:local -- <specs>` o el navegador), con la salida o capturas. Para quién cambia: probalo con cada rol afectado.
+    - **Velocidad:** medir antes y después en las mismas condiciones (llamadas a Supabase, pasos encadenados, ms) y mostrar la tabla. Sin medición no se dice «más rápido».
+    - **Datos, migraciones, RLS:** la consulta antes y después, con su resultado (en el Supabase real, solo con el OK de la regla 2).
+    - **Test nuevo:** romper a propósito lo que cuida y mostrar que falla; un test que no puede fallar no es evidencia.
+    - En el PR y en el informe al propietario va esa evidencia (números, salida, enlaces a capturas en Crono-Docu) y también lo que **no** se pudo comprobar y por qué. Sin evidencia, el cambio no está terminado.
 
 ## Arquitectura y UX
 - Next.js App Router + TypeScript strict + Tailwind + shadcn/ui + dnd-kit + Supabase + Vercel; sin FastAPI para MVP.
