@@ -1,6 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-const m = vi.hoisted(() => ({ readLive: vi.fn(), nav: vi.fn() }));
+const m = vi.hoisted(() => ({
+  readLive: vi.fn(),
+  nav: vi.fn(),
+  canEdit: vi.fn(),
+}));
 vi.mock("@/lib/meeting-nav", () => ({
   loadPersonasNav: m.nav,
   hasPersonasScreen: (nav: { manages: boolean }) => nav.manages,
@@ -12,6 +16,9 @@ vi.mock("@/components/live/live-console", () => ({
 // The always-dark marker has its own test (live-always-dark.test.ts).
 vi.mock("@/components/force-dark-theme", () => ({
   ForceDarkTheme: () => null,
+}));
+vi.mock("@/lib/editor/server", () => ({
+  canEditMeetings: m.canEdit,
 }));
 vi.mock("@/lib/live-actions", () => ({
   readLive: m.readLive,
@@ -54,6 +61,27 @@ it("keeps unavailable published state distinct from permission denial", async ()
   expect(html).toContain("todavía es un borrador");
   expect(html).not.toContain("No tenés acceso a esto");
 });
+
+it.each([
+  [true, `/cronograma/${"11111111-1111-4111-8111-111111111111"}"`],
+  [false, `/cronograma/${"11111111-1111-4111-8111-111111111111"}/ver"`],
+])(
+  "sends the back link to the screen the person can open (edits: %s)",
+  async (edits, href) => {
+    m.canEdit.mockResolvedValue(edits);
+    m.readLive.mockResolvedValue({
+      ok: false,
+      message: "No se pudo sincronizar la reunión.",
+      denied: false,
+    });
+    const html = renderToStaticMarkup(
+      await LivePage({
+        params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
+      }),
+    );
+    expect(html).toContain(`href="${href}`);
+  },
+);
 
 it("keeps invalid live IDs as not found rather than access denied", async () => {
   await expect(
