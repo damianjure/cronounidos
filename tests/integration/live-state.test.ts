@@ -164,12 +164,19 @@ it("interrumpida: las opciones para reanudar llegan solo a quien conduce", async
 
 it("sin permiso falla igual que el snapshot y anon no la puede ejecutar", async () => {
   const m = (await meeting()).meetingId;
-  const snapshotError = await rpc(reader, "get_live_snapshot", [m]).then(
+  // Una cuenta sin membresía en la organización.
+  const outsider = id(9);
+  const snapshotError = await rpc(outsider, "get_live_snapshot", [m]).then(
     () => null,
     (error: Error) => error.message,
   );
   expect(snapshotError).not.toBeNull();
-  await expect(state(reader, m)).rejects.toThrow(snapshotError!);
+  await expect(state(outsider, m)).rejects.toThrow(snapshotError!);
+  // Quien solo ve la agenda lee el snapshot; get_live_state le responde igual.
+  const agenda = await state(reader, m);
+  expect(stable(agenda.snapshot)).toEqual(
+    stable(await rpc(reader, "get_live_snapshot", [m])),
+  );
   await expect(rpc(null, "get_live_state", [m])).rejects.toThrow(
     /permission denied/i,
   );
