@@ -59,9 +59,8 @@ Antecedentes que se consultan al construir; no son estado actual.
 
 Capturas, mediciones e informes fechados; se conservan como prueba de cada pasada y no se reescriben.
 
-- [`informes/`](informes/INFORME-PROYECTO-2026-11-03.md): un informe por pasada de revisión (panorama del 03/11, pasadas de Android, auditorías de UX, relevamiento de UI en el celular); incluye las capturas de las pasadas (carpetas grandes: `pasada-android/`, `pasada-android-2/`, `recorrido/`; las del relevamiento del 18/11 se retiraron del árbol, ver [CAPTURAS-RETIRADAS](informes/CAPTURAS-RETIRADAS.md)).
+- **[Crono-Docu](https://github.com/damianjure/Crono-Docu)** (repo aparte, desde el 16/12/2026): `informes/`, un informe por pasada de revisión (panorama del 03/11, pasadas de Android, auditorías de UX, relevamiento de UI en el celular) con sus capturas, y `qa/`, la auditoría de UX de escritorio del 03/11 y el inventario del 02/11. Se mudaron porque eran 110 de los 150 MB del repo. Los informes y capturas nuevos van ahí, no acá.
 - [`auditoria-pantallas/`](auditoria-pantallas/05-informe-final.md): informes 05 a 18 de la auditoría de pantallas (reunión, Puestos, Nueva reunión, Equipo, Mi área, pruebas por rol, plan de acortar pantallas, rutas a retirar y análisis posterior a la publicación); `evidencia/` y `wireframes-pantallas-largas/` guardan las capturas y mediciones (más de mil archivos).
-- [`qa/`](qa/): auditoría de UX de escritorio del 03/11 e inventario del 02/11, con sus capturas.
 - `v2turbo-img/`: imágenes de [v2turbo.md](archivo/v2turbo.md).
 
 ## Archivo

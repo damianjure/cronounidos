@@ -1,6 +1,6 @@
 # Plan: testeo full por rol, análisis de UX y recorrido guiado — 04/11/2026
 
-**Estado: plan, sin ejecutar, EN PAUSA por pedido del propietario (04/11/2026).** Al retomar, empezar por la sección 8. Nada de lo de abajo está hecho, salvo la Fase 1 (auditoría de UX por lectura del código), que está en el informe [UX-AUDITORIA-FASE1-2026-11-04](../informes/UX-AUDITORIA-FASE1-2026-11-04.md). Cuatro de las seis decisiones de la sección 1 están resueltas (04/11); faltan las cuentas en Preview y los voluntarios, y la conexión USB tiene un bloqueo.
+**Estado: plan, sin ejecutar, EN PAUSA por pedido del propietario (04/11/2026).** Al retomar, empezar por la sección 8. Nada de lo de abajo está hecho, salvo la Fase 1 (auditoría de UX por lectura del código), que está en el informe [UX-AUDITORIA-FASE1-2026-11-04](https://github.com/damianjure/Crono-Docu/blob/main/informes/UX-AUDITORIA-FASE1-2026-11-04.md). Cuatro de las seis decisiones de la sección 1 están resueltas (04/11); faltan las cuentas en Preview y los voluntarios, y la conexión USB tiene un bloqueo.
 
 Se armó a partir de lo hablado en una sesión de trabajo el 04/11/2026 y se **ajustó al código de `main` (`fb7a4c0`)**: «Producción» ya no es un rol (lo reemplazó el equipo «Programa»), así que la matriz de roles de abajo difiere de la de los documentos del 26 y 27/10 (`docs/producto/RESUMEN-ROLES-Y-VISTAS-2026-10-27.md`).
 
@@ -88,7 +88,7 @@ Correos con dominio `.invalid`, datos ficticios, credenciales fuera del repo. «
 
 **Cierra la lista «Sin verificar» de `STATUS.md`** (pantallas con sesión real, PWA en dispositivo, vista escenario, «Ceder a»/«Cerrar reunión», paleta «Papel y tinta»/Everforest).
 
-**Resultados:** un informe en `docs/informes/` con severidad, capturas y logs (`adb logcat`, DevTools). Los arreglos van en PRs chicos aparte. Antes de cada PR: `npm run verify`, porque GitHub Actions está apagado.
+**Resultados:** un informe en [Crono-Docu: informes](https://github.com/damianjure/Crono-Docu/blob/main/informes) con severidad, capturas y logs (`adb logcat`, DevTools). Los arreglos van en PRs chicos aparte. Antes de cada PR: `npm run verify`, porque GitHub Actions está apagado.
 
 ## 5. Capa de UX en cada página
 
@@ -127,7 +127,7 @@ Correos con dominio `.invalid`, datos ficticios, credenciales fuera del repo. «
 
 ## 8. Pausa y para retomar
 
-**El propietario puso este tema en pausa el 04/11/2026** y pidió dejar por escrito lo que falta para retomarlo. Quien lo retome (incluida otra sesión de Claude) debe leer esta sección, la nota de `docs/STATUS.md` y el informe [UX-AUDITORIA-FASE1-2026-11-04](../informes/UX-AUDITORIA-FASE1-2026-11-04.md), y **preguntar solo lo que sigue abierto**.
+**El propietario puso este tema en pausa el 04/11/2026** y pidió dejar por escrito lo que falta para retomarlo. Quien lo retome (incluida otra sesión de Claude) debe leer esta sección, la nota de `docs/STATUS.md` y el informe [UX-AUDITORIA-FASE1-2026-11-04](https://github.com/damianjure/Crono-Docu/blob/main/informes/UX-AUDITORIA-FASE1-2026-11-04.md), y **preguntar solo lo que sigue abierto**.
 
 **Ya respondido (no volver a preguntar)**
 - Conexión: opción A (conexión a la computadora del propietario con Remote Control).

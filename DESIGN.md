@@ -316,7 +316,7 @@ Anchuras, puntos de ruptura y columnas exactas se verifican en código y ventana
 
 **Registro histórico: la barra de abajo y varios nombres de este párrafo los reemplazó «Menú por rol — etapa 2.1» (25/11/2026).**
 
-Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **e Integrante** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» usa `--live-nav` para ícono y texto, también cuando es la página actual. Ese token pasó de rojo a violeta en Tinta y celeste.
+Aprobado por el propietario con [Crono-Docu: informes/wireframe-menu.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-menu.html). Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **e Integrante** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» usa `--live-nav` para ícono y texto, también cuando es la página actual. Ese token pasó de rojo a violeta en Tinta y celeste.
 
 
 ### Menú por rol — etapa 2.1
@@ -328,7 +328,7 @@ Reemplaza la barra del 17/11 según las decisiones del 25/11 ([DECISIONS](docs/D
 
 ### Escritorio — 07/12/2026
 
-Aprobado por el propietario con `docs/informes/wireframes-escritorio/index.html` (capturas reales del antes y después, y wireframes). Todo se limita al escritorio (≥1024 px con puntero fino); en el celular no cambia nada.
+Aprobado por el propietario con [Crono-Docu: informes/wireframes-escritorio/index.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframes-escritorio/index.html) (capturas reales del antes y después, y wireframes). Todo se limita al escritorio (≥1024 px con puntero fino); en el celular no cambia nada.
 
 **Vigente:**
 - **Personas:** la letra separadora encabeza la fila (`grid-column: 1 / -1`) y la grilla tiene dos columnas, nombre y contacto; la flecha vive dentro del enlace del nombre.
@@ -527,7 +527,7 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 
 #### Enlaces en el bloque y Contenidos (17/11/2026)
 
-Aprobados con [wireframe-enlaces](docs/informes/wireframe-enlaces.html) y [wireframe-contenidos](docs/informes/wireframe-contenidos.html). Sin colores nuevos: todo usa tokens existentes.
+Aprobados con [wireframe-enlaces](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-enlaces.html) y [wireframe-contenidos](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-contenidos.html). Sin colores nuevos: todo usa tokens existentes.
 
 - **«Recursos y enlaces» del bloque queda siempre cerrada** (no se abre sola) y su primera fila es «+ Pegar un enlace»: enlace, título y nota opcional. El enlace se guarda también en el catálogo y se vincula al bloque al guardar la reunión.
 - **Contenidos tiene dos vistas con pestañas** (`.enlaces-tabs`, mismo trazo que las pestañas de Cobertura): «Por reunión» y «Catálogo». «Por reunión» separa Próximas y Pasadas (estas, por mes y sin avisos) y ofrece el filtro «Con faltantes (n)» (`.enlaces-filter`, chips de 44 px).
@@ -536,7 +536,7 @@ Aprobados con [wireframe-enlaces](docs/informes/wireframe-enlaces.html) y [wiref
 
 #### La reunión por momento (18/11/2026)
 
-Aprobada con [wireframe-reunion-por-momento](docs/informes/wireframe-reunion-por-momento.html). Sin colores nuevos: usa tokens existentes (bloque `.reunion-*` al final de `globals.css`).
+Aprobada con [wireframe-reunion-por-momento](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-reunion-por-momento.html). Sin colores nuevos: usa tokens existentes (bloque `.reunion-*` al final de `globals.css`).
 
 - **Encabezado común** de cada pantalla de una reunión: la fecha con un solo botón «Compartir» (antes «Compartir» y «Compartir programa»), tres momentos (`.reunion-tabs`, mismo trazo que las pestañas de Cobertura) y, solo dentro de Preparar, dos chips de 44 px: «Programa» y «Personas» (`.reunion-sub`). **Reemplazado el 07/12/2026 por la fila única de E4** (ver «Mejoras visuales, etapa E4»).
 - **Resumen en Puestos (18/11/2026):** la puerta «Cobertura de puestos» de Preparar · Personas dice «5 de 7 confirmados · Faltan Cámara 2 y Streaming» (sin contar lo opcional) para quien ve esa puerta; si la lectura falla, vuelve al texto fijo. El estado por equipo («Todo cargado», «Falta 1 canción») del wireframe queda pendiente.
@@ -1131,7 +1131,7 @@ Canciones, Setlist, Alabanza y Materiales.
 
 ### Canciones: letra e íconos — 16/11/2026
 
-En `/canciones` cada canción muestra «Con letra» o «Sin letra» (aviso con texto, tono pendiente) y dos íconos de 44 px, Spotify y YouTube, con nombre accesible; sin enlace quedan apagados y sin acción. El enlace de acordes pasa a «Acordes ↗». La letra se despliega en la lista (con «Copiar letra»). Quien escribe música ve «Cargar letra» / «Editar letra» (máximo 20000 caracteres, `save_song_lyrics`); quien solo lee ve «Música tiene que cargarla.». Los íconos usan `currentColor`, sin colores de marca fuera de `tokens.css`. Referencia: `docs/informes/wireframe-canciones.html`.
+En `/canciones` cada canción muestra «Con letra» o «Sin letra» (aviso con texto, tono pendiente) y dos íconos de 44 px, Spotify y YouTube, con nombre accesible; sin enlace quedan apagados y sin acción. El enlace de acordes pasa a «Acordes ↗». La letra se despliega en la lista (con «Copiar letra»). Quien escribe música ve «Cargar letra» / «Editar letra» (máximo 20000 caracteres, `save_song_lyrics`); quien solo lee ve «Música tiene que cargarla.». Los íconos usan `currentColor`, sin colores de marca fuera de `tokens.css`. Referencia: [Crono-Docu: informes/wireframe-canciones.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-canciones.html).
 
 
 #### Recursos › Canciones: filtros (aprobado 06/12/2026)

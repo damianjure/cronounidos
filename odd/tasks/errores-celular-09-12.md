@@ -1,7 +1,7 @@
 # Errores del celular (revisión 09/12/2026)
 
 Objective: fix the Media bugs found in the phone review of 09/12/2026. Branch `fix/errores-celular-09-12` (from `origin/main` aa083e1). Delivery: ask-on-risk. Runner: `npx vitest run <file>`; full gate `npm run check` (one at a time).
-Source: `docs/informes/revision-celular-2026-12-09/INFORME.md`; items in `docs/PENDIENTES.md › Revisión con celular (09/12/2026)`.
+Source: [Crono-Docu: informes/revision-celular-2026-12-09/INFORME.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/revision-celular-2026-12-09/INFORME.md); items in `docs/PENDIENTES.md › Revisión con celular (09/12/2026)`.
 
 ## Specs
 

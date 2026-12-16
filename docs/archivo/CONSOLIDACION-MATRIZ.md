@@ -67,7 +67,7 @@ No equivale a verificar cada afirmación contra código o Production. La evidenc
 | [archivo/UX-SKILLS-REVIEW-2026-10-21.md](UX-SKILLS-REVIEW-2026-10-21.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 | [archivo/UX-WIREFRAMES-INTEGRALES-2026-10-21.md](UX-WIREFRAMES-INTEGRALES-2026-10-21.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 | [archivo/REVIEW-2026-10-17-CODEX.md](REVIEW-2026-10-17-CODEX.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [informes/UX-AUDITORIA-FASE1-2026-11-04.md](../informes/UX-AUDITORIA-FASE1-2026-11-04.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [informes/UX-AUDITORIA-FASE1-2026-11-04.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/UX-AUDITORIA-FASE1-2026-11-04.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 
 ## Arquitectura y operación — lectura íntegra, contraste focal
 
@@ -93,10 +93,10 @@ No equivale a verificar cada afirmación contra código o Production. La evidenc
 | Documento | Dictamen | Límite |
 | --- | --- | --- |
 | [archivo/CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md](CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
-| [informes/REVISION-TEXTOS-2026-10-30.md](../informes/REVISION-TEXTOS-2026-10-30.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
-| [informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md](../informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
-| [qa/auditoria-ux-desktop-2026-11-03/REPORT.md](../qa/auditoria-ux-desktop-2026-11-03/REPORT.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
-| [informes/INFORME-PROYECTO-2026-11-03.md](../informes/INFORME-PROYECTO-2026-11-03.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
+| [informes/REVISION-TEXTOS-2026-10-30.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/REVISION-TEXTOS-2026-10-30.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
+| [informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
+| [qa/auditoria-ux-desktop-2026-11-03/REPORT.md](https://github.com/damianjure/Crono-Docu/blob/main/qa/auditoria-ux-desktop-2026-11-03/REPORT.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
+| [informes/INFORME-PROYECTO-2026-11-03.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/INFORME-PROYECTO-2026-11-03.md) | Conservar antecedente, contenido único y evidencias; no reemplaza STATUS ni decisiones posteriores | Lectura íntegra; no certifica estado remoto. |
 | [SETUP.md](../SETUP.md) | Conservar como guía viva e historial; revisar instrucciones antes de operar | Lectura íntegra; no certifica estado remoto. |
 | [DATABASE.md](../DATABASE.md) | Conservar como guía viva e historial; revisar instrucciones antes de operar | Lectura íntegra; no certifica estado remoto. |
 | [EMAIL.md](../EMAIL.md) | Conservar como guía viva e historial; revisar instrucciones antes de operar | Lectura íntegra; no certifica estado remoto. |
