@@ -28,10 +28,6 @@ function client(replies: Record<string, Reply>) {
   );
   return { rpc, client: { rpc } as unknown as SupabaseClient };
 }
-const missing = {
-  data: null,
-  error: { code: "PGRST202", message: "Could not find the function" },
-};
 
 describe("readLiveState con get_live_state", () => {
   it("devuelve el snapshot como data y cada parte parseada", async () => {
@@ -92,98 +88,5 @@ describe("readLiveState con get_live_state", () => {
     const read = await readLiveState(c, meetingId);
     expect(read).toEqual({ data: null, error, parts: null });
     expect(rpc).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("readLiveState sin la migración (llamada por llamada)", () => {
-  const snapshot = (status: string, canOperate: boolean, canLead: boolean) =>
-    ({ status, canOperate, canLead }) as Record<string, unknown>;
-
-  it("si el snapshot no se puede leer, devuelve su respuesta sin más llamadas", async () => {
-    const error = { code: "P0001", message: "Forbidden" };
-    const { rpc, client: c } = client({
-      get_live_state: missing,
-      get_live_snapshot: { data: null, error },
-    });
-    const read = await readLiveState(c, meetingId);
-    expect(read).toEqual({ data: null, error, parts: null });
-    expect(rpc.mock.calls.map(([name]) => name)).toEqual([
-      "get_live_state",
-      "get_live_snapshot",
-    ]);
-  });
-
-  it("solo pide lo que corresponde al estado y al rol", async () => {
-    // El esquema real del snapshot es grande; acá alcanza con que falle el
-    // parseo para comprobar el corte, y con un snapshot válido mockeado abajo.
-    const model = await import("@/lib/live/model");
-    const parse = vi
-      .spyOn(model.liveSnapshot, "safeParse")
-      .mockImplementation(
-        (value: unknown) =>
-          ({ success: true, data: value }) as ReturnType<
-            typeof model.liveSnapshot.safeParse
-          >,
-      );
-    try {
-      const cases: [Record<string, unknown>, string[]][] = [
-        [
-          snapshot("ready", true, true),
-          ["get_live_relay", "live_can_take_control"],
-        ],
-        [
-          snapshot("running", true, false),
-          [
-            "get_live_interruption",
-            "get_live_pending_changes",
-            "get_live_relay",
-            "live_can_take_control",
-          ],
-        ],
-        [
-          snapshot("interrupted", true, true),
-          [
-            "get_live_pending_changes",
-            "get_live_resume_options",
-            "get_live_relay",
-          ],
-        ],
-        [snapshot("finished", false, false), ["get_live_relay"]],
-      ];
-      for (const [snap, expected] of cases) {
-        const { rpc, client: c } = client({
-          get_live_state: missing,
-          get_live_snapshot: { data: snap, error: null },
-          get_live_relay: { data: relay, error: null },
-          live_can_take_control: { data: false, error: null },
-        });
-        const read = await readLiveState(c, meetingId);
-        expect(rpc.mock.calls.map(([name]) => name)).toEqual([
-          "get_live_state",
-          "get_live_snapshot",
-          ...expected,
-        ]);
-        expect(read.data).toBe(snap);
-        expect(read.parts?.relay).toMatchObject(relay);
-      }
-
-      // Sin relevo legible: el estado de control simple.
-      const { rpc, client: c } = client({
-        get_live_state: missing,
-        get_live_snapshot: {
-          data: snapshot("finished", false, false),
-          error: null,
-        },
-        get_live_relay: { data: null, error: { code: "42883", message: "x" } },
-        get_live_control: { data: control, error: null },
-      });
-      const read = await readLiveState(c, meetingId);
-      expect(rpc.mock.calls.map(([name]) => name)).toContain(
-        "get_live_control",
-      );
-      expect(read.parts).toMatchObject({ relay: null, control });
-    } finally {
-      parse.mockRestore();
-    }
   });
 });
