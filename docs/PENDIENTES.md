@@ -242,8 +242,10 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Textos a revisar en Disponibilidad: el párrafo de «Consultar a esta formación» pasa los 100 caracteres, y el aviso nuevo los pasa con nombres de función largos. (tanda 1, 14/12/2026)
 - [ ] Baja · El título de las hojas mide 20/700 y el auditor pide 18/800; es del componente común. (auditor de diseño, 15/12/2026)
 
-### Rendimiento y sensación nativa (4)
+### Rendimiento y sensación nativa (6)
 
+- [ ] Por decidir: `/cronograma` y `/respuestas` leen las confirmaciones reunión por reunión; probar una consulta liviana de «quién respondió qué» y medirla antes de construir (lleva migración y revisión de permisos; el lote con historial midió más lento). (diagnóstico de velocidad, 16/12/2026)
+- [ ] Baja · `/respuestas` también pide confirmaciones de reuniones donde la persona no tiene nada y vuelven «Forbidden». (diagnóstico de velocidad, 16/12/2026)
 - [ ] Auditoría de sensación nativa (H1 a H6) casi sin tocar: faltan `--touch-min`, `enterKeyHint`, popstate, `loading.tsx`, manifest oscuro (solapa con H1, H3 y H9 de «Rendimiento y sensación nativa»). (h:794) (Verificación contra el código, 20/11/2026)
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026. (Análisis después de publicar, 07/12/2026)
 - [ ] ~300 KB comprimidos de JS por página; Supabase (53 KB) y zod (27 KB) entran en todas. Zod se usa en muchos componentes del navegador, así que sacarlo no es un cambio chico. (Revisión del escritorio, 07/12/2026)
