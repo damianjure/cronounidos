@@ -105,6 +105,14 @@ it.each([
   expect(result.message).toMatch(text);
   expect(m.redirect).not.toHaveBeenCalled();
 });
+it("staffing: el código CU101 alcanza, aunque el texto del error sea otro", async () => {
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "CU101", message: "texto reescrito" },
+  });
+  const result = await staffPosition(none, staff({ unavailableReason: "" }));
+  expect(result.message).toMatch(/no está disponible ese día/);
+});
 it("staffing: a reason outside 3 to 300 characters stays in the form", async () => {
   const result = await staffPosition(none, staff({ unavailableReason: "no" }));
   expect(result.message).toMatch(/entre 3 y 300/);

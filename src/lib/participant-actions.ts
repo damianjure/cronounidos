@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { justifyUnavailableAssignment } from "@/lib/justify-unavailable";
@@ -36,7 +37,7 @@ async function run(
       { state: "approved" }
     >["client"],
     orgId: string,
-  ) => PromiseLike<{ error: { message: string } | null }>,
+  ) => PromiseLike<{ error: { code?: string; message: string } | null }>,
 ) {
   const id = meetingOf(form);
   const access = await requireAccess();
@@ -54,7 +55,7 @@ async function run(
             ? "conflicto"
             : error.message.includes("Meeting closed")
               ? "cerrada"
-              : error.message.includes("Person unavailable")
+              : isDbError(error, "personUnavailable")
                 ? "disponibilidad"
                 : "guardar",
     );

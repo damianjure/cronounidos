@@ -204,6 +204,9 @@ it("valida seis tipos de campo y no reemplaza entidades", () => {
 });
 it("error de concurrencia es accionable y no filtra SQL", () => {
   expect(readableError({ message: "Version conflict" })).toContain("Recargá");
+  expect(readableError({ code: "CU101", message: "otro texto" })).toMatch(
+    /no está disponible/,
+  );
   expect(readableError({ message: "private_sql_details" })).not.toContain(
     "private_sql_details",
   );

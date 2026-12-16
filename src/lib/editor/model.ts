@@ -1,4 +1,5 @@
 import { DRAFT_REQUIRED_MESSAGE } from "./review";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { countLabel, searchText } from "./presentation";
 export const safeUrl = z
@@ -653,7 +654,7 @@ export function readableError(
     return "Ya no hay cambios pendientes de revisión. Recargá la página.";
   if (error.message?.includes("Forbidden"))
     return "No tenés permisos suficientes para editar esta reunión.";
-  if (error.message?.includes("Person unavailable"))
+  if (isDbError(error, "personUnavailable"))
     return "Una persona marcó que no está disponible ese día. Registrá el motivo al agregarla o quitala.";
   return "No se pudo guardar. Se restauró el estado anterior; revisá los datos o intentá nuevamente.";
 }

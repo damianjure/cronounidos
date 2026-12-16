@@ -1468,3 +1468,11 @@ Decisión del propietario. El cifrado, la letra, el BPM, los links y la etiqueta
 ## El nombre es «Crono Us», en todos lados — 15/12/2026
 
 El propietario decidió que el nombre de marca es **Crono Us** (con «s» minúscula). Reemplaza a «Crono US» y a «Crono Unidos» arriba del ingreso (12/12/2026). Se unificó en la app, los correos, las plantillas de `supabase/templates/`, los asuntos de `supabase/config.toml` y los tests. Se dejó sin tocar el `PRODID` del calendario (`-//Unidos para Servir//Crono US//ES`): es un identificador técnico que no se muestra. Los documentos históricos (informes, evidencias, wireframes) conservan el nombre con el que se escribieron. «Unidos para Servir» sigue siendo el nombre de la organización.
+
+## Códigos de error estables en vez de texto — 16/12/2026
+
+- La app no decide más por el texto de un error de la base (`message.includes("...")`): lee `error.code`. Un texto se reescribe sin querer; un código no.
+- Convención: sin permiso → `42501`; choque de versión → `40001`; el resto, SQLSTATE propio de clase `CU` + tres dígitos (0xx transversales, 1xx disponibilidad y dotación, 2xx en vivo, 3xx editor y revisión, 4xx música, 5xx personas y equipos). La tabla vigente es `DB_ERRORS` en `src/lib/db-errors.ts`.
+- La base emite `raise exception '<texto>' using errcode = '<código>'` y **conserva el texto**. La app acepta el código nuevo o el texto viejo hasta que la migración esté aplicada en todos los entornos; recién entonces se retira el texto de cada entrada.
+- Un errcode propio deja de ser `raise_exception` (P0001): todo `exception when raise_exception` que dependa de ese error se pasa a `when sqlstate '<código>'` en la misma migración (hoy: `load_position` y `copy_meeting_staffing` para `CU101`; pendientes: `save_usual_meeting`, `repertoire_song_counts`).
+- Se hace por grupos de una función o error a la vez, con un test que falla si se rompe el código y otro por cada handler SQL.

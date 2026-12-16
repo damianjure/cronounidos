@@ -74,6 +74,13 @@ it.each([
   expect(mocks.refresh).not.toHaveBeenCalled();
 });
 
+it("participant: el código CU101 alcanza para reconocer la ausencia, aunque el texto sea otro", async () => {
+  mocks.rpc.mockResolvedValue({ error: { code: "CU101", message: "otro" } });
+  await expect(confirmParticipant(form())).rejects.toThrow(
+    "?error=disponibilidad",
+  );
+});
+
 it("records an explicitly supplied availability reason before adding", async () => {
   const f = form();
   f.set("blockKey", "33333333-3333-4333-8333-333333333333");

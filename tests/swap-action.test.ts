@@ -107,6 +107,12 @@ it("planning decides the pending request behind its notice", async () => {
   });
   await decideSwapFromNotice(form({ noticeId: notice, decision: "approve" }));
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=disponibilidad");
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "CU101", message: "texto reescrito" },
+  });
+  await decideSwapFromNotice(form({ noticeId: notice, decision: "approve" }));
+  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=disponibilidad");
   m.pending.mockResolvedValue({ data: null, error: null });
   await decideSwapFromNotice(form({ noticeId: notice, decision: "reject" }));
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=resuelto");

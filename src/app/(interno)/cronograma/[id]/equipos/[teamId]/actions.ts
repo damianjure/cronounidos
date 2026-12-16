@@ -2,6 +2,7 @@
 
 import { justifyIfGiven } from "@/lib/justify-unavailable";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -73,7 +74,7 @@ export async function editTeamResponsible(form: FormData) {
   });
   if (error)
     redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : error.message.includes("Person unavailable") ? "disponibilidad" : "guardar"}${open}`,
+      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : isDbError(error, "personUnavailable") ? "disponibilidad" : "guardar"}${open}`,
     );
   revalidatePath(path);
   revalidatePath("/cronograma");

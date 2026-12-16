@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { canRespond, noticeKind } from "@/lib/notifications/model";
@@ -138,7 +139,7 @@ export async function decideSwapFromNotice(form: FormData) {
   if (error)
     return redirect(
       `/avisos?error=${
-        error.message.includes("Person unavailable")
+        isDbError(error, "personUnavailable")
           ? "disponibilidad"
           : error.message.includes("stale") ||
               error.message.includes("not pending")
