@@ -194,7 +194,7 @@ const set = (
     `select public.set_non_team_participation('${m}','${kind}','${target}','${state}','${note}')`,
   );
 const errors = {
-  forbidden: { code: "P0001", message: "Forbidden" },
+  forbidden: { code: "42501", message: "Forbidden" },
   invalid: { code: "P0001", message: "Invalid participation" },
   denied: { code: "42501" },
 };

@@ -1,0 +1,191 @@
+import { readdirSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DB_ERRORS } from "@/lib/db-errors";
+import { World, U, id, org } from "../helpers/access-world";
+
+// Contrato entre `DB_ERRORS` y el esquema FINAL (todas las migraciones): cada
+// `raise exception` de un texto registrado lleva su código. Si una migración
+// futura copia un cuerpo viejo, sin `errcode`, esto falla.
+const migration = readdirSync("supabase/migrations").find((f) =>
+  f.endsWith("_codigos_error_estables.sql"),
+);
+
+type Fn = {
+  sig: string;
+  def: string;
+  definer: boolean;
+  config: string | null;
+  acl: string | null;
+  owner: string;
+};
+
+async function functions(w: World): Promise<Fn[]> {
+  const { rows } = await w.db.query<Fn>(
+    `select p.oid::regprocedure::text sig, pg_get_functiondef(p.oid) def,
+            p.prosecdef definer, p.proconfig::text config, p.proacl::text acl,
+            pg_get_userbyid(p.proowner) owner
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname in ('public','private') and p.prokind = 'f'
+      order by 1`,
+  );
+  return rows;
+}
+
+const codeByMessage = new Map<string, string>(
+  Object.values(DB_ERRORS).flatMap((e) =>
+    e.messages.map((m) => [m, e.code] as [string, string]),
+  ),
+);
+
+/** Los `raise exception '<texto registrado>'` que no llevan su código. */
+function uncoded(fns: Fn[]) {
+  const bad: string[] = [];
+  for (const { sig, def } of fns)
+    for (const [, message, rest] of def.matchAll(
+      /raise\s+exception\s+'((?:[^']|'')*)'([^;]*);/gi,
+    )) {
+      const code = codeByMessage.get(message);
+      if (code && !new RegExp(`errcode\\s*=\\s*'${code}'`, "i").test(rest))
+        bad.push(`${sig}: '${message}' sin ${code}`);
+    }
+  return bad;
+}
+
+/** Quita lo único que la migración puede cambiar, para comparar el resto. */
+function withoutCodes(def: string) {
+  return def
+    .replace(/\s+using\s+errcode\s*=\s*'[^']*'\s*;/gi, ";")
+    .replace(/errcode\s*=\s*'[^']*'\s*,\s*/gi, "")
+    .replace(
+      /when\s+(raise_exception|insufficient_privilege|sqlstate\s+'CU\d{3}')\s+then/gi,
+      "when <refusal> then",
+    );
+}
+
+let before: Fn[];
+let w: World;
+let after: Fn[];
+beforeAll(async () => {
+  const old = await World.create(0, migration);
+  before = await functions(old);
+  await old.db.close();
+  w = await World.create();
+  after = await functions(w);
+}, 120_000);
+afterAll(() => w?.db.close());
+
+describe("esquema final", () => {
+  it("ninguna función emite un texto registrado sin su código", () => {
+    expect(uncoded(after)).toEqual([]);
+  });
+
+  it("no hay códigos CU fuera de la tabla", () => {
+    const known = new Set<string>(Object.values(DB_ERRORS).map((e) => e.code));
+    const used = after.flatMap(({ def }) =>
+      [...def.matchAll(/'(CU\d{3})'/g)].map((m) => m[1]),
+    );
+    expect([...new Set(used)].filter((c) => !known.has(c))).toEqual([]);
+  });
+
+  it("cada texto de la tabla existe en alguna función (no hay entradas muertas)", () => {
+    const all = after.map((f) => f.def).join("\n");
+    expect(
+      [...codeByMessage.keys()].filter(
+        (m) => !all.includes(`raise exception '${m}'`),
+      ),
+    ).toEqual([]);
+  });
+
+  it("lista cerrada de funciones que atrapan un rechazo de otra", () => {
+    const handlers = after.flatMap(({ sig, def }) =>
+      [
+        ...def.matchAll(
+          /when\s+(raise_exception|insufficient_privilege|sqlstate\s+'[^']+')\s+then/gi,
+        ),
+      ].map((m) => `${sig.split("(")[0]}: ${m[1]}`),
+    );
+    expect(handlers.sort()).toEqual([
+      "create_meeting_whole: sqlstate 'CR001'",
+      "private.copy_meeting_staffing: sqlstate 'CU101'",
+      "private.copy_meeting_staffing: sqlstate 'P0900'",
+      "private.load_position: sqlstate 'CU101'",
+      "private.load_position: sqlstate 'P0900'",
+      "repertoire_song_counts: insufficient_privilege",
+      `save_usual_meeting: sqlstate '${DB_ERRORS.invalidTeam.code}'`,
+    ]);
+  });
+});
+
+describe("la migración solo agrega códigos", () => {
+  it("existe", () => {
+    expect(migration).toBeDefined();
+  });
+
+  it("mismas funciones, mismo cuerpo salvo códigos y capturas, mismos permisos", () => {
+    expect(after.map((f) => f.sig)).toEqual(before.map((f) => f.sig));
+    for (const [i, f] of after.entries()) {
+      const old = before[i];
+      expect(withoutCodes(f.def), f.sig).toBe(withoutCodes(old.def));
+      expect(
+        [f.definer, f.config, f.acl, f.owner],
+        `${f.sig}: permisos`,
+      ).toEqual([old.definer, old.config, old.acl, old.owner]);
+    }
+  });
+
+  it("aplicarla dos veces no cambia nada", async () => {
+    await w.applyFrom(migration!);
+    expect(await functions(w)).toEqual(after);
+  }, 60_000);
+});
+
+describe("comportamiento por RPC", () => {
+  type PgError = { code?: string; message?: string };
+  const failure = async (user: number, sql: string): Promise<PgError> => {
+    try {
+      await w.as(user, sql);
+    } catch (e) {
+      return e as PgError;
+    }
+    throw new Error(`no falló: ${sql}`);
+  };
+  const meeting = id(9801);
+  beforeAll(async () => {
+    await w.save(U.programResp, null, [
+      { team: w.teams.program, level: "responsible" },
+    ]);
+    await w.db.exec(
+      `insert into public.meetings(id,org_id,title,date,start_local_time)
+       values('${meeting}','${org}','Domingo','2030-03-04','10:00')`,
+    );
+  });
+
+  it("sin permiso: 42501 con el texto de siempre", async () => {
+    const e = await failure(
+      U.plain,
+      `select public.save_usual_meeting('${org}',null,'${w.teams.music}','Base',array[0]::smallint[],'10:00','Título',null,null,'{}'::uuid[])`,
+    );
+    expect([e.code, e.message]).toEqual(["42501", "Forbidden"]);
+  });
+
+  it("save_usual_meeting sigue convirtiendo un equipo inválido en «Invalid base»", async () => {
+    const e = await failure(
+      U.admin,
+      `select public.save_usual_meeting('${org}',null,'${w.teams.music}','Base',array[0]::smallint[],'10:00','Título',null,null,array['${id(9999)}']::uuid[])`,
+    );
+    expect(e.message).toBe("Invalid base");
+  });
+
+  it("repertoire_song_counts deja afuera la reunión rechazada, sin error", async () => {
+    const { rows } = await w.as(
+      U.plain,
+      `select * from public.repertoire_song_counts(array['${meeting}']::uuid[])`,
+    );
+    expect(rows).toEqual([]);
+    const refused = await failure(
+      U.plain,
+      `select public.get_repertoire('${meeting}')`,
+    );
+    expect([refused.code, refused.message]).toEqual(["42501", "Forbidden"]);
+  });
+});

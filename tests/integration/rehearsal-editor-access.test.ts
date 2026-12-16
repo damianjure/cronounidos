@@ -129,7 +129,7 @@ const state = async (meeting: string) =>
       `select version v, draft_revision_id d, published_revision_id p, status s, owner_team_id o from public.meetings where id='${meeting}'`,
     )
   ).rows[0];
-const forbidden = { code: "P0001", message: "Forbidden" };
+const forbidden = { code: "42501", message: "Forbidden" };
 const denied = { code: "42501" };
 
 beforeAll(async () => {

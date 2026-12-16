@@ -24,8 +24,10 @@ function withoutComments(code: string) {
 }
 
 const files = sources("src").filter(
-  // Lista de contraseñas prohibidas: no es un texto para la persona.
-  (file) => !file.endsWith("password-policy.ts"),
+  // Lista de contraseñas prohibidas y textos que emite la base (se comparan,
+  // no se muestran): no son textos para la persona.
+  (file) =>
+    !file.endsWith("password-policy.ts") && !file.endsWith("lib/db-errors.ts"),
 );
 
 function offenders(pattern: RegExp) {

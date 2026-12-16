@@ -109,7 +109,7 @@ insert into public.meeting_required_positions(org_id,meeting_id,team_id,role_id,
 }
 
 const as = (user: number | null, sql: string) => actor(db).as(user, sql);
-const forbidden = { code: "P0001", message: "Forbidden" };
+const forbidden = { code: "42501", message: "Forbidden" };
 const denied = { code: "42501" };
 
 const list = async (user: number) =>
@@ -168,6 +168,14 @@ beforeAll(async () => {
   // Sin la migración la base sigue en pie: cada regla falla por su motivo.
   if (existsSync(`supabase/migrations/${migration}`))
     await db.exec(readFileSync(`supabase/migrations/${migration}`, "utf8"));
+  // Como esta se aplica al final, sus funciones quedarían sin los códigos de
+  // error: se repite esa migración (no hace nada sobre lo ya codificado).
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218120300_codigos_error_estables.sql",
+      "utf8",
+    ),
+  );
 });
 afterAll(async () => {
   await db?.close();
@@ -267,7 +275,7 @@ describe("solo el Responsable del equipo guarda formaciones", () => {
 });
 
 describe("validaciones de la formación", () => {
-  const invalid = { code: "P0001", message: "Invalid formation" };
+  const invalid = { code: "CU509", message: "Invalid formation" };
   const before = () => memberRows();
 
   it.each([
@@ -310,7 +318,7 @@ describe("validaciones de la formación", () => {
       save(respSonido, null, "Banda completa", [
         { personId: ana, roleId: consola },
       ]),
-    ).rejects.toMatchObject({ code: "P0001", message: "Formation exists" });
+    ).rejects.toMatchObject({ code: "CU508", message: "Formation exists" });
     expect(await saved()).toBe(1);
   });
 });
@@ -377,7 +385,7 @@ describe("«Consultar a esta formación» reusa la consulta de disponibilidad", 
     await expect(
       consult(respAlabanza, foreign, [day], alabanza),
     ).rejects.toMatchObject({
-      code: "P0001",
+      code: "CU507",
       message: "Empty formation",
     });
     expect(await assignments()).toHaveLength(1);
@@ -413,9 +421,9 @@ describe("«Consultar a esta formación» reusa la consulta de disponibilidad", 
     const formation = await formationId();
     await expect(
       consult(respSonido, formation, ["2020-01-05"]),
-    ).rejects.toMatchObject({ code: "P0001", message: "Invalid dates" });
+    ).rejects.toMatchObject({ code: "CU107", message: "Invalid dates" });
     await expect(consult(respSonido, formation, [])).rejects.toMatchObject({
-      code: "P0001",
+      code: "CU107",
       message: "Invalid dates",
     });
   });

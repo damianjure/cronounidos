@@ -166,7 +166,7 @@ export async function world() {
     );
     assert.ok(r.error && r.data === null, `must reject ${name}/${fn}`);
     assert.ok(
-      ["P0001", "42501", "28000", "40001"].includes(r.error.code),
+      /^(P0001|42501|28000|40001|CU\d{3})$/.test(r.error.code),
       `must reject by a business/access rule, not by an invalid harness signature: ${name}/${fn}/${r.error.code}`,
     );
   };

@@ -276,7 +276,7 @@ describe("permisos del calendario", () => {
     expect((await status(anaUser)).canChurch).toBe(false);
     for (const user of [programMember, anaUser, noPerson])
       await expect(regenerate(user, true)).rejects.toMatchObject({
-        code: "P0001",
+        code: "42501",
         message: "Forbidden",
       });
     await expect(regenerate(admin, true)).resolves.toBeTruthy();
@@ -313,7 +313,7 @@ describe("permisos del calendario", () => {
         otherUser,
         `select public.regenerate_calendar_link('${org}', false) r`,
       ),
-    ).rejects.toMatchObject({ code: "P0001", message: "Forbidden" });
+    ).rejects.toMatchObject({ code: "42501", message: "Forbidden" });
   });
 
   it("el feed no se ejecuta con anon ni con authenticated: solo el servidor", async () => {
