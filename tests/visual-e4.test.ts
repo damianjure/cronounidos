@@ -189,9 +189,10 @@ describe("E4 · option 2, the meeting header", () => {
     );
   });
   it("the screens use it: Ver, Personas, En vivo and Cierre", () => {
+    // La consulta (Ver) vive en consultation.tsx; page.tsx solo la envuelve.
     for (const page of ["ver", "personas", "en-vivo", "cierre"]) {
       const source = readFileSync(
-        `src/app/(interno)/cronograma/[id]/${page}/page.tsx`,
+        `src/app/(interno)/cronograma/[id]/${page}/${page === "ver" ? "consultation" : "page"}.tsx`,
         "utf8",
       );
       expect(source, page).toContain("<MeetingHeading");

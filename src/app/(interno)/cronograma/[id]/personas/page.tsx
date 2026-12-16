@@ -7,6 +7,7 @@ import {
 import { EnsayoInvitations } from "@/components/editor/ensayo-invitations";
 import { renderLoadProblem } from "@/components/load-state";
 import { MeetingBack } from "@/components/meeting/meeting-back";
+import { MeetingMissing } from "@/components/meeting/meeting-missing";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import {
@@ -143,6 +144,8 @@ export default async function Personas({
     navRead,
     (value) => hasPersonasScreen(value) || Boolean(rehearsal?.manages),
   );
+  // «No encontramos» como elemento: un `notFound()` aquí llega tarde (hidrata).
+  if (outcome.kind === "not-found") return <MeetingMissing noindex />;
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
   const access = await requireAccess();

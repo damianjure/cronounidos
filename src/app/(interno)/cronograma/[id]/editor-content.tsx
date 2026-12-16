@@ -42,6 +42,9 @@ import { WorshipViewProvider } from "@/lib/worship/context";
 import { LiveChangesPanel } from "@/components/live/live-changes-panel";
 import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 import { permissionRpc } from "@/lib/permission-rpc";
+import { meetingVisible } from "@/lib/meeting-visible";
+import { MeetingMissing } from "@/components/meeting/meeting-missing";
+import { Consultation } from "./ver/consultation";
 
 export type EditorQuery = {
   block?: string;
@@ -69,8 +72,18 @@ export async function EditorContent({
   if (!(await canEditMeetings())) {
     // Una lectura fallida del ensayo no se disfraza de «no existe», pero tampoco
     // se convierte en una pantalla vacía: se resuelve como reunión no visible.
-    const rehearsal = await loadRehearsalInfo(id).catch(() => null);
-    if (!rehearsal?.manages) notFound();
+    const [rehearsal, visible] = await Promise.all([
+      loadRehearsalInfo(id).catch(() => null),
+      meetingVisible(id),
+    ]);
+    if (!rehearsal?.manages) {
+      // Quien no edita llega al destino que le toca sin pasar por un
+      // `notFound()`/`redirect()` tardío (~1,4 s y ~2,4 s con CPU ×4): la vista
+      // de consulta en el lugar, o «No encontramos» como elemento si la reunión
+      // no es visible para esa persona.
+      if (!visible) return <MeetingMissing noindex />;
+      return <Consultation id={id} query={{ volver: query.volver }} />;
+    }
     warmTabs(id);
     let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
     let access: Awaited<ReturnType<typeof requireAccess>>;
