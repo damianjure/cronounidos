@@ -8,6 +8,7 @@ import { requireAccess } from "@/lib/auth";
 import { confirmationLabels, isWaiting } from "@/lib/confirmations/model";
 import { parseNoticeList, canRespond } from "@/lib/notifications/model";
 import { argentinaDate } from "@/lib/schedule-list";
+import { MEMBER_SWAP_PROPOSALS } from "@/lib/member-swap-proposals";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",
   unavailable: "Listo, avisamos que no podés.",
@@ -112,8 +113,9 @@ export default async function Notices({
       .map((m) => m.id),
   );
   const [candidateLists, pendingSwaps] = await Promise.all([
+    // The member's proposal is off: no list to fill, so nothing to read.
     Promise.all(
-      swappable.map(async (row) => {
+      (MEMBER_SWAP_PROPOSALS ? swappable : []).map(async (row) => {
         const found = await access.client.rpc("swap_candidates", {
           p_assignment: row.id,
         });
