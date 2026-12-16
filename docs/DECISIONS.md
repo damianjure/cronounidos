@@ -557,7 +557,7 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 
 ## Limpieza del árbol — 03/11/2026
 
-El propietario autorizó el 03/11 una limpieza en dos grupos; los hallazgos están en [INFORME-PROYECTO-2026-11-03.md](informes/INFORME-PROYECTO-2026-11-03.md) (H5, H9, H12 y H15). Todo lo retirado sigue en el historial de git: el último commit que lo contiene es `72af62e` (por ejemplo `git show 72af62e:docs/design/crono-azul-pdf/README.md`).
+El propietario autorizó el 03/11 una limpieza en dos grupos; los hallazgos están en [INFORME-PROYECTO-2026-11-03.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/INFORME-PROYECTO-2026-11-03.md) (H5, H9, H12 y H15). Todo lo retirado sigue en el historial de git: el último commit que lo contiene es `72af62e` (por ejemplo `git show 72af62e:docs/design/crono-azul-pdf/README.md`).
 
 **Grupo A**
 - Se quitó `src/lib/domain.ts` (`coverage`, `timeline`, `resetConfirmations`): nadie lo importaba y se conservaba «como candidato a consolidación» ([CIERRE-LIMPIEZA-REGRESION-2026-10-29.md](archivo/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md)). La regla vigente es `matrixSummary` (`src/lib/staffing/coverage.ts`); sus límites exactos (60 % y 90 %) pasaron a `tests/staffing.test.ts`. El resto de `tests/domain.test.ts` (validación de acceso y variables de entorno) quedó como `tests/auth-validation-env.test.ts`.
@@ -586,7 +586,7 @@ El propietario autorizó el 03/11 una limpieza en dos grupos; los hallazgos est�
 
 El propietario pidió ordenar lo que había quedado afuera de la limpieza anterior. Se movieron con `git mv` (el historial de cada archivo se conserva), se reescribieron los enlaces desde la ubicación vieja y la nueva de cada documento (253 enlaces) y se actualizaron las menciones de ruta en código en línea, un comentario de `src/components/live/live-console.tsx`, el HTML de `docs/wireframes/` y los README de `scripts/`. El verificador de enlaces da el mismo resultado que antes de mover: ningún enlace roto nuevo.
 
-- `docs/informes/` (2): informes fechados, uno por pasada (`INFORME-PROYECTO-2026-11-03.md`, `REVISION-TEXTOS-2026-10-30.md`).
+- [Crono-Docu: informes](https://github.com/damianjure/Crono-Docu/blob/main/informes) (2): informes fechados, uno por pasada (`INFORME-PROYECTO-2026-11-03.md`, `REVISION-TEXTOS-2026-10-30.md`).
 - `docs/producto/` (16 fechados, más `diagramas/`): fichas de módulos, matrices y planes de producto, contratos de funciones (`EDITOR-CONTACTOS`, `FUNCIONES-EQUIPO`) y el kit del piloto. Son acuerdos o propuestas, no prueban que algo esté implementado.
 - `docs/archivo/` (19 fechados, más `qa/`): cierres, revisiones, auditorías y pasadas de UX ya cerradas. Solo lectura.
 - Los dos inventarios con hash de `docs/investigacion/crono-us/fuentes-*.json` se dejaron sin tocar: son registros de procedencia y siguen citando las rutas de entonces.
@@ -897,7 +897,7 @@ Origen: [PLAN-SALIDA-A-PRUEBA.md](archivo/PLAN-SALIDA-A-PRUEBA.md) §B.
 
 ## Agrupación y navegación — 16/11/2026
 
-Origen: [textos-antes-despues.html](informes/textos-antes-despues.html), [wireframe-agrupacion.html](informes/wireframe-agrupacion.html), [wireframe-menu.html](informes/wireframe-menu.html) y [wireframe-canciones.html](informes/wireframe-canciones.html). Son decisiones de diseño aprobadas por el propietario; **todavía no están aplicadas** en la app, por eso no se registran en `DESIGN.md`.
+Origen: [textos-antes-despues.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/textos-antes-despues.html), [wireframe-agrupacion.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-agrupacion.html), [wireframe-menu.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-menu.html) y [wireframe-canciones.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-canciones.html). Son decisiones de diseño aprobadas por el propietario; **todavía no están aplicadas** en la app, por eso no se registran en `DESIGN.md`.
 
 - **Menú y barra de abajo (aprobado):** seis grupos por tarea y un solo nombre en el menú lateral y en «Más». «Respuestas» ocupa el segundo lugar de la barra de abajo para todos los roles, con el número de pendientes; reúne Confirmaciones, Disponibilidad y Feedback. Calendario pasa a «Cobertura» dentro de «Más» para el Responsable y Producción/Admin; el Integrante lo conserva en la barra. «En vivo» sigue reemplazando el último ítem de trabajo.
 - **«Repertorio y material» pasa a llamarse «Música por reunión» (aprobado):** es la lista de las próximas reuniones con su repertorio y su material, no una biblioteca. Sale del grupo «Biblioteca» y va con Reuniones.
@@ -908,7 +908,7 @@ Origen: [textos-antes-despues.html](informes/textos-antes-despues.html), [wirefr
 
 ### Contenidos y enlaces — 16/11/2026
 
-Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wireframe-enlaces.html](informes/wireframe-enlaces.html). **Aplicado el 17/11/2026** (paso 6 del plan de obra, rama `claude/obra-enlaces-fe0a7c`, sin push).
+Origen: [wireframe-contenidos.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-contenidos.html) y [wireframe-enlaces.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-enlaces.html). **Aplicado el 17/11/2026** (paso 6 del plan de obra, rama `claude/obra-enlaces-fe0a7c`, sin push).
 
 - **Decidido por el propietario:** la sección «Recursos y enlaces» del bloque queda **siempre cerrada**; se abre tocándola y «+ Pegar un enlace» es su primera fila (enlace, título y nota opcional).
 - **Pedido por el propietario (wireframe aprobado):** pegar enlaces en el Mensaje (diapositivas de Canva), en los Recursos (con título y nota) y directo en los bloques del cronograma (por ejemplo, un video en Bienvenida o en Cierre).
@@ -918,19 +918,19 @@ Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wiref
 
 ### Inicio en tres grupos — 16/11/2026
 
-Origen: [wireframe-inicio.html](informes/wireframe-inicio.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-inicio.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-inicio.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
 
 - **Decidido por el propietario:** «Para vos» muestra como máximo **3 pendientes**, con el total junto al título y un «Ver todo» al final que abre Respuestas.
 - **Aprobado con el wireframe:** los grupos «Ahora» (una sola tarjeta: en vivo, algo que pide respuesta, la reunión que se prepara o «Estás al día»), «Para vos» y «Después» (plegado: Próximas reuniones, Áreas, Primeros pasos); «Tu cuenta está lista» dentro de Primeros pasos; invitaciones y propuestas en una sola tarjeta «Te piden una respuesta».
 
 ### Respuestas — 16/11/2026
 
-Origen: [wireframe-respuestas.html](informes/wireframe-respuestas.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-respuestas.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-respuestas.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
 
 - **Decidido por el propietario:** el motivo de «No puedo» pasa a ser **opcional**. Revierte la decisión del 26/10/2026 («Paso 5 del plan»: obligatorio, 3 a 300 caracteres). Hay que cambiar una migración nueva (la tabla del motivo y `respond_assignment` exigen hoy 3 a 300 caracteres), la validación del formulario y los textos «Contanos el motivo…», y mostrar «Sin motivo» a quienes lideran. No se toca el motivo de los días marcados en Disponibilidad ni el de las propuestas de reemplazo.
 - **Hecho el 17/11/2026 (paso 8):** migración `20261205090000_decline_reason_optional.sql` (`respond_assignments` y `notify_unavailable_response` redefinidas desde su texto vigente con `pg_get_functiondef`; la columna `reason` admite nulo). **Mínimo de caracteres: se elimina.** Si se escribe un motivo, el único límite es el máximo de 300 (error «Reason too long» en la base, «El motivo puede tener hasta 300 caracteres.» en la interfaz): un mínimo sobre un campo opcional solo estorba («No», «Viaje» son respuestas válidas). Un «No puedo» sin motivo guarda su fila de historial con motivo nulo; el aviso a quienes lideran no lleva `reason` y se lee «Motivo: Sin motivo».
 - **Propuesto, sin aprobar:** pantalla «Respuestas» con las pestañas Confirmar, Disponibilidad y Feedback; los avisos de asignación enlazan a ella; las herramientas de gestión de puestos quedan en la reunión.
-- **Pedido por el propietario (16/11/2026), a confirmar con el wireframe:** la tarjeta de asignación muestra el **equipo y el puesto** (hoy solo el puesto en la vista de gestión), una **nota opcional del encargado** y un botón **«Aún no lo sé»**. La nota no existe hoy: requiere columna opcional en la asignación. «Aún no lo sé» requiere un cuarto estado (hoy solo `pending`, `confirmed`, `unavailable`, y `pending` también significa «no lo vio»); debe seguir contando como pendiente. Ver [wireframe-respuestas.html](informes/wireframe-respuestas.html), sección 1b.
+- **Pedido por el propietario (16/11/2026), a confirmar con el wireframe:** la tarjeta de asignación muestra el **equipo y el puesto** (hoy solo el puesto en la vista de gestión), una **nota opcional del encargado** y un botón **«Aún no lo sé»**. La nota no existe hoy: requiere columna opcional en la asignación. «Aún no lo sé» requiere un cuarto estado (hoy solo `pending`, `confirmed`, `unavailable`, y `pending` también significa «no lo vio»); debe seguir contando como pendiente. Ver [wireframe-respuestas.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-respuestas.html), sección 1b.
 - **Decidido por el propietario (16/11/2026):** «Aún no lo sé» tiene recordatorio **7 días y 2 días antes** de la reunión, solo para quien respondió eso (quien nunca respondió sigue con el aviso actual). Si la reunión se arma con menos de 7 días, el primer aviso sale al responder. Quien gestiona ve «Aún no sabe», distinto de «Por confirmar». A verificar al construir: si se reutiliza el aviso `reminder_pending` y si Producción recibe algo cuando alguien sigue sin decidir a 2 días.
 - **Hecho el 17/11/2026 (paso 9, tarjeta de asignación):** migraciones `20261206090000_confirmation_status_unsure.sql` (solo agrega el valor `unsure` al enum `confirmation_status`, aparte porque un valor nuevo no se puede usar en la misma transacción) y `20261206100000_assignment_card_note_unsure.sql` (columna `assignments.manager_note`, `set_assignment_note`, recordatorios, y las funciones existentes redefinidas desde su texto vigente con `pg_get_functiondef`). Lo que se decidió al construir:
   - **Equipo y puesto:** la tarjeta dice «Cámara y video · Cámara 1» (equipo y rol del puesto, que `get_meeting_confirmations` ya devolvía); una actividad concreta del programa se nombra debajo. Sin cambios en la base para esto.
@@ -947,7 +947,7 @@ Origen: [wireframe-respuestas.html](informes/wireframe-respuestas.html). Aún si
 
 ### Personas y equipos — 16/11/2026
 
-Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aplicado en `/personas` (paso 5 del plan de obra); el menú se repunta en el paso 12. Wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-personas.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-personas.html). Aplicado en `/personas` (paso 5 del plan de obra); el menú se repunta en el paso 12. Wireframe aprobado por el propietario el 16/11/2026.
 
 - **Aprobado con el wireframe:** una sola pantalla «Personas y equipos» con cuatro pestañas (Personas, Equipos, Por aprobar, Invitaciones). Hoy aprobar e invitar está repartido entre `/personas` (pestaña Accesos), `/administracion` (Accesos) y `/administracion/personas`, más una ficha aparte. Administración queda con Reportes, Historial y Diagnóstico.
 - **Aprobado:** una ficha por persona con tres bloques (Contacto, Equipos y rol, Acceso) y «Permisos finos» plegado en «Avanzado».
@@ -956,7 +956,7 @@ Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aplicado en
 
 ### Cobertura — 16/11/2026
 
-Origen: [wireframe-cobertura.html](informes/wireframe-cobertura.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-cobertura.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-cobertura.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
 
 - **Aprobado con el wireframe:** una pantalla «Cobertura» con pestañas Calendario, Puestos y Personas (esta solo para Producción/Admin) en lugar de tres rutas sueltas. Se van los enlaces cruzados entre calendario y matriz. Quienes solo ven el calendario no tienen pestañas.
 - **Aprobado:** resumen del mes como porcentaje más tres datos; «Para atender» primero; leyenda de colores y aclaración sobre opcionales y críticos plegadas en «Cómo se calcula». Los umbrales y el cálculo no cambian.
@@ -964,7 +964,7 @@ Origen: [wireframe-cobertura.html](informes/wireframe-cobertura.html). Aún sin 
 
 ### Entre equipos — 16/11/2026
 
-Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-entre-equipos.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-entre-equipos.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
 
 - **Aprobado con el wireframe:** una pantalla «Entre equipos» con las pestañas Notas y Pedidos, con el número de pendientes en cada una; Pedidos suma «Pendientes» y «Respondidos».
 - **Aprobado:** se sacan los dos subtítulos explicativos; la privacidad de las menciones queda junto al campo y «La primera respuesta lo cierra» bajo el botón de enviar.
@@ -973,7 +973,7 @@ Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). A
 
 ### Mi cuenta — 16/11/2026
 
-Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aplicado en la ruta `/cuenta` (paso 4 del plan de obra); el menú y «Más» se repuntan en el paso 12. Wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-mi-cuenta.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-mi-cuenta.html). Aplicado en la ruta `/cuenta` (paso 4 del plan de obra); el menú y «Más» se repuntan en el paso 12. Wireframe aprobado por el propietario el 16/11/2026.
 
 - **Aprobado con el wireframe:** una pantalla «Mi cuenta» con cinco bloques (Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo) y «Cerrar sesión». Reúne «Más → Tu cuenta», «Tus datos», «Cambiar contraseña» y «Configuración». «Más» tiene un solo ítem «Mi cuenta» y «Avisos».
 - **Aprobado:** se saca la zona horaria (no es editable), el subtítulo «Tu espacio de trabajo, a tu manera.» y otros textos decorativos; «Estado del sistema» va a Administración → Diagnóstico. El primer ingreso («Completá tus datos») no cambia.
@@ -981,7 +981,7 @@ Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aplicado 
 
 ### Vocabulario y accesos — 16/11/2026
 
-Decidido por el propietario el 16/11/2026. **Aplicado a los textos visibles el 18/11/2026 (paso 13 del [plan de obra](informes/plan-de-obra-agrupacion.md)).**
+Decidido por el propietario el 16/11/2026. **Aplicado a los textos visibles el 18/11/2026 (paso 13 del [plan de obra](https://github.com/damianjure/Crono-Docu/blob/main/informes/plan-de-obra-agrupacion.md)).**
 
 - **«Equipo», no «área»,** en toda la aplicación. Se cambian «Mi área», «Rol por área» y similares. Las claves internas no cambian.
 - **«Admin»** para el rol y su etiqueta; «Administración» se mantiene como título de la sección. Se evita «administrador» suelto.
@@ -1008,7 +1008,7 @@ Aplicado en `src/lib/nav.ts`, `src/components/shell.tsx` y `src/app/mas/page.tsx
 
 ### La reunión por momento — 16/11/2026
 
-Origen: [wireframe-reunion-por-momento.html](informes/wireframe-reunion-por-momento.html). Wireframe aprobado por el propietario el 16/11/2026; **aplicado el 18/11/2026 (paso 11)**.
+Origen: [wireframe-reunion-por-momento.html](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-reunion-por-momento.html). Wireframe aprobado por el propietario el 16/11/2026; **aplicado el 18/11/2026 (paso 11)**.
 
 - **Pedido por el propietario (16/11/2026):** renombrar «Armar» a **«Preparar»**, dividirlo en **«Programa» y «Personas»**, y mover **«Enviar una observación»** a En vivo.
 - **Aprobado con el wireframe:** tres momentos arriba (Preparar, En vivo, Cierre); dentro de Preparar, dos pestañas (Programa; Personas con Puestos, Participantes y Contenido por equipo); Cierre con Resumen y Participación; «Compartir» como botón del encabezado; «Confirmaciones» sale a Respuestas.
@@ -1290,7 +1290,7 @@ El propietario aprobó (problema viejo 9, opción A) que el visitante anónimo v
 
 ## Decisiones tras la revisión con celular — 09/12/2026
 
-Respuestas del propietario a lo que la [revisión con celular](informes/revision-celular-2026-12-09/INFORME.md) dejó «a decidir»:
+Respuestas del propietario a lo que la [revisión con celular](https://github.com/damianjure/Crono-Docu/blob/main/informes/revision-celular-2026-12-09/INFORME.md) dejó «a decidir»:
 
 - **Disponibilidad del equipo:** los días que alguien marcó «no puedo» se ven **marcados de entrada**, sin tener que consultar la fecha.
 - **Playlist del repertorio:** la ven **todos los equipos** que reciben el repertorio compartido (Multimedia, Sonido, Música), no solo Coordinación.
@@ -1459,3 +1459,12 @@ Decisión del propietario. **Amplía** la del 13/12/2026, que la mostraba solo s
 ## La canción se edita en un solo lugar — 14/12/2026
 
 Decisión del propietario. El cifrado, la letra, el BPM, los links y la etiqueta se editan en la ficha de la canción; la pestaña «Video» pasa a llamarse «Link» y solo lleva enlaces. **Reemplaza** la edición del cifrado desde el setlist, que queda con la nota interna y un acceso a la canción.
+
+## Cada cuánto se pide la copia sin conexión — 14/12/2026
+
+- Aprobado por el propietario. Al entrar al área interna o volver a la app, una copia de menos de 15 minutos que el navegador puede abrir (misma sesión y permiso vigente) no se vuelve a pedir. Al recuperar la conexión se pide siempre.
+- Costo aceptado: una cuenta suspendida, un programa recién publicado o una respuesta recién dada pueden tardar hasta 15 minutos en reflejarse en la copia. La copia sigue venciendo a los 7 días y se borra al cerrar sesión.
+
+## El nombre es «Crono Us», en todos lados — 15/12/2026
+
+El propietario decidió que el nombre de marca es **Crono Us** (con «s» minúscula). Reemplaza a «Crono US» y a «Crono Unidos» arriba del ingreso (12/12/2026). Se unificó en la app, los correos, las plantillas de `supabase/templates/`, los asuntos de `supabase/config.toml` y los tests. Se dejó sin tocar el `PRODID` del calendario (`-//Unidos para Servir//Crono US//ES`): es un identificador técnico que no se muestra. Los documentos históricos (informes, evidencias, wireframes) conservan el nombre con el que se escribieron. «Unidos para Servir» sigue siendo el nombre de la organización.

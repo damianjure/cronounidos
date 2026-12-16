@@ -3,7 +3,7 @@ import type { staffing } from "./model";
 
 type Staffing = z.infer<typeof staffing>;
 
-export type PendingItem = {
+type PendingItem = {
   id: string;
   title: string;
   detail: string;

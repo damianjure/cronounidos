@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   rpc: vi.fn(),
   upcoming: vi.fn(),
   mine: vi.fn(),
+  profile: null as unknown,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -19,6 +20,7 @@ vi.mock("@/components/submit-button", async () => {
 import Dashboard from "../src/app/(interno)/inicio/page";
 beforeEach(() => {
   vi.resetAllMocks();
+  m.profile = null;
   m.upcoming.mockResolvedValue({ data: [], error: null });
   m.mine.mockResolvedValue({ data: [], error: null });
   m.access.mockResolvedValue({
@@ -52,7 +54,11 @@ beforeEach(() => {
           in: () => chain,
           order: () => chain,
           limit: m.upcoming,
-          maybeSingle: () => Promise.resolve({ data: null, error: null }),
+          maybeSingle: () =>
+            Promise.resolve({
+              data: table === "profiles" ? m.profile : null,
+              error: null,
+            }),
         };
         return chain;
       },
@@ -240,11 +246,12 @@ it("first-use steps include linking the account while it has no person", async (
           data: { teams: 1, people: 1, roles: 1, meetings: 1, members: 2 },
           error: null,
         }
-      : name === "ensure_my_person"
-        ? { data: { linked: false, reason: "ambiguous" }, error: null }
-        : { data: true, error: null },
+      : { data: true, error: null },
   );
+  // Read from the profile: rendering never runs ensure_my_person.
+  m.profile = { display_name: "QA", person_id: null };
   const html = renderToStaticMarkup(await Dashboard({}));
+  expect(m.rpc).not.toHaveBeenCalledWith("ensure_my_person", undefined);
   expect(html).toContain("Primeros pasos");
   expect(html).toContain("Vincular tu cuenta a tu persona");
   expect(html).toContain('href="/respuestas?tab=disponibilidad"');

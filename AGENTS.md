@@ -5,13 +5,14 @@ Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente 
 ## Reglas de trabajo del propietario
 
 1. Antes de proponer algo, buscá si ya está decidido o construido: `node scripts/mapa/check.mjs <términos>`. El script también busca los nombres viejos de los roles (Producción → Programa → Coordinación; Avisos/Respuestas; Colabora/Integrante). En cada propuesta indicá qué encontró (archivo:línea).
-2. Supabase real («Crono Unidos», id ivmhgizuofxdvvvzdxnl): pedí OK al propietario antes de aplicar cualquier migración. Después de cada apply_migration, cambiá en supabase_migrations.schema_migrations la versión registrada por la del nombre del archivo. Nunca edites una migración ya versionada.
+2. Supabase real («Crono Unidos», id ivmhgizuofxdvvvzdxnl): pedí OK al propietario antes de aplicar cualquier migración. Después de cada apply_migration, cambiá en supabase_migrations.schema_migrations la versión registrada por la del nombre del archivo. Nunca edites una migración ya versionada. Creá cada migración nueva con `npm run migracion:nueva -- nombre_en_snake_case`: la versión queda después de todas las existentes (hay migraciones con fecha futura) y `tests/migration-order.test.ts` rechaza una que se ordene antes. No inventes fechas ni rangos reservados.
 3. Nunca corras prettier --write sobre CSS. Formateá solo los .ts/.tsx que tocaste, nombrándolos. Si `git diff --stat` muestra miles de líneas cambiadas en un CSS, revertí ese archivo.
 4. Antes de fusionar corré `npm run build`: en archivos "use server" solo se exportan funciones async.
 5. Las tareas pesadas (build, tests, E2E) van de a una, nunca en paralelo. Si E2E falla con WasmHash, borrá .next-auth-e2e.
 6. Antes de crear ramas o fusionar: `git fetch` y partí de origin/main. Los archivos compartidos (globals.css, PENDIENTES.md, DESIGN.md, src/lib/nav.ts) los toca una sola persona, al final.
 7. Push y PR solo cuando hagan falta para seguir; si no, una sola vez al final. Sin atribución de IA en los commits. No mires los checks de GitHub Actions (están apagados). Publicá con el hook del worktree: `git -c core.hooksPath="$PWD/.githooks" push …`, porque el checkout raíz conserva un `pre-push` viejo (sin recibos de verificación).
 8. En el celular abrí http://127.0.0.1:3000, no localhost: localhost tiene cookies viejas que rompen el login.
+9. Informes de pasadas, capturas y videos van al repo [Crono-Docu](https://github.com/damianjure/Crono-Docu), no a este. Acá entran solo imágenes de hasta 300 KB que use un documento vigente (lo vigila `tests/repo-weight.test.ts`).
 
 ## Arquitectura y UX
 - Next.js App Router + TypeScript strict + Tailwind + shadcn/ui + dnd-kit + Supabase + Vercel; sin FastAPI para MVP.

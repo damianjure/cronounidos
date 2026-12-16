@@ -341,6 +341,7 @@ it("the welcome folds under «Después», never in «Ahora», with its steps and
 
 it("Ahora · «Estás al día» when nothing asks for anything", async () => {
   m.upcoming = [];
+  m.person = T2; // already linked: «Primeros pasos» has nothing left
   m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
   extra.has_permission = false;
   extra.can_edit_meetings = false;

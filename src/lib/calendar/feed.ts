@@ -9,7 +9,6 @@ const churchEvent = z.object({
   starts_at: z.string(),
   ends_at: z.string(),
 });
-export type ChurchEvent = z.infer<typeof churchEvent>;
 export const calendarFeed = z.union([
   z.object({
     found: z.literal(false),
@@ -27,7 +26,6 @@ export const calendarFeed = z.union([
     events: z.array(churchEvent),
   }),
 ]);
-export type CalendarFeed = z.infer<typeof calendarFeed>;
 
 // A subscription token is 64 hex chars (two dashless uuids, hashed on save).
 export const feedToken = z.string().regex(/^[0-9a-f]{64}$/);

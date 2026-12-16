@@ -29,7 +29,8 @@ export function OfflineSync({ userId }: { userId: string }) {
       return;
     }
     const controller = new AbortController();
-    const sync = async () => {
+    // `force` asks the server even if the local copy is recent.
+    const sync = async (force: boolean) => {
       if (!navigator.onLine || document.visibilityState !== "visible") return;
       let epoch: string | null;
       let authEpoch: string | null;
@@ -55,7 +56,11 @@ export function OfflineSync({ userId }: { userId: string }) {
         }
       };
       await syncOffline({
-        force: true, // Recheck approval on mount/reconnect/return, even if locally fresh.
+        force,
+        granted: (snapshot) =>
+          readOfflineIdentity(document.cookie) === snapshotIdentity(snapshot) &&
+          localStorage.getItem(offlineGrantKey()) ===
+            offlineGrantIdentity(snapshot, document.cookie),
         isCurrent: current,
         mayClearRevoked: () =>
           localStorage.getItem(offlineEpochKey()) === epoch &&
@@ -85,7 +90,7 @@ export function OfflineSync({ userId }: { userId: string }) {
       });
     };
     let syncing = false;
-    const run = () => {
+    const run = (force = false) => {
       if (
         syncing ||
         controller.signal.aborted ||
@@ -100,7 +105,7 @@ export function OfflineSync({ userId }: { userId: string }) {
         .request(
           `crono-offline-sync:${appBasePath() || "root"}`,
           { signal: controller.signal },
-          sync,
+          () => sync(force),
         )
         .catch(() => {
           /* Abort/storage failure: never authorize a fallback copy. */
@@ -118,7 +123,11 @@ export function OfflineSync({ userId }: { userId: string }) {
       }
     };
     flush();
+    // On mount and on return a granted copy under 15 minutes old is enough; a
+    // reconnection always rechecks approval.
     run();
+    const reconnected = () => run(true);
+    const returned = () => run();
     const revoke = () => controller.abort();
     const changed = (event: StorageEvent) => {
       if (
@@ -131,15 +140,15 @@ export function OfflineSync({ userId }: { userId: string }) {
     window.addEventListener("storage", changed);
     window.addEventListener("crono-offline-revoked", revoke);
     window.addEventListener("online", flush);
-    window.addEventListener("online", run);
-    document.addEventListener("visibilitychange", run);
+    window.addEventListener("online", reconnected);
+    document.addEventListener("visibilitychange", returned);
     return () => {
       controller.abort();
       window.removeEventListener("storage", changed);
       window.removeEventListener("crono-offline-revoked", revoke);
       window.removeEventListener("online", flush);
-      window.removeEventListener("online", run);
-      document.removeEventListener("visibilitychange", run);
+      window.removeEventListener("online", reconnected);
+      document.removeEventListener("visibilitychange", returned);
     };
   }, [userId]);
   return null;

@@ -14,13 +14,13 @@ const sans = Nunito_Sans({
   variable: "--font-sans",
 });
 export const metadata: Metadata = {
-  title: { default: "Crono US", template: "%s · Crono US" },
+  title: { default: "Crono Us", template: "%s · Crono Us" },
   description:
     "Planificación y coordinación de reuniones de Unidos para Servir.",
   manifest: appPath("/manifest.webmanifest"),
   appleWebApp: {
     capable: true,
-    title: "Crono US",
+    title: "Crono Us",
     statusBarStyle: "default",
   },
   icons: {

@@ -14,11 +14,7 @@ import type { onboardingSteps } from "@/lib/onboarding";
 import { answerChip } from "@/lib/status-chip";
 import { LEVEL_LABEL, SPECIAL_LABEL, type Welcome } from "@/lib/welcome";
 
-export function SetupSteps({
-  steps,
-}: {
-  steps: ReturnType<typeof onboardingSteps>;
-}) {
+function SetupSteps({ steps }: { steps: ReturnType<typeof onboardingSteps> }) {
   return (
     <ol className="setup-steps">
       {steps.map((step) => (

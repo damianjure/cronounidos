@@ -10,7 +10,8 @@ import { resolve } from "node:path";
  * SUBSCRIBED already proves it.
  */
 const source = readFileSync(
-  resolve(process.cwd(), "src/components/live/live-console.tsx"),
+  // The console's Realtime subscription lives in its sync hook.
+  resolve(process.cwd(), "src/components/live/use-live-sync.ts"),
   "utf8",
 );
 // The postgres_changes subscription and its callback, up to the Broadcast one.

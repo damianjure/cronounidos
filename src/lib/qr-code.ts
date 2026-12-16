@@ -56,12 +56,12 @@ const LOG = new Uint8Array(256);
   for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
 }
 
-export function gfMul(a: number, b: number): number {
+function gfMul(a: number, b: number): number {
   return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
 }
 
 /** Polinomio generador de Reed-Solomon de grado `degree`, con g[0] = 1. */
-export function generator(degree: number): number[] {
+function generator(degree: number): number[] {
   let poly = [1];
   for (let i = 0; i < degree; i++) {
     const next = new Array<number>(poly.length + 1).fill(0);
@@ -75,7 +75,7 @@ export function generator(degree: number): number[] {
 }
 
 /** Los `degree` codewords de corrección de un bloque de datos. */
-export function eccFor(data: readonly number[], degree: number): number[] {
+function eccFor(data: readonly number[], degree: number): number[] {
   const gen = generator(degree);
   const rem = new Array<number>(degree).fill(0);
   for (const byte of data) {
@@ -88,10 +88,7 @@ export function eccFor(data: readonly number[], degree: number): number[] {
 }
 
 /** Modo byte: 0100, largo en 8 bits, los bytes, terminador y relleno. */
-export function dataCodewords(
-  bytes: readonly number[],
-  total: number,
-): number[] {
+function dataCodewords(bytes: readonly number[], total: number): number[] {
   const bits: number[] = [];
   const push = (value: number, length: number) => {
     for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
@@ -110,7 +107,7 @@ export function dataCodewords(
 }
 
 /** Los codewords en el orden en que se dibujan: datos y corrección entrelazados. */
-export function codewords(bytes: readonly number[], spec: Spec): number[] {
+function codewords(bytes: readonly number[], spec: Spec): number[] {
   const data = dataCodewords(
     bytes,
     spec.blocks.reduce((a, b) => a + b, 0),
@@ -234,7 +231,7 @@ function drawPatterns(g: Grid) {
 }
 
 /** El orden en zigzag de los datos: dos columnas a la vez, de abajo arriba. */
-export function placementOrder(g: Grid): [number, number][] {
+function placementOrder(g: Grid): [number, number][] {
   const order: [number, number][] = [];
   for (let right = g.size - 1; right >= 1; right -= 2) {
     if (right === 6) right = 5; // la columna de tiempo no lleva datos
@@ -280,7 +277,7 @@ function applyMask(g: Grid, mask: number) {
 }
 
 /** Puntaje de la especificación (N1 a N4): se elige la máscara más legible. */
-export function penalty(dark: readonly boolean[][]): number {
+function penalty(dark: readonly boolean[][]): number {
   const size = dark.length;
   let score = 0;
   const run = (line: readonly boolean[]) => {
@@ -370,7 +367,7 @@ export function qrCode(text: string): QrCode {
 }
 
 /** El código como SVG: un solo camino, un rectángulo por tramo encendido. */
-export function qrSvg(code: QrCode): { size: number; path: string } {
+function qrSvg(code: QrCode): { size: number; path: string } {
   const parts: string[] = [];
   for (let y = 0; y < code.size; y++) {
     let x = 0;

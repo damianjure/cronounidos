@@ -1,6 +1,6 @@
 # Plan: UI en el celular (construcción de lo elegido el 24/11/2026)
 
-**Origen:** los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20.html), [parte 2](informes/wireframe-ui-celular-2-2026-11-20.html), [parte 3](informes/wireframe-ui-celular-3-2026-11-20.html) y [parte 4](informes/wireframe-ui-celular-4-2026-11-20.html). Cada pantalla tiene un cartel «Decisión» que dice qué quedó (Mi propuesta o Mezcla) y cada archivo termina con el resumen. Los pendientes sueltos están en [PENDIENTES.md](PENDIENTES.md), sección «UI en el celular: lo elegido el 24/11/2026».
+**Origen:** los cuatro wireframes [parte 1](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-ui-celular-2026-11-20.html), [parte 2](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-ui-celular-2-2026-11-20.html), [parte 3](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-ui-celular-3-2026-11-20.html) y [parte 4](https://github.com/damianjure/Crono-Docu/blob/main/informes/wireframe-ui-celular-4-2026-11-20.html). Cada pantalla tiene un cartel «Decisión» que dice qué quedó (Mi propuesta o Mezcla) y cada archivo termina con el resumen. Los pendientes sueltos están en [PENDIENTES.md](PENDIENTES.md), sección «UI en el celular: lo elegido el 24/11/2026».
 
 **Estado:** nada de esto está construido. Son **39 pantallas** en 8 fases. El orden lo aprobó el propietario el 24/11/2026.
 

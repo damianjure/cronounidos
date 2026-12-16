@@ -5,7 +5,11 @@ import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
 import { matrixRows } from "@/lib/staffing/coverage";
-import { nextTeamStaffing } from "@/lib/home-team";
+import {
+  nextTeamStaffing,
+  steppedDownRows,
+  type SteppedDown,
+} from "@/lib/home-team";
 import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel } from "@/lib/date-label";
@@ -20,13 +24,13 @@ import {
   personalSteps,
 } from "@/lib/onboarding";
 import { FirstMeetingCard } from "@/components/inicio/first-meeting-card";
+import { AccountSync } from "@/components/inicio/account-sync";
 import { loadFirstMeeting } from "@/lib/first-meeting-read";
 import { homeNextCard } from "@/lib/home-next";
 import { ahoraKind, forYou } from "@/lib/home-groups";
 import { AnsweredLine } from "@/components/inicio/answered-line";
 import { emphasisKicker } from "@/lib/home-emphasis";
 import { z } from "zod";
-import { logEvent } from "@/lib/log";
 import {
   participationMeetings,
   upcomingDates,
@@ -103,31 +107,9 @@ export default async function Dashboard({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
-  // An account that already exists receives an invitation here (it adds access,
-  // never replaces it). A failed call never blocks the page.
-  try {
-    const claim = await access.client.rpc("claim_my_invitation");
-    // Supabase answers failures as values: log the code, never the details.
-    if (claim.error)
-      logEvent("warn", "claim_my_invitation_failed", {
-        code: claim.error.code ?? "unknown",
-      });
-  } catch {
-    /* the page opens as before */
-  }
-  // Every approved account gets its own directory person (never a duplicate
-  // of one that matches its verified email; that one is still confirmed).
-  // Whether the account has its person feeds «Primeros pasos»; unknown stays null.
-  let linked: boolean | null = null;
-  try {
-    const ensured = await access.client.rpc("ensure_my_person");
-    const parsed = z
-      .object({ linked: z.boolean() })
-      .safeParse(ensured.error ? null : ensured.data);
-    if (parsed.success) linked = parsed.data.linked;
-  } catch {
-    /* the page opens as before */
-  }
+  // Rendering Inicio never writes: claiming a pending invitation and creating
+  // the account's own person run once per visit, after the page is on screen
+  // (AccountSync → syncMyAccount), never on a prefetch.
   const [notifications, edit, admin, upcoming, mine, intro, profile, asked] =
     await Promise.all([
       access.client
@@ -167,6 +149,10 @@ export default async function Dashboard({
   const dateAsks = (meetingAsked ?? []).filter((a) => a.answer === "pending");
   // «Completá tus datos» is enforced once, in requireAccess, for every page.
   const greeting = firstName(profile.data?.display_name);
+  // Whether the account has its person feeds «Primeros pasos». A read, the same
+  // test ensure_my_person makes; unknown (failed or missing row) stays null.
+  const linked =
+    profile.error || !profile.data ? null : !!profile.data.person_id;
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
@@ -286,6 +272,7 @@ export default async function Dashboard({
   let staffing:
     NonNullable<ReturnType<typeof nextTeamStaffing>>["staffing"] | null = null;
   let staffingMeeting = nextMeeting;
+  let steppedDown: SteppedDown = [];
   if (firstResponsible && nextMeeting && !seesAreas) {
     try {
       const soon = (upcoming.data ?? []).slice(0, 4);
@@ -304,6 +291,16 @@ export default async function Dashboard({
         if (found) {
           staffing = found.staffing;
           staffingMeeting = soon.find((m) => m.id === found.meetingId);
+          // Who stepped down is a nicety: a failed read keeps the card as it was.
+          const gone = await access.client.rpc("team_stepped_down", {
+            p_org: access.orgId,
+            p_team: firstResponsible.teamId,
+            p_meeting: found.meetingId,
+          });
+          const names = steppedDownRows.safeParse(
+            gone.error ? null : gone.data,
+          );
+          if (names.success) steppedDown = names.data;
         }
       }
     } catch {
@@ -713,6 +710,7 @@ export default async function Dashboard({
   if (showingAll) {
     return (
       <>
+        <AccountSync />
         <p>
           <Link className="back-link" href="/inicio">
             ‹ Inicio
@@ -737,6 +735,7 @@ export default async function Dashboard({
   }
   return (
     <div className="vista-inicio">
+      <AccountSync />
       <InvitationResults query={query} />
       <div className="page-heading">
         <div>
@@ -817,6 +816,7 @@ export default async function Dashboard({
               meeting={staffingMeeting}
               staffing={staffing}
               teamId={firstResponsible?.teamId}
+              steppedDown={steppedDown}
             />
           )}
           {!firstRun && ahora === "prepare-new" && (

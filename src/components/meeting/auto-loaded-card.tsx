@@ -1,7 +1,7 @@
 import { SubmitButton } from "@/components/submit-button";
 import { undoAutoLoad } from "@/lib/staffing-actions";
 
-export const loadedText = (n: number) =>
+const loadedText = (n: number) =>
   n === 1
     ? "Se cargó 1 persona que podía este día."
     : `Se cargaron ${n} personas que podían este día.`;

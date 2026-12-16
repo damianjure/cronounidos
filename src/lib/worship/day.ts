@@ -38,7 +38,7 @@ export type DayProgramRow = {
 
 /** Los tres avisos posibles: retomar el borrador de Alabanza, abrir un programa
  *  ya armado, o abrir otro borrador que no es de Alabanza. */
-export type DayOfferKind = "worship-draft" | "scheduled" | "other-draft";
+type DayOfferKind = "worship-draft" | "scheduled" | "other-draft";
 
 export type DayOffer = {
   kind: DayOfferKind;

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-export const REQUEST_STATUS_LABEL: Record<string, string> = {
+const REQUEST_STATUS_LABEL: Record<string, string> = {
   pending: "Esperando respuesta",
   accepted: "Aceptado",
   rejected: "Rechazado",

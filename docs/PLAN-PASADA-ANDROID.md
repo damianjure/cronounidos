@@ -161,7 +161,7 @@ Una fila por prueba, con identificador estable (`E4-07`):
 | Obtenido | Una línea |
 | Estado | Funciona · Falla · A medias · Conocido · Duda · Bloqueada (entorno) · No se probó |
 | Severidad | Dos escalas, según el tipo (abajo) |
-| Evidencia | Captura, video o salida de red, en `docs/informes/pasada-android/` (todo ficticio) |
+| Evidencia | Captura, video o salida de red, en [Crono-Docu: https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android) (todo ficticio) |
 
 **Severidad:**
 - **Funcional y seguridad:** Bloqueante (impide usar algo el domingo o expone datos), Alta, Media, Baja. Toda filtración de permisos es Bloqueante, se vea o no en pantalla.

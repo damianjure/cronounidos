@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const participantRow = z.object({
+const participantRow = z.object({
   id: z.uuid(),
   blockKey: z.uuid(),
   kind: z.enum(["person", "group"]),

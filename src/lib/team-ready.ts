@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ApprovedAccess } from "@/lib/staffing/board";
 
-export const readyStates = ["ready", "building", "none"] as const;
+const readyStates = ["ready", "building", "none"] as const;
 export type ReadyState = (typeof readyStates)[number];
 
 export type ReadyNumbers = {

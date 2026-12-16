@@ -30,6 +30,6 @@ const render = (initial: Record<string, string>) =>
 
 it("keeps the level selector of the new-person form without a description until a level is chosen", () => {
   const html = render({ firstName: "Eva", lastName: "Ficticia" });
-  expect(html).toContain("Acceso a Crono US");
+  expect(html).toContain("Acceso a Crono Us");
   expect(html).not.toContain("Ver todo lo que puede");
 });

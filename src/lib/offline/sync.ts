@@ -18,6 +18,9 @@ export async function syncOffline(deps: {
   mayClearRevoked?: () => boolean;
   authorize?: (snapshot: { userId: string; syncedAt: string }) => boolean;
   force?: boolean;
+  // Whether this browser can still open the stored copy. When it cannot (new
+  // session, revoked grant), a recent copy is not fresh.
+  granted?: (snapshot: { userId: string; syncedAt: string }) => boolean;
 }): Promise<SyncResult> {
   try {
     if (deps.signal?.aborted || deps.isCurrent?.() === false) return "kept";
@@ -31,7 +34,13 @@ export async function syncOffline(deps: {
       await clearSnapshots(deps.backend);
     if (stored.success && stored.data.userId === deps.userId) {
       const age = deps.now() - Date.parse(stored.data.syncedAt);
-      if (!deps.force && age >= 0 && age < SYNC_MIN_INTERVAL_MS) return "fresh";
+      if (
+        !deps.force &&
+        age >= 0 &&
+        age < SYNC_MIN_INTERVAL_MS &&
+        deps.granted?.(stored.data) !== false
+      )
+        return "fresh";
     }
     const response = await deps.fetcher();
     if (deps.signal?.aborted) return "kept";

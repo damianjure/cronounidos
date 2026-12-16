@@ -16,12 +16,12 @@ export const MAX_DAY_TEAM = 20;
 /** Largo de la aclaración de salida; la base topa en 500. */
 export const MAX_WORSHIP_NOTE = 500;
 
-export const worshipPerson = z.object({
+const worshipPerson = z.object({
   personId: z.uuid(),
   // El nombre llega solo a quien puede ver a la persona; si no, queda el id (S3).
   name: z.string().nullable().default(null),
 });
-export const worshipTeamMember = worshipPerson.extend({
+const worshipTeamMember = worshipPerson.extend({
   leads: z.boolean().default(false),
 });
 export type WorshipPerson = z.infer<typeof worshipPerson>;

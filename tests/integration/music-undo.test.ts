@@ -28,7 +28,11 @@ const row = (song: string, key?: string) => ({
   blockKey,
   ...(key ? { key } : {}),
 });
-const saveRep = (u: number, items: object[], playlist: string | null = null) =>
+const saveRep = (
+  u: number | null,
+  items: object[],
+  playlist: string | null = null,
+) =>
   as(
     db,
     u,
@@ -275,5 +279,14 @@ describe("undo_song_chords", () => {
     await expect(
       as(db, U.admin, "select * from private.repertoire_history"),
     ).rejects.toThrow();
+  });
+
+  it("save_repertoire refuses anyone outside Música before touching anything", async () => {
+    const before = (await entries()).length;
+    for (const u of [U.plain, U.musicViewer, U.foreignResp, null])
+      await expect(saveRep(u, [row(s1)])).rejects.toThrow(
+        u === null ? /permission denied/ : /Forbidden/,
+      );
+    expect((await entries()).length).toBe(before);
   });
 });

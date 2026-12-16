@@ -3,18 +3,18 @@ import manifest from "@/app/manifest";
 import { readFileSync } from "node:fs";
 import { designTokens } from "@/lib/design-tokens";
 
-it("la PWA conserva su identidad técnica y muestra Crono US", () => {
+it("la PWA conserva su identidad técnica y muestra Crono Us", () => {
   expect(manifest()).toMatchObject({
-    name: "Crono US",
-    short_name: "Crono US",
+    name: "Crono Us",
+    short_name: "Crono Us",
     id: "/",
     start_url: "/",
     scope: "/",
   });
   const layout = readFileSync("src/app/layout.tsx", "utf8");
-  expect(layout).toContain('default: "Crono US"');
+  expect(layout).toContain('default: "Crono Us"');
   expect(layout).not.toContain("Crono Unidos");
-  expect(readFileSync("public/offline.html", "utf8")).toContain("Crono US");
+  expect(readFileSync("public/offline.html", "utf8")).toContain("Crono Us");
 });
 
 it("el arranque instalado usa el fondo oscuro y la barra oscura", () => {

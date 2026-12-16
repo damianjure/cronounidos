@@ -42,7 +42,6 @@ const nonTeam = z.object({
 const teams = z.array(z.object({ id: z.uuid(), name: z.string() }));
 
 export type Attendance = z.infer<typeof attendance>;
-export type TeamAttendance = z.infer<typeof teamAttendance>;
 export type NonTeamAttendance = z.infer<typeof nonTeam>;
 
 export function readAttendanceTeams(access: ApprovedAccess, ids?: string[]) {
