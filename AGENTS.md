@@ -1,6 +1,6 @@
 # Guía obligatoria para Codex — cronounidos
 
-Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente está en `docs/STATUS.md` y debe actualizarse con cada cambio de estado. El alcance del MVP está aprobado en `docs/PRD.md` y las decisiones en `docs/DECISIONS.md`. Lo que sigue está en `docs/PENDIENTES.md` (el plan de versiones en `docs/ROADMAP-V2.md`); trabajá con commits pequeños, tests y verificación.
+Leé este archivo y el índice `docs/README.md` ANTES de empezar; de ahí, lo esencial es `docs/STATUS.md`, `docs/PENDIENTES.md` y `docs/DECISIONS.md` (este último es largo: buscá lo que toca la tarea con la regla 1 en vez de leerlo entero). El resto de `docs/` se abre cuando la tarea lo nombra o el índice lo señala; los documentos con fecha son registros de una pasada, no estado vigente. El estado vigente está en `docs/STATUS.md` y debe actualizarse con cada cambio de estado. El alcance del MVP está aprobado en `docs/PRD.md` y las decisiones en `docs/DECISIONS.md`. Lo que sigue está en `docs/PENDIENTES.md` (el plan de versiones en `docs/ROADMAP-V2.md`); trabajá con commits pequeños, tests y verificación.
 
 ## Reglas de trabajo del propietario
 
