@@ -24,7 +24,8 @@
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test && npm run build",
     "verify": "node scripts/verify-local.mjs",
     "verify:push": "sh .githooks/verify-push",
-    "knip": "knip"
+    "knip": "knip",
+    "migracion:nueva": "node scripts/nueva-migracion.mjs"
   },
   "repository": {
     "type": "git",

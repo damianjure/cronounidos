@@ -5,7 +5,7 @@ Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente 
 ## Reglas de trabajo del propietario
 
 1. Antes de proponer algo, buscá si ya está decidido o construido: `node scripts/mapa/check.mjs <términos>`. El script también busca los nombres viejos de los roles (Producción → Programa → Coordinación; Avisos/Respuestas; Colabora/Integrante). En cada propuesta indicá qué encontró (archivo:línea).
-2. Supabase real («Crono Unidos», id ivmhgizuofxdvvvzdxnl): pedí OK al propietario antes de aplicar cualquier migración. Después de cada apply_migration, cambiá en supabase_migrations.schema_migrations la versión registrada por la del nombre del archivo. Nunca edites una migración ya versionada.
+2. Supabase real («Crono Unidos», id ivmhgizuofxdvvvzdxnl): pedí OK al propietario antes de aplicar cualquier migración. Después de cada apply_migration, cambiá en supabase_migrations.schema_migrations la versión registrada por la del nombre del archivo. Nunca edites una migración ya versionada. Creá cada migración nueva con `npm run migracion:nueva -- nombre_en_snake_case`: la versión queda después de todas las existentes (hay migraciones con fecha futura) y `tests/migration-order.test.ts` rechaza una que se ordene antes. No inventes fechas ni rangos reservados.
 3. Nunca corras prettier --write sobre CSS. Formateá solo los .ts/.tsx que tocaste, nombrándolos. Si `git diff --stat` muestra miles de líneas cambiadas en un CSS, revertí ese archivo.
 4. Antes de fusionar corré `npm run build`: en archivos "use server" solo se exportan funciones async.
 5. Las tareas pesadas (build, tests, E2E) van de a una, nunca en paralelo. Si E2E falla con WasmHash, borrá .next-auth-e2e.
