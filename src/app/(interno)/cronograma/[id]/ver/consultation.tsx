@@ -1,0 +1,198 @@
+import { MeetingNotes } from "@/components/meeting/meeting-notes";
+import { MeetingHeading } from "@/components/meeting/meeting-heading";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { noteList } from "@/lib/team-notes";
+import { loadAgenda } from "@/lib/agenda/server";
+import { programSpan } from "@/lib/agenda/model";
+import { originQuery } from "@/lib/back-to";
+import { MeetingBack } from "@/components/meeting/meeting-back";
+import { canShareProgram, loadMeetingNav } from "@/lib/meeting-nav";
+import { meetingOrigin } from "@/lib/meeting-origin";
+import { requireAccess } from "@/lib/auth";
+import {
+  ScopedAgenda,
+  type ViewTasks,
+} from "@/components/agenda/scoped-agenda";
+import { ProgramaTeamContent } from "@/components/meeting/programa-team-content";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
+import { loadRehearsalInfo } from "@/lib/rehearsal-meeting";
+import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
+import { MenuIcon } from "@/components/ui-icons";
+const taskRow = z.object({
+  task_id: z.uuid(),
+  title: z.string(),
+  required: z.boolean(),
+  done: z.boolean(),
+  responsible_name: z.string().nullable(),
+  mine: z.boolean(),
+  claimable: z.boolean(),
+});
+const taskMessages: Record<string, string> = {
+  "tomada-ok": "Listo: te encargás de la tarea.",
+  soltada: "Soltaste la tarea.",
+  hecha: "Tarea terminada.",
+  tomada: "Otra persona ya se encarga de esa tarea.",
+  permiso: "No podés tomar esa tarea.",
+  cerrada: "La reunión ya está cerrada.",
+  guardar: "No se pudo guardar. Intentá de nuevo.",
+};
+
+/**
+ * La vista de consulta de una reunión. Es la pantalla de `/ver` y también lo que
+ * ve en `/cronograma/:id` quien no edita: ahí se muestra en el lugar, sin
+ * redirigir (un `redirect()` desde el contenido ya con esqueleto tarda ~2,4 s).
+ */
+export async function Consultation({
+  id,
+  query,
+}: {
+  id: string;
+  query: { tarea?: string; volver?: string };
+}) {
+  const { tarea } = query;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const volver = await meetingOrigin(id, query.volver);
+  const origin = originQuery(volver);
+  const agenda = await loadAgenda(id);
+  const access = await requireAccess();
+  // CRONO-10: the two reads below do not depend on each other.
+  const [tasksResult, notesResult] = await Promise.all([
+    access.client && agenda.viewer
+      ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
+      : null,
+    // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
+    access.client
+      ? access.client.rpc("list_team_notes", { p_org: access.orgId })
+      : null,
+  ]);
+  // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Mi programa». Las
+  // filas ya vienen filtradas por la política de lectura de las tareas.
+  let tasks: ViewTasks | undefined;
+  if (tasksResult) {
+    const result = tasksResult;
+    const rows = z.array(taskRow).safeParse(result.data);
+    if (result.error || !rows.success) {
+      tasks = { failed: true, team: [], mine: [] };
+    } else {
+      const view = (t: z.infer<typeof taskRow>) => ({
+        id: t.task_id,
+        title: t.title,
+        required: t.required,
+        done: t.done,
+        responsibleName: t.responsible_name?.trim() || null,
+        mine: t.mine,
+        claimable: t.claimable,
+      });
+      tasks = {
+        failed: false,
+        team: rows.data.map(view),
+        mine: rows.data.filter((t) => t.mine).map(view),
+      };
+    }
+  }
+  const parsedNotes = noteList.safeParse(notesResult?.data ?? []);
+  const meetingNotes = parsedNotes.success
+    ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
+    : [];
+  // Plan 4.3 (DECISIONS 25/11/2026): un ensayo se abre como cualquier reunión y
+  // lleva la etiqueta «Reunión · <equipo>». El Responsable del equipo lo edita
+  // desde acá (modo simple); el resto lo ve como agenda publicada.
+  const rehearsal = await loadRehearsalInfo(id).catch(() => null);
+  const navRead = await loadMeetingNav(id);
+  const canShare = navRead.kind === "loaded" && canShareProgram(navRead.data);
+  return (
+    <>
+      <MeetingBack id={id} volver={volver} date={agenda.date} />
+      <MeetingHeading
+        nav={{
+          title: agenda.title,
+          date: agenda.date,
+          time: navRead.kind === "loaded" ? navRead.data.time : "",
+          status: agenda.status,
+          published: !agenda.draft,
+        }}
+        span={programSpan(agenda.blocks)}
+        actions={
+          <>
+            {agenda.canEdit && (
+              <Link
+                replace
+                className="button button-outline"
+                href={`/cronograma/${id}${origin}`}
+              >
+                Editar
+              </Link>
+            )}
+            {!agenda.canEdit && rehearsal?.manages && !rehearsal.closed && (
+              <Link
+                replace
+                className="button button-outline"
+                href={`/cronograma/${id}${origin}`}
+              >
+                Editar
+              </Link>
+            )}
+            <details className="consult-share">
+              <summary
+                className="button button-outline consult-more"
+                aria-label="Más acciones"
+              >
+                <MenuIcon />
+              </summary>
+              <div className="consult-share-menu">
+                {canShare && (
+                  <Link
+                    className="button button-outline"
+                    href={`/cronograma/${id}/compartir`}
+                  >
+                    Compartir
+                  </Link>
+                )}
+                <PrintButton />
+              </div>
+            </details>
+          </>
+        }
+      >
+        {rehearsal && <p className="rehearsal-private">{rehearsal.label}</p>}
+      </MeetingHeading>
+      <MeetingNav
+        id={id}
+        moment="preparar"
+        sub="programa"
+        volver={volver}
+        bare
+      />
+      <PrintSheet
+        title={agenda.title}
+        date={agenda.date}
+        blocks={agenda.blocks}
+      />
+      {agenda.hasDraft && agenda.canEdit && (
+        <p className="muted">Hay cambios sin publicar.</p>
+      )}
+      {tarea && taskMessages[tarea] && (
+        <p
+          className={`notice${["tomada", "permiso", "cerrada", "guardar"].includes(tarea) ? " error" : ""}`}
+          role="status"
+        >
+          {taskMessages[tarea]}
+        </p>
+      )}
+      <section className="panel" aria-label="Actividades">
+        <ScopedAgenda
+          blocks={agenda.blocks}
+          editHref={agenda.canEdit ? `/cronograma/${id}${origin}` : undefined}
+          personalized={!!agenda.viewer}
+          tasks={tasks}
+          meetingId={id}
+          volver={volver}
+        />
+      </section>
+      <ProgramaTeamContent id={id} volver={volver} />
+      <MeetingNotes notes={meetingNotes} />
+    </>
+  );
+}

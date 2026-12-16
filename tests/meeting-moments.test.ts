@@ -320,7 +320,22 @@ it.each(meetingPages)(
   },
 );
 
-it.each(meetingPages)(
+// Personas contesta «No encontramos» como elemento (un notFound() tardío obliga
+// a hidratar: ~1,4 s con CPU ×4); Cierre y En vivo siguen con notFound().
+it("Personas dice «No encontramos esta reunión» como HTML para una reunión ausente o ajena", async () => {
+  m.nav.mockResolvedValue({ kind: "not-found" });
+  const html = renderToStaticMarkup(
+    await Personas({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain("<h1>No encontramos esta reunión</h1>");
+  expect(m.live).not.toHaveBeenCalled();
+  expect(m.groups).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["Cierre", Cierre],
+  ["En vivo", EnVivo],
+] as const)(
   "%s responde notFound para una reunión ausente o ajena",
   async (_name, page) => {
     m.nav.mockResolvedValue({ kind: "not-found" });
@@ -434,7 +449,7 @@ const page = (p: string) =>
 it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
   const expected: Record<string, string> = {
     "page.tsx": 'moment="preparar" sub="programa"',
-    "ver/page.tsx": 'moment="preparar" sub="programa"',
+    "ver/consultation.tsx": 'moment="preparar" sub="programa"',
     "equipos/[teamId]/page.tsx": 'moment="preparar" sub="programa"',
     "personas/page.tsx": 'moment="preparar" sub="personas"',
     "en-vivo/page.tsx": 'moment="envivo"',
@@ -450,7 +465,7 @@ it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
 });
 
 it("la consulta ya no suelta once acciones: quedan Editar, y «⋮» con compartir", () => {
-  const ver = page("ver/page.tsx");
+  const ver = page("ver/consultation.tsx");
   // «Compartir» vive en «⋮» y lleva a /compartir, donde están PDF, enlace y
   // WhatsApp (09/12/2026).
   expect(ver).toMatch(

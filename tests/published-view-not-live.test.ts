@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 // lives only under «En vivo».
 describe("published view stays separate from the live console", () => {
   for (const file of [
-    "src/app/(interno)/cronograma/[id]/ver/page.tsx",
+    "src/app/(interno)/cronograma/[id]/ver/consultation.tsx",
     "src/app/(interno)/calendario/page.tsx",
     "src/components/calendar/calendar-month.tsx",
   ])
