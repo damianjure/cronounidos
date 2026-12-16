@@ -55,6 +55,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». (ficha de canción, 14/12/2026)
 - [ ] Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. Plan pantalla por pantalla en `docs/PLAN-FLUIDEZ.md` (tandas 1 y 2 publicadas, tanda 3 de animaciones construida; falta mirar esqueletos y fundidos en un celular real). (prueba de fluidez, 15/12/2026)
 - [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
+- [ ] Reportar un problema o sugerir una mejora desde la app: decidir el alcance antes de construir. Propuesta en [REPORTES-DE-LA-APP.md](producto/REPORTES-DE-LA-APP.md). _(origen: propuesta del 14/12/2026, rescatada de la carpeta principal)_
 
 ## Por construir o arreglar (código)
 
@@ -406,6 +407,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · Mirar si hay filas de `repertoire_items` con `musical_key` fuera de la lista de 26 tonos: el trigger nuevo haría fallar cualquier actualización de esa fila. (revisión de seguridad, 15/12/2026)
 - [ ] Baja · No se pueden borrar los acordes de una canción (`chords_format_ok('')` da falso), aunque el comentario del código sugiere que sí. (revisión de seguridad, 15/12/2026)
 - [ ] Baja · Tests de seguridad que el revisor no confirmó que existan: Responsable de otro equipo sin permiso de ensayo, `chords_key` oculto para quien no es de Música y `undo_song_chords` sin cruzar organizaciones. (revisión de seguridad, 15/12/2026)
+- [ ] Diagramas C4 de contexto y contenedores ([c4-context.md](architecture/c4-context.md), [c4-containers.md](architecture/c4-containers.md)): tienen `owner: TBD`; asignar responsable y revisarlos contra el código actual. _(origen: 14/12/2026, rescatados de la carpeta principal)_
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 
@@ -419,7 +421,7 @@ Decidido el 15/12/2026: lo que solo importa al sumar una segunda iglesia queda p
 
 - **«Letras» (29/11/2026):** al crear «Letras» en Multimedia hay que ponerle `role_code = 'letras'` a mano (no hay pantalla para eso); migración `20261217110000_roles_code_letras.sql`, aplicada a producción.
 - **Producción (29/11/2026):** `supabase migration list --remote` mostraba todas las migraciones locales aplicadas hasta `20261220090000`. Lo que sigue pendiente de esas migraciones es su revisión nativa de permisos y verlas en pantalla real. Falta además la revisión nativa independiente de la migración de dirección de la iglesia (`20261219090000_church_address.sql`).
-- **Turnos (29/11/2026):** no se hace «turnos de equipo»: se extiende lo existente (calendario con nombres desde `team_offered_days` y, en Puestos, «· ofreció este día» en el selector de «Persona del equipo», #283). Respaldo de la rama vieja: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle`.
+- **Turnos (29/11/2026):** no se hace «turnos de equipo»: se extiende lo existente (calendario con nombres desde `team_offered_days` y, en Puestos, «· ofreció este día» en el selector de «Persona del equipo», #283). Respaldo de la rama vieja: `~/Documents/ChatGPT/Crono Unidos/.archivo/respaldos/team-shift-plan-2026-11-29.bundle`.
 - **Escrituras al mostrar una pantalla (16/12/2026, decisión del propietario):** Inicio ya no escribe al renderizarse (#485). Dos lugares siguen escribiendo al mostrarse y **se dejan así a propósito**: no son tareas. `/pendiente` reclama la invitación (`claim_my_invitation`) porque el resultado decide la pantalla; moverlo haría ver un instante «Estamos revisando tu cuenta» en la primera entrada de quien llega por invitación, o exigiría tocar contraseña, Google y el enlace de confirmación. Disponibilidad crea la persona (`ensure_my_person`) solo si la cuenta todavía no tiene; como Inicio ya la crea al entrar, casi nunca ocurre y queda como red de seguridad. (PR #485, 16/12/2026)
 - **Nuevos pendientes:** se agregan en el tema que corresponda, con su origen y fecha entre paréntesis; lo terminado se mueve a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 

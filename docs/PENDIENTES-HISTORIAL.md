@@ -1020,7 +1020,7 @@ Dos defectos **de la aplicación**, encontrados al poner en verde la suite auten
 
 ## Ver quién estará cada fecha y cargarlo en Puestos (29/11/2026)
 
-**Origen:** se revisó la rama vieja «turnos de equipo» (`feat/team-shift-plan`, 11 commits, 2342 líneas) y se **descartó como funcionalidad propia**: agregaba tres conceptos (turno, oferta, confirmación de turno), hasta cuatro confirmaciones sobre lo mismo y duplicaba la disponibilidad que ya existe. Respaldo de los commits: `~/Documents/ChatGPT/respaldos/team-shift-plan-2026-11-29.bundle` (fuera del repo). El plan original está en ese bundle (`odd/tasks/team-shift-plan.md`).
+**Origen:** se revisó la rama vieja «turnos de equipo» (`feat/team-shift-plan`, 11 commits, 2342 líneas) y se **descartó como funcionalidad propia**: agregaba tres conceptos (turno, oferta, confirmación de turno), hasta cuatro confirmaciones sobre lo mismo y duplicaba la disponibilidad que ya existe. Respaldo de los commits: `~/Documents/ChatGPT/Crono Unidos/.archivo/respaldos/team-shift-plan-2026-11-29.bundle` (fuera del repo). El plan original está en ese bundle (`odd/tasks/team-shift-plan.md`).
 
 **Decisión del propietario (29/11/2026):** resolver la necesidad original **extendiendo lo que ya existe**, sin conceptos nuevos. Queda para más adelante.
 
