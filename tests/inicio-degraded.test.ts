@@ -289,20 +289,11 @@ it("a failed read of tasks is said and never reads as «Estás al día»", async
   expect(html).not.toContain("Vencida");
 });
 
-it("logs a failed invitation claim (the code only) and still opens the page", async () => {
+it("rendering Inicio never writes: no invitation claim, no person created", async () => {
   setup({});
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation(async (name: string) =>
-    name === "claim_my_invitation"
-      ? { data: null, error: { message: "secret detail", code: "XX000" } }
-      : base(name),
-  );
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const html = await render();
   expect(html).toContain("<h1>Inicio</h1>");
-  const logged = warn.mock.calls.map(([line]) => String(line)).join("\n");
-  expect(logged).toContain("claim_my_invitation_failed");
-  expect(logged).toContain("XX000");
-  expect(logged).not.toContain("secret detail");
-  warn.mockRestore();
+  const called = m.rpc.mock.calls.map(([name]) => name);
+  expect(called).not.toContain("claim_my_invitation");
+  expect(called).not.toContain("ensure_my_person");
 });
