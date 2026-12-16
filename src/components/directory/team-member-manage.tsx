@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { TeamFunctionsForm } from "./team-functions-form";
 
 // «Quitar del equipo»: one text for the dialog and the paragraph under the button.
-export const REMOVE_FROM_TEAM_NOTE =
+const REMOVE_FROM_TEAM_NOTE =
   "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Coordinación. Conserva su cuenta y sus otros equipos.";
 
 /**

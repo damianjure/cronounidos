@@ -2,8 +2,8 @@ import { Ellipsis, Equal, Menu, type LucideProps } from "lucide-react";
 
 // The glyphs the whole app uses for «more options», «navigation» and «move». Change them
 // here and every screen follows (DESIGN.md › Íconos de menú y de mover).
-export const MENU_ICON_SIZE = 18;
-export const MOVE_ICON_SIZE = 22;
+const MENU_ICON_SIZE = 18;
+const MOVE_ICON_SIZE = 22;
 
 /** «More options»: three horizontal dots. */
 export function MenuIcon(props: LucideProps) {

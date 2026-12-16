@@ -2,7 +2,7 @@ import { z } from "zod";
 import { countStatuses } from "@/lib/program/participants";
 // «unsure» is «Aún no lo sé»: seen, but the person cannot tell yet. It counts as
 // pending wherever a number of «what still waits» is shown.
-export const confirmationStatus = z.enum([
+const confirmationStatus = z.enum([
   "pending",
   "confirmed",
   "unavailable",
@@ -23,7 +23,7 @@ export const ownConfirmationLabels = {
 /** Still waiting for a firm answer: not seen yet, or seen but undecided. */
 export const isWaiting = (status: keyof typeof confirmationLabels) =>
   status === "pending" || status === "unsure";
-export const expectedConfirmation = z.object({
+const expectedConfirmation = z.object({
   id: z.uuid(),
   status: confirmationStatus,
   respondedAt: z.string().datetime({ offset: true }).nullable(),

@@ -4,13 +4,8 @@
  * and «administer»); nothing here grants access: every read and every action is
  * checked again by its own secure function.
  */
-export const PERSONAS_VIEWS = [
-  "personas",
-  "equipos",
-  "por-aprobar",
-  "invitaciones",
-] as const;
-export type PersonasView = (typeof PERSONAS_VIEWS)[number];
+export type PersonasView =
+  "personas" | "equipos" | "por-aprobar" | "invitaciones";
 
 const LABELS: Record<PersonasView, string> = {
   personas: "Personas",

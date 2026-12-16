@@ -26,7 +26,7 @@ export type ResourceRow = {
 };
 export type SongRow = { id: string; lyrics: string | null };
 
-export type BlockSummary = {
+type BlockSummary = {
   name: string;
   links: { id: string; title: string }[];
 };

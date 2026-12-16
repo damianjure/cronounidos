@@ -65,7 +65,7 @@ export type TeamRing = {
   total: number;
 };
 // An assignment with no team is the meeting's own post.
-export const NO_TEAM = "Sin equipo";
+const NO_TEAM = "Sin equipo";
 
 /**
  * One face per person with the answer that still waits (the same rule as the
@@ -176,7 +176,7 @@ async function attachPhotos(client: Client, faces: Map<string, Summary>) {
  * by `owner_team_id`, never by `parent_meeting_id` (a parallel program).
  * `null` is a failed read.
  */
-export async function loadEnsayoIds(
+async function loadEnsayoIds(
   client: Client,
   orgId: string,
   today: string,

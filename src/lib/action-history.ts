@@ -6,7 +6,7 @@ import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 // database decides who may read what; this file only parses and words it.
 export const PAGE_SIZE = 25;
 
-export const historySources = {
+const historySources = {
   assignments: "Asignaciones",
   removals: "Bajas de equipo",
   faculties: "Facultades",

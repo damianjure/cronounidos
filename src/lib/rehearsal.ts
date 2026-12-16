@@ -16,10 +16,7 @@ export function rehearsalTitle(teamName: string): string {
  * se muestra lo que la app produce: la URL lleva un código, nunca texto libre
  * (misma regla que CONF-9 en la pantalla vieja).
  */
-export const REHEARSAL_PAGE_MESSAGES: Record<
-  string,
-  { ok: boolean; text: string }
-> = {
+const REHEARSAL_PAGE_MESSAGES: Record<string, { ok: boolean; text: string }> = {
   invitacion: { ok: true, text: "Invitación enviada." },
   cancelada: { ok: true, text: "Invitación cancelada." },
   retirada: { ok: true, text: "Equipo retirado." },
@@ -93,7 +90,7 @@ export function programTimes(
   });
   return { starts, end: fmt(minutes) };
 }
-export const REHEARSAL_ERRORS: Record<string, string> = {
+const REHEARSAL_ERRORS: Record<string, string> = {
   Forbidden: "No tenés permiso para hacer esto con este ensayo.",
   "Already invited": "Ese equipo ya tiene una invitación vigente.",
   "Not pending": "La invitación ya fue respondida.",

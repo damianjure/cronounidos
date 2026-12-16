@@ -15,7 +15,7 @@ const copyLabels: Record<keyof CopyOptions, string> = {
 };
 
 /** One week after `date` (YYYY-MM-DD), the date a copy starts with. */
-export function weekAfter(date: string) {
+function weekAfter(date: string) {
   const day = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(day.getTime())) return date;
   day.setUTCDate(day.getUTCDate() + 7);

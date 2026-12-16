@@ -19,7 +19,7 @@ export type BulkRow = {
   outcome?: "failed" | "changed" | "notAdded";
 };
 
-export type BulkProblem =
+type BulkProblem =
   | "Falta el nombre"
   | "Falta el apellido"
   | "Muy largo"

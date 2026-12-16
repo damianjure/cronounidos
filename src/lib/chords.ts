@@ -95,7 +95,7 @@ function keyRoot(key: string) {
 }
 
 /** Cómo se escribe cada semitono en el tono elegido: un solo criterio por tono. */
-export function spellFor(key: string): Spell {
+function spellFor(key: string): Spell {
   return FLAT_KEYS.has(keyRoot(key)) ? "flat" : "sharp";
 }
 
