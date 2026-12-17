@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { answerBack } from "@/lib/answer-back";
@@ -23,7 +24,7 @@ export async function respondResponsible(data: FormData) {
   revalidatePath("/inicio");
   revalidatePath("/respuestas");
   let out = error
-    ? error.message.includes("Too many responsibles")
+    ? isDbError(error, "tooManyResponsibles")
       ? "limite"
       : "error"
     : p.data.accept === "si"

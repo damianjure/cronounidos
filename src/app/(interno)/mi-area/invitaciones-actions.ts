@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { appBaseUrl } from "@/lib/app-path";
@@ -230,7 +231,7 @@ export async function createTeamPerson(
     { data: null, error: { message: "" } },
   );
   if (created.error || typeof created.data !== "string") {
-    if (String(created.error?.message ?? "").includes("Duplicate"))
+    if (isDbError(created.error, "duplicate"))
       return {
         duplicate: true,
         message:

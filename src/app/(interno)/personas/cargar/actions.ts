@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { MAX_BULK_PEOPLE, type BulkRowResult } from "@/lib/bulk-people";
@@ -69,7 +70,7 @@ export async function createPeople(raw: unknown): Promise<BulkResult> {
         status: "saved",
         personId: result.data as string,
       });
-    } else if (result.error.message?.includes("Retry input changed")) {
+    } else if (isDbError(result.error, "retryInputChanged")) {
       results.push({ requestId, status: "changed" });
     } else {
       console.error(

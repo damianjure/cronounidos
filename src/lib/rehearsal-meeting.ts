@@ -1,4 +1,5 @@
 import "server-only";
+import { isDbError } from "@/lib/db-errors";
 import { cache } from "react";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -111,7 +112,7 @@ export const loadRehearsalInvitations = cache(
         .order("name"),
     ]);
     if (rows.error) {
-      if (rows.error.message.includes("Forbidden")) return null;
+      if (isDbError(rows.error, "forbidden")) return null;
       throw new Error("No se pudieron consultar las invitaciones.");
     }
     if (teams.error) throw new Error("No se pudieron consultar los equipos.");

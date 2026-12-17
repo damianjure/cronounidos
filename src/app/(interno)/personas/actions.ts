@@ -1,6 +1,7 @@
 "use server";
 
 import { isConfirmed } from "@/lib/confirmed";
+import { isDbError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -321,8 +322,7 @@ export async function removeTeamMember(form: FormData) {
     p_team: teamId.data,
     p_person: row.person_id as string,
   });
-  if (error)
-    fail(error.message.includes("Responsible") ? "responsable" : "guardar");
+  if (error) fail(isDbError(error, "responsible") ? "responsable" : "guardar");
   done("equipos", teamId.data);
 }
 

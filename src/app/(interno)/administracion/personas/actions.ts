@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { saveAccessInput } from "@/lib/area-roles";
@@ -63,9 +64,9 @@ export async function saveMemberAccess(form: FormData) {
       withFlag(
         ficha,
         `error=${
-          error.message.includes("Too many responsibles")
+          isDbError(error, "tooManyResponsibles")
             ? "limite"
-            : error.message.includes("Roles changed")
+            : isDbError(error, "rolesChanged")
               ? "cambio"
               : "ficha"
         }`,

@@ -22,8 +22,10 @@ it("calcula el horario de cada actividad y el cierre", () => {
   expect(programTimes("20:00", [])).toEqual({ starts: [], end: "20:00" });
 });
 it("traduce los errores de la base y no filtra mensajes crudos", () => {
-  expect(rehearsalError("Already invited")).toMatch(/invitación vigente/);
-  expect(rehearsalError("boom: secret detail")).toBe(
+  expect(rehearsalError({ message: "Already invited" })).toMatch(
+    /invitación vigente/,
+  );
+  expect(rehearsalError({ message: "boom: secret detail" })).toBe(
     "No se pudo guardar. Intentá de nuevo.",
   );
 });
@@ -32,7 +34,9 @@ it("CONF-9: solo repite mensajes que la propia app produce", () => {
   expect(knownRehearsalMessage("Invitación enviada.")).toBe(
     "Invitación enviada.",
   );
-  expect(knownRehearsalMessage(rehearsalError("lo que sea"))).toBeTruthy();
+  expect(
+    knownRehearsalMessage(rehearsalError({ message: "lo que sea" })),
+  ).toBeTruthy();
   expect(
     knownRehearsalMessage("Llamá al 555-1234 para cobrar tu premio"),
   ).toBeNull();
@@ -40,10 +44,10 @@ it("CONF-9: solo repite mensajes que la propia app produce", () => {
 });
 
 it("CONF-4: solo 'Forbidden' cuenta como sin permiso y el estado cerrado se dice", () => {
-  expect(isForbidden("Forbidden")).toBe(true);
-  expect(isForbidden("canceling statement due to statement timeout")).toBe(
-    false,
-  );
+  expect(isForbidden({ message: "Forbidden" })).toBe(true);
+  expect(
+    isForbidden({ message: "canceling statement due to statement timeout" }),
+  ).toBe(false);
   expect(isForbidden(undefined)).toBe(false);
   expect(statusLabel("draft")).toBe("Borrador");
   expect(statusLabel("published")).toBe("Publicado");

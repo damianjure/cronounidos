@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
@@ -38,9 +39,8 @@ export async function inviteProgramAccess(
     { data: null, error: { message: "" } },
   );
   if (created.error || typeof created.data !== "string") {
-    const text = String(created.error?.message ?? "");
     return {
-      message: text.includes("in progress")
+      message: isDbError(created.error, "invitationInProgress")
         ? "Esa persona ya tiene una invitación en curso. Cancelala antes de crear otra."
         : "No podés invitar a esa persona con ese acceso.",
     };

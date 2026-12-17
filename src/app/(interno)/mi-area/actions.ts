@@ -1,5 +1,6 @@
 "use server";
 import { redirect, RedirectType } from "next/navigation";
+import { isDbError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { isConfirmed } from "@/lib/confirmed";
 import { z } from "zod";
@@ -434,12 +435,13 @@ export async function saveMemberFaculties(form: FormData) {
 }
 
 const teamName = z.object({ name: z.string().trim().min(1).max(60) });
-function teamProblem(message = "") {
-  if (message.includes("duplicate key"))
+function teamProblem(error?: { code?: string; message?: string } | null) {
+  // «duplicate key» es el 23505 nativo de Postgres: no viene de DB_ERRORS.
+  if ((error?.message ?? "").includes("duplicate key"))
     return "Ya hay un equipo con ese nombre.";
-  if (message.includes("Invalid name"))
+  if (isDbError(error, "invalidName"))
     return "Ese nombre está reservado. Elegí otro.";
-  if (message.includes("Forbidden"))
+  if (isDbError(error, "forbidden"))
     return "No tenés permiso para este cambio.";
   return "No se pudo crear el equipo. Intentá de nuevo.";
 }
@@ -455,7 +457,7 @@ export async function createProgramTeam(form: FormData) {
     p_name: parsed.data.name,
   });
   const id = z.uuid().safeParse(data);
-  if (error || !id.success) return { message: teamProblem(error?.message) };
+  if (error || !id.success) return { message: teamProblem(error) };
   revalidatePath("/mi-area/equipo");
   redirect(`/mi-area/equipo?area=${id.data}&ok=equipo-creado`);
 }

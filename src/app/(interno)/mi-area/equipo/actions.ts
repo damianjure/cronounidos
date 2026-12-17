@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -30,10 +31,10 @@ const back = (
 };
 
 /** Un error de la base, traducido al mensaje que la pantalla sabe mostrar. */
-function formationError(message: string) {
-  if (message.includes("Formation exists")) return "formacion-existe";
-  if (message.includes("Invalid formation")) return "formacion-invalida";
-  if (message.includes("Forbidden")) return "permiso";
+function formationError(error: DbErrorLike) {
+  if (isDbError(error, "formationExists")) return "formacion-existe";
+  if (isDbError(error, "invalidFormation")) return "formacion-invalida";
+  if (isDbError(error, "forbidden")) return "permiso";
   return "guardar";
 }
 
@@ -70,7 +71,7 @@ export async function saveFormation(form: FormData) {
     p_name: name.data,
     p_members: members,
   });
-  if (error) return refused(formationError(error.message));
+  if (error) return refused(formationError(error));
   refresh(team.data);
   return redirect(back(team.data, "formaciones", "ok", "formacion"));
 }
@@ -89,7 +90,7 @@ export async function deleteFormation(form: FormData) {
   });
   if (error)
     return redirect(
-      back(team.data, "formaciones", "error", formationError(error.message)),
+      back(team.data, "formaciones", "error", formationError(error)),
     );
   refresh(team.data);
   return redirect(back(team.data, "formaciones", "ok", "formacion-quitada"));
@@ -137,17 +138,16 @@ export async function consultFormation(form: FormData) {
     },
   );
   if (error) {
-    const message = error.message;
     return redirect(
       back(
         teamId,
         "disponibilidad",
         "error",
-        message.includes("Invalid dates")
+        isDbError(error, "invalidDates")
           ? "fechas"
-          : message.includes("Empty formation")
+          : isDbError(error, "emptyFormation")
             ? "vacia"
-            : message.includes("Forbidden")
+            : isDbError(error, "forbidden")
               ? "permiso"
               : "guardar",
       ),
@@ -186,13 +186,12 @@ export async function markTeamReady(form: FormData) {
     p_team: team.data,
   });
   if (error) {
-    const message = error.message;
     return redirect(
       answer(
         "error",
-        message.includes("Meeting closed")
+        isDbError(error, "meetingClosed")
           ? "cerrada"
-          : message.includes("Forbidden")
+          : isDbError(error, "forbidden")
             ? "permiso"
             : "guardar",
       ),
