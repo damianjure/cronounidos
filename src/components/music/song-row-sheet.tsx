@@ -18,6 +18,7 @@ export function SongRowSheet({
   voicePending,
   noLyrics,
   subtitle,
+  trailing,
   children,
 }: {
   number: number;
@@ -26,6 +27,8 @@ export function SongRowSheet({
   voicePending: boolean;
   noLyrics: boolean;
   subtitle: string;
+  /** Own control at the end of the row (the key): it is not inside the row's button. */
+  trailing?: ReactNode;
   children: ReactNode;
 }) {
   const sheet = useDetailStack<true>();
@@ -39,26 +42,33 @@ export function SongRowSheet({
   }, [params]);
   return (
     <>
-      <button
-        type="button"
-        className="song-row"
-        aria-label={`${number}. ${title}. ${detail}${noLyrics ? ". Sin letra" : ""}. Abrir`}
-        onClick={() => sheet.openRoot(true)}
-      >
-        <span className="song-row-number" aria-hidden="true">
-          {number}
-        </span>
-        <span className="song-row-text" aria-hidden="true">
-          <strong>{title}</strong>
-          <small data-pending={voicePending || undefined}>{detail}</small>
-        </span>
-        {noLyrics && (
-          <span className="pill" data-tone="pending" aria-hidden="true">
-            Sin letra
+      <div className="song-row-line">
+        <button
+          type="button"
+          className="song-row"
+          aria-label={`${number}. ${title}. ${detail}${noLyrics ? ". Sin letra" : ""}. Abrir`}
+          onClick={() => sheet.openRoot(true)}
+        >
+          <span className="song-row-number" aria-hidden="true">
+            {number}
           </span>
-        )}
-        <ChevronRight size={18} aria-hidden="true" className="tap-row-arrow" />
-      </button>
+          <span className="song-row-text" aria-hidden="true">
+            <strong>{title}</strong>
+            <small data-pending={voicePending || undefined}>{detail}</small>
+          </span>
+          {noLyrics && (
+            <span className="pill" data-tone="pending" aria-hidden="true">
+              Sin letra
+            </span>
+          )}
+          <ChevronRight
+            size={18}
+            aria-hidden="true"
+            className="tap-row-arrow"
+          />
+        </button>
+        {trailing}
+      </div>
       {sheet.current && (
         <DetailSheet
           title={title}

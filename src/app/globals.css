@@ -9394,3 +9394,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .copy-sources .source-list > li:first-child > button { border-top: 0; }
 .copy-sources > section > .button { width: 100%; margin-top: var(--space-2); min-height: 44px; }
 .create-bar > * { flex: 1; min-height: 44px; }
+
+/* Setlist: el tono se cambia desde la fila (plan UI/UX 17/12/2026, Parte B). El selector va junto al
+   botón de la fila, no dentro (un select no puede estar en un botón); 44 px o más de alto. */
+.song-row-line { display: flex; align-items: center; gap: var(--space-2); }
+.song-row-line > .song-row { flex: 1; min-width: 0; width: auto; }
+.song-key-quick { flex: none; margin: 0 var(--space-2) 0 0; }
+.song-key-quick select { width: auto; min-width: 96px; min-height: 44px; padding-inline: var(--space-2); }

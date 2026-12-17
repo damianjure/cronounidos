@@ -170,6 +170,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ### Diseño, textos y pantallas (82)
 
+- [x] Plan UI/UX 17/12 · Parte B: el tono se cambia desde la fila del Setlist (selector en la fila; 3 tonos y compartir = 1 toque + 3 elecciones, antes 7 toques). PR de la rama `claude/ui-ux-setlist-tono-fila`.
 - [x] ~~Plan UI/UX 17/12 · Setlist (`/repertorio/[id]`) y Nueva reunión: hechos en la rama `claude/ui-ux-setlist-nueva-reunion-59d7dc` (equipo del día en una fila, una fila por canción con hoja, «Copiar una reunión» en hoja con Pasadas y Próximas, aviso de choque una sola vez con próxima fecha libre). Línea de base de toques en `docs/auditoria-pantallas/19-linea-base-toques-17-12.md`. Se tacha al fusionar el PR. (Plan UI/UX, 17/12/2026)~~ Publicado en #519 (17/12/2026). Plan completo en `docs/PLAN-UI-UX.md`.
 - [ ] Plan UI/UX 17/12 · Setlist: arrastrar para reordenar con el asa (hoy el orden se cambia con «Subir» y «Bajar» en la hoja de la canción; el asa de la maqueta pide dnd-kit y una acción que guarde el orden completo). (Plan UI/UX, 17/12/2026)
 - [ ] Plan UI/UX 17/12 · La reunión › Te toca: las tres respuestas en una fila (~110 px menos) y Personas con números que suman (hoy «de 13» arriba y 1 + 13 + 0 = 14 en los filtros; el opcional se dice aparte). Accesos como filas de 56 px. (Plan UI/UX, 17/12/2026)
