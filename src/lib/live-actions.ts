@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireAccess } from "@/lib/auth";
 import { recordDiagnostic } from "@/lib/diagnostics";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { liveReadFailure } from "@/lib/live/errors";
 import {
   loadLiveReplacements,
@@ -23,6 +24,16 @@ export type LiveResult =
       replacements?: LiveReplacementSummary[];
     }
   | { ok: false; message: string; denied: boolean; unavailable?: boolean };
+// «Confirmation required» tiene tres textos (y tres claves): tomar el control,
+// iniciar o cerrar, o el genérico. Todas piden lo mismo: estar confirmado.
+const needsConfirmation = (error: DbErrorLike) =>
+  isDbError(error, "confirmationRequired") ||
+  isDbError(error, "confirmationRequiredToControl") ||
+  isDbError(error, "confirmationRequiredToStartOrClose");
+// transition_live dice «Live version conflict» o «Request conflict».
+const liveConflict = (error: DbErrorLike) =>
+  isDbError(error, "liveVersionConflict") ||
+  isDbError(error, "requestConflict");
 // Pilot backlog: which live commands fail and why (no message text stored).
 async function recordLiveError(
   access: Parameters<typeof recordDiagnostic>[0],
@@ -53,7 +64,7 @@ export async function readLive(
   const { data, error } = await access.client.rpc("get_live_snapshot", {
     p_meeting: id,
   });
-  if (error) return { ok: false, ...liveReadFailure(error.message) };
+  if (error) return { ok: false, ...liveReadFailure(error) };
   const snapshot = liveSnapshot.safeParse(data);
   if (!snapshot.success)
     return {
@@ -88,15 +99,13 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
     p_command: p.command,
   });
   if (error) {
-    const denied = error.message.includes("Forbidden");
-    const leadOnly = error.message.includes(
-      "Only the Responsable or Admin can start or close",
-    );
+    const denied = isDbError(error, "forbidden");
+    const leadOnly = isDbError(error, "leadOnly");
     const kind = leadOnly
       ? "lead_only"
-      : error.message.includes("Another operator has control")
+      : isDbError(error, "anotherController")
         ? "another_controller"
-        : error.message.toLowerCase().includes("conflict")
+        : liveConflict(error)
           ? "conflict"
           : denied
             ? "forbidden"
@@ -106,11 +115,11 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
       ok: false,
       message: leadOnly
         ? "Solo el Coordinador de reunión o Admin puede iniciar o cerrar la reunión."
-        : error.message.includes("Confirmation required")
+        : needsConfirmation(error)
           ? "Para iniciar o cerrar tenés que estar confirmado en esta reunión."
-          : error.message.includes("Another operator has control")
+          : isDbError(error, "anotherController")
             ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
-            : error.message.toLowerCase().includes("conflict")
+            : liveConflict(error)
               ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
               : denied
                 ? "No tenés permiso para operar esta reunión."
@@ -155,9 +164,9 @@ export async function sendLiveMessage(
   if (error)
     return {
       ok: false,
-      message: error.message.includes("Forbidden")
+      message: isDbError(error, "forbidden")
         ? "Solo quien opera en vivo puede enviar mensajes."
-        : error.message.includes("not live")
+        : isDbError(error, "liveNotLive")
           ? "La reunión ya se cerró: no se pueden enviar mensajes."
           : "No se pudo enviar el mensaje. Revisá tu conexión e intentá de nuevo.",
     };
@@ -203,7 +212,7 @@ async function readCandidates(
   if (error)
     return {
       ok: false,
-      message: error.message.includes("Forbidden")
+      message: isDbError(error, "forbidden")
         ? "No tenés permiso para ver esta lista."
         : "No se pudo cargar la lista. Revisá tu conexión y probá de nuevo.",
     };
@@ -249,11 +258,11 @@ export async function handOverLive(
     await recordLiveError(access, "control", "handover", meetingId);
     return {
       ok: false,
-      message: error.message.includes("Invalid recipient")
+      message: isDbError(error, "invalidRecipient")
         ? "Esa persona no puede recibir el control: tiene que estar confirmada en esta reunión y tener permiso para operar en vivo."
-        : error.message.includes("Not the controller")
+        : isDbError(error, "notController")
           ? "Ya no tenés el control del vivo."
-          : error.message.includes("Forbidden")
+          : isDbError(error, "forbidden")
             ? "Tu acceso no permite ceder el control: lo cede Admin o el Coordinador de reunión."
             : "No se pudo ceder el control. Revisá tu conexión y permisos.",
     };
@@ -338,9 +347,9 @@ export async function controlLive(
       await recordLiveError(access, "control", "failed", meetingId);
       return {
         ok: false,
-        message: accepted.error.message.includes("Confirmation required")
+        message: needsConfirmation(accepted.error)
           ? "Para aceptar el control tenés que estar confirmado en esta reunión."
-          : accepted.error.message.includes("Forbidden")
+          : isDbError(accepted.error, "forbidden")
             ? "Tu acceso no permite aceptar el control."
             : "No se pudo aceptar el control. Revisá tu conexión y volvé a intentar.",
       };
@@ -388,13 +397,13 @@ export async function controlLive(
     }
   }
   if (error) {
-    const forbidden = error.message.includes("Forbidden");
+    const forbidden = isDbError(error, "forbidden");
     await recordLiveError(
       access,
       "control",
-      error.message.includes("Not the controller")
+      isDbError(error, "notController")
         ? "not_controller"
-        : error.message.includes("not running")
+        : isDbError(error, "meetingNotRunning")
           ? "not_running"
           : forbidden
             ? "forbidden"
@@ -403,11 +412,11 @@ export async function controlLive(
     );
     return {
       ok: false,
-      message: error.message.includes("Not the controller")
+      message: isDbError(error, "notController")
         ? "Ya no tenés el control del vivo."
-        : error.message.includes("not running")
+        : isDbError(error, "meetingNotRunning")
           ? "La reunión no está en curso."
-          : error.message.includes("Confirmation required")
+          : needsConfirmation(error)
             ? "Para tomar el control tenés que estar confirmado en esta reunión."
             : forbidden
               ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
@@ -437,9 +446,9 @@ export async function setLiveSubstitute(
   if (error)
     return {
       ok: false,
-      message: error.message.includes("already started")
+      message: isDbError(error, "liveAlreadyStarted")
         ? "La reunión ya empezó: el suplente no se cambia."
-        : error.message.includes("Invalid substitute")
+        : isDbError(error, "invalidSubstitute")
           ? "Esa persona no puede tomar el control del vivo."
           : "No se pudo guardar el suplente. Revisá tu conexión y permisos.",
     };
@@ -469,18 +478,17 @@ export async function interruptLive(
   });
   if (error) {
     await recordLiveError(access, "control", "interruption_failed", meetingId);
-    const m = error.message;
     return {
       ok: false,
-      message: m.includes("Controller answer required")
+      message: isDbError(error, "controllerAnswerRequired")
         ? "Falta la respuesta de quien controla el vivo. Si no responde, podés confirmar pasados 2 minutos."
-        : m.includes("already requested")
+        : isDbError(error, "interruptionAlreadyRequested")
           ? "Ya hay una interrupción pendiente."
-          : m.includes("not running")
+          : isDbError(error, "meetingNotRunning")
             ? "La reunión no está en curso."
-            : m.includes("No pending")
+            : isDbError(error, "noPendingInterruption")
               ? "La solicitud ya no está pendiente."
-              : m.includes("Forbidden")
+              : isDbError(error, "forbidden")
                 ? "No tenés permiso para esta acción."
                 : "No se pudo completar. Revisá tu conexión y volvé a intentar.",
     };
@@ -511,7 +519,7 @@ export async function resumeLive(
   });
   if (error) {
     await recordLiveError(access, "control", "resume_failed", meetingId);
-    return { ok: false, message: resumeFailure(error.message) };
+    return { ok: false, message: resumeFailure(error) };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
@@ -529,21 +537,21 @@ export async function closeInterruptedLive(
   });
   if (error) {
     await recordLiveError(access, "control", "close_failed", meetingId);
-    return { ok: false, message: resumeFailure(error.message) };
+    return { ok: false, message: resumeFailure(error) };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
-function resumeFailure(m: string) {
-  return m.includes("not interrupted")
+function resumeFailure(error: DbErrorLike) {
+  return isDbError(error, "meetingNotInterrupted")
     ? "La jornada ya no está interrumpida."
-    : m.includes("Invalid remaining")
+    : isDbError(error, "invalidRemainingTime")
       ? "El tiempo restante no puede ser menor al propuesto ni mayor a la duración planificada."
-      : m.includes("Activity choice")
+      : isDbError(error, "activityChoiceRequired")
         ? "Elegí si se continúa la actividad interrumpida o se pasa a otra."
-        : m.includes("Invalid activity")
+        : isDbError(error, "invalidActivity")
           ? "Esa actividad ya no está pendiente."
-          : m.includes("Forbidden")
+          : isDbError(error, "forbidden")
             ? "No tenés permiso para esta acción."
             : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
 }
@@ -561,7 +569,7 @@ export async function sendLiveChanges(
   });
   if (error) {
     await recordLiveError(access, "control", "send_changes_failed", meetingId);
-    return { ok: false, message: changesFailure(error.message) };
+    return { ok: false, message: changesFailure(error) };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
   revalidatePath(`/cronograma/${meetingId}`);
@@ -588,26 +596,26 @@ export async function applyLiveChanges(
   });
   if (error) {
     await recordLiveError(access, "control", "apply_changes_failed", meetingId);
-    return { ok: false, message: changesFailure(error.message) };
+    return { ok: false, message: changesFailure(error) };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
   revalidatePath(`/cronograma/${meetingId}`);
   return { ok: true };
 }
-function changesFailure(m: string) {
-  return m.includes("Another operator has control")
+function changesFailure(error: DbErrorLike) {
+  return isDbError(error, "anotherController")
     ? "Solo quien controla el vivo puede aplicar los cambios."
-    : m.includes("Pending changes changed")
+    : isDbError(error, "pendingChangesChanged")
       ? "Los cambios pendientes se actualizaron. Revisalos de nuevo."
-      : m.includes("Current activity removed")
+      : isDbError(error, "currentActivityRemoved")
         ? "Los cambios quitan la actividad en curso: confirmalo para aplicarlos."
-        : m.includes("not running")
+        : isDbError(error, "meetingNotRunning")
           ? "La jornada no está en curso. Reanudala para aplicar los cambios."
-          : m.includes("Publish permission")
+          : isDbError(error, "publishPermissionRequired")
             ? "Necesitás permiso de publicar para enviar cambios al vivo."
-            : m.includes("not live")
+            : isDbError(error, "liveNotLive")
               ? "La reunión todavía no empezó en vivo."
-              : m.includes("Forbidden")
+              : isDbError(error, "forbidden")
                 ? "No tenés permiso para esta acción."
                 : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
 }

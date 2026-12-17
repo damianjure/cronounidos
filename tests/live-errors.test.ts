@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { liveReadFailure } from "@/lib/live/errors";
 
 it("uses a permission-specific reason for Forbidden live reads", () => {
-  expect(liveReadFailure("Forbidden: operator required")).toEqual({
+  expect(liveReadFailure({ message: "Forbidden" })).toEqual({
     message: "No tenés permiso para operar esta reunión.",
     denied: true,
     unavailable: false,
@@ -10,7 +10,7 @@ it("uses a permission-specific reason for Forbidden live reads", () => {
 });
 
 it("keeps unpublished meetings distinct from permission denials", () => {
-  expect(liveReadFailure("Published meeting required")).toEqual({
+  expect(liveReadFailure({ message: "Published meeting required" })).toEqual({
     message:
       "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
     denied: false,
@@ -19,7 +19,7 @@ it("keeps unpublished meetings distinct from permission denials", () => {
 });
 
 it("keeps technical live read failures distinct from permission denials", () => {
-  expect(liveReadFailure("database unavailable")).toEqual({
+  expect(liveReadFailure({ message: "database unavailable" })).toEqual({
     message:
       "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
     denied: false,
@@ -35,7 +35,7 @@ it.each([
 ])(
   "tells a lost connection apart from a permission or technical failure (%s)",
   (message) => {
-    expect(liveReadFailure(message)).toEqual({
+    expect(liveReadFailure({ message })).toEqual({
       message: "Sin conexión. Revisá tu internet.",
       denied: false,
       unavailable: false,
@@ -44,10 +44,12 @@ it.each([
 );
 
 it("does not mistake a permission or publication error for a connection one", () => {
-  expect(liveReadFailure("Forbidden").message).not.toMatch(/Sin conexión/);
-  expect(liveReadFailure("Published meeting required").message).not.toMatch(
+  expect(liveReadFailure({ message: "Forbidden" }).message).not.toMatch(
     /Sin conexión/,
   );
+  expect(
+    liveReadFailure({ message: "Published meeting required" }).message,
+  ).not.toMatch(/Sin conexión/);
 });
 
 it.each([
@@ -55,7 +57,7 @@ it.each([
   "canceling statement due to lock timeout",
   "no se encontró la configuración de network del equipo",
 ])("does not call a server-side failure a lost connection (%s)", (message) => {
-  expect(liveReadFailure(message).message).toBe(
+  expect(liveReadFailure({ message }).message).toBe(
     "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
   );
 });
@@ -64,7 +66,7 @@ it.each([
   "Load failed",
   "connect ETIMEDOUT 10.0.0.1:443",
 ])("still recognizes browser and socket wording (%s)", (message) => {
-  expect(liveReadFailure(message).message).toBe(
+  expect(liveReadFailure({ message }).message).toBe(
     "Sin conexión. Revisá tu internet.",
   );
 });

@@ -165,7 +165,7 @@ export function useLiveSync(
       // code: treat them like a thrown network error (offline handling below).
       if (error && !error.code) throw new Error("network");
       const parsed = error ? null : liveSnapshot.safeParse(data);
-      const failure = error ? liveReadFailure(error.message) : null;
+      const failure = error ? liveReadFailure(error) : null;
       const result: LiveResult =
         parsed && parsed.success
           ? { ok: true, snapshot: parsed.data }
