@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { editorContext } from "@/lib/editor/server";
@@ -157,7 +158,7 @@ export async function replaceResourceFile(form: FormData) {
     const clean = await discardUploaded(a, path);
     const reason = /in use/i.test(error.message)
       ? "uso"
-      : /changed/i.test(error.message)
+      : isDbError(error, "resourceChanged")
         ? "conflicto"
         : "guardar";
     redirect(
@@ -181,7 +182,7 @@ export async function deleteResourceFile(form: FormData) {
   if (error) {
     const reason = /in use/i.test(error.message)
       ? "uso"
-      : /changed/i.test(error.message)
+      : isDbError(error, "resourceChanged")
         ? "conflicto"
         : "guardar";
     redirect(`/cronograma/contenidos?tipo=resources&error=${reason}`);
