@@ -36,6 +36,7 @@ Se leen y se actualizan con cada cambio.
 
 | Documento | Para qué sirve |
 | --- | --- |
+| [PLAN-UI-UX.md](PLAN-UI-UX.md) | Plan UI/UX por pantalla, medido (17/12/2026): tandas, estado y cómo se trabaja cada una. |
 | [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) | Revisión final en un celular real con todos los roles; se corre al decir «hacer prueba con celular». |
 | [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md) | Las mejoras visuales E1–E9 (terminadas el 08/12/2026). |
 | [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) | Plan de «Crono reordenada» (decisiones del 25/11/2026). |
