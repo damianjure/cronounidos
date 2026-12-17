@@ -13,6 +13,7 @@ export function FoldPanel({
   tone,
   state,
   open = false,
+  row = false,
   children,
 }: {
   id?: string;
@@ -20,8 +21,20 @@ export function FoldPanel({
   tone: FoldTone;
   state: string;
   open?: boolean;
+  /** One row of a `.fold-list` card (title, muted state, chevron) instead of its own card. */
+  row?: boolean;
   children: ReactNode;
 }) {
+  if (row)
+    return (
+      <details className="fold-row" id={id} open={open}>
+        <summary>
+          <strong>{title}</strong>
+          <small>{state}</small>
+        </summary>
+        <div className="fold-body">{children}</div>
+      </details>
+    );
   return (
     <section className="panel" id={id}>
       <details className="team-accordion" open={open}>

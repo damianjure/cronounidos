@@ -239,8 +239,12 @@ describe("resumen y estado por equipo", () => {
     expect(number("Confirman")).toBe(3);
     expect(number("Pendientes")).toBe(2);
     expect(number("No pueden")).toBe(1);
-    expect(html).toContain("2 puestos sin asignar");
-    // La suma de lo contado es la cantidad de puestos que dibuja la lista.
+    expect(html).toContain("1 puesto sin asignar");
+    // Los números suman los puestos requeridos (7), como el titular; el
+    // opcional se dice aparte y no cuenta en ninguno.
+    expect(html).toContain("3 de 7 confirmados");
+    expect(html).toContain("Y 1 puesto opcional, que no cuenta.");
+    // La lista sin filtrar los dibuja todos, opcionales incluidos.
     expect(html.match(/class="position-card"/g)).toHaveLength(8);
   });
 
@@ -255,8 +259,11 @@ describe("resumen y estado por equipo", () => {
     expect(html).toMatch(
       /aria-current="page" href="\/cronograma\/[^"]+\/personas"/,
     );
+    // «Sin asignar» lista solo el requerido vacío: el opcional no se cuenta.
     html = await draw({ estado: "vacant" });
-    expect(html.match(/class="position-card"/g)).toHaveLength(2);
+    expect(html.match(/class="position-card"/g)).toHaveLength(1);
+    expect(html).toContain("Voz");
+    expect(html).not.toContain("Percusión");
     html = await draw({ estado: "unavailable" });
     expect(html.match(/class="position-card"/g)).toHaveLength(1);
     expect(html).toContain("Ningún puesto de este equipo en ese estado.");
@@ -443,18 +450,24 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     const html = await draw();
     expect(html).toContain("<summary>Agregar puestos</summary>");
     expect(html).toContain("<h2>Reemplazos</h2>");
-    expect(html).toContain("<h2>Solapamientos</h2>");
-    expect(html).toContain("<h2>Responsables de actividades</h2>");
+    expect(html).toContain("<strong>Solapamientos</strong>");
+    expect(html).toContain("<strong>Responsables de actividades</strong>");
     const backs = html.match(/name="back" value="personas"/g) ?? [];
     expect(backs.length).toBeGreaterThanOrEqual(4);
   });
 
   it("los tres bloques y Participantes son filas plegadas que dicen su estado", async () => {
     const html = await draw();
+    // Responsables y Solapamientos son filas de una sola tarjeta de lista.
+    for (const title of ["Responsables de actividades", "Solapamientos"])
+      expect(html).toMatch(
+        new RegExp(
+          `<details class="fold-row"[^>]*><summary><strong>${title}</strong><small>ninguno</small></summary>`,
+        ),
+      );
+    expect(html).not.toMatch(/<details class="fold-row"[^>]* open/);
     for (const [title, state] of [
       ["Reemplazos", "ninguno abierto"],
-      ["Solapamientos", "ninguno"],
-      ["Responsables de actividades", "ninguno"],
       ["Participantes", "ninguno todavía"],
     ])
       expect(html).toMatch(
@@ -464,7 +477,7 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
       );
     // Cerrados por defecto: lo que dicen está en la fila, no escondido adentro.
     expect(html).not.toMatch(
-      /<h2>(Reemplazos|Solapamientos|Responsables de actividades|Participantes)<\/h2>[^]*?<details class="team-accordion" open/,
+      /<h2>(Reemplazos|Participantes)<\/h2>[^]*?<details class="team-accordion" open/,
     );
   });
 
