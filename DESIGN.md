@@ -1091,6 +1091,10 @@ Aprobado por el propietario (fusionado en `main` el 17/12/2026, #500). Sin cambi
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.
 
+### En vivo: «Después» plegado y «Vista escenario» en «Más» — 17/12/2026
+
+Aprobado por el propietario el 17/12/2026 (plan UI/UX, tanda 4). «Siguiente: …» sigue fijo sobre la barra de abajo (`.live-actionbar`, sticky), al alcance del pulgar. «Después» es un pliegue cerrado por defecto con la fila «Después · N actividad(es)» (`details.live-after-list`). «Vista escenario» es una entrada del menú «Más acciones» para quien opera; quien solo mira (sin menú) conserva el botón del encabezado. Al cerrar la vista escenario el foco vuelve a «Más acciones». Barra de progreso, punto verde «En línea» y reloj grande no cambian. Medido a 360 px: pantalla de 1 428 a 1 021 px (Coordinación).
+
 ### En vivo siempre oscuro — 08/12/2026
 
 Decisión del propietario: «En vivo va siempre oscuro».

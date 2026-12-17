@@ -78,7 +78,13 @@ it("1. the header meta line reads «HH:MM · termina HH:MM» with the sync state
   expect(text(html)).toMatch(/\d{2}:\d{2} · termina \d{2}:\d{2}/);
   expect(text(html)).not.toContain("Fin estimado");
   expect(html).toContain("live-sync");
-  expect(html).toContain("Vista escenario");
+  // Who operates opens it from «Más»; who only reads keeps the labelled button.
+  expect(html).not.toContain("live-stage-open");
+  expect(
+    renderToStaticMarkup(
+      h(LiveConsole, { initial: { ...initial, canOperate: false } }),
+    ),
+  ).toContain("Vista escenario");
   // The label is no longer visually hidden at phone width, and the line does
   // not break in the middle of a phrase.
   expect(cssValue(".live-stage-open-label", "clip-path", mobile)).toBe(

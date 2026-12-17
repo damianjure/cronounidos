@@ -42,3 +42,22 @@ Largo de la pantalla del Setlist con 5 canciones: **5 716 px → 2 155 px**.
 - Aire (`medir-aire.mjs`) del código anterior: el servidor de `main` en paralelo no arrancó (`node_modules` enlazado fuera del proyecto), así que solo está el «después» (sin desvíos, ver el PR).
 - Celular real y lector de pantalla.
 - Esta medición dejó dos reuniones de prueba (borradores) y un «Compartido · versión 1» en el Setlist de «Domingo completo» de la base **local** de auditoría; los borradores se cancelaron.
+
+## Tanda 4 · En vivo (17/12/2026)
+
+Mismo método: 360 × 780 px, táctil, oscuro (En vivo es siempre oscuro), build de producción de `main` (antes) y de la rama (después), Supabase **local de auditoría** (`@pasada.invalid`), reunión «Domingo completo» ya iniciada en la primera actividad. Roles: `rprog` (Coordinación, opera) e `imus` (sin edición, solo mira).
+
+| Medida | Antes | Después |
+|---|---|---|
+| Coordinación · alto de la pantalla | 1 428 px | 1 021 px |
+| Sin edición · alto de la pantalla | 1 344 px | 989 px |
+| «Después» (alto) | 399 px | 44 px (plegado) |
+| Toques para pasar a la siguiente actividad | 1 | 1 |
+| Scroll para llegar a «Siguiente» | 0 px (fijo, arriba del borde a 13 px del pie de la ventana) | 0 px |
+| «Vista escenario» (Coordinación) | botón de 44 px en el encabezado | entrada de «Más acciones» (+1 toque; abre y devuelve el foco a «Más») |
+
+**Revisión de flujo.** Entradas: la consola se abre desde «En vivo» de la barra de abajo y desde Reunión; sin cambios. Repetidos: la lista de «Después» repite las actividades del panel «Planificado vs. real» (que sigue abierto en escritorio): por eso se pliega. «Vista escenario» no se repetía. Permisos: «Más acciones» solo existe si la persona opera y tiene el control; una persona que opera sin el control, o que solo mira, no tendría la entrada, así que conserva el botón del encabezado (hallazgo: mover el botón sin más les quitaba la vista escenario). «Planificado vs. real» a Cierre queda fuera de esta tanda.
+
+**Hallazgo.** «Pasar a…» (hoy «Siguiente: » + nombre) **ya estaba abajo** en una barra fija; no se movió. Un test lo fija.
+
+**Lo que no se pudo comprobar:** celular real, lector de pantalla, claro (la pantalla es siempre oscura). `medir-aire.mjs` marca 16 px bajo la cabecera en vez de 12: ya era así (En vivo conserva sus tamaños, DESIGN.md) y no cambió. No se midió el aire «antes» con la herramienta. Esta medición dejó la reunión «Domingo completo» (20/12) de la base **local de auditoría** iniciada, y puse una clave local de prueba a `rprog` e `imus` de esa base.
