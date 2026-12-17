@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   calls: [] as { name: string; args: Record<string, unknown> }[],
   fail: false,
   error: "",
+  code: "",
   failFrom: Infinity,
   newTeam: "40000000-0000-4000-8000-000000000009",
 }));
@@ -30,6 +31,7 @@ beforeEach(() => {
   m.calls.length = 0;
   m.fail = false;
   m.error = "";
+  m.code = "";
   m.failFrom = Infinity;
   m.access.mockResolvedValue({
     state: "approved",
@@ -40,7 +42,10 @@ beforeEach(() => {
         return Promise.resolve({
           data: name === "create_team" ? m.newTeam : null,
           error: m.error
-            ? withCode(m.error)
+            ? {
+                code: m.code || withCode(m.error).code,
+                message: m.error,
+              }
             : m.fail || m.calls.length > m.failFrom
               ? { code: "42501", message: "Forbidden" }
               : null,
@@ -142,13 +147,22 @@ it("refuses an empty team name without calling the database", async () => {
 it.each([
   [
     'duplicate key value violates unique constraint "teams_org_id_name_key"',
+    "23505",
     "Ya hay un equipo con ese nombre.",
   ],
-  ["Invalid name", "Ese nombre está reservado. Elegí otro."],
-  ["Forbidden", "No tenés permiso para este cambio."],
-  ["boom", "No se pudo crear el equipo. Intentá de nuevo."],
-])("says why a team was not created (%s)", async (error, message) => {
+  // El 23505 nativo alcanza aunque el texto cambie; sin código, el texto solo no decide.
+  ["texto que no dice nada", "23505", "Ya hay un equipo con ese nombre."],
+  [
+    "duplicate key value violates unique constraint",
+    "",
+    "No se pudo crear el equipo. Intentá de nuevo.",
+  ],
+  ["Invalid name", "", "Ese nombre está reservado. Elegí otro."],
+  ["Forbidden", "", "No tenés permiso para este cambio."],
+  ["boom", "", "No se pudo crear el equipo. Intentá de nuevo."],
+])("says why a team was not created (%s)", async (error, code, message) => {
   m.error = error;
+  m.code = code;
   expect(await createProgramTeam(form({ name: "Jóvenes" }))).toEqual({
     message,
   });

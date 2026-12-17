@@ -25,7 +25,7 @@ export function textOnly(key: DbErrorKey) {
 export const otherDbError = { code: "XX000", message: "boom" };
 
 /** Un error de la base como llega por PostgREST: el texto y el código que le toca. */
-export function withCode(message: string) {
+export function withCode(message: string): { code?: string; message: string } {
   const hit = Object.values(DB_ERRORS).find((e) =>
     (e.messages as readonly string[]).includes(message),
   );
