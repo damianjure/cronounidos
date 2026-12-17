@@ -205,7 +205,10 @@ describe("Contenido de equipo", () => {
         ),
       ),
     ).toBe(`${personas}?ok=enlace`);
-    m.rpc.mockResolvedValue({ data: null, error: { message: "Version conflict" } });
+    m.rpc.mockResolvedValue({
+      data: null,
+      error: { message: "Version conflict" },
+    });
     expect(
       await lands(() => saveTeamNotes(form({ ...notes, back: "personas" }))),
     ).toBe(`${personas}?error=conflicto`);
@@ -263,7 +266,10 @@ describe("Respuestas de personas", () => {
     ).toBe(`${personas}?ver=todos&ok=1&guardada=${person}#respuesta-${person}`);
   });
   it("conflicto, datos y motivo vuelven a Personas", async () => {
-    m.rpc.mockResolvedValue({ data: null, error: { message: "Confirmation conflict" } });
+    m.rpc.mockResolvedValue({
+      data: null,
+      error: { message: "Confirmation conflict" },
+    });
     expect(await lands(() => respondAssignments(form(answer)))).toBe(
       `${personas}?ver=pendientes&error=conflicto`,
     );
