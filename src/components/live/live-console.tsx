@@ -173,7 +173,11 @@ export function LiveConsole({
     setStage(false);
     if (document.fullscreenElement)
       void document.exitFullscreen().catch(() => {});
-    stageTrigger.current?.focus();
+    // Back to what opened it: the header button, or «Más acciones» for who operates.
+    (
+      stageTrigger.current ??
+      document.querySelector<HTMLElement>(".live-more-trigger")
+    )?.focus();
   }
   // The system Back closes the stage view and stays on the live screen; the
   // exit button pops its own entry. Leaving browser full screen is not a close.
@@ -384,7 +388,8 @@ export function LiveConsole({
     );
   }
   function chooseMenuAction(action: LiveMenuAction) {
-    if (action === "sync") void refresh();
+    if (action === "stage") setStage(true);
+    else if (action === "sync") void refresh();
     else if (action === "release") void changeControl("release");
     else if (action === "finish_block") void operate("finish_block");
     else if (action === "handover") {
@@ -528,6 +533,7 @@ export function LiveConsole({
     canClose: canStartClose,
     running: snapshot.status === "running",
     allDone,
+    stage: !finished,
   });
   const nextSongs = next ? (worshipSongs ?? blockSongs[next.id] ?? []) : [];
   const nextResponsible = next ? responsibleNames(next.people) : [];
@@ -698,7 +704,7 @@ export function LiveConsole({
           </div>
         </div>
         <div className="editor-toolbar">
-          {!finished && (
+          {!finished && !operating && (
             <Button
               ref={stageTrigger}
               className="live-stage-open"
@@ -1195,8 +1201,11 @@ export function LiveConsole({
               </section>
             )}
             {after.length > 0 && (
-              <section className="live-after-list" aria-label="Después">
-                <h2>Después</h2>
+              <details className="live-after-list" aria-label="Después">
+                <summary>
+                  Después · {after.length}{" "}
+                  {after.length === 1 ? "actividad" : "actividades"}
+                </summary>
                 <ol>
                   {after.map((b) => (
                     <li key={b.id}>
@@ -1208,7 +1217,7 @@ export function LiveConsole({
                     </li>
                   ))}
                 </ol>
-              </section>
+              </details>
             )}
             {focus.last && (
               <section

@@ -405,3 +405,37 @@ it("keeps current replacement states readable during an interruption", () => {
   expect(html).toContain("Propuesta pendiente");
   expect(html).not.toContain("Gestionar en Personas");
 });
+
+// Plan UI/UX tanda 4 (17/12/2026).
+it("keeps «Siguiente» in the sticky bar at the bottom, within thumb reach", () => {
+  const html = render(true);
+  expect(html.indexOf('aria-label="Acciones en vivo"')).toBeGreaterThan(
+    html.indexOf('aria-label="Ejecución de actividades"'),
+  );
+  const css = readFileSync("src/app/globals.css", "utf8");
+  expect(css).toMatch(
+    /\.live-actionbar \{ position:sticky; bottom:calc\(var\(--bottom-nav-h\)/,
+  );
+});
+it("folds «Después» closed by default", () => {
+  const html = renderToStaticMarkup(
+    h(LiveConsole, {
+      initial: liveSnapshot.parse({
+        ...snapshot(true),
+        blocks: [
+          block(10, "Apertura", "running", "2099-11-01T13:00:00Z"),
+          block(11, "Prédica", "pending", "2099-11-01T13:10:00Z"),
+          block(12, "Ofrenda", "pending", "2099-11-01T13:20:00Z"),
+        ],
+      }),
+    }),
+  );
+  const fold = html.match(/<details class="live-after-list"[^>]*>/);
+  expect(fold).not.toBeNull();
+  expect(fold![0]).not.toContain("open");
+  expect(html).toMatch(/Después · 1 actividad/);
+});
+it("moves «Vista escenario» into «Más» for who operates, and keeps the button for readers", () => {
+  expect(render(true)).not.toContain("live-stage-open");
+  expect(render(false)).toContain("live-stage-open");
+});

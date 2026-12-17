@@ -55,3 +55,12 @@ it("keeps the existing technical actions, closing only when it can", () => {
   ]);
   expect(liveMenu({ ...base, running: false }).more).toEqual(["sync"]);
 });
+
+it("puts «Vista escenario» in the menu of who has it, after message and note", () => {
+  expect(liveMenu({ ...base, stage: true }).everyone).toEqual([
+    "message",
+    "note",
+    "stage",
+  ]);
+  expect(liveMenu(base).everyone).toEqual(["message", "note"]);
+});

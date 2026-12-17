@@ -4,6 +4,7 @@ import {
   FileText,
   LogOut,
   Mail,
+  Monitor,
   Pause,
   RefreshCw,
   SkipForward,
@@ -23,6 +24,7 @@ import { MenuIcon } from "@/components/ui-icons";
 
 const ITEMS: Record<LiveMenuAction, { label: string; icon: LucideIcon }> = {
   message: { label: "Enviar mensaje", icon: Mail },
+  stage: { label: "Vista escenario", icon: Monitor },
   note: { label: "Ver indicación del bloque", icon: FileText },
   handover: { label: "Ceder el control", icon: ArrowLeftRight },
   interrupt: { label: "Interrumpir jornada", icon: Pause },

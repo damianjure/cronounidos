@@ -142,7 +142,11 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(focus.getByText("Programada para otro día")).toBeVisible();
   await expect(focus).toContainText(/quedan \d+:\d{2} de 10 min/);
   await expect(page.locator("body")).not.toContainText(/a\. ?m\.|p\. ?m\./);
-  const trigger = page.getByRole("button", {
+  const more = page.getByRole("button", {
+    name: "Más acciones",
+    exact: true,
+  });
+  const trigger = page.getByRole("menuitem", {
     name: "Vista escenario",
     exact: true,
   });
@@ -168,6 +172,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     .getByRole("button", { name: "Cerrar", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await more.click();
   await trigger.click();
   const stage = page.getByRole("dialog", { name: "Apertura escenario" });
   await expect(stage).toBeVisible();
@@ -195,7 +200,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(trigger).toBeFocused();
+  await expect(more).toBeFocused();
   // «Quitar del escenario» vive en la hoja del mensaje: se vuelve a abrir.
   await page.getByRole("button", { name: "Más acciones", exact: true }).click();
   await page

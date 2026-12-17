@@ -2,6 +2,7 @@
 // exist in En vivo: no «Saltar» and no «Cambiar la duración» (no command).
 export type LiveMenuAction =
   | "message"
+  | "stage"
   | "note"
   | "handover"
   | "interrupt"
@@ -20,6 +21,8 @@ export type LiveMenuInput = {
   canClose: boolean;
   running: boolean;
   allDone: boolean;
+  /** «Vista escenario» lives here for whoever has this menu; others keep a button. */
+  stage?: boolean;
 };
 export function liveMenu(input: LiveMenuInput): {
   everyone: LiveMenuAction[];
@@ -34,7 +37,9 @@ export function liveMenu(input: LiveMenuInput): {
   if (input.running) more.unshift("finish_block");
   if (input.running && input.holdsControl) more.push("release");
   if (input.running && input.canClose && !input.allDone) more.push("close");
-  return { everyone: ["message", "note"], leaders, more };
+  const everyone: LiveMenuAction[] = ["message", "note"];
+  if (input.stage) everyone.push("stage");
+  return { everyone, leaders, more };
 }
 /** Text of the closing dialog: closing is irreversible and ends the running
  *  activity now. */
