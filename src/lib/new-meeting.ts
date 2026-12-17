@@ -1,3 +1,5 @@
+import type { CopyOptions } from "@/lib/editor/model";
+
 // «Nueva reunión» (tanda 4, approved 12/12/2026): the date proposed for each
 // way of starting and the list behind «Copiar la anterior».
 const at = (date: string) => new Date(`${date}T12:00:00Z`);
@@ -52,6 +54,72 @@ export function latestPerMeeting(rows: PreviousMeeting[], today: string) {
     if (!seen || closer(row, seen) < 0) latest.set(key, row);
   }
   return [...latest.values()].sort(closer);
+}
+
+/** Rows shown per group in «Copiar una reunión»; the rest wait behind «Ver N más». */
+export const COPY_SOURCES_VISIBLE = 3;
+
+/**
+ * Splits the `latestPerMeeting` order into «Pasadas» (up to today) and
+ * «Próximas», keeping each group's order, with the rows shown at first and how
+ * many wait behind «Ver N más».
+ */
+export function groupCopySources(rows: PreviousMeeting[], today: string) {
+  const past = rows.filter((row) => row.date <= today);
+  const ahead = rows.filter((row) => row.date > today);
+  return {
+    past,
+    ahead,
+    visiblePast: past.slice(0, COPY_SOURCES_VISIBLE),
+    visibleAhead: ahead.slice(0, COPY_SOURCES_VISIBLE),
+    morePast: Math.max(0, past.length - COPY_SOURCES_VISIBLE),
+    moreAhead: Math.max(0, ahead.length - COPY_SOURCES_VISIBLE),
+  };
+}
+
+/** How many weeks ahead the next free date is searched before giving up. */
+const FREE_DATE_WEEKS = 52;
+
+/**
+ * The first day after `busy`, the same weekday, that is not in `taken`
+ * (decided 17/12/2026: a copy whose proposed day already has a meeting offers
+ * the next free one). `null` when a year of weeks is busy or the date is
+ * malformed.
+ */
+export function nextFreeDate(busy: string, taken: Iterable<string>) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(busy) || Number.isNaN(at(busy).getTime()))
+    return null;
+  const used = new Set(taken);
+  for (let week = 1; week <= FREE_DATE_WEEKS; week += 1) {
+    const date = plusDays(busy, week * 7);
+    if (!used.has(date)) return date;
+  }
+  return null;
+}
+
+const COPY_PART_NAMES: Record<keyof CopyOptions, string> = {
+  structure: "estructura",
+  responsibles: "responsables",
+  songs: "canciones",
+  announcements: "anuncios",
+  notes: "notas y mensaje",
+  resources: "recursos",
+};
+
+/** «Todo menos notas y mensaje»: what a copy brings, in one line. */
+export function copyOptionsSummary(options: CopyOptions) {
+  const keys = Object.keys(COPY_PART_NAMES) as (keyof CopyOptions)[];
+  const left = keys
+    .filter((key) => !options[key])
+    .map((k) => COPY_PART_NAMES[k]);
+  const kept = keys
+    .filter((key) => options[key])
+    .map((k) => COPY_PART_NAMES[k]);
+  if (left.length === 0) return "Todo";
+  if (kept.length === 0) return "Nada";
+  const text =
+    left.length <= 2 ? `todo menos ${left.join(" y ")}` : kept.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /**

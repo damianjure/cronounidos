@@ -9340,6 +9340,61 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   .editor-save-state { transition: none; }
 }
 
+/* Setlist (plan UI/UX 17/12/2026): «Equipo del día» en una fila, una fila por
+   canción dentro de una sola tarjeta, «+ Agregar canción» de contorno y
+   «Compartir setlist» como única acción principal, fija sobre la barra. */
+.team-fold > summary,
+.team-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+.team-fold > summary { list-style: none; cursor: pointer; }
+.team-fold > summary::-webkit-details-marker { display: none; }
+.team-row { flex-direction: column; align-items: flex-start; gap: 0; }
+.team-fold-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.team-fold-text > strong { font-weight: var(--weight-strong); }
+.team-fold-text > small { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.team-fold[open] > summary { margin-bottom: var(--space-3); }
+.song-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.song-list-head > h2 { margin: 0; }
+.song-list-head > .muted { font-size: var(--text-sm); }
+.song-list { padding-block: 0; }
+.song-list > li + li { border-top: 1px solid var(--line); }
+.song-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.song-row-number { flex: none; width: 24px; text-align: center; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.song-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.song-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.song-row-text > small { color: var(--muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.song-row-text > small[data-pending] { font-weight: var(--weight-strong); }
+.add-song > summary { display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; }
+.add-song > summary::-webkit-details-marker { display: none; }
+.add-song[open] > summary { margin-bottom: var(--space-2); }
+.setlist-actionbar > * { flex: 1; min-height: 44px; }
+.song-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.song-sheet-actions > :last-child { grid-column: 1 / -1; }
+.song-sheet-actions .button { width: 100%; min-height: 44px; }
+
+/* Nueva reunión (plan UI/UX 17/12/2026): fecha y hora en una fila, el choque de
+   fecha dicho una vez bajo la fecha, «Qué se copia» en una línea y las fuentes
+   de «Copiar una reunión» en una hoja con Pasadas y Próximas. */
+.new-meeting .date-time-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
+.new-meeting .same-day p { margin: 0 0 var(--space-2); }
+.same-day-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.same-day-actions > * { flex: 1 1 auto; min-height: 44px; justify-content: center; }
+.copy-parts { display: grid; gap: var(--space-2); }
+.copy-parts-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
+.copy-parts-text { display: flex; flex-direction: column; min-width: 0; }
+.copy-parts-text > small { font-size: var(--text-sm); }
+.copy-parts > small { font-size: var(--text-sm); }
+.copy-sources > section + section { margin-top: var(--space-group); }
+.copy-sources-title { margin: 0 0 var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.copy-sources .source-list { padding: 0 var(--space-3); }
+.copy-sources .source-list > li:first-child > button { border-top: 0; }
+.copy-sources > section > .button { width: 100%; margin-top: var(--space-2); min-height: 44px; }
+.create-bar > * { flex: 1; min-height: 44px; }
+
 /* Te toca en una fila (UI/UX 17/12/2026, plan aprobado). Dentro de la reunión las respuestas van
    lado a lado, una columna por respuesta, de 44 px o más; el texto no se parte (nowrap del .button) y
    el relleno lateral baja a 4 para que «Aún no lo sé» entre a 360 px. */
