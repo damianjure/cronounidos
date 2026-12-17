@@ -36,6 +36,23 @@ describe("songRowDetail", () => {
   });
 });
 
+describe("songRowDetail with the key as its own control", () => {
+  it("leaves the tone to the control and says only who sings", () => {
+    expect(songRowDetail("G", [ana], true, false)).toEqual({
+      text: "Ana Martínez",
+      voicePending: false,
+    });
+    expect(songRowDetail("G", [], true, false)).toEqual({
+      text: "Voz por elegir",
+      voicePending: true,
+    });
+    expect(songRowDetail("G", [], false, false)).toEqual({
+      text: "",
+      voicePending: false,
+    });
+  });
+});
+
 describe("teamLine", () => {
   it("names the leader first and then who sings, by first name", () => {
     expect(teamLine([ana, luis, eva], "a")).toBe(

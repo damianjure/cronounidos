@@ -170,6 +170,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ### Diseño, textos y pantallas (82)
 
+- [x] Plan UI/UX 17/12 · Parte B: el tono se cambia desde la fila del Setlist (selector en la fila; 3 tonos y compartir = 1 toque + 3 elecciones, antes 7 toques). PR de la rama `claude/ui-ux-setlist-tono-fila`.
 - [x] ~~Plan UI/UX 17/12 · Setlist (`/repertorio/[id]`) y Nueva reunión: hechos en la rama `claude/ui-ux-setlist-nueva-reunion-59d7dc` (equipo del día en una fila, una fila por canción con hoja, «Copiar una reunión» en hoja con Pasadas y Próximas, aviso de choque una sola vez con próxima fecha libre). Línea de base de toques en `docs/auditoria-pantallas/19-linea-base-toques-17-12.md`. Se tacha al fusionar el PR. (Plan UI/UX, 17/12/2026)~~ Publicado en #519 (17/12/2026). Plan completo en `docs/PLAN-UI-UX.md`.
 - [x] Plan UI/UX 17/12 · Parte A: Te toca en una fila, números de Personas que suman (requeridos) y accesos como filas (PR de la rama `claude/ui-ux-te-toca-personas-87edc4`).
 - [ ] Plan UI/UX 17/12 · Parte B: cambiar el tono desde la fila de canción del Setlist (control compacto en la fila) para volver a ≤4 toques con 3 tonos y compartir; depende de fusionar #519 (Setlist en hoja). Medir con `docs/auditoria-pantallas/19-linea-base-toques-17-12.md`.

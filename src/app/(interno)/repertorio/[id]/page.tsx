@@ -45,6 +45,7 @@ import {
   parseWorshipDay,
   voiceChoices,
 } from "@/lib/music/worship";
+import { SongKeyQuick } from "@/components/music/song-key-quick";
 import { SongRowSheet } from "@/components/music/song-row-sheet";
 import { songRowDetail } from "@/lib/music/setlist-row";
 
@@ -407,6 +408,7 @@ async function MusicScreen({
                 s.key,
                 leads[s.songId] ?? [],
                 editable && day.candidates.length > 0,
+                !editable,
               );
               return (
                 <li key={s.songId}>
@@ -416,6 +418,17 @@ async function MusicScreen({
                     detail={row.text}
                     voicePending={row.voicePending}
                     noLyrics={data.canWrite && !s.lyrics?.trim()}
+                    trailing={
+                      editable ? (
+                        <SongKeyQuick
+                          meetingId={id}
+                          songId={s.songId}
+                          title={s.title}
+                          version={data.version}
+                          currentKey={s.key ?? null}
+                        />
+                      ) : undefined
+                    }
                     subtitle={
                       data.blocks.find((b) => b.blockKey === s.blockKey)
                         ?.name ?? "Bloque"

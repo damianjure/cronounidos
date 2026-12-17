@@ -12,17 +12,20 @@ export function songRowDetail(
   key: string | null | undefined,
   voices: Named[],
   canPick: boolean,
+  /** False when the row has its own key control: the line then says only the voices. */
+  withKey = true,
 ) {
   const tone = key ? `Tono ${key}` : "Sin tono";
+  const join = (rest: string) => (withKey ? `${tone} · ${rest}` : rest);
   if (voices.length === 0)
     return canPick
-      ? { text: `${tone} · Voz por elegir`, voicePending: true }
-      : { text: tone, voicePending: false };
+      ? { text: join("Voz por elegir"), voicePending: true }
+      : { text: withKey ? tone : "", voicePending: false };
   const names =
     voices.length === 1
       ? [voices[0].name ?? "Voz asignada"]
       : voices.map((voice) => firstName(voice.name));
-  return { text: `${tone} · ${names.join(", ")}`, voicePending: false };
+  return { text: join(names.join(", ")), voicePending: false };
 }
 
 /** «Lidera Ana Martínez · Luis, Eva»: the leader in full, the rest by first name. */
