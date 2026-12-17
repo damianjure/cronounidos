@@ -29,7 +29,7 @@ export async function sendRequest(form: FormData) {
     p_to_user: kind === "user" ? target : null,
     p_body: p.data.body,
   });
-  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error.message)}`);
+  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error)}`);
   revalidatePath("/pedidos");
   return redirect("/pedidos?ok=enviado");
 }
@@ -47,7 +47,7 @@ export async function answerRequest(form: FormData) {
     p_request: p.data.requestId,
     p_text: p.data.text,
   });
-  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error.message)}`);
+  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error)}`);
   // Answering closes the notice that asked for it.
   const list = await access.client.rpc("list_requests");
   const asked = requestList

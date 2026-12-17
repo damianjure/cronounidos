@@ -37,6 +37,6 @@ export async function addBlockLink(client: AccessClient, form: FormData) {
   });
   return {
     meetingId: p.data.meetingId,
-    error: error ? rpcErrorCode(error.message) : null,
+    error: error ? rpcErrorCode(error) : null,
   };
 }

@@ -32,7 +32,7 @@ async function run(
     Object.entries(parsed.data).map(([k, v]) => [k, String(v)]),
   );
   const { error } = await call(access.client, data);
-  if (error) return back(data.meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(data.meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/material/${data.meetingId}`);
   return back(data.meetingId, "ok", ok);
 }
@@ -96,8 +96,7 @@ export async function removeLink(form: FormData) {
   const { error } = await access.client.rpc("remove_block_link", {
     p_link: parsed.data.linkId,
   });
-  if (error)
-    return back(parsed.data.meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(parsed.data.meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/material/${parsed.data.meetingId}`);
   return back(parsed.data.meetingId, "ok", "enlace-quitado");
 }
@@ -134,8 +133,7 @@ export async function markLyricsReviewed(form: FormData) {
         p_song: parsed.data.songId,
         p_via: parsed.data.via,
       });
-  if (error)
-    return back(parsed.data.meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(parsed.data.meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/material/${parsed.data.meetingId}`);
   return back(
     parsed.data.meetingId,

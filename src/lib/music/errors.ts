@@ -1,26 +1,29 @@
+import { isDbError, type DbErrorKey, type DbErrorLike } from "@/lib/db-errors";
 // Maps the exception text of the repertoire / material / request functions to
 // a short code the pages turn into a Spanish message.
-export function rpcErrorCode(message: string | undefined): string {
-  const m = message ?? "";
-  if (m.includes("version conflict")) return "conflicto";
-  if (m.includes("Live started")) return "vivo";
-  if (m.includes("Already answered")) return "respondido";
-  if (m.includes("Forbidden") || m.includes("permission denied"))
-    return "permiso";
-  if (m.includes("Closed meeting")) return "cerrada";
-  if (m.includes("Invalid playlist")) return "playlist";
-  if (m.includes("Invalid chords")) return "cifrado";
-  if (m.includes("Invalid key")) return "tono";
-  if (m.includes("Invalid lead voices")) return "voces";
-  if (m.includes("Invalid worship team")) return "equipo";
-  if (m.includes("Invalid leader")) return "lider";
-  if (m.includes("Invalid note")) return "nota";
-  if (m.includes("Invalid link")) return "enlace";
-  if (m.includes("Empty repertoire")) return "vacio";
-  if (m.includes("No material")) return "sin-material";
+export function rpcErrorCode(error: DbErrorLike | null | undefined): string {
+  const is = (...keys: DbErrorKey[]) => keys.some((k) => isDbError(error, k));
+  if (is("repertoireVersionConflict", "materialVersionConflict"))
+    return "conflicto";
+  if (is("liveStarted")) return "vivo";
+  if (is("alreadyAnswered")) return "respondido";
+  // «permission denied» es el 42501 nativo de Postgres: el código lo cubre.
+  if (is("forbidden")) return "permiso";
+  if (is("meetingClosed")) return "cerrada";
+  if (is("invalidPlaylist")) return "playlist";
+  if (is("invalidChords")) return "cifrado";
+  if (is("invalidKey")) return "tono";
+  if (is("invalidLeadVoices")) return "voces";
+  if (is("invalidWorshipTeam")) return "equipo";
+  if (is("invalidLeader")) return "lider";
+  if (is("invalidNote")) return "nota";
+  if (is("invalidLink")) return "enlace";
+  if (is("emptyRepertoire")) return "vacio";
+  if (is("noMaterial")) return "sin-material";
   // Deshacer: alguien guardó otro cambio después, o ya no queda nada que deshacer.
-  if (m.includes("changed since")) return "cambio-posterior";
-  if (m.includes("Nothing to undo")) return "nada";
+  if (is("repertoireChangedSince", "chordsChangedSince", "lyricsChangedSince"))
+    return "cambio-posterior";
+  if (is("nothingToUndo")) return "nada";
   return "datos";
 }
 /** Why a meeting no longer takes content: the live run, its end or its cancel. */

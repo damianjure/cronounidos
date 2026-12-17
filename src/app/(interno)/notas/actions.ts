@@ -32,7 +32,7 @@ export async function sendNote(form: FormData) {
     p_mentions: p.data.mentions,
     p_body: p.data.body,
   });
-  if (error) return redirect(`/notas?error=${noteErrorCode(error.message)}`);
+  if (error) return redirect(`/notas?error=${noteErrorCode(error)}`);
   revalidatePath("/notas");
   return redirect(`/notas/${data}?ok=enviada`);
 }
@@ -54,9 +54,7 @@ export async function replyNote(form: FormData) {
     p_body: p.data.body,
   });
   if (error)
-    return redirect(
-      `/notas/${p.data.noteId}?error=${noteErrorCode(error.message)}`,
-    );
+    return redirect(`/notas/${p.data.noteId}?error=${noteErrorCode(error)}`);
   revalidatePath("/notas");
   return redirect(`/notas/${p.data.noteId}?ok=respondida`);
 }
@@ -71,7 +69,7 @@ export async function deleteNote(form: FormData) {
   const { error } = await access.client.rpc("delete_team_note", {
     p_note: p.data.noteId,
   });
-  if (error) return redirect(`/notas?error=${noteErrorCode(error.message)}`);
+  if (error) return redirect(`/notas?error=${noteErrorCode(error)}`);
   revalidatePath("/notas");
   return redirect("/notas?ok=eliminada");
 }
@@ -97,7 +95,7 @@ export async function changeNoteState(form: FormData) {
           ? false
           : null,
   });
-  if (error) return redirect(`/notas?error=${noteErrorCode(error.message)}`);
+  if (error) return redirect(`/notas?error=${noteErrorCode(error)}`);
   revalidatePath("/notas");
   return redirect(p.data.volver ? `/notas?ver=${p.data.volver}` : "/notas");
 }

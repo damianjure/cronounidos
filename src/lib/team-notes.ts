@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 
 // What list_team_notes / open_team_note return. The database already decides
 // who may read each note; the page only shows what arrives.
@@ -48,12 +49,10 @@ export const noteErrorText: Record<string, string> = {
   datos: "Revisá el texto e intentá de nuevo.",
   confirmar: "Confirmá la eliminación para continuar.",
 };
-export function noteErrorCode(message: string | undefined) {
-  const m = message ?? "";
-  if (m.includes("Forbidden") || m.includes("permission denied"))
-    return "permiso";
-  if (m.includes("Invalid recipient")) return "destino";
-  if (m.includes("Invalid mention")) return "mencion";
-  if (m.includes("Invalid meeting")) return "reunion";
+export function noteErrorCode(error: DbErrorLike | null | undefined) {
+  if (isDbError(error, "forbidden")) return "permiso";
+  if (isDbError(error, "invalidRecipient")) return "destino";
+  if (isDbError(error, "invalidMention")) return "mencion";
+  if (isDbError(error, "invalidMeeting")) return "reunion";
   return "datos";
 }

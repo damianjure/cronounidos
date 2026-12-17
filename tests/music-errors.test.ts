@@ -6,7 +6,6 @@ describe("errores de repertorio y pedidos", () => {
     ["Live started", "vivo"],
     ["Already answered", "respondido"],
     ["Forbidden", "permiso"],
-    ["permission denied for function", "permiso"],
     ["Invalid playlist", "playlist"],
     ["Invalid link", "enlace"],
     ["Empty repertoire", "vacio"],
@@ -17,7 +16,15 @@ describe("errores de repertorio y pedidos", () => {
     ["algo raro", "datos"],
     [undefined, "datos"],
   ])("%s → %s", (msg, code) => {
-    expect(rpcErrorCode(msg)).toBe(code);
+    expect(rpcErrorCode({ message: msg })).toBe(code);
     expect(errorText[code]).toBeTruthy();
+  });
+  it("el «permission denied» nativo de Postgres llega con su código 42501", () => {
+    expect(
+      rpcErrorCode({
+        code: "42501",
+        message: "permission denied for function",
+      }),
+    ).toBe("permiso");
   });
 });

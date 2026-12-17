@@ -33,7 +33,7 @@ export async function addLibrarySong(form: FormData) {
     p_artist: p.data.artist ?? null,
     p_tag: p.data.tag,
   });
-  if (error) return redirect(`/canciones?error=${rpcErrorCode(error.message)}`);
+  if (error) return redirect(`/canciones?error=${rpcErrorCode(error)}`);
   revalidatePath("/canciones");
   // Land on the new song's ficha, on Letra, so the lyrics go in right away. The
   // search by title makes sure the song is on the page that opens.
@@ -77,7 +77,7 @@ export async function saveSongLyrics(form: FormData) {
   });
   if (error)
     return redirect(
-      `/canciones?error=${rpcErrorCode(error.message)}`,
+      `/canciones?error=${rpcErrorCode(error)}`,
       RedirectType.replace,
     );
   revalidatePath("/canciones");
@@ -117,7 +117,7 @@ export async function undoSongLyrics(form: FormData) {
         ...keep,
         song: p.data.songId,
         ficha: "letra",
-        error: rpcErrorCode(error.message),
+        error: rpcErrorCode(error),
       }),
       RedirectType.replace,
     );
@@ -170,7 +170,7 @@ export async function addSongToNextMeeting(form: FormData) {
   });
   if (error)
     return redirect(
-      `/canciones?error=${rpcErrorCode(error.message)}`,
+      `/canciones?error=${rpcErrorCode(error)}`,
       RedirectType.replace,
     );
   revalidatePath(`/repertorio/${next.id}`);

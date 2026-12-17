@@ -86,7 +86,7 @@ async function persist(
   okCode: string,
 ) {
   const error = await save(d, items, playlist);
-  if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(d.meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${d.meetingId}`);
   return back(d.meetingId, "ok", okCode);
 }
@@ -122,7 +122,7 @@ export async function addSong(form: FormData) {
       p_tag: p.data.tag,
     });
     if (created.error || typeof created.data !== "string")
-      return back(d.meetingId, "error", rpcErrorCode(created.error?.message));
+      return back(d.meetingId, "error", rpcErrorCode(created.error));
     songId = created.data;
     savedNew = true;
   }
@@ -144,7 +144,7 @@ export async function addSong(form: FormData) {
       return redirect(
         `/repertorio/${d.meetingId}?error=parcial&song=${songId}&block=${p.data.blockKey}`,
       );
-    return back(d.meetingId, "error", rpcErrorCode(error.message));
+    return back(d.meetingId, "error", rpcErrorCode(error));
   }
   revalidatePath(`/repertorio/${d.meetingId}`);
   // Sin letra no se impide agregar: solo se avisa.
@@ -237,7 +237,7 @@ export async function undoRepertoire(form: FormData) {
     p_meeting: meetingId,
     p_entry: entry.data.entryId,
   });
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "deshecho");
 }
@@ -247,7 +247,7 @@ export async function shareRepertoire(form: FormData) {
   const { error } = await access.client.rpc("share_repertoire", {
     p_meeting: meetingId,
   });
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "compartido");
 }
@@ -267,7 +267,7 @@ export async function removeLink(form: FormData) {
   const { error } = await access.client.rpc("remove_block_link", {
     p_link: id.data,
   });
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "enlace-quitado");
 }
@@ -290,7 +290,7 @@ export async function saveSongPrivate(form: FormData) {
     p_song: p.data.songId,
     p_notes: p.data.notes.trim() || null,
   });
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "privado");
 }
@@ -316,7 +316,7 @@ export async function saveWorshipTeam(form: FormData) {
     p_people: parsed.data,
     p_leader: leader?.data ?? null,
   });
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
   // Sin nadie elegido también es una respuesta: el paso es opcional.
   return back(meetingId, "ok", parsed.data.length ? "equipo" : "equipo-vacio");
@@ -361,7 +361,7 @@ export async function saveSongVoices(form: FormData) {
     songId.data,
     parsed.data,
   );
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "voces");
 }
@@ -381,7 +381,7 @@ export async function saveSongToneVoices(form: FormData) {
   const after = change.items.find((i) => i.songId === songId)?.key ?? null;
   if (before !== after) {
     const error = await save(d, change.items, d.playlist);
-    if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
+    if (error) return back(d.meetingId, "error", rpcErrorCode(error));
   }
   const error = await writeVoices(
     d.access.client,
@@ -389,7 +389,7 @@ export async function saveSongToneVoices(form: FormData) {
     songId,
     voices.data,
   );
-  if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(d.meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${d.meetingId}`);
   return back(d.meetingId, "ok", "tono-voces");
 }
@@ -405,7 +405,7 @@ export async function saveWorshipNote(form: FormData) {
     p_meeting: meetingId,
     p_note: note.data || null,
   });
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  if (error) return back(meetingId, "error", rpcErrorCode(error));
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "nota");
 }
