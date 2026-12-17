@@ -133,9 +133,11 @@ function errorCode(error: DbErrorLike) {
   if (isDbError(error, "invalidReason")) return "motivo";
   if (isDbError(error, "replacementChanged")) return "reemplazo";
   if (isDbError(error, "liveNotLive")) return "envivo";
-  // Las RPC de dotación dicen «Staffing conflict» o «Conflict changed».
+  // Las RPC de dotación dicen «Staffing conflict», «Conflict changed» o
+  // «Version conflict».
   return isDbError(error, "staffingConflict") ||
-    isDbError(error, "conflictChanged")
+    isDbError(error, "conflictChanged") ||
+    isDbError(error, "versionConflict")
     ? "conflicto"
     : "guardar";
 }

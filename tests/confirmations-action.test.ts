@@ -148,7 +148,7 @@ it("marca solo la notificación propia coincidente después de responder", async
 });
 
 it("no marca la notificación si falla la respuesta o el origen es inválido", async () => {
-  m.rpc.mockResolvedValue({ error: { message: "conflict" } });
+  m.rpc.mockResolvedValue({ error: { message: "Confirmation conflict" } });
   await run(form({ volver: "respuestas", noticeId: notice }));
   expect(m.update).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith(

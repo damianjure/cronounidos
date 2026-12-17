@@ -261,6 +261,7 @@ const cases: Case[] = [
   ["confirmParticipant", "meetingClosed", confirm, /error=cerrada/],
   ["justifyConflict", "invalidReason", conflict, /motivo/],
   ["justifyConflict", "conflictChanged", conflict, /./],
+  ["justifyConflict", "versionConflict", conflict, /./],
   ["adjustPosition", "staffingConflict", adjust, /./],
   ["respondAssignments", "confirmationConflict", respond, /error=conflicto/],
   ["setAssignmentNote", "meetingClosed", note, /error=cerrada/],
