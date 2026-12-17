@@ -55,7 +55,8 @@ describe("el cliente decide por código, no por texto", () => {
       found,
       `Usá isDbError(error, "clave"):\n${found.join("\n")}`,
     ).toEqual([]);
-  });
+    // Lee todo `src`: con la Mac cargada pasa los 30 s del límite global.
+  }, 90_000);
 
   // Negativo: el detector tiene que ver cada forma de decidir por texto.
   it.each([

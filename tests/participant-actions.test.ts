@@ -74,6 +74,20 @@ it.each([
   expect(mocks.refresh).not.toHaveBeenCalled();
 });
 
+it("participant: el 23505 nativo (unique) alcanza para decir «repetido», aunque el texto sea otro", async () => {
+  mocks.rpc.mockResolvedValue({
+    error: { code: "23505", message: "texto que no dice nada" },
+  });
+  await expect(confirmParticipant(form())).rejects.toThrow("?error=repetido");
+});
+
+it("participant: el texto «duplicate key» sin código ya no decide", async () => {
+  mocks.rpc.mockResolvedValue({
+    error: { message: "duplicate key value violates unique constraint" },
+  });
+  await expect(confirmParticipant(form())).rejects.toThrow("?error=guardar");
+});
+
 it("participant: el código CU101 alcanza para reconocer la ausencia, aunque el texto sea otro", async () => {
   mocks.rpc.mockResolvedValue({ error: { code: "CU101", message: "otro" } });
   await expect(confirmParticipant(form())).rejects.toThrow(

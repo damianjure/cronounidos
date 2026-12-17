@@ -68,7 +68,9 @@ describe("migración de datos: sin pérdida", () => {
       ).rows[0].c,
     ).toBe(3);
     await old.db.close();
-  });
+    // Reconstruye la base con todas las migraciones: sola tarda ~21 s y con la
+    // máquina cargada pasa los 30 s del límite global.
+  }, 90_000);
 });
 
 beforeAll(async () => {
