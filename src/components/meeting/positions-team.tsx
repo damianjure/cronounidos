@@ -12,7 +12,7 @@ import {
 import { confirmationLabels } from "@/lib/confirmations/model";
 import { meetingDayLabel } from "@/lib/staffing/assign-list";
 import type { PositionsBoard } from "@/lib/staffing/board";
-import { positionState, type TallyKey } from "@/lib/staffing/positions-summary";
+import { inTally, type TallyKey } from "@/lib/staffing/positions-summary";
 import {
   adjustPosition,
   askTeam,
@@ -74,7 +74,7 @@ export function PositionsTeam({
   if (!team) return null;
   const lead = leadByTeam.get(team.id);
   const positions = only
-    ? team.positions.filter((p) => positionState(p) === only)
+    ? team.positions.filter((p) => inTally(p, only))
     : team.positions;
   // Same count as the coverage bar: optional posts are left out.
   const required = team.positions.filter((p) => p.priority !== "optional");

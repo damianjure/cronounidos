@@ -4,6 +4,8 @@ import {
   criticalOpen,
   parseTally,
   positionState,
+  inTally,
+  optionalPositions,
   positionTally,
   positionsSummary,
   teamCoverage,
@@ -91,7 +93,7 @@ it("con más de dos faltantes suma «y N más»; con todo cubierto no dice qué 
   );
 });
 
-it("cuenta cada puesto en un solo casillero y «aún no lo sé» es pendiente", () => {
+it("los casilleros suman los puestos requeridos: lo mismo que dice el titular", () => {
   const v = view([
     position(1, "A", "critical", "confirmed"),
     position(2, "B", "required", "confirmed"),
@@ -100,18 +102,37 @@ it("cuenta cada puesto en un solo casillero y «aún no lo sé» es pendiente", 
     position(5, "E", "required", "unavailable"),
     position(6, "F", "optional", null),
     position(7, "G", "optional", "confirmed"),
+    position(8, "H", "required", null),
   ]);
   const tally = positionTally(v);
   expect(tally).toEqual({
-    confirmed: 3,
+    confirmed: 2,
     pending: 2,
     unavailable: 1,
     vacant: 1,
   });
-  // Lo contado es exactamente la cantidad de puestos de la reunión.
-  expect(Object.values(tally).reduce((a, b) => a + b, 0)).toBe(7);
+  // 6 requeridos: el titular dice «2 de 6» y los casilleros suman 6.
+  expect(positionsSummary(v)?.headline).toBe("2 de 6 confirmados");
+  expect(Object.values(tally).reduce((a, b) => a + b, 0)).toBe(6);
+  // Los opcionales se dicen aparte y no entran en ningún casillero.
+  expect(optionalPositions(v)).toBe(2);
   expect(positionState(v.teams[0].positions[3])).toBe("pending");
   expect(positionState(v.teams[0].positions[5])).toBe("vacant");
+});
+
+it("cada casillero lista exactamente los puestos que cuenta (sin opcionales)", () => {
+  const v = view([
+    position(1, "A", "required", "confirmed"),
+    position(2, "B", "required", "pending"),
+    position(3, "C", "optional", "pending"),
+    position(4, "D", "optional", null),
+    position(5, "E", "required", null),
+  ]);
+  const tally = positionTally(v);
+  for (const key of ["confirmed", "pending", "unavailable", "vacant"] as const)
+    expect(v.teams[0].positions.filter((p) => inTally(p, key))).toHaveLength(
+      tally[key],
+    );
 });
 
 it("una reunión sin puestos cuenta cero en todo", () => {

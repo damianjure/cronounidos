@@ -98,19 +98,22 @@ const COUNTED: TallyKey[] = ["confirmed", "pending", "unavailable"];
 
 /**
  * «5 de 7 confirmados», the three numbers (Confirman · Pendientes · No pueden)
- * that filter the list of posts, the posts nobody holds and the coverage of
- * each team. Coverage is the existing rule; it does not say a team is ready.
+ * that filter the list of posts (the same required posts as the headline), the
+ * posts nobody holds and the coverage of each team. Coverage is the existing rule; it does not say a team is ready.
  */
 export function PersonasSummary({
   summary,
   critical,
   tally,
+  optional = 0,
   selected,
   hrefs,
 }: {
   summary: ReturnType<typeof positionsSummary>;
   critical: number;
   tally: Record<TallyKey, number>;
+  /** Optional posts: they are in none of the numbers, so they are said apart. */
+  optional?: number;
   selected: TallyKey | null;
   /** Where each number goes; the selected one goes back to the whole list. */
   hrefs: Record<TallyKey, string>;
@@ -145,6 +148,13 @@ export function PersonasSummary({
           </Link>
         ))}
       </nav>
+      {optional > 0 && (
+        <p className="muted">
+          {optional === 1
+            ? "Y 1 puesto opcional, que no cuenta."
+            : `Y ${optional} puestos opcionales, que no cuentan.`}
+        </p>
+      )}
       {tally.vacant > 0 && (
         <p>
           <Link

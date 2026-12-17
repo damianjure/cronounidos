@@ -9339,3 +9339,13 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   details[open] > :not(summary) { animation: none; }
   .editor-save-state { transition: none; }
 }
+
+/* Te toca en una fila (UI/UX 17/12/2026, plan aprobado). Dentro de la reunión las respuestas van
+   lado a lado, una columna por respuesta, de 44 px o más; el texto no se parte (nowrap del .button) y
+   el relleno lateral baja a 4 para que «Aún no lo sé» entre a 360 px. */
+.main .answer-stack.answer-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+.main .answer-stack.answer-row .button { padding-inline: var(--space-1); }
+/* Accesos como filas (UI/UX 17/12/2026): «Responsables de actividades» y «Solapamientos» son filas de una
+   sola tarjeta de lista (el .fold-list de siempre), a 8 de lo que la precede como entre tarjetas. */
+.vista-personas-reunion .fold-list { margin-top: var(--space-2); }
+.vista-personas-reunion .fold-row > summary > strong { font-size: var(--text-md); font-weight: var(--weight-strong); }

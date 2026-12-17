@@ -192,7 +192,14 @@ export function AssignmentCard({
           </div>
         </div>
       )}
-      <div className="home-step-actions answer-stack">
+      {/* Inside the meeting the answers sit side by side: one row, not three. */}
+      <div
+        className={
+          volver === "aqui" && answersHere && !answered
+            ? "home-step-actions answer-stack answer-row"
+            : "home-step-actions answer-stack"
+        }
+      >
         {answered ? (
           <>
             {/* Inside the meeting there is nothing to open. */}
@@ -235,7 +242,7 @@ export function AssignmentCard({
               <form action={respondAssignments}>
                 {hidden}
                 <AnswerButton status="unsure" variant="outline">
-                  Aún no lo sé
+                  {volver === "aqui" ? "Aún no sé" : "Aún no lo sé"}
                 </AnswerButton>
               </form>
             )}
