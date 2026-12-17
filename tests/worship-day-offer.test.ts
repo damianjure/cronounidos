@@ -108,7 +108,7 @@ describe("solo un borrador de Alabanza se ofrece para retomar", () => {
     ]);
     expect(offer?.kind).toBe("scheduled");
     expect(offer?.heading).toBe("Ese día ya tiene programa");
-    expect(offer?.action).toBe("Abrir ese programa");
+    expect(offer?.action).toBe("Abrir esa reunión");
     expect(offer?.href).toBe(`/cronograma/${OTHER_MEETING}`);
   });
 
@@ -124,7 +124,7 @@ describe("solo un borrador de Alabanza se ofrece para retomar", () => {
       }),
     ]);
     expect(offer?.kind).toBe("scheduled");
-    expect(offer?.action).toBe("Abrir ese programa");
+    expect(offer?.action).toBe("Abrir esa reunión");
   });
 
   it("un ensayo de equipo no se ofrece: es privado y no arma el día", () => {
@@ -297,7 +297,7 @@ describe("la oferta se resuelve con la fecha del formulario y la puerta de siemp
     // UX 1b: the form wraps the action to keep one id per attempt.
     expect(form).toMatch(/return await createMeeting\(previousState, data\)/);
     expect(form).toMatch(
-      /pending\s*\? "Creando…"\s*: retrying\s*\? "Reintentar"\s*: "Crear borrador"/,
+      /pending\s*\? "Creando…"\s*: retrying\s*\? "Reintentar"\s*: `\$\{copying \? "Crear copia" : "Crear borrador"\}/,
     );
   });
 });

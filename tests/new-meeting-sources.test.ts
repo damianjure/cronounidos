@@ -89,10 +89,11 @@ describe("the four cards", () => {
     );
   it("offers only what exists", () => {
     const html = render();
-    expect(html).toContain("Paso 1 de 3");
+    // No «Paso N de M» before a way was chosen.
+    expect(html).not.toContain("Paso 1 de 3");
     expect(html).toContain("¿Desde dónde arrancás?");
     expect(html).toContain("En blanco");
-    expect(html).not.toContain("Copiar la anterior");
+    expect(html).not.toContain("Copiar una reunión");
     expect(html).not.toContain("Actividades y puestos");
   });
   it("shows the usual meetings open and the other cards", () => {
@@ -111,8 +112,9 @@ describe("the four cards", () => {
         { id: "b", name: "Dominical", weekdays: [0], startLocalTime: "10:00" },
       ],
     });
-    expect(html).toContain("Copiar la anterior");
-    expect(html).toContain("Actividades, puestos y personas");
+    expect(html).toContain("Copiar una reunión");
+    expect(html).not.toContain("Copiar la anterior");
+    expect(html).toContain("Trae actividades, puestos y personas");
     expect(html).toContain("Título, equipos y plantilla");
     expect(html).toContain("Dominical");
     expect(html).toContain("Actividades y puestos");

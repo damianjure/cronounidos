@@ -9376,3 +9376,21 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .song-sheet-actions > :last-child { grid-column: 1 / -1; }
 .song-sheet-actions .button { width: 100%; min-height: 44px; }
 
+/* Nueva reunión (plan UI/UX 17/12/2026): fecha y hora en una fila, el choque de
+   fecha dicho una vez bajo la fecha, «Qué se copia» en una línea y las fuentes
+   de «Copiar una reunión» en una hoja con Pasadas y Próximas. */
+.new-meeting .date-time-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
+.new-meeting .same-day p { margin: 0 0 var(--space-2); }
+.same-day-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.same-day-actions > * { flex: 1 1 auto; min-height: 44px; justify-content: center; }
+.copy-parts { display: grid; gap: var(--space-2); }
+.copy-parts-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
+.copy-parts-text { display: flex; flex-direction: column; min-width: 0; }
+.copy-parts-text > small { font-size: var(--text-sm); }
+.copy-parts > small { font-size: var(--text-sm); }
+.copy-sources > section + section { margin-top: var(--space-group); }
+.copy-sources-title { margin: 0 0 var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.copy-sources .source-list { padding: 0 var(--space-3); }
+.copy-sources .source-list > li:first-child > button { border-top: 0; }
+.copy-sources > section > .button { width: 100%; margin-top: var(--space-2); min-height: 44px; }
+.create-bar > * { flex: 1; min-height: 44px; }

@@ -3,12 +3,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   creationPreview,
-  meetingsOnDay,
   type DayMeeting,
 } from "@/app/(interno)/cronograma/nueva/preview-actions";
 import { Button } from "@/components/ui/button";
 import { previewRows, type CreationPreview } from "@/lib/creation-preview";
-import { weekdayDateLabel } from "@/lib/date-label";
 
 const STATUS: Record<string, string> = {
   draft: "Borrador",
@@ -16,7 +14,7 @@ const STATUS: Record<string, string> = {
   finished: "Finalizada",
 };
 
-/** What the last step shows before creating: what, and what is already there. */
+/** What the last step shows before creating: what will be made, and one button. */
 export function CreationCheck({
   active,
   request,
@@ -37,10 +35,6 @@ export function CreationCheck({
     key: string;
     value: CreationPreview | null;
   } | null>(null);
-  const [day, setDay] = useState<{
-    date: string;
-    meetings: DayMeeting[];
-  } | null>(null);
   useEffect(() => {
     if (!active || !request.date) return;
     let current = true;
@@ -53,20 +47,7 @@ export function CreationCheck({
       current = false;
     };
   }, [active, key, request.date]);
-  useEffect(() => {
-    if (!active || !request.date) return;
-    let current = true;
-    const date = request.date;
-    meetingsOnDay(date).then(
-      (meetings) => current && setDay({ date, meetings }),
-      () => current && setDay({ date, meetings: [] }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [active, request.date]);
   const shown = preview?.key === key ? preview : null;
-  const there = day?.date === request.date ? day.meetings : [];
   return (
     <>
       {shown?.value && (
@@ -91,53 +72,53 @@ export function CreationCheck({
           No pudimos calcular lo que se va a crear. Podés crearla igual.
         </p>
       )}
-      <CreateButtons
-        there={there}
-        date={request.date}
-        pending={pending}
-        label={label}
-      />
+      <div className="live-actionbar create-bar">
+        <Button disabled={pending}>{label}</Button>
+      </div>
     </>
   );
 }
 
-/** «Crear borrador», or the question that replaces it (boceto I). */
-export function CreateButtons({
+/**
+ * The day already has a meeting: said once, under the date, with the way out
+ * (open it, or for a copy move to the next free date). Decided 17/12/2026.
+ */
+export function SameDayNotice({
   there,
-  date,
-  pending,
-  label,
+  nextFree,
+  onMove,
 }: {
   there: DayMeeting[];
-  date: string;
-  pending: boolean;
-  label: string;
+  /** The next free day of the same weekday, when the copy can move there. */
+  nextFree: string | null;
+  onMove: (date: string) => void;
 }) {
-  if (there.length === 0) return <Button disabled={pending}>{label}</Button>;
+  if (there.length === 0) return null;
   return (
-    <section aria-labelledby="same-day-title" className="field same-day">
-      <h2 id="same-day-title" className="section-heading">
-        {there.length === 1
-          ? "Ya hay una ese día"
-          : `Ya hay ${there.length} ese día`}
-      </h2>
-      {/* The first submit button answers «Enter»: it must not create another. */}
-      <button type="submit" disabled hidden />
+    <div className="notice same-day" role="status" data-same-day={there.length}>
       {there.map((m) => (
-        <div className="panel" key={m.id}>
-          <strong>{m.title}</strong>
-          <p className="muted">
-            {weekdayDateLabel(date)} · {m.startTime} ·{" "}
-            {STATUS[m.status] ?? m.status}
-          </p>
-          <Link className="button button-primary" href={`/cronograma/${m.id}`}>
-            Abrir esa reunión
-          </Link>
-        </div>
+        <p key={m.id}>
+          Ese día ya está <strong>«{m.title}»</strong> ({m.startTime},{" "}
+          {(STATUS[m.status] ?? m.status).toLowerCase()}).
+        </p>
       ))}
-      <Button name="sameDayOk" value="yes" variant="outline" disabled={pending}>
-        {pending ? label : "Crear otra"}
-      </Button>
-    </section>
+      <div className="same-day-actions">
+        <Link
+          className="button button-outline"
+          href={`/cronograma/${there[0].id}`}
+        >
+          Abrir esa reunión
+        </Link>
+        {nextFree && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onMove(nextFree)}
+          >
+            Pasar al {`${nextFree.slice(8, 10)}/${nextFree.slice(5, 7)}`}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }

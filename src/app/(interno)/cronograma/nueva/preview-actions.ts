@@ -150,3 +150,33 @@ export async function meetingsOnDay(day: string): Promise<DayMeeting[]> {
     return [];
   }
 }
+
+/**
+ * The days with a church meeting in the year after `from`, for the next free
+ * date of a copy (decided 17/12/2026). Same reads as `meetingsOnDay`; a failed
+ * read answers `null`, which offers nothing.
+ */
+export async function takenMeetingDates(
+  from: string,
+): Promise<string[] | null> {
+  if (!date.safeParse(from).success) return null;
+  const end = new Date(`${from}T12:00:00Z`);
+  if (Number.isNaN(end.getTime())) return null;
+  end.setUTCDate(end.getUTCDate() + 53 * 7);
+  try {
+    const a = await editorContext();
+    const { data, error } = await a.client
+      .from("meetings")
+      .select("date")
+      .eq("org_id", a.orgId)
+      .gte("date", from)
+      .lte("date", end.toISOString().slice(0, 10))
+      .neq("status", "cancelled")
+      .is("owner_team_id", null)
+      .is("parent_meeting_id", null)
+      .limit(1000);
+    return error ? null : (data ?? []).map((m) => String(m.date));
+  } catch {
+    return null;
+  }
+}

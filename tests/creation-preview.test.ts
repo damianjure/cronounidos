@@ -1,11 +1,10 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { CreateButtons } from "@/components/editor/creation-check";
+import { SameDayNotice } from "@/components/editor/creation-check";
 import { stampAttempt } from "@/lib/new-meeting";
 vi.mock("@/app/(interno)/cronograma/nueva/preview-actions", () => ({
   creationPreview: vi.fn(),
-  meetingsOnDay: vi.fn(),
 }));
 
 import { previewRows } from "@/lib/creation-preview";
@@ -56,39 +55,46 @@ describe("«Se va a crear»", () => {
   });
 });
 
-describe("«Ya hay una ese día»", () => {
-  const draw = (there: Parameters<typeof CreateButtons>[0]["there"]) =>
+describe("«Ese día ya está…»", () => {
+  const one = {
+    id: "m",
+    title: "Culto",
+    startTime: "10:00",
+    status: "published",
+  };
+  const draw = (
+    there: Parameters<typeof SameDayNotice>[0]["there"],
+    nextFree: string | null = null,
+  ) =>
     renderToStaticMarkup(
-      h(CreateButtons, {
-        there,
-        date: "2026-12-20",
-        pending: false,
-        label: "Crear borrador",
-      }),
+      h(SameDayNotice, { there, nextFree, onMove: () => undefined }),
     );
 
-  it("replaces «Crear borrador» with the question", () => {
-    const html = draw([
-      { id: "m", title: "Culto", startTime: "10:00", status: "draft" },
-    ]);
-    expect(html).toContain("Ya hay una ese día");
+  it("says it once, naming the meeting, with a way to open it", () => {
+    const html = draw([one]);
+    expect(html).toContain("Ese día ya está");
+    expect(html).toContain("«Culto»");
+    expect(html).toContain("10:00, publicada");
     expect(html).toContain('href="/cronograma/m"');
-    expect(html).toContain("Crear otra");
-    expect(html).not.toContain("Crear borrador");
+    expect(html).toContain("Abrir esa reunión");
+    expect(html.match(/Abrir esa reunión/g)).toHaveLength(1);
+    expect(html).not.toContain("Crear otra");
   });
 
-  it("counts them when there are several", () => {
-    const one = {
-      id: "m",
-      title: "Culto",
-      startTime: "10:00",
-      status: "draft",
-    };
-    expect(draw([one, { ...one, id: "n" }])).toContain("Ya hay 2 ese día");
+  it("offers the next free date when the copy can move there", () => {
+    const html = draw([one], "2027-01-03");
+    expect(html).toContain("Pasar al 03/01");
+    expect(draw([one])).not.toContain("Pasar al");
   });
 
-  it("keeps «Crear borrador» on a free day", () => {
-    expect(draw([])).toContain("Crear borrador");
+  it("names each meeting when there are several", () => {
+    const html = draw([one, { ...one, id: "n", title: "Ensayo" }]);
+    expect(html).toContain("«Culto»");
+    expect(html).toContain("«Ensayo»");
+  });
+
+  it("shows nothing on a free day", () => {
+    expect(draw([])).toBe("");
   });
 
   it("answering it keeps the same attempt", () => {
