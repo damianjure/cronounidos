@@ -39,7 +39,7 @@ export async function saveSongChords(form: FormData) {
   });
   if (error)
     return redirect(
-      `/canciones?error=${rpcErrorCode(error.message)}`,
+      `/canciones?error=${rpcErrorCode(error)}`,
       RedirectType.replace,
     );
   revalidatePath("/recursos");
@@ -79,10 +79,7 @@ export async function undoSongChords(form: FormData) {
     p_entry: p.data.entryId,
   });
   if (error)
-    return redirect(
-      back({ error: rpcErrorCode(error.message) }),
-      RedirectType.replace,
-    );
+    return redirect(back({ error: rpcErrorCode(error) }), RedirectType.replace);
   revalidatePath("/recursos");
   return redirect(back({ ok: "cifrado-deshecho" }), RedirectType.replace);
 }

@@ -13,7 +13,6 @@ import { expect, it } from "vitest";
 // Errores que no vienen de un `raise` nuestro sino de Postgres mismo.
 const POSTGRES_NATIVE = new Set([
   "duplicate key", // violación de unique: "duplicate key value violates…"
-  "permission denied", // falta de grant: "permission denied for function…"
 ]);
 
 const RECEIVER =

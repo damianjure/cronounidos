@@ -317,7 +317,7 @@ export async function saveSongMedia(
   if (error)
     return {
       message:
-        rpcErrorCode(error.message) === "permiso"
+        rpcErrorCode(error) === "permiso"
           ? "No tenés permiso para editar esta canción."
           : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
@@ -370,7 +370,7 @@ export async function saveSongDetails(
       };
     return {
       message:
-        rpcErrorCode(error.message) === "permiso"
+        rpcErrorCode(error) === "permiso"
           ? "No tenés permiso para editar esta canción."
           : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
