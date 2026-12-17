@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { withCode } from "./helpers/db-error-variants";
 import * as actions from "@/app/(interno)/cronograma/[id]/cierre/attendance-actions";
 
 const m = vi.hoisted(() => ({
@@ -109,7 +110,7 @@ it.each(["setCierreParticipation", "setNonTeamParticipation"])(
       ["Forbidden", "No tenés permiso para corregir esta participación."],
       ["timeout", "No se pudo guardar. Intentá de nuevo."],
     ]) {
-      m.rpc.mockResolvedValueOnce({ error: { message } });
+      m.rpc.mockResolvedValueOnce({ error: withCode(message) });
       await expect(save(form(initial))).resolves.toEqual({ message: code });
     }
     expect(m.rpc).toHaveBeenCalledTimes(2);

@@ -7,6 +7,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+import { withCode } from "./helpers/db-error-variants";
 import { loadAgenda } from "@/lib/agenda/server";
 
 const WITNESS = "TESTIGO-PREDICADOR";
@@ -140,7 +141,7 @@ function asTeamMember(published: string | null, message: string) {
       rpc: (name: string) =>
         Promise.resolve(
           name === "get_agenda_relevance"
-            ? { data: null, error: { message } }
+            ? { data: null, error: withCode(message) }
             : name === "message_preachers"
               ? { data: [], error: null }
               : { data: false, error: null },

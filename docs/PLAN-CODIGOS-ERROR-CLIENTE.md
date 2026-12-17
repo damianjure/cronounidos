@@ -4,7 +4,7 @@
 
 ## Reglas de la serie
 - Un PR por grupo, ordenado por riesgo. Sin migraciones nuevas salvo texto sin código (pedir OK al propietario; nunca aplicar al Supabase real). No tocar caja-chica ni docu-media-us.
-- El respaldo por texto de `isDbError` **sigue vivo**; retirarlo es un pendiente aparte, cuando todos los entornos tengan la migración.
+- El respaldo por texto de `isDbError` se **retiró** el 17/12/2026: decide solo por código (los `messages` de la tabla quedan para el generador, el contrato y el guardia).
 - Cada sitio migrado lleva test con el error **por código** y **por texto viejo**, y se muestra el negativo (el test falla contra el código viejo y falla si se rompe la decisión). Helper: `tests/helpers/db-error-variants.ts` (`dbErrorVariants(key)`, `otherDbError`).
 - Para no cambiar conducta: ver qué textos emite cada RPC con `select pg_get_functiondef(...)` en el Supabase local y migrar a las claves que emite (un `includes("Confirmation required")` viejo cubría 3 claves; `/conflict/` cubría varias).
 - Evidencia por grupo: E2E por rol (`PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium npm run test:e2e:auth:local -- <specs> --trace off`), `npm run verify:push` (tarda ~30 min; una tarea pesada a la vez), y decir qué no se pudo comprobar. Push: `git -c push.negotiate=true -c core.hooksPath="$PWD/.githooks" push -u origin RAMA`. Commits sin mencionar el modelo. No mergear.
@@ -25,7 +25,7 @@ Todos mergeados el 17/12/2026:
 
 Hecho después: claves `swapStale` (CU116) y `resourceInUse` (CU319) con la migración `20270218120400` (#511), aplicada a mano en el Supabase real el 17/12/2026 por el propietario (no verificada desde la sesión).
 
-Pendiente: retirar el respaldo por texto de `isDbError` (cuando todos los entornos tengan las tres migraciones de códigos); «Base team is locked» queda fuera.
+Respaldo por texto de `isDbError` **retirado** el 17/12/2026; «Base team is locked» queda fuera de la tabla. Serie cerrada.
 
 ## Test guardia (PR 7)
 Un test que **falle** si aparece en `src` un `message.includes("<texto de DB_ERRORS>")` (también `===`, `startsWith`, regex) fuera de `src/lib/db-errors.ts`. Mostrar el negativo agregando uno a propósito. Excepciones explícitas: «Base team is locked» y los textos de la sección C.
