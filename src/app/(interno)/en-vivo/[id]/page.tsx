@@ -6,6 +6,7 @@ import { readLive } from "@/lib/live-actions";
 import { LiveConsole } from "@/components/live/live-console";
 import { ForceDarkTheme } from "@/components/force-dark-theme";
 import { hasPersonasScreen, loadPersonasNav } from "@/lib/meeting-nav";
+import { canEditMeetings } from "@/lib/editor/server";
 export const metadata = { title: "En vivo" };
 
 export default async function LivePage({
@@ -18,11 +19,15 @@ export default async function LivePage({
   const result = await readLive(id, { includeReplacements: true });
   // Same 404 as a meeting that does not exist: no hint about which ones do.
   if (!result.ok && result.denied) notFound();
-  if (!result.ok)
+  if (!result.ok) {
+    // Quien no edita no tiene el editor: vuelve a la vista de consulta.
+    const backHref = (await canEditMeetings())
+      ? `/cronograma/${id}`
+      : `/cronograma/${id}/ver`;
     return (
       <>
         <ForceDarkTheme />
-        <Link className="back-link" href={`/cronograma/${id}`}>
+        <Link className="back-link" href={backHref}>
           <ChevronLeft size={18} aria-hidden="true" />
           Cronograma
         </Link>
@@ -39,6 +44,7 @@ export default async function LivePage({
         )}
       </>
     );
+  }
   // «Ver respuestas»: operating the live meeting does not open «Personas», so
   // whoever cannot open it keeps going to their own answers.
   const nav = result.snapshot.confirmations ? await loadPersonasNav(id) : null;

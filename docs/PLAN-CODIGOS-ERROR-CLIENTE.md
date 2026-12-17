@@ -23,7 +23,9 @@ Todos mergeados el 17/12/2026:
 | 6 | Música y notas | #509 |
 | 7 | Test guardia + catálogos y contenidos que faltaban | este PR |
 
-Pendiente: retirar el respaldo por texto de `isDbError`; claves nuevas para «Swap is stale» y «Resource (file) in use» (migración sin preparar, pide OK del propietario); «Base team is locked» queda fuera.
+Hecho después: claves `swapStale` (CU116) y `resourceInUse` (CU319) con la migración `20270218120400` (#511), aplicada a mano en el Supabase real el 17/12/2026 por el propietario (no verificada desde la sesión).
+
+Pendiente: retirar el respaldo por texto de `isDbError` (cuando todos los entornos tengan las tres migraciones de códigos); «Base team is locked» queda fuera.
 
 ## Test guardia (PR 7)
 Un test que **falle** si aparece en `src` un `message.includes("<texto de DB_ERRORS>")` (también `===`, `startsWith`, regex) fuera de `src/lib/db-errors.ts`. Mostrar el negativo agregando uno a propósito. Excepciones explícitas: «Base team is locked» y los textos de la sección C.
