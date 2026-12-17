@@ -49,7 +49,7 @@ async function run(
       "error",
       isDbError(error, "forbidden")
         ? "permiso"
-        : error.message.includes("duplicate")
+        : error.code === "23505"
           ? "repetido"
           : isDbError(error, "participantVersionConflict")
             ? "conflicto"
