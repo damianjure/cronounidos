@@ -51,12 +51,10 @@ describe("la pantalla", () => {
     page.indexOf("<WorshipSummary"),
   );
 
-  it("pone el ⋮ con Subir, Bajar y Quitar canción arriba, junto al título", () => {
-    const head = card.indexOf("song-card-head");
-    expect(head).toBeGreaterThan(0);
-    const menu = card.indexOf("aria-label={`Más acciones de");
-    expect(menu).toBeGreaterThan(head);
-    expect(menu).toBeLessThan(card.indexOf("<SongVoices"));
+  it("abre cada canción en una hoja con tono y voces primero y Subir, Bajar y Quitar al final", () => {
+    expect(card).toContain("<SongRowSheet");
+    expect(card).not.toContain("song-card-head");
+    expect(card).not.toContain("Más acciones de");
     for (const kept of [
       "action={moveSong}",
       "action={removeSong}",
@@ -64,26 +62,30 @@ describe("la pantalla", () => {
       'confirmLabel: "Quitar canción"',
     ])
       expect(card).toContain(kept);
-    expect(card.indexOf("action={moveSong}")).toBeLessThan(
-      card.indexOf("<SongVoices"),
-    );
-    expect(card.indexOf("action={removeSong}")).toBeLessThan(
-      card.indexOf("<SongVoices"),
+    const voices = card.indexOf("<SongVoices");
+    expect(voices).toBeGreaterThan(0);
+    expect(card.indexOf("action={moveSong}")).toBeGreaterThan(voices);
+    expect(card.indexOf("action={removeSong}")).toBeGreaterThan(
+      card.indexOf("action={moveSong}"),
     );
   });
 
-  it("ya no deja la fila de orden al pie ni el selector de tono aparte", () => {
+  it("deja «Compartir» como única acción principal, en la barra fija", () => {
+    const bar = page.indexOf("setlist-actionbar");
+    expect(bar).toBeGreaterThan(page.indexOf("</WorshipSummary>"));
+    expect(page.indexOf("action={shareRepertoire}")).toBeGreaterThan(
+      page.indexOf("</WorshipSummary>"),
+    );
+    expect(page.match(/action=\{shareRepertoire\}/g)).toHaveLength(1);
+  });
+
+  it("deja una fila por canción: número, título, tono y voces", () => {
+    expect(card).toContain("songRowDetail(");
     expect(card).not.toContain("<SongKeyPicker");
     expect(card).toContain("Nota interna");
     // El cifrado se edita en la canción, donde se guarda con su tono.
     expect(card).not.toContain('name="chords"');
     expect(card).toContain("Editar acordes");
-    expect(card.lastIndexOf("action={moveSong}")).toBeLessThan(
-      card.indexOf("Nota interna"),
-    );
-    expect(card.lastIndexOf("action={removeSong}")).toBeLessThan(
-      card.indexOf("Nota interna"),
-    );
   });
 });
 

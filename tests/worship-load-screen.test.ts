@@ -205,7 +205,7 @@ describe("el equipo del día y quién lidera", () => {
     expect(html).toContain('role="combobox"');
     expect(html).toContain('name="leader" value=""');
     expect(html).not.toContain("★");
-    expect(html).toContain("Todavía no elegiste a nadie.");
+    expect(html).toContain("Todavía no elegiste a nadie");
   });
 
   it("quien no escribe no ve el formulario", () => {
@@ -312,11 +312,13 @@ describe("la pantalla del repertorio arma la carga en su orden", () => {
     expect(summary).toBeGreaterThan(0);
     // Después de las canciones y de los pliegues, y fuera de cualquier
     // desplegable: Música no termina sin ver qué falta y sin poder compartir.
-    expect(summary).toBeGreaterThan(page.indexOf("{data.items.map("));
-    expect(summary).toBeGreaterThan(page.lastIndexOf("<details"));
-    expect(page.indexOf("<WorshipDayTeam")).toBeLessThan(
-      page.indexOf("{data.items.map("),
+    const songs = page.indexOf("{data.items.map((s, index)");
+    expect(songs).toBeGreaterThan(0);
+    expect(summary).toBeGreaterThan(songs);
+    expect(summary).toBeGreaterThan(
+      page.indexOf('className="panel song-fold"'),
     );
+    expect(page.indexOf("<WorshipDayTeam")).toBeLessThan(songs);
   });
 
   it("no duplica el orden de las canciones ni el «Compartir» de siempre", () => {

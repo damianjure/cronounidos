@@ -45,7 +45,8 @@ import {
   parseWorshipDay,
   voiceChoices,
 } from "@/lib/music/worship";
-import { MenuIcon } from "@/components/ui-icons";
+import { SongRowSheet } from "@/components/music/song-row-sheet";
+import { songRowDetail } from "@/lib/music/setlist-row";
 
 const okText: Record<string, string> = {
   quitada: "Canción quitada.",
@@ -382,172 +383,181 @@ async function MusicScreen({
       )}
       <WorshipDayTeam meetingId={id} day={day} editable={editable} />
       <div className="stack repertoire-cards">
-        {data.canWrite && data.items.length > 0 && (
-          <p className="muted">
-            {data.items.length === 1
-              ? "1 canción"
-              : `${data.items.length} canciones`}{" "}
-            · {data.items.filter((item) => item.lyrics?.trim()).length} con
-            letra ·{" "}
-            {data.items.filter((item) => songLinks(item.songId) > 0).length} con
-            enlaces
-          </p>
+        {data.items.length > 0 && (
+          <div className="song-list-head">
+            <h2 className="section-heading">
+              {data.items.length === 1
+                ? "1 canción"
+                : `${data.items.length} canciones`}
+            </h2>
+            {data.canWrite && (
+              <span className="muted">
+                {data.items.filter((item) => item.lyrics?.trim()).length} con
+                letra ·{" "}
+                {data.items.filter((item) => songLinks(item.songId) > 0).length}{" "}
+                con enlaces
+              </span>
+            )}
+          </div>
         )}
-        <ol className="stack" style={plainList}>
-          {data.items.map((s) => (
-            <li className="panel song-card" key={s.songId}>
-              <div className="song-card-top">
-                <div className="song-card-head">
-                  <h2>{s.title}</h2>
-                  {editable && (
-                    <details className="consult-share song-card-menu">
-                      <summary
-                        className="button button-outline consult-more"
-                        aria-label={`Más acciones de ${s.title}`}
-                      >
-                        <MenuIcon />
-                      </summary>
-                      <div className="consult-share-menu">
-                        {(["up", "down"] as const).map((dir) => (
-                          <form action={moveSong} key={dir}>
-                            <Hidden id={id} version={data.version} />
-                            <input
-                              type="hidden"
-                              name="songId"
-                              value={s.songId}
-                            />
-                            <input type="hidden" name="dir" value={dir} />
-                            <SubmitButton
-                              variant="ghost"
-                              aria-label={
-                                dir === "up"
-                                  ? `Subir ${s.title}`
-                                  : `Bajar ${s.title}`
-                              }
-                            >
-                              {dir === "up" ? (
-                                <ArrowUp size={20} aria-hidden="true" />
-                              ) : (
-                                <ArrowDown size={20} aria-hidden="true" />
-                              )}
-                              {dir === "up" ? "Subir" : "Bajar"}
-                            </SubmitButton>
-                          </form>
-                        ))}
-                        <hr className="menu-separator" />
-                        <ConfirmForm
-                          action={removeSong}
-                          confirm={{
-                            title: "¿Quitar la canción del setlist?",
-                            description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
-                            confirmLabel: "Quitar canción",
-                            destructive: true,
-                          }}
-                        >
-                          <Hidden id={id} version={data.version} />
-                          <input type="hidden" name="songId" value={s.songId} />
-                          <SubmitButton variant="ghost" className="menu-danger">
-                            <Trash2 size={20} aria-hidden="true" />
-                            Quitar canción
-                          </SubmitButton>
-                        </ConfirmForm>
-                      </div>
-                    </details>
-                  )}
-                </div>
-                <p className="muted">
-                  {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
-                    "Bloque"}
-                  {s.key ? ` · Tono ${s.key}` : ""}
-                </p>
-                {data.canWrite && (
-                  <p className="song-marks">
-                    <span
-                      className="pill"
-                      data-tone={s.lyrics?.trim() ? "success" : "pending"}
-                    >
-                      {s.lyrics?.trim() && <span aria-hidden="true">✓ </span>}
-                      {s.lyrics?.trim() ? "Letra" : "Sin letra"}
-                    </span>
-                    <span
-                      className="pill"
-                      data-tone={songLinks(s.songId) ? "success" : "pending"}
-                    >
-                      {songLinks(s.songId) > 0 && (
-                        <span aria-hidden="true">✓ </span>
-                      )}
-                      {songLinks(s.songId) === 0
-                        ? "Sin enlaces"
-                        : songLinks(s.songId) === 1
-                          ? "1 enlace"
-                          : `${songLinks(s.songId)} enlaces`}
-                    </span>
-                  </p>
-                )}
-              </div>
-              <SongVoices
-                meetingId={id}
-                songId={s.songId}
-                title={s.title}
-                leads={leads[s.songId] ?? []}
-                options={voiceChoices(day, leads[s.songId] ?? [])}
-                editable={editable}
-                version={data.version}
-                currentKey={s.key ?? null}
-              />
-              <MeetingSongChart
-                chords={s.chords}
-                chordsKey={s.chordsKey}
-                meetingKey={s.key}
-              />
-              {s.lyrics ? (
-                <details>
-                  <summary>Letra</summary>
-                  <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
-                    {s.lyrics}
-                  </pre>
-                  <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
-                </details>
-              ) : null}
-              {s.notes && <p className="muted">Nota interna: {s.notes}</p>}
-              {editable && (
-                <details>
-                  <summary>Nota interna</summary>
-                  <form action={saveSongPrivate} className="stack">
-                    <Hidden id={id} version={data.version} />
-                    <input type="hidden" name="songId" value={s.songId} />
-                    <p className="muted">
-                      Solo Música la ve y vale para todas las reuniones donde
-                      esté esta canción.
-                    </p>
-                    <label className="field">
-                      Nota interna
-                      <textarea
-                        name="notes"
-                        rows={3}
-                        maxLength={5000}
-                        defaultValue={s.notes ?? ""}
+        {data.items.length > 0 && (
+          <ol className="panel song-list" style={plainList}>
+            {data.items.map((s, index) => {
+              const row = songRowDetail(
+                s.key,
+                leads[s.songId] ?? [],
+                editable && day.candidates.length > 0,
+              );
+              return (
+                <li key={s.songId}>
+                  <SongRowSheet
+                    number={index + 1}
+                    title={s.title}
+                    detail={row.text}
+                    voicePending={row.voicePending}
+                    noLyrics={data.canWrite && !s.lyrics?.trim()}
+                    subtitle={
+                      data.blocks.find((b) => b.blockKey === s.blockKey)
+                        ?.name ?? "Bloque"
+                    }
+                  >
+                    <div className="stack song-sheet">
+                      <SongVoices
+                        meetingId={id}
+                        songId={s.songId}
+                        title={s.title}
+                        leads={leads[s.songId] ?? []}
+                        options={voiceChoices(day, leads[s.songId] ?? [])}
+                        editable={editable}
+                        version={data.version}
+                        currentKey={s.key ?? null}
                       />
-                    </label>
-                    <SubmitButton variant="outline">Guardar nota</SubmitButton>
-                  </form>
-                  <p>
-                    <Link
-                      className="button button-outline"
-                      href={recursosHref("canciones", {
-                        q: s.title,
-                        song: s.songId,
-                        ficha: "acordes",
-                      })}
-                    >
-                      Editar acordes
-                    </Link>
-                  </p>
-                </details>
-              )}
-            </li>
-          ))}
-        </ol>
+                      <MeetingSongChart
+                        chords={s.chords}
+                        chordsKey={s.chordsKey}
+                        meetingKey={s.key}
+                      />
+                      {s.lyrics ? (
+                        <details>
+                          <summary>Letra</summary>
+                          <pre
+                            className="muted"
+                            style={{ whiteSpace: "pre-wrap" }}
+                          >
+                            {s.lyrics}
+                          </pre>
+                          <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+                        </details>
+                      ) : null}
+                      {s.notes && (
+                        <p className="muted">Nota interna: {s.notes}</p>
+                      )}
+                      {editable && (
+                        <>
+                          <details>
+                            <summary>Nota interna</summary>
+                            <form action={saveSongPrivate} className="stack">
+                              <Hidden id={id} version={data.version} />
+                              <input
+                                type="hidden"
+                                name="songId"
+                                value={s.songId}
+                              />
+                              <p className="muted">
+                                Solo Música la ve y vale para todas las
+                                reuniones donde esté esta canción.
+                              </p>
+                              <label className="field">
+                                Nota interna
+                                <textarea
+                                  name="notes"
+                                  rows={3}
+                                  maxLength={5000}
+                                  defaultValue={s.notes ?? ""}
+                                />
+                              </label>
+                              <SubmitButton variant="outline">
+                                Guardar nota
+                              </SubmitButton>
+                            </form>
+                            <p>
+                              <Link
+                                className="button button-outline"
+                                href={recursosHref("canciones", {
+                                  q: s.title,
+                                  song: s.songId,
+                                  ficha: "acordes",
+                                })}
+                              >
+                                Editar acordes
+                              </Link>
+                            </p>
+                          </details>
+                          <div className="song-sheet-actions">
+                            {(["up", "down"] as const).map((dir) => (
+                              <form action={moveSong} key={dir}>
+                                <Hidden id={id} version={data.version} />
+                                <input
+                                  type="hidden"
+                                  name="songId"
+                                  value={s.songId}
+                                />
+                                <input type="hidden" name="dir" value={dir} />
+                                <SubmitButton
+                                  variant="outline"
+                                  disabled={
+                                    (dir === "up" && index === 0) ||
+                                    (dir === "down" &&
+                                      index === data.items.length - 1)
+                                  }
+                                  aria-label={
+                                    dir === "up"
+                                      ? `Subir ${s.title}`
+                                      : `Bajar ${s.title}`
+                                  }
+                                >
+                                  {dir === "up" ? (
+                                    <ArrowUp size={20} aria-hidden="true" />
+                                  ) : (
+                                    <ArrowDown size={20} aria-hidden="true" />
+                                  )}
+                                  {dir === "up" ? "Subir" : "Bajar"}
+                                </SubmitButton>
+                              </form>
+                            ))}
+                            <ConfirmForm
+                              action={removeSong}
+                              confirm={{
+                                title: "¿Quitar la canción del setlist?",
+                                description: `«${s.title}» se quita de esta reunión. Podés volver a agregarla.`,
+                                confirmLabel: "Quitar canción",
+                                destructive: true,
+                              }}
+                            >
+                              <Hidden id={id} version={data.version} />
+                              <input
+                                type="hidden"
+                                name="songId"
+                                value={s.songId}
+                              />
+                              <SubmitButton
+                                variant="outline"
+                                className="menu-danger"
+                              >
+                                <Trash2 size={20} aria-hidden="true" />
+                                Quitar canción
+                              </SubmitButton>
+                            </ConfirmForm>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </SongRowSheet>
+                </li>
+              );
+            })}
+          </ol>
+        )}
         {!data.items.length && (
           <EmptyState
             title="Todavía no hay canciones en este setlist"
@@ -562,88 +572,96 @@ async function MusicScreen({
         )}
 
         {editable && (
-          <section className="panel" aria-labelledby="add-song">
-            <h2 id="add-song">Agregar canción</h2>
-            <form
-              action={appPath(`/repertorio/${id}`)}
-              className="editor-toolbar"
-            >
-              <label className="field">
-                Escribí el título para ver si ya está en la biblioteca
-                <input
-                  type="search"
-                  name="q"
-                  enterKeyHint="search"
-                  defaultValue={q}
-                  maxLength={200}
-                />
-              </label>
-              <button className="button button-outline">Buscar</button>
-            </form>
-            {suggestions.map((s) => (
-              <form action={addSong} className="editor-toolbar" key={s.id}>
-                <Hidden id={id} version={data.version} />
-                <input type="hidden" name="songId" value={s.id} />
-                <span>
-                  {s.title}{" "}
-                  <span className="muted">
-                    · {s.artist ?? "Sin artista"} · {tagText[s.area_tag]}
-                  </span>
-                </span>
-                {blockSelect}
-                <SubmitButton variant="outline">Agregar esta</SubmitButton>
-              </form>
-            ))}
-            {q.length >= 2 && !suggestions.length && (
-              <p className="muted">
-                No hay coincidencias: podés cargarla como nueva.
-              </p>
-            )}
-            <details
-              className="song-fold"
-              open={q.length >= 2 && !suggestions.length}
-            >
-              <summary>¿No está? Cargarla nueva</summary>
-              <form action={addSong} className="stack">
-                <Hidden id={id} version={data.version} />
-                <p className="muted">Queda en la biblioteca con tu nombre.</p>
+          <details
+            className="add-song"
+            id="add-song"
+            open={q.length >= 2 || undefined}
+          >
+            <summary className="button button-outline">
+              + Agregar canción
+            </summary>
+            <div className="panel stack">
+              <form
+                action={appPath(`/repertorio/${id}`)}
+                className="editor-toolbar"
+              >
                 <label className="field">
-                  Título
+                  Escribí el título para ver si ya está en la biblioteca
                   <input
-                    name="title"
+                    type="search"
+                    name="q"
+                    enterKeyHint="search"
                     defaultValue={q}
-                    required
                     maxLength={200}
                   />
                 </label>
-                <label className="field">
-                  Artista (opcional)
-                  <input name="artist" maxLength={200} />
-                </label>
-                <label className="field">
-                  Etiqueta
-                  <select name="tag" defaultValue="music">
-                    <option value="music">Música</option>
-                    <option value="choir">Coro</option>
-                    <option value="both">Coro y Música</option>
-                  </select>
-                </label>
-                {blockSelect}
-                <label className="field">
-                  Tono (opcional)
-                  <select name="key" defaultValue="">
-                    <option value="">Sin tono</option>
-                    {SONG_KEYS.map((k) => (
-                      <option key={k} value={k}>
-                        {k}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <SubmitButton>Cargar y agregar</SubmitButton>
+                <button className="button button-outline">Buscar</button>
               </form>
-            </details>
-          </section>
+              {suggestions.map((s) => (
+                <form action={addSong} className="editor-toolbar" key={s.id}>
+                  <Hidden id={id} version={data.version} />
+                  <input type="hidden" name="songId" value={s.id} />
+                  <span>
+                    {s.title}{" "}
+                    <span className="muted">
+                      · {s.artist ?? "Sin artista"} · {tagText[s.area_tag]}
+                    </span>
+                  </span>
+                  {blockSelect}
+                  <SubmitButton variant="outline">Agregar esta</SubmitButton>
+                </form>
+              ))}
+              {q.length >= 2 && !suggestions.length && (
+                <p className="muted">
+                  No hay coincidencias: podés cargarla como nueva.
+                </p>
+              )}
+              <details
+                className="song-fold"
+                open={q.length >= 2 && !suggestions.length}
+              >
+                <summary>¿No está? Cargarla nueva</summary>
+                <form action={addSong} className="stack">
+                  <Hidden id={id} version={data.version} />
+                  <p className="muted">Queda en la biblioteca con tu nombre.</p>
+                  <label className="field">
+                    Título
+                    <input
+                      name="title"
+                      defaultValue={q}
+                      required
+                      maxLength={200}
+                    />
+                  </label>
+                  <label className="field">
+                    Artista (opcional)
+                    <input name="artist" maxLength={200} />
+                  </label>
+                  <label className="field">
+                    Etiqueta
+                    <select name="tag" defaultValue="music">
+                      <option value="music">Música</option>
+                      <option value="choir">Coro</option>
+                      <option value="both">Coro y Música</option>
+                    </select>
+                  </label>
+                  {blockSelect}
+                  <label className="field">
+                    Tono (opcional)
+                    <select name="key" defaultValue="">
+                      <option value="">Sin tono</option>
+                      {SONG_KEYS.map((k) => (
+                        <option key={k} value={k}>
+                          {k}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <SubmitButton>Cargar y agregar</SubmitButton>
+                </form>
+              </details>
+            </div>
+          </details>
         )}
 
         {!editable && data.playlist && (
@@ -722,26 +740,29 @@ async function MusicScreen({
             </form>
           )}
           {data.canShare && !data.locked && (
-            <form action={shareRepertoire} className="stack">
-              <Hidden id={id} version={data.version} />
+            <details className="page-help">
+              <summary>Cómo funciona</summary>
               <p className="muted">
                 Al compartir avisamos a Multimedia y al resto de la reunión. Lo
                 que falte no lo frena. Los cifrados y las notas internas quedan
                 en Música.
               </p>
-              <SubmitButton>
-                {data.sharedVersion
-                  ? "Volver a compartir setlist"
-                  : "Compartir setlist"}
-              </SubmitButton>
-              {data.sharedVersion ? (
-                <p className="muted">
-                  Compartido · versión {data.sharedVersion}
-                </p>
-              ) : null}
-            </form>
+            </details>
           )}
         </WorshipSummary>
+        {data.canShare && !data.locked && (
+          <form
+            action={shareRepertoire}
+            className="live-actionbar setlist-actionbar"
+          >
+            <Hidden id={id} version={data.version} />
+            <SubmitButton>
+              {data.sharedVersion
+                ? "Volver a compartir setlist"
+                : "Compartir setlist"}
+            </SubmitButton>
+          </form>
+        )}
       </div>
     </>
   );

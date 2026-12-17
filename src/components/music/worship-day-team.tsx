@@ -3,6 +3,7 @@ import { useState } from "react";
 import { PillPicker, type PickOption } from "@/components/pick/pill-picker";
 import { SubmitButton } from "@/components/submit-button";
 import { saveWorshipTeam } from "@/app/(interno)/repertorio/[id]/actions";
+import { teamLine } from "@/lib/music/setlist-row";
 import {
   TEAM_LATER_HINT,
   teamOfDay,
@@ -46,34 +47,45 @@ export function WorshipDayTeam({
     setLeader(id);
     if (id && !selected.includes(id)) setSelected([...selected, id]);
   };
-  const leaderName = current.leader ? nameOf(current.leader) : null;
 
   if (!editable)
     return (
-      <section className="panel" data-worship-team="true">
-        <h2>Equipo del día</h2>
-        {current.people.length ? (
-          <p className="muted">
-            {current.people.map((id) => nameOf(id)).join(" · ")}
-            {leaderName ? ` · Lidera ${leaderName}` : ""}
-          </p>
-        ) : (
-          <p className="muted">El equipo del día todavía no está elegido.</p>
-        )}
+      <section className="panel team-row" data-worship-team="true">
+        <strong>
+          Equipo del día
+          {current.people.length ? ` · ${current.people.length}` : ""}
+        </strong>
+        <small className="muted">
+          {current.people.length
+            ? teamLine(
+                current.people.map((id) => ({
+                  personId: id,
+                  name: nameOf(id),
+                })),
+                current.leader ?? "",
+              )
+            : "El equipo del día todavía no está elegido."}
+        </small>
       </section>
     );
 
-  const summary = selected.length
-    ? `${selected.length} ${selected.length === 1 ? "persona" : "personas"}${
-        leader ? ` · Lidera ${nameOf(leader)}` : " · Sin líder marcado"
-      }`
-    : "Todavía no elegiste a nadie.";
+  const summary = teamLine(
+    selected.map((id) => ({ personId: id, name: nameOf(id) })),
+    leader,
+  );
+  // One row that says who leads and who sings; it opens the picker as it was.
   return (
-    <section className="panel" data-worship-team="true">
-      <h2>Equipo del día</h2>
-      <p className="muted" aria-live="polite">
-        {summary}
-      </p>
+    <details className="panel team-fold" data-worship-team="true">
+      <summary>
+        <span className="team-fold-text">
+          <strong>
+            Equipo del día{selected.length ? ` · ${selected.length}` : ""}
+          </strong>
+          <small className="muted" aria-live="polite">
+            {summary}
+          </small>
+        </span>
+      </summary>
       <details className="page-help">
         <summary>Cómo funciona</summary>
         <p className="muted">{TEAM_LATER_HINT}</p>
@@ -109,6 +121,6 @@ export function WorshipDayTeam({
           <SubmitButton variant="outline">Guardar equipo del día</SubmitButton>
         </form>
       )}
-    </section>
+    </details>
   );
 }

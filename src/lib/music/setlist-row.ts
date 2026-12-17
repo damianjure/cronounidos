@@ -1,0 +1,39 @@
+// Setlist (plan UI/UX 17/12/2026): the one line each song row and the collapsed
+// «Equipo del día» row say, so the screen reads who leads and who sings without
+// opening anything.
+
+type Named = { personId: string; name: string | null };
+
+const firstName = (name: string | null) =>
+  name?.trim().split(/\s+/)[0] || "Integrante";
+
+/** «Tono G · Ana Martínez»: one voice by full name, several by first name. */
+export function songRowDetail(
+  key: string | null | undefined,
+  voices: Named[],
+  canPick: boolean,
+) {
+  const tone = key ? `Tono ${key}` : "Sin tono";
+  if (voices.length === 0)
+    return canPick
+      ? { text: `${tone} · Voz por elegir`, voicePending: true }
+      : { text: tone, voicePending: false };
+  const names =
+    voices.length === 1
+      ? [voices[0].name ?? "Voz asignada"]
+      : voices.map((voice) => firstName(voice.name));
+  return { text: `${tone} · ${names.join(", ")}`, voicePending: false };
+}
+
+/** «Lidera Ana Martínez · Luis, Eva»: the leader in full, the rest by first name. */
+export function teamLine(team: Named[], leaderId: string) {
+  if (team.length === 0) return "Todavía no elegiste a nadie";
+  const leader = team.find((person) => person.personId === leaderId);
+  const others = team
+    .filter((person) => person.personId !== leader?.personId)
+    .map((person) => firstName(person.name));
+  const head = leader
+    ? `Lidera ${leader.name ?? "Integrante"}`
+    : "Sin líder marcado";
+  return others.length ? `${head} · ${others.join(", ")}` : head;
+}

@@ -23,12 +23,22 @@ import { createTeamRehearsal } from "@/lib/rehearsal-actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
 import { rehearsalTitle } from "@/lib/rehearsal";
-import { CreationCheck } from "@/components/editor/creation-check";
-import { CopyFold } from "@/components/editor/duplicate-sheet";
+import {
+  CreationCheck,
+  SameDayNotice,
+} from "@/components/editor/creation-check";
+import { CopyParts } from "@/components/editor/copy-parts";
+import { CopySourceCard } from "@/components/editor/copy-source-sheet";
+import {
+  meetingsOnDay,
+  takenMeetingDates,
+  type DayMeeting,
+} from "@/app/(interno)/cronograma/nueva/preview-actions";
 import { defaultCopyOptions } from "@/lib/editor/model";
 import { argentinaDate } from "@/lib/schedule-list";
 import { weekdayDateLabel } from "@/lib/date-label";
 import {
+  nextFreeDate,
   proposedBaseDate,
   proposedCopyDate,
   type PreviousMeeting,
@@ -180,6 +190,50 @@ export function NewMeetingForm({
       current = false;
     };
   }, [values.date, values.meetingTypeId, copying]);
+  // What the chosen day already has, said once under the date. For a copy it
+  // also looks for the next free day of the same weekday (decided 17/12/2026).
+  const [sameDay, setSameDay] = useState<{
+    date: string;
+    meetings: DayMeeting[];
+  } | null>(null);
+  const [freeDay, setFreeDay] = useState<{
+    date: string;
+    value: string | null;
+  } | null>(null);
+  const dayDate = step === "source" ? "" : values.date;
+  useEffect(() => {
+    if (!dayDate) return;
+    let current = true;
+    meetingsOnDay(dayDate).then(
+      (meetings) => current && setSameDay({ date: dayDate, meetings }),
+      () => current && setSameDay({ date: dayDate, meetings: [] }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [dayDate]);
+  const there = sameDay?.date === values.date ? sameDay.meetings : [];
+  const busyCopy = copying && there.length > 0;
+  useEffect(() => {
+    if (!busyCopy || !dayDate) return;
+    let current = true;
+    takenMeetingDates(dayDate).then(
+      (taken) =>
+        current &&
+        setFreeDay({
+          date: dayDate,
+          value: taken ? nextFreeDate(dayDate, taken) : null,
+        }),
+      () => current && setFreeDay({ date: dayDate, value: null }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [busyCopy, dayDate]);
+  const nextFree =
+    busyCopy && freeDay?.date === values.date ? freeDay.value : null;
+  // The day offer already names its meeting: it is not said twice.
+  const otherThere = there.filter((m) => m.id !== dayOffer?.meetingId);
   // Answers asked from the base for the chosen date: only when complete and
   // authorized; a failed load says so and offers to retry.
   const [answers, setAnswers] = useState<
@@ -264,11 +318,14 @@ export function NewMeetingForm({
     setStep("teams");
   }
   const count = (n: Step) => (n === "source" ? 1 : n === "when" ? 2 : 3);
+  // No «Paso N de M» before a way was chosen, nor for a copy (one screen).
   const question = (text: string) => (
     <>
-      <p className="muted step-count">
-        Paso {count(step)} de {total}
-      </p>
+      {path && !copying && step !== "source" && (
+        <p className="muted step-count">
+          Paso {count(step)} de {total}
+        </p>
+      )}
       <h2>{text}</h2>
     </>
   );
@@ -353,7 +410,7 @@ export function NewMeetingForm({
     ? "Creando…"
     : retrying
       ? "Reintentar"
-      : "Crear borrador";
+      : `${copying ? "Crear copia" : "Crear borrador"}${there.length ? " igual" : ""}`;
   const final = copying ? "when" : "teams";
   const check = (label: string) => (
     <CreationCheck
@@ -411,17 +468,12 @@ export function NewMeetingForm({
 
           <div className="new-step" hidden={step !== "source"}>
             {question("¿Desde dónde arrancás?")}
-            {previous.length > 0 &&
-              card(
-                "copy",
-                "Copiar la anterior",
-                "Actividades, puestos y personas",
-                previous.map((m) => ({
-                  id: m.id,
-                  name: m.title,
-                  hint: `${weekdayDateLabel(m.date)} · ${m.startLocalTime}`,
-                })),
-              )}
+            {previous.length > 0 && (
+              <CopySourceCard
+                rows={previous}
+                onPick={(id) => choose("copy", id)}
+              />
+            )}
             {(bases.length > 0 || basesFailed) && usualCard}
             {templates.length > 0 &&
               card("template", "Plantilla", "Actividades y puestos", templates)}
@@ -440,40 +492,47 @@ export function NewMeetingForm({
           </div>
 
           <div className="new-step" hidden={step !== "when"}>
-            {question("¿Cuándo?")}
+            {question(copying ? "Copiar reunión" : "¿Cuándo?")}
             {copying && source && (
               <p className="muted">
-                Copia de {source.title} · {weekdayDateLabel(source.date)}
+                De «{source.title}» · {weekdayDateLabel(source.date)}
               </p>
             )}
             <div className="panel field-grid">
               <RequiredLegend />
-              <label className="field">
-                <RequiredLabel>Fecha</RequiredLabel>
-                <input
-                  type="date"
-                  aria-label="Fecha"
-                  name="date"
-                  {...input("date")}
-                  required
-                />
-                {fieldError("date")}
-              </label>
-              <label className="field">
-                <RequiredLabel>Hora de inicio</RequiredLabel>
-                <input
-                  type="time"
-                  aria-label="Hora de inicio"
-                  name="startLocalTime"
-                  {...input("startLocalTime")}
-                  required
-                />
-                {fieldError("startLocalTime")}
-              </label>
+              <div className="date-time-row">
+                <label className="field">
+                  <RequiredLabel>Fecha</RequiredLabel>
+                  <input
+                    type="date"
+                    aria-label="Fecha"
+                    name="date"
+                    {...input("date")}
+                    required
+                  />
+                  {fieldError("date")}
+                </label>
+                <label className="field">
+                  <RequiredLabel>Hora de inicio</RequiredLabel>
+                  <input
+                    type="time"
+                    aria-label="Hora de inicio"
+                    name="startLocalTime"
+                    {...input("startLocalTime")}
+                    required
+                  />
+                  {fieldError("startLocalTime")}
+                </label>
+              </div>
               {copying ? (
                 <>
+                  <SameDayNotice
+                    there={there}
+                    nextFree={nextFree}
+                    onMove={(date) => setValues((v) => ({ ...v, date }))}
+                  />
                   {titleField}
-                  <CopyFold
+                  <CopyParts
                     options={options}
                     disabled={pending}
                     onChange={setOptions}
@@ -532,6 +591,13 @@ export function NewMeetingForm({
             </div>
             {/* El día ya tiene algo: retomarlo es abrir esa reunión, no crear otra. */}
             <DayProgramNotice offer={dayOffer} />
+            {!copying && (
+              <SameDayNotice
+                there={otherThere}
+                nextFree={null}
+                onMove={() => undefined}
+              />
+            )}
             {copying ? (
               <>
                 {problem}
