@@ -57,7 +57,10 @@ it("never widens to the whole team when the person is not valid", async () => {
 });
 
 it("comes back to the list with the reason when the database refuses", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   await expect(ask()).rejects.toThrow(`REDIRECT ${row}&error=consulta-permiso`);
 });
 
@@ -74,7 +77,10 @@ it("takes out someone without account through the database function", async () =
 });
 
 it("says it could not remove when the database refuses", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   await expect(
     removeUnlinkedMember(form({ team, person, confirmed: "1" })),
   ).rejects.toThrow(`REDIRECT /mi-area/equipo?area=${team}&error=equipo`);

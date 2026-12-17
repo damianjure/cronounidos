@@ -185,7 +185,7 @@ it("un error que la base explica muestra su texto", async () => {
   reply({
     create_meeting_whole: {
       data: null,
-      error: { code: "P0001", message: "Forbidden" },
+      error: { code: "42501", message: "Forbidden" },
     },
   });
   expect(await createMeeting({ message: "" }, form())).toMatchObject({
@@ -199,7 +199,7 @@ it("una fecha límite rechazada vuelve a mostrar las opciones de plazo", async (
     template_past_deadlines: { data: 1, error: null },
     create_meeting_whole: {
       data: null,
-      error: { code: "P0001", message: "Invalid deadline" },
+      error: { code: "CU011", message: "Invalid deadline" },
     },
   });
   const result = await createMeeting(

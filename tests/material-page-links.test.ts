@@ -28,7 +28,7 @@ const mount = (view: unknown, canLink = true) => {
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "get_material")
       return view === null
-        ? { data: null, error: { message: "Forbidden" } }
+        ? { data: null, error: { code: "42501", message: "Forbidden" } }
         : { data: view, error: null };
     if (name === "list_block_links")
       return {
@@ -110,7 +110,10 @@ it("S10: removing a link calls the same guarded function as the repertoire", asy
 
 it("S10: a refused removal reports the reason", async () => {
   mount(view);
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   const f = new FormData();
   f.set("meetingId", MEETING);
   f.set("linkId", LINK);

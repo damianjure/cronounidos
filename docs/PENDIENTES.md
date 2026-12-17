@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (15/12/2026):** 335 abiertos: 3 en «Ahora», 37 por decidir, 169 de código, 62 para probar en celular o cuenta real, 62 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (17/12/2026):** 349 abiertos: 3 en «Ahora», 37 por decidir, 176 de código, 62 para probar en celular o cuenta real, 69 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -56,6 +56,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. Plan pantalla por pantalla en `docs/PLAN-FLUIDEZ.md` (tandas 1 y 2 publicadas, tanda 3 de animaciones construida; falta mirar esqueletos y fundidos en un celular real). (prueba de fluidez, 15/12/2026)
 - [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
 - [ ] Reportar un problema o sugerir una mejora desde la app: decidir el alcance antes de construir. Propuesta en [REPORTES-DE-LA-APP.md](producto/REPORTES-DE-LA-APP.md). _(origen: propuesta del 14/12/2026, rescatada de la carpeta principal)_
+- [ ] Códigos de error: `isDbError(error, "forbidden")` toma como «sin permiso» cualquier 42501, también el `permission denied` nativo de Postgres (un GRANT que falta) y los rechazos de RLS. Riesgo: una lectura con un GRANT faltante se muestra como «no encontrado» o «sin permiso» en vez de «falla». Sin probar en `main`. Decidir si se limita a los textos de la tabla (los tests de `dbErrorVariants("forbidden")` exigen hoy lo contrario). (PR C de códigos de error, 17/12/2026)
 
 ## Por construir o arreglar (código)
 
@@ -102,6 +103,9 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda más: use-back-dismiss.ts `retire()` conserva timeout 500 ms. (h:769) (Hallazgos menores de la revisión de la ola 2, 19/11/2026)
 - [ ] Al terminar el vivo en `/en-vivo/[id]` no hay un enlace directo a Cierre (hoy: Reunión › En vivo › «Ver cierre»); no estaba en lo aprobado. (Después de la revisión de Cierre, 07/12/2026)
 - [ ] `/mi-servicio` a 360 px corta «diciembre» a mitad de palabra (B1b) y `/actualizar-clave` con objetivos táctiles de 22–24 px: hecho 09/12/2026 en `fix/errores-celular-09-12`. Falta: escala de títulos del vivo (B1). (revisión con celular 09/12/2026, [informe](https://github.com/damianjure/Crono-Docu/blob/main/informes/revision-celular-2026-12-09/INFORME.md))
+- [ ] Revisar y fusionar #498: el enlace «‹ Cronograma» del estado de error de `/en-vivo/[id]` va al editor solo para quien edita y a `/ver` para el resto (test por rol incluido; verificado con `verify:push`, sin E2E ni build). (diagnóstico de JS, 16/12/2026)
+- [ ] Dos canales de tiempo real para lo mismo en el modo en vivo: unificarlos; es complejidad y riesgo de que diverjan. (revisión de código, 16/12/2026)
+- [ ] Telemetría del vivo: hoy no hay forma de saber si la sincronización falla en producción. (revisión de código, 16/12/2026)
 
 ### Personas, equipos y permisos (26)
 
@@ -256,7 +260,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Auditoría de sensación nativa (H1 a H6) casi sin tocar: faltan `--touch-min`, `enterKeyHint`, popstate, `loading.tsx`, manifest oscuro (solapa con H1, H3 y H9 de «Rendimiento y sensación nativa»). (h:794) (Verificación contra el código, 20/11/2026)
 - [ ] Contenido de un equipo con muchos momentos sigue largo: 40 momentos miden 4,2 pantallas cerrados (reunión de prueba del límite). Origen: prueba del 07/12/2026. (Análisis después de publicar, 07/12/2026)
 - [ ] ~300 KB comprimidos de JS por página; Supabase (53 KB) y zod (27 KB) entran en todas. Zod se usa en muchos componentes del navegador, así que sacarlo no es un cambio chico. (Revisión del escritorio, 07/12/2026)
-- [ ] Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()` (red a Supabase Auth). Evaluar `auth.getClaims()` de `@supabase/ssr` (necesita claves de firma asimétricas en el proyecto). Toca autenticación: revisión aparte. Por qué primero: es el mayor ahorro de red por precarga que queda; toca autenticación, por eso pide revisión aparte. (Revisión del escritorio, 07/12/2026)
+  - Diagnóstico del 16/12/2026 (medido en local, CPU ×4, 9 Mbps/70 ms): 324–396 KB en la primera visita; base 224 KB (zod ≈27, sonner ≈10, tailwind-merge ≈9); ~72 KB son chunks lazy de Supabase tras hidratar. En pantallas normales el JS casi no mueve el LCP (con y sin JS, dentro del ruido): bajar KB rinde poco. Sin probar: rol «consulta»/Pastor y `program_managed`.
+- [x] ~~Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()`; evaluar `auth.getClaims()`.~~ Hecho el 16/12/2026 (#492): el proxy deja el resultado en la cabecera `x-crono-session` y `sessionUser()` usa `getClaims()` (verifica la firma ES256 en local) con respaldo a `getUser()`. Medido: `auth/v1/user` 104→52 ms. (Revisión del escritorio, 07/12/2026)
 
 ### Correos y cuenta (6)
 
@@ -266,6 +271,9 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)
 - [ ] Mensajes que faltan: cuenta eliminada y oferta repetida (h:790) (Verificación contra el código, 20/11/2026)
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. (revisión de código, 14/12/2026)
+- [ ] Pasar a elemento del servidor los ~35 `notFound()`/`redirect()` que se lanzan bajo el esqueleto de `loading.tsx`: tardan ~+1 s con CPU ×4 porque el navegador tiene que hidratar para pintarlos; se arreglan pantalla por pantalla al tocarlas. (#500, 16/12/2026)
+- [ ] Baja · Investigar por qué un 404 real sin `loading.tsx` llega con el `<body>` vacío (TTFB 72 ms, FCP 1364 ms); sospecha sin verificar: el `dynamic(..., {ssr:false})` de `shell.tsx` sin `Suspense` encima. (#500, 16/12/2026)
+- [ ] Baja · La pestaña dice «Editor de reunión» también para quien ve la vista de consulta en `/cronograma/[id]`; cambiarlo suma una consulta de permiso al `generateMetadata`. (#500, 16/12/2026)
 
 ## Por probar en celular o con cuenta real
 
@@ -351,6 +359,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ## Pruebas y deuda técnica
 
+- [ ] Códigos de error: retirar el respaldo por texto de `isDbError` (`messages` en `src/lib/db-errors.ts`). Ya se puede: las migraciones `20270218120200`, `…0300` y `…0400` están en producción; falta confirmar que ningún otro entorno quede atrás. Después, `tests/db-errors.test.ts` y `dbErrorVariants` dejan de probar el texto viejo. «Base team is locked» sigue por texto (sin clave, decidido). (PR C de códigos de error, 17/12/2026)
 - [ ] Ajustes de reuniones: la hoja de «Guardar como plantilla» desde el editor se probó por E2E, y Contenidos solo como Admin. (Sin verificar, 03/12/2026)
 - [ ] Auditoría de diseño antes de empujar y desplegar: revisión antes del push. (Puerta antes del push y del deploy, 19/11/2026)
 - [ ] Fase 3a · chequeo automático del DOM (`scripts/auditar-diseno.mjs`): probado en 5 pantallas; falta correrlo en las 60 y probar `/notas/[id]` y las tres subrutas de cronograma que ahora usan el chip «volver». (Auditoría de pantallas, 02/12/2026)
@@ -417,6 +426,11 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Baja · No se pueden borrar los acordes de una canción (`chords_format_ok('')` da falso), aunque el comentario del código sugiere que sí. (revisión de seguridad, 15/12/2026)
 - [ ] Baja · Tests de seguridad que el revisor no confirmó que existan: Responsable de otro equipo sin permiso de ensayo, `chords_key` oculto para quien no es de Música y `undo_song_chords` sin cruzar organizaciones. (revisión de seguridad, 15/12/2026)
 - [ ] Diagramas C4 de contexto y contenedores ([c4-context.md](architecture/c4-context.md), [c4-containers.md](architecture/c4-containers.md)): tienen `owner: TBD`; asignar responsable y revisarlos contra el código actual. _(origen: 14/12/2026, rescatados de la carpeta principal)_
+- [ ] Baja · El test de contrato de códigos solo ve `raise exception '<texto literal>'`; un texto armado con `%` no lo detectaría (hoy no hay ninguno). «Base team is locked» se distingue por texto (ya sale con `42501`). (códigos de error, 17/12/2026)
+- [ ] Test E2E intermitente: `replacements.spec.ts:81` falló una vez de 187 en la corrida completa sobre `main` (móvil: esperaba «Pendiente» y la fila decía «Guardando…»); repetido solo, pasa en escritorio y móvil. Esperar a que termine «Guardando…» antes de comprobar. (E2E sobre `main`, 16/12/2026)
+- [ ] Partir `meeting-editor.tsx`, `inicio` y `mi-area` (archivos muy grandes; mantenimiento, sin riesgo inmediato). (revisión de código, 16/12/2026)
+- [ ] Baja · Tests lentos: `verify:push` tarda 7–10 min; `isolate: false` ahorraría ~23 s por corrida. (revisión de código, 16/12/2026)
+- [ ] La función de intercambios entre integrantes está apagada (`MEMBER_SWAP_PROPOSALS = false` en `src/lib/member-swap-proposals.ts`; `/avisos` ya no llama `swap_candidates`); el E2E `swaps.spec.ts` queda omitido. Decidir si se enciende o se retira. (#495, 16/12/2026)
 
 ## Fuera de alcance por ahora (tercera etapa: varias iglesias)
 

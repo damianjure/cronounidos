@@ -149,7 +149,10 @@ it("«Crear persona» valida el nombre y usa el alta del directorio", async () =
     },
   });
   // Without the create permission the RPC refuses: nothing is invented.
-  rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   expect(
     await quickCreatePerson({
       requestId: crypto.randomUUID(),
@@ -309,7 +312,7 @@ it("«Nombre de la serie» travels with the create, without a separate write", a
 it("an archived series name asks to reactivate it", async () => {
   const rpc = vi.fn().mockResolvedValue({
     data: null,
-    error: { code: "P0001", message: "Series archived" },
+    error: { code: "CU310", message: "Series archived" },
   });
   m.context.mockResolvedValue({
     orgId: "org",

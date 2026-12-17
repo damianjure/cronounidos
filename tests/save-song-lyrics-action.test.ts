@@ -71,7 +71,7 @@ it("accepts exactly 20000 characters", async () => {
 });
 
 it("maps a refusal from a non-music writer to «permiso»", async () => {
-  m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({ error: { code: "42501", message: "Forbidden" } });
   await expect(saveSongLyrics(form("Letra"))).rejects.toThrow(
     "redirect:/canciones?error=permiso",
   );

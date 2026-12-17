@@ -35,13 +35,21 @@ describe("los mensajes de la sección de invitaciones", () => {
   });
 
   it("los errores de la base tienen código y texto propios", () => {
-    expect(rehearsalErrorCode({ message: "Forbidden" })).toBe("permiso");
-    expect(rehearsalErrorCode({ message: "Already invited" })).toBe("repetida");
-    expect(rehearsalErrorCode({ message: "Not pending" })).toBe("respondida");
-    expect(rehearsalErrorCode({ message: "Only accepted" })).toBe(
-      "soloaceptada",
+    expect(rehearsalErrorCode({ code: "42501", message: "Forbidden" })).toBe(
+      "permiso",
     );
-    expect(rehearsalErrorCode({ message: "Meeting closed" })).toBe("cerrado");
+    expect(
+      rehearsalErrorCode({ code: "CU510", message: "Already invited" }),
+    ).toBe("repetida");
+    expect(rehearsalErrorCode({ code: "CU012", message: "Not pending" })).toBe(
+      "respondida",
+    );
+    expect(
+      rehearsalErrorCode({ code: "CU514", message: "Only accepted" }),
+    ).toBe("soloaceptada");
+    expect(
+      rehearsalErrorCode({ code: "CU002", message: "Meeting closed" }),
+    ).toBe("cerrado");
     expect(rehearsalErrorCode({ message: "algo raro" })).toBe("error");
     expect(rehearsalErrorCode(null)).toBe("error");
     for (const code of [

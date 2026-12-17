@@ -148,7 +148,9 @@ it("marca solo la notificación propia coincidente después de responder", async
 });
 
 it("no marca la notificación si falla la respuesta o el origen es inválido", async () => {
-  m.rpc.mockResolvedValue({ error: { message: "Confirmation conflict" } });
+  m.rpc.mockResolvedValue({
+    error: { code: "CU103", message: "Confirmation conflict" },
+  });
   await run(form({ volver: "respuestas", noticeId: notice }));
   expect(m.update).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith(
@@ -316,12 +318,14 @@ it("una nota vacía la borra (null) y una de más de 300 caracteres no llega a l
 });
 
 it("si la base rechaza la nota (sin permiso o reunión cerrada) lo dice sin guardar", async () => {
-  m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({ error: { code: "42501", message: "Forbidden" } });
   await runNote(noteForm());
   expect(m.redirect).toHaveBeenLastCalledWith(
     `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
   );
-  m.rpc.mockResolvedValue({ error: { message: "Meeting closed" } });
+  m.rpc.mockResolvedValue({
+    error: { code: "CU002", message: "Meeting closed" },
+  });
   await runNote(noteForm());
   expect(m.redirect).toHaveBeenLastCalledWith(
     `/respuestas?tab=confirmar&meeting=${meeting}&error=cerrada`,

@@ -203,7 +203,9 @@ it("valida seis tipos de campo y no reemplaza entidades", () => {
   expect(snapshotSchema.safeParse(s).success).toBe(false);
 });
 it("error de concurrencia es accionable y no filtra SQL", () => {
-  expect(readableError({ message: "Version conflict" })).toContain("Recargá");
+  expect(
+    readableError({ code: "CU001", message: "Version conflict" }),
+  ).toContain("Recargá");
   expect(readableError({ code: "CU101", message: "otro texto" })).toMatch(
     /no está disponible/,
   );
@@ -442,7 +444,9 @@ it("addGuest respeta el tope de 20 y no repite nombres", () => {
 });
 
 it("explains a refused publication of a draft edited after it was sent to review", () => {
-  expect(readableError({ message: "Review out of date" })).toMatch(/reenvíen/);
+  expect(
+    readableError({ code: "CU302", message: "Review out of date" }),
+  ).toMatch(/reenvíen/);
 });
 it("insertar entre dos actividades recalcula las horas siguientes y el final previsto", () => {
   const s = fixture();

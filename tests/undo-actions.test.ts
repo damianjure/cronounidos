@@ -68,7 +68,9 @@ describe("undoSongLyrics", () => {
   });
 
   it("explains that someone else changed it since (40001)", async () => {
-    m.rpc.mockResolvedValue({ error: { message: "Lyrics changed since" } });
+    m.rpc.mockResolvedValue({
+      error: { code: "CU405", message: "Lyrics changed since" },
+    });
     await expect(
       undoSongLyrics(form({ songId: SONG, entryId: ENTRY })),
     ).rejects.toThrow(
@@ -77,7 +79,7 @@ describe("undoSongLyrics", () => {
   });
 
   it("maps a refusal to «permiso»", async () => {
-    m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
+    m.rpc.mockResolvedValue({ error: { code: "42501", message: "Forbidden" } });
     await expect(
       undoSongLyrics(form({ songId: SONG, entryId: ENTRY })),
     ).rejects.toThrow("error=permiso");
@@ -98,7 +100,9 @@ describe("undoSongChords", () => {
   });
 
   it("explains that someone else changed it since", async () => {
-    m.rpc.mockResolvedValue({ error: { message: "Chords changed since" } });
+    m.rpc.mockResolvedValue({
+      error: { code: "CU404", message: "Chords changed since" },
+    });
     await expect(
       undoSongChords(form({ songId: SONG, entryId: ENTRY })),
     ).rejects.toThrow("error=cambio-posterior");
@@ -117,14 +121,18 @@ describe("undoRepertoire", () => {
   });
 
   it("says why it is blocked once the live has started", async () => {
-    m.rpc.mockResolvedValue({ error: { message: "Live started" } });
+    m.rpc.mockResolvedValue({
+      error: { code: "CU407", message: "Live started" },
+    });
     await expect(
       undoRepertoire(form({ meetingId: MEETING, entryId: ENTRY })),
     ).rejects.toThrow(`redirect:/repertorio/${MEETING}?error=vivo`);
   });
 
   it("explains that someone else changed it since", async () => {
-    m.rpc.mockResolvedValue({ error: { message: "Repertoire changed since" } });
+    m.rpc.mockResolvedValue({
+      error: { code: "CU403", message: "Repertoire changed since" },
+    });
     await expect(
       undoRepertoire(form({ meetingId: MEETING, entryId: ENTRY })),
     ).rejects.toThrow(`?error=cambio-posterior`);

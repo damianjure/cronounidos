@@ -86,7 +86,7 @@ it("an archived series still reports its field error", async () => {
   reply({
     create_meeting_series_once: {
       data: null,
-      error: { code: "P0001", message: "Series archived" },
+      error: { code: "CU310", message: "Series archived" },
     },
   });
   const result = await createMeeting(

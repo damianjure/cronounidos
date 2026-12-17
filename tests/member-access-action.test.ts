@@ -88,7 +88,9 @@ it("con `expected` usa la versión comprobada y avisa si los cargos cambiaron (A
     "save_member_access_checked",
     expect.objectContaining({ p_expected: { [team]: "collaborator" } }),
   );
-  m.rpc.mockResolvedValue({ error: { message: "Roles changed" } });
+  m.rpc.mockResolvedValue({
+    error: { code: "CU527", message: "Roles changed" },
+  });
   await expect(saveMemberAccess(form({ expected }))).rejects.toThrow(
     `redirect:/personas/${user}?cuenta=1&error=cambio`,
   );

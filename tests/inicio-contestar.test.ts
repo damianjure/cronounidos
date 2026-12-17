@@ -283,7 +283,9 @@ describe("saving from Inicio", () => {
     m.rpc.mockResolvedValue({ error: { message: "boom" } });
     await expect(respondAssignments(answer())).rejects.toThrow();
     expect(m.redirect).toHaveBeenLastCalledWith("/inicio?fallo=guardar");
-    m.rpc.mockResolvedValue({ error: { message: "Confirmation conflict" } });
+    m.rpc.mockResolvedValue({
+      error: { code: "CU103", message: "Confirmation conflict" },
+    });
     await expect(respondAssignments(answer())).rejects.toThrow();
     expect(m.redirect).toHaveBeenLastCalledWith("/inicio?fallo=conflicto");
   });
@@ -303,7 +305,9 @@ describe("saving from Inicio", () => {
       p_response: "can",
     });
     expect(m.redirect).toHaveBeenLastCalledWith("/inicio?consulta=ok");
-    m.rpc.mockResolvedValue({ error: { message: "Already assigned" } });
+    m.rpc.mockResolvedValue({
+      error: { code: "CU105", message: "Already assigned" },
+    });
     await expect(respondAvailability(query("inicio"))).rejects.toThrow();
     expect(m.redirect).toHaveBeenLastCalledWith("/inicio?consulta=asignada");
     m.rpc.mockResolvedValue({ error: null });

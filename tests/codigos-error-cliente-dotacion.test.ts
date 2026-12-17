@@ -272,16 +272,14 @@ describe("acciones de dotación, disponibilidad y confirmaciones", () => {
   for (const [name, key, run, expected] of cases)
     for (const { label, error } of dbErrorVariants(key))
       it(`${name}: ${key} por ${label}`, async () => {
-        const base = await (async () => {
-          failWith({ code: "P0001", message: DB_ERRORS[key].messages[0] });
-          return seen(run);
-        })();
         failWith(error);
         const got = await seen(run);
         expect(got).toMatch(expected);
-        expect(got).toBe(base); // el código decide igual que el texto viejo
+        // Solo el texto viejo, sin el código, ya no decide.
+        failWith({ code: "P0001", message: DB_ERRORS[key].messages[0] });
+        expect(await seen(run)).not.toBe(got);
         failWith(otherDbError);
-        expect(await seen(run)).not.toBe(base); // y un error ajeno no
+        expect(await seen(run)).not.toBe(got);
       });
 });
 

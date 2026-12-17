@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(url);
   },
 }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   addParticipant,
   confirmParticipant,
@@ -69,9 +70,23 @@ it.each([
   ["Participant version conflict", "conflicto"],
   ["Meeting closed", "cerrada"],
 ])("does not report success for %s", async (message, code) => {
-  mocks.rpc.mockResolvedValue({ error: { message } });
+  mocks.rpc.mockResolvedValue({ error: withCode(message) });
   await expect(confirmParticipant(form())).rejects.toThrow(`?error=${code}`);
   expect(mocks.refresh).not.toHaveBeenCalled();
+});
+
+it("participant: el 23505 nativo (unique) alcanza para decir «repetido», aunque el texto sea otro", async () => {
+  mocks.rpc.mockResolvedValue({
+    error: { code: "23505", message: "texto que no dice nada" },
+  });
+  await expect(confirmParticipant(form())).rejects.toThrow("?error=repetido");
+});
+
+it("participant: el texto «duplicate key» sin código ya no decide", async () => {
+  mocks.rpc.mockResolvedValue({
+    error: { message: "duplicate key value violates unique constraint" },
+  });
+  await expect(confirmParticipant(form())).rejects.toThrow("?error=guardar");
 });
 
 it("participant: el código CU101 alcanza para reconocer la ausencia, aunque el texto sea otro", async () => {

@@ -6,10 +6,14 @@
 // `raise exception '<texto>' using errcode = '<código>'`. PostgREST lo
 // devuelve en `error.code` y supabase-js lo expone igual.
 //
-// Mientras una migración no esté aplicada en un entorno, ese entorno sigue
-// emitiendo solo el texto. Por eso `isDbError` acepta el código O uno de los
-// textos exactos de `messages`. Cuando la migración esté aplicada en todos lados
-// se puede quitar la comparación por texto.
+// `isDbError` decide SOLO por `error.code`. Hasta el 17/12/2026 aceptaba también
+// el texto exacto mientras la migración no estuviera aplicada en todos los
+// entornos; se retiró cuando el propietario confirmó las migraciones
+// 20270218120200, …0300 y …0400. Un error que llegue sin código (p. ej. un
+// objeto armado a mano con solo `message`) ya no coincide.
+//
+// `messages` se conserva: lo usan el generador de migraciones, el contrato con
+// el esquema y el test guardia (que busca esos textos en `src`), no la decisión.
 //
 // Reservas de numeración (no mezclar): 0xx transversales · 1xx disponibilidad
 // y dotación · 2xx en vivo · 3xx editor y revisión · 4xx música · 5xx personas
@@ -276,15 +280,10 @@ export type DbErrorLike = {
   message?: string | null;
 };
 
-/** ¿Es este error el de `key`? Por código, o por texto si la base no lo manda. */
+/** ¿Es este error el de `key`? Solo por su código SQLSTATE. */
 export function isDbError(
   error: DbErrorLike | null | undefined,
   key: DbErrorKey,
 ): boolean {
-  if (!error) return false;
-  const { code, messages } = DB_ERRORS[key];
-  return (
-    error.code === code ||
-    (messages as readonly string[]).includes(error.message ?? "")
-  );
+  return !!error && error.code === DB_ERRORS[key].code;
 }

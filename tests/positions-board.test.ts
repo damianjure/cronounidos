@@ -28,7 +28,10 @@ type Read = {
 };
 const ok = (data: unknown): Read => ({ data, error: null });
 const broken: Read = { data: null, error: { message: "timeout" } };
-const forbidden: Read = { data: null, error: { message: "Forbidden" } };
+const forbidden: Read = {
+  data: null,
+  error: { code: "42501", message: "Forbidden" },
+};
 const answer = (value: string) => ok([{ person_id: ANA, answer: value }]);
 const offer = ok([{ person_id: ANA, day: DAY }]);
 
