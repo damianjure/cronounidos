@@ -437,7 +437,8 @@ export async function saveMemberFaculties(form: FormData) {
 const teamName = z.object({ name: z.string().trim().min(1).max(60) });
 function teamProblem(error?: { code?: string; message?: string } | null) {
   // «duplicate key» es el 23505 nativo de Postgres: no viene de DB_ERRORS.
-  if ((error?.message ?? "").includes("duplicate key"))
+  const message = error?.message ?? "";
+  if (message.includes("duplicate key"))
     return "Ya hay un equipo con ese nombre.";
   if (isDbError(error, "invalidName"))
     return "Ese nombre está reservado. Elegí otro.";
