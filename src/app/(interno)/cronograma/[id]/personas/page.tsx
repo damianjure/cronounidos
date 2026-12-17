@@ -57,6 +57,7 @@ import {
 import {
   criticalOpen,
   parseTally,
+  optionalPositions,
   positionTally,
   positionsSummary,
   isTeamComplete,
@@ -340,6 +341,7 @@ export default async function Personas({
               summary={positionsSummary(board.view)}
               critical={criticalOpen(board.view)}
               tally={tally}
+              optional={optionalPositions(board.view)}
               selected={selected}
               hrefs={{
                 confirmed: href(selected === "confirmed" ? null : "confirmed"),
@@ -441,21 +443,25 @@ export default async function Personas({
             open={query.reemplazos === "1"}
             folded
           />
-          <PositionsOverlaps
-            id={id}
-            board={board}
-            back={back}
-            programHref={programaHref(id, nav)}
-            folded
-          />
-          <PositionsLeaders
-            id={id}
-            board={board}
-            back={back}
-            activityId={query.actividad}
-            asking={asking}
-            folded
-          />
+          <div className="fold-list">
+            <PositionsLeaders
+              id={id}
+              board={board}
+              back={back}
+              activityId={query.actividad}
+              asking={asking}
+              folded
+              row
+            />
+            <PositionsOverlaps
+              id={id}
+              board={board}
+              back={back}
+              programHref={programaHref(id, nav)}
+              folded
+              row
+            />
+          </div>
           <details className="page-help">
             <summary>Cómo funciona</summary>
             <p>

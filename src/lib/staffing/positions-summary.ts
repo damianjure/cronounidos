@@ -71,16 +71,32 @@ export function parseTally(value: string | undefined): TallyKey | null {
     : null;
 }
 
+/** Required posts only: the base of the headline and of the four numbers. */
+const isRequired = (position: Position) => position.priority !== "optional";
+
+/** Whether a post is counted, and listed, under the number `key`. */
+export function inTally(position: Position, key: TallyKey) {
+  return isRequired(position) && positionState(position) === key;
+}
+
 /**
  * Confirman · Pendientes · No pueden and the posts nobody holds, counted over
- * every post of the meeting (optional ones too) so that tapping a number lists
- * exactly that many posts.
+ * the required posts, the same base as «5 de 7 confirmados»: the four numbers
+ * add up to the headline's total, and tapping one lists exactly those posts.
  */
 export function positionTally(view: Staffing): Record<TallyKey, number> {
   const tally = { confirmed: 0, pending: 0, unavailable: 0, vacant: 0 };
   for (const team of view.teams)
-    for (const position of team.positions) tally[positionState(position)] += 1;
+    for (const position of team.positions)
+      if (isRequired(position)) tally[positionState(position)] += 1;
   return tally;
+}
+
+/** Optional posts, said apart because they count nowhere above. */
+export function optionalPositions(view: Staffing) {
+  return view.teams
+    .flatMap((team) => team.positions)
+    .filter((position) => !isRequired(position)).length;
 }
 
 /**

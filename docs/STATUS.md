@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **17/12/2026 · Plan UI/UX, Parte A: Te toca en una fila y Personas que suma (aprobado por el propietario sobre boceto; sin migraciones; sin publicar):** dentro de la reunión «Confirmar · No puedo · Aún no sé» van lado a lado (la tarjeta baja de 217–280 px a 104–154); los números «Confirman · Pendientes · No pueden» cuentan los puestos requeridos como el titular (1 + 12 + 0 = 13) y los opcionales se dicen aparte; «Responsables de actividades» y «Solapamientos» son filas de una tarjeta. Parte B (tono desde la fila del Setlist) espera a #519.
+
 > **17/12/2026 · Plan UI/UX, Parte B: el tono se cambia desde la fila del Setlist (aprobado por el propietario; sin migraciones; sin publicar):** cada canción de quien edita lleva un selector de tono junto a la fila; elegirlo guarda con `saveSongKey` y la hoja queda para voces y nota. Cambiar 3 tonos y compartir pasa de 7 toques a 1 toque más 3 elecciones (390 px).
 
 > **17/12/2026 · Plan UI/UX, tandas Setlist y Nueva reunión (rama `claude/ui-ux-setlist-nueva-reunion-59d7dc`, en PR, sin fusionar):** el Setlist pasa a una fila por canción con hoja de edición, equipo del día plegado y «Compartir setlist» fijo; Nueva reunión copia desde una hoja con Pasadas / Próximas, dice el choque de fecha una vez y ofrece la próxima fecha libre (decisión del propietario, `DECISIONS.md`). Medición de toques antes y después en `docs/auditoria-pantallas/19-linea-base-toques-17-12.md`. Sin migraciones. Falta: asa para arrastrar, celular real.

@@ -21,6 +21,7 @@ export function PositionsLeaders({
   back,
   style,
   folded = false,
+  row = false,
   asking,
   activityId,
 }: {
@@ -31,6 +32,8 @@ export function PositionsLeaders({
   style?: React.CSSProperties;
   /** Personas: a closed row that says how many are not confirmed. */
   folded?: boolean;
+  /** Personas: the closed row goes inside the list card of accesses. */
+  row?: boolean;
   /** The assignment a conflict link points to. */
   activityId?: string;
 }) {
@@ -144,6 +147,7 @@ export function PositionsLeaders({
       <FoldPanel
         id="responsables-actividades"
         title="Responsables de actividades"
+        row={row}
         open={targetIndex >= 0}
         tone={
           !counts.total

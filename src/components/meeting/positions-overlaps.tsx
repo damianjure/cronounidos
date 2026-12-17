@@ -76,6 +76,7 @@ export function PositionsOverlaps({
   back,
   programHref,
   folded = false,
+  row = false,
 }: {
   id: string;
   board: PositionsBoard;
@@ -83,6 +84,8 @@ export function PositionsOverlaps({
   programHref: string;
   /** Personas: a closed row that says how many are left to review. */
   folded?: boolean;
+  /** Personas: the closed row goes inside the list card of accesses. */
+  row?: boolean;
 }) {
   const { view, overlaps } = board;
   const toReview = overlaps.filter((c) => !c.justification).length;
@@ -161,6 +164,7 @@ export function PositionsOverlaps({
     return (
       <FoldPanel
         title="Solapamientos"
+        row={row}
         tone={toReview ? "pending" : "success"}
         state={
           toReview
