@@ -232,6 +232,7 @@ const cases: Case[] = [
   ["requestSwap", "swapAlreadyPending", swap, /cambio-pendiente/],
   ["requestSwap", "invalidSwap", swap, /error=vigente/],
   ["decideSwap", "swapNotPending", decide, /error=resuelto/],
+  ["decideSwap", "swapStale", decide, /error=resuelto/],
   ["decideSwap", "personUnavailable", decide, /error=disponibilidad/],
   ["addUnavailability", "invalidRange", unav, /./],
   ["addUnavailability", "invalidNote", unav, /./],

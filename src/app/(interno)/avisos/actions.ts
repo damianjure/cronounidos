@@ -141,9 +141,7 @@ export async function decideSwapFromNotice(form: FormData) {
       `/avisos?error=${
         isDbError(error, "personUnavailable")
           ? "disponibilidad"
-          : // «Swap is stale» todavía no tiene clave: se sigue leyendo por texto.
-            isDbError(error, "swapNotPending") ||
-              error.message.includes("stale")
+          : isDbError(error, "swapNotPending") || isDbError(error, "swapStale")
             ? "resuelto"
             : "guardar"
       }`,

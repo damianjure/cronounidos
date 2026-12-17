@@ -20,7 +20,9 @@
 // vigente emite uno de estos textos sin su código.
 //
 // Fuera de la tabla a propósito: «Base team is locked», que ya sale con 42501 y
-// la app la distingue de otra falta de permiso por el texto.
+// la app la distingue de otra falta de permiso por el texto. «Swap is stale» y
+// «Resource (file) in use» tienen clave desde la migración
+// `codigos_error_swap_y_recurso`.
 export const DB_ERRORS = {
   // sin permiso
   forbidden: {
@@ -71,6 +73,7 @@ export const DB_ERRORS = {
     messages: ["A swap is already pending"],
   },
   swapNotPending: { code: "CU115", messages: ["Swap not pending"] },
+  swapStale: { code: "CU116", messages: ["Swap is stale"] },
   // 2xx live
   anotherController: {
     code: "CU201",
@@ -180,6 +183,14 @@ export const DB_ERRORS = {
   participantVersionConflict: {
     code: "CU318",
     messages: ["Participant version conflict"],
+  },
+  resourceInUse: {
+    code: "CU319",
+    messages: [
+      "Resource in use",
+      "Resource file in use",
+      "Resource file still in use",
+    ],
   },
   // 4xx music
   repertoireVersionConflict: {
