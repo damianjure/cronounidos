@@ -283,7 +283,7 @@ describe("saving from Inicio", () => {
     m.rpc.mockResolvedValue({ error: { message: "boom" } });
     await expect(respondAssignments(answer())).rejects.toThrow();
     expect(m.redirect).toHaveBeenLastCalledWith("/inicio?fallo=guardar");
-    m.rpc.mockResolvedValue({ error: { message: "Assignment conflict" } });
+    m.rpc.mockResolvedValue({ error: { message: "Confirmation conflict" } });
     await expect(respondAssignments(answer())).rejects.toThrow();
     expect(m.redirect).toHaveBeenLastCalledWith("/inicio?fallo=conflicto");
   });

@@ -47,13 +47,13 @@ async function run(
     return back(
       form,
       "error",
-      error.message.includes("Forbidden")
+      isDbError(error, "forbidden")
         ? "permiso"
         : error.message.includes("duplicate")
           ? "repetido"
-          : error.message.includes("version conflict")
+          : isDbError(error, "participantVersionConflict")
             ? "conflicto"
-            : error.message.includes("Meeting closed")
+            : isDbError(error, "meetingClosed")
               ? "cerrada"
               : isDbError(error, "personUnavailable")
                 ? "disponibilidad"

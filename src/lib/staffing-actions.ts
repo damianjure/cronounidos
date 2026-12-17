@@ -129,12 +129,17 @@ export async function askTeam(
   );
 }
 function errorCode(error: DbErrorLike) {
-  const message = error.message ?? "";
   if (isDbError(error, "personUnavailable")) return "disponibilidad";
-  if (message.includes("Invalid reason")) return "motivo";
-  if (message.includes("Replacement changed")) return "reemplazo";
-  if (message.includes("Not live")) return "envivo";
-  return message.toLowerCase().includes("conflict") ? "conflicto" : "guardar";
+  if (isDbError(error, "invalidReason")) return "motivo";
+  if (isDbError(error, "replacementChanged")) return "reemplazo";
+  if (isDbError(error, "liveNotLive")) return "envivo";
+  // Las RPC de dotación dicen «Staffing conflict», «Conflict changed» o
+  // «Version conflict».
+  return isDbError(error, "staffingConflict") ||
+    isDbError(error, "conflictChanged") ||
+    isDbError(error, "versionConflict")
+    ? "conflicto"
+    : "guardar";
 }
 // Invalid input goes back to the page with a code the page explains: a thrown
 // message never reaches the browser in production.

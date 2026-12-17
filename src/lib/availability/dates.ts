@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 // V2 · etapa 4: consulta de disponibilidad por fecha.
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -52,11 +53,11 @@ export const answerLabel = {
   pending: "Sin responder",
 } as const;
 
-export function availabilityError(message: string) {
-  if (message.includes("Already assigned")) return "asignada";
-  if (message.includes("Not requested")) return "noconsultada";
-  if (message.includes("Invalid dates")) return "fechas";
-  if (message.includes("Forbidden")) return "permiso";
+export function availabilityError(error: DbErrorLike) {
+  if (isDbError(error, "alreadyAssigned")) return "asignada";
+  if (isDbError(error, "notRequested")) return "noconsultada";
+  if (isDbError(error, "invalidDates")) return "fechas";
+  if (isDbError(error, "forbidden")) return "permiso";
   return "guardar";
 }
 
