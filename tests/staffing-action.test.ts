@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   adjustPosition,
   configurePosition,
@@ -100,7 +101,7 @@ it.each([
   ["Version conflict", /La reunión cambió/],
   ["anything else", /No se pudo guardar/],
 ])("staffing: database error %s stays in the form", async (message, text) => {
-  m.rpc.mockResolvedValue({ data: null, error: { message } });
+  m.rpc.mockResolvedValue({ data: null, error: withCode(message) });
   const result = await staffPosition(none, staff({ unavailableReason: "" }));
   expect(result.message).toMatch(text);
   expect(m.redirect).not.toHaveBeenCalled();
@@ -134,7 +135,7 @@ it("falls back to the schedule when the meeting id itself is invalid", async () 
 it("keeps mapping database errors to codes after a valid request", async () => {
   m.rpc.mockResolvedValue({
     data: null,
-    error: { message: "Version conflict" },
+    error: { code: "CU001", message: "Version conflict" },
   });
   await adjustPosition(
     form({
@@ -215,7 +216,7 @@ it.each([
 it("a failed overlap read never hides that the assignment was saved", async () => {
   m.rpc.mockImplementation(async (name: string) =>
     name === "get_staffing_conflicts"
-      ? { data: null, error: { message: "Forbidden" } }
+      ? { data: null, error: { code: "42501", message: "Forbidden" } }
       : { data: null, error: null },
   );
   await staffPosition(none, staff({ unavailableReason: "" }));

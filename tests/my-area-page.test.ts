@@ -62,7 +62,10 @@ const mount = (areas: { teamId: string; name: string; level: string }[]) => {
     user: { id: "u" },
     client: {
       rpc: () =>
-        Promise.resolve({ data: null, error: { message: "Forbidden" } }),
+        Promise.resolve({
+          data: null,
+          error: { code: "42501", message: "Forbidden" },
+        }),
       from: () => chain(m.meetings),
     },
   });
@@ -122,7 +125,10 @@ const withPrep = (rpc: () => unknown) => {
   });
 };
 it("a person without tasks here is told so, not shown a failure", async () => {
-  withPrep(() => ({ data: null, error: { message: "Forbidden" } }));
+  withPrep(() => ({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  }));
   const html = await render();
   expect(html).toContain("Sin tareas en esta reunión");
   expect(html).not.toContain("No pudimos cargar tu equipo");
@@ -292,7 +298,10 @@ function mountPrivileged(
     user: { id: "u" },
     client: {
       rpc: () =>
-        Promise.resolve({ data: null, error: { message: "Forbidden" } }),
+        Promise.resolve({
+          data: null,
+          error: { code: "42501", message: "Forbidden" },
+        }),
       from: (table: string) =>
         table === "teams" ? chain(m.meetings, teamRows) : chain(m.meetings),
     },

@@ -104,14 +104,14 @@ describe("acciones de personas, equipos y accesos", () => {
   for (const [name, key, run, expected] of cases)
     for (const { label, error } of dbErrorVariants(key))
       it(`${name}: ${key} por ${label}`, async () => {
-        failWith({ code: "P0001", message: DB_ERRORS[key].messages[0] });
-        const base = await seen(run);
         failWith(error);
         const got = await seen(run);
         expect(got).toMatch(expected);
-        expect(got).toBe(base);
+        // Solo el texto viejo, sin el código, ya no decide.
+        failWith({ code: "P0001", message: DB_ERRORS[key].messages[0] });
+        expect(await seen(run)).not.toBe(got);
         failWith(otherDbError);
-        expect(await seen(run)).not.toBe(base);
+        expect(await seen(run)).not.toBe(got);
       });
 });
 

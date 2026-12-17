@@ -38,7 +38,7 @@ it("devuelve destinatarios, pendientes y solapamientos sin excepción", async ()
   });
 });
 it("sin permiso para ver solapamientos no los inventa", async () => {
-  answers({ data: null, error: { message: "Forbidden" } });
+  answers({ data: null, error: { code: "42501", message: "Forbidden" } });
   expect(await loadPublishPreview(id)).toEqual({ ok: true, preview: summary });
 });
 it("si no puede leer los solapamientos pide reintentar", async () => {
@@ -54,7 +54,10 @@ it("una lectura fallida pide reintentar y no inventa ceros", async () => {
   expect(await loadPublishPreview(id)).toMatchObject({ ok: false });
 });
 it("sin permiso de planificar no se bloquea: avisa con «forbidden»", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   expect(await loadPublishPreview(id)).toEqual({
     ok: false,
     message: "forbidden",

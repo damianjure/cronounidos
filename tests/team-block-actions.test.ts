@@ -108,7 +108,9 @@ for (const [name, action, extra, rpc, ok] of cases) {
     expect(m.revalidate).toHaveBeenCalledWith("/cronograma");
   });
   it(`${name}: conflicto y error genérico`, async () => {
-    m.rpc.mockResolvedValue({ error: { message: "Version conflict" } });
+    m.rpc.mockResolvedValue({
+      error: { code: "CU001", message: "Version conflict" },
+    });
     expect(await redirected(() => action(form(extra)))).toBe(
       `redirect:${path}?error=conflicto&momento=2`,
     );
@@ -151,7 +153,9 @@ it("editTeamResponsible: falla la justificación y no asigna", async () => {
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });
 it("editTeamResponsible: indisponible y motivo demasiado largo", async () => {
-  m.rpc.mockResolvedValue({ error: { message: "Person unavailable" } });
+  m.rpc.mockResolvedValue({
+    error: { code: "CU101", message: "Person unavailable" },
+  });
   expect(await redirected(() => editTeamResponsible(form(edit)))).toBe(
     `redirect:${path}?error=disponibilidad&momento=2`,
   );

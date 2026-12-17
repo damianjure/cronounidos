@@ -39,7 +39,7 @@ function session(snapshot: { data: unknown; error: unknown }) {
         name === "get_editor_snapshot"
           ? snapshot
           : name === "get_meeting_review" || name === "parallel_programs"
-            ? { data: null, error: { message: "Forbidden" } }
+            ? { data: null, error: { code: "42501", message: "Forbidden" } }
             : { data: true, error: null },
       from: () => query,
     },
@@ -48,7 +48,10 @@ function session(snapshot: { data: unknown; error: unknown }) {
 beforeEach(() => vi.resetAllMocks());
 
 it("R-1: a meeting that does not exist (or is not ours) reads as «not found»", async () => {
-  session({ data: null, error: { message: "Forbidden", code: "P0001" } });
+  session({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   await expect(loadSnapshot(id)).rejects.toBeInstanceOf(MeetingNotFoundError);
 });
 
@@ -61,7 +64,10 @@ it("R-1: any other failure keeps its own generic error", async () => {
 });
 
 it("R-1: the editor page answers the shared «No encontramos esta reunión»", async () => {
-  session({ data: null, error: { message: "Forbidden", code: "P0001" } });
+  session({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   await expect(
     Editor({
       id,

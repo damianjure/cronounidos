@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { liveReadFailure } from "@/lib/live/errors";
 
 it("uses a permission-specific reason for Forbidden live reads", () => {
-  expect(liveReadFailure({ message: "Forbidden" })).toEqual({
+  expect(liveReadFailure({ code: "42501", message: "Forbidden" })).toEqual({
     message: "No tenés permiso para operar esta reunión.",
     denied: true,
     unavailable: false,
@@ -10,7 +10,9 @@ it("uses a permission-specific reason for Forbidden live reads", () => {
 });
 
 it("keeps unpublished meetings distinct from permission denials", () => {
-  expect(liveReadFailure({ message: "Published meeting required" })).toEqual({
+  expect(
+    liveReadFailure({ code: "CU224", message: "Published meeting required" }),
+  ).toEqual({
     message:
       "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
     denied: false,
@@ -44,11 +46,12 @@ it.each([
 );
 
 it("does not mistake a permission or publication error for a connection one", () => {
-  expect(liveReadFailure({ message: "Forbidden" }).message).not.toMatch(
-    /Sin conexión/,
-  );
   expect(
-    liveReadFailure({ message: "Published meeting required" }).message,
+    liveReadFailure({ code: "42501", message: "Forbidden" }).message,
+  ).not.toMatch(/Sin conexión/);
+  expect(
+    liveReadFailure({ code: "CU224", message: "Published meeting required" })
+      .message,
   ).not.toMatch(/Sin conexión/);
 });
 

@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   authorizeProgramTeam,
   createProgramTeam,
@@ -39,9 +40,9 @@ beforeEach(() => {
         return Promise.resolve({
           data: name === "create_team" ? m.newTeam : null,
           error: m.error
-            ? { message: m.error }
+            ? withCode(m.error)
             : m.fail || m.calls.length > m.failFrom
-              ? { message: "Forbidden" }
+              ? { code: "42501", message: "Forbidden" }
               : null,
         });
       },

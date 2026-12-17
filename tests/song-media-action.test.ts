@@ -71,7 +71,10 @@ it("S7: empty fields clear the value and a bad link stays on the field", async (
 });
 
 it("S7: a refusal from the database is a message, not a crash", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   const result = await saveSongMedia({ message: "" }, form({ bpm: "80" }));
   expect(result.ok).toBeUndefined();
   expect(result.message).toContain("permiso");

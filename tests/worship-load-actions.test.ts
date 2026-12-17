@@ -68,7 +68,9 @@ it("guarda el equipo en orden y a quién lidera", async () => {
 });
 
 it("un líder que la base rechaza se explica sin inventar un equipo", async () => {
-  m.rpc.mockResolvedValue({ error: { message: "Invalid leader" } });
+  m.rpc.mockResolvedValue({
+    error: { code: "CU411", message: "Invalid leader" },
+  });
   await expect(
     saveWorshipTeam(form(["person", p1], ["leader", p2])),
   ).rejects.toThrow("?error=lider");

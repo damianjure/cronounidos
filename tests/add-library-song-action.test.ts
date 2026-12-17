@@ -46,7 +46,10 @@ it("falls back to the list when the database does not return an id", async () =>
 });
 
 it("keeps the error redirect when the database refuses", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   await expect(addLibrarySong(form("Hosanna"))).rejects.toThrow(
     "redirect:/canciones?error=permiso",
   );

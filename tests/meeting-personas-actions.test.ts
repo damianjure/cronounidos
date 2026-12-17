@@ -160,7 +160,7 @@ describe("Participantes", () => {
     ).toBe(`${personas}?ok=1`);
     m.rpc.mockResolvedValue({
       data: null,
-      error: { message: "Participant version conflict" },
+      error: { code: "CU318", message: "Participant version conflict" },
     });
     expect(
       await lands(() =>
@@ -207,7 +207,7 @@ describe("Contenido de equipo", () => {
     ).toBe(`${personas}?ok=enlace`);
     m.rpc.mockResolvedValue({
       data: null,
-      error: { message: "Version conflict" },
+      error: { code: "CU001", message: "Version conflict" },
     });
     expect(
       await lands(() => saveTeamNotes(form({ ...notes, back: "personas" }))),
@@ -268,7 +268,7 @@ describe("Respuestas de personas", () => {
   it("conflicto, datos y motivo vuelven a Personas", async () => {
     m.rpc.mockResolvedValue({
       data: null,
-      error: { message: "Confirmation conflict" },
+      error: { code: "CU103", message: "Confirmation conflict" },
     });
     expect(await lands(() => respondAssignments(form(answer)))).toBe(
       `${personas}?ver=pendientes&error=conflicto`,

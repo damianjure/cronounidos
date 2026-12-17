@@ -120,7 +120,10 @@ describe("«Ensayo de mi equipo» crea la reunión del equipo", () => {
       Promise.resolve(
         name === "create_team_rehearsal"
           ? { data: { id: meeting }, error: null }
-          : { data: null, error: { message: "Already invited" } },
+          : {
+              data: null,
+              error: { code: "CU510", message: "Already invited" },
+            },
       ),
     );
     await createTeamRehearsal({ message: "" }, rehearsal({}, [invited]));
@@ -162,7 +165,10 @@ describe("«Ensayo de mi equipo» crea la reunión del equipo", () => {
   );
 
   it("quien no es Responsable recibe el aviso, no un error de red", async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "Forbidden" },
+    });
     const result = await createTeamRehearsal({ message: "" }, rehearsal());
     expect(result.message).toBe(
       "Solo el Responsable de un equipo crea sus reuniones.",
@@ -219,7 +225,7 @@ describe("invitar y responder equipos desde la reunión", () => {
   it("una invitación repetida muestra su propio mensaje", async () => {
     rpc.mockResolvedValue({
       data: null,
-      error: { message: "Already invited" },
+      error: { code: "CU510", message: "Already invited" },
     });
     await inviteRehearsalTeam(form({ meeting, team: invited }));
     expect(m.redirect).toHaveBeenCalledWith(
@@ -228,7 +234,10 @@ describe("invitar y responder equipos desde la reunión", () => {
   });
 
   it("cancelar solo se ofrece sin respuesta y el código lo dice", async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: "Only pending" } });
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: "CU515", message: "Only pending" },
+    });
     await cancelRehearsalInvitation(form({ meeting, invitation }));
     expect(calls()[0][1]).toEqual({ p_invitation: invitation });
     expect(m.redirect).toHaveBeenCalledWith(
@@ -262,7 +271,10 @@ describe("invitar y responder equipos desde la reunión", () => {
   });
 
   it("un fallo al responder no dice que aceptó", async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: "Meeting closed" } });
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: "CU002", message: "Meeting closed" },
+    });
     await respondRehearsalInvitation(form({ invitation, accept: "si" }));
     expect(m.redirect).toHaveBeenCalledWith("/inicio?ensayo=error");
   });

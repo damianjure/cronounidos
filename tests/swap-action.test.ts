@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   cancelSwapFromNotice,
   decideSwapFromNotice,
@@ -77,7 +78,7 @@ it.each([
     },
     error: null,
   });
-  m.rpc.mockResolvedValue({ data: null, error: { message } });
+  m.rpc.mockResolvedValue({ data: null, error: withCode(message) });
   await requestSwapFromNotice(
     form({ noticeId: notice, personId: person, note: "" }),
   );
@@ -103,7 +104,7 @@ it("planning decides the pending request behind its notice", async () => {
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=aprobado");
   m.rpc.mockResolvedValue({
     data: null,
-    error: { message: "Person unavailable" },
+    error: { code: "CU101", message: "Person unavailable" },
   });
   await decideSwapFromNotice(form({ noticeId: notice, decision: "approve" }));
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=disponibilidad");

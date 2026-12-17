@@ -61,7 +61,7 @@ it("shows an unreadable answer as an error too", async () => {
 });
 
 it("answers the shared 404 when the database says Forbidden", async () => {
-  setup(false, { data: null, error: { message: "Forbidden" } });
+  setup(false, { data: null, error: { code: "42501", message: "Forbidden" } });
   await expect(render()).rejects.toThrow("404");
 });
 

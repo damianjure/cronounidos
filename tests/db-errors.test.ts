@@ -11,10 +11,11 @@ describe("isDbError", () => {
     for (const [key, { code }] of entries)
       expect(isDbError({ code, message: "otro texto" }, key), key).toBe(true);
   });
-  it("reconoce cada texto viejo si todavía no llega el código (migración sin aplicar)", () => {
+  it("el texto viejo sin su código ya no decide (respaldo retirado)", () => {
     for (const [key, { messages }] of entries)
       for (const message of messages)
-        expect(isDbError({ code: "P0001", message }, key), message).toBe(true);
+        expect(isDbError({ code: "P0001", message }, key), message).toBe(false);
+    expect(isDbError({ message: "Forbidden" }, "forbidden")).toBe(false);
   });
   it("ni el código ni el texto de una clave se toman por otra", () => {
     for (const [key, { code, messages }] of entries)
