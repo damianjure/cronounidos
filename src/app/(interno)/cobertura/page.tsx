@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isDbError } from "@/lib/db-errors";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
@@ -50,8 +51,7 @@ export default async function Coverage({
     access.client.rpc("coverage_scope", { p_org: access.orgId }),
   ]);
   if (calendar.error || matrix.error) {
-    if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
-      notFound();
+    if (isDbError(calendar.error ?? matrix.error, "forbidden")) notFound();
     throw new Error("No se pudo consultar la cobertura.");
   }
   const meetings = calendarSnapshot.parse(calendar.data).meetings;

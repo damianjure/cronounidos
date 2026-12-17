@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isDbError } from "@/lib/db-errors";
 import { notFound } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { OpenSheetButton, SheetDialog } from "@/components/account-sheet";
@@ -51,7 +52,7 @@ export default async function History({
     "action_history",
     historyRpcArgs(access.orgId, filters),
   );
-  if (result.error && /Forbidden/.test(result.error.message)) notFound();
+  if (isDbError(result.error, "forbidden")) notFound();
   const parsed = result.error ? null : historyPage.safeParse(result.data);
   const page = parsed?.success ? parsed.data : null;
   const pages = page ? Math.max(1, Math.ceil(page.total / PAGE_SIZE)) : 1;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isDbError } from "@/lib/db-errors";
 import { ChevronLeft } from "lucide-react";
 import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
 import { z } from "zod";
@@ -70,7 +71,7 @@ export default async function Calendar({
     p_to: range.to,
   });
   if (response.error) {
-    if (response.error.message.includes("Forbidden"))
+    if (isDbError(response.error, "forbidden"))
       return (
         <>
           <Link className="back-link" href="/inicio">

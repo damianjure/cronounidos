@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import {
@@ -154,7 +155,7 @@ async function loadStaffingOnlyNav(
     p_meeting: id,
   });
   if (error) {
-    if (error.message.includes("Forbidden")) return null;
+    if (isDbError(error, "forbidden")) return null;
     throw error;
   }
   const staffed = staffedRow.parse(data);
@@ -202,7 +203,7 @@ export const loadConfirmationScope = cache(async (id: string) => {
   ]);
   if (own.error) throw own.error;
   if (response.error) {
-    if (response.error.message.includes("Forbidden"))
+    if (isDbError(response.error, "forbidden"))
       return { snapshot: null, manages: false, ownPersonId: null };
     throw response.error;
   }

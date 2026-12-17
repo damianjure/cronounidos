@@ -1,4 +1,5 @@
 import { minutesLabel } from "@/lib/live/model";
+import { isDbError } from "@/lib/db-errors";
 import "server-only";
 import { preacherRows, preacherText } from "@/lib/preacher";
 import { songLinks } from "@/lib/media-links";
@@ -252,10 +253,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   const facts = new Map<string, AgendaFacts>();
   // The relevance function refuses drafts to whoever does not plan, while a
   // team does see the draft of its own meeting: there is no «mine» to show.
-  if (
-    !m.published_revision_id &&
-    relevance?.error?.message.includes("Forbidden")
-  )
+  if (!m.published_revision_id && isDbError(relevance?.error, "forbidden"))
     viewer = null;
   if (viewer && relevance) {
     if (relevance.error)

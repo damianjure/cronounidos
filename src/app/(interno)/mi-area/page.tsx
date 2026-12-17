@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
+import { isDbError } from "@/lib/db-errors";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { AreaPicker } from "@/components/area/area-picker";
@@ -417,7 +418,7 @@ async function Preparation({
   const parsed = areaPrepSchema.safeParse(prep.data);
   // «Forbidden» means this person has no task here; anything else is a failure.
   if (
-    (prep.error && !/forbidden/i.test(prep.error.message)) ||
+    (prep.error && !isDbError(prep.error, "forbidden")) ||
     (!prep.error && !parsed.success)
   )
     return (

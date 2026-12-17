@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
+import { isDbError } from "@/lib/db-errors";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { CoverageMeetingPicker } from "@/components/coverage-meeting-picker";
@@ -46,9 +47,7 @@ export default async function PeopleMatrix({
     p_from: range.from,
     p_to: range.to,
   });
-  const forbidden = (calendar.error ?? { message: "" }).message.includes(
-    "Forbidden",
-  );
+  const forbidden = isDbError(calendar.error, "forbidden");
   if (forbidden) notFound();
   if (calendar.error) throw new Error("No se pudo consultar el calendario.");
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
@@ -91,7 +90,7 @@ export default async function PeopleMatrix({
     access.client.rpc("people_matrix", { p_meeting: selected.id }),
     access.client.rpc("get_meeting_staffing", { p_meeting: selected.id }),
   ]);
-  if (matrix.error?.message.includes("Forbidden")) notFound();
+  if (isDbError(matrix.error, "forbidden")) notFound();
   if (matrix.error || staff.error)
     throw new Error("No se pudo consultar la matriz de personas.");
   const groups = groupByState(peopleMatrix.parse(matrix.data));
