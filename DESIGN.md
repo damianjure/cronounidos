@@ -1075,6 +1075,14 @@ Aprobado por el propietario el 13/12/2026 sobre capturas a 360 px, claro y oscur
 - **«Cancelar pedido»:** de contorno, a todo el ancho, bajo «Pediste un cambio…».
 - **Cambio aprobado:** fila «Coordinación aprobó tu pedido de cambio»; el detalle empieza por «Va <nombre>».
 
+### Quien no puede editar una reunión — 16/12/2026
+
+Aprobado por el propietario (fusionado en `main` el 17/12/2026, #500). Sin cambios de tokens ni de CSS.
+
+- Quien no puede editar una reunión (Integrante, Responsable de equipo, «consulta») y abre `/cronograma/[id]` ve **en el lugar** la vista de consulta, la misma de `/cronograma/[id]/ver`, sin redirigir.
+- Si la reunión no le es visible, ve «No encontramos esta reunión» como panel del servidor (`MeetingMissing`, con `noindex`). `/cronograma/[id]/personas` hace lo mismo con una reunión no visible.
+- Un `notFound()` o `redirect()` lanzado bajo el esqueleto de `loading.tsx` tarda ~1,4–2,4 s (CPU ×4) porque el navegador debe hidratar para pintarlo: para ese caso se devuelve un elemento. Quien edita no cambia; el estado HTTP sigue en 200 (H7, `DECISIONS.md`).
+
 ## Parte 8 · En vivo
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.
