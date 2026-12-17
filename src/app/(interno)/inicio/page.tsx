@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isDbError } from "@/lib/db-errors";
 import { PracticeInvite } from "@/components/practice/practice-invite";
 import { Users } from "lucide-react";
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
@@ -424,7 +425,7 @@ export default async function Dashboard({
       assignments.some((a) => a.id === nextMeeting.id));
   // V2 · etapa 7: quien planifica ve qué falta en la próxima reunión. Sin
   // permiso no hay asuntos; cualquier otro fallo se dice, nunca parece «al día».
-  const summaryDenied = !!summary?.error?.message.includes("Forbidden");
+  const summaryDenied = isDbError(summary?.error, "forbidden");
   const summaryFailed = !!summary?.error && !summaryDenied;
   const attention: { kind: string; label: string }[] =
     summary && !summary.error && Array.isArray(summary.data?.attention)
