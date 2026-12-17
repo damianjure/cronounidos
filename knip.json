@@ -7,6 +7,6 @@
     "playwright*.config.ts"
   ],
   "project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx,mjs}", "scripts/**/*.{mjs,mts,ts}", "*.{ts,mjs}"],
-  "ignoreDependencies": ["tailwindcss", "pg", "embedded-postgres"],
+  "ignoreDependencies": ["tailwindcss"],
   "ignoreBinaries": ["psql", "supabase", "pdftotext"]
 }
