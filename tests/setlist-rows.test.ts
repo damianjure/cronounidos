@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { songRowDetail, teamLine } from "@/lib/music/setlist-row";
+
+// Setlist (plan UI/UX 17/12/2026): one row per song and the collapsed team row.
+const ana = { personId: "a", name: "Ana Martínez" };
+const luis = { personId: "l", name: "Luis Pérez" };
+const eva = { personId: "e", name: "Eva Gómez Ruiz" };
+
+describe("songRowDetail", () => {
+  it("says the tone and the voice, full name for one voice", () => {
+    expect(songRowDetail("G", [ana], true)).toEqual({
+      text: "Tono G · Ana Martínez",
+      voicePending: false,
+    });
+  });
+  it("uses first names when there are several voices", () => {
+    expect(songRowDetail("D", [ana, luis, eva], true).text).toBe(
+      "Tono D · Ana, Luis, Eva",
+    );
+  });
+  it("asks for a voice only when there are people to choose from", () => {
+    expect(songRowDetail("E", [], true)).toEqual({
+      text: "Tono E · Voz por elegir",
+      voicePending: true,
+    });
+    expect(songRowDetail("E", [], false)).toEqual({
+      text: "Tono E",
+      voicePending: false,
+    });
+  });
+  it("says «Sin tono» when no key was chosen, and survives a missing name", () => {
+    expect(
+      songRowDetail(null, [{ personId: "x", name: null }], true).text,
+    ).toBe("Sin tono · Voz asignada");
+    expect(songRowDetail("", [], false).text).toBe("Sin tono");
+  });
+});
+
+describe("teamLine", () => {
+  it("names the leader first and then who sings, by first name", () => {
+    expect(teamLine([ana, luis, eva], "a")).toBe(
+      "Lidera Ana Martínez · Luis, Eva",
+    );
+  });
+  it("says there is no leader when none was marked", () => {
+    expect(teamLine([ana, luis], "")).toBe("Sin líder marcado · Ana, Luis");
+  });
+  it("shows only the leader when nobody else was chosen", () => {
+    expect(teamLine([ana], "a")).toBe("Lidera Ana Martínez");
+  });
+  it("invites to choose when the team is empty", () => {
+    expect(teamLine([], "")).toBe("Todavía no elegiste a nadie");
+  });
+});
