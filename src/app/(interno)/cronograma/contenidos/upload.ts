@@ -156,7 +156,7 @@ export async function replaceResourceFile(form: FormData) {
   });
   if (error) {
     const clean = await discardUploaded(a, path);
-    const reason = /in use/i.test(error.message)
+    const reason = isDbError(error, "resourceInUse")
       ? "uso"
       : isDbError(error, "resourceChanged")
         ? "conflicto"
@@ -180,7 +180,7 @@ export async function deleteResourceFile(form: FormData) {
     p_old_path: oldPath.data,
   });
   if (error) {
-    const reason = /in use/i.test(error.message)
+    const reason = isDbError(error, "resourceInUse")
       ? "uso"
       : isDbError(error, "resourceChanged")
         ? "conflicto"

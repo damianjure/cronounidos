@@ -2,6 +2,10 @@
 //
 //   npm run migracion:nueva -- codigos_error_estables
 //   node scripts/generar-migracion-codigos.mjs supabase/migrations/<archivo>.sql
+//   node scripts/generar-migracion-codigos.mjs supabase/migrations/<archivo>.sql claveA claveB
+//
+// Sin claves escribe todas las de `DB_ERRORS` y las capturas de la etapa 2. Con
+// claves, solo esas (migración aditiva para entradas nuevas de la tabla).
 //
 // La migración parchea las definiciones VIGENTES (`pg_get_functiondef`): no
 // copia cuerpos, así no pisa cambios anteriores, y aplicarla dos veces no hace
@@ -16,12 +20,40 @@ if (!target?.startsWith("supabase/migrations/"))
 if (execFileSync("git", ["ls-files", "--", target]).length)
   throw new Error(`${target} ya está versionada: creá una migración nueva`);
 
+const only = process.argv.slice(3);
+for (const key of only)
+  if (!(key in DB_ERRORS)) throw new Error(`«${key}» no está en DB_ERRORS`);
+const entries = only.length
+  ? only.map((key) => DB_ERRORS[key])
+  : Object.values(DB_ERRORS);
 const quote = (s) => `'${s.replaceAll("'", "''")}'`;
-const rows = Object.values(DB_ERRORS)
+const rows = entries
   .flatMap(({ code, messages }) =>
     messages.map((m) => `        (${quote(m)}, ${quote(code)})`),
   )
   .join(",\n");
+
+const captures = only.length
+  ? ""
+  : `  -- 2. Las capturas de \`raise_exception\` que dependían de esos rechazos.
+  for f in
+    select p.oid, p.proname,
+           case p.proname
+             when 'repertoire_song_counts' then 'when insufficient_privilege then'
+             else 'when sqlstate ''${DB_ERRORS.invalidTeam.code}'' then'
+           end as capture
+      from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and p.proname in ('repertoire_song_counts', 'save_usual_meeting')
+  loop
+    d := pg_get_functiondef(f.oid);
+    if position(f.capture in d) = 0 then
+      n := regexp_replace(d, 'when\\s+raise_exception\\s+then', f.capture, 'g');
+      if n = d then raise exception '% patch did not apply', f.proname; end if;
+      execute n;
+    end if;
+  end loop;
+`;
 
 const sql = `-- Códigos de error estables: cada rechazo que la app lee sale con un SQLSTATE
 -- propio (42501 sin permiso, CU### el resto). El texto NO cambia.
@@ -66,25 +98,7 @@ ${rows}
     if n <> d then execute n; end if;
   end loop;
 
-  -- 2. Las capturas de \`raise_exception\` que dependían de esos rechazos.
-  for f in
-    select p.oid, p.proname,
-           case p.proname
-             when 'repertoire_song_counts' then 'when insufficient_privilege then'
-             else 'when sqlstate ''${DB_ERRORS.invalidTeam.code}'' then'
-           end as capture
-      from pg_proc p
-     where p.pronamespace = 'public'::regnamespace
-       and p.proname in ('repertoire_song_counts', 'save_usual_meeting')
-  loop
-    d := pg_get_functiondef(f.oid);
-    if position(f.capture in d) = 0 then
-      n := regexp_replace(d, 'when\\s+raise_exception\\s+then', f.capture, 'g');
-      if n = d then raise exception '% patch did not apply', f.proname; end if;
-      execute n;
-    end if;
-  end loop;
-end $$;
+${captures}end $$;
 `;
 
 writeFileSync(target, sql);

@@ -95,6 +95,7 @@ const cases: Case[] = [
   ["saveCatalogItem(series)", "seriesChanged", series, /La serie cambió/],
   ["saveSongDetails", "duplicateSong", song, /Ya hay una canción/],
   ["deleteResourceFile", "resourceChanged", file, /error=conflicto/],
+  ["deleteResourceFile", "resourceInUse", file, /error=uso/],
 ];
 describe("catálogos y contenidos", () => {
   for (const [name, key, run, expected] of cases)

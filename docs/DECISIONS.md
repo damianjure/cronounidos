@@ -1478,6 +1478,7 @@ El propietario decidió que el nombre de marca es **Crono Us** (con «s» minús
 - Después de «Person unavailable», todo lo que resta va en **una sola migración generada** desde `DB_ERRORS` (decisión del propietario), con un test de contrato sobre el esquema final y otro por cada captura SQL.
 - Los choques de versión no usan `40001`: en PostgREST responde HTTP 500 (medido en el Supabase local); con `CU…` responde 400.
 - «Base team is locked» queda fuera de la tabla: ya sale con `42501` y la app la distingue por el texto.
+- «Swap is stale» (`swapStale`, CU116) y «Resource in use» / «Resource file in use» / «Resource file still in use» (`resourceInUse`, CU319) entran a la tabla en una migración aditiva aparte (17/12/2026), generada con las claves nuevas; el cliente las lee por código o texto como el resto.
 
 ## El «No encontramos» de quien no edita llega como HTML — 16/12/2026
 
