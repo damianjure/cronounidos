@@ -11,17 +11,19 @@
 - Entorno local: `sudo dockerd &` + `chmod 666 /var/run/docker.sock`; CLI de Supabase 3.x (`npm i supabase@3.6.0` en un directorio aparte; la 2.x rechaza `local_smtp`); `supabase start --exclude vector`.
 
 ## Estado de los PRs
-| # | Grupo | Rama | Estado |
-|---|---|---|---|
-| 1 | Editor, publicación y versión | `refactor/codigos-error-cliente-editor` | PR #504 abierto (verify:push ok, E2E 10/10) |
-| 2 | En vivo | `refactor/codigos-error-cliente-vivo` | Código y tests listos (149), E2E 10/10; falta `verify:push`, push y PR |
-| 3 | Dotación, disponibilidad y confirmaciones | `refactor/codigos-error-cliente-dotacion` | Código y tests listos (97 + 16); falta E2E, `verify:push`, push y PR |
-| 4 | Personas, equipos, accesos y ensayos | `refactor/codigos-error-cliente-personas` | Sin código (solo leído; ver notas) |
-| 5 | Lecturas «Forbidden» → notFound/null | — | Sin empezar |
-| 6 | Música y notas | — | Sin empezar |
-| 7 | Test guardia | — | Sin empezar |
+Todos mergeados el 17/12/2026:
 
-Además: las familias `/conflict/`, `/changed/`, `/conflict|draft|closed/` (ver B del inventario) y la línea de `docs/STATUS.md` (la agrega el PR 1; actualizarla al fusionar los demás).
+| # | Grupo | PR |
+|---|---|---|
+| 1 | Editor, publicación y versión | #504 |
+| 2 | En vivo | #505 |
+| 3 | Dotación, disponibilidad y confirmaciones | #506 |
+| 4 | Personas, equipos, accesos y ensayos | #507 |
+| 5 | Lecturas «Forbidden» | #508 |
+| 6 | Música y notas | #509 |
+| 7 | Test guardia + catálogos y contenidos que faltaban | este PR |
+
+Pendiente: retirar el respaldo por texto de `isDbError`; claves nuevas para «Swap is stale» y «Resource (file) in use» (migración sin preparar, pide OK del propietario); «Base team is locked» queda fuera.
 
 ## Test guardia (PR 7)
 Un test que **falle** si aparece en `src` un `message.includes("<texto de DB_ERRORS>")` (también `===`, `startsWith`, regex) fuera de `src/lib/db-errors.ts`. Mostrar el negativo agregando uno a propósito. Excepciones explícitas: «Base team is locked» y los textos de la sección C.

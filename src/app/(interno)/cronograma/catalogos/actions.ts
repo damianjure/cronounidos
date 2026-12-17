@@ -1,6 +1,7 @@
 "use server";
 
 import { isConfirmed } from "@/lib/confirmed";
+import { isDbError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -349,7 +350,12 @@ export async function applyTemplateSelected(form: FormData) {
     p_targets: targets,
   });
   if (error) {
-    const conflict = /conflict|draft|closed/i.test(error.message);
+    // Cambió la plantilla o la reunión, hay un borrador sin resolver o está cerrada.
+    const conflict =
+      isDbError(error, "versionConflict") ||
+      isDbError(error, "templateVersionConflict") ||
+      isDbError(error, "existingDraft") ||
+      isDbError(error, "meetingClosed");
     return { message: conflict ? CHANGED : NOT_SAVED };
   }
   revalidatePath("/cronograma");
@@ -475,7 +481,7 @@ export async function saveMeetingBase(form: FormData) {
     : await a.client.rpc("save_meeting_base", request);
   if (error)
     return {
-      message: error.message.includes("Forbidden")
+      message: isDbError(error, "forbidden")
         ? "No tenés permiso para este cambio."
         : NOT_SAVED,
     };

@@ -43,7 +43,9 @@ const raised = readdirSync("supabase/migrations")
   );
 
 it("encuentra los usos y los mensajes (si no, la prueba no prueba nada)", () => {
-  expect(uses.length).toBeGreaterThan(100);
+  // Tras el PR C casi todo se decide con `isDbError`: quedan los textos sin
+  // clave («stale», «in use») y el nativo «duplicate key».
+  expect(uses.length).toBeGreaterThan(0);
   expect(raised.length).toBeGreaterThan(1000);
 });
 

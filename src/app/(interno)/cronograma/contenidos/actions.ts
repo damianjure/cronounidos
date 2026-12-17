@@ -1,6 +1,7 @@
 "use server";
 
 import { isConfirmed } from "@/lib/confirmed";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -34,12 +35,12 @@ function catalogSaveFailure(): FormResult {
 }
 
 // A series rename can be refused for reasons the person can act on.
-function seriesFailure(message: string): FormResult {
-  if (message.includes("name taken"))
+function seriesFailure(error: DbErrorLike): FormResult {
+  if (isDbError(error, "seriesNameTaken"))
     return { message: "Ya existe otra serie con ese nombre." };
-  if (message.includes("private meetings"))
+  if (isDbError(error, "seriesHasPrivateMeetings"))
     return { message: "Para cambiar esta serie completa, contactá a Admin." };
-  if (message.includes("Series changed"))
+  if (isDbError(error, "seriesChanged"))
     return {
       message: "La serie cambió. Recargá la página y probá de nuevo.",
     };
@@ -191,7 +192,7 @@ export async function saveCatalogItem(
         p_name: (values as { title: string }).title,
         p_expected_count: expected.data,
       });
-      if (error) return seriesFailure(error.message);
+      if (error) return seriesFailure(error);
     } else if (kind.data === "resources") {
       const resource = values as {
         title: string;
@@ -363,7 +364,7 @@ export async function saveSongDetails(
     p_artist: values.artist,
   });
   if (error) {
-    if (/duplicate song/i.test(error.message))
+    if (isDbError(error, "duplicateSong"))
       return {
         message: "Ya hay una canción con ese título y artista.",
         fieldErrors: { title: "Ya hay una canción con ese título y artista." },
