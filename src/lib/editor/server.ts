@@ -8,6 +8,7 @@ import {
   fieldDefinition,
 } from "./model";
 import { z } from "zod";
+import { isDbError } from "@/lib/db-errors";
 import { reviewSchema, type MeetingReview } from "./review";
 import { permissionRpc } from "@/lib/permission-rpc";
 export class EditorPermissionDeniedError extends Error {
@@ -121,7 +122,7 @@ export async function loadSnapshot(meetingId: string) {
   });
   // The database answers «Forbidden» for an unknown id and for another
   // organization's meeting alike: both read as «not found».
-  if (error?.message.includes("Forbidden")) throw new MeetingNotFoundError();
+  if (isDbError(error, "forbidden")) throw new MeetingNotFoundError();
   if (error)
     throw new Error(
       "No se pudo cargar el borrador. Probá de nuevo; si sigue igual, avisale a Admin.",

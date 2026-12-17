@@ -1,3 +1,4 @@
+import { isDbError } from "@/lib/db-errors";
 import { readableError } from "@/lib/editor/model";
 
 // Why cancelling a meeting was refused. The database rejects a meeting that
@@ -7,9 +8,9 @@ export function cancelErrorMessage(error: {
   code?: string;
   message?: string;
 }): string {
-  if (error.message?.includes("Meeting closed"))
+  if (isDbError(error, "meetingClosed"))
     return "La reunión ya estaba cerrada o cancelada.";
-  if (error.message?.includes("Live revision frozen"))
+  if (isDbError(error, "liveRevisionFrozen"))
     return "Esta reunión ya empezó en vivo y no se puede cancelar. Cerrala desde el modo en vivo.";
   return readableError(error).replace(
     /^No se pudo guardar\.[^]*$/,
