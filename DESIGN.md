@@ -563,6 +563,17 @@ Aprobado por el propietario el 12/12/2026 (hallazgos 3, 5, 7, 8 y 9 del informe 
 - **Tocar una fila en el celular (aprobado 12/12/2026):** abre directo la hoja de edición, sin el resumen de solo lectura en el medio. «Guardar actividad» y «Cancelar» vuelven a la lista; el resumen solo reaparece si la edición se empezó desde él. Medido a 360 px: cambiar los minutos pasó de 5 a 3 toques.
 - **Línea de tiempo de la vista (`/ver`):** el color del tipo vive solo en el nodo (`--tone`, una sola tabla); se quitaron la barra de color de la fila y el punto de 14 px.
 
+#### Editor de actividad: «···», minutos de a 5 y canciones con su tono (17/12/2026)
+
+Aprobado por el propietario el 17/12/2026 sobre boceto (plan UI/UX, tanda 5). Sin colores nuevos. **Datos no se pliega**: cada campo sigue a la vista, porque plegarlo costaba un toque más por cambio.
+
+- **«Subir» y «Bajar»** salen de su fila (51 px sobre las pestañas) y pasan al menú «···» de la hoja, primero en la lista, con el mismo nombre accesible («Mover {actividad} arriba/abajo») y sus `disabled` en los extremos. El menú se cierra al mover. El menú ↕ de cada fila del programa no cambia.
+- **Nombre y Minutos en una fila** (`.name-minutes`): etiquetas «Nombre» y «Minutos»; los minutos llevan «−» y «+» de 44 px que mueven de a 5 (`stepMinutes`, de un valor como 12,5 llega al múltiplo de 5 más cercano; entre 0 y 1440) y el número sigue editable. Los nombres accesibles conservan las palabras largas («Nombre de la actividad», «Duración (minutos)»). El encabezado de sección no tiene minutos y deja el nombre a todo el ancho.
+- **Visibilidad:** la opción dice «Agenda pública» (antes «Actividad visible en agenda pública»); «Solo agenda interna» no cambia.
+- **Nota privada a pedido:** vacía, es el botón de contorno «+ Nota privada»; con texto, o después de tocarlo, el campo «Nota privada» queda abierto (aunque se lo vacíe, hasta cambiar de actividad). No se dice quién la ve: el código no lo garantiza para todos los roles. «Indicación para en vivo» y su ayuda no cambian.
+- **Canciones:** «En orden · N» con la misma fila que el Setlist (número, título) y, en cada una, el selector de tono compartido (`SongKeySelect`, con «Sin tono» y los tonos del Setlist; un tono viejo en texto libre se conserva como opción), el asa para arrastrar y «Quitar». «Tono de cada canción (opcional)» desaparece. El catálogo (búsqueda y opciones) queda detrás de «+ Agregar canciones»: se abre solo si la lista está vacía, se queda abierto mientras se agrega («Listo» lo cierra) y vuelve a aparecer si se vacía la lista. «¿En qué parte se toca cada canción?» no cambia. Las voces no están en el editor (se eligen en el Setlist), así que la fila no las dice.
+- **Medido a 360 px, claro y oscuro, con 5 canciones:** Datos de 914 a 751 px de contenido, Canciones de 1 416 a 424 px; «+5 minutos y escribir la nota»: de 105 a 0 px de desplazamiento. Costo: abrir el catálogo suma un toque y escribir la primera nota también; la fila de canción es de 52 px con el título en dos líneas, y un nombre largo se corta en su campo (se lee entero en el título de la hoja). Detalle en `docs/auditoria-pantallas/19-linea-base-toques-17-12.md`.
+
 #### Cuenta suspendida y copia local del editor (19/11/2026)
 
 Aprobado por el propietario el 19/11/2026. Sin colores nuevos: solo clases y tokens existentes.

@@ -1,5 +1,9 @@
 import { test, expect, type Page } from "../helpers/local-browser";
-import { finishMobileEdit, openMobileEdit } from "../helpers/mobile-editor";
+import {
+  finishMobileEdit,
+  openMobileEdit,
+  privateNote,
+} from "../helpers/mobile-editor";
 import path from "node:path";
 import { openActivityPicker } from "../helpers/editor-add";
 
@@ -224,14 +228,14 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await page.goto(`${prefix}/cronograma/${meetingId}`);
   const picker = await openActivityPicker(page);
   const activity = `Actividad prefijo ${suffix}`;
-  const privateNote = `Nota privada ${suffix}`;
+  const noteText = `Nota privada ${suffix}`;
   await picker.getByRole("button", { name: /Actividad personalizada/ }).click();
   await picker.getByLabel("Nombre del bloque").fill(activity);
   await picker
     .getByRole("button", { name: "Crear actividad", exact: true })
     .click();
   await openMobileEdit(page);
-  await page.getByLabel("Notas privadas", { exact: true }).fill(privateNote);
+  await (await privateNote(page)).fill(noteText);
   await finishMobileEdit(page);
   await page
     .getByRole("button", { name: "Guardar ahora", exact: true })
@@ -253,7 +257,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   const publicHtml = await publicResponse.text();
   expect(publicHtml).toContain("Agenda de la reunión");
   expect(publicHtml).toContain(activity);
-  expect(publicHtml).not.toContain(privateNote);
+  expect(publicHtml).not.toContain(noteText);
   await page.goto(`${prefix}/cronograma/${meetingId}/ver`);
   await expect(
     page.getByRole("heading", { name: meeting, exact: true }),

@@ -8683,10 +8683,6 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters { display: flex; }
 .main.estandar:has(.schedule-bar) .schedule-filters .schedule-more-filters > summary { min-height: 44px; flex: 1; }
 
-/* Detalle de actividad: «Subir» / «Bajar» a la vista en el celular, donde el
-   menú de la fila queda oculto (hallazgo 2 de cronograma-id.md). */
-.block-detail-move { display: flex; gap: var(--space-2); margin-block: var(--space-2); }
-.block-detail-move > button { flex: 1; min-height: 44px; }
 
 /* Reuniones › Lista (11/12/2026, propuesta A): la leyenda de los puntos vive en
    un «ⓘ» junto a Próximas/Historial; las caras llevan el punto en la esquina
@@ -9413,3 +9409,17 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .song-row-line > .song-row { flex: 1; min-width: 0; width: auto; }
 .song-key-quick { flex: none; margin: 0 var(--space-2) 0 0; }
 .song-key-quick select { width: auto; min-width: 96px; min-height: 44px; padding-inline: var(--space-2); }
+
+/* Editor de actividad (plan UI/UX 17/12/2026, tanda 5): Nombre y Minutos en una fila, con «−» y «+»
+   de a 5; «+ Nota privada» a pedido; la canción lleva su tono en la misma fila que en el Setlist.
+   «Subir» y «Bajar» pasan al menú «···» de la hoja. */
+.name-minutes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: end; }
+.minutes-stepper { display: flex; align-items: center; gap: var(--space-1); }
+.minutes-stepper .icon-button { flex: none; min-height: 46px; }
+.minutes-stepper input { width: 64px; padding-inline: var(--space-1); text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.minutes-stepper input::-webkit-outer-spin-button, .minutes-stepper input::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+.add-note { justify-self: start; min-height: 44px; }
+.catalog-toggle { justify-self: start; min-height: 44px; margin-bottom: var(--space-3); }
+.selection-list .selection-row:has(> .song-key-quick) { gap: var(--space-2); }
+.selection-list .selection-row > .song-key-quick { flex: none; margin: 0; }
+.selection-list .song-key-quick select { width: 128px; min-width: 0; padding-inline-end: var(--space-6); }

@@ -61,3 +61,23 @@ Mismo método: 360 × 780 px, táctil, oscuro (En vivo es siempre oscuro), build
 **Hallazgo.** «Pasar a…» (hoy «Siguiente: » + nombre) **ya estaba abajo** en una barra fija; no se movió. Un test lo fija.
 
 **Lo que no se pudo comprobar:** celular real, lector de pantalla, claro (la pantalla es siempre oscura). `medir-aire.mjs` marca 16 px bajo la cabecera en vez de 12: ya era así (En vivo conserva sus tamaños, DESIGN.md) y no cambió. No se midió el aire «antes» con la herramienta. Esta medición dejó la reunión «Domingo completo» (20/12) de la base **local de auditoría** iniciada, y puse una clave local de prueba a `rprog` e `imus` de esa base.
+
+## Tanda 5 · Editor de actividad (17/12/2026)
+
+Mismo método: 360 × 780 px, táctil; Supabase **local de auditoría** (`@pasada.invalid`), `rprog` (Coordinación), reunión «Domingo completo» 20/12, actividad «Alabanza y adoración» con 5 canciones, hoja «Editar actividad». Antes: código de `main` (9af00ca). Claro y oscuro dieron lo mismo. El desplazamiento es el mínimo para dejar cada elemento tocado sobre el pie fijo (y=707).
+
+| Medida | Antes | Después |
+|---|---|---|
+| Datos · alto del contenido | 914 px (323 px de desplazamiento) | 751 px |
+| Canciones · alto del contenido | 1 416 px | 424 px (cabe sin desplazar) |
+| Datos · «Subir / Bajar» | fila de 51 px sobre las pestañas | en «···» (0 px) |
+| Datos · «Nota privada» (con texto) | arranca en y=649, tapada por el pie | y=486, a la vista |
+| Tarea D · minutos y nota (la nota ya tenía texto) | 3 toques con Guardar (2 campos), 105 px de desplazamiento | 3 con Guardar (1 campo: «+5»), 0 px |
+| Tarea C · sumar 2 canciones y poner tono a una | 5 toques con Guardar (1 campo de texto), 431 px | 7 con Guardar (pestaña, «+ Agregar canciones», 2 canciones, «Listo», 1 elección de tono), 54 px |
+| Tono de una canción ya cargada | campo de texto en y≈1026 (hay que desplazar) | selector en la fila, a la vista |
+
+**Lectura honesta.** El catálogo a pedido suma dos toques a sumar canciones («+ Agregar canciones» y «Listo»; «Listo» es opcional) y la primera nota en una actividad sin nota suma uno («+ Nota privada»). Lo que se gana es alto de pantalla y que el tono se cambia sin buscarlo. La fila de canción mide 52 px con el título en dos líneas. Un nombre largo se corta en su campo (160 px; se lee entero en el título de la hoja).
+
+**Chequeos.** `auditar-diseno.mjs` a 360 px, claro y oscuro, sobre la reunión: sin fallas; las dudas son de la página de atrás (ya estaban). `medir-aire.mjs` marca lo de siempre en el editor (barra de acciones fija, `panel → panel: 24`) y el Setlist da 8 / 12; no cambiaron. Dentro de la hoja (script propio, ambos temas, Datos y Canciones): 0 textos bajo 14 px, 0 controles bajo 44 px, 0 desbordes.
+
+**Lo que no se pudo comprobar:** celular real y lector de pantalla; los E2E con cuenta (`flows.spec.ts`, `prefix.spec.ts`) porque piden el Supabase local estándar (54321). El chequeo dejó un borrador autoguardado en «Domingo completo» 20/12 de la base local de auditoría: «Bienvenida» con 15 min, una posición más abajo, y otro tono en una canción (datos ficticios; lo publicado no cambió).
