@@ -1,3 +1,4 @@
+import { isDbError, type DbErrorKey, type DbErrorLike } from "@/lib/db-errors";
 // V2 · etapa 5: textos y cálculos de los ensayos de equipo (sin acceso a datos).
 
 /**
@@ -49,20 +50,18 @@ export function rehearsalPageMessage(code: string | null | undefined) {
   return code ? (REHEARSAL_PAGE_MESSAGES[code] ?? null) : null;
 }
 /** Error de la base → código estable para la pantalla. */
-const REHEARSAL_ERROR_CODES: Record<string, string> = {
-  Forbidden: "permiso",
-  "Already invited": "repetida",
-  "Not pending": "respondida",
-  "Only pending": "pendiente",
-  "Only accepted": "soloaceptada",
-  "Meeting is live": "envivo",
-  "Meeting closed": "cerrado",
-};
-export function rehearsalErrorCode(message: string | null | undefined): string {
-  const hit = Object.keys(REHEARSAL_ERROR_CODES).find((key) =>
-    (message ?? "").includes(key),
-  );
-  return hit ? REHEARSAL_ERROR_CODES[hit] : "error";
+const REHEARSAL_ERROR_CODES: [DbErrorKey, string][] = [
+  ["forbidden", "permiso"],
+  ["alreadyInvited", "repetida"],
+  ["notPending", "respondida"],
+  ["onlyPending", "pendiente"],
+  ["onlyAccepted", "soloaceptada"],
+  ["meetingIsLive", "envivo"],
+  ["meetingClosed", "cerrado"],
+];
+export function rehearsalErrorCode(error: DbErrorLike | null | undefined) {
+  const hit = REHEARSAL_ERROR_CODES.find(([key]) => isDbError(error, key));
+  return hit ? hit[1] : "error";
 }
 export const INVITATION_LABEL: Record<string, string> = {
   pending: "Invitación enviada",
@@ -90,22 +89,26 @@ export function programTimes(
   });
   return { starts, end: fmt(minutes) };
 }
-const REHEARSAL_ERRORS: Record<string, string> = {
-  Forbidden: "No tenés permiso para hacer esto con este ensayo.",
-  "Already invited": "Ese equipo ya tiene una invitación vigente.",
-  "Not pending": "La invitación ya fue respondida.",
-  "Only pending": "Solo se puede cancelar una invitación sin respuesta.",
-  "Only accepted": "Solo se puede retirar a un equipo que ya aceptó.",
-  "Meeting is live":
+const REHEARSAL_ERRORS: [DbErrorKey, string][] = [
+  ["forbidden", "No tenés permiso para hacer esto con este ensayo."],
+  ["alreadyInvited", "Ese equipo ya tiene una invitación vigente."],
+  ["notPending", "La invitación ya fue respondida."],
+  ["onlyPending", "Solo se puede cancelar una invitación sin respuesta."],
+  ["onlyAccepted", "Solo se puede retirar a un equipo que ya aceptó."],
+  [
+    "meetingIsLive",
     "No se puede retirar a un equipo mientras el ensayo está en vivo.",
-  "Meeting closed": "El ensayo ya terminó o fue cancelado.",
-  "Version conflict":
+  ],
+  ["meetingClosed", "El ensayo ya terminó o fue cancelado."],
+  [
+    "versionConflict",
     "Otra persona cambió el ensayo; recargá e intentá de nuevo.",
-  "Invalid team": "Elegí otro equipo.",
-};
-export function rehearsalError(message: string): string {
-  const hit = Object.keys(REHEARSAL_ERRORS).find((k) => message.includes(k));
-  return hit ? REHEARSAL_ERRORS[hit] : "No se pudo guardar. Intentá de nuevo.";
+  ],
+  ["invalidTeam", "Elegí otro equipo."],
+];
+export function rehearsalError(error: DbErrorLike): string {
+  const hit = REHEARSAL_ERRORS.find(([key]) => isDbError(error, key));
+  return hit ? hit[1] : "No se pudo guardar. Intentá de nuevo.";
 }
 
 // CONF-9: the rehearsal page used to print whatever `?ok=`/`?error=` carried, so a
@@ -126,15 +129,15 @@ export function knownRehearsalMessage(
   if (!text) return null;
   return [
     ...FIXED_REHEARSAL_MESSAGES,
-    ...Object.values(REHEARSAL_ERRORS),
+    ...REHEARSAL_ERRORS.map(([, text]) => text),
   ].includes(text)
     ? text
     : null;
 }
 
 /** CONF-4: the RPCs raise 'Forbidden' for people who may not manage the rehearsal. */
-export function isForbidden(message: string | null | undefined): boolean {
-  return (message ?? "").includes("Forbidden");
+export function isForbidden(error: DbErrorLike | null | undefined): boolean {
+  return isDbError(error, "forbidden");
 }
 export function statusLabel(status: string): string {
   if (status === "draft") return "Borrador";

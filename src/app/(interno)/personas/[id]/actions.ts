@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -133,9 +134,9 @@ async function writeRole(
     back(
       data,
       `error=${
-        error.message.includes("Too many responsibles")
+        isDbError(error, "tooManyResponsibles")
           ? "limite"
-          : error.message.includes("Roles changed")
+          : isDbError(error, "rolesChanged")
             ? "cambio"
             : "ficha"
       }`,
@@ -191,9 +192,7 @@ export async function removePersonFromTeam(form: FormData) {
   if (error)
     back(
       data,
-      error.message.includes("Responsible")
-        ? "error=responsable"
-        : "error=guardar",
+      isDbError(error, "responsible") ? "error=responsable" : "error=guardar",
     );
   // A person without account may no longer be visible once out of the team.
   const still = await a.client

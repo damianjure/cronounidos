@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { isDbError } from "@/lib/db-errors";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { answerBack } from "@/lib/answer-back";
@@ -118,7 +119,7 @@ export async function createTeamRehearsal(
   const id = z.object({ id: z.uuid() }).safeParse(created);
   if (error || !id.success)
     return {
-      message: error?.message.includes("Forbidden")
+      message: isDbError(error, "forbidden")
         ? "Solo el Responsable de un equipo crea sus reuniones."
         : "No se pudo crear la reunión. Intentá de nuevo.",
     };
@@ -161,7 +162,7 @@ export async function inviteRehearsalTeam(form: FormData): Promise<never> {
   });
   return rehearsalBack(
     parsed.data.meeting,
-    error ? rehearsalErrorCode(error.message) : "invitacion",
+    error ? rehearsalErrorCode(error) : "invitacion",
   );
 }
 
@@ -180,7 +181,7 @@ export async function cancelRehearsalInvitation(
   });
   return rehearsalBack(
     parsed.data.meeting,
-    error ? rehearsalErrorCode(error.message) : "cancelada",
+    error ? rehearsalErrorCode(error) : "cancelada",
   );
 }
 
@@ -200,7 +201,7 @@ export async function withdrawRehearsalTeam(form: FormData): Promise<never> {
   });
   return rehearsalBack(
     parsed.data.meeting,
-    error ? rehearsalErrorCode(error.message) : "retirada",
+    error ? rehearsalErrorCode(error) : "retirada",
   );
 }
 

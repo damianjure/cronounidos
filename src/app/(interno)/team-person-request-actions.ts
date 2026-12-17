@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
+import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 
 export type TeamPersonRequestState = { error?: string; success?: string };
 
@@ -11,17 +12,16 @@ const refresh = () => {
 };
 const noAccount = "Necesitás una cuenta aprobada.";
 
-function failure(message: string | undefined, fallback: string) {
-  if (message?.includes("Team has no Responsable"))
+function failure(error: DbErrorLike | undefined, fallback: string) {
+  if (isDbError(error, "teamWithoutResponsible"))
     return "Ese equipo no tiene Responsable: agregá a la persona directo.";
-  if (message?.includes("Request already exists"))
+  if (isDbError(error, "requestAlreadyExists"))
     return "Ya hay un pedido pendiente para esa persona en ese equipo.";
-  if (message?.includes("Too many pending"))
+  if (isDbError(error, "tooManyPendingRequests"))
     return "Tenés demasiados pedidos pendientes. Esperá respuestas o retirá alguno.";
-  if (message?.includes("Duplicate"))
+  if (isDbError(error, "duplicate"))
     return "Ya hay una persona con ese nombre. Si es otra, usá «Es otra persona».";
-  if (message?.includes("Forbidden") || message?.includes("Not allowed"))
-    return "No tenés permiso para esto.";
+  if (isDbError(error, "forbidden")) return "No tenés permiso para esto.";
   return fallback;
 }
 
@@ -60,7 +60,7 @@ export async function requestTeamPerson(
     if (error)
       return {
         error: failure(
-          error.message,
+          error,
           "No se envió el pedido. Tus datos siguen acá. Reintentá.",
         ),
       };
@@ -89,7 +89,7 @@ export async function cancelTeamPersonRequest(
     if (error)
       return {
         error: failure(
-          error.message,
+          error,
           "No se pudo retirar. Puede que ya tenga respuesta. Actualizá la página.",
         ),
       };
@@ -130,7 +130,7 @@ export async function resolveTeamPersonRequest(
     if (error)
       return {
         error: failure(
-          error.message,
+          error,
           "No se pudo responder. Puede haber sido resuelto. Actualizá la página.",
         ),
       };

@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { isDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import type { FormResult } from "@/lib/ux-forms";
@@ -60,10 +61,10 @@ export async function approveDirectoryRequest(
     { error: true },
   );
   if (result.error) {
-    const text = String((result.error as { message?: unknown }).message ?? "");
-    if (text.includes("Legacy request"))
+    const failed = result.error as { code?: string; message?: string };
+    if (isDbError(failed, "legacyAccessRequest"))
       return { message: "Solicitud antigua: elegí el acceso nuevo." };
-    if (text.includes("Access already defined"))
+    if (isDbError(failed, "accessAlreadyDefined"))
       return {
         message:
           "La cuenta ya tiene accesos definidos. Cambialos desde su ficha, en Acceso; la solicitud no se aplicó.",
