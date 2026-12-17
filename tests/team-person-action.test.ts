@@ -63,14 +63,20 @@ it("«Crear de todos modos» is the only way to send allow_duplicate", async () 
 });
 
 it("a duplicate answer asks for confirmation instead of failing silently; any other refusal is generic and creates nothing", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Duplicate" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "CU501", message: "Duplicate" },
+  });
   const dup = await createTeamPerson(
     { message: "" },
     form({ team: T, firstName: "A", lastName: "B" }),
   );
   expect(dup.ok).toBeFalsy();
   expect(dup).toMatchObject({ duplicate: true });
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   const no = await createTeamPerson(
     { message: "" },
     form({ team: T, firstName: "A", lastName: "B" }),

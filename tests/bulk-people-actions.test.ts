@@ -33,7 +33,7 @@ it("answers row by row, by request id", async () => {
     .mockResolvedValueOnce({ data: null, error: { code: "23503" } })
     .mockResolvedValueOnce({
       data: null,
-      error: { code: "P0001", message: "Retry input changed" },
+      error: { code: "CU003", message: "Retry input changed" },
     })
     .mockRejectedValueOnce(new Error("network"));
   const result = await createPeople({

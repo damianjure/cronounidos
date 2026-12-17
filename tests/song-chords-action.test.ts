@@ -9,6 +9,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(url);
   },
 }));
+import { withCode } from "./helpers/db-error-variants";
 import { saveSongChords } from "@/app/(interno)/recursos/canciones-actions";
 
 const song = "22222222-2222-4222-8222-222222222222";
@@ -68,7 +69,7 @@ it("traduce el rechazo de la base: formato del cifrado, tono y permiso", async (
     ["Forbidden", "permiso"],
     ["Invalid song", "datos"],
   ] as const) {
-    m.rpc.mockResolvedValue({ error: { message } });
+    m.rpc.mockResolvedValue({ error: withCode(message) });
     await expect(
       saveSongChords(form({ songId: song, chords: chart, key: "C" })),
     ).rejects.toThrow(`/canciones?error=${code}`);

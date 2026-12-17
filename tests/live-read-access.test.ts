@@ -25,7 +25,7 @@ it("keeps invalid and unpublished resources separate from permission denial", as
 
   m.rpc.mockResolvedValue({
     data: null,
-    error: { message: "Published meeting required" },
+    error: { code: "CU224", message: "Published meeting required" },
   });
   const unpublished = await readLive("11111111-1111-4111-8111-111111111111");
   expect(unpublished).toMatchObject({
@@ -34,7 +34,10 @@ it("keeps invalid and unpublished resources separate from permission denial", as
     unavailable: true,
   });
 
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   const forbidden = await readLive("11111111-1111-4111-8111-111111111111");
   expect(forbidden).toMatchObject({ ok: false, denied: true });
 });

@@ -75,7 +75,7 @@ it("answers a repeated name to the form instead of leaving it", async () => {
           ],
           error: null,
         }
-      : { data: null, error: { message: "Formation exists" } },
+      : { data: null, error: { code: "CU508", message: "Formation exists" } },
   );
   expect(await saveFormation(form(marked))).toEqual({
     message: "Ya tenés una formación con ese nombre en el equipo.",

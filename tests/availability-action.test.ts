@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   acceptOwnPersonSuggestion,
   addUnavailability,
@@ -76,7 +77,7 @@ it.each([
   ["Forbidden", /No tenés permiso/],
   ["anything else", /No se pudo guardar/],
 ])("maps database error %s to a message in the form", async (message, text) => {
-  m.rpc.mockResolvedValue({ data: null, error: { message } });
+  m.rpc.mockResolvedValue({ data: null, error: withCode(message) });
   const result = await addUnavailability(
     none,
     form({
@@ -131,7 +132,10 @@ it("refuses an empty or invalid pick before calling the database", async () => {
 it("says how many days were saved when one fails, and keeps the form", async () => {
   m.rpc
     .mockResolvedValueOnce({ data: row, error: null })
-    .mockResolvedValueOnce({ data: null, error: { message: "Forbidden" } });
+    .mockResolvedValueOnce({
+      data: null,
+      error: { code: "42501", message: "Forbidden" },
+    });
   const f = new FormData();
   f.set("personId", person);
   f.set("note", "");
@@ -160,7 +164,10 @@ it("records a reason for the editor and reports the result instead of redirectin
     ok: false,
     message: "Escribí un motivo de 3 a 300 caracteres.",
   });
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   expect(await justifyUnavailable(meeting, person, "Motivo válido")).toEqual({
     ok: false,
     message: "No tenés permiso para asignar a esta persona.",
@@ -266,7 +273,10 @@ it("answers a date and stays in Avisos, with the outcome", async () => {
   expect(m.redirect).toHaveBeenLastCalledWith(
     "/respuestas?tab=disponibilidad&ok=respuesta",
   );
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Not requested" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "CU111", message: "Not requested" },
+  });
   await answer();
   expect(m.redirect).toHaveBeenCalledWith(
     "/respuestas?tab=disponibilidad&error=noconsultada",

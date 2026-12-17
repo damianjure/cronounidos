@@ -39,7 +39,7 @@ const snapshot: EditorSnapshot = {
 it("returns the readable conflict message instead of throwing", async () => {
   const rpc = vi.fn().mockResolvedValue({
     data: null,
-    error: { code: "P0001", message: "Version conflict" },
+    error: { code: "CU001", message: "Version conflict" },
   });
   m.context.mockResolvedValue({ client: { rpc } });
   await expect(saveMeeting(snapshot)).resolves.toEqual({
@@ -87,7 +87,7 @@ it("keeps saving and publishing through the same RPCs", async () => {
 it("duplicateMeeting returns the readable message instead of throwing", async () => {
   const rpc = vi.fn().mockResolvedValue({
     data: null,
-    error: { code: "P0001", message: "Forbidden" },
+    error: { code: "42501", message: "Forbidden" },
   });
   m.context.mockResolvedValue({ client: { rpc } });
   await expect(

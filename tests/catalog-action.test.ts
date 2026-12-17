@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
     throw Error(`redirect:${url}`);
   }),
 }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   saveCatalogItem,
   setSeriesArchived,
@@ -196,7 +197,7 @@ it("a base is saved through the RPC with its weekdays and time", async () => {
 it("renaming a whole series that includes private meetings points to Administración", async () => {
   m.rpc.mockResolvedValue({
     data: null,
-    error: { message: "Series has private meetings" },
+    error: { code: "CU312", message: "Series has private meetings" },
   });
   const f = new FormData();
   f.set("kind", "series");
@@ -243,7 +244,7 @@ it.each([
   ["Series name taken", "Ya existe otra serie con ese nombre."],
   ["Series changed", "La serie cambió. Recargá la página y probá de nuevo."],
 ])("a refused series rename says why (%s)", async (error, message) => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: error } });
+  m.rpc.mockResolvedValue({ data: null, error: withCode(error) });
   expect(await saveCatalogItem({ message: "" }, seriesForm())).toMatchObject({
     message,
   });
@@ -258,7 +259,10 @@ it("archives a series through the RPC and reports a refusal as permission", asyn
     p_series: id,
     p_archived: true,
   });
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   expect(
     await redirected(() => setSeriesArchived(form({ id, archived: "no" }))),
   ).toContain("error=permiso");

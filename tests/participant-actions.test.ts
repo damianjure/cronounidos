@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(url);
   },
 }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   addParticipant,
   confirmParticipant,
@@ -69,7 +70,7 @@ it.each([
   ["Participant version conflict", "conflicto"],
   ["Meeting closed", "cerrada"],
 ])("does not report success for %s", async (message, code) => {
-  mocks.rpc.mockResolvedValue({ error: { message } });
+  mocks.rpc.mockResolvedValue({ error: withCode(message) });
   await expect(confirmParticipant(form())).rejects.toThrow(`?error=${code}`);
   expect(mocks.refresh).not.toHaveBeenCalled();
 });

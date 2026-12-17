@@ -67,12 +67,15 @@ it("an empty artist clears it; an empty or long title stays on the field", async
 it("tells a duplicate and a missing permission apart from a failed save", async () => {
   m.rpc.mockResolvedValueOnce({
     data: null,
-    error: { message: "Duplicate song" },
+    error: { code: "CU418", message: "Duplicate song" },
   });
   expect(
     await saveSongDetails({ message: "" }, form({ title: "T" })),
   ).toMatchObject({ message: expect.stringMatching(/ya hay una canción/i) });
-  m.rpc.mockResolvedValueOnce({ data: null, error: { message: "Forbidden" } });
+  m.rpc.mockResolvedValueOnce({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   expect(
     await saveSongDetails({ message: "" }, form({ title: "T" })),
   ).toMatchObject({ message: expect.stringMatching(/permiso/i) });

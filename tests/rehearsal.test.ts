@@ -22,7 +22,7 @@ it("calcula el horario de cada actividad y el cierre", () => {
   expect(programTimes("20:00", [])).toEqual({ starts: [], end: "20:00" });
 });
 it("traduce los errores de la base y no filtra mensajes crudos", () => {
-  expect(rehearsalError({ message: "Already invited" })).toMatch(
+  expect(rehearsalError({ code: "CU510", message: "Already invited" })).toMatch(
     /invitación vigente/,
   );
   expect(rehearsalError({ message: "boom: secret detail" })).toBe(
@@ -44,7 +44,7 @@ it("CONF-9: solo repite mensajes que la propia app produce", () => {
 });
 
 it("CONF-4: solo 'Forbidden' cuenta como sin permiso y el estado cerrado se dice", () => {
-  expect(isForbidden({ message: "Forbidden" })).toBe(true);
+  expect(isForbidden({ code: "42501", message: "Forbidden" })).toBe(true);
   expect(
     isForbidden({ message: "canceling statement due to statement timeout" }),
   ).toBe(false);

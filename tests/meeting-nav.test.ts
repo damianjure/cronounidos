@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { withCode } from "./helpers/db-error-variants";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { access, from, eq, rpc, row } = vi.hoisted(() => ({
@@ -105,7 +106,10 @@ it("el encabezado conserva sus pestañas y deja el acceso a la página", async (
 
 describe("fallas de carga", () => {
   it("el error de la consulta no se confunde con la falta de una fila", async () => {
-    row.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+    row.mockResolvedValue({
+      data: null,
+      error: { code: "42501", message: "Forbidden" },
+    });
     expect(await loadMeetingNav(id)).toEqual({ kind: "failure" });
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -229,7 +233,7 @@ describe("loadPersonasNav", () => {
           const value = rpcs[name];
           return Promise.resolve(
             value instanceof Error
-              ? { data: null, error: { message: value.message } }
+              ? { data: null, error: withCode(value.message) }
               : ok(value),
           );
         },
@@ -300,7 +304,9 @@ describe("loadPersonasNav", () => {
       kind: "loaded",
       data: { canConfirm: false },
     });
-    rpcs.get_meeting_confirmations = new Error("Forbidden");
+    rpcs.get_meeting_confirmations = Object.assign(new Error("Forbidden"), {
+      code: "42501",
+    });
     const outcome = await loadPersonasNav(id);
     expect(outcome).toMatchObject({
       kind: "loaded",
@@ -311,7 +317,9 @@ describe("loadPersonasNav", () => {
 
   it("quien asigna sigue entrando sin respuestas de terceros", async () => {
     rpcs.can_staff_meeting = true;
-    rpcs.get_meeting_confirmations = new Error("Forbidden");
+    rpcs.get_meeting_confirmations = Object.assign(new Error("Forbidden"), {
+      code: "42501",
+    });
     const outcome = await loadPersonasNav(id);
     expect(hasPersonasScreen(personasData(outcome))).toBe(true);
   });
@@ -320,7 +328,9 @@ describe("loadPersonasNav", () => {
     "una reunión inexistente, de otra iglesia u oculta por RLS es «no encontrada» (%j)",
     async (data) => {
       tables.meetings = data;
-      rpcs.get_meeting_staffing = new Error("Forbidden");
+      rpcs.get_meeting_staffing = Object.assign(new Error("Forbidden"), {
+        code: "42501",
+      });
       const spy = vi.fn();
       const client = (await access()).client;
       access.mockResolvedValue({
@@ -377,7 +387,9 @@ describe("loadPersonasNav", () => {
     const answer = (staffing: unknown) => {
       delete tables.meetings;
       rpcs.get_meeting_staffing = staffing;
-      rpcs.get_meeting_confirmations = new Error("Forbidden");
+      rpcs.get_meeting_confirmations = Object.assign(new Error("Forbidden"), {
+        code: "42501",
+      });
     };
 
     it("opens with staffing only when the database authorizes it", async () => {
@@ -403,7 +415,7 @@ describe("loadPersonasNav", () => {
     });
 
     it("stays not found when the database forbids the staffing", async () => {
-      answer(new Error("Forbidden"));
+      answer(Object.assign(new Error("Forbidden"), { code: "42501" }));
       expect(await loadPersonasNav(id)).toEqual({ kind: "not-found" });
     });
 

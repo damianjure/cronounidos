@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withCode } from "./helpers/db-error-variants";
 import { errorText, rpcErrorCode } from "@/lib/music/errors";
 
 describe("errores de repertorio y pedidos", () => {
@@ -16,7 +17,9 @@ describe("errores de repertorio y pedidos", () => {
     ["algo raro", "datos"],
     [undefined, "datos"],
   ])("%s → %s", (msg, code) => {
-    expect(rpcErrorCode({ message: msg })).toBe(code);
+    expect(rpcErrorCode(msg === undefined ? undefined : withCode(msg))).toBe(
+      code,
+    );
     expect(errorText[code]).toBeTruthy();
   });
   it("el «permission denied» nativo de Postgres llega con su código 42501", () => {

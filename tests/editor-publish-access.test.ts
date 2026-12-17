@@ -9,16 +9,21 @@ import { canPublish } from "../src/lib/editor/server";
 
 describe("publish error", () => {
   it("explains that the draft was kept and who can publish, without SQL details", () => {
-    const text = readableError({ message: "Publish permission required" });
+    const text = readableError({
+      code: "CU301",
+      message: "Publish permission required",
+    });
     expect(text).toContain("permiso para publicar");
     expect(text).toContain("borrador");
     expect(text).not.toContain("Publish permission required");
   });
   it("keeps the previous messages", () => {
-    expect(readableError({ message: "Forbidden" })).toContain(
+    expect(readableError({ code: "42501", message: "Forbidden" })).toContain(
       "No tenés permisos suficientes",
     );
-    expect(readableError({ message: "Version conflict" })).toContain("Recargá");
+    expect(
+      readableError({ code: "CU001", message: "Version conflict" }),
+    ).toContain("Recargá");
   });
 });
 

@@ -30,14 +30,16 @@ it("approves through approve_directory_access and reports success", async () => 
 });
 it("tells the Admin to choose the new access when the request is an old editor or planner", async () => {
   rpc.mockResolvedValue({
-    error: { message: "Legacy request: choose the new access" },
+    error: { code: "CU506", message: "Legacy request: choose the new access" },
   });
   const r = await approveDirectoryRequest({ message: "" }, form());
   expect(r.ok).toBeUndefined();
   expect(r.message).toBe("Solicitud antigua: elegí el acceso nuevo.");
 });
 it("tells the Admin when the account already has access", async () => {
-  rpc.mockResolvedValue({ error: { message: "Access already defined" } });
+  rpc.mockResolvedValue({
+    error: { code: "CU505", message: "Access already defined" },
+  });
   const r = await approveDirectoryRequest({ message: "" }, form());
   expect(r.message).toMatch(/ya tiene accesos/);
 });

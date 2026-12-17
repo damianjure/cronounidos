@@ -9,7 +9,7 @@ it("mantiene el selector y el mes cuando el calendario está prohibido", async (
   m.rpc.mockImplementation((name: string) =>
     Promise.resolve(
       name === "calendar_overview"
-        ? { data: null, error: { message: "Forbidden" } }
+        ? { data: null, error: { code: "42501", message: "Forbidden" } }
         : { data: null, error: null },
     ),
   );

@@ -46,8 +46,12 @@ describe("fechas de disponibilidad", () => {
     );
   });
   it("traduce los errores de la base", () => {
-    expect(availabilityError({ message: "Already assigned" })).toBe("asignada");
-    expect(availabilityError({ message: "Forbidden" })).toBe("permiso");
+    expect(
+      availabilityError({ code: "CU105", message: "Already assigned" }),
+    ).toBe("asignada");
+    expect(availabilityError({ code: "42501", message: "Forbidden" })).toBe(
+      "permiso",
+    );
     expect(availabilityError({ message: "boom" })).toBe("guardar");
   });
 });

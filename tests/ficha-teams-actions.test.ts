@@ -191,7 +191,10 @@ it("removes with one database call, which also takes the access", async () => {
 });
 
 it("explains that a Responsible cannot be removed by this person", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Responsible" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "CU523", message: "Responsible" },
+  });
   await expect(removePersonFromTeam(form({ confirmed: "1" }))).rejects.toThrow(
     "error=responsable",
   );

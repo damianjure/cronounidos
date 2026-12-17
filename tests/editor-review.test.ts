@@ -169,7 +169,7 @@ describe("review actions", () => {
       client: {
         rpc: vi.fn().mockResolvedValue({
           data: null,
-          error: { code: "P0001", message: "Draft revision required" },
+          error: { code: "CU303", message: "Draft revision required" },
         }),
       },
     });
@@ -196,7 +196,7 @@ describe("review actions", () => {
   it("turn database errors into readable messages", async () => {
     const rpc = vi.fn().mockResolvedValue({
       data: null,
-      error: { code: "P0001", message: "Version conflict" },
+      error: { code: "CU001", message: "Version conflict" },
     });
     m.context.mockResolvedValue({ client: { rpc } });
     const result = await submitForReview(meeting, 4);

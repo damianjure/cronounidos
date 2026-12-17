@@ -5,6 +5,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "user-agent": "Mozilla/5.0 (iPhone)" }),
 }));
+import { withCode } from "./helpers/db-error-variants";
 import {
   controlLive,
   handOverLive,
@@ -38,7 +39,7 @@ const stored = () =>
 it("records why a live transition failed, keeping the user message", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "transition_live"
-      ? { error: { message: "Another operator has control" } }
+      ? { error: { code: "CU201", message: "Another operator has control" } }
       : { error: null },
   );
   const result = await operateLive(command);
@@ -63,6 +64,7 @@ it("gives start and close their own message when the person cannot lead the live
     fn === "transition_live"
       ? {
           error: {
+            code: "CU217",
             message:
               "Only the Responsable or Admin can start or close the meeting",
           },
@@ -78,7 +80,7 @@ it("gives start and close their own message when the person cannot lead the live
 it("uses the shared denial reason for a Forbidden live transition", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "transition_live"
-      ? { error: { message: "Forbidden" } }
+      ? { error: { code: "42501", message: "Forbidden" } }
       : { error: null },
   );
   expect(await operateLive(command)).toMatchObject({
@@ -105,7 +107,7 @@ it("keeps a technical transition failure distinct from access denial", async () 
 it("records control failures by kind", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "release_live_control"
-      ? { error: { message: "Not the controller" } }
+      ? { error: { code: "CU202", message: "Not the controller" } }
       : { error: null },
   );
   expect(await controlLive(meetingId, "release")).toEqual({
@@ -147,7 +149,7 @@ it.each([
   async (_cause, error, expected) => {
     rpc.mockImplementation(async () => ({
       data: null,
-      error: { message: error },
+      error: withCode(error),
     }));
     expect(await readLive(meetingId)).toMatchObject({ ok: false, ...expected });
   },
@@ -189,7 +191,7 @@ it("reports that someone else took control first, without a generic failure", as
 it("tells a person whose access does not allow taking to wait for a handover", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "claim_live_control"
-      ? { data: null, error: { message: "Forbidden" } }
+      ? { data: null, error: { code: "42501", message: "Forbidden" } }
       : { error: null },
   );
   expect(
@@ -206,7 +208,7 @@ it("tells a person whose access does not allow taking to wait for a handover", a
 it("accepting an offer explains «Confirmation required» instead of blaming the connection", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "accept_live_offer"
-      ? { error: { message: "Confirmation required" } }
+      ? { error: { code: "CU214", message: "Confirmation required" } }
       : { error: null },
   );
   const result = await controlLive(meetingId, "accept");
@@ -256,7 +258,10 @@ it("VIVO-1: el selector de suplente pide su propia lista, con la regla del servi
   });
 });
 it("VIVO-1/3: un Forbidden o una caída se dicen, no se vuelven una lista vacía", async () => {
-  rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
   for (const read of [readSubstituteCandidates, readLiveCandidates]) {
     const result = await read(meetingId);
     expect(result.ok).toBe(false);
@@ -267,7 +272,7 @@ it("VIVO-1/3: un Forbidden o una caída se dicen, no se vuelven una lista vacía
 it("ceder con la base en Forbidden explica quién puede ceder, no un error genérico (VIVO-3)", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "hand_over_live_control"
-      ? { error: { message: "Forbidden" } }
+      ? { error: { code: "42501", message: "Forbidden" } }
       : { error: null },
   );
   const result = await handOverLive(
@@ -286,7 +291,7 @@ it("tomar el control con la base en Forbidden o sin confirmar muestra el motivo 
   ] as const) {
     rpc.mockImplementation(async (fn: string) =>
       fn === "take_live_control"
-        ? { error: { message: dbMessage } }
+        ? { error: withCode(dbMessage) }
         : { error: null },
     );
     const result = await controlLive(meetingId, "take");

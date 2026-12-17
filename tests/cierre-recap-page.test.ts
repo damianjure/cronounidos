@@ -78,7 +78,10 @@ const nav = {
 };
 const loaded = (data: typeof nav) => ({ kind: "loaded", data });
 const ok = (data: unknown) => ({ data, error: null });
-const forbidden = { data: null, error: { message: "Forbidden" } };
+const forbidden = {
+  data: null,
+  error: { code: "42501", message: "Forbidden" },
+};
 const summary = {
   meetingId: id,
   title: nav.title,
