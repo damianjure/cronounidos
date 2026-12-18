@@ -10,7 +10,6 @@ import {
   loadMeetingNav,
   meetingTabMoments,
   programaHref,
-  todayInBuenosAires,
   type ContenidoTab,
   type Moment,
   type MeetingNav as Nav,
@@ -46,7 +45,6 @@ export function MeetingMoments({
   volver,
   bare = false,
   share = true,
-  today = todayInBuenosAires(),
 }: {
   id: string;
   nav: Nav;
@@ -60,10 +58,8 @@ export function MeetingMoments({
   bare?: boolean;
   /** False when the screen already has a «⋮» with «Compartir programa». */
   share?: boolean;
-  /** yyyy-mm-dd, to decide Cierre; defaults to today in Buenos Aires. */
-  today?: string;
 }) {
-  const shown = meetingTabMoments(nav, today);
+  const shown = meetingTabMoments(nav);
   // The screen you are on is always in the row, so you see where you are.
   const later = (["envivo", "cierre"] as const).filter(
     (m) => shown.includes(m) || m === moment,

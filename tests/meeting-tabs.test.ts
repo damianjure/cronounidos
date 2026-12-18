@@ -23,6 +23,7 @@ const base: MeetingNav = {
 const planner: MeetingNav = {
   ...base,
   canPlan: true,
+  liveStarted: true,
   canEdit: true,
   canShare: true,
   canStaff: true,

@@ -1,10 +1,9 @@
 import { Plus, SlidersHorizontal, CalendarPlus } from "lucide-react";
 import { weekdayDateLabel } from "@/lib/date-label";
 import Link from "next/link";
-import { MeetingViews, MonthCoverage } from "@/components/meeting-views";
+import { MeetingViews } from "@/components/meeting-views";
 import { appPath } from "@/lib/app-path";
-import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
-import { peopleMatrix } from "@/lib/staffing/people-matrix";
+import { monthRange } from "@/lib/calendar/model";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { loadMyResponsibleTeams } from "@/lib/rehearsal-meeting";
@@ -23,8 +22,8 @@ import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { CronogramaTeams } from "@/components/meeting/cronograma-faces";
 import {
-  SCOPES,
   countUpcoming,
+  type Scope,
   loadFaces,
   loadMineIds,
   scopeFrom,
@@ -51,7 +50,6 @@ export default async function Schedule({
       // Ignore invalid months rather than putting them into links or RPCs.
     }
   }
-  const month = selectedMonth ?? filters.today.slice(0, 7);
   const pageSize = 25;
   // The pill «Mis reuniones · Todas». The ids come from reads the person
   // already has (their own assignments); a failed read is never «none».
@@ -76,80 +74,24 @@ export default async function Schedule({
   if (filters.q) query = query.ilike("title", `%${escapeSearch(filters.q)}%`);
   if (scopeIds?.length) query = query.in("id", scopeIds);
   const start = (filters.page - 1) * pageSize;
-  const [
-    rows,
-    permission,
-    noteTeams,
-    upcomingCount,
-    mineCount,
-    coverage,
-    mayPlan,
-    mayReadAgenda,
-  ] = await Promise.all([
-    // A pill with no meetings of its own needs no list to know it is empty.
-    scopeIds && scopeIds.length === 0
-      ? Promise.resolve({ data: [] as never[], error: null })
-      : query
-          .order("date", { ascending: filters.view === "upcoming" })
-          .order("id")
-          .range(start, start + pageSize),
-    permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
-    permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
-    countUpcoming(a.client, a.orgId, filters.today),
-    mineIds
-      ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
-      : Promise.resolve(null),
-    // «Cobertura del mes» shows only what the role can open; a failed read
-    // just leaves the links out.
-    a.client.rpc("can_view_coverage", { p_org: a.orgId }),
-    // `/cobertura` also asks for `plan` or `read_agenda` (calendar_overview):
-    // without either it is a 404, so the link is not offered.
-    permissionRpc(a.client, "has_permission", {
-      p_org: a.orgId,
-      p_permission: "plan",
-      p_team: null,
-    }),
-    permissionRpc(a.client, "has_permission", {
-      p_org: a.orgId,
-      p_permission: "read_agenda",
-      p_team: null,
-    }),
-  ]);
-  const coverageOpens =
-    coverage.data === true &&
-    (mayPlan.data === true || mayReadAgenda.data === true);
+  const [rows, permission, noteTeams, upcomingCount, mineCount] =
+    await Promise.all([
+      // A pill with no meetings of its own needs no list to know it is empty.
+      scopeIds && scopeIds.length === 0
+        ? Promise.resolve({ data: [] as never[], error: null })
+        : query
+            .order("date", { ascending: filters.view === "upcoming" })
+            .order("id")
+            .range(start, start + pageSize),
+      permissionRpc(a.client, "can_edit_meetings", { p_org: a.orgId }),
+      permissionRpc(a.client, "team_note_editor_teams", { p_org: a.orgId }),
+      countUpcoming(a.client, a.orgId, filters.today),
+      mineIds
+        ? countUpcoming(a.client, a.orgId, filters.today, mineIds)
+        : Promise.resolve(null),
+    ]);
   if (rows.error || permission.error || noteTeams.error)
     throw new Error("No se pudo consultar el cronograma.");
-  // Match the destination's selected meeting and both of its authorization
-  // checks; list rows can be filtered, paginated or from another month.
-  let personasOpens = false;
-  if (mayPlan.data === true || mayReadAgenda.data === true) {
-    const range = monthRange(month);
-    const calendar = await a.client.rpc("calendar_overview", {
-      p_org: a.orgId,
-      p_from: range.from,
-      p_to: range.to,
-    });
-    const snapshot = calendarSnapshot.safeParse(calendar.data);
-    if (!calendar.error && snapshot.success) {
-      const selected = snapshot.data.meetings[0];
-      if (!selected) {
-        // The destination checks editor access instead when the month is empty.
-        personasOpens = permission.data === true;
-      } else {
-        const canStaff = await permissionRpc(a.client, "can_staff_meeting", {
-          p_meeting: selected.id,
-        });
-        if (!canStaff.error && canStaff.data === true) {
-          const matrix = await a.client.rpc("people_matrix", {
-            p_meeting: selected.id,
-          });
-          personasOpens =
-            !matrix.error && peopleMatrix.safeParse(matrix.data).success;
-        }
-      }
-    }
-  }
   // Quien no planifica pero responde un equipo crea la reunión de su equipo
   // desde el mismo botón. Una lectura fallida solo deja el botón afuera.
   const teamLeader =
@@ -232,6 +174,18 @@ export default async function Schedule({
     meetingCount = any.error ? null : any.count;
   }
   const nothingUpcoming = meetingCount !== null;
+  // One choice of what to list; «Mías» only narrows «Próximas».
+  const pills: {
+    label: string;
+    view: "upcoming" | "history";
+    scope: Scope;
+  }[] = [
+    { label: "Próximas", view: "upcoming", scope: "all" },
+    ...(filters.view === "upcoming"
+      ? [{ label: "Mías", view: "upcoming" as const, scope: "mine" as const }]
+      : []),
+    { label: "Historial", view: "history", scope: "all" },
+  ];
   return (
     <>
       <div className="page-heading">
@@ -263,11 +217,6 @@ export default async function Schedule({
       {!nothingUpcoming && (
         <>
           <MeetingViews current="lista" month={selectedMonth} />
-          <MonthCoverage
-            month={month}
-            showPuestos={coverageOpens}
-            showPersonas={personasOpens}
-          />
         </>
       )}
       {params.error && (
@@ -320,50 +269,40 @@ export default async function Schedule({
         />
       ) : (
         <section className="panel" aria-label="Listado de reuniones">
+          {/* One row, one choice: what to list (tanda 7 of the UI/UX plan).
+              «Mías» only narrows «Próximas», so the history never offers it. */}
           <nav className="folder-pills" aria-label="Qué reuniones ver">
-            {SCOPES.filter(
-              (option) => option.key !== "mine" || filters.view === "upcoming",
-            ).map((option) => (
-              <Link
-                key={option.key}
-                aria-current={scope === option.key ? "page" : undefined}
-                href={withMonth(withScope(listHref(filters), option.key))}
-              >
-                {option.label}
-                {filters.view === "upcoming" &&
-                  (option.key === "mine" ? mineCount : upcomingCount) !==
-                    null && (
-                    <span className="folder-pill-count">
-                      {option.key === "mine" ? mineCount : upcomingCount}
-                    </span>
+            {pills.map((option) => {
+              const current =
+                filters.view === option.view &&
+                (option.view === "history" || scope === option.scope);
+              const count =
+                // Counts only mean something while looking at what is coming.
+                filters.view !== "upcoming" || option.view === "history"
+                  ? null
+                  : option.scope === "mine"
+                    ? mineCount
+                    : upcomingCount;
+              return (
+                <Link
+                  key={option.label}
+                  aria-current={current ? "page" : undefined}
+                  href={withMonth(
+                    withScope(
+                      listHref({ ...filters, view: option.view }),
+                      option.scope,
+                    ),
                   )}
-              </Link>
-            ))}
+                >
+                  {option.label}
+                  {count !== null && (
+                    <span className="folder-pill-count">{count}</span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
           <div className="schedule-bar">
-            <div className="schedule-periods-row">
-              <nav
-                className="schedule-periods"
-                aria-label="Período de reuniones"
-              >
-                <Link
-                  className="button button-outline"
-                  aria-current={
-                    filters.view === "upcoming" ? "page" : undefined
-                  }
-                  href={href({ view: "upcoming" })}
-                >
-                  Próximas
-                </Link>
-                <Link
-                  className="button button-outline"
-                  aria-current={filters.view === "history" ? "page" : undefined}
-                  href={href({ view: "history" })}
-                >
-                  Historial
-                </Link>
-              </nav>
-            </div>
             {showFilters && (
               <form
                 className="schedule-filters"
@@ -436,41 +375,42 @@ export default async function Schedule({
                             {m.title}
                           </Link>
                         </h2>
-                        <span
-                          className="pill schedule-state"
-                          data-state={m.status}
-                          data-tone={
-                            m.status === "draft"
-                              ? "pending"
-                              : m.status === "cancelled"
-                                ? "alert"
-                                : m.status === "published"
-                                  ? "success"
+                        {/* «Publicada» is the normal state: only what is
+                            out of the ordinary gets a pill. */}
+                        {m.status !== "published" && (
+                          <span
+                            className="pill schedule-state"
+                            data-state={m.status}
+                            data-tone={
+                              m.status === "draft"
+                                ? "pending"
+                                : m.status === "cancelled"
+                                  ? "alert"
                                   : undefined
-                          }
-                        >
-                          {m.status === "published" && (
-                            <span aria-hidden="true">✓ </span>
+                            }
+                          >
+                            {statusLabel(m.status)}
+                          </span>
+                        )}
+                        {permission.data &&
+                          open &&
+                          m.draft_revision_id &&
+                          m.published_revision_id && (
+                            <span className="pill" data-tone="pending">
+                              Con cambios sin publicar
+                            </span>
                           )}
-                          {statusLabel(m.status)}
-                        </span>
                         {interruptedLive.has(m.id) && (
                           <span className="pill" data-tone="alert">
                             Jornada interrumpida
                           </span>
                         )}
                       </div>
-                      {(!titleHasDate(m.title, m.date) ||
-                        (m.draft_revision_id && m.published_revision_id)) && (
+                      {!titleHasDate(m.title, m.date) && !faces.get(m.id) && (
                         <p className="muted">
-                          {!titleHasDate(m.title, m.date) && (
-                            <time dateTime={m.date}>
-                              {weekdayDateLabel(m.date)}
-                            </time>
-                          )}
-                          {m.draft_revision_id && m.published_revision_id
-                            ? `${titleHasDate(m.title, m.date) ? "" : " · "}Con cambios sin publicar`
-                            : ""}
+                          <time dateTime={m.date}>
+                            {weekdayDateLabel(m.date)}
+                          </time>
                         </p>
                       )}
                       {faces.get(m.id) && (
@@ -478,6 +418,9 @@ export default async function Schedule({
                         <CronogramaTeams
                           summary={faces.get(m.id)!}
                           meetingId={m.id}
+                          date={
+                            titleHasDate(m.title, m.date) ? undefined : m.date
+                          }
                         />
                       )}
                     </div>

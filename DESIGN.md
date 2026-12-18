@@ -305,7 +305,7 @@ Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapa
 
 **Nota (14/12/2026, propietario):** en `/respuestas` siempre hay una pestaña marcada: sin nada pendiente se abre en Confirmar, que dice «Estás al día» con «Nada para responder.»; sin marca, las tres pestañas parecían texto suelto.
 
-**Modo práctica (14/12/2026, propietario):** `/practica`, para quien puede armar reuniones, desde «⋮» › «Reunión de ejemplo» en Reuniones. Además, Inicio muestra «Probar con una reunión de ejemplo» bajo el título hasta que se abre una vez en ese dispositivo (14/12/2026). Tres pasos sobre una reunión de ejemplo sin personas: borrador (el editor en modo demostración), publicada (la agenda) y en vivo (actividad actual con reloj y «Sigue»). Nada se guarda ni avisa. 16 entre secciones.
+**Modo práctica (14/12/2026, propietario):** `/practica`, para quien puede armar reuniones, desde «⋮» › «Reunión de ejemplo» en Reuniones. Además, Inicio muestra «Probar con una reunión de ejemplo» bajo el título hasta que se abre una vez en ese dispositivo (14/12/2026) y solo mientras no haya ninguna reunión (18/12/2026). Tres pasos sobre una reunión de ejemplo sin personas: borrador (el editor en modo demostración), publicada (la agenda) y en vivo (actividad actual con reloj y «Sigue»). Nada se guarda ni avisa. 16 entre secciones.
 
 **Nota (10/12/2026):** en la fila «Respuestas (17/11/2026)» el motivo opcional de «No puedo» y el botón «Aún no lo sé» los reemplazó el 04/12/2026: ver «Inicio y Avisos: seis arreglos» › «Responder un turno». El 13/12/2026 volvió «Aún no lo sé»: ver «El integrante responde como quiere».
 
@@ -870,6 +870,14 @@ Aprobado con boceto y Revisión de flujo; reemplaza lo anterior donde choque.
 - **Entrada de un día:** se muestra el título guardado de la reunión (el mismo que en Cronograma); una reunión de equipo agrega el nombre del equipo y no dice «Sin tipo». La cobertura (borde, porcentaje y leyenda) la ven Admin y Coordinación (toda la reunión) y cada Responsable de equipo (solo la de su equipo, y la pantalla lo dice: «de tu equipo»). Al resto los números no le llegan.
 - **Enlace del teléfono:** el primero se genera sin preguntar; reemplazar o quitar uno pide confirmación.
 - **«Mis reuniones»:** también para Admin cuenta solo las reuniones de equipo de sus equipos.
+
+### Reuniones, Inicio y Cierre — tanda 7 del plan UI/UX (18/12/2026)
+
+Aprobado por el propietario sobre el informe de diagnóstico; reemplaza lo anterior donde choque.
+
+- **Reuniones (Lista):** una sola fila de elección, «Próximas N · Mías N · Historial» (chips de 44 px, la activa rellena); «Mías» solo acompaña a «Próximas» (el historial no la ofrece). Se fue la segunda fila Próximas/Historial y la píldora «Todas». **«Cobertura del mes» (Puestos · Personas) ya no está en la Lista: vive solo en Calendario** (decidido 18/12/2026; la cobertura de cada reunión sigue en su fila). La fila marca solo lo que sale de lo común: «Borrador», «Cancelada», «Finalizada», «Jornada interrumpida» y, solo para quien edita, «Con cambios sin publicar»; **«Publicada» ya no lleva pastilla** (ni «✓»). Con cobertura, la fecha y «N de M confirmaron» van en un mismo renglón; «sin respuesta» ya no se repite (es lo que falta del número) y solo «N no pueden» se agrega. Equipos: pastillas solo de los que faltan y el resto en «N equipos completos».
+- **Inicio:** una reunión, un lugar. «Tus próximas fechas» es dueña de las reuniones donde la persona tiene puesto; «Para hacer» no repite esas asignaciones (queda con tareas, feedback y pedidos, y su número cuenta solo eso; sin nada más no se dibuja); «Próximas» muestra solo reuniones donde no tiene puesto y no dice «Publicado» (solo «Borrador»). Las fechas de «Para hacer» van cortas («vie 20 nov»). «Probar con una reunión de ejemplo» solo se ofrece si todavía no hay ninguna reunión. «Ahora» no cambia.
+- **Cierre:** la pestaña aparece cuando la reunión **empezó en vivo o terminó**, ya no por la fecha. Una dirección directa antes de eso dice «Todavía no hay nada para cerrar» con «Ir a Personas». Cierre terminada no cambia. Lo que empeora: antes de empezar, quien planificaba ve la pestaña un toque más lejos (Personas).
 - **Vuelta de la reunión:** «‹ Inicio», «‹ Calendario» (en su mes) o «‹ Cronograma» según de dónde se abrió (`?volver=`, lista cerrada en `src/lib/back-to.ts`).
 
 

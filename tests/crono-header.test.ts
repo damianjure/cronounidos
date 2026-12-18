@@ -223,7 +223,7 @@ describe("encabezado de quien coordina", () => {
     expect(html).not.toContain("Nueva reunión");
     expect(html).not.toContain('"/recursos?tab=contenidos"');
     // Contadores y filtros sí: usan lo que la persona ya puede leer.
-    expect(pills(html)).toContain("Mis reuniones");
+    expect(pills(html)).toContain("Mías");
   });
 
   it("el nombre visible de la pantalla de catálogos pasa a «Ajustes de reuniones» sin mover la ruta", () => {
@@ -238,7 +238,7 @@ describe("encabezado de quien coordina", () => {
 });
 
 describe("la cuenta va dentro de las píldoras", () => {
-  it("«Mis reuniones» y «Todas» llevan su número y siguen filtrando", async () => {
+  it("«Mías» y «Próximas» llevan su número y siguen filtrando", async () => {
     setup({
       canEdit: true,
       rows: [row()],
@@ -249,10 +249,10 @@ describe("la cuenta va dentro de las píldoras", () => {
     const html = await render();
     const bar = pills(html);
     expect(bar).toMatch(
-      /<a[^>]*href="\/cronograma\?view=upcoming&amp;scope=mine"[^>]*>Mis reuniones<span class="folder-pill-count">2<\/span>/,
+      /<a[^>]*href="\/cronograma\?view=upcoming&amp;scope=mine"[^>]*>Mías<span class="folder-pill-count">2<\/span>/,
     );
     expect(bar).toMatch(
-      /<a[^>]*href="\/cronograma\?view=upcoming"[^>]*>Todas<span class="folder-pill-count">5<\/span>/,
+      /<a[^>]*href="\/cronograma\?view=upcoming"[^>]*>Próximas<span class="folder-pill-count">5<\/span>/,
     );
     expect(html).not.toContain("crono-counters");
   });
@@ -263,31 +263,32 @@ describe("la cuenta va dentro de las píldoras", () => {
     expect(bar).not.toContain("folder-pill-count");
   });
 
-  it("el historial no ofrece «Mis reuniones» ni números (no hay lectura de asignaciones pasadas)", async () => {
+  it("el historial no ofrece «Mías» ni números (no hay lectura de asignaciones pasadas)", async () => {
     setup({ canEdit: true, rows: [row({ status: "finished" })], total: 4 });
     const html = await render({ view: "history" });
-    expect(pills(html)).not.toContain("Mis reuniones");
-    expect(pills(html)).toContain("Todas");
+    expect(pills(html)).not.toContain("Mías");
+    expect(pills(html)).toContain("Historial");
     expect(pills(html)).not.toContain("Ensayos");
     expect(pills(html)).not.toContain("folder-pill-count");
   });
 });
 
-describe("píldoras Mis reuniones · Todas", () => {
-  it("en ese orden, «Todas» marcada por defecto y la lista sin filtro de ids", async () => {
+describe("selector Próximas · Mías · Historial", () => {
+  it("en ese orden, «Próximas» marcada por defecto y la lista sin filtro de ids", async () => {
     const { calls } = setup({ canEdit: true, rows: [row()], mine: [A] });
     const html = await render();
     const bar = pills(html);
-    expect(bar.indexOf("Mis reuniones")).toBeLessThan(bar.indexOf("Todas"));
+    expect(bar.indexOf("Próximas")).toBeLessThan(bar.indexOf("Mías"));
+    expect(bar.indexOf("Mías")).toBeLessThan(bar.indexOf("Historial"));
     expect(bar).not.toContain("Ensayos");
     expect(bar).toMatch(
-      /aria-current="page"[^>]*href="\/cronograma\?view=upcoming"[^>]*>Todas|href="\/cronograma\?view=upcoming"[^>]*aria-current="page"[^>]*>Todas/,
+      /aria-current="page"[^>]*href="\/cronograma\?view=upcoming"[^>]*>Próximas|href="\/cronograma\?view=upcoming"[^>]*aria-current="page"[^>]*>Próximas/,
     );
     const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
     expect(list.ops.some(([n, a]) => n === "in" && a[0] === "id")).toBe(false);
   });
 
-  it("«Mis reuniones» suma mis asignaciones y los ensayos de mis equipos (sin programas paralelos)", async () => {
+  it("«Mías» suma mis asignaciones y los ensayos de mis equipos (sin programas paralelos)", async () => {
     const { calls } = setup({
       canEdit: false,
       rows: [
@@ -334,7 +335,7 @@ describe("píldoras Mis reuniones · Todas", () => {
     expect(list.ops).toContainEqual(["in", ["id", [B]]]);
   });
 
-  it("«Mis reuniones» filtra por las reuniones de my_assignment_calendar", async () => {
+  it("«Mías» filtra por las reuniones de my_assignment_calendar", async () => {
     const { calls } = setup({
       canEdit: false,
       rows: [row(), row({ id: B, title: "Otra" })],
@@ -345,9 +346,7 @@ describe("píldoras Mis reuniones · Todas", () => {
     expect(html).not.toContain("Reunión general");
     const list = calls.find((c) => c.table === "meeting_list" && !c.head)!;
     expect(list.ops).toContainEqual(["in", ["id", [B]]]);
-    expect(pills(html)).toMatch(
-      /aria-current="page"[^>]*>Mis reuniones|>Mis reuniones/,
-    );
+    expect(pills(html)).toMatch(/aria-current="page"[^>]*>Mías/);
   });
 
   it("sin reuniones propias: estado vacío y no se consulta la lista", async () => {
@@ -369,7 +368,7 @@ describe("píldoras Mis reuniones · Todas", () => {
     setup({ canEdit: true, rows: [row()], mine: [A] });
     const mine = await render({ scope: "mine" });
     expect(mine).toContain('<input type="hidden" name="scope" value="mine"/>');
-    // El historial no tiene «Mis reuniones»: ese enlace vuelve a «Todas».
+    // El historial no tiene «Mías»: ese enlace vuelve a «Próximas».
     expect(mine).toContain('href="/cronograma?view=history"');
   });
 });

@@ -136,3 +136,28 @@ Mismo método: 360 × 780 px, táctil, claro y oscuro (dan lo mismo); Supabase *
 - Celular real, lector de pantalla y la entrega de un diseño de Canva por enlace con una cuenta de Multimedia (el boceto la pedía): se probó con el enlace de ejemplo, sin un Canva real.
 - El «antes» de `medir-aire.mjs` y de `auditar-diseno.mjs` (el código de `main` no se sirvió en paralelo).
 - Esta tanda dejó en la base **local de auditoría**: clave local de prueba para `rmulti`, `rmus`, `admin` y `rsonido`; en «Domingo con cambios» 27/12, cinco canciones en «Alabanza y adoración» y un enlace de ejemplo en «Mensaje» (datos ficticios, sin tocar lo publicado); y la migración de esta tanda ya aplicada a esa base.
+
+## Tanda 7 · Reuniones, Inicio y Cierre (18/12/2026)
+
+360 × 780 px, táctil, claro y oscuro; Playwright con `channel: "chrome"` contra `next dev` de esta rama y la base **local** de auditoría (datos ficticios); cinco roles: Admin, Coordinación (`rprog`), Responsable de Música (`rmus`), Integrante (`imus`) y Pastor. «Antes» = el diagnóstico de la fase 1 sobre `main`; «después» = esta rama, medido.
+
+| Pantalla | Antes | Después |
+|---|---|---|
+| Reuniones · Lista (Admin/Coordinación) | 2 581 px; 5 bandas de controles antes de la primera fila; primera reunión en y=481 | 2 173 px; 3 bandas (Calendario·Lista, selector, buscar·Filtros); primera reunión en y=337 |
+| Reuniones · Lista (Integrante/Pastor) | 1 175 px | 1 175 px (la fila ya era corta) |
+| Inicio · Coordinación | 1 930 px; misma reunión 3 veces | 1 412 px; una vez |
+| Inicio · Responsable de Música | 1 681 px | 1 285 px |
+| Inicio · Integrante | 1 704 px | 1 348 px |
+| Inicio · Pastor / Admin | 1 130 / 920 px | 1 122 / 860 px |
+| Cierre de una reunión de hoy, sin empezar (Coordinación) | 820 px con «Necesitan atención», «Por equipo» y «En vivo» | 780 px: «Todavía no hay nada para cerrar» + «Ir a Personas» |
+| Cierre terminada | 1 596 / 1 331 / 913 px | igual |
+
+- **Toques:** cobertura del mes desde la Lista: 1 → 2 (Lista › Calendario › Puestos). Cierre de hoy antes de empezar: la pestaña ya no está; se llega por la dirección o desde En vivo cuando empieza. El resto no cambia.
+- **Aire (`medir-aire.mjs`):** todo en regla en claro y oscuro (12 bajo la cabecera, 16 alrededor de pestañas, 20 entre grupos de Inicio). **`auditar-diseno.mjs`:** 0 fallas en las tres pantallas; una duda ya conocida de Inicio («Equipos · 0 de 6 listos», título de pliegue de 16/600).
+- **Controles de menos de 44 px:** 0 en las 60 capturas. **Desbordes horizontales:** 0.
+
+### Lo que no se pudo comprobar
+
+- Celular real y lector de pantalla.
+- Acciones que escriben (crear, cancelar, responder) y los roles Sonido, Multimedia y Transmisión.
+- Que la persona sin «Cobertura» en la Lista la encuentre en Calendario: es el cambio decidido, no se probó con alguien.
