@@ -34,7 +34,6 @@ Se conservaron las licencias disponibles. Algunas fuentes declaran MIT en el fro
 - UI: CLI shadcn 4.22.0; `radix-ui` 1.8.1, `react-day-picker` 10.0.2, `sonner` 2.0.8 y `vaul` 1.1.2.
 - `lucide-react`, `next-themes`, Slot/CVA y configuración shadcn ya existían: se conservaron. No se ejecutó `shadcn init`.
 - Nuevos componentes: card, drawer, dialog, sheet, calendar, badge, skeleton, sonner, tabs, input, label y select. **Button original conservado byte por byte**; el instalador propuso reemplazarlo y se respondió no.
-- **Retirados el 17/12/2026:** Card, Badge, Input, Label y Calendar, junto con `react-day-picker`, porque no los usaba nada fuera de sus propios tests. Lo vigente está en `DESIGN.md`.
 - El date picker nuevo se adaptó al contrato del Button actual, sin añadir `size` ni exigir exportar `buttonVariants`; idioma español y celda de 44 px. Imports `cn` reutilizan `@/lib/utils`, eliminando el paquete redundante que propuso el registro. Etiquetas de cierre en español.
 - No se instalaron librerías PWA prohibidas. Build sigue usando webpack: no corresponde instalar el adaptador Turbopack.
 
