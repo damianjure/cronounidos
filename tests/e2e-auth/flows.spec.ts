@@ -637,7 +637,25 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .getByRole("textbox", { name: "Guion del equipo" })
     .fill("https://example.invalid/guion");
   await addActivity(page);
-  await openMobileEdit(page);
+  // The new activity is added at the end but the first one stays selected.
+  // In mobile the sheet of the new activity is already open. `openMobileEdit`
+  // would reselect the first block, so pick the second one by hand.
+  if (
+    !(await page
+      .getByRole("button", { name: "Guardar actividad", exact: true })
+      .isVisible())
+  )
+    await page.locator(".block-select").nth(1).click();
+  // The «Más» tab chosen above stays on: the note lives in «Datos».
+  await page
+    .getByRole("navigation", { name: "Secciones de la actividad" })
+    .getByRole("button", { name: "Datos", exact: true })
+    .click();
+  // Its «+ Nota privada» shows only on an activity without a note, so the fill
+  // cannot land on the first one (whose note is open).
+  await expect(
+    page.getByRole("button", { name: "+ Nota privada", exact: true }),
+  ).toBeVisible();
   await (await privateNote(page)).fill("Nota oculta de otro bloque");
   // A previous save toast can still be on screen: wait for this save's server action.
   const saved = page.waitForResponse(
@@ -1074,16 +1092,14 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   meeting = snapshotSchema.parse(published.data);
   await login(page);
   await page.goto(`/cronograma/${meeting.meetingId}/personas`);
-  await expect(
-    page.getByRole("heading", { name: "Solapamientos", exact: true }),
-  ).toBeVisible();
-  // Desde T4a el bloque viene plegado: se abre desde su fila.
-  await page
+  // Desde T4a el bloque viene plegado y, desde la tanda 3 del plan UI/UX, es una
+  // fila de la lista («Solapamientos» en negrita, sin encabezado): se abre desde ella.
+  const overlapsRow = page
     .locator("summary")
-    .filter({
-      has: page.getByRole("heading", { name: "Solapamientos", exact: true }),
-    })
-    .click();
+    .filter({ hasText: /^\s*Solapamientos/ })
+    .first();
+  await expect(overlapsRow).toBeVisible();
+  await overlapsRow.click();
   // La excepción vive en un desplegable «Registrar excepción con motivo».
   await page.getByText("Registrar excepción con motivo").first().click();
   const exception = page
@@ -1258,7 +1274,10 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         ).toBeVisible();
       else {
         await expect(
-          tab.getByRole("heading", { name: "Solapamientos", exact: true }),
+          tab
+            .locator("summary")
+            .filter({ hasText: /^\s*Solapamientos/ })
+            .first(),
         ).toBeVisible();
         await expect(
           tab.locator("summary", { hasText: "Agregar puestos" }),
@@ -1798,14 +1817,17 @@ test("new meeting: usual meeting fills its time and survives a rejected submit",
     await fill();
     await page.getByRole("button", { name: "Crear borrador" }).click();
     await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
-    // The day is taken now: «Crear otra» replaces «Crear borrador», and the
-    // clash of hour is still asked on its own.
+    // The day is taken now: «Crear borrador igual» replaces «Crear borrador»
+    // (plan UI/UX, tanda 2), and the clash of hour is still asked on its own.
     await fill();
-    await page.getByRole("button", { name: "Crear otra" }).click();
+    await page.getByRole("button", { name: "Crear borrador igual" }).click();
     await expect(page.getByText("Ya hay una reunión a esa hora")).toBeVisible();
     await expect(chosen).toHaveValue(baseId);
     await page.getByLabel("Crear igual").check();
-    await page.getByRole("button", { name: "Crear otra" }).click();
+    await page.getByRole("button", { name: "Crear borrador igual" }).click();
+    // The usual meeting already has one that day: that is asked apart, with
+    // its own «Crear otra reunión» (tanda 2 of the plan UI/UX).
+    await page.getByRole("button", { name: "Crear otra reunión" }).click();
     await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   } finally {
     sql(
