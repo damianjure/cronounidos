@@ -118,3 +118,41 @@ Mostrar primero lo que sale de B: encabezado y saludo (`profiles`), «Ahora» y 
 - STATUS: «17/12 · Medición de Inicio (solo medir): 7–10 viajes en fila en el servidor según el rol, 144–310 ms hoy en red local; informe en `docs/investigacion/medicion-inicio-2026-12-17.md`. Sin cambios de código.»
 - PENDIENTES (Velocidad): «Inicio: juntar tandas (C y parte de D en B; E/F/G en paralelo; `loadMissing` especulativa), partir con `<Suspense>`; medir antes/después. Origen: medicion-inicio-2026-12-17.»
 - PENDIENTES (Velocidad): «Medir Inicio con Programa/Admin y con asignaciones propias (tandas E, H, J, M, N no medidas).»
+
+## Después: tandas juntadas (rama `perf/inicio-juntar-tandas`)
+
+Se implementaron los puntos 1–5 de la propuesta (no el 6 ni el 7, ni `<Suspense>`):
+
+- **Ronda 1** (`inicio/page.tsx`): además de las 8 lecturas, ahora salen juntas `list_my_asks`, `loadNavContext` (roles), `my_open_tasks`, `loadInvitations`, `list_requests` y `first_steps_dismissals` (se pide siempre; el resultado solo se usa donde antes se pedía).
+- **Ronda 2**: lo que necesita algo de la ronda 1 sale junto: `meeting_live_state`, `onboarding_counts`, `meeting_summary`, `area_overview` + estado de equipos + equipos que participan, `list_area_team`, `coverage_matrix` → `team_stepped_down` y `loadMissing` (especulativa: si la reunión está en vivo o falta permiso para el resumen, el resultado se descarta y la tarjeta queda como antes).
+- `loadNavContext` (`src/lib/nav-context.ts`): la consulta de reuniones en vivo sale en la misma ronda que los roles, no después.
+- Quedan en fila al final, porque dependen de `ahora`: `loadFirstMeeting`, `loadMeetingContents`, `loadHomeTurn` y la consulta de `?respondido=`.
+
+### Medición antes y después
+
+Mismas condiciones que arriba (Supabase local, 360 px, cuentas temporales `.invalid`, ya borradas), pero con **dos builds** (`main` antes del cambio y la rama) corridos de forma alternada: antes, después, antes, después; 2 rondas × 5 cargas = 10 por celda. «Total» = tiempo del servidor hasta antes de armar el HTML. La máquina estaba menos cargada que en la primera medición, por eso «antes» da menos que arriba.
+
+| Rol | Viajes en fila antes → después | Total antes (mediana / máx) | Total después (mediana / máx) | `load` del navegador antes → después (mediana) |
+|---|---|---|---|---|
+| rmus | 7 → 3 | 104,3 / 138,5 ms | 87,6 / 105,6 ms | 114,5 → 102,0 ms |
+| rprog | 10 → 5 | 127,2 / 137,8 ms | 108,7 / 124,8 ms | 136,0 → 119,0 ms |
+| imus | 5 → 3 | 94,2 / 104,0 ms | 84,2 / 107,1 ms | 105,5 → 97,5 ms |
+
+Viajes después (por la estructura del código, no medidos uno a uno): rmus = sesión + ronda 1 + ronda 2 (4 si `coverage_matrix` encuentra reunión y se pide `team_stepped_down`); rprog = lo mismo + `loadFirstMeeting` (2 viajes); imus = sesión + ronda 1 + `meeting_live_state`.
+
+En red local el cambio mejora entre 10 y 17 ms (10–16 %), porque aquí cada viaje cuesta ~1–5 ms. Con latencia real por viaje el efecto es la diferencia de viajes por la latencia:
+
+| Rol | +30 ms antes → después | +60 ms | +100 ms |
+|---|---|---|---|
+| rmus | ≈314 → ≈178 | ≈524 → ≈268 | ≈804 → ≈388 |
+| rprog | ≈427 → ≈259 | ≈727 → ≈409 | ≈1127 → ≈609 |
+| imus | ≈244 → ≈174 | ≈394 → ≈264 | ≈594 → ≈384 |
+
+Son estimaciones (tiempo medido + viajes × latencia), no mediciones con red real.
+
+### Qué se comprobó y qué no
+
+- Tests: 24 archivos de Inicio, menú y mi-área, 211 pruebas en verde (incluye `home-actions`, `home-admin-page`, `home-first-steps`, `nav-context`). `tests/home-batched-reads.test.ts` ahora fija la estructura de dos rondas.
+- Falló una primera corrida (18 pruebas de `home-actions`): `loadNavContext` ponía el filtro de organización después de `.limit()`, y el simulador de esas pruebas no lo admite. Se movió el filtro antes (equivalente en PostgREST).
+- **No se pudo comprobar con datos**: las rutas de Programa/Admin con `seesAreas` (`area_overview`, equipos que participan), `team_stepped_down`, `?respondido=`, la tarjeta de participación y `loadMeetingContents`/`loadHomeTurn`, porque las cuentas temporales no tienen asignaciones ni rol de Programa. Esas rutas solo están cubiertas por los tests con simuladores. Conviene recorrerlas con Programa/Admin y con una persona con asignaciones antes de dar el cambio por bueno en producción.
+- Costo del cambio: `loadMissing` y `first_steps_dismissals` se piden aunque a veces el resultado se descarte (reunión en vivo, o persona sin esa condición).

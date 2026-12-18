@@ -139,7 +139,20 @@ export async function loadNavContext(
     .from("pastor_access")
     .select("user_id")
     .eq("user_id", userId);
-  const [areas, special, admin, pastor] = await Promise.all([
+  // A lookup failure only hides En vivo; the rest of the menu stays.
+  const now = new Date();
+  // A meeting's local date can be one day either side of the UTC date.
+  const utcDate = (offset: number) =>
+    new Date(now.getTime() + offset * 86_400_000).toISOString().slice(0, 10);
+  const meetingsBase = client
+    .from("meeting_list")
+    .select("id,date,status,timezone");
+  const meetingsQuery = (org ? meetingsBase.eq("org_id", org) : meetingsBase)
+    .in("date", [utcDate(-1), utcDate(0), utcDate(1)])
+    .eq("status", "published")
+    .order("date")
+    .limit(20);
+  const [areas, special, admin, pastor, meetings] = await Promise.all([
     org ? areasQuery.eq("org_id", org) : areasQuery,
     org ? specialQuery.eq("org_id", org) : specialQuery,
     org
@@ -150,6 +163,9 @@ export async function loadNavContext(
         })
       : Promise.resolve({ data: null, error: null }),
     org ? pastorQuery.eq("org_id", org) : pastorQuery,
+    // Asked in the same round (it needs only the org, not the roles): one trip
+    // less on every page. Dropped when the roles could not be read.
+    meetingsQuery,
   ]);
   if (areas.error || special.error || pastor.error) return null;
   const context = toNavContext(
@@ -159,21 +175,6 @@ export async function loadNavContext(
     (pastor.data?.length ?? 0) > 0,
   );
   if (!context) return null;
-  // A lookup failure only hides En vivo; the rest of the menu stays.
-  const now = new Date();
-  // A meeting's local date can be one day either side of the UTC date.
-  const utcDate = (offset: number) =>
-    new Date(now.getTime() + offset * 86_400_000).toISOString().slice(0, 10);
-  const meetingsQuery = client
-    .from("meeting_list")
-    .select("id,date,status,timezone")
-    .in("date", [utcDate(-1), utcDate(0), utcDate(1)])
-    .eq("status", "published")
-    .order("date")
-    .limit(20);
-  const meetings = await (org
-    ? meetingsQuery.eq("org_id", org)
-    : meetingsQuery);
   if (meetings.error) return context;
   return { ...context, live: liveMeeting(meetings.data, now) };
 }

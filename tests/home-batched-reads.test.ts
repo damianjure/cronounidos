@@ -5,25 +5,47 @@ import { expect, it } from "vitest";
 // independientes de Inicio salen en una sola ronda y no una tras otra.
 const src = readFileSync("src/app/(interno)/inicio/page.tsx", "utf8");
 
-it("CONF-10: las lecturas independientes de Inicio van en un solo Promise.all", () => {
-  const start = src.indexOf("CONF-10");
-  const end = src.indexOf("]);", start);
-  const batch = src.slice(start, end);
+it("CONF-10: Inicio lee en dos rondas: lo que solo pide la sesión, y lo que necesita algo de la primera", () => {
+  const one = src.indexOf("CONF-10 (round 1)");
+  const two = src.indexOf("CONF-10 (round 2)");
+  expect(one).toBeGreaterThan(-1);
+  expect(two).toBeGreaterThan(one);
+  // Cada ronda es un solo Promise.all, cerrado antes de la siguiente.
+  const end1 = src.indexOf("\n  ]);\n", one);
+  const end2 = src.indexOf("\n  ]);\n", two);
+  expect(end1).toBeGreaterThan(one);
+  expect(end1).toBeLessThan(two);
+  const round1 = src.slice(one, end1);
+  const round2 = src.slice(two, end2);
   for (const call of [
     "loadNavContext(",
+    "loadMeetingAsks(",
+    '"my_open_tasks"',
+    "loadInvitations(",
+    '"list_requests"',
+    '"first_steps_dismissals"',
+  ])
+    expect(round1).toContain(call);
+  for (const call of [
     '"meeting_live_state"',
     '"onboarding_counts"',
     '"meeting_summary"',
-    '"my_open_tasks"',
-    "loadInvitations(",
+    '"area_overview"',
+    '"list_area_team"',
+    '"coverage_matrix"',
+    "loadMissing(",
   ])
-    expect(batch).toContain(call);
-  // Ya no quedan esperas sueltas de esas lecturas fuera del lote.
-  const rest = src.slice(0, start) + src.slice(end);
+    expect(round2).toContain(call);
+  // Ya no quedan esperas sueltas de esas lecturas fuera de sus rondas.
+  const rest = src.slice(0, one) + src.slice(end2);
   for (const call of [
     'await access.client.rpc("my_open_tasks"',
     'await access.client.rpc("my_invitation_offers"',
     'await access.client.rpc("meeting_summary"',
+    'await access.client.rpc("coverage_matrix"',
+    'await access.client.rpc("list_area_team"',
+    "await loadMeetingAsks(",
+    "await loadMissing(",
   ])
     expect(rest).not.toContain(call);
   // The three invitation reads stay in one round inside the shared loader.
