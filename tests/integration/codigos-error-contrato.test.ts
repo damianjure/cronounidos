@@ -116,6 +116,14 @@ describe("esquema final", () => {
   });
 });
 
+// Migraciones posteriores que cambian la firma de una función o la agregan
+// (biblioteca: «sin enlaces»): no son parte de lo que esta migración tocó.
+const reshapedLater = ["search_song_library", "library_song_gaps"];
+const notReshaped = (fns: Fn[]) =>
+  fns.filter(
+    (f) => !reshapedLater.some((n) => new RegExp(`(^|\\.)${n}\\(`).test(f.sig)),
+  );
+
 const revokedLater = [
   "can_manage_church_calendar",
   "feedback_mention_options",
@@ -129,9 +137,11 @@ describe("la migración solo agrega códigos", () => {
   });
 
   it("mismas funciones, mismo cuerpo salvo códigos y capturas, mismos permisos", () => {
-    expect(after.map((f) => f.sig)).toEqual(before.map((f) => f.sig));
-    for (const [i, f] of after.entries()) {
-      const old = before[i];
+    const kept = notReshaped(after);
+    const oldKept = notReshaped(before);
+    expect(kept.map((f) => f.sig)).toEqual(oldKept.map((f) => f.sig));
+    for (const [i, f] of kept.entries()) {
+      const old = oldKept[i];
       expect(withoutCodes(f.def), f.sig).toBe(withoutCodes(old.def));
       // Una migración posterior (revocar_funciones_sin_uso) quita el EXECUTE a
       // estas cuatro: su acl ya no es la de antes de esta migración.

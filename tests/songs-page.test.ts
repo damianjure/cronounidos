@@ -84,6 +84,8 @@ const mount = ({
   history = [] as unknown[],
   bpm = {} as Record<string, number>,
   chords = {} as Record<string, { chords: string; key: string | null }>,
+  gaps = null as { lyrics: number; links: number } | null,
+  played = [] as { song_id: string; last_played: string }[],
 } = {}) => {
   editor = edit;
   m.rpc.mockImplementation(async (name: string) => {
@@ -96,7 +98,14 @@ const mount = ({
     if (name === "suggest_library_songs")
       return { data: suggestions, error: null };
     if (name === "search_song_library") return { data: songs, error: null };
-    if (name === "song_last_played") return { data: [], error: null };
+    if (name === "song_last_played") return { data: played, error: null };
+    if (name === "library_song_gaps")
+      return gaps
+        ? {
+            data: [{ without_lyrics: gaps.lyrics, without_links: gaps.links }],
+            error: null,
+          }
+        : { data: null, error: { code: "42883", message: "missing" } };
     if (name === "library_song_meta")
       return {
         data: songs.map((s) => ({
@@ -420,7 +429,7 @@ it("marks only what is missing and unfolds the lyrics in the row", async () => {
   mount({ songs: [s], lyrics: { [s.id]: "Señor, mi Dios" } });
   const full = await render({ song: song(1, "x").id });
   const html = full.slice(full.indexOf('<ul class="song-list">'));
-  expect(html).not.toContain("Sin letra");
+  expect(html).not.toContain("sin letra");
   expect(html).not.toContain("Con letra");
   expect(html).toContain("Señor, mi Dios");
   expect(html).toContain("Editar letra");
@@ -429,7 +438,7 @@ it("marks only what is missing and unfolds the lyrics in the row", async () => {
 it("«Sin letra» shows in the list, with the load form for music writers", async () => {
   mount({ songs: [song(1, "Océanos")], write: true });
   const html = await render({ song: song(1, "x").id });
-  expect(html).toContain("Sin letra");
+  expect(html).toContain("· sin letra");
   expect(html).toContain("Guardar letra");
   expect(html).toContain('name="songId"');
   expect(html).toContain('maxLength="20000"');
@@ -439,7 +448,7 @@ it("«Sin letra» shows in the list, with the load form for music writers", asyn
 it("«Sin letra» for someone who only reads: warning, no form", async () => {
   mount({ songs: [song(1, "Océanos")], write: false });
   const html = await render({ song: song(1, "x").id });
-  expect(html).toContain("Sin letra");
+  expect(html).toContain("· sin letra");
   expect(html).toContain("Música tiene que cargarla.");
   expect(html).not.toContain("Cargar letra");
   expect(html).not.toContain('name="lyrics"');
@@ -498,7 +507,7 @@ it("la ficha tiene sus cuatro pestañas y el tono y el BPM van en «Acordes»", 
   expect(html).toContain("Tono C · 72 BPM");
   expect(html).not.toContain("BPM: 72");
   // La etiqueta se dice una sola vez, arriba de la ficha.
-  expect(html.match(/· Música<\/p>/g)).toHaveLength(1);
+  expect(html.match(/· Música( ·|<\/p>)/g)).toHaveLength(1);
 });
 
 it("la pestaña Acordes muestra el cifrado por secciones y lo edita con su tono", async () => {
@@ -715,4 +724,98 @@ it("solo monta la ficha abierta y limita la lectura del historial", async () => 
   expect(m.historyIds).toHaveBeenCalledExactlyOnceWith("song_id", [
     songs[11].id,
   ]);
+});
+
+// Plan UI/UX, tanda 6 (17/12/2026): chips «Sin letra N» y «Sin enlaces N», filas
+// más bajas con lo que falta en gris y «usada el…» en la ficha.
+const chips = (html: string) =>
+  html.slice(
+    html.indexOf('aria-label="Lo que falta"'),
+    html.indexOf("song-count-row"),
+  );
+
+it("shows «Sin letra N» and «Sin enlaces N» chips with the numbers from the database", async () => {
+  mount({ songs: [song(1, "Océanos")], gaps: { lyrics: 34, links: 12 } });
+  const html = await render();
+  const bar = chips(html);
+  expect(bar).toMatch(/Sin letra <strong>34<\/strong>/);
+  expect(bar).toMatch(/Sin enlaces <strong>12<\/strong>/);
+  // Each chip is a shortcut to the filter that already exists.
+  expect(bar).toContain("letra=sin");
+  expect(bar).toContain("enlaces=sin");
+  expect(bar).not.toContain("aria-current");
+});
+
+it("a chip turns the filter on and, when active, off again", async () => {
+  mount({ songs: [song(1, "Océanos")], gaps: { lyrics: 3, links: 2 } });
+  const anchors = (bar: string) =>
+    [...bar.matchAll(/<a [^>]*>/g)].map((x) => x[0]);
+  const on = anchors(chips(await render({ letra: "sin", q: "oc" })));
+  const [letra, enlaces] = on;
+  expect(letra).toContain('aria-current="page"');
+  // The active «Sin letra» leads back to the list without it, keeping the search.
+  expect(letra).not.toContain("letra=sin");
+  expect(letra).toContain("q=oc");
+  // The other chip adds its filter to the one already on.
+  expect(enlaces).not.toContain("aria-current");
+  expect(enlaces).toContain("enlaces=sin");
+  expect(enlaces).toContain("letra=sin");
+});
+
+it("without the migration (no numbers) the chips are not drawn", async () => {
+  mount({ songs: [song(1, "Océanos")] });
+  expect(await render()).not.toContain('aria-label="Lo que falta"');
+});
+
+it("with nothing missing and no filter on, the chips are not drawn", async () => {
+  mount({ songs: [song(1, "Océanos")], gaps: { lyrics: 0, links: 0 } });
+  expect(await render()).not.toContain('aria-label="Lo que falta"');
+});
+
+it("«Sin enlaces» is sent to the search, kept in links and shown in the summary", async () => {
+  mount({ songs: [song(1, "Océanos")], gaps: { lyrics: 1, links: 1 } });
+  const html = await render({ enlaces: "sin" });
+  const call = m.rpc.mock.calls.find((c) => c[0] === "search_song_library")!;
+  expect(call[1]).toMatchObject({ p_links: "without" });
+  expect(html).toContain("Sin enlaces");
+  expect(html).toContain("Limpiar filtros");
+  expect(html).toContain('name="enlaces"');
+  await render({ enlaces: "raro" });
+  const last = m.rpc.mock.calls
+    .filter((c) => c[0] === "search_song_library")
+    .at(-1)!;
+  expect(last[1]).not.toHaveProperty("p_links");
+});
+
+it("the row is two lines: «artista · BPM · sin letra», no «usada» and no pill", async () => {
+  const s = song(1, "Océanos");
+  mount({
+    songs: [s],
+    bpm: { [s.id]: 72 },
+    played: [{ song_id: s.id, last_played: "2026-12-16" }],
+  });
+  const full = await render();
+  const html = full.slice(full.indexOf('<ul class="song-list">'));
+  expect(html).toContain("Artista ficticio");
+  expect(html).toContain("72 BPM");
+  expect(html).toContain(" · sin letra");
+  expect(html).not.toContain("usada");
+  expect(html).not.toContain("nunca usada");
+  expect(html).not.toContain("song-flags");
+});
+
+it("«usada el…» lives in the open song's ficha, and only that song asks for it", async () => {
+  const s = song(1, "Océanos");
+  mount({
+    songs: [s],
+    played: [{ song_id: s.id, last_played: "2026-12-16" }],
+  });
+  await render();
+  expect(m.rpc.mock.calls.some((c) => c[0] === "song_last_played")).toBe(false);
+  const open = await render({ song: s.id });
+  expect(open).toMatch(/usada [^<]*16/);
+  const call = m.rpc.mock.calls
+    .filter((c) => c[0] === "song_last_played")
+    .at(-1)!;
+  expect(call[1]).toMatchObject({ p_ids: [s.id] });
 });

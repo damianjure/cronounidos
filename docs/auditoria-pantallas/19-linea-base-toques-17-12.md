@@ -81,3 +81,58 @@ Mismo método: 360 × 780 px, táctil; Supabase **local de auditoría** (`@pasad
 **Chequeos.** `auditar-diseno.mjs` a 360 px, claro y oscuro, sobre la reunión: sin fallas; las dudas son de la página de atrás (ya estaban). `medir-aire.mjs` marca lo de siempre en el editor (barra de acciones fija, `panel → panel: 24`) y el Setlist da 8 / 12; no cambiaron. Dentro de la hoja (script propio, ambos temas, Datos y Canciones): 0 textos bajo 14 px, 0 controles bajo 44 px, 0 desbordes.
 
 **Lo que no se pudo comprobar:** celular real y lector de pantalla; los E2E con cuenta (`flows.spec.ts`, `prefix.spec.ts`) porque piden el Supabase local estándar (54321). El chequeo dejó un borrador autoguardado en «Domingo completo» 20/12 de la base local de auditoría: «Bienvenida» con 15 min, una posición más abajo, y otro tono en una canción (datos ficticios; lo publicado no cambió).
+
+## Tanda 6 · Material de Multimedia y Biblioteca (18/12/2026)
+
+Mismo método: 360 × 780 px, táctil, claro y oscuro (dan lo mismo); Supabase **local de auditoría** (`@pasada.invalid`, puerto 55321), servidor `next dev` de la rama. Material: «Domingo con cambios» 27/12, con dos actividades: «Alabanza y adoración» (5 canciones, 3 con letra, una nota) y «Mensaje» (un enlace); rol Multimedia (`rmulti`), que es quien ve «Marcar como preparado». Biblioteca: Recursos › Canciones con las 60 canciones de la semilla (35 sin letra, 10 sin enlaces). «Antes» es el código de `main` (9e8750b), medido antes de tocar código.
+
+### Medidas
+
+| Medida | Antes | Después |
+|---|---|---|
+| Material · «‹ Materiales» | debajo del título y de la ayuda (y = 328) | primera cosa de la página (y = 85) |
+| Material · alto de la pantalla | 2 456 px | 2 281 px |
+| Material · desplazamiento hasta «Marcar como preparado» de la 2.ª actividad | 2 182 px | 1 960 px |
+| Material · «Marcar como preparado» | botón principal, 1 por actividad | de contorno (45 px de alto, sin cambio) |
+| Material · letra de la lista y de las notas | monoespaciada (`<pre>`) | tipo normal, color de texto |
+| Biblioteca · alto de una fila | 90–139 px (casi todas 117–118) | 64 px (81–85 si el detalle da dos líneas) |
+| Biblioteca · canciones visibles sin desplazar | 3 | 5 |
+| Biblioteca · alto de la lista de 10 | 1 575 px | 1 241 px |
+| Biblioteca · toques para ver solo las canciones sin letra | 2 (Filtros → Sin letra) | 1 (chip «Sin letra 35») |
+| Biblioteca · ▶ | 44 × 44 | 44 × 44 |
+| Biblioteca · «Sin letra» | chip amarillo en 6 de 10 filas | «· sin letra» en gris en la línea de detalle |
+
+**Empeora o no cambia:** el chip «Sin letra 35» ocupa una fila nueva (44 px + 16) encima de «N canciones»; sin letra sigue siendo el estado de 35 de 60 canciones, así que el aviso ya no destaca pero tampoco se pierde (queda en gris y en el chip). Una fila con artista largo parte el detalle en dos líneas (81–85 px). Quien solo mira la biblioteca ve los dos chips pero no puede cargar la letra desde la lista (ya era así). «usada el…» ya no se ve sin abrir la ficha (un toque más para quien la usaba para elegir).
+
+**Aire (`medir-aire.mjs`, 360 px, ambos temas):** Material, 8 (volver → título) · 16 (título → pestañas) · 16 (pestañas → tarjeta) · 8 entre tarjetas · 8 antes de «Cómo funciona»; Biblioteca, 16 (buscador → chips) · 16 (chips → contador) · 8 (contador → lista). Sin desvíos. `auditar-diseno.mjs`: Material tenía 2 fallas de «tarjeta dentro de tarjeta» (los plegados «Agregar enlace» y «Cargar canción y letra» eran `.panel` dentro de la tarjeta de la actividad) y quedaron en 0 al pasarlos a `.fold-row`; Biblioteca 0 fallas y una duda que ya estaba. No se midió el aire «antes» con la herramienta.
+
+### Revisión de flujo (tres-reglas)
+
+- **Entradas.** Material: «Más › Recursos › Materiales › reunión», la pestaña «Material» de la reunión (Multimedia, y Programa y Admin aunque no haya nada) y las notificaciones de letras. Biblioteca: «Recursos › Canciones» (Coordinación, Admin, Responsable de Música/Sonido/Multimedia y responsables de equipo; el resto ve el aviso de que no es para su rol). No hay otra entrada a la lista de canciones: la hoja de canción del Setlist y el editor usan su propio catálogo.
+- **Repetidos.** «Sin letra» salía tres veces: pastilla amarilla en cada fila, opción en «Filtros» y, en Material, «Sin letra todavía» por canción. Quedan la opción de «Filtros» (se conserva) y el chip, que son el mismo filtro; en la fila queda una vez, en gris. «Marcar como preparado» se repite por actividad (por eso de contorno). La ayuda de Material se decía arriba y en «Cómo funciona» de otras pantallas; queda una sola vez, plegada. «usada el…» se repetía en cada fila y en el historial de la ficha: queda en el subtítulo de la ficha (junto al historial).
+- **Permisos (probado con 6 roles):** Multimedia y Admin ven Material con «Marcar como preparado», «Agregar enlace» y «Cargar canción…»; Coordinación (`rprog`) ve Material sin «Marcar»; Música (`rmus`), Sonido (`rsonido`) e Integrante de Música (`imus`) reciben el aviso «El material de Multimedia lo ven…» con «‹ Materiales» arriba. Biblioteca: los seis ven los dos chips con los mismos números, filas de 64 px y el filtro por el chip (`?letra=sin` → 35 canciones, chip marcado y «Sin letra» en el resumen de filtros). Sin desborde horizontal ni errores de página en ningún rol, claro y oscuro.
+- **Hallazgo que cambió la solución:** «Sin enlaces» **no existía como filtro**: el boceto lo daba por hecho. Hace falta una migración (aditiva): `search_song_library` suma `p_links` y `library_song_gaps(p_org)` devuelve los dos números sin traer filas (ver el PR y `supabase/migrations/20270218120600_biblioteca_sin_enlaces.sql`). Sin la migración la pantalla sigue andando: sin chips y, si alguien abre `?enlaces=sin`, cae al aviso de filtros no disponibles. «Sin enlaces» cuenta canciones sin Spotify ni YouTube (lo que dibuja el ▶).
+- **Sin cambiar a propósito:** el nombre de la reunión no aparece en el título de Material (el boceto lo mostraba bajo el título; la fecha de la reunión se oculta en las subpantallas y hoy no hay nombre). Pedirlo implica leer la reunión en la página y tocar cuatro pruebas: queda en `PENDIENTES`. La fila de enlace («Presentación del mensaje · Enlace externo» + «Quitar») sigue partida a 360 px: no estaba en el boceto.
+
+### Skills (salida resumida; si una choca con DESIGN.md gana DESIGN.md)
+
+- **diagnostico-ui-generica.** G06 (alto): «Marcar como preparado» principal repetido por actividad → de contorno. G04 (medio): ayuda de párrafo antes del contenido → «Cómo funciona» al pie. G08 (medio): pastilla amarilla en el 60 % de las filas deja de avisar → gris en la línea de detalle y la excepción vive en el chip con número. G07 (bajo): letra en monoespaciada que compite con los títulos → tipo normal. G11: sin cambios (los espacios siguen la escala del Estándar).
+- **copy-de-interfaz.**
+
+| Dónde | Antes | Después | Regla |
+|---|---|---|---|
+| Material · volver | «← Materiales» bajo el título | «‹ Materiales» arriba a la izquierda | C2 + DESIGN (volver) |
+| Material · ayuda | párrafo bajo el título | «Cómo funciona» al pie, mismo texto | C6 |
+| Biblioteca · fila | «Sin letra» (pastilla) + «usada 16 dic» | «Artista · 115 BPM · sin letra» | C1, C6 |
+| Biblioteca · chips | — | «Sin letra 35», «Sin enlaces 10» | C1 (sustantivo + número) |
+| Ficha · subtítulo | «Artista · BPM · Música» | «… · usada 16 dic» o «… · nunca usada» | C6 |
+| Material · plegados | «Cargar canción y letra de un grupo o especial», «Agregar enlace (Canva, Drive…)» | igual, ahora filas de la tarjeta | — |
+
+- **sistema-visual-con-intencion.** S1: el punto focal de Material es el nombre de la actividad y su estado (a la derecha); ninguna acción principal en la lista (solo «Marcar» de contorno). En Biblioteca el acento queda para el chip activo, el ▶ y el título. S2: mínimo 14 px (la skill dice 13): gana DESIGN.md; ninguna letra baja de 14. S3: sin colores nuevos (todo con tokens).
+- **navegacion-y-datos-en-movil.** N1: los chips son atajos de filtro, no navegación nueva; el chip activo se apaga tocándolo (`aria-current`). N2: ▶ de 44 × 44 con 8 px a su lado; chips de 44 px; filas de 64 px. N3: «Marcar como preparado» y «Quitar» siguen lejos del borde fijo de la barra de abajo. N6: se evita la lista larga con la ficha: la lista queda más corta (1 575 → 1 241 px).
+
+### Lo que no se pudo comprobar
+
+- Celular real, lector de pantalla y la entrega de un diseño de Canva por enlace con una cuenta de Multimedia (el boceto la pedía): se probó con el enlace de ejemplo, sin un Canva real.
+- El «antes» de `medir-aire.mjs` y de `auditar-diseno.mjs` (el código de `main` no se sirvió en paralelo).
+- Esta tanda dejó en la base **local de auditoría**: clave local de prueba para `rmulti`, `rmus`, `admin` y `rsonido`; en «Domingo con cambios» 27/12, cinco canciones en «Alabanza y adoración» y un enlace de ejemplo en «Mensaje» (datos ficticios, sin tocar lo publicado); y la migración de esta tanda ya aplicada a esa base.

@@ -9423,3 +9423,15 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .selection-list .selection-row:has(> .song-key-quick) { gap: var(--space-2); }
 .selection-list .selection-row > .song-key-quick { flex: none; margin: 0; }
 .selection-list .song-key-quick select { width: 128px; min-width: 0; padding-inline-end: var(--space-6); }
+/* Material de Multimedia (plan UI/UX, tanda 6): el estado a la derecha del nombre y la letra en el tipo normal. */
+.material-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.material-block-head h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.material-block-head .pill { flex: none; }
+.material-block .lyrics-text { border-left: 0; padding: 0; margin: 0; color: var(--text); }
+/* Biblioteca (tanda 6): «Sin letra N» y «Sin enlaces N» como atajo a los filtros, 8 bajo el buscador. */
+.song-gaps { margin-block: var(--space-2) 0; }
+.song-gaps a strong { margin-inline-start: var(--space-1); font-weight: var(--weight-bold); }
+/* Biblioteca (tanda 6): fila de 64 px (el relleno de `.song-row` se sumaba al del enlace) con ▶ y ＋ centrados. */
+.song-list > .song-row { padding-block: 0; }
+.song-list .song-summary { padding-block: var(--space-3); }
+.song-list .song-play, .song-list .song-add-form { top: 10px; }
