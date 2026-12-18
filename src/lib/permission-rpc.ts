@@ -12,14 +12,12 @@ import { cache } from "react";
 // y un dato leído antes de la escritura quedaría viejo. Un permiso que cambia
 // en esa misma acción (alguien que se quita su propio rol) se ve en la próxima
 // carga.
-export const PERMISSION_RPCS = [
-  "has_permission",
-  "can_edit_meetings",
-  "can_share_program",
-  "can_staff_meeting",
-  "team_note_editor_teams",
-] as const;
-export type PermissionRpc = (typeof PERMISSION_RPCS)[number];
+export type PermissionRpc =
+  | "has_permission"
+  | "can_edit_meetings"
+  | "can_share_program"
+  | "can_staff_meeting"
+  | "team_note_editor_teams";
 
 type RpcClient = {
   rpc: (

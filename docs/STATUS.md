@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **18/12/2026 · `knip` dentro de `npm run verify` (aprobado por el propietario; sin cambios visibles en la app ni migraciones; rama `chore/knip-en-verify`):** la verificación completa se detiene si aparece código sin uso (unos 3 s). Se limpiaron los 4 avisos que había: se borró `SCOPES`, sin ningún uso; `PERMISSION_RPCS` quedó solo como tipo, y `CopyFold` y `LiveParts` dejaron de exportarse.
+
 > **18/12/2026 · Pruebas de base de datos más rápidas (sin cambios en la app ni migraciones; rama `test/base-armada-compartida`):** `access-world`, `music-fixture` y `e20-db` cargan la base migrada compartida (`migratedDb`) en vez de aplicar las ~436 migraciones en cada archivo. Los volcados que nadie usó en dos días se borran solos. Siguen aplicando migraciones por su cuenta las pruebas que comparan antes y después de una.
 
 > **18/12/2026 · Una verificación por tanda (aprobado por el propietario; sin cambios en la app ni migraciones; #544, en `main`):** las subsesiones dejan su commit con tests acotados y la sesión principal junta hasta 4 ramas, corre `npm run verify` una vez y abre un solo PR. `verify` deja además una marca para fusionar, que exige un hook de Claude Code en la máquina del propietario. Flujo en `CONTRIBUTING.md`; motivo en `DECISIONS.md`.

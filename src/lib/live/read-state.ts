@@ -13,7 +13,7 @@ import {
 } from "./model";
 
 /** Lo que acompaña al snapshot; cada parte es null si no aplica o no se pudo leer. */
-export type LiveParts = {
+type LiveParts = {
   interruption: LiveInterruption | null;
   pendingChanges: LivePendingChanges | null;
   resumeOptions: LiveResumeOptions | null;
