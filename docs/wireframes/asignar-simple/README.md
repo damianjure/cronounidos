@@ -7,16 +7,42 @@ Origen: [auditoría 20, opinión de tres personas](../../auditoria-pantallas/20-
 
 ## Recomendación
 
-Construir **A**: un solo «Asignar», en la fila del programa y en la tarjeta del equipo. Abre una hoja que pregunta qué hace la persona y quién es. Si ese puesto todavía no existe, lo crea al confirmar. No cambia los datos, así que cobertura, avisos, Responder, Inicio, en vivo y copiar siguen igual. Baja de 9 toques a 4.
+Construir **A: Coordinación pide, el equipo elige** (regla del propietario del 18/12/2026, ver abajo). Hay dos hojas, y las dos usan los datos de hoy:
 
-Después, si el propietario lo quiere, sumar **B**: deducir quién lidera y mostrar los puestos en la ficha de una actividad de equipo. **C** solo vale si con uso real aparecen duplicados.
+- **Coordinación** toca la fila de una actividad de equipo, elige de los puestos que creó ese equipo («Pedir Guitarra») y el Responsable recibe el aviso. Son 3 toques, sin ver personas.
+- **El Responsable** recibe en Inicio «Falta Guitarra», abre «Elegir quién» y usa la hoja de asignar que ya existe. Son 3 toques.
+
+Coordinación solo elige personas en equipos sin responsable o en el suyo (Programa). Para que el flujo cierre hay que sacar dos cosas de hoy, y eso toca permisos:
+
+- la asignación «como excepción» en equipos con responsable;
+- que el Responsable no vea la reunión mientras es borrador.
+
+Después de A puede venir **B**: deducir quién lidera y mostrar los puestos en la ficha. **C** solo vale si con uso real aparecen duplicados.
 
 | | Toques para «que Juan toque la guitarra el domingo» | Qué cambia en los datos | Riesgo | Costo aprox. |
 |---|---|---|---|---|
-| Hoy | 9 por Personas (cuenta en la cobertura); 6 por la ficha (no cuenta) | — | — | — |
-| **A** · un solo «Asignar» | 4 (5 si la actividad no tiene equipo) | Nada. Usa `configure_meeting_position` y `staff_meeting_position` de hoy | Bajo | 2–3 días |
-| **B** · A + ocultar o deducir | 4, y una sola lista por equipo | Sin tablas nuevas. Cambian lecturas: quién lidera, «Para completar», la ficha › Personas | Medio | +4–6 días |
-| **C** · un solo modelo | 3–4 | Migración de datos y de funciones (ver abajo) | Alto | 2–3 semanas |
+| Hoy | Coordinación crea el puesto en 6 toques y asigna en 3 más, «como excepción». Por la ficha son 6 que no cuentan en la cobertura | — | — | — |
+| **A** · Coordinación pide, el equipo elige | 3 para pedir + 3 para elegir | Nada en tablas: usa `configure_meeting_position`, el aviso y `staff_meeting_position` de hoy. Sacar «como excepción» y abrir el borrador al Responsable sí tocan permisos | Bajo en pantallas; medio por permisos (RLS, con `rls-reviewer`) | 3–4 días |
+| **B** · A + ocultar o deducir | Igual que A, y una sola lista por equipo | Sin tablas nuevas. Cambian lecturas: quién lidera, «Para completar», la ficha › Personas | Medio | +4–6 días |
+| **C** · un solo modelo | Igual que A | Migración de datos y de funciones (ver abajo) | Alto | 2–3 semanas |
+
+## Quién hace qué (propietario, 18/12/2026)
+
+> El equipo define sus puestos, Coordinación pide de esos puestos los que necesita para la reunión y el Responsable del equipo elige a la persona.
+
+Lo comprobé en la base local y en la app (puerto 3200) con `rmus` (Responsable de Música) y `rprog` (Coordinación):
+
+| Paso | Quién | Hoy |
+|---|---|---|
+| Crear los puestos del equipo (Voz principal, Batería, Teclado…), con el nombre que quiera | Responsable del equipo | **Ya puede.** `rmus` tiene `edit_roles` sobre Música (lo mismo `rsonido` y `rmulti` en sus equipos). Lo hace en Personas y equipos › Música › Roles › «Agregar rol», y puede editar y eliminar. La regla es `private.can_edit_roles_in` (`20270121100000_edit_roles_faculty_scope.sql`). Coordinación también puede crear roles en Música, porque su `edit_roles` es global y es Responsable de Programa |
+| Pedir puestos para una reunión, eligiendo de los del equipo | Coordinación | **Ya puede** (`plan` + `edit_roles`, `configure_meeting_position`), pero lo hace con «Agregar puestos» (Rol, Prioridad, Cantidad) y sin avisarle al equipo. «Pedirle que pregunte» o «Pedirle que complete» mandan aparte un pedido de texto entre equipos (`create_request`, `src/lib/staffing-actions.ts:106`) |
+| Elegir quién | Responsable del equipo | **Ya puede** (`assign` de su equipo), pero **no ve la reunión mientras es borrador**: «Domingo de prueba» (borrador con Música) le da «No encontramos esta reunión». No tiene `plan`, así que no puede sumar puestos a una reunión |
+| Elegir quién en un equipo con responsable | Coordinación **no** | **Hoy puede.** La hoja dice «Música tiene responsable. Asignás como excepción.» (`positions-assign.tsx:54`) y lo deja, porque `rprog` tiene `assign` global |
+
+Quedan dos preguntas para cuando se construya:
+
+- **Si Coordinación pide en borrador:** hay que dejar que el Responsable vea Personas de su equipo en el borrador, o el pedido sale recién al publicar.
+- **Si el Responsable puede sumar puestos a la reunión por su cuenta** (hoy no puede, le falta `plan`). La regla de arriba no lo pide.
 
 ## 1 · Mapa: cómo se guarda cada concepto
 
@@ -41,7 +67,7 @@ Hugo Medina figura como Batería en los dos lados: pendiente en uno y confirmado
 
 ## 2 · Revisión de flujo (DESIGN.md › Revisión de flujo)
 
-1. **Para qué se entra y quién.** Coordinación (y Admin) arma la reunión y quiere «Juan, guitarra, domingo». El Responsable de equipo completa su equipo. El Integrante solo responde. Lo frecuente, asignar a alguien, hoy está detrás de crear el puesto.
+1. **Para qué se entra y quién.** Coordinación (y Admin) arma la reunión y necesita «guitarra el domingo»; quien elige a Juan es el Responsable de Música. El Responsable de equipo completa su equipo. El Integrante solo responde. Lo frecuente, asignar a alguien, hoy está detrás de crear el puesto.
 2. **Entradas y toques.** Hay dos caminos y ninguno lleva al otro.
    - **Por la ficha:** fila › Personas › persona › Rol › Guitarra › «Guardar actividad». Son 6 toques. Si la actividad no tiene equipo principal, la lista arranca en «Todos» con 29 personas (captura `antes-3`).
    - **Por Personas:** pestaña › abrir Música › «Agregar puestos» › Rol › Guitarra › «Agregar puestos» › «+ Asignar» › Juan › «Asignar a Juan». Son 9 toques, y hay que decidir Prioridad y Cantidad.
@@ -54,26 +80,31 @@ Hugo Medina figura como Batería en los dos lados: pendiente en uno y confirmado
    - **Responsable de Música (`rmus`)** ve «+ Asignar», «Reemplazar» y el selector de participación, pero no «Agregar puestos». No puede crear un puesto nuevo, solo cubrir vacantes. El borrador «Domingo de prueba» le da «No encontramos esta reunión».
    - **Integrante (`imus`)** entra a Personas y ve «No tenés acceso a esto». Solo responde desde «Te toca».
 
-   En A, la hoja solo le ofrece a cada rol lo que la base le deja hacer. Un Responsable de equipo ve solo los roles con vacante.
+   En A, cada rol ve su hoja: Coordinación pide y el Responsable elige (ver «Quién hace qué»).
 7. **Nombres.** «Responsable» nombra tres cosas: el del equipo, el de la actividad y el de participación. En los bocetos se proponen «Lidera hoy» para el de participación, «Conduce» para el de la actividad, y los puestos se nombran por su rol. Antes de construir, hay que pasar `scripts/mapa/check.mjs` con esos nombres.
 
 ## 3 · Opciones
 
-### A · Un solo «Asignar» (solo presentación) — recomendada
+### A · Coordinación pide, el equipo elige — recomendada
 
-- **Qué cambia.**
-  - La fila de una actividad con equipo dice lo que le falta al equipo («Faltan Teclado, Voz 2 y 3 · Asignar ›»).
-  - En la tarjeta del equipo, «Agregar puestos» pasa a ser una fila: «+ Asignar a alguien más».
-  - Las dos abren la misma hoja. Arriba, «¿Qué hace?» con las pastillas de roles del equipo, primero las vacantes, más «Conduce». Debajo, la lista de «Asignar una persona», sin cambios.
-  - Al confirmar, si no hay un puesto vacante de ese rol, se crea uno «Requerido» y se asigna a la persona. «Conduce» escribe el responsable de la actividad, igual que hoy.
-  - Prioridad y «otro más del mismo rol» quedan en «Más opciones».
-- **Toques:** de 9 a 4. Son 5 si la actividad no tiene equipo, porque primero se elige el equipo.
-- **Qué se rompe o hay que migrar:** nada en la base. Las dos funciones ya existen y se llaman en orden.
-- **Riesgos:**
-  - Si falla la segunda llamada, queda un puesto vacante a la vista. Es recuperable y se puede avisar «Se creó el puesto, pero no se pudo asignar».
-  - «Conduce» sigue siendo un dato aparte, aunque ahora esté en la misma hoja.
-- **Costo:** 2–3 días, con pruebas por rol. Reusa `positions-assign.tsx` y las acciones de `src/lib/staffing-actions.ts`.
-- **Riesgo alto:** no toca datos guardados, seguridad, contratos, concurrencia ni entrega. Hay que probar que el Responsable de equipo no vea roles que no puede crear.
+- **Coordinación.**
+  - En una actividad de un equipo con responsable, la fila dice «Música · lo arma Carla Domínguez» y «3 de 6 · Pedir puestos ›».
+  - La hoja «Pedir a Música» muestra como pastillas los roles que creó Música y debajo «Ya pedidos».
+  - «Pedir Guitarra» crea el puesto vacante (Requerido; cantidad y prioridad van en «Más opciones») y le avisa al Responsable.
+  - Si el puesto no existe en el equipo, la hoja dice «Pedíselo a Carla»: Coordinación no crea roles en equipos ajenos.
+  - En Programa, o en un equipo sin responsable, Coordinación ve la hoja completa, con la lista de personas.
+- **Responsable del equipo.**
+  - En Inicio, «Falta Guitarra», con borde de atención, el día, la actividad y quién lo pidió, y el botón «Elegir quién».
+  - Abre la hoja de «Asignar una persona» de siempre, sin «Asignás como excepción».
+  - En la tarjeta del equipo, los vacantes llevan «+ Asignar».
+- **Toques:** 3 para pedir y 3 para elegir. Hoy Coordinación necesita 6 para crear el puesto y 3 más para asignar, y el Responsable no se entera del puesto si no abre la reunión.
+- **Qué se rompe o hay que cambiar:**
+  - No hay tablas nuevas.
+  - El aviso de «Falta X» al Responsable puede reusar los asuntos de «Lo que falta» de Inicio, que ya existen para quien arma.
+  - Sacar «como excepción» a Coordinación es un cambio de permisos: `staff_meeting_position` mira `assign` y `rprog` lo tiene global.
+  - Que el Responsable vea el borrador de su equipo también es un cambio de permisos.
+- **Riesgo:** bajo en las pantallas y medio en los dos permisos. Esos dos van con `rls-reviewer` y pruebas por rol.
+- **Costo:** 3–4 días. Reusa `positions-assign.tsx`, `positions-team.tsx`, las acciones de `src/lib/staffing-actions.ts` y la fila del programa (`sortable-block.tsx`). La fila es el mismo archivo del arreglo «Sin responsable abre Personas», así que conviene construir A después de ese.
 
 ### B · A + ocultar o deducir
 
@@ -110,7 +141,8 @@ Hugo Medina figura como Batería en los dos lados: pendiente en uno y confirmado
 [index.html](index.html) y [bocetos.png](bocetos.png):
 
 - **0 · Hoy:** las seis capturas del recorrido.
-- **A1–A4:** la fila, la hoja con «¿Qué hace?», la persona elegida con su botón y la vuelta a Personas.
+- **«Quién hace qué»:** la regla del propietario y lo que hoy permite la app.
+- **A1–A4:** Coordinación (la fila y «Pedir a Música») y el Responsable de Música (el pedido en Inicio y la hoja para elegir).
 - **B1–B2:** la tarjeta del equipo sin el selector de participación y la ficha de una actividad de equipo.
 - La tabla de opciones.
 
@@ -127,6 +159,7 @@ Revisión propia de los bocetos:
 - **Pastor:** no se probó con ese rol.
 - **Celular real y lector de pantalla:** no se probaron.
 - **Admin:** solo se miró Personas, no la ficha.
+- **El aviso «Falta Guitarra» en Inicio del Responsable:** es un diseño nuevo. No se comprobó si «Lo que falta» de Inicio se puede reusar tal cual para ese rol.
 - **No se asignó ni se creó nada en la app.** La hoja de «+ Asignar» se abrió sobre una reunión publicada y se cerró sin confirmar. No quedaron datos nuevos en la base local.
 - **Costos:** son estimaciones, no medidas.
 - **Las versiones vigentes de `coverage_matrix` y del bucle de escritura del editor** se tomaron de la última migración que las redefine, sin correrlas.
