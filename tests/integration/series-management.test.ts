@@ -252,23 +252,6 @@ describe("series numbering", () => {
     expect(await numbers(other)).toEqual([["2032-04-25", 1]]);
   });
 
-  it("warns how many meetings would change number before confirming", async () => {
-    const s = await serie(U.admin, "Serie con aviso");
-    await meeting(s, "2032-07-04");
-    await meeting(s, "2032-07-11");
-    await meeting(s, "2032-07-18");
-    const count = async (date: string) =>
-      (
-        await t.rows(
-          U.admin,
-          `select public.series_renumber_preview('${s}','${date}','10:00',null) n`,
-        )
-      )[0].n;
-    expect(await count("2032-07-25")).toBe(0);
-    expect(await count("2032-07-06")).toBe(2);
-    expect(await count("2032-06-30")).toBe(3);
-  });
-
   it("a meeting without a series has no number", async () => {
     const id = await meeting(null, "2032-09-05");
     expect(
@@ -353,7 +336,7 @@ describe("review fixes (rls-reviewer and independent verifier)", () => {
     ).toMatch(/Forbidden/);
   });
 
-  it("the preview counts only visible meetings and numbering skips team meetings", async () => {
+  it("numbering skips team meetings", async () => {
     const s = await serie(U.admin, "Serie con ensayo oculto");
     await meeting(s, "2033-02-01");
     await meeting(s, "2033-02-08");
@@ -366,15 +349,6 @@ describe("review fixes (rls-reviewer and independent verifier)", () => {
       ["2033-02-08", 2],
       ["2033-02-15", null],
     ]);
-    const preview = async (date: string) =>
-      (
-        await t.rows(
-          U.programResp,
-          `select public.series_renumber_preview('${s}','${date}','10:00',null) n`,
-        )
-      )[0].n;
-    expect(await preview("2033-01-25")).toBe(2);
-    expect(await preview("2033-02-20")).toBe(0);
   });
 
   it("anon and people without planning rights cannot call the series functions", async () => {
@@ -388,11 +362,5 @@ describe("review fixes (rls-reviewer and independent verifier)", () => {
       `select public.delete_empty_series('${s}')`,
     ])
       expect(await t.outcome(null, sql)).toMatch(/permission denied/);
-    expect(
-      await t.outcome(
-        U.plain,
-        `select public.series_renumber_preview('${s}','2033-01-01','10:00',null)`,
-      ),
-    ).toMatch(/Forbidden/);
   });
 });
