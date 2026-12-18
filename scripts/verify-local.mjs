@@ -4,7 +4,7 @@
 // detiene en el primero que falla, imprime un resumen en Markdown con el commit
 // para pegarlo en el PR y sale con código 1 si algo falló.
 //
-//   npm run verify                 lint, tipos, formato, tests con cobertura, build y auditoría
+//   npm run verify                 lint, tipos, formato, código sin uso, tests con cobertura, build y auditoría
 //   npm run verify -- --e2e        suma los E2E sin sesión (requiere Chromium)
 //   npm run verify -- --e2e-auth   suma los E2E autenticados (requiere Docker y Supabase local)
 import { spawnSync } from "node:child_process";
@@ -29,6 +29,7 @@ const steps = [
   { name: "Lint", args: ["run", "lint"] },
   { name: "Tipos", args: ["run", "typecheck"] },
   { name: "Formato (Prettier)", args: ["run", "format:check"] },
+  { name: "Código sin uso (knip)", args: ["run", "knip"] },
   { name: "Tests y cobertura", args: ["run", "test:coverage"] },
   { name: "Build", args: ["run", "build"], env: noBackend },
   { name: "Auditoría de dependencias", args: ["audit", "--omit=dev"] },
