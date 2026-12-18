@@ -17,6 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
+- [ ] **Asignar personas, más simple:** elegir entre A (un solo «Asignar» que arma el puesto, recomendado), B (A + deducir quién lidera y mostrar puestos en la ficha) o C (un solo modelo). Análisis y bocetos en [docs/wireframes/asignar-simple](wireframes/asignar-simple/README.md). (auditoría 20, 18/12/2026)
 - [x] ~~Aplicar al Supabase real la migración `20270218120100_live_state_single_read` y borrar `readLiveStateOneByOne`.~~ Aplicada el 16/12/2026 con el OK del propietario (versión registrada en `schema_migrations`); la lectura de respaldo se borró. (revisión de código, 15/12/2026)
 - [ ] «Equipo (`/mi-area/equipo`)»: Admin no tiene ningún enlace a Equipo (decidir si se agrega). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] **Alta con aprobación · decisiones y detalles** · El nombre rechazado queda en los avisos después de la purga de 90 días; el tope de 20 pendientes no es estricto ante envíos simultáneos. (construcción y revisión RLS, 12/12/2026)
