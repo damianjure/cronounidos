@@ -23,8 +23,9 @@ vi.mock("next/navigation", () => ({
 }));
 import Schedule from "../src/app/(interno)/cronograma/page";
 import { cssValue } from "./helpers/css-rules";
-import { argentinaDate } from "@/lib/schedule-list";
-import { monthRange } from "@/lib/calendar/model";
+import { createElement } from "react";
+import { CronogramaTeams } from "../src/components/meeting/cronograma-faces";
+import { faceSummary } from "../src/lib/cronograma-header";
 
 type Row = {
   id: string;
@@ -65,6 +66,9 @@ async function render(params: Record<string, string> = {}) {
     await Schedule({ searchParams: Promise.resolve(params) }),
   );
 }
+// The list itself: the «Estado» filter also names «Publicada».
+const rowsOf = (html: string) =>
+  html.match(/<ul class="member-list schedule-list">[\s\S]*?<\/ul>/)?.[0] ?? "";
 const menus = (html: string) =>
   [
     ...html.matchAll(/<details class="overflow-menu[^"]*"[\s\S]*?<\/details>/g),
@@ -192,7 +196,9 @@ it("la fila conserva el acceso al vivo y a lo publicado sin cambiar permisos", a
     'href="/en-vivo/11111111-1111-4111-8111-111111111111"',
   );
   expect(rowMenu).toContain("Modo en vivo");
-  expect(html).toContain("Publicada");
+  // Tanda 7: «publicada» is the normal state, so it is not repeated per row.
+  expect(rowsOf(html)).not.toContain("Publicada");
+  expect(rowsOf(html)).not.toContain("✓");
   expect(html).toContain("Abrir editor");
 });
 
@@ -288,47 +294,30 @@ it("la fila pone la cobertura del equipo resumida, aparte del estado del program
   expect(page).toMatch(/<CronogramaTeams\s+summary=/);
 });
 
-it("«Cobertura del mes» bajo el selector, solo con lo que el rol puede abrir", async () => {
+it("la Lista no ofrece «Cobertura del mes»: Puestos y Personas viven en Calendario", async () => {
   setup(true, [row()]);
   const base = m.rpc.getMockImplementation()!;
   m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
     name === "can_view_coverage" ||
-    (name === "has_permission" && args?.p_permission === "read_agenda")
-      ? Promise.resolve({ data: true, error: null })
-      : base(name),
-  );
-  const html = await render();
-  expect(html).toContain('aria-label="Cobertura del mes"');
-  expect(html).toMatch(/href="\/cobertura\?month=\d{4}-\d{2}">Puestos</);
-  expect(html).toMatch(
-    /href="\/cobertura\/personas\?month=\d{4}-\d{2}">Personas</,
-  );
-  // Sin permiso de cobertura no aparece el bloque.
-  setup(true, [row()]);
-  expect(await render()).not.toContain('aria-label="Cobertura del mes"');
-});
-
-it("conserva el mes elegido en ambas vistas y accesos, y consulta ese mes", async () => {
-  setup(true, []);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
-    name === "can_view_coverage" ||
-    (name === "has_permission" && args?.p_permission === "plan")
+    (name === "has_permission" &&
+      ["plan", "read_agenda"].includes(args?.p_permission ?? ""))
       ? Promise.resolve({ data: true, error: null })
       : base(name),
   );
   const html = await render({ month: "2029-11" });
+  expect(html).not.toContain("Cobertura del mes");
+  expect(html).not.toContain('href="/cobertura');
+  // Nothing is asked just to draw links that are no longer there.
+  for (const name of [
+    "can_view_coverage",
+    "calendar_overview",
+    "can_staff_meeting",
+    "people_matrix",
+  ])
+    expect(m.rpc).not.toHaveBeenCalledWith(name, expect.anything());
+  // The switch to the calendar keeps the month.
   expect(html).toContain('href="/calendario?month=2029-11">Calendario</a>');
   expect(html).toContain('href="/cronograma?month=2029-11">Lista</a>');
-  expect(html).toContain('href="/cobertura?month=2029-11">Puestos</a>');
-  expect(html).toContain(
-    'href="/cobertura/personas?month=2029-11">Personas</a>',
-  );
-  expect(m.rpc).toHaveBeenCalledWith("calendar_overview", {
-    p_org: "org",
-    p_from: "2029-11-01",
-    p_to: "2029-12-01",
-  });
 });
 
 it("conserva el mes al cambiar de pestaña, de página o de filtro en Lista", async () => {
@@ -346,197 +335,15 @@ it("conserva el mes al cambiar de pestaña, de página o de filtro en Lista", as
   expect(html).toContain('name="month" value="2029-11"');
 });
 
-it("ignora un mes inválido y conserva el mes actual sin interpolar el parámetro", async () => {
-  setup(true, []);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>
-    name === "can_view_coverage" ||
-    (name === "has_permission" && args?.p_permission === "plan")
-      ? Promise.resolve({ data: true, error: null })
-      : base(name),
-  );
+it("ignora un mes inválido y no lo interpola en ningún enlace", async () => {
+  setup(true, [row()]);
   for (const month of ["2029-13", "1999-12", "2029-11&x=1"]) {
     const html = await render({ month });
-    expect(html).toContain(
-      `href="/cobertura?month=${argentinaDate().slice(0, 7)}">Puestos</a>`,
-    );
+    expect(html).not.toContain("month=");
     expect(html).not.toContain(month);
   }
 });
 
-const calendarMeeting = {
-  id: "11111111-1111-4111-8111-111111111111",
-  title: "Reunión general",
-  date: argentinaDate(),
-  draft: false,
-  hasDraftChanges: false,
-  typeName: null,
-  typeColor: "#64748b",
-  total: 0,
-  confirmed: 0,
-  pending: 0,
-  unavailable: 0,
-  vacant: 0,
-  criticalMissing: false,
-};
-
-it("no ofrece Personas a una editora sin permiso para asignar en el mes con reuniones", async () => {
-  setup(true, []);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
-    if (name === "calendar_overview")
-      return Promise.resolve({
-        data: { meetings: [calendarMeeting], upcoming: [] },
-        error: null,
-      });
-    if (name === "can_staff_meeting")
-      return Promise.resolve({ data: false, error: null });
-    if (
-      name === "can_view_coverage" ||
-      (name === "has_permission" && args?.p_permission === "plan")
-    )
-      return Promise.resolve({ data: true, error: null });
-    return base(name);
-  });
-  const html = await render();
-  expect(html).toMatch(/href="\/cobertura\?month=\d{4}-\d{2}">Puestos</);
-  expect(html).not.toContain('href="/cobertura/personas?month=');
-  expect(m.rpc).not.toHaveBeenCalledWith("people_matrix", expect.anything());
-});
-
-it("omite Personas y no consulta la matriz si falla la verificación de asignación", async () => {
-  setup(true, []);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
-    if (name === "calendar_overview")
-      return Promise.resolve({
-        data: { meetings: [calendarMeeting], upcoming: [] },
-        error: null,
-      });
-    if (name === "can_staff_meeting")
-      return Promise.resolve({ data: null, error: { message: "error" } });
-    if (name === "has_permission" && args?.p_permission === "plan")
-      return Promise.resolve({ data: true, error: null });
-    return base(name);
-  });
-  expect(await render()).not.toContain('href="/cobertura/personas?month=');
-  expect(m.rpc).not.toHaveBeenCalledWith("people_matrix", expect.anything());
-});
-
-it("ofrece Personas con acceso por equipo aunque no sea editora", async () => {
-  setup(false, []);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
-    if (name === "calendar_overview")
-      return Promise.resolve({
-        data: { meetings: [calendarMeeting], upcoming: [] },
-        error: null,
-      });
-    if (name === "can_staff_meeting")
-      return Promise.resolve({ data: true, error: null });
-    if (name === "people_matrix")
-      return Promise.resolve({ data: [], error: null });
-    if (
-      name === "can_view_coverage" ||
-      (name === "has_permission" && args?.p_permission === "plan")
-    )
-      return Promise.resolve({ data: true, error: null });
-    return base(name);
-  });
-  const html = await render();
-  expect(html).toMatch(
-    /href="\/cobertura\/personas\?month=\d{4}-\d{2}">Personas</,
-  );
-  expect(html).toMatch(/href="\/cobertura\?month=\d{4}-\d{2}">Puestos</);
-  const month = argentinaDate().slice(0, 7);
-  const range = monthRange(month);
-  expect(m.rpc).toHaveBeenCalledWith("calendar_overview", {
-    p_org: "org",
-    p_from: range.from,
-    p_to: range.to,
-  });
-  expect(m.rpc).toHaveBeenCalledWith("can_staff_meeting", {
-    p_meeting: calendarMeeting.id,
-  });
-  expect(m.rpc).toHaveBeenCalledWith("people_matrix", {
-    p_meeting: calendarMeeting.id,
-  });
-});
-
-it("en un mes vacío Personas usa la misma condición de edición que el destino", async () => {
-  for (const canEdit of [true, false]) {
-    setup(canEdit, []);
-    const base = m.rpc.getMockImplementation()!;
-    m.rpc.mockImplementation(
-      (name: string, args?: { p_permission?: string }) =>
-        name === "has_permission" && args?.p_permission === "read_agenda"
-          ? Promise.resolve({ data: true, error: null })
-          : base(name),
-    );
-    const html = await render();
-    expect(html.includes('href="/cobertura/personas?month=')).toBe(canEdit);
-    expect(m.rpc).not.toHaveBeenCalledWith(
-      "can_staff_meeting",
-      expect.anything(),
-    );
-  }
-});
-
-it("omite Personas si no se puede consultar el mes", async () => {
-  setup(true, []);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
-    if (name === "calendar_overview")
-      return Promise.resolve({ data: null, error: { message: "error" } });
-    if (name === "has_permission" && args?.p_permission === "plan")
-      return Promise.resolve({ data: true, error: null });
-    return base(name);
-  });
-  expect(await render()).not.toContain('href="/cobertura/personas?month=');
-});
-
-it("no ofrece Personas si la matriz rechaza a quien puede asignar", async () => {
-  setup(false, []);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
-    if (name === "calendar_overview")
-      return Promise.resolve({
-        data: { meetings: [calendarMeeting], upcoming: [] },
-        error: null,
-      });
-    if (name === "can_staff_meeting")
-      return Promise.resolve({ data: true, error: null });
-    if (name === "people_matrix")
-      return Promise.resolve({ data: null, error: { message: "Forbidden" } });
-    if (
-      name === "can_view_coverage" ||
-      (name === "has_permission" && args?.p_permission === "read_agenda")
-    )
-      return Promise.resolve({ data: true, error: null });
-    return base(name);
-  });
-  expect(await render()).not.toContain('href="/cobertura/personas?month=');
-});
-
-// Verificación independiente del PR #368: `/cobertura` pide `plan` o
-// `read_agenda` además de la cobertura (`calendar_overview` responde Forbidden y
-// la página da 404). Un Responsable que perdió «Consultar agenda» seguía viendo
-// «Puestos» en la Lista y caía en un 404.
-it("«Cobertura del mes» no ofrece Puestos si /cobertura va a dar 404", async () => {
-  setup(true, [row()]);
-  const base = m.rpc.getMockImplementation()!;
-  m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) => {
-    if (name === "can_view_coverage")
-      return Promise.resolve({ data: true, error: null });
-    if (
-      name === "has_permission" &&
-      ["plan", "read_agenda"].includes(args?.p_permission ?? "")
-    )
-      return Promise.resolve({ data: false, error: null });
-    return base(name);
-  });
-  expect(await render()).not.toContain('aria-label="Cobertura del mes"');
-});
 it("primera vez: solo el título, el menú y una tarjeta para armar la primera", async () => {
   m.total = 0;
   setup(true, []);
@@ -580,4 +387,95 @@ it("primera vez no cambia lo que ve quien no edita reuniones", async () => {
   const html = await render();
   expect(html).not.toContain("Armá tu primera reunión");
   expect(html).toContain("Vista de reuniones");
+});
+
+const nav = (html: string) =>
+  html.match(/<nav class="folder-pills"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+const labels = (html: string) =>
+  [...nav(html).matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) =>
+    match[1].replace(/<[^>]+>/g, "").replace(/\d+$/, ""),
+  );
+
+it("un solo selector: Próximas · Mías · Historial, sin la segunda fila de períodos", async () => {
+  setup(true, [row()]);
+  const html = await render();
+  expect(labels(html)).toEqual(["Próximas", "Mías", "Historial"]);
+  expect(html).not.toContain("schedule-periods");
+  expect(html).not.toContain("Mis reuniones");
+  expect(html).not.toContain(">Todas<");
+  expect(nav(html)).toMatch(/aria-current="page"[^>]*>Próximas/);
+  // Each state is one link of the same row and keeps the rest of the list's state.
+  expect(nav(html)).toContain(
+    'href="/cronograma?view=upcoming&amp;scope=mine"',
+  );
+  expect(nav(html)).toContain('href="/cronograma?view=history"');
+});
+it("«Mías» solo acompaña a «Próximas»: el historial no la ofrece", async () => {
+  setup(true, [row({ status: "finished" })]);
+  const html = await render({ view: "history" });
+  expect(labels(html)).toEqual(["Próximas", "Historial"]);
+  expect(nav(html)).toMatch(/aria-current="page"[^>]*>Historial/);
+  expect(nav(html)).not.toContain("scope=mine");
+});
+it("«Mías» marcada es la lista de las propias, y volver a «Próximas» las suelta", async () => {
+  setup(true, [row()]);
+  const html = await render({ scope: "mine" });
+  expect(nav(html)).toMatch(/aria-current="page"[^>]*>Mías/);
+  expect(nav(html)).not.toMatch(/aria-current="page"[^>]*>Próximas/);
+  expect(nav(html)).toMatch(/href="\/cronograma\?view=upcoming"[^>]*>Próximas/);
+});
+it("el selector es un objetivo táctil de 44 px", () => {
+  expect(cssValue(".folder-pills a", "min-height")).toBe("44px");
+});
+
+it("«Con cambios sin publicar» es una marca solo para quien edita", async () => {
+  const changed = row({
+    status: "published",
+    published_revision_id: "p",
+    draft_revision_id: "d",
+  });
+  setup(true, [changed]);
+  expect(await render()).toContain("Con cambios sin publicar");
+  setup(false, [changed]);
+  expect(await render()).not.toContain("Con cambios sin publicar");
+});
+it("una reunión publicada y sin cambios no lleva ninguna pastilla", async () => {
+  setup(true, [
+    row({
+      status: "published",
+      published_revision_id: "p",
+      draft_revision_id: null,
+    }),
+  ]);
+  const html = await render();
+  expect(rowsOf(html)).not.toContain("schedule-state");
+  expect(rowsOf(html)).not.toContain("Publicada");
+});
+it("la cobertura de la fila dice la fecha y «N de M confirmaron» en un mismo renglón", () => {
+  const summary = faceSummary([
+    {
+      personId: "p1",
+      personName: "Ana",
+      status: "confirmed",
+      teamName: "Música",
+    },
+    {
+      personId: "p2",
+      personName: "Beto",
+      status: "pending",
+      teamName: "Música",
+    },
+  ])!;
+  const html = renderToStaticMarkup(
+    createElement(CronogramaTeams, {
+      summary,
+      meetingId: row().id,
+      date: "2026-12-20",
+    }),
+  );
+  const line =
+    html.match(/<p class="team-summary-line">[\s\S]*?<\/p>/)?.[0] ?? "";
+  expect(line).toContain('<time dateTime="2026-12-20">');
+  expect(line.indexOf("<time")).toBeLessThan(line.indexOf("confirmaron"));
+  expect(line).toContain("1 de 2");
 });

@@ -1754,7 +1754,7 @@ test("listado: próximas, historial, búsqueda literal y paginación sin perder 
   expect(new URL(page.url()).searchParams.get("q")).toBe(prefix);
   expect(new URL(page.url()).searchParams.get("status")).toBe("draft");
   await page
-    .getByRole("navigation", { name: "Período de reuniones" })
+    .getByRole("navigation", { name: "Qué reuniones ver" })
     .getByRole("link", { name: "Historial", exact: true })
     .click();
   await expect(list.locator(".member-list > li")).toHaveCount(2);

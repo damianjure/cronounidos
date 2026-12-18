@@ -26,7 +26,11 @@ import { readRecap } from "@/lib/cierre-recap";
 import { readCierreTeams } from "@/lib/cierre-teams";
 import { recapHeading } from "@/lib/live/recap";
 import { withLoadPermission } from "@/lib/load-outcome";
-import { loadMeetingNav, visibleMoments } from "@/lib/meeting-nav";
+import {
+  cierreStarted,
+  loadMeetingNav,
+  visibleMoments,
+} from "@/lib/meeting-nav";
 import { loadAttentionRows } from "@/lib/meeting-summary-attention";
 import { readOrgTeamTones } from "@/lib/meeting-summary-tones";
 import { readMeetingSummary, summaryIsOver } from "@/lib/summary-meeting";
@@ -71,6 +75,29 @@ export default async function Cierre({
   );
   if (outcome.kind !== "loaded") return renderLoadProblem(outcome);
   const nav = outcome.data;
+  // Before the meeting starts there is nothing to close: the tab is not even in
+  // the row, and a direct link says so instead of repeating other screens.
+  if (!cierreStarted(nav))
+    return (
+      <>
+        <MeetingBack id={id} volver={volver} date={nav.date} />
+        <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
+        <MeetingNav id={id} moment="cierre" volver={volver} bare />
+        <EmptyState
+          framed
+          title="Todavía no hay nada para cerrar"
+          hint="El cierre se arma cuando la reunión empieza."
+          action={
+            <Link
+              className="button button-outline"
+              href={`/cronograma/${id}/personas`}
+            >
+              Ir a Personas
+            </Link>
+          }
+        />
+      </>
+    );
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const finished = nav.status === "finished";

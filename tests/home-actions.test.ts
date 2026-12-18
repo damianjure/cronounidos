@@ -358,12 +358,9 @@ it("with three assignments the first is the step and the other two are «Otras a
   ]);
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
-  // «Para hacer» summarizes the other two; «Tus próximas fechas» lists them.
-  const forYou = html.slice(
-    html.indexOf("Para hacer"),
-    html.indexOf("Después"),
-  );
-  expect(forYou).toContain("Para hacer<span");
+  // Tanda 7: the other two live in «Tus próximas fechas» only; with nothing
+  // else to do there is no «Para hacer» repeating them.
+  expect(html).not.toContain("Para hacer<span");
   const dates = html.slice(html.indexOf("Tus próximas fechas"));
   expect(dates.match(/class="tap-row"/g)).toHaveLength(2);
   expect(html.match(/>Responder</g)).toHaveLength(1);

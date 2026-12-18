@@ -48,28 +48,32 @@ const labels = (html: string) =>
 describe("E4 · which of En vivo and Cierre the row shows", () => {
   it("a draft shows neither, even to whoever plans", () => {
     const draft = { ...planner, status: "draft", published: false };
-    expect(meetingTabMoments(draft, today)).toEqual([]);
+    expect(meetingTabMoments(draft)).toEqual([]);
   });
-  it("En vivo shows once published; Cierre waits for the meeting day", () => {
-    expect(meetingTabMoments(planner, today)).toEqual(["envivo"]);
-    expect(meetingTabMoments({ ...planner, date: today }, today)).toEqual([
+  it("En vivo shows once published; Cierre waits until the meeting started live or ended", () => {
+    expect(meetingTabMoments(planner)).toEqual(["envivo"]);
+    // The meeting day alone is not enough any more (tanda 7, D1 A).
+    expect(meetingTabMoments({ ...planner, date: today })).toEqual(["envivo"]);
+    expect(meetingTabMoments({ ...planner, liveStarted: true })).toEqual([
+      "envivo",
+      "cierre",
+    ]);
+    expect(meetingTabMoments({ ...planner, status: "finished" })).toEqual([
       "envivo",
       "cierre",
     ]);
   });
   it("a member keeps Cierre for a finished meeting only", () => {
-    expect(meetingTabMoments({ ...base, date: today }, today)).toEqual([
+    expect(meetingTabMoments({ ...base, liveStarted: true })).toEqual([
       "envivo",
     ]);
-    expect(meetingTabMoments({ ...base, status: "finished" }, today)).toEqual([
+    expect(meetingTabMoments({ ...base, status: "finished" })).toEqual([
       "envivo",
       "cierre",
     ]);
   });
   it("a cancelled meeting shows neither", () => {
-    expect(
-      meetingTabMoments({ ...planner, status: "cancelled" }, today),
-    ).toEqual([]);
+    expect(meetingTabMoments({ ...planner, status: "cancelled" })).toEqual([]);
   });
   it("access to the pages does not change: visibleMoments is the same", () => {
     expect(
@@ -83,11 +87,10 @@ describe("E4 · one row of tabs", () => {
     const html = renderToStaticMarkup(
       h(MeetingMoments, {
         id,
-        nav: { ...planner, date: today },
+        nav: { ...planner, liveStarted: true },
         moment: "preparar",
         sub: "programa",
         contents: ["musica", "material"],
-        today,
       }),
     );
     expect(labels(html)).toEqual([
@@ -107,7 +110,7 @@ describe("E4 · one row of tabs", () => {
   it("the screen you are on is always marked, even if the row would hide it", () => {
     const draft = { ...planner, status: "draft", published: false };
     const html = renderToStaticMarkup(
-      h(MeetingMoments, { id, nav: draft, moment: "cierre", today }),
+      h(MeetingMoments, { id, nav: draft, moment: "cierre" }),
     );
     expect(labels(html)).toEqual(["Programa", "Personas", "Cierre"]);
     expect(row(html)).toMatch(
