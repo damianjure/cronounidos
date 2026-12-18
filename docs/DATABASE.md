@@ -122,6 +122,20 @@ Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y es
 - `assignment_notifications.kind` suma `repertoire_shared`, `material_new`, `request_received` y `request_answered`.
 - `20261030110500_music_change_resets_area`: `private.on_music_relevant_change` pone Música y Multimedia en Pendiente (`meeting_area_state`) al compartir el repertorio (A11/A36/A39).
 
+### Historial y deshacer en Música y Multimedia
+
+El apartado anterior conserva el contrato del release original. Para los permisos vigentes de publicación de repertorio, ver la [decisión posterior](DECISIONS.md).
+
+El [registro de cambios](../supabase/migrations/20270104090000_music_change_log.sql) guarda metadatos del evento en `private.music_change_events` y los incorpora a `public.action_history`; no copia el contenido editado. La [migración de detalles](../supabase/migrations/20270104110000_song_details_log.sql) suma cambios de título y artista.
+
+| Contenido | Historial privado | RPC de consulta y restauración |
+| --- | --- | --- |
+| Letra | `private.song_lyrics_history` | [`list_song_lyrics_history`, `undo_song_lyrics`](../supabase/migrations/20270104100000_undo_song_lyrics.sql) |
+| Repertorio | `private.repertoire_history`, hasta 10 instantáneas por reunión | [`list_repertoire_history`, `undo_repertoire`](../supabase/migrations/20270104120000_undo_repertoire_chords.sql) |
+| Cifrado y tono | `private.song_chords_history`, sin la nota interna | [`list_song_chords_history`, `undo_song_chords`](../supabase/migrations/20270104120000_undo_repertoire_chords.sql) |
+
+Las RPC de restauración comprueban que la entrada siga siendo la última antes de deshacer. La interfaz para deshacer está [pendiente de wireframe y aprobación](PENDIENTES.md).
+
 ## Reuniones, plantillas y cronograma
 
 **Auditoría H5 (aplicada el 29/10/2026):** `20261031100400_material_content_version` agrega `contentVersion` al material autorizado y exige `p_expected_content` al preparar. La huella considera canciones/letras/notas entregadas y enlaces Multimedia/Producción (no cifrados ni notas privadas musicales). Invalidation y preparación comparten lock de `material_state`; enlaces visuales agregados/quitados reinician Nuevo. La firma antigua queda privada sin ejecución API. Aplicado con el release coordinado del 29/10/2026.
