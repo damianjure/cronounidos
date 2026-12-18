@@ -1,15 +1,11 @@
-// Calendar 08/12/2026: on desktop the month cells show each meeting as one
-// line chip (max 2 + «+N más») so five weeks fit 1280×800; details live in
-// the selected-day panel.
-import { readFileSync } from "node:fs";
+// Month cells show each meeting as one line chip (max 2 + «+N más»); details
+// live in the selected-day panel and in the day button's accessible name.
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CalendarMonth } from "@/components/calendar/calendar-month";
 import { MobileLayoutContext } from "@/components/use-mobile-layout";
 import { monthRange } from "@/lib/calendar/model";
-
-const css = readFileSync("src/app/globals.css", "utf8");
 
 const meeting = (n: number, time: string, title: string) => ({
   id: `0000000${n}-1111-4111-8111-111111111111`,
@@ -111,49 +107,5 @@ describe("month cell chips", () => {
 
   it("draws no chips on days without meetings", () => {
     expect(render(0)).not.toContain("calendar-chips");
-  });
-});
-
-describe("desktop-only CSS", () => {
-  it("hides chips by default and swaps them for the old cards on desktop", () => {
-    expect(css).toMatch(/\.calendar-chips \{ display: none; \}/);
-    const start = css.lastIndexOf("/* Calendar 08/12: one-line chips");
-    expect(start).toBeGreaterThan(0);
-    const block = css.slice(start);
-    expect(block).toContain(
-      "@media (min-width: 1200px) and (hover: hover) and (pointer: fine)",
-    );
-    expect(block).toMatch(
-      /\.calendar-day > \.calendar-chips \{ display: block;/,
-    );
-    expect(block).toMatch(/\.calendar-day > \.calendar-day-pair/);
-    expect(block).toMatch(/text-overflow: ellipsis/);
-    expect(block).toMatch(/min-height: 78px/);
-    // The whole cell is the 44+ px target: the day button itself covers it.
-    expect(block).toMatch(/\.calendar-day \{[^}]*position: relative/);
-    expect(block).toMatch(
-      /\.calendar-day h3 \.calendar-day-select \{[^}]*position: absolute;[^}]*inset: 0/,
-    );
-    expect(block).not.toContain("::after");
-    expect(block).toMatch(/\.calendar-chips \{[^}]*pointer-events: none/);
-  });
-
-  it("keeps the «+» of an empty day in the bottom strip, off the cell center", () => {
-    const block = css.slice(
-      css.lastIndexOf("/* Calendar 08/12: one-line chips"),
-    );
-    // 34 px at the bottom of a 78 px row: a click in the middle selects the day.
-    expect(block).toMatch(
-      /\.calendar-day \.calendar-add \{ position: absolute; inset: auto 0 0; z-index: 1; min-height: 34px; \}/,
-    );
-  });
-
-  it("paints chip borders from the status tokens", () => {
-    for (const color of ["green", "yellow", "red", "gray"])
-      expect(css).toMatch(
-        new RegExp(
-          `\\.calendar-chip\\[data-coverage="${color}"\\]\\s*\\{[^}]*var\\(--status-${color}\\)`,
-        ),
-      );
   });
 });

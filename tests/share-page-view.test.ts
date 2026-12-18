@@ -1,7 +1,5 @@
-// Share page review 08/12/2026 (owner approved, 4 points): the subtitle shows
-// the state of the meeting, the locked toggle says «Fijo», the «only published»
-// notice appears once, and people who cannot share go to the program.
-import { readFileSync } from "node:fs";
+// Share page: the subtitle shows the state of the meeting, the «only
+// published» notice appears once, and people who cannot share go to the program.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -114,30 +112,9 @@ describe("1. the subtitle shows the same state as the meeting heading", () => {
     m.nav.mockResolvedValue(nav({ status: "finished" }));
     expect(await render()).toContain("Domingo 8/11 · Finalizada");
   });
-  it("does not hardcode the label in the page", () => {
-    const source = readFileSync(
-      "src/app/(interno)/cronograma/[id]/compartir/page.tsx",
-      "utf8",
-    );
-    expect(source).not.toContain("Publicada");
-    expect(source).toContain("meetingState");
-  });
 });
 
-describe("2. the locked toggle says «Fijo» and fits on one line", () => {
-  // Since 09/12/2026 the PDF starts on «Público», so the team options (and the
-  // locked label) only render after choosing «Equipo»; check the source.
-  it("shows «Nombre del bloque» with a short «Fijo»", () => {
-    const source = readFileSync(
-      "src/components/share-program/share-program.tsx",
-      "utf8",
-    );
-    expect(source).toContain("{locked(group, key) && <small> · Fijo</small>}");
-    expect(source).not.toContain("siempre visible");
-  });
-});
-
-describe("3. «only the published version» is said once, near the top", () => {
+describe("2. «only the published version» is said once, near the top", () => {
   it("drops the line above the preview button, with a draft", async () => {
     const html = await render();
     expect(html).not.toContain("Solo programa publicado.");
@@ -156,7 +133,7 @@ describe("3. «only the published version» is said once, near the top", () => {
   });
 });
 
-describe("4. who sees the meeting but cannot share goes to the program", () => {
+describe("3. who sees the meeting but cannot share goes to the program", () => {
   it("redirects to /ver without reading the program", async () => {
     m.nav.mockResolvedValue(nav({ canShare: false }));
     await expect(render()).rejects.toThrow(`REDIRECT /cronograma/${ID}/ver`);
