@@ -5,7 +5,7 @@ import { Button } from "../src/components/ui/button";
 import { Skeleton } from "../src/components/ui/skeleton";
 
 const html = renderToStaticMarkup;
-describe("bootstrap UI sin integrar en rutas", () => {
+describe("componentes compartidos de la UI", () => {
   it("conserva el contrato y las clases del botón existente", () => {
     const result = html(
       createElement(Button, { variant: "outline" }, "Guardar"),
