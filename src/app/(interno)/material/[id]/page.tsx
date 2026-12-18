@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { isUuid } from "@/lib/is-uuid";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
@@ -55,14 +56,13 @@ export default async function Material({
   if (found.error || !view.success)
     return (
       <>
+        <Link className="back-link" href="/recursos?tab=materiales">
+          <ChevronLeft size={18} aria-hidden="true" />
+          Materiales
+        </Link>
         <h1>Material</h1>
         <p className="notice">
           El material de Multimedia lo ven Multimedia, Coordinación y Admin.
-        </p>
-        <p>
-          <Link className="back-link" href="/recursos?tab=materiales">
-            ← Volver a Recursos
-          </Link>
         </p>
       </>
     );
@@ -98,24 +98,21 @@ export default async function Material({
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
+      <Link className="back-link" href="/recursos?tab=materiales">
+        <ChevronLeft size={18} aria-hidden="true" />
+        Materiales
+      </Link>
+      <div className="page-heading">
+        <div>
+          <h1>Material de Multimedia</h1>
+        </div>
+      </div>
       <MeetingNav
         id={id}
         moment="preparar"
         sub="material"
         volver={query.volver}
       />
-      <div className="page-heading">
-        <div>
-          <h1>Material de Multimedia</h1>
-          <p className="muted">
-            Lo recibido por bloque. «En preparación» hasta que lo marques como
-            preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
-          </p>
-        </div>
-        <Link className="back-link" href="/recursos?tab=materiales">
-          ← Materiales
-        </Link>
-      </div>
       {query.ok && okText[query.ok] && (
         <p className="notice" role="status">
           {okText[query.ok]}
@@ -201,11 +198,12 @@ export default async function Material({
       )}
       {view.data.blocks.map((b) => (
         <section
-          className="panel stack"
+          className="panel stack material-block"
           key={b.blockKey}
           aria-labelledby={`b-${b.blockKey}`}
         >
-          <div className="editor-toolbar">
+          <div className="material-block-head">
+            <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
             <span
               className="pill"
               data-tone={b.state === "prepared" ? "success" : "pending"}
@@ -214,15 +212,12 @@ export default async function Material({
               {b.state === "prepared" ? "Preparado" : "Nuevo"}
             </span>
           </div>
-          <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
           {b.songs.map((s) => (
             <div key={s.songId}>
               <h3>{s.title}</h3>
               {s.lyrics ? (
                 <>
-                  <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
-                    {s.lyrics}
-                  </pre>
+                  <p className="lyrics-text">{s.lyrics}</p>
                   <LyricsActions lyrics={s.lyrics} title={s.title} />
                 </>
               ) : (
@@ -236,9 +231,7 @@ export default async function Material({
                 {n.title}
                 {n.byProduction ? " · cargada por Coordinación" : ""}
               </h3>
-              <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
-                {n.lyrics}
-              </pre>
+              <p className="lyrics-text">{n.lyrics}</p>
             </div>
           ))}
           <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
@@ -271,13 +264,17 @@ export default async function Material({
                     name="contentVersion"
                     value={b.contentVersion}
                   />
-                  <SubmitButton>Marcar como preparado</SubmitButton>
+                  <SubmitButton variant="outline">
+                    Marcar como preparado
+                  </SubmitButton>
                 </form>
               )}
               {(caps.canNoteAll || caps.noteBlocks.includes(b.blockKey)) && (
-                <details className="panel">
+                <details className="fold-row">
                   <summary>
-                    Cargar canción y letra de un grupo o especial
+                    <strong>
+                      Cargar canción y letra de un grupo o especial
+                    </strong>
                   </summary>
                   <form action={addNote} className="stack">
                     <UnsavedFields
@@ -305,8 +302,10 @@ export default async function Material({
                 </details>
               )}
               {caps.canLink && (
-                <details className="panel">
-                  <summary>Agregar enlace (Canva, Drive…)</summary>
+                <details className="fold-row">
+                  <summary>
+                    <strong>Agregar enlace (Canva, Drive…)</strong>
+                  </summary>
                   <form action={addLink} className="stack">
                     <UnsavedFields
                       title="¿Salir sin guardar el enlace?"
@@ -336,6 +335,13 @@ export default async function Material({
       {!view.data.blocks.length && (
         <p className="empty">Todavía no hay material en esta reunión.</p>
       )}
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <p>
+          Lo recibido por bloque. «En preparación» hasta que lo marques como
+          preparado; si algo cambia, vuelve a «Nuevo» y te avisamos.
+        </p>
+      </details>
     </>
   );
 }

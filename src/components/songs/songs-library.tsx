@@ -47,6 +47,11 @@ const PAGE_SIZE = 10;
 /** La base entrega de a 50 (`search_song_library`); la pantalla corta de a 10. */
 const DB_PAGE = 50;
 
+type GapsRow = {
+  without_lyrics: number | string | null;
+  without_links: number | string | null;
+};
+
 export type SongsQuery = {
   q?: string;
   page?: string;
@@ -54,6 +59,7 @@ export type SongsQuery = {
   agregar?: string;
   etiqueta?: string;
   letra?: string;
+  enlaces?: string;
   interprete?: string;
   ok?: string;
   error?: string;
@@ -227,8 +233,10 @@ export async function SongsLibrary({
   const lyricsFilter = ["con", "sin"].includes(query.letra ?? "")
     ? query.letra!
     : null;
+  // «Sin enlaces»: canciones sin Spotify ni YouTube (el ▶ de la fila).
+  const linksFilter = query.enlaces === "sin" ? "sin" : null;
   const artistFilter = (query.interprete ?? "").trim().slice(0, 200) || null;
-  const filtering = Boolean(tag || lyricsFilter || artistFilter);
+  const filtering = Boolean(tag || lyricsFilter || linksFilter || artistFilter);
   const page = Math.max(
     1,
     Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1),
@@ -248,12 +256,24 @@ export async function SongsLibrary({
       ...(withFilters && lyricsFilter
         ? { p_lyrics: lyricsFilter === "con" ? "with" : "without" }
         : {}),
+      ...(withFilters && linksFilter ? { p_links: "without" } : {}),
       ...(withFilters && artistFilter ? { p_artist: artistFilter } : {}),
     });
-  const [first, artistsRes] = await Promise.all([
+  const [first, artistsRes, gapsRes] = await Promise.all([
     search(true),
     a.client.rpc("library_song_artists", { p_org: a.orgId }),
+    // Los números de «Sin letra» y «Sin enlaces»; sin la migración, sin chips.
+    a.client.rpc("library_song_gaps", { p_org: a.orgId }),
   ]);
+  const gapsRow = (
+    gapsRes.error ? null : ((gapsRes.data ?? []) as GapsRow[])[0]
+  ) as GapsRow | null | undefined;
+  const gaps = gapsRow
+    ? {
+        lyrics: Number(gapsRow.without_lyrics) || 0,
+        links: Number(gapsRow.without_links) || 0,
+      }
+    : null;
   const artists = ((artistsRes.data ?? []) as { artist: string }[]).map(
     (r) => r.artist,
   );
@@ -285,8 +305,9 @@ export async function SongsLibrary({
     ids.length
       ? a.client.from("songs").select("id,bpm,lyrics_url,lyrics").in("id", ids)
       : Promise.resolve({ data: [], error: null }),
-    ids.length
-      ? a.client.rpc("song_last_played", { p_org: a.orgId, p_ids: ids })
+    // «Usada el…» vive en la ficha: solo se pide la de la canción abierta.
+    openSong
+      ? a.client.rpc("song_last_played", { p_org: a.orgId, p_ids: [openSong] })
       : Promise.resolve({ data: [], error: null }),
     ids.length
       ? a.client.rpc("library_song_meta", { p_org: a.orgId, p_ids: ids })
@@ -349,11 +370,13 @@ export async function SongsLibrary({
   const filterParams = (over: {
     etiqueta?: string | null;
     letra?: string | null;
+    enlaces?: string | null;
     interprete?: string | null;
   }) => {
     const f = {
       etiqueta: tag,
       letra: lyricsFilter,
+      enlaces: linksFilter,
       interprete: artistFilter,
       ...over,
     };
@@ -361,6 +384,7 @@ export async function SongsLibrary({
       ...(q ? { q } : {}),
       ...(f.etiqueta ? { etiqueta: f.etiqueta } : {}),
       ...(f.letra ? { letra: f.letra } : {}),
+      ...(f.enlaces ? { enlaces: f.enlaces } : {}),
       ...(f.interprete ? { interprete: f.interprete } : {}),
     };
   };
@@ -377,6 +401,7 @@ export async function SongsLibrary({
   const activeFilters = [
     tag ? (tag === "music" ? "Música" : "Coro") : null,
     lyricsFilter ? (lyricsFilter === "con" ? "Con letra" : "Sin letra") : null,
+    linksFilter ? "Sin enlaces" : null,
     artistFilter,
   ].filter(Boolean) as string[];
   // El aviso de éxito va adentro: el toast queda tapado por la hoja.
@@ -555,7 +580,10 @@ export async function SongsLibrary({
       return {
         id: s.id,
         title: s.title,
-        subtitle,
+        subtitle: [
+          subtitle,
+          played ? `usada ${shortDateLabel(played)}` : "nunca usada",
+        ].join(" · "),
         actions: addButton(true),
         body: (
           <>
@@ -688,20 +716,10 @@ export async function SongsLibrary({
                   <span className="song-bpm">{bpm} BPM</span>
                 </>
               ) : null}
+              {/* Solo lo que falta, en gris: «usada el…» está en la ficha. */}
+              {!lyrics ? " · sin letra" : null}
+              {!s.active ? " · inactiva" : null}
             </small>
-            <small>
-              {played ? `usada ${shortDateLabel(played)}` : "nunca usada"}
-            </small>
-            {(!s.active || !lyrics) && (
-              <span className="song-flags">
-                {!s.active && <span className="pill">Inactiva</span>}
-                {!lyrics && (
-                  <span className="pill" data-tone="pending">
-                    Sin letra
-                  </span>
-                )}
-              </span>
-            )}
           </span>
         </Link>
         {addButton(false)}
@@ -747,6 +765,9 @@ export async function SongsLibrary({
           {tag && <input type="hidden" name="etiqueta" value={tag} />}
           {lyricsFilter && (
             <input type="hidden" name="letra" value={lyricsFilter} />
+          )}
+          {linksFilter && (
+            <input type="hidden" name="enlaces" value={linksFilter} />
           )}
           {artistFilter && (
             <input type="hidden" name="interprete" value={artistFilter} />
@@ -808,6 +829,9 @@ export async function SongsLibrary({
               {lyricsFilter && (
                 <input type="hidden" name="letra" value={lyricsFilter} />
               )}
+              {linksFilter && (
+                <input type="hidden" name="enlaces" value={linksFilter} />
+              )}
               <label htmlFor="song-artist">Intérprete</label>
               <select
                 id="song-artist"
@@ -834,6 +858,28 @@ export async function SongsLibrary({
           )}
         </details>
       </div>
+      {gaps &&
+        (gaps.lyrics > 0 ||
+          gaps.links > 0 ||
+          lyricsFilter === "sin" ||
+          linksFilter) && (
+          <nav className="folder-pills song-gaps" aria-label="Lo que falta">
+            {(
+              [
+                ["Sin letra", gaps.lyrics, lyricsFilter === "sin", "letra"],
+                ["Sin enlaces", gaps.links, linksFilter === "sin", "enlaces"],
+              ] as const
+            ).map(([label, count, active, param]) => (
+              <Link
+                key={param}
+                href={filterLink({ [param]: active ? null : "sin" })}
+                aria-current={active ? "page" : undefined}
+              >
+                {label} <strong>{count}</strong>
+              </Link>
+            ))}
+          </nav>
+        )}
       {tagUnavailable && (
         <p className="notice" role="status">
           Los filtros todavía no están disponibles. Te mostramos todas las

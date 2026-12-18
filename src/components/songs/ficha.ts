@@ -61,7 +61,14 @@ export function chordsSummary({
 /** Lo que una acción de la ficha devuelve a la dirección: búsqueda, filtros y página. */
 export function fichaKeep(form: FormData) {
   const keep: Record<string, string> = {};
-  for (const key of ["q", "etiqueta", "letra", "interprete", "page"]) {
+  for (const key of [
+    "q",
+    "etiqueta",
+    "letra",
+    "enlaces",
+    "interprete",
+    "page",
+  ]) {
     const value = form.get(`keep_${key}`);
     if (typeof value === "string" && value && value.length <= 200)
       keep[key] = value;
