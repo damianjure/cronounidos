@@ -1,7 +1,6 @@
-// En vivo follow tab review 08/12/2026 (owner approved the wireframe, 6
-// points): «En curso» in the heading, «Abrir el control» by permission, the
-// «Sigue» line, the small «Empezó … · quedan …» line, the real start of the
-// current block and «Empieza a las» before the start.
+// En vivo follow tab: «En curso» in the heading, «Abrir el control» by
+// permission, the «Sigue» line, the «Empezó … · quedan …» line, the real start
+// of the current block and «Empieza a las» before the start.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";

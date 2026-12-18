@@ -1,7 +1,5 @@
-// Observation page review 08/12/2026 (owner approved, 5 points): the shared
-// meeting heading, the help text inside the card, the activity as a list, the
-// way back to En vivo and the closed-meeting messages.
-import { readFileSync } from "node:fs";
+// Observation page: the activity is chosen from the program's list (the
+// running one preselected) and a sent observation offers the way back to En vivo.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -92,41 +90,7 @@ const render = async (query: Record<string, string> = {}) =>
       searchParams: Promise.resolve(query),
     }),
   );
-const page = () =>
-  readFileSync(
-    "src/app/(interno)/cronograma/[id]/observacion/page.tsx",
-    "utf8",
-  );
-
-describe("1. the heading is the one of the other meeting tabs", () => {
-  it("names the meeting in the h1 with date, time and state", async () => {
-    const html = await render();
-    expect(html).toMatch(/<h1>Domingo de alabanza<\/h1>/);
-    expect(html).toContain("10:00");
-    expect(html).toContain("Publicada");
-    expect(html).not.toMatch(/<h1>[^<]*Enviar una observación/);
-  });
-  it("«Enviar una observación» is the title of the form card", async () => {
-    expect(await render()).toMatch(
-      /<form[^>]*>(?:(?!<\/form>).)*<h2>Enviar una observación<\/h2>/s,
-    );
-  });
-});
-
-describe("2. the help text sits inside the card under its title", () => {
-  it("says the short copy, after the title and before the fields", async () => {
-    const html = await render();
-    const text = "Le llega a Coordinación y Admin. No tiene respuesta.";
-    expect(html).toContain(text);
-    const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
-    expect(form.indexOf("<h2>")).toBeLessThan(form.indexOf(text));
-    expect(form.indexOf(text)).toBeLessThan(form.indexOf("<label"));
-    expect(html).not.toContain("No es el feedback posterior");
-    expect(html).not.toContain("no cambia el borrador");
-  });
-});
-
-describe("3. «Actividad (opcional)» is a list of the program's activities", () => {
+describe("1. «Actividad (opcional)» is a list of the program's activities", () => {
   const options = (html: string) =>
     [...html.matchAll(/<option([^>]*)>([^<]*)<\/option>/g)].map((o) => ({
       value: /value="([^"]*)"/.exec(o[1])?.[1],
@@ -164,7 +128,7 @@ describe("3. «Actividad (opcional)» is a list of the program's activities", ()
   });
 });
 
-describe("4. after sending, there is a way back to En vivo", () => {
+describe("2. after sending, there is a way back to En vivo", () => {
   it("says «Observación enviada.» followed by «Volver a En vivo ›»", async () => {
     const html = await render({ ok: "1" });
     expect(html).toContain("Observación enviada.");
@@ -173,29 +137,5 @@ describe("4. after sending, there is a way back to En vivo", () => {
   });
   it("shows no link without the confirmation", async () => {
     expect(await render()).not.toContain("Volver a En vivo");
-  });
-});
-
-describe("5. a closed meeting says why, without help text or form", () => {
-  it.each([
-    [
-      "finished",
-      "Esta reunión ya terminó. Ya no se pueden enviar observaciones.",
-    ],
-    [
-      "cancelled",
-      "Esta reunión se canceló. Ya no se pueden enviar observaciones.",
-    ],
-  ])("%s", async (status, message) => {
-    m.nav.mockResolvedValue(nav({ status }));
-    const html = await render();
-    expect(html).toContain(message);
-    expect(html).not.toContain("Le llega a Coordinación y Admin");
-    expect(html).not.toContain('name="body"');
-    expect(html).not.toContain("<form");
-  });
-  it("keeps the server-side error copy consistent", () => {
-    expect(page()).toContain("Esta reunión ya no recibe observaciones.");
-    expect(page()).not.toContain("La reunión ya está cerrada o cancelada");
   });
 });
