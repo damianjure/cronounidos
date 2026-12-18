@@ -10,6 +10,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -19,11 +20,18 @@ import { join } from "node:path";
 // (prelude + migraciones) se arma y se vuelca a un archivo; los demás
 // archivos —en cualquier proceso— cargan ese volcado en una instancia propia,
 // así que ninguna prueba ve datos de otra. La clave del volcado incluye el
-// contenido de las migraciones: si cambian, se arma de nuevo.
+// contenido de las migraciones: si cambian, se arma de nuevo. También incluye
+// el build de PGlite: un volcado hecho con otra versión no carga («PGlite
+// failed to initialize properly»), y una worktree sin `node_modules` propio
+// resuelve el de la carpeta principal, que puede tener otra versión.
 
 const MIGRATIONS = "supabase/migrations";
 const CACHE_DIR = join(tmpdir(), "cronounidos-pglite-base");
 const LOCK_STALE_MS = 5 * 60_000;
+
+const PGLITE_BUILD = readFileSync(
+  createRequire(import.meta.url).resolve("@electric-sql/pglite"),
+);
 
 const memo = new Map<string, Promise<Buffer>>();
 
@@ -36,7 +44,7 @@ const chosen = (include?: Include) =>
     .filter((f) => !include || include(f));
 
 function cacheKey(prelude: string, include?: Include) {
-  const hash = createHash("sha1").update(prelude);
+  const hash = createHash("sha1").update(PGLITE_BUILD).update(prelude);
   for (const f of chosen(include))
     hash.update(f).update(readFileSync(`${MIGRATIONS}/${f}`));
   return hash.digest("hex");
