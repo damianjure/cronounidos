@@ -112,44 +112,85 @@ export default async function Dashboard({
   // Rendering Inicio never writes: claiming a pending invitation and creating
   // the account's own person run once per visit, after the page is on screen
   // (AccountSync → syncMyAccount), never on a prefetch.
-  const [notifications, edit, admin, upcoming, mine, intro, profile, asked] =
-    await Promise.all([
-      access.client
-        .from("personal_notifications")
-        .select("id", { count: "exact", head: true })
-        .is("read_at", null),
-      permissionRpc(access.client, "can_edit_meetings", {
-        p_org: access.orgId,
-      }),
-      permissionRpc(access.client, "has_permission", {
-        p_org: access.orgId,
-        p_permission: "administer",
-        p_team: null,
-      }),
-      access.client
-        .from("meeting_list")
-        .select("id,title,date,status")
-        .eq("org_id", access.orgId)
-        .gte("date", listFilters({}).today)
-        .in("status", ["draft", "published"])
-        .order("date")
-        .order("id")
-        .limit(4),
-      // Only the caller's own published assignments, never the meetings an
-      // administrator can confirm for others.
-      access.client.rpc("my_assignment_calendar"),
-      access.client.rpc("my_welcome"),
-      // Decoration only: a failed read just drops the greeting.
-      access.client
-        .from("profiles")
-        .select("display_name,avatar_path,profile_completed_at,person_id")
-        .eq("user_id", access.user.id)
-        .maybeSingle(),
-      // V2 · etapa 4: consultas de disponibilidad por responder.
-      access.client.rpc("list_my_availability_requests"),
-    ]);
-  // «¿Podés el …?» of a meeting; a failed read counts as unknown, not as none.
-  const meetingAsked = await loadMeetingAsks(access.client);
+  // CONF-10 (round 1): everything that needs nothing but the session goes out
+  // together, even what used to wait for a later round. Reads that only a
+  // result of this round can ask for are in round 2, below.
+  const [
+    notifications,
+    edit,
+    admin,
+    upcoming,
+    mine,
+    intro,
+    profile,
+    asked,
+    meetingAsked,
+    roles,
+    myTasksRaw,
+    invitations,
+    requestsRead,
+    dismissalRaw,
+  ] = await Promise.all([
+    access.client
+      .from("personal_notifications")
+      .select("id", { count: "exact", head: true })
+      .is("read_at", null),
+    permissionRpc(access.client, "can_edit_meetings", {
+      p_org: access.orgId,
+    }),
+    permissionRpc(access.client, "has_permission", {
+      p_org: access.orgId,
+      p_permission: "administer",
+      p_team: null,
+    }),
+    access.client
+      .from("meeting_list")
+      .select("id,title,date,status")
+      .eq("org_id", access.orgId)
+      .gte("date", listFilters({}).today)
+      .in("status", ["draft", "published"])
+      .order("date")
+      .order("id")
+      .limit(4),
+    // Only the caller's own published assignments, never the meetings an
+    // administrator can confirm for others.
+    access.client.rpc("my_assignment_calendar"),
+    access.client.rpc("my_welcome"),
+    // Decoration only: a failed read just drops the greeting.
+    access.client
+      .from("profiles")
+      .select("display_name,avatar_path,profile_completed_at,person_id")
+      .eq("user_id", access.user.id)
+      .maybeSingle(),
+    // V2 · etapa 4: consultas de disponibilidad por responder.
+    access.client.rpc("list_my_availability_requests"),
+    // «¿Podés el …?» of a meeting; a failed read counts as unknown, not as none.
+    loadMeetingAsks(access.client),
+    loadNavContext(
+      access.client,
+      access.orgId,
+      access.user.id,
+      permissionAsker(access.client),
+    ),
+    access.client.rpc("my_open_tasks", { p_org: access.orgId }),
+    loadInvitations(access.client, access.user.id),
+    showingAll
+      ? null
+      : Promise.resolve()
+          .then(() => access.client.rpc("list_requests"))
+          .catch(() => null),
+    // Asked for everyone and used only where the old condition held (below):
+    // whether the card was dismissed is one row by primary key.
+    Promise.resolve()
+      .then(() =>
+        access.client
+          .from("first_steps_dismissals")
+          .select("user_id")
+          .eq("user_id", access.user.id)
+          .maybeSingle(),
+      )
+      .catch(() => null), // shown as before
+  ]);
   const dateAsks = (meetingAsked ?? []).filter((a) => a.answer === "pending");
   // «Completá tus datos» is enforced once, in requireAccess, for every page.
   const greeting = firstName(profile.data?.display_name);
@@ -172,25 +213,27 @@ export default async function Dashboard({
   const today = listFilters({}).today;
   const nextMeeting = upcoming.data?.[0];
   const personalEarly = !canAdmin && !admin.error;
-  // CONF-10: every read that needs only what the first batch gave runs in one
-  // more round instead of ~10 in series. Each keeps its own failure handling:
-  // errors come back as values and the thrown ones are caught per read.
+  const seesAreas = !!roles && isProducer(roles);
+  const firstResponsible = roles?.areas.find((a) => a.level === "responsible");
+  // Everyone else gets a personal card with only their own steps (no counts,
+  // nobody else's data). Needs the admin read to have succeeded.
+  const personal = !canAdmin && !admin.error;
+  // A failed read shows the card as before (never hides on a guess); asked for
+  // everybody in round 1, but only these two ever looked at it.
+  const dismissalRead = personalEarly || canEdit ? dismissalRaw : null;
+  // CONF-10 (round 2): what needed a result of round 1 (the next meeting, the
+  // permissions, the roles) goes out together too. Each read keeps its own
+  // failure handling: errors come back as values and the thrown ones are caught
+  // per read.
   const [
-    roles,
     nextLive,
     onboardingRead,
-    dismissalRead,
     summary,
-    myTasksRaw,
-    invitations,
-    requestsRead,
+    areasRead,
+    teamRead,
+    staffingRead,
+    missingRead,
   ] = await Promise.all([
-    loadNavContext(
-      access.client,
-      access.orgId,
-      access.user.id,
-      permissionAsker(access.client),
-    ),
     // A failed read just keeps the planned label.
     nextMeeting
       ? access.client
@@ -202,31 +245,108 @@ export default async function Dashboard({
     canAdmin
       ? access.client.rpc("onboarding_counts", { p_org: access.orgId })
       : null,
-    personalEarly || canEdit
-      ? Promise.resolve()
-          .then(() =>
-            access.client
-              .from("first_steps_dismissals")
-              .select("user_id")
-              .eq("user_id", access.user.id)
-              .maybeSingle(),
-          )
-          .catch(() => null) // shown as before
-      : null,
     canEdit && nextMeeting
       ? access.client.rpc("meeting_summary", { p_meeting: nextMeeting.id })
       : null,
-    access.client.rpc("my_open_tasks", { p_org: access.orgId }),
-    loadInvitations(access.client, access.user.id),
-    showingAll
-      ? null
-      : Promise.resolve()
-          .then(() => access.client.rpc("list_requests"))
-          .catch(() => null),
+    // Producción / Admin: how each area is preparing the next meeting, apart
+    // from staffing coverage, and which teams take part. Degrades on its own
+    // like every other card.
+    seesAreas && nextMeeting
+      ? (async () => {
+          const [overviewRead, teamMarks] = await Promise.all([
+            access.client.rpc("area_overview", { p_meeting: nextMeeting.id }),
+            loadTeamReady(access, nextMeeting.id),
+          ]);
+          const parsed = areaOverviewSchema.safeParse(overviewRead.data);
+          // Which teams take part; a failed read keeps every team.
+          const takingPart = parsed.success
+            ? await Promise.all(
+                ["meeting_teams", "meeting_required_positions"].map(
+                  async (table) => {
+                    const read = await access.client
+                      .from(table)
+                      .select("team_id")
+                      .eq("meeting_id", nextMeeting.id);
+                    return read.error
+                      ? []
+                      : (read.data ?? []).map((row) => String(row.team_id));
+                  },
+                ),
+              )
+            : null;
+          return { parsed, teamMarks, takingPart };
+        })()
+      : null,
+    personal && firstResponsible
+      ? (async () => {
+          try {
+            const team = areaTeamSchema.safeParse(
+              (
+                await access.client.rpc("list_area_team", {
+                  p_team: firstResponsible.teamId,
+                })
+              ).data,
+            );
+            return team.success ? team.data.members.length : null;
+          } catch {
+            return null; /* the step is left out */
+          }
+        })()
+      : null,
+    firstResponsible && nextMeeting && !seesAreas
+      ? (async () => {
+          // A team Responsable who is not Programa sees how their team stands
+          // for the next meeting. A failed or forbidden read leaves Inicio as
+          // it was.
+          let staffing:
+            | NonNullable<ReturnType<typeof nextTeamStaffing>>["staffing"]
+            | null = null;
+          let staffingMeeting = nextMeeting as typeof nextMeeting | undefined;
+          let steppedDown: SteppedDown = [];
+          try {
+            const soon = (upcoming.data ?? []).slice(0, 4);
+            const read = await access.client.rpc("coverage_matrix", {
+              p_org: access.orgId,
+              p_from: nextMeeting.date,
+              p_to: soon[soon.length - 1].date,
+            });
+            const rows = matrixRows.safeParse(read.error ? null : read.data);
+            if (rows.success) {
+              const found = nextTeamStaffing(
+                rows.data,
+                firstResponsible.teamId,
+                soon,
+              );
+              if (found) {
+                staffing = found.staffing;
+                staffingMeeting = soon.find((m) => m.id === found.meetingId);
+                // Who stepped down is a nicety: a failed read keeps the card
+                // as it was.
+                const gone = await access.client.rpc("team_stepped_down", {
+                  p_org: access.orgId,
+                  p_team: firstResponsible.teamId,
+                  p_meeting: found.meetingId,
+                });
+                const names = steppedDownRows.safeParse(
+                  gone.error ? null : gone.data,
+                );
+                if (names.success) steppedDown = names.data;
+              }
+            }
+          } catch {
+            /* the card is left out */
+          }
+          return { staffing, staffingMeeting, steppedDown };
+        })()
+      : null,
+    // Boceto F: whoever builds meetings sees each missing thing with its own
+    // link. Asked ahead of the summary and the live label that can still rule
+    // it out (a live meeting, or no permission to read the summary): then the
+    // answer is dropped below and the card is as before.
+    canEdit && nextMeeting
+      ? loadMissing(access, nextMeeting.id, "inicio")
+      : null,
   ]);
-  // Producción / Admin: how each area is preparing the next meeting, apart from
-  // staffing coverage. Degrades on its own like every other card.
-  const seesAreas = !!roles && isProducer(roles);
   // A failed read just keeps the planned label.
   const nextCard = nextMeeting
     ? homeNextCard({
@@ -234,16 +354,15 @@ export default async function Dashboard({
         liveStatus: nextLive?.data?.status ?? null,
       })
     : null;
-  const [overviewRead, teamMarks] =
-    seesAreas && nextMeeting
-      ? await Promise.all([
-          access.client.rpc("area_overview", { p_meeting: nextMeeting.id }),
-          loadTeamReady(access, nextMeeting.id),
-        ])
-      : [null, null];
-  const overview = overviewRead
-    ? areaOverviewSchema.safeParse(overviewRead.data)
-    : null;
+  const teamMembers: number | null = teamRead ?? null;
+  const staffing = staffingRead?.staffing ?? null;
+  const staffingMeeting = staffingRead
+    ? staffingRead.staffingMeeting
+    : nextMeeting;
+  const steppedDown: SteppedDown = staffingRead?.steppedDown ?? [];
+  const overview = areasRead?.parsed ?? null;
+  const teamMarks = areasRead?.teamMarks ?? null;
+  const takingPart = areasRead?.takingPart ?? null;
   // First-use checklist: administrators only, hidden once complete or if
   // the counts cannot be read (never blocks the page).
   const counts = canAdmin
@@ -257,65 +376,6 @@ export default async function Dashboard({
         })
         .safeParse(onboardingRead?.data)
     : null;
-  // Everyone else gets a personal card with only their own steps (no counts,
-  // nobody else's data). Needs the admin read to have succeeded.
-  const personal = !canAdmin && !admin.error;
-  const firstResponsible = roles?.areas.find((a) => a.level === "responsible");
-  let teamMembers: number | null = null;
-  if (personal && firstResponsible) {
-    try {
-      const team = areaTeamSchema.safeParse(
-        (
-          await access.client.rpc("list_area_team", {
-            p_team: firstResponsible.teamId,
-          })
-        ).data,
-      );
-      if (team.success) teamMembers = team.data.members.length;
-    } catch {
-      /* the step is left out */
-    }
-  }
-  // A team Responsable who is not Programa sees how their team stands for the
-  // next meeting. A failed or forbidden read leaves Inicio as it was.
-  let staffing:
-    NonNullable<ReturnType<typeof nextTeamStaffing>>["staffing"] | null = null;
-  let staffingMeeting = nextMeeting;
-  let steppedDown: SteppedDown = [];
-  if (firstResponsible && nextMeeting && !seesAreas) {
-    try {
-      const soon = (upcoming.data ?? []).slice(0, 4);
-      const read = await access.client.rpc("coverage_matrix", {
-        p_org: access.orgId,
-        p_from: nextMeeting.date,
-        p_to: soon[soon.length - 1].date,
-      });
-      const rows = matrixRows.safeParse(read.error ? null : read.data);
-      if (rows.success) {
-        const found = nextTeamStaffing(
-          rows.data,
-          firstResponsible.teamId,
-          soon,
-        );
-        if (found) {
-          staffing = found.staffing;
-          staffingMeeting = soon.find((m) => m.id === found.meetingId);
-          // Who stepped down is a nicety: a failed read keeps the card as it was.
-          const gone = await access.client.rpc("team_stepped_down", {
-            p_org: access.orgId,
-            p_team: firstResponsible.teamId,
-            p_meeting: found.meetingId,
-          });
-          const names = steppedDownRows.safeParse(
-            gone.error ? null : gone.data,
-          );
-          if (names.success) steppedDown = names.data;
-        }
-      }
-    } catch {
-      /* the card is left out */
-    }
-  }
   // A failed read shows the card as before (never hides on a guess).
   const dismissed = !!dismissalRead?.data;
   // CONF-13: how many dates the person still has to answer (null if unknown).
@@ -369,21 +429,6 @@ export default async function Dashboard({
         status: "unavailable",
       };
   }
-  // Which teams take part; a failed read keeps every team.
-  const takingPart =
-    overview?.success && nextMeeting
-      ? await Promise.all(
-          ["meeting_teams", "meeting_required_positions"].map(async (table) => {
-            const read = await access.client
-              .from(table)
-              .select("team_id")
-              .eq("meeting_id", nextMeeting.id);
-            return read.error
-              ? []
-              : (read.data ?? []).map((row) => String(row.team_id));
-          }),
-        )
-      : null;
   const involved = overview?.success
     ? meetingAreas(
         withTeamMarks(overview.data, teamMarks),
@@ -444,7 +489,7 @@ export default async function Dashboard({
   // link. A failed read keeps the summary's lines below.
   const missing =
     canEdit && !summaryDenied && nextMeeting && !nextCard?.live
-      ? await loadMissing(access, nextMeeting.id, "inicio")
+      ? missingRead
       : null;
   const KIND_TAG: Record<string, string> = {
     critical: "Crítico",
