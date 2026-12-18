@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 let db: PGlite;
 const id = (n: number) =>
   `94000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -38,12 +38,9 @@ async function snapshot(n: number) {
   return row.s;
 }
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   // 3 = planning (plan + read_people), 4 = Ana, a member who reads the agenda.
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','En vivo','live-v2');
 insert into auth.users(id) values ${[3, 4].map((n) => `('${id(n)}')`).join(",")};

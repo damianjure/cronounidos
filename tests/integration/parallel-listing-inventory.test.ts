@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 // Etapa 11: inventario de listados. Una hija con título testigo no puede aparecer
 // como reunión aparte; y todo lector org-wide de `meetings` debe llevar el criterio
 // `parent_meeting_id` o estar clasificado aquí con su motivo.
@@ -84,12 +84,9 @@ async function as(n: number | null, sql: string) {
   }
 }
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Inventario','inv-a');
 insert into auth.users(id) values('${admin}');
 update public.profiles set approved_at=now();

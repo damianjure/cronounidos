@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 let db: PGlite;
 const id = (n: number) =>
   `80000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -23,12 +23,9 @@ async function actor(n: number | null, sql: string) {
 const insert = (role: number, t = team, p = person, o = org) =>
   `insert into public.team_member_roles(org_id,team_id,person_id,role_id) values('${o}','${t}','${p}','${id(role)}')`;
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','funciones-demo'),('${otherOrg}','Otra','funciones-otra');
  insert into auth.users(id) values ${[1, 2, 3, 4, 5].map((n) => `('${id(n)}')`).join(",")};update public.profiles set approved_at=now() where user_id<>'${id(5)}';
  insert into public.memberships(org_id,user_id,status) values ${[1, 2, 3, 4, 5].map((n) => `('${org}','${id(n)}','${n === 5 ? "pending" : "approved"}')`).join(",")};

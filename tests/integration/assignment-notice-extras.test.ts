@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 let db: PGlite;
 const id = (n: number) =>
   `92000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -45,12 +45,9 @@ update public.meeting_revisions set published_at=now() where id='${revisionId}';
 update public.meetings set published_revision_id='${revisionId}',status='published' where id='${meetingId}';`;
 }
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Extras','extras-a'),('${otherOrg}','Otra','extras-b');
 insert into auth.users(id) values ${[1, 3, 4, 5, 6, 7].map((n) => `('${id(n)}')`).join(",")};
 update public.profiles set approved_at=now();

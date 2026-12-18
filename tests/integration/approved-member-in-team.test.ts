@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 // Decision 05/12/2026: the team list and the access go together. An account
 // approved as Integrante of a team was left out of the list, so nobody could
@@ -35,12 +35,9 @@ const teamsOf = async (user = 2) =>
 const member = (team: string) => ({ team, level: "collaborator" });
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','teamlink');
  insert into auth.users(id) values ('${id(1)}'),('${id(2)}'),('${id(3)}');
  update public.profiles set approved_at=now();

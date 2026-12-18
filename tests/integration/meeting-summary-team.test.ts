@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 // Task 3.5: the Responsable of a team reads the meeting summary filtered to
 // their team in the database. Everyone who read the full summary before keeps
@@ -47,14 +47,10 @@ type Summary = {
 } & Record<string, unknown>;
 
 async function boot(withNew: boolean) {
-  const db = new PGlite();
-  await db.exec(
+  const db = await migratedDb(
     `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+    (f) => !(!withNew && f === NEW_MIGRATION),
   );
-  for (const f of readdirSync("supabase/migrations").sort()) {
-    if (!withNew && f === NEW_MIGRATION) continue;
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
-  }
   const users = Object.values(U);
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Principal','res-a'),('${otherOrg}','Otra','res-b');
 insert into auth.users(id) values ${users.map((n) => `('${id(n)}')`).join(",")};

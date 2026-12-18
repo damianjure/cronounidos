@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 // Paso 6 · enlaces en el bloque y Contenidos: messages.slides_url,
 // resources.note and who may create/edit resources. Nothing here widens a
@@ -28,13 +28,11 @@ const fails = async (n: number | null, sql: string, params: unknown[] = []) =>
   );
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(`create role anon nologin; create role authenticated nologin; create schema auth;
+  db =
+    await migratedDb(`create role anon nologin; create role authenticated nologin; create schema auth;
     create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;`);
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   const users = Object.values(U);
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Prueba','enlaces'),('${other}','Otra','enlaces-otra');
     insert into auth.users(id) values ${users.map((n) => `('${id(n)}')`).join(",")};

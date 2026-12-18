@@ -1,0 +1,107 @@
+import { PGlite } from "@electric-sql/pglite";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Una base PGlite con todas las migraciones ya aplicadas, sin reaplicarlas en
+// cada archivo de prueba. Aplicar las ~436 migraciones cuesta ~12 s; cargar
+// una copia volcada cuesta ~0,3 s. La primera vez que se pide un arranque
+// (prelude + migraciones) se arma y se vuelca a un archivo; los demás
+// archivos —en cualquier proceso— cargan ese volcado en una instancia propia,
+// así que ninguna prueba ve datos de otra. La clave del volcado incluye el
+// contenido de las migraciones: si cambian, se arma de nuevo.
+
+const MIGRATIONS = "supabase/migrations";
+const CACHE_DIR = join(tmpdir(), "cronounidos-pglite-base");
+const LOCK_STALE_MS = 5 * 60_000;
+
+const memo = new Map<string, Promise<Buffer>>();
+
+type Include = (file: string) => boolean;
+
+// Las migraciones elegidas, en orden; la clave del volcado cubre esta lista.
+const chosen = (include?: Include) =>
+  readdirSync(MIGRATIONS)
+    .sort()
+    .filter((f) => !include || include(f));
+
+function cacheKey(prelude: string, include?: Include) {
+  const hash = createHash("sha1").update(prelude);
+  for (const f of chosen(include))
+    hash.update(f).update(readFileSync(`${MIGRATIONS}/${f}`));
+  return hash.digest("hex");
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function build(prelude: string, file: string, include?: Include) {
+  const db = new PGlite();
+  await db.exec(prelude);
+  for (const f of chosen(include))
+    await db.exec(readFileSync(`${MIGRATIONS}/${f}`, "utf8"));
+  const dump = Buffer.from(await (await db.dumpDataDir("none")).arrayBuffer());
+  await db.close();
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, dump);
+  renameSync(tmp, file);
+  return dump;
+}
+
+async function dumpFor(prelude: string, include?: Include) {
+  mkdirSync(CACHE_DIR, { recursive: true });
+  const key = cacheKey(prelude, include);
+  const file = join(CACHE_DIR, `${key}.tar`);
+  const lock = `${file}.lock`;
+  for (;;) {
+    if (existsSync(file)) return readFileSync(file);
+    try {
+      mkdirSync(lock);
+    } catch {
+      // Otro proceso lo está armando: esperar (o romper un candado viejo).
+      try {
+        if (Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS)
+          rmSync(lock, { recursive: true, force: true });
+      } catch {
+        /* el candado ya se liberó */
+      }
+      await sleep(250);
+      continue;
+    }
+    try {
+      return await build(prelude, file, include);
+    } finally {
+      rmSync(lock, { recursive: true, force: true });
+    }
+  }
+}
+
+/**
+ * Instancia nueva y aislada, con `prelude` y las migraciones aplicadas (todas,
+ * o las que acepte `include`, para probar el estado anterior a una migración).
+ */
+export async function migratedDb(
+  prelude: string,
+  include?: Include,
+): Promise<PGlite> {
+  const key = `${cacheKey(prelude, include)}`;
+  let dump = memo.get(key);
+  if (!dump) {
+    dump = dumpFor(prelude, include);
+    memo.set(key, dump);
+  }
+  const db = new PGlite({
+    loadDataDir: new Blob([new Uint8Array(await dump)]),
+  });
+  await db.waitReady;
+  return db;
+}
