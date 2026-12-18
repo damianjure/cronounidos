@@ -116,6 +116,13 @@ describe("esquema final", () => {
   });
 });
 
+const revokedLater = [
+  "can_manage_church_calendar",
+  "feedback_mention_options",
+  "list_task_suggestions",
+  "series_renumber_preview",
+];
+
 describe("la migración solo agrega códigos", () => {
   it("existe", () => {
     expect(migration).toBeDefined();
@@ -126,10 +133,14 @@ describe("la migración solo agrega códigos", () => {
     for (const [i, f] of after.entries()) {
       const old = before[i];
       expect(withoutCodes(f.def), f.sig).toBe(withoutCodes(old.def));
-      expect(
-        [f.definer, f.config, f.acl, f.owner],
-        `${f.sig}: permisos`,
-      ).toEqual([old.definer, old.config, old.acl, old.owner]);
+      // Una migración posterior (revocar_funciones_sin_uso) quita el EXECUTE a
+      // estas cuatro: su acl ya no es la de antes de esta migración.
+      const acl = revokedLater.some((n) => f.sig.startsWith(`public.${n}(`))
+        ? old.acl
+        : f.acl;
+      expect([f.definer, f.config, acl, f.owner], `${f.sig}: permisos`).toEqual(
+        [old.definer, old.config, old.acl, old.owner],
+      );
     }
   });
 
