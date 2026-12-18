@@ -176,25 +176,29 @@ async function readTeamsWithoutPositions(
   client: Awaited<ReturnType<typeof editorContext>>["client"],
   meetingId: string,
 ): Promise<string[] | undefined> {
-  const [teams, positions] = await Promise.all([
-    client
-      .from("meeting_teams")
-      .select("team_id,teams(name)")
-      .eq("meeting_id", meetingId),
-    client
-      .from("meeting_required_positions")
-      .select("team_id")
-      .eq("meeting_id", meetingId),
-  ]);
-  if (teams.error || positions.error) return undefined;
-  const covered = new Set((positions.data ?? []).map((p) => p.team_id));
-  return (teams.data ?? [])
-    .filter((t) => !covered.has(t.team_id))
-    .flatMap((t) => {
-      const team = Array.isArray(t.teams) ? t.teams[0] : t.teams;
-      return team?.name ? [team.name] : [];
-    })
-    .sort((a, b) => a.localeCompare(b, "es"));
+  try {
+    const [teams, positions] = await Promise.all([
+      client
+        .from("meeting_teams")
+        .select("team_id,teams(name)")
+        .eq("meeting_id", meetingId),
+      client
+        .from("meeting_required_positions")
+        .select("team_id")
+        .eq("meeting_id", meetingId),
+    ]);
+    if (teams.error || positions.error) return undefined;
+    const covered = new Set((positions.data ?? []).map((p) => p.team_id));
+    return (teams.data ?? [])
+      .filter((t) => !covered.has(t.team_id))
+      .flatMap((t) => {
+        const team = Array.isArray(t.teams) ? t.teams[0] : t.teams;
+        return team?.name ? [team.name] : [];
+      })
+      .sort((a, b) => a.localeCompare(b, "es"));
+  } catch {
+    return undefined;
+  }
 }
 // Lámina 7A: los bloques de la versión publicada, para mostrar qué cambia.
 export async function loadPublishedBlocks(meetingId: string): Promise<

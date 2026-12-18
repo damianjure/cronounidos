@@ -29,6 +29,7 @@ const EXISTING = new Set([
   "docs/wireframes/estado-reunion/img/personas-ahora-light.png",
   "docs/wireframes/estado-reunion/img/personas-pliegues-dark.png",
   "docs/wireframes/estado-reunion/img/personas-pliegues-light.png",
+  "docs/wireframes/publicar-y-guardar/bocetos.png",
   "docs/wireframes/tanda-3-armar/tanda-3.png",
 ]);
 
