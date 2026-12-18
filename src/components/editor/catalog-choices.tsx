@@ -25,12 +25,15 @@ function Chosen({
   index,
   name,
   disabled,
+  extra,
   onRemove,
 }: {
   id: string;
   index: number;
   name: string;
   disabled: boolean;
+  /** Own control between the name and the remove button (a song's key). */
+  extra?: React.ReactNode;
   onRemove: () => void;
 }) {
   const {
@@ -63,6 +66,7 @@ function Chosen({
       <span>
         {index + 1}. {name}
       </span>
+      {extra}
       <button
         type="button"
         className="icon-button selection-remove"
@@ -85,6 +89,9 @@ export function CatalogChoices({
   section,
   suggested = false,
   header,
+  summary,
+  rowExtra,
+  addLabel,
 }: {
   label: string;
   items: CatalogItem[];
@@ -95,7 +102,22 @@ export function CatalogChoices({
   suggested?: boolean;
   /** First row inside the section (for example «Pegar un enlace»). */
   header?: React.ReactNode;
+  /** Summary text; by default «{label} ({n})». */
+  summary?: string;
+  /** Own control at the end of each chosen row, next to «Quitar» (the song's key). */
+  rowExtra?: (id: string, index: number) => React.ReactNode;
+  /**
+   * Catalog on request: the search and the list of options stay hidden behind
+   * this button, and show open only while nothing is chosen yet.
+   */
+  addLabel?: string;
 }) {
+  const onRequest = addLabel !== undefined;
+  const [requested, setRequested] = useState(value.length === 0);
+  // Starts open only when nothing is chosen and stays open while the person
+  // keeps adding («Listo» closes it); an emptied list always shows it, so
+  // there is never an empty list with no way to add.
+  const catalogOpen = !onRequest || requested || value.length === 0;
   const [query, setQuery] = useState("");
   const searchId = useId();
   const dndId = useId();
@@ -121,9 +143,7 @@ export function CatalogChoices({
       data-detail-section={section}
       open={suggested || undefined}
     >
-      <summary>
-        {label} ({value.length})
-      </summary>
+      <summary>{summary ?? `${label} (${value.length})`}</summary>
       {header}
       {!!value.length && (
         <DndContext
@@ -150,6 +170,7 @@ export function CatalogChoices({
                   index={index}
                   name={nameOf(id)}
                   disabled={disabled}
+                  extra={rowExtra?.(id, index)}
                   onRemove={() =>
                     onChange(value.filter((current) => current !== id))
                   }
@@ -159,49 +180,64 @@ export function CatalogChoices({
           </SortableContext>
         </DndContext>
       )}
-      <label className="field" htmlFor={searchId}>
-        Buscar en {label}
-        <input
-          id={searchId}
-          type="search"
-          value={query}
-          enterKeyHint="search"
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
-      <fieldset disabled={disabled} className="catalog-results">
-        <legend className="visually-hidden">Elegir {label}</legend>
-        {filtered.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="catalog-add-row"
-            aria-label={`Agregar ${item.name}`}
-            onClick={() => onChange([...value, item.id])}
-          >
-            <span>
-              {item.name}
-              {item.description && (
-                <small className="catalog-description">
-                  {item.description}
-                </small>
-              )}
-            </span>
-            <Plus size={20} aria-hidden="true" />
-          </button>
-        ))}
-        {!items.length ? (
-          <p className="muted">No hay elementos de catálogo disponibles.</p>
-        ) : (
-          !filtered.length && (
-            <p className="muted">
-              {query
-                ? "Sin coincidencias. Probá otra búsqueda."
-                : "Ya está todo elegido."}
-            </p>
-          )
-        )}
-      </fieldset>
+      {onRequest && value.length > 0 && (
+        <button
+          type="button"
+          className="button button-outline catalog-toggle"
+          aria-expanded={catalogOpen}
+          disabled={disabled}
+          onClick={() => setRequested((open) => !open)}
+        >
+          {catalogOpen ? "Listo" : addLabel}
+        </button>
+      )}
+      {catalogOpen && (
+        <>
+          <label className="field" htmlFor={searchId}>
+            Buscar en {label}
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              enterKeyHint="search"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <fieldset disabled={disabled} className="catalog-results">
+            <legend className="visually-hidden">Elegir {label}</legend>
+            {filtered.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="catalog-add-row"
+                aria-label={`Agregar ${item.name}`}
+                onClick={() => onChange([...value, item.id])}
+              >
+                <span>
+                  {item.name}
+                  {item.description && (
+                    <small className="catalog-description">
+                      {item.description}
+                    </small>
+                  )}
+                </span>
+                <Plus size={20} aria-hidden="true" />
+              </button>
+            ))}
+            {!items.length ? (
+              <p className="muted">No hay elementos de catálogo disponibles.</p>
+            ) : (
+              !filtered.length && (
+                <p className="muted">
+                  {query
+                    ? "Sin coincidencias. Probá otra búsqueda."
+                    : "Ya está todo elegido."}
+                </p>
+              )
+            )}
+          </fieldset>
+        </>
+      )}
     </details>
   );
 }

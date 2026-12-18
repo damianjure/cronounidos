@@ -1,6 +1,10 @@
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
-import { focusMove } from "../../helpers/mobile-editor";
+import {
+  focusMove,
+  openFirstActivityEditor,
+  privateNote,
+} from "../../helpers/mobile-editor";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { addFreeTime, openActivityPicker } from "../../helpers/editor-add";
@@ -73,7 +77,7 @@ test("búsqueda de biblioteca conserva selección y permite quitarla con filtro 
 }) => {
   await tab(page, "Canciones").click();
   const choices = page.locator("details").filter({
-    has: page.locator("summary", { hasText: "Canciones en orden" }),
+    has: page.locator("summary", { hasText: "En orden" }),
   });
   await choices
     .getByRole("button", { name: "Agregar Canción de prueba", exact: true })
@@ -101,12 +105,10 @@ test("búsqueda de biblioteca conserva selección y permite quitarla con filtro 
 test("salir con cambios advierte, guardar elimina el aviso y las notas no se pierden al navegar", async ({
   page,
 }) => {
-  await page
-    .getByLabel("Notas privadas", { exact: true })
-    .fill("Nota ficticia pendiente");
+  await (await privateNote(page)).fill("Nota ficticia pendiente");
   await tab(page, "Personas").click();
   await tab(page, "Datos").click();
-  await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Nota privada", { exact: true })).toHaveValue(
     "Nota ficticia pendiente",
   );
   // El aviso de salida por enlace es el diálogo propio (antes `window.confirm`):
@@ -125,7 +127,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
     .click();
   await expect(leaveDialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/demo\/editor$/);
-  await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Nota privada", { exact: true })).toHaveValue(
     "Nota ficticia pendiente",
   );
   const dialogSeen = page.waitForEvent("dialog");
@@ -134,7 +136,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   expect(dialog.type()).toBe("beforeunload");
   await dialog.dismiss();
   await reload;
-  await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Nota privada", { exact: true })).toHaveValue(
     "Nota ficticia pendiente",
   );
   await page
@@ -144,11 +146,11 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
     page.locator("[data-sonner-toast]").filter({ hasText: "Cambio simulado" }),
   ).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
-    "",
-  );
+  await expect(
+    page.getByRole("button", { name: "+ Nota privada", exact: true }),
+  ).toBeVisible();
   // «Salir» sí navega fuera del editor cuando hay cambios sin guardar.
-  await page.getByLabel("Notas privadas", { exact: true }).fill("Otra nota");
+  await (await privateNote(page)).fill("Otra nota");
   await logo.click();
   await leaveDialog.getByRole("button", { name: "Salir", exact: true }).click();
   await expect(page).not.toHaveURL(/\/demo\/editor$/);
@@ -387,7 +389,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(show).toBeChecked();
   for (const hidden of [
     "Equipo principal",
-    "Notas privadas",
+    "Nota privada",
     "Indicación para en vivo",
   ])
     await expect(page.getByLabel(hidden, { exact: true })).toHaveCount(0);
@@ -509,4 +511,32 @@ test("invitado: «Pasar a persona» lo reemplaza por un responsable del director
   await expect(
     section.getByRole("button", { name: /Pr\. Juan Ficticio/ }).first(),
   ).toHaveAttribute("aria-pressed", "true");
+});
+
+// Plan UI/UX 17/12/2026, tanda 5: minutos de a 5 y «Bajar» desde el menú «···».
+test("«−» y «+» mueven los minutos de a 5 y «Bajar» sale del menú «···» del detalle", async ({
+  page,
+}) => {
+  await openFirstActivityEditor(page, false);
+  const minutes = page.getByLabel("Duración (minutos)", { exact: true });
+  await minutes.fill("12");
+  await page
+    .getByRole("button", { name: "Sumar 5 minutos", exact: true })
+    .click();
+  await expect(minutes).toHaveValue("15");
+  await page
+    .getByRole("button", { name: "Quitar 5 minutos", exact: true })
+    .click();
+  await expect(minutes).toHaveValue("10");
+  const name = await activityDetail(page)
+    .getByLabel("Nombre de la actividad", { exact: true })
+    .inputValue();
+  await page
+    .locator('.block-detail summary[aria-label="Más acciones de actividad"]')
+    .click();
+  await page
+    .locator(".block-menu-panel")
+    .getByRole("button", { name: `Mover ${name} abajo`, exact: true })
+    .click();
+  await expect(blockRows(page).nth(1)).toContainText(name);
 });

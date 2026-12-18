@@ -1,8 +1,14 @@
 "use client";
 import { appPath } from "@/lib/app-path";
-import { type Dispatch, type SetStateAction, useRef, useState } from "react";
+import {
+  type Dispatch,
+  type SetStateAction,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Trash2, Copy } from "lucide-react";
+import { ArrowDown, ArrowUp, Trash2, Copy, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -37,6 +43,12 @@ import {
   type TemplateSaveState,
 } from "@/lib/editor/template-save";
 import { MenuIcon } from "@/components/ui-icons";
+import { SongKeySelect } from "@/components/music/song-key-select";
+import {
+  MAX_MINUTES,
+  MINUTE_STEP,
+  stepMinutes,
+} from "@/lib/editor/duration-step";
 // Presentation only: every section stays mounted, the tab just hides the rest.
 const DETAIL_TABS = [
   ["datos", "Datos"],
@@ -175,6 +187,11 @@ export function DetailPanel({
   const position = active
     ? snapshot.blocks.findIndex((b) => b.clientKey === active.clientKey)
     : -1;
+  // «+ Nota privada» opens the field; it stays open once the person asked for
+  // it, even if they empty it again. Reset by block, like the template notice.
+  const [noteFor, setNoteFor] = useState<string | null>(null);
+  const minutesId = useId();
+  const noteOpen = !!active && (!!active.notes || noteFor === active.clientKey);
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
       {active ? (
@@ -186,6 +203,38 @@ export function DetailPanel({
                 <MenuIcon />
               </summary>
               <div className="block-menu-panel">
+                {snapshot.blocks.length > 1 && position >= 0 && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      disabled={busy || position === 0}
+                      aria-label={`Mover ${active.name} arriba`}
+                      onClick={(e) => {
+                        e.currentTarget
+                          .closest("details")
+                          ?.removeAttribute("open");
+                        onMove(active.clientKey, -1);
+                      }}
+                    >
+                      <ArrowUp size={16} aria-hidden="true" />
+                      Subir
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={busy || position === snapshot.blocks.length - 1}
+                      aria-label={`Mover ${active.name} abajo`}
+                      onClick={(e) => {
+                        e.currentTarget
+                          .closest("details")
+                          ?.removeAttribute("open");
+                        onMove(active.clientKey, 1);
+                      }}
+                    >
+                      <ArrowDown size={16} aria-hidden="true" />
+                      Bajar
+                    </Button>
+                  </>
+                )}
                 <Button
                   disabled={busy}
                   variant="ghost"
@@ -253,28 +302,6 @@ export function DetailPanel({
               </div>
             </details>
           </div>
-          {snapshot.blocks.length > 1 && position >= 0 && (
-            <div className="block-detail-move" role="group" aria-label="Mover">
-              <Button
-                variant="outline"
-                disabled={busy || position === 0}
-                aria-label={`Mover ${active.name} arriba`}
-                onClick={() => onMove(active.clientKey, -1)}
-              >
-                <ArrowUp size={18} aria-hidden="true" />
-                Subir
-              </Button>
-              <Button
-                variant="outline"
-                disabled={busy || position === snapshot.blocks.length - 1}
-                aria-label={`Mover ${active.name} abajo`}
-                onClick={() => onMove(active.clientKey, 1)}
-              >
-                <ArrowDown size={18} aria-hidden="true" />
-                Bajar
-              </Button>
-            </div>
-          )}
           {(templateState.status === "saved" ||
             templateState.status === "error") && (
             <p
@@ -321,51 +348,92 @@ export function DetailPanel({
               disabled={busy}
               data-detail-section="activity"
             >
-              <label className="field">
-                {activeHeader
-                  ? "Nombre del encabezado"
-                  : activeFree
-                    ? "Nombre (opcional)"
-                    : "Nombre de la actividad"}
-                <input
-                  value={active.name}
-                  maxLength={200}
-                  placeholder={
-                    activeHeader
-                      ? HEADER_NAME
-                      : activeFree
-                        ? FREE_TIME_NAME
-                        : undefined
-                  }
-                  onChange={(e) => edit({ name: e.target.value })}
-                  onBlur={(e) => {
-                    if (activeFree && !e.target.value.trim())
-                      edit({ name: FREE_TIME_NAME });
-                    if (activeHeader && !e.target.value.trim())
-                      edit({ name: HEADER_NAME });
-                  }}
-                />
-              </label>
-              {!activeHeader && (
+              <div className="name-minutes">
                 <label className="field">
-                  Duración (minutos)
+                  Nombre
                   <input
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    max={1440}
-                    step={0.5}
-                    value={active.durationSeconds / 60}
-                    onChange={(e) =>
-                      edit({
-                        durationSeconds: Math.round(
-                          Number(e.target.value) * 60,
-                        ),
-                      })
+                    aria-label={
+                      activeHeader
+                        ? "Nombre del encabezado"
+                        : activeFree
+                          ? "Nombre (opcional)"
+                          : "Nombre de la actividad"
                     }
+                    value={active.name}
+                    maxLength={200}
+                    placeholder={
+                      activeHeader
+                        ? HEADER_NAME
+                        : activeFree
+                          ? FREE_TIME_NAME
+                          : undefined
+                    }
+                    onChange={(e) => edit({ name: e.target.value })}
+                    onBlur={(e) => {
+                      if (activeFree && !e.target.value.trim())
+                        edit({ name: FREE_TIME_NAME });
+                      if (activeHeader && !e.target.value.trim())
+                        edit({ name: HEADER_NAME });
+                    }}
                   />
                 </label>
-              )}
+                {!activeHeader && (
+                  <div className="field minutes-field">
+                    <label htmlFor={minutesId}>Minutos</label>
+                    <div className="minutes-stepper">
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Quitar ${MINUTE_STEP} minutos`}
+                        disabled={active.durationSeconds <= 0}
+                        onClick={() =>
+                          edit({
+                            durationSeconds: stepMinutes(
+                              active.durationSeconds,
+                              -1,
+                            ),
+                          })
+                        }
+                      >
+                        <Minus size={18} aria-hidden="true" />
+                      </button>
+                      <input
+                        id={minutesId}
+                        aria-label="Duración (minutos)"
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        max={MAX_MINUTES}
+                        step={0.5}
+                        value={active.durationSeconds / 60}
+                        onChange={(e) =>
+                          edit({
+                            durationSeconds: Math.round(
+                              Number(e.target.value) * 60,
+                            ),
+                          })
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Sumar ${MINUTE_STEP} minutos`}
+                        disabled={active.durationSeconds >= MAX_MINUTES * 60}
+                        onClick={() =>
+                          edit({
+                            durationSeconds: stepMinutes(
+                              active.durationSeconds,
+                              1,
+                            ),
+                          })
+                        }
+                      >
+                        <Plus size={18} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
               {activeFree && (
                 <label>
                   <input
@@ -406,22 +474,31 @@ export function DetailPanel({
                         })
                       }
                     >
-                      <option value="public">
-                        Actividad visible en agenda pública
-                      </option>
+                      <option value="public">Agenda pública</option>
                       <option value="internal">Solo agenda interna</option>
                     </select>
                   </label>
-                  <label className="field">
-                    Notas privadas
-                    <textarea
-                      rows={4}
-                      aria-label="Notas privadas"
-                      maxLength={12000}
-                      value={active.notes}
-                      onChange={(e) => edit({ notes: e.target.value })}
-                    />
-                  </label>
+                  {noteOpen ? (
+                    <label className="field">
+                      Nota privada
+                      <textarea
+                        rows={4}
+                        aria-label="Nota privada"
+                        maxLength={12000}
+                        autoFocus={noteFor === active.clientKey}
+                        value={active.notes}
+                        onChange={(e) => edit({ notes: e.target.value })}
+                      />
+                    </label>
+                  ) : (
+                    <button
+                      type="button"
+                      className="button button-outline add-note"
+                      onClick={() => setNoteFor(active.clientKey)}
+                    >
+                      + Nota privada
+                    </button>
+                  )}
                   <label className="field">
                     Indicación para en vivo
                     <input
@@ -676,39 +753,35 @@ export function DetailPanel({
                 <Choices
                   key={`${active.clientKey}-songs`}
                   label="Canciones en orden"
+                  summary={`En orden · ${active.songIds.length}`}
                   section="songs"
                   suggested
                   items={catalog.songs}
                   value={active.songIds}
                   disabled={busy}
                   onChange={(songIds) => edit({ songIds })}
+                  addLabel="+ Agregar canciones"
+                  rowExtra={(songId) => (
+                    <span className="song-key-quick">
+                      <SongKeySelect
+                        title={
+                          catalog.songs.find((s) => s.id === songId)?.name ??
+                          "la canción"
+                        }
+                        value={active.songKeys?.[songId] ?? ""}
+                        disabled={busy}
+                        onChange={(e) =>
+                          edit({
+                            songKeys: {
+                              ...active.songKeys,
+                              [songId]: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </span>
+                  )}
                 />
-                {active.songIds.length > 0 && (
-                  <fieldset className="editor-fields song-keys" disabled={busy}>
-                    <legend>Tono de cada canción (opcional)</legend>
-                    {active.songIds.map((songId) => {
-                      const song = catalog.songs.find((s) => s.id === songId);
-                      return (
-                        <label className="field" key={songId}>
-                          {`Tono de ${song?.name ?? "la canción"}`}
-                          <input
-                            maxLength={12}
-                            placeholder="Re, Sol#m…"
-                            value={active.songKeys?.[songId] ?? ""}
-                            onChange={(e) =>
-                              edit({
-                                songKeys: {
-                                  ...active.songKeys,
-                                  [songId]: e.target.value,
-                                },
-                              })
-                            }
-                          />
-                        </label>
-                      );
-                    })}
-                  </fieldset>
-                )}
                 {active.songIds.length > 0 && active.parts.length > 0 && (
                   <fieldset
                     className="editor-fields song-parts"

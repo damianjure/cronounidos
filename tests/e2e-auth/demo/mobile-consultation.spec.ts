@@ -1,3 +1,4 @@
+import { privateNote } from "../../helpers/mobile-editor";
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
 import AxeBuilder from "@axe-core/playwright";
@@ -89,32 +90,28 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
     name: "Editar actividad",
     exact: true,
   });
-  await edit
-    .getByLabel("Notas privadas", { exact: true })
-    .fill("Cambios sin guardar");
+  await (await privateNote(edit)).fill("Cambios sin guardar");
   page.once("dialog", (dialog) => dialog.dismiss());
   await page.goBack();
   await expect(edit).toBeVisible();
-  await expect(edit.getByLabel("Notas privadas", { exact: true })).toHaveValue(
+  await expect(edit.getByLabel("Nota privada", { exact: true })).toHaveValue(
     "Cambios sin guardar",
   );
   page.once("dialog", (dialog) => dialog.accept());
   await edit.getByRole("button", { name: "Cancelar", exact: true }).click();
   await expect(edit).toHaveCount(0);
   await trigger.click();
-  await expect(edit.getByLabel("Notas privadas", { exact: true })).toHaveValue(
-    "",
-  );
-  await edit
-    .getByLabel("Notas privadas", { exact: true })
-    .fill("Nota guardada");
+  await expect(
+    edit.getByRole("button", { name: "+ Nota privada", exact: true }),
+  ).toBeVisible();
+  await (await privateNote(edit)).fill("Nota guardada");
   await edit
     .getByRole("button", { name: "Guardar actividad", exact: true })
     .click();
   await expect(edit).toHaveCount(0);
   // Saving returns to the list: reopening shows what was saved.
   await trigger.click();
-  await expect(edit.getByLabel("Notas privadas", { exact: true })).toHaveValue(
+  await expect(edit.getByLabel("Nota privada", { exact: true })).toHaveValue(
     "Nota guardada",
   );
 });

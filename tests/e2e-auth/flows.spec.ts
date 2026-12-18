@@ -2,6 +2,7 @@ import {
   addMember,
   finishMobileEdit,
   openMobileEdit,
+  privateNote,
 } from "../helpers/mobile-editor";
 import {
   expect,
@@ -616,9 +617,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   const teamId = await page
     .getByRole("combobox", { name: "Equipo principal" })
     .inputValue();
-  await page
-    .getByRole("textbox", { name: "Notas privadas" })
-    .fill("Nota de mi equipo");
+  await (await privateNote(page)).fill("Nota de mi equipo");
   // Advanced fields live in the activity's «Más» tab.
   await page
     .getByRole("navigation", { name: "Secciones de la actividad" })
@@ -639,9 +638,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     .fill("https://example.invalid/guion");
   await addActivity(page);
   await openMobileEdit(page);
-  await page
-    .getByRole("textbox", { name: "Notas privadas" })
-    .fill("Nota oculta de otro bloque");
+  await (await privateNote(page)).fill("Nota oculta de otro bloque");
   // A previous save toast can still be on screen: wait for this save's server action.
   const saved = page.waitForResponse(
     (response) =>

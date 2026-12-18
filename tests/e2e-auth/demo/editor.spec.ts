@@ -3,6 +3,7 @@ import {
   openFirstActivityEditor,
   openMobileEdit,
   finishMobileEdit,
+  privateNote,
 } from "../../helpers/mobile-editor";
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
@@ -87,9 +88,7 @@ test("duplicar no copia notas si la casilla está desmarcada", async ({
   page,
 }) => {
   await openMobileEdit(page);
-  await page
-    .getByLabel("Notas privadas", { exact: true })
-    .fill("Nota privada ficticia");
+  await (await privateNote(page)).fill("Nota privada ficticia");
   await finishMobileEdit(page);
   // The menu is an icon on mobile and a labelled button on desktop.
   await page.locator("details.editor-secondary > summary").click();
@@ -102,9 +101,9 @@ test("duplicar no copia notas si la casilla está desmarcada", async ({
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await openMobileEdit(page);
-  await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
-    "",
-  );
+  await expect(
+    page.getByRole("button", { name: "+ Nota privada", exact: true }),
+  ).toBeVisible();
 });
 test("editor no desborda y tiene controles etiquetados", async ({
   page,

@@ -22,10 +22,10 @@ const render = (free = false) => {
 // Everything the detail has always offered, in the order it is written.
 const SECTIONS = [
   "Nombre de la actividad",
-  "Notas privadas",
+  "Nota privada",
   "Indicación para en vivo",
   "Responsables (",
-  "Canciones en orden (",
+  "En orden · ",
   "Anuncios (",
   "Mensaje (",
   "Recursos y enlaces (",
@@ -66,10 +66,10 @@ it("the detail has four tabs: Datos, Personas, Canciones, Más", () => {
 it("each section sits in exactly one tab", () => {
   const g = groups(render());
   expect(Object.keys(g)).toEqual(["datos", "personas", "canciones", "mas"]);
-  expect(g.datos).toContain("Notas privadas");
+  expect(g.datos).toContain("Nota privada");
   expect(g.datos).toContain("Indicación para en vivo");
   expect(g.personas).toContain("Responsables (");
-  expect(g.canciones).toContain("Canciones en orden (");
+  expect(g.canciones).toContain("En orden · ");
   for (const text of [
     "Anuncios (",
     "Mensaje (",
@@ -80,9 +80,9 @@ it("each section sits in exactly one tab", () => {
   ])
     expect(g.mas).toContain(text);
   // Each body is cut at the next tab marker, so a section cannot sit in two.
-  expect(g.personas).not.toContain("Notas privadas");
+  expect(g.personas).not.toContain("Nota privada");
   expect(g.canciones).not.toContain("Responsables (");
-  expect(g.mas).not.toContain("Canciones en orden (");
+  expect(g.mas).not.toContain("En orden · ");
 });
 
 it("a free-time block keeps only its own fields and shows no tabs", () => {
@@ -92,4 +92,79 @@ it("a free-time block keeps only its own fields and shows no tabs", () => {
   expect(html).toMatch(
     /<nav[^>]*hidden=""[^>]*aria-label="Secciones de la actividad"|<nav[^>]*aria-label="Secciones de la actividad"[^>]*hidden=""/,
   );
+});
+
+// Editor de actividad (plan UI/UX 17/12/2026, tanda 5).
+const renderWith = (
+  patch: (
+    b: ReturnType<typeof demoEditor>["snapshot"]["blocks"][number],
+    songId: string,
+  ) => void,
+) => {
+  const { snapshot, catalog } = demoEditor();
+  patch(snapshot.blocks[0], catalog.songs[0].id);
+  return renderToStaticMarkup(
+    h(MeetingEditor, { initial: snapshot, catalog, demo: true }),
+  ).replace(/<!-- -->/g, "");
+};
+
+it("Subir y Bajar están en el menú «···» de la hoja, no en una fila propia", () => {
+  const html = render();
+  expect(html).not.toContain("block-detail-move");
+  const panel = html.slice(html.indexOf('class="block-menu-panel"'));
+  expect(panel.slice(0, panel.indexOf("</details>"))).toMatch(
+    /Subir[\s\S]*Bajar/,
+  );
+});
+
+it("Nombre y Minutos comparten fila, con «−» y «+» de a 5, y Datos no se pliega", () => {
+  const datos = groups(render()).datos;
+  expect(datos).toContain("name-minutes");
+  expect(datos).toContain('aria-label="Quitar 5 minutos"');
+  expect(datos).toContain('aria-label="Sumar 5 minutos"');
+  expect(datos).toContain(">Nombre<");
+  expect(datos).toContain(">Minutos<");
+  expect(datos).not.toContain("<details");
+  expect(datos).toContain("Agenda pública");
+  expect(datos).not.toContain("Actividad visible en agenda pública");
+});
+
+it("la nota privada vacía es «+ Nota privada» y con texto el campo ya está abierto", () => {
+  const empty = groups(
+    renderWith((b) => {
+      b.notes = "";
+    }),
+  ).datos;
+  expect(empty).toContain("+ Nota privada");
+  expect(empty).not.toContain("<textarea");
+  const filled = groups(
+    renderWith((b) => {
+      b.notes = "Nota ficticia";
+    }),
+  ).datos;
+  expect(filled).toContain("<textarea");
+  expect(filled).toContain("Nota ficticia");
+  expect(filled).not.toContain("+ Nota privada");
+});
+
+it("Canciones: el tono va en la fila de cada canción y el catálogo es a pedido", () => {
+  const withSong = groups(
+    renderWith((b, id) => {
+      b.songIds = [id];
+      b.songKeys = { [id]: "G" };
+    }),
+  ).canciones;
+  expect(withSong).toContain("En orden · 1");
+  expect(withSong).toContain("Tono de ");
+  expect(withSong).toContain('<option value="G" selected="">Tono G</option>');
+  expect(withSong).not.toContain("Tono de cada canción");
+  expect(withSong).toContain("+ Agregar canciones");
+  expect(withSong).not.toContain("catalog-results");
+  const empty = groups(
+    renderWith((b) => {
+      b.songIds = [];
+    }),
+  ).canciones;
+  expect(empty).toContain("catalog-results");
+  expect(empty).not.toContain("+ Agregar canciones");
 });
