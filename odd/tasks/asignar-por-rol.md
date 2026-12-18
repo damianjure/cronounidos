@@ -17,7 +17,7 @@ Objetivo: construir las opciones A y B de `docs/wireframes/asignar-simple/README
   - Se saca «Asignás como excepción» (`positions-assign.tsx:54`), en la pantalla y en la base.
   - Coordinación sigue asignando en equipos sin responsable y en Programa.
   - *Supuesto, a confirmar:* Admin conserva la excepción.
-- **S4 · El Responsable ve su equipo en el borrador.** El propietario respondió «Sí, en borrador». El Responsable abre Personas de su equipo en una reunión en borrador y asigna antes de publicar. No ve el resto del borrador.
+- **S4 · El Responsable ve su equipo en el borrador.** El propietario respondió «Sí, en borrador». El Responsable abre Personas de su equipo en una reunión en borrador y asigna antes de publicar. No ve el resto del borrador. La base ya lo permite (`get_meeting_staffing` sin filtro de borrador); falta llevarlo ahí desde el aviso y pasarle el día de la reunión a la hoja.
 - **S5 · La ficha de una actividad de equipo muestra los puestos (B).**
   - La ficha › Personas muestra «Conduce», el responsable de la actividad, y «{equipo} en esta actividad», con los puestos de ese equipo para el día.
   - En una actividad de equipo, la ficha ya no ofrece elegir personas con rol fuera de los puestos.
@@ -54,7 +54,7 @@ Ninguna tarea delega por ahora: las unidades dependen unas de otras (T2 y T3 usa
 - **L4 (18/12/2026, propietario):** «Bueno, si es importante la A y la B, hace ambas.»
 - **L5 (18/12/2026), evidencia de partida:**
   - En la base local, `rmus` tiene `edit_roles`, `assign` y `confirm` sobre Música, sin `plan`; `rprog` tiene `plan`, `assign` y `edit_roles` globales.
-  - `rmus` recibe «No encontramos esta reunión» en un borrador.
+  - `rmus` recibe «No encontramos esta reunión» en el Programa de un borrador, pero **sí abre** `/personas` del borrador, con solo su equipo (`loadStaffingOnlyNav`, `src/lib/meeting-nav.ts:160`). Sin el día: la hoja pide motivo. Corregido el 18/12 tras probarlo.
   - La hoja deja asignar a Coordinación «como excepción».
   - El mapa con archivo:línea está en `docs/wireframes/asignar-simple/README.md`.
 - **Siguiente paso:** esperar el aviso de publicar-guardar, crear la rama desde la suya, `git var GIT_AUTHOR_IDENT`, `npm ci`, y empezar por T1.

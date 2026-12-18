@@ -24,7 +24,7 @@ Después de A puede venir **B**: deducir quién lidera y mostrar los puestos en 
 | | Toques para «que Juan toque la guitarra el domingo» | Qué cambia en los datos | Riesgo | Costo aprox. |
 |---|---|---|---|---|
 | Hoy | Coordinación crea el puesto en 6 toques y asigna en 3 más, «como excepción». Por la ficha son 6 que no cuentan en la cobertura | — | — | — |
-| **A** · Coordinación pide, el equipo elige | 3 para pedir + 3 para elegir | Nada en tablas: usa `configure_meeting_position`, el aviso y `staff_meeting_position` de hoy. Sacar «como excepción» y abrir el borrador al Responsable sí tocan permisos | Bajo en pantallas; medio por permisos (RLS, con `rls-reviewer`) | 3–4 días |
+| **A** · Coordinación pide, el equipo elige | 3 para pedir + 3 para elegir | Nada en tablas: usa `configure_meeting_position`, el aviso y `staff_meeting_position` de hoy. Sacar «como excepción» toca permisos; para el borrador alcanza con llevarlo a Personas y pasarle el día | Bajo en pantallas; medio por permisos (RLS, con `rls-reviewer`) | 3–4 días |
 | **B** · A + ocultar o deducir | Igual que A, y una sola lista por equipo | Sin tablas nuevas. Cambian lecturas: quién lidera, «Para completar», la ficha › Personas | Medio | +4–6 días |
 | **C** · un solo modelo | Igual que A | Migración de datos y de funciones (ver abajo) | Alto | 2–3 semanas |
 
@@ -38,12 +38,12 @@ Lo comprobé en la base local y en la app (puerto 3200) con `rmus` (Responsable 
 |---|---|---|
 | Crear los puestos del equipo (Voz principal, Batería, Teclado…), con el nombre que quiera | Responsable del equipo | **Ya puede.** `rmus` tiene `edit_roles` sobre Música (lo mismo `rsonido` y `rmulti` en sus equipos). Lo hace en Personas y equipos › Música › Roles › «Agregar rol», y puede editar y eliminar. La regla es `private.can_edit_roles_in` (`20270121100000_edit_roles_faculty_scope.sql`). Coordinación también puede crear roles en Música, porque su `edit_roles` es global y es Responsable de Programa |
 | Pedir puestos para una reunión, eligiendo de los del equipo | Coordinación | **Ya puede** (`plan` + `edit_roles`, `configure_meeting_position`), pero lo hace con «Agregar puestos» (Rol, Prioridad, Cantidad) y sin avisarle al equipo. «Pedirle que pregunte» o «Pedirle que complete» mandan aparte un pedido de texto entre equipos (`create_request`, `src/lib/staffing-actions.ts:106`) |
-| Elegir quién | Responsable del equipo | **Ya puede** (`assign` de su equipo), pero **no ve la reunión mientras es borrador**: «Domingo de prueba» (borrador con Música) le da «No encontramos esta reunión». No tiene `plan`, así que no puede sumar puestos a una reunión |
+| Elegir quién | Responsable del equipo | **Ya puede** (`assign` de su equipo), pero **Corregido el 18/12/2026:** sí ve Personas del borrador. «Domingo de prueba» le abre en `/cronograma/<id>/personas`, con su equipo solo y «Sin puestos en esta reunión. Los carga Coordinación.», por la lectura acotada de `get_meeting_staffing` (`src/lib/meeting-nav.ts:160`). Lo que da «No encontramos esta reunión» es el Programa (`/cronograma/<id>`), y no le llega ningún aviso del borrador en Inicio. Tampoco recibe el día de la reunión: la hoja le pide un motivo escrito. No tiene `plan`, así que no puede sumar puestos a una reunión |
 | Elegir quién en un equipo con responsable | Coordinación **no** | **Hoy puede.** La hoja dice «Música tiene responsable. Asignás como excepción.» (`positions-assign.tsx:54`) y lo deja, porque `rprog` tiene `assign` global |
 
 Quedan dos preguntas para cuando se construya:
 
-- ~~**Si Coordinación pide en borrador**~~ **Decidido (propietario, 18/12/2026): el Responsable ve Personas de su equipo en el borrador** y elige antes de publicar. Es un cambio de permisos (`rls-reviewer`).
+- ~~**Si Coordinación pide en borrador**~~ **Decidido (propietario, 18/12/2026): el Responsable ve Personas de su equipo en el borrador** y elige antes de publicar. Ya lo permite la base; falta la entrada y el día.
 - **Si el Responsable puede sumar puestos a la reunión por su cuenta** (hoy no puede, le falta `plan`). La regla de arriba no lo pide.
 
 ## 1 · Mapa: cómo se guarda cada concepto
@@ -79,7 +79,7 @@ Hugo Medina figura como Batería en los dos lados: pendiente en uno y confirmado
 5. **Qué sobra o se puede unir.** Crear el puesto y asignarlo pueden ser un solo paso. La prioridad casi siempre queda en «Requerido» y puede ir plegada. «Responsable de participación» se puede deducir cuando la Responsable del equipo dijo «puedo».
 6. **Permisos (probado en la app con «Domingo completo»).**
    - **Admin y Coordinación** ven «Agregar puestos», «+ Asignar», «Pedirle que pregunte» y el selector de participación.
-   - **Responsable de Música (`rmus`)** ve «+ Asignar», «Reemplazar» y el selector de participación, pero no «Agregar puestos». No puede crear un puesto nuevo, solo cubrir vacantes. El borrador «Domingo de prueba» le da «No encontramos esta reunión».
+   - **Responsable de Música (`rmus`)** ve «+ Asignar», «Reemplazar» y el selector de participación, pero no «Agregar puestos». No puede crear un puesto nuevo, solo cubrir vacantes. En el borrador «Domingo de prueba» ve Personas de su equipo, pero el Programa le da «No encontramos esta reunión».
    - **Integrante (`imus`)** entra a Personas y ve «No tenés acceso a esto». Solo responde desde «Te toca».
 
    En A, cada rol ve su hoja: Coordinación pide y el Responsable elige (ver «Quién hace qué»).
@@ -104,7 +104,7 @@ Hugo Medina figura como Batería en los dos lados: pendiente en uno y confirmado
   - No hay tablas nuevas.
   - El aviso de «Falta X» al Responsable puede reusar los asuntos de «Lo que falta» de Inicio, que ya existen para quien arma.
   - Sacar «como excepción» a Coordinación es un cambio de permisos: `staff_meeting_position` mira `assign` y `rprog` lo tiene global.
-  - Que el Responsable vea el borrador de su equipo también es un cambio de permisos.
+  - Para el borrador no hace falta tocar permisos: el Responsable ya abre Personas de su equipo. Falta llevarlo ahí desde el aviso y que la hoja reciba el día.
 - **Riesgo:** bajo en las pantallas y medio en los dos permisos. Esos dos van con `rls-reviewer` y pruebas por rol.
 - **Costo:** 3–4 días. Reusa `positions-assign.tsx`, `positions-team.tsx`, las acciones de `src/lib/staffing-actions.ts` y la fila del programa (`sortable-block.tsx`). La fila es el mismo archivo del arreglo «Sin responsable abre Personas», así que conviene construir A después de ese.
 
