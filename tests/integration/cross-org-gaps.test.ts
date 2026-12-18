@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // Huecos del inventario de seguridad (30/11/2026): datos privados de personas y
 // funciones que cambian quién manda en un equipo. Cada negativa se compara con
@@ -18,8 +18,7 @@ const count = async (sql: string) =>
   Number((await db.query<{ n: string }>(sql)).rows[0].n);
 
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as, outcome } = actor(db));
 });
 afterAll(async () => await db.close());

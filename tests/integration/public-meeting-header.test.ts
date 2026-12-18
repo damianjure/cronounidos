@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // Old issue 9 (08/12/2026): the public agenda shows the church name, the
 // meeting title and its series, read only through a published meeting.
@@ -21,8 +21,7 @@ const header = async (meeting: string) =>
   ).rows;
 
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as } = actor(db));
   await db.exec(
     `insert into public.series(id,org_id,title) values('${series}','${ids.org}','Serie de prueba');

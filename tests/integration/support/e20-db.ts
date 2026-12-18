@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import { migratedDb } from "./migrated-db";
 
 // Base común de las pruebas de E20: reproduce todas las migraciones sobre PGlite
 // con datos ficticios. Usuarios: 1 Administración, 2 Responsable de Programa
@@ -23,17 +23,18 @@ export const ids = {
   meeting2: id(301),
 };
 
+const PRELUDE = `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`;
+
+/** Base vacía, para las pruebas que aplican una parte de las migraciones. */
 export async function createDb() {
   const db = new PGlite();
-  await db.exec(
-    `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
-  );
+  await db.exec(PRELUDE);
   return db;
 }
 
-export async function bootstrap(db: PGlite) {
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+/** Base con todas las migraciones y los datos ficticios de E20. */
+export async function createSeededDb() {
+  const db = await migratedDb(PRELUDE);
   const { org, otherOrg, sonido, alabanza, media, role, ana, beto, cris } = ids;
   const users = [1, 2, 3, 4, 5, 6, 8, 9, 10];
   await db.exec(`
@@ -54,6 +55,7 @@ insert into public.permission_grants(org_id,subject_user_id,permission,team_id) 
 ('${org}','${id(4)}','read_agenda',null),('${org}','${id(5)}','assign','${sonido}'),('${org}','${id(9)}','assign','${alabanza}');
 insert into public.meetings(id,org_id,title,date,start_local_time) values('${ids.meeting}','${org}','Domingo ficticio',current_date+10,'10:00'),('${ids.meeting2}','${org}','Martes ficticio',current_date+12,'20:00');
 `);
+  return db;
 }
 
 export function actor(db: PGlite) {

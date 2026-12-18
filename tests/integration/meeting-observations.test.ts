@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // V2 E20 T1 (S1): «Enviar una observación». Quien no edita el programa envía una
 // observación sobre la reunión o un bloque a Programa y Administración. Sin ida y
@@ -9,8 +9,7 @@ let db: PGlite;
 let as: ReturnType<typeof actor>["as"];
 let outcome: ReturnType<typeof actor>["outcome"];
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as, outcome } = actor(db));
 });
 afterAll(async () => await db.close());
