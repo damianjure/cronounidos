@@ -135,7 +135,7 @@ describe("la migración solo agrega códigos", () => {
       expect(withoutCodes(f.def), f.sig).toBe(withoutCodes(old.def));
       // Una migración posterior (revocar_funciones_sin_uso) quita el EXECUTE a
       // estas cuatro: su acl ya no es la de antes de esta migración.
-      const acl = revokedLater.some((n) => f.sig.startsWith(`public.${n}(`))
+      const acl = revokedLater.some((n) => f.sig.startsWith(`${n}(`))
         ? old.acl
         : f.acl;
       expect([f.definer, f.config, acl, f.owner], `${f.sig}: permisos`).toEqual(
