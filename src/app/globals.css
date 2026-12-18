@@ -9472,3 +9472,37 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .link-row form {
   flex: none;
 }
+
+/* Guardado automático (18/12/2026): el texto de estado ocupa el lugar del
+   botón «Guardar ahora»; «No se guardó» va en rojo junto a «Reintentar». */
+.editor-save-status {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding-left: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.editor-save-status[data-failed] {
+  color: var(--danger);
+  font-weight: var(--weight-strong);
+}
+/* «Sin responsable · Elegir ›»: botón de 44 px que abre la ficha en Personas. */
+.block-people-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin: 0 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}

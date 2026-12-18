@@ -12,7 +12,7 @@ describe("ventana de publicación", () => {
       "Se avisará a 1 persona.",
     ]);
     expect(describePublish({ ...base, recipients: 0 }).facts).toEqual([
-      "No se avisará a nadie.",
+      "Nadie recibe aviso: todavía no hay personas asignadas.",
     ]);
   });
   it("junta lo que hay que mirar en una lista aparte, lo más grave primero", () => {
@@ -93,5 +93,72 @@ describe("publicar con fecha nueva", () => {
       "1 solapamiento de horario",
       "2 puestos sin asignar",
     ]);
+  });
+});
+
+describe("el cartel avisa lo que falta (18/12/2026)", () => {
+  it("suma actividades sin responsable y equipos sin puestos a «Para revisar»", () => {
+    const { review } = describePublish(
+      {
+        ...base,
+        teamsWithoutPositions: ["Programa", "Sonido"],
+        positions: { unassigned: 1, pending: 0, criticalUnassigned: 0 },
+      },
+      undefined,
+      { withoutResponsible: 3, firstPublish: true },
+    );
+    expect(review).toEqual([
+      "3 actividades sin responsable",
+      "Programa y Sonido sin puestos",
+      "1 puesto sin asignar",
+    ]);
+  });
+  it("singular y tres equipos", () => {
+    const { review } = describePublish(
+      { ...base, teamsWithoutPositions: ["A", "B", "C"] },
+      undefined,
+      { withoutResponsible: 1 },
+    );
+    expect(review).toEqual([
+      "1 actividad sin responsable",
+      "A, B y C sin puestos",
+    ]);
+  });
+  it("el título dice «la reunión» solo la primera vez y sin fecha nueva", () => {
+    const title = (
+      firstPublish: boolean,
+      move?: { from: string; to: string },
+    ) => describePublish(base, move, { firstPublish }).title;
+    expect(title(true)).toBe("¿Publicar la reunión?");
+    expect(title(false)).toBe("¿Publicar los cambios?");
+    expect(title(true, { from: "2026-12-20", to: "2026-12-27" })).toBe(
+      "¿Publicar la fecha nueva?",
+    );
+  });
+  it("con algo para revisar el botón dice «Publicar igual»; sin nada, «Publicar»; nunca bloquea", () => {
+    expect(describePublish(base).confirmLabel).toBe("Publicar");
+    expect(
+      describePublish(base, undefined, { withoutResponsible: 2 }).confirmLabel,
+    ).toBe("Publicar igual");
+    expect(describePublish({ ...base, overlaps: 1 }).confirmLabel).toBe(
+      "Publicar igual",
+    );
+  });
+  it("con fecha nueva lo ya conocido sigue igual: sin «por confirmar» y con el aviso de fecha", () => {
+    const { review, facts } = describePublish(
+      {
+        ...base,
+        positions: { unassigned: 0, pending: 4, criticalUnassigned: 0 },
+      },
+      { from: "2026-12-20", to: "2026-12-27" },
+    );
+    expect(review).toEqual([]);
+    expect(facts[1]).toBe("Quienes confirmaron confirman de nuevo.");
+  });
+  it("quienes no tienen cuenta conservan su variante", () => {
+    expect(
+      describePublish({ ...base, recipients: 0, assignedWithoutAccount: 6 })
+        .facts,
+    ).toEqual(["No se avisará a nadie: 6 asignados no tienen cuenta."]);
   });
 });

@@ -448,13 +448,12 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await addActivity(page, typeName);
   await finishMobileEdit(page);
   // En mobile «Guardar actividad» de la hoja ya persiste el borrador
-  // (meeting-editor.tsx:1416-1426) y la barra queda en «Guardado ✓»; en
-  // escritorio el panel es inline y el guardado es el botón de la barra.
-  if (info.project.name.startsWith("mobile"))
-    await expect(
-      page.getByRole("button", { name: "Guardado ✓", exact: true }),
-    ).toBeDisabled();
-  else await page.getByRole("button", { name: "Guardar ahora" }).click();
+  // y la barra dice «Guardado»; en escritorio
+  // el panel es inline y el autoguardado lo hace a los 4 s.
+  // Sin botón: el borrador se guarda solo a los 4 s y la barra dice «Guardado».
+  await expect(page.locator(".editor-save-status")).toHaveText("Guardado", {
+    timeout: 20_000,
+  });
   await page.locator(".editor-secondary > summary").click();
   await expect(
     page.getByRole("button", { name: "Guardar como plantilla" }),
@@ -666,11 +665,10 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   // En mobile el «Guardar actividad» de la hoja es el guardado real; en
   // escritorio lo dispara el botón de la barra.
   await finishMobileEdit(page);
-  if (info.project.name.startsWith("mobile"))
-    await expect(
-      page.getByRole("button", { name: "Guardado ✓", exact: true }),
-    ).toBeDisabled();
-  else await page.getByRole("button", { name: "Guardar ahora" }).click();
+  // Sin botón: el borrador se guarda solo a los 4 s y la barra dice «Guardado».
+  await expect(page.locator(".editor-save-status")).toHaveText("Guardado", {
+    timeout: 20_000,
+  });
   expect((await saved).ok()).toBe(true);
   await expect(
     page

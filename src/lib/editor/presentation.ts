@@ -80,6 +80,7 @@ export function editorHeadingSummary({
   saveFailed = false,
   unconfirmed = false,
   compact = false,
+  autosave = true,
 }: {
   title?: string;
   date: string;
@@ -96,6 +97,8 @@ export function editorHeadingSummary({
   unconfirmed?: boolean;
   // Phone: always «Dom 22/11 · …», because that line is the only place the date is said.
   compact?: boolean;
+  // Without autosave (demo) the edits wait for the person: «Cambios sin guardar».
+  autosave?: boolean;
 }) {
   const minutes = new Intl.NumberFormat("es-AR", {
     maximumFractionDigits: 2,
@@ -116,9 +119,10 @@ export function editorHeadingSummary({
     endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
     status: busy
       ? "Guardando…"
-      : dirty && !unconfirmed
+      : dirty && !unconfirmed && !autosave
         ? "Cambios sin guardar"
-        : (saveFailureLabel(saveFailed, unconfirmed) ?? "Guardado ✓"),
+        : (saveFailureLabel(saveFailed, unconfirmed) ??
+          (dirty && !unconfirmed ? "Guardando…" : "Guardado ✓")),
   };
 }
 // A failed save restores the previous snapshot, so nothing looks dirty: the
@@ -128,10 +132,12 @@ function saveFailureLabel(saveFailed: boolean, unconfirmed: boolean) {
   return saveFailed ? "No se guardó" : null;
 }
 /**
- * One save/publish state for the whole editor (wireframe 24/11/2026): a single
- * line says it, and the buttons follow it. «Guardar ahora» only matters while
- * there is something to save; «Publicar» is the main action only while there is
- * something to publish.
+ * One save/publish state for the whole editor. The draft saves itself 4 s after
+ * a change (autosave.ts), so the title keeps saying the state of the meeting and
+ * the bar shows a text, «Guardando…» / «Guardado», where the button used to be
+ * (decided 18/12/2026; replaces the 24/11/2026 «Guardar ahora» while there is
+ * something to save). The manual button stays where nothing saves by itself
+ * (demo, an unconfirmed save) and, as «Reintentar», after a failed save.
  */
 export function editorSaveState({
   published,
@@ -140,6 +146,7 @@ export function editorSaveState({
   dirty,
   saveFailed = false,
   unconfirmed = false,
+  autosave = true,
 }: {
   published: boolean;
   unpublishedChanges: boolean;
@@ -147,9 +154,12 @@ export function editorSaveState({
   dirty: boolean;
   saveFailed?: boolean;
   unconfirmed?: boolean;
+  // False in the demo, where shouldAutosave never runs.
+  autosave?: boolean;
 }) {
   const pending = !published || unpublishedChanges || dirty;
   const failure = saveFailureLabel(saveFailed, unconfirmed);
+  const waiting = dirty && !unconfirmed && autosave && !failure;
   const chip: {
     tone: "ok" | "warn";
     icon: "check" | "clock" | "edit";
@@ -157,7 +167,7 @@ export function editorSaveState({
   } = busy
     ? { tone: "warn", icon: "clock", label: "Guardando…" }
     : // Unconfirmed wins over «sin guardar»: the edit may already be stored.
-      dirty && !unconfirmed
+      dirty && !unconfirmed && !autosave
       ? { tone: "warn", icon: "edit", label: "Cambios sin guardar" }
       : failure
         ? { tone: "warn", icon: "edit", label: failure }
@@ -166,10 +176,26 @@ export function editorSaveState({
           : unpublishedChanges
             ? { tone: "warn", icon: "edit", label: "Cambios sin publicar" }
             : { tone: "ok", icon: "check", label: "Publicada · todo guardado" };
+  const save:
+    | { kind: "status"; label: string }
+    | { kind: "button"; label: string; disabled: boolean; failed?: boolean } =
+    saveFailed && !unconfirmed
+      ? { kind: "button", label: "Reintentar", disabled: busy, failed: true }
+      : !autosave || unconfirmed
+        ? {
+            kind: "button",
+            label: dirty || busy || failure ? "Guardar ahora" : "Guardado ✓",
+            disabled: busy || !dirty,
+          }
+        : {
+            kind: "status",
+            label: busy || waiting ? "Guardando…" : "Guardado",
+          };
   return {
     chip,
-    saveLabel: dirty || busy || failure ? "Guardar ahora" : "Guardado ✓",
-    saveDisabled: busy || !dirty,
+    save,
+    // «No se guardó», shown red next to «Reintentar».
+    failureLabel: saveFailed && !unconfirmed ? "No se guardó" : null,
     publishPrimary: pending,
   };
 }

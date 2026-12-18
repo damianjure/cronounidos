@@ -9,6 +9,9 @@ export const publishPreviewSchema = z.object({
   onPublicAgenda: z.boolean().optional(),
   // Double bookings without a registered exception (get_staffing_conflicts).
   overlaps: z.number().optional(),
+  // Names of the meeting's teams that have no position at all (filled in by
+  // loadPublishPreview from meeting_teams; absent when it could not be read).
+  teamsWithoutPositions: z.array(z.string()).optional(),
   positions: z.object({
     unassigned: z.number(),
     pending: z.number(),
@@ -17,14 +20,42 @@ export const publishPreviewSchema = z.object({
 });
 export type PublishPreview = z.infer<typeof publishPreviewSchema>;
 
+/** «A», «A y B», «A, B y C». */
+function listNames(names: string[]) {
+  if (names.length < 2) return names.join("");
+  return `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+}
+
+/** Title of the publish dialog: «la reunión» only the first time, with no new date. */
+export function publishTitle(
+  move: { from: string; to: string } | undefined,
+  firstPublish: boolean,
+) {
+  if (move) return "¿Publicar la fecha nueva?";
+  return firstPublish ? "¿Publicar la reunión?" : "¿Publicar los cambios?";
+}
+
+/** «3 actividades sin responsable»: one line, shared with the fallback notice. */
+export function withoutResponsibleLine(count: number) {
+  return `${countLabel(count, "actividad", "actividades")} sin responsable`;
+}
+
+/** «Publicar igual» when there is something to review; it never blocks. */
+export function publishConfirmLabel(reviewCount: number) {
+  return reviewCount > 0 ? "Publicar igual" : "Publicar";
+}
+
 /**
  * Lo que hay que revisar antes de publicar (la lista, lo más grave primero) y lo
  * que va a pasar (una línea por hecho). Los pendientes no bloquean.
+ * `withoutResponsible` is the editor's own count of activities without somebody
+ * in charge (the same one «Para completar» shows).
  */
 export function describePublish(
   p: PublishPreview,
   move?: { from: string; to: string },
-): { review: string[]; facts: string[] } {
+  options: { withoutResponsible?: number; firstPublish?: boolean } = {},
+): { review: string[]; facts: string[]; title: string; confirmLabel: string } {
   const critical = p.positions.criticalUnassigned;
   const other = p.positions.unassigned - critical;
   const review: string[] = [];
@@ -36,6 +67,11 @@ export function describePublish(
     review.push(
       `${countLabel(critical, "puesto crítico", "puestos críticos")} sin asignar`,
     );
+  const withoutResponsible = options.withoutResponsible ?? 0;
+  if (withoutResponsible > 0)
+    review.push(withoutResponsibleLine(withoutResponsible));
+  const bare = p.teamsWithoutPositions ?? [];
+  if (bare.length > 0) review.push(`${listNames(bare)} sin puestos`);
   if (other > 0)
     review.push(`${countLabel(other, "puesto", "puestos")} sin asignar`);
   // Con fecha nueva todos vuelven a confirmar: contarlos no dice nada.
@@ -58,7 +94,7 @@ export function describePublish(
     facts.push(
       noAccount > 0
         ? `No se avisará a nadie: ${without}.`
-        : "No se avisará a nadie.",
+        : "Nadie recibe aviso: todavía no hay personas asignadas.",
     );
   else {
     facts.push(
@@ -70,7 +106,12 @@ export function describePublish(
       );
   }
   if (p.onPublicAgenda) facts.push("Va a aparecer en la agenda pública.");
-  return { review, facts };
+  return {
+    review,
+    facts,
+    title: publishTitle(move, options.firstPublish ?? false),
+    confirmLabel: publishConfirmLabel(review.length),
+  };
 }
 
 /**
