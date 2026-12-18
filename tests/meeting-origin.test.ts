@@ -26,6 +26,7 @@ const nav: MeetingNav = {
   status: "published",
   published: true,
   canPlan: true,
+  liveStarted: true,
   canEdit: false,
   canShare: true,
   canStaff: true,

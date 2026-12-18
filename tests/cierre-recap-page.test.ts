@@ -75,6 +75,7 @@ const nav = {
   canShare: false,
   canStaff: false,
   teams: [],
+  liveStarted: false as boolean,
 };
 const loaded = (data: typeof nav) => ({ kind: "loaded", data });
 const ok = (data: unknown) => ({ data, error: null });
@@ -462,7 +463,9 @@ it("conserva las otras secciones cuando la lectura del vivo está denegada", asy
 });
 
 it("a meeting that is not over keeps what needs attention and the live state", async () => {
-  m.nav.mockResolvedValue(loaded({ ...nav, status: "published" }));
+  m.nav.mockResolvedValue(
+    loaded({ ...nav, status: "published", liveStarted: true }),
+  );
   m.rpc.mockImplementation(
     replies({
       meeting_summary: ok({ ...summary, status: "published", live: "ready" }),
@@ -515,7 +518,9 @@ it("sin permisos de resumen una cuenta aprobada conserva el recap del vivo al te
 });
 
 it("no dibuja el recap ni abre formularios antes de terminar", async () => {
-  m.nav.mockResolvedValue(loaded({ ...nav, status: "published" }));
+  m.nav.mockResolvedValue(
+    loaded({ ...nav, status: "published", liveStarted: true }),
+  );
   m.rpc.mockImplementation(
     replies({
       meeting_summary: ok({ ...summary, status: "published", live: "running" }),
@@ -532,4 +537,28 @@ it("no dibuja el recap ni abre formularios antes de terminar", async () => {
   ])
     expect(m.rpc.mock.calls.map(([name]) => name)).not.toContain(rpc);
   expect(html).not.toContain("<form");
+});
+
+// Tanda 7 (D1, option A): Cierre exists once the meeting started live or ended.
+it("antes de empezar, Cierre dice que no hay nada para cerrar y lleva a Personas", async () => {
+  m.nav.mockResolvedValue(
+    loaded({ ...nav, status: "published", liveStarted: false }),
+  );
+  const html = await page();
+  expect(html).toContain("Todavía no hay nada para cerrar");
+  expect(html).toContain(`href="/cronograma/${id}/personas"`);
+  expect(html).toContain("Ir a Personas");
+  // None of the three blocks that repeated other screens are drawn.
+  for (const repeated of ["Necesitan atención", "Por equipo", "En vivo"])
+    expect(html).not.toContain(repeated);
+  expect(html).not.toContain("No hay datos de cierre para mostrar");
+});
+it("una vez que empezó en vivo, Cierre se abre aunque la reunión no haya terminado", async () => {
+  m.nav.mockResolvedValue(
+    loaded({ ...nav, status: "published", liveStarted: true }),
+  );
+  expect(await page()).not.toContain("Todavía no hay nada para cerrar");
+});
+it("una reunión terminada abre Cierre aunque no haya dato de «en vivo»", async () => {
+  expect(await page()).not.toContain("Todavía no hay nada para cerrar");
 });

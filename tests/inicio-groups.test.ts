@@ -15,6 +15,10 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
+// The invitation reads this device's storage on the client: here it is a marker.
+vi.mock("@/components/practice/practice-invite", () => ({
+  PracticeInvite: () => "[[practice-invite]]",
+}));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
@@ -667,4 +671,82 @@ it("si los puestos no se pueden leer, quedan los asuntos como antes", async () =
   const html = await render();
   expect(html).toContain("Asunto suelto");
   expect(plain(html)).not.toContain("Falta para el");
+});
+
+describe("Plan UI/UX, tanda 7: una reunión, un lugar", () => {
+  const dateless = (html: string) => plain(html);
+  it("«Para hacer» no repite las asignaciones que ya están en «Tus próximas fechas»", async () => {
+    m.upcoming = [upcoming[0]];
+    extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
+    extra.my_open_tasks = [TASK];
+    const html = await render();
+    const forYouHtml = section(html, "Para hacer", "Tus próximas fechas");
+    expect(dateless(forYouHtml)).toContain("Armar letra de cierre");
+    expect(dateless(forYouHtml)).not.toContain("Ensayo general");
+    expect(forYouHtml).toContain('<span class="inicio-count">1</span>');
+    // La asignación sigue a un toque, con su estado, en «Tus próximas fechas».
+    const dates = section(html, "Tus próximas fechas", "Después");
+    expect(dateless(dates)).toContain("Ensayo general");
+    expect(dates).toContain("/respuestas?tab=confirmar&amp;meeting=");
+  });
+  it("sin otros pendientes, «Para hacer» no se dibuja por una asignación ya listada", async () => {
+    m.upcoming = [upcoming[0]];
+    extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
+    const html = await render();
+    expect(html).not.toContain('id="para-vos-title"');
+    expect(dateless(section(html, "Tus próximas fechas", "Después"))).toContain(
+      "Ensayo general",
+    );
+  });
+  it("la lista completa de pendientes sigue trayendo las asignaciones", async () => {
+    m.upcoming = [upcoming[0]];
+    extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
+    expect(dateless(await renderAll())).toContain("Ensayo general");
+  });
+  it("«Próximas» no repite las reuniones donde la persona ya tiene un puesto", async () => {
+    m.upcoming = [
+      upcoming[0],
+      upcoming[1],
+      {
+        id: "55555555-5555-4555-8555-555555555555",
+        title: "Reunión sin puesto",
+        date: "2099-11-15",
+        status: "published",
+      },
+    ];
+    extra.my_assignment_calendar = [
+      { ...ROW(1, upcoming[1].title, upcoming[1].date), meeting_id: M2 },
+    ];
+    const html = await render();
+    const next = section(html, "Próximas", "Después");
+    expect(next).toContain("Reunión sin puesto");
+    expect(next).not.toContain("Reunión siguiente");
+    expect(
+      dateless(section(html, "Tus próximas fechas", "Próximas")),
+    ).toContain("Reunión siguiente");
+  });
+  it("«Próximas» no dice «Publicado» en cada fila: solo marca el borrador", async () => {
+    m.upcoming = [1, 2, 3].map((n) => ({
+      id: `7777777${n}-7777-4777-8777-777777777777`,
+      title: `Reunión ${n}`,
+      date: `2099-11-0${n}`,
+      status: n === 3 ? "draft" : "published",
+    }));
+    const next = section(await render(), "Próximas");
+    expect(next).not.toContain("Publicado");
+    expect(next).toContain("Borrador");
+  });
+  it("la tarea de «Para hacer» lleva el vencimiento en fecha corta, como el resto de las listas", async () => {
+    m.upcoming = [upcoming[0]];
+    extra.my_open_tasks = [{ ...TASK, dueDate: "2099-11-21" }];
+    const forYouHtml = plain(section(await render(), "Para hacer", "Después"));
+    expect(forYouHtml).toContain("Armar letra de cierre · vence sáb 21 nov");
+    expect(forYouHtml).not.toMatch(/de noviembre de 2099/);
+  });
+  it("«Probar con una reunión de ejemplo» solo se ofrece sin reuniones", async () => {
+    m.upcoming = [];
+    expect(await render()).toContain("[[practice-invite]]");
+    m.upcoming = [upcoming[0]];
+    expect(await render()).not.toContain("[[practice-invite]]");
+  });
 });

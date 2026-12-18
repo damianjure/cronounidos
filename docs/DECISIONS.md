@@ -1340,6 +1340,8 @@ Debajo del selector, «Cobertura del mes» ofrece «Puestos» y «Personas» a u
 
 Respuestas del propietario al implementarlo: la barra de abajo dice «Reus» (reemplaza «Crono» del 25/11) y el Integrante sin Programa también tiene la Lista. `/cronograma` solo exige una cuenta aprobada y lee por RLS, así que mostrarle la entrada no abre lecturas nuevas. Las direcciones `/cronograma` y `/calendario` no cambian.
 
+**18/12/2026 (tanda 7 del plan UI/UX):** «Cobertura del mes» sale de la Lista y queda solo en Calendario, donde ya estaba; la Lista no consulta nada solo para dibujarla. La Lista tiene un solo selector «Próximas · Mías · Historial» y «Publicada» deja de llevar pastilla. La pestaña Cierre de una reunión existe desde que empezó en vivo (no desde su fecha). Detalle en `DESIGN.md › Reuniones, Inicio y Cierre — tanda 7`.
+
 ## Primer ingreso: los datos antes que el enlace — 10/12/2026
 
 - Un enlace interno ya no se pierde al iniciar sesión: la ruta de vuelta sale del request del servidor (nunca de una cabecera del navegador), se valida al construir el login y otra vez al entrar.

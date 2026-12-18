@@ -61,6 +61,8 @@ const planner: MeetingNav = {
   canEdit: true,
   canShare: true,
   canStaff: true,
+  // The live session already started: Cierre has something to close.
+  liveStarted: true,
 };
 const loaded = (data: MeetingNav) => ({ kind: "loaded", data });
 const labels = (html: string, aria: string) => {

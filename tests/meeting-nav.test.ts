@@ -68,6 +68,7 @@ it("mantiene los datos autorizados y busca solo en la iglesia actual", async () 
       canStaff: true,
       teams: [],
       liveRunning: false,
+      liveStarted: false,
     },
   });
   expect(eq).toHaveBeenCalledWith("id", id);
@@ -258,6 +259,7 @@ describe("loadPersonasNav", () => {
         canStaff: false,
         teams: [],
         liveRunning: false,
+        liveStarted: false,
         canConfirm: true,
         revisionId: draft,
         day: "2026-11-29",

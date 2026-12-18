@@ -13,7 +13,7 @@ import {
 } from "@/lib/home-team";
 import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
-import { dateLabel } from "@/lib/date-label";
+import { dateLabel, weekdayDateLabel } from "@/lib/date-label";
 import { argentinaDate, listFilters } from "@/lib/schedule-list";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
@@ -602,10 +602,10 @@ export default async function Dashboard({
     ...todoBase,
     ...pendingAssignments.map((a) => ({
       tag: "Asignación",
-      label: `${a.title} · ${dateLabel(a.date)}`,
+      label: `${a.title} · ${weekdayDateLabel(a.date)}`,
       action: "Responder",
       description: `Responder asignaciones de ${a.title}`,
-      href: `/respuestas?tab=confirmar&meeting=${a.id}`,
+      href: answerPath(a.id),
       chip: answerChip("pending"),
     })),
     // A task already listed under «Falta» is not repeated.
@@ -621,7 +621,7 @@ export default async function Dashboard({
       )
       .map((t) => ({
         tag: "Tarea",
-        label: `${t.title}${t.dueDate ? ` · vence ${dateLabel(t.dueDate)}` : ""}`,
+        label: `${t.title}${t.dueDate ? ` · vence ${weekdayDateLabel(t.dueDate)}` : ""}`,
         action: "Ver",
         description: `Ver la tarea ${t.title}`,
         href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
@@ -676,19 +676,8 @@ export default async function Dashboard({
     ? (await loadMeetingContents(shownAssignment.id)).tabs
     : [];
   const shownAssignmentHref = shownAssignment
-    ? `/respuestas?tab=confirmar&meeting=${shownAssignment.id}`
+    ? answerPath(shownAssignment.id)
     : null;
-  // The availability questions are answered right here, not listed again.
-  const forYouList = forYou(
-    forYouAll.filter(
-      (entry) =>
-        entry.href !== shownAssignmentHref &&
-        !(
-          (asks.length || dateAsks.length) &&
-          entry.href === "/respuestas?tab=disponibilidad"
-        ),
-    ),
-  );
   const nextInAhora = ahora === "live" || ahora === "preparing";
   // The next meeting joins the folded list when «Ahora» is not showing it.
   const foldedMeetings = nextInAhora
@@ -734,12 +723,38 @@ export default async function Dashboard({
     emphasized?.id,
     UPCOMING_SHOWN,
   );
+  // The availability questions are answered right here, not listed again, and
+  // neither is an assignment that «Tus próximas fechas» already lists with its
+  // state and the same way to answer it (tanda 7: one meeting, one place).
+  const listedAnswerHrefs = new Set(
+    listedAssignments.map((meeting) => answerPath(meeting.id)),
+  );
+  const forYouList = forYou(
+    forYouAll.filter(
+      (entry) =>
+        entry.href !== shownAssignmentHref &&
+        !(entry.tag === "Asignación" && listedAnswerHrefs.has(entry.href)) &&
+        !(
+          (asks.length || dateAsks.length) &&
+          entry.href === "/respuestas?tab=disponibilidad"
+        ),
+    ),
+  );
+  // «Próximas» is for the meetings where this person has no post: the card and
+  // «Tus próximas fechas» already show the ones they do (tanda 7).
+  const ownShown = new Set([
+    ...listedAssignments.map((meeting) => meeting.id),
+    ...(emphasized ? [emphasized.id] : []),
+  ]);
+  const nearby = foldedMeetings.filter((meeting) => !ownShown.has(meeting.id));
+  // The example is for a church that has no meeting yet (owner, 17/12/2026).
+  const hasMeetings = !!nextMeeting || ownMeetings.length > 0;
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = foldSteps.length > 0 && !welcomeCard;
   const showAreas = seesAreas && !!nextMeeting;
   const showAfter =
     showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
-  const showUpcoming = !quiet && (upcomingFailed || foldedMeetings.length > 0);
+  const showUpcoming = !quiet && (upcomingFailed || nearby.length > 0);
   // «Para hacer» gathers «Para vos» and what others ask of you (option 1).
   const asksInList =
     ahora === "participation" && invitationCount + pendingRequests.length > 0;
@@ -804,7 +819,7 @@ export default async function Dashboard({
           </Button>
         )}
       </div>
-      {canEdit && <PracticeInvite />}
+      {canEdit && !hasMeetings && <PracticeInvite />}
       {/* A confirmed answer is not repeated (owner, 14/12/2026): only a declined
       one, whose meeting leaves Inicio, keeps its way back. */}
       {answered?.status === "unavailable" && (
@@ -979,7 +994,8 @@ export default async function Dashboard({
         <section className="inicio-group" aria-labelledby="upcoming-title">
           <h2 id="upcoming-title" className="inicio-group-title">
             Próximas
-            {foldedMeetings.length > UPCOMING_SHOWN && (
+            {foldedMeetings.length >
+              Math.min(nearby.length, UPCOMING_SHOWN) && (
               <Link className="title-action" href="/cronograma">
                 Ver las {foldedMeetings.length}
               </Link>
@@ -992,7 +1008,7 @@ export default async function Dashboard({
             </p>
           ) : (
             <TapList label="Próximas reuniones">
-              {foldedMeetings.slice(0, UPCOMING_SHOWN).map((meeting) => (
+              {nearby.slice(0, UPCOMING_SHOWN).map((meeting) => (
                 <TapRow
                   key={meeting.id}
                   href={`/cronograma/${meeting.id}/ver?volver=inicio`}
@@ -1001,7 +1017,7 @@ export default async function Dashboard({
                   // The tile shows the day; the full date is read once.
                   detail={
                     <>
-                      {meeting.status === "draft" ? "Borrador" : "Publicado"}
+                      {meeting.status === "draft" ? "Borrador" : null}
                       <time className="visually-hidden" dateTime={meeting.date}>
                         {" "}
                         {dateLabel(meeting.date)}
@@ -1058,6 +1074,9 @@ export default async function Dashboard({
 const MISSING_SHOWN = 5;
 // «Próximas» shows the first three; «Ver las N» opens the whole list.
 const UPCOMING_SHOWN = 3;
+/** Where a pending assignment is answered (the same link in every list). */
+const answerPath = (meetingId: string) =>
+  `/respuestas?tab=confirmar&meeting=${meetingId}`;
 
 /** Every «Para vos» item as a whole-row link: icon by kind, state chip, arrow. */
 function ForYouRows({

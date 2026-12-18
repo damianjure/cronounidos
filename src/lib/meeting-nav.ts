@@ -31,27 +31,36 @@ export type MeetingNav = {
   teams: { id: string; name: string }[];
   /** The live session of this meeting is running right now (not interrupted). */
   liveRunning?: boolean;
+  /** The live session was ever started (running, interrupted or ended). */
+  liveStarted?: boolean;
 };
 
 /**
- * Whether the live session is running: the same table the list and the home
- * read. A failed or empty read says «no», so a screen never breaks for it.
+ * Whether the live session is running, and whether it ever started: the same
+ * table the list and the home read. A failed or empty read says «no», so a
+ * screen never breaks for it.
  */
-async function readLiveRunning(
+async function readLive(
   client: Awaited<ReturnType<typeof requireAccess>>["client"],
   id: string,
   published: boolean,
-): Promise<boolean> {
-  if (!published || !client) return false;
+): Promise<{ liveRunning: boolean; liveStarted: boolean }> {
+  const none = { liveRunning: false, liveStarted: false };
+  if (!published || !client) return none;
   try {
     const live = await client
       .from("meeting_live_state")
       .select("status")
       .eq("meeting_id", id)
       .maybeSingle();
-    return !live.error && live.data?.status === "running";
+    if (live.error || !live.data) return none;
+    const status = live.data.status;
+    return {
+      liveRunning: status === "running",
+      liveStarted: ["running", "interrupted", "finished"].includes(status),
+    };
   } catch {
-    return false;
+    return none;
   }
 }
 
@@ -93,7 +102,7 @@ export const loadMeetingNav = cache((id: string) =>
     }
     const boolean = z.boolean();
     const canPlan = boolean.parse(plan.data);
-    const liveRunning = await readLiveRunning(
+    const { liveRunning, liveStarted } = await readLive(
       a.client,
       id,
       parsed.published_revision_id !== null,
@@ -110,6 +119,7 @@ export const loadMeetingNav = cache((id: string) =>
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
       liveRunning,
+      liveStarted,
     };
   }),
 );
@@ -271,7 +281,7 @@ export const loadPersonasNav = cache((id: string) =>
       : undefined;
     // Same projection as `meeting_list`: published first, else the draft.
     const shown = published ?? draft;
-    const liveRunning = await readLiveRunning(
+    const { liveRunning, liveStarted } = await readLive(
       a.client,
       id,
       parsed.published_revision_id !== null,
@@ -289,6 +299,7 @@ export const loadPersonasNav = cache((id: string) =>
       canStaff: boolean.parse(staff.data),
       teams: teams.parse(editable.data),
       liveRunning,
+      liveStarted,
       canConfirm: confirmations.manages,
       revisionId: parsed.draft_revision_id ?? parsed.published_revision_id,
       // Same day the database checks: draft, else published, else the meeting.
@@ -299,30 +310,26 @@ export const loadPersonasNav = cache((id: string) =>
 
 export type Moment = "preparar" | "envivo" | "cierre";
 
-/** Today as yyyy-mm-dd in Buenos Aires, where every church of the app is. */
-export function todayInBuenosAires(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Argentina/Buenos_Aires",
-  }).format(now);
-}
-
 /**
  * En vivo and Cierre in the single row of tabs (owner, 07/12/2026: «Sí,
  * ocultarlas»): a tab shows only when it has something to show. En vivo once
- * the meeting is published; Cierre from the meeting day for those who plan, and
- * once it is finished for everyone else. Only the row: page access still
- * follows `visibleMoments`.
+ * the meeting is published; Cierre once it started live or is finished (owner,
+ * 18/12/2026: the day alone is not enough, before that it only repeated Inicio,
+ * Personas and En vivo). Only the row: page access still follows
+ * `visibleMoments`.
  */
-export function meetingTabMoments(nav: MeetingNav, today: string): Moment[] {
+export function meetingTabMoments(nav: MeetingNav): Moment[] {
   if (nav.status === "cancelled") return [];
   const allowed = visibleMoments(nav);
   const tabs: Moment[] = [];
   if (nav.published && allowed.includes("envivo")) tabs.push("envivo");
-  const started =
-    nav.status === "finished" ||
-    (nav.canPlan && !!nav.date && nav.date <= today);
-  if (started && allowed.includes("cierre")) tabs.push("cierre");
+  if (cierreStarted(nav) && allowed.includes("cierre")) tabs.push("cierre");
   return tabs;
+}
+
+/** Cierre has something to close only once the meeting started live or ended. */
+export function cierreStarted(nav: MeetingNav): boolean {
+  return nav.status === "finished" || nav.liveStarted === true;
 }
 
 /** Which of the three moments this person gets (same visibility as before). */

@@ -141,6 +141,7 @@ const planner: MeetingNav = {
   status: "published",
   published: true,
   canPlan: true,
+  liveStarted: true,
   canEdit: true,
   canShare: false,
   canStaff: true,

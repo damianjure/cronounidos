@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
 import type { faceSummary } from "@/lib/cronograma-header";
 import { answerChip } from "@/lib/status-chip";
+import { weekdayDateLabel } from "@/lib/date-label";
 import { teamShortName } from "@/lib/team-short-name";
 
 type Summary = NonNullable<ReturnType<typeof faceSummary>>;
@@ -67,9 +68,12 @@ function TeamChip({
 export function CronogramaTeams({
   summary,
   meetingId,
+  date,
 }: {
   summary: Summary;
   meetingId: string;
+  /** The meeting's day, said in the same line as the count (tanda 7). */
+  date?: string;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [allWaiting, setAllWaiting] = useState(false);
@@ -93,9 +97,6 @@ export function CronogramaTeams({
   const done = summary.teams.filter((team) => team.confirmed === team.total);
   const chips = allWaiting ? waiting : waiting.slice(0, MAX_CHIPS);
   const hidden = waiting.length - chips.length;
-  const unanswered = summary.people.filter(
-    (p) => p.status === "pending" || p.status === "unsure",
-  ).length;
   const cannot = summary.people.filter(
     (p) => p.status === "unavailable",
   ).length;
@@ -108,21 +109,19 @@ export function CronogramaTeams({
     <div className="team-summary">
       <p className="team-summary-line">
         <span>
+          {date && (
+            <>
+              <time dateTime={date}>{weekdayDateLabel(date)}</time>
+              {" · "}
+            </>
+          )}
           <strong>
             {summary.confirmed} de {summary.total}
           </strong>{" "}
           confirmaron
         </span>
-        {(unanswered > 0 || cannot > 0) && (
-          <span className="muted">
-            {[
-              unanswered > 0 ? `${unanswered} sin respuesta` : null,
-              cannot > 0 ? `${cannot} no pueden` : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        )}
+        {/* «Sin respuesta» is what is left of the count; only a decline is news. */}
+        {cannot > 0 && <span className="muted">{cannot} no pueden</span>}
       </p>
       <div
         className="team-bar"
