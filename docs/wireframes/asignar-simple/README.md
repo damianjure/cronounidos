@@ -1,5 +1,7 @@
 # Asignar personas, más simple — análisis y bocetos (18/12/2026)
 
+**Estado:** opción A aprobada por el propietario el 18/12/2026; se construye después de publicar-guardar.
+
 Origen: [auditoría 20, opinión de tres personas](../../auditoria-pantallas/20-opinion-personas-carga-18-12.md), punto 2 («asignar a la música es largo y confuso»). El propietario pidió explorarlo sin construir. **Nada de esto está construido ni aprobado.**
 
 - Bocetos: [index.html](index.html), renderizados en [bocetos.png](bocetos.png).
@@ -41,7 +43,7 @@ Lo comprobé en la base local y en la app (puerto 3200) con `rmus` (Responsable 
 
 Quedan dos preguntas para cuando se construya:
 
-- **Si Coordinación pide en borrador:** hay que dejar que el Responsable vea Personas de su equipo en el borrador, o el pedido sale recién al publicar.
+- ~~**Si Coordinación pide en borrador**~~ **Decidido (propietario, 18/12/2026): el Responsable ve Personas de su equipo en el borrador** y elige antes de publicar. Es un cambio de permisos (`rls-reviewer`).
 - **Si el Responsable puede sumar puestos a la reunión por su cuenta** (hoy no puede, le falta `plan`). La regla de arriba no lo pide.
 
 ## 1 · Mapa: cómo se guarda cada concepto
