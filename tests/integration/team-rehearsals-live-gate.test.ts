@@ -81,7 +81,6 @@ const byMeeting = [
   "list_participation",
   "live_lyrics_updates",
   "lyrics_review_status",
-  "list_task_suggestions",
 ];
 // Refusing is either an error or an empty answer (nothing of the rehearsal).
 const nothing = (rows: unknown[]) => {

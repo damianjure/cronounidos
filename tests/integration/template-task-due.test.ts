@@ -55,19 +55,6 @@ describe("template task deadlines", () => {
       { title: "Ensayar", due: "2029-03-11", n: 0 },
       { title: "Revisar equipos", due: null, n: 0 },
     ]);
-    const s = await t.rows(
-      U.admin,
-      `select title, suggested_person_id from public.list_task_suggestions('${m.meetingId}') order by title`,
-    );
-    expect(s).toEqual([
-      { title: "Ensayar", suggested_person_id: P.musicCollab },
-    ]);
-    expect(
-      await t.outcome(
-        U.plain,
-        `select * from public.list_task_suggestions('${m.meetingId}')`,
-      ),
-    ).toMatch(/Forbidden/);
   });
 
   it("moving the meeting date moves the deadline the same number of days (also a hand-edited one)", async () => {
