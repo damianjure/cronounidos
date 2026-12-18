@@ -1,8 +1,9 @@
 import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, it, expect } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
 import { emptyBlock, snapshotSchema } from "@/lib/editor/model";
+import { migratedDb } from "./support/migrated-db";
 let db: PGlite;
 const id = (n: number) =>
   `90000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -92,14 +93,11 @@ async function group(user: string | null, name: string, ref: string | null) {
   return (await rpc(user, "create_meeting_group", [org, name, ref])) as string;
 }
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
-    `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
-  );
-  // Historical window: Producción cannot exist after the cleanup migration.
-  for (const file of readdirSync("supabase/migrations").sort())
-    if (file < PRODUCTION_CLEANUP)
-      await db.exec(readFileSync("supabase/migrations/" + file, "utf8"));
+  db = // Historical window: Producción cannot exist after the cleanup migration.
+    await migratedDb(
+      `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+      (file) => file < PRODUCTION_CLEANUP,
+    );
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   await db.exec(
     `insert into public.organizations(id,name,slug) values('${other}','Otra org ficticia','live-other');insert into auth.users(id,email) values ${[admin, reader, operator, scoped, pending, outsider].map((user, i) => `('${user}','live-${i}@example.invalid')`).join(",")};update public.profiles set approved_at=now() where user_id<>'${pending}';insert into public.memberships(org_id,user_id,status) values ${[admin, reader, operator, scoped, pending].map((user) => `('${org}','${user}','${user === pending ? "pending" : "approved"}')`).join(",")},('${other}','${outsider}','approved');insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${admin}','administer',null),('${org}','${reader}','read_agenda',null),('${org}','${operator}','operate_live',null),('${org}','${scoped}','operate_live','10000000-0000-4000-8000-000000000201'),('${other}','${outsider}','administer',null);`,

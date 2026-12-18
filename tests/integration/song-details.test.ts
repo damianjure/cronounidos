@@ -1,11 +1,12 @@
 import { beforeAll, afterAll, it, expect } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
 import {
   snapshotSchema,
   emptyBlock,
   type EditorSnapshot,
 } from "@/lib/editor/model";
+import { migratedDb } from "./support/migrated-db";
 let db: PGlite;
 let current: EditorSnapshot;
 const id = (n: number) =>
@@ -54,12 +55,9 @@ async function save(s: EditorSnapshot, blocks = s.blocks, meta = s.metadata) {
   );
 }
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   await db.exec(
     `insert into public.organizations(id,name,slug) values('${other}','Otra org ficticia','otra-org');insert into auth.users(id,email,raw_user_meta_data) values('${admin}','admin@example.invalid','{}'),('${pending}','pendiente@example.invalid','{"admin":true}'),('${member}','miembro@example.invalid','{}'),('${otherAdmin}','otro@example.invalid','{}');update public.profiles set approved_at=now() where user_id<>'${pending}';update public.profiles set org_id='${org}',person_id='${id(101)}' where user_id='${member}';insert into public.memberships(org_id,user_id,status) values('${org}','${admin}','approved'),('${org}','${pending}','pending'),('${org}','${member}','approved'),('${other}','${otherAdmin}','approved');insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${admin}','administer'),('${org}','${member}','read_agenda'),('${other}','${otherAdmin}','administer');insert into public.resources(id,org_id,title,url,resource_type) values('${id(901)}','${org}','Enlace ficticio','https://example.invalid','link');insert into public.songs(id,org_id,title) values('${id(902)}','${other}','Canción de otra org');`,

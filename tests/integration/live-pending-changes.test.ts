@@ -1,8 +1,9 @@
 import { beforeAll, afterAll, it, expect } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
 import { emptyBlock, snapshotSchema } from "@/lib/editor/model";
 import { liveSnapshot, type LiveSnapshot } from "@/lib/live/model";
+import { migratedDb } from "./support/migrated-db";
 // E15 T6: cambios durante el vivo (enviar, ver, aplicar).
 let db: PGlite;
 const id = (n: number) =>
@@ -99,12 +100,9 @@ async function running() {
   return { id: m.meetingId, s };
 }
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const file of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync("supabase/migrations/" + file, "utf8"));
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   const all = [admin, ana, maria, pedro, reader, scoped, carlos];
   await db.exec(

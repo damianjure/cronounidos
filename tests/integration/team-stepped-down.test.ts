@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 let db: PGlite;
 const id = (n: number) =>
@@ -27,12 +27,9 @@ const stepped = async (m: string) => {
 };
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role anon nologin;create role authenticated nologin;create role service_role nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   const rev = id(1000);
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','A','sd-a');
 insert into auth.users(id,email,email_confirmed_at) values ${[1, 2, 3].map((n) => `('${id(n)}','u${n}@example.invalid',now())`).join(",")};

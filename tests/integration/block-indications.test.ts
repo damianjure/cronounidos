@@ -1,7 +1,7 @@
 import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 // U4: one general indication (Producción, kept in meeting_blocks.live_note and
 // mirrored with its author) plus one per area per block, 140 characters max.
@@ -74,14 +74,11 @@ const rows = async () =>
   ).rows;
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
-    `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
-  );
-  // Historical window: Producción cannot exist after the cleanup migration.
-  for (const f of readdirSync("supabase/migrations").sort())
-    if (f < PRODUCTION_CLEANUP)
-      await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+  db = // Historical window: Producción cannot exist after the cleanup migration.
+    await migratedDb(
+      `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+      (f) => f < PRODUCTION_CLEANUP,
+    );
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','ind-demo'),('${otherOrg}','Otra','ind-otra');
  insert into auth.users(id) values ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `('${id(n)}')`).join(",")};
  update public.profiles set approved_at=now();

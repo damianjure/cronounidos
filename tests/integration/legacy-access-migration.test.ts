@@ -1,6 +1,7 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
+import { migratedDb } from "./support/migrated-db";
 
 // Slice 5 (S1): Producción and Editor move into the Programa team. The data
 // migrations run over a database that already holds real-shaped legacy access.
@@ -36,13 +37,10 @@ const GRANTS =
   "select org_id,subject_user_id,team_id,permission::text p,source,granted_by from public.permission_grants order by org_id,subject_user_id,team_id nulls first,permission";
 
 async function boot() {
-  const db = new PGlite();
-  await db.exec(
+  const db = await migratedDb(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+    (f) => f < FIRST,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    if (f < FIRST)
-      await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   return db;
 }
 async function actor(db: PGlite, n: number, sql: string) {

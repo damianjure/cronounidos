@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 // Slice 1 (security): base teams (those with an area_key) are locked, area_key is
 // assigned only by Admin and only once, and team_memberships records who added whom.
@@ -52,12 +52,9 @@ const membership = async (teamId: string, person: string) =>
   ).rows[0];
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   const users = [1, 2, 3, 4, 5];
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','team-protection');
  insert into auth.users(id) values ${users.map((n) => `('${id(n)}')`).join(",")};

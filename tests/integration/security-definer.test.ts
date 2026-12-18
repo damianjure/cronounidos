@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 // Contrato de seguridad: toda función SECURITY DEFINER expuesta en `public`
 // debe fijar search_path vacío, no ser ejecutable por anon (salvo la agenda
@@ -43,12 +43,9 @@ let privatePublicExec: string[] = [];
 let privateDefiners: string[] = [];
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const file of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
   const { rows } = await db.query<Fn>(
     `select p.proname as name, p.oid::regprocedure::text as signature, p.proconfig as config, p.prosrc as src,
             has_function_privilege('anon', p.oid, 'EXECUTE') as anon,

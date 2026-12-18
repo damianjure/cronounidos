@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "./support/migrated-db";
 
 let db: PGlite;
 const id = (n: number) =>
@@ -87,12 +87,9 @@ async function newPosition(m: string, o: string, t: string, r: string) {
 const clear = () => db.exec("delete from private.assignment_email_outbox");
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
+  db = await migratedDb(
     `create role anon nologin;create role authenticated nologin;create role service_role nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   const users = [1, 3, 4, 5, 6, 8, 9, 10];
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','A','aud-a'),('${orgB}','B','aud-b');
 insert into auth.users(id,email,email_confirmed_at) values ${users.map((n) => `('${id(n)}','u${n}@example.invalid',now())`).join(",")};

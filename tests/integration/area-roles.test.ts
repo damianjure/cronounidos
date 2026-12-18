@@ -1,11 +1,11 @@
 import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
 import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 const mocks = vi.hoisted(() => ({ access: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: mocks.access }));
 import Reports from "../../src/app/(interno)/administracion/reportes/page";
+import { migratedDb } from "./support/migrated-db";
 
 // U1 — area roles per person + special role, assigned only by Admin through
 // public.save_member_access. Derived grants never touch manual/legacy grants.
@@ -65,13 +65,10 @@ const grantsOf = async (user: number) =>
 
 // `stopBefore` rehearses a database from before the Producción cleanup.
 async function boot(stopBefore?: string) {
-  const db = new PGlite();
-  await db.exec(
+  const db = await migratedDb(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+    (f) => !stopBefore || f < stopBefore,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    if (!stopBefore || f < stopBefore)
-      await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','areas-demo'),('${otherOrg}','Otra','areas-otra');
  insert into auth.users(id) values ${[1, 2, 3, 4, 5, 6, 7].map((n) => `('${id(n)}')`).join(",")};
  update public.profiles set approved_at=now() where user_id<>'${id(pending)}';
