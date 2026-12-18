@@ -66,9 +66,12 @@ export default async function Material({
         </p>
       </>
     );
-  // A refused save says why the meeting is locked.
-  const locked = query.error === "vivo" ? await loadMeetingNav(id) : null;
-  const status = locked?.kind === "loaded" ? locked.data.status : undefined;
+  // The meeting's name goes under the title; the header below already says the
+  // date. The read is cached per request, so the header does not repeat it. It
+  // also tells why a refused save is locked.
+  const meeting = await loadMeetingNav(id);
+  const meetingName = meeting.kind === "loaded" ? meeting.data.title : "";
+  const status = meeting.kind === "loaded" ? meeting.data.status : undefined;
   // MC-8: three independent reads, one round.
   const [linksRaw, reviewsRaw, capsRaw, changesRaw] = await Promise.all([
     a.client.rpc("list_block_links", { p_meeting: id }),
@@ -105,6 +108,9 @@ export default async function Material({
       <div className="page-heading">
         <div>
           <h1>Material de Multimedia</h1>
+          {meetingName && (
+            <p className="muted material-meeting">{meetingName}</p>
+          )}
         </div>
       </div>
       <MeetingNav
@@ -234,17 +240,21 @@ export default async function Material({
               <p className="lyrics-text">{n.lyrics}</p>
             </div>
           ))}
-          <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
+          <ul className="link-list">
             {linkRows
               .filter((l) => l.blockKey === b.blockKey)
               .map((l) => (
-                <li key={l.id}>
-                  <a href={l.url} target="_blank" rel="noopener noreferrer">
-                    {l.label}
-                  </a>
-                  <span className="muted"> · {externalService(l.url)}</span>
+                <li key={l.id} className="link-row">
+                  <span className="link-text">
+                    <a href={l.url} target="_blank" rel="noopener noreferrer">
+                      {l.label}
+                    </a>
+                    {externalService(l.url) !== "Enlace externo" && (
+                      <span className="muted">· {externalService(l.url)}</span>
+                    )}
+                  </span>
                   {caps.canLink && !view.data.locked && (
-                    <form action={removeLink} style={{ display: "inline" }}>
+                    <form action={removeLink}>
                       <input type="hidden" name="meetingId" value={id} />
                       <input type="hidden" name="linkId" value={l.id} />
                       <SubmitButton variant="outline">Quitar</SubmitButton>
