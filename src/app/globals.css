@@ -9435,3 +9435,40 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .song-list > .song-row { padding-block: 0; }
 .song-list .song-summary { padding-block: var(--space-3); }
 .song-list .song-play, .song-list .song-add-form { top: 10px; }
+
+/* Material de Multimedia: nombre de la reunión bajo el título y fila de enlace
+   en una línea (plan UI/UX 17/12, pendiente de la tanda 6). */
+.material-meeting {
+  margin: var(--space-1) 0 0;
+}
+.link-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.link-row .link-text {
+  display: flex;
+  min-width: 0;
+  gap: var(--space-1);
+}
+.link-row .link-text a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-row .link-text .muted {
+  flex: none;
+  white-space: nowrap;
+}
+.link-row form {
+  flex: none;
+}
