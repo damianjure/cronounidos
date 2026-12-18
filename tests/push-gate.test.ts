@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -243,6 +244,10 @@ describe("local push verification", () => {
       return run("node", ["scripts/verify-local.mjs"]);
     }
 
+    function hasMergeReceipt(sha: string) {
+      return existsSync(join(repo, ".git", "merge-verification", sha));
+    }
+
     beforeEach(() => {
       mkdirSync(join(repo, "scripts"));
       cpSync(
@@ -263,6 +268,34 @@ describe("local push verification", () => {
       expect(pushed.stderr).toBe("");
       expect(remoteHead()).toBe(tested);
       expect(readFileSync(log, "utf8")).toBe(fullChecks);
+    });
+
+    it("leaves a merge receipt that every worktree sees", () => {
+      const tested = commit("app.ts", "export const value = 2;\n");
+      const worktree = join(root, "linked");
+      git("worktree", "add", "-q", "--detach", worktree);
+      const verified = spawnSync("node", ["scripts/verify-local.mjs"], {
+        cwd: worktree,
+        env,
+        encoding: "utf8",
+      });
+      expect(verified.status).toBe(0);
+      expect(hasMergeReceipt(tested)).toBe(true);
+    });
+
+    it("leaves no merge receipt from the shorter push check", () => {
+      const tested = commit("app.ts", "export const value = 2;\n");
+      expect(verify().status).toBe(0);
+      expect(hasMergeReceipt(tested)).toBe(false);
+    });
+
+    it("removes an earlier merge receipt when it fails", () => {
+      const tested = commit("app.ts", "export const value = 2;\n");
+      expect(fullVerify().status).toBe(0);
+      expect(hasMergeReceipt(tested)).toBe(true);
+      env.FAIL_CHECK = "run build";
+      expect(fullVerify().status).toBe(1);
+      expect(hasMergeReceipt(tested)).toBe(false);
     });
 
     it("removes an earlier receipt when it fails", () => {

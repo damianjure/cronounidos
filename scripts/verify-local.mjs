@@ -62,14 +62,27 @@ if (nodeMajor < 24) {
 // `npm run verify:push` leaves (same checks and more), so the same commit is
 // never tested twice before pushing. Any earlier receipt for this commit is
 // removed first, so a failing run cannot leave a stale one behind.
+// It also leaves a merge receipt in the shared git directory, visible from every
+// worktree; the owner's `gh pr merge` hook requires it. `verify:push` never
+// leaves that one, because it does not run the build.
 const verifiedSha = git("rev-parse", "--verify", "HEAD");
 const isClean = () =>
   git("status", "--porcelain", "--untracked-files=all") === "" &&
   !/^[a-zS] /m.test(git("ls-files", "-v"));
-const receipt = isClean()
-  ? resolve(git("rev-parse", "--git-path", `push-verification/${verifiedSha}`))
-  : null;
-if (receipt) rmSync(receipt, { recursive: true, force: true });
+const receipts = isClean()
+  ? [
+      resolve(
+        git("rev-parse", "--git-path", `push-verification/${verifiedSha}`),
+      ),
+      resolve(
+        git("rev-parse", "--git-common-dir"),
+        "merge-verification",
+        verifiedSha,
+      ),
+    ]
+  : [];
+for (const receipt of receipts)
+  rmSync(receipt, { recursive: true, force: true });
 
 const results = [];
 let failed = false;
@@ -123,12 +136,12 @@ const lines = [
 console.log(`\n${"─".repeat(60)}\nPegar este bloque en el PR:\n`);
 console.log(lines.join("\n"));
 if (
-  receipt &&
+  receipts.length &&
   !failed &&
   isClean() &&
   git("rev-parse", "--verify", "HEAD") === verifiedSha
 ) {
-  mkdirSync(receipt, { recursive: true });
+  for (const receipt of receipts) mkdirSync(receipt, { recursive: true });
   console.log(`\nverify:push: verified ${verifiedSha}`);
 }
 process.exit(failed || dirty ? 1 : 0);

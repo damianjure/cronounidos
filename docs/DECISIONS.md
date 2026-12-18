@@ -1494,3 +1494,7 @@ El propietario decidió que el nombre de marca es **Crono Us** (con «s» minús
 ## Al copiar una reunión, si la fecha ya está ocupada se ofrece la próxima libre — 17/12/2026
 
 Decisión del propietario. En «Nueva reunión › Copiar una reunión», si la fecha propuesta ya tiene una reunión, el aviso (una sola vez, junto a la fecha) ofrece **la próxima fecha libre, el mismo día de la semana** («Pasar al {fecha}»), además de «Abrir esa». La fecha libre se calcula con una función pura y probada (`nextFreeDate`, `src/lib/new-meeting.ts`): salta de a siete días y no mira reuniones canceladas ni de equipo (ensayos). Sigue siendo una oferta: no cambia la fecha sin que se toque el botón, y «Crear otra» sigue permitiendo dos reuniones el mismo día.
+
+## Una verificación, una subida y un PR por tanda — 18/12/2026
+
+Decisión del propietario, para ir más rápido con varias subsesiones sin bajar el control. **Motivo medido:** entre el 17 y el 18/12 hubo 27 verificaciones largas, unas 7,5 horas de máquina, porque cada subsesión corría la suite y la principal la repetía al integrar. **Reemplaza** fusionar las ramas de a una con una verificación combinada cada vez. Hasta 4 ramas por tanda; permisos, RLS y migraciones van aparte. **Costo aceptado:** algunos errores aparecen recién al juntar las ramas. El flujo está en `CONTRIBUTING.md`.
