@@ -1,6 +1,8 @@
 # Estado actual — Crono US
 
-> **18/12/2026 · Una verificación por tanda (aprobado por el propietario; sin cambios en la app ni migraciones; rama `chore/verificar-por-tanda`, sin subir):** las subsesiones dejan su commit con tests acotados y la sesión principal junta hasta 4 ramas, corre `npm run verify` una vez y abre un solo PR. `verify` deja además una marca para fusionar, que exige un hook de Claude Code en la máquina del propietario. Flujo en `CONTRIBUTING.md`; motivo en `DECISIONS.md`.
+> **18/12/2026 · Pruebas de base de datos más rápidas (sin cambios en la app ni migraciones; rama `test/base-armada-compartida`):** `access-world`, `music-fixture` y `e20-db` cargan la base migrada compartida (`migratedDb`) en vez de aplicar las ~436 migraciones en cada archivo. Los volcados que nadie usó en dos días se borran solos. Siguen aplicando migraciones por su cuenta las pruebas que comparan antes y después de una.
+
+> **18/12/2026 · Una verificación por tanda (aprobado por el propietario; sin cambios en la app ni migraciones; #544, en `main`):** las subsesiones dejan su commit con tests acotados y la sesión principal junta hasta 4 ramas, corre `npm run verify` una vez y abre un solo PR. `verify` deja además una marca para fusionar, que exige un hook de Claude Code en la máquina del propietario. Flujo en `CONTRIBUTING.md`; motivo en `DECISIONS.md`.
 
 > **18/12/2026 · Material de Multimedia, cierre de la tanda 6 (rama `feat/material-nombre-fecha-enlace`, en PR; sin publicar):** el nombre de la reunión va bajo el título y cada enlace es una fila de una línea con «Quitar» de 44 px (CSS al final de `globals.css`; sin migración). Medido a 360 px, claro y oscuro: fila de enlace de 45 px (antes dos líneas), sin desborde, `auditar-diseno` sin fallas. Sin verificar: celular real y lector de pantalla.
 >

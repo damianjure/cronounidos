@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // Decisión del 29/11/2026 (13): «Veces este año» en Mi servicio cuenta
 // participación real, no asignaciones confirmadas. La RPC deriva la persona de
@@ -116,8 +116,7 @@ const functionRow = async () =>
   ).rows;
 
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as } = actor(db));
   await db.exec(
     `insert into public.roles(id,org_id,team_id,name) values('${vocalRole}','${ids.org}','${ids.alabanza}','Voz')`,

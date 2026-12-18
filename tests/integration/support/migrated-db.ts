@@ -1,13 +1,13 @@
 import { PGlite } from "@electric-sql/pglite";
 import { createHash } from "node:crypto";
 import {
-  existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
   renameSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
@@ -28,6 +28,9 @@ import { join } from "node:path";
 const MIGRATIONS = "supabase/migrations";
 const CACHE_DIR = join(tmpdir(), "cronounidos-pglite-base");
 const LOCK_STALE_MS = 5 * 60_000;
+// Cada volcado pesa ~70 MB y cada cambio de migraciones arma otros: se borran
+// los que nadie usó en este tiempo.
+const DUMP_UNUSED_MS = 2 * 24 * 60 * 60_000;
 
 const PGLITE_BUILD = readFileSync(
   createRequire(import.meta.url).resolve("@electric-sql/pglite"),
@@ -62,7 +65,32 @@ async function build(prelude: string, file: string, include?: Include) {
   const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, dump);
   renameSync(tmp, file);
+  pruneUnused();
   return dump;
+}
+
+function pruneUnused() {
+  for (const name of readdirSync(CACHE_DIR)) {
+    if (!/\.tar(\.\d+\.tmp)?$/.test(name)) continue;
+    const path = join(CACHE_DIR, name);
+    try {
+      if (Date.now() - statSync(path).mtimeMs > DUMP_UNUSED_MS) rmSync(path);
+    } catch {
+      /* otro proceso ya lo borró */
+    }
+  }
+}
+
+// Marca el volcado como usado; si otro proceso lo borró justo antes, se rearma.
+function readDump(file: string) {
+  try {
+    const now = new Date();
+    utimesSync(file, now, now);
+    return readFileSync(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
 }
 
 async function dumpFor(prelude: string, include?: Include) {
@@ -71,7 +99,8 @@ async function dumpFor(prelude: string, include?: Include) {
   const file = join(CACHE_DIR, `${key}.tar`);
   const lock = `${file}.lock`;
   for (;;) {
-    if (existsSync(file)) return readFileSync(file);
+    const ready = readDump(file);
+    if (ready) return ready;
     try {
       mkdirSync(lock);
     } catch {
