@@ -17,6 +17,7 @@ import {
   adjustPosition,
   askTeam,
   configurePosition,
+  requestPosition,
   setParticipationLead,
 } from "@/lib/staffing-actions";
 import { teamTone } from "@/lib/team-tone";
@@ -91,6 +92,12 @@ export function PositionsTeam({
   const vacancies = team.positions.filter(
     (p) => p.priority !== "optional" && !p.assignment,
   ).length;
+  const requested = [
+    ...team.positions.reduce(
+      (acc, p) => acc.set(p.role, (acc.get(p.role) ?? 0) + 1),
+      new Map<string, number>(),
+    ),
+  ];
   const asked = !nobodyAsked(team.id);
   const request = `${
     asked ? "¿Podés completar los puestos?" : "¿Podés preguntar quién puede?"
@@ -200,9 +207,53 @@ export function PositionsTeam({
             )}
           </div>
         )}
+        {team.configure && !view.closed && coordination?.responsible && (
+          <div
+            role="group"
+            aria-label={`Pedir puestos a ${team.name}`}
+            className="request-posts"
+          >
+            <h3>Pedir a {team.name}</h3>
+            {team.roles.length > 0 ? (
+              <ul className="request-posts-list">
+                {team.roles.map((r) => (
+                  <li key={r.id}>
+                    <form action={requestPosition}>
+                      <input type="hidden" name="meetingId" value={id} />
+                      <BackField back={back} />
+                      <input
+                        type="hidden"
+                        name="version"
+                        value={view.version}
+                      />
+                      <input type="hidden" name="teamId" value={team.id} />
+                      <input type="hidden" name="roleId" value={r.id} />
+                      <input type="hidden" name="roleName" value={r.name} />
+                      <input type="hidden" name="teamName" value={team.name} />
+                      <SubmitButton variant="outline">
+                        Pedir {r.name}
+                      </SubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {requested.length > 0 && (
+              <p className="muted">
+                Ya pedidos:{" "}
+                {requested.map(([name, n]) => `${name} (${n})`).join(", ")}
+              </p>
+            )}
+            <p className="muted">
+              ¿Falta uno? Pedíselo a {coordination.responsible}.
+            </p>
+          </div>
+        )}
         {team.configure && !view.closed && (
           <details>
-            <summary>Agregar puestos</summary>
+            <summary>
+              {coordination?.responsible ? "Más opciones" : "Agregar puestos"}
+            </summary>
             <form action={configurePosition} className="auth-form">
               <RequiredLegend />
               <input type="hidden" name="meetingId" value={id} />
