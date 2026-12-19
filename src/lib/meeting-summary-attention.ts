@@ -129,7 +129,7 @@ export function attentionRows({
   for (const lead of leads)
     rows.push({
       key: `lead-${lead.teamId ?? lead.teamName}`,
-      label: "Sin responsable",
+      label: "Falta quién lidere",
       tone: "pending",
       title: lead.teamName,
       href: `${personasHref(id)}${lead.teamId ? `#equipo-${lead.teamId}` : ""}`,

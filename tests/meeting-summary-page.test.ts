@@ -94,7 +94,7 @@ it("an open meeting still asks for a missing responsable and offers its links", 
     }),
   );
   const open = await render();
-  expect(open).toContain("Sin responsable");
+  expect(open).toContain("Falta quién lidere");
   expect(open).toContain("Intercesión");
   expect(open).toContain(">Editar</a>");
 });
