@@ -63,6 +63,7 @@ import { LiveStartConfirm } from "./live-start-confirm";
 import { useBlockSongs } from "./use-block-songs";
 import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
+import { LiveNotes } from "@/components/live/live-notes";
 import { stageNextNote } from "@/lib/live/stage-note";
 import { responsibleNames } from "@/lib/live/songs";
 import { useWakeLock } from "./use-wake-lock";
@@ -1034,6 +1035,7 @@ export function LiveConsole({
                         {partNow?.personName ? ` · ${partNow.personName}` : ""}
                       </p>
                     )}
+                    {!snapshot.canOperate && <LiveNotes block={active} />}
                     <div className="live-progress" aria-hidden="true">
                       <span style={{ width: `${progress}%` }} />
                     </div>
@@ -1158,6 +1160,10 @@ export function LiveConsole({
                       </>
                     )}
                   </div>
+                )}
+                {/* The parts below carry their own notes. */}
+                {!snapshot.canOperate && (
+                  <LiveNotes block={{ ...next, parts: [] }} />
                 )}
                 {next.parts.length > 0 && (
                   <div className="live-parts">
@@ -1728,7 +1734,7 @@ export function LiveConsole({
                 {nextTag} · {nextWhen}
               </p>
               <p className="live-stage-next">{nextName}</p>
-              {stageNextNote(menu, next) && (
+              {snapshot.canOperate && stageNextNote(menu, next) && (
                 <p className="live-stage-next-note">
                   {stageNextNote(menu, next)}
                 </p>

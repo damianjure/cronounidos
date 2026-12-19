@@ -156,7 +156,10 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const list = (label: string, items?: string[]) =>
     items?.length ? `${label}: ${items.join(", ")}` : null;
   const title = titleWithoutDate(p.title, p.date);
-  const meeting = [title, when(p.date, p.time), p.team]
+  // With a role the title does not name the activity, so a person who serves
+  // in several activities got identical notices (recorrido 19/12/2026).
+  const activity = p.role && p.activity ? `Actividad: ${p.activity}` : null;
+  const meeting = [activity, title, when(p.date, p.time), p.team]
     .filter(Boolean)
     .join(" · ");
   switch (kind) {

@@ -155,3 +155,26 @@ it("«Ana se bajó de Bajo»: nadie, uno, varios y recorte", () => {
     "Se bajaron: P1 (R1), P2 (R2), P3 (R3) y 2 más",
   );
 });
+
+it("«Te toca» toma la hora del turno propio, el más temprano entre sus actividades", () => {
+  const at = (hour: string) => ({
+    ...(row("1", "confirmed") as object),
+    activity_starts_at: `2030-01-01T${hour}:00Z`,
+  });
+  const [first] = participationMeetings(
+    [at("14:30"), at("13:45")] as never,
+    "2030-01-01",
+    dateOf,
+  );
+  expect(first.turnStartsAt).toBe("2030-01-01T13:45:00Z");
+  // The meeting's own start stays the one that sorts and names the day.
+  expect(first.startsAt).toBe("2030-01-01T13:00:00Z");
+});
+it("sin hora de actividad no hay hora de turno", () => {
+  const [first] = participationMeetings(
+    [row("1", "confirmed")],
+    "2030-01-01",
+    dateOf,
+  );
+  expect(first.turnStartsAt).toBeNull();
+});

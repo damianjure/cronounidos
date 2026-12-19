@@ -41,6 +41,7 @@ function fixture(): LiveSnapshot {
       actualEnd: null,
       status: "pending",
       liveNote: null,
+      areaIndications: [],
       people: [],
       guests: [],
       parts: [],

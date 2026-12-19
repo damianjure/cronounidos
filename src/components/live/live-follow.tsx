@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { timeLabel } from "@/lib/date-label";
 import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
+import { NoteList } from "@/components/live/live-notes";
 import { songsSummary, type integranteView } from "@/lib/live/now-next";
 
 // En vivo for someone who only follows the meeting (screen 9): what is on now,
@@ -59,7 +60,9 @@ export function LiveFollow({
             ? "Interrumpida"
             : view.status === "ready"
               ? "Por empezar"
-              : "Ahora"}
+              : view.now?.mine
+                ? "Ahora · Te toca"
+                : "Ahora"}
         </p>
         <h2>
           {view.status === "interrupted"
@@ -68,6 +71,9 @@ export function LiveFollow({
               (view.status === "ready"
                 ? "Todavía no empezó"
                 : "Entre actividades"))}
+          {view.status === "running" && view.now?.role
+            ? ` · ${view.now.role}`
+            : ""}
         </h2>
         {view.status === "ready" && view.startsAt !== null && (
           <p className="follow-left muted">
@@ -81,6 +87,9 @@ export function LiveFollow({
               ? "se pasó del tiempo previsto"
               : `quedan ${view.now.remainingMinutes} min`}
           </p>
+        )}
+        {view.now && view.status === "running" && (
+          <NoteList notes={view.now.notes} />
         )}
         {view.next &&
           (view.status === "running" || view.status === "ready") && (
@@ -108,6 +117,7 @@ export function LiveFollow({
           {songsSummary(songs) && (
             <p className="muted">{songsSummary(songs)}</p>
           )}
+          <NoteList notes={view.turn.notes} />
         </section>
       )}
       <details className="follow-program">

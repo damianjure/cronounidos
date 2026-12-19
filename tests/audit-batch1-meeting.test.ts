@@ -70,6 +70,49 @@ describe("«Te toca» in the editor", () => {
   });
 });
 
+describe("«Te toca» in the meeting", () => {
+  const turnAt = "2099-12-20T14:30:00Z"; // 11:30 in Argentina
+  it("says the time of the person's own activity, not the meeting's start", () => {
+    const html = render(
+      h(TeTocaCard, {
+        read: {
+          kind: "own",
+          assignment: { ...assignment, turnStartsAt: turnAt },
+          inline: null,
+        },
+      }),
+    );
+    expect(html).toContain("11:30");
+    expect(html).not.toContain("10:00");
+  });
+
+  it("keeps the meeting's start when the post hangs from no activity", () => {
+    expect(card()).toContain("10:00");
+  });
+
+  it("shows the manager's note for this person, nothing of anyone else", () => {
+    const html = render(
+      h(TeTocaCard, {
+        read: {
+          kind: "own",
+          assignment,
+          inline: null,
+          turn: {
+            inline: null,
+            posts: [],
+            others: 0,
+            notes: [
+              { key: "n1", text: "Capo 2 en la segunda", by: "Rosa Ficticia" },
+            ],
+          },
+        },
+      }),
+    );
+    expect(html).toContain("Capo 2 en la segunda");
+    expect(html).toContain("Rosa Ficticia");
+  });
+});
+
 describe("«Equipo listo» with no meetings ahead", () => {
   it("speaks of meetings to come", () => {
     const html = render(h(TeamReadyList, { teamId: "t", meetings: [] }));

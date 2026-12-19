@@ -11,6 +11,7 @@ import {
   participationMeetings,
   type ParticipationMeeting,
 } from "@/lib/home-participation";
+import { loadHomeTurn, type OwnTurn } from "@/lib/home-turn";
 import { loadInlineAnswer } from "@/lib/own-answer";
 import { argentinaDate } from "@/lib/schedule-list";
 import { z } from "zod";
@@ -22,6 +23,8 @@ export type TeToca =
       kind: "own";
       assignment: ParticipationMeeting;
       inline: InlineAnswer | null;
+      /** The notes the manager left for this person's own rows. */
+      turn?: OwnTurn | null;
     };
 
 const NONE: TeToca = { kind: "none" };
@@ -59,7 +62,11 @@ export const loadTeToca = cache(async (id: string): Promise<TeToca> => {
       id,
       assignment.pending ? isWaiting : (status) => status === "confirmed",
     );
-    return { kind: "own", assignment, inline };
+    const turn = await loadHomeTurn(
+      id,
+      assignment.pending ? "waiting" : "confirmed",
+    );
+    return { kind: "own", assignment, inline, turn };
   } catch {
     return { kind: "failed" };
   }
@@ -85,6 +92,7 @@ export function TeTocaCard({
     <AssignmentCard
       assignment={read.assignment}
       inline={read.inline}
+      turn={read.turn}
       volver="aqui"
       answered={!read.assignment.pending}
       draftTime={

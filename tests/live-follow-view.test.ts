@@ -54,6 +54,9 @@ it("says what is on now and how many minutes are left", () => {
     startedAt: Date.parse("2099-11-01T13:00:00Z"),
     remainingMinutes: 5,
     overtime: false,
+    mine: false,
+    role: null,
+    notes: [],
   });
 });
 it("marks «Te toca» with the person's own role and minutes to go", () => {
@@ -100,4 +103,37 @@ it("summarises the songs of their turn", () => {
   ).toBe("4 canciones · primera: Camino abierto");
   expect(songsSummary(["Tu paz"])).toBe("1 canción · primera: Tu paz");
   expect(songsSummary([])).toBeNull();
+});
+it("shows the person's own note on their turn, never on someone else's", () => {
+  const withNote = {
+    ...me,
+    personalNotes: { [uid(11)]: "Iniciar la transmisión a las 09:50" },
+  };
+  expect(integranteView(snap(), withNote).turn?.notes).toEqual([
+    {
+      key: "personal-0",
+      label: "Tu nota",
+      text: "Iniciar la transmisión a las 09:50",
+    },
+  ]);
+  // A note on an activity that is not theirs is ignored; no note, no row.
+  expect(integranteView(snap(), me).turn?.notes).toEqual([]);
+  expect(
+    integranteView(snap(), {
+      blockIds: [],
+      fullName: null,
+      personalNotes: { [uid(12)]: "otra" },
+    }).turn,
+  ).toBeNull();
+});
+it("a note on a meeting post goes with the person's turn, once", () => {
+  const view = integranteView(snap(), {
+    ...me,
+    postNotes: ["Llegá 15 minutos antes", "Llegá 15 minutos antes"],
+  });
+  expect(view.turn?.notes.map((n) => [n.label, n.text])).toEqual([
+    ["Tu nota", "Llegá 15 minutos antes"],
+  ]);
+  // Not on activities that are not theirs.
+  expect(view.now?.notes).toEqual([]);
 });

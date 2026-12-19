@@ -10,6 +10,8 @@ export const calendarAssignment = z.object({
   role: z.string().nullable(),
   activity: z.string().nullable(),
   status: z.enum(["pending", "confirmed", "unavailable", "unsure"]),
+  // Start of the assigned activity; null when the post hangs from no activity.
+  activity_starts_at: z.string().nullable().optional(),
 });
 export type CalendarAssignment = z.infer<typeof calendarAssignment>;
 const stamp = (value: string | Date) =>
