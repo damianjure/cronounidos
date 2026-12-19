@@ -208,3 +208,96 @@ it("the editor saves and returns the live indication, max 140 characters", async
     ),
   ).rejects.toThrow("Invalid block");
 });
+// A member who reads the agenda; optionally tied to a person of the org.
+const member = (n: number, person?: string) =>
+  `insert into auth.users(id) values('${id(n)}');
+update public.profiles set approved_at=now()${person ? `,person_id='${person}',org_id='${org}'` : ""} where user_id='${id(n)}';
+insert into public.memberships(org_id,user_id,status) values('${org}','${id(n)}','approved');
+insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(n)}','read_agenda');`;
+const teamIndication = (teamId: string, body: string) =>
+  `insert into public.block_indications(org_id,meeting_id,block_key,team_id,body)
+ select '${org}','${meeting}',b.client_key,'${teamId}','${body}' from public.meeting_blocks b where b.id='${block}'`;
+async function inTransaction(setup: string, check: () => Promise<void>) {
+  await db.exec("begin");
+  try {
+    await db.exec(setup);
+    await check();
+  } finally {
+    await db.exec("rollback");
+  }
+}
+it("anonymous callers cannot read the live snapshot", async () => {
+  await db.exec("set role anon");
+  try {
+    await expect(
+      db.query(`select public.get_live_snapshot('${meeting}')`),
+    ).rejects.toThrow(/permission denied/i);
+  } finally {
+    await db.exec("reset role");
+  }
+});
+it("a member of another organization gets no snapshot", async () => {
+  await inTransaction(
+    `insert into public.organizations(id,name,slug) values('${id(101)}','Otra','otra-live');
+insert into auth.users(id) values('${id(6)}');
+update public.profiles set approved_at=now() where user_id='${id(6)}';
+insert into public.memberships(org_id,user_id,status) values('${id(101)}','${id(6)}','approved');
+insert into public.permission_grants(org_id,subject_user_id,permission) values('${id(101)}','${id(6)}','read_agenda');`,
+    async () => {
+      await expect(snapshot(6)).rejects.toThrow();
+    },
+  );
+});
+it("a replaced assignment no longer opens the indications", async () => {
+  await inTransaction(
+    `insert into public.assignments(id,org_id,meeting_id,block_id,person_id,team_id,role_id,status) values('${id(503)}','${org}','${meeting}','${block}','${caro}','${team}','${role}','confirmed');
+update public.assignments set replaced_by_id='${id(503)}' where id='${id(500)}';
+${teamIndication(team, "Entra la batería")}`,
+    async () => {
+      const ana = await snapshot(4);
+      expect(ana.blocks[0].liveNote).toBeNull();
+      expect(ana.blocks[0].areaIndications).toEqual([]);
+    },
+  );
+});
+it("a finished meeting opens nothing to who served in it", async () => {
+  await inTransaction(
+    `update public.meeting_live_state set status='finished',closed_at=now(),active_block_id=null where meeting_id='${meeting}';
+update public.meetings set status='finished',closed_at=(select closed_at from public.meeting_live_state where meeting_id='${meeting}') where id='${meeting}';
+${teamIndication(team, "Entra la batería")}`,
+    async () => {
+      const ana = await snapshot(4);
+      expect(ana.blocks[0].liveNote).toBeNull();
+      expect(ana.blocks[0].areaIndications).toEqual([]);
+    },
+  );
+});
+it("a pending assignment already gets the general and its team's indication", async () => {
+  await inTransaction(
+    `${member(7, beto)};
+${teamIndication(team, "Entra la batería")}`,
+    async () => {
+      const pending = await snapshot(7);
+      expect(pending.blocks[0].liveNote).toBe("Entrar por el costado");
+      expect(pending.blocks[0].areaIndications).toEqual([
+        { team: "Música", body: "Entra la batería" },
+      ]);
+    },
+  );
+});
+it("an area responsible without an assignment sees their own area's indication and the general, not another team's", async () => {
+  await inTransaction(
+    `${member(8)}
+insert into public.teams(id,org_id,name) values('${id(201)}','${org}','Sonido');
+insert into public.area_roles(org_id,user_id,team_id,level,granted_by) values('${org}','${id(8)}','${team}','responsible','${id(3)}');
+${teamIndication(team, "Entra la batería")};
+${teamIndication(id(201), "Canal 5 abierto")}`,
+    async () => {
+      const resp = await snapshot(8);
+      expect(resp.blocks[0].liveNote).toBe("Entrar por el costado");
+      expect(resp.blocks[0].areaIndications).toEqual([
+        { team: "Música", body: "Entra la batería" },
+      ]);
+    },
+  );
+});
