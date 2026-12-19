@@ -26,6 +26,7 @@ import {
   worshipForBlock,
 } from "@/lib/worship/view";
 import { MoveIcon } from "@/components/ui-icons";
+import { ChevronRight } from "lucide-react";
 /** True when the focused element has the on-screen keyboard open. */
 // Solo se enlaza lo que es https: el dato viene de la base y no se confía en el esquema.
 const httpsOnly = (url: string | undefined) =>
@@ -102,6 +103,7 @@ export function SortableBlock({
   onKeyboardMove,
   onKeyboardCancel,
   onSelect,
+  onPickPeople,
   onDelete,
   onMove,
 }: {
@@ -130,6 +132,8 @@ export function SortableBlock({
   onKeyboardMove: (offset: number) => void;
   onKeyboardCancel: () => void;
   onSelect: () => void;
+  /** «Sin responsable · Elegir ›»: opens the activity straight on «Personas». */
+  onPickPeople?: () => void;
   /** Asks to delete; the editor decides whether to confirm first. */
   onDelete?: () => void;
   onMove: (offset: number) => void;
@@ -308,13 +312,28 @@ export function SortableBlock({
                 </span>
               ) : (
                 <>
-                  <span
-                    className={`block-people${who.empty ? " block-people-empty" : ""}`}
-                    title={who.empty ? undefined : who.full}
-                    aria-hidden={who.empty ? undefined : "true"}
-                  >
-                    {who.visible}
-                  </span>
+                  {who.empty && onPickPeople ? (
+                    <button
+                      type="button"
+                      className="block-people block-people-empty block-people-pick"
+                      onClick={(event) => {
+                        // The meta line is a pointer shortcut to «Datos».
+                        event.stopPropagation();
+                        onPickPeople();
+                      }}
+                    >
+                      {who.visible} · Elegir{" "}
+                      <ChevronRight size={14} aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <span
+                      className={`block-people${who.empty ? " block-people-empty" : ""}`}
+                      title={who.empty ? undefined : who.full}
+                      aria-hidden={who.empty ? undefined : "true"}
+                    >
+                      {who.visible}
+                    </span>
+                  )}
                   {!who.empty && (
                     <span className="visually-hidden">
                       Responsables: {who.full}

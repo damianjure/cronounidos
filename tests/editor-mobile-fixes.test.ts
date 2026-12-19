@@ -21,7 +21,7 @@ it("the timezone is Buenos Aires, a choice in the editor and a fixed default in 
   expect(form).toContain('name="timezone"');
 });
 
-it("«Publicar» is primary only when there is something to publish; «Guardar ahora» only while there is something to save", () => {
+it("«Publicar» is primary only when there is something to publish; the save button is only for demo, unconfirmed and «Reintentar»", () => {
   const publish = [
     ...editor.matchAll(
       /<Button([^>]*)onClick=\{\(\) => void requestPublish\(\)\}/g,
@@ -32,16 +32,12 @@ it("«Publicar» is primary only when there is something to publish; «Guardar a
     expect(m[1]).toContain(
       'variant={saveState.publishPrimary ? "default" : "outline"}',
     );
-  const save = [
-    ...editor.matchAll(
-      /<Button([^>]*)onClick=\{\(\) => void persist\(snapshot\)\}[^>]*>\s*\{saveState\.saveLabel\}/g,
-    ),
-  ];
-  expect(save.length).toBeGreaterThanOrEqual(2);
-  for (const m of save) {
-    expect(m[1]).toContain("disabled={saveState.saveDisabled}");
-    expect(m[1]).toContain('variant={dirty ? "default" : "outline"}');
-  }
+  const save = editor.match(
+    /<Button\s+disabled=\{saveState\.save\.disabled\}[^>]*onClick=\{\(\) => void persist\(snapshot\)\}[^>]*>\s*\{saveState\.save\.label\}/,
+  );
+  expect(save).not.toBeNull();
+  // One control, rendered in both layouts.
+  expect(editor.match(/\{saveControl\}/g)?.length).toBe(2);
 });
 
 it("EDIT-5: crear persona reintenta con el mismo requestId y no se traga el fallo de red", () => {

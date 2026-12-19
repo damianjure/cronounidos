@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ rpc: vi.fn() }));
+const m = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/editor/server", () => {
-  const context = async () => ({ client: { rpc: m.rpc } });
+  const context = async () => ({ client: { rpc: m.rpc, from: m.from } });
   return { editorContext: context, meetingEditorContext: context };
 });
 import { loadPublishPreview } from "../src/app/(interno)/cronograma/actions";
@@ -63,4 +63,46 @@ it("sin permiso de planificar no se bloquea: avisa con «forbidden»", async () 
     message: "forbidden",
   });
   expect(await loadPublishPreview("x")).toMatchObject({ ok: false });
+});
+
+// 18/12/2026: «<equipos> sin puestos» = equipos de la reunión sin ningún puesto.
+const tables = (rows: Record<string, { data: unknown; error: unknown }>) =>
+  m.from.mockImplementation((table: string) => ({
+    select: () => ({ eq: async () => rows[table] }),
+  }));
+const noClashes = () => answers({ data: [], error: null });
+it("lista los equipos de la reunión que no tienen ningún puesto, por nombre", async () => {
+  noClashes();
+  tables({
+    meeting_teams: {
+      data: [
+        { team_id: "t1", teams: { name: "Sonido" } },
+        { team_id: "t2", teams: { name: "Música" } },
+        { team_id: "t3", teams: { name: "Programa" } },
+      ],
+      error: null,
+    },
+    meeting_required_positions: { data: [{ team_id: "t2" }], error: null },
+  });
+  expect(await loadPublishPreview(id)).toEqual({
+    ok: true,
+    preview: {
+      ...summary,
+      overlaps: 0,
+      teamsWithoutPositions: ["Programa", "Sonido"],
+    },
+  });
+});
+it("si no puede leer los equipos, publica igual sin esa línea", async () => {
+  noClashes();
+  tables({
+    meeting_teams: { data: null, error: { message: "boom" } },
+    meeting_required_positions: { data: [], error: null },
+  });
+  const r = await loadPublishPreview(id);
+  expect(r).toMatchObject({ ok: true });
+  expect(
+    (r as { preview: { teamsWithoutPositions?: string[] } }).preview
+      .teamsWithoutPositions,
+  ).toBeUndefined();
 });

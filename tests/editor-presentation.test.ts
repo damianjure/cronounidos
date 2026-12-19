@@ -86,7 +86,7 @@ describe("editor heading summary", () => {
   });
   it.each([
     [{ busy: false, dirty: false }, "Guardado ✓"],
-    [{ busy: false, dirty: true }, "Cambios sin guardar"],
+    [{ busy: false, dirty: true, autosave: false }, "Cambios sin guardar"],
     [{ busy: true, dirty: true }, "Guardando…"],
   ])("reports edit state %o as %s", (state, label) => {
     expect(editorHeadingSummary({ ...base, ...state }).status).toBe(label);
@@ -125,15 +125,13 @@ describe("editorSaveState: un solo estado de guardado", () => {
       icon: "check",
       label: "Publicada · todo guardado",
     });
-    expect(state.saveLabel).toBe("Guardado ✓");
-    expect(state.saveDisabled).toBe(true);
+    expect(state.save.label).toBe("Guardado");
     expect(state.publishPrimary).toBe(false);
   });
   it("saved but not published yet: «Cambios sin publicar» and Publicar is primary", () => {
     const state = editorSaveState({ ...base, unpublishedChanges: true });
     expect(state.chip.label).toBe("Cambios sin publicar");
     expect(state.chip.tone).toBe("warn");
-    expect(state.saveDisabled).toBe(true);
     expect(state.publishPrimary).toBe(true);
   });
   it("never published: «Borrador · sin publicar» and Publicar is primary", () => {
@@ -145,17 +143,41 @@ describe("editorSaveState: un solo estado de guardado", () => {
     expect(state.chip.label).toBe("Borrador · sin publicar");
     expect(state.publishPrimary).toBe(true);
   });
-  it("unsaved edits: «Guardar ahora» is on and wins over the publication state", () => {
-    const state = editorSaveState({ ...base, dirty: true });
-    expect(state.chip.label).toBe("Cambios sin guardar");
-    expect(state.saveLabel).toBe("Guardar ahora");
-    expect(state.saveDisabled).toBe(false);
+  it("waiting for the autosave: the title keeps the meeting state and the bar says «Guardando…»", () => {
+    const state = editorSaveState({
+      ...base,
+      published: false,
+      unpublishedChanges: true,
+      dirty: true,
+    });
+    expect(state.chip.label).toBe("Borrador · sin publicar");
+    expect(state.save).toEqual({ kind: "status", label: "Guardando…" });
     expect(state.publishPrimary).toBe(true);
   });
-  it("saving: «Guardando…», the button stays off", () => {
+  it("saving: «Guardando…» as text, no button", () => {
     const state = editorSaveState({ ...base, busy: true, dirty: true });
     expect(state.chip.label).toBe("Guardando…");
-    expect(state.saveDisabled).toBe(true);
+    expect(state.save).toEqual({ kind: "status", label: "Guardando…" });
+  });
+  it("saved: the bar says «Guardado» as text", () => {
+    expect(editorSaveState(base).save).toEqual({
+      kind: "status",
+      label: "Guardado",
+    });
+  });
+  it("without autosave (demo) the manual button stays", () => {
+    const edited = editorSaveState({ ...base, dirty: true, autosave: false });
+    expect(edited.chip.label).toBe("Cambios sin guardar");
+    expect(edited.save).toEqual({
+      kind: "button",
+      label: "Guardar ahora",
+      disabled: false,
+    });
+    expect(editorSaveState({ ...base, autosave: false }).save).toEqual({
+      kind: "button",
+      label: "Guardado ✓",
+      disabled: true,
+    });
   });
 });
 
@@ -203,7 +225,7 @@ describe("a failed save never reads as saved", () => {
   ])("%o", (failure, label) => {
     const state = editorSaveState({ ...base, ...failure });
     expect(state.chip).toMatchObject({ tone: "warn", label });
-    expect(state.saveLabel).not.toContain("✓");
+    expect(state.save.label).not.toContain("✓");
     expect(
       editorHeadingSummary({
         date: "2026-12-20",
@@ -216,6 +238,37 @@ describe("a failed save never reads as saved", () => {
         ...failure,
       }).status,
     ).toBe(label);
+  });
+});
+
+it("a failed save: «No se guardó» in red and «Reintentar»", () => {
+  const state = editorSaveState({
+    published: true,
+    unpublishedChanges: false,
+    busy: false,
+    dirty: false,
+    saveFailed: true,
+  });
+  expect(state.save).toEqual({
+    kind: "button",
+    label: "Reintentar",
+    disabled: false,
+    failed: true,
+  });
+  expect(state.failureLabel).toBe("No se guardó");
+});
+it("unconfirmed save keeps the manual «Guardar ahora»", () => {
+  const state = editorSaveState({
+    published: true,
+    unpublishedChanges: false,
+    busy: false,
+    dirty: true,
+    saveFailed: true,
+    unconfirmed: true,
+  });
+  expect(state.save).toMatchObject({
+    kind: "button",
+    label: "Guardar ahora",
   });
 });
 

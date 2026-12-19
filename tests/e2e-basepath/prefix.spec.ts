@@ -237,13 +237,13 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await openMobileEdit(page);
   await (await privateNote(page)).fill(noteText);
   await finishMobileEdit(page);
-  await page
-    .getByRole("button", { name: "Guardar ahora", exact: true })
-    .click();
+  await expect(page.locator(".editor-save-status")).toHaveText("Guardado", {
+    timeout: 20_000,
+  });
   await page.getByRole("button", { name: "Publicar", exact: true }).click();
   await page
-    .getByRole("alertdialog", { name: "¿Publicar los cambios?" })
-    .getByRole("button", { name: "Publicar cambios", exact: true })
+    .getByRole("alertdialog", { name: /¿Publicar (la reunión|los cambios)\?/ })
+    .getByRole("button", { name: /^Publicar( igual)?$/ })
     .click();
   await expect(
     page

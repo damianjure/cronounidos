@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Publicar, responsables y guardado — bocetos</title><style>
+/* Valores de src/app/tokens.css (claro). */
+:root{--bg:#ebeef2;--panel:#f8f9fb;--text:#24232b;--muted:#504953;--control:#756d79;--accent:#71435e;--line:#d9d5dc;--wash:#f1ebf0;--edge:color-mix(in srgb,var(--control) 45%,var(--line));--yellow:#7a4a00;--yellowbg:#fdebc9;--red:#b42318;--green:#1f7a3a;--scrim:rgb(0 0 0 / 55%)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--text);font:400 16px/1.4 "Nunito Sans","Avenir Next",system-ui,sans-serif;padding:24px;width:820px}
+h1{font-size:28px;font-weight:700}
+.lead{color:var(--muted);margin:4px 0 8px;max-width:760px}
+h2{font-size:20px;font-weight:700;margin:40px 0 4px}
+.why{color:var(--muted);font-size:14px;margin-bottom:12px;max-width:760px}
+.grid{display:flex;gap:32px;align-items:flex-start}
+figure{width:360px}
+figcaption{font-size:14px;font-weight:700;margin-bottom:8px}
+.phone{width:360px;height:640px;background:var(--bg);border:1px solid var(--control);border-radius:16px;overflow:hidden;position:relative}
+.shot{width:360px;height:640px;border:1px solid var(--control);border-radius:16px;background-size:360px auto;background-repeat:no-repeat}
+.strip{height:132px;margin-top:8px}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.note b{color:var(--text)}
+/* App piezas */
+.top{height:52px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;font-weight:600}
+.pad{padding:12px 12px}
+.back{color:var(--accent);font-size:16px;margin:4px 0 8px}
+.title{font-size:28px;font-weight:700;line-height:1.15}
+.sched{font-size:16px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.dot.ok{background:var(--green)}
+.tabs{display:flex;background:var(--wash);border-radius:8px;padding:4px;margin:12px 0}
+.tabs span{flex:1;text-align:center;padding:8px 0;color:var(--muted)}
+.tabs .on{background:var(--panel);border:1px solid var(--accent);border-radius:8px;color:var(--text);font-weight:600}
+.notice{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px;color:var(--yellow);font-size:14px;display:flex;justify-content:space-between;margin-bottom:8px}
+.row{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px;display:flex;gap:10px}
+.row+.plus{margin:6px auto;width:28px;height:28px;border:1px dashed var(--control);border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:16px}
+.handle{color:var(--muted);width:16px}
+.row .body{flex:1}
+.row .line1{display:flex;justify-content:space-between;font-weight:700}
+.row .line1 span{font-weight:400;color:var(--muted)}
+.row .t{font-weight:400;color:var(--muted);margin-right:6px}
+.who{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:4px 0 -8px -8px;padding:0 8px;border-radius:8px;color:var(--yellow);font-size:14px;font-weight:600}
+.who u{text-decoration:underline;text-underline-offset:3px}
+.who.tap{background:var(--yellowbg)}
+.bar{position:absolute;left:0;right:0;bottom:64px;background:var(--panel);border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;align-items:center}
+.btn{min-height:44px;border-radius:8px;border:1px solid var(--control);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-weight:600;font-size:16px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sq{width:56px;padding:0;flex:none}
+.status{flex:1;white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;padding-left:4px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:14px;color:var(--muted)}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.dialog{position:absolute;left:16px;right:16px;top:150px;background:var(--panel);border-radius:12px;padding:20px 24px}
+.dialog h3{font-size:20px;font-weight:700;margin-bottom:12px}
+.review{border:1px solid var(--yellow);background:var(--yellowbg);border-radius:8px;padding:10px 12px;margin-bottom:12px;color:var(--yellow);font-size:14px}
+.review strong{display:block;color:var(--yellow);margin-bottom:4px}
+.review li{margin-left:18px}
+.dialog p{color:var(--muted);margin-bottom:8px}
+.dialog .btn{width:100%;margin-top:8px}
+.fail{color:var(--red)}
+.legend{font-size:14px;color:var(--muted);margin-top:24px;border-top:1px solid var(--line);padding-top:12px;max-width:760px}
+</style></head><body>
+<h1>Publicar, responsables y guardado — bocetos</h1>
+<p class="lead">Antes: capturas reales de <code>main</code> (18/12/2026, 360 px, datos ficticios). Después: maqueta con los tokens de <code>tokens.css</code>. Sale de <code>docs/auditoria-pantallas/20-opinion-personas-carga-18-12.md</code>. No está construido.</p>
+
+<h2>1 · Publicar avisa lo que falta</h2>
+<p class="why">Hoy el cartel ya lista «puestos sin asignar» y solapamientos. Faltan dos cosas que las tres personas no vieron: actividades sin responsable y equipos sin ningún puesto. «No se avisará a nadie» no dice por qué, y la primera vez dice «los cambios». Publicar sigue permitido: es una revisión, no un bloqueo.</p>
+<div class="grid">
+<figure><figcaption>Antes · reunión nueva, nunca publicada</figcaption><div class="shot" style="background-image:url(antes-publicar.png)"></div></figure>
+<figure><figcaption>Después</figcaption><div class="phone">
+ <div class="top">Crono Us</div>
+ <div class="pad"><div class="back">‹ Reuniones</div><div class="title">Domingo 24</div><div class="sched">Dom 24/01 · 10:00–10:30 · 30 min</div></div>
+ <div class="scrim"></div>
+ <div class="dialog">
+  <h3>¿Publicar la reunión?</h3>
+  <div class="review"><strong>Para revisar</strong><ul><li>3 actividades sin responsable</li><li>Programa y Sonido sin puestos</li><li>1 puesto sin asignar</li></ul></div>
+  <p>Va a aparecer en la agenda pública.</p>
+  <p>Nadie recibe aviso: todavía no hay personas asignadas.</p>
+  <span class="btn primary">Publicar igual</span>
+  <span class="btn">Seguir editando</span>
+ </div>
+</div>
+<p class="note"><b>Cambia:</b> título «la reunión» la primera vez («los cambios» después); dos líneas nuevas en «Para revisar»; el aviso dice por qué no se avisa; con algo para revisar el botón dice «Publicar igual», sin nada sigue «Publicar». Sin cambios en la base: el editor ya sabe qué actividades no tienen responsable y qué equipos no tienen puestos.</p>
+</figure>
+</div>
+
+<h2>2 · «Sin responsable» se puede tocar</h2>
+<p class="why">Elegir quién está a cargo de una actividad ya existe: es la pestaña «Personas» de su ficha, con el equipo de la actividad ya elegido. Ninguna de las tres la encontró: abrían la ficha en «Datos» y buscaban en la pestaña Personas de la reunión, que es otra cosa (puestos). El cambio es el camino, no la pantalla.</p>
+<div class="grid">
+<figure><figcaption>Antes · el texto no hace nada; la fila abre «Datos»</figcaption><div class="shot" style="background-image:url(antes-filas.png);background-position:0 -200px"></div></figure>
+<figure><figcaption>Después · «Sin responsable» es un botón</figcaption><div class="phone">
+ <div class="top">Crono Us</div>
+ <div class="pad">
+  <div class="notice"><span>Para completar: 3 sin responsables</span><span>›</span></div>
+  <div class="row"><span class="handle">═</span><div class="body"><div class="line1"><b><span class="t">10:00</span>Bienvenida</b><span>5 min</span></div><span class="who tap"><u>Sin responsable</u> · Elegir ›</span></div></div>
+  <div class="plus">+</div>
+  <div class="row"><span class="handle">═</span><div class="body"><div class="line1"><b><span class="t">10:05</span>Alabanza</b><span>20 min</span></div><span class="who tap"><u>Sin responsable</u> · Elegir ›</span></div></div>
+  <div class="plus">+</div>
+  <div class="row"><span class="handle">═</span><div class="body"><div class="line1"><b><span class="t">10:25</span>Mensaje</b><span>5 min</span></div><span class="who tap"><u>Sin responsable</u> · Elegir ›</span></div></div>
+ </div>
+ <div class="bar"><span class="btn sq">···</span><span class="status"><span class="dot ok"></span>Guardado</span><span class="btn primary">Publicar</span></div>
+ <div class="nav"><span>Inicio</span><span>Responder</span><span>Reuniones</span><span>Más</span></div>
+</div>
+<p class="note"><b>Cambia:</b> «Sin responsable · Elegir ›» con 44 px de toque abre la ficha <b>directamente en Personas</b> (derecha). Tocar el resto de la fila sigue abriendo «Datos». «Para completar» lleva a la primera actividad sin responsable, también en Personas.</p>
+</figure>
+</div>
+<div class="grid" style="margin-top:16px">
+<figure><figcaption>Lo que abre (ya existe, captura real)</figcaption><div class="shot" style="background-image:url(ficha-personas-hoy.png)"></div></figure>
+<figure><p class="note" style="margin-top:28px">Es la ficha de hoy, sin tocar: equipo de la actividad ya elegido, buscador y la lista con «Última vez» y «veces este mes». Lo único nuevo es entrar por acá.</p></figure>
+</div>
+
+<h2>3 · El guardado se ve automático</h2>
+<p class="why">La app ya guarda sola el borrador a los 4 s de cada cambio y avisa si salís antes. Pero en esos 4 s el título dice «Cambios sin guardar» y aparece el botón «Guardar ahora», y las tres creyeron que había que guardar a mano. Esto cambia la decisión del 24/11/2026 («Guardar ahora» mientras hay algo para guardar).</p>
+<div class="grid">
+<figure><figcaption>Antes · recién agregadas tres actividades</figcaption><div class="shot" style="background-image:url(antes-sin-guardar.png);height:300px"></div>
+<div class="shot strip" style="background-image:url(antes-sin-guardar.png);background-position:0 -1556px"></div></figure>
+<figure><figcaption>Después</figcaption><div class="phone" style="height:300px">
+ <div class="top">Crono Us</div>
+ <div class="pad"><div class="back">‹ Reuniones</div><div class="title">Domingo 24</div><div class="sched">Dom 24/01 · 10:00–10:15 · 15 min</div><div class="chip"><span class="dot"></span>Borrador · sin publicar</div>
+ <div class="tabs"><span class="on">Programa</span><span>Personas</span><span>Material</span></div></div>
+</div>
+<div class="phone strip" style="height:132px;margin-top:8px">
+ <div class="bar" style="bottom:64px;position:absolute"><span class="btn sq">···</span><span class="status"><span class="dot"></span>Guardando…</span><span class="btn primary">Publicar</span></div>
+ <div class="nav"><span>Inicio</span><span>Responder</span><span>Reuniones</span><span>Más</span></div>
+</div>
+<p class="note"><b>Cambia:</b> el título no pasa a «Cambios sin guardar»: sigue diciendo el estado de la reunión. En la barra, el lugar del botón es un texto: «Guardando…» y después «Guardado». «Guardar ahora» aparece solo si un guardado falla:</p>
+<div class="phone strip" style="height:68px;margin-top:8px">
+ <div class="bar" style="bottom:0;position:absolute"><span class="btn sq">···</span><span class="status fail"><span class="dot" style="background:var(--red)"></span>No se guardó</span><span class="btn">Reintentar</span><span class="btn primary">Publicar</span></div>
+</div>
+</figure>
+</div>
+
+<p class="legend">Reglas que se mantienen: el aviso al salir con cambios, la copia local y el guardado a los 4 s no cambian; tocar «Publicar» con cambios pendientes los guarda primero (como hoy). Dark mode y medición con <code>medir-aire.mjs</code> van con la construcción.</p>
+</body></html>
