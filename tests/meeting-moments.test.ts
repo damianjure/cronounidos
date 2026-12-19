@@ -368,7 +368,9 @@ const snapshot = (over: Record<string, unknown> = {}) => ({
     { id: "b1", name: "Mensaje", status: "running" },
     { id: "b2", name: "Libre", kind: "free", status: "pending" },
     { id: "b3", name: "Ofrenda", status: "pending" },
-  ],
+  ].map((block) => ({ liveNote: null, areaIndications: [], ...block })),
+  // `readLive` parses the answer and fills those two fields in; this mock skips
+  // that step, so the helper spells the defaults out.
   ...over,
 });
 

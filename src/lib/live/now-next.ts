@@ -1,3 +1,4 @@
+import { liveNotes } from "@/lib/live/live-notes";
 import { liveFocus, liveTiming, type LiveSnapshot } from "@/lib/live/model";
 
 // «Ahora» and «Sigue» for the En vivo moment: names only, read from the same
@@ -35,12 +36,15 @@ export function integranteView(
           (b) =>
             b.kind !== "free" && b.status === "pending" && mineIds.has(b.id),
         );
-  const role = turn
-    ? (source
-        .get(turn.id)
-        ?.people.find((p) => mine.fullName && p.name === mine.fullName)?.role ??
-      null)
-    : null;
+  const myRole = (id: string) =>
+    source
+      .get(id)
+      ?.people.find((p) => mine.fullName && p.name === mine.fullName)?.role ??
+    null;
+  const notesOf = (id: string) => {
+    const block = source.get(id);
+    return block ? liveNotes(block) : [];
+  };
   const first = timing.blocks.find((b) => b.kind !== "free");
   // Before the start nothing has begun: the first block is what comes first.
   const upcoming =
@@ -77,13 +81,17 @@ export function integranteView(
             startedAt: focus.active.estimatedStart,
             remainingMinutes: minutes(focus.remainingSeconds),
             overtime: focus.overtimeSeconds > 0,
+            mine: mineIds.has(focus.active.id),
+            role: mineIds.has(focus.active.id) ? myRole(focus.active.id) : null,
+            notes: notesOf(focus.active.id),
           }
         : null,
     turn: turn
       ? {
           id: turn.id,
           name: turn.name,
-          role,
+          role: myRole(turn.id),
+          notes: notesOf(turn.id),
           startsAt: turn.estimatedStart,
           inMinutes: minutes((turn.estimatedStart - now) / 1000),
         }

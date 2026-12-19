@@ -54,6 +54,9 @@ it("says what is on now and how many minutes are left", () => {
     startedAt: Date.parse("2099-11-01T13:00:00Z"),
     remainingMinutes: 5,
     overtime: false,
+    mine: false,
+    role: null,
+    notes: [],
   });
 });
 it("marks «Te toca» with the person's own role and minutes to go", () => {

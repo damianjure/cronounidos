@@ -54,8 +54,12 @@ export const liveSnapshot = z.object({
           }),
         )
         .default([]),
-      // Short indication for the operator; null for other readers.
+      // General indication: operators and who serves in the meeting; else null.
       liveNote: z.string().nullable().default(null),
+      // Indications per team: only the ones this reader may see.
+      areaIndications: z
+        .array(z.object({ team: z.string(), body: z.string() }))
+        .default([]),
       // Names only under the read_people rule; declines excluded.
       people: z
         .array(
