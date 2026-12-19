@@ -111,7 +111,7 @@ it("shows the person's own note on their turn, never on someone else's", () => {
   };
   expect(integranteView(snap(), withNote).turn?.notes).toEqual([
     {
-      key: "personal",
+      key: "personal-0",
       label: "Tu nota",
       text: "Iniciar la transmisión a las 09:50",
     },
@@ -125,4 +125,15 @@ it("shows the person's own note on their turn, never on someone else's", () => {
       personalNotes: { [uid(12)]: "otra" },
     }).turn,
   ).toBeNull();
+});
+it("a note on a meeting post goes with the person's turn, once", () => {
+  const view = integranteView(snap(), {
+    ...me,
+    postNotes: ["Llegá 15 minutos antes", "Llegá 15 minutos antes"],
+  });
+  expect(view.turn?.notes.map((n) => [n.label, n.text])).toEqual([
+    ["Tu nota", "Llegá 15 minutos antes"],
+  ]);
+  // Not on activities that are not theirs.
+  expect(view.now?.notes).toEqual([]);
 });

@@ -31,25 +31,28 @@ export async function loadMyLiveBlocks(
         .eq("meeting_id", meetingId)
         .eq("person_id", personId)
         .is("replaced_by_id", null)
-        .neq("status", "unavailable")
-        .not("block_id", "is", null),
+        .neq("status", "unavailable"),
     ]);
     const full = person.data
       ? `${person.data.first_name} ${person.data.last_name}`
       : null;
     const own = rows.data ?? [];
+    const withBlock = own.filter((r) => r.block_id);
+    const text = (r: { manager_note: unknown }) =>
+      typeof r.manager_note === "string" ? r.manager_note.trim() : "";
     return {
-      blockIds: own.map((r) => r.block_id as string),
+      blockIds: withBlock.map((r) => r.block_id as string),
       fullName: full,
-      // The person's own assignment row: the read policy already limits it to
-      // them and to whoever can assign for the team. Nothing of anyone else.
+      // The person's own assignment rows: the read policy already limits them
+      // to the person and to whoever can assign for the team. Nothing of
+      // anyone else. A note on an activity goes with it; one on a meeting post
+      // (no activity) goes with all of the person's turns.
       personalNotes: Object.fromEntries(
-        own.flatMap((r) =>
-          typeof r.manager_note === "string" && r.manager_note.trim()
-            ? [[r.block_id as string, r.manager_note.trim()]]
-            : [],
+        withBlock.flatMap((r) =>
+          text(r) ? [[r.block_id as string, text(r)]] : [],
         ),
       ),
+      postNotes: own.filter((r) => !r.block_id && text(r)).map(text),
     };
   } catch {
     return empty;

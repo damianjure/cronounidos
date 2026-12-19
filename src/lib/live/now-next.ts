@@ -21,6 +21,8 @@ export type MyLiveBlocks = {
   fullName: string | null;
   /** The note the manager left on this person's own assignment, by activity. */
   personalNotes?: Record<string, string>;
+  /** Notes on meeting posts (no activity): they go with every turn of the person. */
+  postNotes?: string[];
 };
 export function integranteView(
   snapshot: LiveSnapshot,
@@ -48,12 +50,17 @@ export function integranteView(
     null;
   const notesOf = (id: string) => {
     const block = source.get(id);
-    const personal = mine.personalNotes?.[id]?.trim();
+    const personal = [
+      mine.personalNotes?.[id]?.trim(),
+      ...(mineIds.has(id) ? (mine.postNotes ?? []) : []),
+    ].filter((text): text is string => !!text);
     return [
       ...(block ? liveNotes(block) : []),
-      ...(personal
-        ? [{ key: "personal", label: "Tu nota", text: personal }]
-        : []),
+      ...[...new Set(personal)].map((text, i) => ({
+        key: `personal-${i}`,
+        label: "Tu nota",
+        text,
+      })),
     ];
   };
   const first = timing.blocks.find((b) => b.kind !== "free");
