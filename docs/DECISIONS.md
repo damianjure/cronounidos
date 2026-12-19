@@ -597,7 +597,7 @@ El propietario pidió ordenar lo que había quedado afuera de la limpieza anteri
 
 Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026)) no hay verificación automática. A pedido del propietario se fijó un procedimiento local:
 
-- **`npm run verify`** (`scripts/verify-local.mjs`): lint, tipos, formato, tests con cobertura, build sin backend y `npm audit --omit=dev`; se detiene en el primer fallo, avisa si el árbol tiene cambios sin commitear o si no es Node 24, y imprime un bloque en Markdown con el commit para pegar en el PR. Con `--e2e` y `--e2e-auth` suma los E2E.
+- **`npm run verify`** (`scripts/verify-local.mjs`): lint, tipos, formato, código sin uso (`knip`, desde el 18/12/2026), tests con cobertura, build sin backend y `npm audit --omit=dev`; se detiene en el primer fallo, avisa si el árbol tiene cambios sin commitear o si no es Node 24, y imprime un bloque en Markdown con el commit para pegar en el PR. Con `--e2e` y `--e2e-auth` suma los E2E.
 - **Hook `pre-push`**: desde el 11/12/2026, `npm run verify:push` ejecuta lint, tipos, formato y tests antes de conectar. El hook, instalado con `npm install`, compara la verificación local con el commit ofrecido; un corte de red permite reintentar sin correr la suite otra vez. Los cambios solo Markdown sobre un destino conocido conservan la revisión rápida. No se saltea el hook ni se reemplaza la verificación de fusión.
 - **Regla de fusión**: no se fusiona un PR sin el bloque de `verify` del último commit pegado en él, y sin pasos fallidos. La comprueba quien fusiona; no hay forma de imponerla desde GitHub (el plan Free no permite proteger `main`).
 - **Prettier es obligatorio** para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz (`npm run format`, `npm run format:check`). Se reformatearon 163 archivos en un commit de estilo aparte, comprobado con `prettier --debug-check`, lint, tipos, 1471 tests y build; ese commit está en `.git-blame-ignore-revs`.
@@ -1494,6 +1494,10 @@ El propietario decidió que el nombre de marca es **Crono Us** (con «s» minús
 ## Al copiar una reunión, si la fecha ya está ocupada se ofrece la próxima libre — 17/12/2026
 
 Decisión del propietario. En «Nueva reunión › Copiar una reunión», si la fecha propuesta ya tiene una reunión, el aviso (una sola vez, junto a la fecha) ofrece **la próxima fecha libre, el mismo día de la semana** («Pasar al {fecha}»), además de «Abrir esa». La fecha libre se calcula con una función pura y probada (`nextFreeDate`, `src/lib/new-meeting.ts`): salta de a siete días y no mira reuniones canceladas ni de equipo (ensayos). Sigue siendo una oferta: no cambia la fecha sin que se toque el botón, y «Crear otra» sigue permitiendo dos reuniones el mismo día.
+
+## Una verificación, una subida y un PR por tanda — 18/12/2026
+
+Decisión del propietario, para ir más rápido con varias subsesiones sin bajar el control. **Motivo medido:** entre el 17 y el 18/12 hubo 27 verificaciones largas, unas 7,5 horas de máquina, porque cada subsesión corría la suite y la principal la repetía al integrar. **Reemplaza** fusionar las ramas de a una con una verificación combinada cada vez. Hasta 4 ramas por tanda; permisos, RLS y migraciones van aparte. **Costo aceptado:** algunos errores aparecen recién al juntar las ramas. El flujo está en `CONTRIBUTING.md`.
 
 ## Publicar avisa lo que falta, «Sin responsable» se toca y el guardado se ve automático — 18/12/2026
 

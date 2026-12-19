@@ -4,10 +4,10 @@ Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El esta
 
 ## Comandos
 - `npm run check` — lint + typecheck + format:check + tests + build.
-- `npm run verify` — verificación local previa a fusionar (no hay CI; GitHub Actions está apagado).
+- `npm run verify` — verificación local completa, una vez por tanda, antes de subir y fusionar (no hay CI; GitHub Actions está apagado).
 - `npm test` / `npm run test:rls` / `npm run test:e2e`.
 - `node scripts/auditar-diseno.mjs [--abrir-pliegues] <estado.json> <ancho> <ruta…>` — chequeo automático de las reglas medibles de DESIGN.md (JSON por ruta con `fallas[]` y `dudas[]`; `THEME=dark` para oscuro).
-- El hook `.githooks/pre-push` corre lint, typecheck, format y tests.
+- El hook `.githooks/pre-push` no corre los tests: exige que `npm run verify` (o `npm run verify:push`) haya pasado en ese commit y en ese worktree. Solo para cambios Markdown corre el chequeo de formato.
 
 ## Reglas rápidas
 - **Evidencia, no solo tests** (AGENTS.md, regla 10): cada cambio se entrega mostrando que funciona en la app corriendo —recorrido por rol, medición antes/después, consulta antes/después, test que falla si se rompe lo que cuida— y diciendo qué no se pudo comprobar. Sin evidencia no está terminado.

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // Decisión del 29/11/2026 (33): la dirección de la iglesia se carga una vez en
 // los ajustes y la agenda pública la usa en «Cómo llegar». Solo Administración
@@ -24,8 +24,7 @@ const place = async (meeting: string) =>
     .p as string | null;
 
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as } = actor(db));
   await db.exec(
     `insert into public.meetings(id,org_id,title,date,start_local_time,status) values('${published}','${ids.org}','Publicada',current_date+3,'10:00','draft'),('${draft}','${ids.org}','Borrador',current_date+4,'10:00','draft');

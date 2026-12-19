@@ -17,12 +17,6 @@ import { permissionRpc } from "@/lib/permission-rpc";
 export type Scope = "mine" | "all";
 type Params = Record<string, string | string[] | undefined>;
 
-/** Order of the pills as decided: first what is mine, then everything. */
-export const SCOPES: { key: Scope; label: string }[] = [
-  { key: "mine", label: "Mis reuniones" },
-  { key: "all", label: "Todas" },
-];
-
 /**
  * The chosen pill. «Todas» is today's list, so it is the default. «Mis
  * reuniones» reads `my_assignment_calendar`, which only lists what is still to
