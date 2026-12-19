@@ -92,7 +92,11 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · «Cancelar reunión» no está en los tres puntos de la reunión abierta; una reunión cerrada sigue diciendo «Publicada»; al publicar otra fecha, «Te toca» conserva la vieja hasta recargar; «Equipo › Cambiar» muestra solo 6 reuniones. (repaso en celular, 14/12/2026)
 - [ ] Baja · «Preguntar»: contestar dos veces (pestaña vieja) dice «Esa fecha ya no está en tus consultas» aunque la respuesta se guardó, y «Pregunta enviada.» sale también si no quedaba nadie. (revisión de código, 14/12/2026)
 
-### En vivo (9)
+### En vivo (12)
+
+- [ ] Vivo, pendientes del recorrido por equipo 19/12/2026 que no se arreglaron en la tanda de indicaciones: «Ver la lista de canales en el material» manda a un Material que Sonido y streaming no ven (falta lugar para material de Sonido); «0 asignados visibles a esta actividad» en una actividad propia; hora equivocada en «Te toca» (muestra el inicio de la reunión); avisos iguales, uno por actividad; la nota personal queda en Responder; la nota al equipo no llega a quien no confirmó (decidir, DECISIONES línea 729); textos de sistema («Solapamientos», «Cobertura parcial»). Informe: docs/auditoria-flujos/recorrido-equipos-19-12.md. (Recorrido por equipo, 19/12/2026)
+- [ ] Vivo, pruebas de permisos que faltan en `tests/integration/live-snapshot-details.test.ts` (sugeridas por la revisión de `get_live_snapshot` 19/12/2026): `anon` con `permission denied`, asignación reemplazada, reunión terminada o cancelada, misma persona en otra organización, asignación pendiente (ve la general), responsable de área sin asignación, `sees_any_area` sin asignación, tarea de área abre solo ese equipo. (Revisión de permisos, 19/12/2026)
+- [ ] Vivo, seguimiento: entre tarjetas hay 16 px y el Estándar pide 8, y los títulos «Ahora» y «Te toca» miden 20 px/700 contra 18/800 de la regla de títulos (`scripts/auditar-diseno.mjs`); ya estaba antes de la tanda de indicaciones. (Medición 19/12/2026)
 
 - [ ] E15 T6/T7, límites conocidos: Aplicar sube meetings.version; Jornada interrumpida sin cubrir (h:86) (primera carga 12/11/2026, §2 Defectos y pulido ya identificados)
 - [ ] H9: el atrás del sistema no cierra `AlertDialog`, `BlockPicker`, `TeamRequestForm` ni la consola en vivo; use-back-dismiss en varios; block-picker y team-request-form sin verificar. Avance 30/11/2026: selector de actividad resuelto (#300); falta `TeamRequestForm` (su confirmación redirige; necesita e2e). (h:580) (Auditoría de sensación nativa, 18/11/2026)

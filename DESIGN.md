@@ -1142,6 +1142,14 @@ Pedido y aprobado por el propietario. Al tocar «Iniciar reunión», si la reuni
 - **Vivo siempre oscuro:** decidido por el propietario el 08/12/2026 («En vivo va siempre oscuro»); ver la sección de abajo.
 
 
+### Vivo: indicaciones y «Te toca» durante la actividad — 19/12/2026
+
+Aprobado por el propietario («Arreglá los tres») tras el recorrido por equipo ([informe](docs/auditoria-flujos/recorrido-equipos-19-12.md)).
+
+- **Indicaciones:** en «Ahora» y en el próximo turno propio, la vista seguimiento y «Pantalla completa» muestran «General: …», la del equipo (nombre del equipo como rótulo) y las de las partes sin terminar, en el bloque `.live-notes`. Nunca la de otro equipo.
+- **«Te toca»:** sigue visible mientras la actividad propia está en curso; dice «Ahora · Te toca» con la función («Operador FOH»).
+- Sin colores nuevos ni tarjetas nuevas: el bloque vive dentro de las tarjetas «Ahora» y «Te toca».
+
 ### Vivo, revisión 09/12/2026 y 10/12/2026
 
 Movido desde «Alcance y excepciones del Estándar».
