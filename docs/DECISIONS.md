@@ -726,7 +726,7 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 ## Notas dirigidas entre equipos — 11/11/2026 (V2 etapa 8)
 
 - Envía quien integra Música, Sonido, Stream, Sonido Stream, Multimedia o Programa (nivel o nómina); Administración, Pastor y Producción sin equipo leen según las reglas pero no envían. Los destinatarios son esos mismos equipos.
-- Acceso calculado al abrir (`private.note_can_read`): nota general = autora, integrantes de los equipos destinatarios (si está vinculada a una reunión, solo quienes tienen asignación confirmada en ella con ese equipo) y Administración; nota con menciones = autora y mencionados que siguen en un equipo destinatario. Administración NO la lee por su rol. Salir y volver al equipo o perder y recuperar la confirmación quita y devuelve el acceso, sin mecanismo aparte.
+- Acceso calculado al abrir (`private.note_can_read`): nota general = autora, integrantes de los equipos destinatarios (si está vinculada a una reunión, solo quienes tienen en ella una asignación vigente y no rechazada con ese equipo: pendiente, «Aún no lo sé» o confirmada; «No puedo» o reemplazada no) y Administración; nota con menciones = autora y mencionados que siguen en un equipo destinatario. Administración NO la lee por su rol. Salir y volver al equipo o rechazar («No puedo») o perder la asignación y recuperarla quita y devuelve el acceso, sin mecanismo aparte. **Actualizado 19/12/2026** (propietario, hallazgo 9 del recorrido por equipo): antes se pedía haber confirmado; ahora basta la asignación vigente, la misma regla que `private.serves_in_live` del vivo.
 - El título de la reunión vinculada solo se muestra (y solo se puede vincular) a quien lee esa reunión; los avisos `note_received`/`note_reply` no llevan texto, reunión ni fecha de reunión y apuntan a `/notas`. Para eso `assignment_notifications.meeting_id` admite nulo.
 - Pantallas sin wireframe (el aprobado solo muestra la lectura): `/notas` (bandeja, archivadas, nueva nota con equipos, reunión opcional y menciones) y `/notas/[id]` (respuestas, archivar, no leída, eliminar), con el sistema de diseño vigente. Menú «Notas entre equipos» para quien integra un equipo o administra/planifica.
 - Menciones: lista de personas de los equipos elegidos visible solo a quien puede enviar (`team_note_candidates`); decisión consciente, tope de 6 equipos y 50 menciones.
@@ -1508,3 +1508,14 @@ Decisión del propietario sobre los bocetos de `docs/wireframes/publicar-y-guard
 - **Guardado:** **reemplaza la decisión del 24/11/2026** de mostrar «Guardar ahora» mientras haya algo para guardar (la app ya guardaba sola a los 4 s y las tres personas creyeron que había que guardar a mano). Ahora el título sigue diciendo el estado de la reunión, la barra dice «Guardando…» / «Guardado» y, si falla, «No se guardó» con «Reintentar». El botón manual queda en el modo demo y con «Guardado sin confirmar».
 - **No cambia:** el aviso al salir con cambios, la copia local, que «Publicar» guarde primero lo pendiente, y `shouldAutosave` (un fallo no se reintenta solo).
 - **Fuera de alcance, explorado aparte:** unificar «Equipo principal», responsables, puestos y «Responsable de participación».
+
+## Recorrido por equipo: indicaciones en vivo, «Te toca» y notas — 19/12/2026
+
+Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 2, 3 y 4», «Aceptar así»). Origen: [informe](auditoria-flujos/recorrido-equipos-19-12.md).
+
+- **Indicaciones en vivo:** quien sirve en la reunión recibe la general y la de su equipo, antes y durante la actividad (ver «Indicaciones por área» y «Indicaciones en la pestaña Reunión», actualizadas arriba).
+- **«Te toca»:** sigue visible durante la actividad propia y dice la hora de esa actividad, no la de inicio de la reunión.
+- **Avisos repetidos (hallazgo 7): se acepta que el aviso nombre la actividad** («Actividad: …» en el detalle). No se agrupan en un solo aviso por reunión; agruparlos queda como **mejora futura posible**.
+- **Nota personal (hallazgo 8):** la nota que el responsable deja en la asignación se ve también en la tarjeta de la reunión y en el vivo, sin moverla de Responder y sin abrir permisos (la misma fila que la persona ya podía leer).
+- **Nota al equipo (hallazgo 9):** la lee quien tiene la asignación vigente y no rechazada; ver la línea de «Acceso calculado al abrir».
+- **Material de Sonido (hallazgo 4):** sin decidir; en PENDIENTES.

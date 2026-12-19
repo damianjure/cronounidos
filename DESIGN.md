@@ -1158,6 +1158,14 @@ Aprobado por el propietario («Arreglá los tres») tras el recorrido por equipo
 - **«Te toca»:** sigue visible mientras la actividad propia está en curso; dice «Ahora · Te toca» con la función («Operador FOH»).
 - Sin colores nuevos ni tarjetas nuevas: el bloque vive dentro de las tarjetas «Ahora» y «Te toca».
 
+### «Te toca»: hora del turno, nota y avisos por actividad — 19/12/2026
+
+Aprobado por el propietario sobre el recorrido por equipo (hallazgos 6, 7 y 8).
+
+- **Hora:** la tarjeta «Te toca» (Inicio y reunión) dice la hora en que empieza la actividad propia, no la del inicio de la reunión. Con varias actividades, la más temprana. Sin actividad (puesto de reunión), la de la reunión.
+- **Nota del responsable:** la tarjeta de la reunión y el vivo (seguimiento, «Te toca» y «Ahora») muestran «Tu nota: …» con lo que el responsable dejó en la asignación; sigue también en Responder. Solo la propia, nunca la de otra persona.
+- **Avisos:** «Te asignaron como Operador FOH» lleva «Actividad: …» en el detalle, así que los avisos de una misma persona ya no son iguales.
+
 ### Vivo, revisión 09/12/2026 y 10/12/2026
 
 Movido desde «Alcance y excepciones del Estándar».
