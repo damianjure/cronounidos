@@ -38,6 +38,18 @@ it("assigned names the role, meeting, date and 24h time", () => {
     detail: "Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
   });
 });
+it("a role notice names its activity, so one person's notices differ", () => {
+  const a = noticeText(notice("assigned", { activity: "Alabanza" }));
+  const b = noticeText(notice("assigned", { activity: "Predicación" }));
+  expect(a.title).toBe(b.title);
+  expect(a.detail).toBe(
+    "Actividad: Alabanza · Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
+  );
+  expect(a.detail).not.toBe(b.detail);
+  expect(
+    noticeText(notice("removed", { activity: "Alabanza" })).detail,
+  ).toContain("Actividad: Alabanza");
+});
 it("falls back to the activity, then to a generic assignment", () => {
   const byActivity = assignmentNoticeList.parse([
     {
