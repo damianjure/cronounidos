@@ -631,6 +631,16 @@ Aprobado por el propietario el 14/12/2026. En «Personas» de la reunión, tambi
 - **Estados** en el lugar de «Pendiente»: «Sin preguntar», «Esperando respuesta», «Sin cuenta», «Dijo que puede». Ya publicado, se ven los de siempre.
 - **La pregunta** lleva solo la fecha: «¿Podés el dom 20/12?», con «Puedo», «No puedo» y «Aún no lo sé», en Inicio («Te preguntan») y en Responder › Disponibilidad. Desde la segunda vez suma «Es por: …». Nunca el título, el programa ni otras personas.
 
+### Asignar por rol: Coordinación pide, el Responsable elige — 19/12/2026
+
+Aprobado por el propietario sobre los bocetos A y B (18/12/2026). Sin cambios de color ni de tokens.
+
+- **Pedir (Personas de la reunión, quien edita roles):** en la tarjeta de un equipo con Responsable, grupo «Pedir a {equipo}» con un botón «Pedir {rol}» por cada rol del equipo, en línea y con salto de renglón. Debajo, «Ya pedidos: Rol (n), …» y «¿Falta uno? Pedíselo a {responsable}.». El formulario de siempre pasa a «Más opciones» (cantidad y prioridad).
+- **Inicio del Responsable:** tarjeta «Falta {rol}» con el equipo, «día · reunión», «Lo pidió {nombre}», «Y N puestos más» y el botón «Elegir quién». Va después de «en vivo» y de lo propio, y antes de «responder». Texto a pleno contraste sobre fondo oscuro (nada en `muted`).
+- **Lidera hoy:** reemplaza al desplegable y «Guardar». «Lidera hoy {nombre}» con «Cambiar», o «Falta quién lidere» con «Elegir»; la lista son quienes dijeron «puedo». Sin nadie: «Nadie dijo «puedo» todavía.».
+- **Ficha de una actividad con equipo:** sección «{equipo} en esta reunión» con una línea por puesto («Guitarra 1 · Ana · Confirmado», «Guitarra 2 · Falta») y el enlace «Elegir quién» o «Ver en Personas». El encabezado pasa a «Conduce (n)»; lo guardado dice «De antes».
+- **Aire:** 12 de cabecera, 8 entre campos y botones, 16 entre grupos dentro de la tarjeta del equipo. Con el resumen justo bajo el título (sin pestañas), 12.
+
 ### Mejoras visuales, etapa E1 — 07/12/2026
 
 Aprobadas por el propietario el 07/12/2026 sobre el lienzo de mejoras visuales (plan: [docs/PLAN-MEJORAS-VISUALES.md](docs/PLAN-MEJORAS-VISUALES.md)).

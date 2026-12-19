@@ -5,7 +5,7 @@ Actualizado el 19/12/2026. Rama `feat/asignar-por-rol`, creada desde `claude/pub
 ## Retomar
 1. Leer `odd/tasks/asignar-por-rol.md` hasta `## Log`: specs S1–S7, tareas T1–T6 y el log con las palabras del propietario.
 2. `git log --oneline -6`. Esperado: `739abc9` (T1), `103c6ad`, y los commits de documentación de los bocetos.
-3. Análisis, bocetos y evidencia: `docs/wireframes/asignar-simple/` (`README.md`, `index.html`, `bocetos.png`).
+3. Análisis, bocetos y evidencia: `docs/wireframes/asignar-simple/` (`README.md`, `index.html`).
 
 ## Decidido por el propietario
 - Se construye la A y las dos partes de la B (S1–S6).

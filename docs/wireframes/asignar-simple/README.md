@@ -4,7 +4,7 @@
 
 Origen: [auditoría 20, opinión de tres personas](../../auditoria-pantallas/20-opinion-personas-carga-18-12.md), punto 2 («asignar a la música es largo y confuso»). El propietario pidió explorarlo sin construir. **Nada de esto está construido ni aprobado.**
 
-- Bocetos: [index.html](index.html), renderizados en [bocetos.png](bocetos.png).
+- Bocetos: [index.html](index.html) (se abre en el navegador; la imagen renderizada pesaba más de 300 KB y no entra al repo, ver `tests/repo-weight.test.ts`).
 - Capturas «antes»: `antes-1` a `antes-6`. Son de `main` en `a88f27b`, con un build de producción local en el puerto 3200 contra el Supabase **local** y la semilla `pasada-android` (datos ficticios). Ancho 360 px, tema claro, rol Coordinación (`rprog`).
 
 ## Recomendación
@@ -140,7 +140,7 @@ Hugo Medina figura como Batería en los dos lados: pendiente en uno y confirmado
 
 ## 4 · Bocetos
 
-[index.html](index.html) y [bocetos.png](bocetos.png):
+[index.html](index.html):
 
 - **0 · Hoy:** las seis capturas del recorrido.
 - **«Quién hace qué»:** la regla del propietario y lo que hoy permite la app.

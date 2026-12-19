@@ -42,7 +42,7 @@ Objetivo: construir las opciones A y B de `docs/wireframes/asignar-simple/README
 | T3 | S2 | inline | hecha; falta probar en la app (T6) | migración 20270218120800 (`list_my_open_posts` + fecha en `get_meeting_staffing`); `tests/integration/open-posts-draft.test.ts` (9), `tests/home-open-posts.test.ts`, `tests/home-groups.test.ts`; rls-reviewer sin bloqueantes |
 | T4 | S6 | inline | hecha; falta probar en la app (T6) | migración 20270218120900 (calculado al leer, decisión del propietario 19/12); 2 casos nuevos en `tests/integration/participation-lead.test.ts` |
 | T5 | S5 | inline | hecha; falta probar en la app (T6) | `tests/editor-team-posts.test.ts` (4), `tests/editor-detail-tabs.test.ts` sin cambios; sin migración: lee el staffing que el editor ya traía |
-| T6 | S7 | inline: recorrido por rol a 360 px, `medir-aire.mjs`, DESIGN.md, PENDIENTES | pendiente | — |
+| T6 | S7 | inline: recorrido por rol a 360 px, `medir-aire.mjs`, DESIGN.md, PENDIENTES | hecha; falta el `npm run verify` completo | app compilada con `rprog` y `rmus`: pedir puesto, «Falta {rol}», «Lidera hoy», ficha con «Conduce»; `medir-aire` claro y oscuro sin huecos fuera de regla; DESIGN, PENDIENTES y STATUS al día |
 
 Ninguna tarea delega por ahora: las unidades dependen unas de otras (T2 y T3 usan T1). T1 toca seguridad (ítem 2), así que lleva verificador independiente y su propio commit.
 

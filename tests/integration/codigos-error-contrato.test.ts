@@ -131,6 +131,10 @@ const reshapedLater = [
   "decide_swap",
   "request_swap",
   "get_meeting_staffing",
+  // puestos_vacios_del_borrador y lidera_hoy_deducido: función nueva y
+  // función cuyo cuerpo ahora deduce quién lidera.
+  "list_my_open_posts",
+  "participation_leads",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

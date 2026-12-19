@@ -5,7 +5,11 @@ import { StatusPill } from "@/components/status-pill";
 import { dateLabel } from "@/lib/date-label";
 import { meetingPill } from "@/lib/home-admin";
 import type { homeNextCard } from "@/lib/home-next";
-import { askedByLine, openPostHref, type OpenPost } from "@/lib/home-open-posts";
+import {
+  askedByLine,
+  openPostHref,
+  type OpenPost,
+} from "@/lib/home-open-posts";
 import {
   missingLine,
   steppedDownLine,
@@ -180,11 +184,9 @@ export function OpenPostsCard({ posts }: { posts: OpenPost[] }) {
       <p>
         {first.title} · {dateLabel(first.date)}
       </p>
-      {asked && <p className="muted">{asked}</p>}
+      {asked && <p>{asked}</p>}
       {rest > 0 && (
-        <p className="muted">
-          {rest === 1 ? "Y 1 puesto más" : `Y ${rest} puestos más`}
-        </p>
+        <p>{rest === 1 ? "Y 1 puesto más" : `Y ${rest} puestos más`}</p>
       )}
       <Link className="button button-primary" href={openPostHref(first)}>
         Elegir quién

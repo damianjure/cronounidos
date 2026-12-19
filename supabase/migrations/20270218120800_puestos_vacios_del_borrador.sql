@@ -21,7 +21,7 @@
 -- Reversion: drop function public.list_my_open_posts(uuid); patch get_meeting_staffing
 -- back by removing the `'date',...` pair after `'closed',...`.
 
-create function public.list_my_open_posts(p_org uuid) returns jsonb
+create or replace function public.list_my_open_posts(p_org uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
     'meetingId', m.id,

@@ -21,7 +21,7 @@ declare m public.meetings; v_any boolean := false; t record; v_out jsonb := '[]'
 begin
   select * into m from public.meetings where id = p_meeting;
   if m.id is null or auth.uid() is null or not private.is_member(m.org_id) or not private.rehearsal_ok(m.id) then
-    raise exception 'Forbidden';
+    raise exception 'Forbidden' using errcode = '42501';
   end if;
   for t in
     select distinct tm.id, tm.name from public.teams tm
@@ -60,6 +60,6 @@ begin
            where pe.org_id = m.org_id and private.participation_candidate(m.org_id, m.id, t.id, pe.id)), '[]'::jsonb)
         else '[]'::jsonb end));
   end loop;
-  if not v_any then raise exception 'Forbidden'; end if;
+  if not v_any then raise exception 'Forbidden' using errcode = '42501'; end if;
   return v_out;
 end $$;

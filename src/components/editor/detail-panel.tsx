@@ -86,7 +86,7 @@ export function DetailPanel({
   editSub,
   onMove,
   pickerData,
-  teamPosts,
+  teamPosts = {},
   requestDelete,
   selectBlock,
   setConverting,
@@ -123,7 +123,7 @@ export function DetailPanel({
   onMove: (key: string, offset: number) => void;
   pickerData: PickerData | null;
   /** The team's posts of the meeting, by team: read only, from Personas. */
-  teamPosts: Record<string, TeamPosts>;
+  teamPosts?: Record<string, TeamPosts>;
   requestDelete: (key: string) => void;
   selectBlock: (key: string) => void;
   setConverting: (index: number | null) => void;

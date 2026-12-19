@@ -59,6 +59,15 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Reportar un problema o sugerir una mejora desde la app: decidir el alcance antes de construir. Propuesta en [REPORTES-DE-LA-APP.md](producto/REPORTES-DE-LA-APP.md). _(origen: propuesta del 14/12/2026, rescatada de la carpeta principal)_
 - [x] Códigos de error: `isDbError(error, "forbidden")` toma como «sin permiso» cualquier 42501, también el `permission denied` nativo de Postgres (un GRANT que falta) y los rechazos de RLS. Riesgo: una lectura con un GRANT faltante se muestra como «no encontrado» o «sin permiso» en vez de «falla». Sin probar en `main`. Decidir si se limita a los textos de la tabla (los tests de `dbErrorVariants("forbidden")` exigen hoy lo contrario). (PR C de códigos de error, 17/12/2026) **Decidido el 17/12/2026: se deja así** (ver DECISIONS › Códigos de error estables).
 
+### Asignar por rol: lo que quedó afuera (19/12/2026)
+
+- [ ] Acceso desde la fila del programa: «{n} de {m} · Pedir puestos ›» del boceto A1 no está; hoy la hoja vive solo en Personas. (Asignar por rol, T2)
+- [ ] «Sin responsable» en el resumen y en el editor sigue diciéndose para un equipo sin quién lidere; revisar el texto ahora que «Lidera hoy» se deduce. (T4)
+- [ ] Confirmar con el propietario que «De antes» reemplaza a «Asignación existente» en la ficha, y si la lista de personas de la ficha se oculta cuando el equipo tiene puestos (hoy se mantiene). (T5)
+- [ ] Un Colaborador de Programa que no es Responsable no pasa `can_edit_roles_in`: no ve «Pedir a {equipo}». Decidir si debe poder pedir. (T2)
+- [ ] El puesto es de la reunión, no de una actividad; ligarlo a una actividad es la opción C del boceto. (T5)
+- [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (T3)
+
 ## Por construir o arreglar (código)
 
 
