@@ -69,6 +69,21 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (T3)
 - [ ] Un Integrante de Programa que abre «Personas» de un borrador ve el título y las pestañas pero el cuerpo vacío, sin mensaje. Encontrado en el recorrido con `iprog` (19/12/2026); no comparado con la versión anterior (`personas/page.tsx` no cambió desde el 17/12). Decidir qué debe decirle.
 
+**Esperan una decisión del propietario (19/12/2026, cierre de asignar por rol):**
+
+- [ ] **«De antes» y la lista de personas de la ficha.** ¿«De antes» reemplaza a «Asignación existente» en la ficha de una actividad? ¿La lista de personas se oculta cuando el equipo tiene puestos (hoy se mantiene)? Sin tu respuesta no se toca. (T5)
+- [ ] **Colaborador de Programa y pedir puestos.** Hoy no pasa `can_edit_roles_in` y no ve «Pedir a {equipo}». Si debe poder, es cambio de permisos: migración, revisión de `rls-reviewer` y tanda aparte. (T2)
+- [ ] **Opción C: ligar un puesto a una actividad.** Es cambio de esquema y no se hace salvo que lo pidas; «en esta reunión» ya cubre el uso actual. (T5)
+- [ ] **Atajo «Pedir puestos» en la tarjeta «Falta…» de arriba del editor.** Se decidió el 19/12 no ponerlo en cada fila; si se ve que Coordinación no encuentra el enlace de la ficha, sumarlo ahí. Decidir cuándo medir si lo encuentra.
+- [ ] **Cuerpo vacío de Personas para un Integrante de Programa** en un borrador (`iprog`): decidir qué debe decirle (mensaje, redirección o ocultar la pestaña). No se comparó con la versión anterior.
+
+**Sin comprobar (no es decisión, falta correrlo):**
+
+- [ ] 17 e2e quedaron omitidos en la corrida de los siete archivos que tocan asignar por rol; no se analizó por qué.
+- [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre.
+- [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo).
+- [ ] Las tres migraciones (`…0700`, `…0800`, `…0900`) están aplicadas al Supabase real, pero no se probó en producción con cuentas reales: conviene que Coordinación y un Responsable lo prueben una vez.
+
 ## Por construir o arreglar (código)
 
 
