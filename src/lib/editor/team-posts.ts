@@ -5,6 +5,10 @@ type Source = {
   teams: {
     id: string;
     name: string;
+    /** Whether the caller may create posts for this team (plan + edit roles). */
+    configure?: boolean;
+    /** Whether the caller may assign people to its posts; absent in older payloads. */
+    canAssign?: boolean;
     positions: {
       id: string;
       role: string;
@@ -19,6 +23,9 @@ export type TeamPosts = {
   lines: { id: string; text: string; vacant: boolean }[];
   /** Required posts nobody holds: what «Elegir quién» is for. */
   missing: number;
+  /** What the database lets the viewer do with this team's posts. */
+  configure: boolean;
+  canAssign: boolean;
 };
 
 /**
@@ -54,7 +61,21 @@ export function teamPostsView(source: Source | null): Map<string, TeamPosts> {
       missing: team.positions.filter(
         (p) => !p.assignment && p.priority !== "optional",
       ).length,
+      configure: team.configure === true,
+      // Older payloads did not say: the link was always offered then.
+      canAssign: team.canAssign !== false,
     });
   }
   return out;
+}
+
+/**
+ * The link under a team's posts in the activity's sheet, worded for what the
+ * viewer can do there. `null` when there is nothing to do on Personas, so
+ * nobody is sent to a screen that would be empty for them.
+ */
+export function postsLinkLabel(team: TeamPosts): string | null {
+  if (team.lines.length === 0) return team.configure ? "Pedir puestos" : null;
+  if (!team.canAssign) return team.configure ? "Pedir puestos" : null;
+  return team.missing > 0 ? "Elegir quién" : "Ver en Personas";
 }
