@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // V2 E20 T3 y T4 (S3): registro y corrección de participación. Confirmada y sin
 // corrección cuenta como participante; la corrección guarda autora e historial;
@@ -13,8 +13,7 @@ const rev = id(310),
   pos = id(330),
   pos2 = id(331);
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as, outcome } = actor(db));
   await db.exec(`
 insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev}','${ids.org}','${ids.meeting}',1,'${id(3)}',now()-interval '1 day','Domingo ficticio',current_date,'10:00');

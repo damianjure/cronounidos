@@ -22,8 +22,8 @@ function weekAfter(date: string) {
   return day.toISOString().slice(0, 10);
 }
 
-/** What a copy brings; shared with «Copiar la anterior». */
-export function CopyFold({
+/** What a copy brings. */
+function CopyFold({
   options,
   disabled,
   onChange,

@@ -1,5 +1,6 @@
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
+import { migratedDb } from "../integration/support/migrated-db";
 
 // PGlite world for the V2 access suites: every migration applied, two orgs,
 // the base teams and one user per access of the plan's matrix. Fictitious data.
@@ -23,6 +24,8 @@ export const U = {
   other: 13,
 } as const;
 
+const PRELUDE = `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}',banned_until timestamptz);create table auth.identities(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,provider text not null);create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`;
+
 export class World {
   db!: PGlite;
   teams: Record<string, string> = {};
@@ -31,13 +34,10 @@ export class World {
   /** `stopBefore`: apply only migrations that sort before it (to rehearse one migration over old data). */
   static async create(extraUsers = 0, stopBefore?: string): Promise<World> {
     const w = new World();
-    w.db = new PGlite();
-    await w.db.exec(
-      `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}',banned_until timestamptz);create table auth.identities(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,provider text not null);create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+    w.db = await migratedDb(
+      PRELUDE,
+      stopBefore ? (f) => f < stopBefore : undefined,
     );
-    for (const f of readdirSync("supabase/migrations").sort())
-      if (!stopBefore || f < stopBefore)
-        await w.db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
     const users = Array.from({ length: 13 + extraUsers }, (_, i) => i + 1);
     const home = users.filter(
       (n) => n !== U.foreignAdmin && n !== U.foreignResp,

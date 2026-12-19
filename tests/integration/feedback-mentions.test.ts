@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // V2 E20 T2 (S2): menciones en el feedback privado. Sin mención solo lo leen la
 // autora y Administración; `@Responsable` suma al Responsable de ese equipo;
@@ -12,8 +12,7 @@ let outcome: ReturnType<typeof actor>["outcome"];
 const req = (n: number) => id(900 + n);
 const SECRET = "Texto privado ficticio del envío";
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as, outcome } = actor(db));
   await db.exec(`
 insert into public.area_roles(org_id,user_id,team_id,level) values('${ids.org}','${id(5)}','${ids.sonido}','responsible'),('${ids.org}','${id(9)}','${ids.alabanza}','responsible');

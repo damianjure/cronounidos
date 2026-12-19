@@ -42,6 +42,7 @@ npm run verify
 npm run lint
 npm run typecheck
 npm run format:check
+npm run knip
 npm test
 npm run test:coverage
 npm run build

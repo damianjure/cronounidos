@@ -1,5 +1,5 @@
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { migratedDb } from "../integration/support/migrated-db";
 import { PRODUCTION_CLEANUP } from "./legacy-production";
 
 // Shared PGlite world for the step 5 suites: two orgs, the four areas and every
@@ -37,19 +37,18 @@ export const U = {
 } as const;
 export type Db = PGlite;
 
+const PRELUDE = `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`;
+
 /**
  * `stopBefore`: apply only migrations that sort before it. Only a window that
  * ends at or before the Producción cleanup keeps a Producción account; over
  * the full set `U.production` is a plain member (the role no longer exists).
  */
 export async function createWorld(stopBefore?: string): Promise<PGlite> {
-  const db = new PGlite();
-  await db.exec(
-    `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+  const db = await migratedDb(
+    PRELUDE,
+    stopBefore ? (f) => f < stopBefore : undefined,
   );
-  for (const f of readdirSync("supabase/migrations").sort())
-    if (!stopBefore || f < stopBefore)
-      await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   const legacyProduction =
     stopBefore !== undefined && stopBefore <= PRODUCTION_CLEANUP;
   const users = Object.values(U);

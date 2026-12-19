@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
+import { actor, createSeededDb, id, ids } from "./support/e20-db";
 
 // Segunda tanda del inventario de seguridad (30/11/2026): diez funciones que
 // trabajan sobre ensayos, tareas, adelantos de repertorio, bloques y reemplazos
@@ -32,8 +32,7 @@ const one = async <T>(sql: string) =>
 const value = async <T>(sql: string) => Object.values(await one<T>(sql))[0];
 
 beforeAll(async () => {
-  db = await createDb();
-  await bootstrap(db);
+  db = await createSeededDb();
   ({ as, outcome } = actor(db));
   // Quien llama desde la otra iglesia es Administración ahí: tiene todos los
   // permisos, pero solo en su propia iglesia.
