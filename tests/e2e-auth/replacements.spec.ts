@@ -72,7 +72,7 @@ const unfold = async (page: Page) => {
   await page.evaluate(() =>
     document
       .querySelectorAll(
-        "details.team-accordion, details.team-accordion details, details.fold-form",
+        "details.team-accordion, details.team-accordion details, details.fold-form, details.fold-row, details.fold-row details",
       )
       .forEach((d) => ((d as HTMLDetailsElement).open = true)),
   );
