@@ -362,7 +362,7 @@ export function PositionsTeam({
                     ) : undefined
                   }
                   assign={
-                    !view.closed ? (
+                    !view.closed && team.canAssign !== false ? (
                       <PositionAssign
                         id={id}
                         board={board}

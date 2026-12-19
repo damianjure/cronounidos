@@ -12,6 +12,9 @@ export const staffing = z.object({
   teams: z.array(
     choice.extend({
       configure: z.boolean(),
+      // Whether the caller may assign people to this team's posts (a team with a
+      // Responsable picks its own people). Optional for payloads from before.
+      canAssign: z.boolean().optional(),
       roles: z.array(choice),
       people: z.array(choice),
       positions: z.array(

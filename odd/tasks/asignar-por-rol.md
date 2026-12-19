@@ -16,7 +16,7 @@ Objetivo: construir las opciones A y B de `docs/wireframes/asignar-simple/README
 - **S3 · Coordinación no asigna en equipos con responsable.**
   - Se saca «Asignás como excepción» (`positions-assign.tsx:54`), en la pantalla y en la base.
   - Coordinación sigue asignando en equipos sin responsable y en Programa.
-  - *Supuesto, a confirmar:* Admin conserva la excepción.
+  - Admin conserva la excepción (L6). Solo la pierde quien no es del equipo y no es Admin.
 - **S4 · El Responsable ve su equipo en el borrador.** El propietario respondió «Sí, en borrador». El Responsable abre Personas de su equipo en una reunión en borrador y asigna antes de publicar. No ve el resto del borrador. La base ya lo permite (`get_meeting_staffing` sin filtro de borrador); falta llevarlo ahí desde el aviso y pasarle el día de la reunión a la hoja.
 - **S5 · La ficha de una actividad de equipo muestra los puestos (B).**
   - La ficha › Personas muestra «Conduce», el responsable de la actividad, y «{equipo} en esta actividad», con los puestos de ese equipo para el día.
@@ -37,7 +37,7 @@ Objetivo: construir las opciones A y B de `docs/wireframes/asignar-simple/README
 
 | ID | Specs | Ruta | Estado | Commit / evidencia |
 |---|---|---|---|---|
-| T1 | S3, S4 | inline; permisos con `rls-reviewer` como verificador | pendiente | — |
+| T1 | S3 | delegado (Sonnet, contexto largo del padre); `rls-reviewer` como verificador | hecha, falta aviso de borrador (S4, ver T3) | migración 20270218120700; `test:rls` 2526 ok + 2 por corregir → corregidos; rls-reviewer sin bloqueantes |
 | T2 | S1 | inline | pendiente | — |
 | T3 | S2 | inline | pendiente | — |
 | T4 | S6 | inline | pendiente | — |
@@ -57,4 +57,8 @@ Ninguna tarea delega por ahora: las unidades dependen unas de otras (T2 y T3 usa
   - `rmus` recibe «No encontramos esta reunión» en el Programa de un borrador, pero **sí abre** `/personas` del borrador, con solo su equipo (`loadStaffingOnlyNav`, `src/lib/meeting-nav.ts:160`). Sin el día: la hoja pide motivo. Corregido el 18/12 tras probarlo.
   - La hoja deja asignar a Coordinación «como excepción».
   - El mapa con archivo:línea está en `docs/wireframes/asignar-simple/README.md`.
+- **L6 (18/12/2026, propietario, por la sesión coordinadora):** «Sí, Admin asigna»
+- **L7 (18/12/2026):** rama `feat/asignar-por-rol` creada desde `bd9a54d` (publicar-guardar, PR #543). T1 empieza con un escritor Sonnet medio (regla del propietario, código = Sonnet) y verificador aparte.
 - **Siguiente paso:** esperar el aviso de publicar-guardar, crear la rama desde la suya, `git var GIT_AUTHOR_IDENT`, `npm ci`, y empezar por T1.
+- **L8 (19/12/2026):** T1 (S3) hecha: Coordinación no asigna en equipos con responsable con cuenta aprobada; Admin, el equipo y equipos sin responsable no cambian. `rls-reviewer`: sin bloqueantes. Riesgos anotados: Coordinación pierde también la lista de recuperación, deshacer la carga automática y pedir reemplazo en vivo en esos equipos; `copy_meeting_staffing` y `load_position` siguen cargando personas (declarado). S4 no necesita permisos: el Responsable ya abre Personas del borrador; falta entrada y día (T3).
+- **L9 (19/12/2026, propietario):** «Que los conserve» (Coordinación conserva reemplazos en vivo, lista de recuperación y deshacer carga automática en equipos con responsable). `private.can_staff_team` queda como estaba.
