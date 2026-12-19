@@ -37,7 +37,7 @@ import {
   type PickerData,
 } from "@/lib/staffing/responsible-list";
 import Link from "next/link";
-import type { TeamPosts } from "@/lib/editor/team-posts";
+import { postsLinkLabel, type TeamPosts } from "@/lib/editor/team-posts";
 import { PasteLink, type NewLink } from "./paste-link";
 import { blockPresentation } from "@/lib/editor/presentation";
 import {
@@ -540,14 +540,14 @@ export function DetailPanel({
                     ) : (
                       <p className="muted">Todavía sin puestos.</p>
                     )}
-                    <Link
-                      className="title-action"
-                      href={`/cronograma/${snapshot.meetingId}/personas#equipo-${team}`}
-                    >
-                      {teamPosts[team].missing > 0
-                        ? "Elegir quién"
-                        : "Ver en Personas"}
-                    </Link>
+                    {postsLinkLabel(teamPosts[team]) && (
+                      <Link
+                        className="title-action"
+                        href={`/cronograma/${snapshot.meetingId}/personas#equipo-${team}`}
+                      >
+                        {postsLinkLabel(teamPosts[team])}
+                      </Link>
+                    )}
                   </section>
                 )}
                 <details
