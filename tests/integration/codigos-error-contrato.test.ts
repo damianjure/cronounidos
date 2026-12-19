@@ -124,6 +124,11 @@ const reshapedLater = [
   // Indicaciones en vivo: agrega `private.serves_in_live` y reescribe el cuerpo.
   "serves_in_live",
   "get_live_snapshot",
+  // «Te toca» con la hora del turno: agrega una columna al retorno.
+  "my_assignment_calendar",
+  // Notas de equipo: la condición de estado de quién lee y de cuándo pierde acceso.
+  "note_readers",
+  "note_access_on_confirmation",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
