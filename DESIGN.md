@@ -639,6 +639,7 @@ Aprobado por el propietario sobre los bocetos A y B (18/12/2026). Sin cambios de
 - **Inicio del Responsable:** tarjeta «Falta {rol}» con el equipo, «día · reunión», «Lo pidió {nombre}», «Y N puestos más» y el botón «Elegir quién». Va después de «en vivo» y de lo propio, y antes de «responder». Texto a pleno contraste sobre fondo oscuro (nada en `muted`).
 - **Lidera hoy:** reemplaza al desplegable y «Guardar». «Lidera hoy {nombre}» con «Cambiar», o «Falta quién lidere» con «Elegir»; la lista son quienes dijeron «puedo». Sin nadie: «Nadie dijo «puedo» todavía.».
 - **Ficha de una actividad con equipo:** sección «{equipo} en esta reunión» con una línea por puesto («Guitarra 1 · Ana · Confirmado», «Guitarra 2 · Falta») y el enlace «Elegir quién» o «Ver en Personas». El encabezado pasa a «Conduce (n)»; lo guardado dice «De antes».
+- **Resumen › «Para atender»:** la fila de un equipo sin quién lidere dice «Falta quién lidere» (antes «Sin responsable»), igual que en Personas. «Sin responsable · Elegir ›» queda solo para la actividad sin nadie en el editor (19/12/2026).
 - **Aire:** 12 de cabecera, 8 entre campos y botones, 16 entre grupos dentro de la tarjeta del equipo. Con el resumen justo bajo el título (sin pestañas), 12.
 
 ### Mejoras visuales, etapa E1 — 07/12/2026

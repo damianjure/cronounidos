@@ -162,7 +162,7 @@ describe("open meeting", () => {
       ["Guitarra", "Por confirmar", "pending"],
       ["Preparar lecturas", "Vencida", "alert"],
       ["Tarea vencida", "Pendiente", "pending"],
-      ["Sonido", "Sin responsable", "pending"],
+      ["Sonido", "Falta quién lidere", "pending"],
     ]);
   });
 });

@@ -62,7 +62,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ### Asignar por rol: lo que quedó afuera (19/12/2026)
 
 - [ ] Acceso desde la fila del programa: «{n} de {m} · Pedir puestos ›» del boceto A1 no está; hoy la hoja vive solo en Personas. (Asignar por rol, T2)
-- [ ] «Sin responsable» en el resumen y en el editor sigue diciéndose para un equipo sin quién lidere; revisar el texto ahora que «Lidera hoy» se deduce. (T4)
+- [x] «Sin responsable» del resumen pasó a «Falta quién lidere» (igual que en Personas). El «Sin responsable · Elegir ›» del editor es de la actividad, no del equipo, y se queda. (T4, 19/12/2026)
 - [ ] Confirmar con el propietario que «De antes» reemplaza a «Asignación existente» en la ficha, y si la lista de personas de la ficha se oculta cuando el equipo tiene puestos (hoy se mantiene). (T5)
 - [ ] Un Colaborador de Programa que no es Responsable no pasa `can_edit_roles_in`: no ve «Pedir a {equipo}». Decidir si debe poder pedir. (T2)
 - [ ] El puesto es de la reunión, no de una actividad; ligarlo a una actividad es la opción C del boceto. (T5)
