@@ -28,6 +28,7 @@ import { QuickAdd } from "./quick-add";
 import { blocksToComplete, sectionTotals } from "@/lib/editor/completion";
 import { useWorshipView } from "@/lib/worship/context";
 import { worshipForBlock } from "@/lib/worship/view";
+import type { TeamPosts } from "@/lib/editor/team-posts";
 import { DetailPanel, type DetailTab } from "./detail-panel";
 import { ChevronRight, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -120,6 +121,7 @@ export function MeetingEditor({
   canPublish = true,
   canShare = false,
   pickerData = null,
+  teamPosts = {},
   initialReview = null,
   tabs,
   shareAction,
@@ -142,6 +144,8 @@ export function MeetingEditor({
   canShare?: boolean;
   // Who can, per team, for the saved date. Null without that reading.
   pickerData?: PickerData | null;
+  /** The team's posts of the meeting by team, for the activity sheet. */
+  teamPosts?: Record<string, TeamPosts>;
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
   tabs?: React.ReactNode;
@@ -1820,6 +1824,7 @@ export function MeetingEditor({
               void move(key, offset);
             }}
             pickerData={pickerData}
+            teamPosts={teamPosts}
             requestDelete={requestDelete}
             selectBlock={selectBlock}
             setConverting={setConverting}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asignar personas, más simple — bocetos</title><style>
+/* Valores de src/app/tokens.css (claro). */
+:root{--bg:#ebeef2;--panel:#f8f9fb;--text:#24232b;--muted:#504953;--control:#756d79;--accent:#71435e;--line:#d9d5dc;--wash:#f1ebf0;--edge:color-mix(in srgb,var(--control) 45%,var(--line));--yellow:#7a4a00;--yellowbg:#fdebc9;--red:#b42318;--green:#1f7a3a;--scrim:rgb(0 0 0 / 55%);--music:#a23c6c;--musicbg:#fbe4ee}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--text);font:400 16px/1.4 "Nunito Sans","Avenir Next",system-ui,sans-serif;padding:24px;width:820px}
+h1{font-size:28px;font-weight:700}
+.lead{color:var(--muted);margin:4px 0 8px;max-width:760px}
+h2{font-size:20px;font-weight:700;margin:40px 0 4px}
+.why{color:var(--muted);font-size:14px;margin-bottom:12px;max-width:760px}
+.grid{display:flex;gap:32px;align-items:flex-start}
+.grid+.grid{margin-top:20px}
+figure{width:360px}
+figcaption{font-size:14px;font-weight:700;margin-bottom:8px}
+.phone{width:360px;height:640px;background:var(--bg);border:1px solid var(--control);border-radius:16px;overflow:hidden;position:relative}
+.shot{width:360px;height:640px;border:1px solid var(--control);border-radius:16px;background-size:360px auto;background-repeat:no-repeat}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.note b{color:var(--text)}
+table{border-collapse:collapse;font-size:14px;width:772px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--wash)}
+/* App piezas */
+.top{height:52px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;font-weight:600}
+.pad{padding:12px}
+.back{color:var(--accent);font-size:16px;margin:4px 0 8px}
+.title{font-size:28px;font-weight:700;line-height:1.15}
+.sched{font-size:14px;color:var(--muted);margin-top:4px}
+.tabs{display:flex;background:var(--wash);border-radius:8px;padding:4px;margin:16px 0}
+.tabs span{flex:1;text-align:center;padding:8px 0;color:var(--muted)}
+.tabs .on{background:var(--panel);border:1px solid var(--accent);border-radius:8px;color:var(--text);font-weight:600}
+.row{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px;display:flex;gap:10px;margin-bottom:8px}
+.handle{color:var(--muted);width:16px}
+.row .body{flex:1;min-width:0}
+.line1{display:flex;justify-content:space-between;font-weight:700}
+.line1 span{font-weight:400;color:var(--muted)}
+.t{font-weight:400;color:var(--muted);margin-right:6px}
+.who{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 -10px -8px;padding:0 8px;border-radius:8px;color:var(--yellow);font-size:14px;font-weight:600}
+.who.tap{background:var(--yellowbg);outline:2px solid var(--yellow)}
+.who.ok{color:var(--muted);font-weight:400}
+.nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:14px;color:var(--muted)}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.sheet{position:absolute;left:0;right:0;top:48px;bottom:0;background:var(--panel);border-radius:16px 16px 0 0;padding:16px 12px 12px}
+.sheet h3{font-size:20px;font-weight:700}
+.sheet .sub{font-size:14px;color:var(--muted)}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:1px solid var(--control);border-radius:8px;display:grid;place-items:center;font-size:18px}
+.q{font-size:16px;font-weight:600;margin:16px 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--control);border-radius:999px;font-size:16px}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.hint{font-size:14px;color:var(--muted);margin-top:8px}
+.grp{font-size:18px;font-weight:800;margin:20px 0 8px}
+.grp span{color:var(--muted);font-weight:600}
+.person{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;min-height:44px;margin-bottom:8px;background:var(--panel)}
+.person b{font-weight:600;display:block}
+.person small{font-size:14px;color:var(--muted)}
+.person.sel{border:2px solid var(--accent);background:var(--wash)}
+.btn{min-height:44px;border-radius:8px;border:1px solid var(--control);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-weight:600;font-size:16px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.wide{width:100%;margin-top:8px}
+.fold{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:16px;border-top:1px solid var(--line);margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px;margin-bottom:8px}
+.team{display:inline-block;background:var(--musicbg);color:var(--music);font-weight:700;font-size:20px;padding:2px 12px;border-radius:999px}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:14px;background:var(--yellowbg);color:var(--yellow);margin-left:6px}
+.badge.ok{background:none;border:1px solid var(--green);color:var(--green)}
+.badge.grey{background:var(--wash);color:var(--muted)}
+.pos{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:6px 0;border-top:1px solid var(--line);font-size:16px;gap:8px}
+.pos:first-of-type,.lead-line+.pos{border-top:0}
+.pos .nm{min-width:0}
+.pos .nm small{display:block;font-size:14px;color:var(--muted)}
+.pos .act{color:var(--accent);font-weight:600;white-space:nowrap}
+.pos.new{background:var(--wash);margin:0 -12px;padding:0 12px}
+.lead-line{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0}
+.lead-line b{color:var(--text);font-weight:600}
+.toast{position:absolute;left:12px;right:12px;bottom:76px;background:var(--text);color:var(--panel);border-radius:8px;padding:12px;font-size:14px}
+.ftabs{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);margin:12px -12px 0;padding:0 16px}
+.ftabs span{text-align:center;padding:12px 4px;color:var(--muted)}
+.ftabs .on{color:var(--text);font-weight:700;border-bottom:3px solid var(--accent)}
+.legend{font-size:14px;color:var(--muted);margin-top:24px;border-top:1px solid var(--line);padding-top:12px;max-width:760px}
+</style></head><body>
+<h1>Asignar personas, más simple — bocetos</h1>
+<p class="lead">Antes: capturas reales de <code>main</code> (18/12/2026, 360 px, claro, Coordinación, datos ficticios de la semilla). Después: maqueta con los tokens de <code>tokens.css</code>. Sale de <code>docs/auditoria-pantallas/20-opinion-personas-carga-18-12.md</code>. <b>No está construido.</b> El análisis está en el README.</p>
+
+<h2>0 · Hoy: «que Juan toque la guitarra el domingo»</h2>
+<p class="why">Hay dos caminos y ninguno avisa del otro. Por la ficha de la actividad son 6 toques, pero no es un puesto: la cobertura, «Faltan…» e Inicio no lo ven. Por Personas son 9 toques, hay que entender Rol, Prioridad y Cantidad, y Coordinación termina eligiendo a la persona «como excepción». En la misma tarjeta del equipo conviven «Responsable: Carla» y «Responsable de participación · Sin elegir».</p>
+<div class="grid">
+<figure><figcaption>Programa · la fila dice «Sin responsable»</figcaption><div class="shot" style="background-image:url(antes-1-programa.png)"></div></figure>
+<figure><figcaption>Ficha › Datos · «Equipo principal» no asigna a nadie</figcaption><div class="shot" style="background-image:url(antes-2-ficha-datos.png)"></div></figure>
+</div>
+<div class="grid">
+<figure><figcaption>Ficha › Personas · camino 1: responsables (no es puesto)</figcaption><div class="shot" style="background-image:url(antes-3-ficha-personas.png)"></div></figure>
+<figure><figcaption>Personas › Música · dos «responsable» y «Agregar puestos»</figcaption><div class="shot" style="background-image:url(antes-4-equipo.png)"></div></figure>
+</div>
+<div class="grid">
+<figure><figcaption>«Agregar puestos» · camino 2: Rol, Prioridad, Cantidad</figcaption><div class="shot" style="background-image:url(antes-5-agregar-puestos.png)"></div></figure>
+<figure><figcaption>Recién después, «+ Asignar» abre la hoja</figcaption><div class="shot" style="background-image:url(antes-6-hoja-asignar.png)"></div>
+<p class="note">La hoja ya es buena (aprobada el 12/12): se reusa entera. Lo que sobra es todo lo que hay que hacer antes de llegar a ella.</p></figure>
+</div>
+
+<h2>Quién hace qué (regla del propietario, 18/12/2026)</h2>
+<p class="why">El equipo define sus puestos, Coordinación pide de esos puestos los que necesita para la reunión y el Responsable del equipo elige a la persona. Coordinación elige personas solo en equipos sin responsable o en el suyo (Programa).</p>
+<table>
+<tr><th>Paso</th><th>Quién</th><th>Hoy en la app (comprobado en la base local)</th></tr>
+<tr><td>Crear los puestos del equipo (Voz principal, Batería, Teclado…), con el nombre que quiera</td><td>Responsable del equipo</td><td><b>Ya puede.</b> Tiene <code>edit_roles</code> de su equipo: Personas y equipos › Música › Roles › «Agregar rol». Coordinación también puede, por su permiso global.</td></tr>
+<tr><td>Pedir puestos para una reunión, eligiendo de los del equipo</td><td>Coordinación</td><td><b>Ya puede</b> (<code>plan</code> + <code>edit_roles</code>), pero con «Agregar puestos» (Rol, Prioridad, Cantidad) y sin avisarle al equipo.</td></tr>
+<tr><td>Elegir quién</td><td>Responsable del equipo</td><td><b>Ya puede</b> (<code>assign</code> de su equipo), y ya abre Personas de su equipo en el borrador; no le llega aviso ni el día.</td></tr>
+<tr><td>Elegir quién en un equipo con responsable</td><td>Coordinación, no</td><td><b>Hoy puede:</b> la hoja dice «Música tiene responsable. Asignás como excepción.» y lo deja.</td></tr>
+</table>
+
+<h2>A · Recomendada: Coordinación pide, el equipo elige</h2>
+<p class="why">Una hoja para cada uno, con los datos de hoy: pedir es crear el puesto vacante (<code>configure_meeting_position</code>) y avisarle al responsable; elegir es la hoja de «Asignar una persona», que ya existe. Coordinación hace 3 toques y el Responsable, 3.</p>
+<div class="grid">
+<figure><figcaption>A1 · Coordinación: la fila de Alabanza</figcaption><div class="phone">
+ <div class="top">Crono Us</div>
+ <div class="pad"><div class="back">‹ Reuniones</div><div class="title">Domingo completo</div><div class="sched">Dom 20/12 · 10:00–12:17 · Publicada</div>
+ <div class="tabs"><span class="on">Programa</span><span>Personas</span><span>Material</span></div>
+ <div class="row"><span class="handle">═</span><div class="body"><div class="line1"><div><span class="t">10:30</span>Bienvenida</div><span>5 min</span></div><div class="who ok">Martín Giménez</div></div></div>
+ <div class="row"><span class="handle">═</span><div class="body"><div class="line1"><div><span class="t">10:35</span>Alabanza</div><span>25 min</span></div><div class="who ok" style="margin-bottom:0">Música · lo arma Carla Domínguez</div><br><div class="who tap">3 de 6 · Pedir puestos ›</div></div></div>
+ <div class="row"><span class="handle">═</span><div class="body"><div class="line1"><div><span class="t">11:00</span>Oración</div><span>5 min</span></div><div class="who">Sin responsable · Asignar ›</div></div></div>
+ </div>
+ <div class="nav"><span>Inicio</span><span>Responder</span><span>Reuniones</span><span>Más</span></div>
+</div>
+<p class="note"><b>Toque 1.</b> En una actividad de un equipo con responsable, la fila dice quién la arma y ofrece «Pedir puestos». «Oración» es de Programa, el equipo de Coordinación: ahí sí asigna.</p></figure>
+<figure><figcaption>A2 · Coordinación: pedir a Música</figcaption><div class="phone">
+ <div class="scrim"></div>
+ <div class="sheet"><span class="x">✕</span>
+  <h3>Pedir a Música</h3><div class="sub">Alabanza · dom 20/12</div>
+  <div class="q">¿Qué hace falta?</div>
+  <div class="pills"><span class="pill on">✓ Guitarra</span><span class="pill">Bajo</span><span class="pill">Teclado</span><span class="pill">Voz</span><span class="pill">Batería</span><span class="pill">Dirección musical</span></div>
+  <div class="hint">¿Falta uno? Pedíselo a Carla.</div>
+  <div class="grp">Ya pedidos <span>6</span></div>
+  <div class="hint" style="margin-top:0">Batería · Dirección musical · Teclado · Voz ×3</div>
+  <span class="btn primary wide" style="margin-top:20px">Pedir Guitarra</span>
+  <div class="hint">Le avisamos a Carla Domínguez, que elige quién.</div>
+  <div class="fold"><span>Más opciones</span><span>⌄</span></div>
+ </div>
+</div>
+<p class="note"><b>Toques 2 y 3.</b> Sin lista de personas. Las pastillas son los roles del equipo, no un desplegable. «Más opciones» guarda cantidad y prioridad (Requerido por defecto).</p></figure>
+</div>
+<div class="grid">
+<figure><figcaption>A3 · Responsable de Música: le llega el pedido</figcaption><div class="phone">
+ <div class="top">Crono Us</div>
+ <div class="pad"><div class="sched">Hola, Carla</div><div class="title">Inicio</div>
+ <div class="card" style="margin-top:12px;border:2px solid var(--accent)"><div style="font-weight:700;font-size:20px">Falta Guitarra</div><div class="hint" style="margin-top:4px">Domingo completo · dom 20/12 · Alabanza</div><div class="hint">Lo pidió Martín Giménez</div><span class="btn primary wide">Elegir quién</span></div>
+ <div class="card"><div style="font-weight:600">Faltan Teclado, Voz 2 y Voz 3</div><div class="hint" style="margin-top:4px">Domingo completo · dom 20/12</div></div>
+ </div>
+ <div class="nav"><span>Inicio</span><span>Responder</span><span>Equipo</span><span>Más</span></div>
+</div>
+<p class="note"><b>Toque 1.</b> El pedido llega como lo que falta, arriba en Inicio, con borde de atención. Hoy, «Pedirle que complete» manda un pedido de texto entre equipos.</p></figure>
+<figure><figcaption>A4 · Responsable: elige a Juan (hoja de hoy)</figcaption><div class="phone">
+ <div class="scrim"></div>
+ <div class="sheet"><span class="x">✕</span>
+  <h3>Guitarra</h3><div class="sub">Música · dom 20/12 · Alabanza</div>
+  <div class="grp">Pueden <span>2</span></div>
+  <div class="person sel"><b>✓ Juan Pérez</b><small>Dijo que puede · 0 veces este mes</small>
+   <span class="btn primary wide">Asignar a Juan</span>
+   <div class="hint">Queda confirmado: ya dijo que puede.</div></div>
+  <div class="person"><b>Tomás Benítez</b><small>Dijo que puede · Última vez: 22 nov</small></div>
+  <div class="grp">Sin respuesta <span>5</span></div>
+  <div class="person"><b>Gabriela Paz</b><small>1 vez este mes</small></div>
+ </div>
+</div>
+<p class="note"><b>Toques 2 y 3.</b> Es la hoja aprobada el 12/12, sin la línea «Asignás como excepción». Coordinación ve después «Guitarra · Juan Pérez · Confirmado» en Personas, sin tocar nada.</p></figure>
+</div>
+
+<h2>B · Además: ocultar lo que se puede deducir</h2>
+<p class="why">Va encima de A y toca lecturas, no datos. Lo ve quien arma el equipo (el Responsable) y Coordinación en sus equipos. «Responsable de participación» ya no es una pregunta: lidera el Responsable del equipo si dijo «puedo»; si no, se elige. La ficha de una actividad de equipo muestra a la gente de sus puestos en lugar de pedir responsables aparte, y el «Equipo principal» sale del primer puesto asignado.</p>
+<div class="grid">
+<figure><figcaption>B1 · Tarjeta del equipo, sin la pregunta de más</figcaption><div class="phone">
+ <div class="top">Crono Us</div>
+ <div class="pad"><div class="back">‹ Reuniones</div><div class="title">Domingo completo</div><div class="sched">Dom 20/12 · 10:00–12:17 · Publicada</div>
+ <div class="tabs"><span>Programa</span><span class="on">Personas</span><span>Material</span></div>
+ <div class="card"><span class="team">Música</span><span class="badge">3 de 6</span>
+  <div class="hint" style="margin-top:8px">Faltan Teclado, Voz 2 y Voz 3</div>
+  <div class="lead-line"><span>Lidera hoy <b>Carla Domínguez</b></span><span style="color:var(--accent);font-weight:600">Cambiar</span></div>
+  <div class="pos"><div class="nm">Batería<small>Hugo Medina</small></div><span class="badge ok">✓ Confirmado</span></div>
+  <div class="pos"><div class="nm">Teclado<small>Sin nadie</small></div><span class="act">+ Asignar</span></div>
+  <div class="pos"><div class="act">+ Asignar a alguien más</div></div>
+ </div>
+ </div>
+ <div class="nav"><span>Inicio</span><span>Responder</span><span>Reuniones</span><span>Más</span></div>
+</div>
+<p class="note">Lidera la Responsable de Música porque dijo «puedo». Antes: «Responsable: Carla · No preguntó todavía», «Falta elegir responsable», un desplegable, su frase y «Guardar» (5 piezas). Después: una línea. Si Carla dijo «no puedo» o no hay responsable, la línea dice «Falta quién lidere · Elegir».</p></figure>
+<figure><figcaption>B2 · Ficha › Personas de una actividad de equipo</figcaption><div class="phone">
+ <div class="scrim"></div>
+ <div class="sheet" style="top:48px"><span class="x">✕</span>
+  <h3>Alabanza</h3><div class="sub">10:35 · 25 min</div>
+  <div class="ftabs"><span>Datos</span><span class="on">Personas</span><span>Canciones</span><span>Más</span></div>
+  <div class="q">Conduce</div>
+  <div class="pos" style="border:1px solid var(--edge);border-radius:12px;padding:0 12px"><div class="nm">Carla Domínguez<small>Lidera hoy a Música</small></div><span class="act">Cambiar</span></div>
+  <div class="q">Música en esta actividad <span style="color:var(--muted);font-weight:400">4 de 7</span></div>
+  <div class="card" style="padding:0 12px">
+   <div class="pos"><div class="nm">Guitarra<small>Juan Pérez</small></div><span class="badge ok">✓</span></div>
+   <div class="pos"><div class="nm">Batería<small>Hugo Medina</small></div><span class="badge ok">✓</span></div>
+   <div class="pos"><div class="nm">Teclado<small>Sin nadie</small></div><span class="act">+ Asignar</span></div>
+   <div class="pos"><div class="nm">Voz 2<small>Sin nadie</small></div><span class="act">+ Asignar</span></div>
+  </div>
+ </div>
+</div>
+<p class="note">Hoy esta pestaña es una lista de 29 casillas con su propio rol y su propia confirmación, aparte de los puestos (en la semilla, Hugo Medina figura dos veces como Batería: una pendiente y otra confirmada). Con B, una actividad de equipo no duplica: muestra los puestos; el Responsable elige con la hoja de A4 y Coordinación pide con la de A2.</p></figure>
+</div>
+
+<h2>Comparación de las tres opciones</h2>
+<table>
+<tr><th></th><th>Toques para «Juan guitarra»</th><th>Qué cambia en los datos</th><th>Riesgo</th><th>Costo aprox.</th></tr>
+<tr><td><b>Hoy</b></td><td>Coordinación crea el puesto en 6 y lo asigna en 3 más (como excepción); por la ficha, 6 que no cuentan</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><b>A · Coordinación pide, el equipo elige</b></td><td>3 para pedir + 3 para elegir</td><td>Nada en tablas: usa <code>configure_meeting_position</code>, el aviso y <code>staff_meeting_position</code> de hoy. Sacar «como excepción» y ver el borrador sí tocan permisos</td><td>Bajo; medio por los permisos</td><td>3–4 días</td></tr>
+<tr><td><b>B · A + ocultar o deducir</b></td><td>Igual que A, y una sola lista por equipo</td><td>Nada en tablas; cambian lecturas (quién lidera, «Para completar», ficha)</td><td>Medio</td><td>+4–6 días</td></tr>
+<tr><td><b>C · un solo modelo</b></td><td>Igual que A</td><td>Migración: responsables de equipo → puestos, puesto ligado a la actividad, se retira el responsable de participación</td><td>Alto</td><td>2–3 semanas</td></tr>
+</table>
+
+<p class="legend">Se mantiene: la hoja de «Asignar una persona» (grupos, «Última vez», «veces este mes», ausencias, aviso de publicada), el reemplazo en vivo y quién puede qué en la base (el Responsable crea los roles de su equipo y asigna; Coordinación pide puestos; el Integrante solo responde). Oscuro, lector de pantalla y <code>medir-aire.mjs</code> van con la construcción.</p>
+</body></html>

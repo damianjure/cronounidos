@@ -12,6 +12,9 @@ export const staffing = z.object({
   teams: z.array(
     choice.extend({
       configure: z.boolean(),
+      // Whether the caller may assign people to this team's posts (a team with a
+      // Responsable picks its own people). Optional for payloads from before.
+      canAssign: z.boolean().optional(),
       roles: z.array(choice),
       people: z.array(choice),
       positions: z.array(
@@ -54,6 +57,14 @@ export const configureRequest = z.object({
   roleId: z.uuid(),
   priority: z.enum(["critical", "required", "optional"]),
   quantity: z.coerce.number().int().min(1).max(20),
+});
+export const requestPositionRequest = z.object({
+  meetingId: z.uuid(),
+  version: z.coerce.number().int().positive(),
+  teamId: z.uuid(),
+  roleId: z.uuid(),
+  roleName: z.string().trim().min(1).max(120),
+  teamName: z.string().trim().min(1).max(120),
 });
 export const staffRequest = z.object({
   meetingId: z.uuid(),

@@ -17,6 +17,7 @@ export function forYou<T>(items: T[]) {
 export type AhoraKind =
   | "live"
   | "respond"
+  | "open-posts"
   | "team"
   | "participation"
   | "preparing"
@@ -26,7 +27,8 @@ export type AhoraKind =
 
 /**
  * The one card of «Ahora»: the first that applies, in this order — meeting in
- * progress, the person's own assignment to confirm, something that asks for an
+ * progress, the person's own assignment to confirm, a post of their team to fill
+ * in a draft, something that asks for an
  * answer (invitations, proposals and pending requests), the team's staffing,
  * the next meeting, then «Estás al día». Never «Estás al día» above a pending
  * list or when a required read failed.
@@ -36,6 +38,8 @@ export function ahoraKind(input: {
   /** Invitations, Responsable proposals, rehearsal invitations and requests to answer. */
   responses: number;
   showsAssignment: boolean;
+  /** Posts of a draft that the person's team was asked for and nobody holds yet. */
+  openPosts?: boolean;
   /** A team Responsable with the team's staffing for the next meeting. */
   teamStaffing?: boolean;
   /** Next meeting for those who edit, follow area progress or serve as Pastor. */
@@ -48,6 +52,7 @@ export function ahoraKind(input: {
 }): AhoraKind | null {
   if (input.live) return "live";
   if (input.showsAssignment) return "participation";
+  if (input.openPosts) return "open-posts";
   if (input.responses > 0) return "respond";
   if (input.teamStaffing) return "team";
   if (input.preparing) return "preparing";

@@ -70,6 +70,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "feedback propio por programa: la persona lee lo que la mencionó, también de la hija (E20)",
   "public.list_advance_repertoires":
     "repertorios por adelantado: la reunión es solo contexto del pedido (E20 T8)",
+  "public.list_my_open_posts":
+    "puestos pedidos al equipo de quien mira: el puesto pertenece a una reunión concreta, también de la hija, y lleva a su pantalla de Personas",
   "private.advance_candidates":
     "candidatas a recibir un repertorio por adelantado: cada programa, hija incluida, tiene su propio repertorio (E20 T8)",
 };

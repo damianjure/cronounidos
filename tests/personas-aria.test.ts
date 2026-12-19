@@ -7,6 +7,6 @@ it("the participation lead block in Personas is a named group, not a bare div", 
   const src = readFileSync("src/components/meeting/positions-team.tsx", "utf8");
   expect(src).not.toMatch(/<(div|span|p)(?![^>]*\brole=)[^>]*\baria-label=/);
   expect(src).toMatch(
-    /<div\s+role="group"\s+aria-label=\{`Responsable de participación de \$\{team\.name\}`\}/,
+    /<div\s+role="group"\s+aria-label=\{`Quién lidera hoy en \$\{team\.name\}`\}/,
   );
 });

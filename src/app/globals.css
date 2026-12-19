@@ -6599,6 +6599,9 @@ a.directory-person-link,
    respuesta y «+ Asignar persona» al pie. */
 .people-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .people-summary small { display: block; color: var(--muted); font-size: var(--text-sm); }
+/* Without the tab bar (a Responsable who only staffs) the summary sits right under the title: 12 in all (Estándar de pantalla). */
+.page-heading:has(+ .people-summary) { margin-block-end: var(--space-3); }
+.page-heading + .people-summary { margin-block-start: 0; }
 /* Qué falta (06/12/2026): the summary card of Personas as a button under the
    title of Programa; the sheet lists what is left with a link to each row. */
 .status-line { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 44px; }
@@ -9052,6 +9055,48 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
   margin-block: var(--space-4);
 }
 .coordination-note p {
+  margin: 0;
+}
+.request-posts {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-4);
+}
+.request-posts h3,
+.request-posts p {
+  margin: 0;
+}
+.request-posts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.team-lead {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.team-lead p {
+  margin: 0;
+}
+.team-lead-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.editor-team-posts {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+.editor-team-posts h4,
+.editor-team-posts ul {
   margin: 0;
 }
 .assign-ask {

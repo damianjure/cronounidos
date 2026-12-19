@@ -121,6 +121,20 @@ describe("esquema final", () => {
 const reshapedLater = [
   "search_song_library",
   "library_song_gaps",
+  // asignar_solo_responsable_en_equipos_con_responsable: helpers nuevos y
+  // funciones cuya regla de asignar ahora pregunta por el equipo.
+  "team_has_responsible",
+  "user_in_team",
+  "user_exempt_from_team_rule",
+  "can_assign_in_team",
+  "staff_meeting_position",
+  "decide_swap",
+  "request_swap",
+  "get_meeting_staffing",
+  // puestos_vacios_del_borrador y lidera_hoy_deducido: función nueva y
+  // función cuyo cuerpo ahora deduce quién lidera.
+  "list_my_open_posts",
+  "participation_leads",
   // Indicaciones en vivo: agrega `private.serves_in_live` y reescribe el cuerpo.
   "serves_in_live",
   "get_live_snapshot",

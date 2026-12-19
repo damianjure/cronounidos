@@ -16,7 +16,7 @@ Los puntos 1 y 2 contradicen `DECISIONS.md`, líneas 126, 134 y 144. Los demás 
 
 ## Qué está escrito
 
-- **Migración** `supabase/migrations/20270218120800_indicaciones_en_vivo_para_quien_sirve.sql`: crea `private.serves_in_live` y modifica `get_live_snapshot`.
+- **Migración** `supabase/migrations/20270218121000_indicaciones_en_vivo_para_quien_sirve.sql`: crea `private.serves_in_live` y modifica `get_live_snapshot`.
   - La general (`liveNote`) la recibe quien opera o planifica, quien ya la ve por `private.sees_any_area` y quien tiene una asignación vigente y no rechazada en esa reunión.
   - Las de equipo (`areaIndications`, nuevo) salen de `block_indications`: se cargan en «Equipo» y nunca llegaban al vivo. Las recibe quien pasa `private.can_see_area` o está asignado con ese equipo.
   - Leer la agenda sola no abre ninguna.
@@ -32,7 +32,7 @@ Los puntos 1 y 2 contradicen `DECISIONS.md`, líneas 126, 134 y 144. Los demás 
 
 ## Qué falta, en orden
 
-1. ~~Cambiar el número de la migración.~~ Hecho: pasó de `20270218120700`, que también usa la worktree `explorar-asignar-89a7e4`, a `20270218120800`. Volver a comparar con `main` antes de fusionar.
+1. ~~Cambiar el número de la migración.~~ Hecho (y otra vez el 19/12, a `20270218121000`, porque `main` tomó 120800 y 120900): pasó de `20270218120700`, que también usa la worktree `explorar-asignar-89a7e4`, a `20270218120800`. Volver a comparar con `main` antes de fusionar.
 2. **Confirmar los 3 tests que fallaban.** Ya están actualizados; falta ver la corrida en verde. Eran:
    - `tests/live-follow-view.test.ts`, «says what is on now…»: `view.now` ahora trae también `mine: false`, `role: null` y `notes: []`.
    - `tests/meeting-moments.test.ts`, los dos de «En vivo: …» (cerca de las líneas 379 y 397): `areaIndications` llega `undefined` a `liveNotes`. La causa probable es que la reunión simulada no pasa por `liveSnapshot.parse`. Confirmar que `readLive` sí lo hace antes de tocar solo el test.
