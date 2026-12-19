@@ -53,8 +53,11 @@ export function AssignmentCard({
   draftTime?: string;
 }) {
   const time = (
-    <time dateTime={assignment.startsAt}>
-      {timeLabel(assignment.startsAt, "America/Argentina/Buenos_Aires")}
+    <time dateTime={assignment.turnStartsAt ?? assignment.startsAt}>
+      {timeLabel(
+        assignment.turnStartsAt ?? assignment.startsAt,
+        "America/Argentina/Buenos_Aires",
+      )}
     </time>
   );
   const hidden = inline && (
@@ -172,6 +175,12 @@ export function AssignmentCard({
               Hora publicada. En el borrador pasa a las {draftTime}.
             </p>
           )}
+          {turn?.notes.map((note) => (
+            <p key={note.key} className="emphasis-note">
+              «{note.text}»
+              {note.by && <span className="muted"> {note.by}</span>}
+            </p>
+          ))}
           {answered && <ChipPill chip={answerChip(assignment.status)} />}
         </div>
       ) : (

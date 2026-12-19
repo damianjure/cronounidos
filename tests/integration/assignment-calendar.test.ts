@@ -100,3 +100,36 @@ it("declined assignments leave the calendar; others' assignments never appear", 
     as(null, "select * from public.my_assignment_calendar()"),
   ).rejects.toThrow(/permission denied/);
 });
+it("gives the start of the assigned activity: the plan's start plus the earlier activities", async () => {
+  await db.exec("begin");
+  try {
+    await db.exec(`insert into public.assignments(id,org_id,meeting_id,block_id,person_id,team_id,role_id)
+ select '${id(510)}','${org}','${id(300)}',b.id,'${ana}','${team}','${role}'
+ from public.meeting_blocks b where b.revision_id='${id(310)}' and b.sort_order=1;`);
+    const rows = (
+      await as(
+        4,
+        "select assignment_id, starts_at, activity_starts_at from public.my_assignment_calendar() where meeting_id='" +
+          id(300) +
+          "'",
+      )
+    ).rows as {
+      assignment_id: string;
+      starts_at: string;
+      activity_starts_at: string | null;
+    }[];
+    const turn = rows.find((r) => r.assignment_id === id(510))!;
+    // Block 0 lasts 600 s, so the second activity starts ten minutes in.
+    expect(
+      (new Date(turn.activity_starts_at!).getTime() -
+        new Date(turn.starts_at).getTime()) /
+        60000,
+    ).toBe(10);
+    // A post that hangs from no activity has no turn time of its own.
+    expect(
+      rows.find((r) => r.assignment_id === id(500))!.activity_starts_at,
+    ).toBeNull();
+  } finally {
+    await db.exec("rollback");
+  }
+});

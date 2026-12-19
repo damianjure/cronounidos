@@ -27,7 +27,7 @@ export async function loadMyLiveBlocks(
         .maybeSingle(),
       access.client
         .from("assignments")
-        .select("block_id")
+        .select("block_id,manager_note")
         .eq("meeting_id", meetingId)
         .eq("person_id", personId)
         .is("replaced_by_id", null)
@@ -37,9 +37,19 @@ export async function loadMyLiveBlocks(
     const full = person.data
       ? `${person.data.first_name} ${person.data.last_name}`
       : null;
+    const own = rows.data ?? [];
     return {
-      blockIds: (rows.data ?? []).map((r) => r.block_id as string),
+      blockIds: own.map((r) => r.block_id as string),
       fullName: full,
+      // The person's own assignment row: the read policy already limits it to
+      // them and to whoever can assign for the team. Nothing of anyone else.
+      personalNotes: Object.fromEntries(
+        own.flatMap((r) =>
+          typeof r.manager_note === "string" && r.manager_note.trim()
+            ? [[r.block_id as string, r.manager_note.trim()]]
+            : [],
+        ),
+      ),
     };
   } catch {
     return empty;

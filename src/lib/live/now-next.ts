@@ -16,7 +16,12 @@ export function liveNowNext(snapshot: LiveSnapshot) {
 
 // En vivo for someone who only follows the meeting (Integrante, screen 9):
 // what is on now, when it is their turn and the whole program as a list.
-export type MyLiveBlocks = { blockIds: string[]; fullName: string | null };
+export type MyLiveBlocks = {
+  blockIds: string[];
+  fullName: string | null;
+  /** The note the manager left on this person's own assignment, by activity. */
+  personalNotes?: Record<string, string>;
+};
 export function integranteView(
   snapshot: LiveSnapshot,
   mine: MyLiveBlocks,
@@ -43,7 +48,13 @@ export function integranteView(
     null;
   const notesOf = (id: string) => {
     const block = source.get(id);
-    return block ? liveNotes(block) : [];
+    const personal = mine.personalNotes?.[id]?.trim();
+    return [
+      ...(block ? liveNotes(block) : []),
+      ...(personal
+        ? [{ key: "personal", label: "Tu nota", text: personal }]
+        : []),
+    ];
   };
   const first = timing.blocks.find((b) => b.kind !== "free");
   // Before the start nothing has begun: the first block is what comes first.
