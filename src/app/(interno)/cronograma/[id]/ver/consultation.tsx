@@ -67,7 +67,7 @@ export async function Consultation({
       ? access.client.rpc("list_team_notes", { p_org: access.orgId })
       : null,
   ]);
-  // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Mi programa». Las
+  // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Lo mío». Las
   // filas ya vienen filtradas por la política de lectura de las tareas.
   let tasks: ViewTasks | undefined;
   if (tasksResult) {

@@ -14,12 +14,12 @@ import {
   type AgendaScope,
 } from "@/lib/agenda/model";
 
-// V2 · etapa 6: las tres vistas de la misma reunión. «Mi programa» es lo que
+// V2 · etapa 6: las tres vistas de la misma reunión. «Lo mío» es lo que
 // la persona hace (antes «Mío»); «Mi equipo» suma lo de sus equipos.
 const LABELS: Record<AgendaScope, string> = {
-  all: "General",
+  all: "Todo",
   team: "Mi equipo",
-  mine: "Mi programa",
+  mine: "Lo mío",
 };
 const ORDER: AgendaScope[] = ["all", "team", "mine"];
 type ViewTask = {
@@ -33,7 +33,7 @@ type ViewTask = {
 };
 export type ViewTasks = { failed: boolean; team: ViewTask[]; mine: ViewTask[] };
 
-// General / Mi equipo / Mi programa over the same schedule, as chips. The
+// Todo / Mi equipo / Lo mío over the same schedule, as chips. The
 // default is General: the
 // choice is local to this screen and nothing about it goes into the URL.
 export function ScopedAgenda({

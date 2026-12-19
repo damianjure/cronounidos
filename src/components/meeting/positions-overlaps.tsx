@@ -91,19 +91,19 @@ export function PositionsOverlaps({
   const toReview = overlaps.filter((c) => !c.justification).length;
   const body = (
     <>
-      {!overlaps.length && <p>Sin solapamientos detectados.</p>}
+      {!overlaps.length && <p>Sin choques de horario detectados.</p>}
       <details className="page-help">
         <summary>Cómo se detectan</summary>
         {view.closed ? (
           <p>
-            Solapamientos de las asignaciones finales. La reunión cerrada ya no
-            admite cambios.
+            Choques de horario de las asignaciones finales. La reunión cerrada
+            ya no admite cambios.
           </p>
         ) : (
           <p>
             Se compara el borrador de esta reunión con los planes vigentes de
             otras reuniones. Para resolver: reprogramá desde el cronograma,
-            reemplazá la persona o registrá una excepción con motivo.
+            reemplazá la persona o dejalo así, con motivo.
           </p>
         )}
       </details>
@@ -127,7 +127,7 @@ export function PositionsOverlaps({
               <p>Excepción registrada: {c.justification}</p>
             ) : c.canExcept && !view.closed ? (
               <details className="fold-form">
-                <summary>Registrar excepción con motivo</summary>
+                <summary>Dejarlo así, con motivo</summary>
                 <ActionForm action={justifyConflict} className="auth-form">
                   <RequiredLegend />
                   <input name="meetingId" type="hidden" value={id} />
@@ -163,7 +163,7 @@ export function PositionsOverlaps({
   if (folded)
     return (
       <FoldPanel
-        title="Solapamientos"
+        title="Choques de horario"
         row={row}
         tone={toReview ? "pending" : "success"}
         state={
@@ -179,7 +179,7 @@ export function PositionsOverlaps({
     );
   return (
     <section className="panel">
-      <h2>Solapamientos</h2>
+      <h2>Choques de horario</h2>
       {body}
     </section>
   );

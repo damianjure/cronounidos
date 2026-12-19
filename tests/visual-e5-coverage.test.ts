@@ -166,7 +166,7 @@ describe("PersonasSummary · coverage rows", () => {
         meeting,
       ),
     );
-    expect(full).toContain("Cobertura completa");
+    expect(full).toContain("Todos confirmados");
     expect(full).not.toContain("coverage-hole");
     const none = await render(
       teamCoverage(

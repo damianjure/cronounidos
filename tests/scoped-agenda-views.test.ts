@@ -54,15 +54,15 @@ const html = async (scope: string, extra: object = {}) => {
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 
-it("las tres vistas se llaman General, Mi equipo y Mi programa, en ese orden", async () => {
+it("las tres vistas se llaman Todo, Mi equipo y Lo mío, en ese orden", async () => {
   const out = await html("all");
   const labels = [
     ...out.matchAll(/<button type="button" aria-pressed="[^"]*">([^<(]+)/g),
   ].map((x) => x[1].trim());
-  expect(labels).toEqual(["General", "Mi equipo", "Mi programa"]);
+  expect(labels).toEqual(["Todo", "Mi equipo", "Lo mío"]);
   expect(out).not.toContain("Todo (");
 });
-it("las tareas están siempre a la vista: General y Mi equipo las del equipo, Mi programa las propias", async () => {
+it("las tareas están siempre a la vista: Todo y Mi equipo las del equipo, Lo mío las propias", async () => {
   for (const scope of ["all", "team"]) {
     const out = await html(scope, { tasks });
     expect(out).toContain("Tus tareas · 1 pendiente");
@@ -91,7 +91,7 @@ it("sin tareas no se dibuja el pliegue, ni el aviso de filtro", async () => {
   expect(out).not.toContain("Filtro activo");
 });
 
-it("en Mi equipo y Mi programa lo ajeno se pliega en una línea y no se pierde el orden", async () => {
+it("en Mi equipo y Lo mío lo ajeno se pliega en una línea y no se pierde el orden", async () => {
   const team = await html("team");
   const rows = [...team.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((x) => x[1]);
   expect(rows).toHaveLength(3);

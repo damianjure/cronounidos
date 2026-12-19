@@ -21,6 +21,12 @@ describe("cómo se muestra el equipo listo", () => {
     );
   });
 
+  it("si ya confirmaron todos y falta la marca, no repite «Armando»", () => {
+    expect(readyLabel({ state: "building", confirmed: 3, required: 3 })).toBe(
+      "Falta el “Listo”",
+    );
+  });
+
   it("sin puestos requeridos no inventa un total", () => {
     expect(readyLabel({ state: "building", confirmed: 0, required: 0 })).toBe(
       "Armando",

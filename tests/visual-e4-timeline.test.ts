@@ -1,7 +1,7 @@
 // Visual improvements E4, option 3 (approved 07/12/2026): the programa as a
 // timeline. Each row grows with its duration (with a floor and a ceiling), a
 // bar says how much is «Armado» (owner: «A», activities with a responsible),
-// and the General · Mi equipo · Mi programa filter uses the chip style.
+// and the Todo · Mi equipo · Lo mío filter uses the chip style.
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
@@ -111,7 +111,7 @@ describe("E4 · option 3, height follows the duration", () => {
 });
 
 describe("E4 · option 3, the programa filter as chips", () => {
-  it("General, Mi equipo and Mi programa are chips, without counts (audit sketch), the current one pressed", async () => {
+  it("Todo, Mi equipo and Lo mío are chips, without counts (audit sketch), the current one pressed", async () => {
     m.scope = "team";
     const out = await text(
       createElement(ScopedAgenda, { blocks, personalized: true }),
@@ -126,9 +126,9 @@ describe("E4 · option 3, the programa filter as chips", () => {
       ),
     ].map((x) => [x[1], x[2]]);
     expect(chips).toEqual([
-      ["false", "General"],
+      ["false", "Todo"],
       ["true", "Mi equipo"],
-      ["false", "Mi programa"],
+      ["false", "Lo mío"],
     ]);
   });
   it("a pressed chip looks like the selected Personas chip", () => {

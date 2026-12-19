@@ -104,12 +104,12 @@ export const coverageStateLabel = (
   c.color === "gray"
     ? "Sin puestos requeridos"
     : c.color === "red"
-      ? "Cobertura baja"
+      ? "Faltan muchas confirmaciones"
       : c.color === "green"
-        ? "Cobertura completa"
+        ? "Todos confirmados"
         : c.criticalMissing
           ? "Falta confirmar un puesto crítico"
-          : "Cobertura parcial";
+          : "Faltan confirmaciones";
 
 // U5: participants and groups count as ONE required row each (a group is a
 // single position however many people it has); never critical, and no names.

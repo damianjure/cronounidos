@@ -43,3 +43,11 @@ Leé este archivo y el índice `docs/README.md` ANTES de empezar; de ahí, lo es
 
 ## Criterios de entrega
 Lint, typecheck, tests y build funcionando; tests de cobertura/críticos, permisos/RLS, versiones publicadas, drag&drop, confirmaciones y modo vivo; pruebas E2E mobile/desktop y PWA. Documentar cualquier limitación con precisión. No implementar WhatsApp ni ProPresenter en el MVP sin aprobación nueva (Google OAuth quedó aprobado el 11/11/2026; ver `docs/DECISIONS.md`).
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
