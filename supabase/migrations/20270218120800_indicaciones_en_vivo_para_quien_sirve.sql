@@ -16,7 +16,7 @@
 -- 'areaIndications' y borrar private.serves_in_live.
 
 -- Devuelve si quien llama sirve en la reunión (p_team null: con cualquier equipo).
-create function private.serves_in_live(p_org uuid, p_meeting uuid, p_team uuid) returns boolean
+create or replace function private.serves_in_live(p_org uuid, p_meeting uuid, p_team uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce(private.is_member(p_org), false) and exists(
     select 1 from public.assignments a
@@ -38,6 +38,10 @@ declare
    where i.meeting_id=m.id and i.org_id=m.org_id and i.block_key=b.client_key
      and (private.can_see_area(m.org_id,m.id,i.team_id) or private.serves_in_live(m.org_id,m.id,i.team_id))),''[]''::jsonb),';
 begin
+  -- Idempotente: si ya se aplicó, la definición trae la función y no hay nada que parchear.
+  if position('private.serves_in_live' in definition) > 0 then
+    return;
+  end if;
   if (length(definition) - length(replace(definition, old_text, ''))) / length(old_text) <> 1 then
     raise exception 'Expected one live note in get_live_snapshot';
   end if;

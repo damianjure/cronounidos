@@ -118,7 +118,13 @@ describe("esquema final", () => {
 
 // Migraciones posteriores que cambian la firma de una función o la agregan
 // (biblioteca: «sin enlaces»): no son parte de lo que esta migración tocó.
-const reshapedLater = ["search_song_library", "library_song_gaps"];
+const reshapedLater = [
+  "search_song_library",
+  "library_song_gaps",
+  // Indicaciones en vivo: agrega `private.serves_in_live` y reescribe el cuerpo.
+  "serves_in_live",
+  "get_live_snapshot",
+];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
     (f) => !reshapedLater.some((n) => new RegExp(`(^|\\.)${n}\\(`).test(f.sig)),
