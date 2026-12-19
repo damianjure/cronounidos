@@ -1498,3 +1498,13 @@ Decisión del propietario. En «Nueva reunión › Copiar una reunión», si la 
 ## Una verificación, una subida y un PR por tanda — 18/12/2026
 
 Decisión del propietario, para ir más rápido con varias subsesiones sin bajar el control. **Motivo medido:** entre el 17 y el 18/12 hubo 27 verificaciones largas, unas 7,5 horas de máquina, porque cada subsesión corría la suite y la principal la repetía al integrar. **Reemplaza** fusionar las ramas de a una con una verificación combinada cada vez. Hasta 4 ramas por tanda; permisos, RLS y migraciones van aparte. **Costo aceptado:** algunos errores aparecen recién al juntar las ramas. El flujo está en `CONTRIBUTING.md`.
+
+## Publicar avisa lo que falta, «Sin responsable» se toca y el guardado se ve automático — 18/12/2026
+
+Decisión del propietario sobre los bocetos de `docs/wireframes/publicar-y-guardar/` (tres personas simuladas, 5, 6 y 5 sobre 10, coincidieron en estos tres puntos; `docs/auditoria-pantallas/20-opinion-personas-carga-18-12.md`).
+
+- **Publicar:** «Para revisar» suma actividades sin responsable (misma cuenta que «Para completar») y equipos sin puestos; título «¿Publicar la reunión?» la primera vez; «Publicar igual» si hay algo para revisar. Nunca bloquea. Los equipos sin puestos salen de `meeting_teams` y `meeting_required_positions` en `loadPublishPreview`; sin migración.
+- **Responsable:** «Sin responsable · Elegir ›» abre la ficha en la pestaña Personas; «Para completar» también.
+- **Guardado:** **reemplaza la decisión del 24/11/2026** de mostrar «Guardar ahora» mientras haya algo para guardar (la app ya guardaba sola a los 4 s y las tres personas creyeron que había que guardar a mano). Ahora el título sigue diciendo el estado de la reunión, la barra dice «Guardando…» / «Guardado» y, si falla, «No se guardó» con «Reintentar». El botón manual queda en el modo demo y con «Guardado sin confirmar».
+- **No cambia:** el aviso al salir con cambios, la copia local, que «Publicar» guarde primero lo pendiente, y `shouldAutosave` (un fallo no se reintenta solo).
+- **Fuera de alcance, explorado aparte:** unificar «Equipo principal», responsables, puestos y «Responsable de participación».

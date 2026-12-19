@@ -1106,6 +1106,14 @@ Aprobado por el propietario (fusionado en `main` el 17/12/2026, #500). Sin cambi
 - Si la reunión no le es visible, ve «No encontramos esta reunión» como panel del servidor (`MeetingMissing`, con `noindex`). `/cronograma/[id]/personas` hace lo mismo con una reunión no visible.
 - Un `notFound()` o `redirect()` lanzado bajo el esqueleto de `loading.tsx` tarda ~1,4–2,4 s (CPU ×4) porque el navegador debe hidratar para pintarlo: para ese caso se devuelve un elemento. Quien edita no cambia; el estado HTTP sigue en 200 (H7, `DECISIONS.md`).
 
+### Publicar, responsable y guardado — 18/12/2026
+
+Aprobado por el propietario el 18/12/2026 sobre boceto (`docs/wireframes/publicar-y-guardar/`; el porqué, en `docs/auditoria-pantallas/20-opinion-personas-carga-18-12.md`). Sin tokens nuevos ni migraciones.
+
+- **El cartel de publicar avisa lo que falta.** «Para revisar» suma «N actividades sin responsable» (la misma cuenta de «Para completar: N sin responsables») y «<equipos> sin puestos» (equipos de la reunión sin ningún puesto), después de solapamientos y puestos críticos. Si la reunión nunca se publicó y no cambia de fecha, el título es «¿Publicar la reunión?»; con fecha nueva, «¿Publicar la fecha nueva?»; si no, «¿Publicar los cambios?». Con algo para revisar el botón dice «Publicar igual», sin nada «Publicar»; nunca bloquea. Sin personas asignadas: «Nadie recibe aviso: todavía no hay personas asignadas.»; quienes no tienen cuenta conservan su variante.
+- **«Sin responsable · Elegir ›» es un botón** de 44 px o más (`.block-people-pick`) en la fila de cada actividad: abre la ficha directo en la pestaña «Personas». Tocar el resto de la fila sigue abriendo «Datos». «Para completar: N sin responsables» abre la primera actividad sin responsable, también en «Personas».
+- **El guardado se ve automático.** Mientras espera el autoguardado (4 s) el título sigue diciendo el estado de la reunión («Borrador · sin publicar», etc.), no «Cambios sin guardar». En la barra, donde estaba «Guardar ahora» hay un texto de estado (`.editor-save-status`): «Guardando…» con cambios pendientes o guardando, «Guardado» al terminar. Si un guardado falla: «No se guardó» en rojo (`--danger`) y el botón «Reintentar». El botón manual «Guardar ahora» / «Guardado ✓» se conserva donde no hay autoguardado (modo demo) y con «Guardado sin confirmar». **Reemplaza la decisión del 24/11/2026** (ver `docs/DESIGN-HISTORIAL.md`): «Guardar ahora» ya no aparece mientras haya algo para guardar. No cambian el aviso al salir con cambios, la copia local ni que «Publicar» guarde primero lo pendiente.
+
 ## Parte 8 · En vivo
 
 La consola, el seguimiento y la vista escenario. Siempre en tema oscuro.

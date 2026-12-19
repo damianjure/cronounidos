@@ -161,9 +161,44 @@ export async function loadPublishPreview(
       message:
         "No pudimos leer los pendientes de la reunión. Reintentá antes de publicar.",
     };
-  if (!found.success) return { ok: true, preview: parsed.data };
+  const teamsWithoutPositions = await readTeamsWithoutPositions(
+    editor.access.client,
+    id.data,
+  );
+  const withTeams = { ...parsed.data, teamsWithoutPositions };
+  if (!found.success) return { ok: true, preview: withTeams };
   const overlaps = found.data.filter((c) => !c.justification).length;
-  return { ok: true, preview: { ...parsed.data, overlaps } };
+  return { ok: true, preview: { ...withTeams, overlaps } };
+}
+// Teams of the meeting (meeting_teams) with no position at all. A read that
+// fails only drops this line of the notice: it never blocks publishing.
+async function readTeamsWithoutPositions(
+  client: Awaited<ReturnType<typeof editorContext>>["client"],
+  meetingId: string,
+): Promise<string[] | undefined> {
+  try {
+    const [teams, positions] = await Promise.all([
+      client
+        .from("meeting_teams")
+        .select("team_id,teams(name)")
+        .eq("meeting_id", meetingId),
+      client
+        .from("meeting_required_positions")
+        .select("team_id")
+        .eq("meeting_id", meetingId),
+    ]);
+    if (teams.error || positions.error) return undefined;
+    const covered = new Set((positions.data ?? []).map((p) => p.team_id));
+    return (teams.data ?? [])
+      .filter((t) => !covered.has(t.team_id))
+      .flatMap((t) => {
+        const team = Array.isArray(t.teams) ? t.teams[0] : t.teams;
+        return team?.name ? [team.name] : [];
+      })
+      .sort((a, b) => a.localeCompare(b, "es"));
+  } catch {
+    return undefined;
+  }
 }
 // Lámina 7A: los bloques de la versión publicada, para mostrar qué cambia.
 export async function loadPublishedBlocks(meetingId: string): Promise<

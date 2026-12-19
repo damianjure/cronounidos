@@ -90,11 +90,12 @@ for (const failure of [0, 1, 2]) {
     });
     const names = () =>
       page.locator(".editor-block .block-select strong").allTextContents();
-    // El botón de guardar solo dice «Guardar ahora» mientras hay algo por
-    // guardar; cuando la cola se vacía pasa a «Guardado ✓» deshabilitado
-    // (editorSaveState en src/lib/editor/presentation.ts).
-    const saveButton = (label: string) =>
-      page.getByRole("button", { name: label, exact: true });
+    // Sin botón de guardar: la barra dice «Guardando…» mientras hay algo por
+    // guardar y «Guardado» al vaciarse la cola (editorSaveState en
+    // src/lib/editor/presentation.ts).
+    const savedText = page
+      .locator(".editor-save-status")
+      .filter({ hasText: /^Guardado$/ });
     // Cada movimiento cierra su menú y devuelve el foco al bloque movido; el
     // eco (menú cerrado + foco de vuelta) indica que la lista terminó de
     // reacomodarse. Sin esperarlo, el menú del bloque siguiente puede abrirse
@@ -111,7 +112,9 @@ for (const failure of [0, 1, 2]) {
     try {
       await moveBlock("Mover A abajo", "Mover A");
       await started;
-      await expect(saveButton("Guardar ahora")).toBeDisabled();
+      await expect(
+        page.getByRole("button", { name: "Guardar ahora" }),
+      ).toHaveCount(0);
       await moveBlock("Mover B abajo", "Mover B");
       await moveBlock("Mover C arriba", "Mover C");
       const handle = page.getByRole("button", {
@@ -143,17 +146,18 @@ for (const failure of [0, 1, 2]) {
       // botón sigue en «Guardar ahora» (deshabilitado, nada nuevo que guardar)
       // y el estado avisa «Guardado sin confirmar» hasta recargar.
       await expect(page.getByText("Guardado sin confirmar")).toBeVisible();
-      await expect(saveButton("Guardar ahora")).toBeDisabled();
-      await expect(saveButton("Guardado ✓")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "Guardar ahora" }),
+      ).toHaveCount(0);
+      await expect(savedText).toHaveCount(0);
       // Los movimientos en cola se descartaron: el aviso «en cola» ya no vale.
       await expect(
         page.getByText("Movimiento en cola:", { exact: false }),
       ).toHaveCount(0);
     } else {
       // Con la cola vacía y el guardado terminado no queda nada que guardar:
-      // el botón queda «Guardado ✓» deshabilitado.
-      await expect(saveButton("Guardado ✓")).toBeVisible();
-      await expect(saveButton("Guardado ✓")).toBeDisabled();
+      // la barra dice «Guardado».
+      await expect(savedText).toBeVisible();
     }
     const expected =
       failure === 1
@@ -179,8 +183,7 @@ for (const failure of [0, 1, 2]) {
       await focusMove(page, `Mover ${expected[0]} abajo`);
       // El movimiento nuevo se guarda solo: esperar «Guardado ✓» prueba que el
       // guardado de recuperación terminó en vez de quedar la cola trabada.
-      await expect(saveButton("Guardado ✓")).toBeVisible();
-      await expect(saveButton("Guardado ✓")).toBeDisabled();
+      await expect(savedText).toBeVisible();
       await page.reload();
       await expect.poll(names).toEqual([expected[1], expected[0], expected[2]]);
     }

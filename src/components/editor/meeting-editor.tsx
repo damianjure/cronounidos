@@ -78,7 +78,13 @@ import { blockFromTemplate } from "@/lib/editor/templates";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
-import { comparisonRetry, describePublish } from "@/lib/editor/publish-preview";
+import {
+  comparisonRetry,
+  describePublish,
+  publishConfirmLabel,
+  publishTitle,
+  withoutResponsibleLine,
+} from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useEditorBackup } from "./use-editor-backup";
 import { ReviewPanel } from "./review-panel";
@@ -319,9 +325,9 @@ export function MeetingEditor({
   });
   // Opened straight from the list: closing or saving goes back to the list, not
   // to the read-only summary (that one is only for edits started from it).
-  function openEdit(key: string) {
+  function openEdit(key: string, tab: DetailTab = "datos") {
     returnToBlock.current = null;
-    selectBlock(key);
+    selectBlock(key, tab);
     editBefore.current = structuredClone(snapshot);
     editStack.push(key);
   }
@@ -333,9 +339,9 @@ export function MeetingEditor({
       if (block) details.push({ kind: "block", block });
     });
   }
-  function selectBlock(key: string) {
+  function selectBlock(key: string, tab: DetailTab = "datos") {
     setSelected(key);
-    setDetailTab("datos");
+    setDetailTab(tab);
     setConverting(null);
   }
   // EDIT-5: a retry of the same person after a network failure reuses the same
@@ -610,10 +616,11 @@ export function MeetingEditor({
     () => sectionTotals(snapshot.blocks),
     [snapshot.blocks],
   );
-  const toComplete = blocksToComplete(snapshot.blocks, (b) => {
+  const coveredByWorship = (b: { blockTypeId: string | null }) => {
     const worship = worshipForBlock(worshipView, b.blockTypeId);
     return worship?.source === "shared" && !!worship.leaderName;
-  });
+  };
+  const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship);
   const [completeStep, setCompleteStep] = useState(0);
   const goToComplete = () => {
     const target = toComplete[completeStep % toComplete.length];
@@ -623,7 +630,12 @@ export function MeetingEditor({
       `[data-drag-key="${target.clientKey}"]`,
     );
     row?.scrollIntoView({ block: "center" });
-    row?.querySelector<HTMLElement>(".block-select")?.focus();
+    // Straight to «Personas»: that is where who is in charge gets chosen.
+    pickPeople(target.clientKey);
+  };
+  const pickPeople = (key: string) => {
+    if (mobile) openEdit(key, "personas");
+    else selectBlock(key, "personas");
   };
   const sheetAbove =
     insertAt === null
@@ -843,6 +855,7 @@ export function MeetingEditor({
     saveFailed,
     unconfirmed,
     compact: mobile,
+    autosave: !demo,
   });
   const saveState = editorSaveState({
     published: Boolean(snapshot.publishedRevisionId),
@@ -853,7 +866,31 @@ export function MeetingEditor({
     dirty,
     saveFailed,
     unconfirmed,
+    autosave: !demo,
   });
+  // Where the draft saves itself the bar says it as text; the button only
+  // stays for the demo, an unconfirmed save and «Reintentar».
+  const saveControl =
+    saveState.save.kind === "status" ? (
+      <span className="editor-save-status" role="status" aria-live="polite">
+        {saveState.save.label}
+      </span>
+    ) : (
+      <>
+        {saveState.failureLabel && (
+          <span className="editor-save-status" data-failed="" role="alert">
+            {saveState.failureLabel}
+          </span>
+        )}
+        <Button
+          disabled={saveState.save.disabled}
+          variant={dirty || saveState.save.failed ? "default" : "outline"}
+          onClick={() => void persist(snapshot)}
+        >
+          {saveState.save.label}
+        </Button>
+      </>
+    );
   const publish = publishAction({
     canPublish,
     busy,
@@ -956,8 +993,21 @@ export function MeetingEditor({
     const current = snapshot;
     // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
     // publica con el texto de siempre; cualquier otro fallo pide reintentar.
-    let notice: { review: string[]; facts: string[] } = {
-      review: [],
+    const firstPublish = !current.publishedRevisionId;
+    // The same count as «Para completar: N sin responsables».
+    const withoutResponsible = blocksToComplete(
+      current.blocks,
+      coveredByWorship,
+    ).length;
+    let notice: {
+      review: string[];
+      facts: string[];
+      title?: string;
+      confirmLabel?: string;
+    } = {
+      review: withoutResponsible
+        ? [withoutResponsibleLine(withoutResponsible)]
+        : [],
       facts: ["Los cambios reemplazan la agenda que ven los lectores."],
     };
     // EDIT-13: both reads are independent, so they run together.
@@ -974,7 +1024,11 @@ export function MeetingEditor({
         ? { from: published.date, to: current.metadata.date }
         : undefined;
     if (preview) {
-      if (preview.ok) notice = describePublish(preview.preview, move);
+      if (preview.ok)
+        notice = describePublish(preview.preview, move, {
+          withoutResponsible,
+          firstPublish,
+        });
       else if (preview.message !== "forbidden") {
         setError(preview.message);
         return;
@@ -1032,9 +1086,7 @@ export function MeetingEditor({
               cancelLabel: "Seguir editando",
             }
           : {
-              title: move
-                ? "¿Publicar la fecha nueva?"
-                : "¿Publicar los cambios?",
+              title: notice.title ?? publishTitle(move, firstPublish),
               description: (
                 <>
                   {notice.review.length > 0 && (
@@ -1053,7 +1105,9 @@ export function MeetingEditor({
                 </>
               ),
               body: changesTable,
-              confirmLabel: "Publicar cambios",
+              confirmLabel:
+                notice.confirmLabel ??
+                publishConfirmLabel(notice.review.length),
               cancelLabel: "Seguir editando",
             },
       )
@@ -1219,7 +1273,7 @@ export function MeetingEditor({
               {saveState.chip.label}
             </span>
             <Button
-              disabled={saveState.saveDisabled}
+              disabled={busy || !dirty}
               variant={dirty ? "default" : "outline"}
               onClick={() => void persist(snapshot)}
             >
@@ -1375,13 +1429,7 @@ export function MeetingEditor({
               </summary>
               {secondaryActions}
             </details>
-            <Button
-              disabled={saveState.saveDisabled}
-              variant={dirty ? "default" : "outline"}
-              onClick={() => void persist(snapshot)}
-            >
-              {saveState.saveLabel}
-            </Button>
+            {saveControl}
             {canPublish && (
               <>
                 <Button
@@ -1421,13 +1469,7 @@ export function MeetingEditor({
               {reviewNode}
             </div>
             <div className="editor-toolbar">
-              <Button
-                disabled={saveState.saveDisabled}
-                variant={dirty ? "default" : "outline"}
-                onClick={() => void persist(snapshot)}
-              >
-                {saveState.saveLabel}
-              </Button>
+              {saveControl}
               {canPublish && (
                 <Button
                   disabled={publish.disabled}
@@ -1655,6 +1697,7 @@ export function MeetingEditor({
                         if (mobile) openEdit(b.clientKey);
                         else selectBlock(b.clientKey);
                       }}
+                      onPickPeople={() => pickPeople(b.clientKey)}
                       onMove={(offset) => void move(b.clientKey, offset)}
                     />
                     {index < snapshot.blocks.length - 1 && (
