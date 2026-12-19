@@ -36,6 +36,8 @@ import {
   toggleResponsible,
   type PickerData,
 } from "@/lib/staffing/responsible-list";
+import Link from "next/link";
+import type { TeamPosts } from "@/lib/editor/team-posts";
 import { PasteLink, type NewLink } from "./paste-link";
 import { blockPresentation } from "@/lib/editor/presentation";
 import {
@@ -84,6 +86,7 @@ export function DetailPanel({
   editSub,
   onMove,
   pickerData,
+  teamPosts,
   requestDelete,
   selectBlock,
   setConverting,
@@ -119,6 +122,8 @@ export function DetailPanel({
   ) => void;
   onMove: (key: string, offset: number) => void;
   pickerData: PickerData | null;
+  /** The team's posts of the meeting, by team: read only, from Personas. */
+  teamPosts: Record<string, TeamPosts>;
   requestDelete: (key: string) => void;
   selectBlock: (key: string) => void;
   setConverting: (index: number | null) => void;
@@ -520,13 +525,38 @@ export function DetailPanel({
           {!activeLean && (
             <>
               <div data-detail-tab="personas" hidden={detailTab !== "personas"}>
+                {teamPosts[team] && (
+                  <section
+                    className="editor-team-posts"
+                    aria-label={`${teamPosts[team].name} en esta reunión`}
+                  >
+                    <h4>{teamPosts[team].name} en esta reunión</h4>
+                    {teamPosts[team].lines.length > 0 ? (
+                      <ul className="member-list">
+                        {teamPosts[team].lines.map((line) => (
+                          <li key={line.id}>{line.text}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="muted">Todavía sin puestos.</p>
+                    )}
+                    <Link
+                      className="title-action"
+                      href={`/cronograma/${snapshot.meetingId}/personas#equipo-${team}`}
+                    >
+                      {teamPosts[team].missing > 0
+                        ? "Elegir quién"
+                        : "Ver en Personas"}
+                    </Link>
+                  </section>
+                )}
                 <details
                   className="editor-choices"
                   data-detail-section="team"
                   open
                 >
                   <summary>
-                    Responsables (
+                    {teamPosts[team] ? "Conduce" : "Responsables"} (
                     {active.responsibles.length + active.guests.length})
                   </summary>
                   {active.guests.map((g, index) =>
@@ -692,39 +722,41 @@ export function DetailPanel({
                                   catalog.roles.find(
                                     (role) => role.id === r.roleId,
                                   )?.name || "Responsable"
-                                } · Asignación existente`
+                                } · ${teamPosts[r.teamId ?? ""] ? "De antes" : "Asignación existente"}`
                               : "Confirmación pendiente al guardar"}
                           </small>
                           {/* A saved assignment keeps its role: changing it
                               would replace it and lose the confirmation. */}
-                          {!r.assignmentId && roles.length > 0 && (
-                            <select
-                              className="guest-role"
-                              aria-label={`Rol de ${name}`}
-                              value={r.roleId ?? ""}
-                              disabled={busy}
-                              onChange={(e) =>
-                                edit({
-                                  responsibles: active.responsibles.map(
-                                    (other, i) =>
-                                      i === index
-                                        ? {
-                                            ...other,
-                                            roleId: e.target.value || null,
-                                          }
-                                        : other,
-                                  ),
-                                })
-                              }
-                            >
-                              <option value="">Sin rol</option>
-                              {roles.map((role) => (
-                                <option key={role.id} value={role.id}>
-                                  {role.name}
-                                </option>
-                              ))}
-                            </select>
-                          )}
+                          {!r.assignmentId &&
+                            roles.length > 0 &&
+                            !teamPosts[r.teamId ?? ""] && (
+                              <select
+                                className="guest-role"
+                                aria-label={`Rol de ${name}`}
+                                value={r.roleId ?? ""}
+                                disabled={busy}
+                                onChange={(e) =>
+                                  edit({
+                                    responsibles: active.responsibles.map(
+                                      (other, i) =>
+                                        i === index
+                                          ? {
+                                              ...other,
+                                              roleId: e.target.value || null,
+                                            }
+                                          : other,
+                                    ),
+                                  })
+                                }
+                              >
+                                <option value="">Sin rol</option>
+                                {roles.map((role) => (
+                                  <option key={role.id} value={role.id}>
+                                    {role.name}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
                         </span>
                         <button
                           type="button"

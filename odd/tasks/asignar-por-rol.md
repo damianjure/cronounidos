@@ -41,7 +41,7 @@ Objetivo: construir las opciones A y B de `docs/wireframes/asignar-simple/README
 | T2 | S1 | inline | hecha en la hoja de Personas; falta el acceso «Pedir puestos ›» desde la fila del programa y la prueba en la app (T6) | rojo→verde `tests/request-position-action.test.ts` (4); acción `requestPosition`; sin migración: el Responsable de Programa ya pasa `can_edit_roles_in` |
 | T3 | S2 | inline | hecha; falta probar en la app (T6) | migración 20270218120800 (`list_my_open_posts` + fecha en `get_meeting_staffing`); `tests/integration/open-posts-draft.test.ts` (9), `tests/home-open-posts.test.ts`, `tests/home-groups.test.ts`; rls-reviewer sin bloqueantes |
 | T4 | S6 | inline | hecha; falta probar en la app (T6) | migración 20270218120900 (calculado al leer, decisión del propietario 19/12); 2 casos nuevos en `tests/integration/participation-lead.test.ts` |
-| T5 | S5 | inline | pendiente | — |
+| T5 | S5 | inline | hecha; falta probar en la app (T6) | `tests/editor-team-posts.test.ts` (4), `tests/editor-detail-tabs.test.ts` sin cambios; sin migración: lee el staffing que el editor ya traía |
 | T6 | S7 | inline: recorrido por rol a 360 px, `medir-aire.mjs`, DESIGN.md, PENDIENTES | pendiente | — |
 
 Ninguna tarea delega por ahora: las unidades dependen unas de otras (T2 y T3 usan T1). T1 toca seguridad (ítem 2), así que lleva verificador independiente y su propio commit.
@@ -64,3 +64,4 @@ Ninguna tarea delega por ahora: las unidades dependen unas de otras (T2 y T3 usa
 - **L9 (19/12/2026, propietario):** «Que los conserve» (Coordinación conserva reemplazos en vivo, lista de recuperación y deshacer carga automática en equipos con responsable). `private.can_staff_team` queda como estaba.
 - **L10 (19/12/2026):** T2 hecha en la rama `feat/asignar-por-rol-t2` (desde `81b87a4`), porque `feat/asignar-por-rol` está abierta en la carpeta de `explorar-asignar` y esta sesión no escribe en carpetas ajenas. El aviso reusa `create_request`; si falla, el puesto queda y se dice «ok=1». Quien no es Responsable de Programa (por ejemplo, Colabora) no pasa `can_edit_roles_in` y no ve la hoja.
 - **L11 (19/12/2026, propietario):** «Sí, calculala al leer» (S6): `participation_leads` deduce el Responsable que dijo «puedo» si nadie eligió; la elección manual gana; no se guarda nada.
+- **L12 (19/12/2026):** T5 hecha sin migración. Desvío del boceto B2: la sección dice «{equipo} en esta reunión» y no «en esta actividad», porque un puesto es de la reunión y no de una actividad (eso sería la opción C). «Conduce» nombra el encabezado de responsables solo cuando el equipo tiene puestos; los ya cargados con rol dicen «De antes» y no se les cambia el rol; los nuevos ya no piden rol.

@@ -43,6 +43,7 @@ import { LiveChangesPanel } from "@/components/live/live-changes-panel";
 import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 import { permissionRpc } from "@/lib/permission-rpc";
 import { meetingVisible } from "@/lib/meeting-visible";
+import { teamPostsView } from "@/lib/editor/team-posts";
 import { MeetingMissing } from "@/components/meeting/meeting-missing";
 import { Consultation } from "./ver/consultation";
 
@@ -316,6 +317,9 @@ export async function EditorContent({
           initialBlock={query.block}
           unavailability={away.data ?? []}
           pickerData={pickerData}
+          teamPosts={Object.fromEntries(
+            teamPostsView(staffingView?.success ? staffingView.data : null),
+          )}
           canCreatePerson={canCreatePerson}
           canPublish={canPublish}
           canShare={canShare}
