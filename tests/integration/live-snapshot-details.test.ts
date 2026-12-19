@@ -301,3 +301,26 @@ ${teamIndication(id(201), "Canal 5 abierto")}`,
     },
   );
 });
+it("a person with an area task opens only that team's indication, and only once the task is theirs to do", async () => {
+  const dani = id(403);
+  await inTransaction(
+    `insert into public.people(id,org_id,first_name,last_name) values('${dani}','${org}','Dani','Ficticio');
+${member(9, dani)}
+insert into public.teams(id,org_id,name) values('${id(201)}','${org}','Sonido');
+insert into public.area_tasks(id,org_id,meeting_id,team_id,title,required) values('${id(700)}','${org}','${meeting}','${team}','Afinar la batería',true);
+insert into public.area_task_assignees(task_id,org_id,person_id) values('${id(700)}','${org}','${dani}');
+${teamIndication(team, "Entra la batería")};
+${teamIndication(id(201), "Canal 5 abierto")}`,
+    async () => {
+      const own = await snapshot(9);
+      expect(own.blocks[0].areaIndications).toEqual([
+        { team: "Música", body: "Entra la batería" },
+      ]);
+      // A task still waiting for review does not open the team.
+      await db.exec(
+        `update public.area_task_assignees set review_pending=true where task_id='${id(700)}'`,
+      );
+      expect((await snapshot(9)).blocks[0].areaIndications).toEqual([]);
+    },
+  );
+});

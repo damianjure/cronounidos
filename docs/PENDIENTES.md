@@ -61,13 +61,28 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ### Asignar por rol: lo que quedó afuera (19/12/2026)
 
-- [ ] Acceso desde la fila del programa: «{n} de {m} · Pedir puestos ›» del boceto A1 no está; hoy la hoja vive solo en Personas. (Asignar por rol, T2)
+- [x] Acceso «Pedir puestos» (A1): decidido el 19/12/2026 dejarlo solo en la ficha de la actividad, con texto según el permiso (no en cada fila: el puesto es del equipo y de la reunión, y el editor ya avisa arriba). Si se ve que Coordinación no lo encuentra, sumar el atajo en la tarjeta «Falta…» de arriba. (Asignar por rol, T2)
 - [x] «Sin responsable» del resumen pasó a «Falta quién lidere» (igual que en Personas). El «Sin responsable · Elegir ›» del editor es de la actividad, no del equipo, y se queda. (T4, 19/12/2026)
 - [ ] Confirmar con el propietario que «De antes» reemplaza a «Asignación existente» en la ficha, y si la lista de personas de la ficha se oculta cuando el equipo tiene puestos (hoy se mantiene). (T5)
 - [ ] Un Colaborador de Programa que no es Responsable no pasa `can_edit_roles_in`: no ve «Pedir a {equipo}». Decidir si debe poder pedir. (T2)
 - [ ] El puesto es de la reunión, no de una actividad; ligarlo a una actividad es la opción C del boceto. (T5)
 - [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (T3)
 - [ ] Un Integrante de Programa que abre «Personas» de un borrador ve el título y las pestañas pero el cuerpo vacío, sin mensaje. Encontrado en el recorrido con `iprog` (19/12/2026); no comparado con la versión anterior (`personas/page.tsx` no cambió desde el 17/12). Decidir qué debe decirle.
+
+**Esperan una decisión del propietario (19/12/2026, cierre de asignar por rol):**
+
+- [ ] **«De antes» y la lista de personas de la ficha.** ¿«De antes» reemplaza a «Asignación existente» en la ficha de una actividad? ¿La lista de personas se oculta cuando el equipo tiene puestos (hoy se mantiene)? Sin tu respuesta no se toca. (T5)
+- [ ] **Colaborador de Programa y pedir puestos.** Hoy no pasa `can_edit_roles_in` y no ve «Pedir a {equipo}». Si debe poder, es cambio de permisos: migración, revisión de `rls-reviewer` y tanda aparte. (T2)
+- [ ] **Opción C: ligar un puesto a una actividad.** Es cambio de esquema y no se hace salvo que lo pidas; «en esta reunión» ya cubre el uso actual. (T5)
+- [ ] **Atajo «Pedir puestos» en la tarjeta «Falta…» de arriba del editor.** Se decidió el 19/12 no ponerlo en cada fila; si se ve que Coordinación no encuentra el enlace de la ficha, sumarlo ahí. Decidir cuándo medir si lo encuentra.
+- [ ] **Cuerpo vacío de Personas para un Integrante de Programa** en un borrador (`iprog`): decidir qué debe decirle (mensaje, redirección o ocultar la pestaña). No se comparó con la versión anterior.
+
+**Sin comprobar (no es decisión, falta correrlo):**
+
+- [ ] 17 e2e quedaron omitidos en la corrida de los siete archivos que tocan asignar por rol; no se analizó por qué.
+- [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre.
+- [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo).
+- [ ] Las tres migraciones (`…0700`, `…0800`, `…0900`) están aplicadas al Supabase real, pero no se probó en producción con cuentas reales: conviene que Coordinación y un Responsable lo prueben una vez.
 
 ## Por construir o arreglar (código)
 
@@ -110,7 +125,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [x] Vivo, textos de sistema del recorrido por equipo 19/12/2026, hallazgos 10-12: hechos y aprobados el 19/12/2026 (ver DECISIONS).
 - [ ] Personas de una reunión (`/cronograma/<id>/personas`), fila de «Choques de horario»: la página mide 372 px a 360 px de pantalla (12 px de desborde horizontal; la lista `.member-list` y la ayuda «Cómo se detectan»). Ya pasaba antes de renombrar los textos. Comprobado el 19/12/2026 con la reunión de prueba del recorrido por equipos.
 - [ ] Vivo, «Persona asignada» sin nombre en «Quiénes intervienen» (hallazgo 13): poner «Vos» en la propia fila exige que `get_live_snapshot` marque cuál es la de quien lee (migración y revisión de permisos).
-- [ ] Vivo, falta una prueba de permisos en `tests/integration/live-snapshot-details.test.ts`: una tarea de área abre solo ese equipo (`has_task_access`). Las otras siete sugeridas por la revisión de `get_live_snapshot` ya están. (Revisión de permisos, 19/12/2026)
+- [x] Vivo, prueba de permisos en `tests/integration/live-snapshot-details.test.ts`: una tarea de área abre solo ese equipo (`has_task_access`) y deja de abrirlo si queda pendiente de revisión (19/12/2026; comprobado que falla si `has_task_access` devuelve siempre verdadero). Las otras siete sugeridas por la revisión de `get_live_snapshot` ya están. (Revisión de permisos, 19/12/2026)
 - [ ] Vivo, seguimiento: entre tarjetas hay 16 px y el Estándar pide 8, y los títulos «Ahora» y «Te toca» miden 20 px/700 contra 18/800 de la regla de títulos (`scripts/auditar-diseno.mjs`); ya estaba antes de la tanda de indicaciones. (Medición 19/12/2026)
 
 - [ ] E15 T6/T7, límites conocidos: Aplicar sube meetings.version; Jornada interrumpida sin cubrir (h:86) (primera carga 12/11/2026, §2 Defectos y pulido ya identificados)
