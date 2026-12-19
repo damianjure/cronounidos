@@ -211,3 +211,89 @@ it("un equipo desactivado no admite elección; una persona inactiva o fuera de l
   await expect(setLead(1, team, ana)).rejects.toThrow(/Invalid team/);
   await db.exec(`update public.teams set active=true where id='${team}'`);
 });
+
+// Asignar por rol (S6): «Lidera hoy» is deduced on read. With nobody picked, the
+// Responsable of the team leads when they said «puedo»; a pick by hand wins.
+type Deduced = Lead & { chosen: boolean; deduced: boolean };
+const deduced = async (n: number, m: string) =>
+  (
+    (await as(n, `select public.participation_leads('${m}') as r`)).rows[0] as {
+      r: Deduced[];
+    }
+  ).r.find((l) => l.teamId === team)!;
+
+it("lidera hoy: sin elección, el Responsable que dijo «puedo»; la elección manual gana; sin «puedo» no hay", async () => {
+  const lia = id(403),
+    meeting3 = id(302),
+    rev3 = id(312);
+  await db.exec(`
+    insert into public.people(id,org_id,first_name,last_name) values('${lia}','${org}','Lía','Ficticia');
+    update public.profiles set person_id='${lia}',org_id='${org}' where user_id='${id(5)}';
+    insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${lia}');
+    insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(5)}','${team}','responsible');
+    insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting3}','${org}','Jueves',current_date+14,'20:00');
+    insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev3}','${org}','${meeting3}',1,'${id(3)}',now()+interval '14 days','Jueves',current_date+14,'20:00');
+    update public.meetings set draft_revision_id='${rev3}' where id='${meeting3}';
+    insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(334)}','${org}','${meeting3}','${team}','${role}','required',1)`);
+  await as(
+    5,
+    `select public.request_availability('${team}',array[${d(14)}]::date[],array['${ana}','${lia}']::uuid[])`,
+  );
+  // Nobody has answered yet: nobody leads.
+  expect(await deduced(1, meeting3)).toMatchObject({
+    chosen: false,
+    deduced: false,
+    personId: null,
+  });
+  // Ana says «puedo»; the Responsable has not: still nobody.
+  await as(4, `select public.respond_availability('${team}',${d(14)},'can')`);
+  expect(await deduced(1, meeting3)).toMatchObject({ chosen: false });
+  // The Responsable says «puedo»: deduced.
+  await as(5, `select public.respond_availability('${team}',${d(14)},'can')`);
+  expect(await deduced(1, meeting3)).toMatchObject({
+    chosen: true,
+    deduced: true,
+    personId: lia,
+    personName: "Lía Ficticia",
+  });
+  // A pick by hand wins over the deduced one.
+  await setLead(5, team, ana, meeting3);
+  expect(await deduced(1, meeting3)).toMatchObject({
+    chosen: true,
+    deduced: false,
+    personId: ana,
+  });
+  // Clearing the pick goes back to the deduced lead.
+  await setLead(5, team, null, meeting3);
+  expect(await deduced(1, meeting3)).toMatchObject({
+    deduced: true,
+    personId: lia,
+  });
+  // The Responsable becomes absent that day: nobody leads again.
+  await as(
+    5,
+    `select public.respond_availability('${team}',${d(14)},'cannot')`,
+  );
+  expect(await deduced(1, meeting3)).toMatchObject({
+    chosen: false,
+    deduced: false,
+  });
+});
+
+it("lidera hoy: quien gestiona otro equipo ve que hay quien lidere, no el nombre", async () => {
+  const meeting3 = id(302);
+  await as(5, `select public.respond_availability('${team}',${d(14)},'can')`);
+  await db.exec(
+    `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(335)}','${org}','${meeting3}','${otherTeam}','${id(211)}','required',1)`,
+  );
+  await db.exec(
+    `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(6)}','assign','${otherTeam}') on conflict do nothing`,
+  );
+  const seen = await deduced(6, meeting3);
+  expect(seen).toMatchObject({
+    chosen: true,
+    personId: null,
+    personName: null,
+    candidates: [],
+  });
+});

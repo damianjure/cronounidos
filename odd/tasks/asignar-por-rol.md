@@ -39,8 +39,8 @@ Objetivo: construir las opciones A y B de `docs/wireframes/asignar-simple/README
 |---|---|---|---|---|
 | T1 | S3 | delegado (Sonnet, contexto largo del padre); `rls-reviewer` como verificador | hecha, falta aviso de borrador (S4, ver T3) | migración 20270218120700; `test:rls` 2526 ok + 2 por corregir → corregidos; rls-reviewer sin bloqueantes |
 | T2 | S1 | inline | hecha en la hoja de Personas; falta el acceso «Pedir puestos ›» desde la fila del programa y la prueba en la app (T6) | rojo→verde `tests/request-position-action.test.ts` (4); acción `requestPosition`; sin migración: el Responsable de Programa ya pasa `can_edit_roles_in` |
-| T3 | S2 | inline | pendiente | — |
-| T4 | S6 | inline | pendiente | — |
+| T3 | S2 | inline | hecha; falta probar en la app (T6) | migración 20270218120800 (`list_my_open_posts` + fecha en `get_meeting_staffing`); `tests/integration/open-posts-draft.test.ts` (9), `tests/home-open-posts.test.ts`, `tests/home-groups.test.ts`; rls-reviewer sin bloqueantes |
+| T4 | S6 | inline | hecha; falta probar en la app (T6) | migración 20270218120900 (calculado al leer, decisión del propietario 19/12); 2 casos nuevos en `tests/integration/participation-lead.test.ts` |
 | T5 | S5 | inline | pendiente | — |
 | T6 | S7 | inline: recorrido por rol a 360 px, `medir-aire.mjs`, DESIGN.md, PENDIENTES | pendiente | — |
 
@@ -63,3 +63,4 @@ Ninguna tarea delega por ahora: las unidades dependen unas de otras (T2 y T3 usa
 - **L8 (19/12/2026):** T1 (S3) hecha: Coordinación no asigna en equipos con responsable con cuenta aprobada; Admin, el equipo y equipos sin responsable no cambian. `rls-reviewer`: sin bloqueantes. Riesgos anotados: Coordinación pierde también la lista de recuperación, deshacer la carga automática y pedir reemplazo en vivo en esos equipos; `copy_meeting_staffing` y `load_position` siguen cargando personas (declarado). S4 no necesita permisos: el Responsable ya abre Personas del borrador; falta entrada y día (T3).
 - **L9 (19/12/2026, propietario):** «Que los conserve» (Coordinación conserva reemplazos en vivo, lista de recuperación y deshacer carga automática en equipos con responsable). `private.can_staff_team` queda como estaba.
 - **L10 (19/12/2026):** T2 hecha en la rama `feat/asignar-por-rol-t2` (desde `81b87a4`), porque `feat/asignar-por-rol` está abierta en la carpeta de `explorar-asignar` y esta sesión no escribe en carpetas ajenas. El aviso reusa `create_request`; si falla, el puesto queda y se dice «ok=1». Quien no es Responsable de Programa (por ejemplo, Colabora) no pasa `can_edit_roles_in` y no ve la hoja.
+- **L11 (19/12/2026, propietario):** «Sí, calculala al leer» (S6): `participation_leads` deduce el Responsable que dijo «puedo» si nadie eligió; la elección manual gana; no se guarda nada.

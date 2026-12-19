@@ -168,42 +168,45 @@ export function PositionsTeam({
         {lead && (lead.chosen || !view.closed) && (
           <div
             role="group"
-            aria-label={`Responsable de participación de ${team.name}`}
+            aria-label={`Quién lidera hoy en ${team.name}`}
+            className="team-lead"
           >
             {lead.chosen ? (
               <p>
-                Responsable de participación:{" "}
-                <strong>{lead.personName ?? "ya elegido"}</strong>
+                Lidera hoy <strong>{lead.personName ?? "ya elegido"}</strong>
               </p>
             ) : (
               <p>
-                <span className="pill">Falta elegir responsable</span>
+                <span className="pill">Falta quién lidere</span>
               </p>
             )}
             {lead.canSet && !view.closed && (
-              <form action={setParticipationLead} className="auth-form">
-                <input type="hidden" name="meetingId" value={id} />
-                <BackField back={back} />
-                <input type="hidden" name="teamId" value={team.id} />
-                <label className="field">
-                  Responsable de participación
-                  <select name="personId" defaultValue={lead.personId ?? ""}>
-                    <option value="">Sin elegir</option>
+              <details>
+                <summary>{lead.chosen ? "Cambiar" : "Elegir"}</summary>
+                {lead.candidates.length === 0 ? (
+                  <p className="muted">Nadie dijo «puedo» todavía.</p>
+                ) : (
+                  <ul className="team-lead-list">
                     {lead.candidates.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
+                      <li key={c.id}>
+                        <form action={setParticipationLead}>
+                          <input type="hidden" name="meetingId" value={id} />
+                          <BackField back={back} />
+                          <input type="hidden" name="teamId" value={team.id} />
+                          <input type="hidden" name="personId" value={c.id} />
+                          <SubmitButton
+                            variant={
+                              c.id === lead.personId ? "default" : "outline"
+                            }
+                          >
+                            {c.name}
+                          </SubmitButton>
+                        </form>
+                      </li>
                     ))}
-                  </select>
-                  {!lead.chosen && (
-                    <small className="muted">
-                      Se elige entre quienes dijeron «puedo». No impide
-                      publicar.
-                    </small>
-                  )}
-                </label>
-                <SubmitButton variant="outline">Guardar</SubmitButton>
-              </form>
+                  </ul>
+                )}
+              </details>
             )}
           </div>
         )}
