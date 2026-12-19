@@ -6,6 +6,11 @@ import { dateLabel } from "@/lib/date-label";
 import { meetingPill } from "@/lib/home-admin";
 import type { homeNextCard } from "@/lib/home-next";
 import {
+  askedByLine,
+  openPostHref,
+  type OpenPost,
+} from "@/lib/home-open-posts";
+import {
   missingLine,
   steppedDownLine,
   type SteppedDown,
@@ -150,6 +155,42 @@ export function TeamStaffingCard({
           Completar puestos
         </Link>
       )}
+    </section>
+  );
+}
+
+/**
+ * «Falta Guitarra»: a post of a draft that Coordinación asked the team for and
+ * nobody holds. The first one is the card; «Elegir quién» opens the team's sheet
+ * of that draft on the post, with the day, so no reason is asked.
+ */
+export function OpenPostsCard({ posts }: { posts: OpenPost[] }) {
+  const first = posts[0];
+  if (!first) return null;
+  const asked = askedByLine(first);
+  const rest = posts.length - 1;
+  return (
+    <section
+      className="home-next home-next-focus"
+      aria-labelledby="open-post-title"
+    >
+      <div className="home-card-head">
+        <DateTile date={first.date} kind="weekday" />
+        <h3 id="open-post-title">Falta {first.role}</h3>
+        <span className="st" data-tone="warn">
+          {first.teamName}
+        </span>
+      </div>
+      <p>
+        {first.title} · {dateLabel(first.date)}
+      </p>
+      {asked && <p>{asked}</p>}
+      {rest > 0 && (
+        <p>{rest === 1 ? "Y 1 puesto más" : `Y ${rest} puestos más`}</p>
+      )}
+      <Link className="button button-primary" href={openPostHref(first)}>
+        Elegir quién
+      </Link>
     </section>
   );
 }

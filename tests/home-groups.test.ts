@@ -61,3 +61,11 @@ it("Ahora: a Responsable's own pending assignment precedes staffing for their te
   expect(ahoraKind({ ...team, live: true, responses: 1 })).toBe("live");
   expect(ahoraKind({ ...team, responses: 1 })).toBe("participation");
 });
+
+it("a post of a draft asked of the team comes after live and the own assignment, before answers and the team card", () => {
+  const input = { ...none, openPosts: true, responses: 1, teamStaffing: true };
+  expect(ahoraKind(input)).toBe("open-posts");
+  expect(ahoraKind({ ...input, showsAssignment: true })).toBe("participation");
+  expect(ahoraKind({ ...input, live: true })).toBe("live");
+  expect(ahoraKind({ ...input, openPosts: false })).toBe("respond");
+});

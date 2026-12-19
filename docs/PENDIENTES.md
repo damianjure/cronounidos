@@ -17,6 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
+- [ ] **Asignar personas, más simple:** elegir entre A (Coordinación pide de los puestos del equipo y el Responsable elige quién, recomendado; incluye sacar «Asignás como excepción» y que el Responsable vea el borrador), B (A + deducir quién lidera y mostrar puestos en la ficha) o C (un solo modelo). Análisis y bocetos en [docs/wireframes/asignar-simple](wireframes/asignar-simple/README.md). (auditoría 20, 18/12/2026)
 - [x] ~~Aplicar al Supabase real la migración `20270218120100_live_state_single_read` y borrar `readLiveStateOneByOne`.~~ Aplicada el 16/12/2026 con el OK del propietario (versión registrada en `schema_migrations`); la lectura de respaldo se borró. (revisión de código, 15/12/2026)
 - [ ] «Equipo (`/mi-area/equipo`)»: Admin no tiene ningún enlace a Equipo (decidir si se agrega). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] **Alta con aprobación · decisiones y detalles** · El nombre rechazado queda en los avisos después de la purga de 90 días; el tope de 20 pendientes no es estricto ante envíos simultáneos. (construcción y revisión RLS, 12/12/2026)
@@ -57,6 +58,15 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Reportes de administración: la carga por persona cuenta como dos asignaciones a quien tiene un puesto y una parte del programa en la misma reunión. Es lo que dice el informe («carga = asignaciones»); decidir si se quiere contar por reunión. (revisión del doble conteo, 15/12/2026)
 - [ ] Reportar un problema o sugerir una mejora desde la app: decidir el alcance antes de construir. Propuesta en [REPORTES-DE-LA-APP.md](producto/REPORTES-DE-LA-APP.md). _(origen: propuesta del 14/12/2026, rescatada de la carpeta principal)_
 - [x] Códigos de error: `isDbError(error, "forbidden")` toma como «sin permiso» cualquier 42501, también el `permission denied` nativo de Postgres (un GRANT que falta) y los rechazos de RLS. Riesgo: una lectura con un GRANT faltante se muestra como «no encontrado» o «sin permiso» en vez de «falla». Sin probar en `main`. Decidir si se limita a los textos de la tabla (los tests de `dbErrorVariants("forbidden")` exigen hoy lo contrario). (PR C de códigos de error, 17/12/2026) **Decidido el 17/12/2026: se deja así** (ver DECISIONS › Códigos de error estables).
+
+### Asignar por rol: lo que quedó afuera (19/12/2026)
+
+- [ ] Acceso desde la fila del programa: «{n} de {m} · Pedir puestos ›» del boceto A1 no está; hoy la hoja vive solo en Personas. (Asignar por rol, T2)
+- [ ] «Sin responsable» en el resumen y en el editor sigue diciéndose para un equipo sin quién lidere; revisar el texto ahora que «Lidera hoy» se deduce. (T4)
+- [ ] Confirmar con el propietario que «De antes» reemplaza a «Asignación existente» en la ficha, y si la lista de personas de la ficha se oculta cuando el equipo tiene puestos (hoy se mantiene). (T5)
+- [ ] Un Colaborador de Programa que no es Responsable no pasa `can_edit_roles_in`: no ve «Pedir a {equipo}». Decidir si debe poder pedir. (T2)
+- [ ] El puesto es de la reunión, no de una actividad; ligarlo a una actividad es la opción C del boceto. (T5)
+- [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (T3)
 
 ## Por construir o arreglar (código)
 

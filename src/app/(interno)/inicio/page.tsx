@@ -29,6 +29,7 @@ import { AccountSync } from "@/components/inicio/account-sync";
 import { loadFirstMeeting } from "@/lib/first-meeting-read";
 import { homeNextCard } from "@/lib/home-next";
 import { ahoraKind, forYou } from "@/lib/home-groups";
+import { openPostRows } from "@/lib/home-open-posts";
 import { AnsweredLine } from "@/components/inicio/answered-line";
 import { emphasisKicker } from "@/lib/home-emphasis";
 import { z } from "zod";
@@ -44,6 +45,7 @@ import {
 } from "@/components/inicio/assignment-card";
 import {
   NextMeetingCard,
+  OpenPostsCard,
   TeamStaffingCard,
 } from "@/components/inicio/meeting-cards";
 import { ResponseCard } from "@/components/inicio/response-card";
@@ -233,6 +235,7 @@ export default async function Dashboard({
     teamRead,
     staffingRead,
     missingRead,
+    openPostsRead,
   ] = await Promise.all([
     // A failed read just keeps the planned label.
     nextMeeting
@@ -346,6 +349,15 @@ export default async function Dashboard({
     canEdit && nextMeeting
       ? loadMissing(access, nextMeeting.id, "inicio")
       : null,
+    // Posts of a draft that Coordinación asked this team for. Only a team
+    // Responsable asks the database; a failed read leaves Inicio as it was.
+    firstResponsible
+      ? Promise.resolve()
+          .then(() =>
+            access.client.rpc("list_my_open_posts", { p_org: access.orgId }),
+          )
+          .catch(() => null)
+      : null,
   ]);
   // A failed read just keeps the planned label.
   const nextCard = nextMeeting
@@ -360,6 +372,12 @@ export default async function Dashboard({
     ? staffingRead.staffingMeeting
     : nextMeeting;
   const steppedDown: SteppedDown = staffingRead?.steppedDown ?? [];
+  const openPosts = (() => {
+    const parsed = openPostRows.safeParse(
+      openPostsRead?.error ? null : openPostsRead?.data,
+    );
+    return parsed.success ? parsed.data : [];
+  })();
   const overview = areasRead?.parsed ?? null;
   const teamMarks = areasRead?.teamMarks ?? null;
   const takingPart = areasRead?.takingPart ?? null;
@@ -648,6 +666,7 @@ export default async function Dashboard({
     canEdit,
     permissionsFailed,
     forYouTotal: forYouAll.length + (missing?.length ?? 0),
+    openPosts: openPosts.length > 0,
     teamStaffing: !!staffing && !seesAreas,
     readFailed,
   });
@@ -880,6 +899,7 @@ export default async function Dashboard({
               }}
             />
           )}
+          {ahora === "open-posts" && <OpenPostsCard posts={openPosts} />}
           {ahora === "team" && staffing && staffingMeeting && (
             <TeamStaffingCard
               meeting={staffingMeeting}

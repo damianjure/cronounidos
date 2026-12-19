@@ -9,6 +9,7 @@ import {
   configureRequest,
   conflicts,
   exceptionRequest,
+  requestPositionRequest,
   staffRequest,
   staffingMessages,
 } from "@/lib/staffing/model";
@@ -30,6 +31,38 @@ export async function configurePosition(form: FormData) {
     p_quantity: p.quantity,
   });
   await finish(form, p.meetingId, error);
+}
+// Coordination asks for one post of a role the team already created: the post
+// is born vacant and required, and the team's people hear about it. The notice
+// is best effort: the post stays even if it fails.
+export async function requestPosition(form: FormData) {
+  const value = requestPositionRequest.safeParse(Object.fromEntries(form));
+  if (!value.success) return await invalid(form, "datos");
+  const p = value.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("configure_meeting_position", {
+    p_meeting: p.meetingId,
+    p_version: p.version,
+    p_team: p.teamId,
+    p_role: p.roleId,
+    p_priority: "required",
+    p_quantity: 1,
+  });
+  if (error) return await finish(form, p.meetingId, error);
+  const notice = await access.client.rpc("create_request", {
+    p_meeting: p.meetingId,
+    p_to_team: p.teamId,
+    p_to_user: null,
+    p_body: `Pedí 1 puesto de ${p.roleName} en ${p.teamName}. Falta elegir quién.`,
+  });
+  revalidateStaffing(p.meetingId);
+  redirect(
+    withQuery(
+      await staffingPage(form, p.meetingId),
+      notice.error ? "ok=1" : "ok=pedido",
+    ),
+  );
 }
 export async function staffPosition(
   _previous: FormResult,

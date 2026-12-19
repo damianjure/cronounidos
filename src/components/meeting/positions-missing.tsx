@@ -75,7 +75,7 @@ export async function PositionsMissing({
   const name = (p: Post) =>
     `${p.role}${p.index > 1 ? ` ${p.index}` : ""}${p.priority === "optional" ? " (opcional)" : ""}`;
   const action = (p: Post) =>
-    !card || card.closed || !board ? null : (
+    !card || card.closed || !board || card.team.canAssign === false ? null : (
       <PositionActions
         title={`${p.role} ${p.index}`}
         assignLabel={p.assignment ? "Reemplazar" : "Asignar"}

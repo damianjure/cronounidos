@@ -19,6 +19,8 @@ type ParticipationLead = {
   personId: string | null;
   personName: string | null;
   chosen: boolean;
+  /** The Responsable of the team leads because they said «puedo»; nobody picked. */
+  deduced?: boolean;
   canSet: boolean;
   candidates: { id: string; name: string }[];
 };
