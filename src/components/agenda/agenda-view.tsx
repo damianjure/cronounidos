@@ -290,13 +290,15 @@ export function AgendaDetails({
                     >
                       <span>
                         {team.name}
-                        <small>
-                          {team.people.length}{" "}
-                          {team.people.length === 1
-                            ? "asignado visible"
-                            : "asignados visibles"}{" "}
-                          a esta actividad
-                        </small>
+                        {team.people.length > 0 && (
+                          <small>
+                            {team.people.length}{" "}
+                            {team.people.length === 1
+                              ? "asignado visible"
+                              : "asignados visibles"}{" "}
+                            a esta actividad
+                          </small>
+                        )}
                       </span>
                       <ChevronRight size={18} />
                     </button>
