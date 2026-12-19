@@ -67,7 +67,6 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Un Colaborador de Programa que no es Responsable no pasa `can_edit_roles_in`: no ve «Pedir a {equipo}». Decidir si debe poder pedir. (T2)
 - [ ] El puesto es de la reunión, no de una actividad; ligarlo a una actividad es la opción C del boceto. (T5)
 - [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (T3)
-- [ ] E2E `tests/e2e-auth/flows.spec.ts:554` (solo escritorio) espera el aviso «Borrador guardado» tras el autoguardado, pero el autoguardado es silencioso (`meeting-editor.tsx`, solo avisa en guardados no silenciosos): decidir si debe haber aviso o si el test no lo espera. Viene del PR #543 (18/12), no de asignar por rol. (Cierre de asignar por rol, 19/12/2026)
 - [ ] Un Integrante de Programa que abre «Personas» de un borrador ve el título y las pestañas pero el cuerpo vacío, sin mensaje. Encontrado en el recorrido con `iprog` (19/12/2026); no comparado con la versión anterior (`personas/page.tsx` no cambió desde el 17/12). Decidir qué debe decirle.
 
 ## Por construir o arreglar (código)

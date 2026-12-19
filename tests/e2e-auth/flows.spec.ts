@@ -670,11 +670,6 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
     timeout: 20_000,
   });
   expect((await saved).ok()).toBe(true);
-  await expect(
-    page
-      .locator("[data-sonner-toast]")
-      .filter({ hasText: "Borrador guardado" }),
-  ).toBeVisible();
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
   await expect(
