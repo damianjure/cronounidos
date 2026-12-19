@@ -150,7 +150,11 @@ const scopeRow = z.object({
   draft_revision_id: z.string().nullable(),
   start_local_time: z.string().nullable().optional(),
 });
-const staffedRow = z.object({ title: z.string(), closed: z.boolean() });
+const staffedRow = z.object({
+  title: z.string(),
+  closed: z.boolean(),
+  date: z.string().nullish(),
+});
 
 /**
  * A team grant to assign does not include reading the meeting row. The staffing
@@ -182,7 +186,7 @@ async function loadStaffingOnlyNav(
     teams: [],
     canConfirm: confirmations.manages,
     revisionId: null,
-    day: null,
+    day: staffed.date ?? null,
     staffingOnly: true,
   };
 }
