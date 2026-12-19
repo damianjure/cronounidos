@@ -1086,15 +1086,15 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await login(page);
   await page.goto(`/cronograma/${meeting.meetingId}/personas`);
   // Desde T4a el bloque viene plegado y, desde la tanda 3 del plan UI/UX, es una
-  // fila de la lista («Solapamientos» en negrita, sin encabezado): se abre desde ella.
+  // fila de la lista («Choques de horario» en negrita, sin encabezado): se abre desde ella.
   const overlapsRow = page
     .locator("summary")
-    .filter({ hasText: /^\s*Solapamientos/ })
+    .filter({ hasText: /^\s*Choques de horario/ })
     .first();
   await expect(overlapsRow).toBeVisible();
   await overlapsRow.click();
-  // La excepción vive en un desplegable «Registrar excepción con motivo».
-  await page.getByText("Registrar excepción con motivo").first().click();
+  // La excepción vive en un desplegable «Dejarlo así, con motivo».
+  await page.getByText("Dejarlo así, con motivo").first().click();
   const exception = page
     .locator("form")
     .filter({ has: page.locator('textarea[name="reason"]') })
@@ -1269,7 +1269,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         await expect(
           tab
             .locator("summary")
-            .filter({ hasText: /^\s*Solapamientos/ })
+            .filter({ hasText: /^\s*Choques de horario/ })
             .first(),
         ).toBeVisible();
         await expect(

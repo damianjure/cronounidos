@@ -24,7 +24,7 @@ function sql(query: string) {
 }
 const uuid = (text: string) => text.match(/[0-9a-f-]{36}/g)!;
 
-test("cronograma: General / Mi equipo / Mi programa pliega lo ajeno sin perder el orden", async ({
+test("cronograma: Todo / Mi equipo / Lo mío pliega lo ajeno sin perder el orden", async ({
   page,
 }, info) => {
   test.setTimeout(90000);
@@ -115,7 +115,7 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
   await expect(rows).toHaveCount(4);
   const group = page.getByRole("group", { name: "Ver" });
   await expect(
-    group.getByRole("button", { name: "General", exact: true }),
+    group.getByRole("button", { name: "Todo", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   // Tags are written words, not only colour, and «Participás» wins over the team.
   await expect(rows.nth(0)).toContainText("Participás");
@@ -123,7 +123,7 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
   await expect(rows.nth(1)).not.toContainText("Participás");
   await expect(rows.nth(1)).not.toContainText("Mi equipo");
 
-  await group.getByRole("button", { name: "Mi programa", exact: true }).click();
+  await group.getByRole("button", { name: "Lo mío", exact: true }).click();
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText("Actividad mía");
   await expect(rows.nth(1)).toContainText("no participás");
@@ -134,7 +134,7 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
   await expect(rows.nth(1)).toContainText("fuera de tu equipo");
   await expect(rows.nth(2)).toContainText("Actividad de mi equipo");
 
-  await group.getByRole("button", { name: "General", exact: true }).click();
+  await group.getByRole("button", { name: "Todo", exact: true }).click();
   await expect(rows).toHaveCount(4);
   // The choice never reaches the URL.
   expect(page.url()).not.toMatch(/mio|equipo|scope/i);

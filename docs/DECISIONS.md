@@ -1519,3 +1519,5 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 - **Nota personal (hallazgo 8):** la nota que el responsable deja en la asignación se ve también en la tarjeta de la reunión y en el vivo, sin moverla de Responder y sin abrir permisos (la misma fila que la persona ya podía leer).
 - **Nota al equipo (hallazgo 9):** la lee quien tiene la asignación vigente y no rechazada; ver la línea de «Acceso calculado al abrir».
 - **Material de Sonido (hallazgo 4):** sin decidir; en PENDIENTES.
+- **Textos de sistema (hallazgos 10 a 12, aprobado el 19/12/2026):** «Choques de horario» en lugar de «Solapamientos»; «Dejarlo así, con motivo» en lugar de «Registrar excepción con motivo»; cobertura «Todos confirmados / Faltan confirmaciones / Faltan muchas confirmaciones»; «Falta el “Listo”» cuando todos confirmaron y falta la marca del Responsable; vistas «Todo · Mi equipo · Lo mío» (reemplaza «General · Mi equipo · Mi programa» de la V2, etapa 6).
+- **«Persona asignada» sin nombre (hallazgo 13):** sin decidir; ponerle «Vos» a la propia fila exige que `get_live_snapshot` marque cuál es la de quien lee (migración y revisión de permisos). En PENDIENTES.

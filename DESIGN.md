@@ -995,7 +995,7 @@ Aprobado con Revisión de flujo y boceto. Reemplaza el diseño anterior.
 - **Programa como línea de tiempo** (opción 3, aprobada el 07/12/2026):
   - Cada actividad crece con su duración: 3 px por minuto, con un mínimo de 56 px y un tope de 180 px (`--block-minutes` en la fila). Los encabezados y lo plegado no cambian.
   - Arriba de la lista, la barra «Armado» con «N de M con responsable». Cuenta las actividades con al menos un responsable; los encabezados y el tiempo libre no cuentan (propietario: «A»). Solo la ve quien puede editar la reunión, porque la base no le muestra a un integrante los responsables de otros y la cuenta le daría 0.
-  - El filtro «General · Mi equipo · Mi programa» usa chips en una fila (`.filter-chips.agenda-chips`, botones con `aria-pressed`). No lleva números, como el boceto de la auditoría, porque con números no entra a 360 px. La elección sigue sin pasar a la dirección.
+  - El filtro «Todo · Mi equipo · Lo mío» (antes «General · Mi equipo · Mi programa», renombrado el 19/12/2026) usa chips en una fila (`.filter-chips.agenda-chips`, botones con `aria-pressed`). No lleva números, como el boceto de la auditoría, porque con números no entra a 360 px. La elección sigue sin pasar a la dirección.
   - Una sola línea vertical: las actividades dentro de una sección ya no suman su propio borde. El color por tipo (música, prédica, foro, descanso) pasa al borde del nodo; el punto que pisaba la hora no se dibuja en la línea de tiempo.
   - Con cinco pestañas, la fila de la reunión usa texto de 14 px para que «Cierre» entre a 360 px; con seis, se desliza de costado.
   - **Símbolo de atención** (propietario, 07/12/2026: «Si hay algo que la persona debe ver pone un símbolo de atención», «Solo si entra y no rompe todo»). Lleva el triángulo amarillo de `StatusPill` lo que la página ya trae: una nota entre equipos sin leer («Sin leer» y «Abrir nota», que la marca como leída) y «Tus tareas» con pendientes. La confirmación de tu turno sigue en «Te toca». Los cambios desde la última visita quedan afuera porque necesitan migración.
@@ -1424,3 +1424,6 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 ### Historial de la UI en el celular, Fases 0 a 7
 
 El registro de noviembre (24/11/2026) pasó el 10/12/2026 a [docs/DESIGN-HISTORIAL.md](docs/DESIGN-HISTORIAL.md), sin cambiar su texto. Lo que choca con una regla posterior lo reemplazó; mandan las Partes 1 a 10.
+
+### Textos de sistema en lenguaje de equipo (aprobado el 19/12/2026)
+Recorrido por equipo, hallazgos 10 a 12. «Solapamientos» pasa a «Choques de horario» (título, ayuda y «Sin choques de horario detectados»); la excepción es «Dejarlo así, con motivo». La cobertura se lee «Todos confirmados», «Faltan confirmaciones» o «Faltan muchas confirmaciones». «Armando · 3 de 3» ya no se muestra junto a «Todos confirmados»: con todos confirmados y sin la marca del Responsable dice «Falta el “Listo”». Las vistas del cronograma son «Todo · Mi equipo · Lo mío».

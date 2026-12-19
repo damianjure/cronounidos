@@ -107,7 +107,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] Avisos de asignación: agrupar en un solo aviso por reunión que liste sus actividades (hoy llega uno por actividad, ya nombrada: decidido 19/12/2026 «aceptar así»; esto es solo una mejora futura posible). (Recorrido por equipo, hallazgo 7)
 - [ ] Material de Sonido (hallazgo 4 del recorrido por equipo 19/12/2026, **sin decidir**): una nota como «Ver la lista de canales en el material» manda a un Material que Sonido y streaming no ven; falta un lugar para el material de Sonido. Informe: docs/auditoria-flujos/recorrido-equipos-19-12.md.
-- [ ] Vivo, textos de sistema del recorrido por equipo 19/12/2026 (hallazgos 10-13, sin tocar): «Armando · 3 de 3» junto a «Cobertura completa», «Solapamientos», «Cobertura parcial», «Registrar excepción con motivo», «General / Mi equipo / Mi programa» casi iguales, «Persona asignada» sin nombre en «Quiénes intervienen».
+- [x] Vivo, textos de sistema del recorrido por equipo 19/12/2026, hallazgos 10-12: hechos y aprobados el 19/12/2026 (ver DECISIONS).
+- [ ] Vivo, «Persona asignada» sin nombre en «Quiénes intervienen» (hallazgo 13): poner «Vos» en la propia fila exige que `get_live_snapshot` marque cuál es la de quien lee (migración y revisión de permisos).
 - [ ] Vivo, falta una prueba de permisos en `tests/integration/live-snapshot-details.test.ts`: una tarea de área abre solo ese equipo (`has_task_access`). Las otras siete sugeridas por la revisión de `get_live_snapshot` ya están. (Revisión de permisos, 19/12/2026)
 - [ ] Vivo, seguimiento: entre tarjetas hay 16 px y el Estándar pide 8, y los títulos «Ahora» y «Te toca» miden 20 px/700 contra 18/800 de la regla de títulos (`scripts/auditar-diseno.mjs`); ya estaba antes de la tanda de indicaciones. (Medición 19/12/2026)
 

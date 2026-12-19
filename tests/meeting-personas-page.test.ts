@@ -277,9 +277,9 @@ describe("resumen y estado por equipo", () => {
     const html = await draw();
     expect(html).toContain(">Equipos</h2>");
     expect(html).toContain("2 de 6 confirmados");
-    expect(html).toContain("Cobertura baja");
+    expect(html).toContain("Faltan muchas confirmaciones");
     expect(html).toContain("1 de 1 confirmados");
-    expect(html).toContain("Cobertura completa");
+    expect(html).toContain("Todos confirmados");
     expect(html).toContain('id="equipo-' + musica + '"');
     expect(html).not.toContain("Equipo listo");
     expect(html).not.toContain("Todo cargado");
@@ -450,7 +450,7 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
     const html = await draw();
     expect(html).toContain("<summary>Agregar puestos</summary>");
     expect(html).toContain("<h2>Reemplazos</h2>");
-    expect(html).toContain("<strong>Solapamientos</strong>");
+    expect(html).toContain("<strong>Choques de horario</strong>");
     expect(html).toContain("<strong>Responsables de actividades</strong>");
     const backs = html.match(/name="back" value="personas"/g) ?? [];
     expect(backs.length).toBeGreaterThanOrEqual(4);
@@ -458,8 +458,8 @@ describe("puestos: asignar y reemplazar en la misma fila", () => {
 
   it("los tres bloques y Participantes son filas plegadas que dicen su estado", async () => {
     const html = await draw();
-    // Responsables y Solapamientos son filas de una sola tarjeta de lista.
-    for (const title of ["Responsables de actividades", "Solapamientos"])
+    // Responsables y Choques de horario son filas de una sola tarjeta de lista.
+    for (const title of ["Responsables de actividades", "Choques de horario"])
       expect(html).toMatch(
         new RegExp(
           `<details class="fold-row"[^>]*><summary><strong>${title}</strong><small>ninguno</small></summary>`,
@@ -561,7 +561,7 @@ describe("accesos que ya existían", () => {
     );
     const html = await draw();
     expect(html).toContain(">Equipos</h2>");
-    expect(html).toContain("Solapamientos");
+    expect(html).toContain("Choques de horario");
     expect(html).not.toContain("Participantes");
     expect(html).not.toContain("No se pudo cargar");
   });

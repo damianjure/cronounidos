@@ -11,13 +11,14 @@ export type ReadyNumbers = {
 };
 
 /**
- * Plan 6.1 (DECISIONS 25/11/2026, «Equipo listo»): «Listo», «Armando · n de m» o
- * «Sin empezar». El estado lo deriva la base: hay marca del Responsable y nadie
+ * Plan 6.1 (DECISIONS 25/11/2026, «Equipo listo»): «Listo», «Armando · n de m», «Falta el “Listo”» (ya
+ * confirmaron todos) o «Sin empezar». El estado lo deriva la base: hay marca del Responsable y nadie
  * se bajó después; si alguien se baja, vuelve solo a «Armando».
  */
 export function readyLabel({ state, confirmed, required }: ReadyNumbers) {
   if (state === "ready") return "Listo";
   if (state === "none") return "Sin empezar";
+  if (required > 0 && confirmed >= required) return "Falta el “Listo”";
   return required > 0 ? `Armando · ${confirmed} de ${required}` : "Armando";
 }
 
