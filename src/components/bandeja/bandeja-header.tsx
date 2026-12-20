@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const BANDEJA_TABS = ["responder", "leer", "enviado"] as const;
+const BANDEJA_TABS = ["responder", "leer", "enviado"] as const;
 export type BandejaTab = (typeof BANDEJA_TABS)[number];
 const LABEL: Record<BandejaTab, string> = {
   responder: "Responder",
@@ -8,9 +8,15 @@ const LABEL: Record<BandejaTab, string> = {
   enviado: "Enviado",
 };
 
-/** `?tab=` picks the tab; anything else opens «Responder». */
-export function parseBandejaTab(value: string | undefined): BandejaTab {
-  return (BANDEJA_TABS as readonly string[]).includes(value ?? "")
+/**
+ * `?tab=` picks the tab; anything else opens «Responder». A repeated key
+ * reaches the page as a list: that is anything else too.
+ */
+export function parseBandejaTab(
+  value: string | string[] | undefined,
+): BandejaTab {
+  return typeof value === "string" &&
+    (BANDEJA_TABS as readonly string[]).includes(value)
     ? (value as BandejaTab)
     : "responder";
 }

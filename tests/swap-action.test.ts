@@ -62,7 +62,9 @@ it("proposes a teammate for the noticed assignment", async () => {
     p_person: person,
     p_note: "Viaje",
   });
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=cambio");
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/bandeja?tab=responder&ok=cambio",
+  );
 });
 it.each([
   ["A swap is already pending", "cambio-pendiente"],
@@ -82,7 +84,9 @@ it.each([
   await requestSwapFromNotice(
     form({ noticeId: notice, personId: person, note: "" }),
   );
-  expect(m.redirect).toHaveBeenLastCalledWith(`/avisos?error=${code}`);
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/bandeja?tab=responder&error=${code}`,
+  );
 });
 it("planning decides the pending request behind its notice", async () => {
   m.notice.mockResolvedValue({
@@ -101,22 +105,30 @@ it("planning decides the pending request behind its notice", async () => {
     p_request: request,
     p_approve: true,
   });
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=aprobado");
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/bandeja?tab=responder&ok=aprobado",
+  );
   m.rpc.mockResolvedValue({
     data: null,
     error: { code: "CU101", message: "Person unavailable" },
   });
   await decideSwapFromNotice(form({ noticeId: notice, decision: "approve" }));
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=disponibilidad");
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/bandeja?tab=responder&error=disponibilidad",
+  );
   m.rpc.mockResolvedValue({
     data: null,
     error: { code: "CU101", message: "texto reescrito" },
   });
   await decideSwapFromNotice(form({ noticeId: notice, decision: "approve" }));
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=disponibilidad");
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/bandeja?tab=responder&error=disponibilidad",
+  );
   m.pending.mockResolvedValue({ data: null, error: null });
   await decideSwapFromNotice(form({ noticeId: notice, decision: "reject" }));
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=resuelto");
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/bandeja?tab=responder&error=resuelto",
+  );
 });
 it("cancels the caller's own pending request", async () => {
   m.notice.mockResolvedValue({
@@ -131,5 +143,7 @@ it("cancels the caller's own pending request", async () => {
   m.pending.mockResolvedValue({ data: { id: request }, error: null });
   await cancelSwapFromNotice(form({ noticeId: notice }));
   expect(m.rpc).toHaveBeenCalledWith("cancel_swap", { p_request: request });
-  expect(m.redirect).toHaveBeenCalledWith("/avisos?ok=cancelado");
+  expect(m.redirect).toHaveBeenCalledWith(
+    "/bandeja?tab=responder&ok=cancelado",
+  );
 });

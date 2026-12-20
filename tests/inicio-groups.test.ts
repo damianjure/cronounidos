@@ -13,6 +13,10 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+// The Bandeja's number has its own tests; here nothing waits for an answer.
+vi.mock("@/lib/bandeja-load", () => ({
+  loadBandeja: async () => ({ failed: [] }),
+}));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 // The invitation reads this device's storage on the client: here it is a marker.
@@ -264,10 +268,8 @@ it("Ahora · Responsable va a responder lo suyo antes de completar los puestos d
   expect(ahora).toContain(">No puedo</button>");
   expect(ahora).toContain('name="expected"');
   expect(ahora).not.toContain("Completar puestos");
-  expect(section(html, "Tus próximas fechas", "Después")).toContain(
-    "Otro encuentro",
-  );
-  expect(section(html, "Para hacer", "Tus próximas fechas")).not.toContain(M1);
+  expect(section(html, "Tus fechas", "Después")).toContain("Otro encuentro");
+  expect(section(html, "Para hacer", "Tus fechas")).not.toContain(M1);
 
   // After answering this meeting, another later assignment doesn't hide the team.
   extra.my_assignment_calendar = [{ ...own, status: "confirmed" }, later];
@@ -277,7 +279,7 @@ it("Ahora · Responsable va a responder lo suyo antes de completar los puestos d
   expect(team).not.toContain("next-step-title");
 });
 
-it("Ahora · own assignment goes before a request, which stays answerable below", async () => {
+it("Ahora · own assignment goes before a request; the request is answered in the Bandeja, not repeated here", async () => {
   m.person = T2;
   m.upcoming = [{ ...upcoming[0], status: "published" }, upcoming[1]];
   extra.my_assignment_calendar = [
@@ -285,36 +287,35 @@ it("Ahora · own assignment goes before a request, which stays answerable below"
   ];
   extra.my_invitation_offers = [OFFER];
   const html = await render();
-  const ahora = section(html, "Ahora", "Te piden una respuesta");
-  expect(ahora).toContain('id="next-step-title"');
-  const asked = html.slice(html.indexOf("Te piden una respuesta"));
-  expect(asked).toContain("Tenés una invitación");
-  expect(asked).toContain(">Aceptar<");
+  expect(section(html, "Ahora", "Para hacer")).toContain(
+    'id="next-step-title"',
+  );
+  // Dropped on purpose (stage F): the invitation card no longer sits below
+  // «Ahora»; the number row of «Para hacer» counts it and the Bandeja answers it.
+  expect(html).not.toContain("Tenés una invitación");
+  expect(html).not.toContain("Te piden una respuesta");
 });
 
-it("several pending teams: the row opens the whole list, each team with its link", async () => {
+it("several pending teams: the button opens the meeting's Personas, and Inicio has no fold of teams", async () => {
   extra.area_overview = [areaRow(T1, "Anfitriones"), areaRow(T2, "Música")];
   const html = await render();
-  expect(html).toContain('href="/inicio?equipos=1#areas-title"');
-  const opened = renderToStaticMarkup(
-    await Dashboard({ searchParams: Promise.resolve({ equipos: "1" }) }),
-  );
-  expect(opened).toMatch(
-    /<details open="">\s*<summary>\s*<h3 id="areas-title"/,
-  );
-  for (const team of [T1, T2])
-    expect(opened).toContain(`href="/mi-area?area=${team}&amp;meeting=${M1}"`);
+  // The list of teams with their state and posts is the meeting's «Personas».
+  expect(html).toContain(`href="/cronograma/${M1}/personas"`);
+  expect(html).not.toContain("equipos=1");
+  expect(html).not.toContain('id="areas-title"');
 });
 
 it("Ahora · preparing: the meeting with its progress, the pending areas and no «Para atender»", async () => {
-  m.notifications = 1;
+  extra.meeting_summary = {
+    attention: [{ kind: "required", label: "Falta algo" }],
+  };
   const html = await render();
   const ahora = section(html, "Ahora", "Para hacer");
   expect(plain(ahora)).toContain("Equipos listos 1 de 2");
   expect(ahora).toContain("Completar equipos pendientes");
   expect(html).not.toContain("Para atender");
   expect(html.indexOf("Ahora")).toBeLessThan(html.indexOf("Para hacer"));
-  expect(html.indexOf("Para hacer")).toBeLessThan(html.indexOf("Después"));
+  expect(html.indexOf("Para hacer")).toBeLessThan(html.indexOf("fechas-title"));
 });
 
 it("the welcome folds under «Después», never in «Ahora», with its steps and «Ocultar»", async () => {
@@ -322,7 +323,7 @@ it("the welcome folds under «Después», never in «Ahora», with its steps and
   m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
   extra.has_permission = false;
   extra.can_edit_meetings = false;
-  extra.list_my_availability_requests = [{ answer: "pending" }];
+  extra.my_open_tasks = [TASK]; // something to do: not «al día»
   extra.my_welcome = {
     seen: false,
     special: "admin",
@@ -330,7 +331,7 @@ it("the welcome folds under «Después», never in «Ahora», with its steps and
     next: null,
   };
   const html = await render();
-  expect(section(html, "Ahora", "Para hacer")).not.toContain(
+  expect(section(html, "Ahora", "Después")).not.toContain(
     "Tu cuenta está lista",
   );
   const after = section(html, "Después");
@@ -359,43 +360,42 @@ it("Ahora · «Estás al día» when nothing asks for anything", async () => {
   expect(html).not.toContain("No tenés nada para responder");
 });
 
-it("Para hacer: at most 3 pendientes, the total beside the title and «Ver los N pendientes» to the full list", async () => {
-  m.notifications = 2;
+it("Para hacer: at most 5 pendientes, the total beside the title and «Ver los N pendientes» to the full list", async () => {
   extra.meeting_summary = {
-    attention: [1, 2, 3, 4].map((n) => ({
+    attention: [1, 2, 3, 4, 5, 6].map((n) => ({
       kind: "required",
       label: `Falta puesto ${n}`,
     })),
   };
   const html = await render();
   const forYouHtml = section(html, "Para hacer", "Próximas");
-  // 4 asuntos + feedback = 5.
-  expect(forYouHtml).toContain('<span class="inicio-count">5</span>');
-  expect(forYouHtml.match(/class="tap-row"/g)).toHaveLength(3);
-  expect(forYouHtml).toContain("Falta puesto 3");
-  expect(forYouHtml).not.toContain("Falta puesto 4");
-  expect(plain(forYouHtml)).toContain("Ver los 5 pendientes");
+  expect(forYouHtml).toContain('<span class="inicio-count">6</span>');
+  expect(forYouHtml.match(/class="tap-row"/g)).toHaveLength(5);
+  expect(forYouHtml).toContain("Falta puesto 5");
+  expect(forYouHtml).not.toContain("Falta puesto 6");
+  expect(plain(forYouHtml)).toContain("Ver los 6 pendientes");
   expect(forYouHtml).toContain('href="/inicio?pendientes=1"');
 });
 
-it("la lista de pendientes trae todo lo de «Para hacer», sin el tope de 3", async () => {
-  m.notifications = 2;
+it("la lista de pendientes trae todo lo de «Para hacer», sin el tope de 5", async () => {
   extra.meeting_summary = {
-    attention: [1, 2, 3, 4].map((n) => ({
+    attention: [1, 2, 3, 4, 5, 6].map((n) => ({
       kind: "required",
       label: `Falta puesto ${n}`,
     })),
   };
   const html = await renderAll();
-  expect(html).toContain('<span class="inicio-count">5</span>');
-  expect(html.match(/class="tap-row"/g)).toHaveLength(5);
-  expect(html).toContain("Falta puesto 4");
+  expect(html).toContain('<span class="inicio-count">6</span>');
+  expect(html.match(/class="tap-row"/g)).toHaveLength(6);
+  expect(html).toContain("Falta puesto 6");
   expect(html).toContain('href="/inicio"');
   expect(html).not.toContain("Después");
 });
 
-it("Para hacer: three or fewer show no «Ver los N pendientes» link", async () => {
-  m.notifications = 1;
+it("Para hacer: five or fewer show no «Ver los N pendientes» link", async () => {
+  extra.meeting_summary = {
+    attention: [{ kind: "required", label: "Falta uno" }],
+  };
   const html = await render();
   const forYouHtml = section(html, "Para hacer", "Después");
   expect(forYouHtml).toContain('<span class="inicio-count">1</span>');
@@ -410,33 +410,29 @@ it("Para hacer: assignments and tasks that wait for this person are pendientes t
   const forYouHtml = section(html, "Para hacer", "Después");
   expect(plain(forYouHtml)).toContain("Ensayo general");
   expect(plain(forYouHtml)).toContain("Armar letra de cierre · vence");
-  expect(forYouHtml).toContain(`/respuestas?tab=confirmar&amp;meeting=`);
+  expect(forYouHtml).toContain(`/bandeja?tab=responder&amp;meeting=`);
   expect(forYouHtml).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
 });
 
-it("Después: folded, and it keeps meetings, tasks, assignments, areas and their actions", async () => {
+it("Tareas y fechas: the task is a row of «Para hacer», the assignment one of «Tus fechas»; no fold of tasks or teams", async () => {
   extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
   extra.my_open_tasks = [TASK];
   const html = await render();
-  const after = section(html, "Después");
-  // Option 1 (E3): the meetings left «Después» for their own «Próximas».
-  const next = section(html, "Próximas", "Después");
-  expect(next).toContain("Reunión siguiente");
-  expect(after).not.toContain("Reunión siguiente");
-  expect(after).toContain("Tus tareas · 1");
-  expect(after).toContain("Armar letra de cierre");
+  const todo = section(html, "Para hacer", "Tus fechas");
+  expect(todo).toContain("Armar letra de cierre");
   // The whole row opens the task.
-  expect(after).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
-  // The assignments left «Después»: they are «Tus próximas fechas».
-  expect(after).not.toContain("Tus asignaciones");
-  const dates = section(html, "Tus próximas fechas", "Después");
+  expect(todo).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
+  expect(html).not.toContain("Tus tareas ·");
+  expect(html).not.toContain('id="areas-title"');
+  expect(html).not.toContain("Anfitriones · 0/3");
+  expect(html).not.toContain("<details open");
+  const dates = section(html, "Tus fechas");
   expect(dates).toContain(
-    'href="/respuestas?tab=confirmar&amp;meeting=99999999-9999-4999-8999-999999999911"',
+    'href="/bandeja?tab=responder&amp;meeting=99999999-9999-4999-8999-999999999911"',
   );
   expect(dates).toContain("Agregar a mi calendario");
-  expect(after).toContain("Anfitriones · 0/3");
-  // Everything folded: none of the folds opens by itself.
-  expect(after).not.toContain("<details open");
+  // With a date of their own, the meetings without a post are not repeated.
+  expect(html).not.toContain("Reunión siguiente");
 });
 
 it("Después: «Primeros pasos» says «Ocultar» and keeps its steps", async () => {
@@ -525,7 +521,7 @@ describe("E3 · option 1 on Inicio", () => {
   it("with «Para hacer» full, the card still shows your next confirmed meeting", async () => {
     m.upcoming = [];
     member();
-    extra.list_my_availability_requests = [{ answer: "pending" }];
+    extra.my_open_tasks = [TASK];
     extra.my_assignment_calendar = [
       { ...ROW(1, "Ensayo general", "2099-11-25"), status: "confirmed" },
     ];
@@ -534,7 +530,9 @@ describe("E3 · option 1 on Inicio", () => {
     expect(html).toMatch(
       /href="\/cronograma\/99999999-9999-4999-8999-999999999911\/ver\?volver=inicio"[^>]*>Ver programa/,
     );
-    expect(plain(section(html, "Para hacer"))).toContain("disponibilidad");
+    expect(plain(section(html, "Para hacer"))).toContain(
+      "Armar letra de cierre",
+    );
     expect(html).not.toContain("Estás al día");
   });
   it("«Próximas» lists three and «Ver las N» opens the whole schedule", async () => {
@@ -550,7 +548,7 @@ describe("E3 · option 1 on Inicio", () => {
     expect(next.match(/class="tap-row"/g)).toHaveLength(3);
     expect(next).toMatch(/href="\/cronograma"[^>]*>Ver las 5/);
   });
-  it("what others ask goes inside «Para hacer», under one title and count", async () => {
+  it("what others ask is not a card of Inicio any more: the Bandeja's number row counts it", async () => {
     m.person = T2;
     m.upcoming = [{ ...upcoming[0], status: "published" }, upcoming[1]];
     extra.my_assignment_calendar = [
@@ -559,7 +557,8 @@ describe("E3 · option 1 on Inicio", () => {
     extra.my_invitation_offers = [OFFER];
     const html = await render();
     expect(html).not.toContain("También te piden");
-    expect(section(html, "Para hacer")).toContain("Te piden una respuesta");
+    expect(html).not.toContain("Te piden una respuesta");
+    expect(html).not.toContain("Tenés una invitación");
   });
 });
 
@@ -657,7 +656,11 @@ it("«Falta para el …»: cada cosa con su enlace, en lugar de los asuntos suel
     return table === "area_tasks" || table === "teams" ? empty : from(table);
   };
   const html = await render();
-  expect(plain(html)).toContain("Falta para el domingo");
+  // The posts are rows of «Para hacer», each with its meeting's day.
+  expect(plain(section(html, "Para hacer", "Tus fechas"))).toMatch(
+    /Voz sin asignar Música · \S+/,
+  );
+  expect(plain(html)).not.toContain("Falta para el");
   expect(html).toContain(
     `/cronograma/${M1}/personas?estado=vacant&amp;volver=inicio#puesto-${T2}`,
   );
@@ -680,21 +683,21 @@ describe("Plan UI/UX, tanda 7: una reunión, un lugar", () => {
     extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
     extra.my_open_tasks = [TASK];
     const html = await render();
-    const forYouHtml = section(html, "Para hacer", "Tus próximas fechas");
+    const forYouHtml = section(html, "Para hacer", "Tus fechas");
     expect(dateless(forYouHtml)).toContain("Armar letra de cierre");
     expect(dateless(forYouHtml)).not.toContain("Ensayo general");
     expect(forYouHtml).toContain('<span class="inicio-count">1</span>');
-    // La asignación sigue a un toque, con su estado, en «Tus próximas fechas».
-    const dates = section(html, "Tus próximas fechas", "Después");
+    // La asignación sigue a un toque, con su estado, en «Tus fechas».
+    const dates = section(html, "Tus fechas", "Después");
     expect(dateless(dates)).toContain("Ensayo general");
-    expect(dates).toContain("/respuestas?tab=confirmar&amp;meeting=");
+    expect(dates).toContain("/bandeja?tab=responder&amp;meeting=");
   });
   it("sin otros pendientes, «Para hacer» no se dibuja por una asignación ya listada", async () => {
     m.upcoming = [upcoming[0]];
     extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
     const html = await render();
     expect(html).not.toContain('id="para-vos-title"');
-    expect(dateless(section(html, "Tus próximas fechas", "Después"))).toContain(
+    expect(dateless(section(html, "Tus fechas", "Después"))).toContain(
       "Ensayo general",
     );
   });
@@ -703,7 +706,7 @@ describe("Plan UI/UX, tanda 7: una reunión, un lugar", () => {
     extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
     expect(dateless(await renderAll())).toContain("Ensayo general");
   });
-  it("«Próximas» no repite las reuniones donde la persona ya tiene un puesto", async () => {
+  it("con un puesto propio, «Tus fechas» lista solo lo suyo; sin puestos, las próximas reuniones", async () => {
     m.upcoming = [
       upcoming[0],
       upcoming[1],
@@ -718,12 +721,13 @@ describe("Plan UI/UX, tanda 7: una reunión, un lugar", () => {
       { ...ROW(1, upcoming[1].title, upcoming[1].date), meeting_id: M2 },
     ];
     const html = await render();
-    const next = section(html, "Próximas", "Después");
-    expect(next).toContain("Reunión sin puesto");
-    expect(next).not.toContain("Reunión siguiente");
-    expect(
-      dateless(section(html, "Tus próximas fechas", "Próximas")),
-    ).toContain("Reunión siguiente");
+    const dates = dateless(section(html, "Tus fechas", "Después"));
+    expect(dates).toContain("Reunión siguiente");
+    expect(dates).not.toContain("Reunión sin puesto");
+    extra.my_assignment_calendar = [];
+    const none = dateless(section(await render(), "Próximas", "Después"));
+    expect(none).toContain("Reunión sin puesto");
+    expect(none).toContain("Reunión siguiente");
   });
   it("«Próximas» no dice «Publicado» en cada fila: solo marca el borrador", async () => {
     m.upcoming = [1, 2, 3].map((n) => ({

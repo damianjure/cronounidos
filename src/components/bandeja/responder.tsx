@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { MeetingAskCard } from "@/components/availability/meeting-ask";
 import { DateTile } from "@/components/date-tile";
@@ -11,6 +12,8 @@ import {
   NotLinked,
   ProposalsPanel,
 } from "@/components/respuestas/confirm-tab";
+import { SwapCard } from "@/components/bandeja/cambio";
+import { FeedbackCard, FeedbackHistory } from "@/components/bandeja/feedback";
 import { TapList, TapRow } from "@/components/tap-row";
 import { EmptyState } from "@/components/empty-state";
 import { bandejaList, type BandejaItem } from "@/lib/bandeja";
@@ -25,12 +28,14 @@ const rest = (item: BandejaItem) => item.key.slice(item.kind.length + 1);
 function Card({
   item,
   load,
+  client,
   lead,
   noticeId,
   noticeMeetingId,
 }: {
   item: BandejaItem;
   load: BandejaLoad;
+  client: SupabaseClient;
   /** The first pending turn: the only one with a solid «Confirmar». */
   lead: boolean;
   noticeId?: string;
@@ -112,9 +117,13 @@ function Card({
     }
     case "feedback": {
       const feedback = load.feedback.find((f) => f.id === id);
-      return feedback
-        ? row("/respuestas?tab=feedback", feedback.title, "Feedback")
-        : null;
+      return feedback ? (
+        <FeedbackCard client={client} request={feedback} />
+      ) : null;
+    }
+    case "cambio": {
+      const swap = load.swaps.find((w) => w.notice.id === id);
+      return swap ? <SwapCard swap={swap} /> : null;
     }
     case "aprobar": {
       const review = load.reviews.find((r) => r.meetingId === id);
@@ -191,18 +200,45 @@ function Card({
  */
 export function BandejaResponder({
   load,
+  client,
+  orgId,
+  messages = {},
   noticeId,
   noticeMeetingId,
 }: {
   load: BandejaLoad;
+  client: SupabaseClient;
+  orgId: string;
+  /** What the last answer said: from `?ok=` and `?error=`. */
+  messages?: { ok?: string; error?: string };
   noticeId?: string;
   noticeMeetingId?: string;
 }) {
   const items = bandejaList(load);
   const firstTurn = items.find((i) => i.kind === "turno");
   const clean = load.failed.length === 0;
+  // «Ya contestaste»: turns, dates and asks that were already answered.
+  const answeredCount =
+    load.answered.length +
+    load.availabilityAnswered.length +
+    load.asksAnswered.length;
+  // Anchors for old links: the first card of each kind.
+  const firstOf = (kind: BandejaItem["kind"]) =>
+    items.find((i) => i.kind === kind);
+  const firstDates = firstOf("disponibilidad");
+  const firstFeedback = firstOf("feedback");
   return (
     <>
+      {messages.ok && (
+        <p role="status" className="notice">
+          {messages.ok}
+        </p>
+      )}
+      {messages.error && (
+        <p role="alert" className="notice error">
+          {messages.error}
+        </p>
+      )}
       {load.failed.map((source) => (
         <p key={source} role="alert" className="notice error">
           {SOURCE_FAILED[source]} Volvé a intentar.
@@ -211,9 +247,12 @@ export function BandejaResponder({
       {!load.ownPersonId && !load.failed.includes("turnos") && <NotLinked />}
       {items.map((item) => (
         <div key={item.key} id={`bandeja-${item.key}`} className="bandeja-item">
+          {item === firstDates && <span id="disponibilidad" />}
+          {item === firstFeedback && <span id="feedback" />}
           <Card
             item={item}
             load={load}
+            client={client}
             lead={item === firstTurn}
             noticeId={noticeId}
             noticeMeetingId={noticeMeetingId}
@@ -222,6 +261,18 @@ export function BandejaResponder({
       ))}
       {clean && load.ownPersonId && items.length === 0 && (
         <EmptyState title="Estás al día" hint="Nada para responder." framed />
+      )}
+      {(firstDates ||
+        load.availabilityAnswered.length > 0 ||
+        load.asksAnswered.length > 0) && (
+        <p className="page-action">
+          <Link
+            className="button button-outline"
+            href="/mi-servicio?tab=disponibilidad"
+          >
+            Marcar mi disponibilidad
+          </Link>
+        </p>
       )}
       {load.managesMeeting && (
         <p>
@@ -233,9 +284,27 @@ export function BandejaResponder({
           </Link>
         </p>
       )}
-      {load.answered.length > 0 && (
-        <details className="panel bandeja-answered">
-          <summary>Ya contestaste · {load.answered.length}</summary>
+      {answeredCount > 0 && (
+        <details
+          className="panel bandeja-answered"
+          id={
+            !firstDates &&
+            (load.availabilityAnswered.length > 0 ||
+              load.asksAnswered.length > 0)
+              ? "disponibilidad"
+              : undefined
+          }
+        >
+          <summary>Ya contestaste · {answeredCount}</summary>
+          {load.asksAnswered.map((ask) => (
+            <MeetingAskCard key={ask.meeting_id} ask={ask} />
+          ))}
+          {load.availabilityAnswered.map((request) => (
+            <AvailabilityRow
+              key={`${request.team_id}-${request.date}`}
+              request={request}
+            />
+          ))}
           {meetingsByDay(load.answered).map((day) => (
             <div key={day.key} className="respuestas-day">
               <h3 className="notice-day">{day.label}</h3>
@@ -261,6 +330,12 @@ export function BandejaResponder({
           ))}
         </details>
       )}
+      <FeedbackHistory
+        client={client}
+        orgId={orgId}
+        sent={load.feedbackSent}
+        anchor={!firstFeedback}
+      />
     </>
   );
 }

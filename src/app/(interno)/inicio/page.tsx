@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { isDbError } from "@/lib/db-errors";
 import { PracticeInvite } from "@/components/practice/practice-invite";
-import { Users } from "lucide-react";
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
@@ -11,9 +10,8 @@ import {
   steppedDownRows,
   type SteppedDown,
 } from "@/lib/home-team";
-import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
-import { dateLabel, weekdayDateLabel } from "@/lib/date-label";
+import { weekdayDateLabel } from "@/lib/date-label";
 import { argentinaDate, listFilters } from "@/lib/schedule-list";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
@@ -28,7 +26,9 @@ import { FirstMeetingCard } from "@/components/inicio/first-meeting-card";
 import { AccountSync } from "@/components/inicio/account-sync";
 import { loadFirstMeeting } from "@/lib/first-meeting-read";
 import { homeNextCard } from "@/lib/home-next";
-import { ahoraKind, forYou } from "@/lib/home-groups";
+import { ahoraKind, bandejaRow, forYou } from "@/lib/home-groups";
+import { bandejaList } from "@/lib/bandeja";
+import { loadBandeja } from "@/lib/bandeja-load";
 import { openPostRows } from "@/lib/home-open-posts";
 import { AnsweredLine } from "@/components/inicio/answered-line";
 import { emphasisKicker } from "@/lib/home-emphasis";
@@ -52,12 +52,7 @@ import { ResponseCard } from "@/components/inicio/response-card";
 import { InvitationResults } from "@/components/invitation-results";
 import { RehearsalInvites } from "@/components/rehearsal-invites";
 import { loadInvitations } from "@/lib/my-invitations";
-import {
-  FirstStepsFold,
-  MyTasksFold,
-  WelcomeFold,
-  TeamsFold,
-} from "@/components/inicio/after-folds";
+import { FirstStepsFold, WelcomeFold } from "@/components/inicio/after-folds";
 import { isWaiting } from "@/lib/confirmations/model";
 import { requestsIn } from "@/lib/entre-equipos";
 import { requestList } from "@/lib/music/repertoire";
@@ -76,8 +71,6 @@ import {
   withTeamMarks,
   nextPendingArea,
 } from "@/lib/home-admin";
-import { MissingRows } from "@/components/meeting/missing-rows";
-import { missingHeading } from "@/lib/meeting-missing";
 import { loadMissing } from "@/lib/meeting-missing-read";
 import { loadTeamReady } from "@/lib/team-ready";
 import { loadOwnRows } from "@/lib/own-answer";
@@ -97,7 +90,6 @@ export default async function Dashboard({
     responsable?: string;
     ensayo?: string;
     pendientes?: string;
-    equipos?: string;
     /** The meeting just answered from «Te toca» (see AnsweredLine). */
     respondido?: string;
     /** An answer given on Inicio that could not be saved. */
@@ -118,7 +110,7 @@ export default async function Dashboard({
   // together, even what used to wait for a later round. Reads that only a
   // result of this round can ask for are in round 2, below.
   const [
-    notifications,
+    bandejaLoad,
     edit,
     admin,
     upcoming,
@@ -133,10 +125,14 @@ export default async function Dashboard({
     requestsRead,
     dismissalRaw,
   ] = await Promise.all([
-    access.client
-      .from("personal_notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null),
+    // What the Bandeja's number counts, read at the same time as everything
+    // else so Inicio does not wait for it after the rest; a failed read is
+    // never a zero (see bandejaRow).
+    loadBandeja({
+      client: access.client,
+      orgId: access.orgId,
+      userId: access.user.id,
+    }).catch(() => null),
     permissionRpc(access.client, "can_edit_meetings", {
       p_org: access.orgId,
     }),
@@ -211,7 +207,10 @@ export default async function Dashboard({
   const permissionsFailed = !!edit.error || !!admin.error;
   const canEdit = !edit.error && !!edit.data;
   const canAdmin = !admin.error && !!admin.data;
-  const count = notifications.error ? 0 : (notifications.count ?? 0);
+  const bandejaPending =
+    bandejaLoad && bandejaLoad.failed.length === 0
+      ? bandejaList(bandejaLoad).length
+      : null;
   const today = listFilters({}).today;
   const nextMeeting = upcoming.data?.[0];
   const personalEarly = !canAdmin && !admin.error;
@@ -458,15 +457,14 @@ export default async function Dashboard({
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
   const { ready: readyAreas, total: totalAreas } = areasReady(areas);
   const firstPending = nextPendingArea(areas);
-  // The card button. One team: straight to the work. Several: the whole list,
-  // opened.
+  // The card button. One team: straight to the work. Several: the meeting's
+  // «Personas», where every team has its state and its posts.
   const pendingTeamsHref =
-    pendingAreas > 1
-      ? "/inicio?equipos=1#areas-title"
+    pendingAreas > 1 && nextMeeting
+      ? `/cronograma/${nextMeeting.id}/personas`
       : firstPending && nextMeeting
         ? `/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`
         : undefined;
-  const responsibleArea = !!roles?.areas.some((a) => a.level === "responsible");
   // What needs the person now; each line has one action that goes where it
   // gets done.
   // The person's own assignment goes first. Whoever staffs or edits only gets
@@ -502,6 +500,8 @@ export default async function Dashboard({
     href: string;
     /** The status chip at the right of the row, when the item has a state. */
     chip?: Chip;
+    /** A critical post: the row says «Crítico» like the rest of the app. */
+    critical?: boolean;
   };
   // Boceto F: whoever builds meetings sees each missing thing with its own
   // link. A failed read keeps the summary's lines below.
@@ -515,7 +515,6 @@ export default async function Dashboard({
     task: "Tarea",
   };
   const askedFailed = !!asked.error || !meetingAsked;
-  const pendingDates = askedPending ?? 0;
   const askedRows = availabilityRequests.safeParse(asked.data);
   const asks =
     !askedFailed && askedRows.success
@@ -548,28 +547,12 @@ export default async function Dashboard({
       description: "Ver tus tareas",
       href: "/mi-area",
     },
-    !!notifications.error && {
-      tag: "Feedback",
-      label: "No pudimos leer tu feedback",
-      action: "Ver",
-      description: "Ver tu feedback",
-      href: "/respuestas?tab=feedback",
-    },
     askedFailed && {
       tag: "Disponibilidad",
       label: "No pudimos leer tus consultas de disponibilidad",
       action: "Ver",
       description: "Ver tus consultas de disponibilidad",
-      href: "/respuestas?tab=disponibilidad",
-    },
-    pendingDates > 0 && {
-      tag: "Disponibilidad",
-      label: `${pendingDates} ${
-        pendingDates === 1 ? "fecha" : "fechas"
-      } de disponibilidad por responder`,
-      action: "Responder",
-      description: "Responder disponibilidad",
-      href: "/respuestas?tab=disponibilidad",
+      href: "/bandeja?tab=responder",
     },
     assignments.length > 0 &&
       permissionsFailed && {
@@ -616,7 +599,18 @@ export default async function Dashboard({
   const pendingAssignments = permissionsFailed
     ? []
     : assignments.filter((a) => a.pending);
+  const countRow = bandejaRow(bandejaPending);
   const forYouAll: TodoEntry[] = [
+    ...(countRow ? [countRow] : []),
+    // The posts to cover, each with its meeting's day.
+    ...(missing ?? []).map((item) => ({
+      tag: `${item.detail} · ${weekdayDateLabel(nextMeeting!.date)}`,
+      label: item.title,
+      action: "Ver",
+      description: `Ver ${item.title}`,
+      href: item.href,
+      critical: item.critical,
+    })),
     ...todoBase,
     ...pendingAssignments.map((a) => ({
       tag: "Asignación",
@@ -638,24 +632,13 @@ export default async function Dashboard({
           ),
       )
       .map((t) => ({
-        tag: "Tarea",
         label: `${t.title}${t.dueDate ? ` · vence ${weekdayDateLabel(t.dueDate)}` : ""}`,
+        tag: `Tarea · ${t.meetingTitle} · ${weekdayDateLabel(t.meetingDate)}`,
         action: "Ver",
         description: `Ver la tarea ${t.title}`,
         href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
         ...(t.overdue ? { chip: dueChip(true) } : {}),
       })),
-    ...(count > 0
-      ? [
-          {
-            tag: "Feedback",
-            label: `${count} feedback sin responder`,
-            action: "Responder",
-            description: "Responder feedback",
-            href: "/respuestas?tab=feedback",
-          },
-        ]
-      : []),
   ];
   const readFailed = assignmentsFailed || upcomingFailed || requestsFailed;
   const ahora = ahoraKind({
@@ -665,7 +648,7 @@ export default async function Dashboard({
     preparing,
     canEdit,
     permissionsFailed,
-    forYouTotal: forYouAll.length + (missing?.length ?? 0),
+    forYouTotal: forYouAll.length,
     openPosts: openPosts.length > 0,
     teamStaffing: !!staffing && !seesAreas,
     readFailed,
@@ -742,9 +725,8 @@ export default async function Dashboard({
     emphasized?.id,
     UPCOMING_SHOWN,
   );
-  // The availability questions are answered right here, not listed again, and
-  // neither is an assignment that «Tus próximas fechas» already lists with its
-  // state and the same way to answer it (tanda 7: one meeting, one place).
+  // An assignment that «Tus fechas» already lists with its state and the same
+  // way to answer it is not repeated here (tanda 7: one meeting, one place).
   const listedAnswerHrefs = new Set(
     listedAssignments.map((meeting) => answerPath(meeting.id)),
   );
@@ -752,15 +734,11 @@ export default async function Dashboard({
     forYouAll.filter(
       (entry) =>
         entry.href !== shownAssignmentHref &&
-        !(entry.tag === "Asignación" && listedAnswerHrefs.has(entry.href)) &&
-        !(
-          (asks.length || dateAsks.length) &&
-          entry.href === "/respuestas?tab=disponibilidad"
-        ),
+        !(entry.tag === "Asignación" && listedAnswerHrefs.has(entry.href)),
     ),
   );
-  // «Próximas» is for the meetings where this person has no post: the card and
-  // «Tus próximas fechas» already show the ones they do (tanda 7).
+  // The meetings where this person has no post: «Tus fechas» lists them when
+  // they have no dates of their own to show.
   const ownShown = new Set([
     ...listedAssignments.map((meeting) => meeting.id),
     ...(emphasized ? [emphasized.id] : []),
@@ -770,21 +748,16 @@ export default async function Dashboard({
   const hasMeetings = !!nextMeeting || ownMeetings.length > 0;
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = foldSteps.length > 0 && !welcomeCard;
-  const showAreas = seesAreas && !!nextMeeting;
-  const showAfter =
-    showSetup || showAreas || myTasks.length > 0 || !!welcomeCard;
-  const showUpcoming = !quiet && (upcomingFailed || nearby.length > 0);
-  // «Para hacer» gathers «Para vos» and what others ask of you (option 1).
-  const asksInList =
-    ahora === "participation" && invitationCount + pendingRequests.length > 0;
-  const toDoTotal =
-    forYouList.total +
-    (asksInList ? invitationCount + pendingRequests.length : 0);
+  const showAfter = showSetup || !!welcomeCard;
+  // «Días que puedo servir» is for whoever serves: with a post or in a team.
+  const serves = ownMeetings.length > 0 || !!roles?.areas.length;
+  const showDates =
+    listedAssignments.length > 0 ||
+    serves ||
+    (!quiet && (upcomingFailed || nearby.length > 0));
   // Under «Ahora» another card keeps what asks for an answer reachable.
   const responses =
-    ahora === "respond" ||
-    (ahora === "participation" &&
-      invitationCount + pendingRequests.length > 0) ? (
+    ahora === "respond" ? (
       <ResponseCard
         invitationCount={invitationCount}
         proposals={proposals}
@@ -795,6 +768,8 @@ export default async function Dashboard({
         <RehearsalInvites invites={invitations.rehearsals} />
       </ResponseCard>
     ) : null;
+  // Date questions come one at a time; the rest are in the Bandeja.
+  const askTotal = dateAsks.length + asks.length;
   if (showingAll) {
     return (
       <>
@@ -949,44 +924,36 @@ export default async function Dashboard({
           </form>
         </section>
       )}
-      {!!missing?.length && nextMeeting && (
-        <section className="inicio-group" aria-labelledby="missing-title">
-          <h2 id="missing-title" className="inicio-group-title">
-            {missingHeading(nextMeeting.date)}
-            <span className="inicio-count">{missing.length}</span>
-            {missing.length > MISSING_SHOWN && (
+      {askTotal > 0 && (
+        <>
+          {dateAsks[0] ? (
+            <section className="inicio-group" aria-labelledby="date-asks-title">
+              <h2 id="date-asks-title" className="inicio-group-title">
+                Te preguntan
+              </h2>
+              <MeetingAskCard ask={dateAsks[0]} home />
+            </section>
+          ) : (
+            <AvailabilityAsks requests={asks.slice(0, 1)} />
+          )}
+          {askTotal > 1 && (
+            <p className="list-action">
               <Link
-                className="title-action"
-                href={`/cronograma/${nextMeeting.id}?volver=inicio`}
+                className="button button-outline"
+                href="/bandeja?tab=responder"
               >
-                Ver las {missing.length}
+                Ver las {askTotal} consultas
               </Link>
-            )}
-          </h2>
-          <MissingRows
-            items={missing.slice(0, MISSING_SHOWN)}
-            label={missingHeading(nextMeeting.date)}
-          />
-        </section>
+            </p>
+          )}
+        </>
       )}
-      {dateAsks.length > 0 && (
-        <section className="inicio-group" aria-labelledby="date-asks-title">
-          <h2 id="date-asks-title" className="inicio-group-title">
-            Te preguntan
-          </h2>
-          {dateAsks.map((ask) => (
-            <MeetingAskCard key={ask.meeting_id} ask={ask} home />
-          ))}
-        </section>
-      )}
-      <AvailabilityAsks requests={asks} />
-      {toDoTotal > 0 && (
+      {forYouList.total > 0 && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
           <h2 id="para-vos-title" className="inicio-group-title">
-            Para hacer<span className="inicio-count">{toDoTotal}</span>
+            Para hacer<span className="inicio-count">{forYouList.total}</span>
           </h2>
-          {asksInList && responses}
-          {forYouList.total > 0 && <ForYouRows entries={forYouList.shown} />}
+          <ForYouRows entries={forYouList.shown} />
           {forYouList.more > 0 && (
             <p className="list-action">
               <Link
@@ -1004,51 +971,19 @@ export default async function Dashboard({
           No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
         </p>
       )}
-      {listedAssignments.length > 0 && (
+      {showDates && (
         <AssignmentDates
           assignments={listedAssignments}
+          meetings={nearby.slice(0, UPCOMING_SHOWN)}
+          moreMeetings={
+            foldedMeetings.length > Math.min(nearby.length, UPCOMING_SHOWN)
+              ? foldedMeetings.length
+              : 0
+          }
+          failed={upcomingFailed}
+          days={serves}
           showCalendar={!assignmentsFailed}
         />
-      )}
-      {showUpcoming && (
-        <section className="inicio-group" aria-labelledby="upcoming-title">
-          <h2 id="upcoming-title" className="inicio-group-title">
-            Próximas
-            {foldedMeetings.length >
-              Math.min(nearby.length, UPCOMING_SHOWN) && (
-              <Link className="title-action" href="/cronograma">
-                Ver las {foldedMeetings.length}
-              </Link>
-            )}
-          </h2>
-          {upcomingFailed ? (
-            <p className="muted" role="status">
-              No pudimos cargar las próximas reuniones. Probá de nuevo en un
-              rato.
-            </p>
-          ) : (
-            <TapList label="Próximas reuniones">
-              {nearby.slice(0, UPCOMING_SHOWN).map((meeting) => (
-                <TapRow
-                  key={meeting.id}
-                  href={`/cronograma/${meeting.id}/ver?volver=inicio`}
-                  lead={<DateTile date={meeting.date} />}
-                  title={meeting.title}
-                  // The tile shows the day; the full date is read once.
-                  detail={
-                    <>
-                      {meeting.status === "draft" ? "Borrador" : null}
-                      <time className="visually-hidden" dateTime={meeting.date}>
-                        {" "}
-                        {dateLabel(meeting.date)}
-                      </time>
-                    </>
-                  }
-                />
-              ))}
-            </TapList>
-          )}
-        </section>
       )}
       {showAfter && (
         <section className="inicio-group" aria-labelledby="despues-title">
@@ -1063,40 +998,17 @@ export default async function Dashboard({
               personal={personal}
             />
           )}
-          {showAreas && (
-            <TeamsFold
-              areas={involved}
-              meetingId={nextMeeting?.id}
-              open={query?.equipos === "1"}
-            />
-          )}
-          {myTasks.length > 0 && <MyTasksFold myTasks={myTasks} />}
         </section>
-      )}
-      {responsibleArea && (
-        <TapList label="Equipo">
-          <TapRow
-            href="/mi-area"
-            lead={
-              <span className="tap-row-icon" aria-hidden="true">
-                <Users size={18} />
-              </span>
-            }
-            title="Equipo"
-          />
-        </TapList>
       )}
     </div>
   );
 }
 
-// The first five of «Falta»; the rest are on the meeting itself.
-const MISSING_SHOWN = 5;
-// «Próximas» shows the first three; «Ver las N» opens the whole list.
+// «Tus fechas» shows the first three; «Ver las N» opens the whole list.
 const UPCOMING_SHOWN = 3;
 /** Where a pending assignment is answered (the same link in every list). */
 const answerPath = (meetingId: string) =>
-  `/respuestas?tab=confirmar&meeting=${meetingId}`;
+  `/bandeja?tab=responder&meeting=${meetingId}`;
 
 /** Every «Para vos» item as a whole-row link: icon by kind, state chip, arrow. */
 function ForYouRows({
@@ -1108,12 +1020,17 @@ function ForYouRows({
     description: string;
     href: string;
     chip?: Chip;
+    critical?: boolean;
   }[];
 }) {
   return (
     <TapList>
       {entries.map((entry, index) => {
-        const priority = entry.tag === "Crítico" || entry.tag === "Requerido";
+        const priority =
+          entry.critical ||
+          entry.tag === "Crítico" ||
+          entry.tag === "Requerido";
+        const pill = entry.critical ? "Crítico" : entry.tag;
         return (
           <TapRow
             key={`${entry.href}|${index}`}
@@ -1128,12 +1045,12 @@ function ForYouRows({
             }
             title={entry.label}
             // The state pill already says «Requerido»/«Crítico»: don't repeat it.
-            detail={priority ? undefined : entry.tag}
+            detail={priority && !entry.critical ? undefined : entry.tag}
             trail={
               entry.chip ? (
                 <ChipPill chip={entry.chip} />
               ) : priority ? (
-                <StatusPill {...issuePill(entry.tag)}>{entry.tag}</StatusPill>
+                <StatusPill {...issuePill(pill)}>{pill}</StatusPill>
               ) : null
             }
           />

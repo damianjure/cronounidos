@@ -106,7 +106,11 @@ const base = () => ({
   rehearsals: [],
   responsible: [],
   requests: [] as ReturnType<typeof request>[],
-  feedback: [] as unknown[],
+  availabilityAnswered: [] as unknown[],
+  asksAnswered: [] as unknown[],
+  feedback: [] as { id: string; title: string; dueAt: string }[],
+  feedbackSent: [] as unknown[],
+  swaps: [] as unknown[],
   reviews: [],
   returned: [],
   people: [],
@@ -126,7 +130,7 @@ beforeEach(() => {
     state: "approved",
     orgId: "org",
     user: { id: "u" },
-    client: {},
+    client: { rpc: async () => ({ data: [], error: null }) },
   });
   m.unread.mockResolvedValue(2);
   m.mark.mockResolvedValue(undefined);
@@ -176,7 +180,13 @@ describe("/bandeja", () => {
           role_name: null,
         },
       ],
-      feedback: [{ id: id(50), title: "¿Cómo salió el dom 13?" }],
+      feedback: [
+        {
+          id: id(50),
+          title: "¿Cómo salió el dom 13?",
+          dueAt: "2099-03-01T10:00:00Z",
+        },
+      ],
     });
     const html = await render();
     const order = [

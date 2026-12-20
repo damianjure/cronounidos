@@ -226,7 +226,7 @@ export async function respondAvailability(form: FormData) {
     redirect(
       home
         ? `/inicio?consulta=${code}`
-        : `/respuestas?tab=disponibilidad&error=${code}`,
+        : `/bandeja?tab=responder&error=${code}`,
     );
   if (!parsed.success) return fail("guardar");
   const access = await requireAccess();
@@ -239,9 +239,7 @@ export async function respondAvailability(form: FormData) {
   if (error) return fail(availabilityError(error));
   refresh();
   return redirect(
-    home
-      ? "/inicio?consulta=ok"
-      : "/respuestas?tab=disponibilidad&ok=respuesta",
+    home ? "/inicio?consulta=ok" : "/bandeja?tab=responder&ok=respuesta",
   );
 }
 const askAnswer = z.object({
@@ -256,7 +254,7 @@ export async function answerAsk(form: FormData) {
     redirect(
       home
         ? `/inicio?consulta=${ok ? "ok" : code}`
-        : `/respuestas?tab=disponibilidad&${ok ? "ok=respuesta" : `error=${code}`}`,
+        : `/bandeja?tab=responder&${ok ? "ok=respuesta" : `error=${code}`}`,
     );
   const parsed = askAnswer.safeParse({
     meetingId: form.get("meetingId"),

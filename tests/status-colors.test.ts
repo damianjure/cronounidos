@@ -68,7 +68,7 @@ describe("status colours", () => {
 
   it("marks the «Para atender» tags on Inicio with an icon status pill", () => {
     expect(read("src/app/(interno)/inicio/page.tsx")).toMatch(
-      /<StatusPill \{\.\.\.issuePill\(entry\.tag\)\}>/,
+      /<StatusPill \{\.\.\.issuePill\(pill\)\}>/,
     );
   });
 

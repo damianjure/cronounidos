@@ -12,6 +12,10 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+// The Bandeja's number has its own tests; here nothing waits for an answer.
+vi.mock("@/lib/bandeja-load", () => ({
+  loadBandeja: async () => ({ failed: [] }),
+}));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 vi.mock("@/components/submit-button", async () => {
@@ -165,29 +169,25 @@ it("offers no completion button when every area is ready", async () => {
   expect(await render()).not.toContain("Completar equipos pendientes");
 });
 
-it("«Para hacer» lists the feedback and never repeats the pending teams", async () => {
+it("«Para hacer» never repeats the pending teams, and the feedback count left for the Bandeja", async () => {
   m.notifications = 1;
   const html = await render();
-  // «Para hacer» came back on 07/12/2026 (option 1): rows are whole links now.
-  const section = html.slice(html.indexOf("Para hacer"));
-  // Owner, 04/12/2026: the card and the «Equipos» fold already say it.
+  // Owner, 04/12/2026: the card already says it.
   expect(plain(html)).not.toContain("equipo pendiente");
-  expect(plain(section)).toContain("1 feedback sin responder");
-  expect(html).toContain('href="/respuestas?tab=feedback"');
-  // Two items fit under the cap: no «Ver los N pendientes» link.
+  // The unread count is no longer read for Inicio: the Bandeja's number
+  // (tests/inicio-tres-bloques.test.ts) counts the feedback to answer.
+  expect(plain(html)).not.toContain("feedback sin responder");
   expect(html).not.toContain("pendientes ›");
 });
 
-it("lists the areas as chips with done over required, never «Sin tareas necesarias»", async () => {
+it("the areas are only on the card («Equipos listos 1 de 2»): no fold of chips, never «Sin tareas necesarias»", async () => {
   const html = await render();
-  expect(html).toContain("Anfitriones · 0/3");
-  expect(html).toContain("Música · 3/3");
+  // Their state by team lives in the meeting's «Personas» (the button below).
+  expect(plain(html)).toContain("Equipos listos 1 de 2");
+  expect(html).not.toContain("Anfitriones · 0/3");
+  expect(html).not.toContain('id="areas-title"');
   expect(html).not.toContain("Sin tareas necesarias");
   expect(html).not.toContain("Preparación por área");
-  expect(html).toMatch(/<h3 id="areas-title">Equipos · 1 de 2 listos<\/h3>/);
-  const fold = plain(html.slice(html.indexOf('id="areas-title"')));
-  expect(fold).toMatch(/Anfitriones · 0\/3 .*Pendiente/);
-  expect(fold).toMatch(/Música · 3\/3 .*Listo/);
 });
 
 it("«Próximas reuniones» lists the meetings after the main one", async () => {
@@ -207,15 +207,15 @@ it("says so when there is no meeting after the main one", async () => {
   expect(plain(html)).not.toContain("No hay más reuniones próximas");
 });
 
-it("a Responsable without admin rights gets a link to Equipo", async () => {
+it("a Responsable without admin rights has no «Equipo» row on Inicio: it is in the menu", async () => {
   m.roles.mockResolvedValue({
     admin: false,
     special: null,
     areas: [{ teamId: T1, name: "Anfitriones", level: "responsible" }],
   });
   const html = await render();
-  expect(html).toContain('href="/mi-area"');
-  expect(html).toContain("<strong>Equipo</strong>");
+  expect(html).not.toContain('href="/mi-area"');
+  expect(html).not.toContain("<strong>Equipo</strong>");
   // Not an admin: no area overview, no completion button.
   expect(html).not.toContain("Completar equipos pendientes");
 });
@@ -246,8 +246,8 @@ it("without a running meeting there is no «Abrir en vivo»", async () => {
   expect(await render()).not.toContain("Abrir en vivo");
 });
 
-// Owner, 04/12/2026: with several teams pending the button opens the list, like
-// the «Para hacer» row, instead of picking the first one.
+// Owner, 04/12/2026: with several teams pending the button opens the list
+// instead of picking the first one; the list is the meeting's «Personas».
 it("with several pending teams the button opens the whole list", async () => {
   const base = m.rpc.getMockImplementation()!;
   m.rpc.mockImplementation(async (name: string) =>
@@ -260,5 +260,5 @@ it("with several pending teams the button opens the whole list", async () => {
   );
   const html = await render();
   const button = html.match(/<a[^>]*>Completar equipos pendientes<\/a>/)?.[0];
-  expect(button).toContain('href="/inicio?equipos=1#areas-title"');
+  expect(button).toContain(`href="/cronograma/${M1}/personas"`);
 });

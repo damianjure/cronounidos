@@ -1,13 +1,10 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
 
 // Tanda 4 del plan de gestión de personas: el integrante responde como quiere.
-const m = vi.hoisted(() => ({
-  status: "unavailable",
-  replacedBy: null as string | null,
-  pending: [] as { assignment_id: string; requested_by: string }[],
-}));
 const ME = "11111111-1111-4111-8111-111111111111";
 const ASG = "22222222-2222-4222-8222-222222222222";
 const MEETING = "33333333-3333-4333-8333-333333333333";
@@ -21,45 +18,6 @@ const notice = {
   read_at: null,
 };
 
-vi.mock("@/lib/auth", () => ({
-  requireAccess: async () => ({
-    state: "approved",
-    user: { id: ME },
-    client: {
-      from: (table: string) => {
-        const data =
-          table === "assignment_notifications"
-            ? [notice]
-            : table === "assignments"
-              ? [
-                  {
-                    id: ASG,
-                    status: m.status,
-                    position_id: ASG,
-                    replaced_by_id: m.replacedBy,
-                  },
-                ]
-              : table === "swap_requests"
-                ? m.pending
-                : [{ id: MEETING, status: "published" }];
-        const chain = {
-          select: () => chain,
-          order: () => chain,
-          limit: () => chain,
-          eq: () => chain,
-          in: () => chain,
-          then: (done: (value: unknown) => unknown) =>
-            Promise.resolve({ data, error: null }).then(done),
-        };
-        return chain;
-      },
-      rpc: async () => ({
-        data: [{ person_id: ME, name: "Beto Ficticio" }],
-        error: null,
-      }),
-    },
-  }),
-}));
 vi.mock("@/app/(interno)/avisos/actions", () => ({
   cancelSwapFromNotice: vi.fn(),
   decideSwapFromNotice: vi.fn(),
@@ -73,12 +31,8 @@ vi.mock("@/components/submit-button", async () => {
       React.createElement("button", null, children),
   };
 });
-vi.mock("@/components/notice-bell", () => ({ NoticeCountSync: () => null }));
-vi.mock("@/components/calendar/add-to-calendar", () => ({
-  AddToCalendar: () => null,
-}));
 
-import Notices from "@/app/(interno)/avisos/page";
+import { SwapCard } from "@/components/bandeja/cambio";
 import { answerQuestion } from "@/components/confirmations/answer-button";
 import {
   PersonActions,
@@ -86,12 +40,6 @@ import {
 } from "@/components/confirmations/response-forms";
 import { AssignmentCard } from "@/components/inicio/assignment-card";
 import { assignmentNoticeList, noticeText } from "@/lib/notifications/model";
-
-beforeEach(() => {
-  m.status = "unavailable";
-  m.replacedBy = null;
-  m.pending = [];
-});
 
 const row = (status: "pending" | "confirmed" | "unsure") => ({
   id: ASG,
@@ -155,29 +103,22 @@ it("2. a confirmed turn offers «Ya no puedo», in Inicio and in the meeting", (
   }
 });
 
-const draw = async (ok?: string) =>
-  renderToStaticMarkup(
-    await Notices({ searchParams: Promise.resolve({ ver: "todos", ok }) }),
+it("3. after «No puedo» nobody is offered to propose a replacement: the leader picks it", async () => {
+  // Off in this version. The Bandeja has no such button, and the swap card it
+  // does have is for who decides, with its two answers.
+  const [swap] = assignmentNoticeList.parse([
+    { ...notice, kind: "planner_swap_request" },
+  ]);
+  const html = renderToStaticMarkup(
+    h(SwapCard, { swap: { notice: swap, date: "2099-01-04" } }),
   );
-
-it("3. after «No puedo» the notice still offers to propose a replacement", async () => {
-  // Off in this version: the leader picks the replacement.
-  expect(await draw()).not.toContain("Proponer reemplazo");
-  // Once somebody else took the post there is nothing left to hand over.
-  m.replacedBy = MEETING;
-  expect(await draw()).not.toContain("Proponer reemplazo");
-});
-
-it("4. a pending swap request can be cancelled by whoever asked", async () => {
-  m.status = "pending";
-  m.pending = [{ assignment_id: ASG, requested_by: ME }];
-  const html = await draw();
-  expect(html).toContain("Cancelar pedido");
   expect(html).not.toContain("Proponer reemplazo");
-  expect(await draw("cancelado")).toContain("Cancelaste el pedido de cambio.");
-  m.pending = [{ assignment_id: ASG, requested_by: MEETING }];
-  expect(await draw()).not.toContain("Cancelar pedido");
+  expect(html).toContain(">Aprobar cambio<");
+  expect(html).toContain(">Rechazar<");
 });
+// «Cancelar pedido» (4. a pending swap request can be cancelled by whoever
+// asked) went with the Avisos page: member swap proposals are off, so nobody
+// can ask; cancelSwapFromNotice stays covered by swap-action.test.ts.
 
 it("5. whoever asked for the change reads that it was approved", () => {
   const [approved] = assignmentNoticeList.parse([

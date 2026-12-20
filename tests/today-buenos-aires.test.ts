@@ -35,9 +35,10 @@ describe("«hoy» is the Buenos Aires day, not the UTC day (acta L1564)", () => 
   const pages = [
     "src/components/respuestas/availability-view.tsx",
     "src/components/team/team-availability.tsx", // plan 6.1: pestaña de Equipo
-    "src/app/(interno)/pedidos/page.tsx",
+    "src/components/requests/new-request-form.tsx",
+    "src/lib/bandeja-lectura.ts",
     "src/components/material/materials-library.tsx",
-    "src/app/(interno)/notas/page.tsx",
+    "src/components/notes/new-note-form.tsx",
     "src/app/(interno)/cronograma/[id]/editor-content.tsx",
   ];
   it.each(pages)("%s uses argentinaDate for «hoy»", (path) => {

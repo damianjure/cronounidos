@@ -12,6 +12,7 @@ import { BandejaResponder } from "@/components/bandeja/responder";
 import { InvitationResults } from "@/components/invitation-results";
 import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
 import { bandejaList } from "@/lib/bandeja";
+import { responderMessages } from "@/lib/bandeja-mensajes";
 import { loadBandeja } from "@/lib/bandeja-load";
 import { loadUnreadCount } from "@/lib/bandeja-lectura";
 
@@ -21,7 +22,7 @@ export default async function Bandeja({
   searchParams,
 }: {
   searchParams: Promise<{
-    tab?: string;
+    tab?: string | string[];
     notice?: string;
     meeting?: string;
     oferta?: string;
@@ -35,10 +36,13 @@ export default async function Bandeja({
   if (access.state !== "approved") return null;
   const query = await searchParams;
   const tab = parseBandejaTab(query.tab);
+  const meeting = z.uuid().safeParse(query.meeting);
   const reader = {
     client: access.client,
     orgId: access.orgId,
     userId: access.user.id,
+    // A link to one meeting shows it even if it is past (informative).
+    requestedMeeting: meeting.success ? meeting.data : undefined,
   };
   // The tab bar counts «Responder» and «Leer» on every tab, from the same
   // readers as the number in the bar; a failed read shows no number.
@@ -68,14 +72,13 @@ export default async function Bandeja({
       {tab === "responder" && (
         <BandejaResponder
           load={load}
+          client={access.client}
+          orgId={access.orgId}
+          messages={responderMessages(query, load.meetings)}
           noticeId={
             z.uuid().safeParse(query.notice).success ? query.notice : undefined
           }
-          noticeMeetingId={
-            z.uuid().safeParse(query.meeting).success
-              ? query.meeting
-              : undefined
-          }
+          noticeMeetingId={meeting.success ? meeting.data : undefined}
         />
       )}
       {tab === "leer" && <BandejaLeer access={access} query={query} />}

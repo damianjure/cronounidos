@@ -3,7 +3,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { Shell } from "@/components/shell";
-import { visibleTabs } from "@/lib/entre-equipos";
 import {
   menuGroups,
   navigationFor,
@@ -11,7 +10,15 @@ import {
   type NavContext,
 } from "@/lib/nav";
 
-const mock = vi.hoisted(() => ({ context: null as NavContext | null }));
+const mock = vi.hoisted(() => ({
+  context: null as NavContext | null,
+  counts: null as { pending: number | null; unread: number | null } | null,
+}));
+// The shell reads the number from one shared store; here it is set by hand.
+vi.mock("@/components/bandeja/count-badge", async (original) => ({
+  ...(await original<typeof import("@/components/bandeja/count-badge")>()),
+  useBandejaCounts: () => mock.counts,
+}));
 vi.mock("next/navigation", () => ({ usePathname: () => "/inicio" }));
 vi.mock("@/components/use-nav-context", () => ({
   useNavContext: () => ({ context: mock.context, access: "approved" }),
@@ -35,19 +42,15 @@ const area = (level: "responsible" | "collaborator") => ({
 });
 
 const inicio = ["Inicio", "/inicio", "house"];
-const avisos = ["Responder", "/respuestas", "user-check"];
+const bandeja = ["Bandeja", "/bandeja", "inbox"];
 const mas = ["Más", "/mas", "menu"];
 const servicio = ["Mi servicio", "/mi-servicio", "clipboard-list"];
 const equipo = ["Equipo", "/mi-area", "clipboard-list"];
 const crono = ["Reuniones", "/cronograma", "layout-list"];
-const pedidos = ["Pedidos", "/pedidos", "sticky-note"];
 const vivo = ["En vivo", "/en-vivo/m1", "radio"];
 const cronoMenu = ["Reuniones", "/cronograma"];
-const notas = ["Notas", "/notas"];
-const notasYPedidos = ["Notas y pedidos", "/notas"];
 const personas = ["Personas y equipos", "/personas"];
 const historial = ["Historial", "/administracion/historial"];
-const recursos = ["Recursos", "/recursos"];
 const administracion = ["Administración", "/administracion/reportes"];
 const commonMore = [
   ["Recursos", "/recursos"],
@@ -72,30 +75,18 @@ const withPastor = (context: NavContext) => ({
   special: "consulta" as const,
 });
 
-const leadMore = [
-  cronoMenu,
-  servicio.slice(0, 2),
-  notasYPedidos,
-  personas,
-  historial,
-];
-const programMemberMore = [servicio.slice(0, 2), notasYPedidos, personas];
-const coordinatorMore = [
-  servicio.slice(0, 2),
-  notasYPedidos,
-  personas,
-  historial,
-];
-const adminMore = [notasYPedidos, personas, historial, administracion];
+const leadMore = [cronoMenu, servicio.slice(0, 2), personas, historial];
+const programMemberMore = [servicio.slice(0, 2), personas];
+const coordinatorMore = [servicio.slice(0, 2), personas, historial];
+const adminMore = [personas, historial, administracion];
 
 const roles = [
   {
     name: "Integrante",
     context: member,
-    third: servicio,
-    more: [cronoMenu, notas, personas],
+    third: crono,
+    more: [servicio.slice(0, 2), personas],
     coverage: false,
-    tabs: [true, false],
   },
   {
     name: "Responsable",
@@ -103,7 +94,6 @@ const roles = [
     third: equipo,
     more: leadMore,
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Integrante de Coordinación",
@@ -111,7 +101,6 @@ const roles = [
     third: crono,
     more: programMemberMore,
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Coordinador",
@@ -119,7 +108,6 @@ const roles = [
     third: crono,
     more: coordinatorMore,
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Admin",
@@ -127,23 +115,20 @@ const roles = [
     third: crono,
     more: adminMore,
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Pastor solo",
     context: pastor,
-    third: pedidos,
-    more: [cronoMenu],
+    third: crono,
+    more: [],
     coverage: false,
-    tabs: [false, true],
   },
   {
     name: "Pastor + Integrante",
     context: withPastor(member),
-    third: servicio,
-    more: [cronoMenu, notasYPedidos, personas],
+    third: crono,
+    more: [servicio.slice(0, 2), personas],
     coverage: false,
-    tabs: [true, true],
   },
   {
     name: "Pastor + Responsable",
@@ -151,7 +136,6 @@ const roles = [
     third: equipo,
     more: leadMore,
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Pastor + Integrante de Coordinación",
@@ -159,7 +143,6 @@ const roles = [
     third: crono,
     more: programMemberMore,
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Pastor + Coordinador",
@@ -167,7 +150,6 @@ const roles = [
     third: crono,
     more: coordinatorMore,
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Pastor + Admin + Responsable",
@@ -175,7 +157,6 @@ const roles = [
     third: crono,
     more: [equipo.slice(0, 2), servicio.slice(0, 2), ...adminMore],
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Coordinador + Responsable",
@@ -183,15 +164,13 @@ const roles = [
     third: crono,
     more: [equipo.slice(0, 2), ...coordinatorMore],
     coverage: true,
-    tabs: [true, true],
   },
   {
     name: "Sin rol",
     context: ctx(),
     third: crono,
-    more: [notasYPedidos],
+    more: [],
     coverage: false,
-    tabs: [false, true],
   },
 ];
 
@@ -213,13 +192,13 @@ function bar(context: NavContext) {
 
 it.each(roles)(
   "$name: barra ordenada, Más sin duplicar y En vivo en su lugar",
-  ({ context, third, more, coverage, tabs }) => {
+  ({ context, third, more, coverage }) => {
     // A stale context with draft focus must never produce a link.
     const staleContext = {
       ...context,
       next: { meetingId: "m2", published: false },
     };
-    expect(bar(staleContext)).toEqual([inicio, avisos, third, mas]);
+    expect(bar(staleContext)).toEqual([inicio, bandeja, third, mas]);
     const nav = navigationFor(staleContext);
     expect(nav.more.map(({ label, href }) => [label, href]).sort()).toEqual(
       [...commonMore, ...more].sort(),
@@ -231,13 +210,22 @@ it.each(roles)(
     expect(ownsPath(meetings, "/calendario")).toBe(true);
     expect(ownsPath(meetings, "/cobertura/personas")).toBe(coverage);
     expect(nav.all.some(({ href }) => href === "/calendario")).toBe(false);
-    expect(visibleTabs(context)).toEqual({ notas: tabs[0], pedidos: tabs[1] });
+    // «Notas» and «Pedidos» left the menu: the Bandeja is their only entry, and
+    // it also marks a note's own page (alsoPaths /notas).
+    expect(
+      nav.all.some(({ href }) =>
+        /^\/(notas|pedidos|respuestas|avisos)/.test(href),
+      ),
+    ).toBe(false);
+    const inbox = nav.all.find(({ href }) => href === "/bandeja")!;
+    expect(ownsPath(inbox, "/notas/n1")).toBe(true);
+    expect(ownsPath(inbox, "/bandeja")).toBe(true);
     const people = nav.all.find(({ href }) => href === "/personas");
     expect(people?.readOnly).toBe(
       more.includes(personas) ? !context.admin : undefined,
     );
     const today = { ...staleContext, live: { meetingId: "m1" } };
-    expect(bar(today)).toEqual([inicio, avisos, vivo, mas]);
+    expect(bar(today)).toEqual([inicio, bandeja, vivo, mas]);
     const displaced = third === crono ? cronoMenu : third.slice(0, 2);
     expect(
       navigationFor(today)
@@ -250,18 +238,20 @@ it.each(roles)(
 // DECISIONS 25/11/2026, «Recursos» en «Más»: «Barra de abajo solo con lo que usa
 // todo el rol: Integrante «Inicio · Avisos · Mi servicio · Más»; Responsable
 // «Inicio · Avisos · Equipo · Más»; Coordinador «Inicio · Avisos · Crono · Más»;
-// Pastor «Inicio · Avisos · Pedidos · Más». En día de reunión «En vivo» sigue
+// Pastor «Inicio · Avisos · Pedidos · Más». (Simplificar por rol: «Avisos»,
+// «Notas» y «Pedidos» pasaron a la «Bandeja»; Integrante y Pastor ven «Reuniones»
+// y «Mi servicio» queda en «Más».) En día de reunión «En vivo» sigue
 // reemplazando a la tercera para quien opera.» Y «Calendario pasa a «Más»».
 // DECISIONS 10/12/2026: «Una sola entrada «Reuniones» con la elección
 // «Calendario / Lista» visible arriba.» L2: la barra dice «Reus».
 // DECISIONS 13/12/2026: dice «Reuniones», la palabra entera.
 it("la barra de abajo tiene solo lo que usa todo el rol y «Reuniones» reúne Calendario y Lista", () => {
   const expected: [string, NavContext, string[]][] = [
-    ["Integrante", member, ["Inicio", "Responder", "Mi servicio", "Más"]],
-    ["Responsable", lead, ["Inicio", "Responder", "Equipo", "Más"]],
-    ["Coordinador", coordinator, ["Inicio", "Responder", "Reuniones", "Más"]],
-    ["Pastor", pastor, ["Inicio", "Responder", "Pedidos", "Más"]],
-    ["Admin", admin, ["Inicio", "Responder", "Reuniones", "Más"]],
+    ["Integrante", member, ["Inicio", "Bandeja", "Reuniones", "Más"]],
+    ["Responsable", lead, ["Inicio", "Bandeja", "Equipo", "Más"]],
+    ["Coordinador", coordinator, ["Inicio", "Bandeja", "Reuniones", "Más"]],
+    ["Pastor", pastor, ["Inicio", "Bandeja", "Reuniones", "Más"]],
+    ["Admin", admin, ["Inicio", "Bandeja", "Reuniones", "Más"]],
   ];
   for (const [role, context, labels] of expected) {
     mock.context = context;
@@ -296,16 +286,15 @@ it("en día de reunión «En vivo» reemplaza la tercera entrada de quien opera"
     .split("</nav>")[0];
   expect(
     [...nav.matchAll(/bottom-nav-label">([^<]+)</g)].map((m) => m[1]),
-  ).toEqual(["Inicio", "Responder", "En vivo", "Más"]);
+  ).toEqual(["Inicio", "Bandeja", "En vivo", "Más"]);
 });
 
 it("falls back to the common menu when the roles are unknown", () => {
   expect(navigationFor(null).all.map(({ label }) => label)).toEqual([
     "Inicio",
-    "Responder",
+    "Bandeja",
     "Reuniones",
     "Recursos",
-    "Notas y pedidos",
     "Personas y equipos",
     "Mi cuenta",
   ]);
@@ -352,9 +341,69 @@ it("keeps every destination in one group and pointing to an existing page", () =
 
 it("bottom bar links carry their own accessible name and hide the label only on very large text", () => {
   const shell = readFileSync("src/components/shell.tsx", "utf8");
-  expect(shell).toMatch(/aria-label=\{label\}/);
+  // The name is the label, or «Bandeja, 4 esperan respuesta» when it has a number.
+  expect(shell).toMatch(/aria-label=\{name\}/);
+  expect(shell).toMatch(
+    /name:\s*entry\.key === "bandeja" && badge \? badge\.label : entry\.label/,
+  );
   const css = readFileSync("src/app/globals.css", "utf8");
   expect(css).toMatch(
     /@media \(max-width: 18em\), \(max-width: 260px\) \{\s*\.bottom-nav-label \{\s*display: none;/,
   );
+});
+
+// Simplificar por rol, B2: the number rides on «Bandeja» in the bar and in the
+// desktop menu, with its own accessible name; no other entry carries one.
+function badgeLinks(context: NavContext) {
+  mock.context = context;
+  const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
+  return Array.from(
+    html.matchAll(/<a\b[^>]*href="(\/bandeja)"[^>]*>([\s\S]*?)<\/a>/g),
+    ([tag, , content]) => ({ tag, content }),
+  );
+}
+
+it("«Bandeja» shows the number in the bottom bar and the desktop menu, named for who reads it", () => {
+  mock.counts = { pending: 4, unread: 2 };
+  const links = badgeLinks(member);
+  // The sidebar link and the bottom bar link.
+  expect(links).toHaveLength(2);
+  for (const { tag, content } of links) {
+    expect(tag).toContain('aria-label="Bandeja, 4 esperan respuesta"');
+    expect(content).toContain(">4<");
+  }
+  mock.counts = { pending: 1, unread: 0 };
+  expect(badgeLinks(member)[0].tag).toContain(
+    'aria-label="Bandeja, 1 espera respuesta"',
+  );
+  // The number never lands on another destination.
+  mock.context = member;
+  const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
+  expect(html.match(/more-count/g)).toHaveLength(2);
+});
+
+it("«Bandeja» shows a dot when only something is unread and nothing when a read failed", () => {
+  mock.counts = { pending: 0, unread: 3 };
+  const [dot] = badgeLinks(member);
+  expect(dot.tag).toContain('aria-label="Bandeja, hay algo sin leer"');
+  expect(dot.content).toContain("notice-dot");
+  for (const unknown of [
+    null,
+    { pending: null, unread: 5 },
+    { pending: 0, unread: 0 },
+  ]) {
+    mock.counts = unknown;
+    for (const { tag, content } of badgeLinks(member)) {
+      expect(tag).toContain('aria-label="Bandeja"');
+      expect(content).not.toMatch(/more-count|notice-dot/);
+    }
+  }
+});
+
+it("the header has no bell any more: Avisos live in the Bandeja", () => {
+  mock.counts = null;
+  mock.context = member;
+  const html = renderToStaticMarkup(createElement(Shell, null, "Contenido"));
+  expect(html).not.toContain("notice-bell");
+  expect(html).not.toContain('href="/avisos"');
 });

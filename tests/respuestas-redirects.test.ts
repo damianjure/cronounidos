@@ -62,7 +62,7 @@ const feedbackForm = () => {
 };
 it("feedback validation returns directly to the tab with its error, without writing", async () => {
   expect(await target(() => submitFeedback(new FormData()))).toContain(
-    "/respuestas?tab=feedback&error=datos",
+    "/bandeja?tab=responder&error=feedback-datos#feedback",
   );
   expect(m.rpc).not.toHaveBeenCalled();
   expect(m.access).not.toHaveBeenCalled();
@@ -70,13 +70,13 @@ it("feedback validation returns directly to the tab with its error, without writ
 it("feedback persistence failure keeps the error on the canonical tab", async () => {
   m.rpc.mockResolvedValue({ error: true });
   expect(await target(() => submitFeedback(feedbackForm()))).toContain(
-    "/respuestas?tab=feedback&error=guardar",
+    "/bandeja?tab=responder&error=feedback-guardar#feedback",
   );
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });
 it("feedback success keeps its notice and existing submission payload", async () => {
   expect(await target(() => submitFeedback(feedbackForm()))).toContain(
-    "/respuestas?tab=feedback&ok=1",
+    "/bandeja?tab=responder&ok=feedback#feedback",
   );
   expect(m.rpc).toHaveBeenCalledTimes(1);
   expect(m.rpc).toHaveBeenCalledWith("submit_meeting_feedback", {

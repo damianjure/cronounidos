@@ -148,7 +148,7 @@ export type AssignmentNotice = z.infer<typeof assignmentNotice>;
 const when = (date: string, time?: string) =>
   [dateLabel(date), time].filter(Boolean).join(" · ");
 /** The meeting went to another day, so earlier confirmations fell. */
-export function isMoved(p: AssignmentNotice["payload_json"]) {
+function isMoved(p: AssignmentNotice["payload_json"]) {
   return !!p.previousDate && p.previousDate !== p.date;
 }
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
@@ -607,7 +607,7 @@ export function noticeLink(
   assignmentId: string | null = null,
 ) {
   if (kind === "note_received" || kind === "note_reply")
-    return { href: "/notas", label: "Ver notas" };
+    return { href: "/bandeja?tab=leer", label: "Ver notas" };
   if (kind === "team_person_requested")
     return { href: "/mi-area/equipo", label: "Ver el pedido" };
   if (
@@ -628,8 +628,9 @@ export function noticeLink(
     case "material_new":
       return { href: `/material/${meetingId}`, label: "Ver material" };
     case "request_received":
+      return { href: "/bandeja?tab=responder", label: "Ver pedidos" };
     case "request_answered":
-      return { href: "/pedidos", label: "Ver pedidos" };
+      return { href: "/bandeja?tab=enviado", label: "Ver pedidos" };
     case "review_pending":
     case "review_returned":
       return { href: `/cronograma/${meetingId}`, label: "Abrir el editor" };
@@ -639,14 +640,17 @@ export function noticeLink(
         label: "Ver observaciones",
       };
     case "feedback_mention":
-      return { href: "/respuestas?tab=feedback", label: "Ver feedback" };
+      return { href: "/bandeja?tab=responder#feedback", label: "Ver feedback" };
     case "team_ready":
       return {
         href: `/cronograma/${meetingId}/personas`,
         label: "Ver los puestos",
       };
     case "availability_asked":
-      return { href: "/respuestas?tab=disponibilidad", label: "Responder" };
+      return {
+        href: "/bandeja?tab=responder#disponibilidad",
+        label: "Responder",
+      };
     // Someone's post needs another person: straight to its assignment sheet.
     case "planner_unavailable_response":
     case "planner_unavailability_conflict":

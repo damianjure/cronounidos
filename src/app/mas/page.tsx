@@ -12,7 +12,6 @@ import { TapList, TapRow } from "@/components/tap-row";
 import { loadMoreCounts, roleLine, type MoreCounts } from "@/lib/more-counts";
 import { loadNavContext } from "@/lib/nav-context";
 import { menuGroups, navigationFor } from "@/lib/nav";
-import { Bell } from "lucide-react";
 import { navIcons as icons } from "@/components/nav-icons";
 import { permissionAsker } from "@/lib/permission-rpc";
 export const metadata = { title: "Más" };
@@ -21,8 +20,6 @@ const detailFor = (key: string, counts: MoreCounts) =>
   key === "personas" && counts.personas
     ? `${counts.personas} por aprobar`
     : undefined;
-const badgeFor = (key: string, counts: MoreCounts) =>
-  key === "notas" ? counts.notas : undefined;
 
 export default async function More() {
   const access = await accessContext();
@@ -102,20 +99,17 @@ export default async function More() {
         </Link>
       )}
       {menuGroups.map(({ title, keys }) => {
-        // «Mi cuenta» is the header above; «Avisos» has no menu entry
-        // of its own (the bell opens it): «Más» keeps it with the account group.
+        // «Mi cuenta» is the header above.
         const links = more.filter(
           (l) => keys.includes(l.key) && l.key !== "cuenta",
         );
-        const withNotices = title === "Cuenta" && access.state === "approved";
-        if (!links.length && !withNotices) return null;
+        if (!links.length) return null;
         return (
           <section key={title} className="more-in-sidebar">
             <h2 className="more-group-title">{title}</h2>
             <TapList label={title}>
               {links.map(({ key, href, label }) => {
                 const Icon = icons[key];
-                const badge = badgeFor(key, counts);
                 return (
                   <TapRow
                     key={key}
@@ -127,30 +121,9 @@ export default async function More() {
                         <Icon size={18} aria-hidden="true" />
                       </span>
                     }
-                    trail={
-                      badge ? (
-                        <span
-                          className="more-count"
-                          aria-label={`${badge} sin leer`}
-                        >
-                          {badge}
-                        </span>
-                      ) : undefined
-                    }
                   />
                 );
               })}
-              {withNotices && (
-                <TapRow
-                  href="/avisos"
-                  title="Avisos"
-                  lead={
-                    <span className="tap-row-icon">
-                      <Bell size={18} aria-hidden="true" />
-                    </span>
-                  }
-                />
-              )}
             </TapList>
           </section>
         );

@@ -1,5 +1,6 @@
 import { DateTile } from "@/components/date-tile";
 import { EmptyState } from "@/components/empty-state";
+import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
 import { RetryNotice } from "@/components/retry-notice";
 import { StatusPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -106,6 +107,12 @@ export async function BandejaEnviado({
   const waiting = visible.filter((r) => r.mine && r.state === "pending");
   const resolved = visible.filter((r) => r.mine && r.state === "answered");
   const others = visible.filter((r) => !r.mine);
+  // Opening the resolved ones is reading the answers: their notices stop nagging.
+  await markRequestNoticesRead(
+    access.client,
+    resolved.map((r) => r.meetingId),
+    ["request_answered"],
+  );
   const own =
     notes.success && !noteRead.error
       ? notes.data.filter((n) => n.mine && !n.archived)

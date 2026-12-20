@@ -5,8 +5,13 @@ import {
   availabilityRequests,
   type AvailabilityRequest,
 } from "@/lib/availability/requests";
+import { isDbError } from "@/lib/db-errors";
 import { requestsIn } from "@/lib/entre-equipos";
 import { ownFeedbackRequests } from "@/lib/feedback/model";
+import {
+  parseNoticeList,
+  type AssignmentNotice,
+} from "@/lib/notifications/model";
 import { steppedDownRows } from "@/lib/home-team";
 import type { InvitationOffer } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
@@ -43,7 +48,8 @@ export type BandejaSource =
   | "borradores"
   | "personas"
   | "cuentas"
-  | "puestos";
+  | "puestos"
+  | "cambios";
 
 export const SOURCE_FAILED: Record<BandejaSource, string> = {
   permisos: "No pudimos comprobar tus permisos: puede faltar algo en la lista.",
@@ -56,22 +62,25 @@ export const SOURCE_FAILED: Record<BandejaSource, string> = {
   personas: "No pudimos cargar quién quiere sumarse a tu equipo.",
   cuentas: "No pudimos cargar las cuentas por aprobar.",
   puestos: "No pudimos revisar los puestos sin cubrir de tu equipo.",
+  cambios: "No pudimos cargar los pedidos de cambio de puesto.",
 };
 
 export type BandejaReader = {
   client: SupabaseClient;
   orgId: string;
   userId: string;
+  /** A meeting a link asks for: shown even if it already happened. */
+  requestedMeeting?: string;
 };
 
 type RequestRow = z.infer<typeof requestList>[number];
-export type BandejaPerson = {
+type BandejaPerson = {
   id: string;
   teamId: string;
   teamName: string;
   personName: string;
 };
-export type BandejaGap = {
+type BandejaGap = {
   meetingId: string;
   teamId: string;
   teamName: string;
@@ -80,12 +89,22 @@ export type BandejaGap = {
   /** Who stepped down; the posts themselves when that read fails. */
   names: string[];
 };
-export type BandejaReturned = {
+type BandejaReturned = {
   meetingId: string;
   title: string;
   date: string | null;
   reason: string | null;
 };
+
+/** The feedback the person answered, read back at the foot of «Responder». */
+export type BandejaFeedbackSent = {
+  id: string;
+  title: string;
+  category: string | null;
+  comment: string | null;
+};
+/** A swap somebody asked that this person decides (the notice carries it). */
+export type BandejaSwap = { notice: AssignmentNotice; date: string | null };
 
 export type BandejaLoad = {
   ownPersonId: string | null;
@@ -98,12 +117,17 @@ export type BandejaLoad = {
   proposals: LiveProposal[];
   availability: AvailabilityRequest[];
   asks: MeetingAsk[];
+  /** Dates already answered: the fold at the bottom (they can still be read). */
+  availabilityAnswered: AvailabilityRequest[];
+  asksAnswered: MeetingAsk[];
   offers: InvitationOffer[];
   offersAccepted: number;
   rehearsals: RehearsalInvite[];
   responsible: Invitations["proposals"];
   requests: RequestRow[];
-  feedback: { id: string; title: string }[];
+  feedback: { id: string; title: string; dueAt: string }[];
+  feedbackSent: BandejaFeedbackSent[];
+  swaps: BandejaSwap[];
   reviews: PendingReview[];
   returned: BandejaReturned[];
   people: BandejaPerson[];
@@ -134,6 +158,7 @@ export async function loadBandeja({
   client,
   orgId,
   userId,
+  requestedMeeting,
 }: BandejaReader): Promise<BandejaLoad> {
   const failed = new Set<BandejaSource>();
   const guard = async <T>(
@@ -172,9 +197,10 @@ export async function loadBandeja({
     people,
     accounts,
     gaps,
+    swaps,
   ] = await Promise.all([
     guard("turnos", null, async () => {
-      const read = await loadConfirmar(client, orgId, userId);
+      const read = await loadConfirmar(client, orgId, userId, requestedMeeting);
       if (read.failed || read.proposalsFailed) failed.add("turnos");
       return read;
     }),
@@ -193,11 +219,14 @@ export async function loadBandeja({
         failed.add("fechas");
         return null;
       }
+      const open = (r: AvailabilityRequest) =>
+        r.answer === "pending" && !r.auto_absence;
       return {
-        availability: parsed.data.filter(
-          (r) => r.answer === "pending" && !r.auto_absence,
-        ),
+        availability: parsed.data.filter(open),
+        availabilityAnswered: parsed.data.filter((r) => !open(r)),
         asks: asks.filter((a) => a.answer === "pending"),
+        // «Aún no lo sé» and a «Puedo» that can still change stay answerable.
+        asksAnswered: asks.filter((a) => a.answer !== "pending"),
       };
     }),
     guard("pedidos", [] as RequestRow[], async () => {
@@ -209,17 +238,34 @@ export async function loadBandeja({
       }
       return requestsIn(parsed.data, "me-piden");
     }),
-    guard("feedback", [] as BandejaLoad["feedback"], async () => {
-      const read = await client.rpc("my_feedback_requests", { p_org: orgId });
-      const parsed = ownFeedbackRequests.safeParse(read.data);
-      if (read.error || !parsed.success) {
-        failed.add("feedback");
-        return [];
-      }
-      return parsed.data
-        .filter((r) => r.submittedAt === null)
-        .map((r) => ({ id: r.id, title: r.title }));
-    }),
+    guard(
+      "feedback",
+      { open: [], sent: [] } as {
+        open: BandejaLoad["feedback"];
+        sent: BandejaFeedbackSent[];
+      },
+      async () => {
+        const read = await client.rpc("my_feedback_requests", { p_org: orgId });
+        const parsed = ownFeedbackRequests.safeParse(read.data);
+        if (read.error || !parsed.success) {
+          failed.add("feedback");
+          return { open: [], sent: [] };
+        }
+        return {
+          open: parsed.data
+            .filter((r) => r.submittedAt === null)
+            .map((r) => ({ id: r.id, title: r.title, dueAt: r.dueAt })),
+          sent: parsed.data
+            .filter((r) => r.submittedAt !== null)
+            .map((r) => ({
+              id: r.id,
+              title: r.title,
+              category: r.category,
+              comment: r.comment,
+            })),
+        };
+      },
+    ),
     // Only who publishes asks for drafts to approve; the database refuses the rest.
     guard("borradores", [] as PendingReview[], async () => {
       if (!publishes) return [];
@@ -256,9 +302,8 @@ export async function loadBandeja({
           const state = await client.rpc("get_meeting_review", {
             p_meeting: n.meeting_id,
           });
-          const message = (state.error as { message?: string } | null)?.message;
           // Lost the editor since: nothing to open any more, not a failed read.
-          if (state.error && !message?.includes("Forbidden"))
+          if (state.error && !isDbError(state.error, "forbidden"))
             failed.add("borradores");
           const status = (state.data as { status?: string } | null)?.status;
           return status === "returned" ? n : null;
@@ -386,6 +431,67 @@ export async function loadBandeja({
         }),
       );
     }),
+    // A swap asked on a post this person staffs: they approve or reject it.
+    // Read from the real state (the request is pending, the meeting is open),
+    // never from `read_at`: «Marcar leídos» must not silence it.
+    guard("cambios", [] as BandejaSwap[], async () => {
+      const read = await client
+        .from("assignment_notifications")
+        .select(
+          "id,kind,assignment_id,meeting_id,payload_json,created_at,read_at",
+        )
+        .eq("user_id", userId)
+        .eq("kind", "planner_swap_request")
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (read.error) throw new Error("swaps");
+      const rows = parseNoticeList(read.data).filter(
+        (n) => n.assignment_id && n.meeting_id,
+      );
+      if (rows.length === 0) return [];
+      const [pending, meetingRows] = await Promise.all([
+        client
+          .from("swap_requests")
+          .select("assignment_id")
+          .eq("status", "pending")
+          .in("assignment_id", [...new Set(rows.map((n) => n.assignment_id!))]),
+        client
+          .from("meetings")
+          .select("id,status,date")
+          .in("id", [...new Set(rows.map((n) => n.meeting_id!))]),
+      ]);
+      if (pending.error || meetingRows.error) throw new Error("swaps");
+      const waiting = new Set(
+        ((pending.data ?? []) as { assignment_id: string }[]).map(
+          (r) => r.assignment_id,
+        ),
+      );
+      const open = new Map(
+        (
+          (meetingRows.data ?? []) as {
+            id: string;
+            status: string;
+            date: string;
+          }[]
+        )
+          .filter(
+            (m) =>
+              m.status !== "cancelled" &&
+              m.status !== "finished" &&
+              m.date >= today,
+          )
+          .map((m) => [m.id, m.date]),
+      );
+      // One decision per assignment: its newest notice.
+      const seen = new Set<string>();
+      return rows.flatMap((notice) => {
+        const date = open.get(notice.meeting_id!);
+        if (!date || !waiting.has(notice.assignment_id!)) return [];
+        if (seen.has(notice.assignment_id!)) return [];
+        seen.add(notice.assignment_id!);
+        return [{ notice, date }];
+      });
+    }),
   ]);
 
   const meetings = confirmar?.meetings ?? [];
@@ -398,12 +504,16 @@ export async function loadBandeja({
     proposals: confirmar?.proposals ?? [],
     availability: dates?.availability ?? [],
     asks: dates?.asks ?? [],
+    availabilityAnswered: dates?.availabilityAnswered ?? [],
+    asksAnswered: dates?.asksAnswered ?? [],
     offers: invitations?.offers ?? [],
     offersAccepted: invitations?.accepted ?? 0,
     rehearsals: invitations?.rehearsals ?? [],
     responsible: invitations?.proposals ?? [],
     requests,
-    feedback,
+    feedback: feedback.open,
+    feedbackSent: feedback.sent,
+    swaps,
     reviews,
     returned,
     people,

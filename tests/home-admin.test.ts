@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  areaChip,
   areasReady,
   withTeamMarks,
   meetingAreas,
@@ -87,24 +86,6 @@ describe("areasReady", () => {
       ready: 0,
       total: 0,
     });
-  });
-});
-
-describe("areaChip", () => {
-  it("shows done over required tasks", () => {
-    expect(areaChip(area())).toBe("Anfitriones · 0/3");
-    expect(areaChip(area({ requiredDone: 3, state: "ready" }))).toBe(
-      "Anfitriones · 3/3",
-    );
-  });
-  it("shows only the name when there are no required tasks", () => {
-    const chip = areaChip(area({ required: 0, requiredDone: 0 }));
-    expect(chip).toBe("Anfitriones");
-    expect(chip).not.toContain("Sin tareas necesarias");
-  });
-  it("keeps only the name for an area that does not take part", () => {
-    // «No interviene» sits at the end of the row, like the other states.
-    expect(areaChip(area({ state: "not_involved" }))).toBe("Anfitriones");
   });
 });
 

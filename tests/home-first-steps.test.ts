@@ -15,6 +15,10 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+// The Bandeja's number has its own tests; here nothing waits for an answer.
+vi.mock("@/lib/bandeja-load", () => ({
+  loadBandeja: async () => ({ failed: [] }),
+}));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 vi.mock("@/components/submit-button", async () => {

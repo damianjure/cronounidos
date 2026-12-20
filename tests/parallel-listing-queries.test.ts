@@ -8,7 +8,8 @@ const REVIEWED: Record<string, string> = {
   "src/lib/meeting-nav.ts": "por id",
   // Estado de las reuniones de los avisos ya listados; incluye hijas porque los
   // ensayos también se cancelan.
-  "src/app/(interno)/avisos/page.tsx":
+  // (the list moved from the old /avisos page to «Leer» of the Bandeja)
+  "src/lib/bandeja-lectura.ts":
     "por id (estado de reuniones ya listadas en avisos)",
   "src/app/(interno)/cronograma/actions.ts":
     "por id (publicada de una reunión)",

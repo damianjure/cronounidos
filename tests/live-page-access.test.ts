@@ -98,7 +98,7 @@ const answersLink = async () =>
 
 it.each([
   [true, `/cronograma/${meetingId}/personas`],
-  [false, `/respuestas?tab=confirmar&amp;meeting=${meetingId}`],
+  [false, `/bandeja?tab=responder&amp;meeting=${meetingId}`],
 ])(
   "sends «Ver respuestas» where the person can open it (manages: %s)",
   async (manages, href) => {

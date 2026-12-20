@@ -125,7 +125,7 @@ describe("M · the three answers on the card", () => {
     );
     expect(turn.inline?.expected.map((r) => r.id)).toEqual([id(2)]);
     expect(card({}, turn)).toContain(
-      `/respuestas?tab=confirmar&amp;meeting=${MEETING}#respuesta-${MEETING}`,
+      `/bandeja?tab=responder&amp;meeting=${MEETING}#respuesta-${MEETING}`,
     );
   });
   it("without the rows it falls back to «Responder»", () => {
@@ -239,12 +239,12 @@ describe("O · «¿Podés el dom 27/12?»", () => {
     expect(html).toContain('value="cannot" name="response"');
     expect(html).toContain('name="volver" value="inicio"');
   });
-  it("shows three and sends the rest to Responder", () => {
+  it("shows one at a time and sends the rest to the Bandeja", () => {
     const html = renderToStaticMarkup(
       h(AvailabilityAsks, { requests: [ask(1), ask(2), ask(3), ask(4)] }),
     );
-    expect(html.match(/¿Podés el/g)).toHaveLength(3);
-    expect(html).toContain('href="/respuestas?tab=disponibilidad"');
+    expect(html.match(/¿Podés el/g)).toHaveLength(1);
+    expect(html).toContain('href="/bandeja?tab=responder"');
   });
 });
 
@@ -313,7 +313,7 @@ describe("saving from Inicio", () => {
     m.rpc.mockResolvedValue({ error: null });
     await expect(respondAvailability(query("//evil"))).rejects.toThrow();
     expect(m.redirect).toHaveBeenLastCalledWith(
-      "/respuestas?tab=disponibilidad&ok=respuesta",
+      "/bandeja?tab=responder&ok=respuesta",
     );
   });
 });

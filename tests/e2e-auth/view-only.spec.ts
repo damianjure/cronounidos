@@ -148,7 +148,7 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
       `/confirmaciones?meeting=${meetingId}`,
       "confirmaciones",
     );
-    expect(answers.final).toMatch(/^\/respuestas\?.*tab=confirmar/);
+    expect(answers.final).toMatch(/^\/bandeja\?.*tab=responder/);
     const closing = await visit(
       `/cronograma/${meetingId}/participacion`,
       "participacion",

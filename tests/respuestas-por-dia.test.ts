@@ -39,11 +39,10 @@ describe("meetingsByDay", () => {
   });
 });
 
-it("ConfirmTab titles each day group", () => {
-  const source = readFileSync(
-    "src/components/respuestas/confirm-tab.tsx",
-    "utf8",
-  );
-  expect(source.match(/meetingsByDay\(/g)?.length).toBe(2);
+it("«Ya contestaste» of the Bandeja titles each day group", () => {
+  // Pending cards go by meeting date in one list (B1); only the folded
+  // answered ones keep the day titles.
+  const source = readFileSync("src/components/bandeja/responder.tsx", "utf8");
+  expect(source.match(/meetingsByDay\(/g)?.length).toBe(1);
   expect(source).toContain('className="notice-day"');
 });

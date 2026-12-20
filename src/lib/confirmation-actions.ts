@@ -47,7 +47,7 @@ export async function respondAssignments(form: FormData) {
   const toRespuestas =
     stays || form.get("volver") === "respuestas" || !personasId;
   const listPath = toRespuestas
-    ? "/respuestas?tab=confirmar"
+    ? "/bandeja?tab=responder"
     : `/cronograma/${personasId}/personas?`;
   const sep = toRespuestas ? "&" : "";
   // Answering from Inicio returns there, also when it could not be saved.
@@ -63,7 +63,7 @@ export async function respondAssignments(form: FormData) {
   // Keep the "Todos" view the person was working in; any other value is dropped.
   const showAll = form.get("ver") === "todos";
   const url = toRespuestas
-    ? `/respuestas?tab=confirmar&meeting=${value.meetingId}`
+    ? `/bandeja?tab=responder&meeting=${value.meetingId}`
     : `/cronograma/${value.meetingId}/personas?ver=${showAll ? "todos" : "pendientes"}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -113,10 +113,10 @@ export async function respondAssignments(form: FormData) {
       // The answer is already saved; do not retry it when marking read fails.
       logEvent("warn", "notice_read_failed", { operation: "one" });
     }
-    revalidatePath("/avisos");
+    revalidatePath("/bandeja");
   }
   for (const path of [
-    "/respuestas",
+    "/bandeja",
     "/inicio",
     "/cronograma",
     "/calendario",
@@ -146,7 +146,7 @@ export async function answerLiveReplacement(form: FormData) {
   const back =
     form.get("volver") !== "respuestas" && personasId
       ? `/cronograma/${personasId}/personas?`
-      : "/respuestas?tab=confirmar&";
+      : "/bandeja?tab=responder&";
   if (!value.success) redirect(`${back}error=guardar`);
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -154,7 +154,7 @@ export async function answerLiveReplacement(form: FormData) {
     p_request: value.data.request,
     p_accept: value.data.accept === "yes",
   });
-  revalidatePath("/respuestas");
+  revalidatePath("/bandeja");
   if (personasId) revalidatePath(`/cronograma/${personasId}/personas`);
   redirect(error ? `${back}error=conflicto` : `${back}ok=1`);
 }
@@ -185,7 +185,7 @@ async function noteDestination(form: FormData, meetingId: string) {
         : null;
     default:
       return {
-        path: `/respuestas?tab=confirmar&meeting=${meetingId}`,
+        path: `/bandeja?tab=responder&meeting=${meetingId}`,
         ok: "ok=nota",
       };
   }
@@ -207,12 +207,12 @@ export async function setAssignmentNote(form: FormData) {
     redirect(
       back
         ? `${back.path}${back.path.includes("?") ? "&" : "?"}error=nota`
-        : "/respuestas?tab=confirmar",
+        : "/bandeja?tab=responder",
     );
   }
   const value = parsed.data;
   const dest = await noteDestination(form, value.meetingId);
-  if (!dest) redirect("/respuestas?tab=confirmar");
+  if (!dest) redirect("/bandeja?tab=responder");
   const join = dest.path.includes("?") ? "&" : "?";
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -224,7 +224,7 @@ export async function setAssignmentNote(form: FormData) {
     redirect(
       `${dest.path}${join}error=${isDbError(error, "meetingClosed") ? "cerrada" : "guardar"}`,
     );
-  for (const path of ["/respuestas", "/inicio"]) revalidatePath(path);
+  for (const path of ["/bandeja", "/inicio"]) revalidatePath(path);
   revalidatePath(dest.path.split("?")[0]);
   redirect(`${dest.path}${join}${dest.ok}`);
 }

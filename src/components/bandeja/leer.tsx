@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { EmptyState } from "@/components/empty-state";
-import { NoticeRow } from "@/components/notice-inbox";
+import { NoticeRow } from "@/components/bandeja/notice-row";
 import { RetryNotice } from "@/components/retry-notice";
 import { SubmitButton } from "@/components/submit-button";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -164,7 +164,7 @@ export async function BandejaLeer({
             </details>
           )}
           {archived.length > 0 && (
-            <details className="panel">
+            <details className="panel" id="archivadas">
               <summary>Notas archivadas · {archived.length}</summary>
               {archived.map((n) => (
                 <div key={n.id}>

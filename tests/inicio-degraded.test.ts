@@ -3,6 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+// The Bandeja's number has its own tests; here nothing waits for an answer.
+vi.mock("@/lib/bandeja-load", () => ({
+  loadBandeja: async () => ({ failed: [] }),
+}));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 import Dashboard from "../src/app/(interno)/inicio/page";
 
@@ -162,16 +166,17 @@ it("does not block when completion is unknown, and greets by first name without 
   expect(html).not.toContain(">AP<");
 });
 
-it("avisa las consultas de disponibilidad por responder, y si no se pudieron leer lo dice", async () => {
+it("muestra una consulta de disponibilidad a la vez, y si no se pudieron leer lo dice", async () => {
   setup({});
   const base = m.rpc.getMockImplementation()!;
   const rows = (answers: string[]) =>
     answers.map((answer, i) => ({
-      team_id: "t",
+      team_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       team_name: "Sonido",
       date: `2029-12-0${i + 1}`,
       answer,
       auto_absence: false,
+      responded_at: null,
     }));
   m.rpc.mockImplementation(async (name: string) =>
     name === "list_my_availability_requests"
@@ -179,8 +184,11 @@ it("avisa las consultas de disponibilidad por responder, y si no se pudieron lee
       : base(name),
   );
   const html = await render();
-  expect(html).toContain("2 fechas de disponibilidad por responder");
-  expect(html).toContain('href="/respuestas?tab=disponibilidad"');
+  // One question at a time; the other is one tap away in the Bandeja (whose
+  // number counts both: tests/inicio-tres-bloques.test.ts).
+  expect(html.match(/Sonido te pregunta/g)).toHaveLength(1);
+  expect(html).toContain("Ver las 2 consultas");
+  expect(html).toContain('href="/bandeja?tab=responder"');
   m.rpc.mockImplementation(async (name: string) =>
     name === "list_my_availability_requests"
       ? { data: null, error: failure }
@@ -188,13 +196,13 @@ it("avisa las consultas de disponibilidad por responder, y si no se pudieron lee
   );
   const failed = await render();
   expect(failed).toContain("No pudimos leer tus consultas de disponibilidad");
-  expect(failed).not.toContain("fechas de disponibilidad por responder");
+  expect(failed).not.toContain("te pregunta");
   m.rpc.mockImplementation(async (name: string) =>
     name === "list_my_availability_requests"
       ? { data: rows(["can", "cannot"]), error: null }
       : base(name),
   );
-  expect(await render()).not.toContain("disponibilidad por responder");
+  expect(await render()).not.toContain("te pregunta");
 });
 it("pide hasta cuatro próximas reuniones", async () => {
   setup({});
@@ -272,7 +280,8 @@ it("R-15: shows the assigned overdue task instead of «nada pendiente»", async 
   );
   // The task is a pending in «Para hacer», so Inicio is not «al día».
   expect(html).toContain("Para hacer");
-  expect(html).toContain("Tus tareas · 1");
+  expect(html).toContain("Tarea · Domingo 1 ·");
+  expect(html).not.toContain("Tus tareas ·");
   expect(html).not.toContain("Estás al día");
   expect(html).not.toContain("Nada pendiente");
 });

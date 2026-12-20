@@ -238,7 +238,7 @@ it("shows Te falta only for a real unanswered query and links to the answer", as
   const html = await render();
   expect(html).toContain("Te falta");
   expect(html).toContain("1 consulta de disponibilidad por responder");
-  expect(html).toContain('href="/respuestas?tab=disponibilidad"');
+  expect(html).toContain('href="/bandeja?tab=responder#disponibilidad"');
   expect(html).toContain("<dt>Este año</dt><dd>0</dd>");
   expect(html).toContain("<dt>Última</dt><dd>—</dd>");
   expect(html).toContain("<dt>Próxima</dt><dd>—</dd>");

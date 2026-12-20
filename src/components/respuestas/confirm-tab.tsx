@@ -17,13 +17,7 @@ import {
   splitRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
-import {
-  isAnsweredCard,
-  isPendingCard,
-  meetingsByDay,
-  type ConfirmMeeting,
-  type LiveProposal,
-} from "@/lib/respuestas";
+import type { ConfirmMeeting, LiveProposal } from "@/lib/respuestas";
 
 const DECLINE_NOTE =
   "Si no podés, tu puesto queda libre y Coordinación busca a otra persona.";
@@ -202,7 +196,7 @@ export function NotLinked() {
       </p>
       <Link
         className="button button-outline"
-        href="/respuestas?tab=disponibilidad"
+        href="/mi-servicio?tab=disponibilidad"
       >
         Vincular mi cuenta
       </Link>
@@ -242,98 +236,5 @@ export function ProposalsPanel({ proposals }: { proposals: LiveProposal[] }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-export function ConfirmTab({
-  meetings,
-  proposals,
-  ownPersonId,
-  ownName,
-  failed,
-  asked = false,
-  noticeId,
-  noticeMeetingId,
-}: {
-  meetings: ConfirmMeeting[];
-  proposals: LiveProposal[];
-  ownPersonId: string | null;
-  ownName: string;
-  failed: boolean;
-  noticeId?: string;
-  noticeMeetingId?: string;
-  /** Invitations or requests are shown above (or could not be read). */
-  asked?: boolean;
-}) {
-  const pending = meetings.filter(isPendingCard);
-  const answered = meetings.filter(isAnsweredCard);
-  const manages = meetings.find((m) => m.managesOthers);
-  const nothing = pending.length === 0 && proposals.length === 0;
-  return (
-    <>
-      {failed && (
-        <p role="alert" className="notice error">
-          No pudimos cargar todas tus asignaciones. Volvé a intentar.
-        </p>
-      )}
-      {!ownPersonId && <NotLinked />}
-      <ProposalsPanel proposals={proposals} />
-      {ownPersonId && nothing && !failed && !asked && (
-        <section className="panel empty">
-          <h2>Estás al día</h2>
-          <p className="muted">Nada para responder.</p>
-        </section>
-      )}
-      {meetingsByDay(pending).map((day) => (
-        <div key={day.key} className="respuestas-day">
-          <h3 className="notice-day">{day.label}</h3>
-          {day.rows.map((meeting) => (
-            <MeetingCard
-              key={meeting.meetingId}
-              meeting={meeting}
-              ownPersonId={ownPersonId!}
-              ownName={ownName}
-              noticeId={
-                meeting.meetingId === noticeMeetingId ? noticeId : undefined
-              }
-              note={meeting === pending[0]}
-              lead={meeting === pending[0]}
-            />
-          ))}
-        </div>
-      ))}
-      {manages && (
-        <p>
-          <Link
-            className="button button-outline"
-            href={`/cronograma/${manages.meetingId}/personas`}
-          >
-            Responder por otras personas
-          </Link>
-        </p>
-      )}
-      {answered.length > 0 && (
-        <>
-          <h2>Ya respondidas</h2>
-          {meetingsByDay(answered).map((day) => (
-            <div key={day.key} className="respuestas-day">
-              <h3 className="notice-day">{day.label}</h3>
-              {day.rows.map((meeting) => (
-                <MeetingCard
-                  key={meeting.meetingId}
-                  meeting={meeting}
-                  ownPersonId={ownPersonId!}
-                  ownName={ownName}
-                  noticeId={
-                    meeting.meetingId === noticeMeetingId ? noticeId : undefined
-                  }
-                  note={false}
-                />
-              ))}
-            </div>
-          ))}
-        </>
-      )}
-    </>
   );
 }

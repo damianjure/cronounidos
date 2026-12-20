@@ -5,20 +5,6 @@ const porAprobar = vi.hoisted(() => vi.fn());
 vi.mock("../src/lib/por-aprobar", () => ({ loadPorAprobar: porAprobar }));
 import { loadMoreCounts, roleLine } from "../src/lib/more-counts";
 
-const note = (unread: boolean, archived = false) => ({
-  id: crypto.randomUUID(),
-  body: "Hola",
-  createdAt: "2026-11-20T10:00:00Z",
-  author: "Ana",
-  mine: false,
-  meetingId: null,
-  meetingTitle: null,
-  teams: [],
-  withMentions: false,
-  replyCount: 0,
-  unread,
-  archived,
-});
 const base = { admin: false, special: null, programLevel: null, areas: [] };
 const client = (data: unknown, error: unknown = null) =>
   ({ rpc: vi.fn().mockResolvedValue({ data, error }) }) as never;
@@ -63,15 +49,14 @@ it("counts accounts to approve only for Admin", async () => {
   expect(porAprobar).not.toHaveBeenCalled();
 });
 
-it("counts unread notes and skips the archived ones", async () => {
-  const counts = await loadMoreCounts(
-    client([note(true), note(true, true), note(false)]),
-    "org",
-    "u",
-    {
-      ...base,
-      areas: [{ teamId: "t", name: "Música", level: "collaborator" }],
-    },
-  );
-  expect(counts.notas).toBe(1);
+// Unread notes are counted by the Bandeja now (loadUnreadCount, tested in
+// bandeja-leer-lib.test.ts); «Más» no longer lists «Notas» and asks nothing of it.
+it("does not read notes any more: only Admin's accounts to approve are counted", async () => {
+  const rpc = vi.fn().mockResolvedValue({ data: [], error: null });
+  const counts = await loadMoreCounts({ rpc } as never, "org", "u", {
+    ...base,
+    areas: [{ teamId: "t", name: "Música", level: "collaborator" }],
+  });
+  expect(counts).toEqual({});
+  expect(rpc).not.toHaveBeenCalled();
 });

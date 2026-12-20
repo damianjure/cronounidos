@@ -14,9 +14,9 @@ Especificación completa: `docs/propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCC
 - T1 (S1) etapa A · agente Sonnet · hecha; rojo 9 de 9, verde 61 de 61
 - T2 (S3) etapa C · agente Sonnet · hecha; verde 61 de 61; falta verla en la app
 - T3 (S4) etapa D · agente Sonnet · hecha; verde 104 de 104; falta verla en la app
-- T4 (S2) etapa B · agentes Sonnet · pendiente
-- T7 (S8) etapa E · agente Sonnet y `rls-reviewer` · en curso
-- T5 (S5) etapa F · agente Sonnet · pendiente
+- T4 (S2) etapa B · agentes Sonnet · hecha; falta verla en la app
+- T7 (S8) etapa E · agente Sonnet y `rls-reviewer` · hecha; falta verla en la app
+- T5 (S5) etapa F · agente Sonnet · hecha; falta verla en la app
 - T6 recorrido por rol, medición, verify y documentos · pendiente
 
 ## Log
@@ -35,3 +35,4 @@ Especificación completa: `docs/propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCC
 - L7 20/12/2026, pedido: «y te voy a pedir que hagas también con un integrante de multimedia para ver si le llegan las letras y todo y el integrante de música para ver si si puede cargar las canciones y también que vean los programas como si se entienden los programas publicados Eh bueno, eso sí es fácil armar y cuántos toques tiene armar un programa nuevo. […] Fíjate que se intente cubrir todo de una manera que lo harían las personas.»
   - Suma a T8: integrante de Multimedia (letras y diapositivas), integrante de Música (cargar canciones), comprensión del programa publicado por cada rol y toques para armar un programa nuevo, en la copia y en la app anterior.
 - L8 20/12/2026, el propietario respondió «Corregí y seguí» después de que el freno de dos fallas parara el trabajo. Causa: `get_message_slides` comparaba el área con `=`; con área nula la condición no cortaba y otro equipo recibía el enlace. Corregido con `is not distinct from`; 25 de 25 en los cuatro archivos de diapositivas.
+- L9 20/12/2026, el propietario respondió otra vez «Corregí y seguí» (dos veces) tras el freno. Suite completa: 7.694 bien y 34 mal, por cinco causas, todas corregidas. La importante: la lectura de diapositivas no respetaba la privacidad del ensayo de un equipo; se agregó `20270218121400_message_slides_audience.sql` y su prueba.

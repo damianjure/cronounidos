@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CalendarCheck } from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
@@ -7,7 +8,7 @@ import { ChipPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { Button } from "@/components/ui/button";
 import type { expectedRows } from "@/lib/confirmations/model";
-import { timeLabel } from "@/lib/date-label";
+import { dateLabel, timeLabel } from "@/lib/date-label";
 import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
 import type { OwnTurn } from "@/lib/home-turn";
@@ -19,10 +20,10 @@ export type InlineAnswer = {
 };
 
 const answerHref = (meetingId: string) =>
-  `/respuestas?tab=confirmar&meeting=${meetingId}`;
+  `/bandeja?tab=responder&meeting=${meetingId}`;
 
 /**
- * «Te toca»: Inicio links to the response card in Avisos. In the meeting
+ * «Te toca»: Inicio links to the response card in the Bandeja. In the meeting
  * (`volver="aqui"`), the existing inline response stays on the current page.
  */
 export function AssignmentCard({
@@ -291,35 +292,108 @@ export function AssignmentCard({
   );
 }
 
+type NearbyMeeting = {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+};
+
+/**
+ * «Tus fechas»: the person's next dates and, last, the way to say which days
+ * they can serve. With no date of their own it lists the next meetings.
+ */
 export function AssignmentDates({
   assignments,
+  meetings,
+  moreMeetings,
+  failed,
+  days,
   showCalendar,
 }: {
   assignments: ParticipationMeeting[];
+  /** Shown only when there are no dates of their own. */
+  meetings: NearbyMeeting[];
+  /** How many meetings «Ver las N» opens; 0 when all are listed. */
+  moreMeetings: number;
+  failed: boolean;
+  /** «Días que puedo servir»: whoever serves, not a Pastor with no team. */
+  days: boolean;
   showCalendar: boolean;
 }) {
+  const own = assignments.length > 0;
   return (
     <section className="inicio-group" aria-labelledby="fechas-title">
       <h2 id="fechas-title" className="inicio-group-title">
-        Tus próximas fechas
+        {own || meetings.length === 0 ? "Tus fechas" : "Próximas"}
+        {!own && moreMeetings > 0 && (
+          <Link className="title-action" href="/cronograma">
+            Ver las {moreMeetings}
+          </Link>
+        )}
       </h2>
-      <TapList>
-        {assignments.map((meeting) => (
+      {own ? (
+        <TapList>
+          {assignments.map((meeting) => (
+            <TapRow
+              key={meeting.id}
+              href={
+                meeting.status === "confirmed"
+                  ? `/cronograma/${meeting.id}/ver?volver=inicio`
+                  : answerHref(meeting.id)
+              }
+              lead={<DateTile date={meeting.date} kind="weekday" />}
+              title={meeting.post ?? meeting.title}
+              detail={meeting.post ? meeting.title : undefined}
+              trail={<ChipPill chip={answerChip(meeting.status)} />}
+            />
+          ))}
+        </TapList>
+      ) : (
+        !failed &&
+        meetings.length > 0 && (
+          <TapList label="Próximas reuniones">
+            {meetings.map((meeting) => (
+              <TapRow
+                key={meeting.id}
+                href={`/cronograma/${meeting.id}/ver?volver=inicio`}
+                lead={<DateTile date={meeting.date} />}
+                title={meeting.title}
+                // The tile shows the day; the full date is read once.
+                detail={
+                  <>
+                    {meeting.status === "draft" ? "Borrador" : null}
+                    <time className="visually-hidden" dateTime={meeting.date}>
+                      {" "}
+                      {dateLabel(meeting.date)}
+                    </time>
+                  </>
+                }
+              />
+            ))}
+          </TapList>
+        )
+      )}
+      {failed && (
+        <p className="muted" role="status">
+          No pudimos cargar las próximas reuniones. Probá de nuevo en un rato.
+        </p>
+      )}
+      {days && (
+        <TapList>
           <TapRow
-            key={meeting.id}
-            href={
-              meeting.status === "confirmed"
-                ? `/cronograma/${meeting.id}/ver?volver=inicio`
-                : answerHref(meeting.id)
+            href="/mi-servicio?tab=disponibilidad"
+            lead={
+              <span className="tap-row-icon" aria-hidden="true">
+                <CalendarCheck size={18} />
+              </span>
             }
-            lead={<DateTile date={meeting.date} kind="weekday" />}
-            title={meeting.post ?? meeting.title}
-            detail={meeting.post ? meeting.title : undefined}
-            trail={<ChipPill chip={answerChip(meeting.status)} />}
+            title="Días que puedo servir"
+            detail="Avisá antes de que te pregunten"
           />
-        ))}
-      </TapList>
-      {showCalendar && (
+        </TapList>
+      )}
+      {own && showCalendar && (
         <TapList>
           <li className="tap-row tap-row-action">
             <AddToCalendar as="row" />

@@ -27,14 +27,14 @@ const roles: RoleCase[] = [
     key: "integrante",
     team: "music",
     level: "collaborator",
-    workHref: "/mi-servicio",
+    // The bar's third slot is «Reuniones» for everybody; «Mi servicio» is in «Más».
+    workHref: "/cronograma",
     menu: [
       "/inicio",
-      "/respuestas",
+      "/bandeja",
       "/mi-servicio",
       "/cronograma",
       "/recursos",
-      "/notas",
       "/personas",
       "/cuenta",
     ],
@@ -46,12 +46,11 @@ const roles: RoleCase[] = [
     workHref: "/mi-area",
     menu: [
       "/inicio",
-      "/respuestas",
+      "/bandeja",
       "/cronograma",
       "/mi-servicio",
       "/mi-area",
       "/recursos",
-      "/notas",
       "/personas",
       "/administracion/historial",
       "/cuenta",
@@ -64,11 +63,10 @@ const roles: RoleCase[] = [
     workHref: "/cronograma",
     menu: [
       "/inicio",
-      "/respuestas",
+      "/bandeja",
       "/cronograma",
       "/mi-servicio",
       "/recursos",
-      "/notas",
       "/personas",
       "/administracion/historial",
       "/cuenta",
@@ -81,10 +79,9 @@ const roles: RoleCase[] = [
     workHref: "/cronograma",
     menu: [
       "/inicio",
-      "/respuestas",
+      "/bandeja",
       "/cronograma",
       "/recursos",
-      "/notas",
       "/personas",
       "/administracion/historial",
       "/administracion/reportes",
@@ -97,7 +94,6 @@ const roles: RoleCase[] = [
 const menuHrefs = new Set([
   ...roles.flatMap((role) => role.menu),
   "/en-vivo",
-  "/avisos",
   // Former menu entry, now a view of «Reuniones»: listed so a stray menu link
   // to it still fails the comparison.
   "/calendario",
@@ -199,7 +195,7 @@ async function visibleMenu(page: Page) {
   // El menú del sidebar se arma en el cliente: useNavContext arranca en
   // «loading» y navigationFor devuelve la navegación vacía hasta que resuelve
   // sesión y permisos. Leerlo en el primer render ve un menú a medias (sin
-  // Inicio, Avisos ni Cronograma) y el recorrido compara contra un menú falso.
+  // Inicio, Bandeja ni Cronograma) y el recorrido compara contra un menú falso.
   await expect(page.locator("nav a[href]:visible").first()).toBeVisible();
   const bar = await fromNav();
   await page.goto("/mas");
@@ -211,7 +207,7 @@ async function visibleMenu(page: Page) {
   const hrefs = [...bar, ...more].map((href) => href.split("?")[0]);
   const wanted = hrefs.filter((href) => menuHrefs.has(href));
   // «En vivo» appears only on a meeting day; the fixture org has no meetings.
-  return [...new Set(wanted)].filter((href) => href !== "/avisos").sort();
+  return [...new Set(wanted)].sort();
 }
 
 const technicalWording =
@@ -228,7 +224,7 @@ for (const role of roles) {
       const links = page
         .getByRole("navigation", { name: "Navegación móvil" })
         .getByRole("link");
-      const expected = ["/inicio", "/respuestas", role.workHref, "/mas"];
+      const expected = ["/inicio", "/bandeja", role.workHref, "/mas"];
       await expect(links).toHaveCount(expected.length);
       for (const [index, href] of expected.entries()) {
         await expect(links.nth(index)).toHaveAttribute("href", href);

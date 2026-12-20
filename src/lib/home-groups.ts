@@ -1,9 +1,30 @@
-// Inicio in three groups: «Ahora» (one card), «Para vos» (at most 3) and
-// «Después» (folded). Pure decisions only; the page owns the data and the
+// Inicio in three blocks: «Ahora» (one card), «Para hacer» (at most five rows)
+// and «Tus fechas». Pure decisions only; the page owns the data and the
 // permissions, so nothing here changes what a role sees.
 
-/** «Para vos» shows at most this many pendientes (plan V2, etapa 6). */
-export const FOR_YOU_LIMIT = 3;
+/** «Para hacer» shows at most this many rows (simplificar por rol, etapa F). */
+export const FOR_YOU_LIMIT = 5;
+
+/**
+ * The first row of «Para hacer»: how many things wait for an answer, from the
+ * same list as the Bandeja's number. `null` is a read that failed: it says so
+ * and never shows a number. Nothing waiting draws no row.
+ */
+export function bandejaRow(pending: number | null) {
+  if (pending === 0) return null;
+  return {
+    tag: "Bandeja",
+    label:
+      pending === null
+        ? "No pudimos leer lo que espera tu respuesta"
+        : pending === 1
+          ? "1 cosa espera tu respuesta"
+          : `${pending} cosas esperan tu respuesta`,
+    action: "Ver",
+    description: "Abrir la Bandeja",
+    href: "/bandeja",
+  };
+}
 
 /** The first FOR_YOU_LIMIT items, the total for the title and how many are left. */
 export function forYou<T>(items: T[]) {

@@ -262,7 +262,7 @@ it("reports a stale or denied suggestion without success or revalidation", async
   expect(m.revalidate).not.toHaveBeenCalled();
 });
 
-it("answers a date and stays in Avisos, with the outcome", async () => {
+it("answers a date and stays in the Bandeja, with the outcome", async () => {
   const { respondAvailability } =
     await import("@/app/(interno)/disponibilidad/actions");
   const answer = () =>
@@ -271,7 +271,7 @@ it("answers a date and stays in Avisos, with the outcome", async () => {
     );
   await answer();
   expect(m.redirect).toHaveBeenLastCalledWith(
-    "/respuestas?tab=disponibilidad&ok=respuesta",
+    "/bandeja?tab=responder&ok=respuesta",
   );
   m.rpc.mockResolvedValue({
     data: null,
@@ -279,6 +279,6 @@ it("answers a date and stays in Avisos, with the outcome", async () => {
   });
   await answer();
   expect(m.redirect).toHaveBeenCalledWith(
-    "/respuestas?tab=disponibilidad&error=noconsultada",
+    "/bandeja?tab=responder&error=noconsultada",
   );
 });

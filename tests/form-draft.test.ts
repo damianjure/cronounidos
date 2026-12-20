@@ -119,8 +119,8 @@ describe("form-draft", () => {
 
   it("notas y pedidos usan el formulario con borrador", () => {
     for (const file of [
-      "src/app/(interno)/notas/page.tsx",
-      "src/app/(interno)/pedidos/page.tsx",
+      "src/components/notes/new-note-form.tsx",
+      "src/components/requests/new-request-form.tsx",
     ]) {
       expect(readFileSync(file, "utf8")).toMatch(/<DraftForm/);
     }

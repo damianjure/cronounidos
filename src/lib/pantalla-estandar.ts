@@ -4,12 +4,9 @@
 // change that records it in docs/PENDIENTES.md. Inicio and Preparar › Personas
 // keep their own scoped classes (`.vista-inicio`, `.vista-personas-reunion`).
 const EXACT = [
-  "/respuestas",
-  "/avisos",
+  "/bandeja",
   "/mi-servicio",
   "/mi-area",
-  "/pedidos",
-  "/notas",
   "/cuenta",
   "/personas",
   "/cronograma",

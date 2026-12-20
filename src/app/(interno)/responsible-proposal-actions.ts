@@ -22,7 +22,7 @@ export async function respondResponsible(data: FormData) {
     p_accept: p.data.accept === "si",
   });
   revalidatePath("/inicio");
-  revalidatePath("/respuestas");
+  revalidatePath("/bandeja");
   let out = error
     ? isDbError(error, "tooManyResponsibles")
       ? "limite"

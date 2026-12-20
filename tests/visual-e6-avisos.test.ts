@@ -1,55 +1,42 @@
 import { readFileSync } from "node:fs";
-import { createElement } from "react";
-import { prerender } from "react-dom/static";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/app/(interno)/avisos/actions", () => ({
-  decideSwapFromNotice: vi.fn(),
   markAllNoticesRead: vi.fn(),
-  requestSwapFromNotice: vi.fn(),
-  respondFromNotice: vi.fn(),
 }));
-vi.mock("@/components/ui/use-back-dismiss", () => ({
-  useBackDismiss: () => undefined,
+vi.mock("@/app/(interno)/notas/actions", () => ({ changeNoteState: vi.fn() }));
+vi.mock("@/components/calendar/add-to-calendar", () => ({
+  AddToCalendar: () => "calendario",
+}));
+vi.mock("@/components/submit-button", () => ({
+  SubmitButton: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-const { NoticeInbox } = await import("@/components/notice-inbox");
+const { BandejaLeer } = await import("@/components/bandeja/leer");
+const {
+  fakeClient,
+  approved,
+  notice: fakeNotice,
+} = await import("./bandeja-leer-fake");
 const { groupRowsByDay } = await import("@/lib/action-history");
 
 // E6 · option 5: the notices that only inform go in one surface, cut by day
 // («Hoy · 2 nuevos», «Ayer», then the date), with the hour at the right and
 // only the unread ones in bold.
-const meeting = "10000000-0000-4000-8000-000000000001";
-const id = (i: number) =>
-  `40000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
-const notice = (i: number, created_at: string, read: boolean) => ({
-  notice: {
-    id: id(i),
-    kind: "schedule_changed" as const,
-    assignment_id: null,
-    meeting_id: meeting,
-    payload_json: { title: `Reunión ${i}`, date: "2026-12-13", time: "10:00" },
+const notice = (i: number, created_at: string, read: boolean) =>
+  fakeNotice(i, "meeting_cancelled", {
     created_at,
     read_at: read ? created_at : null,
-  },
-  current: undefined,
-  newest: true,
-  lane: "row" as const,
-});
+  });
 
+// The old /avisos list is now «Leer» of the Bandeja: the same grouping.
 const render = async (items: ReturnType<typeof notice>[]) => {
-  const { prelude } = await prerender(
-    createElement(NoticeInbox, {
-      items,
-      filter: "todos",
-      unread: items.filter((i) => !i.notice.read_at).length,
-      userId: id(99),
-      candidates: new Map(),
-      pending: new Map(),
-    } as never),
-  );
-  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+  const { client } = fakeClient({ assignment_notifications: { data: items } });
+  return renderToStaticMarkup(
+    await BandejaLeer({ access: approved(client), query: {} }),
+  ).replaceAll("<!-- -->", "");
 };
 
 beforeEach(() => {
@@ -80,7 +67,7 @@ describe("groupRowsByDay", () => {
   });
 });
 
-describe("Avisos · grouped by day", () => {
+describe("Leer · grouped by day", () => {
   it("puts a day title over each group and counts the new ones of that day", async () => {
     const html = await render([
       notice(1, "2026-12-07T17:00:00Z", false),

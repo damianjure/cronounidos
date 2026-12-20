@@ -151,3 +151,44 @@ describe("Leer", () => {
     expect(await render({}, {})).toContain("Nada por leer");
   });
 });
+
+// Ported from tests/avisos-reuniones-cerradas.test.ts (the old /avisos page).
+describe("Leer: closed meetings only inform", () => {
+  const closed = (meeting: { date: string; status: string }) => ({
+    assignment_notifications: {
+      data: [notice(1, "assigned", { assignment_id: ASSIGNMENT })],
+    },
+    assignments: {
+      data: [{ id: ASSIGNMENT, status: "confirmed", replaced_by_id: null }],
+    },
+    meetings: { data: [{ id: MEETING, ...meeting }] },
+  });
+  it.each([
+    ["past", { date: "2020-01-05", status: "published" }],
+    ["finished", { date: "2099-01-04", status: "finished" }],
+  ])("a %s meeting says so and offers no answer", async (_, meeting) => {
+    const html = await render(closed(meeting), {});
+    expect(html).toContain("Reunión pasada");
+    expect(html).not.toContain(">Responder<");
+    expect(html).not.toContain("Cambiar respuesta");
+  });
+  it("a cancelled meeting says so", async () => {
+    const html = await render(
+      closed({ date: "2099-01-04", status: "cancelled" }),
+      {},
+    );
+    expect(html).toContain("Reunión cancelada");
+  });
+  it("says so when the meetings cannot be read", async () => {
+    const html = await render(
+      {
+        ...closed({ date: "2099-01-04", status: "published" }),
+        meetings: { error: { message: "boom" } },
+      },
+      {},
+    );
+    expect(html).toContain(
+      "retry:No pudimos comprobar qué avisos ya se contestaron.",
+    );
+  });
+});

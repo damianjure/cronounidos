@@ -2,7 +2,7 @@ import { DateTile } from "@/components/date-tile";
 import { TapList, TapRow } from "@/components/tap-row";
 import type { requestList } from "@/lib/music/repertoire";
 
-/** Requests waiting for an answer: each row opens it in Pedidos. */
+/** Requests waiting for an answer: each row opens it in the Bandeja. */
 export function RequestRows({
   requests,
 }: {
@@ -14,7 +14,7 @@ export function RequestRows({
       {requests.map((request) => (
         <TapRow
           key={request.id}
-          href={`/pedidos?ver=me-piden#pedido-${request.id}`}
+          href={`/bandeja?tab=responder#pedido-${request.id}`}
           lead={<DateTile date={request.date} kind="weekday" />}
           title={request.body}
           detail={`${request.meetingTitle} · Para ${request.to}`}

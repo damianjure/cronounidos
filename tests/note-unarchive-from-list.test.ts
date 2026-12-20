@@ -30,7 +30,7 @@ it("sacar una nota de archivadas desde la lista deja al usuario en Archivadas", 
     changeNoteState(
       form({ noteId: note, change: "unarchive", volver: "archivadas" }),
     ),
-  ).rejects.toThrow("REDIRECT /notas?ver=archivadas");
+  ).rejects.toThrow("REDIRECT /bandeja?tab=leer#archivadas");
   expect(m.rpc).toHaveBeenCalledExactlyOnceWith("set_team_note_state", {
     p_note: note,
     p_read: null,
@@ -41,7 +41,7 @@ it("sacar una nota de archivadas desde la lista deja al usuario en Archivadas", 
 it("sin «volver» (ficha de la nota) sigue yendo a la bandeja", async () => {
   await expect(
     changeNoteState(form({ noteId: note, change: "unarchive" })),
-  ).rejects.toThrow(/^REDIRECT \/notas$/);
+  ).rejects.toThrow(/^REDIRECT \/bandeja\?tab=leer$/);
 });
 
 it("un «volver» inventado no manda a ninguna parte", async () => {
@@ -49,12 +49,12 @@ it("un «volver» inventado no manda a ninguna parte", async () => {
     changeNoteState(
       form({ noteId: note, change: "unarchive", volver: "https://x.test" }),
     ),
-  ).rejects.toThrow("REDIRECT /notas?error=datos");
+  ).rejects.toThrow("REDIRECT /bandeja?tab=leer&error=datos");
   expect(m.rpc).not.toHaveBeenCalled();
 });
 
 it("la carpeta Archivadas ofrece «Sacar de archivadas» en cada tarjeta, y las otras no", () => {
-  const src = readFileSync("src/app/(interno)/notas/page.tsx", "utf8");
+  const src = readFileSync("src/components/bandeja/leer.tsx", "utf8");
   expect(src).toContain("Sacar de archivadas");
-  expect(src).toMatch(/folder === "archivadas"[\s\S]*Sacar de archivadas/);
+  expect(src).toMatch(/id="archivadas"[\s\S]*Sacar de archivadas/);
 });

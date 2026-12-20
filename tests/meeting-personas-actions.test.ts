@@ -286,12 +286,12 @@ describe("Respuestas de personas", () => {
       ),
     ).toBe(`${personas}?error=motivo`);
   });
-  it("sin volver va a Respuestas", async () => {
+  it("sin volver va a la Bandeja", async () => {
     const legacy = Object.fromEntries(
       Object.entries(answer).filter(([key]) => key !== "volver"),
     );
     expect(await lands(() => respondAssignments(form(legacy)))).toBe(
-      `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+      `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
     );
   });
   it("el reemplazo propuesto responde y vuelve a Personas", async () => {
@@ -332,7 +332,7 @@ describe("Respuestas de personas", () => {
           }),
         ),
       ),
-    ).toBe("/respuestas?tab=confirmar&error=conflicto");
+    ).toBe("/bandeja?tab=responder&error=conflicto");
   });
   it("la nota de quien asigna vuelve a Personas, también desde el editor del equipo", async () => {
     const note = { meetingId: meeting, assignmentId: row, note: "Llegá 9:30" };
@@ -352,7 +352,7 @@ describe("Respuestas de personas", () => {
       ),
     ).toBe(`/cronograma/${meeting}/equipos/${team}?ok=nota-asignacion`);
     expect(await lands(() => setAssignmentNote(form(note)))).toBe(
-      `/respuestas?tab=confirmar&meeting=${meeting}&ok=nota`,
+      `/bandeja?tab=responder&meeting=${meeting}&ok=nota`,
     );
   });
 });

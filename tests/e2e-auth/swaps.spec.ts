@@ -100,7 +100,7 @@ select p.id||','||q.id||','||t.id||','||r.id from p,q,t,r limit 1;`),
 insert into public.assignments(org_id,meeting_id,position_id,person_id) select '${orgId}','${meeting.meetingId}',pos.id,'${personId}' from pos;`);
 
   await login(page, email);
-  await page.goto("/avisos");
+  await page.goto("/bandeja?tab=responder");
   const notice = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Rol swap ${suffix}`,
   });
@@ -128,9 +128,10 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   try {
     const p = await planning.newPage();
     await login(p, "e2e-admin@cronounidos.invalid");
-    await p.goto("/avisos");
-    const request = p.getByRole("listitem", {
-      name: `Sin leer: Pide Cambio ${suffix} pidió un cambio con Cubre Turno ${suffix}`,
+    await p.goto("/bandeja?tab=responder");
+    // The swap is a card of «Responder» (a region named by its title).
+    const request = p.getByRole("region", {
+      name: `Pide Cambio ${suffix} pidió un cambio con Cubre Turno ${suffix}`,
     });
     await request
       .getByRole("button", { name: "Aprobar cambio", exact: true })

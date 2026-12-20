@@ -24,7 +24,7 @@ export function onboardingSteps(
       ? [
           {
             label: "Vincular tu cuenta a tu persona",
-            href: "/respuestas?tab=disponibilidad",
+            href: "/mi-servicio?tab=disponibilidad",
             done: own.linked,
           },
         ]
@@ -70,7 +70,7 @@ export function personalSteps(own: {
       : [
           {
             label: "Vincular tu cuenta a tu persona",
-            href: "/respuestas?tab=disponibilidad",
+            href: "/mi-servicio?tab=disponibilidad",
             done: own.linked,
           },
         ]),
@@ -79,7 +79,7 @@ export function personalSteps(own: {
       : [
           {
             label: "Responder tus asignaciones",
-            href: "/respuestas?tab=confirmar",
+            href: "/bandeja?tab=responder",
             done: own.pendingAssignments === 0,
           },
         ]),
@@ -88,7 +88,7 @@ export function personalSteps(own: {
       : [
           {
             label: "Responder tu disponibilidad",
-            href: "/respuestas?tab=disponibilidad",
+            href: "/bandeja?tab=responder#disponibilidad",
             done: own.pendingDates === 0,
           },
         ]),

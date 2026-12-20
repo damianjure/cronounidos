@@ -186,17 +186,9 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await expect(page.getByText("Días quitados")).toBeVisible();
   await expect(page.getByText("No hay días marcados.")).toBeVisible();
 
-  // The person answers from the notice; planning hears about it.
-  await page.goto("/avisos");
-  const assigned = page.getByRole("listitem", {
-    name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
-  });
-  // Since #367 the notice links to the meeting's card in Avisos, where the
-  // answer lives; the notice itself has no answer buttons.
-  await expect(
-    assigned.getByRole("button", { name: "No puedo", exact: true }),
-  ).toHaveCount(0);
-  await assigned.getByRole("link", { name: "Responder", exact: true }).click();
+  // The person answers from «Responder» of the Bandeja (the assignment waits
+  // there, not in «Leer»); planning hears about it.
+  await page.goto(`/bandeja?tab=responder&meeting=${meeting.meetingId}`);
   const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
   await expect(response).toBeVisible();
   await response.getByRole("button", { name: "No puedo", exact: true }).click();
@@ -215,7 +207,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   try {
     const p = await planning.newPage();
     await login(p, "e2e-admin@cronounidos.invalid");
-    await p.goto("/avisos");
+    await p.goto("/bandeja?tab=leer");
     // La respuesta del integrante llega como aviso informativo: la fila entera
     // es el enlace a los puestos y su nombre accesible suma el detalle.
     const notice = p.getByRole("link", {

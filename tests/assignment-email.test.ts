@@ -47,16 +47,16 @@ it("is off unless its own switch is on", () => {
 });
 
 it.each([
-  [base, "Te asignaron: Reunión general", `${origin}/respuestas`],
+  [base, "Te asignaron: Reunión general", `${origin}/bandeja?tab=responder`],
   [
     { ...base, kind: "schedule_changed", previousDate: "2098-12-28" },
     "Cambió la fecha u hora: Reunión general",
-    `${origin}/respuestas`,
+    `${origin}/bandeja?tab=responder`,
   ],
   [
     { ...base, kind: "removed" },
     "Cambio en tu participación: Reunión general",
-    `${origin}/avisos`,
+    `${origin}/bandeja?tab=leer`,
   ],
   [
     {
@@ -65,12 +65,12 @@ it.each([
       person: "Ana Ficticia",
     },
     "Alguien se bajó: Reunión general",
-    `${origin}/avisos`,
+    `${origin}/bandeja?tab=responder`,
   ],
   [
     { ...base, kind: "meeting_cancelled" },
     "Se canceló: Reunión general",
-    `${origin}/avisos`,
+    `${origin}/bandeja?tab=leer`,
   ],
 ] as const)("writes plain Spanish mail: %#", (message, subject, link) => {
   const mail = assignmentMail(message as AssignmentMessage, origin);

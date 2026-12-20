@@ -30,7 +30,7 @@ const tabs = [
   },
   { key: "funciones", href: "/mi-servicio?tab=funciones", label: "Funciones" },
 ];
-const queriesHref = "/respuestas?tab=disponibilidad";
+const queriesHref = "/bandeja?tab=responder#disponibilidad";
 
 export default async function MiServicio({
   searchParams,

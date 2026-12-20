@@ -32,7 +32,7 @@ it("starts with linking the account, done once the account has a person", () => 
   const todo = onboardingSteps(counts, { linked: false });
   expect(todo[0]).toEqual({
     label: "Vincular tu cuenta a tu persona",
-    href: "/respuestas?tab=disponibilidad",
+    href: "/mi-servicio?tab=disponibilidad",
     done: false,
   });
   expect(onboardingSteps(counts, { linked: true })[0].done).toBe(true);
@@ -64,10 +64,14 @@ it("personal steps: links, answers and availability, each with its own link", ()
     [
       "Vincular tu cuenta a tu persona",
       false,
-      "/respuestas?tab=disponibilidad",
+      "/mi-servicio?tab=disponibilidad",
     ],
-    ["Responder tus asignaciones", false, "/respuestas?tab=confirmar"],
-    ["Responder tu disponibilidad", false, "/respuestas?tab=disponibilidad"],
+    ["Responder tus asignaciones", false, "/bandeja?tab=responder"],
+    [
+      "Responder tu disponibilidad",
+      false,
+      "/bandeja?tab=responder#disponibilidad",
+    ],
   ]);
 });
 it("personal steps: unknown data leaves the step out", () => {

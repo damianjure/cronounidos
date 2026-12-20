@@ -4,9 +4,9 @@ import { SubmitButton } from "@/components/submit-button";
 import type { AvailabilityRequest } from "@/lib/availability/requests";
 import { shortDayLabel } from "@/lib/home-emphasis";
 
-const SHOWN = 3;
+const SHOWN = 1;
 
-/** «¿Podés el dom 27/12?», answered without leaving Inicio (board O). */
+/** «¿Podés el dom 27/12?», one at a time, answered without leaving Inicio. */
 export function AvailabilityAsks({
   requests,
 }: {
@@ -55,10 +55,7 @@ export function AvailabilityAsks({
       })}
       {requests.length > SHOWN && (
         <p className="list-action">
-          <Link
-            className="button button-outline"
-            href="/respuestas?tab=disponibilidad"
-          >
+          <Link className="button button-outline" href="/bandeja?tab=responder">
             Ver las {requests.length} consultas
           </Link>
         </p>

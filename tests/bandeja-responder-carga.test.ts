@@ -32,7 +32,16 @@ const client = {
   rpc: m.rpc,
   from: (table: string) => {
     const q: Record<string, unknown> = {};
-    for (const k of ["select", "eq", "is", "not", "gte", "order", "limit"])
+    for (const k of [
+      "select",
+      "eq",
+      "is",
+      "not",
+      "gte",
+      "in",
+      "order",
+      "limit",
+    ])
       q[k] = () => q;
     q.then = (done: (v: unknown) => unknown) =>
       done({ data: m.tables[table] ?? [], error: null });
@@ -314,5 +323,93 @@ describe("loadBandeja", () => {
     }));
     const load = await loadBandeja(reader);
     expect(bandejaList(load)).toHaveLength(2);
+  });
+
+  describe("swaps the planner decides (the «cambio» item)", () => {
+    const swapNotice = (n: number, assignment: number, over = {}) => ({
+      id: id(n),
+      kind: "planner_swap_request",
+      assignment_id: id(assignment),
+      meeting_id: id(500),
+      payload_json: { title: "Culto", date: FUTURE },
+      created_at: "2099-01-01T00:00:00Z",
+      read_at: null,
+      ...over,
+    });
+    const swapWorld = (
+      status = "published",
+      date = FUTURE,
+      notices = [swapNotice(60, 600)],
+    ) => {
+      m.tables.assignment_notifications = notices;
+      m.tables.swap_requests = [{ assignment_id: id(600) }];
+      m.tables.meetings = [{ id: id(500), status, date }];
+    };
+
+    it("lists a pending swap with its meeting date", async () => {
+      swapWorld();
+      const load = await loadBandeja(reader);
+      expect(load.failed).toEqual([]);
+      expect(load.swaps.map((w) => [w.notice.id, w.date])).toEqual([
+        [id(60), FUTURE],
+      ]);
+      expect(bandejaList(load).map((i) => i.kind)).toContain("cambio");
+    });
+
+    it("keeps asking after the notice was read: «Marcar avisos leídos» cannot silence it", async () => {
+      swapWorld("published", FUTURE, [
+        swapNotice(60, 600, { read_at: "2099-01-02T00:00:00Z" }),
+      ]);
+      const load = await loadBandeja(reader);
+      expect(load.swaps).toHaveLength(1);
+    });
+
+    it.each([
+      ["cancelled", FUTURE],
+      ["finished", FUTURE],
+      ["published", "2020-01-05"],
+    ])(
+      "a %s / %s meeting no longer asks for a decision",
+      async (status, date) => {
+        swapWorld(status, date);
+        const load = await loadBandeja(reader);
+        expect(load.swaps).toEqual([]);
+      },
+    );
+
+    it("a swap with no pending request left is not asked", async () => {
+      swapWorld();
+      m.tables.swap_requests = [];
+      expect((await loadBandeja(reader)).swaps).toEqual([]);
+    });
+
+    it("asks once per assignment, with its newest notice", async () => {
+      swapWorld("published", FUTURE, [
+        swapNotice(61, 600, { created_at: "2099-01-03T00:00:00Z" }),
+        swapNotice(60, 600),
+      ]);
+      const load = await loadBandeja(reader);
+      expect(load.swaps.map((w) => w.notice.id)).toEqual([id(61)]);
+    });
+
+    it("a failed read is reported, never an empty list", async () => {
+      const base = client as unknown as { from: (t: string) => unknown };
+      const failing = {
+        rpc: m.rpc,
+        from: (table: string) =>
+          table === "swap_requests"
+            ? {
+                select: () => ({
+                  eq: () => ({
+                    in: async () => ({ data: null, error: { message: "db" } }),
+                  }),
+                }),
+              }
+            : base.from(table),
+      } as never;
+      swapWorld();
+      const load = await loadBandeja({ ...reader, client: failing });
+      expect(load.failed).toContain("cambios");
+    });
   });
 });

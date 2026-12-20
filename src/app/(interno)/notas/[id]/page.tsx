@@ -35,8 +35,11 @@ export default async function NotePage({
       <div className="page-heading">
         <div>
           <p className="muted">
-            <Link className="back-link" href="/notas">
-              ← Entre equipos
+            <Link
+              className="back-link"
+              href={`/bandeja?tab=${n.mine ? "enviado" : "leer"}`}
+            >
+              ‹ Bandeja
             </Link>
           </p>
           <h1>Nota para {n.teams.join(", ")}</h1>

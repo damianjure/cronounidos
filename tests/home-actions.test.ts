@@ -9,6 +9,10 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+// The Bandeja's number has its own tests; here nothing waits for an answer.
+vi.mock("@/lib/bandeja-load", () => ({
+  loadBandeja: async () => ({ failed: [] }),
+}));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -165,19 +169,17 @@ it("assignments list only the caller's own meetings, once each, with a link to r
     expect.anything(),
   );
   expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
-  // «Tus próximas fechas» keeps every assignment as a whole-row link with its
-  // state chip; «Para hacer» only summarizes them.
-  const dates = html.slice(
-    html.indexOf("Tus próximas fechas"),
-    html.indexOf("Después"),
-  );
-  expect(dates).toContain("Tus próximas fechas");
+  // «Tus fechas» keeps every assignment as a whole-row link with its state
+  // chip, then «Días que puedo servir»; «Para hacer» only summarizes them.
+  const dates = html.slice(html.indexOf("Tus fechas"));
+  expect(dates).toContain("Tus fechas");
   expect(dates).toContain(
-    'href="/respuestas?tab=confirmar&amp;meeting=22222222-2222-4222-8222-222222222222"',
+    'href="/bandeja?tab=responder&amp;meeting=22222222-2222-4222-8222-222222222222"',
   );
   expect(dates).toContain("Encuentro A");
   expect(html).not.toContain("Encuentro D");
-  expect(dates.match(/class="tap-row"/g)).toHaveLength(3);
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(4);
+  expect(dates).toContain("Días que puedo servir");
 });
 it("an administrator without own assignments sees none, even with meetings to manage", async () => {
   m.rpc.mockImplementation(async (name: string) =>
@@ -254,7 +256,7 @@ it("first-use steps include linking the account while it has no person", async (
   expect(m.rpc).not.toHaveBeenCalledWith("ensure_my_person", undefined);
   expect(html).toContain("Primeros pasos");
   expect(html).toContain("Vincular tu cuenta a tu persona");
-  expect(html).toContain('href="/respuestas?tab=disponibilidad"');
+  expect(html).toContain('href="/mi-servicio?tab=disponibilidad"');
   expect(html).toContain("4 de 5 listos");
 });
 it("non-administrators never see the first-use steps", async () => {
@@ -300,7 +302,7 @@ it("opens with the next meeting, then what to do, before the long sections", asy
   // also a «Para atender» row.
   expect(html).not.toContain("Para atender");
   expect(html).not.toContain("1 asignación por responder");
-  expect(html.indexOf("Tus próximas fechas")).toBeGreaterThan(hero);
+  expect(html.indexOf("Tus fechas")).toBeGreaterThan(hero);
   // A planner opens the meeting in the editor; the hero links there.
   expect(html).toContain(
     'href="/cronograma/66666666-6666-4666-8666-666666666666"',
@@ -337,7 +339,7 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   expect(html).toContain(
-    `href="/respuestas?tab=confirmar&amp;meeting=${A}#respuesta-${A}"`,
+    `href="/bandeja?tab=responder&amp;meeting=${A}#respuesta-${A}"`,
   );
   // They only open Confirmaciones, so they must not read like the answer.
   expect(html.match(/>Responder</g)).toHaveLength(1);
@@ -345,7 +347,10 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   expect(html).not.toContain(">Confirmar<");
   // Decide first, schedule later (owner, 04/12/2026).
   expect(html).not.toContain("Agregar a mi calendario");
-  expect(html).not.toContain("Tus próximas fechas");
+  // «Tus fechas» has nothing of its own to list: only «Días que puedo servir».
+  expect(
+    html.slice(html.indexOf("Tus fechas")).match(/class="tap-row"/g),
+  ).toHaveLength(1);
   expect(html).not.toContain("Respondé tus asignaciones");
   expect(html).not.toContain("1 asignación por responder");
 });
@@ -358,11 +363,12 @@ it("with three assignments the first is the step and the other two are «Otras a
   ]);
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
-  // Tanda 7: the other two live in «Tus próximas fechas» only; with nothing
-  // else to do there is no «Para hacer» repeating them.
+  // Tanda 7: the other two live in «Tus fechas» only; with nothing else to do
+  // there is no «Para hacer» repeating them.
   expect(html).not.toContain("Para hacer<span");
-  const dates = html.slice(html.indexOf("Tus próximas fechas"));
-  expect(dates.match(/class="tap-row"/g)).toHaveLength(2);
+  const dates = html.slice(html.indexOf("Tus fechas"));
+  // Two dates and «Días que puedo servir».
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(3);
   expect(html.match(/>Responder</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
   expect(dates.match(/Encuentro B/g)).toHaveLength(1);
@@ -374,12 +380,14 @@ it("with three assignments the first is the step and the other two are «Otras a
 it("the big next-meeting card is not repeated when it is the assigned meeting", async () => {
   integrante([[A, "Encuentro A"]], A);
   const same = renderToStaticMarkup(await Dashboard({}));
-  expect(same).not.toContain('id="upcoming-title"');
+  expect(same).not.toContain(">Próximas<");
   expect(same).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   integrante([[A, "Encuentro A"]], "55555555-5555-4555-8555-555555555555");
   const other = renderToStaticMarkup(await Dashboard({}));
-  // A member not preparing it finds the next meeting under «Próximas».
-  expect(other).toMatch(/id="upcoming-title"[^>]*>Próximas<\/h2>/);
+  // A member not preparing it finds the next meeting under «Próximas», the
+  // block that takes the place of «Tus fechas» when there is no date of their
+  // own to list.
+  expect(other).toMatch(/id="fechas-title"[^>]*>Próximas<\/h2>/);
 });
 
 const MEETING = "22222222-2222-4222-8222-222222222222";

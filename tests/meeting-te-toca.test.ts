@@ -216,7 +216,7 @@ it("si no se pueden leer las filas para responder, quedan los enlaces y ningún 
   };
   const html = await draw();
   expect(html).toContain("Te toca Guitarra · Música");
-  expect(html).toContain(`/respuestas?tab=confirmar&amp;meeting=${id}`);
+  expect(html).toContain(`/bandeja?tab=responder&amp;meeting=${id}`);
   expect(html).not.toContain('name="expected"');
   expect(html).not.toContain(">Confirmar</button>");
 });
@@ -233,7 +233,7 @@ it("si falla la lectura de la asignación lo dice y la reunión sigue visible", 
   expect(html).toContain('aria-label="Secciones de la reunión"');
 });
 
-it("Inicio: la tarjeta de «Ahora» lleva a la respuesta exacta en Avisos", () => {
+it("Inicio: la tarjeta de «Ahora» lleva a la respuesta exacta en la Bandeja", () => {
   const html = renderToStaticMarkup(
     h(AssignmentCard, {
       assignment: {
@@ -249,7 +249,7 @@ it("Inicio: la tarjeta de «Ahora» lleva a la respuesta exacta en Avisos", () =
     }),
   );
   expect(html).toContain(
-    `/respuestas?tab=confirmar&amp;meeting=${id}#respuesta-${id}`,
+    `/bandeja?tab=responder&amp;meeting=${id}#respuesta-${id}`,
   );
   expect(html).not.toContain('name="expected"');
   expect(html).toContain("Te toca Guitarra · Música");

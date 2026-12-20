@@ -38,6 +38,7 @@ const everything: BandejaInput = {
   reviews: [{ meetingId: id(24), date: "2099-04-07" }],
   returned: [{ meetingId: id(25), date: "2099-04-14" }],
   gaps: [{ meetingId: id(26), teamId: id(27), date: "2099-04-21" }],
+  swaps: [{ notice: { id: id(28) }, date: "2099-04-28" }],
 };
 
 describe("bandejaList", () => {

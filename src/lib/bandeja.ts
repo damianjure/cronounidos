@@ -20,8 +20,9 @@ export const BANDEJA_KINDS = [
   "persona",
   "cuenta",
   "puesto",
+  "cambio",
 ] as const;
-export type BandejaKind = (typeof BANDEJA_KINDS)[number];
+type BandejaKind = (typeof BANDEJA_KINDS)[number];
 
 export type BandejaItem = {
   kind: BandejaKind;
@@ -46,6 +47,7 @@ export type BandejaInput = {
   people?: { id: string }[];
   accounts?: { userId: string }[];
   gaps?: { meetingId: string; teamId: string; date: string }[];
+  swaps?: { notice: { id: string }; date: string | null }[];
 };
 
 const item = (
@@ -81,6 +83,7 @@ export function bandejaList(input: BandejaInput): BandejaItem[] {
     ...(input.gaps ?? []).map((g) =>
       item("puesto", `${g.meetingId}-${g.teamId}`, g.date),
     ),
+    ...(input.swaps ?? []).map((w) => item("cambio", w.notice.id, w.date)),
   ];
   const dated = all
     .filter((i) => i.date)

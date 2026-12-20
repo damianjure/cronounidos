@@ -1218,9 +1218,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       // The member answers; the leader then finds nobody left to respond.
       if (identity.kind === "member") {
         // Quien solo responde por sí mismo ya no ve «Confirmaciones»: esa
-        // pantalla lo manda a «Respuestas» (confirmaciones/page.tsx:88-97),
+        // pantalla lo manda a la Bandeja (confirmaciones/page.tsx:88-97),
         // donde la tarjeta usa «request-actions» en vez de «person-actions».
-        await expect(tab).toHaveURL(/\/respuestas\?.*tab=confirmar/);
+        await expect(tab).toHaveURL(/\/bandeja\?.*tab=responder/);
         const card = tab.getByRole("region", {
           name: `Asignaciones en ${metadata.title}`,
         });

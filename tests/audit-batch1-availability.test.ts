@@ -20,7 +20,7 @@ vi.mock("@/components/submit-button", async () => {
   };
 });
 import { createElement } from "react";
-import { AvailabilityQueries } from "@/components/availability/availability-queries";
+import { AvailabilityRow } from "@/components/respuestas/availability-row";
 import { TeamAvailability } from "@/components/team/team-availability";
 import {
   askSelection,
@@ -272,26 +272,21 @@ describe("order of the Availability screen", () => {
   });
 });
 
+// The answered date is drawn by the row of «Ya contestaste» now.
 describe("the member's sent answers", () => {
   it("says an available day still has no post", async () => {
-    const client = {
-      rpc: async () => ({
-        error: null,
-        data: [
-          {
-            team_id: T,
-            team_name: "Música",
-            date: DAY,
-            answer: "can",
-            auto_absence: false,
-            responded_at: null,
-            role_name: "Guitarra",
-          },
-        ],
-      }),
-    };
     const html = await text(
-      createElement(AvailabilityQueries as never, { client }),
+      createElement(AvailabilityRow, {
+        request: {
+          team_id: T,
+          team_name: "Música",
+          date: DAY,
+          answer: "can",
+          auto_absence: false,
+          responded_at: null,
+          role_name: "Guitarra",
+        },
+      }),
     );
     expect(html).toContain("Disponible · todavía sin puesto");
   });

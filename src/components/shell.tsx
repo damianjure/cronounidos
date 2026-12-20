@@ -9,7 +9,11 @@ import { NavMenuIcon } from "@/components/ui-icons";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
-import { NoticeBell } from "./notice-bell";
+import {
+  BandejaBadgeMark,
+  badgeState,
+  useBandejaCounts,
+} from "./bandeja/count-badge";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { MenuDismiss } from "./menu-dismiss";
@@ -71,6 +75,9 @@ export function Shell({
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const active = (href: string) =>
     href === owner ? ("page" as const) : undefined;
+  // The number on «Bandeja»; null (unknown or a failed read) draws nothing.
+  const counts = useBandejaCounts(path);
+  const badge = counts && badgeState(counts);
   const volver = useVolver();
   const bottomOwner = bottomCurrent(navigation, path, volver);
   const authPage = [
@@ -144,10 +151,19 @@ export function Shell({
                   <p>{title}</p>
                   {links.map(({ key, href, label }) => {
                     const Icon = icons[key];
+                    const mark = key === "bandeja" ? badge : null;
                     return (
-                      <Link key={href} href={href} aria-current={active(href)}>
+                      <Link
+                        key={href}
+                        href={href}
+                        aria-current={active(href)}
+                        aria-label={
+                          key === "bandeja" ? (mark?.label ?? label) : undefined
+                        }
+                      >
                         <Icon size={18} />
                         {label}
+                        {mark && <BandejaBadgeMark state={mark} />}
                         <LinkProgress />
                       </Link>
                     );
@@ -195,7 +211,6 @@ export function Shell({
               )}
             </nav>
             <div className="topbar-actions">
-              <NoticeBell />
               <details className="overflow-menu" data-menu>
                 <summary aria-label="Menú de cuenta" title="Menú de cuenta">
                   <AccountAvatar path={path} />
@@ -232,20 +247,33 @@ export function Shell({
               ...entry,
               // The bottom bar has no room for long or two-line labels.
               label: entry.label,
+              // «Bandeja» says how many wait for an answer, or that there is
+              // something unread; the visible label stays short.
+              name:
+                entry.key === "bandeja" && badge ? badge.label : entry.label,
+              mark: entry.key === "bandeja" ? badge : null,
               icon: icons[entry.key],
               live: entry.key === "enVivo",
             })),
-            { href: "/mas", label: "Más", icon: NavMenuIcon, live: false },
-          ].map(({ href, label, icon: Icon, live }) => (
+            {
+              href: "/mas",
+              label: "Más",
+              name: "Más",
+              mark: null,
+              icon: NavMenuIcon,
+              live: false,
+            },
+          ].map(({ href, label, name, mark, icon: Icon, live }) => (
             <Link
               key={href}
               href={href}
               aria-current={href === bottomOwner ? "page" : undefined}
-              aria-label={label}
+              aria-label={name}
               data-live-link={live ? "" : undefined}
             >
               <Icon size={22} />
               <span className="bottom-nav-label">{label}</span>
+              {mark && <BandejaBadgeMark state={mark} />}
               <LinkProgress />
             </Link>
           ))}

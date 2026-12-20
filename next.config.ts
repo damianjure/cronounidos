@@ -36,6 +36,54 @@ const csp = [
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 if (basePath !== "" && basePath !== "/crono")
   throw new Error("NEXT_PUBLIC_BASE_PATH debe estar vacío o ser /crono.");
+// Simplificar por rol (B3): Respuestas, Avisos, Notas, Pedidos and
+// Confirmaciones became the tabs of the Bandeja. The query string of the old
+// address (meeting, notice, ok, error, oferta, responsable, ensayo, ver...)
+// travels with it; when the destination names the same key (`tab`), Next lays
+// the destination's over the old one, so the new tab always wins. Rules with
+// `has` go before the general rule of the same source (the first match wins).
+// A `#anchor` takes «Feedback» and «Disponibilidad» to their card in «Responder».
+const toBandeja = (
+  source: string,
+  tab: "responder" | "leer" | "enviado",
+  has?: { key: string; value?: string },
+  hash = "",
+) => ({
+  source,
+  destination: `/bandeja?tab=${tab}${hash}`,
+  permanent: false,
+  ...(has ? { has: [{ type: "query" as const, ...has }] } : {}),
+});
+const bandejaRedirects = [
+  toBandeja(
+    "/respuestas",
+    "responder",
+    { key: "tab", value: "feedback" },
+    "#feedback",
+  ),
+  toBandeja(
+    "/respuestas",
+    "responder",
+    { key: "tab", value: "disponibilidad" },
+    "#disponibilidad",
+  ),
+  toBandeja("/respuestas", "responder"),
+  toBandeja("/avisos", "leer"),
+  toBandeja("/notas", "enviado", { key: "ver", value: "enviadas" }),
+  toBandeja(
+    "/notas",
+    "leer",
+    { key: "ver", value: "archivadas" },
+    "#archivadas",
+  ),
+  toBandeja("/notas", "leer", { key: "archivadas", value: "1" }, "#archivadas"),
+  toBandeja("/notas", "leer"),
+  toBandeja("/pedidos", "enviado", { key: "ver", value: "(pedi|resueltos)" }),
+  toBandeja("/pedidos", "enviado", { key: "respondidos", value: "1" }),
+  toBandeja("/pedidos", "responder"),
+  // Straight to the Bandeja: no hop through /respuestas.
+  toBandeja("/confirmaciones", "responder"),
+];
 const config: NextConfig = {
   basePath,
   // Keep /crono/ inside the PWA scope; Next's default would strip its slash.
@@ -59,20 +107,13 @@ const config: NextConfig = {
         destination: "/cronograma/:id/personas",
         permanent: false,
       },
-      // Puestos and Confirmaciones live in «Personas» (acortar-pantallas T6).
-      // Confirmaciones sends everyone to «Respuestas» (where a person answers for
-      // themself and managers find «Responder por otras personas»). The query
-      // string (meeting, ok, error) travels with it; the browser keeps the #anchor.
+      // Puestos lives in «Personas» (acortar-pantallas T6).
       {
         source: "/cronograma/:id/puestos",
         destination: "/cronograma/:id/personas",
         permanent: false,
       },
-      {
-        source: "/confirmaciones",
-        destination: "/respuestas?tab=confirmar",
-        permanent: false,
-      },
+      ...bandejaRedirects,
     ];
     // Root is free today. Route it temporarily to this app without claiming
     // any other path, so a future unidos.digital website can replace it.

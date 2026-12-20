@@ -1,6 +1,5 @@
 "use client";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { appPath } from "@/lib/app-path";
 
 const EVENT = "crono:bandeja";
@@ -27,58 +26,94 @@ export function badgeState({ pending, unread }: BandejaCounts) {
   return null;
 }
 
-/** The number or dot to put next to «Bandeja»; it draws nothing when unknown. */
-export function BandejaCountBadge() {
-  const path = usePathname();
-  const [counts, setCounts] = useState<BandejaCounts | null>(null);
-  const last = useRef(0);
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      if (Date.now() - last.current < COUNT_REUSE_MS) return;
-      try {
-        const response = await fetch(appPath("/api/bandeja"), {
-          cache: "no-store",
-          credentials: "same-origin",
-        });
-        if (!response.ok) throw new Error("unavailable");
-        const body = (await response.json()) as Partial<BandejaCounts>;
-        last.current = Date.now();
-        if (active)
-          setCounts({
-            pending: typeof body.pending === "number" ? body.pending : null,
-            unread: typeof body.unread === "number" ? body.unread : null,
-          });
-      } catch {
-        if (active) setCounts(null);
-      }
-    }
-    void load();
-    const refresh = () => {
-      if (document.visibilityState === "visible") void load();
-    };
-    // The screen knows the exact numbers after an answer: it tells the badge.
-    const sync = (e: Event) => {
-      last.current = Date.now();
-      if (active) setCounts((e as CustomEvent<BandejaCounts>).detail);
-    };
+// One reading shared by every place that shows it (the bar and the menu).
+let shared: BandejaCounts | null = null;
+let lastRead = 0;
+const listeners = new Set<() => void>();
+const publish = (next: BandejaCounts | null) => {
+  shared = next;
+  for (const listener of listeners) listener();
+};
+
+async function read(force = false) {
+  if (!force && Date.now() - lastRead < COUNT_REUSE_MS) return;
+  try {
+    const response = await fetch(appPath("/api/bandeja"), {
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    if (!response.ok) throw new Error("unavailable");
+    const body = (await response.json()) as Partial<BandejaCounts>;
+    lastRead = Date.now();
+    publish({
+      pending: typeof body.pending === "number" ? body.pending : null,
+      unread: typeof body.unread === "number" ? body.unread : null,
+    });
+  } catch {
+    publish(null);
+  }
+}
+
+const refresh = () => {
+  if (document.visibilityState === "visible") void read();
+};
+// The screen knows the exact numbers after an answer: it tells the badge.
+const sync = (e: Event) => {
+  lastRead = Date.now();
+  publish((e as CustomEvent<BandejaCounts>).detail);
+};
+// An answer given anywhere (Inicio, a meeting, here) is a form: read again once
+// it had time to land, whatever the reuse window says.
+const afterAnswer = () => {
+  lastRead = 0;
+  window.setTimeout(() => void read(true), 1500);
+};
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) {
+    document.addEventListener("submit", afterAnswer, true);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener(EVENT, sync);
-    return () => {
-      active = false;
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      document.removeEventListener("submit", afterAnswer, true);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener(EVENT, sync);
-    };
+    }
+  };
+}
+
+/**
+ * What the bar and the menu read to draw the number on «Bandeja». Null while
+ * unknown or when a read failed: nothing is drawn, never a zero. A new path
+ * asks again, at most once every 30 seconds.
+ */
+export function useBandejaCounts(path: string): BandejaCounts | null {
+  const counts = useSyncExternalStore(
+    subscribe,
+    () => shared,
+    () => null,
+  );
+  useEffect(() => {
+    void read();
   }, [path]);
-  const state = counts && badgeState(counts);
-  if (!state) return null;
+  return counts;
+}
+
+/** The number or dot itself; the link carries the accessible name (`label`). */
+export function BandejaBadgeMark({
+  state,
+}: {
+  state: NonNullable<ReturnType<typeof badgeState>>;
+}) {
   return (
     <span
-      className={state.dot ? "notice-dot" : "more-count"}
-      role="img"
-      aria-label={state.label}
+      className={`${state.dot ? "notice-dot" : "more-count"} nav-count`}
+      aria-hidden="true"
     >
       {state.text}
     </span>

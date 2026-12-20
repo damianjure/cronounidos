@@ -159,7 +159,7 @@ export function showInLeer(n: AssignmentNotice, open: OpenMatters) {
   return role === "lectura" || (role === "responder" && !isOpen(n, open));
 }
 
-export type LeerNotice = {
+type LeerNotice = {
   notice: AssignmentNotice;
   /** The meeting was cancelled: the notice only informs. */
   cancelled: boolean;

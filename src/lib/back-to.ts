@@ -40,7 +40,8 @@ export function backTo(
           : `/cobertura${month}`,
       label: "Puestos",
     };
-  if (volver === "notificaciones") return { href: "/avisos", label: "Avisos" };
+  if (volver === "notificaciones")
+    return { href: "/bandeja?tab=leer", label: "Bandeja" };
   if (volver === "canciones") return { href: "/canciones", label: "Canciones" };
   if (volver === "mi-servicio")
     return { href: "/mi-servicio", label: "Mi servicio" };

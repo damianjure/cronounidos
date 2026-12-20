@@ -5,9 +5,20 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/components/requests/mark-notices-read", () => ({
+  markRequestNoticesRead: vi.fn(),
+}));
+vi.mock("@/components/bandeja/leer", () => ({ BandejaLeer: () => null }));
+vi.mock("@/components/bandeja/enviado", () => ({ BandejaEnviado: () => null }));
+vi.mock("@/components/bandeja/nuevo", () => ({ BandejaNuevo: () => null }));
+vi.mock("@/app/(interno)/pedidos/actions", () => ({
+  answerRequest: vi.fn(),
+  sendRequest: vi.fn(),
+}));
 vi.mock("@/lib/confirmation-actions", () => ({
   respondAssignments: vi.fn(),
   answerLiveReplacement: vi.fn(),
+  setAssignmentNote: vi.fn(),
 }));
 vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
   acceptOwnPersonSuggestion: vi.fn(),
@@ -19,6 +30,9 @@ vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
   respondAvailability: vi.fn(),
   addUnavailability: vi.fn(),
   addUnavailabilityDays: vi.fn(),
+}));
+vi.mock("@/components/ui/use-back-dismiss", () => ({
+  useBackDismiss: () => ({ retire: async () => undefined }),
 }));
 vi.mock("@/components/availability/add-days-form", () => ({
   AddDaysForm: () => null,
@@ -40,7 +54,7 @@ vi.mock("@/components/submit-button", async () => {
     }) => React.createElement("button", { name, value }, children),
   };
 });
-import Respuestas from "../src/app/(interno)/respuestas/page";
+import Bandeja from "../src/app/(interno)/bandeja/page";
 
 const me = "20000000-0000-4000-8000-000000000001";
 const other = "20000000-0000-4000-8000-000000000002";
@@ -138,7 +152,7 @@ function setup(opts: {
         case "has_permission":
           return { data: false, error: null };
         default:
-          return { data: null, error: { message: "unexpected " + name } };
+          return { data: [], error: null };
       }
     },
   );
@@ -153,7 +167,17 @@ function setup(opts: {
         error: null,
       }),
     };
-    for (const k of ["select", "eq", "order", "in"]) q[k] = () => q;
+    for (const k of [
+      "select",
+      "eq",
+      "order",
+      "in",
+      "limit",
+      "is",
+      "not",
+      "gte",
+    ])
+      q[k] = () => q;
     q.then = (done: (v: unknown) => unknown) => done({ data: [], error: null });
     return q;
   };
@@ -166,10 +190,19 @@ function setup(opts: {
 }
 const render = async (params: Record<string, string> = {}) => {
   const { prelude } = await prerender(
-    await Respuestas({ searchParams: Promise.resolve(params) }),
+    await Bandeja({
+      searchParams: Promise.resolve({ tab: "responder", ...params }),
+    }),
   );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
+import { SOURCE_FAILED } from "../src/lib/bandeja-load";
+const turnsFailed = SOURCE_FAILED.turnos;
+// The number on the «Responder» tab (what the old three tabs added up to).
+const count = (n: number) =>
+  new RegExp(
+    `Responder<span class="respuestas-count">[^>]*> esperan respuesta: </span>${n}<`,
+  );
 const askedDate = (answer: "can" | "cannot" | "pending", day: string) => ({
   team_id: "50000000-0000-4000-8000-000000000001",
   team_name: "Música",
@@ -189,7 +222,14 @@ const feedbackRequest = (submitted: boolean) => ({
 });
 beforeEach(() => vi.resetAllMocks());
 
-it("shows the pending number on each tab and opens on Confirmar when it has something", async () => {
+// Ported from tests/respuestas-page.test.ts (the old /respuestas page, gone):
+// the same reads and the same cards, now on the «Responder» tab of /bandeja.
+// Dropped with the old page: the three inner tabs and the «N pendientes tuyos»
+// total (the tab number is the total now), and the old texts of a failed read
+// («No pudimos cargar todas tus asignaciones», «...tus propuestas de reemplazo»)
+// that are now the Bandeja's «No pudimos cargar tus turnos ni tus reemplazos.».
+
+it("shows one number for everything pending and lists each thing in the same page", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -203,23 +243,16 @@ it("shows the pending number on each tab and opens on Confirmar when it has some
     feedback: [feedbackRequest(false)],
   });
   const html = await render();
-  expect(html).toContain("<h1>Responder</h1>");
+  expect(html).toContain("<h1>Bandeja</h1>");
+  expect(html).toMatch(count(4));
   expect(html).toMatch(
-    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>2</,
-  );
-  expect(html).toMatch(
-    /Disponibilidad<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
-  );
-  expect(html).toMatch(
-    /Feedback<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
-  );
-  expect(html).toMatch(
-    /<a aria-current="page" href="\/respuestas\?tab=confirmar"/,
+    /<a aria-current="page" href="\/bandeja\?tab=responder"/,
   );
   expect(html).toContain("Culto del domingo");
   expect(html).toContain("Ensayo general");
-  expect(html).not.toContain("Estás al día"); // Every tab was read: the page can say how many wait in total.
-  expect(html).toContain("4 pendientes tuyos");
+  expect(html).toContain("¿Podés el");
+  expect(html).toContain(`form-${fb}`);
+  expect(html).not.toContain("Estás al día");
 });
 it("counts and shows pending assignments beyond the first eight meetings", async () => {
   const meetings = Object.fromEntries(
@@ -235,10 +268,7 @@ it("counts and shows pending assignments beyond the first eight meetings", async
   );
   setup({ meetings });
   const html = await render();
-  expect(html).toContain("9 pendientes tuyos");
-  expect(html).toMatch(
-    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>9</,
-  );
+  expect(html).toMatch(count(9));
   expect(html).toContain("Reunión 9");
 });
 
@@ -269,7 +299,7 @@ it("limits simultaneous snapshot reads while showing all meetings", async () => 
   });
   const html = await render();
   expect(peak).toBeLessThanOrEqual(8);
-  expect(html).toContain("17 pendientes tuyos");
+  expect(html).toMatch(count(17));
   expect(html).toContain("Reunión 17");
 });
 
@@ -293,30 +323,23 @@ it("still counts and displays a successfully loaded live proposal", async () => 
       : rpc(name, args),
   );
   const html = await render();
-  expect(html).toContain("1 pendiente tuyo");
+  expect(html).toMatch(count(1));
   expect(html).toContain("Reemplazar a Ana en Voz");
-  expect(html).not.toContain("No pudimos cargar tus propuestas de reemplazo");
+  expect(html).not.toContain(turnsFailed);
 });
 
-it("shows the proposal read error even when Disponibilidad is selected", async () => {
+it("shows the proposal read error next to the dates, and never «Estás al día»", async () => {
   setup({
     availability: [askedDate("pending", "2099-11-29")],
     failing: ["my_live_replacement_proposals"],
   });
-  for (const html of [
-    await render(),
-    await render({ tab: "disponibilidad" }),
-  ]) {
-    expect(html).toMatch(
-      /<a aria-current="page" href="\/respuestas\?tab=disponibilidad"/,
-    );
-    expect(html).toContain("¿Podés servir en estas fechas?");
-    expect(html).toContain("No pudimos cargar tus propuestas de reemplazo");
-    expect(html).not.toContain("Estás al día");
-  }
+  const html = await render();
+  expect(html).toContain("¿Podés el");
+  expect(html).toContain(turnsFailed);
+  expect(html).not.toContain("Estás al día");
 });
 
-it("does not present a partial Confirmar count when live proposals cannot be read", async () => {
+it("does not present a partial number when live proposals cannot be read", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -327,13 +350,12 @@ it("does not present a partial Confirmar count when live proposals cannot be rea
   });
   const html = await render();
   expect(html).toContain("Culto del domingo");
-  expect(html).toContain("No pudimos cargar");
+  expect(html).toContain(turnsFailed);
   expect(html).not.toContain("Estás al día");
-  expect(html).not.toMatch(/pendientes? tuyos?/);
-  expect(html).not.toMatch(/Confirmar<span class="respuestas-count">/);
+  expect(html).not.toMatch(/Responder<span class="respuestas-count">/);
   setup({ failing: ["my_live_replacement_proposals"] });
   const empty = await render();
-  expect(empty).toContain("No pudimos cargar tus propuestas de reemplazo");
+  expect(empty).toContain(turnsFailed);
   expect(empty).not.toContain("Estás al día");
 });
 
@@ -358,18 +380,17 @@ it("does not warn when 100 rows hold fewer than 100 upcoming meetings", async ()
   setup({ meetings: hundredMeetings(1) });
   const html = await render();
   expect(html).toContain("Reunión 1");
-  expect(html).toContain("1 pendiente tuyo");
-  expect(html).not.toContain("No pudimos cargar todas tus asignaciones");
+  expect(html).toMatch(count(1));
+  expect(html).not.toContain(turnsFailed);
 });
 
 it("marks the list incomplete when 100 or more upcoming meetings may be cut", async () => {
   setup({ meetings: hundredMeetings(100) });
   const html = await render();
   expect(html).toContain("Reunión 1");
-  expect(html).toContain("No pudimos cargar todas tus asignaciones");
+  expect(html).toContain(turnsFailed);
   expect(html).not.toContain("Estás al día");
-  expect(html).not.toMatch(/pendientes? tuyos?/);
-  expect(html).not.toMatch(/Confirmar<span class="respuestas-count">/);
+  expect(html).not.toMatch(/Responder<span class="respuestas-count">/);
 });
 
 it("does not warn below the 100-row limit", async () => {
@@ -379,8 +400,8 @@ it("does not warn below the 100-row limit", async () => {
     ),
   });
   const html = await render();
-  expect(html).toContain("1 pendiente tuyo");
-  expect(html).not.toContain("No pudimos cargar todas tus asignaciones");
+  expect(html).toMatch(count(1));
+  expect(html).not.toContain(turnsFailed);
 });
 
 it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Program tools", async () => {
@@ -394,7 +415,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html.match(/>Confirmar<\/button>/g)).toHaveLength(2);
   expect(html.match(/>No puedo<\/button>/g)).toHaveLength(2);
   expect(
@@ -410,7 +431,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html).not.toContain("Motivo (opcional)");
   expect(html).toContain('name="volver" value="respuestas"');
 });
-it("Confirmar: what is already answered goes under «Ya respondidas»", async () => {
+it("Confirmar: what is already answered goes under «Ya contestaste»", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -421,8 +442,8 @@ it("Confirmar: what is already answered goes under «Ya respondidas»", async ()
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
-  const answered = html.indexOf("Ya respondidas");
+  const html = await render();
+  const answered = html.indexOf("Ya contestaste");
   expect(answered).toBeGreaterThan(html.indexOf("Culto del domingo"));
   expect(html.indexOf("Ensayo general")).toBeGreaterThan(answered);
   expect(html).toContain("✓ Confirmado");
@@ -435,10 +456,8 @@ it("Confirmar: past meetings are not offered unless a link asks for them", async
       ]),
     },
   });
-  expect(await render({ tab: "confirmar" })).not.toContain("Culto viejo");
-  expect(await render({ tab: "confirmar", meeting: pasado })).toContain(
-    "Culto viejo",
-  );
+  expect(await render()).not.toContain("Culto viejo");
+  expect(await render({ meeting: pasado })).toContain("Culto viejo");
 });
 it("Confirmar: a past meeting asked by a link is informative, with no answer buttons", async () => {
   setup({
@@ -448,7 +467,7 @@ it("Confirmar: a past meeting asked by a link is informative, with no answer but
       ]),
     },
   });
-  const html = await render({ tab: "confirmar", meeting: pasado });
+  const html = await render({ meeting: pasado });
   expect(html).toContain("Culto viejo");
   expect(html).toContain("Reunión pasada");
   expect(html).not.toMatch(/>Confirmar<\/button>/);
@@ -462,24 +481,21 @@ it("Confirmar: someone who answers for others gets a link to the management view
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html).toContain(`href="/cronograma/${culto}/personas"`);
   expect(html).toContain("Responder por otras personas");
   // Others' answers are not this person's to give here.
   expect(html).not.toContain("Ana Ficticia");
   expect(html).toContain("Estás al día");
 });
-it("opens on Disponibilidad when only that has something", async () => {
+it("Disponibilidad: only dates pending show the buttons, with the link to mark them all", async () => {
   setup({ availability: [askedDate("pending", "2099-11-29")] });
   const html = await render();
-  expect(html).toMatch(
-    /<a aria-current="page" href="\/respuestas\?tab=disponibilidad"/,
-  );
-  expect(html).toContain("¿Podés servir en estas fechas?");
+  expect(html).toContain("¿Podés el");
   expect(html).toContain(">Disponible<");
   expect(html).toContain(">No disponible<");
-  expect(html).not.toContain("<h1>Disponibilidad</h1>");
   expect(html).toContain('href="/mi-servicio?tab=disponibilidad"');
+  expect(html).toContain('<span id="disponibilidad"></span>');
   expect(html).not.toContain("Días que puedo servir");
   expect(html).not.toContain("Bloquear un rango de fechas");
   expect(html).not.toContain("Días marcados");
@@ -492,22 +508,31 @@ it("opens on Disponibilidad when only that has something", async () => {
     expect.anything(),
   );
 });
-it("Disponibilidad: pending dates carry the buttons, what was sent is read-only below", async () => {
+it("Disponibilidad: pending dates carry the buttons, what was sent is read-only inside «Ya contestaste»", async () => {
   setup({
     availability: [
       askedDate("pending", "2099-11-29"),
       askedDate("can", "2099-12-06"),
     ],
   });
-  const html = await render({ tab: "disponibilidad" });
+  const html = await render();
   expect(html.match(/name="response"/g)).toHaveLength(2);
-  expect(html).toContain("Ya enviadas");
-  expect(html.indexOf("Ya enviadas")).toBeGreaterThan(
+  expect(html).toContain("Ya contestaste · 1");
+  expect(html.indexOf("Ya contestaste")).toBeGreaterThan(
     html.indexOf('name="response"'),
   );
   expect(html).toContain("Respuesta guardada");
+  expect(html).toContain("Disponible · todavía sin puesto");
 });
-it("opens on Feedback when only that has something, with the optional comment and the lists", async () => {
+it("Disponibilidad: with every date answered, the fold carries the #disponibilidad anchor", async () => {
+  setup({ availability: [askedDate("can", "2099-12-06")] });
+  const html = await render();
+  expect(html).toContain('id="disponibilidad"');
+  expect(html).toContain("Ya contestaste · 1");
+  expect(html).not.toContain('name="response"');
+  expect(html).toContain("Estás al día");
+});
+it("Feedback: an open request is answered in place and folded, what was sent is folded below", async () => {
   setup({
     feedback: [
       feedbackRequest(false),
@@ -519,27 +544,40 @@ it("opens on Feedback when only that has something, with the optional comment an
     ],
   });
   const html = await render();
-  expect(html).toMatch(
-    /<a aria-current="page" href="\/respuestas\?tab=feedback"/,
-  );
+  expect(html).toMatch(count(1));
+  expect(html).toContain('<span id="feedback"></span>');
   expect(html).toContain(`form-${fb}`);
+  expect(html).toMatch(/<details[^>]*class="panel feedback-fold"/);
   expect(html).toContain("Enviadas");
   expect(html).toContain("Culto del 8 nov");
   expect(html).not.toContain("Feedback donde te mencionaron");
+});
+it("Feedback: with nothing open, the folded history carries the #feedback anchor", async () => {
+  setup({
+    feedback: [
+      {
+        ...feedbackRequest(true),
+        id: "70000000-0000-4000-8000-000000000002",
+        title: "Culto del 8 nov",
+      },
+    ],
+  });
+  const html = await render();
+  expect(html.match(/id="feedback"/g)).toHaveLength(1);
+  expect(html).toContain("Culto del 8 nov");
 });
 it("says «Estás al día» with «Nada para responder.» when nothing waits anywhere", async () => {
   setup({});
   const html = await render();
   expect(html).toContain("Estás al día");
   expect(html).toContain("Nada para responder.");
-  expect(html).not.toMatch(/respuestas-count/);
-  // One tab is always marked, so the three never read as loose text.
+  expect(html).not.toMatch(/Responder<span class="respuestas-count">/);
   expect(html).toMatch(
-    /<a aria-current="page" href="\/respuestas\?tab=confirmar"/,
+    /<a aria-current="page" href="\/bandeja\?tab=responder"/,
   );
   expect(html.match(/Estás al día/g)).toHaveLength(1);
 });
-it("keeps working when the other tabs cannot be read", async () => {
+it("keeps working when the dates and the feedback cannot be read", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -555,9 +593,11 @@ it("keeps working when the other tabs cannot be read", async () => {
   );
   const html = await render();
   expect(html).toContain("Culto del domingo");
+  expect(html).toContain(SOURCE_FAILED.fechas);
+  expect(html).toContain(SOURCE_FAILED.feedback);
   expect(html).not.toContain("Estás al día");
 });
-it("does not show a total when part of Confirmar could not be read", async () => {
+it("does not show a number when part of the list could not be read", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -574,17 +614,17 @@ it("does not show a total when part of Confirmar could not be read", async () =>
       : rpc(name, args),
   );
   const html = await render();
-  // Every tab has a number, but «Me piden» is unknown: a total would undercount.
+  // «Me piden» is unknown: a number would undercount.
   expect(html).toContain("Culto del domingo");
-  expect(html).not.toMatch(/pendientes? tuyos?/);
+  expect(html).not.toMatch(/Responder<span class="respuestas-count">/);
 });
 it("tells an account without a person how to link it", async () => {
   setup({ person: null });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html).toContain("Tu cuenta todavía no está vinculada a una persona");
-  expect(html).toContain('href="/respuestas?tab=disponibilidad"');
+  expect(html).toContain('href="/mi-servicio?tab=disponibilidad"');
 });
-it("shows the saved and the error notices on the Confirmar tab", async () => {
+it("shows the saved and the error notices on top of the list", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -592,13 +632,11 @@ it("shows the saved and the error notices on the Confirmar tab", async () => {
       ]),
     },
   });
-  expect(await render({ tab: "confirmar", ok: "1" })).toContain(
-    "Respuestas guardadas.",
-  );
-  expect(await render({ tab: "confirmar", error: "motivo" })).toContain(
+  expect(await render({ ok: "1" })).toContain("Respuestas guardadas.");
+  expect(await render({ error: "motivo" })).toContain(
     "El motivo puede tener hasta 300 caracteres.",
   );
-  expect(await render({ tab: "confirmar", error: "conflicto" })).toContain(
+  expect(await render({ error: "conflicto" })).toContain(
     "Alguien cambió esta respuesta recién.",
   );
 });
@@ -620,7 +658,7 @@ it("the card names the team and the post, and shows the manager's note", async (
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html).toContain("<h4>Cámara y video · Cámara 1</h4>");
   // The meeting post says nothing extra; a specific activity is named under it.
   expect(html).not.toContain("Puesto de la reunión");
@@ -644,7 +682,7 @@ it("the note says who wrote it and when; without an author it keeps the plain la
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html).toContain("Lucas Ficticio, encargado");
   expect(html).toMatch(/Lucas Ficticio, encargado[^<]*20 nov/);
   // A note written before authors were kept still reads as it always did.
@@ -665,7 +703,7 @@ it("una cuenta eliminada como autora no queda como «Cuenta eliminada, encargado
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html).toContain("Cuenta eliminada, 20 nov");
   expect(html).not.toContain("Cuenta eliminada, encargado");
 });
@@ -680,7 +718,7 @@ it("each card offers «Confirmar», «No puedo» and «Aún no lo sé», stacked
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   // Tanda 4 (13/12/2026): «Aún no lo sé» is offered again (removed 04/12/2026).
   expect(html.match(/>Aún no lo sé<\/button>/g)).toHaveLength(2);
   expect(html.match(/class="request-actions answer-stack"/g)).toHaveLength(2);
@@ -689,7 +727,7 @@ it("each card offers «Confirmar», «No puedo» and «Aún no lo sé», stacked
   ).toHaveLength(2);
   expect(html.match(/>No puedo<\/button>/g)).toHaveLength(2);
 });
-it("«Aún no lo sé» still counts as pending: same number, still under the pending cards, and it can change", async () => {
+it("«Aún no lo sé» still counts as pending: same number, still before «Ya contestaste», and it can change", async () => {
   setup({
     meetings: {
       [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
@@ -701,13 +739,10 @@ it("«Aún no lo sé» still counts as pending: same number, still under the pen
     },
   });
   const html = await render();
-  // The bar number counts the undecided card (1), not the confirmed one.
-  expect(html).toMatch(
-    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
-  );
-  // It stays before «Ya respondidas», with its own wording and the reminder promise.
+  // The number counts the undecided card (1), not the confirmed one.
+  expect(html).toMatch(count(1));
   expect(html.indexOf("Culto del domingo")).toBeLessThan(
-    html.indexOf("Ya respondidas"),
+    html.indexOf("Ya contestaste"),
   );
   expect(html).toContain("Aún no lo sé");
   expect(html).not.toContain('value="unsure"');
@@ -729,11 +764,9 @@ it("a card with an answered row and an undecided one stays pending", async () =>
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
-  expect(html).not.toContain("Ya respondidas");
-  expect(html).toMatch(
-    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
-  );
+  const html = await render();
+  expect(html).not.toContain("Ya contestaste");
+  expect(html).toMatch(count(1));
 });
 
 // Recorrido 18/11/2026: la tarjeta dice el estado una sola vez y el aviso de
@@ -746,7 +779,7 @@ it("«Aún no lo sé» con un solo puesto dice el estado una vez en la tarjeta",
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html.match(/<strong>Aún no lo sé<\/strong>/g)).toBeNull();
   expect(html).toContain("Aún no lo sé");
 });
@@ -759,7 +792,7 @@ it("con dos puestos la tarjeta sigue diciendo el estado de cada uno", async () =
       ]),
     },
   });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   // Each post says its state with a chip (yellow waits, green is done).
   expect(html).toMatch(/data-tone="warn">[^]*?<\/svg>Aún no lo sé<\/span>/);
   expect(html).toMatch(/data-tone="ok">[^]*?<\/svg>Confirmado<\/span>/);
@@ -776,15 +809,15 @@ it("el aviso de guardado va en singular con un puesto y en plural con varios", a
       ]),
     },
   });
-  expect(await render({ tab: "confirmar", ok: "1", meeting: culto })).toContain(
+  expect(await render({ ok: "1", meeting: culto })).toContain(
     "Respuesta guardada.",
   );
-  expect(
-    await render({ tab: "confirmar", ok: "1", meeting: ensayo }),
-  ).toContain("Respuestas guardadas.");
+  expect(await render({ ok: "1", meeting: ensayo })).toContain(
+    "Respuestas guardadas.",
+  );
 });
 
-it("an invitation Inicio asks about is also answerable in Avisos", async () => {
+it("an invitation Inicio asks about is also answerable here", async () => {
   setup({
     offers: [
       {
@@ -801,30 +834,26 @@ it("an invitation Inicio asks about is also answerable in Avisos", async () => {
   expect(html).not.toContain("Estás al día");
   expect(html).toContain("Ana Ficticia te invitó a Multimedia");
   expect(html).toContain('name="volver" value="avisos"');
-  expect(html).toMatch(
-    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
-  );
+  expect(html).toMatch(count(1));
 });
 
 it("a failed assignments read never says «Estás al día»", async () => {
   setup({ failing: ["confirmation_meetings"] });
-  for (const html of [await render(), await render({ tab: "confirmar" })]) {
-    expect(html).toContain("No pudimos cargar todas tus asignaciones");
-    expect(html).not.toContain("Estás al día");
-  }
+  const html = await render();
+  expect(html).toContain(turnsFailed);
+  expect(html).not.toContain("Estás al día");
 });
 
-it("a failed feedback read stays inside the tab, with the tabs still there", async () => {
+it("a failed feedback read stays in the list, with the tabs still there", async () => {
   setup({ failing: ["my_feedback_requests"] });
-  const html = await render({ tab: "feedback" });
-  expect(html).toContain("<h1>Responder</h1>");
+  const html = await render();
+  expect(html).toContain("<h1>Bandeja</h1>");
   expect(html).toContain("No pudimos cargar tu feedback");
   expect(html).not.toContain("Estás al día");
-  expect(await render()).not.toContain("Estás al día");
 });
 
-// Owner, 04/12/2026: what Inicio asks, Avisos lists too; a request opens in
-// Pedidos, where it is answered.
+// Owner, 04/12/2026: what Inicio asks, the Bandeja lists too; a request is
+// answered right in the list now.
 const pending = {
   id: "99999999-0000-4000-8000-000000000001",
   meetingId: culto,
@@ -842,20 +871,18 @@ const pending = {
   canAnswer: true,
 };
 
-it("a pending request is listed, counted and opens in Pedidos", async () => {
+it("a pending request is listed, counted and answered in the list", async () => {
   setup({ requests: [pending] });
   const html = await render();
   expect(html).toContain("¿Podés sumar una luz?");
-  expect(html).toContain(`href="/pedidos?ver=me-piden#pedido-${pending.id}"`);
-  expect(html).toMatch(
-    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
-  );
+  expect(html).toContain(`id="bandeja-pedido-${pending.id}"`);
+  expect(html).toMatch(count(1));
   expect(html).not.toContain("Estás al día");
 });
 
 it("my own request with others able to answer is not listed", async () => {
   setup({ requests: [{ ...pending, mine: true, alone: false }] });
-  const html = await render({ tab: "confirmar" });
+  const html = await render();
   expect(html).not.toContain("¿Podés sumar una luz?");
   expect(html).toContain("Estás al día");
 });
@@ -865,4 +892,49 @@ it("a failed requests read is said, never «Estás al día»", async () => {
   const html = await render();
   expect(html).toContain("No pudimos cargar tus pedidos");
   expect(html).not.toContain("Estás al día");
+});
+
+// Ported from tests/respuestas-confirmar-unico.test.ts (08/12/2026, like old
+// issue 4 in Avisos): only the first pending meeting keeps a primary «Confirmar»;
+// every other one is outlined.
+const confirmClasses = (html: string) =>
+  [
+    ...html.matchAll(
+      /<button[^>]*class="([^"]*)"[^>]*>(?:<[^>]+>)*Confirmar</g,
+    ),
+  ].map((m) => m[1]);
+const ids = (n: number) =>
+  `10000000-0000-4000-8000-${String(n + 10).padStart(12, "0")}`;
+
+it("one primary «Confirmar»: only the first pending meeting is primary", async () => {
+  const meetings = Object.fromEntries(
+    [1, 2, 3].map((n) => [
+      ids(n),
+      snapshot(ids(n), `Reunión ${n}`, `2099-12-${10 + n * 3}`, [
+        mine(n, "pending"),
+      ]),
+    ]),
+  );
+  setup({ meetings });
+  const classes = confirmClasses(await render());
+  expect(classes).toHaveLength(3);
+  expect(classes[0]).toContain("button-primary");
+  expect(classes.slice(1).every((c) => c.includes("button-outline"))).toBe(
+    true,
+  );
+});
+
+it("one primary «Confirmar»: a card answered post by post has one primary, on its first post", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-12-13", [
+        { ...mine(1, "pending"), activity: "Alabanza" },
+        { ...mine(2, "pending"), activity: "Ofrendas" },
+      ]),
+    },
+  });
+  const classes = confirmClasses(await render());
+  expect(classes).toHaveLength(2);
+  expect(classes.filter((c) => c.includes("button-primary"))).toHaveLength(1);
+  expect(classes[0]).toContain("button-primary");
 });

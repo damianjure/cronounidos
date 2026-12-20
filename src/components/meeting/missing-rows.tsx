@@ -3,7 +3,7 @@ import { TapList, TapRow } from "@/components/tap-row";
 import type { MissingItem } from "@/lib/meeting-missing";
 
 /** Each thing that is missing, as one row that opens where it gets fixed. */
-export function MissingRows({
+function MissingRows({
   items,
   label,
 }: {
