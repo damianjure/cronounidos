@@ -150,7 +150,9 @@ describe("lectura de avisos y notas", () => {
       {
         list_team_notes: ok([
           note(1, { mine: true, unread: false }),
-          note(2, { mine: true, unread: true }),
+          note(2, { mine: true, unread: true, replyCount: 1 }),
+          // La que acabo de mandar: nadie la contestó, no es novedad mía.
+          note(4, { mine: true, unread: true, replyCount: 0 }),
           note(3, { archived: true }),
         ]),
       },

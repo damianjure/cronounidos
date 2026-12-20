@@ -178,7 +178,8 @@ it("assignments list only the caller's own meetings, once each, with a link to r
   );
   expect(dates).toContain("Encuentro A");
   expect(html).not.toContain("Encuentro D");
-  expect(dates.match(/class="tap-row"/g)).toHaveLength(4);
+  expect(dates).toContain("Ver todas las reuniones");
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(5);
   expect(dates).toContain("Días que puedo servir");
 });
 it("an administrator without own assignments sees none, even with meetings to manage", async () => {
@@ -367,8 +368,8 @@ it("with three assignments the first is the step and the other two are «Otras a
   // there is no «Para hacer» repeating them.
   expect(html).not.toContain("Para hacer<span");
   const dates = html.slice(html.indexOf("Tus fechas"));
-  // Two dates and «Días que puedo servir».
-  expect(dates.match(/class="tap-row"/g)).toHaveLength(3);
+  // Two dates, «Ver todas las reuniones» and «Días que puedo servir».
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(4);
   expect(html.match(/>Responder</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
   expect(dates.match(/Encuentro B/g)).toHaveLength(1);

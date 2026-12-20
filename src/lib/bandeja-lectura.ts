@@ -203,7 +203,11 @@ export async function loadLeerData(
   failed.notices = !!noticeRead.error;
   const parsedNotes = noteList.safeParse(noteRead.data);
   failed.notes = !!noteRead.error || !parsedNotes.success;
-  const allNotes = parsedNotes.success ? parsedNotes.data : [];
+  // The database marks a note nobody opened as unread, its author included: one
+  // the viewer sent and nobody answered has nothing new for them.
+  const allNotes = (parsedNotes.success ? parsedNotes.data : []).map((n) =>
+    n.mine && n.replyCount === 0 ? { ...n, unread: false } : n,
+  );
 
   const asks = (kinds: NoticeKind[]) =>
     all.filter((n) => kinds.includes(n.kind));
