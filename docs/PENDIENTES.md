@@ -67,7 +67,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Un Colaborador de Programa que no es Responsable no pasa `can_edit_roles_in`: no ve «Pedir a {equipo}». Decidir si debe poder pedir. (T2)
 - [ ] El puesto es de la reunión, no de una actividad; ligarlo a una actividad es la opción C del boceto. (T5)
 - [ ] `list_my_open_posts` no filtra ensayos hijos y `requestedBy` es aproximado (último pedido pendiente). (T3)
-- [ ] Un Integrante de Programa que abre «Personas» de un borrador ve el título y las pestañas pero el cuerpo vacío, sin mensaje. Encontrado en el recorrido con `iprog` (19/12/2026); no comparado con la versión anterior (`personas/page.tsx` no cambió desde el 17/12). Decidir qué debe decirle.
+- [x] Un Integrante de Programa que abre «Personas» de un borrador ve el título y las pestañas pero el cuerpo vacío, sin mensaje. Encontrado en el recorrido con `iprog` (19/12/2026); no comparado con la versión anterior (`personas/page.tsx` no cambió desde el 17/12). Decidir qué debe decirle. **Hecho 20/12/2026: la pantalla dice quiénes ven los puestos y las respuestas; también pasaba en reuniones publicadas.**
 
 **Esperan una decisión del propietario (19/12/2026, cierre de asignar por rol):**
 
@@ -75,7 +75,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] **Colaborador de Programa y pedir puestos.** Hoy no pasa `can_edit_roles_in` y no ve «Pedir a {equipo}». Si debe poder, es cambio de permisos: migración, revisión de `rls-reviewer` y tanda aparte. (T2)
 - [ ] **Opción C: ligar un puesto a una actividad.** Es cambio de esquema y no se hace salvo que lo pidas; «en esta reunión» ya cubre el uso actual. (T5)
 - [ ] **Atajo «Pedir puestos» en la tarjeta «Falta…» de arriba del editor.** Se decidió el 19/12 no ponerlo en cada fila; si se ve que Coordinación no encuentra el enlace de la ficha, sumarlo ahí. Decidir cuándo medir si lo encuentra.
-- [ ] **Cuerpo vacío de Personas para un Integrante de Programa** en un borrador (`iprog`): decidir qué debe decirle (mensaje, redirección o ocultar la pestaña). No se comparó con la versión anterior.
+- [x] **Cuerpo vacío de Personas para un Integrante de Programa** en un borrador (`iprog`): decidir qué debe decirle (mensaje, redirección o ocultar la pestaña). No se comparó con la versión anterior. **Resuelto el 20/12/2026 con un mensaje (se puede cambiar por ocultar la pestaña).**
 
 **Sin comprobar (no es decisión, falta correrlo):**
 
@@ -83,6 +83,17 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] No se vio la ficha ni «Falta {rol}» con `rmus` (Responsable de Música) ni con `iprog` dentro del editor: el Programa no les abre.
 - [ ] No se midió aire a 360 px del enlace nuevo de la ficha ni de la pastilla «Falta quién lidere» del resumen (cambio de texto más largo).
 - [ ] Las tres migraciones (`…0700`, `…0800`, `…0900`) están aplicadas al Supabase real, pero no se probó en producción con cuentas reales: conviene que Coordinación y un Responsable lo prueben una vez.
+
+### Recorrido como usuario y lector de pantalla (20/12/2026)
+
+- [ ] En vivo de Coordinación: lista las indicaciones de todos los equipos sin decir de cuál es cada una y empuja «Te toca» y «Abrir el control» fuera de la primera pantalla. Espera la elección del propietario sobre boceto.
+- [ ] La misma reunión muestra números distintos: «11 de 13» en la lista, «11 de 14» en Personas y «34 de 42» en Respuestas (cuentan cosas distintas).
+- [ ] Responder: ocho tarjetas ya contestadas con tres botones grandes cada una, aunque dice «Estás al día».
+- [ ] Inicio durante el vivo sigue diciendo «Sin empezar» y «Completar equipos pendientes».
+- [ ] «Choques de horario» marca 38 por revisar en la reunión de prueba: demasiado ruido para que sirva.
+- [ ] Lector de pantalla: botones con el mismo nombre repetido en una pantalla («No puedo», «Deshacer», «Reemplazar») y saltos de nivel en títulos (h1 a h3) en el editor, Personas, Ver y Material.
+- [ ] Los pedidos de puesto anteriores al 20/12/2026 que ya están cubiertos siguen en «Esperando»: se cierran respondiéndolos a mano.
+- [ ] Probar con VoiceOver o TalkBack reales los anuncios del vivo y el foco: solo se comprobó en el navegador.
 
 ## Por construir o arreglar (código)
 

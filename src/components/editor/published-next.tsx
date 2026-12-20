@@ -1,5 +1,7 @@
+"use client";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useFocusIfLost } from "@/components/use-keep-focus";
 
 // F13: what to do right after publishing. It stays until the next edit.
 export function PublishedNext({
@@ -9,8 +11,14 @@ export function PublishedNext({
   meetingId: string;
   canShare: boolean;
 }) {
+  const ref = useFocusIfLost<HTMLDivElement>(true);
   return (
-    <div className="notice published-next" role="status">
+    <div
+      ref={ref}
+      className="notice published-next"
+      role="status"
+      tabIndex={-1}
+    >
       <p>Cambios publicados.</p>
       <div className="meeting-row-actions">
         <Button asChild>

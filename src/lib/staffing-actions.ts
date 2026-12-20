@@ -14,6 +14,10 @@ import {
   staffingMessages,
 } from "@/lib/staffing/model";
 import { overlapNotice } from "@/lib/staffing/personas-messages";
+import {
+  answerPositionRequest,
+  positionRequestBody,
+} from "@/lib/staffing/position-request";
 import { staffingPage, withQuery } from "@/lib/staffing/return-to";
 import type { FormResult } from "@/lib/ux-forms";
 export async function configurePosition(form: FormData) {
@@ -54,7 +58,7 @@ export async function requestPosition(form: FormData) {
     p_meeting: p.meetingId,
     p_to_team: p.teamId,
     p_to_user: null,
-    p_body: `Pedí 1 puesto de ${p.roleName} en ${p.teamName}. Falta elegir quién.`,
+    p_body: positionRequestBody(p.roleName, p.teamName),
   });
   revalidateStaffing(p.meetingId);
   redirect(
@@ -113,6 +117,14 @@ export async function staffPosition(
     }
   }
   if (error) return inForm(errorCode(error));
+  // Only a vacant post answers its request: replacing someone does not.
+  if (!p.expected && p.roleName && p.teamName)
+    await answerPositionRequest(
+      access.client,
+      p.meetingId,
+      p.roleName,
+      p.teamName,
+    );
   // Saved. If the person is also in another meeting at that time, the page says
   // which one; a failed read keeps the plain «saved».
   const read = await access.client.rpc("get_staffing_conflicts", {

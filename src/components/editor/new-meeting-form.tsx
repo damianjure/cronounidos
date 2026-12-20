@@ -162,6 +162,17 @@ export function NewMeetingForm({
     )
       setStep("when");
   }
+  // The button that moved on is hidden now: the new question takes the focus,
+  // unless a refused field already has it.
+  const shown = useRef<Step>("source");
+  useEffect(() => {
+    if (shown.current === step) return;
+    shown.current = step;
+    const form = formRef.current as HTMLFormElement | null;
+    const current = form?.querySelector(".new-step:not([hidden])");
+    if (current?.contains(document.activeElement)) return;
+    current?.querySelector("h2")?.focus();
+  }, [step, formRef]);
   const copying = path === "copy";
   const total = copying ? 2 : 3;
   const source = previous.find((m) => m.id === values.copySource);
@@ -326,7 +337,7 @@ export function NewMeetingForm({
           Paso {count(step)} de {total}
         </p>
       )}
-      <h2>{text}</h2>
+      <h2 tabIndex={-1}>{text}</h2>
     </>
   );
   const card = (

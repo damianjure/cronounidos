@@ -37,6 +37,8 @@ export function PositionAssign({
       {backTeam && <input type="hidden" name="backTeam" value={backTeam} />}
       <input type="hidden" name="version" value={view.version} />
       <input type="hidden" name="positionId" value={p.id} />
+      <input type="hidden" name="roleName" value={p.role} />
+      <input type="hidden" name="teamName" value={team.name} />
       <input type="hidden" name="expected" value={p.assignment?.id ?? ""} />
       <input type="hidden" name="status" value={p.assignment?.status ?? ""} />
       <input
