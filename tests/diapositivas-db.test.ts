@@ -240,6 +240,29 @@ describe("reading", () => {
   });
 });
 
+describe("accounts that lost their place", () => {
+  it("refuses suspended and pending accounts that still hold the Multimedia role", async () => {
+    await mark(U.admin);
+    for (const status of ["suspended", "pending"]) {
+      await db.exec(
+        `update public.memberships set status='${status}' where user_id='${id(U.mmResp)}'`,
+      );
+      await expect(slides(U.mmResp)).rejects.toThrow(/Forbidden/);
+      await expect(marks(U.mmResp)).rejects.toThrow(/Forbidden/);
+      await expect(mark(U.mmResp)).rejects.toThrow(/Forbidden/);
+    }
+    await db.exec(
+      `update public.memberships set status='approved' where user_id='${id(U.mmResp)}'`,
+    );
+    await reset();
+  });
+  it("cannot have an inactive Multimedia team: the base refuses it", async () => {
+    await expect(
+      db.exec(`update public.teams set active=false where id='${multimedia}'`),
+    ).rejects.toThrow(/Base team is locked/);
+  });
+});
+
 describe("what stays closed", () => {
   it("denies direct access to the table to everyone", async () => {
     await mark(U.admin);
