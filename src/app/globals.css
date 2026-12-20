@@ -9531,3 +9531,5 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main .bandeja-item { margin-top: var(--space-2); }
 .main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }
 .main .bandeja-item > * { margin-block: 0; }
+/* «Ya contestaste» is one card: what it holds are plain rows with a divider, no card within a card. */
+.main .bandeja-answered .panel { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; margin: 0; padding-inline: 0; }

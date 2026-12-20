@@ -29,6 +29,7 @@ import { homeNextCard } from "@/lib/home-next";
 import { ahoraKind, bandejaRow, forYou } from "@/lib/home-groups";
 import { bandejaList } from "@/lib/bandeja";
 import { loadBandeja } from "@/lib/bandeja-load";
+import { onceRpc } from "@/lib/once-rpc";
 import { openPostRows } from "@/lib/home-open-posts";
 import { AnsweredLine } from "@/components/inicio/answered-line";
 import { emphasisKicker } from "@/lib/home-emphasis";
@@ -109,6 +110,26 @@ export default async function Dashboard({
   // CONF-10 (round 1): everything that needs nothing but the session goes out
   // together, even what used to wait for a later round. Reads that only a
   // result of this round can ask for are in round 2, below.
+  // Started once here and handed to the Bandeja too, which reads the same
+  // things: no read of this page is asked twice.
+  const navRead = loadNavContext(
+    access.client,
+    access.orgId,
+    access.user.id,
+    permissionAsker(access.client),
+  );
+  const invitationsRead = loadInvitations(access.client, access.user.id);
+  // A Supabase builder asks again every time it is awaited: keep its promise.
+  const availabilityRead = Promise.resolve(
+    access.client.rpc("list_my_availability_requests"),
+  );
+  const asksRead = loadMeetingAsks(access.client);
+  const requestsStarted = Promise.resolve().then(() =>
+    access.client.rpc("list_requests"),
+  );
+  // Only read below when Inicio shows its own list; never left unhandled.
+  requestsStarted.catch(() => null);
+  const rpcOnce = onceRpc(access.client);
   const [
     bandejaLoad,
     edit,
@@ -132,6 +153,14 @@ export default async function Dashboard({
       client: access.client,
       orgId: access.orgId,
       userId: access.user.id,
+      shared: {
+        navContext: navRead,
+        invitations: invitationsRead,
+        availability: availabilityRead,
+        asks: asksRead,
+        requests: requestsStarted,
+        rpc: rpcOnce,
+      },
     }).catch(() => null),
     permissionRpc(access.client, "can_edit_meetings", {
       p_org: access.orgId,
@@ -161,22 +190,13 @@ export default async function Dashboard({
       .eq("user_id", access.user.id)
       .maybeSingle(),
     // V2 · etapa 4: consultas de disponibilidad por responder.
-    access.client.rpc("list_my_availability_requests"),
+    availabilityRead,
     // «¿Podés el …?» of a meeting; a failed read counts as unknown, not as none.
-    loadMeetingAsks(access.client),
-    loadNavContext(
-      access.client,
-      access.orgId,
-      access.user.id,
-      permissionAsker(access.client),
-    ),
+    asksRead,
+    navRead,
     access.client.rpc("my_open_tasks", { p_org: access.orgId }),
-    loadInvitations(access.client, access.user.id),
-    showingAll
-      ? null
-      : Promise.resolve()
-          .then(() => access.client.rpc("list_requests"))
-          .catch(() => null),
+    invitationsRead,
+    showingAll ? null : Promise.resolve(requestsStarted).catch(() => null),
     // Asked for everyone and used only where the old condition held (below):
     // whether the card was dismissed is one row by primary key.
     Promise.resolve()
@@ -307,7 +327,7 @@ export default async function Dashboard({
           let steppedDown: SteppedDown = [];
           try {
             const soon = (upcoming.data ?? []).slice(0, 4);
-            const read = await access.client.rpc("coverage_matrix", {
+            const read = await rpcOnce("coverage_matrix", {
               p_org: access.orgId,
               p_from: nextMeeting.date,
               p_to: soon[soon.length - 1].date,
@@ -324,7 +344,7 @@ export default async function Dashboard({
                 staffingMeeting = soon.find((m) => m.id === found.meetingId);
                 // Who stepped down is a nicety: a failed read keeps the card
                 // as it was.
-                const gone = await access.client.rpc("team_stepped_down", {
+                const gone = await rpcOnce("team_stepped_down", {
                   p_org: access.orgId,
                   p_team: firstResponsible.teamId,
                   p_meeting: found.meetingId,
@@ -584,7 +604,8 @@ export default async function Dashboard({
   const parsedRequests = requestList.safeParse(requestsRead?.data);
   const pendingRequests =
     !requestsFailed && parsedRequests.success
-      ? requestsIn(parsedRequests.data, "me-piden")
+      ? // The Bandeja's list already leaves out those of a cancelled meeting.
+        (bandejaLoad?.requests ?? requestsIn(parsedRequests.data, "me-piden"))
       : [];
   const welcomeCard = showWelcome(firstEntry) ? firstEntry : null;
   const preparing =

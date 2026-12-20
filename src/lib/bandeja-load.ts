@@ -14,8 +14,9 @@ import {
 } from "@/lib/notifications/model";
 import { steppedDownRows } from "@/lib/home-team";
 import type { InvitationOffer } from "@/lib/invitation-offers";
+import type { OnceRpc } from "@/lib/once-rpc";
 import { loadNavContext } from "@/lib/nav-context";
-import { isProducer } from "@/lib/nav";
+import { isProducer, type NavContext } from "@/lib/nav";
 import {
   loadInvitations,
   type Invitations,
@@ -71,6 +72,20 @@ export type BandejaReader = {
   userId: string;
   /** A meeting a link asks for: shown even if it already happened. */
   requestedMeeting?: string;
+  /**
+   * Reads the caller already started (Inicio reads the same ones itself): they
+   * are awaited here instead of asked twice. Each keeps its own failure
+   * handling below, exactly as if it had been started here.
+   */
+  shared?: {
+    navContext?: Promise<NavContext | null>;
+    invitations?: Promise<Invitations>;
+    availability?: PromiseLike<{ data: unknown; error: unknown }>;
+    asks?: Promise<MeetingAsk[] | null>;
+    requests?: PromiseLike<{ data: unknown; error: unknown }>;
+    /** One answer per name and arguments, for the reads both sides make. */
+    rpc?: OnceRpc;
+  };
 };
 
 type RequestRow = z.infer<typeof requestList>[number];
@@ -159,6 +174,7 @@ export async function loadBandeja({
   orgId,
   userId,
   requestedMeeting,
+  shared,
 }: BandejaReader): Promise<BandejaLoad> {
   const failed = new Set<BandejaSource>();
   const guard = async <T>(
@@ -173,17 +189,13 @@ export async function loadBandeja({
       return fallback;
     }
   };
-  const ctx = await loadNavContext(
-    client,
-    orgId,
-    userId,
-    permissionAsker(client),
+  // Started now, awaited only by the sources that need the roles, so the
+  // others do not wait for it.
+  const ctxRead: Promise<NavContext | null> = (
+    shared?.navContext ??
+    loadNavContext(client, orgId, userId, permissionAsker(client))
   ).catch(() => null);
-  if (!ctx) failed.add("permisos");
-  const publishes = !!ctx && isProducer(ctx);
-  const responsibleTeams = (ctx?.areas ?? []).filter(
-    (a) => a.level === "responsible",
-  );
+  const rpc: OnceRpc = shared?.rpc ?? ((fn, args) => client.rpc(fn, args));
   const today = argentinaDate();
 
   const [
@@ -205,14 +217,15 @@ export async function loadBandeja({
       return read;
     }),
     guard("invitaciones", null, async () => {
-      const read = await loadInvitations(client, userId);
+      const read = await (shared?.invitations ??
+        loadInvitations(client, userId));
       if (read.failed || read.offers === null) failed.add("invitaciones");
       return read;
     }),
     guard("fechas", null, async () => {
       const [read, asks] = await Promise.all([
-        client.rpc("list_my_availability_requests"),
-        loadMeetingAsks(client),
+        shared?.availability ?? client.rpc("list_my_availability_requests"),
+        shared?.asks ?? loadMeetingAsks(client),
       ]);
       const parsed = availabilityRequests.safeParse(read.data);
       if (read.error || !parsed.success || !asks) {
@@ -230,13 +243,28 @@ export async function loadBandeja({
       };
     }),
     guard("pedidos", [] as RequestRow[], async () => {
-      const read = await client.rpc("list_requests");
+      const read = await (shared?.requests ?? client.rpc("list_requests"));
       const parsed = requestList.safeParse(read.data);
       if (read.error || !parsed.success) {
         failed.add("pedidos");
         return [];
       }
-      return requestsIn(parsed.data, "me-piden");
+      const asked = requestsIn(parsed.data, "me-piden");
+      if (asked.length === 0) return asked;
+      // A cancelled meeting asks for nothing; a finished one can still be answered.
+      const cancelled = await client
+        .from("meetings")
+        .select("id")
+        .in("id", [...new Set(asked.map((r) => r.meetingId))])
+        .eq("status", "cancelled");
+      if (cancelled.error) {
+        failed.add("pedidos");
+        return asked;
+      }
+      const gone = new Set(
+        ((cancelled.data ?? []) as { id: string }[]).map((m) => m.id),
+      );
+      return asked.filter((r) => !gone.has(r.meetingId));
     }),
     guard(
       "feedback",
@@ -268,7 +296,8 @@ export async function loadBandeja({
     ),
     // Only who publishes asks for drafts to approve; the database refuses the rest.
     guard("borradores", [] as PendingReview[], async () => {
-      if (!publishes) return [];
+      const ctx = await ctxRead;
+      if (!ctx || !isProducer(ctx)) return [];
       const read = await client.rpc("list_pending_reviews", { p_org: orgId });
       const parsed = pendingReviewsSchema.safeParse(read.data);
       if (read.error || !parsed.success) {
@@ -338,6 +367,9 @@ export async function loadBandeja({
       );
     }),
     guard("personas", [] as BandejaPerson[], async () => {
+      const responsibleTeams = ((await ctxRead)?.areas ?? []).filter(
+        (a) => a.level === "responsible",
+      );
       const found = new Map<string, BandejaPerson>();
       await Promise.all(
         responsibleTeams.map(async (team) => {
@@ -366,14 +398,19 @@ export async function loadBandeja({
       return [...found.values()];
     }),
     guard("cuentas", [] as PendingAccount[], async () =>
-      ctx?.admin
+      (await ctxRead)?.admin
         ? (await loadPorAprobar(client, orgId, userId)).pendingAccounts
         : [],
     ),
     guard("puestos", [] as BandejaGap[], async () => {
-      const scope = publishes
-        ? null
-        : new Set(responsibleTeams.map((t) => t.teamId));
+      const ctx = await ctxRead;
+      const responsibleTeams = (ctx?.areas ?? []).filter(
+        (a) => a.level === "responsible",
+      );
+      const scope =
+        ctx && isProducer(ctx)
+          ? null
+          : new Set(responsibleTeams.map((t) => t.teamId));
       if (scope && scope.size === 0) return [];
       // The same four meetings Inicio looks at, in one coverage read of at most 42 days.
       const next = await client
@@ -395,7 +432,7 @@ export async function loadBandeja({
       end.setUTCDate(end.getUTCDate() + 42);
       const limit = end.toISOString().slice(0, 10);
       const within = list.filter((m) => m.date < limit);
-      const read = await client.rpc("coverage_matrix", {
+      const read = await rpc("coverage_matrix", {
         p_org: orgId,
         p_from: within[0].date,
         p_to: within[within.length - 1].date,
@@ -428,7 +465,7 @@ export async function loadBandeja({
       // Who stepped down is a nicety: a failed read names the posts instead.
       return Promise.all(
         [...holes.values()].map(async ({ posts, ...hole }) => {
-          const gone = await client.rpc("team_stepped_down", {
+          const gone = await rpc("team_stepped_down", {
             p_org: orgId,
             p_team: hole.teamId,
             p_meeting: hole.meetingId,
@@ -509,6 +546,8 @@ export async function loadBandeja({
     }),
   ]);
 
+  // A roles read that failed is named first, as when it was read up front.
+  const rolesFailed = !(await ctxRead);
   const meetings = confirmar?.meetings ?? [];
   return {
     ownPersonId: confirmar?.ownPersonId ?? null,
@@ -534,6 +573,6 @@ export async function loadBandeja({
     people,
     accounts,
     gaps,
-    failed: [...failed],
+    failed: rolesFailed ? ["permisos", ...failed] : [...failed],
   };
 }
