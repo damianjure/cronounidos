@@ -245,6 +245,17 @@ export const blockLinks = z.array(
     url: z.string(),
   }),
 );
+/** Slides a message passes to Multimedia: only the link, never the message. */
+export const messageSlides = z.array(
+  z.object({
+    blockKey: z.uuid(),
+    name: z.string(),
+    position: z.number(),
+    url: z.string(),
+  }),
+);
+/** Marked activity keys for the editor; null when the person may not mark. */
+export const slidesMarks = z.array(z.uuid()).nullable();
 export const requestList = z.array(
   z.object({
     id: z.uuid(),

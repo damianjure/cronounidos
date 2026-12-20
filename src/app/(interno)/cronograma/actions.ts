@@ -817,6 +817,39 @@ export async function createBlockLink(input: {
   };
 }
 
+// «Pasar las diapositivas a Multimedia»: Producción marks the activity; the
+// database re-checks who may, the meeting being open and the block being its own.
+const slidesShareInput = z.object({
+  meetingId: z.uuid(),
+  blockKey: z.uuid(),
+  shared: z.boolean(),
+});
+export async function setMessageSlidesShared(input: {
+  meetingId: string;
+  blockKey: string;
+  shared: boolean;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const parsed = slidesShareInput.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, message: "No se pudo cambiar. Probá de nuevo." };
+  const a = await meetingEditorAccess(parsed.data.meetingId);
+  if (!a.ok) return a;
+  const { error } = await a.access.client.rpc("set_message_slides_shared", {
+    p_meeting: parsed.data.meetingId,
+    p_block: parsed.data.blockKey,
+    p_shared: parsed.data.shared,
+  });
+  if (!error) return { ok: true };
+  return {
+    ok: false,
+    message: isDbError(error, "meetingClosed")
+      ? "La reunión está cerrada: ya no se puede cambiar."
+      : isDbError(error, "forbidden")
+        ? "No tenés permiso para cambiar esto."
+        : "No se pudo cambiar. Revisá la conexión e intentá de nuevo.",
+  };
+}
+
 // «Crear persona» from the editor: the same directory create as /personas,
 // with the same permission (`assign`), without contacts or access.
 export async function quickCreatePerson(input: {

@@ -143,6 +143,10 @@ const reshapedLater = [
   // Notas de equipo: la condición de estado de quién lee y de cuándo pierde acceso.
   "note_readers",
   "note_access_on_confirmation",
+  // Diapositivas del mensaje para Multimedia: tres funciones nuevas.
+  "set_message_slides_shared",
+  "list_message_slides_marks",
+  "get_message_slides",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

@@ -15,6 +15,8 @@ import { useReasonPrompt } from "@/components/ui/reason-dialog";
 import { unavailableOn } from "@/lib/availability/model";
 import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
 import { saveBlockTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
+import { setMessageSlidesShared } from "@/app/(interno)/cronograma/actions";
+import { ShareSlides, changeSlidesShare } from "./share-slides";
 import {
   addGuest,
   safeUrl,
@@ -95,6 +97,7 @@ export function DetailPanel({
   pickerData,
   preacher = { canSee: false, canHide: false },
   teamPosts = {},
+  slides = null,
   requestDelete,
   selectBlock,
   setConverting,
@@ -138,6 +141,8 @@ export function DetailPanel({
   preacher?: Preacher;
   /** The team's posts of the meeting, by team: read only, from Personas. */
   teamPosts?: Record<string, TeamPosts>;
+  /** Who may pass message slides to Multimedia: marked keys, saved keys. */
+  slides?: { meetingId: string; marked: string[]; savedKeys: string[] } | null;
   requestDelete: (key: string) => void;
   selectBlock: (key: string) => void;
   setConverting: (index: number | null) => void;
@@ -150,6 +155,9 @@ export function DetailPanel({
   const [templateState, setTemplateState] = useState<TemplateSaveState>({
     status: "idle",
   });
+  const [sharedSlides, setSharedSlides] = useState(
+    () => new Set(slides?.marked ?? []),
+  );
   // The notice belongs to the block it was saved from: reset when it changes.
   const [noticeKey, setNoticeKey] = useState(active?.clientKey);
   // A toast lives under any modal <dialog> (top layer), so inside the mobile
@@ -920,6 +928,32 @@ export function DetailPanel({
                     </>
                   }
                 />
+                {slides && active.messageIds.length > 0 && (
+                  <ShareSlides
+                    key={`${active.clientKey}-slides`}
+                    checked={sharedSlides.has(active.clientKey)}
+                    saved={slides.savedKeys.includes(active.clientKey)}
+                    disabled={busy || demo}
+                    onChange={(next) =>
+                      changeSlidesShare(
+                        next,
+                        (shared) =>
+                          setMessageSlidesShared({
+                            meetingId: slides.meetingId,
+                            blockKey: active.clientKey,
+                            shared,
+                          }),
+                        (shared) =>
+                          setSharedSlides((set) => {
+                            const copy = new Set(set);
+                            if (shared) copy.add(active.clientKey);
+                            else copy.delete(active.clientKey);
+                            return copy;
+                          }),
+                      )
+                    }
+                  />
+                )}
                 <Choices
                   key={`${active.clientKey}-resources`}
                   label="Recursos y enlaces"

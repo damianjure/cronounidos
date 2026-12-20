@@ -125,6 +125,7 @@ export function MeetingEditor({
   pickerData = null,
   preacher = { canSee: true, canHide: false },
   teamPosts = {},
+  slidesShare = null,
   initialReview = null,
   tabs,
   shareAction,
@@ -151,6 +152,8 @@ export function MeetingEditor({
   preacher?: Preacher;
   /** The team's posts of the meeting by team, for the activity sheet. */
   teamPosts?: Record<string, TeamPosts>;
+  /** Who may pass message slides to Multimedia: the marked activity keys. */
+  slidesShare?: { meetingId: string; marked: string[] } | null;
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
   tabs?: React.ReactNode;
@@ -1865,6 +1868,12 @@ export function MeetingEditor({
             pickerData={pickerData}
             preacher={preacher}
             teamPosts={teamPosts}
+            slides={
+              slidesShare && {
+                ...slidesShare,
+                savedKeys: lastSaved.blocks.map((b) => b.clientKey),
+              }
+            }
             requestDelete={requestDelete}
             selectBlock={selectBlock}
             setConverting={setConverting}

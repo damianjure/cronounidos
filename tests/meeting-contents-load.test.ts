@@ -122,6 +122,30 @@ it("material with content gives the tab and the shortcut", async () => {
   });
 });
 
+it("a meeting that only has slides gives the Material shortcut; a failed slides read drops only them", async () => {
+  as([[MEDIA, "multimedia"]]);
+  answers.get_material = ok(emptyMaterial);
+  answers.get_message_slides = ok([
+    {
+      blockKey: "99999999-9999-4999-8999-999999999999",
+      name: "Prédica",
+      position: 2,
+      url: "https://www.canva.com/design/AAA/view",
+    },
+  ]);
+  expect(await loadMeetingContents(id)).toEqual({
+    tabs: ["material"],
+    shortcuts: ["material"],
+  });
+  answers.get_message_slides = fail;
+  expect(await loadMeetingContents(id)).toEqual({
+    tabs: ["material"],
+    shortcuts: [],
+  });
+  answers.get_material = ok(fullMaterial);
+  expect((await loadMeetingContents(id)).shortcuts).toEqual(["material"]);
+});
+
 it("Sonido sees nothing new, and reads neither songs nor material", async () => {
   as([[SOUND, "sound"]]);
   answers.repertoire_song_counts = ok([{ meeting_id: id, songs: 0 }]);

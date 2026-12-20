@@ -7,7 +7,11 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { loadOutcome } from "@/lib/load-outcome";
-import { blockLinks, materialView } from "@/lib/music/repertoire";
+import {
+  blockLinks,
+  materialView,
+  messageSlides,
+} from "@/lib/music/repertoire";
 import { permissionRpc } from "@/lib/permission-rpc";
 
 // «Reunión por momento»: what the meeting header needs to decide which moments
@@ -451,6 +455,8 @@ export function withMaterialAccess(
 /**
  * Material blocks that received a song, a note or a link; the rest are empty.
  * `linkBlockKeys` are the block keys of the links the viewer can see.
+ * `slideBlockKeys` are activities whose message slides were passed on; they
+ * count even when the view has no block for them (nothing else was received).
  */
 export function materialContentCount(
   view: {
@@ -461,15 +467,20 @@ export function materialContentCount(
     }[];
   } | null,
   linkBlockKeys: readonly string[] = [],
+  slideBlockKeys: readonly string[] = [],
 ): number {
   if (!view) return 0;
   const linked = new Set(linkBlockKeys);
-  return view.blocks.filter(
+  const slides = new Set(slideBlockKeys);
+  const counted = view.blocks.filter(
     (b) =>
       b.songs.length > 0 ||
       b.notes.length > 0 ||
-      (b.blockKey !== undefined && linked.has(b.blockKey)),
-  ).length;
+      (b.blockKey !== undefined &&
+        (linked.has(b.blockKey) || slides.has(b.blockKey))),
+  );
+  for (const b of view.blocks) if (b.blockKey) slides.delete(b.blockKey);
+  return counted.length + slides.size;
 }
 
 /** «Desde «Te toca» y la tarjeta de Inicio se llega en un toque». */
@@ -537,7 +548,7 @@ export const loadMeetingContents = cache(
       }));
       const has = (tab: ContenidoTab) =>
         teams.some((team) => team.areaKey === CONTENT_AREA[tab]);
-      const [counts, material, links] = await Promise.all([
+      const [counts, material, links, slides] = await Promise.all([
         has("musica")
           ? a.client.rpc("repertoire_song_counts", { p_meetings: [id] })
           : null,
@@ -546,6 +557,9 @@ export const loadMeetingContents = cache(
           : null,
         has("material")
           ? a.client.rpc("list_block_links", { p_meeting: id })
+          : null,
+        has("material")
+          ? a.client.rpc("get_message_slides", { p_meeting: id })
           : null,
       ]);
       let songs = 0;
@@ -567,9 +581,13 @@ export const loadMeetingContents = cache(
         // A failed link read only drops the links: songs and notes still count.
         const linkRows =
           links && !links.error ? blockLinks.safeParse(links.data) : null;
+        // Same for the slides of a message: a failed read drops only them.
+        const slideRows =
+          slides && !slides.error ? messageSlides.safeParse(slides.data) : null;
         materialBlocks = materialContentCount(
           view.success ? view.data : null,
           linkRows?.success ? linkRows.data.map((l) => l.blockKey) : [],
+          slideRows?.success ? slideRows.data.map((r) => r.blockKey) : [],
         );
       }
       const canOpen = has("material")

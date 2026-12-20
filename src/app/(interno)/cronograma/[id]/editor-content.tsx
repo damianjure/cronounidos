@@ -44,6 +44,7 @@ import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 import { permissionRpc } from "@/lib/permission-rpc";
 import { meetingVisible } from "@/lib/meeting-visible";
 import { teamPostsView } from "@/lib/editor/team-posts";
+import { slidesMarks as slidesMarksSchema } from "@/lib/music/repertoire";
 import { MeetingMissing } from "@/components/meeting/meeting-missing";
 import { Consultation } from "./ver/consultation";
 
@@ -192,6 +193,7 @@ export async function EditorContent({
     leftFree,
     pickerData,
     preacherControls,
+    slidesMarks,
   ] = await Promise.all([
     // «Compartir» after publishing: the same permission as the share page.
     loadMeetingNav(id),
@@ -250,6 +252,13 @@ export async function EditorContent({
           approved.client.rpc("preacher_controls", { p_org: approved.orgId }),
         ).then((r) => parsePreacherControls(r.data))
       : parsePreacherControls(null),
+    // Who may pass the message slides to Multimedia gets the marked keys;
+    // anyone else (or a failed read) gets null and the option is not offered.
+    approved
+      ? Promise.resolve(
+          approved.client.rpc("list_message_slides_marks", { p_meeting: id }),
+        ).then((r) => (r.error ? null : slidesMarksSchema.safeParse(r.data)))
+      : null,
   ]);
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const canShare =
@@ -325,6 +334,11 @@ export async function EditorContent({
           unavailability={away.data ?? []}
           pickerData={pickerData}
           preacher={preacherControls}
+          slidesShare={
+            slidesMarks?.success && slidesMarks.data
+              ? { meetingId: id, marked: slidesMarks.data }
+              : null
+          }
           teamPosts={Object.fromEntries(
             teamPostsView(staffingView?.success ? staffingView.data : null),
           )}
