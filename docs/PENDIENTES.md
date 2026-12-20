@@ -18,7 +18,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por decidir (tuyo)
 
 - [ ] Alta · **Adoptar o no la copia «Simplificar por rol»** (rama `feat/simplificar-por-rol`): si se adopta, pasa a `DESIGN.md`, se aplican sus tres migraciones a la base real y se publica. (recorrido de la copia «Simplificar por rol», 20/12/2026)
-- [ ] Alta · **Privacidad de ensayos en la app publicada:** aplicar a la base real la corrección de `team_stepped_down` (`20270218121500`), aunque no se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Alta · **Privacidad de ensayos en la app publicada:** aplicar a la base real la corrección de `team_stepped_down` (`20270218121500` y `20270218121600`), aunque no se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] **«Ya no puedo» con puesto y actividades:** hoy anula solo el puesto; las actividades siguen confirmadas y la reunión dice «Confirmado». Decidir si anula todo o lo pregunta. Pasa también en la app publicada. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] **Que el Pastor cargue su propio mensaje** (título, predicador y enlace) sin pertenecer a Programa. Es lo que más pidieron los pastores simulados. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] **Versículo del mensaje:** no hay dónde escribirlo. (recorrido de la copia «Simplificar por rol», 20/12/2026)

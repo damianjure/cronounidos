@@ -138,6 +138,8 @@ const reshapedLater = [
   // Indicaciones en vivo: agrega `private.serves_in_live` y reescribe el cuerpo.
   "serves_in_live",
   "get_live_snapshot",
+  // Simplificar por rol: el ensayo privado no se informa fuera de su público.
+  "team_stepped_down",
   // «Te toca» con la hora del turno: agrega una columna al retorno.
   "my_assignment_calendar",
   // Notas de equipo: la condición de estado de quién lee y de cuándo pierde acceso.
