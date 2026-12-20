@@ -24,13 +24,15 @@ const DECLINE_NOTE =
 const UNSURE_NOTE =
   "Te vamos a recordar 7 y 2 días antes de la reunión. Podés confirmar o avisar que no podés cuando quieras.";
 
-/** «Cámara y video · Cámara 1»: the team and the post of the assignment. */
-function postLabel(row: ConfirmationRow) {
-  return (
-    [row.teamName, row.roleName].filter(Boolean).join(" · ") ||
-    "Sin equipo ni puesto"
-  );
-}
+/**
+ * «Cámara y video · Cámara 1»: the team and the post of the assignment. Who only
+ * takes part in an activity («Mensaje») reads the activity itself.
+ */
+const hasPost = (row: ConfirmationRow) => !!(row.teamName || row.roleName);
+const postLabel = (row: ConfirmationRow) =>
+  hasPost(row)
+    ? [row.teamName, row.roleName].filter(Boolean).join(" · ")
+    : row.activity;
 
 function RowHistory({ row }: { row: ConfirmationRow }) {
   return (
@@ -107,7 +109,7 @@ export function MeetingCard({
                 <ChipPill chip={answerChip(row.status)} />
               )}
             </div>
-            {row.activity !== MEETING_POST && (
+            {row.activity !== MEETING_POST && hasPost(row) && (
               <p className="muted">{row.activity}</p>
             )}
             {row.note && (
