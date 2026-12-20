@@ -8,6 +8,7 @@ import {
   parseBandejaTab,
 } from "@/components/bandeja/bandeja-header";
 import { BandejaCountSync } from "@/components/bandeja/count-badge";
+import { RefreshOnBack } from "@/components/bandeja/refresh-on-back";
 import { BandejaResponder } from "@/components/bandeja/responder";
 import { InvitationResults } from "@/components/invitation-results";
 import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
@@ -62,6 +63,7 @@ export default async function Bandeja({
   const pending = load.failed.length ? null : bandejaList(load).length;
   return (
     <>
+      <RefreshOnBack />
       <BandejaCountSync pending={pending} unread={unread} />
       <BandejaHeader
         current={tab}
