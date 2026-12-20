@@ -34,7 +34,8 @@ import {
 } from "@/lib/respuestas";
 import { pendingReviewsSchema, type PendingReview } from "@/lib/review-inbox";
 import { argentinaDate } from "@/lib/schedule-list";
-import { matrixRows } from "@/lib/staffing/coverage";
+import { coverageRange, matrixRows } from "@/lib/staffing/coverage";
+import { staffing } from "@/lib/staffing/model";
 import { loadTeamPersonRequests } from "@/lib/team-person-requests";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 
@@ -150,6 +151,39 @@ export type BandejaLoad = {
   gaps: BandejaGap[];
   failed: BandejaSource[];
 };
+
+/**
+ * A team with a Responsable assigns only its own people, so a gap or a swap of
+ * that team is not the caller's to decide. One staffing read per meeting; a
+ * read that fails keeps the item (the database still refuses what it must).
+ */
+async function assignableOnly<T>(
+  rpc: OnceRpc,
+  items: T[],
+  at: (item: T) => { meetingId: string; teamId: string | null },
+): Promise<T[]> {
+  const meetings = [...new Set(items.map((i) => at(i).meetingId))];
+  const refused = new Set<string>();
+  await Promise.all(
+    meetings.map(async (meetingId) => {
+      try {
+        const read = await rpc("get_meeting_staffing", {
+          p_meeting: meetingId,
+        });
+        const view = staffing.safeParse(read.error ? null : read.data);
+        if (!view.success) return;
+        for (const team of view.data.teams)
+          if (team.canAssign === false) refused.add(`${meetingId}:${team.id}`);
+      } catch {
+        /* Keep the items of this meeting. */
+      }
+    }),
+  );
+  return items.filter((i) => {
+    const { meetingId, teamId } = at(i);
+    return !teamId || !refused.has(`${meetingId}:${teamId}`);
+  });
+}
 
 const notices = z.array(
   z.object({
@@ -428,15 +462,9 @@ export async function loadBandeja({
         date: string;
       }[];
       if (list.length === 0) return [];
-      const end = new Date(`${list[0].date}T00:00:00Z`);
-      end.setUTCDate(end.getUTCDate() + 42);
-      const limit = end.toISOString().slice(0, 10);
-      const within = list.filter((m) => m.date < limit);
-      const read = await rpc("coverage_matrix", {
-        p_org: orgId,
-        p_from: within[0].date,
-        p_to: within[within.length - 1].date,
-      });
+      const range = coverageRange(list[0].date);
+      const within = list.filter((m) => m.date < range.p_to);
+      const read = await rpc("coverage_matrix", { p_org: orgId, ...range });
       const rows = matrixRows.safeParse(read.error ? null : read.data);
       if (!rows.success) throw new Error("coverage");
       const holes = new Map<string, BandejaGap & { posts: string[] }>();
@@ -463,8 +491,13 @@ export async function loadBandeja({
         holes.set(key, hole);
       }
       // Who stepped down is a nicety: a failed read names the posts instead.
+      const decidable = await assignableOnly(
+        rpc,
+        [...holes.values()],
+        (h) => h,
+      );
       return Promise.all(
-        [...holes.values()].map(async ({ posts, ...hole }) => {
+        decidable.map(async ({ posts, ...hole }) => {
           const gone = await rpc("team_stepped_down", {
             p_org: orgId,
             p_team: hole.teamId,
@@ -504,7 +537,7 @@ export async function loadBandeja({
       const [pending, meetingRows] = await Promise.all([
         client
           .from("swap_requests")
-          .select("assignment_id")
+          .select("assignment_id,team_id")
           .eq("status", "pending")
           .in("assignment_id", [...new Set(rows.map((n) => n.assignment_id!))]),
         client
@@ -513,10 +546,13 @@ export async function loadBandeja({
           .in("id", [...new Set(rows.map((n) => n.meeting_id!))]),
       ]);
       if (pending.error || meetingRows.error) throw new Error("swaps");
-      const waiting = new Set(
-        ((pending.data ?? []) as { assignment_id: string }[]).map(
-          (r) => r.assignment_id,
-        ),
+      const pendingRows = (pending.data ?? []) as {
+        assignment_id: string;
+        team_id?: string | null;
+      }[];
+      const waiting = new Set(pendingRows.map((r) => r.assignment_id));
+      const teamOf = new Map(
+        pendingRows.map((r) => [r.assignment_id, r.team_id ?? null]),
       );
       const open = new Map(
         (
@@ -536,13 +572,17 @@ export async function loadBandeja({
       );
       // One decision per assignment: its newest notice.
       const seen = new Set<string>();
-      return rows.flatMap((notice) => {
+      const asked = rows.flatMap((notice) => {
         const date = open.get(notice.meeting_id!);
         if (!date || !waiting.has(notice.assignment_id!)) return [];
         if (seen.has(notice.assignment_id!)) return [];
         seen.add(notice.assignment_id!);
         return [{ notice, date }];
       });
+      return assignableOnly(rpc, asked, (w) => ({
+        meetingId: w.notice.meeting_id!,
+        teamId: teamOf.get(w.notice.assignment_id!) ?? null,
+      }));
     }),
   ]);
 

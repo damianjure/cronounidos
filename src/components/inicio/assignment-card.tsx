@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, CalendarDays } from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
@@ -373,6 +373,20 @@ export function AssignmentDates({
             ))}
           </TapList>
         )
+      )}
+      {own && (
+        // With dates of their own the list shows no other meeting: one row opens them all.
+        <TapList>
+          <TapRow
+            href="/cronograma"
+            lead={
+              <span className="tap-row-icon" aria-hidden="true">
+                <CalendarDays size={18} />
+              </span>
+            }
+            title="Ver todas las reuniones"
+          />
+        </TapList>
       )}
       {failed && (
         <p className="muted" role="status">

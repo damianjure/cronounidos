@@ -142,11 +142,14 @@ export async function decideSwapFromNotice(form: FormData) {
   if (error)
     return redirect(
       `/bandeja?tab=responder&error=${
-        isDbError(error, "personUnavailable")
-          ? "disponibilidad"
-          : isDbError(error, "swapNotPending") || isDbError(error, "swapStale")
-            ? "resuelto"
-            : "guardar"
+        isDbError(error, "forbidden")
+          ? "decide"
+          : isDbError(error, "personUnavailable")
+            ? "disponibilidad"
+            : isDbError(error, "swapNotPending") ||
+                isDbError(error, "swapStale")
+              ? "resuelto"
+              : "guardar"
       }`,
     );
   refresh(notice.meeting_id);

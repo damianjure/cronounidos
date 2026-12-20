@@ -68,6 +68,11 @@ const afterAnswer = () => {
   lastRead = 0;
   window.setTimeout(() => void read(true), 1500);
 };
+/** Read the number again now: a notice was just opened somewhere else. */
+export function readBandejaCountsNow() {
+  lastRead = 0;
+  void read(true);
+}
 function subscribe(listener: () => void) {
   if (listeners.size === 0) {
     document.addEventListener("submit", afterAnswer, true);

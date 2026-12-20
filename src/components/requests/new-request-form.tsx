@@ -3,7 +3,10 @@ import { SheetDialog } from "@/components/account-sheet";
 import { DraftForm } from "@/components/draft-form";
 import { SubmitButton } from "@/components/submit-button";
 import { meetingOptionLabel } from "@/lib/date-label";
-import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
+import {
+  CLOSED_MEETING_STATUSES,
+  MEETING_CHOICES_LIMIT,
+} from "@/lib/request-meetings";
 import { argentinaDate } from "@/lib/schedule-list";
 import { sendRequest } from "@/app/(interno)/pedidos/actions";
 
@@ -28,7 +31,7 @@ export async function loadRequestSheetData(
       .gte("date", argentinaDate())
       .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
       .order("date")
-      .limit(12),
+      .limit(MEETING_CHOICES_LIMIT),
     client.from("teams").select("id,name").eq("active", true).order("name"),
     client.rpc("pastor_recipients", { p_org: orgId }),
   ]);

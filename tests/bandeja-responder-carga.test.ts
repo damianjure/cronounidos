@@ -82,6 +82,24 @@ const pendingMeeting = {
     },
   ],
 };
+const staffingFor = (
+  meeting: number,
+  teams: { id: string; canAssign?: boolean }[],
+) => ({
+  meetingId: id(meeting),
+  title: "Culto",
+  version: 1,
+  closed: false,
+  teams: teams.map((t) => ({
+    id: t.id,
+    name: "Sonido",
+    configure: false,
+    canAssign: t.canAssign,
+    roles: [],
+    people: [],
+    positions: [],
+  })),
+});
 let down: string[] = [];
 beforeEach(() => {
   vi.resetAllMocks();
@@ -302,6 +320,82 @@ describe("loadBandeja", () => {
     expect(load.failed).toContain("puestos");
   });
 
+  it("a gap of a team whose Responsable assigns is not shown to Coordinación; one staffing read per meeting", async () => {
+    m.nav.mockResolvedValue(COORD);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    const post = (team: string) => ({
+      meetingId: id(60),
+      teamId: team,
+      teamName: "Sonido",
+      roleId: id(90),
+      roleName: "FOH",
+      priority: "required",
+      status: "unavailable",
+    });
+    m.rpc.mockImplementation(async (name: string) => {
+      if (name === "coverage_matrix")
+        return { data: [post(id(70)), post(id(71))], error: null };
+      if (name === "get_meeting_staffing")
+        return {
+          data: staffingFor(60, [
+            { id: id(70), canAssign: false },
+            { id: id(71), canAssign: true },
+          ]),
+          error: null,
+        };
+      return { data: [], error: null };
+    });
+    const load = await loadBandeja(reader);
+    expect(load.gaps.map((g) => g.teamId)).toEqual([id(71)]);
+    expect(calls("get_meeting_staffing")).toBe(1);
+  });
+
+  it("a failed staffing read keeps the gap", async () => {
+    m.nav.mockResolvedValue(COORD);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    down = ["get_meeting_staffing"];
+    m.rpc.mockImplementation(async (name: string) => {
+      if (name === "get_meeting_staffing")
+        return { data: null, error: { message: "down" } };
+      if (name === "coverage_matrix")
+        return {
+          data: [
+            {
+              meetingId: id(60),
+              teamId: id(70),
+              teamName: "Sonido",
+              roleId: id(90),
+              roleName: "FOH",
+              priority: "required",
+              status: "unavailable",
+            },
+          ],
+          error: null,
+        };
+      return { data: [], error: null };
+    });
+    const load = await loadBandeja(reader);
+    expect(load.gaps).toHaveLength(1);
+    expect(load.failed).toEqual([]);
+  });
+
+  it("coverage_matrix gets p_to 42 days after the first meeting, also with one meeting or all on one day", async () => {
+    m.nav.mockResolvedValue(COORD);
+    for (const meetings of [
+      [{ id: id(60), title: "Culto", date: "2099-03-03" }],
+      [
+        { id: id(60), title: "Culto", date: "2099-03-03" },
+        { id: id(61), title: "Tarde", date: "2099-03-03" },
+      ],
+    ]) {
+      m.rpc.mockClear();
+      m.tables.meetings = meetings;
+      await loadBandeja(reader);
+      const args = m.rpc.mock.calls.find((c) => c[0] === "coverage_matrix")![1];
+      expect(args).toMatchObject({ p_from: "2099-03-03", p_to: "2099-04-14" });
+    }
+  });
+
   it("the number is the length of the list", async () => {
     m.rpc.mockImplementation(async (name: string) => ({
       data:
@@ -413,6 +507,38 @@ describe("loadBandeja", () => {
       swapWorld();
       const load = await loadBandeja({ ...reader, client: failing });
       expect(load.failed).toContain("cambios");
+    });
+    it("a swap of a team whose Responsable assigns is not asked of whoever cannot assign", async () => {
+      swapWorld();
+      m.tables.swap_requests = [{ assignment_id: id(600), team_id: id(70) }];
+      m.rpc.mockImplementation(async (name: string) => ({
+        data:
+          name === "get_meeting_staffing"
+            ? staffingFor(500, [{ id: id(70), canAssign: false }])
+            : [],
+        error: null,
+      }));
+      expect((await loadBandeja(reader)).swaps).toEqual([]);
+      expect(calls("get_meeting_staffing")).toBe(1);
+    });
+
+    it("keeps the swap when the team may be assigned or the staffing read fails", async () => {
+      swapWorld();
+      m.tables.swap_requests = [{ assignment_id: id(600), team_id: id(70) }];
+      m.rpc.mockImplementation(async (name: string) => ({
+        data:
+          name === "get_meeting_staffing"
+            ? staffingFor(500, [{ id: id(70), canAssign: true }])
+            : [],
+        error: null,
+      }));
+      expect((await loadBandeja(reader)).swaps).toHaveLength(1);
+      m.rpc.mockImplementation(async (name: string) =>
+        name === "get_meeting_staffing"
+          ? { data: null, error: { message: "down" } }
+          : { data: [], error: null },
+      );
+      expect((await loadBandeja(reader)).swaps).toHaveLength(1);
     });
   });
 });

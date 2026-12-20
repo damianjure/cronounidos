@@ -22,7 +22,11 @@ export async function sendNote(form: FormData) {
     teams: ids(form, "team"),
     mentions: ids(form, "mention"),
   });
-  if (!p.success) return redirect("/bandeja?tab=enviado&error=datos");
+  // A note with no team ticked says so; any other bad field keeps the old text.
+  if (!p.success)
+    return redirect(
+      `/bandeja?tab=enviado&error=${ids(form, "team").length === 0 ? "equipo" : "datos"}`,
+    );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { data, error } = await access.client.rpc("create_team_note", {

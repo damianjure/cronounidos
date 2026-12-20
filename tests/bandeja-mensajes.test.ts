@@ -57,3 +57,11 @@ describe("what «Responder» says after an answer", () => {
     });
   });
 });
+
+describe("a swap decided by whoever may not", () => {
+  it("says the team's Responsable decides it", () => {
+    expect(say({ error: "decide" }).error).toBe(
+      "Este cambio lo decide el responsable del equipo.",
+    );
+  });
+});

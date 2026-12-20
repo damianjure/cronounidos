@@ -44,6 +44,7 @@ export type TeamNote = z.infer<typeof noteList>[number];
 export const noteErrorText: Record<string, string> = {
   permiso: "No tenés permiso para hacer esto.",
   destino: "Elegí al menos un equipo de destino válido.",
+  equipo: "Elegí al menos un equipo.",
   mencion: "Solo podés mencionar a personas de los equipos elegidos.",
   reunion: "Esa reunión no está disponible para vincular.",
   datos: "Revisá el texto e intentá de nuevo.",

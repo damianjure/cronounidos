@@ -20,6 +20,7 @@ const ERRORS: Record<string, string> = {
   "cambio-pendiente":
     "Ya hay un pedido de cambio esperando para esa asignación.",
   resuelto: "Ese pedido de cambio ya fue resuelto o la asignación cambió.",
+  decide: "Este cambio lo decide el responsable del equipo.",
   disponibilidad:
     "Esa persona no puede ese día. Elegí otra o anotá el motivo en Puestos.",
   // Feedback, which shares the list now: its own codes.

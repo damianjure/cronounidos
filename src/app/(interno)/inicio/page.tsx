@@ -4,7 +4,7 @@ import { PracticeInvite } from "@/components/practice/practice-invite";
 import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
 import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
-import { matrixRows } from "@/lib/staffing/coverage";
+import { coverageRange, matrixRows } from "@/lib/staffing/coverage";
 import {
   nextTeamStaffing,
   steppedDownRows,
@@ -329,8 +329,7 @@ export default async function Dashboard({
             const soon = (upcoming.data ?? []).slice(0, 4);
             const read = await rpcOnce("coverage_matrix", {
               p_org: access.orgId,
-              p_from: nextMeeting.date,
-              p_to: soon[soon.length - 1].date,
+              ...coverageRange(nextMeeting.date),
             });
             const rows = matrixRows.safeParse(read.error ? null : read.data);
             if (rows.success) {

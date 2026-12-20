@@ -3,6 +3,7 @@ import { SheetDialog } from "@/components/account-sheet";
 import { DraftForm } from "@/components/draft-form";
 import { SubmitButton } from "@/components/submit-button";
 import { dateLabel } from "@/lib/date-label";
+import { MEETING_CHOICES_LIMIT } from "@/lib/request-meetings";
 import { argentinaDate } from "@/lib/schedule-list";
 import { noteCandidates } from "@/lib/team-notes";
 import { sendNote } from "@/app/(interno)/notas/actions";
@@ -48,7 +49,7 @@ export async function loadNoteSheetData(
       .gte("date", argentinaDate())
       .neq("status", "cancelled")
       .order("date")
-      .limit(12),
+      .limit(MEETING_CHOICES_LIMIT),
   ]);
   const all = teams.data ?? [];
   const shown = all.slice(0, MAX_NOTE_TEAMS);

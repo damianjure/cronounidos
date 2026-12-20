@@ -1,4 +1,4 @@
-import { TapRow } from "@/components/tap-row";
+import { NoticeTapRow } from "@/components/bandeja/notice-tap-row";
 import { historyHour } from "@/lib/action-history";
 import {
   isPlannerNotice,
@@ -63,8 +63,10 @@ export function NoticeRow({
     </>
   );
   return href ? (
-    <TapRow
+    <NoticeTapRow
       key={notice.id}
+      noticeId={notice.id}
+      unread={!notice.read_at}
       href={href}
       lead={
         !notice.read_at ? (

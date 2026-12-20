@@ -147,3 +147,23 @@ it("cancels the caller's own pending request", async () => {
     "/bandeja?tab=responder&ok=cancelado",
   );
 });
+it("a forbidden decision says the team's Responsable decides it", async () => {
+  m.notice.mockResolvedValue({
+    data: {
+      id: notice,
+      kind: "planner_swap_request",
+      assignment_id: assignment,
+      meeting_id: meeting,
+    },
+    error: null,
+  });
+  m.pending.mockResolvedValue({ data: { id: request }, error: null });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  });
+  await decideSwapFromNotice(form({ noticeId: notice, decision: "approve" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/bandeja?tab=responder&error=decide",
+  );
+});

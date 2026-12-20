@@ -147,7 +147,7 @@ export default async function MiServicio({
         <>
           <p className="page-action">
             <Link className="button button-outline" href={queriesHref}>
-              Ver consultas en Responder
+              Ver consultas en la Bandeja
             </Link>
           </p>
           <AvailabilityView access={access} query={{ ok, error, t }} embedded />
