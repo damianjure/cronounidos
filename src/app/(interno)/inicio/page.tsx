@@ -129,6 +129,11 @@ export default async function Dashboard({
   );
   // Only read below when Inicio shows its own list; never left unhandled.
   requestsStarted.catch(() => null);
+  // Only the caller's own published assignments, never the meetings an
+  // administrator can confirm for others.
+  const calendarRead = Promise.resolve(
+    access.client.rpc("my_assignment_calendar"),
+  );
   const rpcOnce = onceRpc(access.client);
   const [
     bandejaLoad,
@@ -159,6 +164,7 @@ export default async function Dashboard({
         availability: availabilityRead,
         asks: asksRead,
         requests: requestsStarted,
+        calendar: calendarRead,
         rpc: rpcOnce,
       },
     }).catch(() => null),
@@ -179,9 +185,7 @@ export default async function Dashboard({
       .order("date")
       .order("id")
       .limit(4),
-    // Only the caller's own published assignments, never the meetings an
-    // administrator can confirm for others.
-    access.client.rpc("my_assignment_calendar"),
+    calendarRead,
     access.client.rpc("my_welcome"),
     // Decoration only: a failed read just drops the greeting.
     access.client

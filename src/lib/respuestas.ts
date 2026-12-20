@@ -1,6 +1,7 @@
 import { loadMeetingAsks } from "@/lib/availability/asks";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { calendarAssignment } from "./calendar/ics";
 import {
   confirmationMeetingList,
   confirmationSnapshot,
@@ -118,6 +119,55 @@ export async function loadConfirmar(
     });
   });
   return { ownPersonId, meetings, proposals, failed, proposalsFailed };
+}
+
+/**
+ * The same turns for a screen that only counts them (Inicio), taken from the
+ * viewer's own calendar it already read: no snapshot per meeting. The calendar
+ * leaves out what was declined and carries no person, history nor notes, so
+ * never draw answer cards from this.
+ */
+export async function loadTurnsToCount(
+  client: SupabaseClient,
+  calendar: PromiseLike<{ data: unknown; error: unknown }>,
+): ReturnType<typeof loadConfirmar> {
+  const [read, proposals] = await Promise.all([
+    calendar,
+    client.rpc("my_live_replacement_proposals"),
+  ]);
+  const rows = z.array(calendarAssignment).safeParse(read.data);
+  const failed = !!read.error || !rows.success;
+  const meetings = new Map<string, ConfirmMeeting>();
+  for (const row of failed ? [] : rows.data) {
+    const meeting = meetings.get(row.meeting_id) ?? {
+      meetingId: row.meeting_id,
+      title: row.title,
+      date: argentinaDate(new Date(row.starts_at)),
+      own: [],
+      managesOthers: false,
+    };
+    meeting.own.push({
+      id: row.assignment_id,
+      status: row.status,
+      respondedAt: null,
+      personId: "",
+      personName: "",
+      teamName: row.team,
+      roleName: row.role,
+      activity: row.activity ?? "",
+      history: [],
+    });
+    meetings.set(row.meeting_id, meeting);
+  }
+  return {
+    ownPersonId: null,
+    meetings: [...meetings.values()],
+    proposals: (Array.isArray(proposals.data)
+      ? proposals.data
+      : []) as LiveProposal[],
+    failed,
+    proposalsFailed: !!proposals.error || !Array.isArray(proposals.data),
+  };
 }
 
 /**

@@ -29,6 +29,7 @@ import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
 import {
   isAnsweredCard,
   loadConfirmar,
+  loadTurnsToCount,
   type ConfirmMeeting,
   type LiveProposal,
 } from "@/lib/respuestas";
@@ -84,6 +85,8 @@ export type BandejaReader = {
     availability?: PromiseLike<{ data: unknown; error: unknown }>;
     asks?: Promise<MeetingAsk[] | null>;
     requests?: PromiseLike<{ data: unknown; error: unknown }>;
+    /** The viewer's calendar, when the caller only counts (`loadTurnsToCount`). */
+    calendar?: PromiseLike<{ data: unknown; error: unknown }>;
     /** One answer per name and arguments, for the reads both sides make. */
     rpc?: OnceRpc;
   };
@@ -246,7 +249,9 @@ export async function loadBandeja({
     swaps,
   ] = await Promise.all([
     guard("turnos", null, async () => {
-      const read = await loadConfirmar(client, orgId, userId, requestedMeeting);
+      const read = shared?.calendar
+        ? await loadTurnsToCount(client, shared.calendar)
+        : await loadConfirmar(client, orgId, userId, requestedMeeting);
       if (read.failed || read.proposalsFailed) failed.add("turnos");
       return read;
     }),
