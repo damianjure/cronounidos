@@ -1533,5 +1533,8 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
   - Abrir un aviso lo marca leído. La nota propia sin respuestas no cuenta como sin leer.
   - En Inicio, quien tiene fechas propias ve «Ver todas las reuniones» en lugar de la lista «Próximas».
   - Con dos puestos en la misma reunión, Inicio nombra el que falta contestar.
+  - En Bandeja › Responder solo la primera reunión aparece abierta; las siguientes son una fila cerrada («27 de diciembre · 2 por contestar») que se abre al tocarla. Pedido por los tres jueces y aprobado para la copia por el propietario (20/12/2026).
+  - «Ya no puedo» dice en el cartel qué deja y qué sigue confirmado.
+  - Si la tarjeta de Inicio ya pide responder una reunión, la fila de abajo cuenta solo el resto («2 cosas más esperan tu respuesta»).
   - Las diapositivas se pasan con una marca por actividad que pone Coordinación. No se copia el enlace: si se corrige en la biblioteca, cambia sin volver a publicar, y al desmarcar se retira en el momento.
 - **Hallazgo de permisos, también en la app publicada:** `team_stepped_down` no respetaba la privacidad del ensayo de un equipo: quien planifica y conoce el identificador podía leer quién se bajó. En la copia lo corrige `20270218121500`; en la base real sigue igual hasta que el propietario lo apruebe.

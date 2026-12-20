@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (20/12/2026):** 365 abiertos: 3 en «Ahora», 42 por decidir, 187 de código, 62 para probar en celular o cuenta real, 69 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (20/12/2026):** 363 abiertos: 3 en «Ahora», 42 por decidir, 185 de código, 62 para probar en celular o cuenta real, 69 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -103,8 +103,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 ## Por construir o arreglar (código)
 
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
-- [ ] Inicio cuenta doble: la tarjeta grande ya es un pendiente y debajo dice «N cosas esperan tu respuesta». (jueces de la copia «Simplificar por rol», 20/12/2026)
-- [ ] La hoja «¿Confirmás que no podés?» no dice qué se anula (puesto, actividades). (jueces de la copia «Simplificar por rol», 20/12/2026)
+- [x] ~~Inicio cuenta doble: la tarjeta grande ya es un pendiente y debajo dice «N cosas esperan tu respuesta».~~ Hecho en la copia (20/12/2026). (jueces de la copia «Simplificar por rol», 20/12/2026)
+- [x] ~~La hoja «¿Confirmás que no podés?» no dice qué se anula (puesto, actividades).~~ Hecho en la copia (20/12/2026). (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «Lo mío» dice «No tenés actividades asignadas» a quien tiene un puesto. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Los pedidos se leen en primera persona («Pedí 1 puesto…») también para quien los resuelve. Pasa también en la app publicada. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [ ] «Se avisará a N personas» al publicar no dice a quiénes. (recorrido de la copia «Simplificar por rol», 20/12/2026)
