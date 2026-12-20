@@ -373,3 +373,12 @@ it("con los dos equipos, primero la pestaña de la función principal", async ()
   // Sin permiso de Personas en esta reunión, la fila es Programa + el contenido.
   expect(labels).toEqual(["Programa", "Material", "Música", "En vivo"]);
 });
+
+it("Música aparece como pestaña aunque la reunión todavía no tenga canciones", async () => {
+  functions([{ team_id: MUSIC_TEAM, is_primary: true }]);
+  answers.repertoire_song_counts = ok([{ meeting_id: id, songs: 0 }]);
+  withTeams([{ team_id: MUSIC_TEAM, area_key: "music", primary: true }]);
+  const html = await draw();
+  expect(html).toContain(`href="/repertorio/${id}"`);
+  expect(html).not.toContain("Ver la música");
+});

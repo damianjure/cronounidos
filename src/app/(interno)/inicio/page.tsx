@@ -692,7 +692,7 @@ export default async function Dashboard({
   // «Desde la tarjeta de Inicio se llega en un toque» a la música y al material
   // del equipo de la persona en esa reunión (DECISIONS 25/11/2026).
   const assignmentContents = shownAssignment
-    ? (await loadMeetingContents(shownAssignment.id)).tabs
+    ? (await loadMeetingContents(shownAssignment.id)).shortcuts
     : [];
   const shownAssignmentHref = shownAssignment
     ? answerPath(shownAssignment.id)
@@ -730,7 +730,7 @@ export default async function Dashboard({
           emphasized.date,
         ),
         answeredNext
-          ? loadMeetingContents(answeredNext.id).then((read) => read.tabs)
+          ? loadMeetingContents(answeredNext.id).then((read) => read.shortcuts)
           : assignmentContents,
       ])
     : [null, null, []];
