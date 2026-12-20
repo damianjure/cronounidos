@@ -62,7 +62,7 @@ export function RequestItem({
             Escribí tu respuesta
             <textarea name="text" required rows={3} maxLength={2000} />
           </label>
-          <SubmitButton>Responder</SubmitButton>
+          <SubmitButton variant="outline">Responder</SubmitButton>
         </form>
       )}
     </li>
