@@ -143,8 +143,8 @@ export function AskButton({
           >
             <div className="answer-dialog-head">
               <h2 id={titleId}>{question}</h2>
-              {detail && <p>{detail}</p>}
             </div>
+            {detail && <p className="answer-dialog-detail">{detail}</p>}
             <Button
               type="button"
               onClick={(event) => {
