@@ -36,6 +36,16 @@ it("the number row says how many wait, never a zero, and a failed read has no nu
   );
 });
 
+it("when «Ahora» already shows one thing waiting, the row counts only the rest", () => {
+  expect(bandejaRow(1, true)).toBeNull();
+  expect(bandejaRow(2, true)?.label).toBe("1 cosa más espera tu respuesta");
+  expect(bandejaRow(5, true)?.label).toBe("4 cosas más esperan tu respuesta");
+  expect(bandejaRow(5, false)?.label).toBe("5 cosas esperan tu respuesta");
+  expect(bandejaRow(null, true)?.label).toBe(
+    "No pudimos leer lo que espera tu respuesta",
+  );
+});
+
 it("«Ahora» takes the first that applies: live, own assignment, answer, preparing", () => {
   const all = {
     ...none,

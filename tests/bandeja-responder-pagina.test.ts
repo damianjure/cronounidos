@@ -199,6 +199,33 @@ describe("/bandeja", () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
+  it("only the first meeting to answer opens; the rest are one closed row each", async () => {
+    m.load.mockResolvedValue({
+      ...base(),
+      meetings: [
+        card(1, "2099-03-10", "pending"),
+        card(2, "2099-03-17", "pending"),
+        card(3, "2099-03-24", "pending"),
+      ],
+    });
+    const html = await render();
+    const folds = html.match(/<details[^>]*class="fold-row"[^>]*>/g) ?? [];
+    expect(folds).toHaveLength(2);
+    expect(folds.some((f) => / open/.test(f))).toBe(false);
+    expect(html).toMatch(
+      /<summary><strong>Reunión 2<\/strong><small>[^<]*1 por contestar<\/small>/,
+    );
+    // The first one keeps its buttons in view; every card keeps its anchor.
+    expect(html.indexOf("Confirmar")).toBeLessThan(html.indexOf("fold-row"));
+    for (const n of [1, 2, 3])
+      expect(html).toContain(`id="bandeja-turno-${id(n)}"`);
+    // Arriving with a meeting opens that one.
+    const opened = await render({ meeting: id(3) });
+    expect(opened).toMatch(
+      new RegExp(`<details[^>]*id="bandeja-turno-${id(3)}"[^>]*open`),
+    );
+  });
+
   it("answers a request in place with the form of /pedidos", async () => {
     m.load.mockResolvedValue({
       ...base(),

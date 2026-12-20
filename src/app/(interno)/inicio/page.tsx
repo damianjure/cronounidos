@@ -754,12 +754,21 @@ export default async function Dashboard({
   const listedAnswerHrefs = new Set(
     listedAssignments.map((meeting) => answerPath(meeting.id)),
   );
+  // The meeting «Ahora» asks to answer is one of the Bandeja's number: the row
+  // below it counts only the rest.
+  const restRow = emphasized?.pending
+    ? bandejaRow(bandejaPending, true)
+    : countRow;
   const forYouList = forYou(
-    forYouAll.filter(
-      (entry) =>
-        entry.href !== shownAssignmentHref &&
-        !(entry.tag === "Asignación" && listedAnswerHrefs.has(entry.href)),
-    ),
+    forYouAll
+      .flatMap((entry) =>
+        entry !== countRow ? [entry] : restRow ? [restRow] : [],
+      )
+      .filter(
+        (entry) =>
+          entry.href !== shownAssignmentHref &&
+          !(entry.tag === "Asignación" && listedAnswerHrefs.has(entry.href)),
+      ),
   );
   // The meetings where this person has no post: «Tus fechas» lists them when
   // they have no dates of their own to show.

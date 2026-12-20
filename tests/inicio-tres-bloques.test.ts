@@ -159,13 +159,16 @@ describe("Inicio en tres bloques", () => {
   });
 
   it("«Para hacer» opens with the Bandeja's number and links to it", async () => {
+    // «Ahora» already asks for Culto 1, one of the three: the row counts the rest.
     const html = await render();
-    expect(plain(html)).toContain("3 cosas esperan tu respuesta");
+    expect(plain(html)).toContain("2 cosas más esperan tu respuesta");
     expect(html).toMatch(
-      /href="\/bandeja"[^>]*>[\s\S]*3 cosas esperan tu respuesta/,
+      /href="\/bandeja"[^>]*>[\s\S]*2 cosas más esperan tu respuesta/,
     );
+    m.bandeja.mockResolvedValue(pending(2));
+    expect(plain(await render())).toContain("1 cosa más espera tu respuesta");
     m.bandeja.mockResolvedValue(pending(1));
-    expect(plain(await render())).toContain("1 cosa espera tu respuesta");
+    expect(plain(await render())).not.toContain("espera tu respuesta");
   });
 
   it("the number is the length of the Bandeja's list, not another count", async () => {
@@ -175,7 +178,7 @@ describe("Inicio en tres bloques", () => {
       offers: [{ id: "c" }],
       gaps: [{ meetingId: M1, teamId: T1, date: "2099-11-01" }],
     });
-    expect(plain(await render())).toContain("4 cosas esperan tu respuesta");
+    expect(plain(await render())).toContain("3 cosas más esperan tu respuesta");
   });
 
   it("with nothing waiting there is no number row; with a failed read there is no number and no «al día»", async () => {

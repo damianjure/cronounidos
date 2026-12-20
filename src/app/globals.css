@@ -9535,3 +9535,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main.estandar > .notice-filters + .notice-day-group { margin-top: var(--space-4); }
 /* «Ya contestaste» is one card: what it holds are plain rows with a divider, no card within a card. */
 .main .bandeja-answered .panel { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; margin: 0; padding-inline: 0; }
+/* Responder: the meetings after the first, one closed row each; opened, the card sits flat inside it. */
+.main .bandeja-folds { margin-top: var(--space-2); }
+.main .bandeja-folds .fold-row > .panel { border: 0; border-radius: 0; background: transparent; margin: 0 0 var(--space-3); padding: 0; }

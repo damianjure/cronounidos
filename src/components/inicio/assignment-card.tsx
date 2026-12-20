@@ -13,6 +13,7 @@ import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
 import type { OwnTurn } from "@/lib/home-turn";
 import { shortDayLabel } from "@/lib/home-emphasis";
+import { giveUpDetail } from "@/lib/give-up-detail";
 
 export type InlineAnswer = {
   personId: string;
@@ -76,7 +77,14 @@ export function AssignmentCard({
   const giveUp = hidden && (
     <form action={respondAssignments}>
       {hidden}
-      <AnswerButton status="unavailable" variant="outline">
+      <AnswerButton
+        status="unavailable"
+        variant="outline"
+        detail={giveUpDetail(
+          turn?.posts,
+          inline.expected.map((row) => row.id),
+        )}
+      >
         Ya no puedo
       </AnswerButton>
     </form>

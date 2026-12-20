@@ -21,8 +21,25 @@ import { SOURCE_FAILED, type BandejaLoad } from "@/lib/bandeja-load";
 import { pendingReviewNote } from "@/lib/review-inbox";
 import { fichaPath } from "@/lib/personas-tabs";
 import { meetingsByDay } from "@/lib/respuestas";
+import { dateLabel } from "@/lib/date-label";
 
 const rest = (item: BandejaItem) => item.key.slice(item.kind.length + 1);
+
+/**
+ * Only the first meeting to answer is drawn open; the next ones, one closed row
+ * each, so a long list of turns does not bury what comes after (jueces, 20/12).
+ * Consecutive folded turns share one card.
+ */
+function segments(items: BandejaItem[], firstTurn: BandejaItem | undefined) {
+  const out: { folded: boolean; items: BandejaItem[] }[] = [];
+  for (const item of items) {
+    const folded = item.kind === "turno" && item !== firstTurn;
+    const last = out.at(-1);
+    if (last && last.folded === folded) last.items.push(item);
+    else out.push({ folded, items: [item] });
+  }
+  return out;
+}
 
 /** One thing of the list, drawn by the component that already answers it. */
 function Card({
@@ -245,20 +262,65 @@ export function BandejaResponder({
         </p>
       ))}
       {!load.ownPersonId && !load.failed.includes("turnos") && <NotLinked />}
-      {items.map((item) => (
-        <div key={item.key} id={`bandeja-${item.key}`} className="bandeja-item">
-          {item === firstDates && <span id="disponibilidad" />}
-          {item === firstFeedback && <span id="feedback" />}
-          <Card
-            item={item}
-            load={load}
-            client={client}
-            lead={item === firstTurn}
-            noticeId={noticeId}
-            noticeMeetingId={noticeMeetingId}
-          />
-        </div>
-      ))}
+      {segments(items, firstTurn).map((segment) =>
+        segment.folded ? (
+          <div key={segment.items[0].key} className="fold-list bandeja-folds">
+            {segment.items.map((item) => {
+              const meeting = load.meetings.find(
+                (m) => m.meetingId === rest(item),
+              );
+              const waiting =
+                meeting?.own.filter(
+                  (r) => r.status === "pending" || r.status === "unsure",
+                ).length ?? 0;
+              return (
+                <details
+                  key={item.key}
+                  id={`bandeja-${item.key}`}
+                  className="fold-row"
+                  name="bandeja-turno"
+                  open={rest(item) === noticeMeetingId}
+                >
+                  <summary>
+                    <strong>{meeting?.title}</strong>
+                    <small>
+                      {meeting ? `${dateLabel(meeting.date)} · ` : ""}
+                      {waiting} por contestar
+                    </small>
+                  </summary>
+                  <Card
+                    item={item}
+                    load={load}
+                    client={client}
+                    lead={false}
+                    noticeId={noticeId}
+                    noticeMeetingId={noticeMeetingId}
+                  />
+                </details>
+              );
+            })}
+          </div>
+        ) : (
+          segment.items.map((item) => (
+            <div
+              key={item.key}
+              id={`bandeja-${item.key}`}
+              className="bandeja-item"
+            >
+              {item === firstDates && <span id="disponibilidad" />}
+              {item === firstFeedback && <span id="feedback" />}
+              <Card
+                item={item}
+                load={load}
+                client={client}
+                lead={item === firstTurn}
+                noticeId={noticeId}
+                noticeMeetingId={noticeMeetingId}
+              />
+            </div>
+          ))
+        ),
+      )}
       {clean && load.ownPersonId && items.length === 0 && (
         <EmptyState title="Estás al día" hint="Nada para responder." framed />
       )}

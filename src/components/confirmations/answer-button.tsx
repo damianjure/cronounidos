@@ -48,6 +48,7 @@ export function AskButton({
   name,
   value,
   question,
+  detail,
   variant,
   describedBy,
   children,
@@ -55,6 +56,8 @@ export function AskButton({
   name: string;
   value: string;
   question: string;
+  /** Under the question: what the answer changes. */
+  detail?: string;
   variant?: React.ComponentProps<typeof Button>["variant"];
   describedBy?: string;
   children: React.ReactNode;
@@ -140,6 +143,7 @@ export function AskButton({
           >
             <div className="answer-dialog-head">
               <h2 id={titleId}>{question}</h2>
+              {detail && <p>{detail}</p>}
             </div>
             <Button
               type="button"
@@ -175,7 +179,7 @@ export function AnswerButton({
   who?: string;
 } & Pick<
   React.ComponentProps<typeof AskButton>,
-  "variant" | "describedBy" | "children"
+  "variant" | "describedBy" | "children" | "detail"
 >) {
   return (
     <AskButton
