@@ -120,3 +120,35 @@ export async function loadFormationCandidates(
   });
   return error ? [] : formationCandidates(data);
 }
+
+/** «Usar una formación» in Equipo: only the Responsable, with someone to ask and a post to fill. */
+export function canUseFormation(input: {
+  responsible: boolean;
+  formations: TeamFormation[];
+  uncovered: number;
+  closed: boolean;
+}) {
+  return (
+    input.responsible &&
+    !input.closed &&
+    input.uncovered > 0 &&
+    input.formations.some((f) => f.members.length > 0)
+  );
+}
+
+/**
+ * Where a formation consultation made from Equipo returns to, with the same
+ * meeting. Only the closed value `back=equipo` and two valid ids are accepted;
+ * anything else gives `null` and the caller keeps its usual return.
+ */
+export function equipoReturn(
+  form: FormData,
+  team: string,
+  key: "ok" | "error",
+  code: string,
+) {
+  const meeting = z.uuid().safeParse(form.get("meeting"));
+  if (form.get("back") !== "equipo" || !meeting.success) return null;
+  if (!z.uuid().safeParse(team).success) return null;
+  return `/mi-area?area=${team}&meeting=${meeting.data}&${key}=${code}`;
+}

@@ -10,6 +10,7 @@ import { collectDates, requestForm } from "@/lib/availability/dates";
 import {
   MAX_FORMATION_MEMBERS,
   formationMembers,
+  equipoReturn,
   formationName,
   loadFormationCandidates,
 } from "@/lib/formations";
@@ -123,10 +124,14 @@ export async function removeUnlinkedMember(form: FormData) {
 /** «Consultar a esta formación»: la consulta de disponibilidad, con su función. */
 export async function consultFormation(form: FormData) {
   const teamId = String(form.get("teamId") ?? "");
+  // From «Equipo» it returns there, with the same meeting; otherwise as always.
+  const answer = (key: "ok" | "error", code: string) =>
+    equipoReturn(form, teamId, key, code) ??
+    back(teamId, "disponibilidad", key, code);
   const parsed = requestForm.safeParse({ teamId, dates: collectDates(form) });
   const formation = z.uuid().safeParse(form.get("formation"));
   if (!parsed.success || !formation.success)
-    return redirect(back(teamId, "disponibilidad", "error", "formacion"));
+    return redirect(answer("error", "formacion"));
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc(
@@ -139,9 +144,7 @@ export async function consultFormation(form: FormData) {
   );
   if (error) {
     return redirect(
-      back(
-        teamId,
-        "disponibilidad",
+      answer(
         "error",
         isDbError(error, "invalidDates")
           ? "fechas"
@@ -154,8 +157,9 @@ export async function consultFormation(form: FormData) {
     );
   }
   revalidatePath("/mi-area/equipo");
+  revalidatePath("/mi-area");
   revalidatePath("/disponibilidad");
-  return redirect(back(teamId, "disponibilidad", "ok", "consultada"));
+  return redirect(answer("ok", "consultada"));
 }
 
 /** «Equipo listo»: el Responsable marca su equipo; el aviso va al Coordinador. */
