@@ -296,9 +296,24 @@ export async function loadBandeja({
         seen.add(n.meeting_id);
         return !n.payload_json?.date || n.payload_json.date >= today;
       });
+      if (open.length === 0) return [];
+      // A cancelled or finished meeting asks for nothing more.
+      const closed = await client
+        .from("meetings")
+        .select("id")
+        .in(
+          "id",
+          open.map((n) => n.meeting_id),
+        )
+        .in("status", [...CLOSED_MEETING_STATUSES]);
+      if (closed.error) failed.add("borradores");
+      const gone = new Set(
+        ((closed.data ?? []) as { id: string }[]).map((m) => m.id),
+      );
       // The notice says it was returned once; only the draft knows if it still is.
       const checked = await Promise.all(
         open.map(async (n) => {
+          if (gone.has(n.meeting_id!)) return null;
           const state = await client.rpc("get_meeting_review", {
             p_meeting: n.meeting_id,
           });

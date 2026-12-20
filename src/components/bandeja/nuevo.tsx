@@ -27,7 +27,7 @@ export async function BandejaNuevo({ access }: { access: BandejaAccess }) {
       {(notes.canSend || requests.canSend) && (
         <OpenSheetButton
           target={both ? "sheet-nuevo" : `sheet-${only}`}
-          className="button button-primary"
+          className="button button-outline"
         >
           {both ? "+ Nuevo" : notes.canSend ? "+ Nota" : "+ Pedido"}
         </OpenSheetButton>

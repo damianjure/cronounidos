@@ -239,12 +239,15 @@ describe("loadBandeja", () => {
         payload_json: { title: "A", date: FUTURE, reason: "Falta" },
       },
       { meeting_id: id(51), payload_json: { title: "B", date: FUTURE } },
+      // Its meeting was cancelled afterwards: it asks for nothing more.
+      { meeting_id: id(52), payload_json: { title: "C", date: FUTURE } },
     ];
+    m.tables.meetings = [{ id: id(52) }];
     m.rpc.mockImplementation(
       async (name: string, args?: { p_meeting?: string }) => ({
         data:
           name === "get_meeting_review"
-            ? { status: args?.p_meeting === id(50) ? "returned" : "pending" }
+            ? { status: args?.p_meeting === id(51) ? "pending" : "returned" }
             : [],
         error: null,
       }),

@@ -252,6 +252,27 @@ describe("a team's private rehearsal", () => {
     await expect(marks(U.mmResp)).rejects.toThrow(/Forbidden/);
     await expect(mark(U.mmResp)).rejects.toThrow(/Forbidden/);
     expect(await slides(U.admin)).toHaveLength(1);
+    // The Responsable of Programa marks every ordinary meeting, not this one.
+    const program = id(240);
+    await db.exec(
+      `insert into public.teams(id,org_id,name,area_key) values('${program}','${org}','Programa','program') on conflict do nothing`,
+    );
+    const key = (
+      await db.query<{ id: string }>(
+        `select id from public.teams where org_id='${org}' and area_key='program'`,
+      )
+    ).rows[0].id;
+    await bothAreas(
+      U.streamCollab,
+      JSON.stringify([{ team: key, level: "responsible" }]),
+    );
+    await expect(slides(U.streamCollab)).rejects.toThrow(/Forbidden/);
+    await expect(marks(U.streamCollab)).rejects.toThrow(/Forbidden/);
+    await expect(mark(U.streamCollab)).rejects.toThrow(/Forbidden/);
+    await own(null);
+    await mark(U.streamCollab);
+    expect(await slides(U.streamCollab)).toHaveLength(1);
+    await bothAreas(U.streamCollab, "[]");
     await own(multimedia);
     expect(await slides(U.mmResp)).toHaveLength(1);
     await own(null);

@@ -8002,9 +8002,6 @@ details > form .button {
 .main .respuestas-tabs ~ * + :is(p, section) { margin-top: var(--space-4); }
 .main .respuestas-tabs ~ * + h2 { margin-top: var(--space-6); }
 .main .feedback-form textarea { border-color: var(--control); }
-.main .respuestas-tabs { gap: var(--space-1); }
-.main .respuestas-tabs .respuestas-count { padding-inline: var(--space-1); }
-@media (max-width: 360px) { .main .respuestas-tabs .respuestas-count { margin-left: 0; } }
 .main .vista-inicio .inicio-group > :is(section, details) + :is(section, details), .main.vista-inicio .inicio-group > :is(section, details) + :is(section, details) { margin-top: var(--space-2); }
 
 /* A row with a state and no leading tile: title, state and arrow in one line. */
@@ -9530,3 +9527,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .sidebar nav a .nav-count { margin-left: auto; }
 .bottom-nav a { position: relative; }
 .bottom-nav a .nav-count { position: absolute; top: 2px; left: calc(50% + var(--space-2)); }
+/* «Responder»: each thing is one card; 16 under the tabs, 8 between cards. */
+.main .bandeja-item { margin-top: var(--space-2); }
+.main .respuestas-tabs + .bandeja-item, .main .respuestas-tabs + .notice + .bandeja-item { margin-top: var(--space-4); }
+.main .bandeja-item > * { margin-block: 0; }
