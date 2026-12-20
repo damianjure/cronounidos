@@ -1,0 +1,266 @@
+import Link from "next/link";
+import { MeetingAskCard } from "@/components/availability/meeting-ask";
+import { DateTile } from "@/components/date-tile";
+import { InvitationOffers } from "@/components/invitation-offers";
+import { RehearsalInvites } from "@/components/rehearsal-invites";
+import { RequestItem } from "@/components/requests/request-item";
+import { ResponsibleProposals } from "@/components/responsible-proposals";
+import { AvailabilityRow } from "@/components/respuestas/availability-row";
+import {
+  MeetingCard,
+  NotLinked,
+  ProposalsPanel,
+} from "@/components/respuestas/confirm-tab";
+import { TapList, TapRow } from "@/components/tap-row";
+import { EmptyState } from "@/components/empty-state";
+import { bandejaList, type BandejaItem } from "@/lib/bandeja";
+import { SOURCE_FAILED, type BandejaLoad } from "@/lib/bandeja-load";
+import { pendingReviewNote } from "@/lib/review-inbox";
+import { fichaPath } from "@/lib/personas-tabs";
+import { meetingsByDay } from "@/lib/respuestas";
+
+const rest = (item: BandejaItem) => item.key.slice(item.kind.length + 1);
+
+/** One thing of the list, drawn by the component that already answers it. */
+function Card({
+  item,
+  load,
+  lead,
+  noticeId,
+  noticeMeetingId,
+}: {
+  item: BandejaItem;
+  load: BandejaLoad;
+  /** The first pending turn: the only one with a solid «Confirmar». */
+  lead: boolean;
+  noticeId?: string;
+  noticeMeetingId?: string;
+}) {
+  const id = rest(item);
+  const row = (
+    href: string,
+    title: string,
+    detail: string,
+    date?: string | null,
+  ) => (
+    <TapList>
+      <TapRow
+        href={href}
+        title={title}
+        detail={detail}
+        lead={date ? <DateTile date={date} kind="weekday" /> : undefined}
+      />
+    </TapList>
+  );
+  switch (item.kind) {
+    case "turno": {
+      const meeting = load.meetings.find((m) => m.meetingId === id);
+      return meeting ? (
+        <MeetingCard
+          meeting={meeting}
+          ownPersonId={load.ownPersonId ?? ""}
+          ownName={load.ownName}
+          noticeId={
+            meeting.meetingId === noticeMeetingId ? noticeId : undefined
+          }
+          note={lead}
+          lead={lead}
+        />
+      ) : null;
+    }
+    case "reemplazo":
+      return (
+        <ProposalsPanel proposals={load.proposals.filter((p) => p.id === id)} />
+      );
+    case "disponibilidad": {
+      const ask = load.asks.find((a) => a.meeting_id === id);
+      if (ask) return <MeetingAskCard ask={ask} />;
+      const request = load.availability.find(
+        (r) => `${r.team_id}-${r.date}` === id,
+      );
+      return request ? <AvailabilityRow request={request} /> : null;
+    }
+    case "invitacion":
+      return (
+        <InvitationOffers
+          offers={load.offers.filter((o) => o.id === id)}
+          accepted={load.offersAccepted}
+          volver="avisos"
+        />
+      );
+    case "ensayo":
+      return (
+        <RehearsalInvites
+          invites={load.rehearsals.filter((r) => r.invitation_id === id)}
+          volver="avisos"
+        />
+      );
+    case "responsable":
+      return (
+        <ResponsibleProposals
+          proposals={load.responsible.filter((p) => p.id === id)}
+          volver="avisos"
+        />
+      );
+    case "pedido": {
+      const request = load.requests.find((r) => r.id === id);
+      return request ? (
+        <ul className="request-cards">
+          <RequestItem request={request} folder="me-piden" />
+        </ul>
+      ) : null;
+    }
+    case "feedback": {
+      const feedback = load.feedback.find((f) => f.id === id);
+      return feedback
+        ? row("/respuestas?tab=feedback", feedback.title, "Feedback")
+        : null;
+    }
+    case "aprobar": {
+      const review = load.reviews.find((r) => r.meetingId === id);
+      return review
+        ? row(
+            `/cronograma/${id}`,
+            review.title,
+            [
+              `Borrador para aprobar${review.submittedBy ? ` · lo envió ${review.submittedBy}` : ""}`,
+              pendingReviewNote(review),
+              "Abrir el editor",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            review.date,
+          )
+        : null;
+    }
+    case "devuelto": {
+      const draft = load.returned.find((r) => r.meetingId === id);
+      return draft
+        ? row(
+            `/cronograma/${id}`,
+            draft.title,
+            [
+              "Te devolvieron el borrador",
+              draft.reason && `Motivo: ${draft.reason}`,
+              "Abrir el editor",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            draft.date,
+          )
+        : null;
+    }
+    case "persona": {
+      const person = load.people.find((p) => p.id === id);
+      return person
+        ? row(
+            `/mi-area/equipo?area=${person.teamId}&tab=personas`,
+            `${person.personName} quiere sumarse a ${person.teamName}`,
+            "Se resuelve en Equipo › Personas",
+          )
+        : null;
+    }
+    case "cuenta": {
+      const account = load.accounts.find((a) => a.userId === id);
+      return account
+        ? row(
+            fichaPath(account.personId, account.userId),
+            `${account.name} quiere entrar`,
+            "Cuenta por aprobar · Revisar",
+          )
+        : null;
+    }
+    case "puesto": {
+      const gap = load.gaps.find((g) => `${g.meetingId}-${g.teamId}` === id);
+      return gap
+        ? row(
+            `/cronograma/${gap.meetingId}/personas`,
+            `${gap.names.join(", ")} no puede`,
+            `${gap.teamName} · ${gap.title} · Reemplazar`,
+            gap.date,
+          )
+        : null;
+    }
+  }
+}
+
+/**
+ * «Responder»: what waits for the person's word, by meeting date, each thing
+ * answered in place with the form it already had. What was answered is folded
+ * at the bottom. A part that could not be read says so; the rest still shows.
+ */
+export function BandejaResponder({
+  load,
+  noticeId,
+  noticeMeetingId,
+}: {
+  load: BandejaLoad;
+  noticeId?: string;
+  noticeMeetingId?: string;
+}) {
+  const items = bandejaList(load);
+  const firstTurn = items.find((i) => i.kind === "turno");
+  const clean = load.failed.length === 0;
+  return (
+    <>
+      {load.failed.map((source) => (
+        <p key={source} role="alert" className="notice error">
+          {SOURCE_FAILED[source]} Volvé a intentar.
+        </p>
+      ))}
+      {!load.ownPersonId && !load.failed.includes("turnos") && <NotLinked />}
+      {items.map((item) => (
+        <div key={item.key} id={`bandeja-${item.key}`} className="bandeja-item">
+          <Card
+            item={item}
+            load={load}
+            lead={item === firstTurn}
+            noticeId={noticeId}
+            noticeMeetingId={noticeMeetingId}
+          />
+        </div>
+      ))}
+      {clean && load.ownPersonId && items.length === 0 && (
+        <EmptyState title="Estás al día" hint="Nada para responder." framed />
+      )}
+      {load.managesMeeting && (
+        <p>
+          <Link
+            className="button button-outline"
+            href={`/cronograma/${load.managesMeeting}/personas`}
+          >
+            Responder por otras personas
+          </Link>
+        </p>
+      )}
+      {load.answered.length > 0 && (
+        <details className="panel bandeja-answered">
+          <summary>Ya contestaste · {load.answered.length}</summary>
+          {meetingsByDay(load.answered).map((day) => (
+            <div key={day.key} className="respuestas-day">
+              <h3 className="notice-day">{day.label}</h3>
+              {day.rows.map((meeting) => (
+                <div
+                  key={meeting.meetingId}
+                  id={`bandeja-ya-${meeting.meetingId}`}
+                >
+                  <MeetingCard
+                    meeting={meeting}
+                    ownPersonId={load.ownPersonId ?? ""}
+                    ownName={load.ownName}
+                    noticeId={
+                      meeting.meetingId === noticeMeetingId
+                        ? noticeId
+                        : undefined
+                    }
+                    note={false}
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </details>
+      )}
+    </>
+  );
+}

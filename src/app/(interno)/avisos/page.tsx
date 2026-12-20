@@ -9,32 +9,7 @@ import { confirmationLabels, isWaiting } from "@/lib/confirmations/model";
 import { parseNoticeList, canRespond } from "@/lib/notifications/model";
 import { argentinaDate } from "@/lib/schedule-list";
 import { MEMBER_SWAP_PROPOSALS } from "@/lib/member-swap-proposals";
-const okMessages: Record<string, string> = {
-  confirmed: "Confirmaste la asignación.",
-  unavailable: "Listo, avisamos que no podés.",
-  cambio: "Pedido enviado. Te avisamos cuando Coordinación lo resuelva.",
-  aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
-  rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
-  cancelado: "Cancelaste el pedido de cambio.",
-  leidos: "Marcaste todos los avisos como leídos.",
-};
-const errorMessages: Record<string, string> = {
-  "lectura-parcial": "Respuesta guardada.",
-  lectura:
-    "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
-  motivo: "El motivo puede tener hasta 300 caracteres.",
-  datos: "No se pudo leer ese aviso.",
-  vigente:
-    "Esa asignación ya no está vigente. Revisá el aviso más reciente de esa reunión.",
-  conflicto:
-    "La asignación cambió mientras respondías. Revisá el estado actual en Confirmaciones.",
-  guardar: "No se pudo guardar la respuesta. Intentá de nuevo.",
-  "cambio-pendiente":
-    "Ya hay un pedido de cambio esperando para esa asignación.",
-  resuelto: "Ese pedido de cambio ya fue resuelto o la asignación cambió.",
-  disponibilidad:
-    "Esa persona no puede ese día. Elegí otra o anotá el motivo en Puestos.",
-};
+import { noticeErrorMessages, noticeOkMessages } from "@/lib/bandeja-lectura";
 export const metadata = { title: "Avisos" };
 
 export default async function Notices({
@@ -188,8 +163,8 @@ export default async function Notices({
       candidates={candidates}
       pending={pending}
       meetingsUnread={!!meetingRows.error}
-      ok={query.ok ? okMessages[query.ok] : undefined}
-      error={query.error ? errorMessages[query.error] : undefined}
+      ok={query.ok ? noticeOkMessages[query.ok] : undefined}
+      error={query.error ? noticeErrorMessages[query.error] : undefined}
     />
   );
 }

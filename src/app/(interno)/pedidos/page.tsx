@@ -4,20 +4,18 @@ import { SubmitButton } from "@/components/submit-button";
 import { meetingOptionLabel } from "@/lib/date-label";
 import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
-import { answerRequest, sendRequest } from "./actions";
+import { sendRequest } from "./actions";
+import { RequestItem } from "@/components/requests/request-item";
 import { EmptyState } from "@/components/empty-state";
 import { EntreEquiposHeader } from "@/components/entre-equipos-tabs";
 import {
   defaultRequestFolder,
   loadTabs,
   requestFolder,
-  asksMe,
   requestsIn,
   type RequestFolder,
 } from "@/lib/entre-equipos";
 import { OpenSheetButton, SheetDialog } from "@/components/account-sheet";
-import { DateTile } from "@/components/date-tile";
-import { StatusPill } from "@/components/status-pill";
 import { DraftForm } from "@/components/draft-form";
 import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
 import { markRequestNoticesRead } from "@/components/requests/mark-notices-read";
@@ -123,55 +121,7 @@ export default async function Requests({
       </nav>
       <ul className="request-cards">
         {inbox.map((r) => (
-          <li
-            className="request-item"
-            key={r.id}
-            id={`pedido-${r.id}`}
-            data-attention={asksMe(r) || undefined}
-          >
-            <div className="request-item-meta">
-              <DateTile date={r.date} kind="weekday" />
-              {r.state === "answered" ? (
-                <StatusPill tone="ok" icon="check">
-                  Resuelto
-                </StatusPill>
-              ) : folder === "me-piden" ? (
-                <StatusPill tone="warn" icon="clock">
-                  Esperando
-                </StatusPill>
-              ) : (
-                <StatusPill tone="neutral" icon="clock">
-                  Sin respuesta
-                </StatusPill>
-              )}
-            </div>
-            <span className="request-item-text">
-              <small>
-                {folder === "me-piden" ? "Para " : "A "}
-                {r.to}
-                {` · ${r.meetingTitle}`}
-              </small>
-              <strong>{r.body}</strong>
-            </span>
-            {r.answer && (
-              <div className="quote-block">
-                {r.state === "answered" && r.answeredBy ? (
-                  <p className="quote-block-author">{r.answeredBy} respondió</p>
-                ) : null}
-                <p>{r.answer}</p>
-              </div>
-            )}
-            {asksMe(r) && (
-              <form action={answerRequest} className="stack">
-                <input type="hidden" name="requestId" value={r.id} />
-                <label className="field">
-                  Escribí tu respuesta
-                  <textarea name="text" required rows={3} maxLength={2000} />
-                </label>
-                <SubmitButton>Responder</SubmitButton>
-              </form>
-            )}
-          </li>
+          <RequestItem key={r.id} request={r} folder={folder} />
         ))}
       </ul>
       {!inbox.length && <EmptyState title="Nada por ahora" />}

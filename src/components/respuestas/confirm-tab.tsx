@@ -61,7 +61,8 @@ function RowHistory({ row }: { row: ConfirmationRow }) {
   );
 }
 
-function MeetingCard({
+/** One meeting's card of the viewer's own posts, with its answer buttons. */
+export function MeetingCard({
   meeting,
   ownPersonId,
   ownName,
@@ -191,6 +192,59 @@ function noteDate(at?: string | null) {
   return `, ${day}`;
 }
 
+/** The account has no person yet, so there are no posts to show. */
+export function NotLinked() {
+  return (
+    <section className="panel empty">
+      <h2>Tu cuenta todavía no está vinculada a una persona</h2>
+      <p className="muted">
+        Sin ese vínculo no te podemos mostrar tus asignaciones.
+      </p>
+      <Link
+        className="button button-outline"
+        href="/respuestas?tab=disponibilidad"
+      >
+        Vincular mi cuenta
+      </Link>
+    </section>
+  );
+}
+
+/** «Te proponen un reemplazo ahora»: the live replacements asked of the viewer. */
+export function ProposalsPanel({ proposals }: { proposals: LiveProposal[] }) {
+  if (proposals.length === 0) return null;
+  return (
+    <section className="panel" aria-label="Reemplazos que te proponen">
+      <h2>Te proponen un reemplazo ahora</h2>
+      <ul className="member-list">
+        {proposals.map((r) => (
+          <li key={r.id}>
+            <p>
+              Reemplazar a {r.original_name} en {r.role_name} ({r.team_name}) ·{" "}
+              {r.meeting_title}
+            </p>
+            <form action={answerLiveReplacement} className="editor-toolbar">
+              <input type="hidden" name="request" value={r.id} />
+              <input type="hidden" name="volver" value="respuestas" />
+              <SubmitButton name="accept" value="yes" pendingText="Enviando…">
+                Acepto reemplazar
+              </SubmitButton>
+              <SubmitButton
+                variant="outline"
+                name="accept"
+                value="no"
+                pendingText="Enviando…"
+              >
+                No puedo
+              </SubmitButton>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function ConfirmTab({
   meetings,
   proposals,
@@ -222,54 +276,8 @@ export function ConfirmTab({
           No pudimos cargar todas tus asignaciones. Volvé a intentar.
         </p>
       )}
-      {!ownPersonId && (
-        <section className="panel empty">
-          <h2>Tu cuenta todavía no está vinculada a una persona</h2>
-          <p className="muted">
-            Sin ese vínculo no te podemos mostrar tus asignaciones.
-          </p>
-          <Link
-            className="button button-outline"
-            href="/respuestas?tab=disponibilidad"
-          >
-            Vincular mi cuenta
-          </Link>
-        </section>
-      )}
-      {proposals.length > 0 && (
-        <section className="panel" aria-label="Reemplazos que te proponen">
-          <h2>Te proponen un reemplazo ahora</h2>
-          <ul className="member-list">
-            {proposals.map((r) => (
-              <li key={r.id}>
-                <p>
-                  Reemplazar a {r.original_name} en {r.role_name} ({r.team_name}
-                  ) · {r.meeting_title}
-                </p>
-                <form action={answerLiveReplacement} className="editor-toolbar">
-                  <input type="hidden" name="request" value={r.id} />
-                  <input type="hidden" name="volver" value="respuestas" />
-                  <SubmitButton
-                    name="accept"
-                    value="yes"
-                    pendingText="Enviando…"
-                  >
-                    Acepto reemplazar
-                  </SubmitButton>
-                  <SubmitButton
-                    variant="outline"
-                    name="accept"
-                    value="no"
-                    pendingText="Enviando…"
-                  >
-                    No puedo
-                  </SubmitButton>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {!ownPersonId && <NotLinked />}
+      <ProposalsPanel proposals={proposals} />
       {ownPersonId && nothing && !failed && !asked && (
         <section className="panel empty">
           <h2>Estás al día</h2>
