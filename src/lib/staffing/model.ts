@@ -74,6 +74,9 @@ export const staffRequest = z.object({
   expected: z.uuid().nullable(),
   status: status.nullable(),
   respondedAt: z.iso.datetime({ offset: true }).nullable(),
+  // Names of the post, to find the request that asked for it.
+  roleName: z.string().optional(),
+  teamName: z.string().optional(),
   ack: z.literal("yes"),
 });
 export const conflicts = z.array(

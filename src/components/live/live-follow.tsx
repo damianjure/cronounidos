@@ -2,21 +2,12 @@
 import Link from "next/link";
 import { timeLabel } from "@/lib/date-label";
 import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
-import { NoteList } from "@/components/live/live-notes";
+import { LiveAnnouncer } from "@/components/live/live-announcer";
+import { liveAnnouncement } from "@/lib/live/announcement";
+import { NoteList, TeamNoteFold } from "@/components/live/live-notes";
 import { songsSummary, type integranteView } from "@/lib/live/now-next";
 
-// En vivo for someone who only follows the meeting (screen 9): what is on now,
-// «Te toca» and the whole program. The page feeds it; it asks for a fresh
-// render when the meeting changes (see useLiveFollowRefresh).
-export function LiveFollow({
-  meetingId,
-  view,
-  finished,
-  closedAt,
-  timezone,
-  songs,
-  showSummary,
-}: {
+type LiveFollowProps = {
   meetingId: string;
   view: ReturnType<typeof integranteView> | null;
   finished: boolean;
@@ -24,7 +15,37 @@ export function LiveFollow({
   timezone: string;
   songs: string[];
   showSummary: boolean;
-}) {
+};
+
+// En vivo for someone who only follows the meeting (screen 9): what is on now,
+// «Te toca» and the whole program. The page feeds it; it asks for a fresh
+// render when the meeting changes (see useLiveFollowRefresh).
+export function LiveFollow(props: LiveFollowProps) {
+  const { view, finished } = props;
+  return (
+    <>
+      <LiveAnnouncer
+        text={liveAnnouncement({
+          status: finished ? "finished" : (view?.status ?? ""),
+          now: view?.now?.name ?? null,
+          next: view?.next?.name ?? null,
+          mine: view?.now?.mine,
+        })}
+      />
+      <LiveFollowBody {...props} />
+    </>
+  );
+}
+
+function LiveFollowBody({
+  meetingId,
+  view,
+  finished,
+  closedAt,
+  timezone,
+  songs,
+  showSummary,
+}: LiveFollowProps) {
   useLiveFollowRefresh(meetingId, !finished);
   const clock = (instant: number) => timeLabel(instant, timezone);
   if (finished)
@@ -98,9 +119,21 @@ export function LiveFollow({
               {view.next.name} · {clock(view.next.at)}
             </p>
           )}
-        <Link className="list-action" href={`/en-vivo/${meetingId}`}>
-          {view.canOperate ? "Abrir el control ›" : "Pantalla completa ›"}
-        </Link>
+        {view.canOperate ? (
+          <Link
+            className="button button-outline follow-control"
+            href={`/en-vivo/${meetingId}`}
+          >
+            Abrir el control
+          </Link>
+        ) : (
+          <Link className="list-action" href={`/en-vivo/${meetingId}`}>
+            Pantalla completa ›
+          </Link>
+        )}
+        {view.now && view.status === "running" && (
+          <TeamNoteFold teams={view.now.teamNotes} />
+        )}
       </section>
       {view.turn && (
         <section className="follow-turn" aria-label="Te toca">
@@ -118,6 +151,7 @@ export function LiveFollow({
             <p className="muted">{songsSummary(songs)}</p>
           )}
           <NoteList notes={view.turn.notes} />
+          <TeamNoteFold teams={view.turn.teamNotes} />
         </section>
       )}
       <details className="follow-program">

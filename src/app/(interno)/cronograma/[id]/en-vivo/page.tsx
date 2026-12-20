@@ -10,7 +10,11 @@ import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { meetingOrigin } from "@/lib/meeting-origin";
 import { readLive } from "@/lib/live-actions";
 import { integranteView } from "@/lib/live/now-next";
-import { loadBlockSongTitles, loadMyLiveBlocks } from "@/lib/live/mine";
+import {
+  loadBlockSongTitles,
+  loadMyLiveBlocks,
+  loadTeamNames,
+} from "@/lib/live/mine";
 import { LiveFollow } from "@/components/live/live-follow";
 import { withLoadPermission } from "@/lib/load-outcome";
 import {
@@ -40,9 +44,16 @@ export default async function EnVivo({
   const nav = outcome.data;
   const live = nav.published ? await readLive(id) : null;
   const snapshot = live?.ok ? live.snapshot : null;
-  const view = snapshot
-    ? integranteView(snapshot, await loadMyLiveBlocks(id))
-    : null;
+  const [mine, teamNames] = snapshot
+    ? await Promise.all([
+        loadMyLiveBlocks(id),
+        nav.canPlan ? loadTeamNames() : null,
+      ])
+    : [null, null];
+  const view =
+    snapshot && mine
+      ? integranteView(snapshot, mine, undefined, teamNames)
+      : null;
   const songs = view?.turn ? await loadBlockSongTitles(view.turn.id) : [];
   // A closed meeting says so, whatever the live read answers (no false error).
   const finished = view?.status === "finished" || nav.status === "finished";

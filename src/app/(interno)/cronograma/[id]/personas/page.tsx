@@ -68,6 +68,7 @@ import { loadReplacementProposals } from "@/lib/staffing/proposals";
 import { replaceLinks } from "@/lib/staffing/replace-links";
 import { countsState, countStatuses } from "@/lib/program/participants";
 import { loadTeamReady } from "@/lib/team-ready";
+import { StatusNotice } from "@/components/status-notice";
 import { z } from "zod";
 import { retryAvailabilityLink } from "@/lib/staffing-actions";
 
@@ -256,6 +257,14 @@ export default async function Personas({
       "failed" in rehearsalInvitesRead &&
       "las invitaciones del ensayo",
   ].filter((name): name is string => typeof name === "string");
+  // Who plans without assigning or answering for others has no section here:
+  // the screen says so instead of staying blank.
+  const nothingToSee =
+    !board &&
+    !participants &&
+    !(confirmations?.snapshot && confirmations.manages) &&
+    !rehearsalInvites &&
+    failed.length === 0;
   const selected = parseTally(query.estado);
   const showAll = query.ver === "todos";
   const savedPerson =
@@ -322,7 +331,7 @@ export default async function Personas({
           No se pudo cargar {failed.join(", ")}. Probá de nuevo en un rato.
         </p>
       )}
-      {success && <p role="status">{clash ?? success}</p>}
+      {success && <StatusNotice>{clash ?? success}</StatusNotice>}
       {removed > 0 && <p role="status">{removedText(removed)}</p>}
       {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
       {board?.view.closed && (
@@ -485,6 +494,12 @@ export default async function Personas({
             all: `${href(selected, true)}#respuestas`,
           }}
         />
+      )}
+      {nothingToSee && (
+        <p className="notice">
+          Los puestos y las respuestas de esta reunión los ven Coordinación y
+          los Responsables de equipo.
+        </p>
       )}
       {participants && (
         <FoldPanel

@@ -63,6 +63,9 @@ import { LiveStartConfirm } from "./live-start-confirm";
 import { useBlockSongs } from "./use-block-songs";
 import { useWorshipSongs } from "./use-worship-songs";
 import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
+import { useKeepFocus } from "@/components/use-keep-focus";
+import { LiveAnnouncer } from "@/components/live/live-announcer";
+import { liveAnnouncement } from "@/lib/live/announcement";
 import { LiveNotes } from "@/components/live/live-notes";
 import { stageNextNote } from "@/lib/live/stage-note";
 import { responsibleNames } from "@/lib/live/songs";
@@ -119,6 +122,7 @@ export function LiveConsole({
     lastReadOk,
   } = useLiveSync(initial, initialReplacements);
   const [pending, setPending] = useState(false);
+  useKeepFocus(pending);
   const [retrying, setRetrying] = useState(false);
   const [retryNote, setRetryNote] = useState("");
   // Remounts the fold's confirmation box each time the fold is closed.
@@ -664,6 +668,14 @@ export function LiveConsole({
   };
   return (
     <>
+      <LiveAnnouncer
+        text={liveAnnouncement({
+          status: snapshot.status,
+          now: focus.free ? null : (active?.name ?? null),
+          part: partNow?.title,
+          next: nextName ?? null,
+        })}
+      />
       <div className="page-heading live-heading">
         <div>
           <h1>En vivo · {snapshot.title}</h1>

@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 import { LiveFollow } from "@/components/live/live-follow";
-import { liveNotes } from "@/lib/live/live-notes";
+import { liveNotes, notesByTeam } from "@/lib/live/live-notes";
 import { liveSnapshot } from "@/lib/live/model";
 import { integranteView } from "@/lib/live/now-next";
 
@@ -73,11 +73,19 @@ const snapshot = () =>
       }),
     ],
   });
-const html = (blockIds: string[]) =>
+const html = (
+  blockIds: string[],
+  teamNames: Record<string, string> | null = null,
+) =>
   renderToStaticMarkup(
     createElement(LiveFollow, {
       meetingId: uid(1),
-      view: integranteView(snapshot(), { blockIds, fullName: "Luis Pérez" }),
+      view: integranteView(
+        snapshot(),
+        { blockIds, fullName: "Luis Pérez" },
+        undefined,
+        teamNames,
+      ),
       finished: false,
       closedAt: null,
       timezone: tz,
@@ -127,6 +135,54 @@ describe("En vivo tab", () => {
     const turn = section(html([uid(10), uid(12)]), "Te toca");
     expect(turn).toContain("Cierre");
     expect(turn).toContain("Cerrar en punto");
+  });
+});
+
+describe("who plans receives every team's indications", () => {
+  const names = { [uid(9)]: "Multimedia" };
+
+  it("gathers them under each team, saying the part", () => {
+    const { shared, teams } = notesByTeam(snapshot().blocks[0], names);
+    expect(shared.map((n) => n.label)).toEqual(["General"]);
+    expect(
+      teams.map((t) => [t.team, t.notes.map((n) => [n.part, n.text])]),
+    ).toEqual([
+      [
+        "Multimedia",
+        [
+          ["Mensaje", "Headset"],
+          ["Oración", "Bajar ambientales"],
+        ],
+      ],
+      ["Sonido", [[null, "Canal 5 abierto"]]],
+    ]);
+  });
+  it("joins a team's activity and part notes, and names an unknown team", () => {
+    const of = (map: Record<string, string>) =>
+      notesByTeam(snapshot().blocks[0], map).teams.map((t) => [
+        t.team,
+        t.notes.length,
+      ]);
+    expect(of({ [uid(9)]: "Sonido" })).toEqual([["Sonido", 3]]);
+    expect(of({})).toEqual([
+      ["Otro equipo", 2],
+      ["Sonido", 1],
+    ]);
+  });
+  it("folds them after the control, with the general one in sight", () => {
+    const now = section(html([], names), "Ahora");
+    const fold = now.indexOf("<details");
+    expect(now).toContain("Indicaciones por equipo · 3");
+    expect(now).not.toContain("<details open");
+    expect(now.indexOf("sin cortar")).toBeLessThan(fold);
+    expect(now.indexOf("/en-vivo/")).toBeLessThan(fold);
+    expect(now.indexOf("Headset")).toBeGreaterThan(fold);
+  });
+  it("keeps them open for who serves, and with a single team", () => {
+    expect(html([uid(10)])).not.toContain("Indicaciones por equipo");
+    const one = section(html([], { [uid(9)]: "Sonido" }), "Ahora");
+    expect(one).not.toContain("Indicaciones por equipo");
+    expect(one).toContain("Headset");
   });
 });
 

@@ -1,4 +1,4 @@
-import { liveNotes } from "@/lib/live/live-notes";
+import { liveNotes, notesByTeam } from "@/lib/live/live-notes";
 import { liveFocus, liveTiming, type LiveSnapshot } from "@/lib/live/model";
 
 // «Ahora» and «Sigue» for the En vivo moment: names only, read from the same
@@ -28,6 +28,8 @@ export function integranteView(
   snapshot: LiveSnapshot,
   mine: MyLiveBlocks,
   clock = Date.parse(snapshot.serverNow),
+  /** Team names by id, only for who plans: they receive every team's notes. */
+  teamNames: Record<string, string> | null = null,
 ) {
   // A snapshot without a readable server time falls back to this machine's.
   const now = Number.isFinite(clock) ? clock : Date.now();
@@ -54,14 +56,18 @@ export function integranteView(
       mine.personalNotes?.[id]?.trim(),
       ...(mineIds.has(id) ? (mine.postNotes ?? []) : []),
     ].filter((text): text is string => !!text);
-    return [
-      ...(block ? liveNotes(block) : []),
+    const grouped = block && teamNames ? notesByTeam(block, teamNames) : null;
+    // With one team there is nothing to tell apart: its notes stay in sight.
+    const byTeam = grouped && grouped.teams.length > 1 ? grouped : null;
+    const notes = [
+      ...(byTeam ? byTeam.shared : block ? liveNotes(block) : []),
       ...[...new Set(personal)].map((text, i) => ({
         key: `personal-${i}`,
         label: "Tu nota",
         text,
       })),
     ];
+    return { notes, teamNotes: byTeam?.teams ?? [] };
   };
   const first = timing.blocks.find((b) => b.kind !== "free");
   // Before the start nothing has begun: the first block is what comes first.
@@ -101,7 +107,7 @@ export function integranteView(
             overtime: focus.overtimeSeconds > 0,
             mine: mineIds.has(focus.active.id),
             role: mineIds.has(focus.active.id) ? myRole(focus.active.id) : null,
-            notes: notesOf(focus.active.id),
+            ...notesOf(focus.active.id),
           }
         : null,
     turn: turn
@@ -109,7 +115,7 @@ export function integranteView(
           id: turn.id,
           name: turn.name,
           role: myRole(turn.id),
-          notes: notesOf(turn.id),
+          ...notesOf(turn.id),
           startsAt: turn.estimatedStart,
           inMinutes: minutes((turn.estimatedStart - now) / 1000),
         }

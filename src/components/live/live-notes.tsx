@@ -1,4 +1,8 @@
-import { liveNotes, type LiveNote } from "@/lib/live/live-notes";
+import {
+  liveNotes,
+  type LiveNote,
+  type TeamNotes,
+} from "@/lib/live/live-notes";
 
 /** Indications of an activity, each with whose it is or which part it is for. */
 export function NoteList({ notes }: { notes: LiveNote[] }) {
@@ -11,6 +15,32 @@ export function NoteList({ notes }: { notes: LiveNote[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Every team's indications, folded: each team in its own box. */
+export function TeamNoteFold({ teams }: { teams: TeamNotes[] }) {
+  if (teams.length === 0) return null;
+  const total = teams.reduce((sum, team) => sum + team.notes.length, 0);
+  return (
+    <details className="live-team-notes">
+      <summary>Indicaciones por equipo · {total}</summary>
+      <ul>
+        {teams.map(({ team, notes }) => (
+          <li key={team}>
+            <strong>{team}</strong>
+            <ul>
+              {notes.map((note) => (
+                <li key={note.key}>
+                  {note.part && <span className="muted">{note.part}: </span>}
+                  {note.text}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

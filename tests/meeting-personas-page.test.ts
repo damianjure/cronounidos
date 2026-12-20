@@ -287,6 +287,29 @@ describe("resumen y estado por equipo", () => {
   });
 });
 
+describe("sin ninguna sección para esta persona", () => {
+  const message = "los ven Coordinación y los Responsables de equipo";
+  const forbidden = {
+    data: null,
+    error: { code: "42501", message: "Forbidden" },
+  };
+
+  it("lo dice en vez de quedar en blanco", async () => {
+    m.nav.mockResolvedValue(loaded({ canStaff: false }));
+    m.rpc = answers({ list_meeting_groups: forbidden });
+    expect(await draw()).toContain(message);
+  });
+
+  it("no aparece cuando hay puestos ni cuando algo falló al cargar", async () => {
+    expect(await draw()).not.toContain(message);
+    m.nav.mockResolvedValue(loaded({ canStaff: false }));
+    m.rpc = answers({
+      list_meeting_groups: { data: null, error: { message: "boom" } },
+    });
+    expect(await draw()).not.toContain(message);
+  });
+});
+
 describe("puestos: asignar y reemplazar en la misma fila", () => {
   it("cada fila ofrece Asignar o Reemplazar y el formulario vuelve a Personas", async () => {
     const html = await draw();

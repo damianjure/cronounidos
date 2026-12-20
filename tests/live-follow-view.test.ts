@@ -57,6 +57,7 @@ it("says what is on now and how many minutes are left", () => {
     mine: false,
     role: null,
     notes: [],
+    teamNotes: [],
   });
 });
 it("marks «Te toca» with the person's own role and minutes to go", () => {

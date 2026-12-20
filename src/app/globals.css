@@ -8453,6 +8453,14 @@ details.participant-note > summary::after { margin-inline-start: var(--space-1);
 /* Indicaciones de la actividad en vivo 19/12/2026: una línea por indicación, sin tarjeta propia. */
 .live-notes { display: grid; gap: var(--space-1); list-style: none; margin: var(--space-2) 0; padding: 0; overflow-wrap: anywhere; }
 .live-notes strong { font-weight: var(--weight-bold); }
+/* Indicaciones de todos los equipos 20/12/2026 (Coordinación y Admin): plegadas, un recuadro por equipo. */
+.follow-control { width: 100%; }
+.live-team-notes { margin-top: var(--space-2); overflow-wrap: anywhere; }
+.live-team-notes > summary { min-height: 44px; align-content: center; cursor: pointer; }
+.live-team-notes ul { display: grid; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+.live-team-notes > ul { gap: var(--space-2); }
+.live-team-notes > ul > li { padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.live-team-notes strong { display: block; margin-bottom: var(--space-1); font-weight: var(--weight-bold); }
 /* Observación 08/12/2026: la ayuda va dentro de la tarjeta, bajo su título. */
 h2:has(+ .obs-help) { margin-bottom: 0; }
 .obs-help { margin-top: var(--space-1); font-size: var(--text-sm); max-width: none; text-wrap: wrap; }
