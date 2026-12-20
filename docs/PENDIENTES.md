@@ -2,7 +2,7 @@
 
 Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo que hace falta para cerrar cada ítem**: primero lo que sigue, después lo que espera una decisión tuya, lo que se arregla en código (por área), lo que solo se comprueba con celular o cuenta real, y las pruebas. Lo ya hecho está en [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md). El estado de lo construido está en [STATUS.md](STATUS.md).
 
-**Resumen (17/12/2026):** 349 abiertos: 3 en «Ahora», 37 por decidir, 176 de código, 62 para probar en celular o cuenta real, 69 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
+**Resumen (20/12/2026):** 360 abiertos: 3 en «Ahora», 42 por decidir, 182 de código, 62 para probar en celular o cuenta real, 69 de pruebas y deuda técnica y 2 fuera de alcance por ahora (tercera etapa). Se reorganizó el 15/12/2026 desde una lista de 30 secciones por fecha de origen; los ítems repetidos quedaron unidos y los tachados pasaron al historial. Las 43 decisiones del propietario del 29/11/2026 están en [DECISIONS.md](DECISIONS.md).
 
 **Cómo agregar uno:** buscá antes con `grep -n` por palabras clave (si ya está, sumá el dato al ítem existente); ponelo en el grupo que corresponda; una línea por ítem, prioridad solo si es «Alta» o «Baja» (sin prefijo = media) y el origen con fecha al final entre paréntesis. Al terminarlo, tachalo con la fecha y movelo a [PENDIENTES-HISTORIAL.md](PENDIENTES-HISTORIAL.md).
 
@@ -17,6 +17,11 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
+- [ ] Alta · **Adoptar o no la copia «Simplificar por rol»** (rama `feat/simplificar-por-rol`): si se adopta, pasa a `DESIGN.md`, se aplican sus tres migraciones a la base real y se publica. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Alta · **Privacidad de ensayos en la app publicada:** aplicar a la base real la corrección de `team_stepped_down` (`20270218121500`), aunque no se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] **«Ya no puedo» con puesto y actividades:** hoy anula solo el puesto; las actividades siguen confirmadas y la reunión dice «Confirmado». Decidir si anula todo o lo pregunta. Pasa también en la app publicada. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] **Que el Pastor cargue su propio mensaje** (título, predicador y enlace) sin pertenecer a Programa. Es lo que más pidieron los pastores simulados. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] **Versículo del mensaje:** no hay dónde escribirlo. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] **Asignar personas, más simple:** elegir entre A (Coordinación pide de los puestos del equipo y el Responsable elige quién, recomendado; incluye sacar «Asignás como excepción» y que el Responsable vea el borrador), B (A + deducir quién lidera y mostrar puestos en la ficha) o C (un solo modelo). Análisis y bocetos en [docs/wireframes/asignar-simple](wireframes/asignar-simple/README.md). (auditoría 20, 18/12/2026)
 - [x] ~~Aplicar al Supabase real la migración `20270218120100_live_state_single_read` y borrar `readLiveStateOneByOne`.~~ Aplicada el 16/12/2026 con el OK del propietario (versión registrada en `schema_migrations`); la lectura de respaldo se borró. (revisión de código, 15/12/2026)
 - [ ] «Equipo (`/mi-area/equipo`)»: Admin no tiene ningún enlace a Equipo (decidir si se agrega). (Prueba de funcionamiento por rol, 04/12/2026)
@@ -97,6 +102,12 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por construir o arreglar (código)
 
+- [ ] «Se avisará a N personas» al publicar no dice a quiénes. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Al crear una reunión, «Ejemplo “Culto dominical”» lleva a crear una plantilla y desvía: ofrecer primero «Copiar una reunión», que ahorra la mayoría de los toques. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Una reunión publicada se abre en edición para quien no puede publicar y le dice «No tenés permiso para publicar»: abrirla en «Ver» con un botón «Editar» (`src/lib/meeting-nav.ts`). (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Publicar un borrador que cambió después de enviarse a revisión: el motivo queda abajo de todo y «Reintentar» no sirve; avisarlo antes y ofrecer devolverlo. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Compartir el setlist no dice qué equipos ni cuántas personas reciben el aviso. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Baja · Avisos: la lectura no filtra por iglesia; quien esté en dos vería los suyos de ambas. (Revisión de permisos del lote) (recorrido de la copia «Simplificar por rol», 20/12/2026)
 
 ### Reunión y editor (27)
 

@@ -1521,3 +1521,17 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 - **Material de Sonido (hallazgo 4):** sin decidir; en PENDIENTES.
 - **Textos de sistema (hallazgos 10 a 12, aprobado el 19/12/2026):** «Choques de horario» en lugar de «Solapamientos»; «Dejarlo así, con motivo» en lugar de «Registrar excepción con motivo»; cobertura «Todos confirmados / Faltan confirmaciones / Faltan muchas confirmaciones»; «Falta el “Listo”» cuando todos confirmaron y falta la marca del Responsable; vistas «Todo · Mi equipo · Lo mío» (reemplaza «General · Mi equipo · Mi programa» de la V2, etapa 6).
 - **«Persona asignada» sin nombre (hallazgo 13):** sin decidir; ponerle «Vos» a la propia fila exige que `get_live_snapshot` marque cuál es la de quien lee (migración y revisión de permisos). En PENDIENTES.
+
+## Simplificar por rol: copia de prueba — 20/12/2026
+
+**En prueba, no vigente.** El propietario aprobó construir las etapas A a F del [plan](propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCCION.md) en una copia («la app actual no la toques», «solo en la Mac») para probarla con su gente. Mientras no la adopte, `DESIGN.md` y las decisiones anteriores siguen valiendo; si la adopta, esto pasa a `DESIGN.md` en el mismo cambio.
+
+- **Decidido por el propietario:** las diapositivas del mensaje pueden ir a Multimedia. Solo el enlace, a Multimedia y Coordinación; nunca el mensaje ni quién predica.
+- **Decisiones de construcción, a confirmar al adoptar:**
+  - Un solo lugar, la Bandeja. Su número cuenta reuniones, pedidos y decisiones que esperan respuesta; lo no leído se ve al entrar en «Leer». No hay campana.
+  - La Bandeja muestra solo lo que la persona puede decidir: cambios y huecos de equipos donde puede asignar. No muestra pedidos ni borradores de reuniones canceladas.
+  - Abrir un aviso lo marca leído. La nota propia sin respuestas no cuenta como sin leer.
+  - En Inicio, quien tiene fechas propias ve «Ver todas las reuniones» en lugar de la lista «Próximas».
+  - Con dos puestos en la misma reunión, Inicio nombra el que falta contestar.
+  - Las diapositivas se pasan con una marca por actividad que pone Coordinación. No se copia el enlace: si se corrige en la biblioteca, cambia sin volver a publicar, y al desmarcar se retira en el momento.
+- **Hallazgo de permisos, también en la app publicada:** `team_stepped_down` no respetaba la privacidad del ensayo de un equipo: quien planifica y conoce el identificador podía leer quién se bajó. En la copia lo corrige `20270218121500`; en la base real sigue igual hasta que el propietario lo apruebe.
