@@ -240,6 +240,26 @@ describe("reading", () => {
   });
 });
 
+describe("a team's private rehearsal", () => {
+  it("keeps its slides from Multimedia and from marking by others outside its audience", async () => {
+    await mark(U.admin);
+    const own = (team: string | null) =>
+      db.exec(
+        `update public.meetings set owner_team_id=${team ? `'${team}'` : "null"} where id='${meeting}'`,
+      );
+    await own(music);
+    await expect(slides(U.mmResp)).rejects.toThrow(/Forbidden/);
+    await expect(marks(U.mmResp)).rejects.toThrow(/Forbidden/);
+    await expect(mark(U.mmResp)).rejects.toThrow(/Forbidden/);
+    expect(await slides(U.admin)).toHaveLength(1);
+    await own(multimedia);
+    expect(await slides(U.mmResp)).toHaveLength(1);
+    await own(null);
+    expect(await slides(U.mmResp)).toHaveLength(1);
+    await reset();
+  });
+});
+
 describe("accounts that lost their place", () => {
   it("refuses suspended and pending accounts that still hold the Multimedia role", async () => {
     await mark(U.admin);
