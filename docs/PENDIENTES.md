@@ -86,7 +86,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ### Recorrido como usuario y lector de pantalla (20/12/2026)
 
-- [ ] En vivo de Coordinación: lista las indicaciones de todos los equipos sin decir de cuál es cada una y empuja «Te toca» y «Abrir el control» fuera de la primera pantalla. Espera la elección del propietario sobre boceto.
+- [x] En vivo de Coordinación: lista las indicaciones de todos los equipos sin decir de cuál es cada una y empuja «Te toca» y «Abrir el control» fuera de la primera pantalla. **Hecho 20/12/2026 sobre boceto aprobado: plegadas y un recuadro por equipo.**
 - [ ] La misma reunión muestra números distintos: «11 de 13» en la lista, «11 de 14» en Personas y «34 de 42» en Respuestas (cuentan cosas distintas).
 - [ ] Responder: ocho tarjetas ya contestadas con tres botones grandes cada una, aunque dice «Estás al día».
 - [ ] Inicio durante el vivo sigue diciendo «Sin empezar» y «Completar equipos pendientes».

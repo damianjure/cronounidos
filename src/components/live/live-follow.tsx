@@ -4,7 +4,7 @@ import { timeLabel } from "@/lib/date-label";
 import { useLiveFollowRefresh } from "@/components/live/use-live-follow-refresh";
 import { LiveAnnouncer } from "@/components/live/live-announcer";
 import { liveAnnouncement } from "@/lib/live/announcement";
-import { NoteList } from "@/components/live/live-notes";
+import { NoteList, TeamNoteFold } from "@/components/live/live-notes";
 import { songsSummary, type integranteView } from "@/lib/live/now-next";
 
 type LiveFollowProps = {
@@ -119,9 +119,21 @@ function LiveFollowBody({
               {view.next.name} · {clock(view.next.at)}
             </p>
           )}
-        <Link className="list-action" href={`/en-vivo/${meetingId}`}>
-          {view.canOperate ? "Abrir el control ›" : "Pantalla completa ›"}
-        </Link>
+        {view.canOperate ? (
+          <Link
+            className="button button-outline follow-control"
+            href={`/en-vivo/${meetingId}`}
+          >
+            Abrir el control
+          </Link>
+        ) : (
+          <Link className="list-action" href={`/en-vivo/${meetingId}`}>
+            Pantalla completa ›
+          </Link>
+        )}
+        {view.now && view.status === "running" && (
+          <TeamNoteFold teams={view.now.teamNotes} />
+        )}
       </section>
       {view.turn && (
         <section className="follow-turn" aria-label="Te toca">
@@ -139,6 +151,7 @@ function LiveFollowBody({
             <p className="muted">{songsSummary(songs)}</p>
           )}
           <NoteList notes={view.turn.notes} />
+          <TeamNoteFold teams={view.turn.teamNotes} />
         </section>
       )}
       <details className="follow-program">

@@ -77,3 +77,22 @@ export async function loadBlockSongTitles(blockId: string): Promise<string[]> {
     return [];
   }
 }
+
+/** Team names by id, to say whose each indication is. A failure leaves them
+ *  ungrouped instead of breaking the screen. */
+export async function loadTeamNames(): Promise<Record<string, string> | null> {
+  try {
+    const access = await requireAccess();
+    if (access.state !== "approved") return null;
+    const { data, error } = await access.client
+      .from("teams")
+      .select("id, name")
+      .eq("org_id", access.orgId);
+    if (error || !data) return null;
+    return Object.fromEntries(
+      data.map((team) => [team.id as string, team.name as string]),
+    );
+  } catch {
+    return null;
+  }
+}

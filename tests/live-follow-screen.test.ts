@@ -185,10 +185,10 @@ describe("1. the heading says «En curso» while the live runs", () => {
 });
 
 describe("2. the link depends on the permission to operate", () => {
-  it("«Abrir el control ›» when the viewer can operate", () => {
+  it("«Abrir el control» when the viewer can operate", () => {
     const out = html(running(true));
     expect(out).toContain(`href="/en-vivo/${ID}"`);
-    expect(text(out)).toContain("Abrir el control ›");
+    expect(text(out)).toContain("Abrir el control");
     expect(out).not.toContain("Pantalla completa");
     expect(out).not.toContain("Abrir en vivo");
   });

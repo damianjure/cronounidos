@@ -32,3 +32,38 @@ export function liveNotes(
       ),
   ];
 }
+
+export type TeamNotes = {
+  team: string;
+  notes: { key: string; part: string | null; text: string }[];
+};
+
+/** The same indications for who receives every team's: what is for everybody
+ *  apart from what is for one team, gathered under its name. */
+export function notesByTeam(
+  block: Parameters<typeof liveNotes>[0],
+  teamNames: Record<string, string>,
+): { shared: LiveNote[]; teams: TeamNotes[] } {
+  const teams = new Map<string, TeamNotes["notes"]>();
+  const add = (team: string, part: string | null, text: string) => {
+    if (!text.trim()) return;
+    const notes = teams.get(team) ?? [];
+    notes.push({ key: `${team}-${notes.length}`, part, text });
+    teams.set(team, notes);
+  };
+  for (const note of block.areaIndications) add(note.team, null, note.body);
+  const pending = block.parts.filter((part) => part.status !== "finished");
+  for (const part of pending)
+    for (const [id, text] of Object.entries(part.areaNotes))
+      add(teamNames[id] ?? "Otro equipo", part.title, text);
+  return {
+    shared: liveNotes({
+      liveNote: block.liveNote,
+      areaIndications: [],
+      parts: pending.map((part) => ({ ...part, areaNotes: {} })),
+    }),
+    teams: [...teams]
+      .map(([team, notes]) => ({ team, notes }))
+      .sort((a, b) => a.team.localeCompare(b.team, "es")),
+  };
+}
