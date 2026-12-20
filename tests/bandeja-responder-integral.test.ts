@@ -447,6 +447,15 @@ it("Confirmar: what is already answered goes under «Ya contestaste»", async ()
   expect(answered).toBeGreaterThan(html.indexOf("Culto del domingo"));
   expect(html.indexOf("Ensayo general")).toBeGreaterThan(answered);
   expect(html).toContain("✓ Confirmado");
+  const fold = /<details class="panel bandeja-answered"[^>]*>/;
+  expect(html.match(fold)?.[0]).not.toContain("open");
+  // «Cambiar respuesta» arrives with its meeting: the fold is already open.
+  expect((await render({ meeting: ensayo })).match(fold)?.[0]).toContain(
+    "open",
+  );
+  expect((await render({ meeting: culto })).match(fold)?.[0]).not.toContain(
+    "open",
+  );
 });
 it("Confirmar: past meetings are not offered unless a link asks for them", async () => {
   setup({

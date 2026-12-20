@@ -287,6 +287,8 @@ export function BandejaResponder({
       {answeredCount > 0 && (
         <details
           className="panel bandeja-answered"
+          // «Cambiar respuesta» lands here with its meeting: show it at once.
+          open={load.answered.some((m) => m.meetingId === noticeMeetingId)}
           id={
             !firstDates &&
             (load.availabilityAnswered.length > 0 ||
