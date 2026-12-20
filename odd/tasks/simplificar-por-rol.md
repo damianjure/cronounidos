@@ -13,9 +13,9 @@ Especificación completa: `docs/propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCC
 ## Tasks
 - T1 (S1) etapa A · agente Sonnet · hecha; rojo 9 de 9, verde 61 de 61
 - T2 (S3) etapa C · agente Sonnet · hecha; verde 61 de 61; falta verla en la app
-- T3 (S4) etapa D · agente Sonnet · en curso
+- T3 (S4) etapa D · agente Sonnet · hecha; verde 104 de 104; falta verla en la app
 - T4 (S2) etapa B · agentes Sonnet · pendiente
-- T7 (S8) etapa E · agente Sonnet y `rls-reviewer` · pendiente, después de T3
+- T7 (S8) etapa E · agente Sonnet y `rls-reviewer` · en curso
 - T5 (S5) etapa F · agente Sonnet · pendiente
 - T6 recorrido por rol, medición, verify y documentos · pendiente
 
@@ -29,3 +29,4 @@ Especificación completa: `docs/propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCC
   - T4c después: menú, barra, redirecciones, enlaces viejos y destinos de las acciones. Mientras tanto las acciones siguen volviendo a las pantallas viejas.
   - «Alguien no puede y sigue sin reemplazo»: `coverage_matrix` para encontrar puestos sin cubrir de las próximas reuniones y `team_stepped_down` para esos equipos; ambas ya limitan el acceso.
 - L4 20/12/2026: «Las diapositivas sí pueden ir a multimedia. La app actual no la toques. La pantalla es avanzada sin esperarme. Al final mostrame el antes y el después. Internet ya te respondí.» Reabre la etapa E; las pantallas avanzan sin revisión previa.
+- L5 20/12/2026, diseño de la etapa E (decisión de quien dirige): no se copia el enlace ni se toca `get_material`. Una tabla nueva guarda la marca por reunión y actividad; una lectura nueva devuelve, solo a quien hoy recibe enlaces (`private.block_link_area`), el enlace de diapositivas del mensaje de la revisión **publicada**. Así desmarcar lo retira al instante, no hay copias viejas y `contentVersion` no cambia. Diferencia con lo propuesto: si se corrige el enlace en la biblioteca, llega sin volver a publicar.

@@ -39,6 +39,12 @@ import {
 import Link from "next/link";
 import { postsLinkLabel, type TeamPosts } from "@/lib/editor/team-posts";
 import { PasteLink, type NewLink } from "./paste-link";
+import {
+  NewMessage,
+  type MessageInput,
+  type NewMessageResult,
+  type Preacher,
+} from "./new-message";
 import { blockPresentation } from "@/lib/editor/presentation";
 import {
   templateSaveState,
@@ -78,6 +84,7 @@ export function DetailPanel({
   confirm,
   converting,
   createLink,
+  createMessage,
   createPerson,
   currentType,
   demo,
@@ -86,6 +93,7 @@ export function DetailPanel({
   editSub,
   onMove,
   pickerData,
+  preacher = { canSee: false, canHide: false },
   teamPosts = {},
   requestDelete,
   selectBlock,
@@ -112,6 +120,10 @@ export function DetailPanel({
     title: string;
     note: string;
   }) => Promise<NewLink | { message: string }>;
+  createMessage: (
+    input: MessageInput,
+    savedId: string | undefined,
+  ) => Promise<NewMessageResult>;
   currentType: Catalog["blockTypes"][number] | undefined;
   demo: boolean;
   detailTab: DetailTab;
@@ -122,6 +134,8 @@ export function DetailPanel({
   ) => void;
   onMove: (key: string, offset: number) => void;
   pickerData: PickerData | null;
+  /** What the person may do with the preacher (preacher_controls). */
+  preacher?: Preacher;
   /** The team's posts of the meeting, by team: read only, from Personas. */
   teamPosts?: Record<string, TeamPosts>;
   requestDelete: (key: string) => void;
@@ -884,6 +898,27 @@ export function DetailPanel({
                   value={active.messageIds}
                   disabled={busy}
                   onChange={(messageIds) => edit({ messageIds })}
+                  header={
+                    <>
+                      <NewMessage
+                        disabled={busy}
+                        people={catalog.people}
+                        preacher={preacher}
+                        onCreate={async (input, savedId) => {
+                          const created = await createMessage(input, savedId);
+                          if ("added" in created)
+                            edit({
+                              messageIds: [
+                                ...active.messageIds,
+                                created.added.id,
+                              ],
+                            });
+                          return created;
+                        }}
+                      />
+                      <p className="muted">Elegir uno ya cargado</p>
+                    </>
+                  }
                 />
                 <Choices
                   key={`${active.clientKey}-resources`}

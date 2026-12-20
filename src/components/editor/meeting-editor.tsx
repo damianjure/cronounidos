@@ -48,6 +48,8 @@ import {
   createBlockLink,
 } from "@/app/(interno)/cronograma/actions";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
+import { saveCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
+import { submitMessage, type MessageInput, type Preacher } from "./new-message";
 import {
   freeBlock,
   headerBlock,
@@ -121,6 +123,7 @@ export function MeetingEditor({
   canPublish = true,
   canShare = false,
   pickerData = null,
+  preacher = { canSee: true, canHide: false },
   teamPosts = {},
   initialReview = null,
   tabs,
@@ -144,6 +147,8 @@ export function MeetingEditor({
   canShare?: boolean;
   // Who can, per team, for the saved date. Null without that reading.
   pickerData?: PickerData | null;
+  /** preacher_controls: who may see the name and who may hide it. */
+  preacher?: Preacher;
   /** The team's posts of the meeting by team, for the activity sheet. */
   teamPosts?: Record<string, TeamPosts>;
   // Pending or returned review of the draft (S6); null when there is none.
@@ -176,13 +181,18 @@ export function MeetingEditor({
   const [converting, setConverting] = useState<number | null>(null);
   // Links pasted into a block join the catalog without a reload.
   const [createdLinks, setCreatedLinks] = useState<Catalog["resources"]>([]);
+  // Messages created in an activity join the catalog the same way.
+  const [createdMessages, setCreatedMessages] = useState<Catalog["messages"]>(
+    [],
+  );
   const catalog = useMemo(
     () => ({
       ...baseCatalog,
       people: [...baseCatalog.people, ...createdPeople],
       resources: [...baseCatalog.resources, ...createdLinks],
+      messages: [...baseCatalog.messages, ...createdMessages],
     }),
-    [baseCatalog, createdPeople, createdLinks],
+    [baseCatalog, createdPeople, createdLinks, createdMessages],
   );
   const [confirmDialog, confirm] = useConfirm();
   const [reasonDialog, askReason] = useReasonPrompt();
@@ -392,6 +402,34 @@ export function MeetingEditor({
       },
     ]);
     return { id: created.id, name: created.name, url: created.url };
+  }
+  async function createMessage(
+    input: MessageInput,
+    savedId: string | undefined,
+  ) {
+    const result = await submitMessage(
+      input,
+      preacher,
+      demo ? undefined : savedId,
+      demo
+        ? async () => ({
+            ok: true,
+            message: "",
+            savedId: crypto.randomUUID(),
+          })
+        : (form) =>
+            saveCatalogItem({ message: "" }, form).catch(() => ({
+              message:
+                "No se pudo guardar el mensaje. Revisá la conexión e intentá de nuevo.",
+              savedId,
+            })),
+    );
+    if ("added" in result)
+      setCreatedMessages((list) => [
+        ...list,
+        { id: result.added.id, name: result.added.name },
+      ]);
+    return result;
   }
   // Directory add from the editor; the new person joins the catalog.
   async function createPerson(
@@ -1812,6 +1850,7 @@ export function MeetingEditor({
             converting={converting}
             createPerson={createPerson}
             createLink={createLink}
+            createMessage={createMessage}
             currentType={currentType}
             demo={demo}
             detailTab={detailTab}
@@ -1824,6 +1863,7 @@ export function MeetingEditor({
               void move(key, offset);
             }}
             pickerData={pickerData}
+            preacher={preacher}
             teamPosts={teamPosts}
             requestDelete={requestDelete}
             selectBlock={selectBlock}

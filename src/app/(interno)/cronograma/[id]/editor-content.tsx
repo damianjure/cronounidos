@@ -191,6 +191,7 @@ export async function EditorContent({
     missing,
     leftFree,
     pickerData,
+    preacherControls,
   ] = await Promise.all([
     // «Compartir» after publishing: the same permission as the share page.
     loadMeetingNav(id),
@@ -243,6 +244,12 @@ export async function EditorContent({
           )
           .catch((): PickerData => ({ day, failed: true, teams: [] }))
       : null,
+    // Who may see or hide the preacher's name; a failed read hides it.
+    approved
+      ? Promise.resolve(
+          approved.client.rpc("preacher_controls", { p_org: approved.orgId }),
+        ).then((r) => parsePreacherControls(r.data))
+      : parsePreacherControls(null),
   ]);
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   const canShare =
@@ -317,6 +324,7 @@ export async function EditorContent({
           initialBlock={query.block}
           unavailability={away.data ?? []}
           pickerData={pickerData}
+          preacher={preacherControls}
           teamPosts={Object.fromEntries(
             teamPostsView(staffingView?.success ? staffingView.data : null),
           )}
@@ -349,6 +357,11 @@ export async function EditorContent({
       )}
     </>
   );
+}
+
+function parsePreacherControls(data: unknown) {
+  const value = (data ?? {}) as { canSee?: unknown; canHide?: unknown };
+  return { canSee: value.canSee === true, canHide: value.canHide === true };
 }
 
 type Approved = Extract<
