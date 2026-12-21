@@ -25,7 +25,11 @@ import { EmptyState } from "@/components/empty-state";
 import { AddSheet } from "./add-sheet";
 import { DuplicateSheet } from "./duplicate-sheet";
 import { QuickAdd } from "./quick-add";
-import { blocksToComplete, sectionTotals } from "@/lib/editor/completion";
+import {
+  blocksToComplete,
+  missingResponsiblesLabel,
+  sectionTotals,
+} from "@/lib/editor/completion";
 import { useWorshipView } from "@/lib/worship/context";
 import { worshipForBlock } from "@/lib/worship/view";
 import type { TeamPosts } from "@/lib/editor/team-posts";
@@ -392,7 +396,7 @@ export function MeetingEditor({
       : await createBlockLink(input).catch(() => ({
           ok: false as const,
           message:
-            "No se pudo guardar el enlace. Revisá la conexión e intentá de nuevo.",
+            "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
         }));
     if (!created.ok) return { message: created.message };
     setCreatedLinks((list) => [
@@ -423,7 +427,7 @@ export function MeetingEditor({
         : (form) =>
             saveCatalogItem({ message: "" }, form).catch(() => ({
               message:
-                "No se pudo guardar el mensaje. Revisá la conexión e intentá de nuevo.",
+                "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
               savedId,
             })),
     );
@@ -454,7 +458,7 @@ export function MeetingEditor({
         }).catch(() => ({
           ok: false as const,
           message:
-            "No se pudo crear la persona. Revisá la conexión e intentá de nuevo.",
+            "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
         }));
     if (created.ok) createRequest.current = null;
     if (!created.ok) {
@@ -525,8 +529,7 @@ export function MeetingEditor({
     if (empty) return removeWithUndo(key);
     const ok = await confirm({
       title: `¿Eliminar «${block.name}»?`,
-      description:
-        "Se quita del borrador junto con lo que tiene. Podés deshacerlo desde el aviso que aparece después.",
+      description: "Se quita con lo que tiene. Podés deshacerlo.",
       body: (
         <ul>
           {lines.map((line) => (
@@ -655,7 +658,7 @@ export function MeetingEditor({
     setSheetOpen(true);
   };
   // Section totals under each header and the activities still without somebody
-  // in charge («Para completar»); Alabanza's shared leader counts as covered.
+  // in charge («Faltan N responsables»); Alabanza's shared leader counts as covered.
   const worshipView = useWorshipView();
   const sectionTotalsByKey = useMemo(
     () => sectionTotals(snapshot.blocks),
@@ -666,6 +669,7 @@ export function MeetingEditor({
     return worship?.source === "shared" && !!worship.leaderName;
   };
   const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship);
+  const missingLabel = missingResponsiblesLabel(toComplete.length);
   const [completeStep, setCompleteStep] = useState(0);
   const goToComplete = () => {
     const target = toComplete[completeStep % toComplete.length];
@@ -1039,7 +1043,7 @@ export function MeetingEditor({
     // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
     // publica con el texto de siempre; cualquier otro fallo pide reintentar.
     const firstPublish = !current.publishedRevisionId;
-    // The same count as «Para completar: N sin responsables».
+    // The same count as the «Faltan N responsables» button.
     const withoutResponsible = blocksToComplete(
       current.blocks,
       coveredByWorship,
@@ -1683,10 +1687,7 @@ export function MeetingEditor({
                   className="editor-to-complete"
                   onClick={goToComplete}
                 >
-                  <span>
-                    Para completar: {toComplete.length} sin{" "}
-                    {toComplete.length === 1 ? "responsable" : "responsables"}
-                  </span>
+                  <span>{missingLabel}</span>
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
               )}

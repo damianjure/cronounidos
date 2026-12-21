@@ -86,7 +86,7 @@ const consultErrors: Record<string, string> = {
   "consulta-permiso": "No tenés permiso para consultar a este equipo.",
   "consulta-asignada":
     "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
-  "consulta-guardar": "No se pudo consultar. Intentá de nuevo.",
+  "consulta-guardar": "No se pudo consultar. Reintentá.",
 };
 
 export const metadata = { title: "Detalle del equipo" };
@@ -174,7 +174,7 @@ export default async function AreaTeam({
             (params.error === "confirmar"
               ? "Confirmá el cambio para continuar."
               : params.error === "faltan"
-                ? "Faltan puestos por confirmar: tocá «Marcar listo» de nuevo y confirmá."
+                ? "Hay puestos pendientes: tocá «Marcar listo» de nuevo y confirmá."
                 : params.error === "dias"
                   ? "Revisá el nombre, los días y la hora de la reunión habitual."
                   : params.error === "habitual"

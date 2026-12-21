@@ -99,7 +99,7 @@ it("a failed save goes back to the previous state and says so", async () => {
     (v) => thrown.push(v),
   );
   expect(thrown).toEqual([false, true]);
-  expect(text).toMatch(/No se pudo cambiar/);
+  expect(text).toMatch(/No se guardó/);
 });
 
 it("a saved change stays and reports nothing", async () => {

@@ -203,6 +203,6 @@ export async function requireAdmin(orgId: string) {
     p_permission: "administer",
     p_team: null,
   });
-  if (error || !data) throw new Error("Necesitás permiso de administración.");
+  if (error || !data) throw new Error("Necesitás permiso de Admin.");
   return access.client;
 }

@@ -306,10 +306,7 @@ export function PersonCreateForm({
             </div>
             {!requestTeam && (
               <>
-                <p className="muted">
-                  Los contactos son opcionales y privados. No crean una cuenta
-                  ni envían mensajes.
-                </p>
+                <p className="muted">Opcionales y privados.</p>
                 <label>
                   <input
                     type="checkbox"
@@ -628,8 +625,8 @@ export function PersonCreateForm({
                 value={JSON.stringify(access.levels)}
               />
               <p className="muted">
-                Guardar persona no envía invitaciones ni aprueba cuentas. El
-                acceso queda solicitado hasta la aprobación administrativa.
+                Guardar no invita: el acceso queda esperando que Admin lo
+                apruebe.
               </p>
               {accessEnabled &&
                 text("accessEmail", "Correo para invitar", "email")}

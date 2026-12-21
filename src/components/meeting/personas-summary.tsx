@@ -29,7 +29,7 @@ const PLACES = 4;
 /** What is still missing under the coverage words: nothing when complete. */
 function missingDetail(team: TeamRow) {
   if (team.total === 0 || team.confirmed === team.total) return null;
-  if (team.confirmed === 0) return "Nadie confirmó";
+  if (team.confirmed === 0) return "Sin confirmados";
   return team.open?.length ? missingLine(team.open) : null;
 }
 

@@ -96,7 +96,7 @@ describe("el resumen de salida", () => {
     expect(links.slice(0, links.indexOf("</p>"))).not.toContain(
       'class="notice"',
     );
-    expect(html).toContain("Compartir no depende de esto");
+    expect(html).toContain("No frena «Compartir»");
   });
 
   it("se puede cerrar igual: la salida es un enlace y la nota no es obligatoria", () => {
@@ -109,7 +109,7 @@ describe("el resumen de salida", () => {
     expect(noteField).toContain('name="note"');
     expect(noteField).not.toContain("required");
     expect(html).toContain('name="note"');
-    expect(html).toContain("no bloquea");
+    expect(html).toContain("No frena «Compartir»");
   });
 
   it("la nota escrita se puede corregir y se ve tal como quedó", () => {

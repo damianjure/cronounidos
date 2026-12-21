@@ -27,19 +27,20 @@ import { argentinaDate } from "@/lib/schedule-list";
 import { permissionRpc } from "@/lib/permission-rpc";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Coordinación los verá al asignar.",
-  ofrecidos: "Listo. Quienes planifican verán que podés esos días.",
+  ofrecidos: "Listo. Coordinación verá que podés esos días.",
   quitado: "Días quitados.",
   vinculado: "Cuenta vinculada a tu persona.",
   respuesta: "Respuesta guardada.",
 };
 const errorMessages: Record<string, string> = {
   rango:
-    "Revisá las fechas: la final no puede ser anterior a la inicial, hasta 180 días por vez y no en el pasado.",
+    "Revisá las fechas: hasta 180 días, sin pasado y la final después de la inicial.",
   permiso: "No tenés permiso para cargar la disponibilidad de esta persona.",
-  guardar: "No se pudo guardar. Intentá de nuevo.",
+  guardar:
+    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
   datos: "Elegí una persona de la lista.",
-  vincular: "No se pudo vincular la cuenta. Intentá de nuevo.",
-  crear: "No se pudo crear tu persona. Intentá de nuevo.",
+  vincular: "No se pudo vincular la cuenta. Reintentá.",
+  crear: "No se pudo crear tu persona. Reintentá.",
   crear_ambiguous:
     "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Pedile a Admin que la vincule.",
   crear_suggestion:
@@ -150,7 +151,7 @@ export async function AvailabilityView({
         )}
         {suggestionError && (
           <p className="notice error" role="alert">
-            No se pudo consultar el vínculo sugerido. Volvé a intentar.
+            No se pudo consultar el vínculo sugerido. Reintentá.
           </p>
         )}
         {suggestion && (
@@ -212,10 +213,7 @@ export async function AvailabilityView({
             <h2 id="request-link-title">
               Vinculá tu cuenta para registrar disponibilidad
             </h2>
-            <p>
-              Si no encontrás tu nombre o necesitás ayuda, consultá con
-              administración.
-            </p>
+            <p>Si no encontrás tu nombre o necesitás ayuda, hablá con Admin.</p>
             <a
               className="button button-outline"
               href={linkRequestWhatsappUrl(
@@ -287,8 +285,8 @@ export async function AvailabilityView({
             </h1>
             <p className="muted">
               {mine
-                ? "Marcá los días en que podés servir. Si hay alguno en que no podés, cargalo aparte. Quien planifica lo verá antes de asignarte."
-                : "Días en que esta persona puede servir y días en que no. Quien planifica lo verá antes de asignarla."}
+                ? "Marcá los días en que podés servir. Coordinación los ve antes de asignarte."
+                : "Días en que esta persona puede servir y días en que no. Coordinación los ve antes de asignarla."}
             </p>
           </div>
         </div>
@@ -327,7 +325,7 @@ export async function AvailabilityView({
         </p>
         {offeredFailed && (
           <p className="notice error" role="alert">
-            No se pudieron cargar tus días. Volvé a intentar.
+            No se pudieron cargar tus días. Reintentá.
           </p>
         )}
         <form action={offerDays} className="field-grid">

@@ -16,9 +16,7 @@ export class EditorPermissionDeniedError extends Error {
     "Crear y editar reuniones es para Admin y el equipo de Coordinación.";
 
   constructor() {
-    super(
-      "Necesitás un perfil Editor o permisos de planificación completos para editar cronogramas.",
-    );
+    super("No tenés permiso para editar esta reunión. Pedíselo a Admin.");
     this.name = "EditorPermissionDeniedError";
   }
 }
@@ -123,10 +121,7 @@ export async function loadSnapshot(meetingId: string) {
   // The database answers «Forbidden» for an unknown id and for another
   // organization's meeting alike: both read as «not found».
   if (isDbError(error, "forbidden")) throw new MeetingNotFoundError();
-  if (error)
-    throw new Error(
-      "No se pudo cargar el borrador. Probá de nuevo; si sigue igual, avisale a Admin.",
-    );
+  if (error) throw new Error("No se pudo cargar el borrador. Reintentá.");
   return snapshotSchema.parse(data);
 }
 export async function loadCatalog(): Promise<Catalog> {

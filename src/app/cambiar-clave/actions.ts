@@ -92,7 +92,7 @@ export async function changePassword(
       };
     if (right === "error")
       return {
-        message: "No pudimos comprobar tu contraseña. Intentá nuevamente.",
+        message: "No pudimos comprobar tu contraseña. Reintentá.",
       };
   }
 

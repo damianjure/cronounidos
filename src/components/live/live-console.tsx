@@ -425,8 +425,7 @@ export function LiveConsole({
       <>
         <h1>Modo en vivo</h1>
         <p role="alert" className="notice">
-          Acceso no autorizado o reunión no disponible. No se conserva
-          información en pantalla.
+          No podés ver esta reunión.
         </p>
       </>
     );
@@ -872,8 +871,7 @@ export function LiveConsole({
             {relay.handover.toMe ? (
               <>
                 <p role="status">
-                  <strong>Te ofrecen el control del vivo.</strong> Hasta que
-                  aceptes, lo sigue teniendo quien lo cedió.
+                  <strong>Te ofrecen el control del vivo.</strong>
                   {` Vence en ${secondsLeftNow(relay.handover.secondsLeft, relay && relayReadAt ? now - relayReadAt : 0)} s.`}
                 </p>
                 <Button
@@ -949,8 +947,7 @@ export function LiveConsole({
                 <h2>{heading}</h2>
                 {allDone && !canStartClose && (
                   <p className="muted" data-testid="live-all-done-note">
-                    Lo cierra el Coordinador de reunión o Admin. Pedile a un
-                    líder que cierre la reunión.
+                    Lo cierra el Coordinador de reunión o Admin.
                   </p>
                 )}
                 {finished && snapshot.closedAt && (
@@ -995,11 +992,6 @@ export function LiveConsole({
                         )}
                       </dd>
                     </dl>
-                    <p className="muted">
-                      Las solicitudes de feedback se programan a partir de las{" "}
-                      {clock(Date.parse(snapshot.closedAt) + 10 * 60 * 1000)}{" "}
-                      (10 minutos después del cierre).
-                    </p>
                   </>
                 )}
                 {active && (
@@ -1603,7 +1595,7 @@ export function LiveConsole({
       <LiveDialog
         open={dialog === "handover"}
         title="Ceder el control"
-        description="La persona que elijas recibe el control del vivo cuando lo acepte. Hasta entonces lo seguís teniendo vos."
+        description="Lo seguís teniendo hasta que lo acepte."
         onClose={() => setDialog(null)}
       >
         <HandoverPicker

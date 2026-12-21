@@ -258,7 +258,7 @@ export function BandejaResponder({
       )}
       {load.failed.map((source) => (
         <p key={source} role="alert" className="notice error">
-          {SOURCE_FAILED[source]} Volvé a intentar.
+          {SOURCE_FAILED[source]} Reintentá.
         </p>
       ))}
       {!load.ownPersonId && !load.failed.includes("turnos") && <NotLinked />}

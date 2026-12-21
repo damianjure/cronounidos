@@ -90,7 +90,7 @@ export default async function Calendar({
             />
           )}
           <p className="notice">
-            Necesitás permiso de agenda o planificación para ver el calendario.
+            No tenés permiso para ver el calendario. Pedíselo a Admin.
           </p>
         </>
       );

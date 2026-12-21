@@ -26,7 +26,7 @@ describe("ventana de publicación", () => {
       "1 solapamiento de horario",
       "1 puesto crítico sin asignar",
       "1 puesto sin asignar",
-      "1 por confirmar",
+      "1 pendiente",
     ]);
     expect(describePublish({ ...base, overlaps: 2 }).review).toEqual([
       "2 solapamientos de horario",

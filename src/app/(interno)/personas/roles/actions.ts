@@ -27,7 +27,11 @@ export async function createRoles(form: FormData) {
     .from("roles")
     .select("team_id,name")
     .eq("org_id", a.orgId);
-  if (existing.error) return { message: "No se guardó. Reintentá." };
+  if (existing.error)
+    return {
+      message:
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+    };
   const rows = newRoles(parsed.data, existing.data ?? []);
   if (!rows.length) return { message: "Elegí o escribí un rol que falte." };
   const { error } = await a.client.from("roles").insert(

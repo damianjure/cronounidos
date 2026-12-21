@@ -8,5 +8,6 @@ export const formationErrors: Record<string, string> = {
     "Revisá las personas y sus funciones: alguna no es del equipo.",
   permiso: "Solo el Responsable del equipo puede cambiar las formaciones.",
   cerrada: "La reunión ya está cerrada.",
-  guardar: "No se pudo guardar. Intentá de nuevo.",
+  guardar:
+    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
 };

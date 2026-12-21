@@ -75,7 +75,7 @@ it("adds a range for the person and returns to their page", async () => {
 it.each([
   ["Invalid range", /Revisá las fechas/],
   ["Forbidden", /No tenés permiso/],
-  ["anything else", /No se pudo guardar/],
+  ["anything else", /No se guardó/],
 ])("maps database error %s to a message in the form", async (message, text) => {
   m.rpc.mockResolvedValue({ data: null, error: withCode(message) });
   const result = await addUnavailability(

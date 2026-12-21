@@ -132,7 +132,7 @@ it("a person without tasks here is told so, not shown a failure", async () => {
   }));
   const html = await render();
   expect(html).toContain("Sin tareas en esta reunión");
-  expect(html).not.toContain("No pudimos cargar tu equipo");
+  expect(html).not.toContain("No se pudo cargar tu equipo");
 });
 it.each([
   ["an RPC error", { data: null, error: { message: "timeout" } }],
@@ -140,7 +140,7 @@ it.each([
 ])("%s reads as a load failure, not as having no tasks", async (_, result) => {
   withPrep(() => result);
   const html = await render();
-  expect(html).toContain("No pudimos cargar tu equipo");
+  expect(html).toContain("No se pudo cargar tu equipo");
   expect(html).not.toContain("Sin tareas en esta reunión");
 });
 const task = (n: number, over: Record<string, unknown>) => ({
@@ -268,7 +268,7 @@ it("a failed meeting list is an error with a retry, not an empty list", async ()
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
   m.meetings.mockReturnValue({ data: null, error: { message: "boom" } });
   const html = await render();
-  expect(html).toContain("No pudimos cargar las reuniones");
+  expect(html).toContain("No se pudieron cargar las reuniones");
   expect(html).toContain("Reintentar");
   expect(html).not.toContain("No hay próximas reuniones para preparar");
 });

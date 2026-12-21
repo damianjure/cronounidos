@@ -65,10 +65,10 @@ it("chip con el número: cuenta a quienes faltan por responder, «Aún no lo sé
     post(3, [3, "Carla Ruiz", "unsure"]),
     post(4, null),
   ]);
-  expect(html).toContain("2 por confirmar");
+  expect(html).toContain("2 pendientes");
   expect(html).toContain('class="st" data-tone="warn"');
   expect(faces([post(1, [1, "Ana Pérez", "confirmed"])])).not.toContain(
-    "por confirmar",
+    "pendiente",
   );
 });
 
@@ -79,7 +79,7 @@ it("una persona con dos puestos sale una vez y gana lo que falta responder", () 
   ]);
   expect(html.match(/class="avatar avatar-sm"/g)).toHaveLength(1);
   expect(html).toContain("Ana Pérez · Pendiente");
-  expect(html).toContain("1 por confirmar");
+  expect(html).toContain("1 pendiente");
 });
 
 it("lleva la leyenda de los estados con su texto y sin puestos asignados no dibuja nada", () => {
@@ -130,7 +130,7 @@ it("el bloque del equipo en Personas las muestra y no pierde lo que ya tenía", 
   );
   // Las caras no se filtran con el número del resumen: son el equipo entero.
   expect(html).toContain("Beto Gómez · Pendiente");
-  expect(html).toContain("1 por confirmar");
+  expect(html).toContain("1 pendiente");
   // Lo que ya había: título del equipo, la lista filtrada y la fila del puesto.
   expect(html).toContain("<h2>Música</h2>");
   expect(html).toContain("Rol 1 #1");
@@ -140,7 +140,7 @@ it("el bloque del equipo en Personas las muestra y no pierde lo que ya tenía", 
     h(PositionsTeam, { id: uuid(9), board, teamId: uuid(8) }),
   );
   expect(legacy).not.toContain("team-faces");
-  expect(legacy).not.toContain("por confirmar");
+  expect(legacy).not.toContain("pendientes");
   expect(legacy).toContain("Rol 2 #1");
   // Puestos dice el avance de cada equipo; en Personas ya lo dice el resumen.
   expect(legacy).toContain("1 de 3 puestos requeridos confirmados");

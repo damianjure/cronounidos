@@ -85,7 +85,7 @@ export function TeTocaCard({
   if (read.kind === "failed")
     return (
       <p className="muted" role="status">
-        No se pudo cargar tu asignación. Probá de nuevo en un rato.
+        No se pudo cargar tu asignación. Reintentá.
       </p>
     );
   return (

@@ -138,8 +138,7 @@ export async function saveDirectoryItem(
     };
   if (!permission.data)
     return {
-      message:
-        "No tenés permiso para guardar este cambio. Consultá con administración.",
+      message: "No tenés permiso para guardar este cambio. Hablá con Admin.",
     };
   const target: Kind = kind.data;
   if (

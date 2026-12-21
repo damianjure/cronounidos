@@ -46,7 +46,7 @@ export async function regenerateCalendarLink(
       message:
         parsed.data.kind === "church"
           ? "No podés regenerar el calendario de la iglesia."
-          : "No se pudo generar tu enlace. Probá de nuevo.",
+          : "No se pudo generar tu enlace. Reintentá.",
     };
   revalidatePath("/calendario");
   return {

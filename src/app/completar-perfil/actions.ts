@@ -90,7 +90,8 @@ export async function completeProfile(
     if (!path) {
       if (file instanceof File && file.size > 0)
         return {
-          message: "No se pudo guardar la foto. Intentá nuevamente.",
+          message:
+            "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
         };
       photoFailed = true;
     }
@@ -106,7 +107,10 @@ export async function completeProfile(
     p_photo_shared: form.get("sharePhoto") === "on",
   });
   if (error)
-    return { message: "No se pudieron guardar tus datos. Intentá nuevamente." };
+    return {
+      message:
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+    };
   // The browser prefetched pages while the profile was incomplete, and those
   // prefetches say «go complete your data». Drop them, or saving loops back here.
   revalidatePath("/", "layout");

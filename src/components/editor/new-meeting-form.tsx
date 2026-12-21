@@ -572,8 +572,7 @@ export function NewMeetingForm({
               {fieldError("baseId")}
               {base && outsidePattern && (
                 <small role="status">
-                  La fecha no coincide con los días de esta reunión habitual.
-                  Podés continuar tras revisarla.
+                  Esa fecha no es un día habitual de esta reunión.
                 </small>
               )}
               {base && values.date && answers.state === "ready" && (

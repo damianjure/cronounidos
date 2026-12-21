@@ -20,13 +20,7 @@ export function FeedbackForm({
   const [state, action, pending] = useActionState(submitFeedbackInline, {
     message: "",
   });
-  if (state.ok)
-    return (
-      <p role="status">
-        Respuesta enviada. El comentario lo leen administración y vos y, si
-        avisaste a un equipo o a su responsable, también ellos.
-      </p>
-    );
+  if (state.ok) return <p role="status">Respuesta enviada.</p>;
   return (
     <form
       action={action}
@@ -72,7 +66,7 @@ export function FeedbackForm({
           <legend>Avisar al equipo o a su responsable (opcional)</legend>
           <p className="muted">
             Quien elijas podrá leer todo tu envío. Si no elegís a nadie, solo lo
-            leen administración y vos.
+            leen Admin y vos.
           </p>
           {teams.map((t) => (
             <div key={t.id}>
@@ -98,8 +92,7 @@ export function FeedbackForm({
         </fieldset>
       )}
       <p id={`privacy-${requestId}`} className="muted">
-        No incluyas contraseñas ni datos sensibles de otras personas. El
-        borrador permanece solo mientras esta página siga abierta.
+        No incluyas contraseñas ni datos privados de otras personas.
       </p>
       {state.message && <p role="alert">{state.message}</p>}
       <button

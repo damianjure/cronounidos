@@ -32,13 +32,6 @@ export function TeamFormations({
   return (
     <section className="panel" aria-labelledby="formations-title">
       <h2 id="formations-title">Formaciones</h2>
-      <p className="muted">
-        Una formación es un nombre y las personas que la integran con su
-        función. Al preparar una reunión podés «Consultar a esta formación», en
-        la pestaña Disponibilidad: a cada persona le llega la consulta de
-        disponibilidad con su función marcada y, si dice que puede, queda
-        asignada. La formación sola no asigna a nadie.
-      </p>
       {people.length === 0 && (
         <p className="muted">
           Para guardar una formación, {teamName} necesita personas con al menos
@@ -101,6 +94,22 @@ export function TeamFormations({
           <FormationForm team={team} candidates={people} formation={null} />
         </details>
       )}
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <dl className="facts">
+          <dt>Formación</dt>
+          <dd>
+            Un nombre y las personas que la integran, cada una con su función.
+          </dd>
+          <dt>Consultar</dt>
+          <dd>
+            Al preparar una reunión, en la pestaña Disponibilidad, «Consultar a
+            esta formación» le manda la consulta a cada persona con su función.
+            Si dice que puede, queda asignada. La formación sola no asigna a
+            nadie.
+          </dd>
+        </dl>
+      </details>
     </section>
   );
 }

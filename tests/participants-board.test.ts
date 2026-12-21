@@ -106,12 +106,12 @@ it("renders one row per participant with the answer in words", async () => {
 
 // Owner 08/12/2026 (variant 2): the answers come first inside the open row
 // and «Quitar» closes it, beside the folded note.
-it("puts Confirmó and No puede before Quitar inside the row", async () => {
+it("puts Confirmado and No puede before Quitar inside the row", async () => {
   const html = await render([row(1)]);
   const foot = html.indexOf('class="participant-foot"');
   expect(foot).toBeGreaterThan(-1);
   expect(html.indexOf(">Quitar<")).toBeGreaterThan(foot);
-  expect(html.indexOf(">Confirmó<")).toBeLessThan(foot);
+  expect(html.indexOf(">Confirmado<")).toBeLessThan(foot);
   expect(html).toContain(">No puede<");
 });
 

@@ -84,7 +84,11 @@ export default async function Reports({
         <summary>Cómo funciona</summary>
         <p className="muted">
           Reuniones publicadas o finalizadas del {dateLabel(from)} al{" "}
-          {dateLabel(to)}. Solo para administración.
+          {dateLabel(to)}. Solo para Admin.
+        </p>
+        <p className="muted">
+          Puntualidad: una actividad está a tiempo si duró hasta 1 minuto más de
+          lo previsto.
         </p>
       </details>
       <AdminTabs current="reportes" />
@@ -180,9 +184,7 @@ export default async function Reports({
       <section className="panel report-table">
         <h2>Puntualidad</h2>
         <p className="muted">
-          Reuniones cerradas desde el modo en vivo: horario previsto contra el
-          real. Una actividad está a tiempo si duró hasta 1 minuto más de lo
-          previsto.
+          Previsto contra real, en las reuniones cerradas en vivo.
         </p>
         {!timing.success ? (
           <p className="notice error" role="alert">

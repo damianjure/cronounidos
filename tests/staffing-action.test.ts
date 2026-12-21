@@ -49,7 +49,7 @@ it("answers in the form when the exception reason is too short once trimmed", as
   );
   expect(m.rpc).not.toHaveBeenCalled();
   expect(m.redirect).not.toHaveBeenCalled();
-  expect(result.message).toMatch(/entre 10 y 2000 caracteres/);
+  expect(result.message).toMatch(/de 10 a 2000 caracteres/);
 });
 it("returns to the page when a priority change is not confirmed", async () => {
   await expect(
@@ -97,7 +97,7 @@ const staff = (over: Record<string, string> = {}) =>
     ...over,
   });
 it.each([
-  ["Person unavailable", /no está disponible ese día/],
+  ["Person unavailable", /No está disponible ese día/],
   ["Version conflict", /La reunión cambió/],
   ["anything else", /No se pudo guardar/],
 ])("staffing: database error %s stays in the form", async (message, text) => {
@@ -112,7 +112,7 @@ it("staffing: el código CU101 alcanza, aunque el texto del error sea otro", asy
     error: { code: "CU101", message: "texto reescrito" },
   });
   const result = await staffPosition(none, staff({ unavailableReason: "" }));
-  expect(result.message).toMatch(/no está disponible ese día/);
+  expect(result.message).toMatch(/No está disponible ese día/);
 });
 it("staffing: a reason outside 3 to 300 characters stays in the form", async () => {
   const result = await staffPosition(none, staff({ unavailableReason: "no" }));

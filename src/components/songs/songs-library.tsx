@@ -221,8 +221,8 @@ export async function SongsLibrary({
         {flash}
         {addPanel}
         <p className="notice">
-          La biblioteca es para Coordinación, Admin y responsables de equipo.
-          Las canciones de tus actividades se ven desde su cronograma.
+          Para Coordinación, Admin y Responsables. Tus canciones están en cada
+          reunión.
         </p>
       </>
     );

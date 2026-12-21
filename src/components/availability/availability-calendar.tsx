@@ -139,7 +139,7 @@ export function AvailabilityCalendar({
         <Field
           id="nota-dias"
           label="Nota (opcional)"
-          hint={`Solo la ven ${mine ? "vos" : "esta persona"} y administración.`}
+          hint={`Solo la ven ${mine ? "vos" : "esta persona"} y Admin.`}
         >
           {(attrs) => (
             <input

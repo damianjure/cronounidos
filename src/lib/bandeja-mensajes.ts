@@ -1,7 +1,8 @@
 import { errorText } from "@/lib/music/errors";
 
 /** What «Responder» says after an answer: from `?ok=` and `?error=`. */
-const GENERIC = "No se pudo guardar. Probá de nuevo.";
+const GENERIC =
+  "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
 const ERRORS: Record<string, string> = {
   // Confirming a turn (confirmErrors of the old «Respuestas»).
   conflicto:
@@ -55,7 +56,7 @@ export function responderMessages(
           aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
           rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
           cancelado: "Cancelaste el pedido de cambio.",
-          feedback: "Feedback enviado. Lo leen administración y vos.",
+          feedback: "Feedback enviado. Lo leen Admin y vos.",
         }[ok] ?? "Listo.")
       : undefined,
     // Own codes first; the requests' codes (music errors) after.

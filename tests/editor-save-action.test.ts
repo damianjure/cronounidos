@@ -61,7 +61,7 @@ it("returns the generic readable message for timeouts", async () => {
   await expect(saveMeeting(snapshot)).resolves.toEqual({
     ok: false,
     message:
-      "No se pudo guardar. Se restauró el estado anterior; revisá los datos o intentá nuevamente.",
+      "No se pudo guardar. Se restauró el estado anterior; revisá los datos. Reintentá.",
   });
 });
 

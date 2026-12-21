@@ -155,7 +155,7 @@ export function ShareProgram({
           : "PDF descargado.",
       );
     } catch {
-      setStatus("No se pudo generar el PDF. Probá de nuevo o usá Imprimir.");
+      setStatus("No se pudo generar el PDF. Reintentá o usá Imprimir.");
     } finally {
       setBusy(false);
     }
@@ -213,8 +213,7 @@ export function ShareProgram({
           </fieldset>
           {kind === "public" ? (
             <p className="muted">
-              El PDF público siempre muestra lo mismo que el programa público:
-              bloques públicos con horario y duración.
+              Solo bloques públicos, con horario y duración.
             </p>
           ) : (
             (Object.keys(teamFields) as TeamGroup[]).map((group) => {

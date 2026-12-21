@@ -82,8 +82,7 @@ export function DirectoryRequestControls({
   if (status === "needs_review" && !userKnown)
     return (
       <p className="notice">
-        El resultado del envío no está confirmado. Reconciliá la cuenta en
-        Supabase Auth antes de reenviar; la persona no se recreará.
+        No sabemos si salió el correo. Avisá a Admin antes de reenviar.
       </p>
     );
   if (status === "sending")

@@ -33,7 +33,7 @@ export function useHandSubmit(
       } catch (error) {
         if (isRedirectError(error)) throw error;
         setState({
-          message: "No se pudo enviar. Revisá tu conexión e intentá de nuevo.",
+          message: "No se pudo enviar. Revisá la conexión y reintentá.",
         });
       }
     });

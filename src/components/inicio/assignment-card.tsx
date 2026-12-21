@@ -408,7 +408,7 @@ export function AssignmentDates({
       )}
       {failed && (
         <p className="muted" role="status">
-          No pudimos cargar las próximas reuniones. Probá de nuevo en un rato.
+          No se pudieron cargar las próximas reuniones. Reintentá.
         </p>
       )}
       {days && (

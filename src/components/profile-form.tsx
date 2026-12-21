@@ -121,9 +121,8 @@ function PhotoField({
         Que mis compañeros vean mi foto
       </label>
       <span id="profile-photo-hint" className="muted">
-        JPG, PNG o WebP. La achicamos antes de enviarla. Sin marcar, la ve solo
-        Admin{inReview && ", que revisa tu cuenta"}; marcada, la ven quienes
-        tienen cuenta en tu organización.
+        JPG, PNG o WebP. Sin marcar, la ve solo Admin
+        {inReview && ", que revisa tu cuenta"}; marcada, toda la organización.
       </span>
       {problem && (
         <span className="field-error" role="alert">

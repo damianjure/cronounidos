@@ -51,13 +51,13 @@ const render = async (q = {}) =>
 it("shows a read failure as an error, never as an empty history", async () => {
   setup(true, { data: null, error: { message: "boom" } });
   const html = await render();
-  expect(html).toContain("No se pudo leer el historial");
+  expect(html).toContain("No se pudo cargar el historial");
   expect(html).not.toContain("No hay acciones registradas");
 });
 
 it("shows an unreadable answer as an error too", async () => {
   setup(true, { data: { total: "x" }, error: null });
-  expect(await render()).toContain("No se pudo leer el historial");
+  expect(await render()).toContain("No se pudo cargar el historial");
 });
 
 it("answers the shared 404 when the database says Forbidden", async () => {
