@@ -347,6 +347,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. (revisión de código, 14/12/2026)
 - [ ] Pasar a elemento del servidor los ~35 `notFound()`/`redirect()` que se lanzan bajo el esqueleto de `loading.tsx`: tardan ~+1 s con CPU ×4 porque el navegador tiene que hidratar para pintarlos; se arreglan pantalla por pantalla al tocarlas. (#500, 16/12/2026)
 - [ ] Baja · Investigar por qué un 404 real sin `loading.tsx` llega con el `<body>` vacío (TTFB 72 ms, FCP 1364 ms); sospecha sin verificar: el `dynamic(..., {ssr:false})` de `shell.tsx` sin `Suspense` encima. (#500, 16/12/2026)
+- [ ] Correo «Días»: el envío mensual del día 20 puede pasar el tope diario de masivos compartido (250) si hay muchas personas, y los correos retenidos vencen a las 24 h; escalonarlo si el uso crece. (revisión tanda 6a 21/12)
 - [ ] Baja · La pestaña dice «Editor de reunión» también para quien ve la vista de consulta en `/cronograma/[id]`; cambiarlo suma una consulta de permiso al `generateMetadata`. (#500, 16/12/2026)
 
 ## Por probar en celular o con cuenta real

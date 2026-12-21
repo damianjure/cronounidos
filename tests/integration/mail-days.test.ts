@@ -282,16 +282,15 @@ describe("request_team_days", () => {
     );
     const month = (await db().query<{ m: string }>(`select ${next}::text m`))
       .rows[0].m;
-    const today = (
-      await db().query<{ d: string }>(
-        "select (clock_timestamp() at time zone 'America/Argentina/Buenos_Aires')::date::text d",
-      )
-    ).rows[0].d;
     for (const r of rows) {
       expect(r).toMatchObject({ kind: "days", class: "bulk" });
-      expect(r.fact).toBe(
-        `team:${x.teams.music}:${month.slice(0, 7)}:${today}`,
-      );
+      expect(r.fact).toBe(`team:${x.teams.music}:${month.slice(0, 7)}`);
+      // Dates, month and deadline only: no title, name or address.
+      expect(Object.keys(r.payload).sort()).toEqual([
+        "days",
+        "deadline",
+        "month",
+      ]);
       // Only that team's meeting is listed.
       expect(r.payload.month).toBe(month);
       expect(r.payload.days).toHaveLength(1);
@@ -325,12 +324,65 @@ describe("request_team_days", () => {
     expect(await queued()).toEqual([]);
   });
 
-  it("refuses the same month for the same team on the same day", async () => {
+  it("refuses the same month for the same team on the same day, and also on a later day", async () => {
     await call(U.musicResp, x.teams.music);
     expect(await failure(U.musicResp, x.teams.music)).toBe("CU005");
     // Another person who can ask that team is told the same.
     expect(await failure(U.admin, x.teams.music)).toBe("CU005");
     expect(await queued()).toHaveLength(3);
+  });
+
+  it("refuses it the next day too: one request per team and month", async () => {
+    await call(U.musicResp, x.teams.music);
+    await db().exec(
+      "update private.mail_outbox set created_at=created_at-interval '2 days'",
+    );
+    expect(await failure(U.musicResp, x.teams.music)).toBe("CU005");
+    expect(await queued()).toHaveLength(3);
+  });
+
+  it("skips whoever already has a days mail for that month in the last 7 days", async () => {
+    const month = (await db().query<{ m: string }>(`select ${next}::text m`))
+      .rows[0].m;
+    await db().exec(
+      `insert into private.mail_outbox(user_id,kind,class,fact,payload,created_at) values
+        ('${id(U.musicResp)}','days','bulk','month:old','{"month":"${month}"}',now()-interval '1 day'),
+        ('${id(U.musicCollab)}','days','bulk','month:older','{"month":"${month}"}',now()-interval '8 days')`,
+    );
+    expect((await call(U.admin, x.teams.music)).rows[0].n).toBe(2);
+    expect((await forUser(U.musicResp)).map((r) => r.fact)).toEqual([
+      "month:old",
+    ]);
+    expect(await forUser(U.musicCollab)).toHaveLength(2);
+  });
+
+  it("lists only published, top-level, non-rehearsal meetings, on their published date", async () => {
+    const d = async (n: number) =>
+      (await db().query<{ d: string }>(`select (${next}+${n})::text d`)).rows[0]
+        .d;
+    const music = x.teams.music;
+    const published = await meet(await d(15), music);
+    await meet(await d(20), music, { status: "draft" });
+    await meet(await d(21), music, { parent: id(980) });
+    await meet(await d(22), music, { owner: music });
+    // The draft of a published meeting moves it; the mail keeps the published date.
+    await db().exec(
+      `insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time)
+         values('${id(1200)}','${org}','${published}',2,'${id(U.admin)}','${await d(25)} 13:00+00','Movida','${await d(25)}','10:00');
+       update public.meetings set draft_revision_id='${id(1200)}' where id='${published}'`,
+    );
+    await call(U.musicResp, x.teams.music);
+    expect((await forUser(U.musicResp))[0].payload.days).toEqual([
+      await d(9),
+      await d(15),
+    ]);
+  });
+
+  it("gives one row per user, even with several teams", async () => {
+    const { rows } = await db().query<{ n: number; u: number }>(
+      `select count(*)::int n,count(distinct user_id)::int u from private.days_mail_people(${next})`,
+    );
+    expect(rows[0].n).toBe(rows[0].u);
   });
 
   it("allows another month or another team the same day", async () => {
@@ -344,7 +396,8 @@ describe("request_team_days", () => {
         )
       ).rows[0].n,
     ).toBe(3);
-    expect((await call(U.admin, x.teams.sound)).rows[0].n).toBe(2);
+    // Ana, on both teams, was already asked for that month a moment ago.
+    expect((await call(U.admin, x.teams.sound)).rows[0].n).toBe(1);
   });
 
   it("accepts this month and refuses past, mid-month and far dates", async () => {
@@ -358,6 +411,7 @@ describe("request_team_days", () => {
     const bad = [
       "date_trunc('month',current_date-interval '1 month')::date",
       "date_trunc('month',current_date)::date+1",
+      "date_trunc('month',current_date+interval '6 months')::date",
       "date_trunc('month',current_date+interval '13 months')::date",
       "null::date",
     ];

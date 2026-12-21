@@ -174,7 +174,7 @@ it("says how many people got the request", async () => {
 
 it("tells kindly when the same month was already asked today or the month is wrong", async () => {
   expect(await render(undefined, { error: "dias-repetido" })).toContain(
-    "Ya pediste los días de ese mes hoy a este equipo.",
+    "Ya les pediste los días de ese mes a este equipo.",
   );
   expect(await render(undefined, { error: "dias-mes" })).toContain(
     "Elegí el mes actual o uno de los próximos.",

@@ -57,7 +57,7 @@ const errorMessages: Record<string, string> = {
   noconsultada: "Esa fecha ya no está entre las consultas de esa persona.",
   formacion: "Elegí una formación con personas y al menos una fecha.",
   vacia: "Esa formación todavía no tiene personas.",
-  "dias-repetido": "Ya pediste los días de ese mes hoy a este equipo.",
+  "dias-repetido": "Ya les pediste los días de ese mes a este equipo.",
   "dias-mes": "Elegí el mes actual o uno de los próximos.",
 };
 // This month and the next five, as «2027-01-01» and «Enero de 2027».
