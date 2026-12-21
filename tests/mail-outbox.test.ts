@@ -15,7 +15,7 @@ const page = (title: string) => ({
   blocks: [{ kind: "p" as const, text: "Cuerpo de prueba." }],
   action: null,
 });
-// Tanda 1 ships no real kind: these two exist only here.
+// Test kinds: they exist only here.
 const kinds: Record<string, MailKind> = {
   test_account: {
     class: "account",
@@ -49,8 +49,26 @@ const created = () =>
     Response.json({ messageId: "fictitious" }, { status: 201 }),
   ) as unknown as typeof fetch;
 
-it("ships no real kind yet", () => {
-  expect(MAIL_KINDS).toEqual({});
+it("ships the two account kinds of tanda 2 and nothing else", () => {
+  expect(Object.keys(MAIL_KINDS).sort()).toEqual([
+    "account_approved",
+    "google_identity",
+  ]);
+  for (const kind of Object.values(MAIL_KINDS))
+    expect(kind.class).toBe("account");
+});
+
+it("hands the recipient address to the kind", () => {
+  const seen = vi.fn();
+  const spy: MailKind = {
+    class: "account",
+    render: (_p, _o, recipient) => {
+      seen(recipient);
+      return { subject: "S", text: "T", page: page("S") };
+    },
+  };
+  outboxMail(spy, {}, origin, "account", "ana@example.invalid");
+  expect(seen).toHaveBeenCalledWith("ana@example.invalid");
 });
 
 it("account mail has no link to the mute list; notices and bulk keep it", () => {

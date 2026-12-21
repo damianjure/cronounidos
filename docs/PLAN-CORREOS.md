@@ -57,5 +57,5 @@ Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tan
 
 ## Sin confirmar
 
-- Si el Supabase alojado permite un disparador en `auth.identities` para detectar Google. Si no, se detecta en `src/app/auth/callback/route.ts`.
+- ~~Si el Supabase alojado permite un disparador en `auth.identities` para detectar Google. Si no, se detecta en `src/app/auth/callback/route.ts`.~~ Resuelto el 21/12/2026: el Supabase alojado permite el disparador en `auth.identities`; ahí se detecta.
 - Si la cantidad de canciones sin letra del recordatorio sale sin consultas nuevas.

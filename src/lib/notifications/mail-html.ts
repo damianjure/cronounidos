@@ -8,6 +8,8 @@ const GRAPHITE = "#24232b";
 const SOFT = "#504953";
 const BOX = "#f0f2f5";
 const ON_BAND = "#f7f5f5";
+const LINE = "#c6c1ca";
+const CHIP = "#e0dde2";
 const PAGE = "#e2e6eb";
 const CARD = "#ffffff";
 const font = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -37,7 +39,15 @@ export type MailBlock =
     }
   | { kind: "note"; title: string; text: string }
   | { kind: "box"; label: string; value: string }
-  | { kind: "change"; before?: string; now: string };
+  | { kind: "change"; before?: string; now: string }
+  // Small caps label over a box of numbered steps (08 «Cuenta aprobada»).
+  | {
+      kind: "steps";
+      label: string;
+      items: { title: string; text: string }[];
+    }
+  // Label and value pairs in one box, divided by lines (14 «Google»).
+  | { kind: "rows"; rows: { label: string; value: string }[] };
 
 export type MailHtmlInput = {
   preheader: string;
@@ -45,12 +55,16 @@ export type MailHtmlInput = {
   // The small line in the band, after «Crono US · ».
   kicker: string;
   title: string;
+  // A larger line in the band under the title.
+  subtitle?: string;
   blocks: MailBlock[];
   action:
     | { kind: "button"; label: string; href: string }
     | { kind: "link"; label: string; href: string }
     | null;
   footnote?: string;
+  // Replaces «Te llega porque tenés una cuenta en Crono US.» under the card.
+  footer?: string;
   origin: string;
   // «Elegir qué avisos recibir» in the footer; off for account and security mail.
   prefs?: boolean;
@@ -74,6 +88,19 @@ function block(b: MailBlock) {
   if (b.kind === "box")
     return table(
       `<tr>${cell(BOX, "border-radius: 12px; padding: 12px 16px", `<span style="font-size: 14px; color: ${SOFT}; display: block">${esc(b.label)}</span><strong style="font-size: 16px; display: block; margin-top: 2px">${esc(b.value)}</strong>`)}</tr>`,
+      " margin-top: 20px; border-radius: 12px",
+    );
+  if (b.kind === "steps") {
+    const row = (i: number, step: { title: string; text: string }) =>
+      `<tr><td valign="top" width="26" style="width: 26px; padding: 12px 0 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}"><span style="width: 26px; height: 26px; border-radius: 13px; background: ${CHIP}; color: ${GRAPHITE}; font-weight: 700; font-size: 14px; display: inline-block; text-align: center; line-height: 26px">${i + 1}</span></td><td valign="top" style="padding: 12px 16px 12px 12px;${i ? ` border-top: 1px solid ${LINE};` : ""} font-size: 16px; line-height: 1.4"><strong>${esc(step.title)}</strong><br><span style="color: ${SOFT}; font-size: 14px;">${esc(step.text)}</span></td></tr>`;
+    return `<p style="margin: 20px 0 0; font-size: 14px; font-weight: 600; color: ${SOFT}; letter-spacing: 0.05em">${esc(b.label)}</p>${table(
+      `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.items.map((step, i) => row(i, step)).join("")}</table>`)}</tr>`,
+      " margin-top: 8px; border-radius: 12px",
+    )}`;
+  }
+  if (b.kind === "rows")
+    return table(
+      `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.rows.map((r, i) => `<tr><td style="padding: 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}"><span style="font-size: 14px; color: ${SOFT}; display: block">${esc(r.label)}</span><strong style="font-size: 16px; display: block; margin-top: 2px">${esc(r.value)}</strong></td></tr>`).join("")}</table>`)}</tr>`,
       " margin-top: 20px; border-radius: 12px",
     );
   const side = (label: string, value: string, strike: boolean) =>
@@ -106,7 +133,7 @@ export function mailHtml(m: MailHtmlInput) {
       : `<br>${link(`${m.origin}/cuenta?abrir=notificaciones`, "Elegir qué avisos recibir")}`;
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(m.title)}</title></head><body style="margin:0;background:${PAGE};"><div style="display:none;max-height:0;overflow:hidden;">${esc(m.preheader)}</div><table role="presentation" align="center" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; max-width: 640px; width: 100%"><tr><td bgcolor="${PAGE}" style="margin: 0 auto; box-sizing: border-box; font-family: ${font}; color: ${GRAPHITE}; background-color: ${PAGE}"><div style="padding: 24px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; margin-left: auto; margin-right: auto; max-width: 560px; width: 100%; border-radius: 16px"><tr><td bgcolor="${CARD}" style="border-radius: 16px; overflow: hidden; background-color: ${CARD}">${table(
-    `<tr><td bgcolor="${band}" style="color: ${ON_BAND}; padding: 24px; border-radius: 16px 16px 0 0; background-color: ${band}"><span style="font-size: 14px; opacity: 0.9; display: block">Crono US · ${esc(m.kicker)}</span><h1 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 12px">${esc(m.title)}</h1></td></tr>`,
+    `<tr><td bgcolor="${band}" style="color: ${ON_BAND}; padding: 24px; border-radius: 16px 16px 0 0; background-color: ${band}"><span style="font-size: 14px; opacity: 0.9; display: block">Crono US · ${esc(m.kicker)}</span><h1 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 12px">${esc(m.title)}</h1>${m.subtitle ? `<span style="font-size: 20px; display: block; margin-top: 4px">${esc(m.subtitle)}</span>` : ""}</td></tr>`,
     " border-radius: 16px 16px 0 0",
-  )}<div style="padding: 4px 24px 24px">${m.blocks.map(block).join("")}${m.action ? action(m.action) : ""}${m.footnote ? `<p style="margin: 20px 0 0; font-size: 14px; line-height: 1.55; color: ${SOFT}">${esc(m.footnote)}</p>` : ""}</div></td></tr></table><div style="max-width: 560px; margin-left: auto; margin-right: auto; font-size: 14px; line-height: 1.5; color: ${SOFT}; text-align: center; margin-top: 20px">Te llega porque tenés una cuenta en Crono US.${prefs}</div></div></td></tr></table></body></html>`;
+  )}<div style="padding: 4px 24px 24px">${m.blocks.map(block).join("")}${m.action ? action(m.action) : ""}${m.footnote ? `<p style="margin: 20px 0 0; font-size: 14px; line-height: 1.55; color: ${SOFT}">${esc(m.footnote)}</p>` : ""}</div></td></tr></table><div style="max-width: 560px; margin-left: auto; margin-right: auto; font-size: 14px; line-height: 1.5; color: ${SOFT}; text-align: center; margin-top: 20px">${esc(m.footer ?? "Te llega porque tenés una cuenta en Crono US.")}${prefs}</div></div></td></tr></table></body></html>`;
 }
