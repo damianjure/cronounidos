@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { wasAsked } from "@/lib/staffing/asks";
 import { PositionActions } from "@/components/editor/position-actions";
 import { ActionForm } from "@/components/action-form";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
@@ -99,6 +100,11 @@ export function PositionsTeam({
     ),
   ];
   const asked = !nobodyAsked(team.id);
+  // «Preguntar» from the meeting reaches the people directly, not through the
+  // team's own question: the card must not say that nobody was asked.
+  const peopleAsked = team.positions.some(
+    (p) => p.assignment && wasAsked(asking?.get(p.assignment.id)),
+  );
   const request = `${
     asked ? "¿Podés completar los puestos?" : "¿Podés preguntar quién puede?"
   } En ${team.name} ${vacancies === 1 ? "falta 1 puesto" : `faltan ${vacancies} puestos`}${
@@ -148,7 +154,9 @@ export function PositionsTeam({
                     ? "No pudimos comprobar si preguntó"
                     : asked
                       ? "Ya preguntó"
-                      : "No preguntó todavía"}
+                      : peopleAsked
+                        ? "Ya se le preguntó a su gente"
+                        : "No preguntó todavía"}
                 </p>
                 {coordination.canAsk && vacancies > 0 && (
                   <ActionForm action={askTeam}>

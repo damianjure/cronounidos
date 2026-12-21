@@ -3,7 +3,7 @@ import { usesPageStandard } from "@/lib/pantalla-estandar";
 
 describe("usesPageStandard", () => {
   it("is on for migrated routes, with or without a trailing slash", () => {
-    expect(usesPageStandard("/respuestas")).toBe(true);
+    expect(usesPageStandard("/bandeja")).toBe(true);
     expect(usesPageStandard("/cronograma/")).toBe(true);
     expect(usesPageStandard("/cronograma/nueva")).toBe(true);
   });

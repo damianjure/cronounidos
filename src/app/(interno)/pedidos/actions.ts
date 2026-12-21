@@ -20,7 +20,7 @@ export async function sendRequest(form: FormData) {
     !z.uuid().safeParse(target).success ||
     (kind !== "team" && kind !== "user")
   )
-    return redirect("/pedidos?error=datos");
+    return redirect("/bandeja?tab=enviado&error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("create_request", {
@@ -29,9 +29,10 @@ export async function sendRequest(form: FormData) {
     p_to_user: kind === "user" ? target : null,
     p_body: p.data.body,
   });
-  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error)}`);
-  revalidatePath("/pedidos");
-  return redirect("/pedidos?ok=enviado");
+  if (error)
+    return redirect(`/bandeja?tab=enviado&error=${rpcErrorCode(error)}`);
+  revalidatePath("/bandeja");
+  return redirect("/bandeja?tab=enviado&ok=enviado");
 }
 
 const answerInput = z.object({
@@ -40,14 +41,15 @@ const answerInput = z.object({
 });
 export async function answerRequest(form: FormData) {
   const p = answerInput.safeParse(Object.fromEntries(form));
-  if (!p.success) return redirect("/pedidos?error=datos");
+  if (!p.success) return redirect("/bandeja?tab=responder&error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("answer_request", {
     p_request: p.data.requestId,
     p_text: p.data.text,
   });
-  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error)}`);
+  if (error)
+    return redirect(`/bandeja?tab=responder&error=${rpcErrorCode(error)}`);
   // Answering closes the notice that asked for it.
   const list = await access.client.rpc("list_requests");
   const asked = requestList
@@ -59,7 +61,6 @@ export async function answerRequest(form: FormData) {
       [asked.meetingId],
       ["request_received"],
     );
-  revalidatePath("/pedidos");
-  revalidatePath("/avisos");
-  return redirect("/pedidos?ok=respondido");
+  revalidatePath("/bandeja");
+  return redirect("/bandeja?tab=responder&ok=respondido");
 }

@@ -357,7 +357,7 @@ it("asks whether the person may start and says why not instead of the button", (
   expect(src).toContain(
     "Para iniciar tenés que estar confirmado en esta reunión.",
   );
-  expect(src).toMatch(/href="\/respuestas"/);
+  expect(src).toMatch(/href="\/bandeja\?tab=responder"/);
 });
 
 it("shows the three replacement states and opens management from the console", () => {

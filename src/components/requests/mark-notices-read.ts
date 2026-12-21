@@ -47,3 +47,19 @@ export function markRequestNoticesRead(
       .in("meeting_id", [...new Set(meetingIds)]),
   );
 }
+
+// Opening one notice in «Leer»: only that one, and only the caller's own.
+export function markNoticeRead(
+  client: SupabaseClient,
+  noticeId: string,
+  userId: string,
+) {
+  return markRead("one", (now) =>
+    client
+      .from("assignment_notifications")
+      .update({ read_at: now })
+      .is("read_at", null)
+      .eq("id", noticeId)
+      .eq("user_id", userId),
+  );
+}

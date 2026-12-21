@@ -48,6 +48,9 @@ export function AskButton({
   name,
   value,
   question,
+  detail,
+  confirmLabel = "Sí, confirmo",
+  blocked,
   variant,
   describedBy,
   children,
@@ -55,12 +58,18 @@ export function AskButton({
   name: string;
   value: string;
   question: string;
+  /** Under the question: what the answer changes. */
+  detail?: React.ReactNode;
+  confirmLabel?: string;
+  /** Why it cannot be sent yet: said on confirming, nothing is submitted. */
+  blocked?: string;
   variant?: React.ComponentProps<typeof Button>["variant"];
   describedBy?: string;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [refused, setRefused] = useState(false);
   const submitter = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -94,6 +103,7 @@ export function AskButton({
         aria-haspopup="dialog"
         onClick={() => {
           setFailure(null);
+          setRefused(false);
           setOpen(true);
         }}
       >
@@ -141,15 +151,22 @@ export function AskButton({
             <div className="answer-dialog-head">
               <h2 id={titleId}>{question}</h2>
             </div>
+            {detail && <div className="answer-dialog-detail">{detail}</div>}
+            {refused && blocked && (
+              <p role="alert" className="form-message error">
+                {blocked}
+              </p>
+            )}
             <Button
               type="button"
               onClick={(event) => {
                 // A double tap on the card must not answer by itself.
                 if (event.detail > 1) return;
+                if (blocked) return setRefused(true);
                 void answer();
               }}
             >
-              Sí, confirmo
+              {confirmLabel}
             </Button>
             <Button
               type="button"

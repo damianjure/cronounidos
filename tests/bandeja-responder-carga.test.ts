@@ -1,0 +1,544 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  nav: vi.fn(),
+  confirmar: vi.fn(),
+  invitaciones: vi.fn(),
+  porAprobar: vi.fn(),
+  joins: vi.fn(),
+  people: vi.fn(),
+  tables: {} as Record<string, unknown[]>,
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
+vi.mock("@/lib/respuestas", async (original) => ({
+  ...(await original<typeof import("@/lib/respuestas")>()),
+  loadConfirmar: m.confirmar,
+}));
+vi.mock("@/lib/my-invitations", () => ({ loadInvitations: m.invitaciones }));
+vi.mock("@/lib/por-aprobar", () => ({ loadPorAprobar: m.porAprobar }));
+vi.mock("@/lib/team-request-inbox", () => ({ loadTeamRequestInbox: m.joins }));
+vi.mock("@/lib/team-person-requests", () => ({
+  loadTeamPersonRequests: m.people,
+}));
+import { bandejaList } from "@/lib/bandeja";
+import { loadBandeja } from "@/lib/bandeja-load";
+
+const id = (n: number) =>
+  `60000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const FUTURE = "2099-03-03";
+const client = {
+  rpc: m.rpc,
+  from: (table: string) => {
+    const q: Record<string, unknown> = {};
+    for (const k of [
+      "select",
+      "eq",
+      "is",
+      "not",
+      "gte",
+      "in",
+      "order",
+      "limit",
+    ])
+      q[k] = () => q;
+    q.then = (done: (v: unknown) => unknown) =>
+      done({ data: m.tables[table] ?? [], error: null });
+    return q;
+  },
+} as never;
+const reader = { client, orgId: "org", userId: "u" };
+
+const calls = (name: string) =>
+  m.rpc.mock.calls.filter((c) => c[0] === name).length;
+const MEMBER = { admin: false, special: null, programLevel: null, areas: [] };
+const COORD = { ...MEMBER, programLevel: "responsible", areas: [] };
+const ADMIN = { ...MEMBER, admin: true };
+const RESPONSIBLE = {
+  ...MEMBER,
+  areas: [
+    { teamId: id(70), name: "Sonido", level: "responsible" },
+    { teamId: id(71), name: "Cámara", level: "responsible" },
+    { teamId: id(72), name: "Música", level: "collaborator" },
+  ],
+};
+const pendingMeeting = {
+  meetingId: id(1),
+  title: "Culto",
+  date: FUTURE,
+  managesOthers: false,
+  own: [
+    {
+      id: id(2),
+      status: "pending",
+      respondedAt: null,
+      personId: id(3),
+      personName: "Alex Ejemplo",
+      teamName: "Sonido",
+      roleName: "FOH",
+      activity: "Puesto de la reunión",
+      history: [],
+    },
+  ],
+};
+const staffingFor = (
+  meeting: number,
+  teams: { id: string; canAssign?: boolean }[],
+) => ({
+  meetingId: id(meeting),
+  title: "Culto",
+  version: 1,
+  closed: false,
+  teams: teams.map((t) => ({
+    id: t.id,
+    name: "Sonido",
+    configure: false,
+    canAssign: t.canAssign,
+    roles: [],
+    people: [],
+    positions: [],
+  })),
+});
+let down: string[] = [];
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.tables = {};
+  down = [];
+  m.nav.mockResolvedValue(MEMBER);
+  m.confirmar.mockResolvedValue({
+    ownPersonId: id(3),
+    meetings: [pendingMeeting],
+    proposals: [],
+    failed: false,
+    proposalsFailed: false,
+  });
+  m.invitaciones.mockResolvedValue({
+    proposals: [],
+    offers: [],
+    rehearsals: [],
+    accepted: 0,
+    count: 0,
+    failed: false,
+  });
+  m.porAprobar.mockResolvedValue({ pendingAccounts: [] });
+  m.joins.mockResolvedValue({ rows: [], error: null });
+  m.people.mockResolvedValue({ rows: [], error: null });
+  m.rpc.mockImplementation(async (name: string) => {
+    if (down.includes(name)) return { data: null, error: { message: "down" } };
+    return { data: [], error: null };
+  });
+});
+
+describe("loadBandeja", () => {
+  it("reads only what a plain member may have: no reviews, accounts or team requests", async () => {
+    const load = await loadBandeja(reader);
+    expect(load.failed).toEqual([]);
+    expect(calls("list_pending_reviews")).toBe(0);
+    expect(calls("coverage_matrix")).toBe(0);
+    expect(m.porAprobar).not.toHaveBeenCalled();
+    expect(m.joins).not.toHaveBeenCalled();
+    expect(m.people).not.toHaveBeenCalled();
+    expect(bandejaList(load).map((i) => i.kind)).toEqual(["turno"]);
+  });
+
+  it("reads pending reviews only for who publishes, and accounts only for Admin", async () => {
+    m.nav.mockResolvedValue(COORD);
+    const review = {
+      meetingId: id(5),
+      title: "Jóvenes",
+      date: FUTURE,
+      submittedAt: "2099-01-01T00:00:00Z",
+      submittedBy: "Tomás",
+      stale: false,
+    };
+    m.rpc.mockImplementation(async (name: string) => ({
+      data: name === "list_pending_reviews" ? [review] : [],
+      error: null,
+    }));
+    const coord = await loadBandeja(reader);
+    expect(coord.reviews).toHaveLength(1);
+    expect(m.porAprobar).not.toHaveBeenCalled();
+
+    m.nav.mockResolvedValue(ADMIN);
+    m.porAprobar.mockResolvedValue({
+      pendingAccounts: [
+        { userId: id(8), personId: null, name: "Lucía", email: null },
+      ],
+    });
+    const admin = await loadBandeja(reader);
+    expect(admin.accounts.map((a) => a.name)).toEqual(["Lucía"]);
+  });
+
+  it("reads person requests for every team the user is Responsable of", async () => {
+    m.nav.mockResolvedValue(RESPONSIBLE);
+    m.joins.mockImplementation(
+      async (_c: unknown, _o: string, team: string) => ({
+        rows:
+          team === id(70)
+            ? [{ id: id(80), personName: "Nico", teamName: "Sonido" }]
+            : [],
+        error: null,
+      }),
+    );
+    m.people.mockImplementation(
+      async (_c: unknown, _o: string, team: string) => ({
+        rows:
+          team === id(71)
+            ? [
+                {
+                  id: id(81),
+                  personName: "Ana",
+                  teamName: "Cámara",
+                  status: "pending",
+                  mine: false,
+                },
+                {
+                  id: id(82),
+                  personName: "Beto",
+                  teamName: "Cámara",
+                  status: "pending",
+                  mine: true,
+                },
+                {
+                  id: id(83),
+                  personName: "Cleo",
+                  teamName: "Cámara",
+                  status: "accepted",
+                  mine: false,
+                },
+              ]
+            : [],
+        error: null,
+      }),
+    );
+    const load = await loadBandeja(reader);
+    expect(m.joins.mock.calls.map((c) => c[2]).sort()).toEqual([
+      id(70),
+      id(71),
+    ]);
+    expect(load.people.map((p) => p.personName).sort()).toEqual([
+      "Ana",
+      "Nico",
+    ]);
+  });
+
+  it("each source fails on its own: the rest is still there", async () => {
+    m.nav.mockResolvedValue(COORD);
+    down = ["list_requests", "my_feedback_requests", "list_pending_reviews"];
+    const load = await loadBandeja(reader);
+    expect(load.failed.sort()).toEqual(["borradores", "feedback", "pedidos"]);
+    expect(bandejaList(load).map((i) => i.kind)).toEqual(["turno"]);
+  });
+
+  it("a reader that throws only fails its own part", async () => {
+    m.invitaciones.mockRejectedValue(new Error("boom"));
+    m.confirmar.mockResolvedValue({
+      ownPersonId: id(3),
+      meetings: [],
+      proposals: [],
+      failed: true,
+      proposalsFailed: false,
+    });
+    const load = await loadBandeja(reader);
+    expect(load.failed.sort()).toEqual(["invitaciones", "turnos"]);
+  });
+
+  it("an unknown set of permissions is reported, never read as «none»", async () => {
+    m.nav.mockResolvedValue(null);
+    const load = await loadBandeja(reader);
+    expect(load.failed).toContain("permisos");
+  });
+
+  it("a returned draft shows only while it is still returned", async () => {
+    m.tables.assignment_notifications = [
+      {
+        meeting_id: id(50),
+        payload_json: { title: "A", date: FUTURE, reason: "Falta" },
+      },
+      { meeting_id: id(51), payload_json: { title: "B", date: FUTURE } },
+      // Its meeting was cancelled afterwards: it asks for nothing more.
+      { meeting_id: id(52), payload_json: { title: "C", date: FUTURE } },
+    ];
+    m.tables.meetings = [{ id: id(52) }];
+    m.rpc.mockImplementation(
+      async (name: string, args?: { p_meeting?: string }) => ({
+        data:
+          name === "get_meeting_review"
+            ? { status: args?.p_meeting === id(51) ? "pending" : "returned" }
+            : [],
+        error: null,
+      }),
+    );
+    const load = await loadBandeja(reader);
+    expect(load.returned.map((r) => r.meetingId)).toEqual([id(50)]);
+  });
+
+  it("«Alguien de tu equipo no puede»: unavailable posts of the next meetings, own teams only, no replacement", async () => {
+    m.nav.mockResolvedValue(RESPONSIBLE);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    const post = (team: string, status: string, roleName = "FOH") => ({
+      meetingId: id(60),
+      teamId: team,
+      teamName: "Sonido",
+      roleId: id(90),
+      roleName,
+      priority: "required",
+      status,
+    });
+    m.rpc.mockImplementation(async (name: string) => {
+      if (name === "coverage_matrix")
+        return {
+          data: [
+            post(id(70), "unavailable"),
+            post(id(70), "confirmed", "Monitores"),
+            post(id(99), "unavailable"), // a team that is not theirs
+            post(id(72), "unavailable"), // collaborator, not Responsable
+          ],
+          error: null,
+        };
+      if (name === "team_stepped_down")
+        return {
+          data: [{ personName: "Diego", roleName: "FOH" }],
+          error: null,
+        };
+      return { data: [], error: null };
+    });
+    const load = await loadBandeja(reader);
+    expect(load.gaps).toHaveLength(1);
+    expect(load.gaps[0]).toMatchObject({ meetingId: id(60), teamId: id(70) });
+    expect(load.gaps[0].names).toEqual(["Diego"]);
+    expect(calls("coverage_matrix")).toBe(1);
+    expect(calls("team_stepped_down")).toBe(1);
+  });
+
+  it("a failed coverage read says so instead of reading «nothing missing»", async () => {
+    m.nav.mockResolvedValue(RESPONSIBLE);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    down = ["coverage_matrix"];
+    const load = await loadBandeja(reader);
+    expect(load.failed).toContain("puestos");
+  });
+
+  it("a gap of a team whose Responsable assigns is not shown to Coordinación; one staffing read per meeting", async () => {
+    m.nav.mockResolvedValue(COORD);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    const post = (team: string) => ({
+      meetingId: id(60),
+      teamId: team,
+      teamName: "Sonido",
+      roleId: id(90),
+      roleName: "FOH",
+      priority: "required",
+      status: "unavailable",
+    });
+    m.rpc.mockImplementation(async (name: string) => {
+      if (name === "coverage_matrix")
+        return { data: [post(id(70)), post(id(71))], error: null };
+      if (name === "get_meeting_staffing")
+        return {
+          data: staffingFor(60, [
+            { id: id(70), canAssign: false },
+            { id: id(71), canAssign: true },
+          ]),
+          error: null,
+        };
+      return { data: [], error: null };
+    });
+    const load = await loadBandeja(reader);
+    expect(load.gaps.map((g) => g.teamId)).toEqual([id(71)]);
+    expect(calls("get_meeting_staffing")).toBe(1);
+  });
+
+  it("a failed staffing read keeps the gap", async () => {
+    m.nav.mockResolvedValue(COORD);
+    m.tables.meetings = [{ id: id(60), title: "Culto", date: FUTURE }];
+    down = ["get_meeting_staffing"];
+    m.rpc.mockImplementation(async (name: string) => {
+      if (name === "get_meeting_staffing")
+        return { data: null, error: { message: "down" } };
+      if (name === "coverage_matrix")
+        return {
+          data: [
+            {
+              meetingId: id(60),
+              teamId: id(70),
+              teamName: "Sonido",
+              roleId: id(90),
+              roleName: "FOH",
+              priority: "required",
+              status: "unavailable",
+            },
+          ],
+          error: null,
+        };
+      return { data: [], error: null };
+    });
+    const load = await loadBandeja(reader);
+    expect(load.gaps).toHaveLength(1);
+    expect(load.failed).toEqual([]);
+  });
+
+  it("coverage_matrix gets p_to 42 days after the first meeting, also with one meeting or all on one day", async () => {
+    m.nav.mockResolvedValue(COORD);
+    for (const meetings of [
+      [{ id: id(60), title: "Culto", date: "2099-03-03" }],
+      [
+        { id: id(60), title: "Culto", date: "2099-03-03" },
+        { id: id(61), title: "Tarde", date: "2099-03-03" },
+      ],
+    ]) {
+      m.rpc.mockClear();
+      m.tables.meetings = meetings;
+      await loadBandeja(reader);
+      const args = m.rpc.mock.calls.find((c) => c[0] === "coverage_matrix")![1];
+      expect(args).toMatchObject({ p_from: "2099-03-03", p_to: "2099-04-14" });
+    }
+  });
+
+  it("the number is the length of the list", async () => {
+    m.rpc.mockImplementation(async (name: string) => ({
+      data:
+        name === "list_requests"
+          ? [
+              {
+                id: id(30),
+                meetingId: id(1),
+                meetingTitle: "Culto",
+                date: FUTURE,
+                body: "¿Cuántos micrófonos?",
+                state: "pending",
+                answer: null,
+                sender: null,
+                to: "Sonido",
+                answeredBy: null,
+                canAnswer: true,
+              },
+            ]
+          : [],
+      error: null,
+    }));
+    const load = await loadBandeja(reader);
+    expect(bandejaList(load)).toHaveLength(2);
+  });
+
+  describe("swaps the planner decides (the «cambio» item)", () => {
+    const swapNotice = (n: number, assignment: number, over = {}) => ({
+      id: id(n),
+      kind: "planner_swap_request",
+      assignment_id: id(assignment),
+      meeting_id: id(500),
+      payload_json: { title: "Culto", date: FUTURE },
+      created_at: "2099-01-01T00:00:00Z",
+      read_at: null,
+      ...over,
+    });
+    const swapWorld = (
+      status = "published",
+      date = FUTURE,
+      notices = [swapNotice(60, 600)],
+    ) => {
+      m.tables.assignment_notifications = notices;
+      m.tables.swap_requests = [{ assignment_id: id(600) }];
+      m.tables.meetings = [{ id: id(500), status, date }];
+    };
+
+    it("lists a pending swap with its meeting date", async () => {
+      swapWorld();
+      const load = await loadBandeja(reader);
+      expect(load.failed).toEqual([]);
+      expect(load.swaps.map((w) => [w.notice.id, w.date])).toEqual([
+        [id(60), FUTURE],
+      ]);
+      expect(bandejaList(load).map((i) => i.kind)).toContain("cambio");
+    });
+
+    it("keeps asking after the notice was read: «Marcar avisos leídos» cannot silence it", async () => {
+      swapWorld("published", FUTURE, [
+        swapNotice(60, 600, { read_at: "2099-01-02T00:00:00Z" }),
+      ]);
+      const load = await loadBandeja(reader);
+      expect(load.swaps).toHaveLength(1);
+    });
+
+    it.each([
+      ["cancelled", FUTURE],
+      ["finished", FUTURE],
+      ["published", "2020-01-05"],
+    ])(
+      "a %s / %s meeting no longer asks for a decision",
+      async (status, date) => {
+        swapWorld(status, date);
+        const load = await loadBandeja(reader);
+        expect(load.swaps).toEqual([]);
+      },
+    );
+
+    it("a swap with no pending request left is not asked", async () => {
+      swapWorld();
+      m.tables.swap_requests = [];
+      expect((await loadBandeja(reader)).swaps).toEqual([]);
+    });
+
+    it("asks once per assignment, with its newest notice", async () => {
+      swapWorld("published", FUTURE, [
+        swapNotice(61, 600, { created_at: "2099-01-03T00:00:00Z" }),
+        swapNotice(60, 600),
+      ]);
+      const load = await loadBandeja(reader);
+      expect(load.swaps.map((w) => w.notice.id)).toEqual([id(61)]);
+    });
+
+    it("a failed read is reported, never an empty list", async () => {
+      const base = client as unknown as { from: (t: string) => unknown };
+      const failing = {
+        rpc: m.rpc,
+        from: (table: string) =>
+          table === "swap_requests"
+            ? {
+                select: () => ({
+                  eq: () => ({
+                    in: async () => ({ data: null, error: { message: "db" } }),
+                  }),
+                }),
+              }
+            : base.from(table),
+      } as never;
+      swapWorld();
+      const load = await loadBandeja({ ...reader, client: failing });
+      expect(load.failed).toContain("cambios");
+    });
+    it("a swap of a team whose Responsable assigns is not asked of whoever cannot assign", async () => {
+      swapWorld();
+      m.tables.swap_requests = [{ assignment_id: id(600), team_id: id(70) }];
+      m.rpc.mockImplementation(async (name: string) => ({
+        data:
+          name === "get_meeting_staffing"
+            ? staffingFor(500, [{ id: id(70), canAssign: false }])
+            : [],
+        error: null,
+      }));
+      expect((await loadBandeja(reader)).swaps).toEqual([]);
+      expect(calls("get_meeting_staffing")).toBe(1);
+    });
+
+    it("keeps the swap when the team may be assigned or the staffing read fails", async () => {
+      swapWorld();
+      m.tables.swap_requests = [{ assignment_id: id(600), team_id: id(70) }];
+      m.rpc.mockImplementation(async (name: string) => ({
+        data:
+          name === "get_meeting_staffing"
+            ? staffingFor(500, [{ id: id(70), canAssign: true }])
+            : [],
+        error: null,
+      }));
+      expect((await loadBandeja(reader)).swaps).toHaveLength(1);
+      m.rpc.mockImplementation(async (name: string) =>
+        name === "get_meeting_staffing"
+          ? { data: null, error: { message: "down" } }
+          : { data: [], error: null },
+      );
+      expect((await loadBandeja(reader)).swaps).toHaveLength(1);
+    });
+  });
+});

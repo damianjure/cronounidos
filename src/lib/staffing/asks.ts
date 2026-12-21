@@ -34,3 +34,7 @@ export const askCount = (states: AskRow[]) =>
 
 export const askLabels = (states: AskRow[]) =>
   new Map(states.map((s) => [s.assignment_id, ASK_LABEL[s.state]]));
+
+/** Whether somebody was already asked, by the labels above. */
+export const wasAsked = (label: string | undefined) =>
+  label === ASK_LABEL.asked || label === ASK_LABEL.said_can;

@@ -65,6 +65,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "propuestas dirigidas a la propia persona, en cualquier programa de la reunión",
   "public.meeting_time_overlaps":
     "aviso al crear: reuniones del mismo día en cualquier programa que ocupan ese horario",
+  "private.message_used_elsewhere":
+    "solo responde sí o no: busca el mensaje también en la hija, para no dejar cambiarlo si se usa ahí",
   "private.live_topic_readable": "autoriza un tópico por id",
   "public.my_mentioned_feedback":
     "feedback propio por programa: la persona lee lo que la mencionó, también de la hija (E20)",

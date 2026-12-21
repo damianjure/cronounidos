@@ -7,7 +7,8 @@ const screens: [string, string[]][] = [
     "src/components/songs/songs-library.tsx",
     ["No encontramos “", "Todavía no hay canciones"],
   ],
-  ["src/app/(interno)/pedidos/page.tsx", ["Nada por ahora"]],
+  ["src/components/bandeja/enviado.tsx", ["Nada enviado"]],
+  ["src/components/bandeja/leer.tsx", ["Nada por leer"]],
   [
     "src/components/material/materials-library.tsx",
     ["No hay reuniones próximas"],

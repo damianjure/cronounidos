@@ -10,6 +10,11 @@ vi.mock("@/lib/staffing/board", () => ({ loadPositionsBoard: m.board }));
 vi.mock("@/lib/staffing/coordination", () => ({
   loadCoordination: m.coordination,
 }));
+// «Usar una formación» has its own tests; this team has none.
+vi.mock("@/lib/formations", async (original) => ({
+  ...(await original<typeof import("@/lib/formations")>()),
+  loadTeamFormations: async () => null,
+}));
 vi.mock("@/lib/team-ready", () => ({ loadTeamReady: m.ready }));
 vi.mock("@/app/(interno)/mi-area/equipo/actions", () => ({
   markTeamReady: vi.fn(),

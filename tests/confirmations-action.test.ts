@@ -100,7 +100,7 @@ it("conserva el origen al responder otra asignación y lo marca al responder la 
   expect(read).toBe(false);
   const destination = m.redirect.mock.calls.at(-1)![0] as string;
   expect(destination).toBe(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1&notice=${notice}`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1&notice=${notice}`,
   );
   const carriedNotice = new URL(
     destination,
@@ -110,7 +110,7 @@ it("conserva el origen al responder otra asignación y lo marca al responder la 
   expect(statuses).toEqual({ [assignment]: "confirmed", [other]: "confirmed" });
   expect(read).toBe(true);
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
   );
 });
 
@@ -143,7 +143,7 @@ it("marca solo la notificación propia coincidente después de responder", async
     ]),
   );
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
   );
 });
 
@@ -154,7 +154,7 @@ it("no marca la notificación si falla la respuesta o el origen es inválido", a
   await run(form({ volver: "respuestas", noticeId: notice }));
   expect(m.update).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&error=conflicto&notice=${notice}`,
+    `/bandeja?tab=responder&meeting=${meeting}&error=conflicto&notice=${notice}`,
   );
   m.rpc.mockResolvedValue({ error: null });
   await run(form({ volver: "respuestas", noticeId: "invalid" }));
@@ -172,14 +172,14 @@ it("conserva la respuesta guardada si falla marcar como leído", async () => {
   await run(form({ volver: "respuestas", noticeId: notice }));
   expect(m.rpc).toHaveBeenCalledOnce();
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
   );
 });
 
-it("sin «volver» vuelve a Respuestas con la reunión", async () => {
+it("sin «volver» vuelve a la Bandeja con la reunión", async () => {
   await run(form());
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
   );
 });
 
@@ -198,7 +198,7 @@ it("conserva la vista «Todos» al guardar y al fallar", async () => {
 it("ignora cualquier otro valor del filtro y no cambia lo que se envía al RPC", async () => {
   await run(form({ ver: "//evil" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
   );
   expect(m.rpc).toHaveBeenCalledWith("respond_assignments", {
     p_meeting: meeting,
@@ -219,7 +219,7 @@ it("responder desde Inicio vuelve a Inicio marcando la reunión respondida; si f
 it("ignora cualquier otro valor de «volver»", async () => {
   await run(form({ volver: "//evil" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
   );
 });
 
@@ -230,19 +230,19 @@ it("answering from the meeting stays on that page; a failure goes where it can b
   m.rpc.mockResolvedValue({ error: { message: "boom" } });
   await run(form({ volver: "aqui" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
+    `/bandeja?tab=responder&meeting=${meeting}&error=guardar`,
   );
 });
 
-it("responder desde Respuestas vuelve a la pestaña Confirmar, en éxito y en error", async () => {
+it("responder desde la Bandeja vuelve a Responder, en éxito y en error", async () => {
   await run(form({ volver: "respuestas" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=1`,
   );
   m.rpc.mockResolvedValue({ error: { message: "boom" } });
   await run(form({ volver: "respuestas" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
+    `/bandeja?tab=responder&meeting=${meeting}&error=guardar`,
   );
   // Declining without a reason is allowed and sends no reason.
   m.rpc.mockClear();
@@ -263,7 +263,7 @@ it("responder desde Respuestas vuelve a la pestaña Confirmar, en éxito y en er
   );
   expect(m.rpc).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith(
-    "/respuestas?tab=confirmar&error=motivo",
+    "/bandeja?tab=responder&error=motivo",
   );
 });
 
@@ -299,7 +299,7 @@ it("la nota se guarda recortada y vuelve a la reunión", async () => {
     p_note: "Llegá a las 9:30",
   });
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&ok=nota`,
+    `/bandeja?tab=responder&meeting=${meeting}&ok=nota`,
   );
 });
 
@@ -313,7 +313,7 @@ it("una nota vacía la borra (null) y una de más de 300 caracteres no llega a l
   await runNote(noteForm({ note: "a".repeat(301) }));
   expect(m.rpc).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&error=nota`,
+    `/bandeja?tab=responder&meeting=${meeting}&error=nota`,
   );
 });
 
@@ -321,14 +321,14 @@ it("si la base rechaza la nota (sin permiso o reunión cerrada) lo dice sin guar
   m.rpc.mockResolvedValue({ error: { code: "42501", message: "Forbidden" } });
   await runNote(noteForm());
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
+    `/bandeja?tab=responder&meeting=${meeting}&error=guardar`,
   );
   m.rpc.mockResolvedValue({
     error: { code: "CU002", message: "Meeting closed" },
   });
   await runNote(noteForm());
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/respuestas?tab=confirmar&meeting=${meeting}&error=cerrada`,
+    `/bandeja?tab=responder&meeting=${meeting}&error=cerrada`,
   );
 });
 
@@ -348,5 +348,5 @@ it("la nota escrita desde Personas o desde el editor del equipo vuelve a esa pan
   m.rpc.mockClear();
   await runNote(noteForm({ note: "x", back: "equipo", teamId: "nope" }));
   expect(m.rpc).not.toHaveBeenCalled();
-  expect(m.redirect).toHaveBeenLastCalledWith("/respuestas?tab=confirmar");
+  expect(m.redirect).toHaveBeenLastCalledWith("/bandeja?tab=responder");
 });

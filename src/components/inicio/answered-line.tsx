@@ -22,7 +22,7 @@ export function AnsweredLine({
         <Check size={18} />
       </span>
       <span className="answered-text">{text}</span>
-      <Link href={`/respuestas?tab=confirmar&meeting=${meeting.id}`}>
+      <Link href={`/bandeja?tab=responder&meeting=${meeting.id}`}>
         Cambiar respuesta
       </Link>
     </p>

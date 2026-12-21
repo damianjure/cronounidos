@@ -138,11 +138,32 @@ const reshapedLater = [
   // Indicaciones en vivo: agrega `private.serves_in_live` y reescribe el cuerpo.
   "serves_in_live",
   "get_live_snapshot",
+  // Simplificar por rol: el ensayo privado no se informa fuera de su público.
+  "team_stepped_down",
   // «Te toca» con la hora del turno: agrega una columna al retorno.
   "my_assignment_calendar",
+  // Notas: quién la lee, última respuesta en la lista y equipo de cada candidato.
+  "list_team_notes",
+  "open_team_note",
+  "team_note_candidates",
   // Notas de equipo: la condición de estado de quién lee y de cuándo pierde acceso.
   "note_readers",
   "note_access_on_confirmation",
+  // Diapositivas del mensaje para Multimedia: tres funciones nuevas.
+  "set_message_slides_shared",
+  "list_message_slides_marks",
+  "get_message_slides",
+  // El Pastor carga el mensaje que predica: cinco funciones nuevas.
+  "open_church_meeting",
+  "message_used_elsewhere",
+  "preaches_message",
+  "my_meeting_messages",
+  "save_my_message",
+  // El Pastor renombra la actividad de su mensaje: excepción acotada al nombre.
+  "freeze_block",
+  // Simplificar por rol: quien pregunta no se pregunta a sí mismo; el tablero dice quién tiene cuenta.
+  "request_availability",
+  "team_availability",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

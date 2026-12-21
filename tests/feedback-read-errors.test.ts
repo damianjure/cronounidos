@@ -11,7 +11,11 @@ vi.mock("@/components/feedback-form", async () => {
       React.createElement("p", { "data-form": requestId }, "formulario"),
   };
 });
-import { FeedbackView } from "../src/components/respuestas/feedback-view";
+import { createElement, Fragment } from "react";
+import {
+  FeedbackCard,
+  FeedbackHistory,
+} from "../src/components/bandeja/feedback";
 
 const uuid = (n: number) =>
   `70000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -23,8 +27,22 @@ const open = {
   submittedAt: null,
 };
 const render = async () => {
+  const access = await m.access();
   const { prelude } = await prerender(
-    await FeedbackView({ access: await m.access(), query: {} }),
+    createElement(
+      Fragment,
+      null,
+      createElement(FeedbackCard, {
+        client: access.client,
+        request: { id: open.id, title: open.title, dueAt: open.dueAt },
+      }),
+      createElement(FeedbackHistory, {
+        client: access.client,
+        orgId: "org",
+        sent: [],
+        anchor: true,
+      }),
+    ),
   );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };

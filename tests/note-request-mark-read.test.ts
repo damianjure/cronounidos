@@ -18,11 +18,9 @@ vi.mock("@/app/(interno)/pedidos/actions", () => ({
   answerRequest: vi.fn(),
   sendRequest: vi.fn(),
 }));
-vi.mock("@/components/entre-equipos-tabs", () => ({
-  EntreEquiposHeader: () => null,
-}));
+vi.mock("@/components/retry-notice", () => ({ RetryNotice: () => null }));
 import NotePage from "@/app/(interno)/notas/[id]/page";
-import Requests from "@/app/(interno)/pedidos/page";
+import { BandejaEnviado } from "@/components/bandeja/enviado";
 
 const noteId = "10000000-0000-4000-8000-000000000001";
 const meetingId = "20000000-0000-4000-8000-000000000001";
@@ -92,11 +90,23 @@ it("S4: opening a note marks its notices as read", async () => {
   expect(JSON.stringify(c.calls[0].filters)).toContain(noteId);
 });
 
-it("S4: opening Pedidos marks the notices of the requests it lists", async () => {
+// «Responder» marks the request_received notices of the requests it lists
+// (tests/bandeja-responder-pagina.test.ts); «Enviado» marks the answers.
+it("S4: opening Enviado marks the answer notices of the resolved requests it lists", async () => {
   const c = chain();
   m.rpc.mockImplementation(async (name: string) => ({
-    data: name === "list_requests" ? [row()] : [],
-    error: name === "pastor_recipients" ? { message: "no" } : null,
+    data:
+      name === "list_requests"
+        ? [
+            row({
+              state: "answered",
+              answer: "Sí",
+              mine: true,
+              canAnswer: false,
+            }),
+          ]
+        : [],
+    error: null,
   }));
   const sel = () => {
     const q: Record<string, unknown> = {};
@@ -116,10 +126,16 @@ it("S4: opening Pedidos marks the notices of the requests it lists", async () =>
         t === "assignment_notifications" ? c.from(t) : sel(),
     },
   });
-  await Requests({ searchParams: Promise.resolve({}) });
+  await BandejaEnviado({
+    access: await m.access(),
+    query: {},
+  });
   expect(c.calls).toHaveLength(1);
   expect(c.calls[0].patch).toMatchObject({ read_at: expect.any(String) });
-  expect(JSON.stringify(c.calls[0].filters)).toContain(meetingId);
+  const filters = JSON.stringify(c.calls[0].filters);
+  expect(filters).toContain(meetingId);
+  expect(filters).toContain("request_answered");
+  expect(filters).not.toContain("request_received");
 });
 
 it("S4: answering a request marks its notice as read", () => {
@@ -128,7 +144,7 @@ it("S4: answering a request marks its notice as read", () => {
 });
 
 it("S5: date and status share their own line, the text uses the full width", () => {
-  const src = readFileSync("src/app/(interno)/pedidos/page.tsx", "utf8");
+  const src = readFileSync("src/components/requests/request-item.tsx", "utf8");
   expect(src).toContain("request-item-meta");
   const css = readFileSync("src/app/globals.css", "utf8");
   expect(css).toMatch(/\.request-item-meta\s*\{[^}]*display:\s*flex/);
@@ -140,7 +156,7 @@ it("S5: date and status share their own line, the text uses the full width", () 
 it("S6: the feedback copy matches the form (team or responsible, no @ person)", () => {
   for (const f of [
     "src/components/feedback-form.tsx",
-    "src/components/respuestas/feedback-view.tsx",
+    "src/components/bandeja/feedback.tsx",
   ]) {
     const src = readFileSync(f, "utf8");
     expect(src).not.toMatch(/menciones? con @|Mencionar con @|si mencionás/);

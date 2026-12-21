@@ -105,6 +105,22 @@ it("someone who plans the whole organization reads it without being Responsable"
   );
 });
 
+it("a team's private rehearsal tells nobody outside its audience, not even who plans", async () => {
+  await db.exec(`update public.meetings set owner_team_id='${team}' where id='${meeting}';
+    insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(2)}','plan',null)`);
+  try {
+    await asUser(2);
+    expect(await stepped(meeting)).toEqual([]);
+    await asUser(1);
+    expect(await stepped(meeting)).toEqual([
+      { personName: "Ana Ficticia", roleName: "Operador" },
+    ]);
+  } finally {
+    await db.exec(`delete from public.permission_grants where subject_user_id='${id(2)}';
+      update public.meetings set owner_team_id=null where id='${meeting}'`);
+  }
+});
+
 it("an inactive team's Responsable is refused", async () => {
   await db.exec(`update public.teams set active=false where id='${team}'`);
   try {

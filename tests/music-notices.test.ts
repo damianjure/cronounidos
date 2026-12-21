@@ -147,12 +147,13 @@ describe("destino de los avisos nuevos", () => {
       href: `/material/${m}`,
       label: "Ver material",
     });
+    // The request waits in «Responder»; its answer is read in «Enviado».
     expect(noticeLink("request_received", m)).toEqual({
-      href: "/pedidos",
+      href: "/bandeja?tab=responder",
       label: "Ver pedidos",
     });
     expect(noticeLink("request_answered", m)).toEqual({
-      href: "/pedidos",
+      href: "/bandeja?tab=enviado",
       label: "Ver pedidos",
     });
     expect(noticeLink("assigned", m)).toBeNull();

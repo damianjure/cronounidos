@@ -50,28 +50,28 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
   if (m.kind === "availability_asked")
     return {
       subject: `¿Podés el ${when(m.date)}?`,
-      text: `¿Podés el ${when(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/respuestas?tab=disponibilidad\n\n${footer}`,
+      text: `¿Podés el ${when(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/bandeja?tab=responder#disponibilidad\n\n${footer}`,
     };
   const [subject, body] = {
     assigned: [
       "Te asignaron",
-      `Te asignaron en ${meeting}.${task}\n\nEntrá a responder si podés: ${origin}/respuestas`,
+      `Te asignaron en ${meeting}.${task}\n\nEntrá a responder si podés: ${origin}/bandeja?tab=responder`,
     ],
     schedule_changed: [
       "Cambió la fecha u hora",
-      `«${title}» ahora es el ${when(m.date, m.time)}.${m.previousDate ? `\nAntes: ${when(m.previousDate, m.previousTime)}.` : ""}${task}\n\nRevisá si podés: ${origin}/respuestas`,
+      `«${title}» ahora es el ${when(m.date, m.time)}.${m.previousDate ? `\nAntes: ${when(m.previousDate, m.previousTime)}.` : ""}${task}\n\nRevisá si podés: ${origin}/bandeja?tab=responder`,
     ],
     removed: [
       "Cambio en tu participación",
-      `Ya no estás${roles ? ` como ${roles}` : ""} en ${meeting}.\n\nPodés verlo en tus avisos: ${origin}/avisos`,
+      `Ya no estás${roles ? ` como ${roles}` : ""} en ${meeting}.\n\nPodés verlo en tu Bandeja: ${origin}/bandeja?tab=leer`,
     ],
     planner_unavailable_response: [
       "Alguien se bajó",
-      `${m.person ?? "Una persona"} no puede en ${meeting}.${roles ? `\nPuesto: ${roles}.` : ""}\n\nMiralo para buscar reemplazo: ${origin}/avisos`,
+      `${m.person ?? "Una persona"} no puede en ${meeting}.${roles ? `\nPuesto: ${roles}.` : ""}\n\nMiralo para buscar reemplazo: ${origin}/bandeja?tab=responder`,
     ],
     meeting_cancelled: [
       "Se canceló",
-      `Se canceló ${meeting}.${roles ? `\nTu tarea era: ${roles}.` : ""}\n\nNo hace falta que respondas. Podés verlo en tus avisos: ${origin}/avisos`,
+      `Se canceló ${meeting}.${roles ? `\nTu tarea era: ${roles}.` : ""}\n\nNo hace falta que respondas. Podés verlo en tu Bandeja: ${origin}/bandeja?tab=leer`,
     ],
   }[m.kind];
   return {

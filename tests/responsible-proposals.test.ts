@@ -110,12 +110,10 @@ describe("propuesta de Responsable (E17 T3)", () => {
     ).rejects.toThrow("REDIRECT /inicio?responsable=sin-confirmar");
   });
 
-  it("respondida desde Avisos, vuelve a Avisos", async () => {
+  it("respondida desde la Bandeja, vuelve a la Bandeja", async () => {
     await expect(
       respondResponsible(form({ proposal, accept: "no", volver: "avisos" })),
-    ).rejects.toThrow(
-      "REDIRECT /respuestas?tab=confirmar&responsable=rechazada",
-    );
+    ).rejects.toThrow("REDIRECT /bandeja?tab=responder&responsable=rechazada");
   });
 
   it("una propuesta con datos mal formados no llama a la base", async () => {
@@ -160,7 +158,7 @@ describe("R-12: respuesta a la propuesta de Responsable", () => {
     expect(done.ok).toBe(true);
     expect(done.text).toContain("ahora sos Responsable");
     expect(done.links.map((l) => l.href)).toEqual([
-      "/avisos",
+      "/bandeja?tab=leer",
       "/mi-area/equipo",
     ]);
     expect(responsibleResultMessage("rechazada")!.text).toContain("Rechazaste");

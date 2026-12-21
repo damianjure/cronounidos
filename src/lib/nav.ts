@@ -16,15 +16,13 @@ export type NavContext = {
 
 const destinations = {
   inicio: { href: "/inicio", label: "Inicio" },
-  respuestas: { href: "/respuestas", label: "Responder" },
+  bandeja: { href: "/bandeja", label: "Bandeja" },
   cronograma: { href: "/cronograma", label: "Reuniones" },
   enVivo: { href: "/en-vivo", label: "En vivo" },
   calendario: { href: "/calendario", label: "Calendario" },
   equipo: { href: "/mi-area", label: "Equipo" },
   miArea: { href: "/mi-servicio", label: "Mi servicio" },
   recursos: { href: "/recursos", label: "Recursos" },
-  notas: { href: "/notas", label: "Notas" },
-  pedidos: { href: "/pedidos", label: "Pedidos" },
 
   personas: { href: "/personas", label: "Personas y equipos" },
   historial: { href: "/administracion/historial", label: "Historial" },
@@ -45,9 +43,8 @@ export type NavItem = {
 export const menuGroups: { title: string; keys: NavKey[] }[] = [
   {
     title: "Reuniones",
-    keys: ["inicio", "respuestas", "cronograma", "enVivo", "equipo", "miArea"],
+    keys: ["inicio", "bandeja", "cronograma", "enVivo", "equipo", "miArea"],
   },
-  { title: "Entre equipos", keys: ["notas", "pedidos"] },
   { title: "Biblioteca", keys: ["recursos"] },
   { title: "Personas", keys: ["personas", "historial"] },
   { title: "Cuenta", keys: ["administracion", "cuenta"] },
@@ -70,54 +67,46 @@ type MenuRole =
 type MenuProfile = {
   work: NavKey;
   links: NavKey[];
-  tabs: ("notas" | "pedidos")[];
   coverage?: boolean;
 };
 const roleMenu: Record<MenuRole, MenuProfile> = {
   admin: {
     work: "cronograma",
-    links: ["notas", "personas", "historial", "administracion"],
-    tabs: ["notas", "pedidos"],
+    links: ["personas", "historial", "administracion"],
     coverage: true,
   },
   coordinator: {
     work: "cronograma",
-    links: ["miArea", "notas", "personas", "historial"],
-    tabs: ["notas", "pedidos"],
+    links: ["miArea", "personas", "historial"],
     coverage: true,
   },
   teamLead: {
     work: "equipo",
-    links: ["cronograma", "miArea", "notas", "personas", "historial"],
-    tabs: ["notas", "pedidos"],
+    links: ["cronograma", "miArea", "personas", "historial"],
     coverage: true,
   },
   // DECISIONS 13/12/2026: quien arma la reunión tiene «Reuniones» en la barra.
   programMember: {
     work: "cronograma",
-    links: ["miArea", "notas", "personas"],
-    tabs: ["notas", "pedidos"],
+    links: ["miArea", "personas"],
     coverage: true,
   },
+  // «Mi servicio» moved to «Más»: the bar's third slot is «Reuniones» for all.
   member: {
-    work: "miArea",
-    links: ["notas", "personas"],
-    tabs: ["notas"],
+    work: "cronograma",
+    links: ["miArea", "personas"],
   },
   pastor: {
-    work: "pedidos",
-    links: ["cronograma"],
-    tabs: ["pedidos"],
+    work: "cronograma",
+    links: [],
   },
   unassigned: {
     work: "cronograma",
-    links: ["notas"],
-    tabs: ["pedidos"],
+    links: [],
   },
   unknown: {
     work: "cronograma",
-    links: ["notas", "personas"],
-    tabs: ["notas", "pedidos"],
+    links: ["personas"],
   },
 };
 
@@ -142,13 +131,6 @@ function profilesFor(context: NavContext | null): MenuProfile[] {
     : [roleMenu.unassigned];
 }
 
-const tabsFor = (profiles: MenuProfile[]) => ({
-  notas: profiles.some(({ tabs }) => tabs.includes("notas")),
-  pedidos: profiles.some(({ tabs }) => tabs.includes("pedidos")),
-});
-export const menuTabsFor = (context: NavContext | null) =>
-  tabsFor(profilesFor(context));
-
 // When menu reads fail for a signed-in user, don't offer «Ingresar».
 export type NavAccess =
   "anonymous" | "pending" | "approved" | "loading" | "unavailable";
@@ -167,10 +149,6 @@ export function navigationFor(
     keys.add(work);
     for (const key of links) keys.add(key);
   }
-  // Tabs share the «Notas y pedidos» entry.
-  if (keys.has("notas")) keys.delete("pedidos");
-
-  const tabs = tabsFor(profiles);
   const coverage = profiles.some((profile) => profile.coverage);
   const live = context?.live;
   const entry = (key: NavKey): NavItem => {
@@ -180,17 +158,15 @@ export function navigationFor(
       item.alsoPaths = coverage
         ? ["/calendario", "/cobertura"]
         : ["/calendario"];
-    if (key === "notas" && tabs.pedidos) {
-      item.label = "Notas y pedidos";
-      item.alsoPaths = ["/pedidos"];
-    }
+    // A note's own page belongs to the Bandeja, so it marks it in the bar.
+    if (key === "bandeja") item.alsoPaths = ["/notas"];
     if (key === "personas" && context) item.readOnly = !context.admin;
     return item;
   };
 
   const primary = [
     entry("inicio"),
-    entry("respuestas"),
+    entry("bandeja"),
     entry(live ? "enVivo" : profiles[0].work),
   ];
   for (const { key } of primary) keys.delete(key);

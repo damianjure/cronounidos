@@ -22,7 +22,7 @@ function sql(query: string) {
     { encoding: "utf8" },
   ).trim();
 }
-test("avisos: campana, confirmar desde el aviso, cancelación y marcar leídos", async ({
+test("bandeja: número, confirmar en Responder, cancelación y marcar leídos", async ({
   page,
 }, info) => {
   test.setTimeout(90000);
@@ -103,42 +103,25 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   ).match(/[0-9a-f-]{36}/)![0];
 
   await login(page, email);
-  const bell = page.getByRole("link", { name: "Avisos: 1 sin leer" });
-  await expect(bell).toBeVisible();
-  await bell.click();
-  await expect(page).toHaveURL(/\/avisos$/);
+  // The badge of the Bandeja (bar or menu) counts what waits for an answer.
+  const bar = page.getByRole("link", { name: "Bandeja, 1 espera respuesta" });
+  await expect(bar).toBeVisible();
+  await bar.click();
+  await expect(page).toHaveURL(/\/bandeja$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Avisos" }),
+    page.getByRole("heading", { level: 1, name: "Bandeja" }),
   ).toBeVisible();
-  const item = page.getByRole("listitem", {
-    name: `Sin leer: Te asignaron como Operador avisos ${suffix}`,
-  });
-  await expect(item).toContainText(
-    `Avisos ${suffix} · 2 de diciembre de 2029 · 19:30`,
-  );
+  // The assignment waits in «Responder», not in «Leer»; no answer button is
+  // outside its card.
+  const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
+  await expect(response).toBeVisible();
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(axe.violations).toEqual([]);
-  await expect(
-    item.getByRole("button", { name: "Confirmar", exact: true }),
-  ).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Marcar todo como leído", exact: true })
-    .click();
-  await expect(
-    page.getByRole("link", { name: "Avisos", exact: true }),
-  ).toBeVisible();
   expect(
     sql(`select status from public.assignments where id='${assignmentId}'`),
   ).toBe("pending");
-  // The menu entry is also called «Responder»: take the one on the notice.
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Responder", exact: true })
-    .click();
-  const response = page.locator(`[id="respuesta-${meeting.meetingId}"]`);
-  await expect(response).toBeVisible();
   await response
     .getByRole("button", { name: "Confirmar", exact: true })
     .click();
@@ -147,16 +130,16 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   expect(
     sql(`select status from public.assignments where id='${assignmentId}'`),
   ).toBe("confirmed");
-  await page.getByRole("link", { name: "Avisos", exact: true }).click();
-  const answered = page.getByRole("listitem", {
-    name: `Te asignaron como Operador avisos ${suffix}`,
-  });
-  await expect(answered).toContainText("Tu respuesta: Confirmado");
-  await expect(answered.getByRole("button", { name: "Confirmar" })).toHaveCount(
-    0,
-  );
+  // Answered, the notice moves to «Leer».
+  await page
+    .getByRole("navigation", { name: "Bandeja" })
+    .getByRole("link", { name: /^Leer/ })
+    .click();
   await expect(
-    page.getByRole("link", { name: "Avisos", exact: true }),
+    page.getByText(`Te asignaron como Operador avisos ${suffix}`),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Bandeja", exact: true }),
   ).toBeVisible();
 
   sql(
@@ -171,17 +154,22 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Avisos: 1 sin leer" }),
+    page.getByRole("link", { name: "Bandeja, hay algo sin leer" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Marcar todo como leído", exact: true })
+    .getByRole("button", {
+      name: "Marcar todos los avisos como leídos",
+      exact: true,
+    })
     .click();
+  // What was read folds under «Anteriores».
+  await page.getByText(/^Anteriores/).click();
   await expect(
     page.getByRole("link", {
       name: new RegExp(`^Se canceló Avisos ${suffix}`),
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Avisos", exact: true }),
+    page.getByRole("link", { name: "Bandeja", exact: true }),
   ).toBeVisible();
 });

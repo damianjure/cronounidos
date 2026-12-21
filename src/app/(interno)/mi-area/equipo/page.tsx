@@ -29,6 +29,7 @@ import { KeepForm } from "@/components/keep-form";
 import { WEEKDAYS } from "@/lib/meeting-base-input";
 import { TeamReadyList } from "@/components/team/team-ready";
 import { SubmitButton } from "@/components/submit-button";
+import { DayPicker } from "@/components/availability/day-picker";
 import { ConfirmForm } from "@/components/confirm-form";
 import { PersonSheetRows } from "@/components/directory/person-sheet-rows";
 import { SheetMenu } from "@/components/ui/sheet-menu";
@@ -41,9 +42,7 @@ import {
   type RosterPerson,
 } from "@/components/team-invitations";
 import { requestAvailability } from "@/app/(interno)/disponibilidad/actions";
-import { upcomingSundays } from "@/lib/availability/dates";
-import { shortDateLabel } from "@/lib/date-label";
-import { argentinaDate } from "@/lib/schedule-list";
+import { firstAskableDay, upcomingSundays } from "@/lib/availability/dates";
 import {
   emailInvitationState,
   memberLinkState,
@@ -79,7 +78,7 @@ const messages: Record<string, string> = {
   "formacion-quitada": "Formación quitada.",
   listo: "Listo. Al Coordinador le llegó el aviso.",
   consultada: "Consulta enviada. La respuesta aparece en Disponibilidad.",
-  "ya-consultada": "Ya tenía la consulta de ese día.",
+  "ya-consultada": "Ya tenía esa consulta.",
 };
 
 const consultErrors: Record<string, string> = {
@@ -401,7 +400,7 @@ export default async function AreaTeam({
   const canAsk = ((askableRead.data ?? []) as { teamId: string }[]).some(
     (x) => x.teamId === area.teamId,
   );
-  const askDays = upcomingSundays(argentinaDate(), 3);
+  const askDays = upcomingSundays(firstAskableDay(), 4);
   // Whoever cannot open Ajustes de reuniones manages the team's own habitual
   // meetings here.
   const editsMeetings = t.canManageMembers
@@ -468,49 +467,14 @@ export default async function AreaTeam({
                       <input type="hidden" name="teamId" value={area.teamId} />
                       <input type="hidden" name="person" value={m.personId} />
                       <fieldset>
-                        <legend>Consultar si puede el domingo</legend>
-                        <div className="team-pills">
-                          {askDays.map((d) => (
-                            <SubmitButton
-                              key={d}
-                              variant="outline"
-                              name="dates"
-                              value={d}
-                              pendingText="Consultando…"
-                            >
-                              {shortDateLabel(d)}
-                            </SubmitButton>
-                          ))}
-                        </div>
+                        <legend>Consultar si puede</legend>
+                        <DayPicker
+                          days={askDays}
+                          today={firstAskableDay()}
+                          label="Preguntar"
+                        />
                       </fieldset>
                     </form>
-                    {/* Its own form: Enter here must not send a Sunday too. */}
-                    <details className="page-help">
-                      <summary>Otra fecha</summary>
-                      <form action={requestAvailability}>
-                        <input
-                          type="hidden"
-                          name="teamId"
-                          value={area.teamId}
-                        />
-                        <input type="hidden" name="person" value={m.personId} />
-                        <label className="field">
-                          Fecha
-                          <input
-                            type="date"
-                            name="extra"
-                            min={argentinaDate()}
-                            required
-                          />
-                        </label>
-                        <SubmitButton
-                          variant="outline"
-                          pendingText="Consultando…"
-                        >
-                          Consultar
-                        </SubmitButton>
-                      </form>
-                    </details>
                   </div>
                 )}
                 {m.level === "collaborator" && (

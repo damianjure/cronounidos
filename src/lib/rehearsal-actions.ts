@@ -223,7 +223,7 @@ export async function respondRehearsalInvitation(
     p_accept: parsed.data.accept === "si",
   });
   revalidatePath("/inicio");
-  revalidatePath("/respuestas");
+  revalidatePath("/bandeja");
   return redirect(
     `${answerBack(form)}ensayo=${error ? "error" : parsed.data.accept === "si" ? "aceptado" : "rechazado"}`,
   );

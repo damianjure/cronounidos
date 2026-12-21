@@ -278,8 +278,8 @@ insert into private.availability_requests(org_id,team_id,person_id,date) values(
     try {
       const other = await context.newPage();
       await login(other, address);
-      // She says no from «Respuestas»…
-      await other.goto("/respuestas?tab=confirmar");
+      // She says no from the Bandeja…
+      await other.goto("/bandeja?tab=responder");
       await other.getByRole("button", { name: "No puedo" }).first().click();
       await expect.poll(state).toBe("needed:false");
       // …and yes from «Personas», when proposed again.

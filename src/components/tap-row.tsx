@@ -27,16 +27,19 @@ export function TapRow({
   detail,
   lead,
   trail,
+  onOpen,
 }: {
   href: string;
   title: React.ReactNode;
   detail?: React.ReactNode;
   lead?: React.ReactNode;
   trail?: React.ReactNode;
+  /** Runs when the row is opened (a client caller only); never blocks the link. */
+  onOpen?: () => void;
 }) {
   return (
     <li className="tap-row">
-      <Link href={href}>
+      <Link href={href} onClick={onOpen}>
         {lead}
         <span className="tap-row-text">
           <strong>{title}</strong>

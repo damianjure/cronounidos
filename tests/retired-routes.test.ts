@@ -42,7 +42,7 @@ it("puestos redirige a personas conservando la consulta", async () => {
   });
 });
 
-it("confirmaciones redirige a Respuestas (la consulta viaja con ella)", async () => {
+it("confirmaciones redirige directo a la Bandeja, sin pasar por Respuestas (la consulta viaja con ella)", async () => {
   vi.stubEnv("APP_URL", "");
   const config = (await import("../next.config")).default;
   const rules = (await config.redirects!()).filter(
@@ -51,7 +51,7 @@ it("confirmaciones redirige a Respuestas (la consulta viaja con ella)", async ()
   expect(rules).toEqual([
     {
       source: "/confirmaciones",
-      destination: "/respuestas?tab=confirmar",
+      destination: "/bandeja?tab=responder",
       permanent: false,
     },
   ]);

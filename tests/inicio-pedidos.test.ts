@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({
@@ -8,10 +9,13 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+// The Bandeja's number has its own tests; here nothing waits for an answer.
+vi.mock("@/lib/bandeja-load", () => ({
+  loadBandeja: async () => ({ failed: [] }),
+}));
 vi.mock("@/lib/auth-pages", () => ({ resumeMemberLink: vi.fn() }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 import Inicio from "../src/app/(interno)/inicio/page";
-import Pedidos from "../src/app/(interno)/pedidos/page";
 
 const id = (n: number) =>
   `60000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -98,7 +102,7 @@ beforeEach(() => {
 
 const home = async () => renderToStaticMarkup(await Inicio({}));
 const requestHref = (request: string) =>
-  `/pedidos?ver=me-piden#pedido-${request}`;
+  `/bandeja?tab=responder#pedido-${request}`;
 
 it("Inicio cuenta y enlaza solo pedidos pendientes que esta persona puede responder", async () => {
   rows.list_requests = [personal, notOwed, answered, team];
@@ -123,17 +127,29 @@ it("el enlace de Inicio llega a la fila exacta al abrir «Me piden»", async () 
     new RegExp(`href="([^"]+#pedido-${personal.id})"`),
   );
   expect(link?.[1]).toBe(requestHref(personal.id));
-  const url = new URL(link?.[1] ?? "", "https://example.test");
+  // «Responder» keeps the `#pedido-<id>` anchor of each row.
+  const { requestsIn } = await import("@/lib/entre-equipos");
+  const { RequestItem } = await import("@/components/requests/request-item");
+  const listed = requestsIn(
+    [team, personal, notOwed, answered] as never,
+    "me-piden",
+  );
   const html = renderToStaticMarkup(
-    await Pedidos({
-      searchParams: Promise.resolve({
-        ver: url.searchParams.get("ver") ?? undefined,
-      }),
-    }),
+    createElement(
+      "ul",
+      null,
+      ...listed.map((request) =>
+        createElement(RequestItem, {
+          key: request.id,
+          request,
+          folder: "me-piden",
+        }),
+      ),
+    ),
   );
   const row = html
     .split("</li>")
-    .find((part) => part.includes(`id="${url.hash.slice(1)}"`));
+    .find((part) => part.includes(`id="pedido-${personal.id}"`));
   expect(row).toContain(personal.body);
   expect(html).not.toContain(`id="pedido-${notOwed.id}"`);
   expect(html).not.toContain(`id="pedido-${answered.id}"`);
@@ -231,18 +247,22 @@ it("«Me piden» hides my own request when the team has more people", async () =
 
 it("Pedidos offers no answer form on my own request when others can answer", async () => {
   const { readFileSync } = await import("node:fs");
-  const page = readFileSync("src/app/(interno)/pedidos/page.tsx", "utf8");
+  const page = readFileSync("src/components/requests/request-item.tsx", "utf8");
   expect(page).toContain("{asksMe(r) && (");
   expect(page).not.toContain("{r.canAnswer && (");
 });
 
-it("the Pedidos tab counts only what «Me piden» lists", async () => {
-  const { pendingToAnswer } = await import("@/lib/entre-equipos");
+it("the number of «Responder» counts only what «Me piden» lists", async () => {
+  // pendingToAnswer went with the old Pedidos tab; the Bandeja reads «Me piden».
+  const { requestsIn } = await import("@/lib/entre-equipos");
   const base = { state: "pending", canAnswer: true };
   expect(
-    pendingToAnswer([
-      { ...base, mine: true, alone: false },
-      { ...base, mine: false },
-    ] as never),
-  ).toBe(1);
+    requestsIn(
+      [
+        { ...base, mine: true, alone: false },
+        { ...base, mine: false },
+      ] as never,
+      "me-piden",
+    ),
+  ).toHaveLength(1);
 });

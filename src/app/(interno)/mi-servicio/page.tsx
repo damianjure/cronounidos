@@ -30,7 +30,7 @@ const tabs = [
   },
   { key: "funciones", href: "/mi-servicio?tab=funciones", label: "Funciones" },
 ];
-const queriesHref = "/respuestas?tab=disponibilidad";
+const queriesHref = "/bandeja?tab=responder#disponibilidad";
 
 export default async function MiServicio({
   searchParams,
@@ -147,7 +147,7 @@ export default async function MiServicio({
         <>
           <p className="page-action">
             <Link className="button button-outline" href={queriesHref}>
-              Ver consultas en Responder
+              Ver consultas en la Bandeja
             </Link>
           </p>
           <AvailabilityView access={access} query={{ ok, error, t }} embedded />

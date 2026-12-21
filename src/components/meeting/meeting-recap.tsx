@@ -110,7 +110,7 @@ export function MeetingRecap({
           {notes.length > NOTE_LIMIT && (
             <p className="muted">
               y {notes.length - NOTE_LIMIT} más en{" "}
-              <Link href="/notas">Notas</Link>
+              <Link href="/bandeja?tab=leer">Bandeja</Link>
             </p>
           )}
         </section>

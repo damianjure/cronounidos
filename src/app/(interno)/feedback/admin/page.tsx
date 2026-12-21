@@ -41,7 +41,7 @@ export default async function AdminFeedback({
           <p className="muted">Respuestas identificadas.</p>
         </div>
         <Button asChild variant="outline">
-          <Link href="/respuestas?tab=feedback">Mi feedback</Link>
+          <Link href="/bandeja?tab=responder#feedback">Mi feedback</Link>
         </Button>
       </div>
       <nav className="auth-links" aria-label="Reuniones con feedback">

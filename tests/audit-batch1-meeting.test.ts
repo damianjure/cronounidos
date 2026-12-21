@@ -99,6 +99,7 @@ describe("«Te toca» in the meeting", () => {
           inline: null,
           turn: {
             inline: null,
+            giveUp: null,
             posts: [],
             others: 0,
             notes: [

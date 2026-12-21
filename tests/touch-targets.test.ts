@@ -20,7 +20,7 @@ it("gives standalone text links a 44px touch target", () => {
   // 04/12/2026): they are whole rows, buttons or the back chip.
   for (const file of [
     "src/app/(interno)/inicio/page.tsx",
-    "src/components/respuestas/feedback-view.tsx",
+    "src/components/bandeja/feedback.tsx",
     "src/components/inicio/after-folds.tsx",
   ]) {
     expect(read(file)).not.toContain('className="touch-link"');
@@ -69,11 +69,17 @@ it("raises loose links, pills and forward links to 44px on phones", () => {
     expect(block).toContain(selector);
   expect(block).toMatch(/min-height:\s*44px/);
 });
-it("marks the loose notice links in Avisos as touch links", () => {
-  const source = read("src/components/notice-inbox.tsx");
+it("marks the loose notice links of the Bandeja as touch links", () => {
+  // The old Avisos had three loose links (answer, change, open); they went
+  // with its cards. The one left is the swap card's, and the notice row is a
+  // whole row with no loose link.
+  const source = read("src/components/bandeja/cambio.tsx");
   expect(
     source.match(/className="(?:button-text )?touch-link"/g)?.length,
-  ).toBeGreaterThanOrEqual(3);
+  ).toBeGreaterThanOrEqual(1);
+  expect(read("src/components/bandeja/notice-row.tsx")).not.toContain(
+    'className="link-action"',
+  );
 });
 
 // T4-3: 44px targets only where the Android pass measured them small (F9-11).

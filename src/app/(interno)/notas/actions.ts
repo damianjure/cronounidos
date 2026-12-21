@@ -22,7 +22,11 @@ export async function sendNote(form: FormData) {
     teams: ids(form, "team"),
     mentions: ids(form, "mention"),
   });
-  if (!p.success) return redirect("/notas?error=datos");
+  // A note with no team ticked says so; any other bad field keeps the old text.
+  if (!p.success)
+    return redirect(
+      `/bandeja?tab=enviado&error=${ids(form, "team").length === 0 ? "equipo" : "datos"}`,
+    );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { data, error } = await access.client.rpc("create_team_note", {
@@ -32,8 +36,9 @@ export async function sendNote(form: FormData) {
     p_mentions: p.data.mentions,
     p_body: p.data.body,
   });
-  if (error) return redirect(`/notas?error=${noteErrorCode(error)}`);
-  revalidatePath("/notas");
+  if (error)
+    return redirect(`/bandeja?tab=enviado&error=${noteErrorCode(error)}`);
+  revalidatePath("/bandeja");
   return redirect(`/notas/${data}?ok=enviada`);
 }
 
@@ -45,7 +50,9 @@ export async function replyNote(form: FormData) {
   const p = replyInput.safeParse(Object.fromEntries(form));
   if (!p.success) {
     const id = z.uuid().safeParse(form.get("noteId"));
-    return redirect(id.success ? `/notas/${id.data}?error=datos` : "/notas");
+    return redirect(
+      id.success ? `/notas/${id.data}?error=datos` : "/bandeja?tab=leer",
+    );
   }
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
@@ -55,23 +62,25 @@ export async function replyNote(form: FormData) {
   });
   if (error)
     return redirect(`/notas/${p.data.noteId}?error=${noteErrorCode(error)}`);
-  revalidatePath("/notas");
+  revalidatePath("/bandeja");
   return redirect(`/notas/${p.data.noteId}?ok=respondida`);
 }
 
 const idInput = z.object({ noteId: z.uuid() });
 export async function deleteNote(form: FormData) {
   const p = idInput.safeParse(Object.fromEntries(form));
-  if (!p.success) return redirect("/notas?error=datos");
-  if (!isConfirmed(form)) return redirect("/notas?error=confirmar");
+  if (!p.success) return redirect("/bandeja?tab=enviado&error=datos");
+  if (!isConfirmed(form))
+    return redirect("/bandeja?tab=enviado&error=confirmar");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("delete_team_note", {
     p_note: p.data.noteId,
   });
-  if (error) return redirect(`/notas?error=${noteErrorCode(error)}`);
-  revalidatePath("/notas");
-  return redirect("/notas?ok=eliminada");
+  if (error)
+    return redirect(`/bandeja?tab=enviado&error=${noteErrorCode(error)}`);
+  revalidatePath("/bandeja");
+  return redirect("/bandeja?tab=enviado&ok=eliminada");
 }
 
 const stateInput = z.object({
@@ -82,7 +91,7 @@ const stateInput = z.object({
 });
 export async function changeNoteState(form: FormData) {
   const p = stateInput.safeParse(Object.fromEntries(form));
-  if (!p.success) return redirect("/notas?error=datos");
+  if (!p.success) return redirect("/bandeja?tab=leer&error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("set_team_note_state", {
@@ -95,7 +104,9 @@ export async function changeNoteState(form: FormData) {
           ? false
           : null,
   });
-  if (error) return redirect(`/notas?error=${noteErrorCode(error)}`);
-  revalidatePath("/notas");
-  return redirect(p.data.volver ? `/notas?ver=${p.data.volver}` : "/notas");
+  if (error) return redirect(`/bandeja?tab=leer&error=${noteErrorCode(error)}`);
+  revalidatePath("/bandeja");
+  return redirect(
+    p.data.volver ? `/bandeja?tab=leer#${p.data.volver}` : "/bandeja?tab=leer",
+  );
 }

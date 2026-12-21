@@ -1,51 +1,25 @@
 import { loadMeetingAsks } from "@/lib/availability/asks";
+import {
+  availabilityRequests,
+  pendingByTeam,
+} from "@/lib/availability/requests";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { calendarAssignment } from "./calendar/ics";
 import {
   confirmationMeetingList,
   confirmationSnapshot,
   isWaiting,
   type ConfirmationRow,
 } from "./confirmations/model";
-import { ownFeedbackRequests } from "./feedback/model";
 import { argentinaDate } from "./schedule-list";
 import { groupRowsByDay } from "./action-history";
 
 /**
- * «Respuestas»: one screen with the three things a person answers for
- * themselves. Nothing here changes data or permissions: every read is one the
- * three old pages already did, and the pages still enforce access.
+ * «Responder» of the Bandeja reads these: the viewer's own assignments and the
+ * pending counts of dates and feedback. Nothing here changes data or
+ * permissions: the pages and the database still enforce access.
  */
-export const RESPUESTAS_TABS = [
-  "confirmar",
-  "disponibilidad",
-  "feedback",
-] as const;
-export type RespuestasTab = (typeof RESPUESTAS_TABS)[number];
-
-export const TAB_LABEL: Record<RespuestasTab, string> = {
-  confirmar: "Confirmar",
-  disponibilidad: "Disponibilidad",
-  feedback: "Feedback",
-};
-
-export function parseTab(value: string | undefined): RespuestasTab | null {
-  return (RESPUESTAS_TABS as readonly string[]).includes(value ?? "")
-    ? (value as RespuestasTab)
-    : null;
-}
-
-export type TabCounts = Partial<Record<RespuestasTab, number>>;
-
-/** The first tab (in screen order) that has something to answer. */
-export function firstTabWithPending(counts: TabCounts): RespuestasTab | null {
-  return RESPUESTAS_TABS.find((tab) => (counts[tab] ?? 0) > 0) ?? null;
-}
-
-/** The sum shown for the bottom bar; unknown tabs count as zero. */
-export const totalPending = (counts: TabCounts) =>
-  RESPUESTAS_TABS.reduce((sum, tab) => sum + (counts[tab] ?? 0), 0);
-
 export type ConfirmMeeting = {
   meetingId: string;
   title: string;
@@ -152,6 +126,55 @@ export async function loadConfirmar(
 }
 
 /**
+ * The same turns for a screen that only counts them (Inicio), taken from the
+ * viewer's own calendar it already read: no snapshot per meeting. The calendar
+ * leaves out what was declined and carries no person, history nor notes, so
+ * never draw answer cards from this.
+ */
+export async function loadTurnsToCount(
+  client: SupabaseClient,
+  calendar: PromiseLike<{ data: unknown; error: unknown }>,
+): ReturnType<typeof loadConfirmar> {
+  const [read, proposals] = await Promise.all([
+    calendar,
+    client.rpc("my_live_replacement_proposals"),
+  ]);
+  const rows = z.array(calendarAssignment).safeParse(read.data);
+  const failed = !!read.error || !rows.success;
+  const meetings = new Map<string, ConfirmMeeting>();
+  for (const row of failed ? [] : rows.data) {
+    const meeting = meetings.get(row.meeting_id) ?? {
+      meetingId: row.meeting_id,
+      title: row.title,
+      date: argentinaDate(new Date(row.starts_at)),
+      own: [],
+      managesOthers: false,
+    };
+    meeting.own.push({
+      id: row.assignment_id,
+      status: row.status,
+      respondedAt: null,
+      personId: "",
+      personName: "",
+      teamName: row.team,
+      roleName: row.role,
+      activity: row.activity ?? "",
+      history: [],
+    });
+    meetings.set(row.meeting_id, meeting);
+  }
+  return {
+    ownPersonId: null,
+    meetings: [...meetings.values()],
+    proposals: (Array.isArray(proposals.data)
+      ? proposals.data
+      : []) as LiveProposal[],
+    failed,
+    proposalsFailed: !!proposals.error || !Array.isArray(proposals.data),
+  };
+}
+
+/**
  * A meeting card is pending while any of the viewer's rows still waits. «Aún no
  * lo sé» keeps it here (and in the number on the bar): it is not an answer yet.
  */
@@ -168,20 +191,10 @@ export const meetingsByDay = (meetings: ConfirmMeeting[], now = Date.now()) =>
 export const isAnsweredCard = (meeting: ConfirmMeeting) =>
   meeting.own.length > 0 && !isPendingCard(meeting);
 
-/** Pending to answer here: meeting cards with a waiting row plus proposals. */
-export const confirmarPending = (
-  meetings: ConfirmMeeting[],
-  proposals: LiveProposal[],
-) => meetings.filter(isPendingCard).length + proposals.length;
-
-const availabilityRows = z.array(
-  z.object({
-    answer: z.enum(["can", "cannot", "pending"]),
-    auto_absence: z.boolean(),
-  }),
-);
-
-/** Dates still waiting for an answer (an absence already loaded counts as answered). */
+/**
+ * Questions still waiting for an answer: one per team asking, however many
+ * days it asks (an absence already loaded counts as answered).
+ */
 export async function loadDisponibilidadPending(
   client: SupabaseClient,
 ): Promise<number | null> {
@@ -189,21 +202,10 @@ export async function loadDisponibilidadPending(
     client.rpc("list_my_availability_requests"),
     loadMeetingAsks(client),
   ]);
-  const parsed = availabilityRows.safeParse(read.data);
+  const parsed = availabilityRequests.safeParse(read.data);
   if (read.error || !parsed.success || !asks) return null;
   return (
-    parsed.data.filter((r) => r.answer === "pending" && !r.auto_absence)
-      .length + asks.filter((a) => a.answer === "pending").length
+    pendingByTeam(parsed.data).length +
+    asks.filter((a) => a.answer === "pending").length
   );
-}
-
-/** Feedback requests not answered yet. */
-export async function loadFeedbackPending(
-  client: SupabaseClient,
-  orgId: string,
-): Promise<number | null> {
-  const read = await client.rpc("my_feedback_requests", { p_org: orgId });
-  const parsed = ownFeedbackRequests.safeParse(read.data);
-  if (read.error || !parsed.success) return null;
-  return parsed.data.filter((r) => r.submittedAt === null).length;
 }

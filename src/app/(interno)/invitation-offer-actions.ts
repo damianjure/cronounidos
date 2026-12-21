@@ -24,7 +24,7 @@ export async function respondOffer(data: FormData) {
     { p_offer: p.data.offer, p_accept: p.data.accept === "si" },
   );
   revalidatePath("/inicio");
-  revalidatePath("/respuestas");
+  revalidatePath("/bandeja");
   const r = result as { ok?: boolean; reason?: string } | null;
   const out = error
     ? "error"

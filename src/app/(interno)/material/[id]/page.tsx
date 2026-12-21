@@ -13,6 +13,7 @@ import {
   lyricsReviews,
   materialCapabilities,
   materialView,
+  messageSlides,
 } from "@/lib/music/repertoire";
 import { LyricsActions } from "@/components/lyrics-actions";
 import { LyricsChange } from "@/components/lyrics-change";
@@ -72,15 +73,44 @@ export default async function Material({
   const meeting = await loadMeetingNav(id);
   const meetingName = meeting.kind === "loaded" ? meeting.data.title : "";
   const status = meeting.kind === "loaded" ? meeting.data.status : undefined;
-  // MC-8: three independent reads, one round.
-  const [linksRaw, reviewsRaw, capsRaw, changesRaw] = await Promise.all([
-    a.client.rpc("list_block_links", { p_meeting: id }),
-    a.client.rpc("lyrics_review_status", { p_meeting: id }),
-    a.client.rpc("material_capabilities", { p_meeting: id }),
-    a.client.rpc("lyrics_review_changes", { p_meeting: id }),
-  ]);
+  // MC-8: independent reads, one round.
+  const [linksRaw, reviewsRaw, capsRaw, changesRaw, slidesRaw] =
+    await Promise.all([
+      a.client.rpc("list_block_links", { p_meeting: id }),
+      a.client.rpc("lyrics_review_status", { p_meeting: id }),
+      a.client.rpc("material_capabilities", { p_meeting: id }),
+      a.client.rpc("lyrics_review_changes", { p_meeting: id }),
+      // Only the link of the slides Coordinación passed on, never the message.
+      a.client.rpc("get_message_slides", { p_meeting: id }),
+    ]);
   const links = blockLinks.safeParse(linksRaw.data);
   const linkRows = links.success ? links.data : [];
+  const slidesParsed = slidesRaw.error
+    ? null
+    : messageSlides.safeParse(slidesRaw.data);
+  const slidesFailed = !slidesParsed?.success;
+  const slideRows = slidesParsed?.success ? slidesParsed.data : [];
+  const inView = new Set(view.data.blocks.map((b) => b.blockKey));
+  // Activities that only have slides: no song, note or state to show.
+  const slideOnly = [
+    ...new Map(
+      slideRows
+        .filter((r) => !inView.has(r.blockKey))
+        .map((r) => [r.blockKey, r]),
+    ).values(),
+  ].sort((x, y) => x.position - y.position);
+  const slideLink = (url: string) => (
+    <li key={url} className="link-row">
+      <span className="link-text">
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          Diapositivas
+        </a>
+        {externalService(url) !== "Enlace externo" && (
+          <span className="muted">· {externalService(url)}</span>
+        )}
+      </span>
+    </li>
+  );
   const reviews = lyricsReviews.safeParse(reviewsRaw.data);
   const reviewRows = reviews.success ? reviews.data : [];
   // What each pending correction changed; without it the row just omits the fold.
@@ -127,6 +157,11 @@ export default async function Material({
       {query.error && (
         <p className="notice" role="alert">
           {errorMessage(query.error, status)}
+        </p>
+      )}
+      {slidesFailed && (
+        <p className="notice" role="alert">
+          No se pudieron cargar las diapositivas.
         </p>
       )}
       {reviewRows.length > 0 && (
@@ -241,6 +276,9 @@ export default async function Material({
             </div>
           ))}
           <ul className="link-list">
+            {slideRows
+              .filter((r) => r.blockKey === b.blockKey)
+              .map((r) => slideLink(r.url))}
             {linkRows
               .filter((l) => l.blockKey === b.blockKey)
               .map((l) => (
@@ -342,7 +380,21 @@ export default async function Material({
           )}
         </section>
       ))}
-      {!view.data.blocks.length && (
+      {slideOnly.map((r) => (
+        <section
+          className="panel stack"
+          key={r.blockKey}
+          aria-labelledby={`s-${r.blockKey}`}
+        >
+          <h2 id={`s-${r.blockKey}`}>{r.name}</h2>
+          <ul className="link-list">
+            {slideRows
+              .filter((x) => x.blockKey === r.blockKey)
+              .map((x) => slideLink(x.url))}
+          </ul>
+        </section>
+      ))}
+      {!view.data.blocks.length && !slideOnly.length && (
         <p className="empty">Todavía no hay material en esta reunión.</p>
       )}
       <details className="page-help">

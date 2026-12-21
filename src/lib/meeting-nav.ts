@@ -7,7 +7,11 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { loadOutcome } from "@/lib/load-outcome";
-import { blockLinks, materialView } from "@/lib/music/repertoire";
+import {
+  blockLinks,
+  materialView,
+  messageSlides,
+} from "@/lib/music/repertoire";
 import { permissionRpc } from "@/lib/permission-rpc";
 
 // «Reunión por momento»: what the meeting header needs to decide which moments
@@ -395,8 +399,8 @@ const CONTENT_AREA: Record<ContenidoTab, string> = {
 };
 
 /**
- * Which of «Música» and «Material» this person gets in this meeting, in order.
- * Both teams can be theirs at once (Música and Multimedia): the tab of the team
+ * Which of «Música» and «Material» have something for this person in this
+ * meeting, in order (the shortcuts of Inicio). Both teams can be theirs at once (Música and Multimedia): the tab of the team
  * where their function is the main one goes first, and Música goes first when
  * neither is marked, so the order never changes on its own.
  */
@@ -407,16 +411,28 @@ export function musicaMaterialTabs(input: {
   /** Material blocks of this meeting that received something. */
   material: number;
 }): ContenidoTab[] {
+  return orderedTabs(input.teams, {
+    musica: input.songs > 0,
+    material: input.material > 0,
+  });
+}
+
+/**
+ * Same owner check and order as `musicaMaterialTabs`, for the tabs the person
+ * may read whether or not they hold anything yet.
+ */
+function orderedTabs(
+  teams: TeamRole[],
+  wanted: Record<ContenidoTab, boolean>,
+): ContenidoTab[] {
   const owns = (tab: ContenidoTab) =>
-    input.teams.some((team) => team.areaKey === CONTENT_AREA[tab]);
+    teams.some((team) => team.areaKey === CONTENT_AREA[tab]);
   const tabs: ContenidoTab[] = [];
-  if (input.songs > 0 && owns("musica")) tabs.push("musica");
-  if (input.material > 0 && owns("material")) tabs.push("material");
+  if (wanted.musica && owns("musica")) tabs.push("musica");
+  if (wanted.material && owns("material")) tabs.push("material");
   if (tabs.length < 2) return tabs;
   const primary = (tab: ContenidoTab) =>
-    input.teams.some(
-      (team) => team.areaKey === CONTENT_AREA[tab] && team.primary,
-    );
+    teams.some((team) => team.areaKey === CONTENT_AREA[tab] && team.primary);
   return primary("material") && !primary("musica")
     ? ["material", "musica"]
     : ["musica", "material"];
@@ -424,7 +440,7 @@ export function musicaMaterialTabs(input: {
 
 /**
  * Programa and Admin open «Material» to load it, even before anything arrived;
- * Multimedia's own team keeps the rule of «solo si hay algo».
+ * Multimedia's own team already gets it from its team.
  */
 export function withMaterialAccess(
   tabs: ContenidoTab[],
@@ -439,6 +455,8 @@ export function withMaterialAccess(
 /**
  * Material blocks that received a song, a note or a link; the rest are empty.
  * `linkBlockKeys` are the block keys of the links the viewer can see.
+ * `slideBlockKeys` are activities whose message slides were passed on; they
+ * count even when the view has no block for them (nothing else was received).
  */
 export function materialContentCount(
   view: {
@@ -449,15 +467,20 @@ export function materialContentCount(
     }[];
   } | null,
   linkBlockKeys: readonly string[] = [],
+  slideBlockKeys: readonly string[] = [],
 ): number {
   if (!view) return 0;
   const linked = new Set(linkBlockKeys);
-  return view.blocks.filter(
+  const slides = new Set(slideBlockKeys);
+  const counted = view.blocks.filter(
     (b) =>
       b.songs.length > 0 ||
       b.notes.length > 0 ||
-      (b.blockKey !== undefined && linked.has(b.blockKey)),
-  ).length;
+      (b.blockKey !== undefined &&
+        (linked.has(b.blockKey) || slides.has(b.blockKey))),
+  );
+  for (const b of view.blocks) if (b.blockKey) slides.delete(b.blockKey);
+  return counted.length + slides.size;
 }
 
 /** «Desde «Te toca» y la tarjeta de Inicio se llega en un toque». */
@@ -483,13 +506,20 @@ const songCounts = z.array(
 );
 
 /**
- * What this person gets of «Música» and «Material» in one meeting. Reads only to
- * decide which tabs to draw — every screen behind them keeps its own guard — so
- * any failure just leaves them out instead of breaking the header.
+ * What this person gets of «Música» and «Material» in one meeting. `tabs` are
+ * the ones of their team they can read, even when still empty (the header);
+ * `shortcuts` only those with something loaded (Inicio and «Te toca»). Reads
+ * only to decide what to draw — every screen behind them keeps its own guard —
+ * so any failure just leaves them out instead of breaking the header.
  */
 export const loadMeetingContents = cache(
-  async (id: string): Promise<{ tabs: ContenidoTab[] }> => {
-    const none = { tabs: [] as ContenidoTab[] };
+  async (
+    id: string,
+  ): Promise<{ tabs: ContenidoTab[]; shortcuts: ContenidoTab[] }> => {
+    const none = {
+      tabs: [] as ContenidoTab[],
+      shortcuts: [] as ContenidoTab[],
+    };
     if (!z.uuid().safeParse(id).success) return none;
     try {
       const a = await requireAccess();
@@ -518,7 +548,7 @@ export const loadMeetingContents = cache(
       }));
       const has = (tab: ContenidoTab) =>
         teams.some((team) => team.areaKey === CONTENT_AREA[tab]);
-      const [counts, material, links] = await Promise.all([
+      const [counts, material, links, slides] = await Promise.all([
         has("musica")
           ? a.client.rpc("repertoire_song_counts", { p_meetings: [id] })
           : null,
@@ -528,34 +558,53 @@ export const loadMeetingContents = cache(
         has("material")
           ? a.client.rpc("list_block_links", { p_meeting: id })
           : null,
+        has("material")
+          ? a.client.rpc("get_message_slides", { p_meeting: id })
+          : null,
       ]);
       let songs = 0;
+      // A row for the meeting means the setlist is readable, whatever `songs` says.
+      let songsReadable = false;
       if (counts && !counts.error) {
         const rows = songCounts.safeParse(counts.data);
-        if (rows.success)
-          songs = rows.data.find((row) => row.meeting_id === id)?.songs ?? 0;
+        const found = rows.success
+          ? rows.data.find((row) => row.meeting_id === id)
+          : undefined;
+        songsReadable = found !== undefined;
+        songs = found?.songs ?? 0;
       }
       let materialBlocks = 0;
+      let materialReadable = false;
       if (material && !material.error) {
         const view = materialView.safeParse(material.data);
+        materialReadable = view.success;
         // A failed link read only drops the links: songs and notes still count.
         const linkRows =
           links && !links.error ? blockLinks.safeParse(links.data) : null;
+        // Same for the slides of a message: a failed read drops only them.
+        const slideRows =
+          slides && !slides.error ? messageSlides.safeParse(slides.data) : null;
         materialBlocks = materialContentCount(
           view.success ? view.data : null,
           linkRows?.success ? linkRows.data.map((l) => l.blockKey) : [],
+          slideRows?.success ? slideRows.data.map((r) => r.blockKey) : [],
         );
       }
-      const tabs = musicaMaterialTabs({
-        teams,
-        songs,
-        material: materialBlocks,
-      });
       const canOpen = has("material")
         ? null
         : await a.client.rpc("can_open_material", { p_org: a.orgId });
+      const open = (list: ContenidoTab[]) =>
+        withMaterialAccess(list, canOpen?.data === true, has("material"));
       return {
-        tabs: withMaterialAccess(tabs, canOpen?.data === true, has("material")),
+        tabs: open(
+          orderedTabs(teams, {
+            musica: songsReadable,
+            material: materialReadable,
+          }),
+        ),
+        shortcuts: open(
+          musicaMaterialTabs({ teams, songs, material: materialBlocks }),
+        ),
       };
     } catch {
       return none;

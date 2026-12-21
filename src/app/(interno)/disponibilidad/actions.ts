@@ -226,7 +226,7 @@ export async function respondAvailability(form: FormData) {
     redirect(
       home
         ? `/inicio?consulta=${code}`
-        : `/respuestas?tab=disponibilidad&error=${code}`,
+        : `/bandeja?tab=responder&error=${code}`,
     );
   if (!parsed.success) return fail("guardar");
   const access = await requireAccess();
@@ -239,9 +239,7 @@ export async function respondAvailability(form: FormData) {
   if (error) return fail(availabilityError(error));
   refresh();
   return redirect(
-    home
-      ? "/inicio?consulta=ok"
-      : "/respuestas?tab=disponibilidad&ok=respuesta",
+    home ? "/inicio?consulta=ok" : "/bandeja?tab=responder&ok=respuesta",
   );
 }
 const askAnswer = z.object({
@@ -256,7 +254,7 @@ export async function answerAsk(form: FormData) {
     redirect(
       home
         ? `/inicio?consulta=${ok ? "ok" : code}`
-        : `/respuestas?tab=disponibilidad&${ok ? "ok=respuesta" : `error=${code}`}`,
+        : `/bandeja?tab=responder&${ok ? "ok=respuesta" : `error=${code}`}`,
     );
   const parsed = askAnswer.safeParse({
     meetingId: form.get("meetingId"),
@@ -333,22 +331,32 @@ export async function requestAvailabilityFromBase(form: FormData) {
 }
 export async function resendAvailability(form: FormData) {
   const teamId = z.uuid().safeParse(form.get("teamId"));
-  const date = z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .safeParse(form.get("date"));
-  if (!teamId.success || !date.success)
+  // One button reminds every date still waiting for somebody.
+  const dates = z
+    .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+    .min(1)
+    .safeParse([...new Set(form.getAll("date"))]);
+  if (!teamId.success || !dates.success)
     return redirect("/disponibilidad/equipo");
   const url = `/disponibilidad/equipo?equipo=${teamId.data}`;
+  // How many people the screen said it was reminding (only those with an account).
+  const reached = z
+    .string()
+    .regex(/^\d{1,3}$/)
+    .safeParse(form.get("reached"));
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const { error } = await access.client.rpc("resend_availability", {
-    p_team: teamId.data,
-    p_date: date.data,
-  });
-  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
+  for (const date of dates.data) {
+    const { error } = await access.client.rpc("resend_availability", {
+      p_team: teamId.data,
+      p_date: date,
+    });
+    if (error) return redirect(`${url}&error=${availabilityError(error)}`);
+  }
   refresh();
-  return redirect(`${url}&ok=reenviada`);
+  return redirect(
+    `${url}&ok=${reached.success ? `reenviada-${reached.data}` : "reenviada"}`,
+  );
 }
 
 // «Días que puedo»: the person marks, on their own, the days they can serve.

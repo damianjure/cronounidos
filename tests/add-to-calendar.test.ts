@@ -60,7 +60,7 @@ it("«Agregar a mi calendario» is a button, not a download", async () => {
   expect(html).not.toContain("download");
   for (const file of [
     "src/components/inicio/assignment-card.tsx",
-    "src/components/notice-inbox.tsx",
+    "src/components/bandeja/notice-row.tsx",
   ])
     expect(readFileSync(file, "utf8")).not.toContain("mis-asignaciones");
 });

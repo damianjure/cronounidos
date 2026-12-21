@@ -22,7 +22,7 @@ it("says the confirmed answer and links to change it", () => {
   expect(html).toContain("Confirmaste");
   expect(html).toContain("Domingo completo");
   expect(html).toMatch(
-    /href="\/respuestas\?tab=confirmar&amp;meeting=11111111-1111-4111-8111-111111111111"[^>]*>Cambiar respuesta/,
+    /href="\/bandeja\?tab=responder&amp;meeting=11111111-1111-4111-8111-111111111111"[^>]*>Cambiar respuesta/,
   );
 });
 it("says «no podés» when the answer was unavailable", () => {

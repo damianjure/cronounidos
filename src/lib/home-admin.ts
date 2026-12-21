@@ -66,12 +66,5 @@ export function areasReady(areas: OverviewArea[]) {
   };
 }
 
-/** «Anfitriones · 0/3»; nothing to count when it has no tasks or stays out. */
-export function areaChip(area: OverviewArea) {
-  return area.state !== "not_involved" && area.required > 0
-    ? `${area.name} · ${area.requiredDone}/${area.required}`
-    : area.name;
-}
-
 export const nextPendingArea = (areas: OverviewArea[]) =>
   areas.find((a) => a.state === "pending");

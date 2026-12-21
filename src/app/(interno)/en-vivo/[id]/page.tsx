@@ -50,7 +50,7 @@ export default async function LivePage({
   const nav = result.snapshot.confirmations ? await loadPersonasNav(id) : null;
   const answersHref =
     nav?.kind === "loaded" && !hasPersonasScreen(nav.data)
-      ? `/respuestas?tab=confirmar&meeting=${id}`
+      ? `/bandeja?tab=responder&meeting=${id}`
       : `/cronograma/${id}/personas`;
   return (
     <>

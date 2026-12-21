@@ -21,13 +21,46 @@ vi.mock("@/components/feedback-form", async () => {
       ),
   };
 });
-import { FeedbackView } from "../src/components/respuestas/feedback-view";
+import { createElement, Fragment } from "react";
+import {
+  FeedbackCard,
+  FeedbackHistory,
+} from "../src/components/bandeja/feedback";
 
-const Feedback = async ({
-  searchParams,
-}: {
-  searchParams: Promise<{ ok?: string; error?: string }>;
-}) => FeedbackView({ access: await m.access(), query: await searchParams });
+// The «Responder» list draws one card per open request and the folded history.
+const Feedback = async () => {
+  const access = await m.access();
+  const read = await access.client.rpc("my_feedback_requests", {
+    p_org: "org",
+  });
+  const all = read.data as ReturnType<typeof req>[];
+  return createElement(
+    Fragment,
+    null,
+    ...all
+      .filter((r) => r.submittedAt === null)
+      .map((r) =>
+        createElement(FeedbackCard, {
+          key: r.id,
+          client: access.client,
+          request: { id: r.id, title: r.title, dueAt: r.dueAt },
+        }),
+      ),
+    createElement(FeedbackHistory, {
+      client: access.client,
+      orgId: "org",
+      sent: all
+        .filter((r) => r.submittedAt !== null)
+        .map((r) => ({
+          id: r.id,
+          title: r.title,
+          category: null,
+          comment: null,
+        })),
+      anchor: true,
+    }),
+  );
+};
 
 const uuid = (n: number) =>
   `70000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -39,9 +72,7 @@ const req = (n: number, submitted = false) => ({
   submittedAt: submitted ? "2026-11-02T10:00:00Z" : null,
 });
 const render = async () => {
-  const { prelude } = await prerender(
-    await Feedback({ searchParams: Promise.resolve({}) }),
-  );
+  const { prelude } = await prerender(await Feedback());
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 beforeEach(() => {

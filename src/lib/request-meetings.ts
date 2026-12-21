@@ -6,3 +6,10 @@ export const CLOSED_MEETING_STATUSES = ["finished", "cancelled"] as const;
 export function isRequestableMeeting(status: string) {
   return !(CLOSED_MEETING_STATUSES as readonly string[]).includes(status);
 }
+
+/**
+ * How many upcoming meetings the «Nueva nota» and «Nuevo pedido» sheets offer
+ * to link: about a year of weekly dates, in date order (a lower cap hid the
+ * meetings of two months ahead).
+ */
+export const MEETING_CHOICES_LIMIT = 60;

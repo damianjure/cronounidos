@@ -1533,7 +1533,7 @@ export function LiveConsole({
           ) : snapshot.status === "ready" && canTake === false ? (
             <p role="status">
               Para iniciar tenés que estar confirmado en esta reunión.{" "}
-              <Link href="/respuestas" className="link-action">
+              <Link href="/bandeja?tab=responder" className="link-action">
                 Ver mis pendientes
               </Link>
             </p>

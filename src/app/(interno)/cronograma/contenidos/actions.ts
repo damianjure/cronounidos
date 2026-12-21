@@ -173,6 +173,8 @@ export async function saveCatalogItem(
     };
   }
   const id = String(form.get("id") || "");
+  // A message hands its id back, so the editor can attach it to an activity.
+  let savedId: string | undefined;
   if (id) {
     const validId = z.uuid().safeParse(id);
     if (!validId.success)
@@ -222,6 +224,7 @@ export async function saveCatalogItem(
         !(await savePreacher(a.client, validId.data, form))
       )
         return catalogSaveFailure();
+      if (kind.data === "messages") savedId = validId.data;
     }
   } else {
     const row = { ...values, org_id: a.orgId };
@@ -260,6 +263,7 @@ export async function saveCatalogItem(
             "El mensaje se guardó, pero no se pudo guardar el predicador. Revisalo y guardá de nuevo: no se crea otro mensaje.",
           savedId: data.id,
         };
+      savedId = data.id;
     } else {
       const { error } = await a.client.from(kind.data).insert(row);
       if (error) return catalogSaveFailure();
@@ -268,7 +272,7 @@ export async function saveCatalogItem(
   revalidatePath("/cronograma/contenidos");
   revalidatePath("/canciones");
   revalidatePath("/recursos");
-  return { ok: true, message: "Catálogo actualizado." };
+  return { ok: true, message: "Catálogo actualizado.", savedId };
 }
 
 // Música edits BPM and the Spotify/YouTube links of a song, nothing else. The

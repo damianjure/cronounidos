@@ -13,6 +13,17 @@ export const matrixRows = z.array(
   }),
 );
 export type MatrixRow = z.infer<typeof matrixRows>[number];
+/**
+ * The arguments of `coverage_matrix` that cover the meetings from `first` on:
+ * `p_to` is EXCLUSIVE and the database refuses a range that is empty or longer
+ * than 42 days, so a read that ends on a meeting's own date fails with one day
+ * and never covers the last meeting. Callers drop the rows of meetings beyond.
+ */
+export function coverageRange(first: string) {
+  const end = new Date(`${first}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 42);
+  return { p_from: first, p_to: end.toISOString().slice(0, 10) };
+}
 // CONF-13: the single place that says what counts as required, confirmed and
 // «critical missing» (optional posts are excluded).
 function requiredStats(rows: MatrixRow[]) {

@@ -533,6 +533,26 @@ describe("coordinación: mira qué falta y lo pide", () => {
     expect(html).toContain("Sin responsable: lo manejás vos.");
   });
 
+  it("si desde la reunión ya se le preguntó a alguien del equipo, no dice que nadie preguntó", async () => {
+    for (const state of ["asked", "said_can"]) {
+      const html = await sectionOf({
+        ...led,
+        // Everybody with a post on the fixture: only the led team's count.
+        meeting_ask_states: ok(
+          [1, 2, 3, 4].map((n) => ({
+            assignment_id: uid(200 + n),
+            person_id: uid(100 + n),
+            state,
+          })),
+        ),
+      });
+      expect(html).toContain(
+        "Responsable: Persona libre · Ya se le preguntó a su gente",
+      );
+      expect(html).not.toContain("No preguntó todavía");
+    }
+  });
+
   it("si ya preguntó y faltan puestos, ofrece pedirle que complete", async () => {
     const html = await sectionOf({
       ...led,

@@ -83,12 +83,17 @@ it("«Más» groups its links under short headings, «Cuenta» last", async () =
   m.nav.mockResolvedValue(null);
   const html = await text(More());
   const heading = (t: string) => html.indexOf(`>${t}</h2>`);
-  expect(heading("Entre equipos")).toBeGreaterThan(-1);
-  const music = heading("Biblioteca");
-  const account = heading("Cuenta");
-  expect(account).toBeGreaterThan(music);
-  for (const label of ["Recursos", "Notas y pedidos"]) {
-    const at = html.indexOf(label);
+  // «Entre equipos» (Notas y Pedidos) went away: «Bandeja» is one entry.
+  expect(heading("Biblioteca")).toBeGreaterThan(-1);
+  expect(html).not.toContain(">Entre equipos</h2>");
+  // Without Avisos in it, «Cuenta» only exists for who has Administración.
+  expect(heading("Cuenta")).toBe(-1);
+  m.nav.mockResolvedValue({ admin: true, special: null, areas: [] });
+  const adminHtml = await text(More());
+  const account = adminHtml.indexOf(">Cuenta</h2>");
+  expect(account).toBeGreaterThan(adminHtml.indexOf(">Biblioteca</h2>"));
+  for (const label of ["Recursos", "Personas"]) {
+    const at = adminHtml.indexOf(label);
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeLessThan(account);
   }

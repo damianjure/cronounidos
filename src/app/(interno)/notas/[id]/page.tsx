@@ -9,6 +9,17 @@ import { changeNoteState, deleteNote, replyNote } from "../actions";
 import { markNoteNoticesRead } from "@/components/requests/mark-notices-read";
 import { UnsavedFields } from "@/components/ui/unsaved-fields";
 
+// «Solo la leen …» from the reader's own point of view: the viewer is «vos».
+function readers(n: z.infer<typeof noteDetail>) {
+  const others = n.mentions.filter((x) => !x.me).map((x) => x.name);
+  if (n.mine) return `vos y ${others.join(", ")}`;
+  const names = [n.author, ...others];
+  if (n.mentions.some((x) => x.me)) names.push("vos");
+  return names.length > 1
+    ? `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`
+    : names[0];
+}
+
 export const metadata = { title: "Nota entre equipos" };
 
 export default async function NotePage({
@@ -35,17 +46,18 @@ export default async function NotePage({
       <div className="page-heading">
         <div>
           <p className="muted">
-            <Link className="back-link" href="/notas">
-              ← Entre equipos
+            <Link
+              className="back-link"
+              href={`/bandeja?tab=${n.mine ? "enviado" : "leer"}`}
+            >
+              ‹ Bandeja
             </Link>
           </p>
           <h1>Nota para {n.teams.join(", ")}</h1>
           <p className="muted">
             {n.mine ? "Escribiste vos" : n.author}
             {n.meetingTitle ? ` · ${n.meetingTitle}` : ""}
-            {n.mentions.length
-              ? ` · Solo la leen ${n.mine ? "vos y " : ""}${n.mentions.join(", ")}`
-              : ""}
+            {n.mentions.length ? ` · Solo la leen ${readers(n)}` : ""}
           </p>
         </div>
       </div>
@@ -59,32 +71,35 @@ export default async function NotePage({
           {noteErrorText[query.error] ?? noteErrorText.datos}
         </p>
       )}
-      <section className="panel">
-        <p style={{ whiteSpace: "pre-wrap" }}>{n.body}</p>
-      </section>
-      {n.replies.length > 0 && (
-        <ul className="stack" style={{ listStyle: "none", padding: 0 }}>
-          {n.replies.map((r) => (
-            <li className="panel" key={r.id}>
-              <p className="muted">{r.mine ? "Vos" : r.author}</p>
-              <p style={{ whiteSpace: "pre-wrap" }}>{r.body}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <form action={replyNote} className="panel stack">
-        <UnsavedFields
-          title="¿Salir sin enviar la respuesta?"
-          description="Lo que escribiste se pierde si salís ahora."
-          confirmLabel="Salir sin enviar"
-        />
-        <input type="hidden" name="noteId" value={n.id} />
-        <label className="field">
-          Respuesta (hasta 500 caracteres, no se edita)
-          <textarea name="body" required rows={3} maxLength={500} />
-        </label>
-        <SubmitButton>Responder</SubmitButton>
-      </form>
+      {/* The note, its replies and the answer box read as one thread: 8 between cards. */}
+      <div className="note-thread">
+        <section className="panel">
+          <p style={{ whiteSpace: "pre-wrap" }}>{n.body}</p>
+        </section>
+        {n.replies.length > 0 && (
+          <ul className="note-thread">
+            {n.replies.map((r) => (
+              <li className="panel" key={r.id}>
+                <p className="muted">{r.mine ? "Vos" : r.author}</p>
+                <p style={{ whiteSpace: "pre-wrap" }}>{r.body}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form action={replyNote} className="panel stack">
+          <UnsavedFields
+            title="¿Salir sin enviar la respuesta?"
+            description="Lo que escribiste se pierde si salís ahora."
+            confirmLabel="Salir sin enviar"
+          />
+          <input type="hidden" name="noteId" value={n.id} />
+          <label className="field">
+            Respuesta (hasta 500 caracteres, no se edita)
+            <textarea name="body" required rows={3} maxLength={500} />
+          </label>
+          <SubmitButton>Responder</SubmitButton>
+        </form>
+      </div>
       <div className="editor-toolbar">
         <form action={changeNoteState}>
           <input type="hidden" name="noteId" value={n.id} />

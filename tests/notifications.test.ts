@@ -450,7 +450,7 @@ describe("notice kinds emitted by the database", () => {
     ].map((m) => m[1]),
   ]);
 
-  it("knows every kind the database enum can hold (one unknown kind used to break /avisos)", () => {
+  it("knows every kind the database enum can hold (one unknown kind used to break the notices list)", () => {
     expect(dbKinds.size).toBeGreaterThan(40);
     const missing = [...dbKinds].filter(
       (k) => !(noticeKind.options as string[]).includes(k),
@@ -478,7 +478,7 @@ describe("notice kinds emitted by the database", () => {
       "/cronograma/m1/observacion",
     );
     expect(noticeLink("feedback_mention", "m1")?.href).toBe(
-      "/respuestas?tab=feedback",
+      "/bandeja?tab=responder#feedback",
     );
     expect(noticeLink("material_new", "m1")?.href).toBe("/material/m1");
     expect(noticeLink("lyrics_updated", "m1")).toBeNull();
@@ -516,6 +516,7 @@ it("the assignment notice carries the manager's note, and the «Aún no lo sé»
 it("no screen invents a reason when none was written", () => {
   for (const file of [
     "src/components/respuestas/confirm-tab.tsx",
+    "src/components/bandeja/responder.tsx",
     "src/components/meeting/personas-confirmations.tsx",
     "src/lib/notifications/model.ts",
   ])

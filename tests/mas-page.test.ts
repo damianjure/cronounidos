@@ -57,8 +57,9 @@ it("una persona sin sesión va a Ingresar, no a la agenda pública (AUTH-12)", a
   expect(redirect).toHaveBeenCalledWith("/ingresar");
 });
 
-// Step 12: «Más» follows the shared groups, with one «Mi cuenta» and «Avisos».
-it("lists «Mi cuenta» and «Avisos» in the Cuenta group, without the old account links", async () => {
+// Step 12: «Más» follows the shared groups, with one «Mi cuenta». «Avisos» left
+// with the bell: they live in the Bandeja now (Simplificar por rol, B3).
+it("lists «Mi cuenta» in the Cuenta group, without «Avisos» or the old account links", async () => {
   m.context.mockResolvedValue({
     admin: false,
     special: null,
@@ -67,7 +68,7 @@ it("lists «Mi cuenta» and «Avisos» in the Cuenta group, without the old acco
   });
   const html = await render();
   expect(html).toContain('href="/cuenta"');
-  expect(html).toContain('href="/avisos"');
+  expect(html).not.toContain('href="/avisos"');
   expect(html).not.toContain("Tu cuenta");
   expect(html).not.toContain("Agenda pública");
   expect(html).not.toContain('href="/completar-perfil"');

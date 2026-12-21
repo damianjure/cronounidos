@@ -63,6 +63,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Pantalla sin conexión — 04/11/2026](#pantalla-sin-conexión--04112026)
   - [Componentes y bibliotecas preparados](#componentes-y-bibliotecas-preparados)
 - [Parte 6 · Inicio, Avisos y Mi servicio](#parte-6--inicio-avisos-y-mi-servicio)
+  - [Bandeja y simplificar por rol — adoptado el 21/12/2026](#bandeja-y-simplificar-por-rol--adoptado-el-21122026)
   - [Inicio y Avisos: seis arreglos — 04/12/2026](#inicio-y-avisos-seis-arreglos--04122026)
   - [Avisos que necesitan tu decisión — 09/12/2026](#avisos-que-necesitan-tu-decisión--09122026)
   - [Inicio — etapa 5.1 (25/11/2026)](#inicio--etapa-51-25112026)
@@ -755,6 +756,19 @@ Ingreso, registro, recuperar y clave nueva. Aprobado por el propietario el 12/12
 ## Parte 6 · Inicio, Avisos y Mi servicio
 
 Lo que ve cada persona al abrir la app: qué le toca, qué le piden y cómo responde.
+
+### Bandeja y simplificar por rol — adoptado el 21/12/2026
+
+Adoptado por el propietario el 21/12/2026 (copia «Simplificar por rol», probada en el Galaxy S23). Detalle y origen en `docs/DECISIONS.md` («Simplificar por rol: copia de prueba»). Donde una sección anterior de este documento habla de Avisos, la campana o Notas y pedidos como pantallas separadas, vale esta.
+
+- **Bandeja, un solo lugar:** «Responder», «Leer» y «Enviado» reemplazan Responder, Avisos y Notas y pedidos. Su número cuenta lo que espera respuesta (reuniones, pedidos, decisiones); no hay campana. Muestra solo lo que la persona puede decidir. Abrir un aviso lo marca leído; la nota propia sin respuestas no cuenta como sin leer. En «Responder» solo la primera reunión va abierta; las siguientes son una fila cerrada («27 de diciembre · 2 por contestar»).
+- **Inicio en tres bloques:** las consultas de disponibilidad van primero dentro de «Para hacer»; si la tarjeta de arriba ya pide responder una reunión, la fila de abajo cuenta solo el resto («2 cosas más esperan tu respuesta»). Con fechas propias, «Ver todas las reuniones» en lugar de «Próximas»; con dos puestos en la misma reunión, se nombra el que falta contestar.
+- **Consulta de disponibilidad:** una tarjeta por equipo («Música te pregunta») con un renglón por día; cuenta 1 en la Bandeja, la barra, Inicio y Mi servicio. Quien pregunta no se pregunta a sí mismo.
+- **Preguntar por varios días:** pastillas de días agrupadas por mes, con «Todo el mes» y «Agregar otro día»; el botón dice cuántos días pregunta («Preguntar 3 días»). Los días siguen a la reunión fija elegida en «¿Para qué reunión?»; sin elegir, son domingos. Las pastillas se acomodan en filas.
+- **Disponibilidad del equipo:** «Preguntar por más días» primero; un renglón por fecha con ✓ / ? / ✕ que se abre con los nombres por respuesta; un solo «Recordarles» para todas las fechas. «Faltan responder N personas» cuenta solo a quien tiene cuenta, y aparte: «N sin cuenta: respondé por ellas desde Bandeja › Responder por otras personas.» El aviso dice a cuántas llegó: «Recordatorio enviado a N personas.»
+- **«Ya no puedo»:** pregunta qué deja de lo confirmado en esa reunión (puesto y actividades), todo marcado al empezar; con un solo lugar dice cuál deja. El cartel dice qué deja y qué sigue confirmado.
+- **Mensaje del Pastor:** quien figura como predicador cambia título y enlace de diapositivas desde la reunión («Tu mensaje»), sin pertenecer a Programa; al guardar, la actividad del programa toma el título nuevo. Las diapositivas pueden ir a Multimedia y Coordinación con una marca por actividad: solo el enlace, nunca el mensaje ni quién predica.
+- **Notas:** la nota dice quién la lee desde tu lado («Solo la leen Carla Domínguez y vos»); en «Leer», una nota con respuestas muestra quién respondió último y a qué hora; al mencionar, si un nombre se repite va con su equipo («Juan Pérez · Música»). El hilo (nota, respuestas, caja de respuesta y botones) lleva 8 entre tarjetas.
 
 ### Inicio y Avisos: seis arreglos — 04/12/2026
 

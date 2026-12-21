@@ -67,13 +67,13 @@ import {
   teamStaffing,
 } from "../src/lib/home-team";
 
-it("«Te toca»: el puesto sale del primer registro y el estado es el que más espera", () => {
+it("«Te toca»: el estado es el que más espera y el puesto es el que lo tiene", () => {
   const rows = [
     { ...(row("1", "confirmed") as object), role: "Guitarra", team: "Música" },
     { ...(row("1", "unsure") as object), role: "Voz", team: "Música" },
   ] as never;
   const [first] = participationMeetings(rows, "2030-01-01", dateOf);
-  expect(first.post).toBe("Guitarra · Música");
+  expect(first.post).toBe("Voz · Música");
   expect(first.status).toBe("unsure");
 });
 

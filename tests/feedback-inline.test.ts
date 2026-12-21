@@ -37,7 +37,7 @@ it("checks session and revalidates only confirmed success", async () => {
   rpc.mockResolvedValue({ error: null });
   expect((await submitFeedbackInline({ message: "" }, form())).ok).toBe(true);
   expect(revalidatePath.mock.calls).toEqual([
-    ["/respuestas"],
+    ["/bandeja"],
     ["/feedback/admin"],
     ["/inicio"],
   ]);

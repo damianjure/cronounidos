@@ -14,7 +14,7 @@ if (!state || routes.length === 0) {
 }
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const CARD =
-  ".panel,.home-next,.empty,.empty-state,.account-cover,.tap-list,.directory";
+  ".panel,.home-next,.empty,.empty-state,.account-cover,.tap-list,.directory,.bandeja-item";
 const TABS =
   ".admin-tabs,.directory-tabs,.folder-pills,.notice-filters,.reunion-moments";
 

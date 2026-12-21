@@ -12,10 +12,9 @@ vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 import { markAllNoticesRead } from "@/app/(interno)/avisos/actions";
 import { respondAssignments } from "@/lib/confirmation-actions";
-import { NoticeInbox } from "@/components/notice-inbox";
-import { ConfirmTab } from "@/components/respuestas/confirm-tab";
-// Assignments are answered in the Avisos card («Responder en Avisos»); the
-// notice list itself only marks notices read.
+import { BandejaResponder } from "@/components/bandeja/responder";
+// Assignments are answered in the Bandeja («Responder»); the notice list
+// itself only marks notices read.
 beforeEach(() => {
   vi.resetAllMocks();
   m.access.mockResolvedValue({
@@ -38,35 +37,6 @@ it("marks the originating notice read after answering through its link", async (
   const assignment = "40000000-0000-4000-8000-000000000001";
   let readAt: string | null = null;
   let status = "pending";
-  const { prelude } = await prerender(
-    createElement(NoticeInbox, {
-      items: [
-        {
-          notice: {
-            id: noticeId,
-            kind: "assigned",
-            assignment_id: assignment,
-            meeting_id: meeting,
-            payload_json: { title: "Reunión", date: "2029-12-02" },
-            created_at: "2026-12-01T12:00:00Z",
-            read_at: readAt,
-          },
-          current: "pending",
-          newest: true,
-          lane: "decide",
-        },
-      ],
-      filter: "todos",
-      unread: 1,
-      userId: person,
-      candidates: new Map(),
-      pending: new Map(),
-    }),
-  );
-  const html = await new Response(prelude).text();
-  expect(html).toContain(
-    `/respuestas?tab=confirmar&amp;meeting=${meeting}&amp;notice=${noticeId}#respuesta-${meeting}`,
-  );
   m.redirect.mockImplementation(() => {
     throw new Error("NEXT_REDIRECT");
   });
@@ -139,18 +109,41 @@ it("carries the notice into the matching meeting response forms only", async () 
     history: [],
   };
   const { prelude } = await prerender(
-    createElement(ConfirmTab, {
-      meetings: [meeting, other].map((meetingId) => ({
-        meetingId,
-        title: meetingId,
-        date: "2029-12-02",
-        own: [row],
-        managesOthers: false,
-      })),
-      proposals: [],
-      ownPersonId: person,
-      ownName: "Ejemplo",
-      failed: false,
+    createElement(BandejaResponder, {
+      load: {
+        ownPersonId: person,
+        ownName: "Ejemplo",
+        meetings: [meeting, other].map((meetingId) => ({
+          meetingId,
+          title: meetingId,
+          date: "2029-12-02",
+          own: [row],
+          managesOthers: false,
+        })),
+        answered: [],
+        managesMeeting: null,
+        proposals: [],
+        availability: [],
+        availabilityAnswered: [],
+        asks: [],
+        asksAnswered: [],
+        offers: [],
+        offersAccepted: 0,
+        rehearsals: [],
+        responsible: [],
+        requests: [],
+        feedback: [],
+        feedbackSent: [],
+        swaps: [],
+        reviews: [],
+        returned: [],
+        people: [],
+        accounts: [],
+        gaps: [],
+        failed: [],
+      } as never,
+      client: { rpc: async () => ({ data: [], error: null }) } as never,
+      orgId: "org",
       noticeId: notice,
       noticeMeetingId: meeting,
     }),
@@ -162,7 +155,7 @@ it("carries the notice into the matching meeting response forms only", async () 
   expect(cards[2]).not.toContain('name="noticeId"');
 });
 
-it("marks every unread notice as read", async () => {
+it("marks every unread notice as read, and the list keeps what still waits for an answer", async () => {
   await markAllNoticesRead();
   expect(m.markAll).toHaveBeenCalledWith(
     { read_at: expect.any(String) },
@@ -170,11 +163,13 @@ it("marks every unread notice as read", async () => {
     null,
   );
   // F6-01: the page confirms it, instead of the list just changing silently.
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=leidos");
+  expect(m.redirect).toHaveBeenLastCalledWith("/bandeja?tab=leer&ok=leidos");
 });
 
 it("reports a failed mark-all instead of silently returning as if it worked", async () => {
   m.markAll.mockResolvedValue({ error: { code: "network" } });
   await markAllNoticesRead();
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=lectura");
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/bandeja?tab=leer&error=lectura",
+  );
 });

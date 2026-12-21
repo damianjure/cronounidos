@@ -10,7 +10,7 @@ vi.mock("@/app/(interno)/team-person-request-actions", () => ({
   requestTeamPerson: vi.fn(),
 }));
 import { PersonCreateForm } from "../src/components/directory/person-create-panel";
-import { RespuestasHeader } from "../src/components/respuestas/respuestas-header";
+import { BandejaHeader } from "../src/components/bandeja/bandeja-header";
 
 // Plan «gestión de personas», tanda 7: one name per thing.
 const read = (path: string) => readFileSync(path, "utf8");
@@ -48,23 +48,25 @@ describe("messages point at the tab that exists", () => {
   });
 });
 
-describe("«Responder» answers, «Avisos» is the bell", () => {
-  it("titles /respuestas «Responder»", () => {
+describe("«Bandeja» is the one name; «Responder» is its tab that answers", () => {
+  it("titles /bandeja «Bandeja» with «Responder» as its first tab", () => {
     const html = renderToStaticMarkup(
-      createElement(RespuestasHeader, { current: "confirmar", counts: {} }),
+      createElement(BandejaHeader, { current: "responder", counts: {} }),
     );
-    expect(html).toContain("<h1>Responder</h1>");
-    expect(html).toContain('aria-label="Responder"');
+    expect(html).toContain("<h1>Bandeja</h1>");
+    expect(html).toContain('aria-label="Bandeja"');
+    expect(html).toContain("Responder");
     expect(html).not.toContain("Avisos");
-    expect(read("src/app/(interno)/respuestas/page.tsx")).toContain(
-      'title: "Responder"',
+    expect(read("src/app/(interno)/bandeja/page.tsx")).toContain(
+      'title: "Bandeja"',
     );
   });
-  it("names the bell and the links to its page «Avisos»", () => {
+  it("names the badge and the links to the Bandeja, never «Notificaciones»", () => {
     for (const file of [
-      "src/components/notice-bell.tsx",
-      "src/components/notice-inbox.tsx",
-      "src/app/(interno)/avisos/page.tsx",
+      "src/components/bandeja/count-badge.tsx",
+      "src/components/bandeja/notice-row.tsx",
+      "src/components/bandeja/leer.tsx",
+      "src/app/(interno)/bandeja/page.tsx",
       "src/app/mas/page.tsx",
       "src/lib/back-to.ts",
       "src/lib/invitation-offers.ts",
@@ -75,7 +77,8 @@ describe("«Responder» answers, «Avisos» is the bell", () => {
   });
   it("never sends to «Avisos» to answer", () => {
     for (const file of [
-      "src/components/notice-inbox.tsx",
+      "src/components/bandeja/notice-row.tsx",
+      "src/components/bandeja/responder.tsx",
       "src/components/inicio/assignment-card.tsx",
       "src/app/(interno)/mi-servicio/page.tsx",
     ])

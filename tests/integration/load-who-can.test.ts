@@ -32,9 +32,11 @@ const loaded = async (meeting: string) =>
         where a.meeting_id='${meeting}' and a.replaced_by_id is null order by a.person_id`,
     )
   ).rows;
+// Asked by the program lead: whoever sends the question is not asked it, and
+// the music lead answers below as a member of the team.
 const ask = (date: string) =>
   x.w.as(
-    U.musicResp,
+    U.programResp,
     `select public.request_availability('${x.teams.music}',array['${date}']::date[])`,
   );
 const answer = (user: number, date: string, value = "can") =>

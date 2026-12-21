@@ -28,6 +28,7 @@ const chain = (rows: unknown[]) => {
   const c: Record<string, unknown> = {};
   for (const k of ["select", "eq", "gte", "in", "order"]) c[k] = () => c;
   c.limit = () => Promise.resolve({ data: rows, error: null });
+  c.maybeSingle = () => Promise.resolve({ data: rows[0] ?? null, error: null });
   c.then = (ok: (v: unknown) => unknown) =>
     Promise.resolve({ data: rows, error: null }).then(ok);
   return c;

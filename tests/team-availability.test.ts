@@ -86,6 +86,9 @@ it("asks once: one form, one button and the functions folded", async () => {
   expect(count(html, "<form")).toBe(1);
   expect(html).toContain("<summary>Para qué función</summary>");
   expect(html).toContain('name="extra"');
+  expect(html).toContain("¿Para qué reunión?");
+  expect(html).toMatch(/class="day-pill"><input type="checkbox" name="dates"/);
+  expect(html).toMatch(/role="group" aria-labelledby="[^"]+"/);
   expect(html).not.toContain('name="baseId"');
   expect(html).toContain(`desde=${B}`);
 });
@@ -95,6 +98,7 @@ it("takes the dates and the action from the chosen habitual meeting", async () =
   expect(count(html, "Consultar a todo el equipo")).toBe(1);
   expect(html).toContain(`name="baseId" value="${B}"`);
   expect(html).toContain("Jueves · 20:00");
+  // The database refuses days outside the meeting's weekdays: no free day.
   expect(html).not.toContain('name="extra"');
   expect(html).toContain("Consultar no crea la reunión.");
 });

@@ -37,6 +37,7 @@ vi.mock("@/components/submit-button", async () => {
 import { respondAvailability } from "@/app/(interno)/disponibilidad/actions";
 import { AssignmentCard } from "@/components/inicio/assignment-card";
 import { AvailabilityAsks } from "@/components/inicio/availability-asks";
+import { pendingByTeam } from "@/lib/availability/requests";
 import { dateChange, ownTurn } from "@/lib/home-turn";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import type { ConfirmationRow } from "@/lib/confirmations/model";
@@ -125,7 +126,7 @@ describe("M · the three answers on the card", () => {
     );
     expect(turn.inline?.expected.map((r) => r.id)).toEqual([id(2)]);
     expect(card({}, turn)).toContain(
-      `/respuestas?tab=confirmar&amp;meeting=${MEETING}#respuesta-${MEETING}`,
+      `/bandeja?tab=responder&amp;meeting=${MEETING}#respuesta-${MEETING}`,
     );
   });
   it("without the rows it falls back to «Responder»", () => {
@@ -230,7 +231,7 @@ describe("O · «¿Podés el dom 27/12?»", () => {
   });
   it("asks on Inicio and warns that «Puedo» may confirm a post", () => {
     const html = renderToStaticMarkup(
-      h(AvailabilityAsks, { requests: [ask(3)] }),
+      h(AvailabilityAsks, { groups: pendingByTeam([ask(3)]) }),
     );
     expect(html).toContain("Multimedia te pregunta");
     expect(html).toMatch(/¿Podés el \S+ 27\/12\?/i);
@@ -239,12 +240,14 @@ describe("O · «¿Podés el dom 27/12?»", () => {
     expect(html).toContain('value="cannot" name="response"');
     expect(html).toContain('name="volver" value="inicio"');
   });
-  it("shows three and sends the rest to Responder", () => {
+  it("shows the groups it is given, one card per team", () => {
     const html = renderToStaticMarkup(
-      h(AvailabilityAsks, { requests: [ask(1), ask(2), ask(3), ask(4)] }),
+      h(AvailabilityAsks, {
+        groups: pendingByTeam([ask(1), ask(1, { date: "2099-12-28" })]),
+      }),
     );
-    expect(html.match(/¿Podés el/g)).toHaveLength(3);
-    expect(html).toContain('href="/respuestas?tab=disponibilidad"');
+    expect(html.match(/Multimedia te pregunta/g)).toHaveLength(1);
+    expect(html.match(/¿Podés el/g)).toHaveLength(2);
   });
 });
 
@@ -313,7 +316,7 @@ describe("saving from Inicio", () => {
     m.rpc.mockResolvedValue({ error: null });
     await expect(respondAvailability(query("//evil"))).rejects.toThrow();
     expect(m.redirect).toHaveBeenLastCalledWith(
-      "/respuestas?tab=disponibilidad&ok=respuesta",
+      "/bandeja?tab=responder&ok=respuesta",
     );
   });
 });

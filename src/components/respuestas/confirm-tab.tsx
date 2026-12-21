@@ -17,26 +17,22 @@ import {
   splitRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
-import {
-  isAnsweredCard,
-  isPendingCard,
-  meetingsByDay,
-  type ConfirmMeeting,
-  type LiveProposal,
-} from "@/lib/respuestas";
+import type { ConfirmMeeting, LiveProposal } from "@/lib/respuestas";
 
 const DECLINE_NOTE =
   "Si no podés, tu puesto queda libre y Coordinación busca a otra persona.";
 const UNSURE_NOTE =
   "Te vamos a recordar 7 y 2 días antes de la reunión. Podés confirmar o avisar que no podés cuando quieras.";
 
-/** «Cámara y video · Cámara 1»: the team and the post of the assignment. */
-function postLabel(row: ConfirmationRow) {
-  return (
-    [row.teamName, row.roleName].filter(Boolean).join(" · ") ||
-    "Sin equipo ni puesto"
-  );
-}
+/**
+ * «Cámara y video · Cámara 1»: the team and the post of the assignment. Who only
+ * takes part in an activity («Mensaje») reads the activity itself.
+ */
+const hasPost = (row: ConfirmationRow) => !!(row.teamName || row.roleName);
+const postLabel = (row: ConfirmationRow) =>
+  hasPost(row)
+    ? [row.teamName, row.roleName].filter(Boolean).join(" · ")
+    : row.activity;
 
 function RowHistory({ row }: { row: ConfirmationRow }) {
   return (
@@ -61,7 +57,8 @@ function RowHistory({ row }: { row: ConfirmationRow }) {
   );
 }
 
-function MeetingCard({
+/** One meeting's card of the viewer's own posts, with its answer buttons. */
+export function MeetingCard({
   meeting,
   ownPersonId,
   ownName,
@@ -112,7 +109,7 @@ function MeetingCard({
                 <ChipPill chip={answerChip(row.status)} />
               )}
             </div>
-            {row.activity !== MEETING_POST && (
+            {row.activity !== MEETING_POST && hasPost(row) && (
               <p className="muted">{row.activity}</p>
             )}
             {row.note && (
@@ -191,141 +188,55 @@ function noteDate(at?: string | null) {
   return `, ${day}`;
 }
 
-export function ConfirmTab({
-  meetings,
-  proposals,
-  ownPersonId,
-  ownName,
-  failed,
-  asked = false,
-  noticeId,
-  noticeMeetingId,
-}: {
-  meetings: ConfirmMeeting[];
-  proposals: LiveProposal[];
-  ownPersonId: string | null;
-  ownName: string;
-  failed: boolean;
-  noticeId?: string;
-  noticeMeetingId?: string;
-  /** Invitations or requests are shown above (or could not be read). */
-  asked?: boolean;
-}) {
-  const pending = meetings.filter(isPendingCard);
-  const answered = meetings.filter(isAnsweredCard);
-  const manages = meetings.find((m) => m.managesOthers);
-  const nothing = pending.length === 0 && proposals.length === 0;
+/** The account has no person yet, so there are no posts to show. */
+export function NotLinked() {
   return (
-    <>
-      {failed && (
-        <p role="alert" className="notice error">
-          No pudimos cargar todas tus asignaciones. Volvé a intentar.
-        </p>
-      )}
-      {!ownPersonId && (
-        <section className="panel empty">
-          <h2>Tu cuenta todavía no está vinculada a una persona</h2>
-          <p className="muted">
-            Sin ese vínculo no te podemos mostrar tus asignaciones.
-          </p>
-          <Link
-            className="button button-outline"
-            href="/respuestas?tab=disponibilidad"
-          >
-            Vincular mi cuenta
-          </Link>
-        </section>
-      )}
-      {proposals.length > 0 && (
-        <section className="panel" aria-label="Reemplazos que te proponen">
-          <h2>Te proponen un reemplazo ahora</h2>
-          <ul className="member-list">
-            {proposals.map((r) => (
-              <li key={r.id}>
-                <p>
-                  Reemplazar a {r.original_name} en {r.role_name} ({r.team_name}
-                  ) · {r.meeting_title}
-                </p>
-                <form action={answerLiveReplacement} className="editor-toolbar">
-                  <input type="hidden" name="request" value={r.id} />
-                  <input type="hidden" name="volver" value="respuestas" />
-                  <SubmitButton
-                    name="accept"
-                    value="yes"
-                    pendingText="Enviando…"
-                  >
-                    Acepto reemplazar
-                  </SubmitButton>
-                  <SubmitButton
-                    variant="outline"
-                    name="accept"
-                    value="no"
-                    pendingText="Enviando…"
-                  >
-                    No puedo
-                  </SubmitButton>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {ownPersonId && nothing && !failed && !asked && (
-        <section className="panel empty">
-          <h2>Estás al día</h2>
-          <p className="muted">Nada para responder.</p>
-        </section>
-      )}
-      {meetingsByDay(pending).map((day) => (
-        <div key={day.key} className="respuestas-day">
-          <h3 className="notice-day">{day.label}</h3>
-          {day.rows.map((meeting) => (
-            <MeetingCard
-              key={meeting.meetingId}
-              meeting={meeting}
-              ownPersonId={ownPersonId!}
-              ownName={ownName}
-              noticeId={
-                meeting.meetingId === noticeMeetingId ? noticeId : undefined
-              }
-              note={meeting === pending[0]}
-              lead={meeting === pending[0]}
-            />
-          ))}
-        </div>
-      ))}
-      {manages && (
-        <p>
-          <Link
-            className="button button-outline"
-            href={`/cronograma/${manages.meetingId}/personas`}
-          >
-            Responder por otras personas
-          </Link>
-        </p>
-      )}
-      {answered.length > 0 && (
-        <>
-          <h2>Ya respondidas</h2>
-          {meetingsByDay(answered).map((day) => (
-            <div key={day.key} className="respuestas-day">
-              <h3 className="notice-day">{day.label}</h3>
-              {day.rows.map((meeting) => (
-                <MeetingCard
-                  key={meeting.meetingId}
-                  meeting={meeting}
-                  ownPersonId={ownPersonId!}
-                  ownName={ownName}
-                  noticeId={
-                    meeting.meetingId === noticeMeetingId ? noticeId : undefined
-                  }
-                  note={false}
-                />
-              ))}
-            </div>
-          ))}
-        </>
-      )}
-    </>
+    <section className="panel empty">
+      <h2>Tu cuenta todavía no está vinculada a una persona</h2>
+      <p className="muted">
+        Sin ese vínculo no te podemos mostrar tus asignaciones.
+      </p>
+      <Link
+        className="button button-outline"
+        href="/mi-servicio?tab=disponibilidad"
+      >
+        Vincular mi cuenta
+      </Link>
+    </section>
+  );
+}
+
+/** «Te proponen un reemplazo ahora»: the live replacements asked of the viewer. */
+export function ProposalsPanel({ proposals }: { proposals: LiveProposal[] }) {
+  if (proposals.length === 0) return null;
+  return (
+    <section className="panel" aria-label="Reemplazos que te proponen">
+      <h2>Te proponen un reemplazo ahora</h2>
+      <ul className="member-list">
+        {proposals.map((r) => (
+          <li key={r.id}>
+            <p>
+              Reemplazar a {r.original_name} en {r.role_name} ({r.team_name}) ·{" "}
+              {r.meeting_title}
+            </p>
+            <form action={answerLiveReplacement} className="editor-toolbar">
+              <input type="hidden" name="request" value={r.id} />
+              <input type="hidden" name="volver" value="respuestas" />
+              <SubmitButton name="accept" value="yes" pendingText="Enviando…">
+                Acepto reemplazar
+              </SubmitButton>
+              <SubmitButton
+                variant="outline"
+                name="accept"
+                value="no"
+                pendingText="Enviando…"
+              >
+                No puedo
+              </SubmitButton>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

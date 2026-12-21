@@ -9,7 +9,7 @@ export type ParticipationMeeting = {
   date: string;
   // Some row of this meeting still waits for an answer.
   pending: boolean;
-  /** «Guitarra · Música»: the post of the first row, for «Te toca …». */
+  /** «Guitarra · Música»: the post whose answer `status` shows, for «Te toca …». */
   post: string | null;
   /** The meeting's answer: waiting wins, then «Aún no lo sé», then the rest. */
   status: "pending" | "confirmed" | "unavailable" | "unsure";
@@ -43,7 +43,10 @@ export function participationMeetings(
           Date.parse(turn) < Date.parse(known.turnStartsAt))
       )
         known.turnStartsAt = turn;
-      if (RANK[row.status] < RANK[known.status]) known.status = row.status;
+      if (RANK[row.status] < RANK[known.status]) {
+        known.status = row.status;
+        known.post = postName(row.role, row.team) ?? known.post;
+      }
       continue;
     }
     byMeeting.set(row.meeting_id, {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { markTeamReady } from "@/app/(interno)/mi-area/equipo/actions";
 import { PositionActions } from "@/components/editor/position-actions";
+import { UseFormation } from "@/components/formations/use-formation";
 import { StatusPill } from "@/components/status-pill";
 import { SubmitButton } from "@/components/submit-button";
 import { dateLabel } from "@/lib/date-label";
@@ -8,6 +9,7 @@ import { meetingDayLabel } from "@/lib/staffing/assign-list";
 import { loadPositionsBoard, type ApprovedAccess } from "@/lib/staffing/board";
 import { loadCoordination } from "@/lib/staffing/coordination";
 import { coverageStateLabel } from "@/lib/staffing/coverage";
+import { canUseFormation, loadTeamFormations } from "@/lib/formations";
 import { overlapNotice } from "@/lib/staffing/personas-messages";
 import { teamBoard } from "@/lib/staffing/team-positions";
 import { loadTeamReady } from "@/lib/team-ready";
@@ -68,6 +70,19 @@ export async function PositionsMissing({
           (t) => t.teamId === teamId,
         )?.state
       : undefined;
+  // «Usar una formación»: only read when the button could show.
+  const formations =
+    responsible && card && !card.closed && card.unresolved.length > 0
+      ? ((await loadTeamFormations(access, teamId))?.formations ?? [])
+      : [];
+  const useFormation =
+    !!card &&
+    canUseFormation({
+      responsible,
+      formations,
+      uncovered: card.unresolved.length,
+      closed: card.closed,
+    });
   const busy =
     busyPerson && board ? overlapNotice(board.overlaps, busyPerson) : null;
   const just = card?.team.positions.find((p) => p.id === assigned);
@@ -208,6 +223,14 @@ export async function PositionsMissing({
                 </li>
               ))}
             </ul>
+            {useFormation && card && (
+              <UseFormation
+                teamId={teamId}
+                meeting={meeting}
+                formations={formations}
+                freeRoles={card.unresolved.map((p) => p.role)}
+              />
+            )}
           </section>
         </>
       )}

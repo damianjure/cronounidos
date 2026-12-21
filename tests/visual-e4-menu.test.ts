@@ -27,17 +27,20 @@ describe("E4 · the bottom menu inside a meeting", () => {
       "/inicio",
     );
   });
-  it("with no origin it is the Cronograma: «Crono» for admin, «Más» for a member", () => {
+  it("with no origin it is the Cronograma, in the bar of admin and member alike", () => {
     expect(bottomCurrent(admin, `/cronograma/${M}`)).toBe("/cronograma");
-    expect(bottomCurrent(member, `/cronograma/${M}/ver`)).toBe("/mas");
+    // The member's bar has «Reuniones» now (it used to be «Notas»).
+    expect(bottomCurrent(member, `/cronograma/${M}/ver`)).toBe("/cronograma");
   });
-  it("an origin that lives in «Más» marks «Más»", () => {
+  it("an origin owned by an entry of the bar marks it; one that lives in «Más» marks «Más»", () => {
+    // Calendario is a view of «Reuniones»; the notices list is the Bandeja.
     expect(bottomCurrent(member, `/cronograma/${M}/ver`, "calendario")).toBe(
-      "/mas",
+      "/cronograma",
     );
     expect(bottomCurrent(member, `/repertorio/${M}`, "notificaciones")).toBe(
-      "/mas",
+      "/bandeja",
     );
+    expect(bottomCurrent(member, `/repertorio/${M}`, "canciones")).toBe("/mas");
   });
   it("outside a meeting nothing changes", () => {
     expect(bottomCurrent(member, "/inicio", "calendario")).toBe("/inicio");

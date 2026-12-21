@@ -43,6 +43,7 @@ import {
 import { z } from "zod";
 import { dateLabel } from "@/lib/date-label";
 import { permissionAsker } from "@/lib/permission-rpc";
+import { preparationLink } from "./prep-link";
 
 const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
@@ -68,8 +69,16 @@ const messages: Record<string, string> = {
   "ok=propuesta-rechazada": "Propuesta rechazada.",
   "ok=1": "Cambios guardados.",
   "ok=listo": "Listo. Al Coordinador le llegó el aviso.",
+  "ok=consultada": "Consulta enviada. La respuesta aparece en Disponibilidad.",
   "ok=propuesta-enviada":
     "Propuesta enviada. Esperá al Responsable del equipo.",
+};
+
+/** Errors of «Usar una formación», which returns here (see `consultFormation`). */
+const consultErrors: Record<string, string> = {
+  fechas: "La fecha de la reunión ya pasó: no se puede consultar.",
+  vacia: "Esa formación no tiene personas.",
+  formacion: "Elegí una formación.",
 };
 
 /**
@@ -232,6 +241,19 @@ export default async function MyArea({
       joins.rows.length +
       people.rows.filter((r) => r.status === "pending").length;
   }
+  // Música and Multimedia prepare something for the meeting: link to it.
+  const prepLink = meeting
+    ? preparationLink(
+        (
+          await a.client
+            .from("teams")
+            .select("area_key")
+            .eq("id", area.id)
+            .maybeSingle()
+        ).data?.area_key ?? null,
+        meeting.id,
+      )
+    : null;
   const teamPages = (id: string) => `/mi-area/equipo?area=${id}`;
   return (
     <>
@@ -259,7 +281,9 @@ export default async function MyArea({
               ? "Elegí a quién reasignar la tarea, o usá «Quitar de la tarea»."
               : params.error === "confirmar"
                 ? "Confirmá el cambio para continuar."
-                : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
+                : Object.hasOwn(consultErrors, params.error)
+                  ? consultErrors[params.error]
+                  : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
         </p>
       )}
       {inboxFailed && (
@@ -353,6 +377,7 @@ export default async function MyArea({
               team={area.id}
               production={ctx?.programLevel === "responsible"}
               canPropose={canPropose && area.id !== programTeamId}
+              prepLink={prepLink}
               savedBlock={
                 params.ok === "indicacion" ? params.bloque : undefined
               }
@@ -397,6 +422,7 @@ async function Preparation({
   team,
   production,
   canPropose,
+  prepLink,
   savedBlock,
 }: {
   client: Awaited<ReturnType<typeof requireAccess>> extends infer T
@@ -409,6 +435,7 @@ async function Preparation({
   team: string;
   production: boolean;
   canPropose: boolean;
+  prepLink: ReturnType<typeof preparationLink>;
   savedBlock?: string;
 }) {
   const prep = await client.rpc("list_area_prep", {
@@ -559,6 +586,11 @@ async function Preparation({
           </p>
         )}
       </section>
+      {prepLink && (
+        <TapList label="Preparación">
+          <TapRow href={prepLink.href} title={prepLink.title} />
+        </TapList>
+      )}
       <section className="panel area-tasks" aria-labelledby="tasks-title">
         <h2 id="tasks-title">Tareas</h2>
         {tasks.length === 0 && <p className="muted">Todavía no hay tareas.</p>}
