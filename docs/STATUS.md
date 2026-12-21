@@ -17,7 +17,7 @@
 
 ## En curso
 
-- **#568 (21/12/2026), plan de correos y tanda 1:** [PLAN-CORREOS.md](PLAN-CORREOS.md) con las decisiones del propietario, y la cola `private.mail_outbox` para correos sin reunión, con prioridad (cuenta, avisos, masivos), tope diario (masivos 250, el resto 300) y correos de cuenta que no se pueden apagar. No manda ningún correo nuevo: no hay tipos cargados y los interruptores `MAIL_OUTBOX_ENABLED` (Vercel) y `crono_unidos_mail_outbox_enabled` (Vault) están apagados. `npm run verify` pasó. La migración `20270218122200_mail_outbox` todavía no está en el Supabase real.
+- **#568 (21/12/2026), plan de correos y tanda 1, publicado:** [PLAN-CORREOS.md](PLAN-CORREOS.md) con las decisiones del propietario, y la cola `private.mail_outbox` para correos sin reunión, con prioridad (cuenta, avisos, masivos), tope diario (masivos 250, el resto 300) y correos de cuenta que no se pueden apagar. No manda ningún correo nuevo: no hay tipos cargados y los interruptores `MAIL_OUTBOX_ENABLED` (Vercel) y `crono_unidos_mail_outbox_enabled` (Vault) están apagados. Fusionado el 21/12/2026 y migración `20270218122200_mail_outbox` aplicada al Supabase real (versión corregida en el historial; el despertador del cron siguió corriendo bien).
 
 ## Rendimiento de la ficha de Canciones (14/12/2026)
 

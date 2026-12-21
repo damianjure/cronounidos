@@ -17,10 +17,11 @@ Assumptions (mark, do not invent more): mail kinds and their class (account/secu
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1-S6 | delegated writer (Sonnet; context backstop: parent context is long) | done, pending parent review | migration `20270218122200_mail_outbox.sql`; tests `tests/integration/mail-outbox.test.ts`, `tests/mail-outbox.test.ts`; commit in `git log` |
-| T2 | S1-S6 | parent: review diff, `npm run verify` once, rls-reviewer on the migration | pending | — |
+| T1 | S1-S6 | delegated writer (Sonnet; context backstop: parent context is long) | done | migration `20270218122200_mail_outbox.sql`; tests `tests/integration/mail-outbox.test.ts`, `tests/mail-outbox.test.ts`; commit in `git log` |
+| T2 | S1-S6 | parent: review diff, `npm run verify` once, rls-reviewer on the migration | done | rls-reviewer: no blockers, 2 should-fix in a329caf; `npm run verify` OK on a329caf and on the merge 9d704f4; PR #568 merged (902f0fc); migration applied to the real Supabase 21/12/2026 |
 
 ## Log
 
 - L1 (21/12/2026, owner): «arrancá la tanda 1»
 - L2: Risk: item 1 (new migration and table in production schema) and item 2 (private schema, grants). Production migration needs the owner's OK; not applied by this task.
+- L3 (21/12/2026, owner): «Si dale» to merging #568 and applying the migration. Done; `private.mail_kinds` is empty and the flags `MAIL_OUTBOX_ENABLED` and `crono_unidos_mail_outbox_enabled` stay off. Open: `mail_outbox` retention (tanda 2) and whether the cap stops the legacy outboxes (tanda 6).
