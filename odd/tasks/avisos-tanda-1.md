@@ -20,7 +20,7 @@ Source: docs/PLAN-AVISOS.md, decisions 1 and 2 of 21/12/2026.
 ## Tasks
 
 - [x] T1 Quiet hours, S1-S5. Delegated (parallel, disjoint surfaces).
-- [ ] T2 Team notice and mail, S6-S10. Delegated (parallel, disjoint surfaces).
+- [x] T2 Team notice and mail, S6-S10. Delegated (parallel, disjoint surfaces).
 - [ ] T3 Docs, shared test inventories, seam check, S11. Inline.
 - [ ] T4 rls-reviewer, `npm run verify`, push, PR. Inline.
 
@@ -28,3 +28,5 @@ Source: docs/PLAN-AVISOS.md, decisions 1 and 2 of 21/12/2026.
 
 - L1 (21/12/2026) Owner: «Sí, arrancá con esa tanda», answering a proposal of quiet hours 22 to 8, the notice to the Responsable and the STATUS fix. Production migration needs a separate OK.
 - L2 T1 done: RED 15/15, GREEN 15/15; 245 existing mail tests pass after re-applying the quiet patch in the "applying again" test. The shared PGlite database starts with quiet hours off so suites do not depend on the clock.
+- L3 T2: the integration file failed twice on test setup (wrong column, missing `version`, immutable published revision); stopped, and the owner said «Sí, corré las pruebas y seguí» (21/12/2026). Then 32/32. Added in review: the notice expires 48 h after the meeting closes, and the mail no longer counts a repeated role as a hidden place (RED seen, then GREEN).
+- L4 A new mail kind changes four shared tests (kind list, `days` query without a kind filter, re-apply order, unguarded reader inventory): updated, no assertion weakened.

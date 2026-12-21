@@ -66,7 +66,7 @@ it("reflects muted kinds as unchecked", async () => {
 it("counts only the options the person sees", () => {
   expect(mailSummary([], [], 17)).toBe("Correos: 12 de 12 · Tareas 17:00");
   expect(mailSummary(["assigned"], ["Media"], 9)).toBe(
-    "Correos: 12 de 13 · Tareas 09:00",
+    "Correos: 13 de 14 · Tareas 09:00",
   );
   // A kind muted earlier but not shown now does not lower the count.
   expect(mailSummary(["planner_unavailable_response"], [], 17)).toBe(

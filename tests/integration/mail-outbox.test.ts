@@ -387,5 +387,12 @@ it("applying the migration again changes nothing", async () => {
     ),
   );
   await setMailQuiet(db);
+  // Avisos tanda 1 patches it again.
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218123100_team_published_notice.sql",
+      "utf8",
+    ),
+  );
   expect(await snapshot()).toEqual(before);
 });

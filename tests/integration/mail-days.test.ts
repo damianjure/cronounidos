@@ -28,7 +28,7 @@ type Row = {
 const queued = async () =>
   (
     await db().query<Row>(
-      "select user_id,kind,class,fact,payload from private.mail_outbox order by user_id,fact",
+      "select user_id,kind,class,fact,payload from private.mail_outbox where kind='days' order by user_id,fact",
     )
   ).rows;
 const forUser = async (user: number) =>
