@@ -85,12 +85,9 @@ describe("Cobertura › Puestos", () => {
     ).toBe("Faltan 3 · 2 críticos · 2 no pueden");
   });
 
-  it("colors «sin responder» yellow and «no pueden» red with the coverage tokens", () => {
-    expect(css).toMatch(
-      /\.coverage-facts > \[data-tone="warn"\][^}]*--coverage-yellow-bg/,
-    );
-    expect(css).toMatch(
-      /\.coverage-facts > \[data-tone="bad"\][^}]*--coverage-red-bg/,
-    );
+  // The «sin responder» / «no pueden» tiles left with the unified Cobertura
+  // (21/12/2026): one summary line replaces them, so their CSS is gone too.
+  it("no longer styles the retired coverage tiles", () => {
+    expect(css).not.toMatch(/\.coverage-facts\b/);
   });
 });

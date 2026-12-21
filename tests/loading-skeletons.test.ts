@@ -13,7 +13,6 @@ import load8 from "@/app/(interno)/repertorio/[id]/loading";
 import load9 from "@/app/(interno)/material/[id]/loading";
 import load10 from "@/app/(interno)/disponibilidad/loading";
 import load11 from "@/app/(interno)/disponibilidad/equipo/loading";
-import load12 from "@/app/(interno)/cobertura/personas/loading";
 import load13 from "@/app/(interno)/cronograma/catalogos/loading";
 import load14 from "@/app/(interno)/cronograma/contenidos/loading";
 import load15 from "@/app/(interno)/cronograma/nueva/loading";
@@ -32,7 +31,6 @@ const loaders: Record<string, () => React.ReactElement> = {
   "material/[id]": load9,
   disponibilidad: load10,
   "disponibilidad/equipo": load11,
-  "cobertura/personas": load12,
   "cronograma/catalogos": load13,
   "cronograma/contenidos": load14,
   "cronograma/nueva": load15,
@@ -53,7 +51,6 @@ const SCREENS = [
   "material/[id]",
   "disponibilidad",
   "disponibilidad/equipo",
-  "cobertura/personas",
   "cronograma/catalogos",
   "cronograma/contenidos",
   "cronograma/nueva",

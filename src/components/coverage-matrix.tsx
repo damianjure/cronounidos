@@ -134,7 +134,7 @@ export function CoverageMatrix({
                 <th scope="col">Equipo y rol</th>
                 {meetings.map((m) => (
                   <th scope="col" key={m.id}>
-                    <Link href={`/cronograma/${m.id}/ver?volver=puestos`}>
+                    <Link href={`/cronograma/${m.id}/personas?volver=puestos`}>
                       {m.title}
                     </Link>
                     <span className="coverage-date">{day(m.date)}</span>
@@ -195,7 +195,7 @@ export function CoverageMatrix({
           >
             <TapList>
               <TapRow
-                href={`/cronograma/${selected.id}/ver?volver=puestos`}
+                href={`/cronograma/${selected.id}/personas?volver=puestos`}
                 title="Sin puestos"
                 detail="Abrir reunión"
               />
@@ -235,7 +235,7 @@ export function CoverageMatrix({
             </ul>
             <Link
               className="button button-outline"
-              href={`/cronograma/${selected.id}/ver?volver=puestos`}
+              href={`/cronograma/${selected.id}/personas?volver=puestos`}
             >
               Abrir reunión
             </Link>

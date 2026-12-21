@@ -53,19 +53,6 @@ export function coverageColor(
   if (confirmed * 100 < 60 * total) return "red";
   return confirmed * 100 < 90 * total || criticalMissing ? "yellow" : "green";
 }
-/** The month chip speaks only of the critical positions, so its color follows
- * them alone: red is «something is missing», never «all good». */
-export function criticalChip(criticalOpen: number): {
-  text: string;
-  color: CoverageColor;
-} {
-  if (criticalOpen > 0)
-    return {
-      text: `Falta${criticalOpen > 1 ? "n" : ""} ${criticalOpen} crítico${criticalOpen > 1 ? "s" : ""}`,
-      color: "red",
-    };
-  return { text: "Críticos confirmados", color: "green" };
-}
 /** «Faltan 7 · 1 crítico · 1 no puede»: the line under a meeting in «Para atender». */
 export function attentionDetail(m: {
   missing: number;

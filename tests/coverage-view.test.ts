@@ -27,7 +27,9 @@ it("matriz desktop/mobile presenta leyenda textual y crítico faltante sin datos
   expect(html).toContain("0/1 confirmados · Falta crítico");
   expect(html).toContain("Cobertura de la reunión seleccionada");
   expect(html).toContain("≥90% y críticos confirmados");
-  expect(html).toContain("/cronograma/m1/ver");
+  // S4: the matrix opens the meeting's Personas screen, where assigning lives.
+  expect(html).toContain("/cronograma/m1/personas?volver=puestos");
+  expect(html).not.toContain("/cronograma/m1/ver");
   expect(html).not.toContain("/cronograma/m1/editar");
 });
 it("sin reuniones no dibuja tabla ni selector vacío", () => {

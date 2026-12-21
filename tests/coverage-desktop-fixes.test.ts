@@ -19,10 +19,7 @@ it("the coverage tabs name themselves in the breadcrumb", () => {
       alsoPaths: ["/cobertura"],
     },
   ] as unknown as NavItem[];
-  expect(navCrumbs(items, "/cobertura").at(-1)?.label).toBe("Puestos");
-  expect(navCrumbs(items, "/cobertura/personas").at(-1)?.label).toBe(
-    "Personas",
-  );
+  expect(navCrumbs(items, "/cobertura").at(-1)?.label).toBe("Cobertura");
 });
 
 it("«Para atender» rows span the list so the arrow reaches the edge", () => {

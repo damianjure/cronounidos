@@ -18,6 +18,7 @@ import { AskPeople } from "@/components/meeting/ask-people";
 import { RetryNotice } from "@/components/retry-notice";
 import { BackField } from "@/components/meeting/personas-back";
 import { FoldPanel } from "@/components/meeting/fold-panel";
+import { PeopleFree } from "@/components/meeting/people-free";
 import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
 import { PersonasParticipants } from "@/components/meeting/personas-participants";
 import {
@@ -45,6 +46,7 @@ import {
   type TeamCoordination,
 } from "@/lib/staffing/coordination";
 import { loadParticipantsBoard } from "@/lib/staffing/participants-board";
+import { peopleMatrix } from "@/lib/staffing/people-matrix";
 import {
   loadRehearsalInfo,
   loadRehearsalInvitations,
@@ -174,6 +176,7 @@ export default async function Personas({
   if (access.state !== "approved") return null;
   const back = "personas" as const;
   const day = nav.day ?? undefined;
+  const planClient = nav.canPlan ? access.client : null;
   const [
     boardRead,
     participantsRead,
@@ -184,6 +187,7 @@ export default async function Personas({
     orgTeamsRead,
     chosenRead,
     loadedRead,
+    freeRead,
   ] = await Promise.all([
     nav.canStaff ? attempt(() => loadPositionsBoard(access, id, day)) : null,
     // Without the meeting there are no blocks to read: an empty list would
@@ -221,6 +225,17 @@ export default async function Personas({
     nav.canStaff && !nav.published && access.client
       ? access.client.rpc("auto_loaded_count", { p_meeting: id })
       : null,
+    // «Quién está libre»: only whoever plans (the gate of `people_matrix`). A
+    // read that fails or is forbidden leaves the fold out, nothing else.
+    planClient
+      ? attempt(async () => {
+          const read = await planClient.rpc("people_matrix", {
+            p_meeting: id,
+          });
+          if (read.error) throw read.error;
+          return peopleMatrix.parse(read.data);
+        })
+      : null,
   ]);
   const chosen = new Set(
     ((chosenRead?.data ?? []) as { team_id: string }[]).map((t) => t.team_id),
@@ -229,6 +244,7 @@ export default async function Personas({
   const removed = Number(query.quitadas) || 0;
   const board = valueOf(boardRead);
   const participants = valueOf(participantsRead);
+  const free = valueOf(freeRead);
   const confirmations = valueOf(confirmationsRead);
   const rehearsalInvites = valueOf(rehearsalInvitesRead);
   const ready = valueOf(readyRead) ?? [];
@@ -517,6 +533,7 @@ export default async function Personas({
           <PersonasParticipants id={id} board={participants} back={back} />
         </FoldPanel>
       )}
+      {free && <PeopleFree people={free} />}
     </div>
   );
 }

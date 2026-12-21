@@ -38,39 +38,22 @@ export function MeetingViews({
 }
 
 /**
- * «Cobertura del mes» under the switch: Puestos and Personas one touch away,
- * only the ones the role can open, keeping the month (DECISIONS 10/12/2026).
+ * «Cobertura del mes» under the switch: one link to the coverage screen, only
+ * for the roles that can view it, keeping the month (DECISIONS 21/12/2026).
  */
 export function MonthCoverage({
   month,
-  showPuestos,
-  showPersonas,
+  show,
 }: {
   month: string;
-  showPuestos: boolean;
-  showPersonas: boolean;
+  show: boolean;
 }) {
-  const links: [string, string][] = [
-    ...(showPuestos
-      ? ([["Puestos", `/cobertura?month=${month}`]] as [string, string][])
-      : []),
-    ...(showPersonas
-      ? ([["Personas", `/cobertura/personas?month=${month}`]] as [
-          string,
-          string,
-        ][])
-      : []),
-  ];
-  if (!links.length) return null;
+  if (!show) return null;
   return (
     <nav aria-label="Cobertura del mes">
       <p className="muted">Cobertura del mes</p>
       <div className="coverage-tabs">
-        {links.map(([label, href]) => (
-          <Link key={label} href={href}>
-            {label}
-          </Link>
-        ))}
+        <Link href={`/cobertura?month=${month}`}>Cobertura</Link>
       </div>
     </nav>
   );

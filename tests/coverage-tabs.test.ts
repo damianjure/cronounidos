@@ -12,22 +12,21 @@ vi.mock("next/link", () => ({
 const tabs = (props: Partial<React.ComponentProps<typeof CoverageTabs>>) =>
   renderToStaticMarkup(
     React.createElement(CoverageTabs, {
-      current: "puestos",
+      current: "cobertura",
       month: "2026-11",
-      showPersonas: false,
       ...props,
     }),
   );
 
-it("Producción/Admin ve las tres pestañas y la actual queda marcada", () => {
-  const html = tabs({ showPersonas: true });
-  for (const label of ["Calendario", "Puestos", "Personas"])
+it("hay una sola vista de cobertura: «Calendario · Cobertura», la actual marcada", () => {
+  const html = tabs({});
+  for (const label of ["Calendario", "Cobertura"])
     expect(html).toContain(`>${label}<`);
-  expect(html).toContain('aria-current="page"');
-  expect(html).toContain("/cobertura/personas?month=2026-11");
-});
-it("el Responsable no ve Personas", () => {
-  expect(tabs({})).not.toContain("Personas");
+  expect(html).not.toContain("Puestos");
+  expect(html).not.toContain("Personas");
+  expect(html).not.toContain("/cobertura/personas");
+  expect(html).toContain('href="/cobertura?month=2026-11"');
+  expect(html).toMatch(/href="\/cobertura\?month=2026-11" aria-current="page"/);
 });
 it("el mes se escribe una vez, entre las flechas", () => {
   const html = renderToStaticMarkup(
@@ -101,22 +100,18 @@ it("las pantallas ya no tienen los enlaces cruzados ni los textos que sobran", (
   const read = (p: string) => readFileSync(p, "utf8");
   const cal = read("src/app/(interno)/calendario/page.tsx");
   const pue = read("src/app/(interno)/cobertura/page.tsx");
-  const per = read("src/app/(interno)/cobertura/personas/page.tsx");
   expect(cal).not.toContain("Ver matriz de cobertura");
   expect(cal).not.toContain("no incluye los opcionales");
   expect(pue).not.toContain("sin exponer datos personales");
   expect(pue).not.toContain("Nada pendiente");
-  expect(per).not.toContain("Personas de la reunión seleccionada");
   // «Calendario / Lista» arriba para todos; el viejo «Ver como lista» no queda.
   expect(cal).toContain('<MeetingViews current="calendario" month={month} />');
   expect(cal).not.toContain("Ver como lista");
   // «Cobertura del mes» solo con lo que el rol puede abrir (DECISIONS 10/12/2026).
-  expect(cal).toMatch(
-    /<MonthCoverage[^>]*showPuestos=\{canSeeCoverage === true\}/,
-  );
+  expect(cal).toMatch(/<MonthCoverage[^>]*show=\{canSeeCoverage === true\}/);
   expect(cal).not.toContain("<CoverageTabs");
-  // Puestos y Personas son vistas de «Reuniones»: mismo título que sus pestañas.
-  for (const page of [cal, pue, per]) {
+  // Cobertura es una vista de «Reuniones»: mismo título que su pestaña.
+  for (const page of [cal, pue]) {
     expect(page).toContain("<h1>Reuniones</h1>");
     expect(page).not.toContain("<h1>Calendario</h1>");
   }
