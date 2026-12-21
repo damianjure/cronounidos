@@ -215,3 +215,196 @@ describe("google_identity", () => {
     expect(() => google.render(payload, origin, to, now)).toThrow();
   });
 });
+
+const reminder = MAIL_KINDS.meeting_reminder;
+const noAnswer = MAIL_KINDS.assignment_no_answer;
+const meetingId = "97000000-0000-4000-8000-000000000700";
+const eve = new Date("2026-12-26T20:00:00Z"); // 26/12 17:00 in Buenos Aires
+
+describe("meeting_reminder", () => {
+  const payload = {
+    meetingId,
+    title: "Reunión general",
+    date: "2026-12-27",
+    time: "10:00",
+    place: ["Sonido · Consola"],
+    with: ["Ana", "Diego"],
+    missing: ["Cargar las letras", "Afinar la guitarra"],
+    hour: 9,
+    planner: "Laura",
+  };
+
+  it("is a notice, so it can be muted", () =>
+    expect(reminder.class).toBe("notice"));
+
+  it("words the day before with the date, the place, the company and what is missing", () => {
+    const r = reminder.render(payload, origin, to, eve);
+    expect(r.subject).toBe(
+      "Mañana te toca: Reunión general, domingo 27 de diciembre",
+    );
+    expect(r.page.title).toBe("Mañana te toca");
+    expect(r.page.subtitle).toBe("Domingo 27 de diciembre");
+    expect(r.page.preheader).toBe("Te faltan 2 cosas antes del domingo.");
+    expect(r.text).toContain("Reunión general · 10:00");
+    expect(r.text).toContain("Tu lugar: Sonido · Consola");
+    expect(r.text).toContain("Con vos: Ana y Diego");
+    expect(r.text).toContain("TE FALTA ANTES DEL DOMINGO");
+    expect(r.text).toContain("1. Cargar las letras");
+    expect(r.text).toContain("2. Afinar la guitarra");
+    expect(r.text).toContain(
+      `Ver el programa: ${origin}/cronograma/${meetingId}/ver`,
+    );
+    expect(r.text).toContain(
+      "¿Surgió algo y no vas a poder? Avisá acá y le llega a Laura al instante.",
+    );
+    expect(r.text).toContain("Recordatorio del día anterior, a las 09:00.");
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "Ver el programa",
+      href: `${origin}/cronograma/${meetingId}/ver`,
+    });
+  });
+
+  it("names the one thing that is missing in the preheader", () => {
+    const r = reminder.render(
+      { ...payload, missing: ["Cargar las letras."] },
+      origin,
+      to,
+      eve,
+    );
+    expect(r.page.preheader).toBe("Te falta una cosa: cargar las letras.");
+  });
+
+  it("leaves out the blocks it has nothing for", () => {
+    const r = reminder.render(
+      { meetingId, title: "Reunión general", date: "2026-12-27", hour: 17 },
+      origin,
+      to,
+      eve,
+    );
+    expect(r.text).not.toContain("TE FALTA");
+    expect(r.text).not.toContain("Tu lugar");
+    expect(r.text).not.toContain("Con vos");
+    expect(r.text).toContain("a quien arma la reunión al instante");
+    expect(r.page.secondary).toBeUndefined();
+    expect(r.page.preheader).toBe("Reunión general, domingo 27 de diciembre.");
+  });
+
+  it("says «Hoy» on the day and keeps the date for later", () => {
+    const today = reminder.render(
+      payload,
+      origin,
+      to,
+      new Date("2026-12-27T13:00:00Z"),
+    );
+    expect(today.page.title).toBe("Hoy te toca");
+    const later = reminder.render(
+      payload,
+      origin,
+      to,
+      new Date("2026-12-20T13:00:00Z"),
+    );
+    expect(later.page.title).toBe("Se acerca tu turno");
+    expect(later.page.subtitle).toBe("Domingo 27 de diciembre");
+  });
+
+  it("renders the HTML with the date, the task and both footer links", () => {
+    const mail = outboxMail(reminder, payload, origin, "notice", to, eve);
+    expect(mail.html).toContain("Mañana te toca");
+    expect(mail.html).toContain("Domingo 27 de diciembre");
+    expect(mail.html).toContain("TE FALTA ANTES DEL DOMINGO");
+    expect(mail.html).toContain("Cargar las letras");
+    expect(mail.html).toContain("Ver el programa");
+    expect(mail.html).toContain("Ver mis tareas");
+    expect(mail.html).toContain("Recordatorio del día anterior, a las 09:00.");
+    expect(mail.html).toContain("Cambiar el horario del aviso");
+    expect(mail.html).toContain(`${origin}/cuenta?abrir=notificaciones`);
+    expect(mail.html).toContain("Elegir qué avisos recibir");
+    expect(mail.text).toContain("Elegir qué avisos recibir");
+  });
+
+  it.each([
+    null,
+    {},
+    { meetingId, title: "X", date: "27/12/2026", hour: 9 },
+    { meetingId, title: "X", date: "2026-12-27", hour: 25 },
+    { meetingId, title: "X", date: "2026-12-27", hour: 9, extra: 1 },
+    { meetingId, title: "X", date: "2026-12-27", hour: 9, missing: [1] },
+  ])("throws on a bad payload: %j", (bad) => {
+    expect(() => reminder.render(bad, origin, to, eve)).toThrow();
+  });
+});
+
+describe("assignment_no_answer", () => {
+  const payload = {
+    meetingId,
+    title: "Reunión general",
+    date: "2026-12-27",
+    time: "10:00",
+    place: "Sonido · Consola",
+    planner: "Laura",
+    days: 3,
+  };
+
+  it("is a notice, so it can be muted", () =>
+    expect(noAnswer.class).toBe("notice"));
+
+  it("asks again, once, with both answers", () => {
+    const r = noAnswer.render(payload, origin);
+    expect(r.subject).toBe("¿Podés el domingo 27 de diciembre?");
+    expect(r.page.title).toBe("¿Podés?");
+    expect(r.page.subtitle).toBe("Domingo 27 de diciembre");
+    expect(r.page.preheader).toBe(
+      "Te asignaron hace 3 días en Sonido · Consola.",
+    );
+    expect(r.text).toContain("Laura espera tu respuesta desde hace 3 días");
+    expect(r.text).toContain("Tu lugar: Sonido · Consola");
+    expect(r.text).toContain("Empieza: 10:00");
+    const answer = `${origin}/bandeja?tab=responder&meeting=${meetingId}`;
+    expect(r.text).toContain(`Sí, puedo: ${answer}`);
+    expect(r.text).toContain(`No puedo: ${answer}`);
+    expect(r.text).toContain(
+      "Es el único recordatorio: no te vamos a insistir de nuevo.",
+    );
+    expect(r.text).toContain(
+      "Llega una sola vez, 3 días después de asignarte, si no respondiste.",
+    );
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "Sí, puedo",
+      href: answer,
+    });
+    expect(r.page.secondary).toEqual({ label: "No puedo", href: answer });
+  });
+
+  it("works without the planner, the place and the time", () => {
+    const r = noAnswer.render(
+      { meetingId, title: "Reunión general", date: "2026-12-27", days: 5 },
+      origin,
+    );
+    expect(r.text).toContain("Esperan tu respuesta desde hace 5 días");
+    expect(r.text).not.toContain("Tu lugar");
+    expect(r.page.preheader).toBe(
+      "Te asignaron hace 5 días en Reunión general.",
+    );
+  });
+
+  it("renders both buttons and the prefs link in the HTML", () => {
+    const mail = outboxMail(noAnswer, payload, origin, "notice", to);
+    expect(mail.html).toContain("Sí, puedo");
+    expect(mail.html).toContain("No puedo");
+    expect(mail.html).toContain("Domingo 27 de diciembre");
+    expect(mail.html).toContain("Es el único recordatorio");
+    expect(mail.html).toContain("Elegir qué avisos recibir");
+  });
+
+  it.each([
+    null,
+    {},
+    { meetingId, title: "X", date: "2026-12-27" },
+    { meetingId, title: "X", date: "2026-12-27", days: 0 },
+    { meetingId, title: "X", date: "2026-12-27", days: 3, extra: 1 },
+  ])("throws on a bad payload: %j", (bad) => {
+    expect(() => noAnswer.render(bad, origin)).toThrow();
+  });
+});

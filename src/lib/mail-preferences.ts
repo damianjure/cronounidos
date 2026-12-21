@@ -9,6 +9,8 @@ const MAIL_KINDS = [
   "availability_asked",
   "feedback_requested",
   "planner_unavailable_response",
+  "meeting_reminder",
+  "assignment_no_answer",
 ] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 
@@ -28,6 +30,7 @@ export function mailGroups(responsibleOf: string[]): MailGroup[] {
         { kind: "schedule_changed", label: "Cambió el día o la hora" },
         { kind: "removed", label: "Te sacaron de una tarea" },
         { kind: "meeting_cancelled", label: "Se canceló una reunión" },
+        { kind: "meeting_reminder", label: "Recordatorio del día anterior" },
       ],
     },
     {
@@ -35,6 +38,7 @@ export function mailGroups(responsibleOf: string[]): MailGroup[] {
       options: [
         { kind: "availability_asked", label: "¿Podés tal día?" },
         { kind: "feedback_requested", label: "Te piden tu opinión" },
+        { kind: "assignment_no_answer", label: "Te falta responder" },
       ],
     },
   ];

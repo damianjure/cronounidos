@@ -40,6 +40,28 @@ const googlePayload = z.strictObject({
   at: z.iso.datetime(),
 });
 
+const reminderPayload = z.strictObject({
+  meetingId: z.uuid(),
+  title: z.string().min(1),
+  date: z.iso.date(),
+  time: z.string().min(1).optional(),
+  place: z.array(z.string().min(1)).optional(),
+  with: z.array(z.string().min(1)).optional(),
+  missing: z.array(z.string().min(1)).optional(),
+  hour: z.number().int().min(0).max(23),
+  planner: z.string().min(1).optional(),
+});
+
+const noAnswerPayload = z.strictObject({
+  meetingId: z.uuid(),
+  title: z.string().min(1),
+  date: z.iso.date(),
+  time: z.string().min(1).optional(),
+  place: z.string().min(1).optional(),
+  planner: z.string().min(1).optional(),
+  days: z.number().int().min(1),
+});
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -220,7 +242,170 @@ const googleIdentity: MailKind = {
   },
 };
 
+// «Domingo 27 de diciembre»: every date carries its month (DESIGN.md › Correos).
+function dateLine(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} de ${MONTHS[m - 1]}`;
+}
+
+// Whole days from today (Buenos Aires) to a date.
+function daysFrom(now: Date, date: string) {
+  const c = local(now);
+  const [y, m, d] = date.split("-").map(Number);
+  return Math.round(
+    (Date.UTC(y, m - 1, d) - Date.UTC(c.y, c.m - 1, c.d)) / 864e5,
+  );
+}
+
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+const hhmm = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+
+// Mail 02, queued from the in-app task reminder: once per person and meeting.
+const meetingReminder: MailKind = {
+  class: "notice",
+  render(payload, origin, _recipient, now = new Date()) {
+    const p = reminderPayload.parse(payload);
+    const away = daysFrom(now, p.date);
+    const title =
+      away === 1
+        ? "Mañana te toca"
+        : away === 0
+          ? "Hoy te toca"
+          : "Se acerca tu turno";
+    const date = dateLine(p.date);
+    const meeting = `${p.title}${p.time ? ` · ${p.time}` : ""}`;
+    const place = p.place?.join(", ");
+    const mates = p.with ? listed(p.with) : undefined;
+    const rows = [
+      ...(place ? [{ label: "Tu lugar", value: place }] : []),
+      ...(mates ? [{ label: "Con vos", value: mates }] : []),
+    ];
+    const missing = p.missing ?? [];
+    const before = `ANTES DEL ${date.split(" ")[0].toUpperCase()}`;
+    const preheader =
+      missing.length === 1
+        ? `Te falta una cosa: ${lower(missing[0]).replace(/\.$/, "")}.`
+        : missing.length > 1
+          ? `Te faltan ${missing.length} cosas antes del ${lower(date.split(" ")[0])}.`
+          : `${meeting}, ${lower(date)}.`;
+    const program = `${origin}/cronograma/${p.meetingId}/ver`;
+    const tasks = `${origin}/mi-area`;
+    const answer = `${origin}/bandeja?tab=responder&meeting=${p.meetingId}`;
+    const notSure = "¿Surgió algo y no vas a poder?";
+    const reach = `y le llega a ${p.planner ?? "quien arma la reunión"} al instante.`;
+    const footer = `Recordatorio del día anterior, a las ${hhmm(p.hour)}.`;
+    const prefs = `${origin}/cuenta?abrir=notificaciones`;
+    return {
+      subject: `${title}: ${p.title}, ${lower(date)}`,
+      text: [
+        title,
+        date,
+        meeting,
+        ...rows.map((r) => `${r.label}: ${r.value}`),
+        ...(missing.length
+          ? [
+              "",
+              `TE FALTA ${before}`,
+              ...missing.map((t, i) => `${i + 1}. ${t}`),
+            ]
+          : []),
+        "",
+        `Ver el programa: ${program}`,
+        ...(missing.length ? [`Ver mis tareas: ${tasks}`] : []),
+        "",
+        `${notSure} Avisá acá ${reach}`,
+        answer,
+        "",
+        footer,
+        `Cambiar el horario del aviso: ${prefs}`,
+      ].join("\n"),
+      page: {
+        preheader,
+        kicker: "Recordatorio",
+        title,
+        subtitle: date,
+        blocks: [
+          { kind: "p", text: meeting, soft: true },
+          ...(rows.length ? [{ kind: "rows" as const, rows }] : []),
+          ...(missing.length
+            ? [
+                {
+                  kind: "steps" as const,
+                  label: `TE FALTA ${before}`,
+                  items: missing.map((t) => ({ title: t, text: "" })),
+                },
+              ]
+            : []),
+          {
+            kind: "p",
+            text: notSure,
+            soft: true,
+            link: { label: "Avisá acá", href: answer },
+            after: reach,
+          },
+        ],
+        action: { kind: "button", label: "Ver el programa", href: program },
+        ...(missing.length
+          ? { secondary: { label: "Ver mis tareas", href: tasks } }
+          : {}),
+        footer,
+        footerLink: { label: "Cambiar el horario del aviso", href: prefs },
+      },
+    };
+  },
+};
+
+// Mail 11, queued by the daily job 3 days after an assignment nobody answered.
+const assignmentNoAnswer: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = noAnswerPayload.parse(payload);
+    const date = dateLine(p.date);
+    const since = `desde hace ${p.days} ${p.days === 1 ? "día" : "días"}`;
+    const waiting = `${p.planner ? `${p.planner} espera` : "Esperan"} tu respuesta ${since}`;
+    const rows = [
+      ...(p.place ? [{ label: "Tu lugar", value: p.place }] : []),
+      ...(p.time ? [{ label: "Empieza", value: p.time }] : []),
+    ];
+    const answer = `${origin}/bandeja?tab=responder&meeting=${p.meetingId}`;
+    const once = "Es el único recordatorio: no te vamos a insistir de nuevo.";
+    const footer =
+      "Llega una sola vez, 3 días después de asignarte, si no respondiste.";
+    return {
+      subject: `¿Podés el ${lower(date)}?`,
+      text: [
+        "¿Podés?",
+        `${date} · ${p.title}`,
+        waiting,
+        ...rows.map((r) => `${r.label}: ${r.value}`),
+        "",
+        `Sí, puedo: ${answer}`,
+        `No puedo: ${answer}`,
+        "",
+        once,
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: `Te asignaron hace ${p.days} ${p.days === 1 ? "día" : "días"} en ${p.place ?? p.title}.`,
+        kicker: "Sin respuesta",
+        title: "¿Podés?",
+        subtitle: date,
+        blocks: [
+          { kind: "p", text: waiting, strong: true },
+          ...(rows.length ? [{ kind: "rows" as const, rows }] : []),
+        ],
+        action: { kind: "button", label: "Sí, puedo", href: answer },
+        secondary: { label: "No puedo", href: answer },
+        footnote: once,
+        footer,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
+  meeting_reminder: meetingReminder,
+  assignment_no_answer: assignmentNoAnswer,
 };
