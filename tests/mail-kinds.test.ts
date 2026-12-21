@@ -869,6 +869,25 @@ describe("week", () => {
     expect(r.page.action).toMatchObject({ label: "Cubrir Monitores" });
   });
 
+  it("says the real totals when the lists were cut short", () => {
+    const r = weekKind.render(
+      {
+        from: "2026-12-21",
+        turns: [full.turns[0]],
+        turnsTotal: 12,
+        tasks: full.tasks,
+        tasksTotal: 7,
+        open: [{ meetingId: general, role: "Monitores", date: "2026-12-27" }],
+        openTotal: 9,
+      },
+      origin,
+      to,
+      monday,
+    );
+    expect(r.text).toContain("12 reuniones · 9 lugares sin cubrir · 7 tareas");
+    expect(r.page.preheader).toBe("Jueves. Faltan 9 lugares por cubrir.");
+  });
+
   it("every date carries its month", () => {
     const r = weekKind.render(full, origin, to, monday);
     expect(r.text).not.toMatch(
