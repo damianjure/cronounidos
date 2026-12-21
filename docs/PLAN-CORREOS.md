@@ -1,0 +1,61 @@
+# Plan: que salgan todos los correos
+
+Objetivo: que los 8 bocetos aprobados de `docs/correos/` que todavía no se mandan salgan por Brevo con el diseño de DESIGN.md › Correos. Armado el 21/12/2026 a partir de un relevamiento del código (rama `main`, 4d5658a). Nada de esto está construido todavía.
+
+## Lo que ya sale
+
+- Cuenta (Supabase Auth, SMTP de Brevo): invitación, confirmar correo, elegir contraseña y contraseña cambiada. Las 4 plantillas están pegadas en el panel desde el 21/12/2026.
+- Avisos (cola `private.assignment_email_outbox` → `/api/internal/feedback-email` → Brevo): te asignaron, cambió el horario, se canceló, ya no estás, alguien no puede y ¿podés tal día? (PR #563).
+- Feedback (cola propia).
+
+## Lo que falta, correo por correo
+
+| Boceto | Cuándo sale | Qué ya existe | Qué falta | Se puede apagar |
+|---|---|---|---|---|
+| 02 Recordatorio | La víspera, a la hora elegida en Mi cuenta | Avisos `task_reminder` y la tarea programada cada 15 min; hora por persona (`profiles.task_reminder_hour`, 17 por defecto) | Encolar el correo desde ese mismo aviso; juntar «Con vos» y «Te falta» | Sí |
+| 11 Sin respuesta | 3 días después de asignar, si sigue sin contestar | `assignments.status`, aviso `assigned` con su fecha | La tarea diaria que lo encola una sola vez por asignación | Sí |
+| 07 Pedido | Al pedir un cambio, proponer o ofrecer | `swap_requests` y sus avisos; pedidos de equipo | Encolar desde el aviso; definir el plazo («antes del viernes») | Sí |
+| 08 Cuenta aprobada | Una vez, al aprobar la cuenta | `profiles.approved_at`, `approve_member_core` | Todo el envío; no hay aviso en la app | No (cuenta) |
+| 14 Google conectado | Al conectar o desconectar Google | Ingreso con Google | Detectar el evento; hoy nada lo registra | No (seguridad) |
+| 13 Invitación por vencer | 3 días antes de que venza; otro al que invitó cuando venció | `directory_access_requests.expires_at` (30 días) | Tarea programada y una marca para mandarlo una sola vez | Quien invitó, sí; el invitado, no |
+| 04 Resumen semanal | Los lunes, solo si hay algo | Datos de tareas y cobertura sueltos | Todo: tarea semanal y la consulta que junta la semana | Sí |
+| 12 Días | Una vez por mes, antes de armar el mes | `person_unavailability` y su pantalla | La fecha en que «se arma el mes» no existe en ningún lado | Sí |
+
+## Lo que hay que construir primero (base)
+
+La cola actual exige una reunión publicada (`meeting_id` obligatorio). Sirve para 02, 07 y 11, pero no para 04, 08, 12, 13 y 14.
+
+1. **Una segunda cola, `private.mail_outbox`, sin reunión.** Misma forma de trabajo (tomar, mandar, cerrar, reintentar), con el texto armado al mandar. Agregarla al mismo trabajador `/api/internal/feedback-email`.
+2. **Prioridad.** Primero cuenta y seguridad, después avisos y al final los masivos (resumen y días), así un lote grande no demora un aviso urgente.
+3. **Tope diario.** Brevo gratis permite 300 correos por día, sumando los de Supabase Auth. Hoy nada los cuenta. Contar lo mandado en el día y frenar los masivos antes del tope.
+4. **Seguridad no se apaga.** Hoy `claim_assignment_emails` revisa el silencio para todo tipo; los de cuenta y seguridad lo saltean y no llevan «Elegir qué avisos recibir».
+5. **Agregar cada tipo nuevo** a la lista de Mi cuenta › Notificaciones (`src/lib/mail-preferences.ts` y `set_my_mail_muted`) solo si se puede apagar.
+
+Cada migración nueva se puede aplicar dos veces sin cambiar nada (lo exige `tests/integration/codigos-error-contrato.test.ts`).
+
+## Tandas
+
+| Tanda | Qué | Por qué en este orden |
+|---|---|---|
+| 1 | Base: cola sin reunión, prioridad, tope diario, seguridad sin silencio | Los demás dependen de esto |
+| 2 | 08 Cuenta aprobada y 14 Google | Cortos, una sola persona, sin decisiones abiertas (salvo cómo detectar Google) |
+| 3 | 02 Recordatorio y 11 Sin respuesta | Usan la cola actual y avisos que ya existen |
+| 4 | 07 Pedido | Necesita definir el plazo |
+| 5 | 13 Invitación por vencer | Tarea programada nueva |
+| 6 | 04 Resumen y 12 Días | Masivos: van con el tope diario probado y las decisiones tomadas |
+
+Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tanda: pruebas acotadas y su commit; una verificación completa por tanda antes de publicar; migraciones al Supabase real con el OK del propietario.
+
+## Decisiones del propietario
+
+1. Recordatorio: el boceto dice 18:00 y la hora por defecto de la app es 17:00. ¿Cuál queda?
+2. Pedido: el boceto muestra un cambio de dos fechas («El 3 por el 10»); hoy un pedido tiene una sola tarea y una persona propuesta. ¿El correo muestra solo lo que existe, o se agrega el cambio de dos fechas? ¿Qué plazo lleva?
+3. Días: ¿qué fecha manda el correo? Por ejemplo, «el día 20 de cada mes, para el mes siguiente».
+4. Resumen semanal: ¿a quién le llega? ¿Solo a quien tiene algo esa semana, como dice el boceto?
+5. Plan de Brevo: ¿es el gratis (300 por día)? Define el tope.
+6. Límite de Auth: el panel dice 30 correos por hora y `supabase/config.toml` dice 100. ¿Se iguala el panel a 100?
+
+## Sin confirmar
+
+- Si el Supabase alojado permite un disparador en `auth.identities` para detectar Google. Si no, se detecta en `src/app/auth/callback/route.ts`.
+- Si la cantidad de canciones sin letra del recordatorio sale sin consultas nuevas.
