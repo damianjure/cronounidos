@@ -59,6 +59,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "correo de la víspera a cada asignado de su propio programa, también de la hija: lugar y compañeros salen de esa misma reunión publicada",
   "private.dispatch_no_answer_mails":
     "correo a quien no respondió su propia asignación, también de la hija (misma regla que send_assignment_reminders)",
+  "private.dispatch_week_mails":
+    "resumen de los lunes a cada persona con algo esa semana, de cualquier programa, también la hija: lugares y tareas salen de cada reunión publicada y su fecha, sin depender del programa (misma regla que dispatch_meeting_reminders)",
   "private.dispatch_task_reminders":
     "avisos a las personas de una tarea: la fecha de la tarea no depende del programa de la reunión",
   "public.remove_unavailability":

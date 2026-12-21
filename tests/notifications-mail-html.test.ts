@@ -53,3 +53,51 @@ it("keeps the HTML of a plain page without the new blocks unchanged", () => {
     "40cac236eb6ab736b5843044288dcf4cf7b2111a1ef6396ab3023182edc0c600",
   );
 });
+
+it("a rows block can carry a label, a state and a link per row", () => {
+  const html = mailHtml({
+    preheader: "Vista previa",
+    kicker: "Prueba",
+    title: "Título",
+    blocks: [
+      {
+        kind: "rows",
+        label: "TE TOCA",
+        rows: [
+          { label: "Jue 24 dic", value: "20:00", state: "Confirmado" },
+          {
+            label: "Dom 27 dic",
+            value: "10:00",
+            link: { label: "Confirmar", href: `${origin}/x` },
+          },
+        ],
+      },
+    ],
+    action: null,
+    origin,
+  });
+  expect(html).toContain("TE TOCA");
+  expect(html).toContain("Confirmado");
+  expect(html).toContain(`<a href="${origin}/x"`);
+  expect(html.indexOf("TE TOCA")).toBeLessThan(html.indexOf("Jue 24 dic"));
+});
+
+it("the footer link can go after «Elegir qué avisos recibir»", () => {
+  const input = {
+    preheader: "Vista previa",
+    kicker: "Prueba",
+    title: "Título",
+    blocks: [],
+    action: null,
+    footerLink: { label: "Dejar de recibir", href: `${origin}/y` },
+    origin,
+  };
+  const first = mailHtml(input);
+  expect(first.indexOf("Dejar de recibir")).toBeLessThan(
+    first.indexOf("Elegir qué avisos recibir"),
+  );
+  const last = mailHtml({ ...input, footerLinkLast: true });
+  expect(last.indexOf("Dejar de recibir")).toBeGreaterThan(
+    last.indexOf("Elegir qué avisos recibir"),
+  );
+});

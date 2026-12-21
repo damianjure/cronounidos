@@ -50,8 +50,25 @@ export type MailBlock =
       label: string;
       items: { title: string; text: string }[];
     }
-  // Label and value pairs in one box, divided by lines (14 «Google»).
-  | { kind: "rows"; rows: { label: string; value: string }[] };
+  // Label and value pairs in one box, divided by lines (14 «Google»). A row may
+  // add a small state line or a link under its value, and the block a small
+  // caps label over the box (04 «Tu semana»).
+  | {
+      kind: "rows";
+      label?: string;
+      rows: {
+        label: string;
+        value: string;
+        state?: string;
+        link?: { label: string; href: string };
+      }[];
+    }
+  // Small caps label over a grid of day chips, five to a row (12 «Días»).
+  | {
+      kind: "chips";
+      label: string;
+      items: { top: string; bottom: string }[];
+    };
 
 export type MailHtmlInput = {
   preheader: string;
@@ -74,6 +91,8 @@ export type MailHtmlInput = {
   origin: string;
   // A link in the footer before «Elegir qué avisos recibir» (02 «Cambiar el horario del aviso»).
   footerLink?: { label: string; href: string };
+  // Puts that link after «Elegir qué avisos recibir» (04 «Dejar de recibir el resumen»).
+  footerLinkLast?: boolean;
   // «Elegir qué avisos recibir» in the footer; off for account and security mail.
   prefs?: boolean;
 };
@@ -106,11 +125,34 @@ function block(b: MailBlock) {
       " margin-top: 8px; border-radius: 12px",
     )}`;
   }
-  if (b.kind === "rows")
-    return table(
-      `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.rows.map((r, i) => `<tr><td style="padding: 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}"><span style="font-size: 14px; color: ${SOFT}; display: block">${esc(r.label)}</span><strong style="font-size: 16px; display: block; margin-top: 2px">${esc(r.value)}</strong></td></tr>`).join("")}</table>`)}</tr>`,
-      " margin-top: 20px; border-radius: 12px",
-    );
+  if (b.kind === "chips") {
+    const PER_ROW = 5;
+    const chip = (c: { top: string; bottom: string }) =>
+      `<td valign="top" width="20%" style="padding: 4px">${table(`<tr>${cell(BOX, "border-radius: 8px; padding: 8px 0; text-align: center; font-size: 14px; line-height: 1.3", `<span style="color: ${SOFT};">${esc(c.top)}</span><br><strong style="font-size: 20px;">${esc(c.bottom)}</strong>`)}</tr>`, " border-radius: 8px")}</td>`;
+    const rows: string[] = [];
+    for (let i = 0; i < b.items.length; i += PER_ROW) {
+      const line = b.items.slice(i, i + PER_ROW).map(chip);
+      while (line.length < PER_ROW)
+        line.push('<td width="20%" style="padding: 4px"></td>');
+      rows.push(`<tr>${line.join("")}</tr>`);
+    }
+    return `<div style="margin-top: 20px"><span style="font-size: 14px; font-weight: 600; color: ${SOFT}; letter-spacing: 0.05em; display: block">${esc(b.label)}</span><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; table-layout: fixed; margin: -4px 0; margin-top: 8px">${rows.join("")}</table></div>`;
+  }
+  if (b.kind === "rows") {
+    const extra = (r: {
+      state?: string;
+      link?: { label: string; href: string };
+    }) =>
+      r.state
+        ? `<span style="font-size: 14px; color: ${SOFT}; display: block; margin-top: 2px">${esc(r.state)}</span>`
+        : r.link
+          ? `<span style="font-size: 14px; display: block">${link(r.link.href, r.link.label, " display: inline-block; padding: 8px 0;")}</span>`
+          : "";
+    return `${b.label ? `<p style="margin: 20px 0 0; font-size: 14px; font-weight: 600; color: ${SOFT}; letter-spacing: 0.05em">${esc(b.label)}</p>` : ""}${table(
+      `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.rows.map((r, i) => `<tr><td style="padding: 12px 16px;${i ? ` border-top: 1px solid ${LINE};` : ""}"><span style="font-size: 14px; color: ${SOFT}; display: block">${esc(r.label)}</span><strong style="font-size: 16px; display: block; margin-top: 2px">${esc(r.value)}</strong>${extra(r)}</td></tr>`).join("")}</table>`)}</tr>`,
+      ` margin-top: ${b.label ? 8 : 20}px; border-radius: 12px`,
+    )}`;
+  }
   const side = (label: string, value: string, strike: boolean) =>
     `<span style="font-size: 14px; color: ${SOFT}; font-weight: 600; letter-spacing: 0.05em; display: block">${label}</span><strong style="font-size: 16px; display: block; margin-top: 4px;${strike ? ` color: ${SOFT}; text-decoration: line-through; font-weight: 400;` : ""}">${esc(value)}</strong>`;
   const now = cell(
@@ -145,10 +187,12 @@ export function mailHtml(m: MailHtmlInput) {
     `${m.origin}/cuenta?abrir=notificaciones`,
     "Elegir qué avisos recibir",
   );
-  const links = [
-    m.footerLink && link(m.footerLink.href, m.footerLink.label),
-    m.prefs === false ? "" : choose,
-  ].filter(Boolean);
+  const extra = m.footerLink && link(m.footerLink.href, m.footerLink.label);
+  const links = (
+    m.footerLinkLast
+      ? [m.prefs === false ? "" : choose, extra]
+      : [extra, m.prefs === false ? "" : choose]
+  ).filter(Boolean);
   const prefs = links.length ? `<br>${links.join(" · ")}` : "";
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(m.title)}</title></head><body style="margin:0;background:${PAGE};"><div style="display:none;max-height:0;overflow:hidden;">${esc(m.preheader)}</div><table role="presentation" align="center" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; max-width: 640px; width: 100%"><tr><td bgcolor="${PAGE}" style="margin: 0 auto; box-sizing: border-box; font-family: ${font}; color: ${GRAPHITE}; background-color: ${PAGE}"><div style="padding: 24px 20px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: separate; margin-left: auto; margin-right: auto; max-width: 560px; width: 100%; border-radius: 16px"><tr><td bgcolor="${CARD}" style="border-radius: 16px; overflow: hidden; background-color: ${CARD}">${table(

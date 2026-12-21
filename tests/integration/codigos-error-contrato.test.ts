@@ -194,6 +194,12 @@ const reshapedLater = [
   // Tanda 4: pedidos que esperan respuesta (claim_mail_emails ya figura arriba).
   "queue_request_mail",
   "request_mail_open",
+  // Tanda 6a: correo «Días», mensual y a pedido del Responsable.
+  "dispatch_days_mails",
+  "days_mail_people",
+  "request_team_days",
+  // Tanda 6: resumen de los lunes.
+  "dispatch_week_mails",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
