@@ -164,6 +164,12 @@ const reshapedLater = [
   // Simplificar por rol: quien pregunta no se pregunta a sí mismo; el tablero dice quién tiene cuenta.
   "request_availability",
   "team_availability",
+  // Elegir qué correos llegan: preferencias nuevas y los dos reclamos de envío.
+  "mail_muted",
+  "my_mail_muted",
+  "set_my_mail_muted",
+  "claim_assignment_emails",
+  "claim_feedback_emails",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

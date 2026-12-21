@@ -123,3 +123,21 @@ it("never sends a job frozen for another sender", async () => {
   expect(summary.deferred).toBe(1);
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+it("ends every assignment mail with the link to choose which notices to get", () => {
+  for (const kind of [
+    "assigned",
+    "schedule_changed",
+    "removed",
+    "planner_unavailable_response",
+    "meeting_cancelled",
+    "availability_asked",
+  ] as const) {
+    const { text } = assignmentMail({ ...base, kind }, origin);
+    expect(
+      text.endsWith(
+        `Elegir qué avisos recibir: ${origin}/cuenta?abrir=notificaciones`,
+      ),
+    ).toBe(true);
+  }
+});
