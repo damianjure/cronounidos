@@ -1,5 +1,13 @@
 "use client";
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { SubmitButton } from "@/components/submit-button";
 import {
   addExtraDay,
@@ -61,6 +69,16 @@ export function DayPicker({
   const [draft, setDraft] = useState("");
   const [empty, setEmpty] = useState(false);
 
+  const headingId = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  // Month buttons and added days change no input by hand, so the form is told:
+  // the warnings above the send button follow its change event.
+  useEffect(() => {
+    ref.current
+      ?.closest("form")
+      ?.dispatchEvent(new Event("change", { bubbles: true }));
+  }, [selected]);
+
   const all = useMemo(
     () => [...new Set([...days, ...extras])].sort(),
     [days, extras],
@@ -94,12 +112,30 @@ export function DayPicker({
 
   return (
     <>
-      <div className="day-picker">
+      <div ref={ref} className="day-picker">
         {months.map((group) => {
           const every = group.every((d) => selected.has(d));
           return (
-            <fieldset key={group[0].slice(0, 7)} className="day-picker-month">
-              <legend>{monthTitle(group[0])}</legend>
+            <div
+              key={group[0].slice(0, 7)}
+              role="group"
+              aria-labelledby={`${headingId}-${group[0].slice(0, 7)}`}
+            >
+              <div className="day-picker-head">
+                <strong id={`${headingId}-${group[0].slice(0, 7)}`}>
+                  {monthTitle(group[0])}
+                </strong>
+                {ready && group.length > 1 && (
+                  <button
+                    type="button"
+                    className="day-picker-month-toggle"
+                    aria-describedby={`${headingId}-${group[0].slice(0, 7)}`}
+                    onClick={() => toggleWhole(group)}
+                  >
+                    {every ? "Quitar el mes" : "Todo el mes"}
+                  </button>
+                )}
+              </div>
               <div className="day-picker-pills">
                 {group.map((d) => (
                   <label key={d} className="day-pill">
@@ -121,16 +157,7 @@ export function DayPicker({
                   </label>
                 ))}
               </div>
-              {ready && group.length > 1 && (
-                <button
-                  type="button"
-                  className="day-picker-month-toggle"
-                  onClick={() => toggleWhole(group)}
-                >
-                  {every ? "Quitar el mes" : "Todo el mes"}
-                </button>
-              )}
-            </fieldset>
+            </div>
           );
         })}
       </div>

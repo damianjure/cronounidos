@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import {
   answerLabel,
   baseDates,
+  firstAskableDay,
   upcomingSundays,
 } from "@/lib/availability/dates";
 import { dateLabel } from "@/lib/date-label";
@@ -188,6 +189,7 @@ export async function TeamAvailability({
   for (const o of offeredRows.success ? offeredRows.data : [])
     offeredByDate.set(o.day, [...(offeredByDate.get(o.day) ?? []), o]);
   const today = argentinaDate();
+  const askFrom = firstAskableDay();
   // Los días «no puedo» cargados, a la vista de entrada. Un complemento: si
   // falla, el resto queda igual.
   const absenceData = absenceRows.safeParse(
@@ -224,8 +226,8 @@ export async function TeamAvailability({
   );
   const base = usableBases.find((b) => b.id === from);
   const days = base
-    ? baseDates(base.weekdays, today, 6)
-    : upcomingSundays(today);
+    ? baseDates(base.weekdays, askFrom, 6)
+    : upcomingSundays(askFrom);
   const sources = [
     { id: undefined, label: "Domingos" },
     ...usableBases.map((b) => ({
@@ -293,7 +295,7 @@ export async function TeamAvailability({
           {base && <input type="hidden" name="baseId" value={base.id} />}
           <DayPicker
             days={days}
-            today={today}
+            today={askFrom}
             allowExtra={!base}
             label="Consultar a todo el equipo"
           >
@@ -327,7 +329,7 @@ export async function TeamAvailability({
             </label>
             <DayPicker
               days={days}
-              today={today}
+              today={askFrom}
               label="Consultar a esta formación"
             >
               <PostWarnings days={dayPostMap} source={formationSource} />
@@ -507,7 +509,7 @@ export async function TeamAvailability({
             className="panel ask-fold"
             open={!!base || !!(error && errorMessages[error])}
           >
-            <summary>Consultar otra fecha</summary>
+            <summary>Consultar más días</summary>
             {askForms}
           </details>
           <TeamAbsences people={absentPeople} />

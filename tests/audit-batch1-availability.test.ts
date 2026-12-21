@@ -256,7 +256,7 @@ describe("order of the Availability screen", () => {
   it("with a consultation sent puts the results first and folds the forms", async () => {
     const html = await screen({ board: [answer()], offered });
     const results = html.indexOf(`id="fecha-${DAY}"`);
-    const fold = html.indexOf("<summary>Consultar otra fecha</summary>");
+    const fold = html.indexOf("<summary>Consultar más días</summary>");
     expect(results).toBeGreaterThan(-1);
     expect(fold).toBeGreaterThan(results);
     expect(html.indexOf("Consultar a todo el equipo")).toBeGreaterThan(fold);
@@ -266,7 +266,7 @@ describe("order of the Availability screen", () => {
 
   it("with nothing sent stays as before, with the form open", async () => {
     const html = await screen({ offered });
-    expect(html).not.toContain("Consultar otra fecha");
+    expect(html).not.toContain("Consultar más días");
     expect(html).toContain('<h2 id="ask-title">Consultar fechas</h2>');
     expect(html).toContain('<h2 id="offered-title">Se ofrecieron</h2>');
   });

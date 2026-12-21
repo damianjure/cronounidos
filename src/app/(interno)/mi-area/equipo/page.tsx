@@ -42,8 +42,7 @@ import {
   type RosterPerson,
 } from "@/components/team-invitations";
 import { requestAvailability } from "@/app/(interno)/disponibilidad/actions";
-import { upcomingSundays } from "@/lib/availability/dates";
-import { argentinaDate } from "@/lib/schedule-list";
+import { firstAskableDay, upcomingSundays } from "@/lib/availability/dates";
 import {
   emailInvitationState,
   memberLinkState,
@@ -401,7 +400,7 @@ export default async function AreaTeam({
   const canAsk = ((askableRead.data ?? []) as { teamId: string }[]).some(
     (x) => x.teamId === area.teamId,
   );
-  const askDays = upcomingSundays(argentinaDate(), 4);
+  const askDays = upcomingSundays(firstAskableDay(), 4);
   // Whoever cannot open Ajustes de reuniones manages the team's own habitual
   // meetings here.
   const editsMeetings = t.canManageMembers
@@ -471,7 +470,7 @@ export default async function AreaTeam({
                         <legend>Consultar si puede</legend>
                         <DayPicker
                           days={askDays}
-                          today={argentinaDate()}
+                          today={firstAskableDay()}
                           label="Preguntar"
                         />
                       </fieldset>

@@ -7,7 +7,11 @@ import {
   toggleDay,
   toggleMonth,
 } from "@/lib/availability/day-picker";
-import { collectDates } from "@/lib/availability/dates";
+import {
+  collectDates,
+  firstAskableDay,
+  upcomingSundays,
+} from "@/lib/availability/dates";
 
 const sundays = ["2026-12-20", "2026-12-27", "2027-01-03", "2027-01-10"];
 
@@ -88,4 +92,11 @@ it("the form sends every checked day plus the free one together", () => {
     "2026-12-26",
     "2026-12-27",
   ]);
+});
+
+it("late on a Sunday in Argentina, that day is no longer offered", () => {
+  const before = firstAskableDay(new Date("2026-12-20T20:59:00-03:00"));
+  const after = firstAskableDay(new Date("2026-12-20T21:00:00-03:00"));
+  expect(upcomingSundays(before, 1)).toEqual(["2026-12-20"]);
+  expect(upcomingSundays(after, 1)).toEqual(["2026-12-27"]);
 });

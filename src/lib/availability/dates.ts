@@ -3,6 +3,15 @@ import { isDbError, type DbErrorLike } from "@/lib/db-errors";
 // V2 · etapa 4: consulta de disponibilidad por fecha.
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+/**
+ * First day that can be asked. The database refuses days before its own (UTC)
+ * date and one refused day drops the whole request, so from 21:00 in Argentina
+ * the current day is no longer offered.
+ */
+export function firstAskableDay(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
 /** The next `count` Sundays (and today if it is one), as ISO days. */
 export function upcomingSundays(from: string, count = 8): string[] {
   const start = new Date(`${from}T00:00:00Z`);

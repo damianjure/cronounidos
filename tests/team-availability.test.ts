@@ -88,7 +88,7 @@ it("asks once: one form, one button and the functions folded", async () => {
   expect(html).toContain('name="extra"');
   expect(html).toContain("¿Para qué reunión?");
   expect(html).toMatch(/class="day-pill"><input type="checkbox" name="dates"/);
-  expect(html).toContain("<legend>");
+  expect(html).toMatch(/role="group" aria-labelledby="[^"]+"/);
   expect(html).not.toContain('name="baseId"');
   expect(html).toContain(`desde=${B}`);
 });
