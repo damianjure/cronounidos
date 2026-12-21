@@ -204,6 +204,10 @@ it.each([
   expect(html).toContain(`href="${choosePrefs}"`);
   expect(html).toContain("Elegir qué avisos recibir");
   expect(html).not.toMatch(/display:\s*flex/);
+  // Gmail for Android keeps a cell's color only from a real bgcolor value.
+  expect(html.match(/bgcolor=[^ >]+/g)?.length).toBeGreaterThan(2);
+  for (const attr of html.match(/bgcolor=[^ >]+/g) ?? [])
+    expect(attr).toMatch(/^bgcolor="#[0-9a-f]{6}"$/);
   expect(html).not.toMatch(/<div[^>]*background/);
   expect(html).not.toMatch(/<(img|svg|style|link)\b/i);
   expect(html).not.toMatch(/\sclass=/);
