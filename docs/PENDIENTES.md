@@ -347,7 +347,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo. (UX por rol, 13/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
-- [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora). (UX por rol, 13/12/2026)
+- [x] ~~Correos con el estilo de la app y voseo argentino en los textos~~: las 14 plantillas aprobadas el 21/12/2026 (DESIGN.md › Correos, bocetos en `docs/correos/`); las 4 de cuenta ya están en `supabase/templates/`. (UX por rol, 13/12/2026)
+- [ ] Envío de los avisos de equipo por correo con las otras 12 plantillas aprobadas (asignación, recordatorio, cambio, resumen, pedido, cuenta aprobada, feedback, reemplazo, sin respuesta, días, invitación por vencer y Google conectado): elegir el servicio (hoy solo Brevo, para el feedback) y armar el envío. Los botones de respuesta abren la app, nunca confirman solos. (plantillas de correo, 21/12/2026)
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)
 - [ ] Mensajes que faltan: cuenta eliminada y oferta repetida (h:790) (Verificación contra el código, 20/11/2026)
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. (revisión de código, 14/12/2026)
@@ -435,6 +436,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 ### En paneles externos (Supabase, Brevo, Google) (2)
 
 - [ ] Correo de invitaciones (Brevo SMTP): configuración en panel de Supabase. (Pasada en el celular, versión eficiente, 18/11/2026)
+- [ ] Pegar en el panel de Supabase real las 4 plantillas de cuenta nuevas (`supabase/templates/`) y sus asuntos de `supabase/config.toml`: `config push` no se usa. (plantillas de correo, 21/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 
 ## Pruebas y deuda técnica
