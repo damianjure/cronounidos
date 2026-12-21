@@ -17,6 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
+- [ ] Alta · **Plan de avisos, correo y WhatsApp:** decidir los 6 puntos de [PLAN-AVISOS](PLAN-AVISOS.md) (aviso al Responsable al publicar, horas de silencio, revisión por correo, el «Puedo», preferencias, WhatsApp). (Plan de avisos, 21/12/2026)
 - [x] ~~Alta · **Copia «Simplificar por rol» adoptada: publicarla.**~~ Publicada el 21/12/2026: PR #556 fusionado y las seis migraciones (`20270218121300`, `20270218121400`, `20270218121700`, `20270218121800`, `20270218121900` y `20270218122000`) aplicadas a la base real con OK del propietario. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~Alta · **Privacidad de ensayos en la app publicada:** aplicar a la base real la corrección de `team_stepped_down` (`20270218121500` y `20270218121600`), aunque no se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)~~ Aplicado a la base real con OK del propietario (20/12/2026), registrado con las versiones de los archivos.
 - [x] ~~**«Ya no puedo» con puesto y actividades:** anulaba solo el puesto y las actividades seguían confirmadas.~~ Construido en la copia (20/12/2026): pregunta qué deja. En la app publicada sigue como antes hasta que se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
