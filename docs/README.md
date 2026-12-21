@@ -20,6 +20,7 @@ Se leen y se actualizan con cada cambio.
 | [ROLES-V2.md](ROLES-V2.md) | Roles y accesos vigentes, con diagramas. |
 | [../DESIGN.md](../DESIGN.md) | Sistema de diseño y reglas de UI; único documento de diseño. Los valores servidos están en `src/app/tokens.css`. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Arquitectura de la aplicación. |
+| [Contexto](architecture/c4-context.md) y [contenedores](architecture/c4-containers.md) | Quién usa Crono, cómo se conectan sus partes y dónde empieza cada módulo en el código. |
 | [DATABASE.md](DATABASE.md) | Esquema, migraciones y funciones de la base. |
 | [SETUP.md](SETUP.md) | Cómo montar un entorno. |
 | [RECUPERACION.md](RECUPERACION.md) | Recuperación y operación. |

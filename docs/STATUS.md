@@ -4,6 +4,26 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
 
+## Rendimiento de la ficha de Canciones (14/12/2026)
+
+Cambios locales en Recursos. La lista inicial renderiza los resúmenes y las acciones rápidas. Solo la ficha que indica la URL monta sus editores y consulta su cifrado autorizado. Historial consulta una canción al abrir esa pestaña, en paralelo con la próxima reunión editable. Los enlaces conservan búsqueda, filtros y página, y usan `scroll={false}`. Un enlace directo a una canción del pliegue abre «Ver las restantes» y el pliegue sigue abierto al cerrar esa ficha.
+
+La línea base de desarrollo autenticada a 390 × 844 registró una solicitud a Recursos y un salto de 358 px en cada uno de 32 cambios de pestaña. Pasaron 81 pruebas dirigidas, TypeScript, lint, formato y el build de producción en una copia aislada. Una prueba con 50 canciones confirmó cero fichas montadas en la lista inicial y una sola al abrir un enlace directo. Pendiente repetir los tiempos y comprobar el scroll en el navegador autenticado.
+
+## Grafito y Ciruela (14/12/2026)
+
+El propietario confirmó esta paleta para la app. Se integró localmente en los tokens de ambos temas, la selección de pestañas, las tarjetas de énfasis y los íconos de la PWA. En vivo conserva su violeta. Ver [DECISIONS.md](DECISIONS.md#paleta-grafito-y-ciruela--14122026) y [DESIGN.md](../DESIGN.md). Pendiente de despliegue.
+
+## Orden del sistema de diseño (14/12/2026)
+
+Cambios locales. `src/app/tokens.css` centraliza color, márgenes, rellenos, separaciones y tipografía del CSS, con Nunito Sans y un respaldo compartido. `npm run design:sync` genera la salida que necesitan JavaScript, la PWA y las exportaciones. El build comprueba que coincida y se retiró la instantánea de tokens que había quedado vieja. Administración, Cobertura, Entre equipos, Personas y Recursos reutilizan `LinkTabs`. Se eliminaron las copias de componentes del bootstrap que no tenían consumidores en la app y la dependencia de su calendario de prueba. La guía vigente es [DESIGN.md](../DESIGN.md). La identidad vigente se actualizó a Grafito y Ciruela. Los recortes de pantallas aprobados continúan como propuestas.
+
+Verificación: 4.064 pruebas fuera de integración pasan (13 omitidas), lint sin errores, tipos y build de producción correctos. Pasada visual local con datos ficticios en Agenda y Recursos a 390 px en claro, y Personas a 1280 px en oscuro. La copia sin conexión conserva el respaldo de sistema. Falta comprobar en un teléfono físico.
+
+## Propuesta de reportes de la app (14/12/2026)
+
+Se documentó [Reportar un problema o sugerir una mejora](producto/REPORTES-DE-LA-APP.md). Incluye envío con captura, contacto manual por WhatsApp y una bandeja donde el análisis contrasta lo recibido con decisiones vigentes antes de la revisión de Administración. Estado documental, pendiente de definir el alcance de implementación.
+
 ## Publicado el 10/12/2026 (PR #352–#358)
 
 PR [#352](https://github.com/damianjure/cronounidos/pull/352) a [#358](https://github.com/damianjure/cronounidos/pull/358) fusionados en `main` (`efb9c1f`); las 9 migraciones `20270103090000`–`20270104120000` aplicadas al Supabase real con OK del propietario; Vercel desplegó y `unidos.digital/crono` responde. **Reemplaza las menciones de «sin PR», «sin push» o «falta aplicar» de las entradas del 10/12 de más abajo.** Verificación previa sobre la rama unida: `npm run verify` correcto y E2E autenticados 183 pasan, 2 fallan (`editor-permissions`, prueba desactualizada), 21 saltadas. Sin prueba con sesión en producción ni en un celular real.
