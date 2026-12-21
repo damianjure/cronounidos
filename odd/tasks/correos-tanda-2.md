@@ -14,17 +14,18 @@ Assumptions (to confirm with the owner):
 - A1. 08 goes only when another person approves the account (a leader or admin acting in the app). An account approved by itself at sign-up through a pre-approved invitation gets no 08: it already received the invitation.
 - A2. 14 «conectado» goes only when Google is added to an account that already existed with another way in; signing up with Google sends nothing. 14 «desconectado» goes only while the account still exists (not when the whole account is deleted).
 - A3. The trigger on `auth.identities` never blocks a sign-in or a deletion: any error inside it is swallowed.
-- A4. «Cuándo» is the time of the change in Buenos Aires, with the date when it is not today («Hoy, 16:47»; otherwise «Lunes 21 de diciembre, 16:47»). The month always appears with a date (owner rule).
+- A4. «Cuándo» is the time of the change in Buenos Aires with its date and month; today reads «Hoy, lunes 21 de diciembre, 16:47» (DESIGN.md › Correos: «Hoy» always goes with the date), another day «Lunes 21 de diciembre, 16:47».
 - A5. «Cambiar contraseña» opens the app's existing password change page.
 
 ## Tasks
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1-S5 | delegated writer (Sonnet medium; owner rule «Código lo hace Sonnet medio») | pending | — |
+| T1 | S1-S5 | delegated writer (Sonnet medium; owner rule «Código lo hace Sonnet medio») | done | 92fc9e5 (migration and 14 integration tests; parent fixed two test bugs), 0707268 (renders, mail-html blocks, unit tests, docs); RED 11/26 before renders |
 | T2 | S1-S5 | parent: review diff, rls-reviewer, `npm run verify` once, PR | pending | — |
 
 ## Log
 
 - L1 (21/12/2026, owner): «arrancá la tanda 2»
 - L2: Risk: item 2 (trigger on `auth.identities`, account mail) and item 1 (new migration in production). Production migration needs the owner's OK.
+- L3: parent review moved «Hoy» to carry the date (DESIGN.md › Correos), which the first render left out.

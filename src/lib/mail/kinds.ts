@@ -91,15 +91,18 @@ function local(date: Date) {
   return { y: p.year, m: p.month, d: p.day, h: p.hour, min: p.minute };
 }
 
-// «Hoy, 16:47», or «Lunes 21 de diciembre, 16:47» on another day, in Buenos
-// Aires time. A date always carries its month.
+// «Hoy, lunes 21 de diciembre, 16:47», or «Lunes 21 de diciembre, 16:47» on
+// another day, in Buenos Aires time. DESIGN.md › Correos: every date carries
+// its month and «Hoy» always goes with the date.
 function when(at: Date, now: Date) {
   const t = local(at);
   const c = local(now);
   const time = `${String(t.h).padStart(2, "0")}:${String(t.min).padStart(2, "0")}`;
-  if (t.y === c.y && t.m === c.m && t.d === c.d) return `Hoy, ${time}`;
   const day = DAYS[new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay()];
-  return `${day} ${t.d} de ${MONTHS[t.m - 1]}, ${time}`;
+  const date = `${day} ${t.d} de ${MONTHS[t.m - 1]}, ${time}`;
+  if (t.y === c.y && t.m === c.m && t.d === c.d)
+    return `Hoy, ${date.charAt(0).toLowerCase()}${date.slice(1)}`;
+  return date;
 }
 
 const STEPS = [

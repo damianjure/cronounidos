@@ -127,7 +127,7 @@ describe("google_identity", () => {
     );
     expect(r.text).toContain("Tu cuenta: martin@ejemplo.org");
     expect(r.text).toContain("Se sumó: Entrar con Google");
-    expect(r.text).toContain("Cuándo: Hoy, 16:47");
+    expect(r.text).toContain("Cuándo: Hoy, lunes 21 de diciembre, 16:47");
     expect(r.text).toContain("Si fuiste vos, no hagas nada.");
     expect(r.text).toContain(
       "¿No fuiste vos? Cambiá la contraseña ahora y avisale a un líder del equipo para que revise tu cuenta.",
@@ -163,7 +163,7 @@ describe("google_identity", () => {
       to,
       new Date("2026-12-22T01:40:00Z"),
     );
-    expect(r.text).toContain("Cuándo: Hoy, 22:30");
+    expect(r.text).toContain("Cuándo: Hoy, lunes 21 de diciembre, 22:30");
   });
 
   it("words the disconnection", () => {
@@ -194,7 +194,7 @@ describe("google_identity", () => {
     expect(mail.html).toContain("Aviso de seguridad");
     expect(mail.html).toContain("Tu cuenta");
     expect(mail.html).toContain("martin@ejemplo.org");
-    expect(mail.html).toContain("Hoy, 16:47");
+    expect(mail.html).toContain("Hoy, lunes 21 de diciembre, 16:47");
     expect(mail.html).toContain("¿No fuiste vos?");
     expect(mail.html).toContain("Cambiar contraseña");
     expect(mail.html).toContain(
