@@ -5,84 +5,85 @@ import { NoticePreferences } from "../src/components/notice-preferences";
 import { mailSummary, mutedFromChecked } from "../src/lib/mail-preferences";
 import { sendFeedbackEmail } from "../src/lib/feedback/email";
 
-const render = async (responsibleOf: string[], muted: string[] = []) => {
+const render = async (muted: string[] = []) => {
   const { prelude } = await prerender(
     createElement(NoticePreferences, {
       action: async () => {},
       muted,
-      responsibleOf,
       reminderHour: 17,
     }),
   );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 
-it("renders the approved texts as switches", async () => {
-  const html = await render([]);
+it("renders the three approved switches, the same for everybody", async () => {
+  const html = await render();
+  let at = -1;
   for (const text of [
     "Correos",
     "Elegí qué te llega por correo. En Avisos ves todo igual.",
-    "Mis tareas",
-    "Te asignaron",
-    "Cambió el día o la hora",
-    "Te sacaron de una tarea",
-    "Se canceló una reunión",
-    "Recordatorio del día anterior",
-    "Resumen de los lunes",
-    "Preguntas",
-    "¿Podés tal día?",
-    "Te piden tu opinión",
-    "Te falta responder",
-    "Un pedido que espera tu respuesta",
-    "¿Qué días podés servir?",
-    "Un programa para revisar",
-    "Invitaciones",
-    "Venció una invitación tuya",
+    "Lo que me toca",
+    "Asignaciones, cambios y el recordatorio del día anterior.",
+    "Pedidos y respuestas",
+    "Lo que espera tu respuesta y lo que te contestan.",
+    "Resúmenes",
+    "Tu semana, los lunes.",
     "Seguridad y cuenta",
     "Siempre llegan: contraseña, ingreso con Google, invitación.",
     "Recordatorio de tareas",
     "El día anterior a las",
-  ])
-    expect(html).toContain(text);
-  expect(html.match(/role="switch"/g)).toHaveLength(13);
+  ]) {
+    const next = html.indexOf(text, at + 1);
+    expect(next, text).toBeGreaterThan(at);
+    at = next;
+  }
+  expect(html.match(/role="switch"/g)).toHaveLength(3);
+  expect(html).not.toContain("Como Responsable");
   expect(html).toMatch(/<option value="17" selected[^>]*>17:00/);
   expect(html.match(/Guardar/g)).toHaveLength(1);
 });
 
-it("shows the Responsable group only to Responsables", async () => {
-  expect(await render([])).not.toContain("Alguien no puede");
-  const one = await render(["Media"]);
-  expect(one).toContain("Como Responsable de Media");
-  expect(one).toContain("Alguien no puede");
-  expect(await render(["Media", "Sonido"])).toContain(
-    "Como Responsable de equipo",
-  );
+it("each switch is named by its title and described by its detail", async () => {
+  const html = await render();
+  for (const key of ["topic_mine", "topic_asks", "topic_summary"]) {
+    const input = html.match(
+      new RegExp(`<input[^>]*role="switch"[^>]*value="${key}"[^>]*>`),
+    )![0];
+    expect(input).toContain(`aria-labelledby="${key}-name"`);
+    expect(input).toContain(`aria-describedby="${key}-detail"`);
+    expect(html).toContain(`id="${key}-name"`);
+    expect(html).toContain(`id="${key}-detail"`);
+  }
 });
 
-it("reflects muted kinds as unchecked", async () => {
-  const html = await render([], ["removed"]);
-  expect(html.match(/checked=""/g)).toHaveLength(12);
+it("reflects a switch turned off as unchecked", async () => {
+  const html = await render(["topic_asks"]);
+  expect(html.match(/checked=""/g)).toHaveLength(2);
 });
 
-it("counts only the options the person sees", () => {
-  expect(mailSummary([], [], 17)).toBe("Correos: 13 de 13 · Tareas 17:00");
-  expect(mailSummary(["assigned"], ["Media"], 9)).toBe(
-    "Correos: 14 de 15 · Tareas 09:00",
-  );
-  // A kind muted earlier but not shown now does not lower the count.
-  expect(mailSummary(["planner_unavailable_response"], [], 17)).toBe(
-    "Correos: 13 de 13 · Tareas 17:00",
-  );
+it("counts the switches that are on", () => {
+  expect(mailSummary([], 17)).toBe("Correos: 3 de 3 · Tareas 17:00");
+  expect(mailSummary(["topic_mine"], 9)).toBe("Correos: 2 de 3 · Tareas 09:00");
+  // A single kind muted from outside the screen is not a switch turned off.
+  expect(mailSummary(["assigned"], 17)).toBe("Correos: 3 de 3 · Tareas 17:00");
 });
 
-it("keeps what a person cannot see when saving", () => {
-  expect(
-    mutedFromChecked(
-      ["assigned", "removed"],
-      ["assigned"],
-      ["planner_unavailable_response", "removed"],
-    ),
-  ).toEqual(["removed", "planner_unavailable_response"]);
+it("stores the switches left off", () => {
+  const all = ["topic_mine", "topic_asks", "topic_summary"];
+  expect(mutedFromChecked(all, ["topic_mine"])).toEqual([
+    "topic_asks",
+    "topic_summary",
+  ]);
+  expect(mutedFromChecked(all, all)).toEqual([]);
+  expect(mutedFromChecked(all, [])).toEqual(all);
+});
+
+it("refuses a form that does not bring the three switches", () => {
+  // The list by kind, still open in a tab from before: saving it must not
+  // turn everything off.
+  expect(mutedFromChecked(["assigned", "removed"], ["assigned"])).toBeNull();
+  expect(mutedFromChecked(["topic_mine"], [])).toBeNull();
+  expect(mutedFromChecked([], [])).toBeNull();
 });
 
 it("the feedback mail ends with the link to choose notices", async () => {

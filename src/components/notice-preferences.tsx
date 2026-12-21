@@ -1,17 +1,15 @@
 import { KeepForm, type FormResult } from "@/components/keep-form";
 import { SubmitButton } from "@/components/submit-button";
-import { mailGroups } from "@/lib/mail-preferences";
+import { MAIL_TOPICS } from "@/lib/mail-preferences";
 
-/** One form, one «Guardar»: the email choices and the task reminder hour. */
+/** One form, one «Guardar»: the three email switches and the task reminder hour. */
 export function NoticePreferences({
   action,
   muted,
-  responsibleOf,
   reminderHour,
 }: {
   action: (form: FormData) => Promise<FormResult | void>;
   muted: string[];
-  responsibleOf: string[];
   reminderHour: number;
 }) {
   return (
@@ -20,23 +18,23 @@ export function NoticePreferences({
       <p className="muted">
         Elegí qué te llega por correo. En Avisos ves todo igual.
       </p>
-      {mailGroups(responsibleOf).map((group) => (
-        <fieldset key={group.title} className="notice-group">
-          <legend>{group.title}</legend>
-          {group.options.map((o) => (
-            <label key={o.kind} className="notice-option">
-              <span>{o.label}</span>
-              <input type="hidden" name="shown" value={o.kind} />
-              <input
-                type="checkbox"
-                role="switch"
-                name="on"
-                value={o.kind}
-                defaultChecked={!muted.includes(o.kind)}
-              />
-            </label>
-          ))}
-        </fieldset>
+      {MAIL_TOPICS.map((t) => (
+        <label key={t.key} className="notice-option">
+          <span>
+            <strong id={`${t.key}-name`}>{t.label}</strong>
+            <small id={`${t.key}-detail`}>{t.detail}</small>
+          </span>
+          <input type="hidden" name="shown" value={t.key} />
+          <input
+            type="checkbox"
+            role="switch"
+            name="on"
+            value={t.key}
+            aria-labelledby={`${t.key}-name`}
+            aria-describedby={`${t.key}-detail`}
+            defaultChecked={!muted.includes(t.key)}
+          />
+        </label>
       ))}
       <div className="notice-option notice-fixed">
         <span>

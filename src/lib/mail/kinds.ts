@@ -4,8 +4,8 @@ import type { MailHtmlInput } from "@/lib/notifications/mail-html";
 // Mail kinds of the second outbox (`private.mail_outbox`), the ones with no
 // meeting. A kind is one entry here plus one row in `private.mail_kinds` (its
 // class), added by the migration that queues it. A kind that a person can
-// switch off is also listed in `src/lib/mail-preferences.ts`; account and
-// security mail never is.
+// switch off also names its switch in `private.mail_topic`; account and
+// security mail never does.
 //
 // - account: account and security. Never muted, no «Elegir qué avisos recibir».
 // - notice: a personal or urgent notice.

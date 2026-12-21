@@ -177,6 +177,8 @@ const reshapedLater = [
   "mail_quiet",
   "mail_quiet_now",
   "mutable_mail_kinds",
+  // Avisos tanda 2: a qué interruptor de Mi cuenta pertenece cada correo.
+  "mail_topic",
   "enqueue_mail",
   "claim_mail_emails",
   "finish_mail_email",

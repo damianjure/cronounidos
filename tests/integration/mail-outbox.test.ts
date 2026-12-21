@@ -398,5 +398,9 @@ it("applying the migration again changes nothing", async () => {
   await db.exec(
     readFileSync("supabase/migrations/20270218123200_mail_review.sql", "utf8"),
   );
+  // The three switches of Mi cuenta redefine the list of kinds.
+  await db.exec(
+    readFileSync("supabase/migrations/20270218123300_mail_topics.sql", "utf8"),
+  );
   expect(await snapshot()).toEqual(before);
 });

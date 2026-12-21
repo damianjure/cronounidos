@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { MAIL_KINDS } from "@/lib/mail/kinds";
-import { mailGroups } from "@/lib/mail-preferences";
 import { NOTICE_ROLE } from "@/lib/bandeja-lectura";
 import {
   assignmentNoticeList,
@@ -107,20 +106,6 @@ describe("the notice", () => {
     expect(noticeLink("team_published", meetingId)).toEqual({
       href: `/cronograma/${meetingId}/personas`,
       label: "Ver los puestos",
-    });
-  });
-});
-
-describe("the mute switch", () => {
-  it("is an option of «Como Responsable», not of everybody", () => {
-    expect(mailGroups([]).flatMap((g) => g.options)).not.toContainEqual(
-      expect.objectContaining({ kind: "team_published" }),
-    );
-    const group = mailGroups(["Música"]).at(-1)!;
-    expect(group.title).toBe("Como Responsable de Música");
-    expect(group.options).toContainEqual({
-      kind: "team_published",
-      label: "Se publicó una reunión con tu equipo",
     });
   });
 });

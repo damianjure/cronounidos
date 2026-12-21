@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { MAIL_KINDS } from "@/lib/mail/kinds";
-import { mailGroups } from "@/lib/mail-preferences";
 
 // Avisos tanda 2 (S1-S3 of odd/tasks/avisos-tanda-2.md): «Un programa para
 // revisar», one mail kind with two types: sent to review and returned.
@@ -10,20 +9,6 @@ const meetingId = "00000000-0000-4000-8000-000000000003";
 const base = { meetingId, title: "Reunión general", date: "2026-12-27" };
 const kind = MAIL_KINDS.review;
 const href = `${origin}/cronograma/${meetingId}`;
-
-describe("the option", () => {
-  it("is a switch of «Preguntas» that everybody sees", () => {
-    for (const responsibleOf of [[], ["Música"]]) {
-      const group = mailGroups(responsibleOf).find(
-        (g) => g.title === "Preguntas",
-      )!;
-      expect(group.options).toContainEqual({
-        kind: "review",
-        label: "Un programa para revisar",
-      });
-    }
-  });
-});
 
 describe("sent to review", () => {
   it("names the sender and opens the program", () => {

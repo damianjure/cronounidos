@@ -25,3 +25,4 @@ Source: docs/PLAN-AVISOS.md, decisions 3 and 5 of 21/12/2026.
 - L1 (21/12/2026) Owner: «dale, seguí con la próxima tanda de avisos».
 - L2 (21/12/2026) Owner, on the proposal with its sketch, its table of kinds and what is lost: «Sí, armá los tres interruptores así».
 - L3 T1: RED 29 of 37, then one failure in a test cleanup (grant restored with an update); stopped by the hook, owner: «Sí, corré las pruebas y seguí», then 37/37.
+- L4 T2: RED 6, then GREEN; 692 related tests pass (the unguarded reader inventory needed one entry, with the owner's OK to continue). A form from the old screen is refused instead of turning everything off.
