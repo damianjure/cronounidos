@@ -17,12 +17,13 @@ Objective: merge the «Puestos» and «Personas» coverage tabs into one «Cober
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S1-S7 code and tests | delegated (owner rule: code by Sonnet) | pending | |
-| T2 | S8 docs | inline | pending | |
-| T3 | Role check at 360 px, light and dark, `medir-aire` | inline | pending | |
+| T1 | S1-S7 code and tests | delegated (owner rule: code by Sonnet) | done: 21 focused files, 274 tests green | 52076da |
+| T2 | S8 docs | inline | done | 52076da |
+| T3 | Role check at 360 px, light and dark, `medir-aire` | inline | done for rprog, rmus, imus, pastor; Admin not run (its local password no longer works) | 75d7124 (fold fix found here) |
 
 ## Log
 
 - L1 (21/12/2026, owner): «Sí, avanzá» to: «Una sola pestaña "Cobertura" dentro de Reuniones, en lugar de "Puestos" y "Personas". Arriba, la lista de reuniones con lo que falta, la más urgente primero. Tocás una reunión y vas a su pantalla Personas. La tabla de círculos del mes queda plegada abajo. "Quién está libre" pasa a la pantalla Personas de la reunión, plegada, solo para quien planifica. Mismos nombres en todos lados: "Sin responder", "No puede", "Sin asignar". Los enlaces viejos siguen andando.»
 - L2: naming deviation: «Sin responder» was proposed, but the pending count includes «Aún no lo sé» and unassigned posts, and the meeting screen already says «Pendientes» (DESIGN.md). Using «Pendientes» keeps it true; tell the owner.
 - L3: the inline assign form on `/cobertura/personas` never answered the team's request (no `roleName`/`teamName`, `src/lib/staffing-actions.ts:121`); removing the page removes the bug.
+- L4 (21/12/2026): role check at 360 px. rprog: tabs «Calendario · Cobertura», line «7 de 17 confirmados · 8 pendientes · 2 no pueden», fold present; rmus: «… de tu equipo …», no fold; imus and pastor: notFound on /cobertura. Old /cobertura/personas redirects (month, reunion, bare). medir-aire: top-level gaps 16 on /cobertura, 12 heading→tabs is pre-existing. Found the fold listing empty groups with 24 px rows; fixed (Libre first, empty groups out, 8/16).
