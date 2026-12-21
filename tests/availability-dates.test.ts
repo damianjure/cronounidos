@@ -4,6 +4,7 @@ import {
   collectDates,
   collectFunctions,
   requestForm,
+  sundaysByWholeMonth,
   upcomingSundays,
 } from "@/lib/availability/dates";
 describe("fechas de disponibilidad", () => {
@@ -17,6 +18,17 @@ describe("fechas de disponibilidad", () => {
       "2026-11-15",
       "2026-11-22",
     ]);
+  });
+  it("completa el último mes, sin cortar los domingos que faltan", () => {
+    const days = sundaysByWholeMonth("2026-12-21");
+    expect(days).toHaveLength(10);
+    expect(days.slice(-4)).toEqual([
+      "2027-02-07",
+      "2027-02-14",
+      "2027-02-21",
+      "2027-02-28",
+    ]);
+    expect(days.some((d) => d.startsWith("2027-03"))).toBe(false);
   });
   it("junta las fechas marcadas y la libre, sin repetir", () => {
     const f = new FormData();

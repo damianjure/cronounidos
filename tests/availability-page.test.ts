@@ -179,7 +179,7 @@ it("shows no success toast on a plain visit or after an error", async () => {
 it("offers the day calendar first and the range form folded below, both with their fields", async () => {
   setup(true, ana);
   const html = await render();
-  expect(html).toContain("Marcar días");
+  expect(html).toContain("Días que no puedo");
   expect(html).toContain('name="personId"');
   expect(html).toContain("Elegí los días tocándolos");
   expect(html).toContain("Bloquear un rango de fechas");
@@ -227,4 +227,67 @@ it("tells an account without a name to complete its profile first", async () => 
   const html = await render({ error: "crear_needs_name" });
   expect(html).toContain("Falta tu nombre en el perfil");
   expect(html).toContain('role="alert"');
+});
+
+// 21/12/2026: «Puedo» and «No puedo» are never on screen together.
+const withDays = () => {
+  setup(true, ana);
+  m.rpc.mockImplementation(async (name: string) => ({
+    data:
+      name === "list_offered_days"
+        ? [
+            { id: me, person_id: ana, day: "2026-12-27" },
+            { id: ana, person_id: ana, day: "2027-01-03" },
+          ]
+        : name === "list_unavailability"
+          ? [
+              {
+                id: me,
+                person_id: ana,
+                starts_on: "2027-01-03",
+                ends_on: "2027-01-10",
+                note: null,
+              },
+            ]
+          : [],
+    error: null,
+  }));
+};
+const radio = (html: string, value: string) =>
+  html.match(
+    new RegExp(`<input[^>]*name="dias"[^>]*value="${value}"[^>]*>`),
+  )![0];
+const pill = (html: string, day: string) =>
+  html.match(
+    new RegExp(`<input[^>]*name="dates"[^>]*value="${day}"[^>]*>`),
+  )![0];
+
+it("opens «Puedo», and «No puedo» only when a form of that side returns", async () => {
+  setup(true, ana);
+  const plain = await render();
+  expect(radio(plain, "si")).toContain("checked");
+  expect(radio(plain, "no")).not.toContain("checked");
+  const no = await render({ dias: "no" });
+  expect(radio(no, "no")).toContain("checked");
+  expect(radio(no, "si")).not.toContain("checked");
+});
+
+it("a Sunday already answered cannot be offered again, and «no puedo» wins", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-21T15:00:00Z"));
+  try {
+    withDays();
+    const html = await render();
+    expect(pill(html, "2026-12-27")).toMatch(
+      /disabled.*checked|checked.*disabled/,
+    );
+    for (const day of ["2027-01-03", "2027-01-10"]) {
+      expect(pill(html, day)).toContain("disabled");
+      expect(pill(html, day)).not.toContain("checked");
+    }
+    expect(pill(html, "2027-01-17")).not.toContain("disabled");
+    expect(html).toContain("Después marcaste que no podés.");
+  } finally {
+    vi.useRealTimers();
+  }
 });

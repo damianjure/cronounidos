@@ -76,6 +76,7 @@ it("counts the days on the submit button", () => {
   expect(daysCount(3)).toBe("3 días");
   expect(submitLabel(3, "Preguntar")).toBe("Preguntar 3 días");
   expect(submitLabel(1, "Preguntar")).toBe("Preguntar 1 día");
+  expect(submitLabel(2, "Marcar días", "Marcar")).toBe("Marcar 2 días");
   expect(submitLabel(0, "Consultar a todo el equipo")).toBe(
     "Consultar a todo el equipo",
   );

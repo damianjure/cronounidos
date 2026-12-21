@@ -12,6 +12,8 @@ import { pickedDays } from "@/lib/availability/calendar";
 import type { FormResult } from "@/lib/ux-forms";
 const back = (personId: unknown) =>
   `/disponibilidad?persona=${z.uuid().safeParse(personId).success ? personId : ""}`;
+// «No puedo» is the second view of the screen: its forms return to it.
+const backToNo = (personId: unknown) => `${back(personId)}&dias=no`;
 function databaseError(error: DbErrorLike) {
   if (isDbError(error, "invalidRange") || isDbError(error, "invalidNote"))
     return "rango";
@@ -29,7 +31,7 @@ export async function addUnavailability(
   form: FormData,
 ): Promise<FormResult> {
   const parsed = availabilityRequest.safeParse(Object.fromEntries(form));
-  const url = back(form.get("personId"));
+  const url = backToNo(form.get("personId"));
   if (!parsed.success) return { message: unavailabilityErrors.rango };
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
@@ -53,7 +55,7 @@ export async function addUnavailabilityDays(
   form: FormData,
 ): Promise<FormResult> {
   const days = pickedDays.safeParse(form.getAll("dates").map(String));
-  const url = back(form.get("personId"));
+  const url = backToNo(form.get("personId"));
   if (!days.success) return { message: unavailabilityErrors.rango };
   const checked = days.data.map((day) =>
     availabilityRequest.safeParse({
@@ -92,7 +94,7 @@ export async function addUnavailabilityDays(
 }
 export async function removeUnavailability(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
-  const url = back(form.get("personId"));
+  const url = backToNo(form.get("personId"));
   if (!id.success) return redirect(`${url}&error=guardar`);
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");

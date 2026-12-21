@@ -186,7 +186,9 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
   - Repetido en otra sección: Además: el aviso antes de consultar no ve reuniones en borrador para quien no planifica, ni más allá de unos seis meses; las lecturas actuales no lo permiten sin ampliar permisos. (tanda 1, 14/12/2026)
 - [ ] «Mi área (`/mi-area`)»: Media: el Colaborador de Programa no puede proponer tareas a otros equipos (segunda pasada de Mi área, 05/12/2026). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Concurrencia mínima: al guardar el rol de un equipo, `special` se lee antes del guardado y `save_member_access_checked` solo compara `area_roles`; una revocación simultánea de Admin podría revertirse. Pide migración. (Ficha de persona unificada, 03/12/2026)
-- [ ] Disponibilidad ofrece dos formas de marcar días (casillas de domingos y calendario): revisar el flujo. (Hallazgos de la pasada por rol, 03/12/2026)
+- [x] ~~Disponibilidad ofrece dos formas de marcar días (casillas de domingos y calendario): revisar el flujo.~~ Separadas en «Puedo» y «No puedo», una por vez (21/12/2026). (Hallazgos de la pasada por rol, 03/12/2026)
+- [ ] Baja · La base acepta el mismo día como «puedo» y «no puedo». La pantalla ya no deja ofrecer un día bloqueado, pero bloquear uno ya ofrecido deja los dos registros (se avisa en la lista). Decidir si al bloquear se quita el ofrecido. (Mi servicio, 21/12/2026)
+- [ ] Correr `tests/e2e-auth/availability.spec.ts` con el Supabase local: se adaptó a «Puedo / No puedo» sin poder ejecutarlo (la sesión no pudo descargar la imagen). (Mi servicio, 21/12/2026)
 - [ ] E16 · lo que queda anotado (rama `claude/v2-e16-invitaciones-mixtas-acc5ed`): carrera aceptar/cancelar cubierta; (c) granted_by y (e) subida directa siguen (h:58) (primera carga 12/11/2026, §1 Próximo a terminar; anotado 13/11/2026)
 - [ ] E17 T3: sin expiración (expires_at); unicidad de nombramiento (h:115) (primera carga 12/11/2026, §3 Lo que el acta pide y hoy falta o está a medias)
 - [ ] E17 T7: la marca para revisión solo es un aviso, no aparece en Cobertura (antes «Puestos», unidas en #567) (h:116) (primera carga 12/11/2026, §3)
@@ -208,7 +210,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Baja · Notas: hecho «Sacar de archivadas» en la lista (`notas/page.tsx:165`). Sigue sin evidencia: filtrar «Mencionar a» por equipos y distinguir homónimos. (h:453) (Pendientes de la pasada en Android, 14/11/2026)
   - Repetido en otra sección: (distinguir homónimos). Ficha de persona: hecho el 03/12/2026 el bloque «Equipos» único y «Quitar del equipo». (h:454) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] Baja · «Mi área (`/mi-area`)»: `my_feedback_requests` muestra el título del ensayo a quien salió del equipo y tiene un pedido propio (baja). (Prueba de funcionamiento por rol, 04/12/2026)
-- [ ] Baja · Retirar la redirección de `/disponibilidad/equipo`: sigue enlazado en availability-view.tsx:301 y actions.ts. Nota 29/11: sin urgencia; solo limpieza de una dirección vieja. (h:914) (Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo», 27/11/2026)
+- [ ] Baja · Retirar la redirección de `/disponibilidad/equipo`: sigue enlazado en actions.ts. Nota 29/11: sin urgencia; solo limpieza de una dirección vieja. (h:914) (Etapa 6.1 de la Crono reordenada: Formaciones y «Equipo listo», 27/11/2026)
 
 ### Música y canciones (12)
 

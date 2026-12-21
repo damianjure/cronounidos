@@ -68,7 +68,7 @@ it("adds a range for the person and returns to their page", async () => {
   });
   expect(m.redirect).toHaveBeenLastCalledWith(
     expect.stringMatching(
-      new RegExp(`^${back.replace(/[?]/g, "\\?")}&ok=agregado&t=\\d+$`),
+      new RegExp(`^${back.replace(/[?]/g, "\\?")}&dias=no&ok=agregado&t=\\d+$`),
     ),
   );
 });
@@ -148,7 +148,7 @@ it("says how many days were saved when one fails, and keeps the form", async () 
 it("removes one range", async () => {
   await removeUnavailability(form({ id: row, personId: person }));
   expect(m.rpc).toHaveBeenCalledWith("remove_unavailability", { p_id: row });
-  expect(m.redirect).toHaveBeenLastCalledWith(`${back}&ok=quitado`);
+  expect(m.redirect).toHaveBeenLastCalledWith(`${back}&dias=no&ok=quitado`);
 });
 it("records a reason for the editor and reports the result instead of redirecting", async () => {
   m.rpc.mockResolvedValue({ data: null, error: null });

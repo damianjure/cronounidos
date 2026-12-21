@@ -505,9 +505,9 @@ it("Disponibilidad: only dates pending show the buttons, with the link to mark t
   expect(html).toContain(">No disponible<");
   expect(html).toContain('href="/mi-servicio?tab=disponibilidad"');
   expect(html).toContain('<span id="disponibilidad"></span>');
-  expect(html).not.toContain("Días que puedo servir");
+  expect(html).not.toContain("Domingos que puedo");
   expect(html).not.toContain("Bloquear un rango de fechas");
-  expect(html).not.toContain("Días marcados");
+  expect(html).not.toContain("Avisaste que no podés");
   expect(m.rpc).not.toHaveBeenCalledWith(
     "list_unavailability",
     expect.anything(),

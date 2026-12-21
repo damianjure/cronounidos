@@ -264,9 +264,10 @@ it("Disponibilidad keeps only the personal controls and never honors a persona o
   expect(html).toContain(
     'aria-current="page" href="/mi-servicio?tab=disponibilidad"',
   );
-  expect(html).toContain("Días que puedo servir");
+  expect(html).toContain("Domingos que puedo");
   expect(html).toContain("Bloquear un rango de fechas");
-  expect(html).toContain("Días marcados");
+  expect(html).toContain("Avisaste que no podés");
+  expect(html).not.toContain("Ver consultas en la Bandeja");
   expect(html).toContain('data-flash-toast="Disponibilidad actualizada"');
   expect(html).not.toContain("¿Podés servir en estas fechas?");
   expect(html).not.toContain(other);

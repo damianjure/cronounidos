@@ -50,6 +50,10 @@ export function addExtraDay(
 }
 
 /** Wording of the submit button once the script runs. */
-export function submitLabel(count: number, fallback: string) {
-  return count > 0 ? `Preguntar ${daysCount(count)}` : fallback;
+export function submitLabel(
+  count: number,
+  fallback: string,
+  verb = "Preguntar",
+) {
+  return count > 0 ? `${verb} ${daysCount(count)}` : fallback;
 }

@@ -1555,3 +1555,8 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 ### Cobertura en una sola pantalla (21/12/2026)
 
 **Aprobado por el propietario el 21/12/2026** («Sí, avanzá», tras la revisión de flujo por rol y el boceto del lienzo «Cobertura para Producción y Admin»). «Puestos» y «Personas» pasan a ser una sola vista, «Cobertura»: la lista «Para atender» primero, la matriz del mes plegada y cada reunión abre su pantalla Personas, que es donde se asigna. La vista de gente por estado (la única que no existía en otro lado: «Libre» y «Sin asignar») pasa a Personas de la reunión como pliegue «Quién está libre», solo para quien planifica. Se propuso «Sin responder» como nombre común, pero se usa «Pendientes», como ya dice la reunión, porque el número incluye «Aún no lo sé» y los puestos sin asignar. Al sacar la pestaña se va también un error: asignar desde ahí no respondía el pedido del equipo. Detalle en `DESIGN.md` › «Cobertura (`/cobertura`)» y en `odd/tasks/cobertura-unificada.md`.
+
+### Mi servicio › Disponibilidad y pestañas (21/12/2026)
+
+- **Decidido por el propietario:** los domingos van agrupados por mes y se tocan para elegirlos, en lugar de una casilla por renglón («tendrías menos filas»). Las pestañas con relleno no llevan línea debajo, en toda la app («sacá la línea en todas»).
+- **Pedido por el propietario:** que no se mezcle cargar el día que puede con el que no. **Derivado, a confirmar:** un selector «Puedo / No puedo» que muestra una carga por vez.

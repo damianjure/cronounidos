@@ -6105,8 +6105,8 @@ a.directory-person-link,
   margin-bottom: var(--space-3);
 }
 
-/* Tabs read as tabs: an underline marks the current one. Pills stay for things
-   you press or for labels, so what is tappable and what only informs differ. */
+/* Tabs: the filled one is the current one (13/12/2026), with no line under the
+   strip (21/12/2026). Pills stay for things you press or for labels. */
 .meeting-tabs,
 .admin-tabs,
 .directory-tabs,
@@ -6114,7 +6114,7 @@ a.directory-person-link,
 .editor-tabs,
 .detail-section-nav {
   gap: var(--space-4);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
 }
 .detail-section-nav button,
 .directory-tabs a,
@@ -6125,9 +6125,7 @@ a.directory-person-link,
 .admin-tabs a {
   padding-inline: var(--space-1);
   border: 0;
-  border-bottom: 2px solid transparent;
   border-radius: 0;
-  margin-bottom: calc(-1 * var(--space-hairline));
   color: var(--muted);
 }
 .detail-section-nav button[aria-current="true"],
@@ -6139,7 +6137,6 @@ a.directory-person-link,
 .admin-tabs a[aria-current="page"] {
   background: var(--selection-bg);
   border: 0;
-  border-bottom: 2px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--selection-fg);
 }
@@ -9569,6 +9566,33 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .day-picker-add { border: 1px solid var(--control); border-radius: var(--radius-pill); text-decoration: none; }
 .day-picker-add:disabled { opacity: 0.5; cursor: default; }
 .day-picker-extra { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+.day-pill input:disabled { cursor: default; }
+.day-pill input:disabled + span[data-taken="yes"] { background: var(--wash); border-color: var(--accent); color: var(--accent); }
+.day-pill input:disabled + span[data-taken="no"] { background: var(--wash); border-color: var(--line); color: var(--muted); text-decoration: line-through; }
+.day-picker-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.day-picker-legend span { display: inline-flex; align-items: center; gap: var(--space-1-half); }
+.day-picker-legend .lucide { color: var(--accent); }
+.day-picker-fold > summary { display: flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: var(--weight-strong); cursor: pointer; }
+/* Mi servicio › Disponibilidad (21/12/2026): one answer at a time. */
+.day-modes { max-width: 720px; margin-top: var(--space-4); }
+.day-modes > .segmented { display: grid; grid-auto-columns: minmax(0, 1fr); }
+.day-modes > .segmented label { justify-content: center; border: 1px solid transparent; }
+.day-modes > .segmented label:has(input:checked) { border-color: var(--accent); background: var(--wash); color: var(--text); }
+.day-offer .day-picker-head:not(:has(button)) { min-height: 28px; }
+.day-modes:has(> .segmented input[value="no"]:checked) > [data-mode="si"],
+.day-modes:not(:has(> .segmented input[value="no"]:checked)) > [data-mode="no"] { display: none; }
+.day-mode { display: grid; gap: var(--space-group); }
+.day-mode > section > h2 { margin: 0 0 var(--space-2); }
+.day-mode > section:not(.panel) > h2 { font-size: var(--text-section); font-weight: var(--weight-heavy); }
+.day-mode > :is(.panel, .notice) { margin: 0; }
+.day-offer { display: grid; gap: var(--space-2); margin: 0; }
+.day-offer .day-picker { gap: var(--space-1); }
+.day-offer .button { width: 100%; }
+.day-modes + .tap-list { margin-top: var(--space-group); }
+.service-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); }
+.service-who .member-list { display: contents; }
+.service-who .member-list > li { display: inline; padding: 0; color: var(--muted); }
+.service-who strong + .member-list > li::before { content: "· "; }
 .day-picker-empty { color: var(--text); font-weight: var(--weight-bold); margin: var(--space-2) 0; }
 
 /* 20/12/2026: team availability, one line per date. «Preguntar por más días» is the screen's main action. */

@@ -68,6 +68,8 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Mi servicio",
   );
+  // «Puedo» opens first; the days off live under «No puedo».
+  await page.locator(".day-modes .segmented").getByText("No puedo").click();
   // A range of dates is the folded secondary form under the calendar.
   await page.getByText("Bloquear un rango de fechas").click();
   const range = page.locator("details.avail-range");
@@ -172,6 +174,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
 
   await page.goto("/disponibilidad");
   await expect(page).toHaveURL(/\/mi-servicio\?tab=disponibilidad$/);
+  await page.locator(".day-modes .segmented").getByText("No puedo").click();
   await page
     .getByRole("button", {
       name: "Quitar 16 de diciembre de 2029",

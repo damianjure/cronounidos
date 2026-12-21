@@ -7,12 +7,14 @@ import { loadConfirmar } from "@/lib/respuestas";
 import { AvailabilityCalendar } from "@/components/availability/availability-calendar";
 import { markedDays } from "@/lib/availability/calendar";
 import { RequiredLabel } from "@/components/ui/required";
-import Link from "next/link";
+import { Users } from "lucide-react";
+import { DayPicker } from "@/components/availability/day-picker";
+import { TapList, TapRow } from "@/components/tap-row";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { rangeLabel } from "@/lib/availability/model";
-import { upcomingSundays } from "@/lib/availability/dates";
+import { sundaysByWholeMonth } from "@/lib/availability/dates";
 import { linkRequestWhatsappUrl } from "@/lib/share";
 import {
   acceptOwnPersonSuggestion,
@@ -80,6 +82,8 @@ export type AvailabilityQuery = {
   ok?: string;
   error?: string;
   t?: string;
+  /** `no` opens «No puedo»; anything else opens «Puedo». */
+  dias?: string;
 };
 type ApprovedAccess = Extract<
   Awaited<ReturnType<typeof requireAccess>>,
@@ -250,9 +254,11 @@ export async function AvailabilityView({
   });
   const offered = offeredRows.safeParse(offeredRead.data);
   const offeredFailed = !!offeredRead.error || !offered.success;
-  const offeredByDay = new Set(
-    offered.success ? offered.data.map((o) => o.day) : [],
-  );
+  const blocked = markedDays(days.data);
+  // One answer per day on screen: «no puedo» wins over an earlier offer.
+  const taken: Record<string, "yes" | "no"> = {};
+  for (const o of offered.success ? offered.data : []) taken[o.day] = "yes";
+  for (const day of blocked) taken[day] = "no";
   const askable = mine
     ? await access.client.rpc("list_askable_teams", { p_org: access.orgId })
     : null;
@@ -300,6 +306,7 @@ export async function AvailabilityView({
       {query.ok &&
         query.ok !== "agregado" &&
         query.ok !== "quitado" &&
+        query.ok !== "ofrecidos" &&
         okMessages[query.ok] && (
           <p className="notice" role="status">
             {okMessages[query.ok]}
@@ -310,145 +317,184 @@ export async function AvailabilityView({
           {errorMessages[query.error]}
         </p>
       )}
-      {canAsk && (
-        <p className="page-action">
-          <Link className="button button-outline" href="/disponibilidad/equipo">
-            Consultar disponibilidad de mi equipo
-          </Link>
-        </p>
-      )}
-      <section aria-labelledby="offer-days-title">
-        <h2 id="offer-days-title">Días que puedo servir</h2>
-        <p className="muted">
-          Un día sin marcar no quiere decir que no puedas: solo que todavía no
-          avisaste.
-        </p>
-        {offeredFailed && (
-          <p className="notice error" role="alert">
-            No se pudieron cargar tus días. Reintentá.
-          </p>
-        )}
-        <form action={offerDays} className="field-grid">
-          <input type="hidden" name="personId" value={personId} />
-          <fieldset className="field">
-            <legend>Domingos</legend>
-            {upcomingSundays(today).map((d) => (
-              <label key={d}>
-                <input
-                  type="checkbox"
-                  name="dates"
-                  value={d}
-                  defaultChecked={offeredByDay.has(d)}
-                  disabled={offeredByDay.has(d)}
-                />{" "}
-                {dateLabel(d)}
-                {offeredByDay.has(d) ? " · ya marcado" : ""}
-              </label>
-            ))}
-          </fieldset>
-          <label className="field">
-            Otra fecha (opcional)
-            <input type="date" name="extra" min={today} />
+      {/* Plain radios and CSS: both answers stay mounted, so switching never
+          loses the days already picked, and it works before the script runs. */}
+      <div className="day-modes">
+        <fieldset className="segmented">
+          <legend className="sr-only">Qué días marcar</legend>
+          <label>
+            <input
+              type="radio"
+              name="dias"
+              value="si"
+              defaultChecked={query.dias !== "no"}
+            />
+            {mine ? "Puedo" : "Puede"}
           </label>
-          <div>
-            <SubmitButton pendingText="Guardando…">
-              Marcar los días que puedo
-            </SubmitButton>
-          </div>
-        </form>
-        {offered.success && offered.data.length > 0 && (
-          <>
-            <h3>Días marcados como disponibles</h3>
-            <ul className="member-list">
-              {offered.data.map((o) => (
-                <li key={o.id} className="home-assignment">
-                  <strong>{dateLabel(o.day)}</strong>
-                  <form action={removeOfferedDay}>
-                    <input type="hidden" name="id" value={o.id} />
-                    <input type="hidden" name="personId" value={personId} />
-                    <SubmitButton
-                      variant="outline"
-                      pendingText="Quitando…"
-                      aria-label={`Quitar ${dateLabel(o.day)}`}
-                    >
-                      Quitar
-                    </SubmitButton>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
-      <section aria-labelledby="add-days-title">
-        <h2 id="add-days-title">Marcar días</h2>
-        <AvailabilityCalendar
-          key={query.t ?? "new"}
-          personId={personId}
-          today={today}
-          mine={mine}
-          marked={[...markedDays(days.data)]}
-        />
-        <details className="avail-range">
-          <summary>Bloquear un rango de fechas</summary>
-          <p className="muted">
-            Para vacaciones largas: hasta 180 días por vez.
-          </p>
-          <AddDaysForm
-            key={query.t ?? "new"}
+          <label>
+            <input
+              type="radio"
+              name="dias"
+              value="no"
+              defaultChecked={query.dias === "no"}
+            />
+            {mine ? "No puedo" : "No puede"}
+          </label>
+        </fieldset>
+        <div className="day-mode" data-mode="si">
+          {query.ok === "ofrecidos" && (
+            <p className="notice" role="status">
+              {okMessages.ofrecidos}
+            </p>
+          )}
+          <section aria-labelledby="offer-days-title">
+            <h2 id="offer-days-title">
+              {mine ? "Domingos que puedo" : "Domingos que puede"}
+            </h2>
+            {offeredFailed && (
+              <p className="notice error" role="alert">
+                No se pudieron cargar tus días. Reintentá.
+              </p>
+            )}
+            <form action={offerDays} className="panel day-offer">
+              <input type="hidden" name="personId" value={personId} />
+              <DayPicker
+                key={JSON.stringify(taken)}
+                days={sundaysByWholeMonth(today)}
+                today={today}
+                label="Marcar días"
+                verb="Marcar"
+                pendingText="Guardando…"
+                taken={taken}
+                foldExtra
+              />
+            </form>
+          </section>
+          {offered.success && offered.data.length > 0 && (
+            <section className="panel" aria-labelledby="offered-title">
+              <h2 id="offered-title">
+                {mine ? "Avisaste que podés" : "Avisó que puede"}
+              </h2>
+              <ul className="member-list">
+                {offered.data.map((o) => (
+                  <li key={o.id} className="home-assignment">
+                    <div>
+                      <strong>{dateLabel(o.day)}</strong>
+                      {blocked.has(o.day) && (
+                        <p className="muted">
+                          {mine
+                            ? "Después marcaste que no podés."
+                            : "Después se marcó que no puede."}
+                        </p>
+                      )}
+                    </div>
+                    <form action={removeOfferedDay}>
+                      <input type="hidden" name="id" value={o.id} />
+                      <input type="hidden" name="personId" value={personId} />
+                      <SubmitButton
+                        variant="outline"
+                        pendingText="Quitando…"
+                        aria-label={`Quitar ${dateLabel(o.day)}`}
+                      >
+                        Quitar
+                      </SubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+        <div className="day-mode" data-mode="no">
+          <section aria-labelledby="add-days-title">
+            <h2 id="add-days-title">
+              {mine ? "Días que no puedo" : "Días que no puede"}
+            </h2>
+            <AvailabilityCalendar
+              key={query.t ?? "new"}
+              personId={personId}
+              today={today}
+              mine={mine}
+              marked={[...blocked]}
+            />
+            <details className="avail-range">
+              <summary>Bloquear un rango de fechas</summary>
+              <p className="muted">
+                Para vacaciones largas: hasta 180 días por vez.
+              </p>
+              <AddDaysForm
+                key={query.t ?? "new"}
+                personId={personId}
+                today={today}
+                mine={mine}
+              />
+            </details>
+          </section>
+          <BlockedConflicts
+            meetings={conflicts}
             personId={personId}
-            today={today}
-            mine={mine}
+            failed={!!assigned?.failed}
+            saved={query.ok === "agregado" ? query.t : undefined}
           />
-        </details>
-      </section>
-      <BlockedConflicts
-        meetings={conflicts}
-        personId={personId}
-        failed={!!assigned?.failed}
-        saved={query.ok === "agregado" ? query.t : undefined}
-      />
-      <section className="panel" aria-labelledby="days-title">
-        <h2 id="days-title">Días marcados</h2>
-        {days.data.length ? (
-          <ul className="member-list">
-            {days.data.map((row) => {
-              const label = rangeLabel(row.starts_on, row.ends_on);
-              return (
-                <li key={row.id} className="home-assignment">
-                  <div>
-                    <strong id={`dias-${row.id}`}>{label}</strong>
-                    {row.note && <p className="muted">{row.note}</p>}
-                  </div>
-                  <ConfirmForm
-                    action={removeUnavailability}
-                    confirm={{
-                      title: `¿Quitar ${label}?`,
-                      description: mine
-                        ? "Quien arma la reunión ya no va a ver que no podés."
-                        : "Quien arma la reunión ya no va a ver que no puede.",
-                      confirmLabel: "Quitar",
-                      destructive: true,
-                    }}
-                  >
-                    <input type="hidden" name="id" value={row.id} />
-                    <input type="hidden" name="personId" value={personId} />
-                    <SubmitButton
-                      variant="outline"
-                      pendingText="Quitando…"
-                      aria-label={`Quitar ${label}`}
-                    >
-                      Quitar
-                    </SubmitButton>
-                  </ConfirmForm>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="muted">No hay días marcados.</p>
-        )}
-      </section>
+          <section className="panel" aria-labelledby="days-title">
+            <h2 id="days-title">
+              {mine ? "Avisaste que no podés" : "Avisó que no puede"}
+            </h2>
+            {days.data.length ? (
+              <ul className="member-list">
+                {days.data.map((row) => {
+                  const label = rangeLabel(row.starts_on, row.ends_on);
+                  return (
+                    <li key={row.id} className="home-assignment">
+                      <div>
+                        <strong id={`dias-${row.id}`}>{label}</strong>
+                        {row.note && <p className="muted">{row.note}</p>}
+                      </div>
+                      <ConfirmForm
+                        action={removeUnavailability}
+                        confirm={{
+                          title: `¿Quitar ${label}?`,
+                          description: mine
+                            ? "Quien arma la reunión ya no va a ver que no podés."
+                            : "Quien arma la reunión ya no va a ver que no puede.",
+                          confirmLabel: "Quitar",
+                          destructive: true,
+                        }}
+                      >
+                        <input type="hidden" name="id" value={row.id} />
+                        <input type="hidden" name="personId" value={personId} />
+                        <SubmitButton
+                          variant="outline"
+                          pendingText="Quitando…"
+                          aria-label={`Quitar ${label}`}
+                        >
+                          Quitar
+                        </SubmitButton>
+                      </ConfirmForm>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="muted">No hay días marcados.</p>
+            )}
+          </section>
+        </div>
+      </div>
+      {canAsk && (
+        <TapList>
+          <TapRow
+            href="/mi-area/equipo?tab=disponibilidad"
+            title="Disponibilidad de mi equipo"
+            detail="Preguntar quién puede"
+            lead={
+              <span className="tap-row-icon">
+                <Users size={20} aria-hidden="true" />
+              </span>
+            }
+          />
+        </TapList>
+      )}
     </>
   );
 }

@@ -40,7 +40,7 @@ export default async function MiServicio({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const { client, orgId, user } = access;
-  const { tab, ok, error, t } = await searchParams;
+  const { tab, ok, error, t, dias } = await searchParams;
   const active = tabs.find(({ key }) => key === tab) ?? tabs[0];
   const profile = await client
     .from("profiles")
@@ -70,34 +70,31 @@ export default async function MiServicio({
         className="panel service-summary"
         aria-label="Tu perfil de servicio"
       >
-        {name && <strong>{name}</strong>}
-        <ServiceTeamSummary teams={roles.teams} />
+        <div className="service-who">
+          {name && <strong>{name}</strong>}
+          <ServiceTeamSummary teams={roles.teams} />
+        </div>
         {dates && (
-          <>
-            <dl className="service-stats">
-              <div>
-                <dt>Este año</dt>
-                <dd>{participation ?? "No se pudo cargar"}</dd>
-              </div>
-              <div>
-                <dt>Última</dt>
-                <dd>
-                  {dates.past[0] ? shortDateLabel(dates.past[0].date) : "—"}
-                </dd>
-              </div>
-              <div>
-                <dt>Próxima</dt>
-                <dd>
-                  {dates.upcoming[0]
-                    ? shortDateLabel(dates.upcoming[0].date)
-                    : "—"}
-                </dd>
-              </div>
-            </dl>
-            <p className="muted">
-              Cuentan las reuniones pasadas donde participaste.
-            </p>
-          </>
+          <dl className="service-stats">
+            <div>
+              <dt>Este año</dt>
+              <dd>{participation ?? "No se pudo cargar"}</dd>
+            </div>
+            <div>
+              <dt>Última</dt>
+              <dd>
+                {dates.past[0] ? shortDateLabel(dates.past[0].date) : "—"}
+              </dd>
+            </div>
+            <div>
+              <dt>Próxima</dt>
+              <dd>
+                {dates.upcoming[0]
+                  ? shortDateLabel(dates.upcoming[0].date)
+                  : "—"}
+              </dd>
+            </div>
+          </dl>
         )}
       </section>
       {!!pending && (
@@ -144,14 +141,11 @@ export default async function MiServicio({
         </>
       )}
       {active.key === "disponibilidad" && (
-        <>
-          <p className="page-action">
-            <Link className="button button-outline" href={queriesHref}>
-              Ver consultas en la Bandeja
-            </Link>
-          </p>
-          <AvailabilityView access={access} query={{ ok, error, t }} embedded />
-        </>
+        <AvailabilityView
+          access={access}
+          query={{ ok, error, t, dias }}
+          embedded
+        />
       )}
       {active.key === "funciones" &&
         (roles.failed ? (
@@ -159,6 +153,23 @@ export default async function MiServicio({
         ) : (
           <ServiceFunctions teams={roles.teams} />
         ))}
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <dl className="facts">
+          <div>
+            <dt>Este año</dt>
+            <dd>Cuentan las reuniones pasadas donde participaste.</dd>
+          </div>
+          {active.key === "disponibilidad" && (
+            <div>
+              <dt>Día sin marcar</dt>
+              <dd>
+                No quiere decir que no puedas: solo que todavía no avisaste.
+              </dd>
+            </div>
+          )}
+        </dl>
+      </details>
     </>
   );
 }

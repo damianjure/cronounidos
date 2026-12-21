@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { Check } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import {
   addExtraDay,
@@ -35,6 +36,8 @@ function monthTitle(iso: string) {
 }
 
 const noSubscribe = () => () => {};
+const noneTaken = {};
+const takenText = { yes: "Ya avisaste", no: "No podés" } as const;
 
 /**
  * Several days at once, as pills. Every pill is a real checkbox named `dates`,
@@ -47,6 +50,9 @@ export function DayPicker({
   allowExtra = true,
   label,
   pendingText = "Consultando…",
+  verb,
+  taken = noneTaken,
+  foldExtra = false,
   children,
 }: {
   days: string[];
@@ -55,6 +61,12 @@ export function DayPicker({
   /** Submit wording before the script runs (and the fallback without JS). */
   label: string;
   pendingText?: string;
+  /** What the button does with the picked days: «Marcar 2 días». */
+  verb?: string;
+  /** Days that already have an answer: shown, but not selectable. */
+  taken?: Readonly<Record<string, "yes" | "no">>;
+  /** Keeps the free date closed until it is asked for. */
+  foldExtra?: boolean;
   /** Fields that go between the days and the submit button. */
   children?: ReactNode;
 }) {
@@ -68,6 +80,7 @@ export function DayPicker({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState("");
   const [empty, setEmpty] = useState(false);
+  const [refused, setRefused] = useState(false);
 
   const headingId = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -85,6 +98,9 @@ export function DayPicker({
   );
   const showWeekday = days.some((d) => at(d).getUTCDay() !== 0);
   const months = useMemo(() => groupByMonth(all), [all]);
+  const legend = (["yes", "no"] as const).filter((kind) =>
+    all.some((d) => taken[d] === kind),
+  );
 
   const toggle = (d: string) => {
     setEmpty(false);
@@ -95,6 +111,7 @@ export function DayPicker({
     setSelected((prev) => toggleMonth(prev, group));
   };
   const addDraft = () => {
+    if (taken[draft]) return setRefused(true);
     const added = addExtraDay(
       { offered: days, extras, selected },
       draft,
@@ -108,13 +125,49 @@ export function DayPicker({
   };
 
   const count = selected.size;
-  const submitText = ready ? submitLabel(count, label) : label;
+  const submitText = ready ? submitLabel(count, label, verb) : label;
+
+  const extra = (
+    <div className="field day-picker-extra">
+      <label>
+        {ready ? "Agregar otro día" : "Otra fecha (opcional)"}
+        <input
+          type="date"
+          // Until the script runs, the field itself carries the date.
+          name={ready ? undefined : "extra"}
+          min={today}
+          value={draft}
+          onChange={(e) => {
+            setRefused(false);
+            setDraft(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && ready) {
+              e.preventDefault();
+              addDraft();
+            }
+          }}
+        />
+      </label>
+      {ready && (
+        <button
+          type="button"
+          className="day-picker-add"
+          disabled={!draft}
+          onClick={addDraft}
+        >
+          Agregar
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <>
       <div ref={ref} className="day-picker">
         {months.map((group) => {
-          const every = group.every((d) => selected.has(d));
+          const free = group.filter((d) => !taken[d]);
+          const every = free.every((d) => selected.has(d));
           return (
             <div
               key={group[0].slice(0, 7)}
@@ -125,12 +178,12 @@ export function DayPicker({
                 <strong id={`${headingId}-${group[0].slice(0, 7)}`}>
                   {monthTitle(group[0])}
                 </strong>
-                {ready && group.length > 1 && (
+                {ready && free.length > 1 && (
                   <button
                     type="button"
                     className="day-picker-month-toggle"
                     aria-describedby={`${headingId}-${group[0].slice(0, 7)}`}
-                    onClick={() => toggleWhole(group)}
+                    onClick={() => toggleWhole(free)}
                   >
                     {every ? "Quitar el mes" : "Todo el mes"}
                   </button>
@@ -143,15 +196,22 @@ export function DayPicker({
                       type="checkbox"
                       name="dates"
                       value={d}
-                      checked={selected.has(d)}
+                      checked={selected.has(d) || taken[d] === "yes"}
+                      disabled={!!taken[d]}
                       onChange={() => toggle(d)}
                     />
-                    <span>
+                    <span data-taken={taken[d]}>
+                      {taken[d] === "yes" && (
+                        <Check size={14} aria-hidden="true" />
+                      )}
                       <strong>{Number(d.slice(8))}</strong>
                       {(showWeekday || extras.includes(d)) && (
                         <small>
                           {weekdayName.format(at(d)).replace(".", "")}
                         </small>
+                      )}
+                      {taken[d] && (
+                        <span className="sr-only">, {takenText[taken[d]]}</span>
                       )}
                     </span>
                   </label>
@@ -161,36 +221,29 @@ export function DayPicker({
           );
         })}
       </div>
-      {allowExtra && (
-        <div className="field day-picker-extra">
-          <label>
-            {ready ? "Agregar otro día" : "Otra fecha (opcional)"}
-            <input
-              type="date"
-              // Until the script runs, the field itself carries the date.
-              name={ready ? undefined : "extra"}
-              min={today}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && ready) {
-                  e.preventDefault();
-                  addDraft();
-                }
-              }}
-            />
-          </label>
-          {ready && (
-            <button
-              type="button"
-              className="day-picker-add"
-              disabled={!draft}
-              onClick={addDraft}
-            >
-              Agregar
-            </button>
-          )}
-        </div>
+      {legend.length > 0 && (
+        <p className="day-picker-legend" aria-hidden="true">
+          {legend.map((kind) => (
+            <span key={kind}>
+              {kind === "yes" ? <Check size={14} /> : <s>17</s>}
+              {takenText[kind]}
+            </span>
+          ))}
+        </p>
+      )}
+      {allowExtra &&
+        (foldExtra ? (
+          <details className="day-picker-fold">
+            <summary>Otra fecha</summary>
+            {extra}
+          </details>
+        ) : (
+          extra
+        ))}
+      {refused && (
+        <p role="alert" className="day-picker-empty">
+          Ese día ya tiene respuesta
+        </p>
       )}
       {children}
       {empty && count === 0 && (
