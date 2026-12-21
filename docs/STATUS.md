@@ -8,7 +8,8 @@
 - **#564 (21/12/2026), revisión de textos de toda la app** (aprobada por el propietario: «Aprobá todo»; sin migraciones): se aplicó [REVISION-TEXTOS-21-12.md](REVISION-TEXTOS-21-12.md): estados de asignación con un solo nombre («Pendiente», «Confirmado»), «Admin» y «Coordinación» en vez de «administración» y «quien planifica», sin términos técnicos a la vista, unos 50 textos compactados (lo que explicaba pasó a «Cómo funciona») y los errores de guardado y de carga con una sola fórmula. `tests/vocabulario.test.ts` busca esas palabras en todo `src/`. Verificado con `npm run verify` sobre el último commit. Medido con `scripts/medir-aire.mjs` a 360 px, claro y oscuro, en Historial, Reportes, ficha de persona, cierre de reunión y Mi área › Equipo: sin huecos fuera de regla. Sin probar en celular real.
 - **D2 (21/12/2026, propietario: «Aplicala»):** el editor y «Armado» dicen lo mismo, «Faltan N responsables» («Falta 1 responsable»; «Todas con responsable»), con un solo helper, `missingResponsiblesLabel` en `src/lib/editor/completion.ts`. Antes decían «Para completar: N sin responsables» y «N de M con responsable». Verificado con tests; sin medir en pantalla.
 - **Cobertura en una sola pantalla (21/12/2026):** publicada en #567. «Puestos» y «Personas» pasaron a «Cobertura» (lista primero, tabla del mes plegada); «Quién está libre» está en Personas de la reunión, con «Sin asignar» plegado. Probada a 360 px, claro y oscuro, con Responsable de Programa, Responsable de Música, Integrante y Pastor (cuentas de prueba locales); sin probar con Admin ni en celular real. Sin migraciones.
-- **Abierto:** pegar en el panel de Supabase real las 4 plantillas de cuenta y sus asuntos (`supabase/config.toml`; `config push` no se usa) y armar el envío de los avisos de equipo.
+- **Remitentes en `unidos.digital` (21/12/2026):** la app manda desde «Crono US <avisos@unidos.digital>» (Vercel Production `FEEDBACK_FROM_EMAIL`, redesplegado `dpl_7CQotxxrcGSuQ39tUFuDvPUQvBZ8`) y Supabase Auth desde «Crono US <cuenta@unidos.digital>». Dominio autenticado en Brevo (DKIM y DMARC); las respuestas llegan al Gmail del propietario por Cloudflare Email Routing. Verificado: «Olvidé mi contraseña» llegó a la bandeja de entrada desde `cuenta@`. Sin verificar: un aviso real desde `avisos@`. Detalle: [EMAIL.md](EMAIL.md).
+- **Abierto:** armar el envío de los correos que todavía no salen, por tandas: [PLAN-CORREOS.md](PLAN-CORREOS.md). Las 4 plantillas de cuenta ya están pegadas en el panel de Supabase real (21/12/2026).
 - **Sin verificar en varias entradas:** celular real y lector de pantalla; el detalle de cada una está en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md#movido-desde-statusmd-el-21122026).
 - **Correo de asignaciones:** encendido desde el 14/12/2026; para apagarlo, `ASSIGNMENT_EMAIL_ENABLED=false` en Vercel y volver a desplegar.
 - **Verificación:** `npm run verify` (incluye `knip`) una vez por tanda y por rama; no hay CI. Flujo en `CONTRIBUTING.md`.
@@ -16,7 +17,7 @@
 
 ## En curso
 
-Nada sin fusionar en `origin/main` al 21/12/2026.
+- **#568 (21/12/2026), plan de correos y tanda 1:** [PLAN-CORREOS.md](PLAN-CORREOS.md) con las decisiones del propietario, y la cola `private.mail_outbox` para correos sin reunión, con prioridad (cuenta, avisos, masivos), tope diario (masivos 250, el resto 300) y correos de cuenta que no se pueden apagar. No manda ningún correo nuevo: no hay tipos cargados y los interruptores `MAIL_OUTBOX_ENABLED` (Vercel) y `crono_unidos_mail_outbox_enabled` (Vault) están apagados. `npm run verify` pasó. La migración `20270218122200_mail_outbox` todavía no está en el Supabase real.
 
 ## Rendimiento de la ficha de Canciones (14/12/2026)
 

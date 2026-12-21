@@ -170,6 +170,16 @@ const reshapedLater = [
   "set_my_mail_muted",
   "claim_assignment_emails",
   "claim_feedback_emails",
+  // Cola de correos sin reunión: funciones nuevas, y `set_my_mail_muted` valida
+  // contra la lista de tipos registrados.
+  "mail_daily_limit",
+  "mail_sent_today",
+  "mutable_mail_kinds",
+  "enqueue_mail",
+  "claim_mail_emails",
+  "finish_mail_email",
+  // El despachador del cron también despierta al worker por esta cola.
+  "kick_feedback_email_worker",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

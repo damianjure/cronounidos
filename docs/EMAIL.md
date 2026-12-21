@@ -4,7 +4,7 @@
 
 ## Production — 19/10/2026
 
-Remitente exclusivo **Crono US <crono@damianjure.com>**, dominio DKIM/DMARC verificado. SMTP Auth separado usa la misma identidad exclusiva; no se usa hola en Production. Feedback activo en Vercel Production; `APP_URL=https://unidos.digital/crono`, Vault worker canónico con `/crono` y secreto exclusivo, distinto del bypass. Migración 35 corrige el allowlist del scheduler para aceptar ese prefijo sin ampliar otros destinos.
+Remitentes desde el 21/12/2026: **Crono US <avisos@unidos.digital>** para los avisos que manda la app por la API de Brevo (`FEEDBACK_FROM_EMAIL` en Vercel Production) y **Crono US <cuenta@unidos.digital>** para los correos de Supabase Auth (SMTP). Dominio `unidos.digital` autenticado en Brevo (DKIM `brevo1`/`brevo2`, DMARC); las respuestas a las dos direcciones llegan por Cloudflare Email Routing al Gmail del propietario. El remitente anterior `crono@damianjure.com` sigue verificado en Brevo pero ya no se usa; no se usa hola en Production. Feedback activo en Vercel Production; `APP_URL=https://unidos.digital/crono`, Vault worker canónico con `/crono` y secreto exclusivo, distinto del bypass. Migración 35 corrige el allowlist del scheduler para aceptar ese prefijo sin ampliar otros destinos.
 
 Una prueba controlada: solicitud/aviso generados por scheduler real a cierre +10 min (más resolución del cron); correo retenido mientras flag apagado durante interrupción, aceptado al activar Production a **13:08:03 ART**. **Un intento**, recepción Gmail INBOX/CATEGORY_UPDATES con Message-ID exacto, sin marcar leído, enlace canónico `/crono/feedback`; segunda llamada worker procesó 0, sin duplicado. No afirmar recepción a +10 durante la pausa. [Evidencia y límites](archivo/PRODUCTION-RELEASE.md).
 
@@ -174,3 +174,22 @@ Decisión del propietario: **desactivar el bloqueo de IP para API en Brevo** (Se
 ## Recepción comprobada sin reenvío — 17/10/2026
 
 Consulta acotada en Gmail por remitente/asunto/fecha, lectura de headers sin cuerpo ni adjuntos. El correo de la prueba técnica está en **INBOX / CATEGORY_PROMOTIONS**, recibido el **17/10/2026 04:05:03 UTC**. Comprobación de solo lectura en el Supabase independiente: outbox accepted, tres intentos y **Message-ID recibido igual al provider_message_id**, sin publicar IDs de correo, enlaces de seguimiento ni headers completos. Autenticación SPF/DKIM/DMARC pass. Se cierra el pendiente de recepción técnica de ese aviso; no implica que el propietario ya lo haya abierto ni que todos los destinatarios futuros reciban en Principal. No se cambió la bandera de envío, remitente, SMTP, seguridad de Brevo ni Production.
+
+## Remitentes en unidos.digital (21/12/2026)
+
+- Brevo › Dominios: `unidos.digital` autenticado. Registros en Cloudflare, todos sin proxy: TXT `@` con el código de Brevo, CNAME `brevo1._domainkey` y `brevo2._domainkey`. El DMARC que ya existía sirvió sin cambios.
+- Brevo › Remitentes: «Crono US <avisos@unidos.digital>» y «Crono US <cuenta@unidos.digital>», verificados.
+- Cloudflare › Email Routing en `unidos.digital`: activado (MX y SPF de Cloudflare agregados por el panel), reglas `avisos@` y `cuenta@` reenvían al Gmail del propietario. La regla «catch-all» sigue apagada.
+- Supabase › Authentication › SMTP: remitente `cuenta@unidos.digital`, nombre Crono US; host, usuario y clave sin cambios.
+- Vercel Production: `FEEDBACK_FROM_EMAIL=avisos@unidos.digital` y nuevo despliegue. La cola de avisos estaba vacía al cambiar, así que ningún trabajo quedó retenido por `configuration_changed`.
+- Responder desde Gmail como esas direcciones requiere configurar «Enviar como» con el SMTP de Brevo; lo hace el propietario con su propia clave SMTP.
+
+
+## Cola de correos sin reunión (`private.mail_outbox`) — tanda 1 de PLAN-CORREOS
+
+Segunda cola para los correos que no cuelgan de una reunión (cuenta, seguridad, resúmenes). Misma forma que la de asignaciones: `claim_mail_emails` / `finish_mail_email` (solo `service_role`), remitente y origen congelados en el primer reclamo, lease de dos minutos, cinco intentos, ventana de diez minutos, una fila por persona, tipo y hecho (`enqueue_mail` es idempotente). El texto se arma al mandar, en `src/lib/mail/outbox.ts`, desde el `payload` congelado. Migración `20270218122200_mail_outbox.sql`, no aplicada todavía al Supabase real.
+
+- **Tipos.** `private.mail_kinds` (tipo → clase) y `src/lib/mail/kinds.ts` (cómo se redacta). Clases: `account` (cuenta y seguridad: no se apaga y no lleva «Elegir qué avisos recibir»), `notice` y `bulk`. Esta tanda no trae ningún tipo; agregar uno es una fila en la migración que lo encola más su entrada en `kinds.ts`. Si se puede apagar, además va a `src/lib/mail-preferences.ts`; `set_my_mail_muted` ya acepta todo tipo registrado que no sea `account`.
+- **Prioridad.** Por invocación (5 envíos): cuenta primero, después feedback y asignaciones, después los avisos de esta cola y, al final, los masivos.
+- **Tope diario.** `private.mail_sent_today()` cuenta lo aceptado desde medianoche de Buenos Aires en las tres colas; `private.mail_daily_limit` es el único lugar con los números: masivos frenan en 250, el resto en 300 (Brevo gratis, sumando Supabase Auth, que la base no puede contar). Solo `claim_mail_emails` lo aplica: un trabajo que no entra queda tal cual y sale al día siguiente. Los reclamos de feedback y asignaciones no lo consultan; si el proveedor rechaza por tope, siguen su reintento normal.
+- **Encendido.** Variable `MAIL_OUTBOX_ENABLED=true` (mismos remitente, clave y origen que los otros canales) y, para que el cron despierte al worker, el secreto de Vault `crono_unidos_mail_outbox_enabled` = `true`. Apagado por defecto.
