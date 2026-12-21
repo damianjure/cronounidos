@@ -41,7 +41,7 @@ export function previewRows(
       : ["Sin equipos ni puestos", "Se suman después"],
     [
       people
-        ? `${count(people, "persona", "personas")}, por confirmar`
+        ? count(people, "persona pendiente", "personas pendientes")
         : "Sin personas",
       cannot
         ? cannot === 1

@@ -344,8 +344,7 @@ export function AgendaDetails({
           ) : frame.kind === "team" ? (
             <>
               <p className="muted">
-                Personas asignadas a esta actividad y visibles para tu cuenta.
-                No es el directorio completo del equipo.
+                Solo las personas que tu cuenta puede ver.
               </p>
               <ul className="detail-list">
                 {frame.team.people.map((p, i) => (

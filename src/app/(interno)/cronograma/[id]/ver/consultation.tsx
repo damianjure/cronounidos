@@ -39,7 +39,8 @@ const taskMessages: Record<string, string> = {
   tomada: "Otra persona ya se encarga de esa tarea.",
   permiso: "No podés tomar esa tarea.",
   cerrada: "La reunión ya está cerrada.",
-  guardar: "No se pudo guardar. Intentá de nuevo.",
+  guardar:
+    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
 };
 
 /**

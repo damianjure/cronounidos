@@ -73,9 +73,7 @@ it("reports a database refusal without leaking its message", async () => {
   );
 });
 it("propagates a failed Admin check", async () => {
-  m.requireAdmin.mockRejectedValue(
-    new Error("Necesitás permiso de administración."),
-  );
+  m.requireAdmin.mockRejectedValue(new Error("Necesitás permiso de Admin."));
   await expect(saveMemberAccess(form())).rejects.toThrow("Necesitás permiso");
   expect(m.rpc).not.toHaveBeenCalled();
 });

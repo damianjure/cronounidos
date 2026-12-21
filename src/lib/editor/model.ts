@@ -641,11 +641,12 @@ export function copyForPreview(
 export function readableError(
   error: { code?: string; message?: string } | null,
 ) {
-  if (!error) return "No se pudo guardar. Intentá nuevamente.";
+  if (!error)
+    return "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
   if (isDbError(error, "versionConflict"))
     return "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
   if (isDbError(error, "publishPermissionRequired"))
-    return "No tenés permiso para publicar. El borrador no se publicó; pedile a quien publica que lo revise y lo publique.";
+    return "No tenés permiso para publicar. Pedile a quien publica que lo revise.";
   if (isDbError(error, "reviewOutOfDate"))
     return "El borrador cambió después de enviarse a revisión. Pedí que lo reenvíen (o devolvelo) antes de publicar.";
   if (isDbError(error, "draftRevisionRequired")) return DRAFT_REQUIRED_MESSAGE;
@@ -655,5 +656,5 @@ export function readableError(
     return "No tenés permisos suficientes para editar esta reunión.";
   if (isDbError(error, "personUnavailable"))
     return "Una persona marcó que no está disponible ese día. Registrá el motivo al agregarla o quitala.";
-  return "No se pudo guardar. Se restauró el estado anterior; revisá los datos o intentá nuevamente.";
+  return "No se pudo guardar. Se restauró el estado anterior; revisá los datos. Reintentá.";
 }

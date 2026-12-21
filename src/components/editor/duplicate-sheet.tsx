@@ -63,8 +63,7 @@ function CopyFold({
         </fieldset>
       </details>
       <p className="muted">
-        Las personas quedan por confirmar, salvo quien ya dijo que puede ese
-        día.
+        Quedan pendientes, salvo quien ya dijo que puede ese día.
       </p>
     </>
   );

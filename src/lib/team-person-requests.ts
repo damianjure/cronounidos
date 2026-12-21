@@ -66,7 +66,7 @@ export async function loadTeamPersonRequests(
     if (error || !parsed.success)
       return {
         rows: [],
-        error: "No se pudieron cargar los pedidos de alta. Volvé a intentar.",
+        error: "No se pudieron cargar los pedidos de alta. Reintentá.",
       };
     const now = Date.now();
     return {
@@ -82,7 +82,7 @@ export async function loadTeamPersonRequests(
   } catch {
     return {
       rows: [],
-      error: "No se pudieron cargar los pedidos de alta. Volvé a intentar.",
+      error: "No se pudieron cargar los pedidos de alta. Reintentá.",
     };
   }
 }

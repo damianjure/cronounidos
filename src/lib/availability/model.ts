@@ -7,9 +7,10 @@ const days = (from: string, to: string) =>
 // the redirect-based actions.
 export const unavailabilityErrors = {
   rango:
-    "Revisá las fechas: la final no puede ser anterior a la inicial, hasta 180 días por vez y no en el pasado.",
+    "Revisá las fechas: hasta 180 días, sin pasado y la final después de la inicial.",
   permiso: "No tenés permiso para cargar la disponibilidad de esta persona.",
-  guardar: "No se pudo guardar. Intentá de nuevo.",
+  guardar:
+    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
 } as const;
 // Mirrors the database rules of public.add_unavailability.
 export const availabilityRequest = z

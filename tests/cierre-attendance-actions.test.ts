@@ -108,7 +108,10 @@ it.each(["setCierreParticipation", "setNonTeamParticipation"])(
     expect(m.rpc).not.toHaveBeenCalled();
     for (const [message, code] of [
       ["Forbidden", "No tenés permiso para corregir esta participación."],
-      ["timeout", "No se pudo guardar. Intentá de nuevo."],
+      [
+        "timeout",
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+      ],
     ]) {
       m.rpc.mockResolvedValueOnce({ error: withCode(message) });
       await expect(save(form(initial))).resolves.toEqual({ message: code });

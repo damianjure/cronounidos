@@ -72,6 +72,49 @@ describe("vocabulario visible", () => {
     ).toEqual([]);
   });
 
+  // Revisión de textos del 21/12/2026: estas palabras se escapaban porque
+  // `vocabulario-estados.test.ts` solo mira los mapas de etiquetas, no los
+  // textos escritos en cada componente.
+  it("una asignación pendiente dice «Pendiente», nunca «Por confirmar» ni «Confirmó»", () => {
+    // meeting-summary-attention lee la etiqueta que arma la base y la muestra
+    // como «Pendiente»: compara el texto, no lo muestra.
+    expect(
+      offenders(/[Pp]or confirmar\b|(?<![Ll]o )\bConfirmó\b/).filter(
+        (line) => !line.includes("lib/meeting-summary-attention.ts"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("«administración» en minúscula no nombra al rol", () => {
+    const allowed = ["components/admin/admin-tabs.tsx"]; // nombra la sección
+    expect(
+      offenders(/\badministración\b/).filter(
+        (line) => !allowed.some((file) => line.includes(file)),
+      ),
+    ).toEqual([]);
+  });
+
+  it("quien arma la reunión es «Coordinación», no «quien planifica»", () => {
+    expect(
+      offenders(
+        /[Qq]uien(es)? planifica|permisos? de (agenda o )?planificación/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("los textos no nombran Supabase ni Realtime", () => {
+    // lib/supabase/* avisa a quien instala que falta configurar el proyecto.
+    expect(
+      offenders(/\b(Supabase|Realtime) [a-záéíóúA-Z]/).filter(
+        (line) => !line.includes("src/lib/supabase/"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("la pantalla de canciones de una reunión es el «setlist», no el «repertorio»", () => {
+    expect(offenders(/\b(el|del|un|de|ese) repertorio\b/)).toEqual([]);
+  });
+
   it("«Administración» solo es título de sección; el rol se llama «Admin»", () => {
     const allowed = [
       "lib/nav.ts", // ítem de menú de la sección

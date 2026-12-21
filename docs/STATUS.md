@@ -15,6 +15,8 @@
 
 Nada sin fusionar en `origin/main` al 21/12/2026. Toda entrada anterior de este archivo quedó fusionada y se movió al historial.
 
+- **Revisión de textos de toda la app (21/12/2026; aprobada por el propietario: «Aprobá todo»; sin migraciones; rama `feat/revision-textos-21-12`, por PR):** se aplicó [REVISION-TEXTOS-21-12.md](REVISION-TEXTOS-21-12.md): estados de asignación con un solo nombre («Pendiente», «Confirmado»), «Admin» y «Coordinación» en vez de «administración» y «quien planifica», sin términos técnicos a la vista, unos 50 textos compactados (lo que explicaba pasó a «Cómo funciona») y los errores de guardado y de carga con una sola fórmula. `tests/vocabulario.test.ts` ahora busca esas palabras en todo `src/`. Verificado con `npm run verify`; sin medir en pantalla ni en celular.
+
 ## Rendimiento de la ficha de Canciones (14/12/2026)
 
 Publicado en #457 (14/12/2026): la lista monta solo el detalle de la canción abierta y consulta su cifrado e historial al abrirla, sin mover el scroll al cambiar de pestaña. El 21/12/2026 la ficha pasó al diseño de «Simplificar por rol» (páginas de 10 y ficha en hoja, #556): solo la canción abierta arma sus paneles y cambiar de pestaña no pide nada más. Detalle y mediciones: [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md#movido-desde-statusmd-el-21122026).

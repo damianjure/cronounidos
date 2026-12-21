@@ -26,7 +26,7 @@ it("traduce los errores de la base y no filtra mensajes crudos", () => {
     /invitación vigente/,
   );
   expect(rehearsalError({ message: "boom: secret detail" })).toBe(
-    "No se pudo guardar. Intentá de nuevo.",
+    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
   );
 });
 

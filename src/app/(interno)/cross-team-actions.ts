@@ -35,7 +35,7 @@ export async function requestTeamForPerson(
           "No se pudo enviar el pedido. Puede que la persona ya esté en ese equipo, que ya haya un pedido, que no tenga cuenta o que la nota supere los 500 caracteres.",
       };
   } catch {
-    return { error: "No se pudo enviar el pedido. Volvé a intentar." };
+    return { error: "No se pudo enviar el pedido. Reintentá." };
   }
   revalidatePath("/mi-area/equipo");
   return {

@@ -183,7 +183,7 @@ export default async function PeopleMatrix({
               {hiddenEmpty === 1
                 ? "1 puesto vacío más"
                 : `${hiddenEmpty} puestos vacíos más`}
-              . Usá la cobertura por equipo para ver el resto.
+              . Usá la pestaña Puestos para ver el resto.
             </p>
           )}
           <ul className="member-list">

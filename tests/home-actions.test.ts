@@ -212,7 +212,7 @@ it("assignment lookup failure is not shown as an empty list", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   m.mine.mockResolvedValue({ data: null, error: { message: "db" } });
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain("No pudimos cargar tus asignaciones");
+  expect(html).toContain("No se pudieron cargar tus asignaciones");
   expect(html).not.toContain("No tenés asignaciones");
 });
 it("administrators see first-use steps until the organization is set up", async () => {

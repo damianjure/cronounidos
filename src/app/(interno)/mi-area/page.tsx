@@ -296,7 +296,7 @@ export default async function MyArea({
       {listFailed ? (
         <section className="panel">
           <p className="notice error" role="alert">
-            No pudimos cargar las reuniones. Probá de nuevo.
+            No se pudieron cargar las reuniones. Reintentá.
           </p>
           <Link className="button button-outline" href={retryHref}>
             Reintentar
@@ -451,7 +451,7 @@ async function Preparation({
     return (
       <section className="panel">
         <p className="notice error" role="alert">
-          No pudimos cargar tu equipo. Probá de nuevo en un rato.
+          No se pudo cargar tu equipo. Reintentá.
         </p>
       </section>
     );

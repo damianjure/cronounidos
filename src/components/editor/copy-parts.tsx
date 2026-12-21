@@ -69,8 +69,7 @@ export function CopyParts({
         ))}
       </fieldset>
       <small className="muted">
-        Las personas quedan por confirmar, salvo quien ya dijo que puede ese
-        día.
+        Quedan pendientes, salvo quien ya dijo que puede ese día.
       </small>
     </div>
   );

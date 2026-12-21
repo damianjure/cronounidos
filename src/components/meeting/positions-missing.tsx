@@ -178,7 +178,7 @@ export async function PositionsMissing({
         {counts && <p className="muted">{counts}</p>}
         {failed && (
           <p className="notice error" role="alert">
-            No pudimos cargar los puestos. Probá de nuevo en un rato.
+            No se pudieron cargar los puestos. Reintentá.
           </p>
         )}
         {picker && (
@@ -249,7 +249,7 @@ export async function PositionsMissing({
                     <StatusPill tone="neutral" icon="clock">
                       {p.assignment?.status === "unsure"
                         ? "Aún no sabe"
-                        : "Por confirmar"}
+                        : "Pendiente"}
                     </StatusPill>
                     {action(p)}
                   </span>

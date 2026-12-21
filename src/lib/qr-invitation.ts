@@ -9,7 +9,7 @@ import type { AccessOption } from "./program-invites";
 export const QR_TTL_MINUTES = 10;
 
 /** Lo que se lee junto al código. */
-export const QR_NOTE = `Mostralo a la persona que tenés enfrente: escanea el código, crea su cuenta y entra con el rol ya puesto. Vale mientras esta pantalla está abierta y además vence a los ${QR_TTL_MINUTES} minutos; sirve para una sola persona. Al cerrar, el código se anula.`;
+export const QR_NOTE = `Para una sola persona. Vence a los ${QR_TTL_MINUTES} min o al cerrar.`;
 
 /** El mensaje cuando el código quedó listo. */
 export const QR_READY_NOTE = `Código listo. Vale hasta ${QR_TTL_MINUTES} minutos y para una sola persona.`;

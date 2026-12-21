@@ -146,7 +146,7 @@ it("summarizes the real closure without counting unstarted activities", () => {
   expect(html).toContain("Cierre real");
   expect(html).toContain("1 de 2 ejecutadas");
   expect(html).toContain("12 min adelantado");
-  expect(html).toContain("10:18 (10 minutos después del cierre)");
+  expect(html).not.toContain("10 minutos después del cierre");
   expect(html).toContain("No ejecutada");
 });
 it("R-9: the closed live names who closed the meeting", () => {
@@ -259,7 +259,7 @@ it("shows explicit closure only after all activities finish and only to a lead",
   expect(lead).not.toContain("aún pendientes");
   expect(lead).not.toContain("live-all-done-note");
   expect(renderDone(false)).toContain(
-    "Pedile a un líder que cierre la reunión",
+    "Lo cierra el Coordinador de reunión o Admin",
   );
   expect(renderDone(false)).not.toContain("Cerrar reunión definitivamente");
   expect(renderDone(false, false)).not.toContain(

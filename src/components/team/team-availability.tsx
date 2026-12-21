@@ -41,7 +41,8 @@ function okMessage(ok: string | undefined) {
 const errorMessages: Record<string, string> = {
   fechas: "Elegí al menos una fecha que no haya pasado.",
   permiso: "No tenés permiso para consultar a este equipo.",
-  guardar: "No se pudo guardar. Intentá de nuevo.",
+  guardar:
+    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
   asignada:
     "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
   noconsultada: "Esa fecha ya no está entre las consultas de esa persona.",
@@ -317,10 +318,7 @@ export async function TeamAvailability({
       {wholeTeam.length > 0 && (
         <section className="panel" aria-labelledby="ask-formation-title">
           <h2 id="ask-formation-title">Consultar a esta formación</h2>
-          <p className="muted">
-            A cada persona le llega la consulta con su función de la formación.
-            Nadie queda asignado hasta que responde que puede.
-          </p>
+          <p className="muted">Nadie queda asignado hasta que responde.</p>
           <form action={consultFormation} className="field-grid">
             <input type="hidden" name="teamId" value={team.teamId} />
             <label className="field">
@@ -352,8 +350,7 @@ export async function TeamAvailability({
   const offeredNote = (
     <>
       <p className="muted">
-        Personas que marcaron por su cuenta los días en que pueden servir. Es un
-        aviso, no una asignación.
+        Se ofrecieron por su cuenta. No es una asignación.
       </p>
       {[...offeredByDate.entries()].map(([date, people]) => (
         <div key={date}>

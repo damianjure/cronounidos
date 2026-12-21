@@ -108,7 +108,9 @@ const REHEARSAL_ERRORS: [DbErrorKey, string][] = [
 ];
 export function rehearsalError(error: DbErrorLike): string {
   const hit = REHEARSAL_ERRORS.find(([key]) => isDbError(error, key));
-  return hit ? hit[1] : "No se pudo guardar. Intentá de nuevo.";
+  return hit
+    ? hit[1]
+    : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.";
 }
 
 // CONF-9: the rehearsal page used to print whatever `?ok=`/`?error=` carried, so a
@@ -121,7 +123,7 @@ const FIXED_REHEARSAL_MESSAGES = [
   "Confirmá el retiro para continuar.",
   "Ensayo publicado.",
   "Guardado.",
-  "No se pudo guardar. Intentá de nuevo.",
+  "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
 ];
 export function knownRehearsalMessage(
   text: string | null | undefined,

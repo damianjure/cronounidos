@@ -159,9 +159,7 @@ export async function Invitaciones({
                   )}
                 {request.status === "pending" && extra?.expires_at && (
                   <p className="muted">
-                    Invitación vigente hasta el {dayLabel(extra.expires_at)}.
-                    Con el mismo correo verificado, la persona queda habilitada
-                    sin un segundo paso, también si el acceso es de Admin.
+                    Vence el {dayLabel(extra.expires_at)}.
                   </p>
                 )}
                 {request.status === "pending" && (

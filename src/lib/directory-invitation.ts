@@ -40,8 +40,7 @@ export async function sendDirectoryInvitation(
   if (request.data.status === "needs_review") {
     if (!request.data.user_id)
       return {
-        message:
-          "No se pudo confirmar si el correo salió. Revisá la cuenta antes de reenviar; no se enviará otro correo automáticamente.",
+        message: "No sabemos si salió el correo. Revisalo antes de reenviar.",
       };
     const resume = await client.rpc("resume_directory_membership", {
       p_org: orgId,
@@ -65,8 +64,7 @@ export async function sendDirectoryInvitation(
     service = adminClient();
   } catch {
     return {
-      message:
-        "Persona guardada. Falta configurar el servicio seguro de invitaciones; no se envió correo y podés reintentar esta solicitud.",
+      message: "Persona guardada. No se envió el correo: avisá a Admin.",
     };
   }
   const person = await client
@@ -100,8 +98,7 @@ export async function sendDirectoryInvitation(
     };
   if (!claim.attemptId || !claim.email || !claim.personId)
     return {
-      message:
-        "Solicitud incompleta. Consultá con administración antes de reintentar.",
+      message: "Solicitud incompleta. Consultá con Admin antes de reintentar.",
     };
   // Who invites, which organization and which team go into the email so the
   // person knows what they are being asked to join. Any failed read just leaves
@@ -163,13 +160,12 @@ export async function sendDirectoryInvitation(
   if (finish.error || !finish.data)
     return {
       message:
-        "Persona guardada. El resultado del acceso no se pudo confirmar; verificá la solicitud antes de reenviar. No se borró ninguna cuenta.",
+        "Persona guardada. No se confirmó el acceso: revisalo antes de reenviar.",
     };
   if (registered && existingAccount)
     return {
       ok: true,
-      message:
-        "Esa persona ya tiene cuenta: no se envió un correo de alta. Va a ver el acceso la próxima vez que entre con ese correo.",
+      message: "Ya tiene cuenta: ve el acceso la próxima vez que entre.",
     };
   return registered
     ? {
@@ -179,7 +175,7 @@ export async function sendDirectoryInvitation(
       }
     : {
         message: userId
-          ? "Cuenta conservada; no se pudo registrar el acceso. Reintentá solo ese paso, sin crear otra persona ni reenviar el correo."
+          ? "Persona guardada. No se confirmó el acceso: revisalo antes de reenviar."
           : "Persona guardada; el envío no se pudo confirmar. Requiere revisión antes de reenviar.",
       };
 }

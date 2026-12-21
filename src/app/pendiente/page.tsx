@@ -52,7 +52,7 @@ export default async function Pending({
         )}
         {reviewError && (
           <p role="alert" className="form-message error">
-            No se pudo enviar el pedido. Intentá nuevamente.
+            No se pudo enviar el pedido. Reintentá.
           </p>
         )}
         <form action={requestAccountReview}>
@@ -149,7 +149,7 @@ export default async function Pending({
       ) : (
         params.error && (
           <p role="alert" className="form-message error">
-            No se pudo solicitar acceso. Intentá nuevamente.
+            No se pudo solicitar acceso. Reintentá.
           </p>
         )
       )}

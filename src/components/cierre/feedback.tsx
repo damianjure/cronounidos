@@ -28,24 +28,21 @@ export function AdminFeedbackResults({
   return (
     <>
       {rows.length === 0 && compact ? (
-        <p className="muted">
-          Los pedidos salen 10 minutos después del cierre.
-        </p>
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <p className="muted">
+            Los pedidos salen 10 minutos después del cierre.
+          </p>
+        </details>
       ) : rows.length === 0 ? (
         <section className="panel empty">
           <h3>Todavía no hay solicitudes para esta reunión.</h3>
-          <p className="muted">
-            Las solicitudes se generan a partir de diez minutos después del
-            cierre de la reunión.
-          </p>
         </section>
       ) : (
         <>
           <p className="notice">
             {totals.submitted} respuesta{totals.submitted === 1 ? "" : "s"} de{" "}
-            {totals.requested} solicitud{totals.requested === 1 ? "" : "es"}.
-            {!compact &&
-              " Las solicitudes se generan a partir de diez minutos del cierre efectivo."}
+            {totals.requested} pedido{totals.requested === 1 ? "" : "s"}.
           </p>
           {totals.submitted > 0 && (
             <ul>

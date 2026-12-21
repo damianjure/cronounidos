@@ -392,7 +392,7 @@ export function MeetingEditor({
       : await createBlockLink(input).catch(() => ({
           ok: false as const,
           message:
-            "No se pudo guardar el enlace. Revisá la conexión e intentá de nuevo.",
+            "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
         }));
     if (!created.ok) return { message: created.message };
     setCreatedLinks((list) => [
@@ -423,7 +423,7 @@ export function MeetingEditor({
         : (form) =>
             saveCatalogItem({ message: "" }, form).catch(() => ({
               message:
-                "No se pudo guardar el mensaje. Revisá la conexión e intentá de nuevo.",
+                "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
               savedId,
             })),
     );
@@ -454,7 +454,7 @@ export function MeetingEditor({
         }).catch(() => ({
           ok: false as const,
           message:
-            "No se pudo crear la persona. Revisá la conexión e intentá de nuevo.",
+            "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
         }));
     if (created.ok) createRequest.current = null;
     if (!created.ok) {
@@ -525,8 +525,7 @@ export function MeetingEditor({
     if (empty) return removeWithUndo(key);
     const ok = await confirm({
       title: `¿Eliminar «${block.name}»?`,
-      description:
-        "Se quita del borrador junto con lo que tiene. Podés deshacerlo desde el aviso que aparece después.",
+      description: "Se quita con lo que tiene. Podés deshacerlo.",
       body: (
         <ul>
           {lines.map((line) => (

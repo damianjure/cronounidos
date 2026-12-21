@@ -39,7 +39,7 @@ const invalid = {
 const writeError = (error: DbErrorLike) => ({
   message: isDbError(error, "forbidden")
     ? "No tenés permiso para corregir esta participación."
-    : "No se pudo guardar. Intentá de nuevo.",
+    : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
 });
 
 export async function setCierreParticipation(

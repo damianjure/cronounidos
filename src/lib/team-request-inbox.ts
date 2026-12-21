@@ -31,7 +31,7 @@ export async function loadTeamRequestInbox(
     if (error || !parsed.success)
       return {
         rows: [],
-        error: "No se pudieron cargar las solicitudes. Volvé a intentar.",
+        error: "No se pudieron cargar las solicitudes. Reintentá.",
       };
     // E16: the note is readable only by who may resolve the request; a failed
     // read of the notes never blocks the list.
@@ -57,7 +57,7 @@ export async function loadTeamRequestInbox(
   } catch {
     return {
       rows: [],
-      error: "No se pudieron cargar las solicitudes. Volvé a intentar.",
+      error: "No se pudieron cargar las solicitudes. Reintentá.",
     };
   }
 }

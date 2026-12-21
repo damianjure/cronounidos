@@ -60,8 +60,7 @@ export function ChangePasswordForm({
           aria-invalid={attrs("password")["aria-invalid"]}
         />
         <span id="change-password-help" className="muted">
-          Al menos 10 caracteres. Una frase larga es mejor que una clave con
-          símbolos. Evitá tu nombre, tu correo y las claves comunes.
+          Mínimo 10 caracteres. Una frase larga es mejor.
         </span>
         {error("password")}
       </label>

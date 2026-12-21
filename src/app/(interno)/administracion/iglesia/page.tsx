@@ -37,7 +37,7 @@ export default async function Iglesia({
         <p className="notice" role="alert">
           {query.error === "datos"
             ? "Revisá la dirección: puede tener hasta 200 caracteres."
-            : "No pudimos guardar la dirección. Probá de nuevo."}
+            : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá."}
         </p>
       )}
       {error ? (

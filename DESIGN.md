@@ -1450,6 +1450,15 @@ El registro de noviembre (24/11/2026) pasó el 10/12/2026 a [docs/DESIGN-HISTORI
 ### Textos de sistema en lenguaje de equipo (aprobado el 19/12/2026)
 Recorrido por equipo, hallazgos 10 a 12. «Solapamientos» pasa a «Choques de horario» (título, ayuda y «Sin choques de horario detectados»); la excepción es «Dejarlo así, con motivo». La cobertura se lee «Todos confirmados», «Faltan confirmaciones» o «Faltan muchas confirmaciones». «Armando · 3 de 3» ya no se muestra junto a «Todos confirmados»: con todos confirmados y sin la marca del Responsable dice «Falta el “Listo”». Las vistas del cronograma son «Todo · Mi equipo · Lo mío».
 
+### Revisión de textos de toda la app (aprobada el 21/12/2026)
+
+El propietario aprobó entera la revisión de [docs/REVISION-TEXTOS-21-12.md](docs/REVISION-TEXTOS-21-12.md). Las reglas no cambian; se aplicaron en toda la app, y quedan dos fórmulas fijas:
+
+- **Error al guardar** (por red o sin causa conocida): «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.». Si el error dice algo propio (permiso, dato repetido, estado de la reunión), conserva esa parte y cierra con «Reintentá.».
+- **Error al cargar:** «No se pudo cargar {qué}. Reintentá.». En estos dos errores se dice «Reintentá», no «Probá de nuevo», «Intentá de nuevo» ni «Volvé a intentar». Los demás avisos todavía mezclan esos verbos.
+
+`tests/vocabulario.test.ts` busca en todo `src/` «Por confirmar», «Confirmó», «administración» como rol, «quien planifica», «Supabase», «Realtime» y «repertorio» en los textos.
+
 ### Correos (aprobado el 21/12/2026)
 
 El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de verlas en Gmail para Android en modo oscuro. Los bocetos aprobados, con datos ficticios, están en [docs/correos/](docs/correos/); las de cuenta (bocetos 05 y 06: invitación, confirmar correo, elegir contraseña y contraseña cambiada) ya se usan en `supabase/templates/`. Los 7 avisos que ya salen por Brevo (te asignaron, cambió el horario, se canceló, ya no estás en la tarea, alguien no puede, ¿podés tal día? y feedback) llevan la versión HTML con solo los datos que tiene el aviso, y el texto plano como respaldo; los otros 5 bocetos todavía no tienen envío.

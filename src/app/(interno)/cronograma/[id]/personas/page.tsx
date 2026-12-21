@@ -328,7 +328,7 @@ export default async function Personas({
       )}
       {failed.length > 0 && (
         <p role="alert" className="error">
-          No se pudo cargar {failed.join(", ")}. Probá de nuevo en un rato.
+          No se pudo cargar {failed.join(", ")}. Reintentá.
         </p>
       )}
       {success && <StatusNotice>{clash ?? success}</StatusNotice>}
