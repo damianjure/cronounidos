@@ -16,7 +16,10 @@ values('account_approved','account'),('google_identity','account')
 on conflict(kind) do nothing;
 
 -- Runs when the transaction commits (deferred), so the team the approval just
--- gave the person is already there. The payload carries names only: no address.
+-- gave the person is already there. auth.uid() is read at that point: PostgREST
+-- keeps its transaction-local claim until commit, and no function that approves
+-- a profile switches the claim in between. Only teams of the approver's
+-- organization are named. The payload carries names only: no address.
 create or replace function private.queue_account_approved_mail() returns trigger
 language plpgsql security definer set search_path='' as $$
 declare approver uuid:=auth.uid(); who text; names text[]; resp boolean;
@@ -29,7 +32,10 @@ begin
    select tm.team_id,false responsible from public.team_memberships tm where new.person_id is not null and tm.person_id=new.person_id
    union all
    select ar.team_id,ar.level='responsible' from public.area_roles ar where ar.user_id=new.user_id
-  ) s join public.teams t on t.id=s.team_id;
+  ) s join public.teams t on t.id=s.team_id
+  -- profiles.org_id can be empty: the approver's organization is the one that
+  -- approved, so only its teams (and roles in them) are named.
+  where exists(select 1 from public.memberships m where m.org_id=t.org_id and m.user_id=approver and m.status='approved');
   perform private.enqueue_mail(new.user_id,'account_approved','approved',
    jsonb_strip_nulls(jsonb_build_object('approver',who,'teams',to_jsonb(names),'role',case when resp then 'responsible' else 'member' end)));
  exception when others then null;

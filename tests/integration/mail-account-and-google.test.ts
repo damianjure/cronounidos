@@ -98,6 +98,25 @@ it("a team the person already belongs to is named, as a member", async () => {
   });
 });
 
+it("a role in another organization is not named", async () => {
+  await pending(NEW2);
+  await w.db.exec(
+    `insert into public.memberships(org_id,user_id,status) values('${id(101)}','${id(NEW2)}','approved');
+     insert into public.area_roles(org_id,user_id,team_id,level) values('${id(101)}','${id(NEW2)}','${w.foreignTeam}','responsible')`,
+  );
+  try {
+    await approve(NEW2, "member");
+    expect((await queued(NEW2))[0].payload).toMatchObject({
+      teams: [],
+      role: "member",
+    });
+  } finally {
+    await w.db.exec(
+      `delete from public.memberships where org_id='${id(101)}' and user_id='${id(NEW2)}'`,
+    );
+  }
+});
+
 it("approving twice queues one", async () => {
   await pending(NEW);
   await approve(NEW, "member");
@@ -109,10 +128,19 @@ it("approving twice queues one", async () => {
 it("an account approved by itself, or with nobody signed in, queues none", async () => {
   // The person approving their own profile (the pre-approved invitation path).
   await pending(NEW);
+  // Transaction-local claim, as PostgREST sets it: still there at commit, when
+  // the deferred trigger reads it.
   await w.db.exec(
-    `select set_config('request.jwt.claim.sub','${id(NEW)}',false);update public.profiles set approved_at=now() where user_id='${id(NEW)}';select set_config('request.jwt.claim.sub','',false)`,
+    `begin;select set_config('request.jwt.claim.sub','${id(NEW)}',true);update public.profiles set approved_at=now() where user_id='${id(NEW)}';commit`,
   );
   expect(await queued(NEW)).toEqual([]);
+  // The same transaction-local claim from another person does queue it.
+  await pending(NEW);
+  await w.db.exec(
+    `begin;select set_config('request.jwt.claim.sub','${id(U.admin)}',true);update public.profiles set approved_at=now() where user_id='${id(NEW)}';commit`,
+  );
+  expect(await queued(NEW, "account_approved")).toHaveLength(1);
+  await w.db.exec("delete from private.mail_outbox");
   // No session at all (a job or the console).
   await pending(NEW);
   await w.db.exec(

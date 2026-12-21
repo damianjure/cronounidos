@@ -29,3 +29,4 @@ Assumptions (to confirm with the owner):
 - L1 (21/12/2026, owner): «arrancá la tanda 2»
 - L2: Risk: item 2 (trigger on `auth.identities`, account mail) and item 1 (new migration in production). Production migration needs the owner's OK.
 - L3: parent review moved «Hoy» to carry the date (DESIGN.md › Correos), which the first render left out.
+- L4: rls-reviewer: no blockers. Fixed: the self-approval test now keeps a transaction-local claim until commit (it passed even with the rule broken); mail 08 named teams and roles from other organizations (profiles.org_id can be empty), now only teams of the approver's organization. Hosted TRIGGER privilege on `auth.identities` was checked before building. Accepted: `query_canceled` is not swallowed (insert with on conflict, unlikely), soft delete of users is not used.
