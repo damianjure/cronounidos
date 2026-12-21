@@ -88,6 +88,10 @@ it("the row button and «Para completar» open the activity on «Personas»", ()
   // Tapping the rest of the row still opens «Datos».
   expect(editor).toContain('tab: DetailTab = "datos"');
 });
+it("the editor button says what is missing, like «Armado»", () => {
+  expect(editor).toContain("{missingResponsiblesLabel(toComplete.length)}");
+  expect(editor).not.toContain("Para completar:");
+});
 it("the publish count is the same one «Para completar» uses", () => {
   expect(editor).toMatch(
     /const withoutResponsible = blocksToComplete\(\s*current\.blocks,\s*coveredByWorship,\s*\)\.length/,

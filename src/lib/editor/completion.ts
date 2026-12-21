@@ -52,3 +52,11 @@ export function blocksToComplete(
       !covered(block),
   );
 }
+
+// One wording for the same count in the editor and in «Armado» (D2, owner,
+// 21/12/2026): say what is missing, never «N de M con responsable».
+export function missingResponsiblesLabel(missing: number) {
+  if (missing === 0) return "Todas con responsable";
+  if (missing === 1) return "Falta 1 responsable";
+  return `Faltan ${missing} responsables`;
+}

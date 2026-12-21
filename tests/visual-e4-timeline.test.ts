@@ -71,16 +71,26 @@ describe("E4 · option 3, the «Armado» bar", () => {
   it("counts activities with a responsible; headers and free time do not count", () => {
     expect(agendaReadiness(blocks)).toEqual({ done: 1, total: 2 });
   });
-  it("says «Armado» and «1 de 2 con responsable» above the list", async () => {
+  it("says «Armado» and «Falta 1 responsable» above the list", async () => {
     const out = await text(
       createElement(AgendaView, { blocks, editHref: "/cronograma/m1" }),
     );
     expect(out).toMatch(/class="agenda-ready"/);
     expect(out).toContain("Armado");
-    expect(out).toContain("1 de 2 con responsable");
+    expect(out).toContain("Falta 1 responsable");
+    expect(out).not.toContain("con responsable");
     expect(out.indexOf("agenda-ready")).toBeLessThan(
       out.indexOf("agenda-list"),
     );
+  });
+  it("says «Todas con responsable» when nothing is missing", async () => {
+    const out = await text(
+      createElement(AgendaView, {
+        blocks: [blocks[0], blocks[1], blocks[3]],
+        editHref: "/cronograma/m1",
+      }),
+    );
+    expect(out).toContain("Todas con responsable");
   });
   it("only whoever plans sees it: members cannot see every responsible", async () => {
     const out = await text(createElement(AgendaView, { blocks }));
