@@ -238,7 +238,7 @@ describe("local push verification", () => {
 
   describe("npm run verify", () => {
     const fullChecks =
-      "run lint\nrun typecheck\nrun format:check\nrun knip\nrun test:coverage\nrun build\naudit --omit=dev\n";
+      "run lint\nrun typecheck\nrun format:check\nrun knip\nrun docs:check\nrun test:coverage\nrun build\naudit --omit=dev\n";
 
     function fullVerify() {
       return run("node", ["scripts/verify-local.mjs"]);

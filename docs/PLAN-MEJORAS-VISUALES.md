@@ -2,7 +2,9 @@
 
 Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unidos — 8 mejoras visuales](https://claude.ai/artifact/11UrTxf9grpV6zmn3vY7pJ), donde cada una se compara con la pantalla actual («Hoy» frente a «Propuesta», a 360 px).
 
-**Estado: aprobado el 07/12/2026.** Se aprobaron todas las opciones menos la 9 (marca propia), que el propietario hará más adelante. Ninguna necesita librerías nuevas.
+**Estado al 21/12/2026:** cerrado. E1 a E9 terminadas y publicadas (#321 fusionado el 08/12/2026; ajustes posteriores en #326, #327, #330 y #331). Lo único abierto es la opción 9 (marca propia), que el propietario hará más adelante. La paleta de este plan quedó reemplazada por «Grafito y Ciruela» (ver `DESIGN.md`): no reconstruirla desde acá.
+
+**Aprobado el 07/12/2026.** Se aprobaron todas las opciones menos la 9 (marca propia), que el propietario hará más adelante. Ninguna necesita librerías nuevas.
 
 ## 1. Lo aprobado
 
@@ -58,7 +60,7 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
 
 ## 6. Estado y cómo retomar (actualizado el 08/12/2026)
 
-**Frase para retomar:** «continuar con las mejoras visuales». Leer esta sección, después `odd/tasks/mejoras-visuales.md` hasta `## Log` y seguir con el primer paso pendiente de abajo.
+~~**Frase para retomar:** «continuar con las mejoras visuales». Leer esta sección, después `odd/tasks/mejoras-visuales.md` hasta `## Log` y seguir con el primer paso pendiente de abajo.~~ Ya no hay nada que retomar: E1–E9 están terminadas y publicadas. Lo siguiente es la [revisión final en el celular](PLAN-REVISION-FINAL.md).
 
 **Rama:** `feat/mejoras-visuales`. E1–E4 se publicaron a pedido del propietario el 07/12/2026 («Publicalo») en el PR #321, con `main` fusionado. Base: `2420f34`.
 
@@ -104,9 +106,9 @@ Quince mejoras visuales elegidas por el propietario sobre el lienzo [Crono Unido
   - Pedido del propietario: «Si hay algo que la persona debe ver pone un símbolo de atención» y «Solo si entra y no rompe todo». Hechos con datos que ya existían: nota sin leer («Sin leer» y «Abrir nota») y tareas pendientes. Medido a 360 px en claro y oscuro con el Responsable de sonido (nota) y el de Multimedia (tareas): 0 fallas mías. Quedan 2 `boton-primario-fila` en «Terminar / Soltar», que ya estaban.
   - Revisión de capturas a pedido del propietario («hay doble línea y desbordes?»): arreglados la línea doble, el punto de color sobre la hora y «Cierre» cortado con cinco pestañas. Un barrido de desbordes con 6 roles a 360 y 1280 en tres reuniones dio 0; auditoría y contraste también en 0.
   - Quedan en PENDIENTES: «Hay cambios sin publicar.» en reuniones finalizadas y el origen desde Canciones y Mi servicio.
-- (Cumplido.) Lo próximo era E5 · Personas y cobertura (opción 7: anillo de progreso, caras y huecos por lugar libre, con los colores de equipo de la 4). Antes de tocar código, hacer la Revisión de flujo de esas pantallas y mostrar los hallazgos.
+- ~~Lo próximo era E5 · Personas y cobertura (opción 7: anillo de progreso, caras y huecos por lugar libre, con los colores de equipo de la 4). Antes de tocar código, hacer la Revisión de flujo de esas pantallas y mostrar los hallazgos.~~ (Cumplido.)
 
-### E5–E8 (08/12/2026, terminadas, sin publicar)
+### E5–E8 (08/12/2026, terminadas y publicadas en #321)
 
 - **E5 · Personas y cobertura:** cada equipo del resumen muestra un anillo con «n/m», la línea de estado en palabras, quién falta («Voz 2», «Nadie confirmó») y hasta 4 caras o huecos con «+N». El color del equipo sale de `teamTone` y se repite como punto en el acordeón de Puestos.
 - **E6 · Avisos:** la información se agrupa por día («Hoy · 2 nuevos») y la hora pasa a la línea de detalle, así el título entra en una línea. Los títulos de grupo pasan a 20/800.

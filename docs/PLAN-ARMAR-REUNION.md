@@ -2,7 +2,7 @@
 
 Auditoría y plan del 12/12/2026 sobre la persona que crea, arma y edita reuniones (Coordinación y Administración). Está escrito para retomarlo en una sesión nueva sin el chat anterior.
 
-**Estado:** auditoría hecha; hallazgo 2 comprobado y arreglado el 12/12/2026; la carga automática (etapa 1) construida y aplicada en producción el mismo día. Las etapas son una propuesta: el propietario pidió dejarlas anotadas para llevarlas a cabo, pero las decisiones marcadas «A decidir» siguen abiertas.
+**Estado al 21/12/2026:** casi todo construido y en producción: etapa 1 (#420, #422, migraciones `20270122100000` a `20270124100000` y `20270123100000` aplicadas), etapa 2 (#423, `20270125100000` aplicada), etapa 3 menos «Ocupada» y etapa 4. Todas las decisiones de «A decidir» están cerradas. Sigue abierto: el recorrido a 360 px con toques medidos (etapa 0; se junta con la etapa 7 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md), que es el único lugar para la prueba con personas), qué ve la persona de un borrador, crear varias fechas de una vez y «Ocupada» en otro equipo.
 
 **Pedido original del propietario (12/12/2026):**
 
@@ -117,7 +117,7 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 
 ### Etapa 0 · Cerrar las dudas
 - [x] Correr la prueba del anexo y anotar el resultado en el hallazgo 2.
-- [ ] Recorrer la app a 360 px como Admin y Coordinación, con una iglesia vacía y con una cargada, y reemplazar los toques estimados por los medidos. Preguntar antes si se activa el vigía.
+- [ ] Recorrer la app a 360 px como Admin y Coordinación, con una iglesia vacía y con una cargada, y reemplazar los toques estimados por los medidos. Preguntar antes si se activa el vigía. _(Abierto al 21/12/2026; se hace junto con la etapa 7 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md), la prueba con personas: no repetirla acá.)_
 
 ### Etapa 1 · Carga automática y «Duplicar»
 - [x] Al crear una reunión (en blanco con puestos, con plantilla o desde una habitual) y al agregar un puesto, asignar a quienes ya dijeron «puedo».
@@ -127,9 +127,9 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - [x] Al duplicar, pedir la fecha antes de copiar (cambio de pantalla).
 - [x] Al publicar un cambio de fecha, los confirmados vuelven a pendiente; la copia trae a las personas en pendiente, salvo quien dijo «puedo» (`20270122100000` y `20270122110000`, aplicadas en producción el 12/12/2026). Los ensayos de equipo no cargan a nadie.
 - [x] Al mover la fecha, que el diálogo de publicar y el aviso digan que hay que **confirmar de nuevo** (cambio de pantalla: boceto y textos antes).
-- [x] Tras la carga automática, «Se cargaron N personas» con **Deshacer** (tanda 3, migración `20270124100000` sin aplicar).
+- [x] Tras la carga automática, «Se cargaron N personas» con **Deshacer** (tanda 3, #422, migración `20270124100000` aplicada).
 - [ ] Antes de la carga automática, comprobar qué ve la persona de un borrador (en el código, los avisos salen solo con la reunión publicada).
-- [x] Arreglos de la carga (12/12/2026, `20270123100000`, sin aplicar en producción): errores reales a la vista; borrar una ausencia carga solo; al copiar a otra fecha, quien está ocupado a esa hora no entra, y al mover no se confirma; un «puedo» para la fecha de un borrador espera a que se publique.
+- [x] Arreglos de la carga (12/12/2026, #420, `20270123100000` aplicada en producción): errores reales a la vista; borrar una ausencia carga solo; al copiar a otra fecha, quien está ocupado a esa hora no entra, y al mover no se confirma; un «puedo» para la fecha de un borrador espera a que se publique.
 - **Límite:** solo se carga a quien dijo «puedo»; elegir personas solas sigue congelado.
 - **Listo cuando:** los cuatro casos sin asignar de la tabla del hallazgo 1 tienen una prueba (el de días ofrecidos según lo que se decida) y la copia con fecha nueva no trae a nadie confirmado por la fecha vieja.
 - **Riesgo alto:** asignaciones, permisos y concurrencia. Migración nueva, `rls-reviewer`, verificador independiente y OK del propietario antes de aplicarla en producción.
@@ -141,7 +141,7 @@ Una etapa por vez, cada una con su PR. Las que cambian una pantalla llevan antes
 - [ ] Idea para después: crear varias fechas de una vez (el mes), cada una con su plantilla.
 - [x] «Repetir cada semana» acepta equipos y reunión habitual.
 - [x] «Personas» muestra primero los equipos elegidos.
-- Construido el 12/12/2026 (tanda 4, migración `20270125100000` sin aplicar). «Copiar la anterior» pide fecha, hora y título, como el boceto aprobado.
+- Construido el 12/12/2026 (tanda 4, #423, migración `20270125100000` aplicada). «Copiar la anterior» pide fecha, hora y título, como el boceto aprobado.
 - **Listo cuando:** crear la reunión semanal desde una habitual lleva 3 toques o menos, sin contar publicar.
 
 ### Etapa 3 · Asignar en 3 toques

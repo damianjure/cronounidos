@@ -1,6 +1,6 @@
 # Plan: la experiencia de cada rol
 
-**Estado:** propuesto el 13/12/2026. Paleta y pantallas A a P aprobadas ese día ([DECISIONS.md](DECISIONS.md)). Etapas 1 a 6 publicadas el 14/12/2026 (#441); falta la 7.
+**Estado al 21/12/2026:** etapas 1 a 6 publicadas el 14/12/2026 (#441, con el correo encendido); paleta y pantallas A a P aprobadas el 13/12/2026 ([DECISIONS.md](DECISIONS.md)). Abierta solo la etapa 7, «Probar con tres personas»: es el único lugar para esa prueba; [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md) (recorrido a 360 px con toques medidos), [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) y [PLAN-REPASO-CELULAR-ROLES.md](PLAN-REPASO-CELULAR-ROLES.md) apuntan acá y no la repiten.
 
 Junta tres cosas: la revisión de UX por rol ([PENDIENTES.md](PENDIENTES.md)), lo que sirve del plan externo «Plan de gestión y operación» y de sus wireframes (13/12/2026), y la paleta «Grafito y Ciruela». Pantallas: [bocetos por rol](wireframes/ux-por-rol/README.md), letras A a P.
 

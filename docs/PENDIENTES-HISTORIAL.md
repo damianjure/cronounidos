@@ -686,7 +686,7 @@ Informe: [F7.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/pas
 ## Pasada F8 y F9 (19/11/2026)
 Informes: [F8.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2/F8.md) y [F9.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2/F9.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](https://github.com/damianjure/Crono-Docu/blob/main/informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
 
-- [ ] **Barra inferior con letra grande (alta; F8-04):** con zoom de Chrome ≥ 200 % «Más» queda fuera de pantalla y no se desliza; es la puerta a Cuenta, Personas, Notas y Pedidos.
+- [x] ~~**Barra inferior con letra grande (alta; F8-04):** con zoom de Chrome ≥ 200 % «Más» queda fuera de pantalla y no se desliza; es la puerta a Cuenta, Personas, Notas y Pedidos.~~ (copia histórica cerrada: sigue abierto en [PENDIENTES.md](PENDIENTES.md) › Ahora)
 - [ ] **Cancelar sin texto en el diálogo de eliminar (alta; F5-11):** poner un `cancelLabel` por defecto en `src/components/ui/confirm-dialog.tsx:70`.
 - [ ] **Editor a 200 % (media; F8-05) y a 133 % (media; F8-03):** «Publicar» y «Guardar ahora» se cortan; el título del bloque se parte dentro de la palabra.
 - [x] **Sin aviso al guardar plantilla de bloque (media; F9-07, S16).** *(Verificado contra el código de `main` el 20/11/2026: hecho; sin verlo en pantalla.)*
@@ -718,7 +718,7 @@ Se hace **después** de mergear y desplegar en local las tandas de arreglos (T1�
 - [ ] Atrás con cada menú y modal: cierra el menú o el diálogo sin salir de la pantalla ni deshacer una navegación (T1: F9-04, F9-05, F9-12, F7-12); diálogo abierto dentro de la hoja de detalle.
 - [ ] Aviso de falta de conexión en formularios y en el vivo con el servidor caído (F6-08, F7-15).
 - [ ] Editor: asa de arrastre intacta y alternativa de teclado de mover (el «Subir/Bajar» del detalle se retiró el 20/11), aviso al guardar plantilla de bloque (F9-07), esqueleto propio del editor (F9-09), doble guardado.
-- [ ] Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11).
+- [x] ~~Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11).~~ (copia histórica cerrada: sigue abierto en [PENDIENTES.md](PENDIENTES.md) › Ahora)
 - [ ] Borradores de notas y pedidos: se conservan tras un `?error=` y se barren al cerrar sesión; selector de pedidos sin reuniones cerradas (F6-03, F6-05).
 - [ ] Menú «⋯» de reuniones en `/cronograma`: se abre hacia arriba cuando no entra por abajo.
 - [ ] «Sesión venció» y volver a donde estaba; oferta repetida de equipo bloqueada; invitación rechazada que no diga «Aceptada» (decisiones de `DECISIONS.md` del 19/11).
