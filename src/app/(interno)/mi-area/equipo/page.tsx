@@ -78,7 +78,7 @@ const messages: Record<string, string> = {
   "formacion-quitada": "Formación quitada.",
   listo: "Listo. Al Coordinador le llegó el aviso.",
   consultada: "Consulta enviada. La respuesta aparece en Disponibilidad.",
-  "ya-consultada": "Ya tenía la consulta de ese día.",
+  "ya-consultada": "Ya tenía esa consulta.",
 };
 
 const consultErrors: Record<string, string> = {

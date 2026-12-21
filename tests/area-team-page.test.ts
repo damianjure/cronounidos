@@ -444,7 +444,7 @@ it("says the one-person request was sent, or that it was already there", async (
   expect(await render({ ok: "consultada" })).toContain("Consulta enviada.");
   mount(teamData());
   expect(await render({ ok: "ya-consultada" })).toContain(
-    "Ya tenía la consulta de ese día.",
+    "Ya tenía esa consulta.",
   );
 });
 
