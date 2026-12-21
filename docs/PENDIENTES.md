@@ -427,7 +427,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ### En paneles externos (Supabase, Brevo, Google) (3)
 
-- [x] Correo de invitaciones: el SMTP de Brevo ya se configuró el 19/10/2026 (`docs/EMAIL.md`); revisado el 21/12/2026: el panel dice 30 correos por hora (`config.toml` dice 100; decisión 6 de `docs/PLAN-CORREOS.md`). (Pasada en el celular, versión eficiente, 18/11/2026)
+- [x] Correo de invitaciones: el SMTP de Brevo ya se configuró el 19/10/2026 (`docs/EMAIL.md`); revisado el 21/12/2026: el panel pasó de 30 a 100 correos por hora, igual que `config.toml`. (Pasada en el celular, versión eficiente, 18/11/2026)
 - [x] Hecho el 21/12/2026, verificado al recargar; «Password changed» encendido. Pegar en el panel de Supabase real las 4 plantillas de cuenta nuevas (`supabase/templates/`) y sus asuntos de `supabase/config.toml`: `config push` no se usa. (plantillas de correo, 21/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 
