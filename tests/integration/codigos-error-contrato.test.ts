@@ -180,6 +180,9 @@ const reshapedLater = [
   "finish_mail_email",
   // El despachador del cron también despierta al worker por esta cola.
   "kick_feedback_email_worker",
+  // Tanda 2: correos de cuenta aprobada y de Google conectado.
+  "queue_account_approved_mail",
+  "queue_google_identity_mail",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
