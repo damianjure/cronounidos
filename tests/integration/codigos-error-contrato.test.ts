@@ -142,6 +142,10 @@ const reshapedLater = [
   "team_stepped_down",
   // «Te toca» con la hora del turno: agrega una columna al retorno.
   "my_assignment_calendar",
+  // Notas: quién la lee, última respuesta en la lista y equipo de cada candidato.
+  "list_team_notes",
+  "open_team_note",
+  "team_note_candidates",
   // Notas de equipo: la condición de estado de quién lee y de cuándo pierde acceso.
   "note_readers",
   "note_access_on_confirmation",

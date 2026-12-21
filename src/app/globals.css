@@ -6802,6 +6802,9 @@ a.directory-person-link,
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+/* A note, its replies and the answer box: one thread, 8 between cards. */
+.note-thread { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.note-thread + .editor-toolbar { margin-top: var(--space-2); }
 .notice-dot { flex: none; width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); background: var(--accent); }
 .tap-row.notice-plain { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); }
 .notice-group .tap-row-text > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

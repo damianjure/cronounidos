@@ -24,9 +24,21 @@ const dot = <span className="notice-dot" aria-hidden="true" />;
 
 // A note is only who wrote it, when, and the meeting: its text, and above all
 // a note with mentions, never goes into the list.
+// With replies, the row speaks of the latest one and its time.
+function noteActivity(n: TeamNote) {
+  return n.lastReplyAt ?? n.createdAt;
+}
+function noteTitle(n: TeamNote) {
+  if (!n.lastReplyAt) {
+    return n.mine ? "Novedades en tu nota" : `${n.author} dejó una nota`;
+  }
+  if (n.lastReplyMine) return "Respondiste";
+  const who = n.lastReplyAuthor ?? "Alguien";
+  return n.mine ? `${who} respondió en tu nota` : `${who} respondió`;
+}
 function noteRow(n: TeamNote) {
   const detail = [
-    historyHour(n.createdAt),
+    historyHour(noteActivity(n)),
     `Para ${n.teams.join(" · ")}`,
     n.meetingTitle,
     n.withMentions ? "Con menciones" : null,
@@ -41,7 +53,7 @@ function noteRow(n: TeamNote) {
       title={
         <>
           {n.unread && <span className="visually-hidden">Sin leer: </span>}
-          {n.mine ? "Novedades en tu nota" : `${n.author} dejó una nota`}
+          {noteTitle(n)}
         </>
       }
       detail={detail}
@@ -89,7 +101,7 @@ export async function BandejaLeer({
     })),
     ...notes.map((n) => ({
       key: n.id,
-      at: n.createdAt,
+      at: noteActivity(n),
       unread: n.unread,
       row: noteRow(n),
     })),

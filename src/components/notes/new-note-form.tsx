@@ -26,7 +26,7 @@ export type NoteSheetData = {
   teams: { id: string; name: string }[];
   teamsTruncated: boolean;
   meetings: { id: string; title: string; date: string }[];
-  candidates: { userId: string; name: string }[];
+  candidates: { userId: string; name: string; teams: string[] }[];
 };
 
 /** Everything the «Nueva nota» sheet needs; `canSend` false means no button. */
@@ -67,6 +67,17 @@ export async function loadNoteSheetData(
     meetings: meetings.data ?? [],
     candidates: candidates.success ? candidates.data : [],
   };
+}
+
+/** Two people with the same name are told apart by their team. */
+function candidateLabel(
+  c: NoteSheetData["candidates"][number],
+  all: NoteSheetData["candidates"],
+) {
+  const repeated = all.filter((o) => o.name === c.name).length > 1;
+  return repeated && c.teams.length
+    ? `${c.name} · ${c.teams.join(", ")}`
+    : c.name;
 }
 
 /** The «Nueva nota» sheet. Opens from the button with target `sheet-nueva-nota`. */
@@ -115,7 +126,7 @@ export function NewNoteSheet({
             {data.candidates.map((c) => (
               <label key={c.userId} className="check">
                 <input type="checkbox" name="mention" value={c.userId} />{" "}
-                {c.name}
+                {candidateLabel(c, data.candidates)}
               </label>
             ))}
             <p className="muted">

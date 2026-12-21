@@ -18,13 +18,17 @@ export const noteList = z.array(
     ...base,
     withMentions: z.boolean(),
     replyCount: z.number(),
+    // Who answered last and when; never the text of the reply.
+    lastReplyAt: z.string().nullish(),
+    lastReplyAuthor: z.string().nullish(),
+    lastReplyMine: z.boolean().nullish(),
     unread: z.boolean(),
     archived: z.boolean(),
   }),
 );
 export const noteDetail = z.object({
   ...base,
-  mentions: z.array(z.string()),
+  mentions: z.array(z.object({ name: z.string(), me: z.boolean() })),
   archived: z.boolean(),
   replies: z.array(
     z.object({
@@ -37,7 +41,12 @@ export const noteDetail = z.object({
   ),
 });
 export const noteCandidates = z.array(
-  z.object({ userId: z.uuid(), name: z.string() }),
+  z.object({
+    userId: z.uuid(),
+    name: z.string(),
+    // Names of the chosen teams this person belongs to.
+    teams: z.array(z.string()).default([]),
+  }),
 );
 export type TeamNote = z.infer<typeof noteList>[number];
 

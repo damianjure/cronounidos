@@ -17,7 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] Alta · **Adoptar o no la copia «Simplificar por rol»** (rama `feat/simplificar-por-rol`): si se adopta, pasa a `DESIGN.md`, se aplican a la base real las cinco migraciones que faltan (`20270218121300`, `20270218121400`, `20270218121700`, `20270218121800` y `20270218121900`) y se publica. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Alta · **Adoptar o no la copia «Simplificar por rol»** (rama `feat/simplificar-por-rol`): si se adopta, pasa a `DESIGN.md`, se aplican a la base real las seis migraciones que faltan (`20270218121300`, `20270218121400`, `20270218121700`, `20270218121800`, `20270218121900` y `20270218122000`) y se publica. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~Alta · **Privacidad de ensayos en la app publicada:** aplicar a la base real la corrección de `team_stepped_down` (`20270218121500` y `20270218121600`), aunque no se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)~~ Aplicado a la base real con OK del propietario (20/12/2026), registrado con las versiones de los archivos.
 - [x] ~~**«Ya no puedo» con puesto y actividades:** anulaba solo el puesto y las actividades seguían confirmadas.~~ Construido en la copia (20/12/2026): pregunta qué deja. En la app publicada sigue como antes hasta que se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~**Que el Pastor cargue su propio mensaje** (título y enlace) sin pertenecer a Programa.~~ Construido en la copia (21/12/2026): solo donde figura como predicador. En la app publicada no está hasta que se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
@@ -123,10 +123,10 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Textos distintos para lo mismo: «Aún no lo sé» en Inicio y «Aún no sé» en la reunión; «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 - [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
-- [ ] Nota: quien la recibe ve «Solo la leen Tomás Benítez»; falta la autora («Solo la leen vos y Carla Domínguez»). (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
-- [ ] Bandeja › Leer: después de una respuesta, el renglón de la nota sigue diciendo «Carla Domínguez dejó una nota» con la hora original; debería mostrar la última respuesta y su hora. (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
-- [ ] Mencionar en una nota: «Juan Pérez» aparece dos veces sin forma de distinguirlos (agregar equipo o función). (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
-- [ ] Hilo de una nota: el espacio entre respuestas no es parejo. (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
+- [x] ~~Nota: quien la recibe ve «Solo la leen Tomás Benítez»; falta la autora («Solo la leen vos y Carla Domínguez»).~~ Arreglado en la copia (21/12/2026): «Solo la leen Carla Domínguez y vos». (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
+- [x] ~~Bandeja › Leer: después de una respuesta, el renglón de la nota sigue diciendo «Carla Domínguez dejó una nota» con la hora original; debería mostrar la última respuesta y su hora.~~ Arreglado en la copia (21/12/2026): «Carla Domínguez respondió» con la hora de la última respuesta. (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
+- [x] ~~Mencionar en una nota: «Juan Pérez» aparece dos veces sin forma de distinguirlos (agregar equipo o función).~~ Arreglado en la copia (21/12/2026): si el nombre se repite, va con su equipo («Juan Pérez · Música»). (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
+- [x] ~~Hilo de una nota: el espacio entre respuestas no es parejo.~~ Arreglado en la copia (21/12/2026): 8 entre la nota, las respuestas, la caja de respuesta y los botones. (prueba de notas entre el celular y Playwright, copia «Simplificar por rol», 21/12/2026)
 
 ### Reunión y editor (27)
 
