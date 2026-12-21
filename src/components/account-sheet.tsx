@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ChevronRight, X } from "lucide-react";
 
 /** Opens the `AccountSheet` dialog with that id (a native modal dialog). */
@@ -81,15 +81,22 @@ export function AccountSheet({
   title,
   summary,
   icon,
+  openOnLoad,
   children,
 }: {
   id: string;
   title: string;
   summary?: ReactNode;
   icon: ReactNode;
+  /** Opens the sheet when the page loads (a deep link). */
+  openOnLoad?: boolean;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (openOnLoad && dialog.current && !dialog.current.open)
+      dialog.current.showModal();
+  }, [openOnLoad]);
   return (
     <li className="tap-row">
       <button

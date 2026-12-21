@@ -340,7 +340,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo. (UX por rol, 13/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
 - [x] ~~Correos con el estilo de la app y voseo argentino en los textos~~: las 14 plantillas aprobadas el 21/12/2026 (DESIGN.md › Correos, bocetos en `docs/correos/`); las 4 de cuenta ya están en `supabase/templates/`. (UX por rol, 13/12/2026)
-- [ ] Envío de los avisos de equipo por correo: el de asignación ya tiene su cola (`supabase/migrations/20270205100000_assignment_email_outbox.sql`, `src/lib/notifications/assignment-email.ts`); faltan las otras 11 plantillas aprobadas (recordatorio, cambio, resumen, pedido, cuenta aprobada, feedback, reemplazo, sin respuesta, días, invitación por vencer y Google conectado): elegir el servicio (hoy solo Brevo, para el feedback) y armar el envío. Los botones de respuesta abren la app, nunca confirman solos. (plantillas de correo, 21/12/2026)
+- [ ] Pasar al diseño HTML aprobado (las 12 plantillas restantes: asignación, recordatorio, cambio, resumen, pedido, cuenta aprobada, feedback, reemplazo, sin respuesta, días, invitación por vencer y Google conectado) los avisos de equipo que ya salen por Brevo como texto plano (6 avisos, ver `src/lib/notifications/assignment-email.ts`). Los botones de respuesta abren la app, nunca confirman solos. (plantillas de correo, 21/12/2026)
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)
 - [ ] Mensajes que faltan: cuenta eliminada y oferta repetida (h:790) (Verificación contra el código, 20/11/2026)
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. (revisión de código, 14/12/2026)
@@ -427,7 +427,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 
 ### En paneles externos (Supabase, Brevo, Google) (3)
 
-- [ ] Correo de invitaciones (Brevo SMTP): configuración en panel de Supabase. (Pasada en el celular, versión eficiente, 18/11/2026)
+- [ ] Correo de invitaciones: el SMTP de Brevo ya se configuró el 19/10/2026 (`docs/EMAIL.md`); falta revisar en Authentication › Rate Limits del panel de Supabase (con SMTP propio el límite por defecto es 30 por hora). (Pasada en el celular, versión eficiente, 18/11/2026)
 - [ ] Pegar en el panel de Supabase real las 4 plantillas de cuenta nuevas (`supabase/templates/`) y sus asuntos de `supabase/config.toml`: `config push` no se usa. (plantillas de correo, 21/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 

@@ -21,7 +21,9 @@ import { serverClient } from "@/lib/supabase/server";
 import { accountTeamsSummary } from "@/lib/account-teams";
 import { levelLabel } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
-import { savePrimaryFunction, saveReminderHour } from "./actions";
+import { savePrimaryFunction, saveNoticePreferences } from "./actions";
+import { NoticePreferences } from "@/components/notice-preferences";
+import { mailSummary } from "@/lib/mail-preferences";
 import { fetchMyTeamNames } from "./my-teams";
 import { permissionAsker } from "@/lib/permission-rpc";
 
@@ -104,6 +106,14 @@ export default async function Account({
   )
     .then((context) => context?.areas ?? [])
     .catch(() => []);
+  const responsibleOf = nav
+    .filter((area) => area.level === "responsible")
+    .map((area) => area.name);
+  const mutedResult = await access.client.rpc("my_mail_muted");
+  const muted: string[] =
+    !mutedResult.error && Array.isArray(mutedResult.data)
+      ? mutedResult.data.map(String)
+      : [];
   const levelOf = (team: string) =>
     levelLabel(
       nav.find((area) => area.name === team)?.level === "responsible"
@@ -135,12 +145,7 @@ export default async function Account({
       "No se pudo guardar la función principal. Probá de nuevo.",
       "alert",
     ],
-    [params.ok === "hora", "Hora guardada.", "status"],
-    [
-      params.error === "hora",
-      "No se pudo guardar la hora. Probá de nuevo.",
-      "alert",
-    ],
+    [params.ok === "avisos", "Avisos guardados.", "status"],
   ];
 
   return (
@@ -311,29 +316,16 @@ export default async function Account({
         <AccountSheet
           id="account-notices"
           title="Notificaciones"
-          summary={`Tareas el día anterior a las ${String(reminderHour).padStart(2, "0")}:00`}
+          summary={mailSummary(muted, responsibleOf, reminderHour)}
+          openOnLoad={params.abrir === "notificaciones"}
           icon={<Bell size={18} aria-hidden="true" />}
         >
-          <form action={saveReminderHour} className="account-reminder">
-            <label className="account-card">
-              <span>
-                <strong>Recordatorio de tareas</strong>
-                <small>El día anterior</small>
-              </span>
-              <select
-                name="hour"
-                aria-label="Recordarme tareas el día anterior a las"
-                defaultValue={String(reminderHour)}
-              >
-                {Array.from({ length: 24 }, (_, h) => (
-                  <option key={h} value={h}>
-                    {String(h).padStart(2, "0")}:00
-                  </option>
-                ))}
-              </select>
-            </label>
-            <SubmitButton>Guardar</SubmitButton>
-          </form>
+          <NoticePreferences
+            action={saveNoticePreferences}
+            muted={muted}
+            responsibleOf={responsibleOf}
+            reminderHour={reminderHour}
+          />
         </AccountSheet>
 
         <AccountSheet

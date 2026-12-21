@@ -41,6 +41,8 @@ const when = (date: string, time?: string) =>
   `${day.format(new Date(`${date}T00:00:00Z`))}${time ? ` a las ${time}` : ""}`;
 
 const footer = "Recibís este correo porque tenés una cuenta en Crono US.";
+const choose = (origin: string) =>
+  `Elegir qué avisos recibir: ${origin}/cuenta?abrir=notificaciones`;
 
 export function assignmentMail(m: AssignmentMessage, origin: string) {
   const title = (m.title ?? "").replace(/[\r\n]+/g, " ").trim();
@@ -50,7 +52,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
   if (m.kind === "availability_asked")
     return {
       subject: `¿Podés el ${when(m.date)}?`,
-      text: `¿Podés el ${when(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/bandeja?tab=responder#disponibilidad\n\n${footer}`,
+      text: `¿Podés el ${when(m.date)}?${roles ? `\nEs por: ${roles}.` : ""}\n\nContestá acá: ${origin}/bandeja?tab=responder#disponibilidad\n\n${footer}\n${choose(origin)}`,
     };
   const [subject, body] = {
     assigned: [
@@ -76,7 +78,7 @@ export function assignmentMail(m: AssignmentMessage, origin: string) {
   }[m.kind];
   return {
     subject: `${subject}: ${title}`,
-    text: `${body}\n\n${footer}`,
+    text: `${body}\n\n${footer}\n${choose(origin)}`,
   };
 }
 
