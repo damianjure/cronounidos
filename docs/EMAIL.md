@@ -184,3 +184,12 @@ Consulta acotada en Gmail por remitente/asunto/fecha, lectura de headers sin cue
 - Vercel Production: `FEEDBACK_FROM_EMAIL=avisos@unidos.digital` y nuevo despliegue. La cola de avisos estaba vacía al cambiar, así que ningún trabajo quedó retenido por `configuration_changed`.
 - Responder desde Gmail como esas direcciones requiere configurar «Enviar como» con el SMTP de Brevo; lo hace el propietario con su propia clave SMTP.
 
+
+## Cola de correos sin reunión (`private.mail_outbox`) — tanda 1 de PLAN-CORREOS
+
+Segunda cola para los correos que no cuelgan de una reunión (cuenta, seguridad, resúmenes). Misma forma que la de asignaciones: `claim_mail_emails` / `finish_mail_email` (solo `service_role`), remitente y origen congelados en el primer reclamo, lease de dos minutos, cinco intentos, ventana de diez minutos, una fila por persona, tipo y hecho (`enqueue_mail` es idempotente). El texto se arma al mandar, en `src/lib/mail/outbox.ts`, desde el `payload` congelado. Migración `20270218122200_mail_outbox.sql`, no aplicada todavía al Supabase real.
+
+- **Tipos.** `private.mail_kinds` (tipo → clase) y `src/lib/mail/kinds.ts` (cómo se redacta). Clases: `account` (cuenta y seguridad: no se apaga y no lleva «Elegir qué avisos recibir»), `notice` y `bulk`. Esta tanda no trae ningún tipo; agregar uno es una fila en la migración que lo encola más su entrada en `kinds.ts`. Si se puede apagar, además va a `src/lib/mail-preferences.ts`; `set_my_mail_muted` ya acepta todo tipo registrado que no sea `account`.
+- **Prioridad.** Por invocación (5 envíos): cuenta primero, después feedback y asignaciones, después los avisos de esta cola y, al final, los masivos.
+- **Tope diario.** `private.mail_sent_today()` cuenta lo aceptado desde medianoche de Buenos Aires en las tres colas; `private.mail_daily_limit` es el único lugar con los números: masivos frenan en 250, el resto en 300 (Brevo gratis, sumando Supabase Auth, que la base no puede contar). Solo `claim_mail_emails` lo aplica: un trabajo que no entra queda tal cual y sale al día siguiente. Los reclamos de feedback y asignaciones no lo consultan; si el proveedor rechaza por tope, siguen su reintento normal.
+- **Encendido.** Variable `MAIL_OUTBOX_ENABLED=true` (mismos remitente, clave y origen que los otros canales) y, para que el cron despierte al worker, el secreto de Vault `crono_unidos_mail_outbox_enabled` = `true`. Apagado por defecto.

@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { adminClient } from "@/lib/supabase/admin";
 import { mailConfig, processFeedbackEmails } from "@/lib/feedback/email";
 import { processAssignmentEmails } from "@/lib/notifications/assignment-email";
+import { processMailOutbox } from "@/lib/mail/outbox";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function POST(request: Request) {
@@ -25,7 +26,8 @@ export async function POST(request: Request) {
     );
   const feedback = mailConfig(process.env);
   const assignment = mailConfig(process.env, "ASSIGNMENT_EMAIL_ENABLED");
-  if (!feedback && !assignment)
+  const outbox = mailConfig(process.env, "MAIL_OUTBOX_ENABLED");
+  if (!feedback && !assignment && !outbox)
     return Response.json(
       { error: "email_not_configured" },
       { status: 503, headers: { "Cache-Control": "no-store" } },
@@ -34,17 +36,30 @@ export async function POST(request: Request) {
     const client = adminClient();
     const rpc = (name: string, args: Record<string, unknown>) =>
       client.rpc(name, args);
-    const result = feedback
-      ? await processFeedbackEmails(rpc, feedback)
-      : { processed: 0, accepted: 0, deferred: 0, failed: 0 };
-    // Both channels share the five sends that fit in one invocation.
-    const limit = 5 - result.processed;
+    // The five sends that fit in one invocation go in this order: account and
+    // security mail, the feedback and assignment notices, the other notices of
+    // the second outbox and, last, its bulk mail.
+    let left = 5;
+    const account = outbox
+      ? await processMailOutbox(rpc, outbox, ["account"], left)
+      : undefined;
+    left -= account?.processed ?? 0;
+    const result =
+      feedback && left > 0
+        ? await processFeedbackEmails(rpc, feedback, fetch, left)
+        : { processed: 0, accepted: 0, deferred: 0, failed: 0 };
+    left -= result.processed;
     const assignments =
-      assignment && limit > 0
-        ? await processAssignmentEmails(rpc, assignment, limit)
+      assignment && left > 0
+        ? await processAssignmentEmails(rpc, assignment, left)
+        : undefined;
+    left -= assignments?.processed ?? 0;
+    const rest =
+      outbox && left > 0
+        ? await processMailOutbox(rpc, outbox, ["notice", "bulk"], left)
         : undefined;
     return Response.json(
-      { ...result, assignments },
+      { ...result, assignments, mail: outbox ? { account, rest } : undefined },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

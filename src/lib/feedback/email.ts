@@ -26,7 +26,8 @@ export function mailConfig(
   env: Record<string, string | undefined>,
   flag:
     | "FEEDBACK_EMAIL_ENABLED"
-    | "ASSIGNMENT_EMAIL_ENABLED" = "FEEDBACK_EMAIL_ENABLED",
+    | "ASSIGNMENT_EMAIL_ENABLED"
+    | "MAIL_OUTBOX_ENABLED" = "FEEDBACK_EMAIL_ENABLED",
 ) {
   if (env[flag] !== "true") return null;
   const sender = z.email().max(254).safeParse(env.FEEDBACK_FROM_EMAIL);
@@ -196,11 +197,12 @@ export async function processFeedbackEmails(
   rpc: MailRpc,
   config: NonNullable<ReturnType<typeof mailConfig>>,
   fetcher: typeof fetch = fetch,
+  limit = 5,
 ) {
   const claimed = await rpc("claim_feedback_emails", {
     p_sender: config.sender,
     p_origin: config.origin,
-    p_limit: 5,
+    p_limit: limit,
   });
   if (claimed.error) throw new Error("Mail queue unavailable");
   const jobs = z.array(emailJob).max(5).parse(claimed.data);

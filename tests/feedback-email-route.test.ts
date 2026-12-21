@@ -90,3 +90,49 @@ it("con los dos canales apagados no hay worker; solo asignaciones encendido sí 
     "claim_assignment_emails",
   ]);
 });
+
+it("con la cola sin reunión encendida sirve cuenta primero, luego avisos y masivos al final", async () => {
+  for (const [key, value] of Object.entries({
+    FEEDBACK_WORKER_SECRET: secret,
+    FEEDBACK_EMAIL_ENABLED: "true",
+    ASSIGNMENT_EMAIL_ENABLED: "true",
+    MAIL_OUTBOX_ENABLED: "true",
+    FEEDBACK_FROM_EMAIL: "crono@example.invalid",
+    APP_URL: "https://crono.example.invalid",
+    BREVO_API_KEY: "fictitious-api-key-only",
+  }))
+    vi.stubEnv(key, value);
+  const rpc = vi.fn(async () => ({ data: [], error: null }));
+  admin.mockReturnValue({ rpc });
+  expect((await POST(request(secret))).status).toBe(200);
+  const calls = rpc.mock.calls as unknown as [
+    string,
+    Record<string, unknown>,
+  ][];
+  expect(calls.map((c) => [c[0], c[1].p_classes])).toEqual([
+    ["claim_mail_emails", ["account"]],
+    ["claim_feedback_emails", undefined],
+    ["claim_assignment_emails", undefined],
+    ["claim_mail_emails", ["notice", "bulk"]],
+  ]);
+});
+
+it("la cola sin reunión sola alcanza para encender el worker, y apagada no se toca", async () => {
+  for (const [key, value] of Object.entries({
+    FEEDBACK_WORKER_SECRET: secret,
+    FEEDBACK_EMAIL_ENABLED: "false",
+    MAIL_OUTBOX_ENABLED: "true",
+    FEEDBACK_FROM_EMAIL: "crono@example.invalid",
+    APP_URL: "https://crono.example.invalid",
+    BREVO_API_KEY: "fictitious-api-key-only",
+  }))
+    vi.stubEnv(key, value);
+  const rpc = vi.fn(async () => ({ data: [], error: null }));
+  admin.mockReturnValue({ rpc });
+  const response = await POST(request(secret));
+  expect(response.status).toBe(200);
+  expect((rpc.mock.calls as unknown as [string][]).map((c) => c[0])).toEqual([
+    "claim_mail_emails",
+    "claim_mail_emails",
+  ]);
+});
