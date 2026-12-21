@@ -11,6 +11,7 @@ const MAIL_KINDS = [
   "planner_unavailable_response",
   "meeting_reminder",
   "assignment_no_answer",
+  "invitation_expired",
 ] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 
@@ -39,6 +40,12 @@ export function mailGroups(responsibleOf: string[]): MailGroup[] {
         { kind: "availability_asked", label: "¿Podés tal día?" },
         { kind: "feedback_requested", label: "Te piden tu opinión" },
         { kind: "assignment_no_answer", label: "Te falta responder" },
+      ],
+    },
+    {
+      title: "Invitaciones",
+      options: [
+        { kind: "invitation_expired", label: "Venció una invitación tuya" },
       ],
     },
   ];

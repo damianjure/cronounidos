@@ -364,5 +364,12 @@ it("applying the migration again changes nothing", async () => {
   });
   const before = await snapshot();
   await db.exec(readFileSync(MIGRATION, "utf8"));
+  // Tanda 5 patches claim_mail_emails after this migration, so it goes again.
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218122500_mail_invitation_expiring.sql",
+      "utf8",
+    ),
+  );
   expect(await snapshot()).toEqual(before);
 });

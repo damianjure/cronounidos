@@ -62,6 +62,20 @@ const noAnswerPayload = z.strictObject({
   days: z.number().int().min(1),
 });
 
+const expiringPayload = z.strictObject({
+  person: z.string().min(1).optional(),
+  inviter: z.string().min(1).optional(),
+  teams: z.array(z.string().min(1)).optional(),
+  expires: z.iso.date(),
+  days: z.number().int().min(0),
+});
+
+const expiredPayload = z.strictObject({
+  person: z.string().min(1).optional(),
+  teams: z.array(z.string().min(1)).optional(),
+  days: z.number().int().min(1),
+});
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -403,9 +417,101 @@ const assignmentNoAnswer: MailKind = {
   },
 };
 
+// Mail 13, to the invited person, 3 days before the invitation expires. It
+// never shows the inviter's address; «Aceptar invitación» opens the sign-up
+// page (password or Google), because the invite link of the first email
+// expires long before.
+const invitationExpiring: MailKind = {
+  class: "account",
+  render(payload, origin, recipient, now = new Date()) {
+    const p = expiringPayload.parse(payload);
+    const to = need(recipient);
+    const away = daysFrom(now, p.expires);
+    const title =
+      away <= 0
+        ? "Vence hoy"
+        : away === 1
+          ? "Vence mañana"
+          : `Vence en ${away} días`;
+    const date = lower(dateLine(p.expires));
+    const until = `Hasta el ${date}`;
+    const weekday = date.split(" ")[0];
+    const kicker = p.teams?.length
+      ? `Tu invitación a ${listed(p.teams)}`
+      : "Tu invitación";
+    const first = p.inviter?.split(" ")[0];
+    const who = p.inviter ? `${p.inviter} te invitó` : "Te invitaron";
+    const body = `Hola${p.person ? `, ${p.person}` : ""}. ${who} y todavía no entraste. Después del ${weekday} el enlace deja de andar.`;
+    const enter = `Entrá con ${to}: con una contraseña nueva o con «Continuar con Google».`;
+    const decline = `¿No vas a sumarte? Avisale a ${first ?? "quien te invitó"} y no te llegan más correos.`;
+    const href = `${origin}/registro`;
+    const footer =
+      "Un solo recordatorio por invitación, 3 días antes de que venza.";
+    return {
+      subject: `Tu invitación vence el ${date}`,
+      text: [
+        kicker,
+        title,
+        until,
+        "",
+        body,
+        "",
+        `Aceptar invitación: ${href}`,
+        enter,
+        "",
+        decline,
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: `${first ? `${first} te invitó` : "Te invitaron"} hace ${p.days} ${p.days === 1 ? "día" : "días"}. Aceptala con este mismo correo.`,
+        kicker,
+        title,
+        subtitle: until,
+        blocks: [
+          { kind: "p", text: body },
+          { kind: "p", text: enter },
+          { kind: "p", text: decline, soft: true },
+        ],
+        action: { kind: "button", label: "Aceptar invitación", href },
+        footer,
+      },
+    };
+  },
+};
+
+// Mail 13, to whoever invited, when it expired without an answer.
+const invitationExpired: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = expiredPayload.parse(payload);
+    const team = p.teams?.length ? listed(p.teams) : null;
+    const title = p.person
+      ? `Venció la de ${p.person}`
+      : "Venció una invitación";
+    const body = `Pasaron ${p.days} días y no entró. Podés reenviársela o sacarlo de la lista.`;
+    const label = team ? `Ver invitaciones de ${team}` : "Ver invitaciones";
+    const href = `${origin}${team ? "/mi-area/equipo" : "/personas"}`;
+    const kicker = team ? `Invitaciones de ${team}` : "Invitaciones";
+    return {
+      subject: title,
+      text: [kicker, title, "", body, "", `${label}: ${href}`].join("\n"),
+      page: {
+        preheader: body,
+        kicker,
+        title,
+        blocks: [{ kind: "p", text: body }],
+        action: { kind: "link", label, href },
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
   meeting_reminder: meetingReminder,
   assignment_no_answer: assignmentNoAnswer,
+  invitation_expiring: invitationExpiring,
+  invitation_expired: invitationExpired,
 };
