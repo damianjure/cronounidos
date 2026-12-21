@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
+import { setMailQuiet } from "../helpers/mail-quiet";
 import { migratedDb } from "./support/migrated-db";
 
 let db: PGlite;
@@ -378,5 +379,13 @@ it("applying the migration again changes nothing", async () => {
       "utf8",
     ),
   );
+  // Quiet hours patch it once more; the suite's «never quiet» clock goes back.
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270218122900_mail_quiet_hours.sql",
+      "utf8",
+    ),
+  );
+  await setMailQuiet(db);
   expect(await snapshot()).toEqual(before);
 });

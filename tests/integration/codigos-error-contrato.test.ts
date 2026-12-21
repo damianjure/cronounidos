@@ -174,6 +174,8 @@ const reshapedLater = [
   // contra la lista de tipos registrados.
   "mail_daily_limit",
   "mail_sent_today",
+  "mail_quiet",
+  "mail_quiet_now",
   "mutable_mail_kinds",
   "enqueue_mail",
   "claim_mail_emails",

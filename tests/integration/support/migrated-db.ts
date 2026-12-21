@@ -13,6 +13,7 @@ import {
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setMailQuiet } from "../../helpers/mail-quiet";
 
 // Una base PGlite con todas las migraciones ya aplicadas, sin reaplicarlas en
 // cada archivo de prueba. Aplicar las ~436 migraciones cuesta ~12 s; cargar
@@ -140,5 +141,7 @@ export async function migratedDb(
     loadDataDir: new Blob([new Uint8Array(await dump)]),
   });
   await db.waitReady;
+  // Mail quiet hours must not depend on the hour the suite runs at.
+  await setMailQuiet(db);
   return db;
 }
