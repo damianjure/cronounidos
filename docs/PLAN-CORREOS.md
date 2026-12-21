@@ -49,7 +49,7 @@ Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tan
 ## Decisiones del propietario
 
 1. ~~Recordatorio: el boceto dice 18:00 y la hora por defecto de la app es 17:00.~~ Decidido el 21/12/2026: queda 17:00, como la app; el correo dice la hora que eligió cada persona.
-2. Pedido: decidido el 21/12/2026 agregar el cambio de dos fechas («El 3 por el 10»): el pedido suma la tarea que se ofrece a cambio, y la app (pedir, aceptar, rechazar) lo muestra igual que el correo. Falta decidir qué plazo lleva.
+2. Pedido: decidido el 21/12/2026 agregar el cambio de dos fechas («El 3 por el 10»): el pedido suma la tarea que se ofrece a cambio, y la app (pedir, aceptar, rechazar) lo muestra igual que el correo. Plazo decidido el 21/12/2026: 3 días desde que se pide; el correo dice la fecha con el mes («Respondé antes del jueves 24 de diciembre»). Supuesto a confirmar al construir: si la primera de las dos reuniones es antes, el plazo vence antes de esa reunión.
 3. Días: ¿qué fecha manda el correo? Por ejemplo, «el día 20 de cada mes, para el mes siguiente».
 4. Resumen semanal: ¿a quién le llega? ¿Solo a quien tiene algo esa semana, como dice el boceto?
 5. Plan de Brevo: ¿es el gratis (300 por día)? Define el tope.
