@@ -709,3 +709,182 @@ describe("request", () => {
     expect(() => request.render(bad, origin)).toThrow();
   });
 });
+
+const weekKind = MAIL_KINDS.week;
+const monday = new Date("2026-12-21T12:00:00Z");
+const nochebuena = "98000000-0000-4000-8000-000000000001";
+const general = "98000000-0000-4000-8000-000000000002";
+
+describe("week", () => {
+  const full = {
+    from: "2026-12-21",
+    turns: [
+      {
+        meetingId: nochebuena,
+        title: "Nochebuena",
+        date: "2026-12-24",
+        time: "20:00",
+        place: ["Sonido · Consola"],
+        state: "confirmed",
+      },
+      {
+        meetingId: general,
+        title: "Reunión general",
+        date: "2026-12-27",
+        time: "10:00",
+        place: ["Sonido · Consola"],
+        state: "pending",
+      },
+    ],
+    open: [{ meetingId: general, role: "Monitores", date: "2026-12-27" }],
+    waiting: { names: ["Ana", "Pablo"], more: 0 },
+    tasks: [{ title: "Preparar cables", date: "2026-12-23" }],
+  };
+
+  it("is bulk mail, so it counts for the day's cap and can be muted", () =>
+    expect(weekKind.class).toBe("bulk"));
+
+  it("words the week as the approved mock does", () => {
+    const r = weekKind.render(full, origin, to, monday);
+    expect(r.subject).toBe("Tu semana: 21 al 27 de diciembre");
+    expect(r.page.title).toBe("Tu semana");
+    expect(r.page.subtitle).toBe("21 al 27 de diciembre");
+    expect(r.page.preheader).toBe(
+      "Jueves y domingo. Falta quién haga Monitores el domingo.",
+    );
+    expect(r.text).toContain(
+      "2 reuniones · 1 lugar sin cubrir · 2 personas sin responder · 1 tarea",
+    );
+    expect(r.text).toContain("TE TOCA");
+    expect(r.text).toContain(
+      "Jue 24 dic · Nochebuena: 20:00 · Sonido · Consola · Confirmado",
+    );
+    expect(r.text).toContain(
+      `Dom 27 dic · Reunión general: 10:00 · Sonido · Consola · Confirmar: ${origin}/bandeja?tab=responder&meeting=${general}`,
+    );
+    expect(r.text).toContain("EN TU EQUIPO (SOS RESPONSABLE)");
+    expect(r.text).toContain(
+      "1. Sin cubrir: Monitores, domingo 27 de diciembre.",
+    );
+    expect(r.text).toContain("2. Ana y Pablo todavía no respondieron.");
+    expect(r.text).toContain("TUS TAREAS");
+    expect(r.text).toContain(
+      "1. Preparar cables (para el miércoles 23 de diciembre)",
+    );
+    expect(r.text).toContain(
+      `Cubrir Monitores: ${origin}/cronograma/${general}/personas`,
+    );
+    expect(r.text).toContain(`Ver mi semana: ${origin}/mi-servicio`);
+    expect(r.text).toContain(
+      "Resumen de los lunes. Una semana sin nada para vos no manda correo.",
+    );
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "Cubrir Monitores",
+      href: `${origin}/cronograma/${general}/personas`,
+    });
+    expect(r.page.secondary).toEqual({
+      label: "Ver mi semana",
+      href: `${origin}/mi-servicio`,
+    });
+    expect(r.page.footerLink).toEqual({
+      label: "Dejar de recibir el resumen",
+      href: `${origin}/cuenta?abrir=notificaciones`,
+    });
+  });
+
+  it("puts «Elegir qué avisos recibir» before «Dejar de recibir el resumen» in the HTML", () => {
+    const mail = outboxMail(weekKind, full, origin, "bulk", to, monday);
+    const choose = mail.html.indexOf("Elegir qué avisos recibir");
+    const stop = mail.html.indexOf("Dejar de recibir el resumen");
+    expect(choose).toBeGreaterThan(0);
+    expect(stop).toBeGreaterThan(choose);
+    expect(mail.html).toContain("TE TOCA");
+    expect(mail.html).toContain("Jue 24 dic");
+    expect(mail.html).toContain("Confirmado");
+  });
+
+  it("a member has only «Te toca», and the one button is «Ver mi semana»", () => {
+    const r = weekKind.render(
+      { from: "2026-12-21", turns: [full.turns[0]] },
+      origin,
+      to,
+      monday,
+    );
+    expect(r.text).toContain("1 reunión");
+    expect(r.text).toContain("TE TOCA");
+    expect(r.text).not.toContain("EN TU EQUIPO");
+    expect(r.text).not.toContain("TUS TAREAS");
+    expect(r.page.preheader).toBe("Jueves.");
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "Ver mi semana",
+      href: `${origin}/mi-servicio`,
+    });
+    expect(r.page.secondary).toBeUndefined();
+  });
+
+  it("only tasks, or only the team, still make a mail without «Te toca»", () => {
+    const tasks = weekKind.render(
+      { from: "2026-12-21", tasks: full.tasks },
+      origin,
+      to,
+      monday,
+    );
+    expect(tasks.text).not.toContain("TE TOCA");
+    expect(tasks.text).toContain("TUS TAREAS");
+    expect(tasks.page.preheader).toBe("Tenés 1 tarea para esta semana.");
+    const team = weekKind.render(
+      { from: "2026-12-21", waiting: { names: ["Ana"], more: 0 } },
+      origin,
+      to,
+      monday,
+    );
+    expect(team.text).toContain("1. Ana todavía no respondió.");
+    expect(team.page.preheader).toBe("Ana todavía no respondió.");
+  });
+
+  it("counts the rest after three names and several places", () => {
+    const r = weekKind.render(
+      {
+        from: "2026-12-28",
+        open: [
+          { meetingId: general, role: "Monitores", date: "2027-01-01" },
+          { meetingId: nochebuena, role: "Bajo", date: "2027-01-02" },
+        ],
+        waiting: { names: ["Ana", "Bea", "Carlos"], more: 2 },
+      },
+      origin,
+      to,
+      monday,
+    );
+    expect(r.page.subtitle).toBe("28 de diciembre al 3 de enero");
+    expect(r.text).toContain("2 lugares sin cubrir · 5 personas sin responder");
+    expect(r.text).toContain(
+      "Ana, Bea, Carlos y 2 más todavía no respondieron.",
+    );
+    expect(r.page.preheader).toBe(
+      "Faltan 2 lugares por cubrir. Ana, Bea, Carlos y 2 más todavía no respondieron.",
+    );
+    expect(r.page.action).toMatchObject({ label: "Cubrir Monitores" });
+  });
+
+  it("every date carries its month", () => {
+    const r = weekKind.render(full, origin, to, monday);
+    expect(r.text).not.toMatch(
+      /\b(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2}(?! de)\b/i,
+    );
+  });
+
+  it.each([
+    null,
+    {},
+    { from: "2026-12-21" },
+    { from: "2026-12-21", turns: [] },
+    { from: "21/12", tasks: [{ title: "X", date: "2026-12-23" }] },
+    { from: "2026-12-21", tasks: [{ title: "X", date: "2026-12-23" }], x: 1 },
+    { from: "2026-12-21", waiting: { names: [], more: 0 } },
+  ])("throws on a bad or empty payload: %j", (bad) => {
+    expect(() => weekKind.render(bad, origin, to, monday)).toThrow();
+  });
+});
