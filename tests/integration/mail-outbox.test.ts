@@ -325,6 +325,19 @@ it("nobody but the worker reaches the queue", async () => {
       db.query("select private.enqueue_mail($1,'test_notice','x')", [ana]),
     ),
   ).rejects.toThrow(/permission denied/);
+  await expect(
+    as(ana, () => db.query("select * from private.mail_kinds")),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    as(ana, () =>
+      db.query(
+        "select public.finish_mail_email(gen_random_uuid(),gen_random_uuid(),'accepted',null)",
+      ),
+    ),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    as(null, () => db.query("select public.set_my_mail_muted('{}')")),
+  ).rejects.toThrow(/permission denied/);
 });
 
 it("applying the migration again changes nothing", async () => {

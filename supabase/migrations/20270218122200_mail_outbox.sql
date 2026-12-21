@@ -191,7 +191,7 @@ begin
  if position('private.mail_outbox' in d)>0 then return; end if;
  n:=replace(d,
   $a$if not exists(select 1 from private.assignment_email_outbox a $a$,
-  $a$if not exists(select 1 from private.mail_outbox m where m.next_attempt_at<=clock_timestamp() and m.created_at>clock_timestamp()-interval '24 hours' and (m.status in('pending','retry') or (m.status='processing' and m.lease_until<clock_timestamp())) and exists(select 1 from vault.decrypted_secrets where name='crono_unidos_mail_outbox_enabled' and decrypted_secret='true')) and not exists(select 1 from private.assignment_email_outbox a $a$);
+  $a$if not exists(select 1 from private.mail_outbox m where m.next_attempt_at<=clock_timestamp() and m.created_at>clock_timestamp()-interval '24 hours' and (m.status in('pending','retry') or (m.status='processing' and m.lease_until<clock_timestamp())) and private.mail_sent_today()<private.mail_daily_limit(m.class) and exists(select 1 from vault.decrypted_secrets where name='crono_unidos_mail_outbox_enabled' and decrypted_secret='true')) and not exists(select 1 from private.assignment_email_outbox a $a$);
  if n=d then raise exception 'kick_feedback_email_worker patch did not apply'; end if;
  execute n;
 end $do$;
