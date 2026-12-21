@@ -22,7 +22,7 @@ Assumptions (to confirm with the owner):
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
 | T1 | S1-S5 | delegated writer (Sonnet medium; owner rule «Código lo hace Sonnet medio») | done | 92fc9e5 (migration and 14 integration tests; parent fixed two test bugs), 0707268 (renders, mail-html blocks, unit tests, docs); RED 11/26 before renders |
-| T2 | S1-S5 | parent: review diff, rls-reviewer, `npm run verify` once, PR | pending | — |
+| T2 | S1-S5 | parent: review diff, rls-reviewer, `npm run verify` once, PR | done | rls-reviewer fixes 4592e6e; `npm run verify` OK on 4592e6e (7979 tests); PR #573 merged (c324c95); migration applied to the real Supabase 21/12/2026 |
 
 ## Log
 
@@ -30,3 +30,4 @@ Assumptions (to confirm with the owner):
 - L2: Risk: item 2 (trigger on `auth.identities`, account mail) and item 1 (new migration in production). Production migration needs the owner's OK.
 - L3: parent review moved «Hoy» to carry the date (DESIGN.md › Correos), which the first render left out.
 - L4: rls-reviewer: no blockers. Fixed: the self-approval test now keeps a transaction-local claim until commit (it passed even with the rule broken); mail 08 named teams and roles from other organizations (profiles.org_id can be empty), now only teams of the approver's organization. Hosted TRIGGER privilege on `auth.identities` was checked before building. Accepted: `query_canceled` is not swallowed (insert with on conflict, unlikely), soft delete of users is not used.
+- L5 (21/12/2026, owner): «Sí, fusioná y aplicá la migración». Done.
