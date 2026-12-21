@@ -27,7 +27,7 @@ import {
   timerCaption,
 } from "@/lib/live/presentation";
 import { liveSnapshot } from "@/lib/live/model";
-import { cssValue } from "./helpers/css-rules";
+import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 
 const uid = (n: number) =>
   `51000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -131,9 +131,9 @@ it("4. «Sigue» names a voice only when someone is assigned, never «Sin voz»"
 });
 
 it("5. «Después» lines up with the card padding", () => {
-  expect(cssValue(".live-after-list", "padding-inline")).toBe(
-    "calc(var(--space-4) + 2px)",
-  );
+  expect(
+    resolveDesignTokens(cssValue(".live-after-list", "padding-inline") ?? ""),
+  ).toBe("calc(16px + 2px)");
 });
 
 it("6. «Soltar el control» lives in the ⋮, not in a notice at the bottom", () => {

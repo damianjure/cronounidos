@@ -1,6 +1,6 @@
 ---
 name: Crono Unidos
-description: Sistema de diseño único de Crono Unidos: identidad Tinta y celeste, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
+description: Sistema de diseño único de Crono Unidos: identidad Grafito y Ciruela, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
 ---
 
 # Sistema de diseño: Crono Unidos
@@ -35,8 +35,7 @@ Este es el único documento de diseño del proyecto. Está ordenado de lo genera
   - [Vocabulario vigente — 18/11/2026](#vocabulario-vigente--18112026)
 - [Parte 2 · Fundamentos visuales](#parte-2--fundamentos-visuales)
   - [Tokens por función](#tokens-por-función)
-  - [Paleta «Tinta y celeste» — aprobada el 25/11/2026](#paleta-tinta-y-celeste--aprobada-el-25112026)
-  - [Dirección H aplicada — 12/11/2026](#dirección-h-aplicada--12112026)
+  - [Paleta «Grafito y Ciruela»](#paleta-grafito-y-ciruela)
   - [Typography](#typography)
   - [Escalas](#escalas)
   - [Elevation & Depth](#elevation--depth)
@@ -114,14 +113,14 @@ Qué es este documento, de dónde salen los valores y con qué palabras se nombr
 
 ### Estado y fuentes de verdad
 
-**Identidad vigente (decisión del propietario, 25/11/2026): Tinta y celeste.** Reemplaza Everforest / carbón. Claro: superficies neutras y acento azul. Oscuro: superficies tinta y acento celeste. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md#paleta-tinta-y-celeste--25112026).
+**Identidad vigente (decisión del propietario, 14/12/2026): Grafito y Ciruela.** Superficies neutras en claro y grafito en oscuro, con ciruela para acciones y selección. El lateral comparte el fondo de la página y `--doc-blue` queda reservado al papel. Fuente: [DECISIONS.md](docs/DECISIONS.md#paleta-grafito-y-ciruela--14122026).
 
-**Estado de implementación:** `src/app/tokens.css` sirve la paleta Tinta y celeste y los tokens violetas del vivo. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
+**Estado de implementación:** `src/app/tokens.css` sirve la paleta Grafito y Ciruela y los tokens violetas del vivo. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
 
 | Qué | Dónde |
 |---|---|
 | Valores: colores, sombras, escalas, movimiento; claro (`:root`) y oscuro (`.dark`) | `src/app/tokens.css` |
-| Valores que necesita JavaScript (barra del navegador, manifiesto PWA, exportar imagen) | `src/lib/design-tokens.ts`, espejo de `tokens.css` |
+| Valores que necesita JavaScript (barra del navegador, manifiesto PWA, exportar imagen) | `src/lib/design-tokens.ts`, generado por `npm run design:sync` desde `tokens.css` |
 | Catálogo vivo de tokens y componentes base | `/demo/sistema` |
 | Guardia automática: falla ante un color literal fuera de `tokens.css`/`design-tokens.ts`, un token inexistente o un espejo desalineado | `tests/design-tokens.test.ts` |
 | Referencias visuales y PDFs fuente | Retiradas del árbol el 03/11/2026; recuperables con `git show 72af62e:docs/design/crono-azul-pdf/README.md` ([DECISIONS](docs/DECISIONS.md#limpieza-del-árbol--03112026)) |
@@ -129,7 +128,9 @@ Qué es este documento, de dónde salen los valores y con qué palabras se nombr
 
 ### Reglas de uso
 
-- Componentes y pantallas solo referencian tokens (`var(--accent)`, `var(--shadow-soft)`…). Nunca escriben un color literal.
+- Componentes y pantallas referencian los tokens de color, espacio y tipografía. Los tamaños que cumplen un rol propio, como el escenario de En vivo o la vista impresa, llevan un token de ese contexto.
+- `LinkTabs` comparte la navegación por pestañas de Administración, Cobertura, Entre equipos, Personas y Recursos. Cada pantalla define los enlaces que puede mostrar. La selección se comunica con `aria-current`.
+- Después de tocar tokens, corré `npm run design:sync` para actualizar la salida para JavaScript. El build comprueba que coincida. La instantánea manual `design/tokens.json` se retiró.
 - Para cambiar el diseño (por ejemplo, la paleta) se editan los valores en `tokens.css`; el resto de la app se actualiza solo.
 - Si un componente necesita un color nuevo, se agrega primero como token con nombre por función, no por apariencia.
 - Conservar temas claro, oscuro y sistema, foco visible, movimiento reducido, targets de al menos 44 px y espaciado de 4/8 px.
@@ -174,24 +175,25 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 | Función | Token | Claro | Oscuro |
 |---|---|---|---|
-| Fondo | `--bg` | `#f4f5f7` | `#0b1017` |
-| Superficie | `--panel` | `#ffffff` | `#18202b` |
-| Texto principal | `--text` | `#1c2430` | `#e6ebf2` |
-| Texto secundario | `--muted` | `#4a5565` | `#a3adbb` |
-| Borde decorativo | `--line` | `#dee0e4` | `#2d3642` |
-| Borde de control | `--control` | `#7b8494` | `#6b7687` |
-| Acento | `--accent` | `#1d4ed8` | `#6cb6ff` |
-| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#ffffff` / `#1d4ed8` | `#0b1220` / `#6cb6ff` |
-| Selección suave | `--wash` | `#f1f4fd` | `#1d2938` |
+| Fondo | `--bg` | `#e2e6eb` | `#1c1b20` |
+| Superficie | `--panel` | `#f0f2f5` | `#2b2930` |
+| Texto principal | `--text` | `#24232b` | `#ece8ed` |
+| Texto secundario | `--muted` | `#504953` | `#c9c0cb` |
+| Borde decorativo | `--line` | `#c6c1ca` | `#514b56` |
+| Borde de control | `--control` | `#756d79` | `#988e9d` |
+| Acento | `--accent` | `#71435e` | `#d9a8c3` |
+| Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#f7f5f5` / `#71435e` | `#211b20` / `#d9a8c3` |
+| Selección de pestañas (texto/fondo) | `--selection-fg` / `--selection-bg` | `#f7f5f5` / `#71435e` | `#211b20` / `#b888a3` |
+| Superficie secundaria | `--wash` | `#e0dde2` | `#38333c` |
 | Lateral | `--sidebar` | Alias de `--bg` | Alias de `--bg` |
-| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1f7a3a` / `#f2f7f3` | `#7ddc9a` / `#1e2b32` |
+| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1b6932` / `#f2f7f3` | `#7ddc9a` / `#1e2b32` |
 | Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4a3a14` |
 | Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#b42318` / `#f9eded` | `#ff9b94` / `#2a2a33` |
-| Sin datos | `--status-gray` | `#4a5565` | `#a3adbb` |
-| «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#ffffff` / `#ede5fa` | `#c4a5ff` / `#0b1220` / `#21243b` |
-| «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#ede5fa` / `#6d28d9` / `#6d28d9` | `#373851` / `#c4a5ff` / `#c4a5ff` |
-| «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#1c2430` / `#ffffff` | `#e6ebf2` / `#0b1220` |
-| Tarjeta de énfasis (fondo/texto/borde) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-edge` | `#243b6b` / `#fdf8ea` / igual al fondo | `#1e3157` / `#fdf8ea` / `#4a6299` |
+| Sin datos | `--status-gray` | `#504953` | `#c9c0cb` |
+| «Ahora» (fondo/texto/secundario) | `--live-now-bg` / `--live-now-fg` / `--live-now-muted` | `#6d28d9` / `#f7f5f5` / `#e6dcf2` | `#c4a5ff` / `#211b20` / `#352c3b` |
+| «Sigue» (fondo/borde/relleno de etiqueta) | `--live-next-bg` / `--live-next-line` / `--live-next-tag` | `#e0daf2` / `#6d28d9` / `#6d28d9` | `#473f55` / `#c4a5ff` / `#c4a5ff` |
+| «Sigue» (cuerpo y texto de etiqueta) | `--text` / `--live-tag-text` | `#24232b` / `#f7f5f5` | `#ece8ed` / `#211b20` |
+| Tarjeta de énfasis (fondo/texto/borde) | `--emphasis-bg` / `--emphasis-fg` / `--emphasis-edge` | `#543447` / `#f7f5f5` / igual al fondo | `#3c2b37` / `#f7f5f5` / `#876581` |
 | Tono de persona N (0–5, fondo/texto) | `--avatar-N-bg` / `--avatar-N-fg` | tintes suaves con texto del mismo tono | tintes oscuros con texto claro del mismo tono |
 | Tono de equipo N (0–5, texto/tinte) | `--team-N` / `--team-N-bg` | cian, rosa, azul petróleo, azul, violeta, ciruela | los mismos, aclarados |
 
@@ -202,21 +204,17 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 **Regla de estado:** el acento de marca no sustituye verde, amarillo, rojo ni gris semánticos. Listo/confirmado, pendiente/advertencia, error/crítico y sin datos llevan texto además de color. La cobertura se calcula por puestos requeridos y críticos, no por personas únicas ni por tareas completadas.
 
 
-### Paleta «Tinta y celeste» — aprobada el 25/11/2026
+### Paleta Grafito y Ciruela
 
-Los valores y las derivaciones están en «Tokens por función». Hecho en la etapa E7 (07/12/2026): «Ahora» usa `--live-now-*` en `src/app/globals.css` y `--emphasis-*` de Inicio no cambió. El contraste de los tokens lo vigila `tests/design-tokens.test.ts`.
+La selección de pestañas se distingue por fondo y texto, con relleno ciruela más moderado que la acción principal en el tema oscuro. En vivo conserva el violeta propio. El color de cada estado sigue comunicando su función junto al texto. Los tonos de equipo y el verde de confirmación claro se ajustaron por contraste sobre el fondo de Grafito.
 
-
-### Dirección H aplicada — 12/11/2026
-
-Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola tarjeta de énfasis por pantalla: oscura en el tema claro, clara en el oscuro (decidido 02/12/2026). Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#b4c2d6`/`#0f141b`/`#2b3646`/`#243b6b`/`#fdf8ea`: texto 10,2:1, secundario 6,8:1, botón 10,4:1; se eligió un tono medio para no encandilar). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. «Ahora» ya usa `--live-now-*` (etapa E7, 07/12/2026); los tokens de énfasis de Inicio se conservan. **Los valores oscuros de énfasis de este párrafo (`#b4c2d6`…) los reemplazó la etapa E1 (marino `#1e3157`, ver «Mejoras visuales, etapa E1»); manda la tabla «Tokens por función».** Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
-
+Las tarjetas de énfasis usan ciruela profunda en ambos temas y un borde visible en oscuro. Las referencias antiguas de Dirección H documentan el patrón de una tarjeta destacada; sus valores ya no rigen.
 
 ### Typography
 
 Dirección elegida: una sans legible, con títulos de trabajo claros, nombres/personas en segundo nivel, estados inequívocos y detalle secundario sin competir. Usar números tabulares para horas, duraciones, porcentajes y cronómetros.
 
-La app carga Nunito Sans (`src/app/layout.tsx`, variable `--font-sans`) con respaldo Avenir Next / Segoe UI / sans-serif. No se incorpora una fuente nueva por suposición. Las imágenes aprobadas no demuestran su tipografía; tamaño exacto, pesos y escala se validan con texto real, nombres largos y móvil, no midiendo capturas generadas.
+La app carga Nunito Sans (`src/app/layout.tsx`, variable `--font-nunito-sans`). El token `--font-ui` define la familia y el respaldo `--font-system` (Avenir Next / Segoe UI / sans-serif), que usa también la copia sin conexión. No se incorpora una fuente nueva por suposición. Las imágenes aprobadas no demuestran su tipografía; tamaño exacto, pesos y escala se validan con texto real, nombres largos y móvil, no midiendo capturas generadas.
 
 El propietario pidió aumentar **solo la fuente de «Abrir reunión»**, sin agrandar el botón ni su tarjeta. Es una decisión local de énfasis, no autorización para aumentar todos los controles.
 
@@ -635,7 +633,7 @@ El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de l
 
 ### Componentes y bibliotecas preparados
 
-Los componentes shadcn y la biblioteca Schedule-X están disponibles (Serwist se quitó el 26/10/2026), pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas. Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Inventario y versiones: [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md).
+El [bootstrap de octubre](docs/BOOTSTRAP-DESIGN.md) es un registro histórico. Los componentes compartidos que usa la app viven en `src/components/ui/`, con su estilo en los tokens y reglas comunes. El calendario vigente es el de Crono (`src/components/calendar/`). Una futura migración de calendario o PWA requiere su propia revisión de teclado, foco, contraste, ambos temas y privacidad.
 
 
 ## Parte 6 · Inicio, Avisos y Mi servicio

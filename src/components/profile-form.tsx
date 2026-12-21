@@ -81,7 +81,7 @@ function PhotoField({
     <div className="photo-field">
       <div className="photo-field-row">
         <Avatar url={preview ?? avatarUrl} initials={initials} size="lg" />
-        <div style={{ display: "grid", gap: "var(--space-2)" }}>
+        <div className="stack-compact">
           <span className="field-label">
             Foto{!googlePhoto ? " (opcional)" : ""}
           </span>

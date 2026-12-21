@@ -1,3 +1,4 @@
+import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
@@ -54,7 +55,10 @@ it("8. Recursos › Canciones: controls row, count with «+ Agregar», fixed act
   expect(lib).toContain('<h2 className="sr-only">Canciones</h2>');
   expect(lib).toContain('className="song-controls"');
   expect(lib).toContain('className="song-count-row"');
-  const css = read("src/app/globals.css");
-  expect(css).toMatch(/\.song-play \{ right: 44px; \}/);
-  expect(css).toMatch(/\.song-add-form \{ right: 88px; \}/);
+  expect(resolveDesignTokens(cssValue(".song-play", "right") ?? "")).toBe(
+    "44px",
+  );
+  expect(resolveDesignTokens(cssValue(".song-add-form", "right") ?? "")).toBe(
+    "calc(2 * 44px)",
+  );
 });

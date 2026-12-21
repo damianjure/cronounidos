@@ -23,9 +23,7 @@ export default async function ConfirmLink({
   return (
     <section className="panel auth-form">
       <h1>{copy.title}</h1>
-      <p className="muted" style={{ marginTop: 12 }}>
-        {copy.text}
-      </p>
+      <p className="muted auth-copy">{copy.text}</p>
       <form action={confirmLink}>
         <input type="hidden" name="token_hash" value={link.tokenHash} />
         <input type="hidden" name="type" value={link.type} />

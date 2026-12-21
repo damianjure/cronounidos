@@ -1,3 +1,4 @@
+import { resolveDesignTokens } from "./helpers/css-rules";
 // Design sweep 08/12/2026, second round (owner approved «Dale»): one primary
 // button per screen, a searchable person picker and a live timer that fits one
 // line. Rules: DESIGN.md «Reglas medibles del Estándar».
@@ -74,12 +75,12 @@ describe("F. live timer fits one line", () => {
     expect(src).toContain("data-long");
     const at = css.lastIndexOf(".live-now .live-timer[data-long]");
     expect(at).toBeGreaterThan(-1);
-    const rule = css.slice(at, css.indexOf("}", at));
+    const rule = resolveDesignTokens(css.slice(at, css.indexOf("}", at)));
     expect(rule).toContain("white-space: nowrap");
     expect(rule).toMatch(/font-size: clamp\(/);
     expect(rule).toContain("100vw");
     // The minutes-only size is untouched.
-    expect(css).toContain(
+    expect(resolveDesignTokens(css)).toContain(
       ".live-now .live-timer { font-size: clamp(3rem, 17.8vw, 5rem);",
     );
   });

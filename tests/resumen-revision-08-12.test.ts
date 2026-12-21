@@ -1,3 +1,4 @@
+import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 // Meeting summary screen review 08/12/2026 (owner approved the wireframe, 11
 // points): the open face (/resumen) and the finished face (Cierre).
 import { readFileSync } from "node:fs";
@@ -182,8 +183,12 @@ describe("open meeting", () => {
       ["Tarea vencida", "Pendiente", "pending"],
       ["Sonido", "Sin responsable", "pending"],
     ]);
-    expect(block).toMatch(
-      /\.summary-attention \.pill \{[^}]*line-height: 20px[^}]*padding: 2px/,
+    const pill = ".summary-attention .pill";
+    expect(resolveDesignTokens(cssValue(pill, "line-height") ?? "")).toBe(
+      "20px",
+    );
+    expect(resolveDesignTokens(cssValue(pill, "padding") ?? "")).toBe(
+      "2px 8px",
     );
   });
 
@@ -391,9 +396,15 @@ describe("measured defects (coordinator, 08/12/2026)", () => {
   });
 
   it("14 · the team pill in Cierre is 16 px (not the 20 px of Personas)", () => {
-    expect(block).toMatch(
-      /\.cierre-teams details\.person-row > summary > \.team-tone-pill \{[^}]*font-size: var\(--text-md\)[^}]*font-weight: var\(--weight-bold\)[^}]*line-height: 20px[^}]*padding: 2px 8px/,
+    const pill = ".cierre-teams details.person-row > summary > .team-tone-pill";
+    expect(resolveDesignTokens(cssValue(pill, "line-height") ?? "")).toBe(
+      "20px",
     );
+    expect(resolveDesignTokens(cssValue(pill, "padding") ?? "")).toBe(
+      "2px 8px",
+    );
+    expect(cssValue(pill, "font-size")).toBe("var(--text-md)");
+    expect(cssValue(pill, "font-weight")).toBe("var(--weight-bold)");
     expect(css).toMatch(/\.team-tone-pill \{[^}]*font-size: var\(--text-lg\)/);
   });
 });

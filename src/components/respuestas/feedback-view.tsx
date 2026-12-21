@@ -150,7 +150,7 @@ export async function FeedbackView({
       {mentioned.success && mentioned.data.length > 0 && (
         <section className="panel" aria-labelledby="mentioned">
           <h2 id="mentioned">Te mencionaron</h2>
-          <ul className="stack" style={{ listStyle: "none", padding: 0 }}>
+          <ul className="stack list-clean">
             {mentioned.data.map((f) => (
               <li key={f.requestId}>
                 <strong>{f.title}</strong> · {feedbackLabels[f.category]} ·{" "}

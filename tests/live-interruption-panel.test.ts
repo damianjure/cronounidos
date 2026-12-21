@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { InterruptionPanel } from "@/components/live/interruption-panel";
 import { interruptionView } from "@/lib/live/interruption";
 import { liveInterruption } from "@/lib/live/model";
-import { cssValue } from "./helpers/css-rules";
+import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 
 const pending = (over: Record<string, unknown> = {}) =>
   liveInterruption.parse({
@@ -52,7 +52,9 @@ it("R-7: the controller still gets both answers", () => {
 });
 
 it("R-7: the panel keeps room for the fixed bar", () => {
-  expect(cssValue(".live-interruption", "scroll-margin-bottom")).toContain(
-    "180px",
-  );
+  expect(
+    resolveDesignTokens(
+      cssValue(".live-interruption", "scroll-margin-bottom") ?? "",
+    ),
+  ).toContain("180px");
 });

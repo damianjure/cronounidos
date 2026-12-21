@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import {
   RECURSOS_TAB_LABEL,
   recursosHref,
@@ -19,16 +19,15 @@ export function RecursosTabs({
   canCoordinate: boolean;
 }) {
   return (
-    <nav className="enlaces-tabs" aria-label="Recursos">
-      {recursosTabs(canCoordinate).map((tab) => (
-        <Link
-          key={tab}
-          href={recursosHref(tab)}
-          aria-current={tab === current ? "page" : undefined}
-        >
-          {RECURSOS_TAB_LABEL[tab]}
-        </Link>
-      ))}
-    </nav>
+    <LinkTabs
+      label="Recursos"
+      className="enlaces-tabs"
+      current={current}
+      tabs={recursosTabs(canCoordinate).map((tab) => ({
+        key: tab,
+        href: recursosHref(tab),
+        label: RECURSOS_TAB_LABEL[tab],
+      }))}
+    />
   );
 }

@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
-    "build": "next build --webpack",
+    "build": "node scripts/sync-design-tokens.mjs --check && next build --webpack",
+    "design:sync": "node scripts/sync-design-tokens.mjs",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,mjs}\" \"scripts/**/*.{mjs,mts}\" \"*.{ts,mjs}\"",
@@ -53,7 +54,6 @@
     "next-themes": "0.4.6",
     "radix-ui": "1.8.1",
     "react": "19.3.1",
-    "react-day-picker": "10.0.2",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
     "sonner": "2.0.8",

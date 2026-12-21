@@ -1,3 +1,4 @@
+import { resolveDesignTokens } from "./helpers/css-rules";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -21,8 +22,10 @@ describe("live stage card", () => {
   it("shows the time left at 64 px on a 360 px phone", () => {
     const rule = css.match(/\.live-now \.live-timer \{[^}]*\}/)?.[0] ?? "";
     // 17.8vw of 360 px is 64 px.
-    expect(rule).toContain("font-size: clamp(3rem, 17.8vw, 5rem)");
+    expect(resolveDesignTokens(rule)).toContain(
+      "font-size: clamp(3rem, 17.8vw, 5rem)",
+    );
     expect(rule).toContain("font-weight: var(--weight-heavy)");
-    expect(rule).toContain("line-height: 1");
+    expect(resolveDesignTokens(rule)).toContain("line-height: 1");
   });
 });

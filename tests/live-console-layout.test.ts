@@ -1,7 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
 
 vi.mock("@/components/live/use-wake-lock", () => ({
   useWakeLock: (enabled: boolean) => enabled,
@@ -18,7 +17,7 @@ import { LiveConsole } from "@/components/live/live-console";
 import { StageMessage } from "@/components/live/stage-message";
 import { liveSnapshot } from "@/lib/live/model";
 import { closeWarning } from "@/lib/live/menu";
-import { cssValue } from "./helpers/css-rules";
+import { cssValue, resolveDesignTokens } from "./helpers/css-rules";
 
 const uid = (n: number) =>
   `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -108,15 +107,12 @@ it("gives the stage message its own, larger type instead of the next-activity si
   expect(html).toMatch(
     /aria-label="Mensaje de la consola"[^>]*><p class="live-tag">Mensaje<\/p><p class="live-stage-message-text">Estirar 2 min<\/p>/,
   );
-  const css = readFileSync("src/app/globals.css", "utf8");
   const size = (selector: string) => {
-    const rule = css.match(
-      new RegExp(
-        `${selector.replace(".", "\\.")}\\s*\\{[^}]*font-size:\\s*clamp\\(([^)]*)\\)`,
-      ),
-    );
-    expect(rule, selector).not.toBeNull();
-    return parseFloat(rule![1].split(",").pop()!);
+    const cap = resolveDesignTokens(
+      cssValue(selector, "font-size") ?? "",
+    ).match(/^clamp\([^,]+,[^,]+,\s*([\d.]+)rem\)$/);
+    expect(cap, selector).not.toBeNull();
+    return Number(cap?.[1]);
   };
   expect(size(".live-stage-message-text")).toBeGreaterThan(
     size(".live-stage-next"),
@@ -180,15 +176,15 @@ it("omits zero confirmation categories from the prestart notice", () => {
 });
 
 it("the stage scales the clock, the title and the status up for a distant reader", () => {
-  expect(cssValue(".live-stage-timer", "font-size")).toBe(
-    "clamp(3.5rem, 24vw, 10rem)",
-  );
-  expect(cssValue(".live-stage-now", "font-size")).toBe(
-    "clamp(2rem, 9vw, 4.5rem)",
-  );
-  expect(cssValue(".live-stage-meta", "font-size")).toBe(
-    "clamp(1.25rem, 3vw, 1.5rem)",
-  );
+  expect(
+    resolveDesignTokens(cssValue(".live-stage-timer", "font-size") ?? ""),
+  ).toBe("clamp(3.5rem, 24vw, 10rem)");
+  expect(
+    resolveDesignTokens(cssValue(".live-stage-now", "font-size") ?? ""),
+  ).toBe("clamp(2rem, 9vw, 4.5rem)");
+  expect(
+    resolveDesignTokens(cssValue(".live-stage-meta", "font-size") ?? ""),
+  ).toBe("clamp(1.25rem, 3vw, 1.5rem)");
   expect(cssValue(".live-stage-status", "font-size")).toBe("var(--text-xl)");
   expect(cssValue(".live-stage-status", "font-weight")).toBe(
     "var(--weight-bold)",

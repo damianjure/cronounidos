@@ -95,10 +95,7 @@ export async function MaterialsLibrary() {
           </p>
         </div>
       </div>
-      <ul
-        className="stack"
-        style={{ listStyle: "none", padding: 0, margin: 0 }}
-      >
+      <ul className="stack list-clean">
         {meetings.map((m) => (
           <li className="panel" key={m.id}>
             <h3>{m.title}</h3>

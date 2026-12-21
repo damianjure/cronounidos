@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import type { EntreEquiposTab, TabsState } from "@/lib/entre-equipos";
 
 const LABEL: Record<EntreEquiposTab, string> = {
@@ -29,29 +29,29 @@ export function EntreEquiposHeader({
         {action}
       </div>
       {state.tabs.length > 1 && (
-        <nav
+        <LinkTabs
           className="admin-tabs entre-equipos-tabs"
-          aria-label="Entre equipos"
-        >
-          {state.tabs.map((tab) => {
+          label="Entre equipos"
+          current={current}
+          tabs={state.tabs.map((tab) => {
             const count = state.counts[tab];
-            return (
-              <Link
-                key={tab}
-                href={`/${tab}`}
-                aria-current={tab === current ? "page" : undefined}
-              >
-                {LABEL[tab]}
-                {count ? (
-                  <span className="entre-equipos-count">
-                    <span className="sr-only"> pendientes: </span>
-                    {count}
-                  </span>
-                ) : null}
-              </Link>
-            );
+            return {
+              key: tab,
+              href: `/${tab}`,
+              label: (
+                <>
+                  {LABEL[tab]}
+                  {count ? (
+                    <span className="entre-equipos-count">
+                      <span className="sr-only"> pendientes: </span>
+                      {count}
+                    </span>
+                  ) : null}
+                </>
+              ),
+            };
           })}
-        </nav>
+        />
       )}
     </>
   );
