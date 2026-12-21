@@ -113,6 +113,16 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Publicar un borrador que cambió después de enviarse a revisión: el motivo queda abajo de todo y «Reintentar» no sirve; avisarlo antes y ofrecer devolverlo. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Compartir el setlist no dice qué equipos ni cuántas personas reciben el aviso. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [ ] Baja · Avisos: la lectura no filtra por iglesia; quien esté en dos vería los suyos de ambas. (Revisión de permisos del lote) (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [ ] Media · Preguntar disponibilidad por varios días le llega a cada persona como una consulta por día: con tres días son tres tarjetas en Responder y el número de la Bandeja sube tres. Juntarlas en una sola respuesta. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Media · La consulta de disponibilidad le llega también a quien la manda (el Responsable se pregunta a sí mismo) y cuenta a las personas «Sin cuenta», que no pueden contestar ni recibir el recordatorio: «Faltan responder 9 personas» cuando pueden contestar 4. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Media · Inicio cuenta doble con consultas: «Sonido te pregunta · Ver las 5 consultas» y debajo «5 cosas más esperan tu respuesta». También son cuatro bloques, no tres. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Media · El Pastor cambia el título de «Tu mensaje» y el programa sigue mostrando el nombre viejo de la actividad («Mensaje: Raíces profundas»). (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] «Recordatorio enviado.» no dice a quiénes ni a cuántas personas. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] «¿Qué dejás?» muestra dos renglones casi iguales («Operador FOH · Sonido» y «… · Prueba de sonido»): agregar la hora o el nombre de la actividad al puesto general. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Responder: la tarjeta de una invitación ocupa más de una pantalla (tres botones, «Deshacer» sobre «Aún no lo sé» y dos párrafos), y el título se parte en cinco renglones por la pastilla de estado. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Textos distintos para lo mismo: «Aún no lo sé» en Inicio y «Aún no sé» en la reunión; «+ Nota» y «+ Nuevo» en la Bandeja según el rol. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Inicio del Responsable pone en «Ahora» un puesto por cubrir aunque tiene tres respuestas propias pendientes; lo decidido el 25/11/2026 es lo propio primero. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
+- [ ] Lector de pantalla: las pastillas de días se leen solo como el número («27»), sin mes ni día de la semana. (prueba en celular de la copia «Simplificar por rol», 21/12/2026)
 
 ### Reunión y editor (27)
 
