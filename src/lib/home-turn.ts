@@ -18,9 +18,23 @@ export type OwnTurn = {
   } | null;
   posts: { key: string; label: string; status: ConfirmationRow["status"] }[];
   notes: { key: string; text: string; by: string | null }[];
+  /** Everything confirmed here, post and activities: what can be let go. */
+  giveUp: {
+    personId: string;
+    rows: (ReturnType<typeof expectedRows>[number] & { label: string })[];
+  } | null;
   /** Waiting rows that only «Responder» can answer (one by one). */
   others: number;
 };
+
+const rowLabel = (row: ConfirmationRow) =>
+  [
+    row.roleName,
+    row.teamName,
+    row.activity === MEETING_POST ? null : row.activity,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
 export function ownTurn(
   personId: string,
@@ -30,19 +44,23 @@ export function ownTurn(
   const keep = (row: ConfirmationRow) =>
     answer === "waiting" ? isWaiting(row.status) : row.status === "confirmed";
   const covered = topActionRows(rows).filter(keep);
+  const confirmed = rows.filter((row) => row.status === "confirmed");
   return {
     inline: covered.length
       ? { personId, expected: expectedRows(covered) }
       : null,
+    giveUp: confirmed.length
+      ? {
+          personId,
+          rows: expectedRows(confirmed).map((row, i) => ({
+            ...row,
+            label: rowLabel(confirmed[i]) || "Tu lugar",
+          })),
+        }
+      : null,
     posts: rows.map((row) => ({
       key: row.id,
-      label: [
-        row.roleName,
-        row.teamName,
-        row.activity === MEETING_POST ? null : row.activity,
-      ]
-        .filter(Boolean)
-        .join(" · "),
+      label: rowLabel(row),
       status: row.status,
     })),
     notes: rows.flatMap((row) =>

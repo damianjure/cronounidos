@@ -3,6 +3,7 @@ import { CalendarCheck, CalendarDays } from "lucide-react";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import { AddToCalendar } from "@/components/calendar/add-to-calendar";
 import { AnswerButton } from "@/components/confirmations/answer-button";
+import { GiveUp } from "@/components/inicio/give-up";
 import { DateTile } from "@/components/date-tile";
 import { ChipPill } from "@/components/status-pill";
 import { TapList, TapRow } from "@/components/tap-row";
@@ -13,7 +14,6 @@ import type { ParticipationMeeting } from "@/lib/home-participation";
 import { answerChip } from "@/lib/status-chip";
 import type { OwnTurn } from "@/lib/home-turn";
 import { shortDayLabel } from "@/lib/home-emphasis";
-import { giveUpDetail } from "@/lib/give-up-detail";
 
 export type InlineAnswer = {
   personId: string;
@@ -62,11 +62,16 @@ export function AssignmentCard({
       )}
     </time>
   );
-  const hidden = inline && (
+  const answerFields = (personId: string) => (
     <>
       <input type="hidden" name="volver" value={volver} />
       <input type="hidden" name="meetingId" value={assignment.id} />
-      <input type="hidden" name="personId" value={inline.personId} />
+      <input type="hidden" name="personId" value={personId} />
+    </>
+  );
+  const hidden = inline && (
+    <>
+      {answerFields(inline.personId)}
       <input
         type="hidden"
         name="expected"
@@ -74,20 +79,25 @@ export function AssignmentCard({
       />
     </>
   );
-  const giveUp = hidden && (
+  const leaving = turn?.giveUp;
+  const giveUp = leaving ? (
     <form action={respondAssignments}>
-      {hidden}
-      <AnswerButton
-        status="unavailable"
-        variant="outline"
-        detail={giveUpDetail(
-          turn?.posts,
-          inline.expected.map((row) => row.id),
-        )}
-      >
-        Ya no puedo
-      </AnswerButton>
+      {answerFields(leaving.personId)}
+      {/* A new set of rows starts with everything ticked again. */}
+      <GiveUp
+        key={leaving.rows.map((row) => row.id).join()}
+        rows={leaving.rows}
+      />
     </form>
+  ) : (
+    hidden && (
+      <form action={respondAssignments}>
+        {hidden}
+        <AnswerButton status="unavailable" variant="outline">
+          Ya no puedo
+        </AnswerButton>
+      </form>
+    )
   );
   // Waiting and never answered: «Aún no lo sé» is still to be said.
   const canDoubt = inline?.expected.every((row) => row.status === "pending");
