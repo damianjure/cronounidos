@@ -3,29 +3,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { MonthCoverage } from "@/components/meeting-views";
 
-// DECISIONS 10/12/2026: «Debajo del selector, «Cobertura del mes» ofrece
-// «Puestos» y «Personas» a un toque, mostrando solo los accesos que
-// corresponden al rol. Cada acceso conserva el mes y abre la matriz existente.»
-const render = (showPuestos: boolean, showPersonas: boolean) =>
+// DECISIONS 21/12/2026: «Cobertura del mes» ofrece un solo acceso, «Cobertura»,
+// solo a quien puede ver la cobertura; conserva el mes.
+const render = (show: boolean) =>
   renderToStaticMarkup(
-    createElement(MonthCoverage, {
-      month: "2029-11",
-      showPuestos,
-      showPersonas,
-    }),
+    createElement(MonthCoverage, { month: "2029-11", show }),
   );
 
-it("offers Puestos and Personas with the month, under «Cobertura del mes»", () => {
-  const html = render(true, true);
+it("offers one «Cobertura» link with the month, under «Cobertura del mes»", () => {
+  const html = render(true);
   expect(html).toContain('aria-label="Cobertura del mes"');
   expect(html).toContain(">Cobertura del mes<");
-  expect(html).toContain('href="/cobertura?month=2029-11">Puestos<');
-  expect(html).toContain('href="/cobertura/personas?month=2029-11">Personas<');
+  expect(html).toContain('href="/cobertura?month=2029-11">Cobertura<');
+  expect(html).not.toContain("Puestos");
+  expect(html).not.toContain("Personas");
+  expect(html.match(/<a /g)).toHaveLength(1);
 });
 
-it("shows only the accesses the role has", () => {
-  const html = render(true, false);
-  expect(html).toContain(">Puestos<");
-  expect(html).not.toContain(">Personas<");
-  expect(render(false, false)).toBe("");
+it("shows nothing to a role that cannot view coverage", () => {
+  expect(render(false)).toBe("");
 });

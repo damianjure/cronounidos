@@ -17,7 +17,6 @@ vi.mock("next/navigation", () => ({
 import { renderToStaticMarkup } from "react-dom/server";
 import Calendar from "@/app/(interno)/calendario/page";
 import Coverage from "@/app/(interno)/cobertura/page";
-import PeopleMatrix from "@/app/(interno)/cobertura/personas/page";
 import History from "@/app/(interno)/administracion/historial/page";
 import { dbErrorVariants, otherDbError } from "./helpers/db-error-variants";
 
@@ -56,11 +55,6 @@ const pages: [string, () => Promise<unknown>, "notFound" | "permiso"][] = [
   [
     "cobertura",
     () => Coverage({ searchParams: Promise.resolve({ month: "2029-11" }) }),
-    "notFound",
-  ],
-  [
-    "cobertura/personas",
-    () => PeopleMatrix({ searchParams: Promise.resolve({ month: "2029-11" }) }),
     "notFound",
   ],
   [

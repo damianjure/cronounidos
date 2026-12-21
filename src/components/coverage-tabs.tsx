@@ -2,48 +2,34 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { LinkTabs } from "@/components/ui/link-tabs";
 
-export type CoverageTab = "calendario" | "puestos" | "personas";
+export type CoverageTab = "calendario" | "cobertura";
 
-// «Cobertura» is one screen with up to three tabs. Each tab is still its own
-// route so old links keep working; the tabs a role cannot see are not drawn.
+// «Reuniones» offers two views: the calendar and «Cobertura». Each is its own
+// route; the old «Puestos» and «Personas» tabs became this one screen.
 export function CoverageTabs({
   current,
   month,
-  showPuestos = true,
-  showPersonas,
 }: {
   current: CoverageTab;
   month: string;
-  showPuestos?: boolean;
-  showPersonas: boolean;
 }) {
-  const tabs = [
-    {
-      key: "calendario",
-      label: "Calendario",
-      href: `/calendario?month=${month}`,
-    },
-  ];
-  if (showPuestos) {
-    tabs.push({
-      key: "puestos",
-      label: "Puestos",
-      href: `/cobertura?month=${month}`,
-    });
-  }
-  if (showPersonas) {
-    tabs.push({
-      key: "personas",
-      label: "Personas",
-      href: `/cobertura/personas?month=${month}`,
-    });
-  }
   return (
     <LinkTabs
       label="Vistas de cobertura"
       className="coverage-tabs"
       current={current}
-      tabs={tabs}
+      tabs={[
+        {
+          key: "calendario",
+          label: "Calendario",
+          href: `/calendario?month=${month}`,
+        },
+        {
+          key: "cobertura",
+          label: "Cobertura",
+          href: `/cobertura?month=${month}`,
+        },
+      ]}
     />
   );
 }

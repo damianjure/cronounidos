@@ -62,14 +62,14 @@ it("shows the state of the selected meeting and names it only once", () => {
   expect(html([row("next", "pending")])).toContain("Falta 1");
   const mobile = html([row("next", "confirmed")]).split("coverage-mobile")[1];
   expect(mobile.match(/Ensayo ficticio/g)).toHaveLength(1);
-  expect(mobile).toContain('href="/cronograma/next/ver?volver=puestos"');
+  expect(mobile).toContain('href="/cronograma/next/personas?volver=puestos"');
   expect(mobile).toContain("Abrir reunión");
   expect(mobile).toContain("Cómo funciona");
 });
 it("without positions the card is a single row that opens the meeting", () => {
   const card = html([]).split("coverage-mobile")[1].split("coverage-how")[0];
   expect(card).toMatch(
-    /class="tap-row"><a href="\/cronograma\/next\/ver\?volver=puestos".*?Sin puestos.*?Abrir reunión/,
+    /class="tap-row"><a href="\/cronograma\/next\/personas\?volver=puestos".*?Sin puestos.*?Abrir reunión/,
   );
   expect(card).not.toContain("button-outline");
 });

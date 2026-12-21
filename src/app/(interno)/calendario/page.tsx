@@ -219,11 +219,7 @@ export default async function Calendar({
         <h1>Reuniones</h1>
       </div>
       <MeetingViews current="calendario" month={month} />
-      <MonthCoverage
-        month={month}
-        showPuestos={canSeeCoverage === true}
-        showPersonas={canSeeCoverage === true && canCreate === true}
-      />
+      <MonthCoverage month={month} show={canSeeCoverage === true} />
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>{monthTitle}</h2>

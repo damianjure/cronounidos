@@ -13,7 +13,7 @@
 
 ## En curso
 
-Nada sin fusionar en `origin/main` al 21/12/2026. Toda entrada anterior de este archivo quedó fusionada y se movió al historial.
+- **Cobertura en una sola pantalla (21/12/2026):** en construcción, sin fusionar todavía. «Puestos» y «Personas» pasan a «Cobertura»; «Quién está libre» se muda a Personas de la reunión. Tareas en `odd/tasks/cobertura-unificada.md`.
 
 ## Rendimiento de la ficha de Canciones (14/12/2026)
 

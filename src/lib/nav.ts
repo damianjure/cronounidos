@@ -186,8 +186,7 @@ export function ownsPath(entry: NavItem, path: string) {
 const CRUMB_LABELS: Record<string, string> = {
   "/cronograma/nueva": "Nueva reunión",
   "/calendario": "Calendario",
-  "/cobertura": "Puestos",
-  "/cobertura/personas": "Personas",
+  "/cobertura": "Cobertura",
 };
 
 /** The deepest destination that owns the path (the current section). */

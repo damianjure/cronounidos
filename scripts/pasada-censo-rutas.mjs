@@ -133,7 +133,6 @@ const RUTAS = [
   "/repertorio",
   "/canciones",
   "/cobertura",
-  "/cobertura/personas",
   "/cronograma",
   "/cronograma/nueva",
   "/cronograma/catalogos",

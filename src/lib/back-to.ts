@@ -38,7 +38,7 @@ export function backTo(
         month && meetingId
           ? `/cobertura${month}&reunion=${meetingId}`
           : `/cobertura${month}`,
-      label: "Puestos",
+      label: "Cobertura",
     };
   if (volver === "notificaciones")
     return { href: "/bandeja?tab=leer", label: "Bandeja" };
