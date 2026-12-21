@@ -335,12 +335,13 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
   - Diagnóstico del 16/12/2026 (medido en local, CPU ×4, 9 Mbps/70 ms): 324–396 KB en la primera visita; base 224 KB (zod ≈27, sonner ≈10, tailwind-merge ≈9); ~72 KB son chunks lazy de Supabase tras hidratar. En pantallas normales el JS casi no mueve el LCP (con y sin JS, dentro del ruido): bajar KB rinde poco. Sin probar: rol «consulta»/Pastor y `program_managed`.
 - [x] ~~Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()`; evaluar `auth.getClaims()`.~~ Hecho el 16/12/2026 (#492): el proxy deja el resultado en la cabecera `x-crono-session` y `sessionUser()` usa `getClaims()` (verifica la firma ES256 en local) con respaldo a `getUser()`. Medido: `auth/v1/user` 104→52 ms. (Revisión del escritorio, 07/12/2026)
 
-### Correos y cuenta (9)
+### Correos y cuenta (10)
 
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo. (UX por rol, 13/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
 - [x] ~~Correos con el estilo de la app y voseo argentino en los textos~~: las 14 plantillas aprobadas el 21/12/2026 (DESIGN.md › Correos, bocetos en `docs/correos/`); las 4 de cuenta ya están en `supabase/templates/`. (UX por rol, 13/12/2026)
 - [ ] Pasar al diseño HTML aprobado los correos que todavía no tienen envío: recordatorio, resumen, pedido, cuenta aprobada, sin respuesta, días, invitación por vencer y Google conectado. Ya hecho el 21/12/2026: los 6 avisos de equipo y el de feedback que salen por Brevo llevan HTML con solo los datos que tiene el aviso (`src/lib/notifications/mail-html.ts`), con el texto plano de respaldo. Los botones de respuesta abren la app, nunca confirman solos. Plan por tandas y decisiones abiertas: `docs/PLAN-CORREOS.md`. (plantillas de correo, 21/12/2026)
+- [ ] Probar el primer aviso real que manda la app desde «Crono US <avisos@unidos.digital>» (por ejemplo, publicar una reunión con alguien asignado) y que llegue a la bandeja de entrada. `cuenta@unidos.digital` ya se probó el 21/12/2026 con «Olvidé mi contraseña». (remitentes en unidos.digital, 21/12/2026)
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)
 - [ ] Mensajes que faltan: cuenta eliminada y oferta repetida (h:790) (Verificación contra el código, 20/11/2026)
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. (revisión de código, 14/12/2026)
@@ -425,10 +426,11 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 - [ ] Verificación de E12 que falta (repaso del 12/11/2026 sobre la rama `integ/v2-e12-e13`): T4 y directorio vacío solo comprobables en navegador/cuentas reales. (primera carga 12/11/2026, §1)
 - [ ] Probar en la app la variante «Cerrar sesión» de `/salida` (con sesión iniciada); hoy ningún enlace lleva a ella. (revisión de tres reglas, 12/12/2026)
 
-### En paneles externos (Supabase, Brevo, Google) (3)
+### En paneles externos (Supabase, Brevo, Google) (4)
 
 - [x] Correo de invitaciones: el SMTP de Brevo ya se configuró el 19/10/2026 (`docs/EMAIL.md`); revisado el 21/12/2026: el panel pasó de 30 a 100 correos por hora, igual que `config.toml`. (Pasada en el celular, versión eficiente, 18/11/2026)
 - [x] Hecho el 21/12/2026, verificado al recargar; «Password changed» encendido. Pegar en el panel de Supabase real las 4 plantillas de cuenta nuevas (`supabase/templates/`) y sus asuntos de `supabase/config.toml`: `config push` no se usa. (plantillas de correo, 21/12/2026)
+- [x] Remitentes en `unidos.digital`, hecho el 21/12/2026: dominio autenticado en Brevo; la app manda desde `avisos@unidos.digital` (Vercel `FEEDBACK_FROM_EMAIL`, redesplegado) y Supabase Auth desde `cuenta@unidos.digital`, los dos como «Crono US». Las respuestas llegan al Gmail del propietario por Cloudflare Email Routing, y el propietario responde desde esas direcciones con Gmail «Enviar como». Probado: «Olvidé mi contraseña» llegó a la bandeja de entrada desde `cuenta@`. Detalle en `docs/EMAIL.md`. (remitentes en unidos.digital, 21/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 
 ## Pruebas y deuda técnica
