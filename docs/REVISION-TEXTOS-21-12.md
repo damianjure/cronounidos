@@ -1,6 +1,6 @@
 # Revisión de textos — 21/12/2026
 
-**Aplicada el 21/12/2026** (el propietario aprobó todo). Diferencias con la tabla: «{n} pendiente(s)» lleva singular; en Tus tareas de la reunión el error sigue diciendo «Volvé a abrir la reunión para reintentar», porque no hay botón para reintentar; el aviso sin conexión de responder dice «Sin conexión. Tu respuesta no se guardó. Reintentá.», sin «Tus datos siguen acá»; D2 sigue sin propuesta.
+**Aplicada el 21/12/2026** (el propietario aprobó todo). Diferencias con la tabla: «{n} pendiente(s)» lleva singular; en Tus tareas de la reunión el error sigue diciendo «Volvé a abrir la reunión para reintentar», porque no hay botón para reintentar; el aviso sin conexión de responder dice «Sin conexión. Tu respuesta no se guardó. Reintentá.», sin «Tus datos siguen acá»; D2 se aplicó después, el mismo día: las dos pantallas dicen «Faltan N responsables».
 
 Propuesta original: Se revisaron todos los textos visibles de `src/app`, `src/components` y `src/lib` con las reglas de DESIGN.md: «Texto explicativo», «Cómo compactar un texto largo» (las 6 preguntas y el tope de 100 caracteres) y «Vocabulario vigente». Los textos que ya están dentro de un «Cómo funciona» cerrado no se tocan salvo por vocabulario.
 
