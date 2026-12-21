@@ -27,16 +27,18 @@ it("renders the approved texts as switches", async () => {
     "Cambió el día o la hora",
     "Te sacaron de una tarea",
     "Se canceló una reunión",
+    "Recordatorio del día anterior",
     "Preguntas",
     "¿Podés tal día?",
     "Te piden tu opinión",
+    "Te falta responder",
     "Seguridad y cuenta",
     "Siempre llegan: contraseña, ingreso con Google, invitación.",
     "Recordatorio de tareas",
     "El día anterior a las",
   ])
     expect(html).toContain(text);
-  expect(html.match(/role="switch"/g)).toHaveLength(6);
+  expect(html.match(/role="switch"/g)).toHaveLength(8);
   expect(html).toMatch(/<option value="17" selected[^>]*>17:00/);
   expect(html.match(/Guardar/g)).toHaveLength(1);
 });
@@ -53,17 +55,17 @@ it("shows the Responsable group only to Responsables", async () => {
 
 it("reflects muted kinds as unchecked", async () => {
   const html = await render([], ["removed"]);
-  expect(html.match(/checked=""/g)).toHaveLength(5);
+  expect(html.match(/checked=""/g)).toHaveLength(7);
 });
 
 it("counts only the options the person sees", () => {
-  expect(mailSummary([], [], 17)).toBe("Correos: 6 de 6 · Tareas 17:00");
+  expect(mailSummary([], [], 17)).toBe("Correos: 8 de 8 · Tareas 17:00");
   expect(mailSummary(["assigned"], ["Media"], 9)).toBe(
-    "Correos: 6 de 7 · Tareas 09:00",
+    "Correos: 8 de 9 · Tareas 09:00",
   );
   // A kind muted earlier but not shown now does not lower the count.
   expect(mailSummary(["planner_unavailable_response"], [], 17)).toBe(
-    "Correos: 6 de 6 · Tareas 17:00",
+    "Correos: 8 de 8 · Tareas 17:00",
   );
 });
 

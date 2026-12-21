@@ -183,6 +183,11 @@ const reshapedLater = [
   // Tanda 2: correos de cuenta aprobada y de Google conectado.
   "queue_account_approved_mail",
   "queue_google_identity_mail",
+  // Tanda 3: recordatorio de la víspera y «sin respuesta».
+  "dispatch_meeting_reminders",
+  "meeting_people_places",
+  "dispatch_no_answer_mails",
+  "mail_first_name",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

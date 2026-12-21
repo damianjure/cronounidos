@@ -58,4 +58,4 @@ Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tan
 ## Sin confirmar
 
 - ~~Si el Supabase alojado permite un disparador en `auth.identities` para detectar Google. Si no, se detecta en `src/app/auth/callback/route.ts`.~~ Resuelto el 21/12/2026: el Supabase alojado permite el disparador en `auth.identities`; ahí se detecta.
-- Si la cantidad de canciones sin letra del recordatorio sale sin consultas nuevas.
+- ~~Si la cantidad de canciones sin letra del recordatorio sale sin consultas nuevas.~~ Resuelto el 21/12/2026: no sale. El trabajo del recordatorio (`dispatch_task_reminders`) solo lee tareas con fecha; las letras faltantes las cuenta otro trabajo (`dispatch_lyrics_reminders`, vía `private.item_lyrics`). Para no sumar una consulta por correo, «Te falta» nombra cada tarea por su título, sin contar canciones.

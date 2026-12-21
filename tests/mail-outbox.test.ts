@@ -49,13 +49,22 @@ const created = () =>
     Response.json({ messageId: "fictitious" }, { status: 201 }),
   ) as unknown as typeof fetch;
 
-it("ships the two account kinds of tanda 2 and nothing else", () => {
+it("ships the kinds of tanda 2 (account) and tanda 3 (notice) and nothing else", () => {
   expect(Object.keys(MAIL_KINDS).sort()).toEqual([
     "account_approved",
+    "assignment_no_answer",
     "google_identity",
+    "meeting_reminder",
   ]);
-  for (const kind of Object.values(MAIL_KINDS))
-    expect(kind.class).toBe("account");
+  const classes = Object.fromEntries(
+    Object.entries(MAIL_KINDS).map(([k, v]) => [k, v.class]),
+  );
+  expect(classes).toEqual({
+    account_approved: "account",
+    assignment_no_answer: "notice",
+    google_identity: "account",
+    meeting_reminder: "notice",
+  });
 });
 
 it("hands the recipient address to the kind", () => {
