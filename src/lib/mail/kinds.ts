@@ -76,6 +76,38 @@ const expiredPayload = z.strictObject({
   days: z.number().int().min(1),
 });
 
+// Mail 07: one kind for the four requests that wait for an answer. The
+// database writes `type`; the rest is names, titles and dates (never an address
+// or a note).
+const requestPayload = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("responsible"),
+    person: z.string().min(1).optional(),
+    team: z.string().min(1),
+  }),
+  z.strictObject({
+    type: z.literal("task"),
+    person: z.string().min(1).optional(),
+    activity: z.string().min(1),
+    team: z.string().min(1),
+    teamId: z.uuid().optional(),
+    meetingId: z.uuid(),
+    title: z.string().min(1),
+    date: z.iso.date(),
+  }),
+  z.strictObject({
+    type: z.literal("account"),
+    person: z.string().min(1).optional(),
+  }),
+  z.strictObject({
+    type: z.literal("lyrics"),
+    meetingId: z.uuid(),
+    title: z.string().min(1),
+    date: z.iso.date(),
+    songs: z.number().int().min(1),
+  }),
+]);
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -507,6 +539,128 @@ const invitationExpired: MailKind = {
   },
 };
 
+// Mail 07, queued from the in-app notice of a request that waits for an answer.
+// The buttons open the place where the app answers that request today.
+const request: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = requestPayload.parse(payload);
+    const first = (name?: string) => name?.split(" ")[0];
+    let subject: string;
+    let kicker = "Pedido";
+    let subtitle: string | undefined;
+    let preheader: string;
+    let blocks: MailHtmlInput["blocks"];
+    let yes: { label: string; href: string };
+    let no: { label: string; href: string } | undefined;
+    let sees: string | undefined;
+    let footer: string;
+    if (p.type === "responsible") {
+      const answer = `${origin}/bandeja?tab=responder`;
+      subject = p.person
+        ? `${p.person} te propone de responsable`
+        : "Te proponen de responsable";
+      subtitle = `Responsable de ${p.team}`;
+      preheader = `Podés aceptar o decir que no por ahora.`;
+      blocks = [
+        {
+          kind: "p",
+          text: `${p.person ?? "Alguien"} te propone como responsable de ${p.team}. Podés aceptar o decir que no por ahora.`,
+        },
+      ];
+      yes = { label: "Aceptar", href: answer };
+      no = { label: "No por ahora", href: answer };
+      sees = `${first(p.person) ?? "Quien te propuso"} ve tu respuesta.`;
+      footer = `Te llega porque ${p.person ? `${p.person} te eligió` : "te eligieron"} como responsable de ${p.team}.`;
+    } else if (p.type === "task") {
+      const answer = `${origin}/mi-area?${p.teamId ? `area=${p.teamId}&` : ""}meeting=${p.meetingId}`;
+      subject = p.person
+        ? `${p.person} te ofrece una tarea`
+        : "Te ofrecen una tarea";
+      subtitle = dateLine(p.date);
+      preheader = `${p.activity} · ${p.team}. Respondé cuando puedas.`;
+      blocks = [
+        {
+          kind: "rows",
+          rows: [
+            { label: "Tarea", value: p.activity },
+            { label: "Equipo", value: p.team },
+            { label: "Reunión", value: p.title },
+          ],
+        },
+      ];
+      yes = { label: "La tomo", href: answer };
+      no = { label: "No puedo", href: answer };
+      sees = `${first(p.person) ?? "Quien te la ofreció"} ve tu respuesta.`;
+      footer = `Te llega porque ${p.person ? `${p.person} te eligió` : "te eligieron"} para esta tarea.`;
+    } else if (p.type === "account") {
+      subject = p.person
+        ? `${p.person} pidió que revisen su cuenta`
+        : "Pidieron revisar una cuenta";
+      kicker = "Cuenta";
+      subtitle = "Cuenta suspendida";
+      preheader = "Si corresponde, reactivala desde Personas.";
+      blocks = [
+        {
+          kind: "p",
+          text: "Su cuenta está suspendida. Si corresponde, reactivala desde Personas.",
+        },
+      ];
+      yes = { label: "Revisar", href: `${origin}/personas?view=personas` };
+      sees = "Solo ven este pedido quienes pueden aprobar cuentas.";
+      footer = "Te llega porque podés aprobar cuentas en Crono US.";
+    } else {
+      subject = "Letras para revisar";
+      kicker = "Letras";
+      subtitle = dateLine(p.date);
+      const changed = `${p.songs} ${p.songs === 1 ? "letra cambió" : "letras cambiaron"} en ${p.title}.`;
+      preheader = changed;
+      blocks = [
+        { kind: "p", text: `${changed} Revisalas antes de la reunión.` },
+      ];
+      yes = { label: "Revisar", href: `${origin}/material/${p.meetingId}` };
+      sees = "Marcá «Revisé la letra» o «Actualicé en ProPresenter».";
+      footer = "Te llega porque Multimedia tiene que revisar estas letras.";
+    }
+    const links = [
+      `${yes.label}: ${yes.href}`,
+      ...(no ? [`${no.label}: ${no.href}`] : []),
+    ];
+    return {
+      subject,
+      text: [
+        kicker,
+        subject,
+        ...(subtitle ? [subtitle] : []),
+        "",
+        ...blocks.flatMap((b) =>
+          b.kind === "p"
+            ? [b.text]
+            : b.kind === "rows"
+              ? b.rows.map((r) => `${r.label}: ${r.value}`)
+              : [],
+        ),
+        "",
+        ...links,
+        ...(sees ? ["", sees] : []),
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader,
+        kicker,
+        title: subject,
+        ...(subtitle ? { subtitle } : {}),
+        blocks,
+        action: { kind: "button", label: yes.label, href: yes.href },
+        ...(no ? { secondary: no } : {}),
+        ...(sees ? { footnote: sees } : {}),
+        footer,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
@@ -514,4 +668,5 @@ export const MAIL_KINDS: Record<string, MailKind> = {
   assignment_no_answer: assignmentNoAnswer,
   invitation_expiring: invitationExpiring,
   invitation_expired: invitationExpired,
+  request,
 };

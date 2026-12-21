@@ -543,3 +543,169 @@ describe("invitation_expired", () => {
     },
   );
 });
+
+const request = MAIL_KINDS.request;
+const teamId = "97000000-0000-4000-8000-000000000401";
+
+describe("request", () => {
+  it("is a notice, so it can be muted", () =>
+    expect(request.class).toBe("notice"));
+
+  it("«Te proponen de responsable» names who asks and answers in the Bandeja", () => {
+    const r = request.render(
+      { type: "responsible", person: "Laura Méndez", team: "Sonido" },
+      origin,
+    );
+    expect(r.subject).toBe("Laura Méndez te propone de responsable");
+    expect(r.page.title).toBe("Laura Méndez te propone de responsable");
+    expect(r.page.subtitle).toBe("Responsable de Sonido");
+    const answer = `${origin}/bandeja?tab=responder`;
+    expect(r.text).toContain(`Aceptar: ${answer}`);
+    expect(r.text).toContain(`No por ahora: ${answer}`);
+    expect(r.text).toContain("Laura ve tu respuesta.");
+    expect(r.text).toContain(
+      "Te llega porque Laura Méndez te eligió como responsable de Sonido.",
+    );
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "Aceptar",
+      href: answer,
+    });
+    expect(r.page.secondary).toEqual({ label: "No por ahora", href: answer });
+  });
+
+  it("works without the name of who proposes", () => {
+    const r = request.render({ type: "responsible", team: "Sonido" }, origin);
+    expect(r.subject).toBe("Te proponen de responsable");
+    expect(r.text).toContain(
+      "Te llega porque te eligieron como responsable de Sonido.",
+    );
+    expect(r.text).not.toContain("undefined");
+  });
+
+  it("«Te ofrecen una tarea» says the task, the team and the date with its month", () => {
+    const r = request.render(
+      {
+        type: "task",
+        person: "Marta Demo",
+        activity: "Sonido de sala",
+        team: "Música",
+        meetingId,
+        teamId,
+        title: "Reunión general",
+        date: "2026-12-27",
+      },
+      origin,
+    );
+    expect(r.subject).toBe("Marta Demo te ofrece una tarea");
+    expect(r.page.subtitle).toBe("Domingo 27 de diciembre");
+    expect(r.text).toContain("Tarea: Sonido de sala");
+    expect(r.text).toContain("Equipo: Música");
+    expect(r.text).toContain("Reunión: Reunión general");
+    const answer = `${origin}/mi-area?area=${teamId}&meeting=${meetingId}`;
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "La tomo",
+      href: answer,
+    });
+    expect(r.page.secondary).toEqual({ label: "No puedo", href: answer });
+    expect(r.text).toContain("Marta ve tu respuesta.");
+    expect(r.text).toContain(
+      "Te llega porque Marta Demo te eligió para esta tarea.",
+    );
+  });
+
+  it("the task mail works without the person and the team link", () => {
+    const r = request.render(
+      {
+        type: "task",
+        activity: "Sonido de sala",
+        team: "Música",
+        meetingId,
+        title: "Reunión general",
+        date: "2026-12-27",
+      },
+      origin,
+    );
+    expect(r.subject).toBe("Te ofrecen una tarea");
+    expect(r.page.action).toMatchObject({
+      href: `${origin}/mi-area?meeting=${meetingId}`,
+    });
+  });
+
+  it("«Pidieron revisar una cuenta» opens Personas for whoever approves", () => {
+    const r = request.render({ type: "account", person: "Ana Demo" }, origin);
+    expect(r.subject).toBe("Ana Demo pidió que revisen su cuenta");
+    expect(r.text).toContain(
+      "Su cuenta está suspendida. Si corresponde, reactivala desde Personas.",
+    );
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "Revisar",
+      href: `${origin}/personas?view=personas`,
+    });
+    expect(r.page.secondary).toBeUndefined();
+    expect(r.text).toContain("Te llega porque podés aprobar cuentas");
+    expect(request.render({ type: "account" }, origin).subject).toBe(
+      "Pidieron revisar una cuenta",
+    );
+  });
+
+  it("«Letras para revisar» counts the songs and opens the material page", () => {
+    const one = request.render(
+      {
+        type: "lyrics",
+        meetingId,
+        title: "Reunión general",
+        date: "2026-12-27",
+        songs: 1,
+      },
+      origin,
+    );
+    expect(one.subject).toBe("Letras para revisar");
+    expect(one.page.subtitle).toBe("Domingo 27 de diciembre");
+    expect(one.text).toContain("1 letra cambió en Reunión general.");
+    expect(one.page.action).toEqual({
+      kind: "button",
+      label: "Revisar",
+      href: `${origin}/material/${meetingId}`,
+    });
+    const two = request.render(
+      {
+        type: "lyrics",
+        meetingId,
+        title: "Reunión general",
+        date: "2026-12-27",
+        songs: 2,
+      },
+      origin,
+    );
+    expect(two.text).toContain("2 letras cambiaron en Reunión general.");
+  });
+
+  it("renders the buttons and the prefs link in the HTML", () => {
+    const mail = outboxMail(
+      request,
+      { type: "responsible", person: "Laura Méndez", team: "Sonido" },
+      origin,
+      "notice",
+      to,
+    );
+    expect(mail.html).toContain("Aceptar");
+    expect(mail.html).toContain("No por ahora");
+    expect(mail.html).toContain("Elegir qué avisos recibir");
+  });
+
+  it.each([
+    null,
+    {},
+    { type: "other" },
+    { type: "responsible" },
+    { type: "responsible", team: "Sonido", extra: 1 },
+    { type: "account", person: "" },
+    { type: "lyrics", meetingId, title: "X", date: "2026-12-27", songs: 0 },
+    { type: "task", activity: "X", team: "Y", meetingId, title: "Z" },
+  ])("throws on a bad payload: %j", (bad) => {
+    expect(() => request.render(bad, origin)).toThrow();
+  });
+});
