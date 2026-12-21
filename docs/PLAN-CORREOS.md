@@ -19,7 +19,7 @@ Objetivo: que los 8 bocetos aprobados de `docs/correos/` que todavía no se mand
 | 14 Google conectado | Al conectar o desconectar Google | Ingreso con Google | Detectar el evento; hoy nada lo registra | No (seguridad) |
 | 13 Invitación por vencer | 3 días antes de que venza; otro al que invitó cuando venció | `directory_access_requests.expires_at` (30 días) | Tarea programada y una marca para mandarlo una sola vez | Quien invitó, sí; el invitado, no |
 | 04 Resumen semanal | Los lunes, solo si hay algo | Datos de tareas y cobertura sueltos | Todo: tarea semanal y la consulta que junta la semana | Sí |
-| 12 Días | El 20 de cada mes, por el mes siguiente | `person_unavailability` y su pantalla | La tarea mensual que lo encola | Sí |
+| 12 Días | El 20 de cada mes, por el mes siguiente; y cuando lo mande el Responsable a su equipo | `person_unavailability` y su pantalla | La tarea mensual y el botón «Pedir días» del Responsable | Sí |
 
 ## Lo que hay que construir primero (base)
 
@@ -50,7 +50,7 @@ Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tan
 
 1. ~~Recordatorio: el boceto dice 18:00 y la hora por defecto de la app es 17:00.~~ Decidido el 21/12/2026: queda 17:00, como la app; el correo dice la hora que eligió cada persona.
 2. Pedido: decidido el 21/12/2026 agregar el cambio de dos fechas («El 3 por el 10»): el pedido suma la tarea que se ofrece a cambio, y la app (pedir, aceptar, rechazar) lo muestra igual que el correo. Plazo decidido el 21/12/2026: 3 días desde que se pide; el correo dice la fecha con el mes («Respondé antes del jueves 24 de diciembre»). Supuesto a confirmar al construir: si la primera de las dos reuniones es antes, el plazo vence antes de esa reunión.
-3. Días: decidido el 21/12/2026: sale el 20 de cada mes y pregunta por el mes siguiente; lista las reuniones publicadas de ese mes. Supuesto a confirmar al construir: si el mes siguiente no tiene reuniones publicadas, no se manda.
+3. Días: decidido el 21/12/2026: sale el 20 de cada mes y pregunta por el mes siguiente; lista las reuniones publicadas de ese mes. Supuesto a confirmar al construir: si el mes siguiente no tiene reuniones publicadas, no se manda. Además (decidido el 21/12/2026), el Responsable de equipo puede mandar el pedido a su equipo cuando quiera, con un botón en la pantalla del equipo. Supuestos a confirmar al construir: elige el mes; le llega solo a su equipo; cuenta para el tope diario y no se puede repetir el mismo mes en el mismo día.
 4. Resumen semanal: ¿a quién le llega? ¿Solo a quien tiene algo esa semana, como dice el boceto?
 5. Plan de Brevo: ¿es el gratis (300 por día)? Define el tope.
 6. Límite de Auth: el panel dice 30 correos por hora y `supabase/config.toml` dice 100. ¿Se iguala el panel a 100?
