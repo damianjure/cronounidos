@@ -72,11 +72,29 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
   expect(body.textContent).not.toContain("solo pueden consultarlas");
   expect(Object.keys(body).sort()).toEqual([
     "headers",
+    "htmlContent",
     "sender",
     "subject",
     "textContent",
     "to",
   ]);
+  expect(body.subject).toBe("Tu feedback en Crono US");
+  const html = body.htmlContent as string;
+  expect(html).toContain('lang="es"');
+  expect(html).toContain(">Te piden tu opinión</h1>");
+  expect(html).toContain(`href="${job.origin}/bandeja?tab=responder#feedback"`);
+  expect(html).toContain(`href="${job.origin}/cuenta?abrir=notificaciones"`);
+  expect(html).toContain("Elegir qué avisos recibir");
+  expect(html).toContain("<strong>Tus respuestas son privadas.</strong>");
+  expect(html).toContain(
+    "Las leés vos y Admin. Si mencionás con @ a un Responsable o a un equipo, también esas personas.",
+  );
+  expect(html).toMatch(
+    /bgcolor="#f0f2f5"[^>]*>[^]*?Tus respuestas son privadas/,
+  );
+  expect(html).toContain('bgcolor="#71435e"');
+  expect(html).not.toMatch(/display:\s*flex/);
+  expect(html).not.toMatch(/<div[^>]*background/);
   expect(JSON.stringify(body)).not.toMatch(
     /comment|category|leaseToken|feedback_request|fictitious-api-key-only/,
   );
