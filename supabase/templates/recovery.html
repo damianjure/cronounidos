@@ -1,8 +1,60 @@
 <!doctype html>
 <html lang="es">
-  <body>
-    <p>Recibimos una solicitud para cambiar tu contraseña de Crono Us.</p>
-    <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery">Elegir nueva contraseña</a></p>
-    <p>Si no la solicitaste, ignorá el mensaje.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>Elegí una contraseña nueva para Crono US</title>
+  </head>
+  <!--
+    Account email. Approved design: DESIGN.md › Correos (21/12/2026), mock in
+    docs/correos/06-Clave.html. The link lasts auth.email.otp_expiry (1 hour).
+  -->
+  <body style="margin:0;padding:0;background:#e2e6eb;">
+    <div style="display:none;max-height:0;overflow:hidden;">El enlace vale 1 hora. Si no lo pediste, ignoralo.</div>
+    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;">
+      <tr>
+        <td bgcolor="#e2e6eb" style="background-color:#e2e6eb;padding:24px 20px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#24232b;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;border-collapse:separate;">
+            <tr>
+              <td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:16px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+                  <tr>
+                    <td bgcolor="#24232b" style="background-color:#24232b;color:#f7f5f5;padding:16px 24px;border-radius:16px 16px 0 0;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td style="color:#f7f5f5;">
+                            <span style="display:block;font-size:14px;opacity:0.9;">Crono US · Pediste cambiar la contraseña</span>
+                            <h1 style="margin:2px 0 0;font-size:24px;line-height:1.15;font-weight:700;color:#f7f5f5;">Elegí una nueva</h1>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:24px;font-size:16px;line-height:1.55;">
+                      <p style="margin:0;">Para <strong>{{ .Email }}</strong>. El enlace vale 1 hora.</p>
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;border-collapse:separate;">
+                        <tr>
+                          <td bgcolor="#71435e" align="center" style="background-color:#71435e;border-radius:8px;">
+                            <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:block;padding:14px 8px;font-size:16px;font-weight:600;color:#f7f5f5;text-decoration:none;text-align:center;">Elegir contraseña</a>
+                          </td>
+                        </tr>
+                      </table>
+                      <p style="margin:20px 0 0;font-size:14px;color:#504953;">
+                        Si el botón no anda, copiá esta dirección en el navegador:<br />
+                        <span style="word-break:break-all;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery</span>
+                      </p>
+                      <p style="margin:20px 0 0;font-size:14px;color:#504953;">Si no lo pediste, ignorá el correo: tu contraseña no cambia.</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

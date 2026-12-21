@@ -53,7 +53,7 @@ const bar = (items, on) =>
     })
     .join("")}</nav>`;
 const top = (bell) =>
-  `<div class="top"><b>Crono Us</b>${bell ? `<span class="bell">Campana<i class="badge">${bell}</i></span>` : ""}<span class="face" aria-hidden="true"></span></div>`;
+  `<div class="top"><b>Crono US</b>${bell ? `<span class="bell">Campana<i class="badge">${bell}</i></span>` : ""}<span class="face" aria-hidden="true"></span></div>`;
 let n = 0;
 const phone = (tag, caption, body, nav, { bell = "", dim = false } = {}) => {
   n += 1;
@@ -708,5 +708,5 @@ const links = [
 const script = `document.querySelector("[data-night]").addEventListener("click",()=>{const r=document.documentElement;const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"});`;
 fs.writeFileSync(
   new URL("index.html", here),
-  `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crono Us · simplificar por rol</title><style>${style}</style></head><body><main><h1>Crono Us, más simple por rol</h1><p class="big">Inicio me dice qué hago. La Bandeja junta lo que me piden y me avisan. La reunión tiene todo lo de ese día.</p><p class="lead">Propuesta del 20/12/2026, sin aprobar y sin programar. Son dibujos, no capturas; nombres y datos ficticios. Borde punteado: cómo es hoy.</p><nav class="tools" aria-label="Ir a">${links.map(([id, name]) => `<a href="#${id}">${name}</a>`).join("")}<button type="button" data-night>Claro / oscuro</button></nav>${idea}${menu}${member}${lead}${coordination}${collaborator}${pastor}${admin}${prepare}${keep}</main><script>${script}</script></body></html>\n`,
+  `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crono US · simplificar por rol</title><style>${style}</style></head><body><main><h1>Crono US, más simple por rol</h1><p class="big">Inicio me dice qué hago. La Bandeja junta lo que me piden y me avisan. La reunión tiene todo lo de ese día.</p><p class="lead">Propuesta del 20/12/2026, sin aprobar y sin programar. Son dibujos, no capturas; nombres y datos ficticios. Borde punteado: cómo es hoy.</p><nav class="tools" aria-label="Ir a">${links.map(([id, name]) => `<a href="#${id}">${name}</a>`).join("")}<button type="button" data-night>Claro / oscuro</button></nav>${idea}${menu}${member}${lead}${coordination}${collaborator}${pastor}${admin}${prepare}${keep}</main><script>${script}</script></body></html>\n`,
 );

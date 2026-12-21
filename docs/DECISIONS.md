@@ -1471,7 +1471,11 @@ Decisión del propietario. El cifrado, la letra, el BPM, los links y la etiqueta
 - Aprobado por el propietario. Al entrar al área interna o volver a la app, una copia de menos de 15 minutos que el navegador puede abrir (misma sesión y permiso vigente) no se vuelve a pedir. Al recuperar la conexión se pide siempre.
 - Costo aceptado: una cuenta suspendida, un programa recién publicado o una respuesta recién dada pueden tardar hasta 15 minutos en reflejarse en la copia. La copia sigue venciendo a los 7 días y se borra al cerrar sesión.
 
-## El nombre es «Crono Us», en todos lados — 15/12/2026
+## El nombre es «Crono US», en todos lados — 21/12/2026
+
+El propietario corrigió el nombre de marca: es **Crono US**, con «US» en mayúsculas. Reemplaza la decisión del 15/12/2026 («Crono Us»). Se cambió en la app, la PWA, los correos, las plantillas de `supabase/templates/` y sus asuntos en `supabase/config.toml`, y en las pruebas. Lo vigila `tests/brand.test.ts`, que falla si aparece «Crono Us» en `src/`, `public/`, `supabase/templates/` o `supabase/config.toml`. El nombre del proyecto de Supabase («Crono Unidos») y el subtítulo «Unidos para Servir» no cambian.
+
+## El nombre es «Crono Us», en todos lados — 15/12/2026 (reemplazada el 21/12/2026)
 
 El propietario decidió que el nombre de marca es **Crono Us** (con «s» minúscula). Reemplaza a «Crono US» y a «Crono Unidos» arriba del ingreso (12/12/2026). Se unificó en la app, los correos, las plantillas de `supabase/templates/`, los asuntos de `supabase/config.toml` y los tests. Se dejó sin tocar el `PRODID` del calendario (`-//Unidos para Servir//Crono US//ES`): es un identificador técnico que no se muestra. Los documentos históricos (informes, evidencias, wireframes) conservan el nombre con el que se escribieron. «Unidos para Servir» sigue siendo el nombre de la organización.
 

@@ -10,7 +10,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] Alta · Barra inferior con letra grande (alta; F8-04): zoom 200 % en celular. (Pasada F8 y F9, 19/11/2026)
   - Repetido en otra sección: Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11). (Segunda pasada corta en el celular, 19/11/2026)
-- [ ] Alta · Correo de invitación roto (alta), PENDIENTE DEL PROPIETARIO: plantilla corregida en repo (ahora con el nombre «Crono Us»); pegar en Supabase real. (Pasada F1, 18/11/2026)
+- [ ] Alta · Correo de invitación roto (alta), PENDIENTE DEL PROPIETARIO: plantilla corregida en repo (ahora con el nombre «Crono US»); pegar en Supabase real. (Pasada F1, 18/11/2026)
   - Repetido en otra sección: Invitación por correo (E2): confirmar en producción la plantilla de invitación del panel de Supabase y que `/auth/confirm` tolere el enlace o muestre un mensaje útil. (Pendientes de la pasada en Android, 14/11/2026)
   - Repetido en otra sección: Plantilla de invitación corregida en local (`invite.html`) y canje de la invitación (F1-01), después de pegarla en el Supabase real. (Segunda pasada corta en el celular, 19/11/2026)
 - [ ] Etapa 7 de [PLAN-UX-POR-ROL](PLAN-UX-POR-ROL.md). Es lo próximo: un Integrante, un Responsable y alguien de Coordinación, en sus celulares. Guía: [GUIA-TESTERS](GUIA-TESTERS.md). (UX por rol, 13/12/2026)
@@ -56,7 +56,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Título de la tarjeta destacada: mide 20 px (nivel de tarjeta) y §3 pedía 28; sin cambiar, a decidir. (Inicio y Avisos, 04/12/2026)
 - [ ] Quien sirve no ve las canciones de la actividad en `/ver` (`block_songs` exige `read_content`): decidir si es correcto. (Pasada por el cronograma, 12/12/2026)
 - [ ] Baja · En la hoja, un error al guardar letra o cifrado cierra la hoja y muestra el aviso en la lista (igual que antes, cuando se cerraba la ficha). Ver si conviene dejarla abierta. (hoja de la canción, 15/12/2026)
-- [ ] Baja · Marca propia (logo, ícono; el nombre ya es «Crono Us», 15/12/2026): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026. (Análisis después de publicar, 07/12/2026)
+- [ ] Baja · Marca propia (logo, ícono; el nombre ya es «Crono US», 21/12/2026): la hace el propietario más adelante. Origen: opción 9 del lienzo de mejoras visuales, 07/12/2026. (Análisis después de publicar, 07/12/2026)
 - [ ] Baja · No se hicieron las Mezclas no elegidas: no construidas (h:890) (UI en el celular: lo elegido el 24/11/2026)
 - [ ] Baja · Un cifrado cargado por error no se puede borrar desde la app, solo reemplazar (antes se borraba desde el setlist). Decidir si hace falta «Quitar cifrado». (ficha de canción, 14/12/2026)
 - [ ] Si al propietario le funciona la prueba de Canciones y Catálogo, llevar el borde de acento, la respuesta al apretar, los esqueletos y las animaciones al resto de la app. Plan pantalla por pantalla en `docs/PLAN-FLUIDEZ.md` (tandas 1 y 2 publicadas, tanda 3 de animaciones construida; falta mirar esqueletos y fundidos en un celular real). (prueba de fluidez, 15/12/2026)
@@ -347,7 +347,8 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo. (UX por rol, 13/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
-- [ ] Correos con el estilo de la app y voseo argentino en los textos (propietario, 14/12/2026; los textos de hoy sirven por ahora). (UX por rol, 13/12/2026)
+- [x] ~~Correos con el estilo de la app y voseo argentino en los textos~~: las 14 plantillas aprobadas el 21/12/2026 (DESIGN.md › Correos, bocetos en `docs/correos/`); las 4 de cuenta ya están en `supabase/templates/`. (UX por rol, 13/12/2026)
+- [ ] Envío de los avisos de equipo por correo con las otras 12 plantillas aprobadas (asignación, recordatorio, cambio, resumen, pedido, cuenta aprobada, feedback, reemplazo, sin respuesta, días, invitación por vencer y Google conectado): elegir el servicio (hoy solo Brevo, para el feedback) y armar el envío. Los botones de respuesta abren la app, nunca confirman solos. (plantillas de correo, 21/12/2026)
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)
 - [ ] Mensajes que faltan: cuenta eliminada y oferta repetida (h:790) (Verificación contra el código, 20/11/2026)
 - [ ] Baja · Si se reenvía una invitación y la persona crea la cuenta con el primer correo, puede tener que aceptar el equipo en Inicio. Sin reproducir. (revisión de código, 14/12/2026)
@@ -435,6 +436,7 @@ Agrupados por dónde se prueba, para hacer cada recorrido de una sola vez.
 ### En paneles externos (Supabase, Brevo, Google) (2)
 
 - [ ] Correo de invitaciones (Brevo SMTP): configuración en panel de Supabase. (Pasada en el celular, versión eficiente, 18/11/2026)
+- [ ] Pegar en el panel de Supabase real las 4 plantillas de cuenta nuevas (`supabase/templates/`) y sus asuntos de `supabase/config.toml`: `config push` no se usa. (plantillas de correo, 21/12/2026)
 - [ ] Activar «protección contra contraseñas filtradas»: solo panel de Supabase. (primera carga 12/11/2026, §4)
 
 ## Pruebas y deuda técnica
