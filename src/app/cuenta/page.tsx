@@ -106,9 +106,6 @@ export default async function Account({
   )
     .then((context) => context?.areas ?? [])
     .catch(() => []);
-  const responsibleOf = nav
-    .filter((area) => area.level === "responsible")
-    .map((area) => area.name);
   const mutedResult = await access.client.rpc("my_mail_muted");
   const muted: string[] =
     !mutedResult.error && Array.isArray(mutedResult.data)
@@ -316,14 +313,13 @@ export default async function Account({
         <AccountSheet
           id="account-notices"
           title="Notificaciones"
-          summary={mailSummary(muted, responsibleOf, reminderHour)}
+          summary={mailSummary(muted, reminderHour)}
           openOnLoad={params.abrir === "notificaciones"}
           icon={<Bell size={18} aria-hidden="true" />}
         >
           <NoticePreferences
             action={saveNoticePreferences}
             muted={muted}
-            responsibleOf={responsibleOf}
             reminderHour={reminderHour}
           />
         </AccountSheet>

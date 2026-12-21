@@ -4,8 +4,8 @@ import type { MailHtmlInput } from "@/lib/notifications/mail-html";
 // Mail kinds of the second outbox (`private.mail_outbox`), the ones with no
 // meeting. A kind is one entry here plus one row in `private.mail_kinds` (its
 // class), added by the migration that queues it. A kind that a person can
-// switch off is also listed in `src/lib/mail-preferences.ts`; account and
-// security mail never is.
+// switch off also names its switch in `private.mail_topic`; account and
+// security mail never does.
 //
 // - account: account and security. Never muted, no «Elegir qué avisos recibir».
 // - notice: a personal or urgent notice.
@@ -181,6 +181,17 @@ const teamPublishedPayload = z.strictObject({
   teamChanged: z.boolean().optional(),
   previousDate: z.iso.date().optional(),
   previousTime: z.string().min(1).optional(),
+});
+
+// Avisos tanda 2: «Un programa para revisar». `type` says if the draft was sent
+// to review or returned. Title, date and a first name only: the reason of a
+// return and the draft itself never travel by mail.
+const reviewPayload = z.strictObject({
+  type: z.enum(["pending", "returned"]),
+  meetingId: z.uuid(),
+  title: z.string().min(1),
+  date: z.iso.date(),
+  person: z.string().min(1).optional(),
 });
 
 function need(recipient: string | undefined) {
@@ -1059,6 +1070,57 @@ const teamPublished: MailKind = {
   },
 };
 
+// Avisos tanda 2: queued when a draft is sent to review (to whoever can
+// publish) and when it is returned (to whoever sent it). Both buttons open the
+// draft, where the sender reads the reason.
+const review: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = reviewPayload.parse(payload);
+    const sent = p.type === "pending";
+    const title = sent
+      ? "Hay un programa para revisar"
+      : "Te devolvieron un programa";
+    const subtitle = `${p.title} · ${dateLine(p.date)}`;
+    const body = sent
+      ? p.person
+        ? `${p.person} te lo mandó para que lo revises.`
+        : "Te lo mandaron para que lo revises."
+      : p.person
+        ? `${p.person} te dejó el motivo. Abrilo para leerlo y corregirlo.`
+        : "Te dejaron el motivo. Abrilo para leerlo y corregirlo.";
+    const action = {
+      label: sent ? "Revisar el programa" : "Ver el motivo",
+      href: `${origin}/cronograma/${p.meetingId}`,
+    };
+    const footer = sent
+      ? "Te llega porque podés publicar programas."
+      : "Te llega porque lo mandaste a revisar.";
+    return {
+      subject: title,
+      text: [
+        title,
+        subtitle,
+        "",
+        body,
+        "",
+        `${action.label}: ${action.href}`,
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: `${p.title} · ${body}`,
+        kicker: "Programa",
+        title,
+        subtitle,
+        blocks: [{ kind: "p", text: body }],
+        action: { kind: "button", ...action },
+        footer,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
@@ -1070,4 +1132,5 @@ export const MAIL_KINDS: Record<string, MailKind> = {
   days: daysMail,
   week,
   team_published: teamPublished,
+  review,
 };

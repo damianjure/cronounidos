@@ -46,13 +46,11 @@ export async function saveNoticePreferences(form: FormData) {
   if (a.state !== "approved") redirect("/ingresar");
   const failed = { message: "No se pudo guardar. Probá de nuevo." };
   if (!parsed.success) return failed;
-  const current = await a.client.rpc("my_mail_muted");
-  if (current.error || !Array.isArray(current.data)) return failed;
   const muted = mutedFromChecked(
     form.getAll("shown").map(String),
     form.getAll("on").map(String),
-    current.data.map(String),
   );
+  if (!muted) return { message: "Esta pantalla cambió. Recargala y probá." };
   const mail = await a.client.rpc("set_my_mail_muted", { p_muted: muted });
   if (mail.error) return failed;
   const reminder = await a.client.rpc("set_task_reminder_hour", {
