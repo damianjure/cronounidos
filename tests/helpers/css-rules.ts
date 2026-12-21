@@ -31,3 +31,24 @@ export function cssValue(
   });
   return found;
 }
+
+const designTokens = new Map<string, string>();
+postcss.parse(readFileSync("src/app/tokens.css", "utf8")).walkRules((rule) => {
+  if (!rule.selectors.includes(":root")) return;
+  rule.walkDecls(/^--/, (decl) => {
+    designTokens.set(decl.prop, decl.value);
+  });
+});
+
+/** Resolve shared tokens while leaving local CSS variables and calculations intact. */
+export function resolveDesignTokens(
+  value: string,
+  seen = new Set<string>(),
+): string {
+  return value.replace(/var\((--[\w-]+)\)/g, (reference, name: string) => {
+    const raw = designTokens.get(name);
+    if (raw === undefined) return reference;
+    if (seen.has(name)) throw new Error(`Alias circular: ${name}`);
+    return resolveDesignTokens(raw, new Set([...seen, name]));
+  });
+}

@@ -11,7 +11,7 @@ import "./globals.css";
 const sans = Nunito_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-sans",
+  variable: "--font-nunito-sans",
 });
 export const metadata: Metadata = {
   title: { default: "Crono Us", template: "%s · Crono Us" },

@@ -17,7 +17,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por decidir (tuyo)
 
-- [ ] Alta · **Copia «Simplificar por rol» adoptada (21/12/2026): falta publicarla.** Ya está en `DESIGN.md`; falta fusionar su PR y aplicar a la base real las seis migraciones que faltan (`20270218121300`, `20270218121400`, `20270218121700`, `20270218121800`, `20270218121900` y `20270218122000`), con OK del propietario. (recorrido de la copia «Simplificar por rol», 20/12/2026)
+- [x] ~~Alta · **Copia «Simplificar por rol» adoptada: publicarla.**~~ Publicada el 21/12/2026: PR #556 fusionado y las seis migraciones (`20270218121300`, `20270218121400`, `20270218121700`, `20270218121800`, `20270218121900` y `20270218122000`) aplicadas a la base real con OK del propietario. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~Alta · **Privacidad de ensayos en la app publicada:** aplicar a la base real la corrección de `team_stepped_down` (`20270218121500` y `20270218121600`), aunque no se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)~~ Aplicado a la base real con OK del propietario (20/12/2026), registrado con las versiones de los archivos.
 - [x] ~~**«Ya no puedo» con puesto y actividades:** anulaba solo el puesto y las actividades seguían confirmadas.~~ Construido en la copia (20/12/2026): pregunta qué deja. En la app publicada sigue como antes hasta que se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~**Que el Pastor cargue su propio mensaje** (título y enlace) sin pertenecer a Programa.~~ Construido en la copia (21/12/2026): solo donde figura como predicador. En la app publicada no está hasta que se adopte la copia. (recorrido de la copia «Simplificar por rol», 20/12/2026)
@@ -274,7 +274,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] E20-e: no se encontró el campo «actividad» en la acción ni en el componente de observación; sin verificar. (h:283) (Pendientes nuevos de E20, 13/11/2026)
 - [ ] Enlaces subrayados sueltos. (Correcciones de la auditoría de pantallas)
 - [ ] 7. Cronograma como tabla compacta (fecha, reunión, estado, confirmados, ⋯) con la Table de shadcn. Por qué primero: rediseño de escritorio aprobado y en pausa: se retoma por el 7 sin volver a preguntar. (Rediseño de escritorio, 07/12/2026)
-- [ ] 8. Recursos: búsqueda, Filtros y Agregar en una barra; canciones en tabla; formularios de edición armados recién al abrir (hoy 4.001 elementos). Por qué primero: sigue al 7; está aprobado y medido (4.001 elementos en Recursos). (Rediseño de escritorio, 07/12/2026)
+- [ ] 8. Recursos: búsqueda, Filtros y Agregar en una barra; canciones en tabla. Los formularios ya se montan al abrir la ficha en la copia local (14/12/2026, ver [STATUS](STATUS.md#rendimiento-de-la-ficha-de-canciones-14122026)). Por qué primero: sigue al 7; está aprobado y medido (4.001 elementos en Recursos). (Rediseño de escritorio, 07/12/2026)
 - [ ] Etapa 1: estados «No tenés acceso» / «No se pudo cargar»: «No tenés acceso» hecho en algunas (h:425) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] «Ficha de persona › Equipos»: al guardar el rol de un Responsable (con confirmación) la hoja queda abierta y el aviso queda detrás (arreglo del 05/12/2026). (Prueba de funcionamiento por rol, 04/12/2026)
 - [ ] Ficha de persona › «Avanzado» (permisos finos): revisar los textos y si la sección queda muy larga. (Observaciones del propietario sobre las capturas, 03/12/2026)

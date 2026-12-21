@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -81,6 +82,34 @@ describe("design tokens", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("uses design tokens for CSS typography", () => {
+    const rawTypography =
+      /(?:^|[;{])\s*font-(?:family|size|weight|style)\s*:(?!\s*(?:var\(|inherit\b|normal\b))\s*[^;{}]+(?=;|})/gm;
+    const offenders = files("src", /\.css$/)
+      .filter((file) => file !== TOKENS)
+      .flatMap((file) =>
+        Array.from(
+          code(readFileSync(file, "utf8")).matchAll(rawTypography),
+          (match) => `${file}: ${match[0].trim()}`,
+        ),
+      );
+    expect(offenders).toEqual([]);
+  });
+
+  it("uses CSS tokens for margins, padding and gaps", () => {
+    const spacing =
+      /(?:^|[;{])\s*(?:(?:row-|column-)?gap|(?:scroll-)?(?:padding|margin)(?:-[a-z]+)*)\s*:\s*([^;{}]+)/gm;
+    const literalLength = /(?:^|[^\w-])-?(?:\d*\.)?\d+(?:px|rem|em|lh)\b/;
+    const offenders = files("src", /\.css$/)
+      .filter((file) => file !== TOKENS)
+      .flatMap((file) =>
+        Array.from(code(readFileSync(file, "utf8")).matchAll(spacing))
+          .filter((match) => literalLength.test(match[1]))
+          .map((match) => `${file}: ${match[0].trim()}`),
+      );
+    expect(offenders).toEqual([]);
+  });
+
   it("only references tokens that exist", () => {
     const css = files("src", /\.css$/).map((f) => readFileSync(f, "utf8"));
     const defined = new Set(
@@ -93,9 +122,9 @@ describe("design tokens", () => {
         [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]),
       ),
     );
-    // next/font injects --font-sans at runtime.
+    // next/font injects --font-nunito-sans at runtime.
     const missing = [...used].filter(
-      (v) => !defined.has(v) && v !== "--font-sans",
+      (v) => !defined.has(v) && v !== "--font-nunito-sans",
     );
     expect(missing).toEqual([]);
   });
@@ -103,7 +132,11 @@ describe("design tokens", () => {
   it("mirrors the values JavaScript needs", () => {
     expect(token("bg", ":root")).toBe(designTokens.background.light);
     expect(token("bg", ".dark")).toBe(designTokens.background.dark);
-    expect(token("browser-chrome", ":root")).toBe(designTokens.browserChrome);
+    expect(color("browser-chrome", ":root")).toBe(designTokens.browserChrome);
+    execFileSync(process.execPath, [
+      "scripts/sync-design-tokens.mjs",
+      "--check",
+    ]);
     expect(token("paper", ":root")).toBe(designTokens.paper);
   });
 });
@@ -123,7 +156,7 @@ const palettes = {
       "status-yellow": "#7a4a00",
       "coverage-yellow-bg": "#fdebc9",
       "status-red": "#b42318",
-      "status-green": "#1f7a3a",
+      "status-green": "#1b6932",
       "live-now-bg": "#6d28d9",
     },
   },
@@ -204,6 +237,7 @@ describe.each(Object.entries(palettes))(
       ["accent", "bg"],
       ["accent", "panel"],
       ["primary-text", "primary-bg"],
+      ["selection-fg", "selection-bg"],
       ["coverage-red-fg", "coverage-red-bg"],
       ["coverage-yellow-fg", "coverage-yellow-bg"],
       ["coverage-green-fg", "coverage-green-bg"],
@@ -219,6 +253,7 @@ describe.each(Object.entries(palettes))(
     });
 
     it.each([
+      ["selection-bg", "wash"],
       ["control", "bg"],
       ["control", "panel"],
       ["control", "wash"],
@@ -248,7 +283,7 @@ it("defines spacing, text and status tokens for light and dark themes", () => {
 });
 it("keeps every font size at 14px or more and the type scale at four body steps plus two display steps", () => {
   expect(css.match(/font-size:\s*1[0-3]px/g) ?? []).toEqual([]);
-  expect(block(":root")).toMatch(/--text-xs:\s*14px/);
+  expect(token("text-xs", ":root")).toBe("var(--text-sm)");
   expect(block(":root")).toMatch(/--text-sm:\s*14px/);
   expect(block(":root")).toMatch(/--text-xl:\s*(28px|1\.75rem)/);
   expect(block(":root")).toMatch(/--text-2xl:\s*(36px|2\.25rem)/);
@@ -273,7 +308,9 @@ it("the app serves its own web font with system fallbacks", () => {
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   expect(layout).toMatch(/from "next\/font\/google"/);
   expect(layout).toContain("Nunito_Sans");
-  expect(css).toMatch(/font-family:\s*var\(--font-sans\),[^;]*sans-serif/);
+  expect(css).toMatch(/font-family:\s*var\(--font-ui\);/);
+  expect(tokens).toMatch(/--font-system:[^;]*sans-serif;/);
+  expect(tokens).toContain("--font-nunito-sans");
 });
 it("the sidebar's public agenda link is a full touch target", () => {
   expect(css).toMatch(/\.sidebar-footer a\s*\{[^}]*min-height:\s*44px/);

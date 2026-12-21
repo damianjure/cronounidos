@@ -1211,6 +1211,10 @@ Aprobado por el propietario con la maqueta de Crono y de la reunión. Solo prese
 - **Botón «+» redondo** en el encabezado de Crono para quien coordina, junto al ícono de «Ajustes de reuniones».
 - **No se toma:** foto de portada por reunión (peso y carga) ni barra de abajo flotante con etiqueta solo en la activa (empeora la lectura con letra grande).
 
+## Paleta Grafito y Ciruela — 14/12/2026
+
+El propietario confirmó que Grafito y Ciruela es la identidad de la app y reemplaza Tinta y celeste. Los tokens vigentes se mantienen en `src/app/tokens.css`. La selección se indica con fondo y texto, con ciruela más moderada en modo oscuro. En vivo conserva el violeta y los estados mantienen sus significados. Esta decisión se limita al sistema de diseño. Los cinco cambios de pantalla aprobados siguen en propuesta.
+
 ## Paleta «Tinta y celeste» — 25/11/2026
 
 Decidido por el propietario entre siete direcciones (la actual, B y D–G): **G, «Tinta y celeste»**. **Reemplaza la identidad Everforest / carbón del 03/11/2026**, que se veía demasiado sobria. Contraste medido (WCAG): texto 14,3:1 claro y 15,4:1 oscuro; acento 6,1:1 y 7,6:1; estados entre 5,4:1 y 9,8:1; bordes de control ≥ 3,5:1.

@@ -17,7 +17,7 @@
 }
 .share-program-kind legend {
   margin-bottom: var(--space-2);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .share-program-kind label,
 .share-program-group {
@@ -37,13 +37,13 @@
   border-color: var(--accent);
 }
 .share-program-kind input {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   accent-color: var(--accent);
 }
 .share-program-kind span,
 .share-program-group button > span {
   display: grid;
-  gap: 2px;
+  gap: var(--space-compact);
 }
 .share-program-kind small,
 .share-program-group small {
@@ -92,7 +92,7 @@
   flex: none;
   width: 44px;
   height: 26px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--line);
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -144,11 +144,11 @@
 .program-doc {
   max-width: 640px;
   margin: 0 auto;
-  padding: 32px;
+  padding: var(--space-6);
   background: var(--paper);
   color: var(--doc-ink);
   box-shadow: 0 1px 3px var(--doc-shadow);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .program-doc header {
   padding-bottom: var(--space-3);
@@ -163,7 +163,7 @@
 .program-doc h2 {
   margin: 0;
   color: var(--doc-blue);
-  font-size: 22px;
+  font-size: var(--text-doc-title);
 }
 .program-doc-overline,
 .program-doc-meta,
@@ -175,7 +175,7 @@
 }
 .program-doc-overline,
 .program-doc-meta {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
 }
 .program-doc ol {
   margin: 0;
@@ -186,7 +186,7 @@
   display: grid;
   grid-template-columns: 112px 1fr auto;
   gap: var(--space-3);
-  padding: 10px 0;
+  padding: var(--space-2-half) 0;
   border-bottom: 1px solid var(--doc-rule);
   font-variant-numeric: tabular-nums;
 }
@@ -197,8 +197,8 @@
   margin-right: var(--space-2);
 }
 .program-doc li p {
-  margin: 2px 0 0;
-  font-size: 13px;
+  margin: var(--space-compact) 0 0;
+  font-size: var(--text-doc-note);
 }
 .program-doc-duration {
   grid-column: 3;
@@ -210,7 +210,7 @@
 }
 .program-doc footer {
   margin-top: var(--space-5);
-  font-size: 12px;
+  font-size: var(--text-doc-footer);
 }
 @media (max-width: 560px) {
   .program-doc {
@@ -218,7 +218,7 @@
   }
   .program-doc li {
     grid-template-columns: 1fr auto;
-    row-gap: 2px;
+    row-gap: var(--space-compact);
   }
   .program-doc-when {
     grid-column: 1 / -1;

@@ -62,7 +62,7 @@ export default async function CompleteProfile({
         <p className="auth-step">Paso 1 de 2</p>
       )}
       <h1>{again ? "Tus datos" : "Completá tus datos"}</h1>
-      <p className="muted" style={{ marginTop: 12 }}>
+      <p className="muted auth-copy">
         {again
           ? "Podés corregirlos cuando quieras."
           : access.state === "approved"

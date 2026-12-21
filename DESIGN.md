@@ -117,14 +117,14 @@ Qué es este documento, de dónde salen los valores y con qué palabras se nombr
 
 ### Estado y fuentes de verdad
 
-**Identidad vigente (decisión del propietario, 13/12/2026): Grafito y Ciruela, ajustada.** Reemplaza Tinta y celeste (25/11/2026). Claro: superficies grafito claro y acento ciruela. Oscuro: superficies grafito y acento ciruela claro. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md), «Paleta «Grafito y Ciruela», ajustada — 13/12/2026».
+**Identidad vigente (decisión del propietario, 13/12/2026): Grafito y Ciruela, ajustada.** Reemplaza Tinta y celeste (25/11/2026). Claro: superficies grafito claro y acento ciruela. Oscuro: superficies grafito y acento ciruela claro. El lateral sigue compartiendo el fondo de la página; `--doc-blue` sigue siendo exclusivo del papel. Fuente: [DECISIONS.md](docs/DECISIONS.md), «Paleta «Grafito y Ciruela», ajustada — 13/12/2026»; confirmada como identidad de la app el 14/12/2026 ([DECISIONS.md](docs/DECISIONS.md#paleta-grafito-y-ciruela--14122026)).
 
 **Estado de implementación:** `src/app/tokens.css` sirve la paleta Grafito y Ciruela y los tokens violetas del vivo. Las reglas de jerarquía, espacio y texto vigentes están en «Estándar de pantalla»; las pantallas que ya las siguen se listan allí. Las demás conservan el estilo anterior hasta migrarlas.
 
 | Qué | Dónde |
 |---|---|
 | Valores: colores, sombras, escalas, movimiento; claro (`:root`) y oscuro (`.dark`) | `src/app/tokens.css` |
-| Valores que necesita JavaScript (barra del navegador, manifiesto PWA, exportar imagen) | `src/lib/design-tokens.ts`, espejo de `tokens.css` |
+| Valores que necesita JavaScript (barra del navegador, manifiesto PWA, exportar imagen) | `src/lib/design-tokens.ts`, generado por `npm run design:sync` desde `tokens.css` |
 | Catálogo vivo de tokens y componentes base | `/demo/sistema` |
 | Guardia automática: falla ante un color literal fuera de `tokens.css`/`design-tokens.ts`, un token inexistente o un espejo desalineado | `tests/design-tokens.test.ts` |
 | Referencias visuales y PDFs fuente | Retiradas del árbol el 03/11/2026; recuperables con `git show 72af62e:docs/design/crono-azul-pdf/README.md` ([DECISIONS](docs/DECISIONS.md#limpieza-del-árbol--03112026)) |
@@ -132,7 +132,9 @@ Qué es este documento, de dónde salen los valores y con qué palabras se nombr
 
 ### Reglas de uso
 
-- Componentes y pantallas solo referencian tokens (`var(--accent)`, `var(--shadow-soft)`…). Nunca escriben un color literal.
+- Componentes y pantallas referencian los tokens de color, espacio y tipografía. Los tamaños que cumplen un rol propio, como el escenario de En vivo o la vista impresa, llevan un token de ese contexto.
+- `LinkTabs` comparte la navegación por pestañas de Administración, Cobertura, Entre equipos, Personas y Recursos. Cada pantalla define los enlaces que puede mostrar. La selección se comunica con `aria-current`.
+- Después de tocar tokens, corré `npm run design:sync` para actualizar la salida para JavaScript. El build comprueba que coincida. La instantánea manual `design/tokens.json` se retiró.
 - Para cambiar el diseño (por ejemplo, la paleta) se editan los valores en `tokens.css`; el resto de la app se actualiza solo.
 - Si un componente necesita un color nuevo, se agrega primero como token con nombre por función, no por apariencia.
 - Conservar temas claro, oscuro y sistema, foco visible, movimiento reducido, targets de al menos 44 px y espaciado de 4/8 px.
@@ -189,9 +191,10 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 | Borde de control | `--control` | `#756d79` | `#988e9d` |
 | Acento | `--accent` | `#71435e` | `#d9a8c3` |
 | Botón primario (texto/fondo) | `--primary-text` / `--primary-bg` | `#f8f9fb` / `#71435e` | `#211b20` / `#d9a8c3` |
+| Selección de pestañas (texto/fondo) | `--selection-fg` / `--selection-bg` | `#f8f9fb` / `#71435e` | `#211b20` / `#b888a3` |
 | Selección suave | `--wash` | `#f1ebf0` | `#3b333b` |
 | Lateral | `--sidebar` | Alias de `--bg` | Alias de `--bg` |
-| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1f7a3a` / `#f2f7f3` | `#7ddc9a` / `#25342d` |
+| Confirmado (texto/fondo del chip) | `--status-green` / `--coverage-green-bg` | `#1b6932` / `#f2f7f3` | `#7ddc9a` / `#25342d` |
 | Advertencia (texto/fondo del chip) | `--status-yellow` / `--coverage-yellow-bg` | `#7a4a00` / `#fdebc9` | `#f6c665` / `#4a3a14` |
 | Error (texto/fondo del chip) | `--status-red` / `--coverage-red-bg` | `#b42318` / `#f9eded` | `#fd736a` / `#3d2a2d` |
 | Sin datos | `--status-gray` | `#504953` | `#c9c0cb` |
@@ -213,19 +216,22 @@ Los nombres de los tokens se conservan para que sigan resolviendo los consumidor
 
 Aprobada por el propietario sobre los [bocetos por rol](docs/wireframes/ux-por-rol/README.md). Los valores están en «Tokens por función». Se conservan los colores de estado, salvo el rojo del tema oscuro (`#fd736a`, para no confundirse con el ciruela), y el violeta del vivo. No cambian pestañas, tamaños ni aire. El contraste lo vigilan `tests/design-tokens.test.ts`, `tests/contrast-tokens.test.ts` y `tests/team-tones.test.ts`.
 
-Valores que la decisión no fijaba (13/12/2026, aprobados por el propietario el 13/12/2026): caras (`--avatar-N-*`) y tonos de equipo (`--team-N`) sin cambios; fondos de carga `--coverage-*-bg` en claro y amarillo oscuro sin cambios; esqueleto de carga, «Sigue», texto secundario de «Ahora» y fondo de sobretiempo recalculados con las mismas mezclas sobre la nueva superficie; iconos de la app regenerados con el ciruela. El tono rosa de Música queda cerca del acento ciruela (9° de matiz OKLCH): siempre va junto al nombre del equipo.
+Valores que la decisión no fijaba (13/12/2026, aprobados por el propietario el 13/12/2026): caras (`--avatar-N-*`) sin cambios; tonos de equipo (`--team-N`) y verde de confirmación claro oscurecidos por contraste (14/12/2026); fondos de carga `--coverage-*-bg` en claro y amarillo oscuro sin cambios; esqueleto de carga, «Sigue», texto secundario de «Ahora» y fondo de sobretiempo recalculados con las mismas mezclas sobre la nueva superficie; iconos de la app regenerados con el ciruela. El tono rosa de Música queda cerca del acento ciruela (9° de matiz OKLCH): siempre va junto al nombre del equipo.
+
+La selección de pestañas se distingue por fondo y texto, con relleno ciruela más moderado que la acción principal en el tema oscuro. En vivo conserva el violeta propio. El color de cada estado sigue comunicando su función junto al texto. 
 
 
 ### Dirección H aplicada — 12/11/2026
 
 **Los colores de esta sección los reemplazó la paleta del 13/12/2026.** Editorial, crema y azul marino (claro) / gris azulado claro (oscuro), una sola tarjeta de énfasis por pantalla: oscura en el tema claro, clara en el oscuro (decidido 02/12/2026). Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#243b6b`/`#fdf8ea`/`#cfd8ec`/`#fdf8ea`/`#243b6b`; oscuro `#b4c2d6`/`#0f141b`/`#2b3646`/`#243b6b`/`#fdf8ea`: texto 10,2:1, secundario 6,8:1, botón 10,4:1; se eligió un tono medio para no encandilar). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. «Ahora» ya usa `--live-now-*` (etapa E7, 07/12/2026); los tokens de énfasis de Inicio se conservan. **Los valores oscuros de énfasis de este párrafo (`#b4c2d6`…) los reemplazó la etapa E1 (marino `#1e3157`, ver «Mejoras visuales, etapa E1»); manda la tabla «Tokens por función».** Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
 
+Las tarjetas de énfasis usan ciruela profunda en ambos temas y un borde visible en oscuro. Las referencias antiguas de Dirección H documentan el patrón de una tarjeta destacada; sus valores ya no rigen.
 
 ### Typography
 
 Dirección elegida: una sans legible, con títulos de trabajo claros, nombres/personas en segundo nivel, estados inequívocos y detalle secundario sin competir. Usar números tabulares para horas, duraciones, porcentajes y cronómetros.
 
-La app carga Nunito Sans (`src/app/layout.tsx`, variable `--font-sans`) con respaldo Avenir Next / Segoe UI / sans-serif. No se incorpora una fuente nueva por suposición. Las imágenes aprobadas no demuestran su tipografía; tamaño exacto, pesos y escala se validan con texto real, nombres largos y móvil, no midiendo capturas generadas.
+La app carga Nunito Sans (`src/app/layout.tsx`, variable `--font-nunito-sans`). El token `--font-ui` define la familia y el respaldo `--font-system` (Avenir Next / Segoe UI / sans-serif), que usa también la copia sin conexión. No se incorpora una fuente nueva por suposición. Las imágenes aprobadas no demuestran su tipografía; tamaño exacto, pesos y escala se validan con texto real, nombres largos y móvil, no midiendo capturas generadas.
 
 El propietario pidió aumentar **solo la fuente de «Abrir reunión»**, sin agrandar el botón ni su tarjeta. Es una decisión local de énfasis, no autorización para aumentar todos los controles.
 
@@ -737,7 +743,7 @@ El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de l
 
 ### Componentes y bibliotecas preparados
 
-Los componentes shadcn y la biblioteca Schedule-X están disponibles (Serwist se quitó el 26/10/2026), pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas. Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Inventario y versiones: [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md).
+El [bootstrap de octubre](docs/BOOTSTRAP-DESIGN.md) es un registro histórico. Los componentes compartidos que usa la app viven en `src/components/ui/`, con su estilo en los tokens y reglas comunes. El calendario vigente es el de Crono (`src/components/calendar/`). Una futura migración de calendario o PWA requiere su propia revisión de teclado, foco, contraste, ambos temas y privacidad.
 
 
 ### Pantallas de cuenta — 12/12/2026

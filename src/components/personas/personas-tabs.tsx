@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import { Mail, UserCheck, UserRound, Users } from "lucide-react";
 import type { PersonasView } from "@/lib/personas-tabs";
 
@@ -22,26 +22,26 @@ export function PersonasTabs({
 }) {
   if (tabs.length < 2) return null;
   return (
-    <nav
+    <LinkTabs
+      label="Secciones de personas y equipos"
       className="directory-tabs"
-      aria-label="Secciones de personas y equipos"
-    >
-      {tabs.map((tab) => {
+      current={current}
+      tabs={tabs.map((tab) => {
         const Icon = ICONS[tab.key];
-        return (
-          <Link
-            key={tab.key}
-            href={`/personas?view=${tab.key}`}
-            aria-current={tab.key === current ? "page" : undefined}
-          >
-            <Icon size={18} aria-hidden="true" />
-            {tab.label}
-            {tab.key === "por-aprobar" && pending ? (
-              <span className="personas-count">{pending}</span>
-            ) : null}
-          </Link>
-        );
+        return {
+          key: tab.key,
+          href: `/personas?view=${tab.key}`,
+          label: (
+            <>
+              <Icon size={18} aria-hidden="true" />
+              {tab.label}
+              {tab.key === "por-aprobar" && pending ? (
+                <span className="personas-count">{pending}</span>
+              ) : null}
+            </>
+          ),
+        };
       })}
-    </nav>
+    />
   );
 }

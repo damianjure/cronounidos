@@ -13,7 +13,7 @@ export default async function InternalLayout({
     return (
       <>
         <h1>Espacio del equipo</h1>
-        <p className="muted" style={{ margin: "16px 0 24px" }}>
+        <p className="muted auth-setup-copy">
           El acceso no está disponible por ahora. Avisá a Admin.
         </p>
         <SetupNotice />
