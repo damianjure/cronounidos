@@ -48,7 +48,7 @@ Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tan
 
 ## Decisiones del propietario
 
-1. Recordatorio: el boceto dice 18:00 y la hora por defecto de la app es 17:00. ¿Cuál queda?
+1. ~~Recordatorio: el boceto dice 18:00 y la hora por defecto de la app es 17:00.~~ Decidido el 21/12/2026: queda 17:00, como la app; el correo dice la hora que eligió cada persona.
 2. Pedido: el boceto muestra un cambio de dos fechas («El 3 por el 10»); hoy un pedido tiene una sola tarea y una persona propuesta. ¿El correo muestra solo lo que existe, o se agrega el cambio de dos fechas? ¿Qué plazo lleva?
 3. Días: ¿qué fecha manda el correo? Por ejemplo, «el día 20 de cada mes, para el mes siguiente».
 4. Resumen semanal: ¿a quién le llega? ¿Solo a quien tiene algo esa semana, como dice el boceto?
