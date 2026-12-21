@@ -226,9 +226,7 @@ export function useLiveSync(
       if (mounted.current && isCurrent()) {
         setOnline(false);
         readFailureShown.current = true;
-        setMessage(
-          "No se pudo sincronizar. Se conserva la última lectura; no se encolan operaciones offline.",
-        );
+        setMessage("No se pudo sincronizar. Ves lo último que cargó.");
       }
     }
   }, [apply, applyRelay, initial.meetingId, refreshReplacements]);
@@ -343,7 +341,7 @@ export function useLiveSync(
           if (payload.status === "ok") void refresh();
           else
             setMessage(
-              "Realtime no disponible. La consulta periódica sigue activa; podés sincronizar manualmente.",
+              "Sin conexión en vivo. La pantalla se actualiza cada 10 s.",
             );
         })
         .subscribe((status) => {

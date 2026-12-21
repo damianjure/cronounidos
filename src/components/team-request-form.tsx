@@ -13,23 +13,20 @@ const RESULTS: Record<
 > = {
   enviado: {
     title: "Solicitud enviada",
-    message:
-      "El pedido quedó pendiente de revisión. No tendrás acceso al equipo hasta que lo acepte Admin o su responsable.",
+    message: "Pedido enviado.",
   },
   retiradas: {
     title: "Solicitudes retiradas",
-    message:
-      "No se creó ninguna solicitud nueva. Se retiran las solicitudes pendientes de los equipos desmarcados; si no había ninguna, nada cambia.",
+    message: "Se retiraron los pedidos de los equipos desmarcados.",
   },
   "sin-cambios": {
     title: "No se creó una solicitud nueva",
-    message:
-      "Puede que esos equipos ya tengan una solicitud pendiente o que una solicitud anterior haya sido resuelta. No se confirmó un nuevo pedido.",
+    message: "Ya había un pedido para esos equipos. No se envió otro.",
   },
   error: {
     title: "No se pudo guardar",
     message:
-      "No se pudo actualizar el pedido. Tus cambios no se confirmaron; intentá nuevamente.",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     alert: true,
   },
 };
@@ -144,15 +141,10 @@ export function TeamRequestForm({
                     </li>
                   ))}
                 </ul>
-                <p>
-                  Es una solicitud, no concede acceso. Admin o el responsable de
-                  cada equipo debe aceptarla.
-                </p>
               </>
             ) : (
               <p role="alert">
-                No seleccionaste equipos. Si confirmás, se retirarán tus
-                solicitudes pendientes; no se enviará ningún pedido nuevo.
+                Sin equipos marcados, se retiran tus pedidos pendientes.
               </p>
             )}
             <div className="confirm-actions">

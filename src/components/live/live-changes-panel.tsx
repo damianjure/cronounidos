@@ -59,10 +59,10 @@ export function LiveChangesPanel({
       {view.show ? (
         <>
           <p role="status">
-            <strong>Enviados al controlador, pendientes de aplicar.</strong>{" "}
-            {initial.sentByName ? `Los envió ${initial.sentByName}. ` : ""}
-            Los equipos siguen viendo el programa anterior hasta que se
-            apliquen.
+            <strong>
+              Enviados{initial.sentByName ? ` por ${initial.sentByName}` : ""}.
+            </strong>{" "}
+            Se ven cuando quien controla los aplique.
           </p>
           <ul>
             {view.lines.map((line) => (

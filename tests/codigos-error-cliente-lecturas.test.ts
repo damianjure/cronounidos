@@ -77,13 +77,13 @@ describe("lecturas con permiso negado", () => {
         failWith(error);
         const out = await outcome(page);
         if (kind === "notFound") expect(out).toBe("NEXT_NOT_FOUND");
-        else expect(out).toContain("Necesitás permiso");
+        else expect(out).toMatch(/Necesitás permiso|No tenés permiso/);
       });
     it(`${name}: un error ajeno no se toma por «sin permiso»`, async () => {
       failWith(otherDbError);
       const out = await outcome(page);
       expect(out).not.toBe("NEXT_NOT_FOUND");
-      expect(out).not.toContain("Necesitás permiso de agenda");
+      expect(out).not.toContain("No tenés permiso para ver el calendario");
     });
   }
 });

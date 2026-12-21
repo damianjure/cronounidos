@@ -214,15 +214,14 @@ async function readCandidates(
       ok: false,
       message: isDbError(error, "forbidden")
         ? "No tenés permiso para ver esta lista."
-        : "No se pudo cargar la lista. Revisá tu conexión y probá de nuevo.",
+        : "No se pudo cargar la lista. Reintentá.",
     };
   const parsed = candidateRows.safeParse(data);
   return parsed.success
     ? { ok: true, candidates: parsed.data }
     : {
         ok: false,
-        message:
-          "No se pudo cargar la lista. Revisá tu conexión y probá de nuevo.",
+        message: "No se pudo cargar la lista. Reintentá.",
       };
 }
 // Who can receive control (E15 T9): the same rule the hand-over validates,
@@ -259,7 +258,7 @@ export async function handOverLive(
     return {
       ok: false,
       message: isDbError(error, "invalidRecipient")
-        ? "Esa persona no puede recibir el control: tiene que estar confirmada en esta reunión y tener permiso para operar en vivo."
+        ? "Solo recibe el control alguien confirmado y con permiso de vivo."
         : isDbError(error, "notController")
           ? "Ya no tenés el control del vivo."
           : isDbError(error, "forbidden")

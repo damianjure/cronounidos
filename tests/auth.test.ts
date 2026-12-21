@@ -474,9 +474,7 @@ it("error de RLS/schema no se silencia como lista vacía", async () => {
 });
 it("administración consulta permiso real, no metadata", async () => {
   mocks.rpc.mockResolvedValue({ data: false, error: null });
-  await expect(requireAdmin("org-a")).rejects.toThrow(
-    "permiso de administración",
-  );
+  await expect(requireAdmin("org-a")).rejects.toThrow("permiso de Admin");
   expect(mocks.rpc).toHaveBeenCalledWith("has_permission", {
     p_org: "org-a",
     p_permission: "administer",
@@ -527,8 +525,7 @@ it("signup sin APP_URL no envía mail", async () => {
 it("signup error no dice que el correo ya existe", async () => {
   mocks.signup.mockResolvedValue({ error: { message: "already exists" } });
   expect(await authAction("signup", { message: "" }, form())).toEqual({
-    message:
-      "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
+    message: "No se pudo registrar la cuenta. Verificá los datos. Reintentá.",
   });
 });
 it("recuperación tiene respuesta genérica y callback fijo", async () => {
@@ -785,7 +782,7 @@ it("operación inválida se rechaza", async () => {
 it("error al recuperar correo se informa", async () => {
   mocks.recover.mockResolvedValue({ error: { message: "SMTP" } });
   expect(await authAction("recover", { message: "" }, form())).toEqual({
-    message: "No se pudo enviar el correo. Intentá nuevamente.",
+    message: "No se pudo enviar el correo. Reintentá.",
   });
 });
 it("error al actualizar contraseña se informa", async () => {
@@ -870,7 +867,7 @@ it("error del proveedor no filtra detalles técnicos", async () => {
     error: { message: "sensitive-provider-detail" },
   });
   expect(await googleSignIn({ message: "" }, new FormData())).toEqual({
-    message: "No se pudo iniciar Google. Intentá nuevamente o usá tu correo.",
+    message: "No se pudo iniciar Google. Reintentá o usá tu correo.",
   });
 });
 

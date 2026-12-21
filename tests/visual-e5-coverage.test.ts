@@ -159,7 +159,7 @@ describe("PersonasSummary · coverage rows", () => {
     expect(html).toContain('class="coverage-faces" aria-hidden="true"');
   });
 
-  it("says the coverage words, and «Nadie confirmó» when nobody did", async () => {
+  it("says the coverage words, and «Sin confirmados» when nobody did", async () => {
     const full = await render(
       teamCoverage(
         view([position(1, "Guitarra", "required", "confirmed")]),
@@ -174,7 +174,7 @@ describe("PersonasSummary · coverage rows", () => {
         meeting,
       ),
     );
-    expect(none).toContain("Nadie confirmó");
+    expect(none).toContain("Sin confirmados");
   });
 
   it("keeps the coverage words for a missing critical post and names it", async () => {

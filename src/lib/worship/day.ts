@@ -143,7 +143,7 @@ const OFFER_TEXT: Record<
   "worship-draft": {
     heading: "Ya hay un borrador de Alabanza para ese día",
     action: "Retomar ese borrador",
-    hint: "Se abre en el editor de la reunión, sin crear otra. Si preferís una reunión nueva, seguí con «Siguiente».",
+    hint: "Se abre en el editor, sin crear otra. Para una nueva, «Siguiente».",
   },
   scheduled: {
     heading: "Ese día ya tiene programa",

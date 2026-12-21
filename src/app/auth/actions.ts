@@ -50,7 +50,7 @@ export async function authAction(
       return {
         message: authFailureMessage(
           error,
-          "No se pudo enviar el correo. Intentá nuevamente.",
+          "No se pudo enviar el correo. Reintentá.",
         ),
       };
     return {
@@ -109,7 +109,7 @@ export async function authAction(
     if (error && error.code !== "user_already_exists")
       return authFailure(
         error,
-        "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
+        "No se pudo registrar la cuenta. Verificá los datos. Reintentá.",
       );
     return {
       ok: true,
@@ -193,8 +193,7 @@ export async function signOut() {
   // Hide the offline copy either way: if the server could not close the
   // session, the person still asked to leave this device.
   revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
-  if (error)
-    throw new Error("No se pudo cerrar la sesión. Intentá nuevamente.");
+  if (error) throw new Error("No se pudo cerrar la sesión. Reintentá.");
   redirect("/salida");
 }
 export async function requestAccess(_form: FormData) {
@@ -252,7 +251,7 @@ export async function googleSignIn(
         "El ingreso con Google no está disponible por ahora. Avisá a Admin.",
     };
   const failed = {
-    message: "No se pudo iniciar Google. Intentá nuevamente o usá tu correo.",
+    message: "No se pudo iniciar Google. Reintentá o usá tu correo.",
   };
   let destination: string | null = null;
   try {

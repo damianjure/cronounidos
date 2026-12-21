@@ -75,7 +75,7 @@ export default async function Home() {
       {!client && <SetupNotice />}
       {result?.error && (
         <div className="notice" role="alert">
-          No pudimos cargar la agenda. Probá de nuevo en un rato.
+          No se pudo cargar la agenda. Reintentá.
         </div>
       )}
       {next ? (
@@ -97,7 +97,7 @@ export default async function Home() {
           </h2>
           <p className="muted">
             {result?.error
-              ? "Probá de nuevo en unos minutos."
+              ? "Reintentá."
               : "Los líderes publican cada reunión unos días antes. Volvé a mirar pronto."}
           </p>
           {guest && (

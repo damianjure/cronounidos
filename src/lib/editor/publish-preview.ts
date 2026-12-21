@@ -76,7 +76,9 @@ export function describePublish(
     review.push(`${countLabel(other, "puesto", "puestos")} sin asignar`);
   // Con fecha nueva todos vuelven a confirmar: contarlos no dice nada.
   if (!move && p.positions.pending > 0)
-    review.push(`${p.positions.pending} por confirmar`);
+    review.push(
+      `${p.positions.pending} ${p.positions.pending === 1 ? "pendiente" : "pendientes"}`,
+    );
 
   const facts: string[] = [];
   if (move)

@@ -111,7 +111,7 @@ const cases: Case[] = [
     "handOverLive",
     "invalidRecipient",
     () => handOverLive(meeting, user),
-    /no puede recibir el control/,
+    /Solo recibe el control/,
   ],
   [
     "handOverLive",

@@ -132,13 +132,13 @@ export default async function Account({
     [params.ok === "funcion", "Función principal guardada.", "status"],
     [
       params.error === "funcion",
-      "No se pudo guardar la función principal. Probá de nuevo.",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
       "alert",
     ],
     [params.ok === "hora", "Hora guardada.", "status"],
     [
       params.error === "hora",
-      "No se pudo guardar la hora. Probá de nuevo.",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
       "alert",
     ],
   ];

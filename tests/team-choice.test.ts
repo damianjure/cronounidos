@@ -29,8 +29,9 @@ beforeEach(() => m.rpc.mockReset());
 it("says a choice is a request, not access", async () => {
   m.rpc.mockResolvedValue({ data: info, error: null });
   const html = renderToStaticMarkup(await TeamChoice({}));
-  expect(html).toContain("Es un pedido");
-  expect(html).toContain("no da acceso");
+  expect(html).toContain(
+    "Marcá tus equipos. Admin o su Responsable te aceptan.",
+  );
 });
 it("pre-checks what the inviter chose and locks teams the person already belongs to", async () => {
   m.rpc.mockResolvedValue({ data: info, error: null });
@@ -59,7 +60,9 @@ it("renders a modal that confirms requests and makes withdrawal explicit", async
   expect(html).toContain('aria-modal="true"');
   expect(html).toContain("Confirmá tu pedido");
   expect(html).toContain("Retirar solicitudes");
-  expect(html).toContain("no se enviará ningún pedido nuevo");
+  expect(html).toContain(
+    "Sin equipos marcados, se retiran tus pedidos pendientes.",
+  );
   expect(html).toContain("Revisar solicitud");
 });
 it("does not show the old generic success notice for a zero-row result", async () => {

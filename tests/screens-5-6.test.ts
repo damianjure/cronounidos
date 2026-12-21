@@ -109,10 +109,7 @@ it("«Más» groups its links under short headings, «Cuenta» last", async () =
 it("the 404 points to the link and to administration", () => {
   const html = renderToStaticMarkup(h(NotFound));
   expect(html).toContain("No encontramos esta página");
-  for (const reason of [
-    "Revisá el enlace",
-    "consultá con administración si necesitás acceso.",
-  ])
+  for (const reason of ["Revisá el enlace", "pedile acceso a Admin."])
     expect(html).toContain(reason);
   expect(html).toContain('href="/"');
 });

@@ -31,11 +31,7 @@ export function ContactForm({
       onReset={(event) => event.preventDefault()}
     >
       <input type="hidden" name="personId" value={personId} />
-      <p className="muted">
-        Opcional. Estos datos no crean una cuenta ni envían correos. Admin y el
-        Coordinador de reunión pueden editarlos; responsables solo pueden
-        consultar los de su equipo.
-      </p>
+      <p className="muted">Opcional. No crea cuenta ni manda correos.</p>
       <div className="field">
         <label htmlFor={`${id}-email`}>Correo de contacto</label>
         <input
@@ -77,7 +73,7 @@ export function ContactForm({
           }
         />
         <small id={`${id}-phone-help`}>
-          Incluí el código de país, por ejemplo +54. No se enviarán mensajes.
+          Incluí el código de país, por ejemplo +54.
         </small>
         {error("phone")}
       </div>
@@ -93,6 +89,16 @@ export function ContactForm({
       <Button type="submit" disabled={pending}>
         {pending ? "Guardando…" : "Guardar contacto"}
       </Button>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <dl className="facts">
+          <dt>Quién edita</dt>
+          <dd>
+            Admin y el Coordinador de reunión. Los Responsables solo consultan
+            los de su equipo.
+          </dd>
+        </dl>
+      </details>
     </form>
   );
 }

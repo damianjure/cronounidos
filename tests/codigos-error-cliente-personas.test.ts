@@ -146,11 +146,11 @@ describe("ensayos (lib/rehearsal.ts)", () => {
     for (const { label, error } of dbErrorVariants(key))
       it(`rehearsalError: ${key} por ${label}`, () =>
         expect(rehearsalError(error)).not.toBe(
-          "No se pudo guardar. Intentá de nuevo.",
+          "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
         ));
   it("rehearsalError: un error ajeno no filtra el mensaje crudo", () =>
     expect(rehearsalError(otherDbError)).toBe(
-      "No se pudo guardar. Intentá de nuevo.",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     ));
   for (const { label, error } of dbErrorVariants("forbidden"))
     it(`isForbidden por ${label}`, () => expect(isForbidden(error)).toBe(true));

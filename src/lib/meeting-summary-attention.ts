@@ -101,7 +101,7 @@ export function attentionRows({
     const vacant = state === "sin asignar";
     rows.push({
       key: `position-${index}`,
-      label: vacant ? "Sin asignar" : "Por confirmar",
+      label: vacant ? "Sin asignar" : "Pendiente",
       tone: vacant && critical ? "alert" : "pending",
       title: many ? `${role} (${many})` : role,
       team,

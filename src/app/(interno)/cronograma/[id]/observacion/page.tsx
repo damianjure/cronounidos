@@ -17,7 +17,7 @@ const errors: Record<string, string> = {
   datos: "Escribí la observación (hasta 500 caracteres).",
   cerrada: "Esta reunión ya no recibe observaciones.",
   permiso: "No tenés acceso a esta reunión para enviar observaciones.",
-  guardar: "No se pudo enviar. Intentá de nuevo.",
+  guardar: "No se pudo enviar. Reintentá.",
 };
 const closedMessage: Record<string, string> = {
   finished: "Esta reunión ya terminó. Ya no se pueden enviar observaciones.",

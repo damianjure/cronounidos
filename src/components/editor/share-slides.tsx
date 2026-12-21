@@ -17,7 +17,8 @@ export async function changeSlidesShare(
   apply(next);
   const result = await call(next).catch(() => ({
     ok: false as const,
-    message: "No se pudo cambiar. Revisá la conexión e intentá de nuevo.",
+    message:
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
   }));
   if (result.ok) return null;
   apply(!next);

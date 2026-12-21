@@ -159,7 +159,7 @@ describe("open meeting", () => {
     });
     const pills = rows.map((r) => [r.title, r.label, r.tone]);
     expect(pills).toEqual([
-      ["Guitarra", "Por confirmar", "pending"],
+      ["Guitarra", "Pendiente", "pending"],
       ["Preparar lecturas", "Vencida", "alert"],
       ["Tarea vencida", "Pendiente", "pending"],
       ["Sonido", "Falta quién lidere", "pending"],

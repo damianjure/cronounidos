@@ -63,9 +63,7 @@ describe("historial de facultades (E17 T2)", () => {
       expect(facultyHelp(f.key).length).toBeGreaterThan(20);
     expect(facultyHelp("assign")).toMatch(/puestos/i);
     expect(facultyHelp("assign")).toMatch(/disponibilidad/i);
-    expect(facultyHelp("assign")).toMatch(
-      /le llega el aviso cuando alguien del equipo no puede/i,
-    );
+    expect(facultyHelp("assign")).toMatch(/reemplazos/i);
     expect(facultyHelp("manage_members")).toMatch(/acceso/i);
     expect(facultyHelp("operate_live")).toMatch(/vivo/i);
   });

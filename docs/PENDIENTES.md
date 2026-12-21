@@ -52,7 +52,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Recordatorio de letras: decidir si se repite (hoy avisa una sola vez, a quien guardó el repertorio; migración `20261222100200`). (Estándar de pantalla · tanda 3, 02/12/2026)
 - [ ] Registro de lo que hoy no se cubre: la eliminación de la canción y la nota de materiales de Multimedia (`add_material_note`). Decidir si entran. (registro y deshacer, 10/12/2026)
 - [ ] El Responsable de equipo no tiene entrada a «Nueva reunión» desde Calendario ni Inicio, solo desde Cronograma: decidir si se agrega. (Textos largos, 03/12/2026)
-- [ ] Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver». (La reunión y Puestos, 04/12/2026)
+- [x] ~~Textos sin decidir: «Usá la cobertura por equipo» (nombra una vista que no existe) y «Ver actividades» → «Ver».~~ **Hecho 21/12/2026:** dice «Usá la pestaña Puestos»; «Ver actividades» ya no estaba. (La reunión y Puestos, 04/12/2026)
 - [ ] Título de la tarjeta destacada: mide 20 px (nivel de tarjeta) y §3 pedía 28; sin cambiar, a decidir. (Inicio y Avisos, 04/12/2026)
 - [ ] Quien sirve no ve las canciones de la actividad en `/ver` (`block_songs` exige `read_content`): decidir si es correcto. (Pasada por el cronograma, 12/12/2026)
 - [ ] Baja · En la hoja, un error al guardar letra o cifrado cierra la hoja y muestra el aviso en la lista (igual que antes, cuando se cerraba la ficha). Ver si conviene dejarla abierta. (hoja de la canción, 15/12/2026)
@@ -288,7 +288,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Migrar los `<select>` de una persona: `program-invitations`, `participant-target`, `notice-inbox`, `meeting/positions-team`, `positions-replacements`, `positions-leaders`, `respuestas/availability-view`, `editor/team-responsibles`, `cross-team-request`, `mi-area` (3 sitios), `personas/access-block`. (Elegir personas y equipos con pills, 02/12/2026)
 - [ ] `/mi-area/equipo`, «Nombrar Responsable»: explicación larga a la vista y el botón queda pegado al selector. (Observaciones del propietario sobre las capturas, 03/12/2026)
 - [ ] «Nueva reunión»: el aviso «Ese día ya tiene un borrador» queda apretado al lado del botón (visto a 360 px, previo). (Textos largos, 03/12/2026)
-- [ ] «Para completar» y «9 de 9 con responsable» cuentan lo mismo con otras palabras. (Pasada por el cronograma, 12/12/2026)
+- [ ] «Para completar» y «9 de 9 con responsable» cuentan lo mismo con otras palabras. (Pasada por el cronograma, 12/12/2026) Sigue sin propuesta después de la revisión de textos del 21/12/2026.
 - [ ] 10. Persona en uso (M9): «Eliminar» da un error genérico; decir dónde se usa. El mensaje mejoró («El registro está en uso o no se puede eliminar», `delete-form.tsx`) pero no dice dónde se usa (verificado 05/12/2026). (h:368) (Pendientes de la pasada en Android, 14/11/2026)
 - [ ] «Puestos»: en el celular las flechas de «Para atender» también quedan desparejas (fuera de lo aprobado para escritorio; visto el 08/12/2026). (Rediseño de escritorio, 07/12/2026)
 - [ ] Una reunión con puestos solo opcionales dice «Sin puestos» y debajo los lista. (La reunión y Puestos, 04/12/2026)

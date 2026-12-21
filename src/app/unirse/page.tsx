@@ -49,11 +49,7 @@ export default async function Join({
     return (
       <section className="panel auth-form">
         <h1>Te invitaron a unirte a un equipo</h1>
-        <p className="muted">
-          Para continuar, ingresá o creá tu cuenta. Con Google entrás directo;
-          con correo y contraseña tenés que confirmar tu correo. Abrir este
-          enlace no te suma a nada todavía.
-        </p>
+        <p className="muted">Ingresá o creá tu cuenta para seguir.</p>
         <form action={rememberLink}>
           <input type="hidden" name="token" value={token} />
           <SubmitButton name="to" value="ingresar" pendingText="Un momento…">

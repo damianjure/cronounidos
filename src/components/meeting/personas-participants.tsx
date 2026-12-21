@@ -134,7 +134,7 @@ export function PersonasParticipants({
                   <div className="participant-body">
                     {r.status !== "pending" && r.confirmedBy && (
                       <p className="muted">
-                        {r.status === "confirmed" ? "Confirmó" : "Respondió"}{" "}
+                        {r.status === "confirmed" ? "Lo confirmó" : "Respondió"}{" "}
                         {r.confirmedBy}
                         {answered ? ` · ${shortDate(answered.at)}` : ""}
                       </p>
@@ -162,7 +162,7 @@ export function PersonasParticipants({
                               value="confirmed"
                               variant="outline"
                             >
-                              Confirmó
+                              Confirmado
                             </SubmitButton>
                             <SubmitButton
                               name="status"

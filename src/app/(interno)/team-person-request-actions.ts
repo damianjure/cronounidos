@@ -94,7 +94,7 @@ export async function cancelTeamPersonRequest(
         ),
       };
   } catch {
-    return { error: "No se pudo retirar. Volvé a intentar." };
+    return { error: "No se pudo retirar. Reintentá." };
   }
   refresh();
   return { success: "Pedido retirado." };
@@ -145,6 +145,6 @@ export async function resolveTeamPersonRequest(
       success: accept ? "Persona agregada al equipo." : "Pedido rechazado.",
     };
   } catch {
-    return { error: "No se pudo responder. Volvé a intentar." };
+    return { error: "No se pudo responder. Reintentá." };
   }
 }

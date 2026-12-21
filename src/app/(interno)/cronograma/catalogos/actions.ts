@@ -384,7 +384,8 @@ export async function saveBlockTemplate(input: {
   if (error)
     return {
       ok: false,
-      message: "No se pudo guardar la plantilla de bloque. Reintentá.",
+      message:
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
   revalidatePath("/cronograma");
   return { ok: true, message: "Plantilla de bloque guardada." };

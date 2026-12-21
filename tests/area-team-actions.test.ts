@@ -155,11 +155,11 @@ it.each([
   [
     "duplicate key value violates unique constraint",
     "",
-    "No se pudo crear el equipo. Intentá de nuevo.",
+    "No se pudo crear el equipo. Reintentá.",
   ],
   ["Invalid name", "", "Ese nombre está reservado. Elegí otro."],
   ["Forbidden", "", "No tenés permiso para este cambio."],
-  ["boom", "", "No se pudo crear el equipo. Intentá de nuevo."],
+  ["boom", "", "No se pudo crear el equipo. Reintentá."],
 ])("says why a team was not created (%s)", async (error, code, message) => {
   m.error = error;
   m.code = code;

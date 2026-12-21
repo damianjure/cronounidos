@@ -40,7 +40,8 @@ export function PasteLink({
       title: title.trim(),
       note: note.trim(),
     }).catch(() => ({
-      message: "No se pudo guardar el enlace. Probá de nuevo.",
+      message:
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     }));
     setSaving(false);
     if ("message" in result) {

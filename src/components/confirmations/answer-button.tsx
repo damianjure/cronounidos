@@ -16,7 +16,7 @@ export function answerQuestion(status: AnswerStatus, who?: string) {
 }
 
 export const OFFLINE_ANSWER_MESSAGE =
-  "Sin conexión. Tu respuesta no se guardó; probá de nuevo.";
+  "Sin conexión. Tu respuesta no se guardó. Reintentá.";
 
 /**
  * Closes the dialog's history entry, then submits. Offline, nothing is

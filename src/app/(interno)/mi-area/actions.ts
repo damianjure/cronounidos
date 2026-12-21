@@ -105,7 +105,7 @@ export async function saveAreaTask(
     revalidatePath("/mi-area");
     return {
       message:
-        "La tarea se guardó, pero no se pudo guardar la fecha límite. Probá de nuevo: no se crea otra tarea.",
+        "La tarea se guardó, pero no se pudo guardar la fecha límite. Reintentá: no se crea otra tarea.",
       savedId: savedId as string,
     };
   }
@@ -442,7 +442,7 @@ function teamProblem(error?: { code?: string; message?: string } | null) {
     return "Ese nombre está reservado. Elegí otro.";
   if (isDbError(error, "forbidden"))
     return "No tenés permiso para este cambio.";
-  return "No se pudo crear el equipo. Intentá de nuevo.";
+  return "No se pudo crear el equipo. Reintentá.";
 }
 
 /** Programa (or Admin) creates a team; the database marks it as Programa-run. */

@@ -57,8 +57,7 @@ export function parseWorshipDay(value: unknown): WorshipDay {
 }
 
 /** El paso del equipo se puede dejar para después y no se vuelve a preguntar. */
-export const TEAM_LATER_HINT =
-  "El equipo del día es opcional: podés elegirlo ahora o dejarlo para después. Las canciones y las voces se cargan igual.";
+export const TEAM_LATER_HINT = "Es opcional: podés elegirlo después.";
 
 /** Qué quedó elegido: las personas en orden, quién lidera y si falta elegir. */
 export function teamOfDay(day: WorshipDay) {

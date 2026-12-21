@@ -111,7 +111,7 @@ it("E15 T7: el editor ofrece «Enviar cambios al vivo» solo a quien puede envia
   expect(panel({ canSend: false })).toBe("");
 });
 
-it("E15 T7: quien envió ve «Enviados al controlador, pendientes de aplicar» y el historial", () => {
+it("E15 T7: quien envió ve «Enviados» y «Se ven cuando quien controla los aplique» y el historial", () => {
   const html = panel({
     initial: pending({}, { changed: ["Mensaje"] }),
     history: [
@@ -124,7 +124,8 @@ it("E15 T7: quien envió ve «Enviados al controlador, pendientes de aplicar» y
       },
     ],
   });
-  expect(html).toContain("Enviados al controlador, pendientes de aplicar");
+  expect(html).toContain("Enviados");
+  expect(html).toContain("Se ven cuando quien controla los aplique");
   expect(html).toContain("Historial de cambios al vivo");
   expect(html).toContain("Ana");
 });

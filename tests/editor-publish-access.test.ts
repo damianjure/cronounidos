@@ -14,7 +14,7 @@ describe("publish error", () => {
       message: "Publish permission required",
     });
     expect(text).toContain("permiso para publicar");
-    expect(text).toContain("borrador");
+    expect(text).toContain("Pedile a quien publica");
     expect(text).not.toContain("Publish permission required");
   });
   it("keeps the previous messages", () => {

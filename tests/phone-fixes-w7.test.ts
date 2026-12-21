@@ -40,9 +40,7 @@ it("an offline failure is caught and says the answer was not saved", async () =>
     () => Promise.reject(new Error("offline")),
     submit,
   );
-  expect(message).toBe(
-    "Sin conexión. Tu respuesta no se guardó; probá de nuevo.",
-  );
+  expect(message).toBe("Sin conexión. Tu respuesta no se guardó. Reintentá.");
   expect(OFFLINE_ANSWER_MESSAGE).toBe(message);
   expect(submit).not.toHaveBeenCalled();
 });

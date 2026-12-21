@@ -858,7 +858,7 @@ export default async function Dashboard({
         <p className="notice error" role="alert">
           {query.fallo === "conflicto"
             ? "Tu turno cambió mientras respondías. Mirá cómo quedó y contestá de nuevo."
-            : "No se pudo guardar tu respuesta. Quedó como estaba; probá de nuevo."}
+            : "No se guardó tu respuesta. Quedó como estaba. Revisá la conexión y reintentá."}
         </p>
       )}
       {query?.consulta && (
@@ -872,7 +872,7 @@ export default async function Dashboard({
               ? "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta."
               : query.consulta === "noconsultada"
                 ? "Esa fecha ya no está en tus consultas."
-                : "No se pudo guardar. Probá de nuevo."}
+                : "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá."}
         </p>
       )}
       {(ahora || answeredNext || firstRun) && (
@@ -931,7 +931,7 @@ export default async function Dashboard({
           {ahora === "permissions-failed" && (
             <div className="panel home-step">
               <p className="muted" role="status">
-                No pudimos verificar tus permisos. Probá de nuevo en un rato.
+                No pudimos verificar tus permisos. Reintentá.
               </p>
             </div>
           )}
@@ -989,7 +989,7 @@ export default async function Dashboard({
       )}
       {assignmentsFailed && !showingAll && (
         <p className="muted" role="status">
-          No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
+          No se pudieron cargar tus asignaciones. Reintentá.
         </p>
       )}
       {showDates && (

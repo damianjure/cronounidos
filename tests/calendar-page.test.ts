@@ -21,7 +21,7 @@ it("mantiene el selector y el mes cuando el calendario está prohibido", async (
   const html = renderToStaticMarkup(
     await Calendar({ searchParams: Promise.resolve({ month: "2029-11" }) }),
   );
-  expect(html).toContain("Necesitás permiso de agenda o planificación");
+  expect(html).toContain("No tenés permiso para ver el calendario");
   expect(html).toMatch(
     /aria-current="page" href="\/calendario\?month=2029-11">Calendario</,
   );

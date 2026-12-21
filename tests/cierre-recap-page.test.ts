@@ -337,7 +337,7 @@ it("Admin lee como última sección las respuestas identificadas de esta reunió
   );
   for (const text of [
     "Ana Ficticia",
-    "1 respuesta de 2 solicitudes",
+    "1 respuesta de 2 pedidos",
     "Todo bien: 1",
     "Comentario privado",
     "Sin responder (1):",

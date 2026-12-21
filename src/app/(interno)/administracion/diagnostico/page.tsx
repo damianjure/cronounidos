@@ -127,7 +127,7 @@ export default async function DiagnosticBacklog({
           <h1>Diagnóstico</h1>
           <p className="muted">
             Fallas y tiempos del vivo que la app registra sola, sin datos
-            personales. Solo para administración.
+            personales. Solo para Admin.
           </p>
         </div>
       </div>

@@ -14,8 +14,7 @@ export async function TeamChoice({ notice }: { notice?: string }) {
     <section aria-labelledby="team-choice-title" className="stack">
       <h2 id="team-choice-title">Tus equipos</h2>
       <p className="muted">
-        Marcá los equipos en los que participás. Es un pedido: no da acceso
-        hasta que Admin o el responsable de ese equipo lo acepte.
+        Marcá tus equipos. Admin o su Responsable te aceptan.
       </p>
       <TeamRequestForm rows={rows} notice={notice} />
     </section>
