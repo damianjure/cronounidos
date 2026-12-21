@@ -51,7 +51,13 @@ export type MailBlock =
       items: { title: string; text: string }[];
     }
   // Label and value pairs in one box, divided by lines (14 «Google»).
-  | { kind: "rows"; rows: { label: string; value: string }[] };
+  | { kind: "rows"; rows: { label: string; value: string }[] }
+  // Small caps label over a grid of day chips, five to a row (12 «Días»).
+  | {
+      kind: "chips";
+      label: string;
+      items: { top: string; bottom: string }[];
+    };
 
 export type MailHtmlInput = {
   preheader: string;
@@ -105,6 +111,19 @@ function block(b: MailBlock) {
       `<tr>${cell(BOX, "border-radius: 12px", `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse;">${b.items.map((step, i) => row(i, step)).join("")}</table>`)}</tr>`,
       " margin-top: 8px; border-radius: 12px",
     )}`;
+  }
+  if (b.kind === "chips") {
+    const PER_ROW = 5;
+    const chip = (c: { top: string; bottom: string }) =>
+      `<td valign="top" width="20%" style="padding: 4px">${table(`<tr>${cell(BOX, "border-radius: 8px; padding: 8px 0; text-align: center; font-size: 14px; line-height: 1.3", `<span style="color: ${SOFT};">${esc(c.top)}</span><br><strong style="font-size: 20px;">${esc(c.bottom)}</strong>`)}</tr>`, " border-radius: 8px")}</td>`;
+    const rows: string[] = [];
+    for (let i = 0; i < b.items.length; i += PER_ROW) {
+      const line = b.items.slice(i, i + PER_ROW).map(chip);
+      while (line.length < PER_ROW)
+        line.push('<td width="20%" style="padding: 4px"></td>');
+      rows.push(`<tr>${line.join("")}</tr>`);
+    }
+    return `<div style="margin-top: 20px"><span style="font-size: 14px; font-weight: 600; color: ${SOFT}; letter-spacing: 0.05em; display: block">${esc(b.label)}</span><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse: collapse; table-layout: fixed; margin: -4px 0; margin-top: 8px">${rows.join("")}</table></div>`;
   }
   if (b.kind === "rows")
     return table(

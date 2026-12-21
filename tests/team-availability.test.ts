@@ -10,6 +10,9 @@ vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
 vi.mock("@/app/(interno)/mi-area/equipo/actions", () => ({
   consultFormation: vi.fn(),
 }));
+vi.mock("@/components/team/request-days-action", () => ({
+  requestTeamDays: vi.fn(),
+}));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
@@ -18,6 +21,7 @@ vi.mock("@/components/submit-button", async () => {
   };
 });
 import { TeamAvailability } from "@/components/team/team-availability";
+import { argentinaDate } from "@/lib/schedule-list";
 
 const T = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -67,13 +71,18 @@ const access = {
   },
 };
 
-const render = async (from?: string) => {
+const render = async (
+  from?: string,
+  extra: { ok?: string; error?: string; access?: unknown } = {},
+) => {
   const { prelude } = await prerender(
     await TeamAvailability({
-      access: access as never,
+      access: (extra.access ?? access) as never,
       formations: [],
       titled: true,
       from,
+      ok: extra.ok,
+      error: extra.error,
     }),
   );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
@@ -83,7 +92,8 @@ const count = (html: string, text: string) => html.split(text).length - 1;
 it("asks once: one form, one button and the functions folded", async () => {
   const html = await render();
   expect(count(html, "Consultar a todo el equipo")).toBe(1);
-  expect(count(html, "<form")).toBe(1);
+  // The date form and «Pedir días»; each one sends once.
+  expect(count(html, "<form")).toBe(2);
   expect(html).toContain("<summary>Para qué función</summary>");
   expect(html).toContain('name="extra"');
   expect(html).toContain("¿Para qué reunión?");
@@ -120,4 +130,53 @@ it("shows nothing about «no puedo» when nobody marked days", async () => {
   absences = [];
   const html = await render();
   expect(html).not.toContain("Marcaron «no puedo»");
+});
+
+it("offers «Pedir días» with this month and the next five, next month first", async () => {
+  const html = await render();
+  expect(count(html, "Pedir días")).toBe(2); // the title and the button
+  expect(html).toContain(`name="teamId" value="${T}"`);
+  const months = [...html.matchAll(/<option value="(\d{4}-\d{2}-01)"/g)].map(
+    (m) => m[1],
+  );
+  expect(months).toHaveLength(6);
+  const [y, m] = argentinaDate().split("-").map(Number);
+  expect(months[0]).toBe(
+    new Date(Date.UTC(y, m - 1, 1)).toISOString().slice(0, 10),
+  );
+  expect(html).toMatch(new RegExp(`<option value="${months[1]}" selected`));
+  // Positive wording: it asks which days they can serve.
+  expect(html).toContain("Cada persona marca qué días puede servir.");
+});
+
+it("is not shown to someone who cannot ask this team", async () => {
+  const none = {
+    orgId: "o",
+    client: {
+      rpc: async () => ({ error: null, data: [] }),
+      from: access.client.from,
+    },
+  };
+  await expect(render(undefined, { access: none })).rejects.toThrow();
+});
+
+it("says how many people got the request", async () => {
+  expect(await render(undefined, { ok: "dias-4" })).toContain(
+    "Pedido enviado a 4 personas.",
+  );
+  expect(await render(undefined, { ok: "dias-1" })).toContain(
+    "Pedido enviado a 1 persona.",
+  );
+  expect(await render(undefined, { ok: "dias-0" })).toContain(
+    "No hay personas a quienes pedirles los días.",
+  );
+});
+
+it("tells kindly when the same month was already asked today or the month is wrong", async () => {
+  expect(await render(undefined, { error: "dias-repetido" })).toContain(
+    "Ya pediste los días de ese mes hoy a este equipo.",
+  );
+  expect(await render(undefined, { error: "dias-mes" })).toContain(
+    "Elegí el mes actual o uno de los próximos.",
+  );
 });

@@ -13,6 +13,7 @@ const MAIL_KINDS = [
   "assignment_no_answer",
   "invitation_expired",
   "request",
+  "days",
 ] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 
@@ -42,6 +43,7 @@ export function mailGroups(responsibleOf: string[]): MailGroup[] {
         { kind: "feedback_requested", label: "Te piden tu opinión" },
         { kind: "assignment_no_answer", label: "Te falta responder" },
         { kind: "request", label: "Un pedido que espera tu respuesta" },
+        { kind: "days", label: "¿Qué días podés servir?" },
       ],
     },
     {

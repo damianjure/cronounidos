@@ -22,6 +22,7 @@ import {
 } from "@/app/(interno)/disponibilidad/actions";
 import { argentinaDate } from "@/lib/schedule-list";
 import { consultFormation } from "@/app/(interno)/mi-area/equipo/actions";
+import { requestTeamDays } from "@/components/team/request-days-action";
 import type { ApprovedAccess } from "@/lib/staffing/board";
 import type { TeamFormation } from "@/lib/formations";
 
@@ -36,6 +37,14 @@ function okMessage(ok: string | undefined) {
     const n = Number(reminded[1]);
     return `Recordatorio enviado a ${n} ${n === 1 ? "persona" : "personas"}.`;
   }
+  // «dias-4»: mail 12 went to that many people.
+  const asked = ok?.match(/^dias-(\d{1,4})$/);
+  if (asked) {
+    const n = Number(asked[1]);
+    return n === 0
+      ? "No hay personas a quienes pedirles los días."
+      : `Pedido enviado a ${n} ${n === 1 ? "persona" : "personas"}.`;
+  }
   return ok ? okMessages[ok] : undefined;
 }
 const errorMessages: Record<string, string> = {
@@ -48,7 +57,25 @@ const errorMessages: Record<string, string> = {
   noconsultada: "Esa fecha ya no está entre las consultas de esa persona.",
   formacion: "Elegí una formación con personas y al menos una fecha.",
   vacia: "Esa formación todavía no tiene personas.",
+  "dias-repetido": "Ya pediste los días de ese mes hoy a este equipo.",
+  "dias-mes": "Elegí el mes actual o uno de los próximos.",
 };
+// This month and the next five, as «2027-01-01» and «Enero de 2027».
+function dayMonths(today: string) {
+  const [year, month] = today.split("-").map(Number);
+  return Array.from({ length: 6 }, (_, i) => {
+    const first = new Date(Date.UTC(year, month - 1 + i, 1));
+    const label = new Intl.DateTimeFormat("es-AR", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(first);
+    return {
+      value: first.toISOString().slice(0, 10),
+      label: label.charAt(0).toUpperCase() + label.slice(1),
+    };
+  });
+}
 const teams = z.array(z.object({ teamId: z.uuid(), name: z.string() }));
 const board = z.array(
   z.object({
@@ -313,6 +340,30 @@ export async function TeamAvailability({
             {hasPicks && functionPicks}
             <PostWarnings days={dayPostMap} source={askSource} />
           </DayPicker>
+        </form>
+      </section>
+      <section className="panel" aria-labelledby="ask-days-title">
+        <h2 id="ask-days-title">Pedir días</h2>
+        <p className="muted">Cada persona marca qué días puede servir.</p>
+        <form action={requestTeamDays} className="field-grid">
+          <input type="hidden" name="teamId" value={team.teamId} />
+          <label className="field">
+            Mes
+            <select
+              name="month"
+              required
+              defaultValue={dayMonths(today)[1].value}
+            >
+              {dayMonths(today).map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <SubmitButton variant="outline" pendingText="Enviando…">
+            Pedir días
+          </SubmitButton>
         </form>
       </section>
       {wholeTeam.length > 0 && (

@@ -108,6 +108,14 @@ const requestPayload = z.discriminatedUnion("type", [
   }),
 ]);
 
+// Mail 12: the month asked about, the dates of the person's own meetings in it
+// and the deadline, when it is still ahead.
+const daysPayload = z.strictObject({
+  month: z.iso.date(),
+  days: z.array(z.iso.date()).min(1).optional(),
+  deadline: z.iso.date().optional(),
+});
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -661,6 +669,62 @@ const request: MailKind = {
   },
 };
 
+const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+// Mail 12, «Días»: asks which days of a month the person can serve; the button
+// opens «Días que puedo servir» in Mi servicio › Disponibilidad. It never asks
+// for the days someone cannot.
+const daysMail: MailKind = {
+  class: "bulk",
+  render(payload, origin) {
+    const p = daysPayload.parse(payload);
+    const month = MONTHS[Number(p.month.split("-")[1]) - 1];
+    const title = `¿Qué días de ${month} podés servir?`;
+    const subtitle = p.deadline
+      ? `Marcalos antes del ${lower(dateLine(p.deadline))}`
+      : undefined;
+    const label = `REUNIONES DE ${month.toUpperCase()}`;
+    const chips = (p.days ?? []).map((d) => {
+      const [y, m, n] = d.split("-").map(Number);
+      return {
+        top: WEEKDAYS[new Date(Date.UTC(y, m - 1, n)).getUTCDay()],
+        bottom: String(n),
+      };
+    });
+    const href = `${origin}/mi-servicio?tab=disponibilidad`;
+    const note = "Si ya los marcaste, no hace falta hacer nada.";
+    const footer =
+      "Llega una vez por mes, el día 20, y cuando tu Responsable lo pide.";
+    return {
+      subject: title,
+      text: [
+        "Antes de que se arme el mes",
+        title,
+        ...(subtitle ? [subtitle] : []),
+        ...(chips.length
+          ? ["", label, chips.map((c) => `${c.top} ${c.bottom}`).join(", ")]
+          : []),
+        "",
+        `Marcar mis días: ${href}`,
+        "",
+        note,
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: `Marcá los días de ${month} que podés servir. Lleva menos de un minuto.`,
+        kicker: "Antes de que se arme el mes",
+        title,
+        ...(subtitle ? { subtitle } : {}),
+        blocks: chips.length ? [{ kind: "chips", label, items: chips }] : [],
+        action: { kind: "button", label: "Marcar mis días", href },
+        footnote: note,
+        footer,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
@@ -669,4 +733,5 @@ export const MAIL_KINDS: Record<string, MailKind> = {
   invitation_expiring: invitationExpiring,
   invitation_expired: invitationExpired,
   request,
+  days: daysMail,
 };
