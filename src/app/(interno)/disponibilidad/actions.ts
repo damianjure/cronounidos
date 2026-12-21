@@ -331,20 +331,23 @@ export async function requestAvailabilityFromBase(form: FormData) {
 }
 export async function resendAvailability(form: FormData) {
   const teamId = z.uuid().safeParse(form.get("teamId"));
-  const date = z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .safeParse(form.get("date"));
-  if (!teamId.success || !date.success)
+  // One button reminds every date still waiting for somebody.
+  const dates = z
+    .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+    .min(1)
+    .safeParse([...new Set(form.getAll("date"))]);
+  if (!teamId.success || !dates.success)
     return redirect("/disponibilidad/equipo");
   const url = `/disponibilidad/equipo?equipo=${teamId.data}`;
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const { error } = await access.client.rpc("resend_availability", {
-    p_team: teamId.data,
-    p_date: date.data,
-  });
-  if (error) return redirect(`${url}&error=${availabilityError(error)}`);
+  for (const date of dates.data) {
+    const { error } = await access.client.rpc("resend_availability", {
+      p_team: teamId.data,
+      p_date: date,
+    });
+    if (error) return redirect(`${url}&error=${availabilityError(error)}`);
+  }
   refresh();
   return redirect(`${url}&ok=reenviada`);
 }

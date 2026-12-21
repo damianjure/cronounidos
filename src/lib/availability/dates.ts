@@ -56,12 +56,6 @@ export const responseForm = z.object({
   response: z.enum(["can", "cannot"]),
 });
 
-export const answerLabel = {
-  can: "Disponible",
-  cannot: "No disponible",
-  pending: "Sin responder",
-} as const;
-
 export function availabilityError(error: DbErrorLike) {
   if (isDbError(error, "alreadyAssigned")) return "asignada";
   if (isDbError(error, "notRequested")) return "noconsultada";

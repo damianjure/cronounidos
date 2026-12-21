@@ -4,12 +4,11 @@ import { z } from "zod";
 import { DayPicker } from "@/components/availability/day-picker";
 import { SubmitButton } from "@/components/submit-button";
 import {
-  answerLabel,
   baseDates,
   firstAskableDay,
   upcomingSundays,
 } from "@/lib/availability/dates";
-import { dateLabel } from "@/lib/date-label";
+import { dateLabel, weekdayDateLabel } from "@/lib/date-label";
 import { absenceRows, groupAbsences } from "@/lib/availability/absences";
 import { TeamAbsences } from "@/components/availability/team-absences";
 import { PostWarnings } from "@/components/team/post-warnings";
@@ -28,7 +27,7 @@ import type { TeamFormation } from "@/lib/formations";
 
 const okMessages: Record<string, string> = {
   consultada: "Consulta enviada. Las respuestas aparecen acá.",
-  reenviada: "Consulta reenviada.",
+  reenviada: "Recordatorio enviado.",
 };
 const errorMessages: Record<string, string> = {
   fechas: "Elegí al menos una fecha que no haya pasado.",
@@ -390,88 +389,164 @@ export async function TeamAvailability({
       <Link href={href(team.teamId)}>Reintentar</Link>
     </p>
   ) : (
-    [...byDate.entries()].map(([date, people]) => {
-      const count = (a: string) => people.filter((p) => p.answer === a).length;
-      return (
-        <section className="panel" key={date} aria-labelledby={`fecha-${date}`}>
-          <h2 id={`fecha-${date}`}>{dateLabel(date)}</h2>
-          <p>
-            <span className="pill" data-tone="success">
-              <span aria-hidden="true">✓ </span>
-              Disponibles {count("can")}
-            </span>{" "}
-            <span className="pill" data-tone="pending">
-              Sin responder {count("pending")}
-            </span>{" "}
-            <span className="pill" data-tone="alert">
-              No disponibles {count("cannot")}
-            </span>
-          </p>
-          <ul className="member-list">
-            {people.map((p) => {
-              // The linked meeting's posts for the asked function; unknown
-              // (no access, failed read) claims nothing.
-              const waiting = p.answer === "can" && !p.assigned;
-              const read = p.meeting_id ? boards.get(p.meeting_id) : undefined;
-              const open = read && !read.closed ? read : null;
-              const free = !!open?.positions.some(
-                (post) =>
-                  (!p.role_name || post.role === p.role_name) &&
-                  (!post.assignment ||
-                    post.assignment.status === "unavailable"),
-              );
-              return (
-                <li key={p.person_id} className="home-assignment">
-                  <div>
-                    <strong>{p.name}</strong>
-                    {p.role_name && (
-                      <p className="muted">Se consultó como {p.role_name}</p>
-                    )}
-                    <p className="muted">
-                      {p.assigned
-                        ? "Con puesto"
-                        : p.answer === "can"
-                          ? "Disponible · sin puesto"
-                          : answerLabel[p.answer]}
-                      {p.auto_absence ? " · por ausencia cargada" : ""}
-                    </p>
-                    {waiting && (!p.meeting_id || (open && !free)) && (
-                      <p className="muted">
-                        Falta el puesto. Lo crea Coordinación.
-                      </p>
-                    )}
-                    {otherTeam.has(`${p.person_id}|${date}`) && (
-                      <p className="notice">
-                        También sirve en{" "}
-                        {otherTeam.get(`${p.person_id}|${date}`)} ese día. Podés
-                        asignarla igual indicando un motivo.
-                      </p>
-                    )}
-                  </div>
-                  {waiting && open && (free || open.configure) && (
-                    <Link
-                      className="button button-outline"
-                      href={`/cronograma/${p.meeting_id}/personas`}
-                    >
-                      {free ? "Asignar" : "Agregar puesto"}
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {count("pending") > 0 && (
-            <form action={resendAvailability}>
-              <input type="hidden" name="teamId" value={team.teamId} />
-              <input type="hidden" name="date" value={date} />
-              <SubmitButton variant="outline" pendingText="Reenviando…">
-                Reenviar consulta
-              </SubmitButton>
-            </form>
-          )}
-        </section>
-      );
-    })
+    <div className="fold-list availability-dates">
+      {[...byDate.entries()].map(([date, people], index) => {
+        const by = (a: string) => people.filter((p) => p.answer === a);
+        const can = by("can");
+        const line = (answer: "pending" | "cannot") =>
+          by(answer)
+            .map((p) => {
+              const notes = [
+                p.auto_absence && "ausencia cargada",
+                p.assigned && "con puesto",
+                otherTeam.has(`${p.person_id}|${date}`) &&
+                  `sirve en ${otherTeam.get(`${p.person_id}|${date}`)}`,
+              ].filter(Boolean);
+              return notes.length ? `${p.name} (${notes.join(", ")})` : p.name;
+            })
+            .join(", ");
+        const counts = [
+          {
+            tone: "success",
+            sign: "✓",
+            n: can.length,
+            one: "puede",
+            many: "pueden",
+          },
+          {
+            tone: "pending",
+            sign: "?",
+            n: by("pending").length,
+            one: "sin responder",
+            many: "sin responder",
+          },
+          {
+            tone: "alert",
+            sign: "✕",
+            n: by("cannot").length,
+            one: "no puede",
+            many: "no pueden",
+          },
+        ].filter((c) => c.n > 0);
+        return (
+          <details
+            key={date}
+            className="fold-row"
+            name="fecha"
+            open={index === 0}
+          >
+            <summary id={`fecha-${date}`}>
+              <strong>{weekdayDateLabel(date)}</strong>
+              <span className="availability-counts">
+                {counts.map((c) => (
+                  <span key={c.tone} className="pill" data-tone={c.tone}>
+                    <span aria-hidden="true">
+                      {c.sign} {c.n}
+                    </span>
+                    <span className="sr-only">
+                      {`${c.n} ${c.n === 1 ? c.one : c.many}`}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </summary>
+            <div className="availability-answers">
+              {can.length > 0 && (
+                <div>
+                  <h3>Pueden</h3>
+                  <ul className="member-list">
+                    {can.map((p) => {
+                      // The linked meeting's posts for the asked function;
+                      // unknown (no access, failed read) claims nothing.
+                      const waiting = !p.assigned;
+                      const read = p.meeting_id
+                        ? boards.get(p.meeting_id)
+                        : undefined;
+                      const open = read && !read.closed ? read : null;
+                      const free = !!open?.positions.some(
+                        (post) =>
+                          (!p.role_name || post.role === p.role_name) &&
+                          (!post.assignment ||
+                            post.assignment.status === "unavailable"),
+                      );
+                      return (
+                        <li key={p.person_id} className="home-assignment">
+                          <div>
+                            <strong>{p.name}</strong>
+                            <p className="muted">
+                              {p.role_name
+                                ? `${p.role_name} · ${p.assigned ? "con puesto" : "sin puesto"}`
+                                : p.assigned
+                                  ? "Con puesto"
+                                  : "Sin puesto"}
+                            </p>
+                            {waiting && (!p.meeting_id || (open && !free)) && (
+                              <p className="muted">
+                                Falta el puesto. Lo crea Coordinación.
+                              </p>
+                            )}
+                            {otherTeam.has(`${p.person_id}|${date}`) && (
+                              <p className="notice">
+                                También sirve en{" "}
+                                {otherTeam.get(`${p.person_id}|${date}`)} ese
+                                día. Podés asignarla igual indicando un motivo.
+                              </p>
+                            )}
+                          </div>
+                          {waiting && open && (free || open.configure) && (
+                            <Link
+                              className="button button-outline"
+                              href={`/cronograma/${p.meeting_id}/personas`}
+                            >
+                              {free ? "Asignar" : "Agregar puesto"}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              {by("pending").length > 0 && (
+                <div>
+                  <h3>Sin responder</h3>
+                  <p>{line("pending")}</p>
+                </div>
+              )}
+              {by("cannot").length > 0 && (
+                <div>
+                  <h3>No pueden</h3>
+                  <p>{line("cannot")}</p>
+                </div>
+              )}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  );
+  // One reminder for everybody still missing, over every date they owe.
+  const missing = (rows.success ? rows.data : []).filter(
+    (r) => r.answer === "pending",
+  );
+  const missingNames = [
+    ...new Map(missing.map((r) => [r.person_id, r.name])).values(),
+  ];
+  const reminder = missing.length > 0 && (
+    <form action={resendAvailability} className="availability-reminder">
+      <input type="hidden" name="teamId" value={team.teamId} />
+      {[...new Set(missing.map((r) => r.date))].map((d) => (
+        <input key={d} type="hidden" name="date" value={d} />
+      ))}
+      <p>
+        {missingNames.length > 3
+          ? `Faltan responder ${missingNames.length} personas`
+          : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
+      </p>
+      <SubmitButton variant="outline" pendingText="Enviando…">
+        Recordarles
+      </SubmitButton>
+    </form>
   );
   return (
     <>
@@ -504,14 +579,15 @@ export async function TeamAvailability({
       )}
       {sent && !failed ? (
         <>
-          {results}
           <details
-            className="panel ask-fold"
+            className="ask-fold"
             open={!!base || !!(error && errorMessages[error])}
           >
-            <summary>Consultar más días</summary>
+            <summary>Preguntar por más días</summary>
             {askForms}
           </details>
+          {results}
+          {reminder}
           <TeamAbsences people={absentPeople} />
           {offered}
         </>

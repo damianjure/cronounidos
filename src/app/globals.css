@@ -9566,3 +9566,19 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .day-picker-add:disabled { opacity: 0.5; cursor: default; }
 .day-picker-extra { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .day-picker-empty { color: var(--text); font-weight: var(--weight-bold); margin: var(--space-2) 0; }
+
+/* 20/12/2026: team availability, one line per date. «Preguntar por más días» is the screen's main action. */
+.main .ask-fold { margin-block: var(--space-4) var(--space-2); }
+.main .ask-fold > summary { min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--radius); background: var(--primary-bg); color: var(--primary-text); font-weight: var(--weight-strong); }
+.main .ask-fold > summary ~ * { margin-top: var(--space-2); }
+.main .availability-dates { margin-block: 0 var(--space-2); }
+.main .availability-dates .fold-row > summary { grid-template-columns: 1fr auto auto; }
+.main .availability-dates .fold-row > summary::after { grid-column: 3; grid-row: 1; }
+.availability-dates .fold-row > summary > strong::first-letter { text-transform: uppercase; }
+.availability-counts { display: flex; gap: var(--space-1); }
+.availability-counts .pill { padding-inline: var(--space-2); white-space: nowrap; }
+.availability-answers { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); }
+.availability-answers :is(h3, p) { margin: 0; }
+.availability-answers h3 { font-size: var(--text-sm); color: var(--muted); }
+.availability-reminder { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.availability-reminder p { margin: 0; }

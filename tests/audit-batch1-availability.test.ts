@@ -202,9 +202,8 @@ const NEEDS_POST = "Falta el puesto. Lo crea Coordinación.";
 describe("result of a consultation", () => {
   it("without a post says who creates it and offers no «Asignar»", async () => {
     const html = await screen({ board: [answer()] });
-    expect(html).toContain("Disponible · sin puesto");
+    expect(html).toContain("Guitarra · sin puesto");
     expect(html).toContain(NEEDS_POST);
-    expect(html).toContain("Se consultó como Guitarra");
     expect(html).not.toContain("Consultada como");
     expect(html).not.toContain(">Asignar<");
     expect(html).not.toContain("Agregar puesto");
@@ -237,8 +236,66 @@ describe("result of a consultation", () => {
         },
       ],
     });
-    expect(html).toContain("Con puesto");
+    expect(html).toContain("con puesto");
     expect(html).not.toContain("Asignada");
+  });
+});
+
+describe("one line per date", () => {
+  const OTHER = "2026-12-27";
+  const board = [
+    answer({ name: "Ana Prueba" }),
+    answer({ person_id: uid(4), name: "Beto Prueba", answer: "cannot" }),
+    answer({ person_id: uid(5), name: "Caro Prueba", answer: "pending" }),
+    answer({
+      person_id: uid(5),
+      name: "Caro Prueba",
+      answer: "pending",
+      date: OTHER,
+    }),
+  ];
+
+  it("folds each date with its counts and opens only the first", async () => {
+    const html = await screen({ board });
+    expect(html.match(/<details[^>]*name="fecha"[^>]*>/g)).toHaveLength(2);
+    expect(
+      html.match(/<details[^>]*name="fecha"[^>]* open[^>]*>/g),
+    ).toHaveLength(1);
+    const first = html.slice(html.indexOf(`id="fecha-${DAY}"`));
+    const line = first.slice(0, first.indexOf("</summary>"));
+    expect(line).toContain("1 puede<");
+    expect(line).toContain("1 sin responder<");
+    expect(line).toContain("1 no puede<");
+  });
+
+  it("groups the names by answer and says why someone cannot", async () => {
+    const html = await screen({
+      board: [
+        ...board.slice(0, 2),
+        answer({
+          person_id: uid(6),
+          name: "Dani Prueba",
+          answer: "cannot",
+          auto_absence: true,
+        }),
+      ],
+    });
+    expect(html).toContain("<h3>Pueden</h3>");
+    expect(html).toContain("<h3>No pueden</h3>");
+    expect(html).not.toContain("<h3>Sin responder</h3>");
+    expect(html).toContain("Beto Prueba, Dani Prueba (ausencia cargada)");
+  });
+
+  it("reminds every date at once, naming each person only once", async () => {
+    const html = await screen({ board });
+    expect(html.split("Recordarles").length - 1).toBe(1);
+    expect(html).toContain("Falta responder: Caro Prueba");
+    expect(html).toContain(`name="date" value="${DAY}"`);
+    expect(html).toContain(`name="date" value="${OTHER}"`);
+  });
+
+  it("offers no reminder when everybody answered", async () => {
+    expect(await screen({ board: [answer()] })).not.toContain("Recordarles");
   });
 });
 
@@ -253,12 +310,12 @@ describe("order of the Availability screen", () => {
     },
   ];
 
-  it("with a consultation sent puts the results first and folds the forms", async () => {
+  it("with a consultation sent asks for more days on top, folded, then the results", async () => {
     const html = await screen({ board: [answer()], offered });
     const results = html.indexOf(`id="fecha-${DAY}"`);
-    const fold = html.indexOf("<summary>Consultar más días</summary>");
-    expect(results).toBeGreaterThan(-1);
-    expect(fold).toBeGreaterThan(results);
+    const fold = html.indexOf("<summary>Preguntar por más días</summary>");
+    expect(fold).toBeGreaterThan(-1);
+    expect(results).toBeGreaterThan(fold);
     expect(html.indexOf("Consultar a todo el equipo")).toBeGreaterThan(fold);
     expect(html).not.toMatch(/<details[^>]* open[^>]*ask-fold/);
     expect(html).toContain("<summary>Se ofrecieron · 1</summary>");
@@ -266,7 +323,7 @@ describe("order of the Availability screen", () => {
 
   it("with nothing sent stays as before, with the form open", async () => {
     const html = await screen({ offered });
-    expect(html).not.toContain("Consultar más días");
+    expect(html).not.toContain("Preguntar por más días");
     expect(html).toContain('<h2 id="ask-title">Consultar fechas</h2>');
     expect(html).toContain('<h2 id="offered-title">Se ofrecieron</h2>');
   });
