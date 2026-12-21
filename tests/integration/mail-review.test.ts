@@ -215,6 +215,26 @@ describe("sent to review", () => {
     expect(await mails()).toHaveLength(2);
   });
 
+  it("a second «Enviar» with a new date corrects the mail that has not left", async () => {
+    const m = await fresh();
+    await submit(m);
+    await db().exec(
+      `update private.mail_outbox set attempts=1,status='retry' where kind='review' and user_id='${id(publisher)}'`,
+    );
+    await w.as(
+      collab,
+      `select public.save_editor_snapshot('${m}',${await version(m)},'${meta("Otro nombre").replace("2026-12-27", "2026-12-28")}'::jsonb,'${blocks}'::jsonb)`,
+    );
+    await submit(m);
+    expect(await mails()).toHaveLength(2);
+    expect((await mails(admin))[0]).toMatchObject({
+      status: "pending",
+      payload: { title: "Otro nombre", date: "2026-12-28", person: "Laura" },
+    });
+    // One that already began to leave keeps what it said.
+    expect((await mails(publisher))[0].payload.date).toBe("2026-12-27");
+  });
+
   it("goes again after a return and a new send, even if the first notice is unread", async () => {
     const m = await fresh();
     await submit(m);
@@ -418,6 +438,57 @@ describe("still true at send time", () => {
         `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(publisher)}','publish',null)`,
       );
     }
+  });
+
+  it("pending is not sent to a publisher who cannot read that meeting", async () => {
+    // A private team rehearsal: org-wide «publish» does not open it.
+    const m = await fresh();
+    await submit(m);
+    await db().exec(
+      `update public.meetings set owner_team_id='${w.teams.music}' where id='${m}'`,
+    );
+    expect(await sendable()).toHaveLength(1);
+    expect(await mails(admin)).toMatchObject([{ status: "processing" }]);
+    expect(await mails(publisher)).toMatchObject([
+      { status: "cancelled", last_error: "no_longer_valid" },
+    ]);
+  });
+
+  it("puts the caller back after asking as the recipient", async () => {
+    const m = await fresh();
+    await submit(m);
+    const fact = (await mails(admin))[0].fact;
+    for (const f of [fact, "pending:not-a-uuid:1"]) {
+      const { rows } = await db().query<{ sub: string }>(
+        `with c as materialized (select set_config('request.jwt.claim.sub','before',false)),
+              o as materialized (select private.review_mail_open('${id(admin)}','${f}') from c)
+         select current_setting('request.jwt.claim.sub') sub from o`,
+      );
+      expect(rows[0].sub).toBe("before");
+    }
+    await db().exec("select set_config('request.jwt.claim.sub','',false)");
+  });
+
+  it("someone from another organization is never a recipient", async () => {
+    const m = await fresh();
+    await submit(m);
+    const fact = (await mails(admin))[0].fact;
+    const other = (
+      await db().query<{ user_id: string }>(
+        `select user_id from public.memberships where org_id<>'${org}' limit 1`,
+      )
+    ).rows[0];
+    expect(other).toBeDefined();
+    expect((await mails()).some((r) => r.user_id === other.user_id)).toBe(
+      false,
+    );
+    expect(
+      (
+        await db().query<{ o: boolean }>(
+          `select private.review_mail_open('${other.user_id}','${fact}') o`,
+        )
+      ).rows[0].o,
+    ).toBe(false);
   });
 
   it("returned goes out while that return is the state and the sender can still edit", async () => {
