@@ -6,19 +6,22 @@
 --   * invitation_expired (class notice): to whoever INVITED, once per
 --     invitation, after it expired without being accepted (up to 5 days after
 --     the expiry). The inviter can mute it.
+-- Fact: «<invitation id>:<expiry date in Buenos Aires>», so a renewed
+-- invitation that nears or passes its new expiry gets one new mail of each kind.
 -- Only a still 'pending' invitation gets mail: accepted ('approved'), revoked
 -- ('cancelled') and re-created ones leave 'pending', and a renewed one moves
--- expires_at out of the window, so none of them is mailed. The fact carries the
--- moment the invitation was sent, so a person invited again later is a new
--- invitation. Queued only through private.enqueue_mail; a mail problem never
+-- expires_at out of the window, so none of them is mailed. Queued only through private.enqueue_mail; a mail problem never
 -- blocks the job: every body turns its errors into a warning.
 --
 -- An invited person usually has an auth.users row whose email is NOT confirmed
 -- yet (inviteUserByEmail creates it; it is confirmed when they open the link),
 -- and claim_mail_emails only serves confirmed addresses. This migration lets
 -- the worker serve an unconfirmed address for the kind invitation_expiring and
--- only while the recipient is the address of that account's own live invitation
--- (status pending, not expired, same email). No other kind or address changes.
+-- only while the recipient is the address of THE invitation named in the mail's
+-- own fact (same account, status pending, not expired, same email). For that
+-- kind a confirmed address is served under the same rule, so an invitation
+-- accepted, cancelled or expired after queueing is not mailed. No other kind
+-- changes.
 -- Not applied anywhere yet. Re-runnable: every statement checks before it
 -- changes.
 
@@ -35,7 +38,7 @@ begin
  if position('invitation_expiring' in d)>0 then return; end if;
  n:=replace(d,
   $a$and u.email is not null and u.email_confirmed_at is not null;$a$,
-  $a$and u.email is not null and (u.email_confirmed_at is not null or (job.kind='invitation_expiring' and exists(select 1 from public.directory_access_requests r where r.user_id=u.id and r.status='pending' and r.expires_at>clock_timestamp() and lower(btrim(r.email))=lower(btrim(u.email)))));$a$);
+  $a$and u.email is not null and ((job.kind<>'invitation_expiring' and u.email_confirmed_at is not null) or (job.kind='invitation_expiring' and exists(select 1 from public.directory_access_requests r where r.id::text=split_part(job.fact,':',1) and r.user_id=u.id and r.status='pending' and r.expires_at>clock_timestamp() and lower(btrim(r.email))=lower(btrim(u.email)))));$a$);
  if n=d then raise exception 'claim_mail_emails patch did not apply'; end if;
  execute n;
 end $do$;
@@ -58,24 +61,35 @@ revoke all on function private.invitation_team_names(uuid) from public,anon,auth
 
 -- Both mails. The invited address is never put in a payload: the invited
 -- person's mail reads it from the account it is sent to, and the inviter's
--- address is never shown. Returns how many mails were queued.
+-- address is never shown. Guards: the invitation's user_id must be an auth user
+-- whose email equals the invitation's email; the inviter must still be allowed
+-- to manage it (approved membership, and Administración or the same
+-- private.user_may_invite rule the invitation screens use, applied to the
+-- inviter); and at most 20 invitation mails per organization in 24 hours, both
+-- kinds together. Returns how many mails were queued.
 create or replace function private.dispatch_invitation_mails(p_now timestamptz default clock_timestamp()) returns integer
 language plpgsql security definer set search_path='' as $$
-declare g record; sent integer:=0; teams text[];
+declare g record; sent integer:=0; teams text[]; used integer;
 begin
  -- Expires within 3 days, still pending: to the invited person.
  for g in
-  select r.id,r.user_id,r.created_by,r.expires_at,
+  select r.id,r.org_id,r.user_id,r.expires_at,
    coalesce(r.invited_at,r.expires_at-interval '30 days') invited_at,
    pe.first_name,(select p.display_name from public.profiles p where p.user_id=r.created_by) inviter
   from public.directory_access_requests r
   join public.people pe on pe.id=r.person_id and pe.org_id=r.org_id
+  join auth.users u on u.id=r.user_id and lower(btrim(u.email))=lower(btrim(r.email))
   where r.status='pending' and r.user_id is not null and r.email is not null
    and r.expires_at>p_now and r.expires_at<=p_now+interval '3 days'
+  order by r.expires_at,r.id
  loop
   begin
+   select count(*) into used from private.mail_outbox q
+   join public.directory_access_requests r2 on r2.id::text=split_part(q.fact,':',1)
+   where q.kind in('invitation_expiring','invitation_expired') and r2.org_id=g.org_id and q.created_at>clock_timestamp()-interval '24 hours';
+   if used>=20 then continue; end if;
    teams:=private.invitation_team_names(g.id);
-   if private.enqueue_mail(g.user_id,'invitation_expiring',g.id::text||':'||extract(epoch from g.invited_at)::bigint::text,
+   if private.enqueue_mail(g.user_id,'invitation_expiring',g.id::text||':'||((g.expires_at at time zone 'America/Argentina/Buenos_Aires')::date)::text,
     jsonb_strip_nulls(jsonb_build_object('person',nullif(btrim(g.first_name),''),
      'inviter',nullif(btrim(g.inviter),''),
      'teams',case when cardinality(teams)>0 then to_jsonb(teams) end,
@@ -86,18 +100,28 @@ begin
   exception when others then raise warning 'dispatch_invitation_mails: %',sqlerrm;
   end;
  end loop;
- -- Expired without an answer, up to 5 days ago: to whoever invited.
+ -- Expired without an answer, up to 5 days ago: to whoever invited, if they
+ -- still may manage the invitation.
  for g in
-  select r.id,r.created_by,r.expires_at,
+  select r.id,r.org_id,r.created_by,r.expires_at,
    coalesce(r.invited_at,r.expires_at-interval '30 days') invited_at,pe.first_name
   from public.directory_access_requests r
   join public.people pe on pe.id=r.person_id and pe.org_id=r.org_id
+  join auth.users u on u.id=r.user_id and lower(btrim(u.email))=lower(btrim(r.email))
   where r.status='pending' and r.created_by is not null and r.user_id is distinct from r.created_by
    and r.expires_at<=p_now and r.expires_at>p_now-interval '5 days'
+   and exists(select 1 from public.memberships m where m.org_id=r.org_id and m.user_id=r.created_by and m.status='approved')
+   and (private.user_is_admin(r.org_id,r.created_by)
+    or (r.requested_role is null and private.user_may_invite(r.org_id,r.created_by,r.special_role,r.area_levels,r.person_id)))
+  order by r.expires_at,r.id
  loop
   begin
+   select count(*) into used from private.mail_outbox q
+   join public.directory_access_requests r2 on r2.id::text=split_part(q.fact,':',1)
+   where q.kind in('invitation_expiring','invitation_expired') and r2.org_id=g.org_id and q.created_at>clock_timestamp()-interval '24 hours';
+   if used>=20 then continue; end if;
    teams:=private.invitation_team_names(g.id);
-   if private.enqueue_mail(g.created_by,'invitation_expired',g.id::text||':'||extract(epoch from g.invited_at)::bigint::text,
+   if private.enqueue_mail(g.created_by,'invitation_expired',g.id::text||':'||((g.expires_at at time zone 'America/Argentina/Buenos_Aires')::date)::text,
     jsonb_strip_nulls(jsonb_build_object('person',nullif(btrim(g.first_name),''),
      'teams',case when cardinality(teams)>0 then to_jsonb(teams) end,
      'days',greatest(1,floor(extract(epoch from g.expires_at-g.invited_at)/86400)::integer)))) is not null then

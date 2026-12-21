@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { e18World, U } from "../helpers/e18-world";
-import { id, org } from "../helpers/access-world";
+import { id, org, otherOrg } from "../helpers/access-world";
 
 // Tanda 5 of docs/PLAN-CORREOS.md: mail 13. invitation_expiring goes to the
 // invited person (class account) 3 days before the invitation expires;
@@ -46,15 +46,27 @@ async function invite(
     invitedAgo?: string;
     by?: number;
     team?: boolean;
+    // The current access model: no legacy role, one collaborator area in Música.
+    modern?: boolean;
   },
 ) {
   const user = o.user === undefined ? U.plain : o.user;
+  const email =
+    o.email === null
+      ? "null"
+      : o.email !== undefined
+        ? `'${o.email}'`
+        : user === null
+          ? "'martin@example.invalid'"
+          : `(select email from auth.users where id='${id(user)}')`;
   await db().exec(
     `insert into public.people(id,org_id,first_name,last_name) values('${person(n)}','${org}','Martín','Demo') on conflict do nothing;
      delete from public.directory_access_requests where id='${request(n)}';
-     insert into public.directory_access_requests(id,org_id,person_id,email,requested_role,team_id,status,user_id,created_by,invited_at,expires_at)
-     values('${request(n)}','${org}','${person(n)}',${o.email === undefined ? "'martin@example.invalid'" : o.email === null ? "null" : `'${o.email}'`},
-      ${o.team ? "'leader'" : "'member'"},${o.team ? `'${x.teams.music}'` : "null"},'${o.status ?? "pending"}',${user === null ? "null" : `'${id(user)}'`},'${id(o.by ?? U.admin)}',
+     ${o.modern ? `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${x.teams.music}','${person(n)}') on conflict do nothing;` : ""}
+     insert into public.directory_access_requests(id,org_id,person_id,email,requested_role,team_id,area_levels,status,user_id,created_by,invited_at,expires_at)
+     values('${request(n)}','${org}','${person(n)}',${email},
+      ${o.modern ? "null" : o.team ? "'leader'" : "'member'"},${!o.modern && o.team ? `'${x.teams.music}'` : "null"},
+      ${o.modern ? `'[{"team":"${x.teams.music}","level":"collaborator"}]'::jsonb` : "'[]'::jsonb"},'${o.status ?? "pending"}',${user === null ? "null" : `'${id(user)}'`},'${id(o.by ?? U.admin)}',
       now()-interval '${o.invitedAgo ?? "27 days"}',now()+interval '${o.expiresIn}')`,
   );
 }
@@ -174,12 +186,56 @@ describe("the invited person's mail", () => {
     expect((await queued()).map((r) => r.kind)).toEqual(["invitation_expired"]);
   });
 
-  it("an invitation sent again later is a new invitation", async () => {
+  it("a renewed invitation that nears its new expiry gets one new reminder, once", async () => {
     await invite(1, { expiresIn: "2 days" });
-    await run();
-    await invite(1, { expiresIn: "2 days", invitedAgo: "26 days" });
-    await run();
+    expect(await run()).toBe(1);
+    await db().exec(
+      `update public.directory_access_requests set expires_at=now()+interval '30 days' where id='${request(1)}'`,
+    );
+    expect(await run()).toBe(0);
+    expect(await run("now()+interval '28 days'")).toBe(1);
+    expect(await run("now()+interval '28 days'")).toBe(0);
     expect(await queued(U.plain)).toHaveLength(2);
+  });
+
+  it("never mails an invitation whose user_id is not the account with the invited email", async () => {
+    await invite(1, { expiresIn: "2 days", email: "otro@example.invalid" });
+    await invite(2, {
+      user: U.soundCollab,
+      expiresIn: "-1 day",
+      invitedAgo: "31 days",
+      email: "otro@example.invalid",
+    });
+    expect(await run()).toBe(0);
+    expect(await queued()).toEqual([]);
+  });
+
+  it("queues at most 20 invitation mails per organization in 24 hours, both kinds together", async () => {
+    await db().exec(`
+      insert into auth.users(id,email,email_confirmed_at)
+       select ('97000000-0000-4000-8000-'||lpad((3000+g)::text,12,'0'))::uuid,'bulk'||g||'@example.invalid',now() from generate_series(1,22) g;
+      insert into public.people(id,org_id,first_name,last_name)
+       select ('97000000-0000-4000-8000-'||lpad((3100+g)::text,12,'0'))::uuid,'${org}','Persona'||g,'Demo' from generate_series(1,22) g;
+      insert into public.directory_access_requests(org_id,person_id,email,requested_role,status,user_id,created_by,invited_at,expires_at)
+       select '${org}',('97000000-0000-4000-8000-'||lpad((3100+g)::text,12,'0'))::uuid,'bulk'||g||'@example.invalid','member','pending',
+        ('97000000-0000-4000-8000-'||lpad((3000+g)::text,12,'0'))::uuid,'${id(U.admin)}',now()-interval '27 days',now()+interval '2 days' from generate_series(1,22) g`);
+    expect(await run()).toBe(20);
+    expect(await run()).toBe(0);
+    expect(
+      (
+        await db().query<{ n: number }>(
+          "select count(*)::int n from private.mail_outbox",
+        )
+      ).rows[0].n,
+    ).toBe(20);
+    // A day later the rest goes out.
+    await db().exec(
+      "update private.mail_outbox set created_at=created_at-interval '25 hours'",
+    );
+    expect(await run()).toBe(2);
+    await db().exec(
+      `delete from public.directory_access_requests where email like 'bulk%'; delete from public.people where first_name like 'Persona%'; delete from auth.users where email like 'bulk%'`,
+    );
   });
 });
 
@@ -225,11 +281,48 @@ describe("the inviter's mail", () => {
     expect(await queued()).toEqual([]);
   });
 
+  it("nothing when whoever invited left the organization or lost the permission", async () => {
+    await invite(1, {
+      expiresIn: "-1 day",
+      invitedAgo: "31 days",
+      by: U.musicResp,
+      modern: true,
+    });
+    // An old-model row of someone who is not Administración cannot be managed.
+    await invite(2, {
+      user: U.soundCollab,
+      expiresIn: "-1 day",
+      invitedAgo: "31 days",
+      by: U.soundResp,
+    });
+    await db().exec(
+      `update public.memberships set status='suspended' where user_id='${id(U.musicResp)}'`,
+    );
+    expect(await run()).toBe(0);
+    await db().exec(
+      `update public.memberships set status='approved' where user_id='${id(U.musicResp)}'`,
+    );
+    expect(await run()).toBe(1); // still allowed once the membership is back
+    expect((await queued(U.soundResp)).length).toBe(0);
+  });
+
+  it("a renewed invitation that expires again gets one new notice", async () => {
+    await invite(1, { expiresIn: "-1 day", invitedAgo: "31 days" });
+    expect(await run()).toBe(1);
+    await db().exec(
+      `update public.directory_access_requests set expires_at=now()+interval '30 days' where id='${request(1)}'`,
+    );
+    expect(await run("now()+interval '31 days'")).toBe(1);
+    expect(await run("now()+interval '31 days'")).toBe(0);
+    expect(await queued(U.admin)).toHaveLength(2);
+  });
+
   it("goes to the person who invited, whoever that is", async () => {
     await invite(1, {
       expiresIn: "-1 day",
       invitedAgo: "31 days",
       by: U.musicResp,
+      modern: true,
     });
     await run();
     expect(await queued(U.musicResp)).toHaveLength(1);
@@ -297,6 +390,34 @@ describe("reaching an unconfirmed address", () => {
       );
       expect(await claim()).toEqual([]);
     }
+  });
+
+  it("is tied to the mail's own invitation, not to any live invitation of the account", async () => {
+    await invite(1, { expiresIn: "2 days" });
+    await run();
+    await db().exec(`
+      update public.directory_access_requests set status='cancelled' where id='${request(1)}';
+      insert into public.people(id,org_id,first_name,last_name) values('${person(50)}','${otherOrg}','Martín','Otro');
+      insert into public.directory_access_requests(org_id,person_id,email,requested_role,status,user_id,created_by,invited_at,expires_at)
+       values('${otherOrg}','${person(50)}','martin@example.invalid','member','pending','${id(U.plain)}','${id(U.foreignAdmin)}',now(),now()+interval '10 days')`);
+    expect(await claim()).toEqual([]);
+    expect((await status()).last_error).toBe("no_longer_valid");
+    await db().exec(
+      `delete from public.directory_access_requests where org_id='${otherOrg}'; delete from public.people where id='${person(50)}'`,
+    );
+  });
+
+  it("does not serve a confirmed address either once the invitation was accepted", async () => {
+    await invite(1, { expiresIn: "2 days" });
+    await run();
+    await db().exec(`
+      update auth.users set email_confirmed_at=now() where id='${id(U.plain)}';
+      update public.directory_access_requests set status='approved' where id='${request(1)}'`);
+    expect(await claim()).toEqual([]);
+    expect((await status()).last_error).toBe("no_longer_valid");
+    await db().exec(
+      `update auth.users set email_confirmed_at=null where id='${id(U.plain)}'`,
+    );
   });
 
   it("does not open the exception for any other kind", async () => {

@@ -11,13 +11,14 @@ Branch: `feat/correos-tanda-5` from main. Delivery: one PR. Test runner: vitest 
 Assumptions (to confirm with the owner):
 
 - A1. «Avisale a Laura» is plain text: the mail never shows the inviter's address.
+- A3 (21/12/2026, rls-reviewer fixes): fact is `<id>:<expiry date>`, so a renewal that nears or passes its new expiry gets one new reminder and one new notice.
 - A2. If the invitation is accepted, revoked or resent before the job runs, nothing goes out.
 
 ## Tasks
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1-S4 | delegated writer (Sonnet medium; owner rule) | done | RED: 19 failed without the migration (`mail-invitation-expiring.test.ts`); GREEN: new, mail-kinds, notice-preferences, mail-outbox (both), codigos-error-contrato, parallel-listing-inventory, mail-reminder-and-no-answer, notifications-mail-html all pass; commit: this branch tip |
+| T1 | S1-S4 | delegated writer (Sonnet medium; owner rule) | done | RED: 19 failed without the migration (`mail-invitation-expiring.test.ts`); GREEN: new, mail-kinds, notice-preferences, mail-outbox (both), codigos-error-contrato, parallel-listing-inventory, mail-reminder-and-no-answer, notifications-mail-html all pass; commit 1d184d9 + correction commit after rls-reviewer (claim tied to the mail's invitation, accepted-after-queue not sent, inviter must still manage it, 20/org/day cap, email-match guard, renewal fact); 27 tests in mail-invitation-expiring pass |
 | T2 | S1-S4 | parent: review, rls-reviewer, `npm run verify` once, PR, merge; migration with the owner's explicit OK | pending | — |
 
 ## Log
