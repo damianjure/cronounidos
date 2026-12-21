@@ -25,8 +25,10 @@ export function outboxMail(
   payload: unknown,
   origin: string,
   cls: MailClass,
+  recipient?: string,
+  now?: Date,
 ) {
-  const { subject, text, page } = kind.render(payload, origin);
+  const { subject, text, page } = kind.render(payload, origin, recipient, now);
   const prefs = cls !== "account";
   return {
     subject,
@@ -70,7 +72,13 @@ export async function processMailOutbox(
         const kind = kinds[item.kind];
         // The database class decides; a registry that disagrees is a bug.
         if (kind && kind.class === item.class)
-          mail = outboxMail(kind, item.payload, item.origin, item.class);
+          mail = outboxMail(
+            kind,
+            item.payload,
+            item.origin,
+            item.class,
+            item.recipient,
+          );
       } catch {
         mail = null;
       }
