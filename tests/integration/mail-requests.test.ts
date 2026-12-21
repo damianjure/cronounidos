@@ -156,6 +156,108 @@ describe("«Te proponen de responsable»", () => {
     ]);
   });
 
+  it("is not sent to a suspended person", async () => {
+    await propose(U.soundCollab);
+    await db().exec(
+      `update public.memberships set status='suspended' where org_id='${org}' and user_id='${id(U.soundCollab)}'`,
+    );
+    expect(await claim()).toEqual([]);
+    expect(await state()).toEqual([
+      { status: "cancelled", last_error: "no_longer_valid" },
+    ]);
+  });
+
+  it("a send that already began goes to review when the request closes", async () => {
+    await propose(U.soundCollab);
+    expect(await claim()).toHaveLength(1);
+    const pid = await proposalOf(U.soundCollab);
+    await x.w.as(
+      U.soundCollab,
+      `select public.respond_team_responsible('${pid}',false)`,
+    );
+    await db().exec(
+      "update private.mail_outbox set lease_until=clock_timestamp()-interval '1 minute' where kind='request'",
+    );
+    expect(await claim()).toEqual([]);
+    expect(await state()).toEqual([
+      { status: "review", last_error: "no_longer_valid" },
+    ]);
+  });
+
+  it("a corrupt fact or an internal error cancels only that mail", async () => {
+    await propose(U.soundCollab);
+    await db().exec(
+      `insert into private.mail_outbox(user_id,kind,class,fact,payload) values('${id(U.plain)}','request','notice','responsible:not-a-uuid','{}')`,
+    );
+    const jobs = await claim();
+    expect(jobs.map((j) => j.recipient).length).toBe(1);
+    expect(
+      (
+        await db().query<{ status: string }>(
+          `select status from private.mail_outbox where fact='responsible:not-a-uuid'`,
+        )
+      ).rows[0].status,
+    ).toBe("cancelled");
+    // A table that cannot be read stops that one check, not the worker.
+    await db().exec(
+      `delete from private.mail_outbox;
+       alter table public.team_responsible_proposals rename to trp_hidden;`,
+    );
+    try {
+      await db().exec(
+        `insert into private.mail_outbox(user_id,kind,class,fact,payload) values
+         ('${id(U.plain)}','request','notice','responsible:${id(5)}','{}'),
+         ('${id(U.soundCollab)}','google_identity','account','x','{"action":"connected","at":"2026-12-21T10:00:00Z"}')`,
+      );
+      const got = await claim();
+      expect(got.map((j) => j.kind)).toEqual(["google_identity"]);
+    } finally {
+      await db().exec(
+        "alter table public.trp_hidden rename to team_responsible_proposals",
+      );
+    }
+  });
+
+  it("the notice is still created when the mail kind is missing", async () => {
+    await db().exec("delete from private.mail_kinds where kind='request'");
+    try {
+      await propose(U.soundCollab);
+      expect(
+        (
+          await db().query(
+            `select 1 from public.assignment_notifications where kind='responsible_proposed' and user_id='${id(U.soundCollab)}'`,
+          )
+        ).rows,
+      ).toHaveLength(1);
+      expect(await queued()).toEqual([]);
+    } finally {
+      await db().exec(
+        "insert into private.mail_kinds(kind,class) values('request','notice')",
+      );
+    }
+  });
+
+  it("an unconfirmed address gets the invitation mail but not a request", async () => {
+    const person = id(990);
+    await db().exec(
+      `update auth.users set email_confirmed_at=null where id='${id(U.plain)}';
+       insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Martín','Demo') on conflict do nothing;
+       insert into public.directory_access_requests(id,org_id,person_id,email,requested_role,team_id,area_levels,status,user_id,created_by,invited_at,expires_at)
+       values('${id(991)}','${org}','${person}',(select email from auth.users where id='${id(U.plain)}'),'member',null,'[]'::jsonb,'pending','${id(U.plain)}','${id(U.admin)}',now()-interval '27 days',now()+interval '2 days')`,
+    );
+    try {
+      await db().query("select private.dispatch_invitation_mails(now())");
+      await propose(U.plain);
+      const kinds = (await claim()).map((j) => j.kind);
+      expect(kinds).toEqual(["invitation_expiring"]);
+    } finally {
+      await db().exec(
+        `delete from public.directory_access_requests where id='${id(991)}';
+         update auth.users set email_confirmed_at=now() where id='${id(U.plain)}'`,
+      );
+    }
+  });
+
   it("a muted person gets nothing", async () => {
     await x.w.as(
       U.soundCollab,
@@ -204,6 +306,7 @@ describe("«Te ofrecen una tarea»", () => {
       meetingId: meeting,
       title: "Domingo 1",
     });
+    expect(rows[0].payload).not.toHaveProperty("person");
     expect(rows[0].payload.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(JSON.stringify(rows[0].payload)).not.toMatch(/@/);
     expect(await claim()).toHaveLength(1);
@@ -313,9 +416,69 @@ describe("«Letras para revisar»", () => {
       songs: 1,
     });
     expect(JSON.stringify(rows[0].payload)).not.toContain("Letra uno");
+    expect(rows[0].fact).toBe(`lyrics:${meeting}`);
     // A second correction while the notice is unread makes no new notice, so no new mail.
     await correct("Letra dos");
     expect(await queued()).toHaveLength(1);
+  });
+
+  it("a second correction after the notice was read does not queue a second mail", async () => {
+    await correct("Letra cinco");
+    await db().exec(
+      "update public.assignment_notifications set read_at=now() where kind='lyrics_review_pending'",
+    );
+    await correct("Letra seis");
+    const notices = await db().query(
+      "select 1 from public.assignment_notifications where kind='lyrics_review_pending' and user_id='" +
+        id(MM) +
+        "'",
+    );
+    expect(notices.rows).toHaveLength(2);
+    expect(await queued()).toHaveLength(1);
+  });
+
+  it("is not sent to a suspended person", async () => {
+    await correct("Letra siete");
+    await db().exec(
+      `update public.memberships set status='suspended' where org_id='${org}' and user_id='${id(MM)}'`,
+    );
+    expect(await claim()).toEqual([]);
+    expect(await state()).toEqual([
+      { status: "cancelled", last_error: "no_longer_valid" },
+    ]);
+  });
+
+  it("is not sent to someone no longer in Multimedia", async () => {
+    await correct("Letra ocho");
+    await x.w.save(MM, null, []);
+    try {
+      expect(await claim()).toEqual([]);
+      expect(await state()).toEqual([
+        { status: "cancelled", last_error: "no_longer_valid" },
+      ]);
+    } finally {
+      await x.w.save(MM, null, [
+        { team: x.teams.multimedia, level: "responsible" },
+      ]);
+    }
+  });
+
+  it("is not sent once the meeting is closed", async () => {
+    await correct("Letra nueve");
+    await db().exec(
+      `insert into public.meeting_live_state(meeting_id,org_id,revision_id,status,started_at,closed_at,version)
+       values('${meeting}','${org}','${id(701)}','finished',now()-interval '2 hours',now()-interval '1 hour',1)`,
+    );
+    try {
+      expect(await claim()).toEqual([]);
+      expect(await state()).toEqual([
+        { status: "cancelled", last_error: "no_longer_valid" },
+      ]);
+    } finally {
+      await db().exec(
+        `delete from public.meeting_live_state where meeting_id='${meeting}'`,
+      );
+    }
   });
 
   it("is not sent once Multimedia reviewed it", async () => {

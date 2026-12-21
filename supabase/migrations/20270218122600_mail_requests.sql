@@ -12,7 +12,8 @@
 --     answered in the meeting's material page)
 -- No date swap and no new screen: S1 of odd/tasks/correos-tanda-4.md.
 -- Fact: «<type>:<request id>» (the notice id for the two requests that have no
--- row of their own), so each request and person gets one mail. The payload
+-- row of their own, and the meeting id for lyrics), so each request and person
+-- gets one mail. The payload
 -- carries names, titles and dates; never an address or a note.
 --
 -- A mail is only worth sending while the request is open. private.request_mail_open
@@ -46,8 +47,8 @@ begin
    where h.org_id=new.org_id and pr.user_id=new.user_id and h.status='pending'
     and t.meeting_id=new.meeting_id and t.title=n->>'activity'
    order by h.created_at desc,h.id limit 1;
-   pl:=jsonb_build_object('person',(select private.person_label(h.org_id,h.proposed_by) from public.area_task_handoffs h where h.id=rid),
-    'activity',n->>'activity','team',n->>'team','meetingId',new.meeting_id,'title',n->>'title','date',n->>'date',
+   -- Mi área does not show who proposed, so the mail does not either.
+   pl:=jsonb_build_object('activity',n->>'activity','team',n->>'team','meetingId',new.meeting_id,'title',n->>'title','date',n->>'date',
     'teamId',(select t.team_id from public.area_task_handoffs h join public.area_tasks t on t.id=h.task_id and t.org_id=h.org_id where h.id=rid));
   elsif new.kind='account_review_requested' then
    typ:='account';
@@ -55,8 +56,10 @@ begin
    if private.user_is_admin(new.org_id,new.user_id) then rid:=new.id; end if;
    pl:=jsonb_build_object('person',n->>'person');
   elsif new.kind='lyrics_review_pending' then
+   -- One mail per person and meeting, ever: a later correction after the
+   -- notice was read leaves a new notice but no second mail.
    typ:='lyrics';
-   rid:=new.id;
+   rid:=new.meeting_id;
    pl:=jsonb_build_object('meetingId',new.meeting_id,'title',n->>'title','date',n->>'date',
     'songs',(select count(*) from private.lyrics_reviews l where l.meeting_id=new.meeting_id and l.status='pending'));
   end if;
@@ -81,24 +84,39 @@ create or replace function private.request_mail_open(p_user uuid,p_fact text) re
 language plpgsql stable security definer set search_path='' as $$
 declare typ text:=split_part(p_fact,':',1); rid uuid;
 begin
- begin rid:=split_part(p_fact,':',2)::uuid; exception when others then return false; end;
- return case typ
-  when 'responsible' then exists(select 1 from public.team_responsible_proposals p
-   where p.id=rid and p.user_id=p_user and p.status='pending')
-  when 'task' then exists(select 1 from public.area_task_handoffs h
-   join public.area_tasks t on t.id=h.task_id and t.org_id=h.org_id
-   join public.profiles pr on pr.person_id=h.to_person and pr.org_id=h.org_id
-   where h.id=rid and pr.user_id=p_user and h.status='pending' and t.status='active' and not t.done)
-  when 'account' then exists(select 1 from public.assignment_notifications n
-   where n.id=rid and n.user_id=p_user and n.kind='account_review_requested'
-    and private.user_is_admin(n.org_id,p_user)
-    and exists(select 1 from public.memberships m where m.org_id=n.org_id and m.status='suspended'
-     and m.user_id::text=n.payload_json->>'requested_by'))
-  when 'lyrics' then exists(select 1 from public.assignment_notifications n
-   where n.id=rid and n.user_id=p_user and n.kind='lyrics_review_pending'
-    and exists(select 1 from private.lyrics_reviews l where l.meeting_id=n.meeting_id and l.status='pending')
-    and not private.meeting_closed(n.meeting_id))
-  else false end;
+ -- Any error means «not open»: that one mail is cancelled and the worker goes on
+ -- with the others.
+ begin
+  rid:=split_part(p_fact,':',2)::uuid;
+  return case typ
+   when 'responsible' then exists(select 1 from public.team_responsible_proposals p
+    where p.id=rid and p.user_id=p_user and p.status='pending'
+     and exists(select 1 from public.memberships m where m.org_id=p.org_id and m.user_id=p_user and m.status='approved'))
+   when 'task' then exists(select 1 from public.area_task_handoffs h
+    join public.area_tasks t on t.id=h.task_id and t.org_id=h.org_id
+    join public.profiles pr on pr.person_id=h.to_person and pr.org_id=h.org_id
+    where h.id=rid and pr.user_id=p_user and h.status='pending' and t.status='active' and not t.done
+     and exists(select 1 from public.memberships m where m.org_id=h.org_id and m.user_id=p_user and m.status='approved'))
+   when 'account' then exists(select 1 from public.assignment_notifications n
+    where n.id=rid and n.user_id=p_user and n.kind='account_review_requested'
+     and private.user_is_admin(n.org_id,p_user)
+     and exists(select 1 from public.memberships m where m.org_id=n.org_id and m.status='suspended'
+      and m.user_id::text=n.payload_json->>'requested_by'))
+   -- rid is the meeting. The person must still be in the area the review was
+   -- addressed to: Multimedia responsible, or assigned to a Multimedia post.
+   when 'lyrics' then exists(select 1 from private.lyrics_reviews l
+    where l.meeting_id=rid and l.status='pending' and not private.meeting_closed(l.meeting_id)
+     and exists(select 1 from public.memberships m where m.org_id=l.org_id and m.user_id=p_user and m.status='approved')
+     and (exists(select 1 from public.area_roles ar join public.teams t on t.id=ar.team_id and t.org_id=ar.org_id
+       where ar.org_id=l.org_id and ar.user_id=p_user and t.area_key='multimedia' and ar.level='responsible')
+      or exists(select 1 from public.assignments a
+       join public.meeting_required_positions mp on mp.id=a.position_id
+       join public.teams t on t.id=mp.team_id and t.area_key='multimedia'
+       join public.profiles pr on pr.person_id=a.person_id and pr.org_id=a.org_id
+       where a.meeting_id=l.meeting_id and a.replaced_by_id is null and a.status<>'unavailable' and pr.user_id=p_user)))
+   else false end;
+ exception when others then return false;
+ end;
 end $$;
 revoke all on function private.request_mail_open(uuid,text) from public,anon,authenticated;
 
