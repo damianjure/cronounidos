@@ -80,12 +80,14 @@ Hoy es una lista de 9 tipos con un interruptor cada uno. Propuesto, más simple:
 
 ## Decisiones del propietario
 
-1. Aviso al Responsable al publicar: uno por equipo con el resumen (propuesto) o uno por cada persona asignada.
-2. Horas de silencio: de 22 a 8 (propuesto) u otro horario.
-3. «Enviar a revisión» y «Devuelto» también por correo: sí (propuesto) o solo en la app.
-4. El «Puedo» no manda aviso suelto; se ve en la pantalla y en el resumen (propuesto).
-5. Preferencias: tres interruptores (propuesto) o la lista actual por tipo.
-6. WhatsApp: optativo por persona (propuesto) u obligatorio; proveedor a elegir.
+Tomadas el 21/12/2026:
+
+1. Aviso al Responsable al publicar: **uno por equipo** con el resumen (quiénes quedaron y qué lugares faltan).
+2. Horas de silencio: **de 22 a 8** (Buenos Aires); lo que caiga en ese horario sale a las 8.
+3. «Enviar a revisión» y «Devuelto»: **también por correo**, y se pueden apagar en Mi cuenta.
+4. El «Puedo» **no manda aviso suelto**; se ve en la pantalla y en el resumen de los lunes. El «No puedo» sigue avisando.
+5. Preferencias: **tres interruptores** («Lo que me toca», «Pedidos y respuestas», «Resúmenes») en lugar de la lista por tipo.
+6. WhatsApp: **optativo por persona** (cada una lo activa cargando su número); el proveedor se elige más adelante.
 
 ## Huecos encontrados en el relevamiento (21/12/2026)
 
