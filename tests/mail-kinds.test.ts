@@ -408,3 +408,138 @@ describe("assignment_no_answer", () => {
     expect(() => noAnswer.render(bad, origin)).toThrow();
   });
 });
+
+const expiring = MAIL_KINDS.invitation_expiring;
+const expired = MAIL_KINDS.invitation_expired;
+
+describe("invitation_expiring", () => {
+  const payload = {
+    person: "Martín",
+    inviter: "Laura Méndez",
+    teams: ["Sonido"],
+    expires: "2026-12-24",
+    days: 27,
+  };
+
+  it("is account mail: it cannot be muted", () =>
+    expect(expiring.class).toBe("account"));
+
+  it("words the approved draft, with the month in every date", () => {
+    const r = expiring.render(payload, origin, to, now);
+    expect(r.page.preheader).toBe(
+      "Laura te invitó hace 27 días. Aceptala con este mismo correo.",
+    );
+    expect(r.page.kicker).toBe("Tu invitación a Sonido");
+    expect(r.page.title).toBe("Vence en 3 días");
+    expect(r.page.subtitle).toBe("Hasta el jueves 24 de diciembre");
+    expect(r.text).toContain(
+      "Hola, Martín. Laura Méndez te invitó y todavía no entraste. Después del jueves el enlace deja de andar.",
+    );
+    expect(r.text).toContain(
+      `Entrá con ${to}: con una contraseña nueva o con «Continuar con Google».`,
+    );
+    expect(r.text).toContain(
+      "¿No vas a sumarte? Avisale a Laura y no te llegan más correos.",
+    );
+    expect(r.text).toContain(`Aceptar invitación: ${origin}/registro`);
+    expect(r.text).toContain(
+      "Un solo recordatorio por invitación, 3 días antes de que venza.",
+    );
+    expect(r.page.action).toEqual({
+      kind: "button",
+      label: "Aceptar invitación",
+      href: `${origin}/registro`,
+    });
+  });
+
+  it("says «mañana» and «hoy» as the day comes", () => {
+    expect(
+      expiring.render(payload, origin, to, new Date("2026-12-23T15:00:00Z"))
+        .page.title,
+    ).toBe("Vence mañana");
+    expect(
+      expiring.render(payload, origin, to, new Date("2026-12-24T15:00:00Z"))
+        .page.title,
+    ).toBe("Vence hoy");
+  });
+
+  it("works without the inviter, the person and the team, and never needs an address but the recipient's", () => {
+    const r = expiring.render(
+      { expires: "2026-12-24", days: 27 },
+      origin,
+      to,
+      now,
+    );
+    expect(r.page.kicker).toBe("Tu invitación");
+    expect(r.page.preheader).toBe(
+      "Te invitaron hace 27 días. Aceptala con este mismo correo.",
+    );
+    expect(r.text).toContain("Hola. Te invitaron y todavía no entraste.");
+    expect(r.text).toContain("Avisale a quien te invitó");
+    expect(() => expiring.render(payload, origin, undefined, now)).toThrow();
+  });
+
+  it("is account mail in the HTML: no «Elegir qué avisos recibir», and no inviter address", () => {
+    const mail = outboxMail(expiring, payload, origin, "account", to, now);
+    expect(mail.html).toContain("Aceptar invitación");
+    expect(mail.html).toContain("Hasta el jueves 24 de diciembre");
+    expect(mail.html).not.toContain("Elegir qué avisos recibir");
+    expect(mail.text).not.toContain("Elegir qué avisos recibir");
+  });
+
+  it.each([
+    null,
+    {},
+    { expires: "2026-12-24" },
+    { expires: "24 de diciembre", days: 27 },
+    { expires: "2026-12-24", days: -1 },
+    { expires: "2026-12-24", days: 27, email: "laura@ejemplo.org" },
+  ])("throws on a bad payload: %j", (bad) => {
+    expect(() => expiring.render(bad, origin, to, now)).toThrow();
+  });
+});
+
+describe("invitation_expired", () => {
+  const payload = { person: "Martín", teams: ["Sonido"], days: 30 };
+
+  it("is a notice, so the inviter can mute it", () =>
+    expect(expired.class).toBe("notice"));
+
+  it("words the approved draft", () => {
+    const r = expired.render(payload, origin);
+    expect(r.subject).toBe("Venció la de Martín");
+    expect(r.page.kicker).toBe("Invitaciones de Sonido");
+    expect(r.page.title).toBe("Venció la de Martín");
+    expect(r.text).toContain(
+      "Pasaron 30 días y no entró. Podés reenviársela o sacarlo de la lista.",
+    );
+    expect(r.page.action).toEqual({
+      kind: "link",
+      label: "Ver invitaciones de Sonido",
+      href: `${origin}/mi-area/equipo`,
+    });
+  });
+
+  it("works without a team: it points to the people list", () => {
+    const r = expired.render({ days: 30 }, origin);
+    expect(r.page.title).toBe("Venció una invitación");
+    expect(r.page.action).toEqual({
+      kind: "link",
+      label: "Ver invitaciones",
+      href: `${origin}/personas`,
+    });
+  });
+
+  it("offers «Elegir qué avisos recibir» in the HTML", () => {
+    const mail = outboxMail(expired, payload, origin, "notice", to);
+    expect(mail.html).toContain("Ver invitaciones de Sonido");
+    expect(mail.html).toContain("Elegir qué avisos recibir");
+  });
+
+  it.each([null, {}, { days: 0 }, { days: 30, extra: 1 }])(
+    "throws on a bad payload: %j",
+    (bad) => {
+      expect(() => expired.render(bad, origin)).toThrow();
+    },
+  );
+});

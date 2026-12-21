@@ -188,6 +188,9 @@ const reshapedLater = [
   "meeting_people_places",
   "dispatch_no_answer_mails",
   "mail_first_name",
+  // Tanda 5: invitación por vencer (claim_mail_emails ya figura arriba).
+  "dispatch_invitation_mails",
+  "invitation_team_names",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

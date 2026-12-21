@@ -49,11 +49,13 @@ const created = () =>
     Response.json({ messageId: "fictitious" }, { status: 201 }),
   ) as unknown as typeof fetch;
 
-it("ships the kinds of tanda 2 (account) and tanda 3 (notice) and nothing else", () => {
+it("ships the kinds of tanda 2 (account) and tanda 3 and 5 (notice) and nothing else", () => {
   expect(Object.keys(MAIL_KINDS).sort()).toEqual([
     "account_approved",
     "assignment_no_answer",
     "google_identity",
+    "invitation_expired",
+    "invitation_expiring",
     "meeting_reminder",
   ]);
   const classes = Object.fromEntries(
@@ -63,6 +65,8 @@ it("ships the kinds of tanda 2 (account) and tanda 3 (notice) and nothing else",
     account_approved: "account",
     assignment_no_answer: "notice",
     google_identity: "account",
+    invitation_expired: "notice",
+    invitation_expiring: "account",
     meeting_reminder: "notice",
   });
 });
