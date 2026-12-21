@@ -30,6 +30,7 @@ const steps = [
   { name: "Tipos", args: ["run", "typecheck"] },
   { name: "Formato (Prettier)", args: ["run", "format:check"] },
   { name: "Código sin uso (knip)", args: ["run", "knip"] },
+  { name: "Documentos al día", args: ["run", "docs:check"] },
   { name: "Tests y cobertura", args: ["run", "test:coverage"] },
   { name: "Build", args: ["run", "build"], env: noBackend },
   { name: "Auditoría de dependencias", args: ["audit", "--omit=dev"] },

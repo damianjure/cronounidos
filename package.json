@@ -26,6 +26,7 @@
     "verify": "node scripts/verify-local.mjs",
     "verify:push": "sh .githooks/verify-push",
     "knip": "knip",
+    "docs:check": "node scripts/docs-al-dia.mjs",
     "migracion:nueva": "node scripts/nueva-migracion.mjs"
   },
   "repository": {
