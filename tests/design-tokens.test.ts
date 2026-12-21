@@ -8,6 +8,7 @@ import { designTokens } from "@/lib/design-tokens";
 // and everything else references them by name.
 const TOKENS = "src/app/tokens.css";
 const MIRROR = "src/lib/design-tokens.ts";
+const MAIL_HTML = "src/lib/notifications/mail-html.ts";
 const COLOR =
   /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|light-dark)\(/;
 
@@ -71,7 +72,11 @@ describe("design tokens", () => {
   it("keeps every color literal in tokens.css", () => {
     const offenders = [
       ...files("src", /\.css$/).filter((f) => f !== TOKENS),
-      ...files("src", /\.(ts|tsx)$/).filter((f) => f !== MIRROR),
+      // Mail HTML cannot use CSS variables: its palette is the one
+      // DESIGN.md › Correos fixes for every email client.
+      ...files("src", /\.(ts|tsx)$/).filter(
+        (f) => f !== MIRROR && f !== MAIL_HTML,
+      ),
     ].flatMap((file) =>
       code(readFileSync(file, "utf8"))
         .split("\n")

@@ -206,10 +206,11 @@ describe("la migración solo agrega códigos", () => {
     }
   });
 
+  // Re-applies every later migration; under a loaded full run it has taken 72 s.
   it("aplicarla dos veces no cambia nada", async () => {
     await w.applyFrom(migration!);
     expect(await functions(w)).toEqual(after);
-  }, 60_000);
+  }, 120_000);
 });
 
 describe("comportamiento por RPC", () => {
