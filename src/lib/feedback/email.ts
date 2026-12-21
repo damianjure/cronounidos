@@ -1,5 +1,6 @@
 import { appBaseUrl } from "@/lib/app-path";
 import { z } from "zod";
+import { mailHtml } from "@/lib/notifications/mail-html";
 const emailJob = z.strictObject({
   requestId: z.uuid(),
   leaseToken: z.uuid(),
@@ -73,6 +74,29 @@ export function sendFeedbackEmail(
     {
       subject: "Tu feedback en Crono US",
       text: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/bandeja?tab=responder#feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.\n\nElegir qué avisos recibir: ${job.origin}/cuenta?abrir=notificaciones`,
+      html: mailHtml({
+        preheader:
+          "Tenés un pedido de feedback sin responder. Toma un par de minutos.",
+        kicker: "Feedback",
+        title: "Te piden tu opinión",
+        blocks: [
+          {
+            kind: "p",
+            text: "Tenés una solicitud de feedback pendiente. Ingresá con tu cuenta para responder.",
+          },
+          {
+            kind: "note",
+            title: "Tus respuestas son privadas.",
+            text: "Las leés vos y Admin. Si mencionás con @ a un Responsable o a un equipo, también esas personas.",
+          },
+        ],
+        action: {
+          kind: "button",
+          label: "Responder",
+          href: `${job.origin}/bandeja?tab=responder#feedback`,
+        },
+        origin: job.origin,
+      }),
     },
     apiKey,
     fetcher,
@@ -80,7 +104,7 @@ export function sendFeedbackEmail(
 }
 export async function sendMail(
   job: MailEnvelope,
-  mail: { subject: string; text: string },
+  mail: { subject: string; text: string; html?: string },
   apiKey: string,
   fetcher: typeof fetch = fetch,
 ): Promise<MailOutcome> {
@@ -119,6 +143,7 @@ export async function sendMail(
         to: [{ email: job.recipient }],
         subject: mail.subject,
         textContent: mail.text,
+        ...(mail.html ? { htmlContent: mail.html } : {}),
         headers: { idempotencyKey: job.requestId },
       }),
     });

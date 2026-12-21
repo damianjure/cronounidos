@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { mailConfig } from "@/lib/feedback/email";
+import { mailConfig, sendMail } from "@/lib/feedback/email";
 import {
   assignmentMail,
   processAssignmentEmails,
@@ -47,15 +47,19 @@ it("is off unless its own switch is on", () => {
 });
 
 it.each([
-  [base, "Te asignaron: Reunión general", `${origin}/bandeja?tab=responder`],
+  [
+    base,
+    "Te asignaron: Reunión general, domingo 4 de enero",
+    `${origin}/bandeja?tab=responder`,
+  ],
   [
     { ...base, kind: "schedule_changed", previousDate: "2098-12-28" },
-    "Cambió la fecha u hora: Reunión general",
+    "Cambió la fecha u hora: Reunión general, domingo 4 de enero",
     `${origin}/bandeja?tab=responder`,
   ],
   [
     { ...base, kind: "removed" },
-    "Cambio en tu participación: Reunión general",
+    "Cambio en tu participación: Reunión general, domingo 4 de enero",
     `${origin}/bandeja?tab=leer`,
   ],
   [
@@ -64,12 +68,12 @@ it.each([
       kind: "planner_unavailable_response",
       person: "Ana Ficticia",
     },
-    "Alguien se bajó: Reunión general",
+    "Alguien se bajó: Reunión general, domingo 4 de enero",
     `${origin}/bandeja?tab=responder`,
   ],
   [
     { ...base, kind: "meeting_cancelled" },
-    "Se canceló: Reunión general",
+    "Se canceló: Reunión general, domingo 4 de enero",
     `${origin}/bandeja?tab=leer`,
   ],
 ] as const)("writes plain Spanish mail: %#", (message, subject, link) => {
@@ -139,5 +143,204 @@ it("ends every assignment mail with the link to choose which notices to get", ()
         `Elegir qué avisos recibir: ${origin}/cuenta?abrir=notificaciones`,
       ),
     ).toBe(true);
+  }
+});
+
+const responder = `${origin}/bandeja?tab=responder`;
+const leer = `${origin}/bandeja?tab=leer`;
+const choosePrefs = `${origin}/cuenta?abrir=notificaciones`;
+const withPrevious = {
+  ...base,
+  kind: "schedule_changed" as const,
+  previousDate: "2098-12-28",
+  previousTime: "09:00",
+};
+
+it.each([
+  ["assigned", base, "Te toca servir", `${responder}"`, "Responder si podés"],
+  [
+    "schedule_changed",
+    withPrevious,
+    "Cambió el horario",
+    `${responder}"`,
+    "Revisar si podés",
+  ],
+  [
+    "meeting_cancelled",
+    { ...base, kind: "meeting_cancelled" as const },
+    "Se canceló",
+    `${leer}"`,
+    "Ver en tu Bandeja",
+  ],
+  [
+    "removed",
+    { ...base, kind: "removed" as const },
+    "Ya no estás en esta tarea",
+    `${leer}"`,
+    "Ver en tu Bandeja",
+  ],
+  [
+    "planner_unavailable_response",
+    { ...base, kind: "planner_unavailable_response" as const, person: "Ana" },
+    "Falta alguien en Media · Operador de stream",
+    `${responder}"`,
+    "Buscar reemplazo",
+  ],
+  [
+    "availability_asked",
+    { ...base, kind: "availability_asked" as const, title: undefined },
+    "¿Podés el domingo 4 de enero?",
+    `${origin}/bandeja?tab=responder#disponibilidad"`,
+    "Contestar",
+  ],
+] as const)("%s carries the approved HTML", (_k, message, h1, href, label) => {
+  const { html } = assignmentMail(message as AssignmentMessage, origin) as {
+    html: string;
+  };
+  expect(html).toContain('lang="es"');
+  expect(html).toContain(`>${h1}</h1>`);
+  expect(html).toContain(`href="${href}`);
+  expect(html).toContain(label);
+  expect(html).toContain(`href="${choosePrefs}"`);
+  expect(html).toContain("Elegir qué avisos recibir");
+  expect(html).not.toMatch(/display:\s*flex/);
+  expect(html).not.toMatch(/<div[^>]*background/);
+  expect(html).not.toMatch(/<(img|svg|style|link)\b/i);
+  expect(html).not.toMatch(/\sclass=/);
+  expect(html).not.toContain("Dejar de recibir");
+});
+
+it("shows only AHORA when the previous date is unknown, both when known", () => {
+  const known = assignmentMail(withPrevious, origin).html!;
+  expect(known).toContain("ANTES");
+  expect(known).toContain("AHORA");
+  expect(known).toContain("Dom 28 dic · 09:00");
+  expect(known).toContain("Dom 4 ene · 10:00");
+  const unknown = assignmentMail(
+    { ...base, kind: "schedule_changed" },
+    origin,
+  ).html!;
+  expect(unknown).not.toContain("ANTES");
+  expect(unknown).toContain("AHORA");
+});
+
+it("omits the task box when there are no roles", () => {
+  expect(assignmentMail({ ...base, roles: [] }, origin).html).not.toContain(
+    "Tu tarea",
+  );
+  expect(assignmentMail(base, origin).html).toContain("Tu tarea");
+});
+
+it("escapes everything people typed", () => {
+  const title = `<b>"Hola" & 'chau'</b>`;
+  for (const kind of [
+    "assigned",
+    "schedule_changed",
+    "removed",
+    "planner_unavailable_response",
+    "meeting_cancelled",
+  ] as const) {
+    const { html } = assignmentMail(
+      { ...base, kind, title, person: "<i>Ana", roles: ["Rol <x>"] },
+      origin,
+    );
+    expect(html).not.toContain(title);
+    expect(html).not.toContain("<b>");
+    expect(html).not.toContain("<i>");
+    expect(html).not.toContain("<x>");
+    expect(html).toContain(
+      "&lt;b&gt;&quot;Hola&quot; &amp; &#39;chau&#39;&lt;/b&gt;",
+    );
+  }
+  const asked = assignmentMail(
+    { ...base, kind: "availability_asked", roles: ["A<b>"] },
+    origin,
+  );
+  expect(asked.html).not.toContain("A<b>");
+  expect(asked.html).toContain("A&lt;b&gt;");
+});
+
+it("uses the graphite band only for a cancelled meeting", () => {
+  for (const kind of [
+    "assigned",
+    "schedule_changed",
+    "removed",
+    "planner_unavailable_response",
+    "availability_asked",
+  ] as const) {
+    const { html } = assignmentMail({ ...base, kind }, origin);
+    expect(html).toContain("#71435e");
+    expect(html).not.toMatch(/bgcolor="#24232b"/);
+  }
+  const cancelled = assignmentMail(
+    { ...base, kind: "meeting_cancelled" },
+    origin,
+  ).html!;
+  expect(cancelled).toMatch(/bgcolor="#24232b"/);
+  expect(cancelled).not.toMatch(/bgcolor="#71435e"/);
+});
+
+it("names the month in every subject", () => {
+  for (const kind of [
+    "assigned",
+    "schedule_changed",
+    "removed",
+    "planner_unavailable_response",
+    "meeting_cancelled",
+    "availability_asked",
+  ] as const)
+    expect(assignmentMail({ ...base, kind }, origin).subject).toContain(
+      "enero",
+    );
+});
+
+it("sends htmlContent next to textContent, and only when there is html", async () => {
+  const envelope = {
+    requestId: job.id,
+    recipient: job.recipient,
+    sender: job.sender,
+    origin,
+  };
+  const bodyOf = async (mail: {
+    subject: string;
+    text: string;
+    html?: string;
+  }) => {
+    const fetcher = vi.fn(async () =>
+      Response.json({ messageId: "x" }, { status: 201 }),
+    );
+    await sendMail(envelope, mail, config.apiKey, fetcher);
+    return JSON.parse(
+      (fetcher.mock.calls[0] as unknown as [string, RequestInit])[1]
+        .body as string,
+    );
+  };
+  const withHtml = await bodyOf({ subject: "s", text: "t", html: "<p>h</p>" });
+  expect(withHtml.htmlContent).toBe("<p>h</p>");
+  expect(withHtml.textContent).toBe("t");
+  const plain = await bodyOf({ subject: "s", text: "t" });
+  expect("htmlContent" in plain).toBe(false);
+  expect(plain.textContent).toBe("t");
+});
+
+it("opens schedule_changed with the new date, like assigned", () => {
+  const html = assignmentMail(withPrevious, origin).html!;
+  expect(html).toContain("Domingo 4 de enero");
+  expect(html).toContain("Reunión general · 10:00");
+});
+
+it("keeps the date and the «title · time» line 4 px apart, in soft color", () => {
+  for (const kind of [
+    "assigned",
+    "schedule_changed",
+    "meeting_cancelled",
+  ] as const) {
+    const html = assignmentMail(
+      { ...base, kind, previousDate: "2098-12-28" },
+      origin,
+    ).html!;
+    expect(html).toMatch(
+      /margin: 4px 0 0; font-size: 16px; line-height: 1.55; color: #504953;">Reunión general · 10:00/,
+    );
   }
 });

@@ -1452,7 +1452,7 @@ Recorrido por equipo, hallazgos 10 a 12. «Solapamientos» pasa a «Choques de h
 
 ### Correos (aprobado el 21/12/2026)
 
-El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de verlas en Gmail para Android en modo oscuro. Los bocetos aprobados, con datos ficticios, están en [docs/correos/](docs/correos/); las de cuenta (bocetos 05 y 06: invitación, confirmar correo, elegir contraseña y contraseña cambiada) ya se usan en `supabase/templates/`. Las otras 12 todavía no tienen envío: la forma de mandarlos está sin decidir.
+El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de verlas en Gmail para Android en modo oscuro. Los bocetos aprobados, con datos ficticios, están en [docs/correos/](docs/correos/); las de cuenta (bocetos 05 y 06: invitación, confirmar correo, elegir contraseña y contraseña cambiada) ya se usan en `supabase/templates/`. Los 7 avisos que ya salen por Brevo (te asignaron, cambió el horario, se canceló, ya no estás en la tarea, alguien no puede, ¿podés tal día? y feedback) llevan la versión HTML con solo los datos que tiene el aviso, y el texto plano como respaldo; los otros 5 bocetos todavía no tienen envío.
 
 **Dirección «Banda ciruela».** Fondo `#e2e6eb`, tarjeta blanca de radio 16 con una banda arriba. La banda es ciruela `#71435e` en los avisos de servicio y de equipo, y grafito `#24232b` en los de cuenta y seguridad y en «Se canceló». Fuera de la banda, el ciruela va solo en el botón principal y en los enlaces. Recuadros `#f0f2f5` de radio 12, líneas `#c6c1ca`, texto `#24232b` y texto suave `#504953`.
 
