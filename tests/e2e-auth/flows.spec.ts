@@ -1341,6 +1341,8 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   });
   expect(emptyMeeting.error).toBeNull();
   await page.goto("/cobertura?month=2029-03");
+  // The month table is folded under «Ver el mes en tabla».
+  await page.getByText("Ver el mes en tabla", { exact: true }).click();
   if (info.project.name.startsWith("mobile")) {
     const chooser = page.getByLabel("Reunión", { exact: true });
     await chooser.selectOption(meeting.meetingId);

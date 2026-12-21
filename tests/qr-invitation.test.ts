@@ -58,11 +58,11 @@ it("el botón dice «Mostrar QR» y el diálogo se abre como modal", () => {
 
 it("la nota dice el tope y que sirve para una sola persona", () => {
   expect(QR_TTL_MINUTES).toBe(10);
-  expect(QR_NOTE).toMatch(/10 minutos/);
+  expect(QR_NOTE).toMatch(/10 min/);
   expect(QR_NOTE).toMatch(/una sola persona/);
-  expect(QR_NOTE).toMatch(/Al cerrar, el código se anula/);
+  expect(QR_NOTE).toMatch(/o al cerrar/);
   const html = render();
-  expect(html).toContain("10 minutos");
+  expect(html).toContain("10 min");
 });
 
 it("el código se dibuja sobre papel: claro en los dos temas", () => {

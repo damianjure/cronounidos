@@ -95,11 +95,11 @@ export function WorshipSummary({
       ) : null}
       {links.length ? (
         <p className="muted" data-worship-missing-links="true">
-          Sin enlace de YouTube ni de Spotify (secundario, opcional):{" "}
+          Sin enlace de YouTube ni de Spotify:{" "}
           {links
             .map((gap) => `${gap.title} (${linkGapText(gap).toLowerCase()})`)
             .join(" · ")}
-          . No hace falta para seguir: la lista queda como recordatorio.
+          . Es opcional.
         </p>
       ) : null}
       {editable ? (
@@ -115,10 +115,7 @@ export function WorshipSummary({
               placeholder="Por ejemplo: la letra de la tercera la paso el sábado."
             />
           </label>
-          <p className="muted">
-            Es para Música: no bloquea el cierre de la pantalla ni el
-            «Compartir». Compartir no depende de esto.
-          </p>
+          <p className="muted">Solo para Música. No frena «Compartir».</p>
           <SubmitButton variant="outline">Guardar la aclaración</SubmitButton>
         </form>
       ) : note ? (

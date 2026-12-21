@@ -537,8 +537,7 @@ export function DetailPanel({
                     />
                   </label>
                   <p id="live-note-help" className="muted">
-                    La ven quien opera el vivo y todas las personas que sirven
-                    en la reunión. Máximo 140 caracteres.
+                    La ven el vivo y quienes sirven. Hasta 140 caracteres.
                   </p>
                 </>
               )}

@@ -31,9 +31,7 @@ export function ResponsibleProposals({
             <strong>{p.team}</strong>
             <div className="muted">
               {p.proposedBy ? `${p.proposedBy} te propuso. ` : ""}
-              El equipo no pasa a ser autónomo hasta que aceptes; si aceptás,
-              vas a poder gestionar sus facultades y recibirás un resumen para
-              revisarlas.
+              Si aceptás, gestionás sus facultades.
             </div>
             <form action={respondResponsible} className="answer-stack">
               <input type="hidden" name="proposal" value={p.id} />

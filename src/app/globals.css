@@ -5352,8 +5352,6 @@ section:not(.panel) > .empty-state .empty-icon {
   color: var(--status-gray);
   border-color: var(--control);
 }
-.coverage-meeting-picker { margin-block: var(--space-4); }
-.coverage-meeting-picker > button { justify-self: start; }
 .area-team-list { display:grid; gap:var(--space-2); list-style:none; padding:0; margin-block:var(--space-4); }
 .area-team-link { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:52px; padding:var(--space-3); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--text); text-decoration:none; }
 .area-team-link[aria-current="page"] { border-color:var(--accent); font-weight:var(--weight-bold); }
@@ -6087,14 +6085,6 @@ a.directory-person-link,
 .coverage-month-nav .coverage-month { margin: 0; flex: 1; text-align: center; }
 .coverage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .coverage-summary strong { font-size: var(--text-coverage-total); }
-.coverage-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
-.coverage-head strong { font-size: var(--text-xl); }
-.coverage-head p { margin: 0; }
-.coverage-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-3); }
-.coverage-facts > div { padding: var(--space-2) var(--space-3); border-radius: var(--radius); }
-.coverage-facts strong { display: block; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
-.coverage-facts > [data-tone="warn"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
-.coverage-facts > [data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
 .coverage-summary-facts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .coverage-how { margin-block: var(--space-4); }
 .coverage-how summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
@@ -8036,8 +8026,6 @@ details > form .button {
 .consult-share-menu > a { display: flex; align-items: center; min-height: 44px; }
 
 /* Puestos: 8 between the person grid and the card under it. */
-.main.estandar > .coverage-meeting-picker + .grid + .panel { margin-top: var(--space-2); }
-.main.estandar > .coverage-overview + .coverage-desktop + .coverage-mobile { margin-top: var(--space-4); }
 
 /* Teams without blocks stay folded under the list. */
 .team-content-more { margin-top: var(--space-2); }
@@ -9609,3 +9597,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main .my-message .fold-row > :is(form, p) { margin: 0; padding-bottom: var(--space-4); }
 
 .song-provider-icon { vertical-align: var(--offset-inline-icon); margin-right: var(--space-inline-icon); }
+
+/* «Quién está libre» (21/12/2026): compact rows, 16 between groups, 8 inside. */
+.people-free { display: grid; gap: var(--space-4); }
+.people-free > p, .people-free h3 { margin: 0; }
+.people-free > section { display: grid; gap: var(--space-2); }
+.people-free .member-list li { padding-block: var(--space-2); }
+.people-free .page-help { margin: 0; }

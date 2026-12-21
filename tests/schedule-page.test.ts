@@ -294,7 +294,7 @@ it("la fila pone la cobertura del equipo resumida, aparte del estado del program
   expect(page).toMatch(/<CronogramaTeams\s+summary=/);
 });
 
-it("la Lista no ofrece «Cobertura del mes»: Puestos y Personas viven en Calendario", async () => {
+it("la Lista no ofrece «Cobertura del mes»: Cobertura vive en Calendario", async () => {
   setup(true, [row()]);
   const base = m.rpc.getMockImplementation()!;
   m.rpc.mockImplementation((name: string, args?: { p_permission?: string }) =>

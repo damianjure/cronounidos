@@ -154,11 +154,7 @@ export function InstallApp() {
             </p>
           ) : (
             <>
-              <p>
-                Se agregará un icono para abrir Crono US como aplicación. No
-                cambia tu cuenta ni tus permisos; los datos del equipo siguen
-                necesitando conexión.
-              </p>
+              <p>Suma un ícono para abrir Crono US. Necesita conexión igual.</p>
               <ol className="install-steps">
                 <li>
                   Revisá que estés en la dirección de Crono US que querés
@@ -191,9 +187,7 @@ export function InstallApp() {
               )}
               {!ready && !message && (
                 <p className="muted">
-                  Este navegador no ofreció un instalador automático. Podés usar
-                  su menú; si ya está instalada, puede que no aparezca la
-                  opción.
+                  Este navegador no tiene instalador. Usá su menú.
                 </p>
               )}
               <label className="field install-device">
@@ -246,11 +240,7 @@ export function InstallApp() {
                   </li>
                 </ol>
               )}
-              <p className="muted">
-                La instalación requiere HTTPS (o localhost para pruebas). No
-                habilita notificaciones. Sin conexión solo verías una copia de
-                solo lectura de lo que ya abriste.
-              </p>
+              <p className="muted">Sin conexión ves solo lo que ya abriste.</p>
             </>
           )}
           <Button variant="outline" onClick={close}>

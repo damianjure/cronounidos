@@ -28,7 +28,7 @@ describe("«Se va a crear»", () => {
       ["6 actividades", "80 minutos"],
       ["2 equipos · 8 puestos", "Música y Multimedia"],
       [
-        "6 personas, por confirmar",
+        "6 personas pendientes",
         "2 no pueden ese día: sus puestos quedan libres",
       ],
     ]);

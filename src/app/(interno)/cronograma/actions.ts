@@ -806,7 +806,7 @@ export async function createBlockLink(input: {
     return {
       ok: false,
       message:
-        "No se pudo guardar el enlace. Revisá tu conexión e intentá de nuevo.",
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
   revalidatePath("/cronograma/contenidos");
   return {
@@ -831,7 +831,7 @@ export async function setMessageSlidesShared(input: {
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   const parsed = slidesShareInput.safeParse(input);
   if (!parsed.success)
-    return { ok: false, message: "No se pudo cambiar. Probá de nuevo." };
+    return { ok: false, message: "No se pudo cambiar. Reintentá." };
   const a = await meetingEditorAccess(parsed.data.meetingId);
   if (!a.ok) return a;
   const { error } = await a.access.client.rpc("set_message_slides_shared", {
@@ -846,7 +846,7 @@ export async function setMessageSlidesShared(input: {
       ? "La reunión está cerrada: ya no se puede cambiar."
       : isDbError(error, "forbidden")
         ? "No tenés permiso para cambiar esto."
-        : "No se pudo cambiar. Revisá la conexión e intentá de nuevo.",
+        : "No se pudo cambiar. Revisá la conexión. Reintentá.",
   };
 }
 
@@ -890,7 +890,7 @@ export async function quickCreatePerson(input: {
     return {
       ok: false,
       message:
-        "No se pudo crear la persona. Revisá tus permisos y la conexión antes de reintentar.",
+        "No se pudo crear la persona. Revisá tus permisos y la conexión. Reintentá.",
     };
   revalidatePath("/personas");
   return {

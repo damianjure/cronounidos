@@ -27,8 +27,7 @@ export function linkRequestWhatsappUrl(displayName: string) {
 // E16 T10: the native share sheet opens from a user action and its result proves
 // neither delivery nor reading; without it the link is copied. No WhatsApp
 // integration (AGENTS.md).
-export const SHARE_NOTE =
-  "Compartir abre las opciones de tu teléfono y no confirma que el enlace haya llegado ni que lo hayan leído.";
+export const SHARE_NOTE = "Compartir no confirma que llegó.";
 export function invitationShareText(url: string) {
   return `Te invito a sumarte a un equipo en Crono US: ${url}`;
 }

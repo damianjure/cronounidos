@@ -64,7 +64,7 @@ export function TeamFaces({ positions }: { positions: Post[] }) {
       </ul>
       {waiting > 0 && (
         <StatusPill tone="warn" icon="clock">
-          {waiting} por confirmar
+          {waiting} {waiting === 1 ? "pendiente" : "pendientes"}
         </StatusPill>
       )}
       <ul className="faces-key" aria-label="Qué significa cada punto">

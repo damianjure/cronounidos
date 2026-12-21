@@ -46,9 +46,9 @@ export async function FeedbackCard({
         )}
         <FeedbackForm requestId={request.id} teams={teams ?? []} />
         <p className="muted">
-          Lo leen administración y vos; si avisás a un equipo o a su
-          responsable, también ellos. Una vez enviada no se puede editar, pero
-          la podés volver a leer acá.
+          Lo leen Admin y vos; si avisás a un equipo o a su responsable, también
+          ellos. Una vez enviada no se puede editar, pero la podés volver a leer
+          acá.
         </p>
       </section>
     </details>

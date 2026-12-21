@@ -32,7 +32,7 @@ export async function resolveTeamRequest(
           "No se pudo resolver la solicitud. Puede haber sido resuelta o ya no tenés permiso. Actualizá la página.",
       };
   } catch {
-    return { error: "No se pudo resolver la solicitud. Volvé a intentar." };
+    return { error: "No se pudo resolver la solicitud. Reintentá." };
   }
   revalidatePath("/personas");
   revalidatePath("/mi-area/equipo");

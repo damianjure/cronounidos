@@ -19,7 +19,7 @@ describe("what «Responder» says after an answer", () => {
     ["respuesta", "Respuesta guardada."],
     ["respondido", "Respuesta enviada."],
     ["nota", "Nota guardada."],
-    ["feedback", "Feedback enviado. Lo leen administración y vos."],
+    ["feedback", "Feedback enviado. Lo leen Admin y vos."],
     ["cambio", "Pedido enviado. Te avisamos cuando Coordinación lo resuelva."],
     ["aprobado", "Cambio aprobado. Ambas personas reciben su aviso."],
     ["rechazado", "Pedido rechazado. Quien lo pidió recibe un aviso."],
@@ -31,8 +31,14 @@ describe("what «Responder» says after an answer", () => {
   it.each([
     ["conflicto", "Alguien cambió esta respuesta recién."],
     ["motivo", "El motivo puede tener hasta 300 caracteres."],
-    ["datos", "No se pudo guardar. Probá de nuevo."],
-    ["guardar", "No se pudo guardar. Probá de nuevo."],
+    [
+      "datos",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+    ],
+    [
+      "guardar",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
+    ],
     ["asignada", "Ya te asignaron en esa fecha."],
     ["noconsultada", "Esa fecha ya no está en tus consultas."],
     ["permiso", "No tenés permiso para responder esa consulta."],
@@ -47,7 +53,7 @@ describe("what «Responder» says after an answer", () => {
   });
   it("an unknown error is the generic one, never empty", () => {
     expect(say({ error: "raro" }).error).toBe(
-      "No se pudo guardar. Probá de nuevo.",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     );
   });
   it("a repeated key says nothing instead of failing", () => {

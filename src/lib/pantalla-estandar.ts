@@ -21,7 +21,6 @@ const EXACT = [
   "/cronograma/catalogos/plantilla-nueva",
   "/mi-area/equipo",
   "/cobertura",
-  "/cobertura/personas",
   // Tanda 2, bloque 2.
   "/calendario",
   "/canciones",

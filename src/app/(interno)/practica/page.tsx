@@ -14,7 +14,7 @@ export default async function Practice() {
     p_org: access.orgId,
   });
   if (permission.error)
-    throw new Error("No se pudo consultar tus permisos. Probá de nuevo.");
+    throw new Error("No se pudo consultar tus permisos. Reintentá.");
   if (!permission.data) notFound();
   return <PracticeMode today={argentinaDate(new Date())} />;
 }

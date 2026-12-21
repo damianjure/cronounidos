@@ -35,7 +35,7 @@ export function CopyLyricsButton({
       </Button>
       {failed && (
         <p className="notice error" role="alert">
-          No se pudo copiar la letra. Probá de nuevo.
+          No se pudo copiar la letra. Reintentá.
         </p>
       )}
     </>

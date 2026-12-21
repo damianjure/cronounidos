@@ -63,13 +63,16 @@ export default async function History({
           <h1>Historial</h1>
           <p className="muted">
             Quién hizo qué y cuándo.
-            {admin.data
-              ? " Admin ve todo."
-              : " Ves las acciones de tu equipo."}{" "}
-            Es solo de consulta: nadie borra el historial desde la aplicación.
+            {admin.data ? " Admin ve todo." : " Ves las acciones de tu equipo."}
           </p>
         </div>
       </div>
+      <details className="page-help">
+        <summary>Cómo funciona</summary>
+        <p className="muted">
+          Es solo de consulta: nadie borra el historial desde la aplicación.
+        </p>
+      </details>
       {admin.data && <AdminTabs current="historial" />}
       <div className="history-filters">
         <nav className="folder-pills" aria-label="Tipo de acción">
@@ -123,7 +126,7 @@ export default async function History({
       </SheetDialog>
       {!page ? (
         <p className="notice error" role="alert">
-          No se pudo leer el historial. Probá de nuevo en un momento.
+          No se pudo cargar el historial. Reintentá.
         </p>
       ) : !page.rows.length && page.total > 0 ? (
         <p className="notice" role="status">

@@ -64,16 +64,16 @@ const render = async () => renderToStaticMarkup(await Dashboard({}));
 it("keeps the page when one card query fails and flags only that card", async () => {
   setup({ upcoming: { data: null, error: failure } });
   const html = await render();
-  expect(html).toContain("No pudimos cargar las próximas reuniones");
-  expect(html).not.toContain("No pudimos cargar tus asignaciones");
+  expect(html).toContain("No se pudieron cargar las próximas reuniones");
+  expect(html).not.toContain("No se pudieron cargar tus asignaciones");
 });
 it("flags assignments when my_assignment_calendar fails or is malformed", async () => {
   setup({ mine: { data: null, error: failure } });
   const failed = await render();
-  expect(failed).toContain("No pudimos cargar tus asignaciones");
+  expect(failed).toContain("No se pudieron cargar tus asignaciones");
   expect(failed).not.toContain("No tenés nada para responder");
   setup({ mine: { data: [{ nope: 1 }], error: null } });
-  expect(await render()).toContain("No pudimos cargar tus asignaciones");
+  expect(await render()).toContain("No se pudieron cargar tus asignaciones");
 });
 it("renders even if every query fails", async () => {
   setup({
@@ -86,7 +86,7 @@ it("renders even if every query fails", async () => {
   expect(html).toContain("<h1>Inicio</h1>");
   // Nothing could be read: never «Estás al día», and the errors stay visible.
   expect(html).not.toContain("Estás al día");
-  expect(html).toContain("No pudimos cargar tus asignaciones");
+  expect(html).toContain("No se pudieron cargar tus asignaciones");
 });
 it("shows the happy path unchanged", async () => {
   setup({});
@@ -134,9 +134,11 @@ it("the assignments failure is said in the page only when loading them failed", 
     can: { data: false, error: null },
   });
   const failed = await render();
-  expect(failed).toContain("No pudimos cargar tus asignaciones");
+  expect(failed).toContain("No se pudieron cargar tus asignaciones");
   setup({ can: { data: false, error: null } });
-  expect(await render()).not.toContain("No pudimos cargar tus asignaciones");
+  expect(await render()).not.toContain(
+    "No se pudieron cargar tus asignaciones",
+  );
 });
 
 const profileRow = (row: unknown) =>

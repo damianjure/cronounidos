@@ -65,7 +65,7 @@ beforeEach(() => {
 });
 
 describe("propuesta de Responsable (E17 T3)", () => {
-  it("explica que hay que aceptar antes de que el equipo sea autónomo", () => {
+  it("dice qué cambia al aceptar", () => {
     const html = renderToStaticMarkup(
       ResponsibleProposals({
         proposals: [{ id: proposal, team: "Jóvenes", proposedBy: "Ana Pérez" }],
@@ -73,7 +73,7 @@ describe("propuesta de Responsable (E17 T3)", () => {
     );
     expect(html).toContain("Jóvenes");
     expect(html).toContain("Ana Pérez");
-    expect(html).toMatch(/hasta que aceptes/i);
+    expect(html).toMatch(/Si aceptás, gestionás sus facultades/);
     expect(html).toContain("Aceptar");
     expect(html).toContain("Rechazar");
     expect(ResponsibleProposals({ proposals: [] })).toBeNull();

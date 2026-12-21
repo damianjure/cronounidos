@@ -60,7 +60,7 @@ export function AddDaysForm({
       <Field
         id="nota"
         label="Nota (opcional)"
-        hint={`Solo la ven ${mine ? "vos" : "esta persona"} y administración.`}
+        hint={`Solo la ven ${mine ? "vos" : "esta persona"} y Admin.`}
       >
         {(attrs) => (
           <input

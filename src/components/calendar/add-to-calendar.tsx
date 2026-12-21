@@ -61,7 +61,7 @@ export function AddToCalendar({ as }: { as: "row" | "icon" }) {
         form.set("kind", "personal");
         return regenerateCalendarLink({ message: "" }, form);
       },
-    }).catch(() => ({ error: "No pudimos conectar. Probá de nuevo." }));
+    }).catch(() => ({ error: "No pudimos conectar. Reintentá." }));
     setPending(false);
     if (!result) return;
     if ("error" in result) return setError(result.error);

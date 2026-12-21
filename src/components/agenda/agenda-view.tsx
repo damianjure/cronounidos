@@ -1,6 +1,7 @@
 "use client";
 import { minutesLabel } from "@/lib/live/model";
 import { countLabel } from "@/lib/editor/presentation";
+import { missingResponsiblesLabel } from "@/lib/editor/completion";
 import Link from "next/link";
 import {
   BookOpen,
@@ -85,7 +86,7 @@ export function AgendaView({
             <span style={{ width: `${(ready.done / ready.total) * 100}%` }} />
           </span>
           <span className="muted">
-            {ready.done} de {ready.total} con responsable
+            {missingResponsiblesLabel(ready.total - ready.done)}
           </span>
         </div>
       )}
@@ -344,8 +345,7 @@ export function AgendaDetails({
           ) : frame.kind === "team" ? (
             <>
               <p className="muted">
-                Personas asignadas a esta actividad y visibles para tu cuenta.
-                No es el directorio completo del equipo.
+                Solo las personas que tu cuenta puede ver.
               </p>
               <ul className="detail-list">
                 {frame.team.people.map((p, i) => (

@@ -387,7 +387,8 @@ export const noticeErrorMessages: Record<string, string> = {
     "Esa asignación ya no está vigente. Revisá el aviso más reciente de esa reunión.",
   conflicto:
     "La asignación cambió mientras respondías. Revisá el estado actual en la Bandeja.",
-  guardar: "No se pudo guardar la respuesta. Intentá de nuevo.",
+  guardar:
+    "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
   "cambio-pendiente":
     "Ya hay un pedido de cambio esperando para esa asignación.",
   resuelto: "Ese pedido de cambio ya fue resuelto o la asignación cambió.",

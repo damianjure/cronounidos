@@ -43,10 +43,10 @@ const draw = (over: Partial<MeetingNav>, extra: object = {}) =>
     }),
   );
 
-it("goes back to Puestos on its month and meeting, or to the Bandeja", () => {
+it("goes back to Cobertura on its month and meeting, or to the Bandeja", () => {
   expect(backTo("puestos", "2026-12-13", "m1")).toEqual({
     href: "/cobertura?month=2026-12&reunion=m1",
-    label: "Puestos",
+    label: "Cobertura",
   });
   expect(backTo("notificaciones")).toEqual({
     href: "/bandeja?tab=leer",

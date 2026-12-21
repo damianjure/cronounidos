@@ -17,7 +17,6 @@ vi.mock("next/navigation", () => ({
 import { renderToStaticMarkup } from "react-dom/server";
 import Calendar from "@/app/(interno)/calendario/page";
 import Coverage from "@/app/(interno)/cobertura/page";
-import PeopleMatrix from "@/app/(interno)/cobertura/personas/page";
 import History from "@/app/(interno)/administracion/historial/page";
 import { dbErrorVariants, otherDbError } from "./helpers/db-error-variants";
 
@@ -59,11 +58,6 @@ const pages: [string, () => Promise<unknown>, "notFound" | "permiso"][] = [
     "notFound",
   ],
   [
-    "cobertura/personas",
-    () => PeopleMatrix({ searchParams: Promise.resolve({ month: "2029-11" }) }),
-    "notFound",
-  ],
-  [
     "historial",
     () => History({ searchParams: Promise.resolve({}) }),
     "notFound",
@@ -77,13 +71,13 @@ describe("lecturas con permiso negado", () => {
         failWith(error);
         const out = await outcome(page);
         if (kind === "notFound") expect(out).toBe("NEXT_NOT_FOUND");
-        else expect(out).toContain("Necesitás permiso");
+        else expect(out).toMatch(/Necesitás permiso|No tenés permiso/);
       });
     it(`${name}: un error ajeno no se toma por «sin permiso»`, async () => {
       failWith(otherDbError);
       const out = await outcome(page);
       expect(out).not.toBe("NEXT_NOT_FOUND");
-      expect(out).not.toContain("Necesitás permiso de agenda");
+      expect(out).not.toContain("No tenés permiso para ver el calendario");
     });
   }
 });

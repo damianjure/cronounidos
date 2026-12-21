@@ -49,7 +49,7 @@ export function publishConfirmLabel(reviewCount: number) {
  * Lo que hay que revisar antes de publicar (la lista, lo más grave primero) y lo
  * que va a pasar (una línea por hecho). Los pendientes no bloquean.
  * `withoutResponsible` is the editor's own count of activities without somebody
- * in charge (the same one «Para completar» shows).
+ * in charge (the same one the editor's «Faltan N responsables» shows).
  */
 export function describePublish(
   p: PublishPreview,
@@ -76,7 +76,9 @@ export function describePublish(
     review.push(`${countLabel(other, "puesto", "puestos")} sin asignar`);
   // Con fecha nueva todos vuelven a confirmar: contarlos no dice nada.
   if (!move && p.positions.pending > 0)
-    review.push(`${p.positions.pending} por confirmar`);
+    review.push(
+      `${p.positions.pending} ${p.positions.pending === 1 ? "pendiente" : "pendientes"}`,
+    );
 
   const facts: string[] = [];
   if (move)

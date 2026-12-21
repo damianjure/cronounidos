@@ -463,8 +463,7 @@ export async function ContenidosView({ query }: { query: ContentsQuery }) {
       <CatalogNotice />
       {params.cleanup && (
         <div className="notice" role="status">
-          El catálogo se actualizó, pero quedó una limpieza de archivo
-          pendiente. Podés reintentar sin perder el cambio.
+          Se guardó, pero falta limpiar un archivo.
           <form action={retryResourceFileCleanup}>
             <SubmitButton variant="outline">Reintentar limpieza</SubmitButton>
           </form>

@@ -201,7 +201,7 @@ describe("PositionsMissing", () => {
     expect(waiting.match(/>Reemplazar</g)).toHaveLength(2);
     expect(html).toContain("Dani Ficticio no puede");
     expect(html).toContain("Sin asignar");
-    expect(html).toContain("Por confirmar");
+    expect(html).toContain("Pendiente");
     expect(html).toContain("Aún no sabe");
     expect(html).not.toContain("Persona 9");
     expect(html).not.toContain("Marcar equipo listo");
@@ -254,7 +254,7 @@ describe("PositionsMissing", () => {
   });
   it("a failed read is said, not hidden", async () => {
     m.board.mockRejectedValue(new Error("timeout"));
-    expect(await draw()).toContain("No pudimos cargar los puestos");
+    expect(await draw()).toContain("No se pudieron cargar los puestos");
   });
   it("a team with no posts in the meeting says so", async () => {
     m.board.mockResolvedValue(loaded(view([])));

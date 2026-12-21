@@ -34,7 +34,7 @@ export default async function Login({
             : params.error === "servicio"
               ? "No pudimos verificar el enlace por un problema temporal. Tocá el botón de nuevo en un momento: el enlace sigue sirviendo."
               : params.error === "google"
-                ? "No se completó el acceso con Google. Intentá de nuevo o usá tu correo."
+                ? "No se completó el acceso con Google. Reintentá o usá tu correo."
                 : "El enlace no es válido o venció."}
           {!["configuracion", "google", "servicio"].includes(params.error) && (
             <>

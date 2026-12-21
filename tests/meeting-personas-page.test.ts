@@ -902,3 +902,102 @@ describe("own team without posts", () => {
     expect(html).not.toContain("Equipos completos");
   });
 });
+
+// S5: «Quién está libre», a closed fold only for whoever can plan.
+describe("Quién está libre", () => {
+  const person = (n: number, name: string, state: string, teams: string[]) => ({
+    personId: uid(600 + n),
+    name,
+    teams,
+    state,
+  });
+  const matrix = [
+    person(1, "Ana Libre", "free", ["Música"]),
+    person(2, "Beto Confirmado", "confirmed", ["Música", "Cámara"]),
+    person(3, "Caro Pendiente", "pending", []),
+    person(4, "Dani Ausente", "unavailable", ["Cámara"]),
+    person(5, "Eli Suelta", "unassigned", []),
+  ];
+  const fold = (html: string) => {
+    const at = html.indexOf("Quién está libre");
+    return at < 0 ? "" : html.slice(at);
+  };
+
+  it("lists the people by state with their teams and a count per group", async () => {
+    m.rpc = answers({ people_matrix: ok(matrix) });
+    const html = await draw();
+    expect(html).toMatch(
+      /<details(?![^>]*\bopen\b)[^>]*>\s*<summary>\s*<h2>Quién está libre/,
+    );
+    const body = fold(html);
+    for (const label of [
+      "Confirmado",
+      "Pendiente",
+      "No puede",
+      "Libre",
+      "Sin asignar",
+    ])
+      expect(body).toMatch(new RegExp(`${label} <small>\\(1\\)</small>`));
+    expect(body).toContain("Ana Libre");
+    expect(body).toContain("Beto Confirmado");
+    expect(body).toContain("Música, Cámara");
+    expect(body).not.toContain("No asignado");
+    // Assigning stays in the positions UI: no assign form comes from the fold.
+    expect(body).not.toContain("<form");
+    expect(m.rpc).toHaveBeenCalledWith("people_matrix", { p_meeting: id });
+  });
+
+  it("puts the free people first and leaves empty groups out", async () => {
+    m.rpc = answers({
+      people_matrix: ok([matrix[1], matrix[0], matrix[4]]),
+    });
+    const body = fold(await draw());
+    expect(body.indexOf("Libre <small>")).toBeLessThan(
+      body.indexOf("Confirmado <small>"),
+    );
+    expect(body).not.toContain("Pendiente <small>");
+    expect(body).not.toContain("No puede <small>");
+    expect(body).not.toContain("Nadie.");
+  });
+
+  it("keeps the long «Sin asignar» list behind its own closed fold", async () => {
+    m.rpc = answers({ people_matrix: ok([matrix[0], matrix[4]]) });
+    const body = fold(await draw());
+    expect(body).toMatch(
+      /Sin asignar <small>\(1\)<\/small><\/h3>\s*<details(?![^>]*\bopen\b)[^>]*>\s*<summary>Ver la persona<\/summary>[\s\S]*Eli Suelta/,
+    );
+    // The free people stay listed in the open.
+    expect(body).toMatch(/Libre <small>\(1\)<\/small><\/h3>\s*<ul/);
+  });
+
+  it("says so when nobody is free", async () => {
+    m.rpc = answers({ people_matrix: ok([matrix[1]]) });
+    const body = fold(await draw());
+    expect(body).toContain("Nadie libre para los puestos vacíos.");
+    expect(body).not.toContain("Libre <small>");
+  });
+
+  it("is not drawn, nor read, for someone who cannot plan", async () => {
+    m.nav.mockResolvedValue(loaded({ canPlan: false }));
+    m.rpc = answers({ people_matrix: ok(matrix) });
+    const html = await draw();
+    expect(html).not.toContain("Quién está libre");
+    expect(m.rpc).not.toHaveBeenCalledWith("people_matrix", expect.anything());
+  });
+
+  it("is left out, quietly, when the read fails or is forbidden", async () => {
+    for (const error of [
+      { code: "42501", message: "Forbidden" },
+      { message: "boom" },
+    ]) {
+      m.rpc = answers({ people_matrix: { data: null, error } });
+      const html = await draw();
+      expect(html).not.toContain("Quién está libre");
+      // The rest of the screen is intact and no error banner is added for it.
+      expect(html).toContain("Música");
+      expect(html).not.toContain("No se pudo cargar");
+    }
+    m.rpc = answers({ people_matrix: ok([{ personId: "x", state: "free" }]) });
+    expect(await draw()).not.toContain("Quién está libre");
+  });
+});

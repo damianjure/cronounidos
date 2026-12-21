@@ -90,7 +90,8 @@ export function NewMessage({
       { title: title.trim(), slidesUrl: slidesUrl.trim(), preacherId, hidden },
       savedId.current,
     ).catch((): NewMessageResult => ({
-      message: "No se pudo guardar el mensaje. Probá de nuevo.",
+      message:
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
       savedId: savedId.current,
     }));
     setSaving(false);

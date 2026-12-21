@@ -140,7 +140,8 @@ describe("setCierreParticipation (cierre/attendance-actions.ts)", () => {
   it("un error ajeno → mensaje genérico", async () => {
     m.rpc.mockResolvedValue({ error: otherDbError });
     expect(await save()).toEqual({
-      message: "No se pudo guardar. Intentá de nuevo.",
+      message:
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     });
   });
 });

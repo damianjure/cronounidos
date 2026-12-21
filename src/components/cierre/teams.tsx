@@ -243,7 +243,7 @@ export function CierreTeams({
           {data.directoryFailed
             ? "la lista de equipos"
             : "el detalle de puestos"}
-          . Reintentá en un rato.
+          . Reintentá.
         </p>
       )}
       {shown.map((team) => (

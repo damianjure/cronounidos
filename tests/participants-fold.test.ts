@@ -99,9 +99,9 @@ describe("participant rows", () => {
         ],
       },
     ]);
-    expect(out).toContain("Confirmó Martín · 8/12 09:00");
+    expect(out).toContain("Lo confirmó Martín · 8/12 09:00");
     expect(out).toMatch(/value="unavailable"[^>]*>Cambiar a «No puede»</);
-    expect(out).not.toContain(">Confirmó<");
+    expect(out).not.toMatch(/value="confirmed"[^>]*>Confirmado</);
     const no = await fold([{ ...answerable, status: "unavailable" }]);
     expect(no).toMatch(/value="confirmed"[^>]*>Cambiar a «Confirmado»</);
   });
