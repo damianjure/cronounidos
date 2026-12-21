@@ -52,6 +52,17 @@ const row = (
   },
 });
 
+// A row as list_my_availability_requests returns it.
+const askRow = {
+  team_id: "33333333-3333-4333-8333-333333333333",
+  team_name: "Música",
+  date: "2027-01-03",
+  answer: "pending",
+  auto_absence: false,
+  responded_at: null,
+  role_name: null,
+};
+
 function setup(
   opts: {
     assignments?: ReturnType<typeof row>[];
@@ -81,11 +92,9 @@ function setup(
             },
           ],
           list_my_availability_requests: [
-            { answer: "can", auto_absence: false },
-            { answer: "pending", auto_absence: true },
-            ...(opts.pending
-              ? [{ answer: "pending", auto_absence: false }]
-              : []),
+            { ...askRow, date: "2027-01-03", answer: "can" },
+            { ...askRow, date: "2027-01-10", auto_absence: true },
+            ...(opts.pending ? [{ ...askRow, date: "2027-01-17" }] : []),
           ],
           list_unavailability: [],
           list_offered_days: [],

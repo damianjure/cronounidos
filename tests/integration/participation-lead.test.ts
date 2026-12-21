@@ -235,8 +235,9 @@ it("lidera hoy: sin elección, el Responsable que dijo «puedo»; la elección m
     insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev3}','${org}','${meeting3}',1,'${id(3)}',now()+interval '14 days','Jueves',current_date+14,'20:00');
     update public.meetings set draft_revision_id='${rev3}' where id='${meeting3}';
     insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(334)}','${org}','${meeting3}','${team}','${role}','required',1)`);
+  // The admin asks: whoever asks is never asked, and Lía must be asked.
   await as(
-    5,
+    1,
     `select public.request_availability('${team}',array[${d(14)}]::date[],array['${ana}','${lia}']::uuid[])`,
   );
   // Nobody has answered yet: nobody leads.

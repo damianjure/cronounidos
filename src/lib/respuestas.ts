@@ -1,4 +1,8 @@
 import { loadMeetingAsks } from "@/lib/availability/asks";
+import {
+  availabilityRequests,
+  pendingByTeam,
+} from "@/lib/availability/requests";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { calendarAssignment } from "./calendar/ics";
@@ -187,14 +191,10 @@ export const meetingsByDay = (meetings: ConfirmMeeting[], now = Date.now()) =>
 export const isAnsweredCard = (meeting: ConfirmMeeting) =>
   meeting.own.length > 0 && !isPendingCard(meeting);
 
-const availabilityRows = z.array(
-  z.object({
-    answer: z.enum(["can", "cannot", "pending"]),
-    auto_absence: z.boolean(),
-  }),
-);
-
-/** Dates still waiting for an answer (an absence already loaded counts as answered). */
+/**
+ * Questions still waiting for an answer: one per team asking, however many
+ * days it asks (an absence already loaded counts as answered).
+ */
 export async function loadDisponibilidadPending(
   client: SupabaseClient,
 ): Promise<number | null> {
@@ -202,10 +202,10 @@ export async function loadDisponibilidadPending(
     client.rpc("list_my_availability_requests"),
     loadMeetingAsks(client),
   ]);
-  const parsed = availabilityRows.safeParse(read.data);
+  const parsed = availabilityRequests.safeParse(read.data);
   if (read.error || !parsed.success || !asks) return null;
   return (
-    parsed.data.filter((r) => r.answer === "pending" && !r.auto_absence)
-      .length + asks.filter((a) => a.answer === "pending").length
+    pendingByTeam(parsed.data).length +
+    asks.filter((a) => a.answer === "pending").length
   );
 }

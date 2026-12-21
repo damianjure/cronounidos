@@ -339,6 +339,11 @@ export async function resendAvailability(form: FormData) {
   if (!teamId.success || !dates.success)
     return redirect("/disponibilidad/equipo");
   const url = `/disponibilidad/equipo?equipo=${teamId.data}`;
+  // How many people the screen said it was reminding (only those with an account).
+  const reached = z
+    .string()
+    .regex(/^\d{1,3}$/)
+    .safeParse(form.get("reached"));
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   for (const date of dates.data) {
@@ -349,7 +354,9 @@ export async function resendAvailability(form: FormData) {
     if (error) return redirect(`${url}&error=${availabilityError(error)}`);
   }
   refresh();
-  return redirect(`${url}&ok=reenviada`);
+  return redirect(
+    `${url}&ok=${reached.success ? `reenviada-${reached.data}` : "reenviada"}`,
+  );
 }
 
 // «Días que puedo»: the person marks, on their own, the days they can serve.

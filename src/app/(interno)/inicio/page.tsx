@@ -77,7 +77,10 @@ import { loadTeamReady } from "@/lib/team-ready";
 import { loadOwnRows } from "@/lib/own-answer";
 import { loadDateChange, loadHomeTurn } from "@/lib/home-turn";
 import { AvailabilityAsks } from "@/components/inicio/availability-asks";
-import { availabilityRequests } from "@/lib/availability/requests";
+import {
+  availabilityRequests,
+  pendingByTeam,
+} from "@/lib/availability/requests";
 import { MeetingAskCard } from "@/components/availability/meeting-ask";
 import { loadMeetingAsks } from "@/lib/availability/asks";
 import { permissionAsker, permissionRpc } from "@/lib/permission-rpc";
@@ -539,10 +542,9 @@ export default async function Dashboard({
   };
   const askedFailed = !!asked.error || !meetingAsked;
   const askedRows = availabilityRequests.safeParse(asked.data);
+  // One question per team asking, with each of its days (not one per day).
   const asks =
-    !askedFailed && askedRows.success
-      ? askedRows.data.filter((r) => r.answer === "pending" && !r.auto_absence)
-      : [];
+    !askedFailed && askedRows.success ? pendingByTeam(askedRows.data) : [];
   const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
   const todoBase = [
     ...(!missing && summaryFailed && nextMeeting
@@ -754,11 +756,13 @@ export default async function Dashboard({
   const listedAnswerHrefs = new Set(
     listedAssignments.map((meeting) => answerPath(meeting.id)),
   );
-  // The meeting «Ahora» asks to answer is one of the Bandeja's number: the row
-  // below it counts only the rest.
-  const restRow = emphasized?.pending
-    ? bandejaRow(bandejaPending, true)
-    : countRow;
+  // The first question to answer goes inside «Para hacer» (a date of a meeting,
+  // else a team asking about its days); it and the meeting «Ahora» asks to
+  // answer are part of the Bandeja's number, so the row counts only the rest.
+  const askCard = dateAsks[0] ?? asks[0] ?? null;
+  const shownAbove = (emphasized?.pending ? 1 : 0) + (askCard ? 1 : 0);
+  const restRow =
+    shownAbove > 0 ? bandejaRow(bandejaPending, shownAbove) : countRow;
   const forYouList = forYou(
     forYouAll
       .flatMap((entry) =>
@@ -801,8 +805,6 @@ export default async function Dashboard({
         <RehearsalInvites invites={invitations.rehearsals} />
       </ResponseCard>
     ) : null;
-  // Date questions come one at a time; the rest are in the Bandeja.
-  const askTotal = dateAsks.length + asks.length;
   if (showingAll) {
     return (
       <>
@@ -957,36 +959,22 @@ export default async function Dashboard({
           </form>
         </section>
       )}
-      {askTotal > 0 && (
-        <>
-          {dateAsks[0] ? (
-            <section className="inicio-group" aria-labelledby="date-asks-title">
-              <h2 id="date-asks-title" className="inicio-group-title">
-                Te preguntan
-              </h2>
-              <MeetingAskCard ask={dateAsks[0]} home />
-            </section>
-          ) : (
-            <AvailabilityAsks requests={asks.slice(0, 1)} />
-          )}
-          {askTotal > 1 && (
-            <p className="list-action">
-              <Link
-                className="button button-outline"
-                href="/bandeja?tab=responder"
-              >
-                Ver las {askTotal} consultas
-              </Link>
-            </p>
-          )}
-        </>
-      )}
-      {forYouList.total > 0 && (
+      {(forYouList.total > 0 || askCard) && (
         <section className="inicio-group" aria-labelledby="para-vos-title">
           <h2 id="para-vos-title" className="inicio-group-title">
-            Para hacer<span className="inicio-count">{forYouList.total}</span>
+            Para hacer
+            <span className="inicio-count">
+              {forYouList.total + (askCard ? 1 : 0)}
+            </span>
           </h2>
-          <ForYouRows entries={forYouList.shown} />
+          {dateAsks[0] ? (
+            <MeetingAskCard ask={dateAsks[0]} home />
+          ) : (
+            asks[0] && <AvailabilityAsks groups={[asks[0]]} />
+          )}
+          {forYouList.shown.length > 0 && (
+            <ForYouRows entries={forYouList.shown} />
+          )}
           {forYouList.more > 0 && (
             <p className="list-action">
               <Link

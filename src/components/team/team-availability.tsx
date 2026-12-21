@@ -29,6 +29,15 @@ const okMessages: Record<string, string> = {
   consultada: "Consulta enviada. Las respuestas aparecen acá.",
   reenviada: "Recordatorio enviado.",
 };
+// «reenviada-4»: the reminder says how many people it reached.
+function okMessage(ok: string | undefined) {
+  const reminded = ok?.match(/^reenviada-(\d{1,3})$/);
+  if (reminded) {
+    const n = Number(reminded[1]);
+    return `Recordatorio enviado a ${n} ${n === 1 ? "persona" : "personas"}.`;
+  }
+  return ok ? okMessages[ok] : undefined;
+}
 const errorMessages: Record<string, string> = {
   fechas: "Elegí al menos una fecha que no haya pasado.",
   permiso: "No tenés permiso para consultar a este equipo.",
@@ -50,6 +59,8 @@ const board = z.array(
     assigned: z.boolean(),
     meeting_id: z.uuid().nullable(),
     role_name: z.string().nullish(),
+    // Without an account the person cannot answer: the leader does it for them.
+    has_account: z.boolean().default(true),
   }),
 );
 const askable = z.array(
@@ -525,27 +536,42 @@ export async function TeamAvailability({
       })}
     </div>
   );
-  // One reminder for everybody still missing, over every date they owe.
+  // One reminder for everybody still missing who can answer on their own; the
+  // people without an account are the leader's to answer for.
   const missing = (rows.success ? rows.data : []).filter(
     (r) => r.answer === "pending",
   );
+  const remindable = missing.filter((r) => r.has_account);
   const missingNames = [
-    ...new Map(missing.map((r) => [r.person_id, r.name])).values(),
+    ...new Map(remindable.map((r) => [r.person_id, r.name])).values(),
   ];
+  const noAccount = new Set(
+    missing.filter((r) => !r.has_account).map((r) => r.person_id),
+  ).size;
   const reminder = missing.length > 0 && (
     <form action={resendAvailability} className="availability-reminder">
       <input type="hidden" name="teamId" value={team.teamId} />
-      {[...new Set(missing.map((r) => r.date))].map((d) => (
+      {[...new Set(remindable.map((r) => r.date))].map((d) => (
         <input key={d} type="hidden" name="date" value={d} />
       ))}
-      <p>
-        {missingNames.length > 3
-          ? `Faltan responder ${missingNames.length} personas`
-          : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
-      </p>
-      <SubmitButton variant="outline" pendingText="Enviando…">
-        Recordarles
-      </SubmitButton>
+      <input type="hidden" name="reached" value={missingNames.length} />
+      {missingNames.length > 0 && (
+        <p>
+          {missingNames.length > 3
+            ? `Faltan responder ${missingNames.length} personas`
+            : `${missingNames.length === 1 ? "Falta" : "Faltan"} responder: ${missingNames.join(", ")}`}
+        </p>
+      )}
+      {noAccount > 0 && (
+        <p className="muted">
+          {`${noAccount} sin cuenta: respondé por ${noAccount === 1 ? "esa persona" : "ellas"} desde Bandeja › Responder por otras personas.`}
+        </p>
+      )}
+      {missingNames.length > 0 && (
+        <SubmitButton variant="outline" pendingText="Enviando…">
+          Recordarles
+        </SubmitButton>
+      )}
     </form>
   );
   return (
@@ -567,9 +593,9 @@ export async function TeamAvailability({
           </ul>
         </nav>
       )}
-      {ok && okMessages[ok] && (
+      {okMessage(ok) && (
         <p className="notice" role="status">
-          {okMessages[ok]}
+          {okMessage(ok)}
         </p>
       )}
       {error && errorMessages[error] && (

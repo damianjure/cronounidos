@@ -37,6 +37,7 @@ vi.mock("@/components/submit-button", async () => {
 import { respondAvailability } from "@/app/(interno)/disponibilidad/actions";
 import { AssignmentCard } from "@/components/inicio/assignment-card";
 import { AvailabilityAsks } from "@/components/inicio/availability-asks";
+import { pendingByTeam } from "@/lib/availability/requests";
 import { dateChange, ownTurn } from "@/lib/home-turn";
 import { respondAssignments } from "@/lib/confirmation-actions";
 import type { ConfirmationRow } from "@/lib/confirmations/model";
@@ -230,7 +231,7 @@ describe("O · «¿Podés el dom 27/12?»", () => {
   });
   it("asks on Inicio and warns that «Puedo» may confirm a post", () => {
     const html = renderToStaticMarkup(
-      h(AvailabilityAsks, { requests: [ask(3)] }),
+      h(AvailabilityAsks, { groups: pendingByTeam([ask(3)]) }),
     );
     expect(html).toContain("Multimedia te pregunta");
     expect(html).toMatch(/¿Podés el \S+ 27\/12\?/i);
@@ -239,12 +240,14 @@ describe("O · «¿Podés el dom 27/12?»", () => {
     expect(html).toContain('value="cannot" name="response"');
     expect(html).toContain('name="volver" value="inicio"');
   });
-  it("shows one at a time and sends the rest to the Bandeja", () => {
+  it("shows the groups it is given, one card per team", () => {
     const html = renderToStaticMarkup(
-      h(AvailabilityAsks, { requests: [ask(1), ask(2), ask(3), ask(4)] }),
+      h(AvailabilityAsks, {
+        groups: pendingByTeam([ask(1), ask(1, { date: "2099-12-28" })]),
+      }),
     );
-    expect(html.match(/¿Podés el/g)).toHaveLength(1);
-    expect(html).toContain('href="/bandeja?tab=responder"');
+    expect(html.match(/Multimedia te pregunta/g)).toHaveLength(1);
+    expect(html.match(/¿Podés el/g)).toHaveLength(2);
   });
 });
 

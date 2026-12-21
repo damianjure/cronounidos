@@ -155,6 +155,11 @@ const reshapedLater = [
   "preaches_message",
   "my_meeting_messages",
   "save_my_message",
+  // El Pastor renombra la actividad de su mensaje: excepción acotada al nombre.
+  "freeze_block",
+  // Simplificar por rol: quien pregunta no se pregunta a sí mismo; el tablero dice quién tiene cuenta.
+  "request_availability",
+  "team_availability",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

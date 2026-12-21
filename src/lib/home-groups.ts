@@ -8,13 +8,18 @@ export const FOR_YOU_LIMIT = 5;
 /**
  * The first row of «Para hacer»: how many things wait for an answer, from the
  * same list as the Bandeja's number. `null` is a read that failed: it says so
- * and never shows a number. Nothing waiting draws no row. When the «Ahora» card
- * already shows one of them (`shownAbove`), the row counts only the rest.
+ * and never shows a number. Nothing waiting draws no row. When the cards above
+ * already show some of them (`shownAbove`: how many, or true for one), the row
+ * counts only the rest.
  */
-export function bandejaRow(pending: number | null, shownAbove = false) {
-  const rest = pending === null ? null : pending - (shownAbove ? 1 : 0);
+export function bandejaRow(
+  pending: number | null,
+  shownAbove: boolean | number = 0,
+) {
+  const shown = Number(shownAbove);
+  const rest = pending === null ? null : pending - shown;
   if (rest !== null && rest <= 0) return null;
-  const more = shownAbove ? " más" : "";
+  const more = shown > 0 ? " más" : "";
   return {
     tag: "Bandeja",
     label:

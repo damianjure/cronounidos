@@ -62,3 +62,9 @@ it("says it failed when a date is refused", async () => {
     resendAvailability(form("2027-01-03", "2027-01-10")),
   ).rejects.toThrow("error=permiso");
 });
+
+it("says how many people the screen reminded", async () => {
+  const f = form("2027-01-03");
+  f.set("reached", "4");
+  await expect(resendAvailability(f)).rejects.toThrow("ok=reenviada-4");
+});

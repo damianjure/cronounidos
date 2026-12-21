@@ -238,7 +238,7 @@ describe("Inicio en tres bloques", () => {
     expect(all).toContain("3 cosas esperan tu respuesta");
   });
 
-  it("date questions come one at a time and the rest are in the Bandeja", async () => {
+  it("date questions come one at a time, inside «Para hacer», and the rest are counted once", async () => {
     extra.list_my_asks = [
       {
         meeting_id: M1,
@@ -255,8 +255,12 @@ describe("Inicio en tres bloques", () => {
     ];
     const html = await render();
     expect(html.match(/¿Podés el/g)).toHaveLength(1);
-    expect(plain(html)).toContain("Ver las 2 consultas");
-    expect(html).toContain('href="/bandeja?tab=responder"');
+    // The question sits under «Para hacer» and the row counts only the other one.
+    const todo = html.slice(html.indexOf(">Para hacer"));
+    expect(todo.indexOf("¿Podés el")).toBeGreaterThan(-1);
+    expect(plain(html)).not.toContain("Ver las 2 consultas");
+    expect(plain(html)).toContain("1 cosa más espera tu respuesta");
+    expect(plain(html)).not.toMatch(/\b2 cosas esperan/);
   });
 
   it("answering links go to the Bandeja, never to the old screens", async () => {

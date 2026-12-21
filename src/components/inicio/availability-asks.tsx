@@ -1,65 +1,23 @@
-import Link from "next/link";
-import { respondAvailability } from "@/app/(interno)/disponibilidad/actions";
-import { SubmitButton } from "@/components/submit-button";
-import type { AvailabilityRequest } from "@/lib/availability/requests";
-import { shortDayLabel } from "@/lib/home-emphasis";
+import { AvailabilityDays } from "@/components/respuestas/availability-row";
+import type { AvailabilityAskGroup } from "@/lib/availability/requests";
 
-const SHOWN = 1;
-
-/** «¿Podés el dom 27/12?», one at a time, answered without leaving Inicio. */
+/**
+ * «Música te pregunta», answered without leaving Inicio: one card per team,
+ * with a row for each day waiting. It goes inside «Para hacer»; the caller
+ * passes the groups it shows and counts the rest in its «cosas más» row.
+ */
 export function AvailabilityAsks({
-  requests,
+  groups,
 }: {
-  requests: AvailabilityRequest[];
+  groups: AvailabilityAskGroup[];
 }) {
   return (
     <>
-      {requests.slice(0, SHOWN).map((r) => {
-        const day = shortDayLabel(r.date);
-        const key = `${r.team_id}-${r.date}`;
-        return (
-          <section key={key} className="inicio-group" aria-labelledby={key}>
-            <h2 id={key} className="inicio-group-title">
-              {r.team_name} te pregunta
-            </h2>
-            <div className="panel inicio-ask">
-              <h3>¿Podés el {day.charAt(0).toLowerCase() + day.slice(1)}?</h3>
-              <p className="muted">
-                {r.role_name ? `Como ${r.role_name}. ` : ""}
-                Si hay un puesto libre para vos, queda confirmado.
-              </p>
-              <form action={respondAvailability} className="inicio-ask-actions">
-                <input type="hidden" name="volver" value="inicio" />
-                <input type="hidden" name="teamId" value={r.team_id} />
-                <input type="hidden" name="date" value={r.date} />
-                <SubmitButton
-                  name="response"
-                  value="can"
-                  variant="outline"
-                  pendingText="Guardando…"
-                >
-                  Puedo
-                </SubmitButton>
-                <SubmitButton
-                  name="response"
-                  value="cannot"
-                  variant="outline"
-                  pendingText="Guardando…"
-                >
-                  No puedo
-                </SubmitButton>
-              </form>
-            </div>
-          </section>
-        );
-      })}
-      {requests.length > SHOWN && (
-        <p className="list-action">
-          <Link className="button button-outline" href="/bandeja?tab=responder">
-            Ver las {requests.length} consultas
-          </Link>
-        </p>
-      )}
+      {groups.map((group) => (
+        <div key={group.team_id} className="panel inicio-ask">
+          <AvailabilityDays group={group} home />
+        </div>
+      ))}
     </>
   );
 }

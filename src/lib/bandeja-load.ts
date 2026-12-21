@@ -3,6 +3,8 @@ import { z } from "zod";
 import { loadMeetingAsks, type MeetingAsk } from "@/lib/availability/asks";
 import {
   availabilityRequests,
+  pendingByTeam,
+  type AvailabilityAskGroup,
   type AvailabilityRequest,
 } from "@/lib/availability/requests";
 import { isDbError } from "@/lib/db-errors";
@@ -134,7 +136,7 @@ export type BandejaLoad = {
   /** A meeting where the person may also answer for others. */
   managesMeeting: string | null;
   proposals: LiveProposal[];
-  availability: AvailabilityRequest[];
+  availability: AvailabilityAskGroup[];
   asks: MeetingAsk[];
   /** Dates already answered: the fold at the bottom (they can still be read). */
   availabilityAnswered: AvailabilityRequest[];
@@ -274,7 +276,8 @@ export async function loadBandeja({
       const open = (r: AvailabilityRequest) =>
         r.answer === "pending" && !r.auto_absence;
       return {
-        availability: parsed.data.filter(open),
+        // One question per team, with each of its days (not one per day).
+        availability: pendingByTeam(parsed.data),
         availabilityAnswered: parsed.data.filter((r) => !open(r)),
         asks: asks.filter((a) => a.answer === "pending"),
         // «Aún no lo sé» and a «Puedo» that can still change stay answerable.

@@ -166,7 +166,7 @@ it("does not block when completion is unknown, and greets by first name without 
   expect(html).not.toContain(">AP<");
 });
 
-it("muestra una consulta de disponibilidad a la vez, y si no se pudieron leer lo dice", async () => {
+it("muestra una sola consulta por equipo con cada día, y si no se pudieron leer lo dice", async () => {
   setup({});
   const base = m.rpc.getMockImplementation()!;
   const rows = (answers: string[]) =>
@@ -184,11 +184,11 @@ it("muestra una consulta de disponibilidad a la vez, y si no se pudieron leer lo
       : base(name),
   );
   const html = await render();
-  // One question at a time; the other is one tap away in the Bandeja (whose
-  // number counts both: tests/inicio-tres-bloques.test.ts).
+  // One card for the team with its two pending days (the Bandeja counts it as
+  // one thing: tests/availability-grouped-asks.test.ts).
   expect(html.match(/Sonido te pregunta/g)).toHaveLength(1);
-  expect(html).toContain("Ver las 2 consultas");
-  expect(html).toContain('href="/bandeja?tab=responder"');
+  expect(html.match(/¿Podés el/g)).toHaveLength(2);
+  expect(html).not.toContain("Ver las 2 consultas");
   m.rpc.mockImplementation(async (name: string) =>
     name === "list_my_availability_requests"
       ? { data: null, error: failure }
