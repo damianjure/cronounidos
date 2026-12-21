@@ -394,5 +394,9 @@ it("applying the migration again changes nothing", async () => {
       "utf8",
     ),
   );
+  // Avisos tanda 2 patches it once more.
+  await db.exec(
+    readFileSync("supabase/migrations/20270218123200_mail_review.sql", "utf8"),
+  );
   expect(await snapshot()).toEqual(before);
 });

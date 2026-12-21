@@ -211,6 +211,11 @@ const reshapedLater = [
   "queue_team_published_mail",
   "team_published_mail_open",
   "expire_operational_notices",
+  // Avisos tanda 2: correo de «enviar a revisión» y «devuelto». El disparador
+  // nuevo sobre meeting_reviews no cambia las dos funciones públicas.
+  "queue_review_mail",
+  "review_mail_stamp",
+  "review_mail_open",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
