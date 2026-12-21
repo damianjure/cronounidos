@@ -40,7 +40,7 @@ Cada migración nueva se puede aplicar dos veces sin cambiar nada (lo exige `tes
 | 1 | Base: cola sin reunión, prioridad, tope diario, seguridad sin silencio | Los demás dependen de esto |
 | 2 | 08 Cuenta aprobada y 14 Google | Cortos, una sola persona, sin decisiones abiertas (salvo cómo detectar Google) |
 | 3 | 02 Recordatorio y 11 Sin respuesta | Usan la cola actual y avisos que ya existen |
-| 4 | 07 Pedido | Necesita definir el plazo |
+| 4 | 07 Pedido, con el cambio de dos fechas | Cambia `swap_requests` y sus pantallas, además del correo: migración aparte |
 | 5 | 13 Invitación por vencer | Tarea programada nueva |
 | 6 | 04 Resumen y 12 Días | Masivos: van con el tope diario probado y las decisiones tomadas |
 
@@ -49,7 +49,7 @@ Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tan
 ## Decisiones del propietario
 
 1. ~~Recordatorio: el boceto dice 18:00 y la hora por defecto de la app es 17:00.~~ Decidido el 21/12/2026: queda 17:00, como la app; el correo dice la hora que eligió cada persona.
-2. Pedido: el boceto muestra un cambio de dos fechas («El 3 por el 10»); hoy un pedido tiene una sola tarea y una persona propuesta. ¿El correo muestra solo lo que existe, o se agrega el cambio de dos fechas? ¿Qué plazo lleva?
+2. Pedido: decidido el 21/12/2026 agregar el cambio de dos fechas («El 3 por el 10»): el pedido suma la tarea que se ofrece a cambio, y la app (pedir, aceptar, rechazar) lo muestra igual que el correo. Falta decidir qué plazo lleva.
 3. Días: ¿qué fecha manda el correo? Por ejemplo, «el día 20 de cada mes, para el mes siguiente».
 4. Resumen semanal: ¿a quién le llega? ¿Solo a quien tiene algo esa semana, como dice el boceto?
 5. Plan de Brevo: ¿es el gratis (300 por día)? Define el tope.
