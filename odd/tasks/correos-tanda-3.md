@@ -19,7 +19,7 @@ Assumptions (to confirm with the owner):
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1-S5 | delegated writer (Sonnet medium; owner rule) | done (checks observed) | commit on feat/correos-tanda-3 |
+| T1 | S1-S5 | delegated writer (Sonnet medium; owner rule) | done (checks observed) | 7ba2e62 + correction commit (rls-reviewer: draft-block filter, statuses, eve of the meeting by job, people.active, warnings) |
 | T2 | S1-S5 | parent: review, rls-reviewer, `npm run verify` once, PR, merge and migration | pending | — |
 
 ## Log

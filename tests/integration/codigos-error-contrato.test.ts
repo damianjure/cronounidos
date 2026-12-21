@@ -184,7 +184,8 @@ const reshapedLater = [
   "queue_account_approved_mail",
   "queue_google_identity_mail",
   // Tanda 3: recordatorio de la víspera y «sin respuesta».
-  "queue_meeting_reminder_mail",
+  "dispatch_meeting_reminders",
+  "meeting_people_places",
   "dispatch_no_answer_mails",
   "mail_first_name",
 ];
