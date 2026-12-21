@@ -156,37 +156,58 @@ describe("04 week", () => {
     expect(await queued(U.soundResp)).toEqual([]);
   });
 
-  it("names up to three people, then counts the rest", async () => {
-    const extra = [id(880), id(881), id(882)];
-    const users = [U.plain, U.soundCollab, U.soundResp];
+  it("names up to three people, then counts the rest by person, not by first name", async () => {
+    const extra = [id(880), id(881), id(882), id(889)];
+    const users = [U.plain, U.soundCollab, U.soundResp, U.programResp];
     await db().exec(`
       insert into public.people(id,org_id,first_name,last_name) values
-       ('${extra[0]}','${org}','Bea','Demo'),('${extra[1]}','${org}','Carlos','Demo'),('${extra[2]}','${org}','Dora','Demo');
+       ('${extra[0]}','${org}','Bea','Demo'),('${extra[1]}','${org}','Bea','Otra'),
+       ('${extra[2]}','${org}','Carlos','Demo'),('${extra[3]}','${org}','Dora','Demo');
       insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values
        ('${id(883)}','${org}','${meeting}','${x.teams.music}','${role}','required',4),
        ('${id(884)}','${org}','${meeting}','${x.teams.music}','${role}','required',5),
-       ('${id(885)}','${org}','${meeting}','${x.teams.music}','${role}','required',6);
+       ('${id(885)}','${org}','${meeting}','${x.teams.music}','${role}','required',6),
+       ('${id(890)}','${org}','${meeting}','${x.teams.music}','${role}','required',7);
       insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values
        ('${id(886)}','${org}','${meeting}','${id(883)}','${extra[0]}'),
        ('${id(887)}','${org}','${meeting}','${id(884)}','${extra[1]}'),
-       ('${id(888)}','${org}','${meeting}','${id(885)}','${extra[2]}');
+       ('${id(888)}','${org}','${meeting}','${id(885)}','${extra[2]}'),
+       ('${id(891)}','${org}','${meeting}','${id(890)}','${extra[3]}');
       ${users.map((u, i) => `update public.profiles set person_id='${extra[i]}',org_id='${org}' where user_id='${id(u)}';`).join("\n")}`);
     try {
       await week();
+      // Sofía, Bea, Bea, Carlos and Dora: five people, two with the same name.
       expect((await queued(U.musicResp))[0].payload.waiting).toEqual({
-        names: ["Bea", "Carlos", "Dora"],
-        more: 1,
+        names: ["Bea", "Bea", "Carlos"],
+        more: 2,
       });
     } finally {
       await db().exec(`
         update public.profiles set person_id='${P.plain}' where user_id='${id(U.plain)}';
         update public.profiles set person_id='${P.soundCollab}' where user_id='${id(U.soundCollab)}';
-        update public.profiles set person_id=null where user_id='${id(U.soundResp)}';
-        delete from public.assignment_events where assignment_id in ('${id(886)}','${id(887)}','${id(888)}');
-        delete from public.assignments where id in ('${id(886)}','${id(887)}','${id(888)}');
-        delete from public.meeting_required_positions where id in ('${id(883)}','${id(884)}','${id(885)}');
+        update public.profiles set person_id=null where user_id in ('${id(U.soundResp)}','${id(U.programResp)}');
+        delete from public.assignment_events where assignment_id in ('${id(886)}','${id(887)}','${id(888)}','${id(891)}');
+        delete from public.assignments where id in ('${id(886)}','${id(887)}','${id(888)}','${id(891)}');
+        delete from public.meeting_required_positions where id in ('${id(883)}','${id(884)}','${id(885)}','${id(890)}');
         delete from public.team_memberships where person_id in ('${extra.join("','")}');
         delete from public.people where id in ('${extra.join("','")}')`);
+    }
+  });
+
+  it("sends the real total of unfilled places apart from the capped list", async () => {
+    const ids = [0, 1, 2, 3, 4, 5].map((i) => id(920 + i));
+    await db()
+      .exec(`insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values
+      ${ids.map((p, i) => `('${p}','${org}','${meeting}','${x.teams.music}','${role2}','required',${i + 2})`).join(",")}`);
+    try {
+      await week();
+      const { payload } = (await queued(U.musicResp))[0];
+      expect(payload.open).toHaveLength(5);
+      expect(payload.openTotal).toBe(7); // Bajo and six more
+    } finally {
+      await db().exec(
+        `delete from public.meeting_required_positions where id in ('${ids.join("','")}')`,
+      );
     }
   });
 
@@ -311,6 +332,234 @@ describe("04 week", () => {
         )
       ).rows,
     ).toEqual([{ s: "cancelled", e: "muted_by_user" }]);
+  });
+});
+
+describe("04 week: what the app also decides", () => {
+  const set = (asg: string, status: string) =>
+    db().exec(
+      `update public.assignments set status='${status}' where id='${asg}'`,
+    );
+  const who = id(940);
+
+  it("«no sé» shows in «Te toca» as pending, counts as not answered, and the place is not unfilled", async () => {
+    await set(asg1, "unsure");
+    await week();
+    expect((await queued(U.musicCollab))[0].payload.turns).toMatchObject([
+      { state: "pending" },
+    ]);
+    const marta = (await queued(U.musicResp))[0].payload;
+    expect(marta.waiting).toEqual({ names: ["Sofía"], more: 0 });
+    expect((marta.open as { role: string }[]).map((o) => o.role)).toEqual([
+      "Bajo",
+    ]);
+  });
+
+  it("a draft revision that changes the date or the title does not leak", async () => {
+    await db().exec(`
+      insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time)
+       values('${who}','${org}','${meeting}',2,'${id(U.admin)}',now()+interval '30 days','Título secreto',current_date+30,'18:30');
+      update public.meetings set draft_revision_id='${who}' where id='${meeting}'`);
+    try {
+      await week();
+      const turn = (
+        (await queued(U.musicCollab))[0].payload.turns as Record<
+          string,
+          unknown
+        >[]
+      )[0];
+      expect(turn).toMatchObject({ title: "Domingo 1", time: "10:00" });
+      expect(
+        JSON.stringify((await queued(U.musicResp))[0].payload),
+      ).not.toMatch(/secreto|18:30/);
+    } finally {
+      await db().exec(`
+        update public.meetings set draft_revision_id=null where id='${meeting}';
+        delete from public.meeting_revisions where id='${who}'`);
+    }
+  });
+
+  it("the Responsable of one team does not see another team's places or people", async () => {
+    await db().exec(`
+      insert into public.roles(id,org_id,team_id,name) values('${id(941)}','${org}','${x.teams.sound}','Consola');
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index)
+       values('${id(942)}','${org}','${meeting}','${x.teams.sound}','${id(941)}','required',1);
+      insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${id(943)}','${org}','${meeting}','${id(942)}','${P.soundCollab}');
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index)
+       values('${id(944)}','${org}','${meeting}','${x.teams.sound}','${id(941)}','required',2)`);
+    try {
+      await week();
+      const marta = (await queued(U.musicResp))[0].payload;
+      expect(JSON.stringify(marta)).not.toMatch(/Consola|Luis/);
+      const sound = (await queued(U.soundResp))[0].payload;
+      expect(sound).toMatchObject({
+        open: [{ role: "Consola" }],
+        waiting: { names: ["Luis"], more: 0 },
+      });
+      expect(JSON.stringify(sound)).not.toMatch(/Bajo|Sofía/);
+    } finally {
+      await db().exec(`
+        delete from public.assignment_events where assignment_id='${id(943)}';
+        delete from public.assignments where id='${id(943)}';
+        delete from public.meeting_required_positions where id in ('${id(942)}','${id(944)}');
+        delete from public.roles where id='${id(941)}'`);
+    }
+  });
+
+  it("a suspended membership or an account not approved yet gets nothing", async () => {
+    await db().exec(
+      `update public.memberships set status='suspended' where user_id='${id(U.musicCollab)}';
+       update public.profiles set approved_at=null where user_id='${id(U.musicResp)}'`,
+    );
+    try {
+      expect(await week()).toBe(0);
+    } finally {
+      await db().exec(
+        `update public.memberships set status='approved' where user_id='${id(U.musicCollab)}';
+         update public.profiles set approved_at=now() where user_id='${id(U.musicResp)}'`,
+      );
+    }
+  });
+
+  it("a task of a meeting that is only a draft is not mailed", async () => {
+    const draft = id(945);
+    await db().exec(
+      `insert into public.meetings(id,org_id,title,date,start_local_time) values('${draft}','${org}','Borrador',current_date+14,'12:00')`,
+    );
+    try {
+      const t = await db().query<{ id: string }>(
+        `insert into public.area_tasks(org_id,meeting_id,team_id,title,due_date) values('${org}','${draft}','${x.teams.sound}','Tarea del borrador',(${MONDAY})+2) returning id`,
+      );
+      await db().exec(
+        `insert into public.area_task_assignees(task_id,org_id,person_id) values('${t.rows[0].id}','${org}','${P.soundCollab}')`,
+      );
+      await week();
+      expect(await queued(U.soundCollab)).toEqual([]);
+    } finally {
+      await db().exec(`
+        delete from public.area_task_assignees; delete from public.area_tasks;
+        delete from public.meetings where id='${draft}'`);
+    }
+  });
+
+  // A published meeting of its own on a given day, with Ana (no other place) in it.
+  const sundayMeeting = async (day: string) => {
+    const m = id(950),
+      r = id(951),
+      p = id(952),
+      a = id(953);
+    await db().exec(`
+      insert into public.meetings(id,org_id,title,date,start_local_time) values('${m}','${org}','Domingo de borde',${day},'10:00');
+      insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
+       values('${r}','${org}','${m}',1,'${id(U.admin)}',now()+interval '14 days','Domingo de borde',${day},'10:00',now());
+      update public.meetings set published_revision_id='${r}',status='published' where id='${m}';
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index)
+       values('${p}','${org}','${m}','${x.teams.music}','${role}','required',1);
+      insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${a}','${org}','${m}','${p}','${P.plain}')`);
+    return async () => {
+      await db().exec(`
+        delete from public.assignment_events where assignment_id='${a}';
+        delete from public.assignment_notifications where meeting_id='${m}';
+        delete from public.assignments where id='${a}';
+        delete from public.meeting_required_positions where id='${p}';
+        update public.meetings set published_revision_id=null,status='draft' where id='${m}'`);
+    };
+  };
+  const bsas = (day: string, time: string) =>
+    `((${day})::timestamp + time '${time}') at time zone 'America/Argentina/Buenos_Aires'`;
+
+  it("the Sunday is part of the week, up to 23:59 in Buenos Aires; Monday 00:00 starts the next one", async () => {
+    const undo = await sundayMeeting(`(${MONDAY})+6`);
+    try {
+      // Monday 00:00 (still this week) and Sunday 23:59 both mail Ana for this Monday.
+      expect(await week(bsas(MONDAY, "00:00"))).toBeGreaterThanOrEqual(1);
+      expect((await queued(U.plain))[0].fact).toBe(await text(MONDAY));
+      await db().exec("delete from private.mail_outbox");
+      expect(await week(bsas(`(${MONDAY})+6`, "23:59"))).toBeGreaterThanOrEqual(
+        1,
+      );
+      expect((await queued(U.plain))[0]).toMatchObject({
+        fact: await text(MONDAY),
+        payload: { turns: [{ title: "Domingo de borde" }] },
+      });
+      // Monday 00:00 of the next week: that Sunday is over.
+      await db().exec("delete from private.mail_outbox");
+      await week(bsas(`(${MONDAY})+7`, "00:00"));
+      expect(await queued(U.plain)).toEqual([]);
+    } finally {
+      await undo();
+    }
+  });
+
+  it("a child program of the same week appears with its own title", async () => {
+    const m = id(960),
+      r = id(961),
+      p = id(962),
+      a = id(963);
+    await db().exec(`
+      insert into public.meetings(id,org_id,title,date,start_local_time,parent_meeting_id)
+       values('${m}','${org}','Programa hijo',current_date+14,'11:00','${meeting}');
+      insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
+       values('${r}','${org}','${m}',1,'${id(U.admin)}',now()+interval '14 days','Programa hijo',current_date+14,'11:00',now());
+      update public.meetings set published_revision_id='${r}',status='published' where id='${m}';
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index)
+       values('${p}','${org}','${m}','${x.teams.music}','${role}','required',1);
+      insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${a}','${org}','${m}','${p}','${P.musicCollab}')`);
+    try {
+      await week();
+      const turns = (await queued(U.musicCollab))[0].payload.turns as {
+        title: string;
+        meetingId: string;
+      }[];
+      expect(turns.map((t) => t.title).sort()).toEqual([
+        "Domingo 1",
+        "Programa hijo",
+      ]);
+    } finally {
+      await db().exec(`
+        delete from public.assignment_events where assignment_id='${a}';
+        delete from public.assignment_notifications where meeting_id='${m}';
+        delete from public.assignments where id='${a}';
+        delete from public.meeting_required_positions where id='${p}';
+        update public.meetings set published_revision_id=null,status='draft' where id='${m}'`);
+    }
+  });
+
+  it("a team that withdrew from a team rehearsal sees nothing of it", async () => {
+    const m = id(970),
+      r = id(971),
+      p = id(972),
+      p2 = id(973),
+      a = id(974);
+    await db().exec(`
+      insert into public.meetings(id,org_id,title,date,start_local_time,owner_team_id)
+       values('${m}','${org}','Ensayo de sonido',current_date+14,'09:00','${x.teams.sound}');
+      insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at)
+       values('${r}','${org}','${m}',1,'${id(U.admin)}',now()+interval '14 days','Ensayo de sonido',current_date+14,'09:00',now());
+      update public.meetings set published_revision_id='${r}',status='published' where id='${m}';
+      insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values
+       ('${p}','${org}','${m}','${x.teams.music}','${role}','required',1),
+       ('${p2}','${org}','${m}','${x.teams.music}','${role2}','required',1);
+      insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${a}','${org}','${m}','${p}','${P.musicCollab}');
+      insert into public.rehearsal_invitations(org_id,meeting_id,team_id,status,invited_by)
+       values('${org}','${m}','${x.teams.music}','withdrawn','${id(U.admin)}')`);
+    try {
+      await week();
+      expect(
+        JSON.stringify((await queued(U.musicCollab))[0].payload),
+      ).not.toMatch(/Ensayo/);
+      expect(
+        JSON.stringify((await queued(U.musicResp))[0].payload),
+      ).not.toMatch(/Ensayo/);
+    } finally {
+      await db().exec(`
+        delete from public.rehearsal_invitations where meeting_id='${m}';
+        delete from public.assignment_events where assignment_id='${a}';
+        delete from public.assignment_notifications where meeting_id='${m}';
+        delete from public.assignments where id='${a}';
+        delete from public.meeting_required_positions where id in ('${p}','${p2}');
+        update public.meetings set published_revision_id=null,status='draft' where id='${m}'`);
+    }
   });
 });
 

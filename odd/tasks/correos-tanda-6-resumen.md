@@ -14,6 +14,7 @@ Assumptions (to confirm with the owner):
 - A2. «Te toca» lists the person's own pending or confirmed places; «Tareas propias» are their open area tasks due that week, shown as a third block «TUS TAREAS» only when there are any.
 - A3. «En tu equipo» is only for Responsables of that team: places without anybody and people still pending, of that week's published meetings. Names: first names, up to 3, then «y N más».
 - A4. «Dejar de recibir el resumen» mutes this kind (same switch as Mi cuenta).
+- A5. One organization per user: `profiles.user_id` is the key, so the job reads each person's single profile and org (no multi-org case). Documented assumption, no code.
 
 ## Tasks
 
@@ -28,3 +29,4 @@ Assumptions (to confirm with the owner):
 - L2 (21/12/2026, owner): «dale, seguí con la 6b».
 - L3 (21/12/2026, writer): `tests/integration/mail-week.test.ts` ran twice. Run 1: 2 failures, both test bugs (a profile update without `org_id` hit `profiles_check`; the «no puedo» test forgot that the freed Guitarra place is also unfilled). Run 2: 6 failures from one cause: the cleanup of the «names up to three» test deleted `people` that a trigger had given a `team_memberships` row, the whole `exec` rolled back and the re-pointed profiles polluted later tests. Fix applied (delete the `team_memberships` rows first), not yet re-run: the fail-stop hook blocked a third run and waits for the owner.
 - L4 (21/12/2026, writer): re-run after the cleanup fix: mail-week 15/15. Full list: 10 files, 207 tests passed; `tsc` found one type error in the text builder (`r.state` on a union), fixed with an `in` check; then tsc, eslint and prettier clean.
+- L5 (21/12/2026, writer): correction batch after the rls-reviewer. Changes: unsure counts as pending (Te toca with «Confirmar», among who has not answered; the place is not «sin cubrir», as in the app where vacant means nobody or «no puedo»); withdrawn-team rehearsal filtered inside the job; real totals sent apart; Bandeja link works for a child (`confirmation_meetings` has no parent filter); tasks only of published meetings; 8 new integration tests and 1 unit test. Evidence: mail-week 24 tests and mail-kinds green (121 with the unit file).

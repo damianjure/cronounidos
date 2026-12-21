@@ -148,6 +148,10 @@ const weekPayload = z
       )
       .min(1)
       .optional(),
+    // The real totals when a list was cut short.
+    turnsTotal: z.number().int().min(1).optional(),
+    tasksTotal: z.number().int().min(1).optional(),
+    openTotal: z.number().int().min(1).optional(),
     waiting: z
       .strictObject({
         names: z.array(z.string().min(1)).min(1),
@@ -811,18 +815,21 @@ const week: MailKind = {
     const turns = p.turns ?? [];
     const tasks = p.tasks ?? [];
     const open = p.open ?? [];
+    const turnsCount = Math.max(p.turnsTotal ?? 0, turns.length);
+    const tasksCount = Math.max(p.tasksTotal ?? 0, tasks.length);
+    const openCount = Math.max(p.openTotal ?? 0, open.length);
     const waiting = p.waiting;
     const people = waiting ? waiting.names.length + waiting.more : 0;
     const range = weekRange(p.from);
     const line = [
-      ...(turns.length ? [count(turns.length, "reunión", "reuniones")] : []),
-      ...(open.length
-        ? [count(open.length, "lugar sin cubrir", "lugares sin cubrir")]
+      ...(turnsCount ? [count(turnsCount, "reunión", "reuniones")] : []),
+      ...(openCount
+        ? [count(openCount, "lugar sin cubrir", "lugares sin cubrir")]
         : []),
       ...(people
         ? [count(people, "persona sin responder", "personas sin responder")]
         : []),
-      ...(tasks.length ? [count(tasks.length, "tarea", "tareas")] : []),
+      ...(tasksCount ? [count(tasksCount, "tarea", "tareas")] : []),
     ].join(" · ");
     const weekday = (date: string) => lower(dateLine(date).split(" ")[0]);
     const days = [...new Set(turns.map((t) => weekday(t.date)))];
@@ -838,14 +845,14 @@ const week: MailKind = {
         : []),
       ...(open.length
         ? [
-            open.length === 1
+            openCount === 1
               ? `Falta quién haga ${open[0].role} el ${weekday(open[0].date)}.`
-              : `Faltan ${open.length} lugares por cubrir.`,
+              : `Faltan ${openCount} lugares por cubrir.`,
           ]
         : []),
       ...(waiting ? [didNot] : []),
       ...(tasks.length
-        ? [`Tenés ${count(tasks.length, "tarea", "tareas")} para esta semana.`]
+        ? [`Tenés ${count(tasksCount, "tarea", "tareas")} para esta semana.`]
         : []),
     ];
     const answer = (id: string) =>
