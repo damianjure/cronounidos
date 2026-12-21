@@ -1,4 +1,4 @@
-# Crono Us, más simple por rol
+# Crono US, más simple por rol
 
 Propuesta del 20/12/2026. **Sin aprobar y sin programar.** Los dibujos están en [index.html](index.html).
 

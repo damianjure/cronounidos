@@ -1,20 +1,38 @@
 import { expect, it } from "vitest";
 import manifest from "@/app/manifest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { designTokens } from "@/lib/design-tokens";
 
-it("la PWA conserva su identidad técnica y muestra Crono Us", () => {
+it("la PWA conserva su identidad técnica y muestra Crono US", () => {
   expect(manifest()).toMatchObject({
-    name: "Crono Us",
-    short_name: "Crono Us",
+    name: "Crono US",
+    short_name: "Crono US",
     id: "/",
     start_url: "/",
     scope: "/",
   });
   const layout = readFileSync("src/app/layout.tsx", "utf8");
-  expect(layout).toContain('default: "Crono Us"');
+  expect(layout).toContain('default: "Crono US"');
   expect(layout).not.toContain("Crono Unidos");
-  expect(readFileSync("public/offline.html", "utf8")).toContain("Crono Us");
+  expect(readFileSync("public/offline.html", "utf8")).toContain("Crono US");
+});
+
+// The owner decided on 21/12/2026: the brand is written «Crono US», everywhere.
+it("el nombre se escribe «Crono US» en la app, los correos y sus asuntos", () => {
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) return files(path);
+      return /\.(tsx?|css|html|js|toml)$/.test(name) ? [path] : [];
+    });
+  const wrong = [
+    ...files("src"),
+    ...files("public").filter((f) => !f.includes("/icons/")),
+    ...files("supabase/templates"),
+    "supabase/config.toml",
+  ].filter((f) => /Crono Us\b/.test(readFileSync(f, "utf8")));
+  expect(wrong).toEqual([]);
 });
 
 it("el arranque instalado usa el fondo oscuro y la barra oscura", () => {

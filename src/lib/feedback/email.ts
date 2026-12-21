@@ -71,8 +71,8 @@ export function sendFeedbackEmail(
   return sendMail(
     job,
     {
-      subject: "Tu feedback en Crono Us",
-      text: `Tenés una solicitud de feedback pendiente en Crono Us. Ingresá con tu cuenta para responder: ${job.origin}/bandeja?tab=responder#feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.`,
+      subject: "Tu feedback en Crono US",
+      text: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/bandeja?tab=responder#feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.`,
     },
     apiKey,
     fetcher,
@@ -115,7 +115,7 @@ export async function sendMail(
         Accept: "application/json",
       },
       body: JSON.stringify({
-        sender: { name: "Crono Us", email: job.sender },
+        sender: { name: "Crono US", email: job.sender },
         to: [{ email: job.recipient }],
         subject: mail.subject,
         textContent: mail.text,

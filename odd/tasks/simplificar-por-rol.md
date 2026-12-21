@@ -1,4 +1,4 @@
-# Simplificar Crono Us por rol (copia de prueba)
+# Simplificar Crono US por rol (copia de prueba)
 Rama `feat/simplificar-por-rol`, desde `origin/main` `2f9b3ac`. Entrega: una sola rama, sin fusionar. Tests: vitest; cierre con `npm run verify`.
 Especificación completa: `docs/propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCCION.md` y dibujos en `generar.mjs`.
 

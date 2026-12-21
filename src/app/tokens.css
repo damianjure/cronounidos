@@ -1,5 +1,5 @@
 /*
- * Crono Us design tokens: the single source of truth for the interface.
+ * Crono US design tokens: the single source of truth for the interface.
  *
  * Every color, shadow and scrim in the app is defined here and nowhere else
  * (tests/design-tokens.test.ts enforces it). To restyle the app, change values

@@ -121,7 +121,7 @@ test("seguimiento UX: Inicio usa ruta protegida y primer paso respeta la sesión
     fullPage: false,
   });
   await expect(
-    page.getByText("La base de Crono Us ya está conectada.", { exact: false }),
+    page.getByText("La base de Crono US ya está conectada.", { exact: false }),
   ).toHaveCount(0);
   // Desde el 05/11 «Inicio» vive dentro del menú de cuenta.
   await page.getByLabel("Menú de cuenta").click();

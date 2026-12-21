@@ -2,8 +2,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Desktop audit 2026-11-03 (A5): 89 of 90 screens shared the title «Crono Us».
-// The root layout adds « · Crono Us»; each page (or its layout) names itself.
+// Desktop audit 2026-11-03 (A5): 89 of 90 screens shared the title «Crono US».
+// The root layout adds « · Crono US»; each page (or its layout) names itself.
 function find(dir: string, name: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
@@ -30,7 +30,7 @@ describe("page titles", () => {
       }
       expect(text, "missing metadata title").toBeTruthy();
       // The template already appends the brand: no suffix in the page title.
-      expect(text).not.toMatch(/Crono Us/);
+      expect(text).not.toMatch(/Crono US/);
     });
   }
   it("titles are distinct except for intentional pairs", () => {

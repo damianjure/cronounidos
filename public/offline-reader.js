@@ -1,4 +1,4 @@
-// Read-only offline view. Reads the copy Crono Us keeps in IndexedDB
+// Read-only offline view. Reads the copy Crono US keeps in IndexedDB
 // (decision 3, 26/10/2026): "lo mío", the published program and the repertoire
 // of the next meetings. It never calls the network or authorizes server access.
 // Text is always inserted with textContent, never as HTML.

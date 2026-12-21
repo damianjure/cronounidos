@@ -1443,3 +1443,25 @@ El registro de noviembre (24/11/2026) pasó el 10/12/2026 a [docs/DESIGN-HISTORI
 
 ### Textos de sistema en lenguaje de equipo (aprobado el 19/12/2026)
 Recorrido por equipo, hallazgos 10 a 12. «Solapamientos» pasa a «Choques de horario» (título, ayuda y «Sin choques de horario detectados»); la excepción es «Dejarlo así, con motivo». La cobertura se lee «Todos confirmados», «Faltan confirmaciones» o «Faltan muchas confirmaciones». «Armando · 3 de 3» ya no se muestra junto a «Todos confirmados»: con todos confirmados y sin la marca del Responsable dice «Falta el “Listo”». Las vistas del cronograma son «Todo · Mi equipo · Lo mío».
+
+### Correos (aprobado el 21/12/2026)
+
+El propietario aprobó las 14 plantillas de correo el 21/12/2026, después de verlas en Gmail para Android en modo oscuro. Los bocetos aprobados, con datos ficticios, están en [docs/correos/](docs/correos/); las de cuenta (bocetos 05 y 06: invitación, confirmar correo, elegir contraseña y contraseña cambiada) ya se usan en `supabase/templates/`. Las otras 12 todavía no tienen envío: la forma de mandarlos está sin decidir.
+
+**Dirección «Banda ciruela».** Fondo `#e2e6eb`, tarjeta blanca de radio 16 con una banda arriba. La banda es ciruela `#71435e` en los avisos de servicio y de equipo, y grafito `#24232b` en los de cuenta y seguridad y en «Se canceló». Fuera de la banda, el ciruela va solo en el botón principal y en los enlaces. Recuadros `#f0f2f5` de radio 12, líneas `#c6c1ca`, texto `#24232b` y texto suave `#504953`.
+
+**Escala.** Texto 14/16/20; títulos de banda 24/32/40. Aire 8/20/24. Radios 8 (botón), 12 (recuadro), 16 (tarjeta). El título de la banda es un `h1`.
+
+**Cómo se arma, porque Gmail para Android lo exige.**
+1. Todo con tablas (`role="presentation"`); nada de `display: flex`, que Gmail ignora.
+2. El color de fondo va en la celda (`bgcolor` y `background-color` en el `td`), nunca en un `div`: Gmail en modo oscuro borra el fondo de los `div`.
+3. Los recuadros que van en fila se pintan en su propia celda, así quedan de la misma altura; el ancho sigue al texto para no cortar palabras.
+4. Sin imágenes, SVG, clases ni CSS externo.
+
+**Acciones.** Un correo tiene solo dos formas de acción: el botón (principal relleno en ciruela; el segundo, blanco con borde `#756d79`) y el enlace subrayado, en negrita y en ciruela. Con dos botones, van uno arriba del otro y a todo el ancho, para que midan lo mismo con cualquier texto. Un texto que no es botón ni enlace subrayado no hace nada. Un botón que responde («Sí, puedo», «No puedo») abre la app con la respuesta elegida y nunca confirma solo con abrir el enlace, porque los filtros de correo abren los enlaces antes que la persona.
+
+**Fechas.** Toda fecha lleva el mes, también en el asunto y en el título: «domingo 27 de diciembre», «Dom 27 dic», «El 3 por el 10 de enero». «Hoy» y «Mañana» van acompañados de la fecha. Lo que escribió una persona y se cita entre comillas va tal cual.
+
+**Siempre.** Línea de vista previa oculta, `lang="es"` y `color-scheme`. Los correos con enlace de un solo uso muestran también la dirección completa para copiar. Los avisos de seguridad no se pueden apagar; los demás llevan «Elegir qué avisos recibir».
+
+Lo vigila `tests/auth-email-templates.test.ts`.
