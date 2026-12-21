@@ -16,7 +16,7 @@
 
 ## En curso
 
-- **Cobertura en una sola pantalla (21/12/2026):** rama `feat/cobertura-unificada`, en PR sin fusionar. Probada a 360 px, claro y oscuro, con Responsable de Programa, Responsable de Música, Integrante y Pastor (cuentas de prueba locales); sin probar con Admin ni en celular real. «Puestos» y «Personas» pasan a «Cobertura»; «Quién está libre» se muda a Personas de la reunión. Tareas en `odd/tasks/cobertura-unificada.md`.
+- **Cobertura en una sola pantalla (21/12/2026):** fusionada en #567 (21/12/2026). Probada a 360 px, claro y oscuro, con Responsable de Programa, Responsable de Música, Integrante y Pastor (cuentas de prueba locales); sin probar con Admin ni en celular real. «Puestos» y «Personas» pasan a «Cobertura»; «Quién está libre» se muda a Personas de la reunión. Tareas en `odd/tasks/cobertura-unificada.md`.
 
 ## Rendimiento de la ficha de Canciones (14/12/2026)
 
