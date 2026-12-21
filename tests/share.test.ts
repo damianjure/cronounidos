@@ -29,13 +29,13 @@ it("asks for a link through wa.me with only the account's display name", async (
   const parsed = new URL(linkRequestWhatsappUrl("Ana & Ficticia"));
   expect(parsed.origin + parsed.pathname).toBe("https://wa.me/");
   expect(parsed.searchParams.get("text")).toBe(
-    "Hola, soy Ana & Ficticia. Mi cuenta de Crono Us todavía no está vinculada a mi persona del directorio. ¿Pueden vincularla para que pueda cargar mi disponibilidad?",
+    "Hola, soy Ana & Ficticia. Mi cuenta de Crono US todavía no está vinculada a mi persona del directorio. ¿Pueden vincularla para que pueda cargar mi disponibilidad?",
   );
 });
 it("falls back to a generic greeting when the account has no display name", async () => {
   const { linkRequestWhatsappUrl } = await import("@/lib/share");
   const text = new URL(linkRequestWhatsappUrl("  ")).searchParams.get("text");
-  expect(text).toMatch(/^Hola, tengo una cuenta en Crono Us/);
+  expect(text).toMatch(/^Hola, tengo una cuenta en Crono US/);
 });
 
 // E16 T10: «Compartir» opens the native sheet from a user action; without it the
@@ -50,7 +50,7 @@ it("shares the invitation link through the native sheet when it exists", async (
   });
   expect(r).toBe("shared");
   expect(share).toHaveBeenCalledWith({
-    title: "Invitación a Crono Us",
+    title: "Invitación a Crono US",
     text: expect.stringContaining("https://x.invalid/unirse?t=abc"),
     url: "https://x.invalid/unirse?t=abc",
   });

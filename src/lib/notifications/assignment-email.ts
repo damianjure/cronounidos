@@ -40,7 +40,7 @@ const day = new Intl.DateTimeFormat("es-AR", {
 const when = (date: string, time?: string) =>
   `${day.format(new Date(`${date}T00:00:00Z`))}${time ? ` a las ${time}` : ""}`;
 
-const footer = "Recibís este correo porque tenés una cuenta en Crono Us.";
+const footer = "Recibís este correo porque tenés una cuenta en Crono US.";
 
 export function assignmentMail(m: AssignmentMessage, origin: string) {
   const title = (m.title ?? "").replace(/[\r\n]+/g, " ").trim();

@@ -1,4 +1,4 @@
-# Plan de construcción: Crono Us más simple por rol
+# Plan de construcción: Crono US más simple por rol
 
 Para la sesión de Claude que lo construya. Escrito el 20/12/2026 sobre `main` en `2f9b3ac` (PR #555). Se comprobó leyendo el código; no se abrió la app ni se corrió ningún test.
 

@@ -545,7 +545,7 @@ export function PersonCreateForm({
           )}
           {!requestTeam && canAdmin && (
             <fieldset disabled={pending} className="person-create-section">
-              <legend>Acceso a Crono Us</legend>
+              <legend>Acceso a Crono US</legend>
               <div className="field">
                 <label htmlFor={`${id}-special`}>Rol especial (opcional)</label>
                 <select

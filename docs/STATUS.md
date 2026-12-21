@@ -1,6 +1,6 @@
 # Estado actual — Crono US
 
-> **21/12/2026 · Plantillas de correo (aprobadas por el propietario tras verlas en Gmail para Android; sin migraciones; sin publicar; rama `feat/plantillas-correo`):** las 14 plantillas en la dirección «Banda ciruela» quedan como bocetos en `docs/correos/` y sus reglas en DESIGN.md › Correos. Las 4 de cuenta (confirmar correo, elegir contraseña, contraseña cambiada e invitación) se rehicieron en `supabase/templates/` con tablas y fondos en celdas, y cambiaron sus asuntos en `supabase/config.toml`. Falta pegarlas en el panel de Supabase real y armar el envío de los avisos de equipo.
+> **21/12/2026 · Plantillas de correo (aprobadas por el propietario tras verlas en Gmail para Android; sin migraciones; sin publicar; rama `feat/plantillas-correo`):** las 14 plantillas en la dirección «Banda ciruela» quedan como bocetos en `docs/correos/` y sus reglas en DESIGN.md › Correos. Las 4 de cuenta (confirmar correo, elegir contraseña, contraseña cambiada e invitación) se rehicieron en `supabase/templates/` con tablas y fondos en celdas, y cambiaron sus asuntos en `supabase/config.toml`. El nombre pasa a escribirse «Crono US» en toda la app (decisión del propietario, reemplaza la del 15/12). Falta pegarlas en el panel de Supabase real y armar el envío de los avisos de equipo.
 
 > **21/12/2026 · Copia «Simplificar por rol» adoptada** por el propietario: pasa a `DESIGN.md` («Bandeja y simplificar por rol») y va a `main` por PR desde `feat/simplificar-por-rol`. Fusionar y aplicar las seis migraciones a la base real esperan su OK.
 

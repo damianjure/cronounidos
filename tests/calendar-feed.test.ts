@@ -43,10 +43,10 @@ it("Google Calendar receives the whole feed URL, not a shortened one", () => {
 
 it("Outlook u otro recibe el enlace completo con su nombre", () => {
   const url = feedUrl(origin, token);
-  const outlook = outlookCalendarUrl(url, "Mi calendario · Crono Us");
+  const outlook = outlookCalendarUrl(url, "Mi calendario · Crono US");
   const parsed = new URL(outlook);
   expect(parsed.searchParams.get("url")).toBe(url);
-  expect(parsed.searchParams.get("name")).toBe("Mi calendario · Crono Us");
+  expect(parsed.searchParams.get("name")).toBe("Mi calendario · Crono US");
 });
 
 it("unanswered assignments are tentative in «Mi calendario»", () => {
