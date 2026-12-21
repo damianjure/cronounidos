@@ -1,5 +1,7 @@
 # Estado actual — Crono US
 
+> **21/12/2026 · Copia «Simplificar por rol» adoptada** por el propietario: pasa a `DESIGN.md` («Bandeja y simplificar por rol») y va a `main` por PR desde `feat/simplificar-por-rol`. Fusionar y aplicar las seis migraciones a la base real esperan su OK.
+
 > **21/12/2026 · Copia «Simplificar por rol», pedidos del propietario del 20/12 (misma rama, solo en la Mac; sin subir ni publicar; adopción sin decidir):** elegir varios días al preguntar disponibilidad; Disponibilidad del equipo en un renglón por fecha y un solo «Recordarles»; «Ya no puedo» pregunta qué deja; el Pastor cambia título y diapositivas del mensaje que predica desde la reunión (migración `20270218121700`, aplicada solo en la base local). Sin verificar: celular real, «¿Para qué reunión?» y el aviso de mensaje reutilizado en pantalla.
 
 > **21/12/2026 · Copia «Simplificar por rol»: arreglos de las notas** (misma rama, sin subir): la nota dice quién la lee desde tu lado («Solo la leen Carla Domínguez y vos»); en Leer, una nota con respuestas muestra quién respondió último y a qué hora; al mencionar, dos personas con el mismo nombre se distinguen por su equipo; el hilo lleva 8 entre tarjetas (medido a 360 px, claro y oscuro). Migración `20270218122000`, aplicada solo en la base local.

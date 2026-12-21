@@ -1524,7 +1524,7 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 
 ## Simplificar por rol: copia de prueba — 20/12/2026
 
-**En prueba, no vigente.** El propietario aprobó construir las etapas A a F del [plan](propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCCION.md) en una copia («la app actual no la toques», «solo en la Mac») para probarla con su gente. Mientras no la adopte, `DESIGN.md` y las decisiones anteriores siguen valiendo; si la adopta, esto pasa a `DESIGN.md` en el mismo cambio.
+**Adoptada por el propietario el 21/12/2026** («manejalo vos», tras proponer sumar la copia a `main`): lo de abajo pasó a `DESIGN.md` («Bandeja y simplificar por rol»). Antes: el propietario aprobó construir las etapas A a F del [plan](propuestas/simplificar-por-rol/PLAN-DE-CONSTRUCCION.md) en una copia («la app actual no la toques», «solo en la Mac») para probarla con su gente. Mientras no la adopte, `DESIGN.md` y las decisiones anteriores siguen valiendo; si la adopta, esto pasa a `DESIGN.md` en el mismo cambio.
 
 - **Decidido por el propietario:** las diapositivas del mensaje pueden ir a Multimedia. Solo el enlace, a Multimedia y Coordinación; nunca el mensaje ni quién predica.
 - **Decisiones de construcción, a confirmar al adoptar:**
