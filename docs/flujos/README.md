@@ -17,6 +17,7 @@ Los roles son los de la interfaz actual: Responsable e Integrante por equipo, Pr
 | [Operar el en vivo y pasar el control](en-vivo-operar-y-ceder.md) | Quien opera el vivo | antes y propuesta menor |
 | [Consultar y hacer un pedido](pastor-y-publico.md) | Pastor y público | antes y propuesta |
 | [Dos «Avisos» y qué pasa sin permiso](avisos-y-sin-acceso.md) | Todos | antes y propuesta |
+| [Por rol: app anterior y copia «Simplificar por rol»](por-rol-anterior-y-copia.md) | Coordinación, Responsable e Integrante | anterior implementado; copia en prueba (20/12/2026) |
 | [Crono reordenada con las decisiones del 25/11](app-reordenada-2026-11-25.md) | Todos | esquema, recorridos y qué simplificar |
 
 ## Resumen de toques (estimado desde el código)
