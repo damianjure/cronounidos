@@ -1,5 +1,7 @@
 # Plan: repaso con celular, todos los roles (14/12/2026)
 
+**Estado al 21/12/2026: corrido el 14/12/2026** (registro en `STATUS-HISTORIAL.md`, entrada «UX por rol, etapas 1 a 6, y repaso en celular con todos los roles»). Es un guion de corrida, no una lista pendiente: no repetirlo; la corrida completa que se dispara con «hacer prueba con celular» es [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md). Lo que sigue abierto es «Después, para mandársela a las personas», punto 4: empezar con tres personas, que se lleva en la etapa 7 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md).
+
 Última prueba en un Android real antes de mandar la app a las personas que la van a testear. Es la versión corta de [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md): se concentra en lo que cambió con [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md) y en que cada rol pueda hacer lo suyo de punta a punta.
 
 ## Antes de arrancar

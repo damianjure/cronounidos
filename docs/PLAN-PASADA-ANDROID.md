@@ -1,5 +1,7 @@
 # Plan: pasada completa de la app en un Android conectado a la Mac
 
+> **Estado al 21/12/2026: reemplazado, no seguir.** Lo sustituyó [PLAN-PASADA-ANDROID-2.md](PLAN-PASADA-ANDROID-2.md) y, después, [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) (corrido entero el 09/12/2026). Las 13 etapas de abajo y su «en pausa hasta E0» no se retoman; el documento queda como antecedente del método.
+
 **Creado:** 14/11/2026. **Revisado:** 14/11/2026, tras la revisión del contradictor (`cortex-adversarial-tester`; ver §10). **Estado:** aprobado el 14/11/2026, en pausa hasta E0. **Dónde se corre:** solo en la Mac, contra el Supabase local, con datos ficticios. Nada de producción.
 
 **Objetivo:** recorrer toda la app en un teléfono real como la usaría la iglesia un domingo, con una organización de prueba completa (personas, equipos, roles, canciones, programas armados), y terminar con un informe de qué funciona, qué no, qué mejorar y qué dejar como está, incluida la experiencia de uso (UX).

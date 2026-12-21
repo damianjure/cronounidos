@@ -1,5 +1,7 @@
 # Plan: códigos de error estables en el cliente (PR C)
 
+**Estado al 21/12/2026:** cerrado. Los siete grupos de PR (#504 a #509 y el de la guardia) se fusionaron el 17/12/2026, las claves `swapStale` y `resourceInUse` entran con #511 y el respaldo por texto de `isDbError` está retirado. Nada abierto: la migración `20270218120400` está en el Supabase real (comprobado el 21/12/2026).
+
 > Documento de traspaso, escrito el 17/12/2026 para no perder el hilo si se cierra la cuenta o la sesión. Contexto: etapas 1 y 2 (#499, #501) ya están en `main` y aplicadas en el Supabase real. Falta que el **cliente** decida por `isDbError(error, "clave")` (`src/lib/db-errors.ts`) en vez de `message.includes("texto")`. Decisión base: `docs/DECISIONS.md › Códigos de error estables`.
 
 ## Reglas de la serie
@@ -23,7 +25,7 @@ Todos mergeados el 17/12/2026:
 | 6 | Música y notas | #509 |
 | 7 | Test guardia + catálogos y contenidos que faltaban | este PR |
 
-Hecho después: claves `swapStale` (CU116) y `resourceInUse` (CU319) con la migración `20270218120400` (#511), aplicada a mano en el Supabase real el 17/12/2026 por el propietario (no verificada desde la sesión).
+Hecho después: claves `swapStale` (CU116) y `resourceInUse` (CU319) con la migración `20270218120400` (#511), aplicada a mano en el Supabase real el 17/12/2026 por el propietario (comprobado en la lista de migraciones de la base real el 21/12/2026).
 
 Respaldo por texto de `isDbError` **retirado** el 17/12/2026; «Base team is locked» queda fuera de la tabla. Serie cerrada.
 

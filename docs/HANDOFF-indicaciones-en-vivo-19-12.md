@@ -1,8 +1,10 @@
 # Traspaso: indicaciones en vivo y «Te toca» (19/12/2026)
 
-**Estado:** commiteado en la rama local a pedido del propietario, como trabajo en curso y sin push. La migración quedó afuera del commit, sin seguimiento, porque el hook impide editarla una vez versionada y falta la revisión de permisos. Los 3 tests que fallaban ya están actualizados, pero su corrida no había terminado. Sin probar en la app. Nada aplicado a ninguna base.
+**Estado al 21/12/2026: publicado, casi cerrado.** La rama `claude/gallant-leavitt-3d7f4f` se fusionó en #547 (`98ec54b`, `41dc6c4`) y la migración `20270218121000` está en `main` y aplicada al Supabase real (comprobado el 20/12/2026 en solo lectura; ver `STATUS.md`, entrada del 19/12). Los puntos 1 a 4 y 6 de «Qué falta» están hechos según `STATUS.md` (el 5, documentos, no se cotejó contra `DECISIONS.md` y `DESIGN.md`), incluida la revisión de `rls-reviewer` (aprobada, sin bloqueantes) y la prueba en la app local a 360 px con Sonido, streaming y voz. Sin comprobar: la prueba en un celular real y `npm run verify` completo sobre ese cambio; esas dos cosas no tienen entrada propia en [PENDIENTES.md](PENDIENTES.md).
 
-**Dónde está:** worktree `/Users/damian/Documents/ChatGPT/Crono Unidos/.claude/worktrees/loving-brahmagupta-406796`, rama `claude/gallant-leavitt-3d7f4f`, sobre `main` en `2efa898`. La rama no tiene copia en GitHub: no borrarla.
+~~**Estado:** commiteado en la rama local a pedido del propietario, como trabajo en curso y sin push. La migración quedó afuera del commit, sin seguimiento, porque el hook impide editarla una vez versionada y falta la revisión de permisos. Los 3 tests que fallaban ya están actualizados, pero su corrida no había terminado. Sin probar en la app. Nada aplicado a ninguna base.~~ (Estado del 19/12/2026, ya superado: ver arriba.)
+
+**Dónde está:** worktree `/Users/damian/Documents/ChatGPT/Crono Unidos/.claude/worktrees/loving-brahmagupta-406796`, rama `claude/gallant-leavitt-3d7f4f`, sobre `main` en `2efa898`. ~~La rama no tiene copia en GitHub: no borrarla.~~ Ya está en GitHub y fusionada (#547); se puede borrar.
 
 ## Pedido del propietario
 
@@ -31,6 +33,9 @@ Los puntos 1 y 2 contradicen `DECISIONS.md`, líneas 126, 134 y 144. Los demás 
 Última corrida acotada: tipos, lint y formato bien; 548 tests pasan y 3 fallan. El test de integración de la regla de permisos está entre los que pasan. No se corrió la verificación completa.
 
 ## Qué falta, en orden
+
+~~Todo lo de esta lista está hecho~~ salvo el celular real y la verificación completa (ver el estado de arriba).
+
 
 1. ~~Cambiar el número de la migración.~~ Hecho (y otra vez el 19/12, a `20270218121000`, porque `main` tomó 120800 y 120900): pasó de `20270218120700`, que también usa la worktree `explorar-asignar-89a7e4`, a `20270218120800`. Volver a comparar con `main` antes de fusionar.
 2. **Confirmar los 3 tests que fallaban.** Ya están actualizados; falta ver la corrida en verde. Eran:
