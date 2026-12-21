@@ -6721,11 +6721,11 @@ a.directory-person-link,
 .song-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
 .song-row-text > small { color: var(--muted); font-size: var(--text-sm); }
 .song-flags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
-.song-play { position: absolute; top: var(--space-1-half); right: var(--size-touch); display: grid; place-items: center; width: var(--size-touch); height: var(--size-touch); color: var(--accent); }
+.song-play { position: absolute; top: var(--space-1-half); right: 0; display: grid; place-items: center; width: var(--size-touch); height: var(--size-touch); color: var(--accent); }
 .song-open { padding: 0 0 var(--space-3); }
 .song-add-target { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--text-sm); }
 .main.estandar .song-add-target { margin-top: var(--space-2); }
-.song-add-form { position: absolute; top: var(--space-1-half); right: calc(2 * var(--size-touch)); margin: 0; }
+.song-add-form { position: absolute; top: var(--space-1-half); right: var(--size-touch); margin: 0; }
 .song-add-form .song-add-plus { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; }
 
 /* Recursos › Canciones (audit 10/12/2026): search and «Filtros» on one row, the
