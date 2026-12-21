@@ -960,6 +960,16 @@ describe("Quién está libre", () => {
     expect(body).not.toContain("Nadie.");
   });
 
+  it("keeps the long «Sin asignar» list behind its own closed fold", async () => {
+    m.rpc = answers({ people_matrix: ok([matrix[0], matrix[4]]) });
+    const body = fold(await draw());
+    expect(body).toMatch(
+      /Sin asignar <small>\(1\)<\/small><\/h3>\s*<details(?![^>]*\bopen\b)[^>]*>\s*<summary>Ver la persona<\/summary>[\s\S]*Eli Suelta/,
+    );
+    // The free people stay listed in the open.
+    expect(body).toMatch(/Libre <small>\(1\)<\/small><\/h3>\s*<ul/);
+  });
+
   it("says so when nobody is free", async () => {
     m.rpc = answers({ people_matrix: ok([matrix[1]]) });
     const body = fold(await draw());

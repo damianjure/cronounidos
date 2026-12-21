@@ -966,7 +966,7 @@ Aprobado punto por punto por el propietario.
 - La matriz del mes va en un pliegue cerrado, «Ver el mes en tabla». Sus accesos a una reunión abren Personas de la reunión, no la vista de consulta.
 - Estado de la reunión en la matriz: «Completo» con reborde verde, «Falta 1» / «Faltan N» en amarillo, «Sin puestos» en gris. Los opcionales no cuentan.
 - Nombres iguales en cobertura y en la reunión: «Pendientes», «No pueden», «Sin asignar». En la reunión, «‹ Cobertura» vuelve a esta pantalla.
-- En Personas de la reunión, quien planifica tiene el pliegue cerrado «Quién está libre»: la gente de la organización por estado para esa reunión: «Libre» primero (puede y su equipo tiene un hueco), después Pendiente, No puede, Confirmado y Sin asignar; los grupos vacíos no se muestran y, si nadie está libre, lo dice en una línea. Filas compactas: 16 entre grupos, 8 dentro. Se asigna desde los puestos, no desde ahí.
+- En Personas de la reunión, quien planifica tiene el pliegue cerrado «Quién está libre»: la gente de la organización por estado para esa reunión: «Libre» primero (puede y su equipo tiene un hueco), después Pendiente, No puede, Confirmado y Sin asignar; los grupos vacíos no se muestran y, si nadie está libre, lo dice en una línea. «Sin asignar» (gente cuyos equipos no tienen huecos, casi siempre la mayoría) muestra solo el número y guarda los nombres en un pliegue cerrado «Ver las N personas». Filas compactas: 16 entre grupos, 8 dentro. Se asigna desde los puestos, no desde ahí.
 - «Contenido por equipo» (vista y editor) muestra los equipos con bloques; el resto va en «Ver los otros N equipos».
 
 

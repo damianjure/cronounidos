@@ -9603,3 +9603,4 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .people-free > p, .people-free h3 { margin: 0; }
 .people-free > section { display: grid; gap: var(--space-2); }
 .people-free .member-list li { padding-block: var(--space-2); }
+.people-free .page-help { margin: 0; }
