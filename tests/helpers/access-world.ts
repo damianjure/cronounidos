@@ -1,6 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { migratedDb } from "../integration/support/migrated-db";
+import { setMailQuiet } from "./mail-quiet";
 
 // PGlite world for the V2 access suites: every migration applied, two orgs,
 // the base teams and one user per access of the plan's matrix. Fictitious data.
@@ -64,6 +65,7 @@ export class World {
     for (const f of readdirSync("supabase/migrations").sort())
       if (f >= first)
         await this.db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+    await setMailQuiet(this.db);
   }
 
   async as<T = Record<string, unknown>>(n: number | null, sql: string) {

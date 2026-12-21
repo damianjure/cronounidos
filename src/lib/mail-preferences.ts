@@ -15,6 +15,7 @@ const MAIL_KINDS = [
   "request",
   "days",
   "week",
+  "team_published",
 ] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 
@@ -60,6 +61,10 @@ export function mailGroups(responsibleOf: string[]): MailGroup[] {
       title: `Como Responsable de ${responsibleOf.length === 1 ? responsibleOf[0] : "equipo"}`,
       options: [
         { kind: "planner_unavailable_response", label: "Alguien no puede" },
+        {
+          kind: "team_published",
+          label: "Se publicó una reunión con tu equipo",
+        },
       ],
     });
   return groups;
