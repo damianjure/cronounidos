@@ -20,9 +20,10 @@ Assumptions (to confirm with the owner):
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
 | T1 | S1-S5 | delegated writer (Sonnet medium; owner rule) | done (checks observed) | 7ba2e62 + correction commit (rls-reviewer: draft-block filter, statuses, eve of the meeting by job, people.active, warnings) |
-| T2 | S1-S5 | parent: review, rls-reviewer, `npm run verify` once, PR, merge and migration | pending | — |
+| T2 | S1-S5 | parent: review, rls-reviewer, `npm run verify` once, PR, merge and migration | done | rls-reviewer fixes 99f2d34; `npm run verify` OK on df24cc9 (8020 tests); PR #575 merged (5869098); migration applied 21/12/2026 |
 
 ## Log
 
 - L1 (21/12/2026, owner): «Termina todas /goal» (all remaining tandas of the mail plan).
 - L2: Risk: item 1 (new migration in production) and item 4 (scheduled job). The owner's «Termina todas» is taken as the go-ahead to merge and apply each tanda's migration, as done for tandas 1 and 2.
+- L3 (21/12/2026, owner): «Sí, aplicá la migración». Done; both cron jobs active.
