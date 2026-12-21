@@ -1,4 +1,7 @@
 import { MeetingNotes } from "@/components/meeting/meeting-notes";
+import { logEvent } from "@/lib/log";
+import { MyMessage } from "@/components/meeting/my-message";
+import { myMessages } from "@/lib/my-message";
 import { MeetingHeading } from "@/components/meeting/meeting-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,13 +61,17 @@ export async function Consultation({
   const agenda = await loadAgenda(id);
   const access = await requireAccess();
   // CRONO-10: the two reads below do not depend on each other.
-  const [tasksResult, notesResult] = await Promise.all([
+  const [tasksResult, notesResult, messagesResult] = await Promise.all([
     access.client && agenda.viewer
       ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
       : null,
     // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
     access.client
       ? access.client.rpc("list_team_notes", { p_org: access.orgId })
+      : null,
+    // Only a Pastor who preaches here gets rows; everybody else, none.
+    access.client && agenda.viewer
+      ? access.client.rpc("my_meeting_messages", { p_meeting: id })
       : null,
   ]);
   // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Lo mío». Las
@@ -92,6 +99,10 @@ export async function Consultation({
       };
     }
   }
+  const ownMessages = myMessages.safeParse(messagesResult?.data ?? []);
+  // Said in the log, not to everybody who opens a meeting and never preaches.
+  if (messagesResult?.error || !ownMessages.success)
+    logEvent("warn", "my_meeting_messages_failed", { operation: "read" });
   const parsedNotes = noteList.safeParse(notesResult?.data ?? []);
   const meetingNotes = parsedNotes.success
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
@@ -180,6 +191,13 @@ export async function Consultation({
         >
           {taskMessages[tarea]}
         </p>
+      )}
+      {ownMessages.success && ownMessages.data.length > 0 && (
+        <div className="fold-list my-message">
+          {ownMessages.data.map((message) => (
+            <MyMessage key={message.id} meetingId={id} message={message} />
+          ))}
+        </div>
       )}
       <section className="panel" aria-label="Actividades">
         <ScopedAgenda

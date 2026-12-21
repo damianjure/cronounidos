@@ -149,6 +149,12 @@ const reshapedLater = [
   "set_message_slides_shared",
   "list_message_slides_marks",
   "get_message_slides",
+  // El Pastor carga el mensaje que predica: cinco funciones nuevas.
+  "open_church_meeting",
+  "message_used_elsewhere",
+  "preaches_message",
+  "my_meeting_messages",
+  "save_my_message",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

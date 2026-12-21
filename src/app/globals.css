@@ -9588,3 +9588,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .give-up-choice legend { padding: 0; color: var(--muted); }
 .give-up-choice label { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; overflow-wrap: anywhere; }
 .give-up-choice input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
+/* 21/12/2026: «Tu mensaje», what a Pastor who preaches edits from the meeting. */
+.main .my-message { margin-bottom: var(--space-2); }
+.main .my-message .fold-row > :is(form, p) { margin: 0; padding-bottom: var(--space-4); }
