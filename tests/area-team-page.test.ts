@@ -417,23 +417,21 @@ const withPerson = () =>
   });
 const askingTeam = [{ teamId, name: "Media" }];
 
-it("offers to ask one person from their row, a date per button", async () => {
+it("offers to ask one person from their row with the day picker, several days in one form", async () => {
   mount(withPerson(), [], undefined, [], {}, [], false, askingTeam);
   const only = rowOf(await render(), "Ana Ficticia");
   expect(only).toContain("Consultar si puede");
   expect(only).toContain(`name="person" value="${uid(30)}"`);
-  expect(only.match(/value="\d{4}-\d{2}-\d{2}" name="dates"/g)).toHaveLength(3);
+  // Four Sundays as real checkboxes (pills), none of them a submit button.
+  expect(
+    only.match(/type="checkbox" name="dates" value="\d{4}-\d{2}-\d{2}"/g),
+  ).toHaveLength(4);
+  expect(only).not.toMatch(/value="\d{4}-\d{2}-\d{2}" name="dates"/);
   expect(only).toContain('name="extra"');
-});
-
-// Enter on the free date must not send the first Sunday too.
-it("keeps the free date in its own form, apart from the date buttons", async () => {
-  mount(withPerson(), [], undefined, [], {}, [], false, askingTeam);
-  const forms = rowOf(await render(), "Ana Ficticia").split("</form>");
-  const free = forms.find((f) => f.includes('name="extra"')) ?? "";
-  const own = free.slice(free.lastIndexOf("<form"));
-  expect(own).not.toContain('name="dates"');
-  expect(own).toContain(`name="person" value="${uid(30)}"`);
+  // One single form: all the days travel together.
+  expect(
+    only.slice(only.indexOf('name="person"')).split("</form>")[0],
+  ).toContain('name="extra"');
 });
 
 it("does not offer to ask without the permission to ask this team", async () => {

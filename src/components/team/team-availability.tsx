@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { DayPicker } from "@/components/availability/day-picker";
 import { SubmitButton } from "@/components/submit-button";
 import {
   answerLabel,
@@ -263,6 +264,7 @@ export async function TeamAvailability({
         <h2 id="ask-title">Consultar fechas</h2>
         {usableBases.length > 0 && (
           <nav aria-label="Fechas de">
+            <p className="muted">¿Para qué reunión?</p>
             <ul className="team-pills">
               {sources.map((x) => (
                 <li key={x.id ?? "domingos"}>
@@ -289,27 +291,15 @@ export async function TeamAvailability({
         >
           <input type="hidden" name="teamId" value={team.teamId} />
           {base && <input type="hidden" name="baseId" value={base.id} />}
-          <fieldset className="field">
-            <legend className="sr-only">Fechas</legend>
-            {days.map((d) => (
-              <label key={d}>
-                <input type="checkbox" name="dates" value={d} /> {dateLabel(d)}
-              </label>
-            ))}
-          </fieldset>
-          {!base && (
-            <label className="field">
-              Otra fecha (opcional)
-              <input type="date" name="extra" min={today} />
-            </label>
-          )}
-          {hasPicks && functionPicks}
-          <PostWarnings days={dayPostMap} source={askSource} />
-          <div>
-            <SubmitButton pendingText="Consultando…">
-              Consultar a todo el equipo
-            </SubmitButton>
-          </div>
+          <DayPicker
+            days={days}
+            today={today}
+            allowExtra={!base}
+            label="Consultar a todo el equipo"
+          >
+            {hasPicks && functionPicks}
+            <PostWarnings days={dayPostMap} source={askSource} />
+          </DayPicker>
         </form>
       </section>
       {wholeTeam.length > 0 && (
@@ -335,25 +325,13 @@ export async function TeamAvailability({
                 ))}
               </select>
             </label>
-            <fieldset className="field">
-              <legend>Domingos</legend>
-              {upcomingSundays(today).map((d) => (
-                <label key={d}>
-                  <input type="checkbox" name="dates" value={d} />{" "}
-                  {dateLabel(d)}
-                </label>
-              ))}
-            </fieldset>
-            <label className="field">
-              Otra fecha (opcional)
-              <input type="date" name="extra" min={today} />
-            </label>
-            <PostWarnings days={dayPostMap} source={formationSource} />
-            <div>
-              <SubmitButton pendingText="Consultando…">
-                Consultar a esta formación
-              </SubmitButton>
-            </div>
+            <DayPicker
+              days={days}
+              today={today}
+              label="Consultar a esta formación"
+            >
+              <PostWarnings days={dayPostMap} source={formationSource} />
+            </DayPicker>
           </form>
         </section>
       )}
