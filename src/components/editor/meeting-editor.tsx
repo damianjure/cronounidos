@@ -669,6 +669,7 @@ export function MeetingEditor({
     return worship?.source === "shared" && !!worship.leaderName;
   };
   const toComplete = blocksToComplete(snapshot.blocks, coveredByWorship);
+  const missingLabel = missingResponsiblesLabel(toComplete.length);
   const [completeStep, setCompleteStep] = useState(0);
   const goToComplete = () => {
     const target = toComplete[completeStep % toComplete.length];
@@ -1686,7 +1687,7 @@ export function MeetingEditor({
                   className="editor-to-complete"
                   onClick={goToComplete}
                 >
-                  <span>{missingResponsiblesLabel(toComplete.length)}</span>
+                  <span>{missingLabel}</span>
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
               )}

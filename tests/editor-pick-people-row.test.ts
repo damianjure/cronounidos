@@ -89,7 +89,10 @@ it("the row button and «Para completar» open the activity on «Personas»", ()
   expect(editor).toContain('tab: DetailTab = "datos"');
 });
 it("the editor button says what is missing, like «Armado»", () => {
-  expect(editor).toContain("{missingResponsiblesLabel(toComplete.length)}");
+  expect(editor).toContain(
+    "const missingLabel = missingResponsiblesLabel(toComplete.length)",
+  );
+  expect(editor).toContain("<span>{missingLabel}</span>");
   expect(editor).not.toContain("Para completar:");
 });
 it("the publish count is the same one «Para completar» uses", () => {
