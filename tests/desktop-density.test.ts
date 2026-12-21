@@ -9,7 +9,9 @@ it("reserves the sidebar gutter only when the sidebar exists", () => {
   // Every rule that sets the gutter must skip visitors: a later rule used to
   // override the first one and keep 248px of empty space on public pages.
   const gutters = [
-    ...css.matchAll(/(\.shell[^{,]*)\{\s*padding-left:\s*24[48]px/g),
+    ...css.matchAll(
+      /(\.shell[^{,]*)\{\s*padding-left:\s*var\(--size-sidebar\)/g,
+    ),
   ].map((match) => match[1]);
   expect(gutters.length).toBeGreaterThan(0);
   for (const selector of gutters) {

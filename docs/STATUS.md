@@ -1,8 +1,10 @@
 # Estado actual — Crono US
 
+> **21/12/2026 · Integración de «Migrar 4 pantallas» sobre «Simplificar por rol»** (rama `feat/migrar-4-pantallas-integrada`, por PR): tokens centralizados (`design:sync`), LinkTabs compartido, íconos de la PWA nuevos, retiro de componentes sin uso y de `react-day-picker`, y los ajustes del Estándar en cronograma, editor y en vivo. Donde chocaban, mandó «Simplificar por rol» (adoptada): paleta Grafito y Ciruela ajustada del 13/12 (valores medidos), Canciones paginada con ficha en hoja, Bandeja en lugar de Entre equipos. De la otra rama se conservan los tonos de equipo y el verde de confirmación claro, más oscuros por contraste.
+
 > **21/12/2026 · Plantillas de correo (aprobadas por el propietario tras verlas en Gmail para Android; sin migraciones; sin publicar; rama `feat/plantillas-correo`):** las 14 plantillas en la dirección «Banda ciruela» quedan como bocetos en `docs/correos/` y sus reglas en DESIGN.md › Correos. Las 4 de cuenta (confirmar correo, elegir contraseña, contraseña cambiada e invitación) se rehicieron en `supabase/templates/` con tablas y fondos en celdas, y cambiaron sus asuntos en `supabase/config.toml`. El nombre pasa a escribirse «Crono US» en toda la app (decisión del propietario, reemplaza la del 15/12). Falta pegarlas en el panel de Supabase real y armar el envío de los avisos de equipo.
 
-> **21/12/2026 · Copia «Simplificar por rol» adoptada** por el propietario: pasa a `DESIGN.md` («Bandeja y simplificar por rol») y va a `main` por PR desde `feat/simplificar-por-rol`. Fusionar y aplicar las seis migraciones a la base real esperan su OK.
+> **21/12/2026 · «Simplificar por rol» publicada:** adoptada por el propietario, en `DESIGN.md` («Bandeja y simplificar por rol»), PR #556 fusionado en `main` y las seis migraciones aplicadas a la base real (historial local y remoto iguales).
 
 > **21/12/2026 · Copia «Simplificar por rol», pedidos del propietario del 20/12 (misma rama, solo en la Mac; sin subir ni publicar; adopción sin decidir):** elegir varios días al preguntar disponibilidad; Disponibilidad del equipo en un renglón por fecha y un solo «Recordarles»; «Ya no puedo» pregunta qué deja; el Pastor cambia título y diapositivas del mensaje que predica desde la reunión (migración `20270218121700`, aplicada solo en la base local). Sin verificar: celular real, «¿Para qué reunión?» y el aviso de mensaje reutilizado en pantalla.
 
@@ -176,6 +178,28 @@
 El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md).
 
 **Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
+
+## Rendimiento de la ficha de Canciones (14/12/2026)
+
+Cambios locales en Recursos. La lista inicial renderiza los resúmenes y las acciones rápidas. Solo la ficha que indica la URL monta sus editores y consulta su cifrado autorizado. Historial consulta una canción al abrir esa pestaña, en paralelo con la próxima reunión editable. Los enlaces conservan búsqueda, filtros y página, y usan `scroll={false}`. Un enlace directo a una canción del pliegue abre «Ver las restantes» y el pliegue sigue abierto al cerrar esa ficha.
+
+La línea base de desarrollo autenticada a 390 × 844 registró una solicitud a Recursos y un salto de 358 px en cada uno de 32 cambios de pestaña. Pasaron 81 pruebas dirigidas, TypeScript, lint, formato y el build de producción en una copia aislada. Una prueba con 50 canciones confirmó cero fichas montadas en la lista inicial y una sola al abrir un enlace directo. Pendiente repetir los tiempos y comprobar el scroll en el navegador autenticado.
+
+Integración del 21/12/2026: la ficha de Canciones sigue el diseño de «Simplificar por rol» (páginas de 10 y ficha en hoja). Solo la canción abierta arma sus paneles y su historial se trae junto con ella; cambiar de pestaña no pide nada más. El pliegue «Ver las restantes» y su enlace directo ya no existen.
+
+## Grafito y Ciruela (14/12/2026)
+
+El propietario confirmó esta paleta para la app. Se integró localmente en los tokens de ambos temas, la selección de pestañas, las tarjetas de énfasis y los íconos de la PWA. En vivo conserva su violeta. Ver [DECISIONS.md](DECISIONS.md#paleta-grafito-y-ciruela--14122026) y [DESIGN.md](../DESIGN.md). Pendiente de despliegue.
+
+## Orden del sistema de diseño (14/12/2026)
+
+Cambios locales. `src/app/tokens.css` centraliza color, márgenes, rellenos, separaciones y tipografía del CSS, con Nunito Sans y un respaldo compartido. `npm run design:sync` genera la salida que necesitan JavaScript, la PWA y las exportaciones. El build comprueba que coincida y se retiró la instantánea de tokens que había quedado vieja. Administración, Cobertura, Personas y Recursos reutilizan `LinkTabs` (Entre equipos ya no existe: lo reemplazó la Bandeja). Se eliminaron las copias de componentes del bootstrap que no tenían consumidores en la app y la dependencia de su calendario de prueba. La guía vigente es [DESIGN.md](../DESIGN.md). La identidad vigente se actualizó a Grafito y Ciruela. Los recortes de pantallas aprobados continúan como propuestas.
+
+Verificación: 4.064 pruebas fuera de integración pasan (13 omitidas), lint sin errores, tipos y build de producción correctos. Pasada visual local con datos ficticios en Agenda y Recursos a 390 px en claro, y Personas a 1280 px en oscuro. La copia sin conexión conserva el respaldo de sistema. Falta comprobar en un teléfono físico.
+
+## Propuesta de reportes de la app (14/12/2026)
+
+Se documentó [Reportar un problema o sugerir una mejora](producto/REPORTES-DE-LA-APP.md). Incluye envío con captura, contacto manual por WhatsApp y una bandeja donde el análisis contrasta lo recibido con decisiones vigentes antes de la revisión de Administración. Estado documental, pendiente de definir el alcance de implementación.
 
 ## 12/12/2026 — Alta con aprobación del Responsable: en producción (#410)
 

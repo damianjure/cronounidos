@@ -167,7 +167,7 @@ export default async function Material({
       {reviewRows.length > 0 && (
         <section className="panel stack" aria-labelledby="lyrics-reviews">
           <h2 id="lyrics-reviews">Letras corregidas</h2>
-          <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
+          <ul className="list-indent">
             {reviewRows.map((r) => (
               <li key={r.songId} className="review-row">
                 <span>

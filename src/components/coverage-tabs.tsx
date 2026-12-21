@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { LinkTabs } from "@/components/ui/link-tabs";
 
 export type CoverageTab = "calendario" | "puestos" | "personas";
 
@@ -16,35 +17,34 @@ export function CoverageTabs({
   showPuestos?: boolean;
   showPersonas: boolean;
 }) {
-  const tabs: [CoverageTab, string, string][] = [
-    ["calendario", "Calendario", `/calendario?month=${month}`],
-    ...(showPuestos
-      ? ([["puestos", "Puestos", `/cobertura?month=${month}`]] as [
-          CoverageTab,
-          string,
-          string,
-        ][])
-      : []),
-    ...(showPersonas
-      ? ([["personas", "Personas", `/cobertura/personas?month=${month}`]] as [
-          CoverageTab,
-          string,
-          string,
-        ][])
-      : []),
+  const tabs = [
+    {
+      key: "calendario",
+      label: "Calendario",
+      href: `/calendario?month=${month}`,
+    },
   ];
+  if (showPuestos) {
+    tabs.push({
+      key: "puestos",
+      label: "Puestos",
+      href: `/cobertura?month=${month}`,
+    });
+  }
+  if (showPersonas) {
+    tabs.push({
+      key: "personas",
+      label: "Personas",
+      href: `/cobertura/personas?month=${month}`,
+    });
+  }
   return (
-    <nav className="coverage-tabs" aria-label="Vistas de cobertura">
-      {tabs.map(([key, label, href]) => (
-        <Link
-          key={key}
-          href={href}
-          aria-current={current === key ? "page" : undefined}
-        >
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <LinkTabs
+      label="Vistas de cobertura"
+      className="coverage-tabs"
+      current={current}
+      tabs={tabs}
+    />
   );
 }
 

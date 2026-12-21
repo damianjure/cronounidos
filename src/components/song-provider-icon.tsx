@@ -23,7 +23,7 @@ export function SongProviderIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       data-provider={provider}
-      style={{ verticalAlign: "-0.15em", marginRight: "0.3em" }}
+      className="song-provider-icon"
     >
       {provider === "YouTube" ? (
         <>

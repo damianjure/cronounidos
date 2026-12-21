@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import { ScrollCurrentIntoView } from "@/components/admin/scroll-current-into-view";
 
 const sections = [
@@ -18,17 +18,12 @@ export type AdminSection = (typeof sections)[number]["key"];
 // phones; the current pill is brought into view.
 export function AdminTabs({ current }: { current: AdminSection }) {
   return (
-    <nav className="admin-tabs" aria-label="Secciones de administración">
-      <ScrollCurrentIntoView />
-      {sections.map((s) => (
-        <Link
-          key={s.key}
-          href={s.href}
-          aria-current={s.key === current ? "page" : undefined}
-        >
-          {s.label}
-        </Link>
-      ))}
-    </nav>
+    <LinkTabs
+      label="Secciones de administración"
+      className="admin-tabs"
+      current={current}
+      tabs={sections}
+      accessory={<ScrollCurrentIntoView />}
+    />
   );
 }

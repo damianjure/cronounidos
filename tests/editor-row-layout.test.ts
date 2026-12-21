@@ -33,7 +33,8 @@ it("the drag help draws the shared two-line move icon, not a typed glyph", () =>
 
 it("the second line is pulled under the title so the two read as one group", () => {
   expect(css).toMatch(
-    /\.shell \.editor-timeline \.editor-block \.block-meta \{[^}]*margin-top:\s*-8px/,
+    // -8px, written with the spacing token.
+    /\.shell \.editor-timeline \.editor-block \.block-meta \{[^}]*margin-top:\s*calc\(var\(--space-2\) \* -1\)/,
   );
 });
 

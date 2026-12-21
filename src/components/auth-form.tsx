@@ -145,18 +145,14 @@ export function AuthForm({
         </Link>
       )}
       <h1>{heading}</h1>
-      {mode === "signup" && (
-        <p className="muted" style={{ marginTop: 12 }}>
-          {SIGNUP_NOTE}
-        </p>
-      )}
+      {mode === "signup" && <p className="muted auth-copy">{SIGNUP_NOTE}</p>}
       {mode === "recover" && (
-        <p className="muted" style={{ marginTop: 12 }}>
+        <p className="muted auth-copy">
           Escribí tu correo y te mandamos un enlace.
         </p>
       )}
       {mode === "update" && accountEmail && (
-        <p className="muted" style={{ marginTop: 12 }}>
+        <p className="muted auth-copy">
           Para <strong>{accountEmail}</strong>
         </p>
       )}

@@ -1,3 +1,4 @@
+import { resolveDesignTokens } from "./helpers/css-rules";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -42,7 +43,7 @@ it("phone cells are 44px tall and keep the day button at least 44px", () => {
 });
 
 it("the agenda title keeps room above the bottom navigation when scrolled into view", () => {
-  expect(css).toMatch(
+  expect(resolveDesignTokens(css)).toMatch(
     /\.calendar-selected-day h3 \{ scroll-margin-bottom: calc\(var\(--bottom-nav-h\) \+ 176px/,
   );
 });

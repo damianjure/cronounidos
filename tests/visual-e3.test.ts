@@ -1,3 +1,4 @@
+import { resolveDesignTokens } from "./helpers/css-rules";
 import { readFileSync } from "node:fs";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -147,7 +148,9 @@ describe("measured on the local stack (E3)", () => {
   it("«Ver las N» keeps a 44 px touch target without growing the title", () => {
     const link = rule(".vista-inicio .inicio-group-title .title-action");
     expect(link).toMatch(/min-height:\s*44px/);
-    expect(link).toMatch(/margin-block:\s*-12px/);
+    expect(resolveDesignTokens(link)).toMatch(
+      /margin-block:\s*calc\(-1 \* 12px\)/,
+    );
   });
   it("«Te piden una respuesta» titles its card with an h2, like option 1", () => {
     const card = readFileSync(
