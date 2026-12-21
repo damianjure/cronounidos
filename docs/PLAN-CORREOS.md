@@ -52,7 +52,7 @@ Las tandas 1, 5 y 6 tocan migraciones y van solas, como pide AGENTS.md. Cada tan
 2. Pedido: decidido el 21/12/2026 agregar el cambio de dos fechas («El 3 por el 10»): el pedido suma la tarea que se ofrece a cambio, y la app (pedir, aceptar, rechazar) lo muestra igual que el correo. Plazo decidido el 21/12/2026: 3 días desde que se pide; el correo dice la fecha con el mes («Respondé antes del jueves 24 de diciembre»). Supuesto a confirmar al construir: si la primera de las dos reuniones es antes, el plazo vence antes de esa reunión.
 3. Días: decidido el 21/12/2026: sale el 20 de cada mes y pregunta por el mes siguiente; lista las reuniones publicadas de ese mes. Supuesto a confirmar al construir: si el mes siguiente no tiene reuniones publicadas, no se manda. Además (decidido el 21/12/2026), el Responsable de equipo puede mandar el pedido a su equipo cuando quiera, con un botón en la pantalla del equipo. Supuestos a confirmar al construir: elige el mes; le llega solo a su equipo; cuenta para el tope diario y no se puede repetir el mismo mes en el mismo día.
 4. Resumen semanal: decidido el 21/12/2026: le llega solo a quien tiene algo esa semana (tareas propias o, si es Responsable, puestos sin cubrir o personas sin responder en su equipo). Una semana sin nada no manda correo.
-5. Plan de Brevo: ¿es el gratis (300 por día)? Define el tope.
+5. Plan de Brevo: decidido el 21/12/2026: el gratis, 300 correos por día sumando los de Supabase Auth. Supuesto a confirmar al construir: los masivos (resumen y días) frenan al llegar a 250, así quedan 50 para cuenta, seguridad y avisos urgentes.
 6. Límite de Auth: el panel dice 30 correos por hora y `supabase/config.toml` dice 100. ¿Se iguala el panel a 100?
 
 ## Sin confirmar
