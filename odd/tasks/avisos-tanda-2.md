@@ -18,7 +18,7 @@ Source: docs/PLAN-AVISOS.md, decisions 3 and 5 of 21/12/2026.
 
 - [x] T1 Review mail, S1-S5. Delegated writer.
 - [x] T2 Three switches, S6-S8. After T1 (same files).
-- [ ] T3 Docs, access review, `npm run verify`, push, PR. Inline.
+- [x] T3 Docs, access review, `npm run verify`, push, PR. Inline.
 
 ## Log
 
@@ -28,3 +28,4 @@ Source: docs/PLAN-AVISOS.md, decisions 3 and 5 of 21/12/2026.
 - L4 T2: RED 6, then GREEN; 692 related tests pass (the unguarded reader inventory needed one entry, with the owner's OK to continue). A form from the old screen is refused instead of turning everything off.
 - L5 rls-reviewer (21/12/2026): nothing blocking. Fixed with RED then GREEN: a private rehearsal sent to review reached a publisher who cannot read it; an unsent mail kept the old date after a resend; `returned` now asks for an approved profile. Two stops by the failure hook in between, both from test setup or a test of mine; the owner said to go on each time.
 - L6 Mi cuenta tried on the local app at 360 px, light and dark, with Admin, Coordinación, Responsable, Integrante and Pastor: three switches, turned off with the keyboard, kept after reload, old form refused, no overflow, no page errors. Page gaps in rule. The design audit reports one failure that was there before (20 px title of every account sheet).
+- L7 Owner: «Sí, fusioná el #584 y aplicá las migraciones». Merged as 1e36cfd, app live, then both migrations applied and checked on the real Supabase.
