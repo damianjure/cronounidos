@@ -177,6 +177,8 @@ const reshapedLater = [
   "mail_quiet",
   "mail_quiet_now",
   "mutable_mail_kinds",
+  // Avisos tanda 2: a qué interruptor de Mi cuenta pertenece cada correo.
+  "mail_topic",
   "enqueue_mail",
   "claim_mail_emails",
   "finish_mail_email",
@@ -213,6 +215,11 @@ const reshapedLater = [
   "expire_operational_notices",
   // Mi servicio: «puedo» y «no puedo» se guardan juntos.
   "set_day_answers",
+  // Avisos tanda 2: correo de «enviar a revisión» y «devuelto». El disparador
+  // nuevo sobre meeting_reviews no cambia las dos funciones públicas.
+  "queue_review_mail",
+  "review_mail_stamp",
+  "review_mail_open",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

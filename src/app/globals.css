@@ -9282,8 +9282,6 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .account-notices h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-section); font-weight: var(--weight-heavy); }
 .account-notices > h3:first-child { margin-top: 0; }
 .account-notices .muted { margin: 0 0 var(--space-3); font-size: var(--text-sm); }
-.account-notices .notice-group { margin: 0 0 var(--space-3); padding: 0; border: 0; }
-.account-notices .notice-group legend { padding: 0; margin-bottom: var(--space-1); color: var(--muted); font-size: var(--text-sm); }
 .notice-option { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); border-bottom: 1px solid var(--line); }
 .notice-option > span { display: grid; }
 .notice-option small { color: var(--muted); font-size: var(--text-sm); }

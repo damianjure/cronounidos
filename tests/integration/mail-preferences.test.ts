@@ -163,6 +163,10 @@ it("a muted kind is not claimed and its job is closed; other kinds still go out"
   await publish("2099-01-11");
   const jobs = await claim();
   expect(jobs.map((j) => j.message.kind)).toEqual(["schedule_changed"]);
+  // «Lo que me toca» turned off covers it too.
+  await setMuted(4, ["topic_mine"]);
+  await publish("2099-01-18");
+  expect(await claim()).toEqual([]);
 });
 
 it("a muted job already tried once goes to review, not cancelled", async () => {
@@ -193,7 +197,7 @@ it("the feedback mail honours «feedback_requested»", async () => {
           (gen_random_uuid(),'${meeting}','${org}','${id(6)}',now()-interval '1 minute');
    insert into private.feedback_email_outbox(request_id) select id from private.feedback_requests;
    set session_replication_role=origin;`);
-  await setMuted(4, ["feedback_requested"]);
+  await setMuted(4, ["topic_asks"]);
   const jobs = await claimFeedback();
   expect(jobs).toHaveLength(1);
   const sent = await db.query<{ user_id: string }>(

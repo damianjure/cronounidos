@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAIL_KINDS } from "@/lib/mail/kinds";
 import { mailHtml } from "@/lib/notifications/mail-html";
-import { mailGroups } from "@/lib/mail-preferences";
 
 const origin = "https://crono.example.invalid";
 const days = MAIL_KINDS.days;
@@ -69,12 +68,5 @@ describe("days", () => {
     expect(() => days.render({ ...payload, extra: 1 }, origin)).toThrow();
     expect(() => days.render({ month: "enero" }, origin)).toThrow();
     expect(() => days.render({ ...payload, days: ["3"] }, origin)).toThrow();
-  });
-});
-
-describe("mute option", () => {
-  it("is listed so a person can switch it off", () => {
-    const kinds = mailGroups([]).flatMap((g) => g.options.map((o) => o.kind));
-    expect(kinds).toContain("days");
   });
 });
