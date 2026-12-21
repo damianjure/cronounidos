@@ -1,12 +1,14 @@
 # Plan: gestión de personas con menos toques
 
+**Estado al 21/12/2026:** cerrado. Las siete tandas se publicaron juntas en #437 (13/12/2026) y sus migraciones `20270126100000` a `20270131100000` se aplicaron al Supabase real ese día. Lo que queda abierto no es de este plan: las notificaciones al celular (el correo ya está, ver abajo) y los ítems sueltos de [PENDIENTES.md](PENDIENTES.md).
+
 Origen: auditoría de la gestión de personas por rol (Administración, Programa, Responsable de equipo, Integrante), 13/12/2026. Hallazgos comprobados contra `main` (`5bdd263`) leyendo el código; los toques son de lectura, no medidos en pantalla. Lo que ya resolvió [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md) (duplicar con fecha, «Copiar la anterior», asignar en 3 toques, «Última vez», cargar varias personas) no se repite acá.
 
 Regla del plan: cada cambio mejora un toque o una duda real de una persona. Nada de mecanismos nuevos donde alcanza reusar uno que ya existe.
 
 ## Pendiente prioritario, fuera de este plan
 
-**Avisos fuera de la app.** Hoy asignar, cambiar, sacar a alguien o que alguien se baje solo se ve abriendo la app (no hay correo ni notificación del celular). Decisión del propietario, 13/12/2026: queda pendiente con prioridad; primero **correo**, el celular después. Ver la entrada en [PENDIENTES.md](PENDIENTES.md).
+**Avisos fuera de la app.** ~~Hoy asignar, cambiar, sacar a alguien o que alguien se baje solo se ve abriendo la app (no hay correo ni notificación del celular).~~ El **correo** ya está construido (etapa 6 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md), #441; «alguien se bajó» llega solo al Responsable con `20270218100000`; plantillas de marca en #557). Decisión del propietario, 13/12/2026: el celular (notificaciones) va después y sigue sin construir; ver [PENDIENTES.md](PENDIENTES.md).
 
 ## Tandas
 
@@ -20,7 +22,7 @@ Problema: alguien se baja y quien planifica tarda unos 8 toques en reemplazarlo,
 - [x] La lista de reemplazo en vivo (`positions-replacements.tsx`) usa la misma lista que asignar (`src/lib/staffing/assign-list.ts`: «Pueden / Sin respuesta / No pueden» y «Última vez»), en vez de nombres sueltos.
 - [x] Al copiar una reunión, decir qué puestos quedaron libres y por qué («Ana no puede ese día», «Juan está en otra reunión»). Hoy quedan libres sin aviso (`20270123100000`).
 
-Meta: del aviso al reemplazo en 3 toques. Observado en local a 360 px el 13/12/2026 (aviso → persona → «Asignar a …»); pantallas aprobadas por el propietario el 13/12/2026. Migración: `20270126100000_copy_left_free.sql`, sin aplicar al Supabase real.
+Meta: del aviso al reemplazo en 3 toques. Observado en local a 360 px el 13/12/2026 (aviso → persona → «Asignar a …»); pantallas aprobadas por el propietario el 13/12/2026. Migración: `20270126100000_copy_left_free.sql`, aplicada al Supabase real el 13/12/2026 (#437).
 
 ### Tanda 2 · Repartir mejor
 
@@ -38,7 +40,7 @@ Problema: poner a alguien en dos reuniones a la misma hora se ve solo en un plie
 - [x] Al asignar, si la persona ya está en otra reunión a esa hora, decirlo en el mensaje de guardado (`staffPosition`, `src/lib/staffing-actions.ts`), con la reunión y la hora.
 - [x] El diálogo de publicar cuenta también los cruces (`publish-preview.ts`; ya cuenta vacíos y por confirmar).
 
-Construida el 13/12/2026 en la rama `feat/cruces-a-la-vista` (el propietario aprobó el formato del diálogo de publicar, que pasa a lista «Para revisar» y líneas cortas; y el texto del aviso al asignar; migración `20270127100000` sin aplicar en producción).
+Construida el 13/12/2026 en la rama `feat/cruces-a-la-vista`, ya fusionada en #437 (el propietario aprobó el formato del diálogo de publicar, que pasa a lista «Para revisar» y líneas cortas; y el texto del aviso al asignar; migración `20270127100000`, publicada y aplicada el 13/12/2026 con #437).
 
 ### Tanda 4 · El integrante responde como quiere
 
@@ -48,7 +50,7 @@ Construida el 13/12/2026 en la rama `feat/cruces-a-la-vista` (el propietario apr
 - [x] «Cancelar pedido» en un cambio pendiente (`cancel_swap` existe y no se usa).
 - [x] Aviso a quien pidió el cambio cuando se aprueba (hoy solo se avisa el rechazo; migración aditiva en `decide_swap`).
 
-Pantallas aprobadas por el propietario el 13/12/2026. Migraciones `20270128100000`, `20270128100100` y `20270128100200`, sin aplicar al Supabase real.
+Pantallas aprobadas por el propietario el 13/12/2026. Migraciones `20270128100000`, `20270128100100` y `20270128100200`, aplicadas al Supabase real el 13/12/2026 (#437).
 
 ### Tanda 5 · Días que no puedo
 

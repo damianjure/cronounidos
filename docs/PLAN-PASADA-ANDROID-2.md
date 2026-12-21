@@ -1,5 +1,7 @@
 # Plan: pasada en el celular Android (versión eficiente)
 
+> **Estado al 21/12/2026: sesiones reemplazadas, entorno vigente.** Las sesiones F0–F9 (§5) las reemplazó [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md), corrido entero el 09/12/2026 (B0–B11); no se vuelven a correr. Siguen en uso el entorno y las cuentas (§1–§3, §6), que usa `scripts/pasada-adb.sh` con `scripts/fixtures/pasada-android.mjs`, y la receta de pg_cron de §2. Abierto: lo de §8, que ya está anotado en [PENDIENTES.md](PENDIENTES.md) (no se vuelve a anotar acá).
+
 ## Contexto
 La obra de agrupación y navegación ya está en `main` y desplegada. Falta verificar en un teléfono real que todo se vea y funcione: pantallas, modales, avisos, confirmaciones y rechazos, roles, equipos, contenido y música. Este plan **reemplaza** el de `docs/PLAN-PASADA-ANDROID.md` (13 etapas por tema → 1 bloque automático + 8 sesiones en el teléfono, con una checklist de superficies que solo se cierra con evidencia). Diseñado con Opus 5.5 a partir de un relevamiento del código.
 
@@ -75,7 +77,7 @@ Motivo: repetían lo ya cubierto por F0 (347 capturas por rol) y por `tests/e2e-
 
 ## 8. Pendientes a anotar en `docs/PENDIENTES.md` (no se construyen ahora)
 - [ ] **Reestructurar la entrada pública y mejorar la carga.** Unir en `/` agenda + llamada a la acción + login (hoy `/` = agenda con `force-dynamic`; `/ingresar` = AuthForm), jerarquizar Google, separar contraseña de enlace por correo. Rendimiento: `/` hace `public_agenda` y `public_now` en serie; `/inicio` hace 2 RPC secuenciales antes del `Promise.all`, ~20–25 llamadas en 5+ etapas, sin Suspense ni caché, `loadNavContext` duplicado servidor+cliente, un `getUser` por página. Propuesta: paralelizar, streaming con Suspense, un contexto de navegación por request, caché para lo público; **medir antes** (TTFB y LCP en el teléfono).
-- [ ] **Recordatorios pg_cron cortos para pruebas** (receta de §2); documentarla en `docs/SETUP.md`.
+- [ ] **Recordatorios pg_cron cortos para pruebas** (receta de §2); documentarla en `docs/SETUP.md`. _(21/12/2026: ya documentada en `docs/SETUP.md` (punto 4 de las pruebas) con `scripts/pasada-cron-corto.mjs`; sigue abierto solo como «prueba en base local con cron» en PENDIENTES.md.)_
 
 ## 9. Riesgos
 Service worker sirviendo la build vieja (limpiar sitio tras cada `next build`); `adb reverse` se cae al reconectar (script de rearmado); desfase de reloj de Colima y ventanas ART/UTC; Playwright `_android` experimental (plan B por CDP); X1 saca el foco de Chrome.

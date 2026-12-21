@@ -1,5 +1,7 @@
 # Plan: ordenar roles y permisos (auditoría del 10/12/2026)
 
+**Estado al 21/12/2026:** casi cerrado. Etapas 1, 2, 3, 5, 7 y 8 cubiertas y publicadas (#363 a #366, #375, #376 y #413); abiertas la 6 (el predicador oculto se reemplaza con solo `plan`: `set_message_preacher` no cambió desde `20261118140000`), partes de la 4 (ficha `/personas/[id]`, `remove_area_member`, pantalla «Manejar integrantes») y de la 9 (falta `tests/integration/permisos-escritura-directa.test.ts`). Lo abierto está en [PENDIENTES.md](PENDIENTES.md) («Ordenar roles y permisos»).
+
 Auditoría hecha sobre `main` `8edc536`, sin cambiar código. Este documento es el plan para retomarla en otra sesión. Cada etapa es una rama y un PR. Las etapas 1 a 4 corrigen agujeros comprobados; la 5 a 7 alinean el código con decisiones del propietario; la 8 y la 9 ordenan documentos y pruebas.
 
 ## Cómo se comprobó
@@ -131,4 +133,4 @@ Comparado con lo fusionado en [#361](https://github.com/damianjure/cronounidos/p
 | 8. Documentos sin contradicciones | Cubierta (publicada el 12/12/2026, #413) | Las cuatro respuestas del propietario del 10/12/2026 están en `DECISIONS.md › Documentos sin contradicciones`; `ROLES-V2.md` y `src/lib/area-roles.ts` corregidos. `private.user_may_invite` alineado con `20270121103000`. |
 | 9. Pruebas que fijan el modelo real | Parcial | Hay pruebas por etapa (`permission-grants-guard`, `songs-write-owner`, `assign-faculty-not-master-key`, `music-rehearsal-scope`). No existen `tests/integration/permisos-escritura-directa.test.ts` ni la prueba que lista las tablas escribibles por `authenticated`, y `v2-access-matrix.test.ts` no nombra los predicados de la etapa. |
 
-Quedan abiertas: 6 completa; 4 y 9 parciales; en 2, solo la comprobación marcada; la 3 se cierra al fusionar la rama 3b. Las decisiones del propietario 1 y 2 de «Decisiones pendientes» ya están aplicadas en `main` (#365, #366 y #375); la 4 se respondió el 10/12/2026 (etapa 8).
+Quedan abiertas: 6 completa; 4 y 9 parciales; en 2, solo la comprobación marcada; ~~la 3 se cierra al fusionar la rama 3b~~ la 3 quedó cerrada y publicada el 12/12/2026 (#413, como dice su fila). Las decisiones del propietario 1 y 2 de «Decisiones pendientes» ya están aplicadas en `main` (#365, #366 y #375); la 4 se respondió el 10/12/2026 (etapa 8).

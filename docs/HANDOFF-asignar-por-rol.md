@@ -1,8 +1,13 @@
 # Handoff: asignar por rol (opciones A y B)
 
-Actualizado el 19/12/2026. Rama `feat/asignar-por-rol`, creada desde `claude/publicar-responsables-guardado-28cb2d` (`bd9a54d`, PR #543 sin fusionar). Nada está publicado: sin push, sin PR.
+**Estado al 21/12/2026: cerrado, no retomar.** #543 se fusionó (`1af7989`); T2 a T6 entraron por #548 (`1d2f3e5`, `3ec11bd`, `efdadeb`) y el cierre por #549. Las migraciones `20270218120700`, `…0800` y `…0900` están en `main` y aplicadas al Supabase real (19/12/2026, ver `STATUS.md`). Lo que sigue abierto vive en [PENDIENTES.md](PENDIENTES.md), sección «Asignar por rol: lo que quedó afuera». Lo de abajo es el registro de cómo se trabajó, con su estado de entonces.
+
+Actualizado el 19/12/2026. ~~Rama `feat/asignar-por-rol`, creada desde `claude/publicar-responsables-guardado-28cb2d` (`bd9a54d`, PR #543 sin fusionar). Nada está publicado: sin push, sin PR.~~ (Ya publicado: ver el estado de arriba.)
 
 ## Retomar
+
+~~Los tres pasos de abajo ya no hacen falta: no hay nada que retomar de este traspaso.~~
+
 1. Leer `odd/tasks/asignar-por-rol.md` hasta `## Log`: specs S1–S7, tareas T1–T6 y el log con las palabras del propietario.
 2. `git log --oneline -6`. Esperado: `739abc9` (T1), `103c6ad`, y los commits de documentación de los bocetos.
 3. Análisis, bocetos y evidencia: `docs/wireframes/asignar-simple/` (`README.md`, `index.html`).
@@ -24,6 +29,9 @@ Actualizado el 19/12/2026. Rama `feat/asignar-por-rol`, creada desde `claude/pub
   - Falta una corrida completa de `npm run test:rls` sobre el estado final: la última completa dio 2 fallas, ya corregidas y vueltas a correr por archivo.
 
 ## Falta
+
+~~T2 a T6 y la corrida completa~~ Hecho: T2 a T6 están en #548. Lo que queda está en PENDIENTES.md.
+
 - **T2:** hoja «Pedir a {equipo}» (S1). Crea el puesto vacante con `configure_meeting_position`. Coordinación tiene `plan`, pero la función pide además `edit_roles` sobre el equipo, y para equipos ajenos hay que ver cómo se resuelve sin darle permisos nuevos. Avisa al Responsable. Si el puesto no existe, la hoja dice «¿Falta uno? Pedíselo a {responsable}.».
 - **T3:** «Falta {rol}» en Inicio del Responsable, con «Elegir quién». Debe llevarlo a `/personas` del borrador y pasar el día de la reunión a la hoja (`loadStaffingOnlyNav`, `src/lib/meeting-nav.ts:160`, hoy no lo trae).
 - **T4:** «Lidera hoy» deducido (S6).

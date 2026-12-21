@@ -33,17 +33,29 @@ Se leen y se actualizan con cada cambio.
 | [MOBILE-UX.md](MOBILE-UX.md) | Complemento de interacción móvil enlazado desde DESIGN. |
 | [REFACTOR-ARCHIVOS-GRANDES.md](REFACTOR-ARCHIVOS-GRANDES.md) | Plan para partir `meeting-editor.tsx`, `live-console.tsx` y `globals.css`. |
 
-### Planes en marcha
+### Planes y traspasos (con su estado al 21/12/2026)
 
-| Documento | Para qué sirve |
+Cada uno lleva una etiqueta: **cerrado** (construido y publicado, solo registro), **abierto** (queda trabajo) o **reemplazado** (no seguir; apunta al plan que lo sustituyó). La etiqueta resume el bloque «Estado al 21/12/2026» que cada documento tiene arriba.
+
+| Documento | Estado y para qué sirve |
 | --- | --- |
-| [PLAN-UI-UX.md](PLAN-UI-UX.md) | Plan UI/UX por pantalla, medido (17/12/2026): tandas, estado y cómo se trabaja cada una. |
-| [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) | Revisión final en un celular real con todos los roles; se corre al decir «hacer prueba con celular». |
-| [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md) | Las mejoras visuales E1–E9 (terminadas el 08/12/2026). |
-| [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) | Plan de «Crono reordenada» (decisiones del 25/11/2026). |
-| [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md) y [CHECKLIST-PRUEBAS-UI-CELULAR.md](CHECKLIST-PRUEBAS-UI-CELULAR.md) | Construcción de la UI en el celular y lista de pruebas a mano. |
-| [PLAN-PASADA-ANDROID.md](PLAN-PASADA-ANDROID.md), [PLAN-PASADA-ANDROID-2.md](PLAN-PASADA-ANDROID-2.md) | Método de la pasada en Android; lo usan `scripts/pasada-adb.sh` y `scripts/fixtures/pasada-android.mjs`. |
-| [PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md) | Plan de publicación de `feat/jerarquia-piloto` (ejecutado el 05–07/12/2026; queda como registro). |
+| [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md) | **Abierto** (solo la etapa 7, probar con tres personas; es el único lugar para esa prueba). Etapas 1 a 6 publicadas en #441. |
+| [PLAN-UI-UX.md](PLAN-UI-UX.md) | **Cerrado** en lo planeado (tandas 0 a 7 publicadas); quedan los pendientes sueltos del final. |
+| [PLAN-REVISION-FINAL.md](PLAN-REVISION-FINAL.md) | **Abierto como guion repetible:** corrido el 09/12/2026; se vuelve a correr al decir «hacer prueba con celular». |
+| [PLAN-ARMAR-REUNION.md](PLAN-ARMAR-REUNION.md) | **Abierto** en pocas cosas (recorrido a 360 px con toques medidos, varias fechas de una vez, «Ocupada» en otro equipo); el resto está en producción. |
+| [PLAN-PERMISOS.md](PLAN-PERMISOS.md) | **Abierto**: etapa 6 y partes de la 4 y la 9; las demás, publicadas. |
+| [PLAN-GESTION-PERSONAS.md](PLAN-GESTION-PERSONAS.md) | **Cerrado** (#437); falta solo el aviso al celular, que va después del correo. |
+| [PLAN-CODIGOS-ERROR-CLIENTE.md](PLAN-CODIGOS-ERROR-CLIENTE.md) | **Cerrado** (17/12/2026, #504 a #511). |
+| [PLAN-MEJORAS-VISUALES.md](PLAN-MEJORAS-VISUALES.md) | **Cerrado** (E1–E9, #321); queda la marca propia, a cargo del propietario. Su paleta fue **reemplazada** por «Grafito y Ciruela». |
+| [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md) | **Cerrado** en lo construido (etapas 0 a 7.4); su paleta «Tinta y celeste» fue **reemplazada**. Queda el recuento final de pantallas. |
+| [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md) y [CHECKLIST-PRUEBAS-UI-CELULAR.md](CHECKLIST-PRUEBAS-UI-CELULAR.md) | **Cerrado** (fases 0 a 7, #251 a #260); la lista de pruebas a mano sigue como referencia. |
+| [PLAN-REPASO-CELULAR-ROLES.md](PLAN-REPASO-CELULAR-ROLES.md) | **Cerrado** (corrido el 14/12/2026); su último paso, probar con tres personas, es la etapa 7 de PLAN-UX-POR-ROL. |
+| [PLAN-PASADA-ANDROID-2.md](PLAN-PASADA-ANDROID-2.md) | **Reemplazado** en sus sesiones por PLAN-REVISION-FINAL; **vigente** el entorno y las cuentas (§1–§3), que usan `scripts/pasada-adb.sh` y `scripts/fixtures/pasada-android.mjs`. |
+| [PLAN-PASADA-ANDROID.md](PLAN-PASADA-ANDROID.md) | **Reemplazado** por PLAN-PASADA-ANDROID-2 y luego por PLAN-REVISION-FINAL; solo antecedente del método. |
+| [PLAN-PUBLICACION-JERARQUIA.md](PLAN-PUBLICACION-JERARQUIA.md) | **Cerrado** (ejecutado el 05–07/12/2026; queda como registro). |
+| [HANDOFF-asignar-por-rol.md](HANDOFF-asignar-por-rol.md) | **Cerrado** (#543 y #548 a #549); lo abierto está en PENDIENTES. |
+| [HANDOFF-indicaciones-en-vivo-19-12.md](HANDOFF-indicaciones-en-vivo-19-12.md) | **Cerrado** salvo probar en un celular real (#547). |
+| [HANDOFF-faltafinal-12-12.md](HANDOFF-faltafinal-12-12.md) | **Reemplazado** por STATUS y PENDIENTES; solo quedan sus consejos de entorno. |
 
 ## Referencias
 

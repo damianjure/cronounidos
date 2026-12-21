@@ -2,7 +2,7 @@
 
 Construye las decisiones del 25/11/2026 registradas en [DECISIONS.md](DECISIONS.md) (desde «Inicio: tu asignación antes que completar el equipo» hasta «Paleta "Tinta y celeste"»). El esquema y los recorridos están en [flujos/app-reordenada-2026-11-25.md](flujos/app-reordenada-2026-11-25.md); el mapa de pantallas en [referencias/mapa-pantallas.md](referencias/mapa-pantallas.md).
 
-- **Estado:** plan propuesto, sin empezar. Nada de esto está en el código.
+- **Estado al 21/12/2026:** construido. Cada etapa, de la 0 a la 7.4, tiene su entrada «Crono reordenada, etapa …» en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md) (27/11/2026), y en `main` están, comprobadas: 0.3 (`20261215090000_production_cleanup.sql`), 1.2 (`src/components/access-denied.tsx`) y 6.1, 6.3 y 7.1–7.4 (migraciones y pantallas); las demás no se cotejaron una por una contra `main`. Reemplazado: la paleta «Tinta y celeste» (1.1) por «Grafito y Ciruela» (DESIGN.md, 13/12/2026). Abierto: el recuento final de pantallas y la prueba con personas, que se lleva en la etapa 7 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md) (no hacerla acá). Lo que sigue se conserva como registro de lo decidido, no como lista de tareas.
 - **Regla de la obra:** no hay uso real, así que se simplifica sin redirecciones ni capas de compatibilidad (DECISIONS, «Simplificar sin cuidar compatibilidad»). Las migraciones versionadas no se editan: se agrega una nueva.
 - **Antes de cada tarea:** `node scripts/mapa/check.mjs <términos>` y leer lo que encuentra (expande Producción → Programa → Coordinación).
 
@@ -32,7 +32,7 @@ Tamaño: **S** hasta ~150 líneas, **M** hasta ~400, **L** más de 400 (se parte
 
 | # | Tarea | Archivos | Riesgo | Tamaño |
 |---|---|---|---|---|
-| 1.1 | Paleta «Tinta y celeste»: valores claro y oscuro, vivo en violeta (`--live-now-*`, `--live-next-*`), un solo rojo y un solo verde, rayas de cobertura como alias | `src/app/tokens.css`, `src/lib/design-tokens.ts`, `tests/design-tokens.test.ts`, `DESIGN.md` (tabla de tokens) | medio: revisar contraste en pantalla, claro y oscuro | M |
+| 1.1 | ~~Paleta «Tinta y celeste»~~ **REEMPLAZADA por «Grafito y Ciruela» (DESIGN.md, 13/12/2026): no reconstruirla.** Paleta «Tinta y celeste»: valores claro y oscuro, vivo en violeta (`--live-now-*`, `--live-next-*`), un solo rojo y un solo verde, rayas de cobertura como alias | `src/app/tokens.css`, `src/lib/design-tokens.ts`, `tests/design-tokens.test.ts`, `DESIGN.md` (tabla de tokens) | medio: revisar contraste en pantalla, claro y oscuro | M |
 | 1.2 | Componente único «No tenés acceso» (reusa `AccessDenied` del vivo) y «No se pudo cargar» con reintento; helper que distingue no existe / sin permiso / falla. Se aplica primero a las pantallas de la reunión (`loadMeetingNav`) | componente nuevo, `src/lib/meeting-nav.ts` | medio: 404 para lo de otra iglesia | M |
 
 ## Etapa 2 · Menú y nombres (una sola tarea dueña de `nav.ts`)
@@ -112,5 +112,5 @@ Etapa 0 ──► Etapa 1 ──► Etapa 2 ──┬─► Etapa 3 ──► Et
 
 - **Verificar antes de 4.1:** si una reunión guarda qué equipos participan.
 - **Verificar al construir:** quién ve hoy el resumen de un ensayo privado; si la cuenta que entra por enlace queda aprobada o espera a Administración (6.3); el hallazgo del mapa de que `actualizar-clave` la ve una cuenta pendiente.
-- **Recuento final:** cuántas pantallas quedan cuando terminen las etapas 0, 3, 4 y 7 (se mide con `scripts/mapa/facts.mjs`).
-- **Prueba con personas** ([PRUEBA-USABILIDAD-5-TAREAS.md](producto/PRUEBA-USABILIDAD-5-TAREAS.md)) después de las etapas 2, 3 y 5: confirma o desmiente los toques estimados.
+- **Recuento final (abierto al 21/12/2026):** cuántas pantallas quedan cuando terminen las etapas 0, 3, 4 y 7 (se mide con `scripts/mapa/facts.mjs`).
+- **Prueba con personas** (el lugar único para hacerla es la etapa 7 de [PLAN-UX-POR-ROL.md](PLAN-UX-POR-ROL.md); guion de apoyo: [PRUEBA-USABILIDAD-5-TAREAS.md](producto/PRUEBA-USABILIDAD-5-TAREAS.md)) después de las etapas 2, 3 y 5: confirma o desmiente los toques estimados.
