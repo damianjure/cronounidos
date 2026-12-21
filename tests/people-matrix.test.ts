@@ -26,14 +26,14 @@ describe("people matrix", () => {
       peopleMatrix.parse([person("Ana", "free"), person("Beto", "confirmed")]),
     );
     expect(groups.map((g) => g.state)).toEqual([
-      "confirmed",
+      "free",
       "pending",
       "unavailable",
-      "free",
+      "confirmed",
       "unassigned",
     ]);
-    expect(groups[0].people.map((p) => p.name)).toEqual(["Beto"]);
-    expect(groups[3].people.map((p) => p.name)).toEqual(["Ana"]);
+    expect(groups[0].people.map((p) => p.name)).toEqual(["Ana"]);
+    expect(groups[3].people.map((p) => p.name)).toEqual(["Beto"]);
   });
   it("rejects an unknown state", () => {
     expect(peopleMatrix.safeParse([person("X", "maybe")]).success).toBe(false);

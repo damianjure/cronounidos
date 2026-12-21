@@ -1,11 +1,12 @@
 import { z } from "zod";
 
 // «Quién está libre» in the meeting's Personas screen (was U13, «Personas» view).
+// «Libre» first: it is what the fold is opened for.
 const PERSON_STATES = [
-  "confirmed",
+  "free",
   "pending",
   "unavailable",
-  "free",
+  "confirmed",
   "unassigned",
 ] as const;
 export type PersonState = (typeof PERSON_STATES)[number];

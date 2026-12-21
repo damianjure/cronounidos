@@ -9597,3 +9597,9 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main .my-message .fold-row > :is(form, p) { margin: 0; padding-bottom: var(--space-4); }
 
 .song-provider-icon { vertical-align: var(--offset-inline-icon); margin-right: var(--space-inline-icon); }
+
+/* «Quién está libre» (21/12/2026): compact rows, 16 between groups, 8 inside. */
+.people-free { display: grid; gap: var(--space-4); }
+.people-free > p, .people-free h3 { margin: 0; }
+.people-free > section { display: grid; gap: var(--space-2); }
+.people-free .member-list li { padding-block: var(--space-2); }

@@ -947,6 +947,26 @@ describe("Quién está libre", () => {
     expect(m.rpc).toHaveBeenCalledWith("people_matrix", { p_meeting: id });
   });
 
+  it("puts the free people first and leaves empty groups out", async () => {
+    m.rpc = answers({
+      people_matrix: ok([matrix[1], matrix[0], matrix[4]]),
+    });
+    const body = fold(await draw());
+    expect(body.indexOf("Libre <small>")).toBeLessThan(
+      body.indexOf("Confirmado <small>"),
+    );
+    expect(body).not.toContain("Pendiente <small>");
+    expect(body).not.toContain("No puede <small>");
+    expect(body).not.toContain("Nadie.");
+  });
+
+  it("says so when nobody is free", async () => {
+    m.rpc = answers({ people_matrix: ok([matrix[1]]) });
+    const body = fold(await draw());
+    expect(body).toContain("Nadie libre para los puestos vacíos.");
+    expect(body).not.toContain("Libre <small>");
+  });
+
   it("is not drawn, nor read, for someone who cannot plan", async () => {
     m.nav.mockResolvedValue(loaded({ canPlan: false }));
     m.rpc = answers({ people_matrix: ok(matrix) });
