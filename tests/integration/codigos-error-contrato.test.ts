@@ -174,6 +174,8 @@ const reshapedLater = [
   // contra la lista de tipos registrados.
   "mail_daily_limit",
   "mail_sent_today",
+  "mail_quiet",
+  "mail_quiet_now",
   "mutable_mail_kinds",
   "enqueue_mail",
   "claim_mail_emails",
@@ -200,6 +202,15 @@ const reshapedLater = [
   "request_team_days",
   // Tanda 6: resumen de los lunes.
   "dispatch_week_mails",
+  // Avisos tanda 1: aviso por equipo al publicar. El disparador nuevo sobre
+  // meetings no cambia funciones; el vencimiento suma el tipo.
+  "team_published_window_open",
+  "team_takes_part",
+  "notify_team_published",
+  "queue_team_published_notices",
+  "queue_team_published_mail",
+  "team_published_mail_open",
+  "expire_operational_notices",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

@@ -1,6 +1,6 @@
 # Plan: avisos en la app, correo y WhatsApp
 
-Objetivo: decidir quién recibe cada aviso, por qué canal y en qué momento del trabajo, con las mismas reglas para correo y WhatsApp. Armado el 21/12/2026 a partir de un relevamiento del código (`main`, 5869098). Es un plan: nada de lo «propuesto» está construido. Los correos que faltan siguen en [PLAN-CORREOS](PLAN-CORREOS.md).
+Objetivo: decidir quién recibe cada aviso, por qué canal y en qué momento del trabajo, con las mismas reglas para correo y WhatsApp. Armado el 21/12/2026 a partir de un relevamiento del código (`main`, 5869098). Es un plan. Construido y publicado el 21/12/2026 (#581): el aviso al Responsable al publicar y republicar, y las horas de silencio. El resto de lo «propuesto» falta. Los correos que faltan siguen en [PLAN-CORREOS](PLAN-CORREOS.md).
 
 ## Reglas de base
 

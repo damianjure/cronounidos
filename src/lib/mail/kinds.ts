@@ -163,6 +163,26 @@ const weekPayload = z
     message: "An empty week is never mailed",
   });
 
+// Avisos tanda 1: «Se publicó una reunión con tu equipo», one mail per team and
+// Responsable. Names (first names), role names, titles and dates only; the
+// lists are cut short and the real totals travel apart.
+const teamPublishedPayload = z.strictObject({
+  meetingId: z.uuid(),
+  teamId: z.uuid(),
+  title: z.string().min(1),
+  date: z.iso.date(),
+  time: z.string().min(1).optional(),
+  team: z.string().min(1),
+  people: z.array(z.string().min(1)),
+  peopleTotal: z.number().int().min(0),
+  open: z.array(z.string().min(1)),
+  openTotal: z.number().int().min(0),
+  update: z.boolean().optional(),
+  teamChanged: z.boolean().optional(),
+  previousDate: z.iso.date().optional(),
+  previousTime: z.string().min(1).optional(),
+});
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -957,6 +977,88 @@ const week: MailKind = {
   },
 };
 
+// Avisos tanda 1: queued from the in-app notice `team_published`. Says who is
+// placed in the team and which places are open; the button opens the screen
+// where a Responsable sees the places of the team.
+const teamPublished: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = teamPublishedPayload.parse(payload);
+    const people = Math.max(p.peopleTotal, p.people.length);
+    const open = Math.max(p.openTotal, p.open.length);
+    const more = (names: string[], left: number) =>
+      left > 0 ? `${names.join(", ")} y ${left} más` : listed(names);
+    // «Guitarra ×2» when the same role is open twice: one name, two places.
+    const seen = new Map<string, number>();
+    for (const n of p.open) seen.set(n, (seen.get(n) ?? 0) + 1);
+    const roles = [...seen].map(([n, c]) => (c > 1 ? `${n} ×${c}` : n));
+    const when = (date: string, time?: string) =>
+      [dateLine(date), time].filter(Boolean).join(" · ");
+    const dayChanged = !!p.previousDate && p.previousDate !== p.date;
+    const subject = !p.update
+      ? `Se publicó ${p.title}`
+      : p.teamChanged
+        ? `Cambió tu equipo en ${p.title}`
+        : `Cambió ${dayChanged ? "el día" : "el horario"} de ${p.title}`;
+    const subtitle = when(p.date, p.time);
+    const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
+    const rows = [
+      { label: "Equipo", value: p.team },
+      ...(p.update && before !== subtitle
+        ? [{ label: "Antes", value: before }]
+        : []),
+      {
+        label: "Quiénes quedaron",
+        value: people
+          ? more(p.people, people - p.people.length)
+          : open
+            ? "Todavía nadie"
+            : "Nadie",
+      },
+      open
+        ? { label: "Sin cubrir", value: more(roles, open - p.open.length) }
+        : { label: "Lugares", value: people ? "equipo completo" : "Ninguno" },
+    ];
+    const summary =
+      people || open
+        ? [
+            count(people, "persona", "personas"),
+            open
+              ? count(open, "lugar sin cubrir", "lugares sin cubrir")
+              : "equipo completo",
+          ].join(" · ")
+        : "sin personas ni puestos";
+    const action = {
+      label: open ? "Cubrir los lugares" : "Ver el equipo",
+      href: `${origin}/cronograma/${p.meetingId}/personas`,
+    };
+    const footer = `Te llega porque sos Responsable de ${p.team}.`;
+    return {
+      subject,
+      text: [
+        "Tu equipo",
+        subject,
+        subtitle,
+        "",
+        ...rows.map((r) => `${r.label}: ${r.value}`),
+        "",
+        `${action.label}: ${action.href}`,
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: `${p.team} · ${summary}`,
+        kicker: "Tu equipo",
+        title: subject,
+        subtitle,
+        blocks: [{ kind: "rows", rows }],
+        action: { kind: "button", ...action },
+        footer,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
@@ -967,4 +1069,5 @@ export const MAIL_KINDS: Record<string, MailKind> = {
   request,
   days: daysMail,
   week,
+  team_published: teamPublished,
 };

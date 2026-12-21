@@ -75,6 +75,8 @@ export const noticeKind = z.enum([
   "lyrics_missing_reminder",
   // «¿Podés el …?»: only the date, the meeting may still be a draft.
   "availability_asked",
+  // Publicar: un aviso por equipo al Responsable, con quiénes quedaron y qué falta.
+  "team_published",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -123,6 +125,16 @@ const noticePayload = z.object({
   // «Alabanza habilitada»: cuántas canciones hay y cuántas no tienen letra.
   songsCount: z.number().optional(),
   lyricsMissing: z.number().optional(),
+  // «Se publicó una reunión con tu equipo»: first names (at most 8) and role
+  // names (at most 5), the real totals, and, on a republish, whether the team
+  // itself changed (people or places) besides the date or the time.
+  people: z.array(z.string()).optional(),
+  peopleTotal: z.number().optional(),
+  open: z.array(z.string()).optional(),
+  openTotal: z.number().optional(),
+  teamId: z.string().optional(),
+  update: z.boolean().optional(),
+  teamChanged: z.boolean().optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -151,6 +163,60 @@ const when = (date: string, time?: string) =>
 function isMoved(p: AssignmentNotice["payload_json"]) {
   return !!p.previousDate && p.previousDate !== p.date;
 }
+const count = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+// «Bajo», «Bajo y Guitarra ×2», «A, B, C, D, E y 2 más».
+function openRoles(names: string[], total: number) {
+  const seen = new Map<string, number>();
+  for (const n of names) seen.set(n, (seen.get(n) ?? 0) + 1);
+  const items = [...seen].map(([n, c]) => (c > 1 ? `${n} ×${c}` : n));
+  const more = Math.max(total - names.length, 0);
+  if (more) return `${items.join(", ")} y ${more} más`;
+  return items.length < 2
+    ? items.join("")
+    : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
+}
+function dayTime(date: string, time?: string) {
+  const day = shortDayLabel(date);
+  return [day.charAt(0).toLowerCase() + day.slice(1), time]
+    .filter(Boolean)
+    .join(" · ");
+}
+function teamPublished(p: AssignmentNotice["payload_json"]) {
+  const title = titleWithoutDate(p.title, p.date);
+  const people = p.peopleTotal ?? p.people?.length ?? 0;
+  const open = Math.max(p.openTotal ?? 0, p.open?.length ?? 0);
+  const summary =
+    people || open
+      ? [
+          people ? count(people, "persona", "personas") : "sin personas",
+          open
+            ? `${count(open, "lugar sin cubrir", "lugares sin cubrir")}: ${openRoles(p.open ?? [], open)}`
+            : "equipo completo",
+        ]
+      : ["sin personas ni puestos"];
+  const now = dayTime(p.date, p.time);
+  if (!p.update)
+    return {
+      title: `Se publicó ${title}`,
+      detail: [now, p.team, ...summary].filter(Boolean).join(" · "),
+    };
+  const dayChanged = !!p.previousDate && p.previousDate !== p.date;
+  const heading = p.teamChanged
+    ? `Cambió tu equipo en ${title}`
+    : `Cambió ${dayChanged ? "el día" : "el horario"} de ${title}`;
+  const before = dayTime(p.previousDate ?? p.date, p.previousTime ?? p.time);
+  return {
+    title: heading,
+    detail: [
+      before !== now ? `Ahora ${now} (antes ${before})` : now,
+      p.team,
+      ...summary,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  };
+}
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
   const list = (label: string, items?: string[]) =>
@@ -163,6 +229,8 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     .filter(Boolean)
     .join(" · ");
   switch (kind) {
+    case "team_published":
+      return teamPublished(p);
     case "availability_asked": {
       const day = shortDayLabel(p.date);
       return {
@@ -642,6 +710,7 @@ export function noticeLink(
     case "feedback_mention":
       return { href: "/bandeja?tab=responder#feedback", label: "Ver feedback" };
     case "team_ready":
+    case "team_published":
       return {
         href: `/cronograma/${meetingId}/personas`,
         label: "Ver los puestos",

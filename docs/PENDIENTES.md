@@ -338,12 +338,18 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
   - Diagnóstico del 16/12/2026 (medido en local, CPU ×4, 9 Mbps/70 ms): 324–396 KB en la primera visita; base 224 KB (zod ≈27, sonner ≈10, tailwind-merge ≈9); ~72 KB son chunks lazy de Supabase tras hidratar. En pantallas normales el JS casi no mueve el LCP (con y sin JS, dentro del ruido): bajar KB rinde poco. Sin probar: rol «consulta»/Pastor y `program_managed`.
 - [x] ~~Cada precarga pasa por `src/proxy.ts`, que llama a `auth.getUser()`; evaluar `auth.getClaims()`.~~ Hecho el 16/12/2026 (#492): el proxy deja el resultado en la cabecera `x-crono-session` y `sessionUser()` usa `getClaims()` (verifica la firma ES256 en local) con respaldo a `getUser()`. Medido: `auth/v1/user` 104→52 ms. (Revisión del escritorio, 07/12/2026)
 
-### Correos y cuenta (12)
+### Correos y cuenta (18)
 
 - [ ] La cola de correo del feedback guarda direcciones sin límite de tiempo. (UX por rol, 13/12/2026)
 - [ ] Confirmar correo no muestra el correo: `/auth/confirm`. (h:887) (UI en el celular: lo elegido el 24/11/2026)
 - [x] ~~Correos con el estilo de la app y voseo argentino en los textos~~: las 14 plantillas aprobadas el 21/12/2026 (DESIGN.md › Correos, bocetos en `docs/correos/`); las 4 de cuenta ya están en `supabase/templates/`. (UX por rol, 13/12/2026)
 - [ ] Pasar al diseño HTML aprobado los correos que todavía no tienen envío: recordatorio, resumen, pedido, cuenta aprobada, sin respuesta, días, invitación por vencer y Google conectado. Ya hecho el 21/12/2026: los 6 avisos de equipo y el de feedback que salen por Brevo llevan HTML con solo los datos que tiene el aviso (`src/lib/notifications/mail-html.ts`), con el texto plano de respaldo. Los botones de respuesta abren la app, nunca confirman solos. Plan por tandas y decisiones abiertas: `docs/PLAN-CORREOS.md`. (plantillas de correo, 21/12/2026)
+- [ ] Apagar el seguimiento de aperturas y clics de Brevo para los correos de la app y repetir la prueba: hoy Gmail los pone en Promociones. Lo hace el propietario o el asistente con su navegador. (prueba real, 21/12/2026)
+- [ ] Mi cuenta › Notificaciones: pasar de la lista por tipo a tres interruptores («Lo que me toca», «Pedidos y respuestas», «Resúmenes»). (PLAN-AVISOS, decisión 5, 21/12/2026)
+- [ ] «Enviar a revisión» y «Devuelto» también por correo. (PLAN-AVISOS, decisión 3, 21/12/2026)
+- [ ] «Cuenta nueva por revisar» no tiene aviso dentro de la app. (tanda 4 de correos, 21/12/2026)
+- [ ] «Pedir días»: el mensaje de éxito o de error sale arriba de la página, lejos del botón. (tanda 6 de correos, 21/12/2026)
+- [ ] Decidir cuánto tiempo se guardan los correos ya enviados en `private.mail_outbox`. (21/12/2026)
 - [ ] Probar el primer aviso real que manda la app desde «Crono US <avisos@unidos.digital>» (por ejemplo, publicar una reunión con alguien asignado) y que llegue a la bandeja de entrada. `cuenta@unidos.digital` ya se probó el 21/12/2026 con «Olvidé mi contraseña». (remitentes en unidos.digital, 21/12/2026)
 - [ ] Correo «Tu semana»: el resumen de los lunes y el «Días» del día 20 comparten el tope de 250 masivos por día; lo que no sale ese día vence a las 24 h sin avisar a nadie. Contar los `expired` de `private.mail_outbox` (kind `week`) y escalonar el envío si el uso crece. (revisión tanda 6b 21/12)
 - [ ] E17 T8: sigue el «Account deleted» genérico; no hay mensaje al ingresar (h:117) (primera carga 12/11/2026, §3)
