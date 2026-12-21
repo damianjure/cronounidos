@@ -2,7 +2,10 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 import {
@@ -176,18 +179,18 @@ it("shows no success toast on a plain visit or after an error", async () => {
   expect(await render({ error: "guardar" })).not.toContain("data-flash-toast");
 });
 
-it("offers the day calendar first and the range form folded below, both with their fields", async () => {
+it("one list for both answers, and the trip form folded below", async () => {
   setup(true, ana);
   const html = await render();
-  expect(html).toContain("Días que no puedo");
-  expect(html).toContain('name="personId"');
-  expect(html).toContain("Elegí los días tocándolos");
-  expect(html).toContain("Bloquear un rango de fechas");
-  expect(html).toContain('name="startsOn"');
-  expect(html).toContain('name="endsOn"');
-  expect(html).toContain('name="note"');
-  expect(html).toContain("Guardar días");
+  expect(html).toContain("¿Qué domingos podés?");
+  expect(html).toContain("1 toque: puedo");
+  expect(html).toContain("2 toques: no puedo");
+  expect(html).toContain("Tocá los domingos");
+  expect(html).toContain("Vacaciones o viaje");
+  for (const name of ["personId", "startsOn", "endsOn", "note"])
+    expect(html).toContain(`name="${name}"`);
   expect(html).toContain("Solo la ven");
+  expect(html).not.toContain("Vacaciones y viajes");
 });
 
 it("offers an administrator with an empty directory «Crear mi persona», not an empty selector", async () => {
@@ -229,65 +232,66 @@ it("tells an account without a name to complete its profile first", async () => 
   expect(html).toContain('role="alert"');
 });
 
-// 21/12/2026: «Puedo» and «No puedo» are never on screen together.
-const withDays = () => {
+// 21/12/2026: the answer lives on the day.
+const day = (html: string, iso: string) =>
+  html.match(new RegExp(`<button[^>]*data-day="${iso}"[^>]*>`))![0];
+const absence = (id: string, from: string, to: string, note = null) => ({
+  id,
+  person_id: ana,
+  starts_on: from,
+  ends_on: to,
+  note,
+});
+const saved = (offeredError: unknown = null) => {
   setup(true, ana);
   m.rpc.mockImplementation(async (name: string) => ({
     data:
       name === "list_offered_days"
         ? [
             { id: me, person_id: ana, day: "2026-12-27" },
-            { id: ana, person_id: ana, day: "2027-01-03" },
+            { id: ana, person_id: ana, day: "2027-01-10" },
           ]
         : name === "list_unavailability"
           ? [
-              {
-                id: me,
-                person_id: ana,
-                starts_on: "2027-01-03",
-                ends_on: "2027-01-10",
-                note: null,
-              },
+              absence(me, "2027-01-03", "2027-01-03"),
+              absence(ana, "2027-01-09", "2027-01-18"),
             ]
           : [],
-    error: null,
+    error: name === "list_offered_days" ? offeredError : null,
   }));
 };
-const radio = (html: string, value: string) =>
-  html.match(
-    new RegExp(`<input[^>]*name="dias"[^>]*value="${value}"[^>]*>`),
-  )![0];
-const pill = (html: string, day: string) =>
-  html.match(
-    new RegExp(`<input[^>]*name="dates"[^>]*value="${day}"[^>]*>`),
-  )![0];
-
-it("opens «Puedo», and «No puedo» only when a form of that side returns", async () => {
-  setup(true, ana);
-  const plain = await render();
-  expect(radio(plain, "si")).toContain("checked");
-  expect(radio(plain, "no")).not.toContain("checked");
-  const no = await render({ dias: "no" });
-  expect(radio(no, "no")).toContain("checked");
-  expect(radio(no, "si")).not.toContain("checked");
-});
-
-it("a Sunday already answered cannot be offered again, and «no puedo» wins", async () => {
+const onDay = async (run: () => Promise<void>) => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-21T15:00:00Z"));
   try {
-    withDays();
-    const html = await render();
-    expect(pill(html, "2026-12-27")).toMatch(
-      /disabled.*checked|checked.*disabled/,
-    );
-    for (const day of ["2027-01-03", "2027-01-10"]) {
-      expect(pill(html, day)).toContain("disabled");
-      expect(pill(html, day)).not.toContain("checked");
-    }
-    expect(pill(html, "2027-01-17")).not.toContain("disabled");
-    expect(html).toContain("Después marcaste que no podés.");
+    await run();
   } finally {
     vi.useRealTimers();
   }
-});
+};
+
+it("shows each saved answer on its day, and a trip wins over an earlier «puedo»", () =>
+  onDay(async () => {
+    saved();
+    const html = await render();
+    expect(day(html, "2026-12-27")).toContain("diciembre: puedo");
+    expect(day(html, "2027-01-03")).toContain('enero: no puedo"');
+    expect(day(html, "2027-01-03")).not.toContain("data-trip");
+    for (const d of ["2027-01-10", "2027-01-17"]) {
+      expect(day(html, d)).toContain("no puedo, por un viaje");
+      expect(day(html, d)).toContain("data-trip");
+    }
+    expect(day(html, "2027-01-24")).toContain("sin avisar");
+    expect(html).toContain("Avisado");
+    // Only the trip is listed: single days are changed on the list itself.
+    expect(html).toContain("Vacaciones y viajes");
+    expect(html.match(/aria-label="Quitar /g)).toHaveLength(1);
+  }));
+
+it("does not show an incomplete list when the saved days could not be read", () =>
+  onDay(async () => {
+    saved({ message: "x" });
+    const html = await render();
+    expect(html).toContain("No se pudieron cargar los días");
+    expect(html).not.toContain("data-day=");
+  }));

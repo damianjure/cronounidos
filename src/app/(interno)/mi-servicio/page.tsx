@@ -40,7 +40,7 @@ export default async function MiServicio({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const { client, orgId, user } = access;
-  const { tab, ok, error, t, dias } = await searchParams;
+  const { tab, ok, error, t } = await searchParams;
   const active = tabs.find(({ key }) => key === tab) ?? tabs[0];
   const profile = await client
     .from("profiles")
@@ -66,37 +66,6 @@ export default async function MiServicio({
       <div className="page-heading">
         <h1>Mi servicio</h1>
       </div>
-      <section
-        className="panel service-summary"
-        aria-label="Tu perfil de servicio"
-      >
-        <div className="service-who">
-          {name && <strong>{name}</strong>}
-          <ServiceTeamSummary teams={roles.teams} />
-        </div>
-        {dates && (
-          <dl className="service-stats">
-            <div>
-              <dt>Este año</dt>
-              <dd>{participation ?? "No se pudo cargar"}</dd>
-            </div>
-            <div>
-              <dt>Última</dt>
-              <dd>
-                {dates.past[0] ? shortDateLabel(dates.past[0].date) : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt>Próxima</dt>
-              <dd>
-                {dates.upcoming[0]
-                  ? shortDateLabel(dates.upcoming[0].date)
-                  : "—"}
-              </dd>
-            </div>
-          </dl>
-        )}
-      </section>
       {!!pending && (
         <section className="panel" aria-labelledby="service-pending-title">
           <h2 id="service-pending-title">Te falta</h2>
@@ -109,7 +78,6 @@ export default async function MiServicio({
           </p>
         </section>
       )}
-      {!dates && <ErrorState title="No se pudo cargar" />}
       <nav className="admin-tabs" aria-label="Mi servicio">
         {tabs.map(({ key, href, label }) => (
           <Link
@@ -121,8 +89,40 @@ export default async function MiServicio({
           </Link>
         ))}
       </nav>
+      {active.key === "fechas" && !dates && (
+        <ErrorState title="No se pudo cargar" />
+      )}
       {active.key === "fechas" && dates && (
         <>
+          <section
+            className="panel service-summary"
+            aria-label="Tu perfil de servicio"
+          >
+            <div className="service-who">
+              {name && <strong>{name}</strong>}
+              <ServiceTeamSummary teams={roles.teams} />
+            </div>
+            <dl className="service-stats">
+              <div>
+                <dt>Este año</dt>
+                <dd>{participation ?? "No se pudo cargar"}</dd>
+              </div>
+              <div>
+                <dt>Última</dt>
+                <dd>
+                  {dates.past[0] ? shortDateLabel(dates.past[0].date) : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt>Próxima</dt>
+                <dd>
+                  {dates.upcoming[0]
+                    ? shortDateLabel(dates.upcoming[0].date)
+                    : "—"}
+                </dd>
+              </div>
+            </dl>
+          </section>
           <ServiceDates
             title="Próximas"
             dates={dates.upcoming}
@@ -141,11 +141,7 @@ export default async function MiServicio({
         </>
       )}
       {active.key === "disponibilidad" && (
-        <AvailabilityView
-          access={access}
-          query={{ ok, error, t, dias }}
-          embedded
-        />
+        <AvailabilityView access={access} query={{ ok, error, t }} embedded />
       )}
       {active.key === "funciones" &&
         (roles.failed ? (
@@ -153,23 +149,32 @@ export default async function MiServicio({
         ) : (
           <ServiceFunctions teams={roles.teams} />
         ))}
-      <details className="page-help">
-        <summary>Cómo funciona</summary>
-        <dl className="facts">
-          <div>
-            <dt>Este año</dt>
-            <dd>Cuentan las reuniones pasadas donde participaste.</dd>
-          </div>
-          {active.key === "disponibilidad" && (
-            <div>
-              <dt>Día sin marcar</dt>
-              <dd>
-                No quiere decir que no puedas: solo que todavía no avisaste.
-              </dd>
-            </div>
-          )}
-        </dl>
-      </details>
+      {active.key !== "funciones" && (
+        <details className="page-help">
+          <summary>Cómo funciona</summary>
+          <dl className="facts">
+            {active.key === "fechas" ? (
+              <div>
+                <dt>Este año</dt>
+                <dd>Cuentan las reuniones pasadas donde participaste.</dd>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <dt>Cambiar un día</dt>
+                  <dd>Tocalo de nuevo: el tercer toque lo deja sin avisar.</dd>
+                </div>
+                <div>
+                  <dt>Día sin avisar</dt>
+                  <dd>
+                    No quiere decir que no puedas: solo que todavía no avisaste.
+                  </dd>
+                </div>
+              </>
+            )}
+          </dl>
+        </details>
+      )}
     </>
   );
 }

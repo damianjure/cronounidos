@@ -1559,4 +1559,5 @@ Decidido por el propietario («Arreglá los tres», «Sí, arreglala», «Hacer 
 ### Mi servicio › Disponibilidad y pestañas (21/12/2026)
 
 - **Decidido por el propietario:** los domingos van agrupados por mes y se tocan para elegirlos, en lugar de una casilla por renglón («tendrías menos filas»). Las pestañas con relleno no llevan línea debajo, en toda la app («sacá la línea en todas»).
-- **Pedido por el propietario:** que no se mezcle cargar el día que puede con el que no. **Derivado, a confirmar:** un selector «Puedo / No puedo» que muestra una carga por vez.
+- **Decidido por el propietario** (boceto aprobado, «construilo así»): una sola lista para las dos respuestas. Un toque es «puedo», dos «no puedo» y tres lo limpia; se envían juntas. Reemplaza el selector «Puedo / No puedo» que se había propuesto antes, porque olvidarse de cuál estaba elegido hacía avisar al revés.
+- **Consecuencia en la base:** `set_day_answers` guarda todo o nada y deja una respuesta por día. Un viaje no se parte: para cambiar uno de sus días se quita el viaje, y vuelve lo que se había avisado antes. Quitar un «no puedo» vuelve a cargar a la persona, como ya se había decidido el 12/12/2026.

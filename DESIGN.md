@@ -852,12 +852,14 @@ Inicio conserva una sola tarjeta en «Ahora». En vivo sigue primero. «Te piden
 
 ### Mi servicio › Disponibilidad: domingos por mes — 21/12/2026
 
-Aprobado por el propietario sobre boceto a 360 px. Reemplaza, en la pantalla de la persona, las casillas en lista y los títulos de la sección siguiente.
+Aprobado por el propietario sobre boceto a 360 px («construilo así»). Reemplaza, en la pantalla de la persona, las casillas, el calendario y los títulos de la sección siguiente.
 
-- **Resumen:** nombre, equipos y función principal en un renglón y los tres números. Lo que cuenta «Este año» y qué significa un día sin marcar van en «Cómo funciona».
-- **«Domingos que puedo»:** las pastillas de «Preguntar por varios días» (`DayPicker`), agrupadas por mes, con «Todo el mes» y el último mes completo; «Otra fecha» plegada; el botón cuenta («Marcar 2 días»). Un día ya avisado lleva ✓ y borde de acento; uno que la persona no puede, tachado. Ninguno de los dos se elige: se cambia desde «Quitar».
-- **Sin «Ver consultas en la Bandeja»:** alcanza con «Te falta», que aparece solo si hay algo para responder. «Disponibilidad de mi equipo» es una fila al final, solo para quien puede consultar.
-- **«Puedo» / «No puedo» (derivado, a confirmar por el propietario):** pidió que no se mezclen las dos cargas. Un selector (`.segmented`, lo elegido con borde de acento) muestra una por vez; cambiar no pierde lo elegido, y al guardar un «No puedo» se vuelve a esa vista. Abajo de cada una, «Avisaste que podés» o «Avisaste que no podés».
+- **Una sola lista, «¿Qué domingos podés?»:** domingos agrupados por mes. La respuesta vive en el día: un toque «puedo» (✓, relleno `--selection-bg`), dos «no puedo» (✕, `--status-neutral-bg`: no es un error) y tres lo limpia. La ayuda va en un renglón, arriba de los días. ✓ y ✕ siempre acompañan al color.
+- **Un botón que dice qué manda:** «Avisar: 2 puedo · 1 no puedo». Sin nada elegido, «Tocá los domingos»; ya enviado, «✓ Avisado» en el mismo lugar. Las dos respuestas se guardan juntas o no se guarda ninguna.
+- **«Puedo todos»** por mes («Limpiar» cuando ya están todos).
+- **Al final, plegados:** «Otro día», que se suma a la lista, y «Vacaciones o viaje» (desde, hasta, nota y «Avisar estas fechas»: «Avisar que no puedo» queda solo para un turno ya asignado). Los días de un viaje llevan ✕ con borde punteado y se cambian quitando el viaje, en «Vacaciones y viajes», que aparece solo si hay alguno.
+- **El resumen** (nombre, equipos y los tres números) queda solo en «Mis fechas», debajo de las pestañas. Sin «Ver consultas en la Bandeja»: alcanza con «Te falta». «Disponibilidad de mi equipo» es una fila al final, solo para quien puede consultar.
+- A 360 × 691 los domingos y el botón entran en la primera pantalla.
 
 ### Disponibilidad: función pedida y «Días que puedo» — 24/11/2026
 Consultar disponibilidad: fieldset «Para qué función» con un selector por persona (marcada la función principal, «(principal)»). La persona lee «Equipo · como <función>» en la consulta. Pantalla de disponibilidad de la persona: primero «Días que puedo servir» (domingos con casillas, «Otra fecha» y «Marcar los días que puedo»), después «Agregar días que no puedo». El responsable ve «Se ofrecieron», agrupado por fecha (desde el 14/12/2026, plegado cuando hay una consulta enviada). Sin colores ni clases nuevas.

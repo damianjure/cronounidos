@@ -25,11 +25,9 @@ vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
   createOwnPerson: vi.fn(),
   linkOwnPerson: vi.fn(),
   removeUnavailability: vi.fn(),
-  offerDays: vi.fn(),
-  removeOfferedDay: vi.fn(),
   respondAvailability: vi.fn(),
   addUnavailability: vi.fn(),
-  addUnavailabilityDays: vi.fn(),
+  saveDayAnswers: vi.fn(),
 }));
 vi.mock("@/components/ui/use-back-dismiss", () => ({
   useBackDismiss: () => ({ retire: async () => undefined }),

@@ -28,7 +28,7 @@ export default async function Availability({
     query.persona === own.data?.person_id
   ) {
     const forwarded = new URLSearchParams({ tab: "disponibilidad" });
-    for (const key of ["ok", "error", "t", "dias"] as const)
+    for (const key of ["ok", "error", "t"] as const)
       if (query[key]) forwarded.set(key, query[key]);
     redirect(`/mi-servicio?${forwarded}`);
   }

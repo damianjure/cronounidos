@@ -211,6 +211,8 @@ const reshapedLater = [
   "queue_team_published_mail",
   "team_published_mail_open",
   "expire_operational_notices",
+  // Mi servicio: «puedo» y «no puedo» se guardan juntos.
+  "set_day_answers",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

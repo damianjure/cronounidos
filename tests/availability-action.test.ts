@@ -12,9 +12,9 @@ import { withCode } from "./helpers/db-error-variants";
 import {
   acceptOwnPersonSuggestion,
   addUnavailability,
-  addUnavailabilityDays,
   justifyUnavailable,
   removeUnavailability,
+  saveDayAnswers,
 } from "@/app/(interno)/disponibilidad/actions";
 const person = "00000000-0000-4000-8000-000000000001",
   meeting = "00000000-0000-4000-8000-000000000002",
@@ -68,7 +68,7 @@ it("adds a range for the person and returns to their page", async () => {
   });
   expect(m.redirect).toHaveBeenLastCalledWith(
     expect.stringMatching(
-      new RegExp(`^${back.replace(/[?]/g, "\\?")}&dias=no&ok=agregado&t=\\d+$`),
+      new RegExp(`^${back.replace(/[?]/g, "\\?")}&ok=agregado&t=\\d+$`),
     ),
   );
 });
@@ -90,65 +90,73 @@ it.each([
   expect(result.message).toMatch(text);
   expect(m.redirect).not.toHaveBeenCalled();
 });
-it("saves each picked day with the same note, one by one", async () => {
-  const f = new FormData();
-  f.set("personId", person);
-  f.set("note", " Viajo ");
-  f.append("dates", "2029-12-21");
-  f.append("dates", "2029-12-14");
-  await addUnavailabilityDays(none, f);
-  expect(m.rpc.mock.calls.map((c) => c[1])).toEqual([
-    {
-      p_person: person,
-      p_starts: "2029-12-14",
-      p_ends: "2029-12-14",
-      p_note: "Viajo",
-    },
-    {
-      p_person: person,
-      p_starts: "2029-12-21",
-      p_ends: "2029-12-21",
-      p_note: "Viajo",
-    },
+const dayForm = (lists: Record<string, string[]>) => {
+  const f = form({ personId: person });
+  for (const [k, days] of Object.entries(lists))
+    for (const day of days) f.append(k, day);
+  return f;
+};
+it("sends both answers in a single call", async () => {
+  await saveDayAnswers(
+    none,
+    dayForm({ can: ["2029-12-09", "2029-12-23"], cannot: ["2029-12-16"] }),
+  );
+  expect(m.rpc.mock.calls).toEqual([
+    [
+      "set_day_answers",
+      {
+        p_person: person,
+        p_can: ["2029-12-09", "2029-12-23"],
+        p_cannot: ["2029-12-16"],
+        p_clear: [],
+      },
+    ],
   ]);
+  expect(m.revalidate).toHaveBeenCalledWith("/mi-servicio");
   expect(m.redirect).toHaveBeenLastCalledWith(
-    expect.stringMatching(/&ok=agregado&t=\d+$/),
+    expect.stringMatching(/&ok=dias&t=\d+$/),
   );
 });
-it("refuses an empty or invalid pick before calling the database", async () => {
-  const empty = new FormData();
-  empty.set("personId", person);
-  expect((await addUnavailabilityDays(none, empty)).message).toMatch(
-    /Revisá las fechas/,
+it("a form of Mi servicio comes back there, never to another address", async () => {
+  const f = dayForm({ can: ["2029-12-09"] });
+  f.set("volver", "mi-servicio");
+  await saveDayAnswers(none, f);
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    expect.stringMatching(/^\/mi-servicio\?tab=disponibilidad&ok=dias&t=\d+$/),
   );
-  const bad = new FormData();
-  bad.set("personId", person);
-  bad.append("dates", "2029-02-30");
-  expect((await addUnavailabilityDays(none, bad)).message).toMatch(
-    /Revisá las fechas/,
+  f.set("volver", "https://otro.invalid");
+  await saveDayAnswers(none, f);
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    expect.stringContaining(`${back}&ok=dias`),
   );
+});
+it.each([
+  ["nothing", {}],
+  ["an impossible day", { can: ["2029-02-30"] }],
+  ["the same day twice", { can: ["2029-12-09"], cannot: ["2029-12-09"] }],
+])("refuses %s before calling the database", async (_name, lists) => {
+  const result = await saveDayAnswers(
+    none,
+    dayForm(lists as Record<string, string[]>),
+  );
+  expect(result.message).toMatch(/Revisá los días/);
   expect(m.rpc).not.toHaveBeenCalled();
 });
-it("says how many days were saved when one fails, and keeps the form", async () => {
-  m.rpc
-    .mockResolvedValueOnce({ data: row, error: null })
-    .mockResolvedValueOnce({
-      data: null,
-      error: { code: "42501", message: "Forbidden" },
-    });
-  const f = new FormData();
-  f.set("personId", person);
-  f.set("note", "");
-  f.append("dates", "2029-12-14");
-  f.append("dates", "2029-12-21");
-  const result = await addUnavailabilityDays(none, f);
-  expect(result.message).toMatch(/Se guardaron 1 de 2 días\. No tenés permiso/);
+it.each([
+  ["CU107", /Revisá los días/],
+  ["CU101", /parte de un viaje/],
+  ["42501", /No tenés permiso/],
+  ["XX000", /No se guardó/],
+])("a refusal %s stays on the page with its reason", async (code, text) => {
+  m.rpc.mockResolvedValue({ data: null, error: { code, message: "x" } });
+  const result = await saveDayAnswers(none, dayForm({ can: ["2029-12-09"] }));
+  expect(result.message).toMatch(text);
   expect(m.redirect).not.toHaveBeenCalled();
 });
 it("removes one range", async () => {
   await removeUnavailability(form({ id: row, personId: person }));
   expect(m.rpc).toHaveBeenCalledWith("remove_unavailability", { p_id: row });
-  expect(m.redirect).toHaveBeenLastCalledWith(`${back}&dias=no&ok=quitado`);
+  expect(m.redirect).toHaveBeenLastCalledWith(`${back}&ok=quitado`);
 });
 it("records a reason for the editor and reports the result instead of redirecting", async () => {
   m.rpc.mockResolvedValue({ data: null, error: null });
