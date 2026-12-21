@@ -205,6 +205,7 @@ const reshapedLater = [
   // Avisos tanda 1: aviso por equipo al publicar. El disparador nuevo sobre
   // meetings no cambia funciones; el vencimiento suma el tipo.
   "team_published_window_open",
+  "team_takes_part",
   "notify_team_published",
   "queue_team_published_notices",
   "queue_team_published_mail",

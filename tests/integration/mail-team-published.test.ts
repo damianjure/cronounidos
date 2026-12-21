@@ -179,6 +179,10 @@ describe("registration", () => {
       for (const sql of [
         `select private.team_published_mail_open('${id(U.musicResp)}','${id(1)}:${id(2)}:${id(3)}')`,
         "select private.queue_team_published_mail()",
+        "select private.queue_team_published_notices()",
+        `select private.notify_team_published('${id(1)}')`,
+        `select private.team_published_window_open('${id(1)}')`,
+        `select private.team_takes_part('${id(1)}','${id(2)}')`,
       ])
         expect(await x.outcome(who, sql)).toMatch(
           /permission denied|does not exist/i,
@@ -210,6 +214,7 @@ describe("one notice per team and Responsable", () => {
       peopleTotal: 3,
       open: [],
       openTotal: 0,
+      fingerprint: expect.stringMatching(/^[0-9a-f]{32}$/),
     });
     const sound = got.find((n) => n.user_id === id(U.soundResp))!;
     expect(sound.payload_json).toMatchObject({
@@ -616,6 +621,157 @@ describe("the mail", () => {
     );
     expect(await claim()).toEqual([]);
     expect((await mails()).map((r) => r.status)).toEqual(["review", "review"]);
+  });
+});
+
+describe("found in review", () => {
+  const mine = async (user: number) =>
+    (await mails()).filter((r) => r.user_id === id(user));
+
+  it("a Responsable reads only their own notices", async () => {
+    const date = await day(20);
+    const m = await draft(date);
+    await publish(m, date);
+    const seen = await x.w.as<{ user_id: string }>(
+      U.musicResp,
+      "select user_id from public.assignment_notifications where kind::text='team_published'",
+    );
+    expect(seen.rows).toEqual([{ user_id: id(U.musicResp) }]);
+  });
+
+  it("a rehearsal guest hears it once accepted, not while invited", async () => {
+    const date = await day(20);
+    const m = await draft(date);
+    await db().exec(
+      `update public.meetings set owner_team_id='${x.teams.music}' where id='${m}';
+       insert into public.rehearsal_invitations(org_id,meeting_id,team_id,status,invited_by)
+       values('${org}','${m}','${x.teams.sound}','pending','${id(U.admin)}')`,
+    );
+    await publish(m, date);
+    expect((await notices(m)).map((n) => n.user_id)).toEqual([id(U.musicResp)]);
+    await db().exec(
+      `update public.rehearsal_invitations set status='accepted' where meeting_id='${m}'`,
+    );
+    await publish(m, date);
+    expect((await notices(m)).map((n) => n.user_id)).toEqual([
+      id(U.musicResp),
+      id(U.soundResp),
+    ]);
+    // Held mail of a team that then withdraws is not sent.
+    await db().exec(
+      `update public.rehearsal_invitations set status='withdrawn' where meeting_id='${m}'`,
+    );
+    expect(await claim()).toHaveLength(1);
+    expect((await mine(U.soundResp))[0]).toMatchObject({
+      status: "cancelled",
+      last_error: "no_longer_valid",
+    });
+  });
+
+  it("held mail is not sent to someone who can no longer read the meeting", async () => {
+    const date = await day(20);
+    const m = await draft(date);
+    await publish(m, date);
+    await db().exec(
+      `create temp table saved_grants as select * from public.permission_grants
+        where org_id='${org}' and subject_user_id='${id(U.soundResp)}' and permission::text in ('read_agenda','plan');
+       delete from public.permission_grants
+        where org_id='${org}' and subject_user_id='${id(U.soundResp)}' and permission::text in ('read_agenda','plan')`,
+    );
+    try {
+      expect(await claim()).toHaveLength(1);
+      expect((await mine(U.soundResp))[0].status).toBe("cancelled");
+    } finally {
+      await db().exec(
+        "insert into public.permission_grants select * from saved_grants; drop table saved_grants",
+      );
+    }
+  });
+
+  it("a team left with nobody and no place hears it", async () => {
+    const date = await day(20);
+    const m = await draft(date);
+    const a = await place(m, P.soundCollab, "Consola");
+    await publish(m, date);
+    await db().exec(
+      `update public.assignments set status='unavailable' where id='${a}';
+       update public.meeting_required_positions set priority='optional' where meeting_id='${m}' and team_id='${x.teams.sound}'`,
+    );
+    await publish(m, date);
+    const last = (await notices(m)).at(-1)!;
+    expect(last.user_id).toBe(id(U.soundResp));
+    expect(last.payload_json).toMatchObject({
+      update: true,
+      teamChanged: true,
+      people: [],
+      open: [],
+    });
+    // And only once.
+    const n = (await notices(m)).length;
+    await publish(m, date);
+    expect(await notices(m)).toHaveLength(n);
+  });
+
+  it("notices a change between two people with the same first name", async () => {
+    const [one, two] = [id(1201), id(1202)];
+    await db().exec(
+      `insert into public.people(id,org_id,first_name,last_name) values
+        ('${one}','${org}','Ana','Demo'),('${two}','${org}','Ana','Prueba')`,
+    );
+    const date = await day(20);
+    const m = await draft(date);
+    const a = await place(m, one, "Guitarra");
+    await publish(m, date);
+    await db().exec(
+      `update public.assignments set status='unavailable' where id='${a}'`,
+    );
+    await place(m, two, "Guitarra", 1);
+    await publish(m, date);
+    expect((await notices(m)).at(-1)).toMatchObject({
+      user_id: id(U.musicResp),
+      payload_json: { update: true, teamChanged: true, people: ["Ana"] },
+    });
+    expect((await mails()).at(-1)!.payload).not.toHaveProperty("fingerprint");
+  });
+
+  it("a held first mail that is replaced still reads as the first one", async () => {
+    const date = await day(20);
+    const m = await draft(date);
+    await publish(m, date);
+    await place(m, P.musicCollab, "Guitarra");
+    await publish(m, date);
+    const last = (await mine(U.musicResp)).at(-1)!;
+    expect(last.status).toBe("pending");
+    expect(last.payload).toMatchObject({ people: ["Sofía"] });
+    expect(last.payload).not.toHaveProperty("update");
+    expect(last.payload).not.toHaveProperty("teamChanged");
+  });
+
+  it("a replaced mail keeps the date the person last heard by mail", async () => {
+    const date = await day(20);
+    const m = await draft(date);
+    await publish(m, date);
+    expect(await claim()).toHaveLength(2); // the first mail went out
+    const date2 = await day(27);
+    await publish(m, date2);
+    await place(m, P.musicCollab, "Guitarra");
+    await publish(m, date2);
+    expect((await mine(U.musicResp)).at(-1)!.payload).toMatchObject({
+      update: true,
+      teamChanged: true,
+      date: date2,
+      previousDate: date,
+    });
+  });
+
+  it("a date that goes back before the mail left is no news", async () => {
+    const date = await day(20);
+    const m = await draft(date);
+    await publish(m, date);
+    expect(await claim()).toHaveLength(2);
+    await publish(m, await day(27));
+    await publish(m, date);
+    expect((await mails()).filter((r) => r.status === "pending")).toEqual([]);
   });
 });
 

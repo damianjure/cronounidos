@@ -186,12 +186,15 @@ function teamPublished(p: AssignmentNotice["payload_json"]) {
   const title = titleWithoutDate(p.title, p.date);
   const people = p.peopleTotal ?? p.people?.length ?? 0;
   const open = Math.max(p.openTotal ?? 0, p.open?.length ?? 0);
-  const summary = [
-    people ? count(people, "persona", "personas") : "sin personas",
-    open
-      ? `${count(open, "lugar sin cubrir", "lugares sin cubrir")}: ${openRoles(p.open ?? [], open)}`
-      : "equipo completo",
-  ];
+  const summary =
+    people || open
+      ? [
+          people ? count(people, "persona", "personas") : "sin personas",
+          open
+            ? `${count(open, "lugar sin cubrir", "lugares sin cubrir")}: ${openRoles(p.open ?? [], open)}`
+            : "equipo completo",
+        ]
+      : ["sin personas ni puestos"];
   const now = dayTime(p.date, p.time);
   if (!p.update)
     return {

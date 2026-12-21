@@ -1011,18 +1011,23 @@ const teamPublished: MailKind = {
         label: "Quiénes quedaron",
         value: people
           ? more(p.people, people - p.people.length)
-          : "Todavía nadie",
+          : open
+            ? "Todavía nadie"
+            : "Nadie",
       },
       open
         ? { label: "Sin cubrir", value: more(roles, open - p.open.length) }
-        : { label: "Lugares", value: "equipo completo" },
+        : { label: "Lugares", value: people ? "equipo completo" : "Ninguno" },
     ];
-    const summary = [
-      count(people, "persona", "personas"),
-      open
-        ? count(open, "lugar sin cubrir", "lugares sin cubrir")
-        : "equipo completo",
-    ].join(" · ");
+    const summary =
+      people || open
+        ? [
+            count(people, "persona", "personas"),
+            open
+              ? count(open, "lugar sin cubrir", "lugares sin cubrir")
+              : "equipo completo",
+          ].join(" · ")
+        : "sin personas ni puestos";
     const action = {
       label: open ? "Cubrir los lugares" : "Ver el equipo",
       href: `${origin}/cronograma/${p.meetingId}/personas`,

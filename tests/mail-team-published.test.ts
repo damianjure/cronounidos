@@ -150,6 +150,23 @@ describe("the mail", () => {
     expect(r.text).not.toMatch(/Coordinador/i);
   });
 
+  it("does not call a team with nobody and no place complete", () => {
+    const empty = {
+      people: [],
+      peopleTotal: 0,
+      open: [],
+      openTotal: 0,
+      update: true,
+      teamChanged: true,
+    };
+    const r = kind.render({ ...payload, ...empty }, origin, to);
+    expect(r.text).toContain("Quiénes quedaron: Nadie\nLugares: Ninguno\n");
+    expect(r.page.preheader).toContain("sin personas ni puestos");
+    const n = noticeText(notice(empty));
+    expect(n.detail).toContain("sin personas ni puestos");
+    expect(n.detail).not.toContain("completo");
+  });
+
   it("does not count a repeated role as places left out of the list", () => {
     const r = kind.render(
       { ...payload, open: ["Bajo", "Guitarra", "Guitarra"], openTotal: 3 },

@@ -16,10 +16,15 @@
 --     read the meeting, a meeting that already started, is closed or is past.
 --     «Sin cubrir» is the week mail's rule (20270218122800): a required or
 --     critical place with nobody, or only a «no puedo».
+--   * People and places are compared by a fingerprint of their ids, not by the
+--     shown names: two people called Ana are two people, and the lists are cut.
+--     It stays in the notice and never travels in the mail.
 --   * The mail replaces the person's still unsent older mail of the same
---     meeting and team, and the worker cancels it at send time if the meeting is
---     no longer published or is past, or the person is no longer Responsable of
---     the team (private.team_published_mail_open).
+--     meeting and team, and is worded against what that person last got by mail.
+--     The worker cancels it at send time if the meeting is no longer published
+--     or is past, the team no longer takes part, or the person is no longer
+--     Responsable of the team or can no longer read the meeting
+--     (private.team_published_mail_open).
 --   * A failure in the notice or the mail never blocks publishing: each body
 --     turns its errors into a warning. No notes, reasons, emails or phones.
 -- Not applied anywhere yet. Re-runnable: every statement checks before it
@@ -42,11 +47,23 @@ begin
 end $$;
 revoke all on function private.team_published_window_open(uuid) from public,anon,authenticated;
 
+-- Does the team take part in the meeting? Only a team rehearsal restricts it:
+-- its owner and the accepted guests that did not withdraw (the week mail's rule).
+create or replace function private.team_takes_part(p_meeting uuid,p_team uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.meetings m where m.id=p_meeting
+  and (m.owner_team_id is null or m.owner_team_id=p_team or exists(select 1 from public.rehearsal_invitations i
+   where i.meeting_id=m.id and i.team_id=p_team and i.status='accepted'))
+  and not exists(select 1 from public.rehearsal_invitations i
+   where i.meeting_id=m.id and i.team_id=p_team and i.status='withdrawn'))
+$$;
+revoke all on function private.team_takes_part(uuid,uuid) from public,anon,authenticated;
+
 create or replace function private.notify_team_published(p_meeting uuid) returns void
 language plpgsql security definer set search_path='' as $$
 declare m public.meetings; rv public.meeting_revisions; t record; r record;
  actor uuid:=auth.uid(); caller text; readable boolean; title text; d date; tm text;
- names text[]; people_total integer; roles text[]; open_total integer; pl jsonb; prev jsonb; changed boolean;
+ names text[]; people_total integer; roles text[]; open_total integer; people_ids text; role_ids text; pl jsonb; prev jsonb; changed boolean;
 begin
  select * into m from public.meetings where id=p_meeting;
  if m.id is null or not private.team_published_window_open(m.id) then return; end if;
@@ -58,31 +75,34 @@ begin
  for t in
   select tm2.id,tm2.name from public.teams tm2
   where tm2.org_id=m.org_id and tm2.active
-   and (m.owner_team_id is null or m.owner_team_id=tm2.id or exists(select 1 from public.rehearsal_invitations i
-    where i.meeting_id=m.id and i.team_id=tm2.id and i.status='accepted'))
-   and not exists(select 1 from public.rehearsal_invitations i
-    where i.meeting_id=m.id and i.team_id=tm2.id and i.status='withdrawn')
+   and private.team_takes_part(m.id,tm2.id)
    and (exists(select 1 from private.meeting_people_places(m.id) mp where mp.team_id=tm2.id and mp.status<>'unavailable')
     or exists(select 1 from public.meeting_required_positions p
-     where p.meeting_id=m.id and p.team_id=tm2.id and p.priority in('critical','required')))
+     where p.meeting_id=m.id and p.team_id=tm2.id and p.priority in('critical','required'))
+    -- A team left with nobody and no place hears that change once.
+    or exists(select 1 from public.assignment_notifications n
+     where n.meeting_id=m.id and n.kind='team_published' and n.payload_json->>'teamId'=tm2.id::text))
   order by tm2.name,tm2.id
  loop
   -- Who is placed (a «no puedo» is not), by first name, once per person.
-  select coalesce(array_agg(n.first_name order by n.first_name,n.pid),'{}'),count(*)::integer into names,people_total
+  select coalesce(array_agg(n.first_name order by n.first_name,n.pid),'{}'),count(*)::integer,
+   string_agg(n.pid::text,',' order by n.pid) into names,people_total,people_ids
   from (select distinct pe.id pid,pe.first_name
    from private.meeting_people_places(m.id) mp
    join public.people pe on pe.id=mp.person_id and pe.org_id=m.org_id and pe.active and btrim(pe.first_name)<>''
    where mp.team_id=t.id and mp.status<>'unavailable') n;
   -- Open places: the week mail's rule, one entry per place.
-  select coalesce(array_agg(x.role order by x.role,x.pid),'{}'),count(*)::integer into roles,open_total
-  from (select ro.name role,p.id pid
+  select coalesce(array_agg(x.role order by x.role,x.pid),'{}'),count(*)::integer,
+   string_agg(x.rid::text,',' order by x.rid) into roles,open_total,role_ids
+  from (select ro.name role,ro.id rid,p.id pid
    from public.meeting_required_positions p
    join public.roles ro on ro.id=p.role_id and ro.org_id=p.org_id
    where p.meeting_id=m.id and p.team_id=t.id and p.priority in('critical','required')
     and not exists(select 1 from public.assignments a
      where a.position_id=p.id and a.replaced_by_id is null and a.status<>'unavailable')) x;
   pl:=jsonb_strip_nulls(jsonb_build_object('title',title,'date',d::text,'time',tm,'team',t.name,'teamId',t.id,
-   'people',to_jsonb(names[1:8]),'peopleTotal',people_total,'open',to_jsonb(roles[1:5]),'openTotal',open_total));
+   'people',to_jsonb(names[1:8]),'peopleTotal',people_total,'open',to_jsonb(roles[1:5]),'openTotal',open_total,
+   'fingerprint',md5(coalesce(people_ids,'')||'|'||coalesce(role_ids,''))));
   for r in
    select ar.user_id from public.area_roles ar
    join public.memberships ms on ms.org_id=ar.org_id and ms.user_id=ar.user_id and ms.status='approved'
@@ -99,11 +119,13 @@ begin
    select n.payload_json into prev from public.assignment_notifications n
    where n.user_id=r.user_id and n.meeting_id=m.id and n.kind='team_published' and n.payload_json->>'teamId'=t.id::text
    order by n.created_at desc,n.id desc limit 1;
+   -- Nothing to say of a team that has nothing and never had.
+   continue when prev is null and people_total=0 and open_total=0;
    if prev is not null then
-    -- Same content, ignoring the title and what only marks an update: silent.
-    continue when (prev-array['update','teamChanged','previousDate','previousTime','title'])=(pl-'title');
-    changed:=(prev->'people',prev->'peopleTotal',prev->'open',prev->'openTotal')
-     is distinct from (pl->'people',pl->'peopleTotal',pl->'open',pl->'openTotal');
+    -- Same day, hour, people and places: silent. The title alone is no change.
+    continue when (prev->>'date',prev->>'time',prev->>'fingerprint')
+     is not distinct from (pl->>'date',pl->>'time',pl->>'fingerprint');
+    changed:=prev->>'fingerprint' is distinct from pl->>'fingerprint';
     pl:=pl||jsonb_strip_nulls(jsonb_build_object('update',true,
      'teamChanged',case when changed then true end,
      'previousDate',case when prev->>'date' is distinct from pl->>'date' then prev->>'date' end,
@@ -154,15 +176,33 @@ revoke all on function private.expire_operational_notices(timestamptz) from publ
 -- one mail; the person's older unsent mail for the same meeting and team goes.
 create or replace function private.queue_team_published_mail() returns trigger
 language plpgsql security definer set search_path='' as $$
-declare v_prefix text;
+declare v_prefix text; held jsonb; pl jsonb;
 begin
  begin
   v_prefix:=new.meeting_id||':'||(new.payload_json->>'teamId')||':';
-  update private.mail_outbox set status='cancelled',last_error='replaced'
-  where user_id=new.user_id and kind='team_published' and status='pending' and attempts=0
-   and left(fact,length(v_prefix))=v_prefix;
-  perform private.enqueue_mail(new.user_id,'team_published',v_prefix||new.id,
-   jsonb_strip_nulls(jsonb_build_object('meetingId',new.meeting_id)||new.payload_json));
+  pl:=jsonb_build_object('meetingId',new.meeting_id)||(new.payload_json-'fingerprint');
+  select q.payload into held from private.mail_outbox q
+  where q.user_id=new.user_id and q.kind='team_published' and q.status='pending' and q.attempts=0
+   and left(q.fact,length(v_prefix))=v_prefix order by q.created_at desc,q.id limit 1 for update;
+  if found then
+   update private.mail_outbox set status='cancelled',last_error='replaced'
+   where user_id=new.user_id and kind='team_published' and status='pending' and attempts=0
+    and left(fact,length(v_prefix))=v_prefix;
+   if not held?'update' then
+    -- The first mail never left: this one is the first they get.
+    pl:=pl-array['update','teamChanged','previousDate','previousTime'];
+   else
+    -- Word it against the last mail that left, not the one that did not.
+    pl:=pl||jsonb_strip_nulls(jsonb_build_object('teamChanged',coalesce(held->'teamChanged',pl->'teamChanged'),
+     'previousDate',coalesce(held->'previousDate',pl->'previousDate'),
+     'previousTime',coalesce(held->'previousTime',pl->'previousTime')));
+    if pl->>'previousDate'=pl->>'date' then pl:=pl-'previousDate'; end if;
+    if pl->>'previousTime'=pl->>'time' then pl:=pl-'previousTime'; end if;
+    -- Back to what they already know: nothing to send.
+    if not pl?|array['teamChanged','previousDate','previousTime'] then return null; end if;
+   end if;
+  end if;
+  perform private.enqueue_mail(new.user_id,'team_published',v_prefix||new.id,jsonb_strip_nulls(pl));
  exception when others then raise warning 'queue_team_published_mail: %',sqlerrm;
  end;
  return null;
@@ -177,14 +217,20 @@ create trigger queue_team_published_mail after insert on public.assignment_notif
 -- Is the notice behind a queued mail still worth sending to that person? Read
 -- by the worker at send time. The fact is «meeting:team:notice».
 create or replace function private.team_published_mail_open(p_user uuid,p_fact text) returns boolean
-language plpgsql stable security definer set search_path='' as $$
-declare mid uuid; tid uuid;
+language plpgsql volatile security definer set search_path='' as $$
+declare mid uuid; tid uuid; caller text; readable boolean;
 begin
  -- Any error means «not open»: that one mail is cancelled and the worker goes on.
  begin
   mid:=split_part(p_fact,':',1)::uuid;
   tid:=split_part(p_fact,':',2)::uuid;
-  return private.team_published_window_open(mid)
+  -- The visibility rules read auth.uid(): ask as the recipient, then put the
+  -- caller back. An error rolls the setting back with this block.
+  caller:=coalesce(current_setting('request.jwt.claim.sub',true),'');
+  perform set_config('request.jwt.claim.sub',p_user::text,true);
+  readable:=private.can_read_meeting(mid);
+  perform set_config('request.jwt.claim.sub',caller,true);
+  return readable and private.team_published_window_open(mid) and private.team_takes_part(mid,tid)
    and exists(select 1 from public.area_roles ar
     join public.teams t on t.org_id=ar.org_id and t.id=ar.team_id and t.active
     join public.memberships ms on ms.org_id=ar.org_id and ms.user_id=ar.user_id and ms.status='approved'
