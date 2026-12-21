@@ -59,6 +59,7 @@ it("ships the kinds of tanda 2 (account), tanda 3, 4 and 5 (notice) and tanda 6 
     "invitation_expiring",
     "meeting_reminder",
     "request",
+    "week",
   ]);
   const classes = Object.fromEntries(
     Object.entries(MAIL_KINDS).map(([k, v]) => [k, v.class]),
@@ -72,6 +73,7 @@ it("ships the kinds of tanda 2 (account), tanda 3, 4 and 5 (notice) and tanda 6 
     invitation_expiring: "account",
     meeting_reminder: "notice",
     request: "notice",
+    week: "bulk",
   });
 });
 

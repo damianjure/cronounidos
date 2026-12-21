@@ -14,6 +14,7 @@ const MAIL_KINDS = [
   "invitation_expired",
   "request",
   "days",
+  "week",
 ] as const;
 export type MailKind = (typeof MAIL_KINDS)[number];
 
@@ -34,6 +35,7 @@ export function mailGroups(responsibleOf: string[]): MailGroup[] {
         { kind: "removed", label: "Te sacaron de una tarea" },
         { kind: "meeting_cancelled", label: "Se canceló una reunión" },
         { kind: "meeting_reminder", label: "Recordatorio del día anterior" },
+        { kind: "week", label: "Resumen de los lunes" },
       ],
     },
     {

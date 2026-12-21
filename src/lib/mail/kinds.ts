@@ -116,6 +116,49 @@ const daysPayload = z.strictObject({
   deadline: z.iso.date().optional(),
 });
 
+// Mail 04: what the Monday job found for one person that week. Names, titles
+// and dates only. A week with nothing is never queued, so an empty one is bad.
+const weekPayload = z
+  .strictObject({
+    from: z.iso.date(),
+    turns: z
+      .array(
+        z.strictObject({
+          meetingId: z.uuid(),
+          title: z.string().min(1),
+          date: z.iso.date(),
+          time: z.string().min(1).optional(),
+          place: z.array(z.string().min(1)).optional(),
+          state: z.enum(["pending", "confirmed"]),
+        }),
+      )
+      .min(1)
+      .optional(),
+    tasks: z
+      .array(z.strictObject({ title: z.string().min(1), date: z.iso.date() }))
+      .min(1)
+      .optional(),
+    open: z
+      .array(
+        z.strictObject({
+          meetingId: z.uuid(),
+          role: z.string().min(1),
+          date: z.iso.date(),
+        }),
+      )
+      .min(1)
+      .optional(),
+    waiting: z
+      .strictObject({
+        names: z.array(z.string().min(1)).min(1),
+        more: z.number().int().min(0),
+      })
+      .optional(),
+  })
+  .refine((p) => p.turns || p.tasks || p.open || p.waiting, {
+    message: "An empty week is never mailed",
+  });
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -725,6 +768,188 @@ const daysMail: MailKind = {
   },
 };
 
+const SHORT_DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const SHORT_MONTHS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+
+// «Jue 24 dic»: short, and still with its month.
+function shortDate(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${SHORT_DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${SHORT_MONTHS[m - 1]}`;
+}
+
+// «21 al 27 de diciembre», or «28 de diciembre al 3 de enero» across months.
+function weekRange(from: string) {
+  const [y, m, d] = from.split("-").map(Number);
+  const end = new Date(Date.UTC(y, m - 1, d + 6));
+  const [m2, d2] = [end.getUTCMonth(), end.getUTCDate()];
+  return m2 === m - 1
+    ? `${d} al ${d2} de ${MONTHS[m2]}`
+    : `${d} de ${MONTHS[m - 1]} al ${d2} de ${MONTHS[m2]}`;
+}
+
+const count = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
+// Mail 04, queued by the Monday job only for a person with something that week.
+const week: MailKind = {
+  class: "bulk",
+  render(payload, origin) {
+    const p = weekPayload.parse(payload);
+    const turns = p.turns ?? [];
+    const tasks = p.tasks ?? [];
+    const open = p.open ?? [];
+    const waiting = p.waiting;
+    const people = waiting ? waiting.names.length + waiting.more : 0;
+    const range = weekRange(p.from);
+    const line = [
+      ...(turns.length ? [count(turns.length, "reunión", "reuniones")] : []),
+      ...(open.length
+        ? [count(open.length, "lugar sin cubrir", "lugares sin cubrir")]
+        : []),
+      ...(people
+        ? [count(people, "persona sin responder", "personas sin responder")]
+        : []),
+      ...(tasks.length ? [count(tasks.length, "tarea", "tareas")] : []),
+    ].join(" · ");
+    const weekday = (date: string) => lower(dateLine(date).split(" ")[0]);
+    const days = [...new Set(turns.map((t) => weekday(t.date)))];
+    const who = waiting
+      ? waiting.more
+        ? `${waiting.names.join(", ")} y ${waiting.more} más`
+        : listed(waiting.names)
+      : "";
+    const didNot = `${who} todavía no ${people === 1 ? "respondió" : "respondieron"}.`;
+    const sentences = [
+      ...(days.length
+        ? [`${listed(days).charAt(0).toUpperCase()}${listed(days).slice(1)}.`]
+        : []),
+      ...(open.length
+        ? [
+            open.length === 1
+              ? `Falta quién haga ${open[0].role} el ${weekday(open[0].date)}.`
+              : `Faltan ${open.length} lugares por cubrir.`,
+          ]
+        : []),
+      ...(waiting ? [didNot] : []),
+      ...(tasks.length
+        ? [`Tenés ${count(tasks.length, "tarea", "tareas")} para esta semana.`]
+        : []),
+    ];
+    const answer = (id: string) =>
+      `${origin}/bandeja?tab=responder&meeting=${id}`;
+    const turnRows = turns.map((t) => ({
+      label: `${shortDate(t.date)} · ${t.title}`,
+      value:
+        [t.time, t.place?.join(", ")].filter(Boolean).join(" · ") ||
+        "Sin hora definida",
+      ...(t.state === "confirmed"
+        ? { state: "Confirmado" }
+        : { link: { label: "Confirmar", href: answer(t.meetingId) } }),
+    }));
+    const team = [
+      ...open.map((o) => `Sin cubrir: ${o.role}, ${lower(dateLine(o.date))}.`),
+      ...(waiting ? [didNot] : []),
+    ];
+    const taskItems = tasks.map((t) => ({
+      title: t.title,
+      text: `Para el ${lower(dateLine(t.date))}`,
+    }));
+    const cover = open[0]
+      ? {
+          label: `Cubrir ${open[0].role}`,
+          href: `${origin}/cronograma/${open[0].meetingId}/personas`,
+        }
+      : null;
+    const mine = { label: "Ver mi semana", href: `${origin}/mi-servicio` };
+    const footer =
+      "Resumen de los lunes. Una semana sin nada para vos no manda correo.";
+    const prefs = `${origin}/cuenta?abrir=notificaciones`;
+    const TURNS = "TE TOCA";
+    const TEAM = "EN TU EQUIPO (SOS RESPONSABLE)";
+    const TASKS = "TUS TAREAS";
+    return {
+      subject: `Tu semana: ${range}`,
+      text: [
+        "Tu semana",
+        range,
+        line,
+        ...(turnRows.length
+          ? [
+              "",
+              TURNS,
+              ...turnRows.map(
+                (r, i) =>
+                  `${r.label}: ${r.value} · ${"state" in r ? r.state : `Confirmar: ${answer(turns[i].meetingId)}`}`,
+              ),
+            ]
+          : []),
+        ...(team.length
+          ? ["", TEAM, ...team.map((t, i) => `${i + 1}. ${t}`)]
+          : []),
+        ...(taskItems.length
+          ? [
+              "",
+              TASKS,
+              ...taskItems.map(
+                (t, i) => `${i + 1}. ${t.title} (${lower(t.text)})`,
+              ),
+            ]
+          : []),
+        "",
+        ...(cover ? [`${cover.label}: ${cover.href}`] : []),
+        `${mine.label}: ${mine.href}`,
+        "",
+        footer,
+        `Dejar de recibir el resumen: ${prefs}`,
+      ].join("\n"),
+      page: {
+        preheader: sentences.slice(0, 2).join(" "),
+        kicker: "Resumen semanal",
+        title: "Tu semana",
+        subtitle: range,
+        blocks: [
+          { kind: "p", text: line, strong: true },
+          ...(turnRows.length
+            ? [{ kind: "rows" as const, label: TURNS, rows: turnRows }]
+            : []),
+          ...(team.length
+            ? [
+                {
+                  kind: "steps" as const,
+                  label: TEAM,
+                  items: team.map((t) => ({ title: t, text: "" })),
+                },
+              ]
+            : []),
+          ...(taskItems.length
+            ? [{ kind: "steps" as const, label: TASKS, items: taskItems }]
+            : []),
+        ],
+        action: cover
+          ? { kind: "button", ...cover }
+          : { kind: "button", ...mine },
+        ...(cover ? { secondary: mine } : {}),
+        footer,
+        footerLink: { label: "Dejar de recibir el resumen", href: prefs },
+        footerLinkLast: true,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
@@ -734,4 +959,5 @@ export const MAIL_KINDS: Record<string, MailKind> = {
   invitation_expired: invitationExpired,
   request,
   days: daysMail,
+  week,
 };

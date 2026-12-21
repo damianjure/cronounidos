@@ -198,6 +198,8 @@ const reshapedLater = [
   "dispatch_days_mails",
   "days_mail_people",
   "request_team_days",
+  // Tanda 6: resumen de los lunes.
+  "dispatch_week_mails",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(
