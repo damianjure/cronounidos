@@ -16,11 +16,14 @@ Source: docs/PLAN-AVISOS.md, rows 6, 7, 8, 10 and 12 of «El flujo de una reuni�
 
 ## Tasks
 
-- [ ] T1 S1-S7. Delegated writer.
-- [ ] T2 S8. Inline, own files.
+- [x] T1 S1-S7. Delegated writer. d7a107c; rehearsal step-up found in review: own commit, migration 20270218123700.
+- [x] T2 S8. Inline, own files. d534366; RED 7, then GREEN.
 - [ ] T3 Docs, access review, `npm run verify`, push, PR. Inline.
 
 ## Log
 
 - L1 (21/12/2026) Owner: «Sí, arrancá con esa tanda», answering the proposal of the four gaps.
 - L2 (21/12/2026) Owner, on the table of texts: «Sí, van esos textos».
+- L3 (21/12/2026) The first runs of `team-notices.test.ts` failed only for its own setup and expectations; 83/83 after fixing them. Three older tests changed on purpose: the Responsable hears «no sé» through the team notice (S4) and a cancellation now queues `team_cancelled` (S5).
+- L4 (21/12/2026) Access review: nothing blocking. One fix, with RED first: in a private rehearsal of a team without Responsable the stand-in was Programa, who cannot read it. Accepted as is: a sole Responsable who has not answered is not told about themselves; the names in a queued mail are those of when the notice was written.
+- L5 (21/12/2026) Tried locally at 360 px, light and dark: publish as Admin (2 people) and Programa (1), republish without changes («No hizo falta avisar a nadie»), and the notices in the Bandeja. The counts match the notices in the database.
