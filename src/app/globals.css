@@ -8859,7 +8859,8 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .filter-pills { gap: var(--space-2); }
 :is(.section-tabs, .view-tabs, .filter-pills) > :is(a, button) { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--size-touch); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: inherit; font-weight: var(--weight-strong); white-space: nowrap; text-decoration: none; cursor: pointer; touch-action: manipulation; transition-property: color, background-color, scale; transition-duration: var(--duration-press); transition-timing-function: var(--ease-out); }
 .section-tabs > :is(a, button) { flex: 1 0 auto; }
-.section-tabs:has(> :nth-child(5)) > :is(a, button) { font-size: var(--text-sm); }
+/* The dot takes the label colour, so it shows on the selected tab too. */
+.section-tabs .notice-dot { background: currentColor; }
 .filter-pills > :is(a, button) { padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 .filter-pills > :is(a, button) > :is(span, strong) { font-weight: var(--weight-strong); }
 :is(.section-tabs, .view-tabs, .filter-pills) > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) { border-color: transparent; background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
@@ -8899,6 +8900,11 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .directory-team-card > h3 {
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
+}
+/* A sheet names itself like a section; a short confirmation stays at 16/700. */
+.detail-sheet-header h2 {
+  font-size: var(--text-section);
+  font-weight: var(--weight-heavy);
 }
 /* The empty state speaks like a section. */
 .empty-state > h2,

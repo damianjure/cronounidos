@@ -242,12 +242,36 @@ it("lists only own current dates and confirmed past ones, and shows the particip
     expect(html).not.toContain(hidden);
 });
 
-it("shows Te falta only for a real unanswered query and links to the answer", async () => {
+it("outside Disponibilidad a pending query is only a dot on that tab", async () => {
   setup({ pending: true });
-  const html = await render();
+  for (const params of [{}, { tab: "funciones" }]) {
+    const html = await render(params);
+    expect(html).not.toContain("Te falta");
+    expect(html).toMatch(
+      /Disponibilidad<span class="notice-dot" aria-hidden="true"><\/span><span class="sr-only"> pendiente<\/span><\/a>/,
+    );
+  }
+});
+
+it("has no dot without a pending query", async () => {
+  setup();
+  const html = await render({ tab: "disponibilidad" });
+  expect(html).not.toContain("notice-dot");
+  expect(html).not.toContain("Te falta");
+});
+
+it("shows Te falta under the tabs of Disponibilidad and links to the answer", async () => {
+  setup({ pending: true });
+  const html = await render({ tab: "disponibilidad" });
+  expect(html.indexOf("Te falta")).toBeGreaterThan(html.indexOf("</nav>"));
   expect(html).toContain("Te falta");
   expect(html).toContain("1 consulta de disponibilidad por responder");
   expect(html).toContain('href="/bandeja?tab=responder#disponibilidad"');
+});
+
+it("shows dashes and zero with no assignments at all", async () => {
+  setup();
+  const html = await render();
   expect(html).toContain("<dt>Este año</dt><dd>0</dd>");
   expect(html).toContain("<dt>Última</dt><dd>—</dd>");
   expect(html).toContain("<dt>Próxima</dt><dd>—</dd>");

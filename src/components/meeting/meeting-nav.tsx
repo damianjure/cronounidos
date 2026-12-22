@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollCurrentIntoView } from "@/components/admin/scroll-current-into-view";
 import { renderLoadProblem } from "@/components/load-state";
 import { loadTeToca, TeTocaCard } from "@/components/meeting/te-toca";
 import { originQuery } from "@/lib/back-to";
@@ -91,6 +92,7 @@ export function MeetingMoments({
         </div>
       )}
       <nav className="section-tabs" aria-label="Secciones de la reunión">
+        <ScrollCurrentIntoView />
         <Link
           replace
           href={programa}

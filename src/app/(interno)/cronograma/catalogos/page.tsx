@@ -445,7 +445,7 @@ export default async function Catalogos({
         href={fromNew ? "/cronograma/nueva" : "/cronograma"}
       >
         <ChevronLeft size={18} aria-hidden="true" />
-        {fromNew ? "Nueva reunión" : "Cronograma"}
+        {fromNew ? "Nueva reunión" : "Reuniones"}
       </Link>
       <div className="page-heading">
         <div>

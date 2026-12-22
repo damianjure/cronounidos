@@ -66,7 +66,24 @@ export default async function MiServicio({
       <div className="page-heading">
         <h1>Mi servicio</h1>
       </div>
-      {!!pending && (
+      <nav className="section-tabs" aria-label="Mi servicio">
+        {tabs.map(({ key, href, label }) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={key === active.key ? "page" : undefined}
+          >
+            {label}
+            {key === "disponibilidad" && !!pending && (
+              <>
+                <span className="notice-dot" aria-hidden="true" />
+                <span className="sr-only"> pendiente</span>
+              </>
+            )}
+          </Link>
+        ))}
+      </nav>
+      {active.key === "disponibilidad" && !!pending && (
         <section className="panel" aria-labelledby="service-pending-title">
           <h2 id="service-pending-title">Te falta</h2>
           <p>
@@ -78,17 +95,6 @@ export default async function MiServicio({
           </p>
         </section>
       )}
-      <nav className="section-tabs" aria-label="Mi servicio">
-        {tabs.map(({ key, href, label }) => (
-          <Link
-            key={key}
-            href={href}
-            aria-current={key === active.key ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
       {active.key === "fechas" && !dates && (
         <ErrorState title="No se pudo cargar" />
       )}
