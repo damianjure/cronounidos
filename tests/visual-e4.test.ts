@@ -121,15 +121,7 @@ describe("E4 · one row of tabs", () => {
 
 describe("E4 · filters as chips", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
-  it("the Personas filters use the chip style, not buttons", () => {
-    for (const file of [
-      "src/components/meeting/personas-summary.tsx",
-      "src/components/meeting/personas-confirmations.tsx",
-    ]) {
-      const source = readFileSync(file, "utf8");
-      expect(source).toContain('className="filter-chips"');
-      expect(source).not.toContain('className="schedule-periods"');
-    }
+  it("filters use the chip style, not buttons", () => {
     expect(css).toMatch(/\.filter-chips a\[aria-current="page"\]/);
   });
 });

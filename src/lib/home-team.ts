@@ -76,8 +76,10 @@ export function missingLine(missing: string[]) {
   const names = missing.slice(0, 3);
   const rest = missing.length - names.length;
   const list =
-    names.length > 1
-      ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`
-      : names[0];
-  return `${missing.length === 1 ? "Falta" : "Faltan"} ${list}${rest > 0 ? ` y ${rest} más` : ""}`;
+    rest > 0
+      ? `${names.join(", ")} y ${rest} más`
+      : names.length > 1
+        ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`
+        : names[0];
+  return `${missing.length === 1 ? "Falta" : "Faltan"} ${list}`;
 }

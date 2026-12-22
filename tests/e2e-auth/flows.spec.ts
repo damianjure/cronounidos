@@ -816,59 +816,55 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await login(page);
   const url = `/cronograma/${meeting.meetingId}/personas?ver=todos`;
   await page.goto(url);
-  const group = page.getByRole("region", {
-    name: `Asignaciones de ${name} Ficticia`,
-  });
+  // Each person opens in a sheet with every place and its own answer.
+  const openPerson = (on: typeof page) =>
+    on
+      .getByRole("button", { name: new RegExp(`^${name} Ficticia`) })
+      .first()
+      .click();
+  const group = page.getByRole("dialog", { name: `${name} Ficticia` });
+  await openPerson(page);
   await expect(group).toBeVisible();
   await group
-    .locator(".person-actions")
-    .getByRole("button", { name: "Confirmar", exact: true })
+    .getByRole("button", { name: "Confirmar los 2 pendientes", exact: true })
     .click();
   await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Respuesta guardada");
-  await expect(group.locator("li > p > strong")).toHaveText([
-    "Confirmado",
-    "Confirmado",
+  await expect(group.getByRole("status")).toContainText("Respuesta guardada");
+  await expect(group.locator(".place-head .pill")).toHaveText([
+    /Confirmado/,
+    /Confirmado/,
   ]);
   const stale = await page.context().newPage();
   await stale.goto(url);
-  const first = group.locator("li").filter({
-    has: page.getByRole("heading", { name: "Primer rol ficticio" }),
-  });
-  // «No puedo» asks to confirm in place, with no reason.
-  await first.getByRole("button", { name: "No puedo", exact: true }).click();
+  await openPerson(stale);
+  const place = (title: string) =>
+    group.locator(".place-list > li").filter({
+      has: page.getByRole("heading", { name: title }),
+    });
+  const first = place("Primer rol ficticio");
+  const state = (title: string) => place(title).locator(".place-head .pill");
+  // «No puede» asks to confirm in place, with no reason.
+  await first.getByText("Más opciones", { exact: true }).click();
+  await first.getByRole("button", { name: "No puede", exact: true }).click();
   await page.getByRole("button", { name: "Sí, confirmo", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Respuesta guardada");
-  await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
-  await expect(
-    group
-      .locator("li")
-      .filter({
-        has: page.getByRole("heading", { name: "Segundo rol ficticio" }),
-      })
-      .locator(":scope > p > strong"),
-  ).toHaveText("Confirmado");
-  await stale.locator("summary[aria-label^='Más opciones de']").click();
+  await expect(state("Primer rol ficticio")).toHaveText("No puede");
+  await expect(state("Segundo rol ficticio")).toContainText("Confirmado");
+  await stale.getByText("Más opciones", { exact: true }).first().click();
   await stale
     .getByRole("button", { name: "Volver a pendiente", exact: true })
     .first()
     .click();
-  // Personas dice el conflicto arriba de la pantalla, con su propio texto.
-  await expect(stale.locator("p.error[role=alert]").first()).toContainText(
-    "La reunión cambió",
-  );
-  await page.reload();
-  await expect(first.locator(":scope > p > strong")).toHaveText("No puede");
+  // The sheet covers the page: the conflict is said inside it.
   await expect(
-    group
-      .locator("li")
-      .filter({
-        has: page.getByRole("heading", { name: "Segundo rol ficticio" }),
-      })
-      .locator(":scope > p > strong"),
-  ).toHaveText("Confirmado");
+    stale.getByRole("dialog").locator("p.error[role=alert]"),
+  ).toContainText("La reunión cambió");
+  await page.goto(url);
+  await openPerson(page);
+  await expect(state("Primer rol ficticio")).toHaveText("No puede");
+  await expect(state("Segundo rol ficticio")).toContainText("Confirmado");
   await expect(first).not.toContainText("Motivo");
-  const history = first.locator("details", {
+  await first.getByText("Más opciones", { exact: true }).click();
+  const history = first.locator("details details", {
     hasText: "Historial de respuestas",
   });
   await history.locator("summary").click();
@@ -1106,25 +1102,14 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await expect(
     page.getByText("Excepción registrada:", { exact: false }),
   ).toBeVisible();
-  // Los equipos vienen plegados salvo el primero con huecos: abrir el de esta prueba.
-  await page
-    .locator("details.team-accordion")
-    .filter({
-      has: page.getByRole("heading", {
-        name: `Equipo puestos ${suffix}`,
-        exact: true,
-      }),
-    })
-    .first()
-    .evaluate((d) => ((d as HTMLDetailsElement).open = true));
-  const add = page
-    .locator("section.panel")
-    .filter({
-      has: page.getByRole("heading", {
-        name: `Equipo puestos ${suffix}`,
-        exact: true,
-      }),
-    })
+  // Los equipos vienen plegados: abrir el de esta prueba.
+  const teamRow = page
+    .locator("details.team-fold")
+    .filter({ hasText: `Equipo puestos ${suffix}` });
+  const openTeam = () =>
+    teamRow.evaluate((d) => ((d as HTMLDetailsElement).open = true));
+  await openTeam();
+  const add = teamRow
     .locator("details")
     .filter({
       has: page.locator("summary", { hasText: "Agregar puestos" }),
@@ -1136,14 +1121,10 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await add
     .getByRole("button", { name: "Agregar puestos", exact: true })
     .click();
-  const position = page.locator(".position-list > li").filter({
-    has: page.getByRole("heading", {
-      name: `Operador ${suffix} #1`,
-      exact: true,
-    }),
-  });
-  await expect(position).toContainText("Crítico");
-  await expect(position).toContainText("+ Asignar");
+  const position = teamRow
+    .locator('li[id^="puesto-"]')
+    .filter({ hasText: `Operador ${suffix}` });
+  await expect(position).toContainText("Sin asignar · Crítico");
   // «Asignar» abre una hoja de detalle (diálogo).
   await position.getByRole("button", { name: "Asignar", exact: true }).click();
   const assignSheet = page.getByRole("dialog", { name: /^Asignar/ });
@@ -1301,19 +1282,14 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     }
   }
   await page.reload();
-  // With everything confirmed the team comes folded: open it again.
-  await page
-    .locator("details.team-accordion")
-    .filter({
-      has: page.getByRole("heading", {
-        name: `Equipo puestos ${suffix}`,
-        exact: true,
-      }),
-    })
-    .first()
-    .evaluate((d) => ((d as HTMLDetailsElement).open = true));
-  // Reemplazar abre una hoja de detalle; el historial está en «Más opciones».
-  await position
+  await openTeam();
+  // La persona se abre desde su puesto; Reemplazar sigue en la misma hoja.
+  await position.getByRole("button").first().click();
+  const postPlace = page
+    .getByRole("dialog")
+    .locator(".place-list > li")
+    .filter({ hasText: "Puesto de la reunión" });
+  await postPlace
     .getByRole("button", { name: "Reemplazar", exact: true })
     .click();
   const replaceSheet = page.getByRole("dialog", { name: /^Reemplazar/ });
@@ -1323,8 +1299,11 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await replaceSheet.locator('button[name="ack"]').click();
   await expect(position).toContainText(`${replacement.first_name} Ficticio`);
   await expect(position).toContainText("Pendiente");
-  await position.getByLabel(/^Más opciones de/).click();
-  await page
+  await page.goto(`/cronograma/${meeting.meetingId}/personas`);
+  await openTeam();
+  await position.getByRole("button").first().click();
+  await postPlace.getByText("Más opciones", { exact: true }).click();
+  await postPlace
     .getByRole("button", { name: "Historial de personas", exact: true })
     .click();
   await expect(

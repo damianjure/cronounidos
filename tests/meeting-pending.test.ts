@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { meetingPending } from "@/lib/staffing/pending";
-import {
-  positionsSummary,
-  criticalOpen,
-} from "@/lib/staffing/positions-summary";
+import { positionTally, criticalOpen } from "@/lib/staffing/positions-summary";
 import type { z } from "zod";
 import type { staffing } from "@/lib/staffing/model";
 
@@ -67,8 +64,9 @@ describe("meetingPending", () => {
       "Letras · Multimedia",
       "Cámara · Transmisión",
     ]);
-    // La misma cuenta que «N de M confirmados» de Personas.
-    expect(positionsSummary(v)!.headline).toBe("1 de 4 confirmados");
+    // La misma cuenta que «N de M puestos confirmados» de Personas.
+    expect(positionTally(v).confirmed).toBe(1);
+    expect(Object.values(positionTally(v)).reduce((a, b) => a + b)).toBe(4);
     expect(p.open.length).toBe(3);
   });
 

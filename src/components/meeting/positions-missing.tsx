@@ -215,7 +215,7 @@ export async function PositionsMissing({
                   {!board?.view.closed && (
                     <Link
                       className="button button-outline"
-                      href={`/cronograma/${meeting.id}/personas#responsables-actividades`}
+                      href={`/cronograma/${meeting.id}/personas?actividad=${a.id}#respuestas`}
                     >
                       Reemplazar
                     </Link>

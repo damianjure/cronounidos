@@ -109,9 +109,7 @@ it("«Faltan Bajo y Voz 2»: singular, plural y recorte", () => {
   expect(missingLine([])).toBe("Puestos cubiertos");
   expect(missingLine(["Bajo"])).toBe("Falta Bajo");
   expect(missingLine(["Bajo", "Voz 2"])).toBe("Faltan Bajo y Voz 2");
-  expect(missingLine(["A", "B", "C", "D", "E"])).toBe(
-    "Faltan A, B y C y 2 más",
-  );
+  expect(missingLine(["A", "B", "C", "D", "E"])).toBe("Faltan A, B, C y 2 más");
 });
 
 it("«Tus próximas fechas» va por fecha y no pierde la confirmada más cercana", () => {

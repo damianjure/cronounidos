@@ -286,7 +286,7 @@ describe("PositionsMissing", () => {
     expect(html).not.toContain("Elena Ficticia 3");
     expect(html).toContain("1 parte del programa por resolver");
     expect(html).toContain(
-      `/cronograma/${meeting}/personas#responsables-actividades`,
+      `/cronograma/${meeting}/personas?actividad=${leader(1, "unavailable").id}#respuestas`,
     );
     // Not ready to be marked while somebody is missing.
     expect(html).not.toContain("Marcar equipo listo");

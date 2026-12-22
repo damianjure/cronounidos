@@ -517,7 +517,7 @@ it("no screen invents a reason when none was written", () => {
   for (const file of [
     "src/components/respuestas/confirm-tab.tsx",
     "src/components/bandeja/responder.tsx",
-    "src/components/meeting/personas-confirmations.tsx",
+    "src/components/meeting/person-sheet.tsx",
     "src/lib/notifications/model.ts",
   ])
     expect(readFileSync(file, "utf8")).not.toContain("Sin motivo");
