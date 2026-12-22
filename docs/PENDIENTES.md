@@ -99,6 +99,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por construir o arreglar (código)
 
+- [x] ~~Dos migraciones con el número `20270218123400`: `team_notice_kinds` (en `main`) y `set_my_days` (#582).~~ Corregido el 22/12/2026: `set_my_days` pasó a `20270218123800`, en su rama y en el registro del Supabase real. (publicación de avisos tanda 3, 21/12/2026)
 - [ ] Bandeja: la pestaña elegida («Leer») tiene el texto pegado al borde izquierdo de la pastilla, a 360 px, claro y oscuro. (prueba de avisos tanda 3, 21/12/2026)
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~Inicio cuenta doble: la tarjeta grande ya es un pendiente y debajo dice «N cosas esperan tu respuesta».~~ Hecho en la copia (20/12/2026). (jueces de la copia «Simplificar por rol», 20/12/2026)
@@ -346,7 +347,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [ ] Apagar el seguimiento de aperturas y clics de Brevo para los correos de la app y repetir la prueba: hoy Gmail los pone en Promociones. Lo hace el propietario o el asistente con su navegador. (prueba real, 21/12/2026)
 - [x] ~~Mi cuenta › Notificaciones: pasar de la lista por tipo a tres interruptores («Lo que me toca», «Pedidos y respuestas», «Resúmenes»). (PLAN-AVISOS, decisión 5, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 2.
 - [x] ~~«Enviar a revisión» y «Devuelto» también por correo. (PLAN-AVISOS, decisión 3, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 2.
-- [x] ~~Los cuatro huecos de avisos: «Se avisó a N personas», «No puedo» de un equipo sin Responsable, «Faltan responder» dos días antes y cancelación a los Responsables. (PLAN-AVISOS, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 3; falta publicarla.
+- [x] ~~Los cuatro huecos de avisos: «Se avisó a N personas», «No puedo» de un equipo sin Responsable, «Faltan responder» dos días antes y cancelación a los Responsables. (PLAN-AVISOS, 21/12/2026)~~ Hecho el 21/12/2026, avisos tanda 3 (#586).
 - [ ] «Cuenta nueva por revisar» no tiene aviso dentro de la app. (tanda 4 de correos, 21/12/2026)
 - [ ] «Pedir días»: el mensaje de éxito o de error sale arriba de la página, lejos del botón. (tanda 6 de correos, 21/12/2026)
 - [ ] El mensaje «En espera de aprobación del Coordinador de reunión» no dice a quién le llegó: también les llega a Admin y a quien puede publicar. (PLAN-AVISOS, 21/12/2026)
