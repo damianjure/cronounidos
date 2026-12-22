@@ -947,3 +947,32 @@ it("one primary «Confirmar»: a card answered post by post has one primary, on 
   expect(classes.filter((c) => c.includes("button-primary"))).toHaveLength(1);
   expect(classes[0]).toContain("button-primary");
 });
+
+it("one primary answer across kinds: an invitation and turns", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-12-13", [
+        mine(1, "pending"),
+      ]),
+    },
+    offers: [1, 2].map((n) => ({
+      id: `88888888-8888-4888-8888-88888888888${n}`,
+      team_id: `50000000-0000-4000-8000-00000000000${n}`,
+      team: `Equipo ${n}`,
+      level: "collaborator",
+      invited_by: "Ana Ficticia",
+      expires_at: "2099-12-01T00:00:00Z",
+    })),
+  });
+  const html = await render();
+  expect(html).toContain(">Confirmar</button>");
+  expect(html.match(/>Aceptar</g)).toHaveLength(2);
+  const answers = [
+    ...html.matchAll(
+      /<button[^>]*class="([^"]*)"[^>]*>(?:<[^>]+>)*(?:Confirmar|Aceptar)</g,
+    ),
+  ].map((m) => m[1]);
+  expect(answers).toHaveLength(3);
+  expect(answers.filter((c) => c.includes("button-primary"))).toHaveLength(1);
+  expect(answers[0]).toContain("button-primary");
+});

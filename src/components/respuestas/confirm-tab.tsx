@@ -233,13 +233,20 @@ export function NotLinked() {
 }
 
 /** «Te proponen un reemplazo ahora»: the live replacements asked of the viewer. */
-export function ProposalsPanel({ proposals }: { proposals: LiveProposal[] }) {
+export function ProposalsPanel({
+  proposals,
+  lead = true,
+}: {
+  proposals: LiveProposal[];
+  /** False when another card already has the screen's solid button. */
+  lead?: boolean;
+}) {
   if (proposals.length === 0) return null;
   return (
     <section className="panel" aria-label="Reemplazos que te proponen">
       <h2>Te proponen un reemplazo ahora</h2>
       <ul className="member-list">
-        {proposals.map((r) => (
+        {proposals.map((r, index) => (
           <li key={r.id}>
             <p>
               Reemplazar a {r.original_name} en {r.role_name} ({r.team_name}) ·{" "}
@@ -248,7 +255,12 @@ export function ProposalsPanel({ proposals }: { proposals: LiveProposal[] }) {
             <form action={answerLiveReplacement} className="editor-toolbar">
               <input type="hidden" name="request" value={r.id} />
               <input type="hidden" name="volver" value="respuestas" />
-              <SubmitButton name="accept" value="yes" pendingText="Enviando…">
+              <SubmitButton
+                name="accept"
+                value="yes"
+                variant={lead && index === 0 ? "default" : "outline"}
+                pendingText="Enviando…"
+              >
                 Acepto reemplazar
               </SubmitButton>
               <SubmitButton

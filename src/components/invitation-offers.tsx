@@ -19,10 +19,13 @@ export function InvitationOffers({
   offers,
   accepted,
   volver,
+  lead = true,
 }: {
   offers: InvitationOffer[];
   accepted: number;
   volver?: "avisos";
+  /** False when another card already has the screen's solid button. */
+  lead?: boolean;
 }) {
   if (!offers.length) return null;
   return (
@@ -57,7 +60,7 @@ export function InvitationOffers({
               <AskButton
                 name="accept"
                 value="si"
-                variant={i === 0 ? "default" : "outline"}
+                variant={lead && i === 0 ? "default" : "outline"}
                 question={`¿Aceptás la invitación a ${o.team}?`}
               >
                 <Check size={18} aria-hidden="true" />

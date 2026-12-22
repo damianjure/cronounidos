@@ -153,6 +153,10 @@ it("es una fila compacta: estado, «Responder» y las tres respuestas adentro", 
   for (const label of ["Confirmar", "No puedo", "Aún no sé"])
     expect(answersPanel).toContain(`>${label}</button>`);
   expect(answersPanel).not.toContain("button-primary");
+  // «Aún no lo sé» is the lightest answer: text, no border.
+  expect(answersPanel).toMatch(
+    /<button[^>]*class="button button-text"[^>]*>Aún no sé</,
+  );
   expect(html).not.toContain("home-step ");
   expect(html).not.toContain("emphasis-card");
 });
