@@ -134,6 +134,7 @@ Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen, y cinco 
 | Título de sección | 18/800 | Sobre el fondo, con el total o la acción a la derecha |
 | Título de tarjeta | 16/700 | El primer título dentro de una tarjeta |
 | Título de estado vacío | 18/800 | Igual que el de sección |
+| Título de hoja | 18/800 | El nombre de la hoja que sube desde abajo. El diálogo corto de confirmación queda en 16/700 |
 | Título de ítem | 16/600 | Fila, actividad, ítem dentro de una tarjeta |
 | Cuerpo | 16/400 | Texto que se lee |
 | Detalle | 14, siempre atenuado | Bajada, fecha, autor, ayuda |
@@ -157,6 +158,7 @@ Lo que cumple toda pantalla. Las ocho reglas de componentes que siguen, y cinco 
 - Hasta tres acciones. Todas miden 44 px de alto y tienen el mismo radio. El menú «···» va siempre último.
 - Si la palabra de un botón no entra, el botón queda solo con su ícono y conserva su nombre para el lector de pantalla. **La letra nunca se achica.**
 - Buscar no va en la cabecera: va en la fila de filtros.
+- **Bajada:** como máximo una línea de detalle bajo el título. Si hay pestañas, van enseguida después; la ayuda («Cómo funciona») y los avisos van debajo de las pestañas, dentro de la sección a la que pertenecen. Así las pestañas quedan a la misma altura en todas las pantallas de un grupo.
 - **Volver:** texto en el acento con «‹» y el nombre del destino, 16/600, 44 px de alto, sin caja, arriba a la izquierda (`.back-link`).
 
 ### 2. Menú «···»
@@ -176,6 +178,8 @@ El aspecto lo decide **qué hace el control**, no la pantalla. Hay tres:
 | Filtra: achica la lista sin cambiar de lugar | Píldoras; la elegida, rellena | Próximas · Mías · Historial |
 
 - Un enlace a otra página no se dibuja como pestaña: va como fila con flecha.
+- La letra de una pestaña mide 16 px siempre. Si no entran todas, la tira se desliza y la última asoma cortada; no se achica la letra para que entren.
+- Una pestaña con algo pendiente adentro lleva un punto de aviso junto al nombre.
 - Todos miden 44 px de alto al tocar. La elegida se comunica con `aria-current` o `aria-selected`, no solo con color.
 
 ### 4. Botones
