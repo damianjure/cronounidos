@@ -5230,16 +5230,6 @@ section:not(.panel) > .empty-state .empty-icon {
 .live-awake { display:inline-flex; vertical-align:middle; margin-inline-start:var(--space-1); }
 
 
-.area-state-choice > button[aria-pressed="true"][value="pending"] {
-  background: var(--coverage-yellow-bg);
-  color: var(--coverage-yellow-fg);
-  border-color: var(--warning-line);
-}
-.area-state-choice > button[aria-pressed="true"][value="not_involved"] {
-  background: var(--panel);
-  color: var(--status-gray);
-  border-color: var(--control);
-}
 .area-team-list { display:grid; gap:var(--space-2); list-style:none; padding:0; margin-block:var(--space-4); }
 .area-team-link { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:52px; padding:var(--space-3); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--text); text-decoration:none; }
 .area-team-link[aria-current="page"] { border-color:var(--accent); font-weight:var(--weight-bold); }
@@ -6522,7 +6512,7 @@ a.directory-person-link,
 .area-state .area-state-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; }
 .area-state .area-state-choice > button { border: 0; border-radius: 0; min-height: 44px; padding-inline: var(--space-2); font-size: var(--text-sm); }
 .area-state .area-state-choice > button + button { border-left: 1px solid var(--control); }
-.area-state .area-state-choice > button[aria-pressed="true"] { font-weight: var(--weight-bold); }
+.area-state .area-state-choice > button[aria-pressed="true"] { background: var(--wash); color: var(--accent); font-weight: var(--weight-bold); }
 /* Personas (pantalla 5, mezcla): búsqueda con «Agregar» en la misma fila, pastillas con número, filas con letra. */
 .directory-bar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
 .directory-bar .directory-search { flex: 1; min-width: 0; margin: 0; }
@@ -7083,6 +7073,12 @@ a.directory-person-link,
 .todo-dot[data-tone="warn"] { background: var(--coverage-yellow-fg); }
 .todo-dot[data-tone="bad"] { background: var(--coverage-red-fg); }
 .todo-dot[data-tone="ok"] { background: var(--coverage-green-fg); }
+/* Coordinación and Admin: each «Para hacer» row says how many it holds. */
+.todo-count { display: inline-grid; place-items: center; min-width: var(--space-6); height: var(--space-6); flex: none; border-radius: var(--radius-pill); background: var(--wash); color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.vista-inicio .inicio-group-title .muted { font-weight: var(--weight-regular); }
+.inicio-subtitle { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--muted); }
+.fecha-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.fecha-row > .button { flex: none; min-height: 44px; }
 .emphasis-turn > strong {
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
@@ -9004,15 +9000,22 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .inicio-ask-actions .button { min-height: 44px; justify-content: center; }
 
 /* «Equipo»: what is missing in the next meeting (13/12/2026). */
+.team-meeting { position: relative; }
 .team-meeting h2 { margin: 0; }
 .team-meeting p { margin: var(--space-1) 0 0; }
 .team-meeting .coverage-badge { display: inline-block; margin-top: var(--space-2); }
-.team-change > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+/* «Cambiar» sits beside the title; its picker opens below, across the card. */
+.team-meeting:has(.team-change) .team-meeting-head { min-height: 44px; padding-right: calc(var(--space-6) * 4); }
+.team-change > summary { position: absolute; top: var(--space-5); right: var(--space-5); min-height: 44px; list-style: none; cursor: pointer; }
+.team-change > summary::-webkit-details-marker { display: none; }
+.team-change[open] > summary > svg { rotate: 180deg; }
+.team-meeting .team-progress-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); font-size: var(--text-sm); }
+.home-progress.team-progress { height: var(--space-2); margin-top: var(--space-2); border: 0; background: var(--line); color: var(--accent); }
 .team-posts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-2) 0; }
 .team-posts li:last-child { border-bottom: 0; }
 .team-posts li > span:first-child { display: grid; min-width: 0; }
 .team-posts small { font-size: var(--text-sm); color: var(--muted); }
-.team-post-waiting { display: grid; justify-items: end; gap: var(--space-1); }
+.team-posts li .st { justify-self: start; margin-top: var(--space-1); }
 .team-confirmed > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
 .team-ready-form { margin-block: var(--space-4); }
 .team-ready-form button { width: 100%; }

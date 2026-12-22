@@ -524,20 +524,26 @@ async function Preparation({
           </h2>
         </section>
       )}
+      <h2 className="section-heading" id="state-title">
+        Preparación
+      </h2>
       <section className="panel area-state" aria-labelledby="state-title">
-        <h2 id="state-title">
-          Preparación{" "}
-          <span className="pill" data-tone="neutral">
-            <span aria-hidden="true">
-              {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
+        {/* Whoever sets the state reads it on the control; the rest need it
+            written. */}
+        {!canManage && (
+          <p>
+            <span className="pill" data-tone="neutral">
+              <span aria-hidden="true">
+                {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
+              </span>
+              {stateLabel(state)}
             </span>
-            {stateLabel(state)}
-          </span>
-        </h2>
+          </p>
+        )}
         <p className="muted">
           {progress.label}
           {state === "pending" && progress.required === 0 && canManage
-            ? ": marcala lista cuando esté"
+            ? ": marcala lista cuando esté."
             : ""}
         </p>
         {canManage ? (
@@ -558,7 +564,7 @@ async function Preparation({
                     key={s}
                     name="state"
                     value={s}
-                    variant={s === state ? "default" : "outline"}
+                    variant="outline"
                     aria-pressed={s === state}
                     disabled={s === state || blocked}
                     data-blocked={blocked || undefined}
