@@ -99,7 +99,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 
 ## Por construir o arreglar (código)
 
-- [ ] Dos migraciones con el número `20270218123400`: `team_notice_kinds` (en `main`) y `set_my_days` (#582, sin fusionar, ya aplicada al Supabase real). Antes de fusionar el #582, renombrar su archivo a un número libre y corregir las dos filas en `supabase_migrations.schema_migrations`. (publicación de avisos tanda 3, 21/12/2026)
+- [x] ~~Dos migraciones con el número `20270218123400`: `team_notice_kinds` (en `main`) y `set_my_days` (#582).~~ Corregido el 22/12/2026: `set_my_days` pasó a `20270218123800`, en su rama y en el registro del Supabase real. (publicación de avisos tanda 3, 21/12/2026)
 - [ ] Bandeja: la pestaña elegida («Leer») tiene el texto pegado al borde izquierdo de la pastilla, a 360 px, claro y oscuro. (prueba de avisos tanda 3, 21/12/2026)
 - [ ] Bandeja › Leer mezcla lo que pide decisión con lo informativo y muestra avisos repetidos: separar y agrupar. (jueces de la copia «Simplificar por rol», 20/12/2026)
 - [x] ~~Inicio cuenta doble: la tarjeta grande ya es un pendiente y debajo dice «N cosas esperan tu respuesta».~~ Hecho en la copia (20/12/2026). (jueces de la copia «Simplificar por rol», 20/12/2026)
