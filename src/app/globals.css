@@ -6106,14 +6106,16 @@ a.directory-person-link,
 }
 
 /* Tabs: the filled one is the current one (13/12/2026), with no line under the
-   strip (21/12/2026). Pills stay for things you press or for labels. */
+   strip (21/12/2026). 12 at each side of the text, so the fill never touches it,
+   and no gap: the padding already separates them (22/12/2026).
+   Pills stay for things you press or for labels. */
 .meeting-tabs,
 .admin-tabs,
 .directory-tabs,
 .schedule-periods,
 .editor-tabs,
 .detail-section-nav {
-  gap: var(--space-4);
+  gap: 0;
   border-bottom: 0;
 }
 .detail-section-nav button,
@@ -6123,7 +6125,7 @@ a.directory-person-link,
 .editor-tabs a,
 .meeting-tabs a,
 .admin-tabs a {
-  padding-inline: var(--space-1);
+  padding-inline: var(--space-3);
   border: 0;
   border-radius: 0;
   color: var(--muted);
@@ -6359,13 +6361,6 @@ a.directory-person-link,
   color: var(--primary-text);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
-}
-/* The three tabs, each with its number, fit a 375 px phone without cutting «Feedback». */
-.respuestas-tabs {
-  gap: var(--space-2);
-}
-.respuestas-tabs a {
-  padding-inline: 0;
 }
 .respuestas-tabs .respuestas-count {
   margin-left: var(--space-1);
@@ -9557,8 +9552,8 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .day-answers-how i { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--control); border-radius: var(--radius-pill); }
 .day-answers-list { display: grid; gap: var(--space-1); }
 .main .day-answers .day-answers-list { padding-top: var(--space-1); }
-.day-answers-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
-.day-answers-head button { min-height: 36px; padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-strong); cursor: pointer; }
+.day-answers-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.day-answers-head button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-strong); cursor: pointer; }
 .day-answers-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); max-width: 420px; }
 .day-answers-days button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 44px; padding: 0;
@@ -9620,3 +9615,15 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .people-free > section { display: grid; gap: var(--space-2); }
 .people-free .member-list li { padding-block: var(--space-2); }
 .people-free .page-help { margin: 0; }
+
+/* Nothing touches what follows it (22/12/2026): 8 between controls and cards of
+   one group, 16 between the parts of a form. */
+.personas-block > form + form,
+.panel > .button + .tap-list,
+.main.estandar > :is(.notice-day-group, p:has(> .button)) + details.panel { margin-top: var(--space-2); }
+.main.estandar > .editor-toolbar + .diag-figures { margin-top: var(--space-3); }
+.auth-form > h1 + .muted { margin-top: var(--space-2); }
+.auth-form > .muted + .button { margin-top: var(--space-4); }
+.formation-form { display: grid; gap: var(--space-4); }
+.formation-form > * { margin: 0; }
+.formation-form > .button { justify-self: start; }

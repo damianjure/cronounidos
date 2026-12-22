@@ -149,6 +149,7 @@ const words: Record<string, string> = {
   "participants:responded": "Una persona invitada respondió",
   "accounts:suspended": "Se suspendió una cuenta",
   "accounts:reactivated": "Se reactivó una cuenta",
+  "accounts:deleted": "Se eliminó una cuenta",
   "notes:lost_team":
     "Una persona perdió el acceso a una nota por salir del equipo",
   "notes:lost_confirmation":
@@ -188,12 +189,39 @@ export function historyWords(row: Pick<HistoryRow, "source" | "kind">) {
 
 type Sentence = (who: string, row: HistoryRow) => string;
 const inTeam = (row: HistoryRow) => (row.teamName ? ` en ${row.teamName}` : "");
+// What a changed assignment became: said by the person, or marked by another.
+const answers: Record<
+  string,
+  { own: string; of: (row: HistoryRow) => string } | undefined
+> = {
+  confirmed: {
+    own: "confirmó",
+    of: (r) => `marcó que ${r.subject} confirmó`,
+  },
+  unavailable: {
+    own: "avisó que no puede",
+    of: (r) => `marcó que ${r.subject} no puede`,
+  },
+  unsure: {
+    own: "avisó que aún no sabe si puede",
+    of: (r) => `marcó que ${r.subject} aún no sabe si puede`,
+  },
+};
 // «Carla asignó a Paula en Guitarra»: only where the read names both the actor
 // and the person concerned. Any other row keeps its plain words.
 const sentences: Record<string, Sentence> = {
-  "assignments:created": (who, r) => `${who} asignó a ${r.subject}${inTeam(r)}`,
-  "assignments:changed": (who, r) =>
-    `${who} cambió la asignación de ${r.subject}${inTeam(r)}`,
+  "assignments:created": (who, r) =>
+    who === r.subject
+      ? `${who} se asignó${inTeam(r)}`
+      : `${who} asignó a ${r.subject}${inTeam(r)}`,
+  "assignments:changed": (who, r) => {
+    const own = who === r.subject;
+    const answer = answers[String(r.detail?.status)];
+    if (answer) return `${who} ${own ? answer.own : answer.of(r)}${inTeam(r)}`;
+    return own
+      ? `${who} cambió su asignación${inTeam(r)}`
+      : `${who} cambió la asignación de ${r.subject}${inTeam(r)}`;
+  },
   "assignments:replacement_proposed": (who, r) =>
     `${who} propuso un reemplazo de ${r.subject}${inTeam(r)}`,
   "removals:member_removed": (who, r) =>
@@ -206,6 +234,8 @@ const sentences: Record<string, Sentence> = {
     `${who} suspendió la cuenta de ${r.subject}`,
   "accounts:reactivated": (who, r) =>
     `${who} reactivó la cuenta de ${r.subject}`,
+  // The deleted profile no longer has a name to say.
+  "accounts:deleted": (who) => `${who} eliminó una cuenta`,
   "lyrics:lyrics_changed": (who, r) =>
     `${who} corrigió la letra de «${r.subject}»`,
   "lyrics:lyrics_undone": (who, r) =>
