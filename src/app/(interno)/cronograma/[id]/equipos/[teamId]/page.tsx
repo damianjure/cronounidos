@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { originQuery } from "@/lib/back-to";
+import { MeetingMore } from "@/components/meeting/meeting-heading";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { PersonasTeamNotes } from "@/components/meeting/personas-team-notes";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { canEditMeetings } from "@/lib/editor/server";
 import { requireAccess } from "@/lib/auth";
+import { loadMeetingNav } from "@/lib/meeting-nav";
 import { loadTeamNotes } from "@/lib/staffing/team-notes-board";
 
 export const metadata = { title: "Contenido del equipo" };
@@ -32,6 +34,8 @@ export default async function TeamNotes({
   const notes = await loadTeamNotes(a, id, teamId);
   if (!notes) notFound();
   const { snapshot } = notes;
+  // Cached per request: the tabs below read the same thing.
+  const meeting = await loadMeetingNav(id);
   // Back to the meeting this content belongs to, in the view the person can open.
   const meetingHref = (await canEditMeetings())
     ? `/cronograma/${id}`
@@ -41,7 +45,7 @@ export default async function TeamNotes({
       <Link className="back-link" href={meetingHref}>
         ‹ {snapshot.title}
       </Link>
-      <div className="page-heading">
+      <div className="page-heading meeting-heading">
         <div>
           <h1>Contenido · {notes.teamName}</h1>
           {!snapshot.canEdit && (
@@ -51,12 +55,18 @@ export default async function TeamNotes({
             </p>
           )}
         </div>
+        {meeting.kind === "loaded" && (
+          <div className="meeting-heading-actions">
+            <MeetingMore id={id} nav={meeting.data} />
+          </div>
+        )}
       </div>
       <MeetingNav
         id={id}
         moment="preparar"
         sub="programa"
         volver={query.volver}
+        share={false}
       />
       {query.error && query.error !== "enlace" && (
         <p className="notice error" role="alert">

@@ -1402,6 +1402,9 @@ Pedido del propietario tras Equipo, la ficha de persona y Ajustes de reuniones. 
 **Entregable antes de cambiar código:** hallazgos con su propuesta, boceto si cambia la disposición y tabla de textos antes/después; se dice qué no se verificó. Se cambia lo aprobado y se cierra midiendo la pantalla entera.
 
 
+**Contenidos y «···» (22/12/2026, aprobado por el propietario):** en Recursos › Contenidos van 8 px entre tarjetas y dentro de ellas, y 20 antes de cada mes. En Material y en Contenido del equipo, el «···» va en la fila del título, como en Reunión › Personas; nunca solo en un renglón.
+
+
 ### Auditoría de CSS y componentes — 20/11/2026
 
 Revisión completa de `globals.css` (6164 líneas), `share-program.css`, `offline` y de los componentes. Los colores ya los vigila `tests/design-tokens.test.ts`; esta pasada miró lo demás (espaciados, radios, tipografía, pesos, sombras, capas, movimiento, íconos, estilos inline y vocabulario).

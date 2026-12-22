@@ -6542,6 +6542,8 @@ a.directory-person-link,
 @media (max-width: 700px) {
   .reunion-moments[data-sub] .reunion-date { display: none; }
   .reunion-moments[data-sub] .reunion-share { margin-left: auto; }
+  /* Without «···» nothing is left in that line: it takes no room. */
+  .reunion-moments[data-sub] .reunion-head:not(:has(.reunion-share)) { display: none; }
 }
 
 /* Preparar › Personas (24/11/2026): resumen con chip, lista de puestos con su
@@ -9632,3 +9634,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .formation-form { display: grid; gap: var(--space-4); }
 .formation-form > * { margin: 0; }
 .formation-form > .button { justify-self: start; }
+
+/* Recursos › Contenidos (22/12/2026): 8 between cards and inside them, 20
+   before each month. */
+.stack.enlaces-list { gap: var(--space-2); }
+.enlaces-meeting > .muted { margin-block: var(--space-2) 0; }
+.main .enlaces-month { margin-top: var(--space-group); }
+.main .folder-pills + div > .enlaces-month { margin-top: 0; }

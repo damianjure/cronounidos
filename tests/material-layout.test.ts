@@ -22,7 +22,10 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/components/meeting/meeting-nav", () => ({
   MeetingNav: () => "meeting-nav-marker",
 }));
-vi.mock("@/lib/meeting-nav", () => ({ loadMeetingNav: m.nav }));
+vi.mock("@/lib/meeting-nav", () => ({
+  loadMeetingNav: m.nav,
+  canShareProgram: () => false,
+}));
 vi.mock("@/components/copy-lyrics-button", () => ({
   CopyLyricsButton: () => null,
 }));

@@ -191,7 +191,7 @@ Lista única de lo que falta construir, decidir o comprobar, **ordenada por lo q
 - [x] ~~Disponibilidad ofrece dos formas de marcar días (casillas de domingos y calendario): revisar el flujo.~~ Una sola lista: un toque «puedo», dos «no puedo» (21/12/2026). (Hallazgos de la pasada por rol, 03/12/2026)
 - [x] ~~Unificar nombres: «bloque» y «actividad», «Publicado» y «Publicada», la forma de escribir el mes («Diciembre de 2026») y las duraciones («137 min» y «2 h 17 min»).~~ Hecho el 22/12/2026 (tanda 2). (Revisión general, 22/12/2026)
 - [ ] Reunión › Personas mide unos 4000 px a 360 y repite 10 veces «Proponer reemplazo» como botón principal: boceto antes de tocarla. (Revisión general, 22/12/2026)
-- [ ] Recursos › Contenidos: 32 px entre tarjetas (la regla es 8); el «···» queda solo en un renglón en Material y en Contenido del equipo. (Revisión general, 22/12/2026)
+- [x] ~~Recursos › Contenidos: 32 px entre tarjetas (la regla es 8); el «···» queda solo en un renglón en Material y en Contenido del equipo.~~ Hecho el 22/12/2026 (tanda 3). (Revisión general, 22/12/2026)
 - [x] ~~Aplicar `20270218123800_set_my_days.sql` en el Supabase real, con el OK del propietario, antes de publicar #582.~~ Aplicada el 22/12/2026. (Mi servicio, 21/12/2026)
 - [ ] Probar con dos o tres personas del equipo, sin explicarles nada, si entienden «1 toque: puedo · 2 toques: no puedo». Si se traban, volver a un selector. (Mi servicio, 21/12/2026)
 - [ ] Baja · `offer_days` y `remove_offered_day` quedaron sin uso en la app: retirarles el permiso en una migración posterior a publicar #582. (Mi servicio, 21/12/2026)
