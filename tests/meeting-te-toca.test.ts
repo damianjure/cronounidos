@@ -134,13 +134,27 @@ it("arriba de la reunión: «Te toca» con el puesto propio, hora y Confirmar / 
   expect(html).toContain(">No puedo</button>");
   expect(html).toContain('name="personId" value="' + me + '"');
   expect(html).toContain('name="meetingId" value="' + id + '"');
-  // Va arriba de los momentos de la reunión.
-  expect(html.indexOf("Te toca")).toBeLessThan(
+  // One compact row under the tabs (mockup of 22/12/2026).
+  expect(html.indexOf("Te toca")).toBeGreaterThan(
     html.indexOf('aria-label="Secciones de la reunión"'),
   );
   // Answers from here and stays here (owner, 04/12/2026).
   expect(html).toContain('name="volver" value="aqui"');
   expect(html).not.toContain('name="volver" value="inicio"');
+});
+
+it("es una fila compacta: estado, «Responder» y las tres respuestas adentro", async () => {
+  const html = await draw();
+  const row = html.match(/<details class="te-toca-row">[\s\S]*<\/details>/)![0];
+  const [summary, answersPanel] = row.split("</summary>");
+  expect(summary).toContain("Te toca Guitarra · Música");
+  expect(summary).toContain("Sin responder");
+  expect(summary).toContain("Responder<");
+  for (const label of ["Confirmar", "No puedo", "Aún no sé"])
+    expect(answersPanel).toContain(`>${label}</button>`);
+  expect(answersPanel).not.toContain("button-primary");
+  expect(html).not.toContain("home-step ");
+  expect(html).not.toContain("emphasis-card");
 });
 
 it("solo muestra lo propio: las filas y el nombre de otra persona no salen", async () => {
@@ -180,6 +194,8 @@ it("lo ya confirmado sigue en «Te toca», con «Ya no puedo» y sin «Confirmar
   expect(html).toContain("Te toca Guitarra · Música");
   expect(html).toContain(">Ya no puedo</button>");
   expect(html).not.toContain(">Confirmar</button>");
+  expect(html).toContain("Confirmado");
+  expect(html).toContain("Cambiar respuesta");
   expect(html).toContain(OWN_ROW);
   expect(html).not.toContain(OTHER_ROW);
 });

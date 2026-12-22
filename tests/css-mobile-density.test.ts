@@ -15,22 +15,19 @@ it("phones use the narrower page and panel gutters", () => {
 
 it("the editor timeline panel drops its own frame on phones (rows are the cards)", () => {
   expect(
-    cssValue(".shell:has(.editor-actionbar) .timeline-panel", "border", phone),
+    cssValue(
+      ".shell:has(.editor-mobile-heading) .timeline-panel",
+      "border",
+      phone,
+    ),
   ).toBe("0");
   expect(
     cssValue(
-      ".shell:has(.editor-actionbar) .timeline-panel",
+      ".shell:has(.editor-mobile-heading) .timeline-panel",
       "background",
       phone,
     ),
   ).toBe("transparent");
-});
-
-it("the editor action bar keeps its labels on one line and is tighter", () => {
-  expect(cssValue(".editor-actionbar > button", "white-space")).toBe("nowrap");
-  expect(cssValue(".editor-actionbar", "padding")).toBe(
-    "var(--space-2) var(--space-4)",
-  );
 });
 
 it("More is one grouped card with separators, not one card per link", () => {
@@ -65,13 +62,8 @@ it("the editor title column can shrink and wraps only when a word cannot fit", (
     "anywhere",
   );
 });
-it("«Guardar ahora» and «Publicar» wrap onto their own 44px+ rows instead of being cut", () => {
-  expect(cssValue(".editor-actionbar", "flex-wrap")).toBe("wrap");
-  expect(cssValue(".editor-actionbar > button", "min-width")).toBe(
-    "max-content",
-  );
-  const height = cssValue(".editor-actionbar > button", "min-height") ?? "0";
-  expect(parseInt(height, 10)).toBeGreaterThanOrEqual(44);
+it("the header row wraps instead of cutting «Publicar» at large text", () => {
+  expect(cssValue(".editor-mobile-actions", "flex-wrap")).toBe("wrap");
 });
 it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
   expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");

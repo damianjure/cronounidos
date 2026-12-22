@@ -44,14 +44,6 @@ it("the block title column has min-width 0 and break-word (not anywhere)", () =>
   ).toBe("break-word");
 });
 
-// 7. The page reserves the action bar's height even when it wraps to two rows.
-it("the editor page reserves the action bar variable (two rows at 200 %)", () => {
-  expect(cssValue(":root", "--editor-actionbar-h")).toBe("130px");
-  expect(
-    cssValue(".shell:has(.editor-actionbar) .main", "padding-bottom"),
-  ).toMatch(/var\(--editor-actionbar-h\)/);
-});
-
 // 8. Preparar / En vivo / Cierre fit at 200 % without overflowing the panel.
 it("the meeting tabs can shrink and never overflow their container", () => {
   expect(cssValue(".reunion-tabs a", "min-width")).toBe("0");

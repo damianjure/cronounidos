@@ -533,8 +533,6 @@ p {
 :root {
   /* 4 + 58 (icon + two label lines) + 4 + 1px border. */
   --bottom-nav-h: 67px;
-  /* Action bar: two rows of buttons at 200 % text (2 x 48 + gap + padding). */
-  --editor-actionbar-h: 130px;
 }
 .bottom-nav {
   position: fixed;
@@ -2702,134 +2700,116 @@ h3 {
   font-weight: var(--weight-strong);
   white-space: nowrap;
 }
-.editor-actionbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
-  z-index: 19;
+/* Phone header: «‹ Reuniones», «···» and «Publicar» in one row (22/12/2026);
+   it wraps at large text instead of cutting a label. */
+.editor-mobile-actions {
+  position: relative;
   display: flex;
-  /* Zoomed text: the buttons drop to their own row rather than being cut. */
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--panel);
-  border-top: 1px solid var(--line);
 }
-/* Runs behind the navigation (z-index 20) so no content shows between them,
-   whatever height the navigation really has. */
-.editor-actionbar::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
-  background: var(--panel);
+.editor-mobile-actions .back-link {
+  margin-right: auto;
 }
-.shell[data-preview="mobile"] .editor-actionbar {
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 430px;
-  width: 100%;
-}
-.editor-actionbar > button {
-  flex: 1;
-  min-height: 48px;
+.editor-mobile-actions > button {
+  min-height: 44px;
   touch-action: manipulation;
 }
-.editor-publish-reason {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  margin: 0;
-  padding: var(--space-1) var(--space-4);
-  background: var(--panel);
-  border-top: 1px solid var(--line);
-  color: var(--text);
-  font-size: var(--text-sm);
-  line-height: var(--leading-ui);
-}
-.editor-actionbar .editor-secondary {
+.editor-mobile-actions .editor-secondary {
   position: static;
 }
-.editor-actionbar .editor-secondary > summary {
-  list-style: none;
+.editor-mobile-actions .editor-secondary > summary {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  min-height: 48px;
+  width: 44px;
   padding: 0;
+  background: var(--panel);
   border-color: var(--control);
+  touch-action: manipulation;
 }
-.editor-actionbar .editor-secondary > summary::-webkit-details-marker {
-  display: none;
-}
-.editor-actionbar .secondary-content {
+.editor-mobile-actions .secondary-content {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: calc(100% + 8px);
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 19;
+  width: min(320px, 100%);
   box-shadow: 0 8px 24px var(--shadow-medium);
   gap: var(--space-1);
   padding: var(--space-2);
   border-radius: var(--radius-dialog);
 }
-.editor-actionbar .secondary-content > .button {
+.editor-mobile-actions .secondary-content > .button {
   justify-content: flex-start;
   min-height: 44px;
   padding-inline: var(--space-3);
 }
-.editor-actionbar .secondary-content form {
+.editor-mobile-actions .secondary-content form {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-3);
   border-top: 1px solid var(--line);
 }
-.shell:has(.editor-actionbar) .main {
-  padding-bottom: calc(var(--editor-actionbar-h) + var(--bottom-nav-h) + var(--space-5) + env(safe-area-inset-bottom));
+.editor-publish-reason {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
 }
-.shell:has(.editor-actionbar) .timeline-panel {
+.editor-mobile-heading .editor-mobile-schedule {
+  flex-basis: 100%;
+}
+/* Empty, it stays rendered so the live region still announces; it only gives
+   back the gap it would take. */
+.editor-mobile-heading .editor-mobile-chip:empty {
+  margin-right: calc(-1 * var(--space-3));
+}
+.editor-mobile-heading .editor-save-status {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding-left: 0;
+}
+.shell:has(.editor-mobile-heading) .timeline-panel {
   padding: var(--space-4) var(--space-3);
 }
 @media (max-width: 700px) {
   /* The activity rows are already cards: no second frame around them. */
-  .shell:has(.editor-actionbar) .timeline-panel {
+  .shell:has(.editor-mobile-heading) .timeline-panel {
     border: 0;
     background: transparent;
     padding: 0;
   }
 }
-.shell:has(.editor-actionbar) .editor-timeline {
+.shell:has(.editor-mobile-heading) .editor-timeline {
   margin: var(--space-3) 0;
 }
-.shell:has(.editor-actionbar) .editor-block {
+.shell:has(.editor-mobile-heading) .editor-block {
   grid-template-columns: 44px 46px minmax(0, 1fr) auto;
   gap: var(--space-2);
   padding: var(--space-2);
   margin-bottom: var(--space-2);
 }
-.shell:has(.editor-actionbar) .editor-block .duration-field {
+.shell:has(.editor-mobile-heading) .editor-block .duration-field {
   grid-column: 4;
   grid-row: 1;
   position: relative;
   gap: 0;
 }
-.shell:has(.editor-actionbar) .editor-block .duration-field input {
+.shell:has(.editor-mobile-heading) .editor-block .duration-field input {
   width: 78px;
   padding: var(--space-2) var(--space-editor-duration-action) var(--space-2) var(--space-2);
   appearance: textfield;
 }
-.shell:has(.editor-actionbar)
+.shell:has(.editor-mobile-heading)
   .editor-block
   .duration-field
   input::-webkit-inner-spin-button {
   appearance: none;
   margin: 0;
 }
-.shell:has(.editor-actionbar) .editor-block .duration-field > span:last-child {
+.shell:has(.editor-mobile-heading) .editor-block .duration-field > span:last-child {
   position: absolute;
   right: 10px;
   color: var(--muted);
@@ -2839,10 +2819,10 @@ h3 {
 /* Las flechas accesibles aparecen al enfocar sin empujar el layout: si
    ocuparan una fila nueva, al perder el foco todo lo de abajo subiría y un
    toque posterior caería sobre otro control. */
-.shell:has(.editor-actionbar) .editor-block {
+.shell:has(.editor-mobile-heading) .editor-block {
   position: relative;
 }
-.shell:has(.editor-actionbar) .editor-block .block-move-menu:focus-within {
+.shell:has(.editor-mobile-heading) .editor-block .block-move-menu:focus-within {
   position: absolute;
   top: 50%;
   right: 92px;
@@ -3657,26 +3637,6 @@ h3 {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-}
-/* Full labels ("Guardar ahora", "Publicar") never shrink below their text: when
-   they do not fit side by side the bar wraps them onto their own row. */
-.editor-actionbar > button {
-  flex: 1 1 auto;
-  min-width: max-content;
-  white-space: nowrap;
-  line-height: var(--leading-compact);
-  padding-inline: var(--space-3);
-}
-/* At 360-420px the two labels plus the menu button need ~300px at full size and
-   "Publicar" ended up cut off; a smaller label fits in the half each one gets. */
-@media (max-width: 420px) {
-  .editor-actionbar {
-    padding-inline: var(--space-3);
-  }
-  .editor-actionbar > button {
-    font-size: var(--text-sm);
-    padding-inline: var(--space-2);
-  }
 }
 /* Design-system catalog (/demo/sistema). */
 .ds-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
@@ -4937,7 +4897,7 @@ section:not(.panel) > .empty-state .empty-icon {
   .editor-mobile-heading + .editor-tabs {
     margin-bottom: var(--space-2);
   }
-  .shell:has(.editor-actionbar) .timeline-panel > .section-title h2 {
+  .shell:has(.editor-mobile-heading) .timeline-panel > .section-title h2 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -6366,6 +6326,15 @@ a.directory-person-link,
 
 /* Reunión por momento (paso 11): encabezado común, momentos y puertas. */
 .reunion-moments { margin-block: var(--space-3); }
+/* «Te toca» in the meeting: one row on a plain panel, answers open under it. */
+.main .te-toca-row { margin-block: 0 var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); font-size: var(--text-sm); }
+.main .te-toca-row > summary, .main .te-toca-closed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.main .te-toca-row > summary::after { content: none; }
+.main .te-toca-text { display: grid; flex: 1 1 10rem; min-width: 0; }
+.main .te-toca-state { color: var(--muted); }
+.main .te-toca-toggle { flex: none; min-height: 44px; gap: var(--space-1); }
+.main .te-toca-answers { display: grid; gap: var(--space-2); padding-top: var(--space-2); }
+.main .te-toca-answers p, .main .te-toca-closed p { margin: 0; }
 .reunion-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
 .reunion-date { margin: 0; }
 .reunion-share { margin-left: auto; }
@@ -8744,21 +8713,18 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
    cuántas actividades siguen sin responsable y lleva a la primera (cada toque
    va a la siguiente). Color de aviso, como «Sin responsable» en las filas. */
 .editor-to-complete {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  width: 100%;
+  gap: var(--space-1);
   min-height: 44px;
-  margin: 0 0 var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--status-yellow);
-  font-weight: var(--weight-strong);
   font: inherit;
   font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   text-align: left;
   cursor: pointer;
 }

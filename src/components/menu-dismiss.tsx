@@ -14,9 +14,8 @@ import {
 } from "@/components/ui/use-back-dismiss";
 
 const OPEN_MENUS = "details[data-menu][open]";
-// Fixed bars that can cover the bottom of the viewport: the shell nav and the
-// editor action bar (the block move menu sits above it).
-const BOTTOM_BARS = ".bottom-nav, .editor-actionbar";
+// Fixed bar that can cover the bottom of the viewport: the shell nav.
+const BOTTOM_BARS = ".bottom-nav";
 
 /**
  * Menu-style <details> (marked with data-menu) behave like menus: Escape and a

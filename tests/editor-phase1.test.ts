@@ -48,26 +48,15 @@ const html = renderToStaticMarkup(
 );
 
 // A2
-it("the bottom nav is 67px (two label lines) and both fixed bars sit on top of it", () => {
+it("the bottom nav is 67px (two label lines) and the live bar sits on top of it", () => {
   expect(cssValue(":root", "--bottom-nav-h")).toBe("67px");
   expect(cssValue(".bottom-nav", "padding")).toBe(
     "var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom))",
   );
   expect(cssValue(".bottom-nav a", "min-height")).toBe("48px");
-  expect(cssValue(".editor-actionbar", "bottom")).toBe(
-    "calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))",
-  );
   expect(cssValue(".live-actionbar", "bottom")).toBe(
     "calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))",
   );
-});
-
-// A3: 8 + 48 + 8 + 1px border = 65px
-it("the editor action bar is 65px with 48px buttons", () => {
-  expect(cssValue(".editor-actionbar", "padding")).toBe(
-    "var(--space-2) var(--space-4)",
-  );
-  expect(cssValue(".editor-actionbar > button", "min-height")).toBe("48px");
 });
 
 // A4 + B2: the move hint moved into «Cómo funciona» (12/12/2026).
@@ -140,7 +129,6 @@ it("row controls keep a visible focus ring and tap-friendly touch action", () =>
   for (const sel of [
     `${row} .block-select`,
     `${row} .block-move-menu > summary`,
-    ".editor-actionbar > button",
     ".bottom-nav a",
   ]) {
     expect(cssValue(sel, "touch-action"), sel).toBe("manipulation");
