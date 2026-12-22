@@ -1838,3 +1838,7 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 - [x] Menú «···»: solo filas. Sacar el formulario «Guardar como plantilla» del menú del editor (pasa a una hoja) y la caja roja de «Cancelar reunión» en el menú de cada reunión. (pasada visual de las reglas únicas, 22/12/2026) Aplicado el 22/12/2026 en la rama `feat/reglas-ui` (segunda tanda).
 - [x] Hoja de actividad › Personas: el enlace «Pedir puestos» mide 25 px de alto; va a 44. (pasada visual de las reglas únicas, 22/12/2026) Aplicado el 22/12/2026 en la rama `feat/reglas-ui` (segunda tanda).
 - [x] Media · Administración › Reportes: la tabla de carga por persona usa el nombre como clave (`src/app/(interno)/administracion/reportes/page.tsx`); con dos personas del mismo nombre React avisa de claves repetidas y puede duplicar u omitir filas. (pasada visual de las reglas únicas, 22/12/2026) Aplicado el 22/12/2026 en la rama `feat/reglas-ui` (segunda tanda).
+
+## Movido el 22/12/2026 desde PENDIENTES.md (correo frenado por el proveedor)
+
+- [x] Alta · Un rechazo del proveedor por clave vencida o falta de crédito (401, 402, 403) deja el correo descartado para siempre (`src/lib/feedback/email.ts`): tratarlo como reintentable o frenar la cola. (auditoría general, 22/12/2026) Hecho el 22/12/2026 en la rama `fix/correos-rechazo-proveedor`: el correo sin intentos previos vuelve a la cola, las tres colas se frenan con una prueba cada 15 minutos y Admin lo ve en Inicio y en Diagnóstico.

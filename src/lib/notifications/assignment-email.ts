@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { mailHtml, type MailBlock } from "@/lib/notifications/mail-html";
-import { sendMail, type MailRpc, type mailConfig } from "@/lib/feedback/email";
+import {
+  sendMail,
+  type MailRpc,
+  type MailSummary,
+  type mailConfig,
+} from "@/lib/feedback/email";
 
 // The database decides what may be said at send time; this only words it.
 const message = z.strictObject({
@@ -230,12 +235,18 @@ export async function processAssignmentEmails(
   });
   if (claimed.error) throw new Error("Mail queue unavailable");
   const jobs = z.array(job).max(5).parse(claimed.data);
-  const summary = { processed: 0, accepted: 0, deferred: 0, failed: 0 };
+  const summary: MailSummary = {
+    processed: 0,
+    accepted: 0,
+    deferred: 0,
+    failed: 0,
+  };
   for (const item of jobs) {
     // Frozen retries never cross a sender/origin or environment cutover.
-    const result =
-      item.sender.toLowerCase() !== config.sender.toLowerCase() ||
-      item.origin !== config.origin
+    const result = summary.providerBlocked
+      ? { outcome: "provider_blocked" as const, messageId: null }
+      : item.sender.toLowerCase() !== config.sender.toLowerCase() ||
+          item.origin !== config.origin
         ? { outcome: "configuration_changed" as const, messageId: null }
         : await sendMail(
             { ...item, requestId: item.id },
@@ -250,6 +261,7 @@ export async function processAssignmentEmails(
       p_message_id: result.messageId,
     });
     if (saved.error) throw new Error("Mail acknowledgement unavailable");
+    if (result.outcome === "provider_blocked") summary.providerBlocked = true;
     summary.processed++;
     if (["accepted", "duplicate"].includes(result.outcome)) summary.accepted++;
     else if (["rejected", "invalid_recipient"].includes(result.outcome))

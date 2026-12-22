@@ -44,22 +44,31 @@ export async function POST(request: Request) {
       ? await processMailOutbox(rpc, outbox, ["account"], left)
       : undefined;
     left -= account?.processed ?? 0;
+    // A rejected key or credit stops the run: no queue after it is claimed.
+    let blocked = !!account?.providerBlocked;
     const result =
-      feedback && left > 0
+      feedback && left > 0 && !blocked
         ? await processFeedbackEmails(rpc, feedback, fetch, left)
         : { processed: 0, accepted: 0, deferred: 0, failed: 0 };
     left -= result.processed;
+    blocked ||= "providerBlocked" in result && !!result.providerBlocked;
     const assignments =
-      assignment && left > 0
+      assignment && left > 0 && !blocked
         ? await processAssignmentEmails(rpc, assignment, left)
         : undefined;
     left -= assignments?.processed ?? 0;
+    blocked ||= !!assignments?.providerBlocked;
     const rest =
-      outbox && left > 0
+      outbox && left > 0 && !blocked
         ? await processMailOutbox(rpc, outbox, ["notice", "bulk"], left)
         : undefined;
     return Response.json(
-      { ...result, assignments, mail: outbox ? { account, rest } : undefined },
+      {
+        ...result,
+        assignments,
+        mail: outbox ? { account, rest } : undefined,
+        providerBlocked: blocked || !!rest?.providerBlocked || undefined,
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

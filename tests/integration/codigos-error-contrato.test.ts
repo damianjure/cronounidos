@@ -253,6 +253,15 @@ const reshapedLater = [
   "rehearsal_invitations_for",
   "freeze_revision",
   "move_parallel_programs",
+  // Correo frenado por el proveedor: los dos cierres que faltaban y sus ayudas
+  // (los reclamos y finish_mail_email ya figuran arriba).
+  "finish_feedback_email",
+  "finish_assignment_email",
+  "mail_provider_room",
+  "mail_provider_probed",
+  "mail_provider_blocked",
+  "mail_provider_accepted",
+  "mail_provider_status",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

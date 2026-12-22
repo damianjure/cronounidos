@@ -205,3 +205,28 @@ it("never sends a job frozen for another sender", async () => {
     expect.objectContaining({ p_outcome: "configuration_changed" }),
   );
 });
+
+it("stops the batch when the provider rejects the key or the credit", async () => {
+  const rpc = rpcFor([
+    job("test_account", "account"),
+    job("test_account", "account"),
+  ]);
+  const fetcher = vi.fn(
+    async () => new Response("{}", { status: 402 }),
+  ) as unknown as typeof fetch;
+  expect(
+    await processMailOutbox(rpc, config, ["account"], 5, kinds, fetcher),
+  ).toEqual({
+    processed: 2,
+    accepted: 0,
+    deferred: 2,
+    failed: 0,
+    providerBlocked: true,
+  });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(
+    (rpc.mock.calls as unknown as [string, { p_outcome?: string }][])
+      .slice(1)
+      .map((c) => c[1].p_outcome),
+  ).toEqual(["provider_blocked", "provider_blocked"]);
+});

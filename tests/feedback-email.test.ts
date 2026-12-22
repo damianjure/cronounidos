@@ -102,7 +102,11 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
 it.each([
   [400, { code: "duplicate_parameter" }, "duplicate"],
   [400, { message: "NO persistir destinatario ni claves" }, "rejected"],
-  [401, {}, "rejected"],
+  [401, {}, "provider_blocked"],
+  [402, {}, "provider_blocked"],
+  [403, {}, "provider_blocked"],
+  [404, {}, "rejected"],
+  [422, {}, "rejected"],
   [429, {}, "retry"],
   [503, {}, "retry"],
   [201, {}, "invalid_response"],
@@ -285,4 +289,30 @@ it("feedback incluye /crono y bloquea reintentos congelados de otro origen", asy
   await processFeedbackEmails(rpc, config, fetcher);
   expect(fetcher).not.toHaveBeenCalled();
   expect(rpc.mock.calls[1][1].p_outcome).toBe("configuration_changed");
+});
+
+const blocked = () =>
+  vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 401 }));
+it("corta la tanda al primer rechazo por clave o crédito y devuelve el resto sin llamar al proveedor", async () => {
+  const jobs = [
+    job,
+    { ...job, requestId: "00000000-0000-4000-8000-000000000003" },
+  ];
+  const rpc = vi
+    .fn()
+    .mockResolvedValueOnce({ data: jobs, error: null })
+    .mockResolvedValue({ data: null, error: null });
+  const fetcher = blocked();
+  expect(await processFeedbackEmails(rpc, mailConfig(env)!, fetcher)).toEqual({
+    processed: 2,
+    accepted: 0,
+    deferred: 2,
+    failed: 0,
+    providerBlocked: true,
+  });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(rpc.mock.calls.slice(1).map((c) => c[1].p_outcome)).toEqual([
+    "provider_blocked",
+    "provider_blocked",
+  ]);
 });

@@ -4,6 +4,7 @@ import {
   sendMail,
   type MailOutcome,
   type MailRpc,
+  type MailSummary,
   type mailConfig,
 } from "@/lib/feedback/email";
 import { MAIL_KINDS, type MailClass, type MailKind } from "@/lib/mail/kinds";
@@ -57,10 +58,17 @@ export async function processMailOutbox(
   });
   if (claimed.error) throw new Error("Mail queue unavailable");
   const jobs = z.array(job).max(5).parse(claimed.data);
-  const summary = { processed: 0, accepted: 0, deferred: 0, failed: 0 };
+  const summary: MailSummary = {
+    processed: 0,
+    accepted: 0,
+    deferred: 0,
+    failed: 0,
+  };
   for (const item of jobs) {
     let result: MailOutcome;
-    if (
+    if (summary.providerBlocked)
+      result = { outcome: "provider_blocked", messageId: null };
+    else if (
       item.sender.toLowerCase() !== config.sender.toLowerCase() ||
       item.origin !== config.origin
     )
@@ -98,6 +106,7 @@ export async function processMailOutbox(
       p_message_id: result.messageId,
     });
     if (saved.error) throw new Error("Mail acknowledgement unavailable");
+    if (result.outcome === "provider_blocked") summary.providerBlocked = true;
     summary.processed++;
     if (["accepted", "duplicate"].includes(result.outcome)) summary.accepted++;
     else if (["rejected", "invalid_recipient"].includes(result.outcome))
