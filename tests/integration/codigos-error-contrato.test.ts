@@ -218,6 +218,24 @@ const reshapedLater = [
   "queue_review_mail",
   "review_mail_stamp",
   "review_mail_open",
+  // Avisos tanda 3: suplentes de un equipo sin Responsable, «faltan responder»,
+  // reunión cancelada y cuántas personas se avisó al publicar.
+  "team_responsibles",
+  "team_notice_people",
+  "assignment_email_content",
+  "team_pending_people",
+  "send_team_pending_notices",
+  "send_assignment_reminders",
+  "send_planner_unsure_notices",
+  "meeting_notice_teams",
+  "notify_team_cancelled",
+  "queue_team_cancelled_notices",
+  "queue_team_notice_mail",
+  "team_pending_mail_open",
+  "team_cancelled_mail_open",
+  "publish_notified_count",
+  "rehearsal_ok_as",
+  "meeting_team_notice_people",
 ];
 const notReshaped = (fns: Fn[]) =>
   fns.filter(

@@ -194,6 +194,29 @@ const reviewPayload = z.strictObject({
   person: z.string().min(1).optional(),
 });
 
+// Avisos tanda 3: «Faltan responder», two days before, to the Responsable of the
+// team (or to whoever stands in for it). First names, the title and dates only.
+const teamPendingPayload = z.strictObject({
+  meetingId: z.uuid(),
+  teamId: z.uuid(),
+  title: z.string().min(1),
+  date: z.iso.date(),
+  time: z.string().min(1).optional(),
+  team: z.string().min(1),
+  people: z.array(z.string().min(1)).min(1),
+  peopleTotal: z.number().int().min(1),
+  standIn: z.boolean().optional(),
+});
+
+// Avisos tanda 3: «Se canceló» to the Responsable of each team of the meeting.
+const teamCancelledPayload = z.strictObject({
+  meetingId: z.uuid(),
+  title: z.string().min(1),
+  date: z.iso.date(),
+  time: z.string().min(1).optional(),
+  teams: z.array(z.string().min(1)).min(1),
+});
+
 function need(recipient: string | undefined) {
   if (!recipient) throw new Error("This mail names the recipient");
   return recipient;
@@ -1121,6 +1144,97 @@ const review: MailKind = {
   },
 };
 
+// Avisos tanda 3: queued from the in-app notice `team_pending`. Names who has not
+// answered; the button opens the screen where the places of the team are.
+const teamPending: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = teamPendingPayload.parse(payload);
+    const total = Math.max(p.peopleTotal, p.people.length);
+    const left = total - p.people.length;
+    const names =
+      left > 0 ? `${p.people.join(", ")} y ${left} más` : listed(p.people);
+    const subject = `${total === 1 ? "Falta" : "Faltan"} responder ${count(total, "persona", "personas")} de ${p.team}`;
+    const subtitle = `${p.title} · ${dateLine(p.date)}`;
+    const action = {
+      label: "Ver los puestos",
+      href: `${origin}/cronograma/${p.meetingId}/personas`,
+    };
+    const footer = p.standIn
+      ? `Te llega porque ${p.team} no tiene Responsable disponible.`
+      : `Te llega porque sos Responsable de ${p.team}.`;
+    const rows = [{ label: "Faltan responder", value: names }];
+    return {
+      subject,
+      text: [
+        "Tu equipo",
+        subject,
+        subtitle,
+        "",
+        ...rows.map((r) => `${r.label}: ${r.value}`),
+        "",
+        `${action.label}: ${action.href}`,
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: `${p.team} · ${names}`,
+        kicker: "Tu equipo",
+        title: subject,
+        subtitle,
+        blocks: [{ kind: "rows", rows }],
+        action: { kind: "button", ...action },
+        footer,
+      },
+    };
+  },
+};
+
+// Avisos tanda 3: queued from the in-app notice `team_cancelled`. Nothing is
+// asked of the person: the link only leads to their Bandeja, as the mail of a
+// cancelled place does.
+const teamCancelled: MailKind = {
+  class: "notice",
+  render(payload, origin) {
+    const p = teamCancelledPayload.parse(payload);
+    const subject = `Se canceló ${p.title}`;
+    const subtitle = [dateLine(p.date), p.time].filter(Boolean).join(" · ");
+    const sentence = `${listed(p.teams)} ${p.teams.length === 1 ? "ya no tiene" : "ya no tienen"} que prepararse.`;
+    const nothing = "No hace falta que hagas nada.";
+    const action = {
+      label: "Ver en tu Bandeja",
+      href: `${origin}/bandeja?tab=leer`,
+    };
+    const footer = `Te llega porque sos Responsable de ${listed(p.teams)}.`;
+    return {
+      subject,
+      text: [
+        subject,
+        subtitle,
+        "",
+        sentence,
+        nothing,
+        "",
+        `${action.label}: ${action.href}`,
+        "",
+        footer,
+      ].join("\n"),
+      page: {
+        preheader: sentence,
+        kicker: "Reunión cancelada",
+        title: subject,
+        subtitle,
+        blocks: [
+          { kind: "p", text: sentence },
+          { kind: "p", text: nothing },
+        ],
+        action: { kind: "link", ...action },
+        footer,
+      },
+    };
+  },
+};
+
 export const MAIL_KINDS: Record<string, MailKind> = {
   account_approved: accountApproved,
   google_identity: googleIdentity,
@@ -1133,4 +1247,6 @@ export const MAIL_KINDS: Record<string, MailKind> = {
   week,
   team_published: teamPublished,
   review,
+  team_pending: teamPending,
+  team_cancelled: teamCancelled,
 };

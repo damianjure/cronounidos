@@ -18,6 +18,17 @@ it("offers the published program, and sharing only to who may", () => {
   ).not.toContain("compartir");
 });
 
+it("says how many people were told, and nothing when it is not known", () => {
+  const text = (notified?: { people: number; mailFrom8: boolean }) =>
+    renderToStaticMarkup(
+      h(PublishedNext, { meetingId: "m1", canShare: false, notified }),
+    ).replaceAll("<!-- -->", "");
+  expect(text({ people: 14, mailFrom8: false })).toContain(
+    "<p>Cambios publicados. Se avisó a 14 personas.</p>",
+  );
+  expect(text()).toContain("<p>Cambios publicados.</p>");
+});
+
 it("sends the hand-over only with its own button, off until someone is chosen", () => {
   const html = renderToStaticMarkup(
     h(HandoverPicker, {

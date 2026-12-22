@@ -92,21 +92,22 @@ export function describePublish(
     "asignado no tiene cuenta",
     "asignados no tienen cuenta",
   );
-  if (p.recipients === 0)
+  const channels = "en la app y por correo.";
+  // Republicar avisa solo a quien le cambió algo, y ese número se sabe recién
+  // después de publicar (`notifiedText`).
+  if (!options.firstPublish)
+    facts.push(`Se avisará solo a quienes les cambió algo, ${channels}`);
+  else if (p.recipients > 0)
     facts.push(
-      noAccount > 0
-        ? `No se avisará a nadie: ${without}.`
-        : "Nadie recibe aviso: todavía no hay personas asignadas.",
+      `Se avisará a ${countLabel(p.recipients, "persona", "personas")} y a los Responsables de equipo, ${channels}`,
     );
-  else {
+  else if (noAccount > 0 || p.positions.unassigned > 0)
+    facts.push(`Se avisará solo a los Responsables de equipo, ${channels}`);
+  else facts.push("Nadie recibe aviso: todavía no hay personas asignadas.");
+  if (noAccount > 0)
     facts.push(
-      `Se avisará a ${countLabel(p.recipients, "persona", "personas")}.`,
+      `${without} y no ${noAccount === 1 ? "recibe" : "reciben"} aviso.`,
     );
-    if (noAccount > 0)
-      facts.push(
-        `${without} y no ${noAccount === 1 ? "recibe" : "reciben"} aviso.`,
-      );
-  }
   if (p.onPublicAgenda) facts.push("Va a aparecer en la agenda pública.");
   return {
     review,
@@ -114,6 +115,20 @@ export function describePublish(
     title: publishTitle(move, options.firstPublish ?? false),
     confirmLabel: publishConfirmLabel(review.length),
   };
+}
+
+/** What the database counted after the last publish. */
+export const publishNotifiedSchema = z.object({
+  people: z.number(),
+  mailFrom8: z.boolean(),
+});
+export type PublishNotified = z.infer<typeof publishNotifiedSchema>;
+
+/** «Se avisó a 14 personas.», right after «Cambios publicados.» */
+export function notifiedText({ people, mailFrom8 }: PublishNotified) {
+  if (people === 0) return "No hizo falta avisar a nadie.";
+  const told = `Se avisó a ${countLabel(people, "persona", "personas")}.`;
+  return mailFrom8 ? `${told} Los correos salen desde las 8.` : told;
 }
 
 /**

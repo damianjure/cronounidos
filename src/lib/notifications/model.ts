@@ -77,6 +77,10 @@ export const noticeKind = z.enum([
   "availability_asked",
   // Publicar: un aviso por equipo al Responsable, con quiénes quedaron y qué falta.
   "team_published",
+  // Dos días antes: quiénes de su equipo siguen sin responder, al Responsable.
+  "team_pending",
+  // Se canceló la reunión: el Responsable del equipo ya no tiene que prepararlo.
+  "team_cancelled",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -135,6 +139,11 @@ const noticePayload = z.object({
   teamId: z.string().optional(),
   update: z.boolean().optional(),
   teamChanged: z.boolean().optional(),
+  // «Faltan responder» (`people` are those who have not answered) and
+  // «Se canceló» (`teams`, the names of the person's teams): who the notice
+  // reaches in place of a team without Responsable, and the teams it is about.
+  standIn: z.boolean().optional(),
+  teams: z.array(z.string()).optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -217,6 +226,42 @@ function teamPublished(p: AssignmentNotice["payload_json"]) {
       .join(" · "),
   };
 }
+// «Ana, Luis y Marta», «Ana, Luis y 3 más» when the list was cut short.
+function peopleList(names: string[], total: number) {
+  const more = Math.max(total - names.length, 0);
+  if (more) return `${names.join(", ")} y ${more} más`;
+  return names.length < 2
+    ? names.join("")
+    : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+}
+function teamPending(p: AssignmentNotice["payload_json"]) {
+  const names = p.people ?? [];
+  const total = Math.max(p.peopleTotal ?? 0, names.length);
+  return {
+    title: `${total === 1 ? "Falta" : "Faltan"} responder ${count(total, "persona", "personas")} de ${p.team ?? "tu equipo"}`,
+    detail: [
+      titleWithoutDate(p.title, p.date),
+      dayTime(p.date, p.time),
+      peopleList(names, total),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  };
+}
+function teamCancelled(p: AssignmentNotice["payload_json"]) {
+  const teams = p.teams ?? [];
+  return {
+    title: `Se canceló ${titleWithoutDate(p.title, p.date)}`,
+    detail: [
+      dayTime(p.date, p.time),
+      teams.length
+        ? `${peopleList(teams, teams.length)} ${teams.length === 1 ? "ya no tiene" : "ya no tienen"} que prepararse`
+        : "Ya no hay nada que preparar",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  };
+}
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
   const list = (label: string, items?: string[]) =>
@@ -231,6 +276,10 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   switch (kind) {
     case "team_published":
       return teamPublished(p);
+    case "team_pending":
+      return teamPending(p);
+    case "team_cancelled":
+      return teamCancelled(p);
     case "availability_asked": {
       const day = shortDayLabel(p.date);
       return {
@@ -711,6 +760,7 @@ export function noticeLink(
       return { href: "/bandeja?tab=responder#feedback", label: "Ver feedback" };
     case "team_ready":
     case "team_published":
+    case "team_pending":
       return {
         href: `/cronograma/${meetingId}/personas`,
         label: "Ver los puestos",
