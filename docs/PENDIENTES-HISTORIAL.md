@@ -1801,3 +1801,8 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 - [x] ~~`STATUS.md`: sigue «Pendiente para después» (STATUS.md:651). (h:188) (primera carga 12/11/2026, §5)~~ **Ya no aplica:** `STATUS.md` se reescribió y esa línea pasó a `STATUS-HISTORIAL.md`. (revisión 21/12/2026)
 - [x] ~~Baja · Limpieza sin UX: ui/calendar.tsx sin importadores. Nota 29/11: borrarlo implica sacar `tests/ui-bootstrap.test.ts` y la dependencia `react-day-picker` (package.json y lockfile). (h:590) (Auditoría de sensación nativa, 18/11/2026)~~ (hecho: c1f2490 (17/12/2026, #558) borró `ui/calendar.tsx`; `react-day-picker` ya no está en `package.json`)
   - Repetido en otra sección: ~~(calendar.tsx sin uso); además `mi-area/equipo/page.tsx:337` y el config.toml de la pasada. (h:795) (Verificación contra el código, 20/11/2026)~~ (hecho: c1f2490 (17/12/2026) borró `calendar.tsx`; queda `mi-area/equipo/page.tsx:337` y el `config.toml` de la pasada sin verificar)
+
+### Decisiones antes de los testers
+
+- [x] ~~«Ficha de persona › Equipos»: quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar. (Prueba de funcionamiento por rol, 04/12/2026)~~ Decidido el 22/12/2026: la regla queda igual y el mensaje lo dice en todas las pantallas.
+- [x] ~~Recordatorio de letras: decidir si se repite (hoy avisa una sola vez, a quien guardó el repertorio; migración `20261222100200`). (Estándar de pantalla · tanda 3, 02/12/2026)~~ Decidido el 22/12/2026: un solo aviso.

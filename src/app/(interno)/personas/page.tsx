@@ -7,6 +7,7 @@ import {
   teamPermissions,
 } from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
+import { loadPendingProposals, proposalKey } from "@/lib/remove-from-team";
 import { TeamMemberManage } from "@/components/directory/team-member-manage";
 import {
   DirectoryForm,
@@ -264,6 +265,10 @@ export default async function People({
       });
     }
   }
+  const proposals =
+    view === "equipos"
+      ? await loadPendingProposals(a.client, a.orgId)
+      : new Set<string>();
   const personRequests =
     view === "personas" && mayAssign
       ? await loadTeamPersonRequests(a.client, a.orgId, null)
@@ -581,6 +586,9 @@ export default async function People({
                                         canAdmin,
                                         isResponsible,
                                       })}
+                                      proposed={proposals.has(
+                                        proposalKey(team.id, person.id),
+                                      )}
                                       responsibleControl={responsibleControl}
                                     />
                                   ) : (
