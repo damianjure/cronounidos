@@ -28,7 +28,7 @@ export default async function ShareProgramPage({
   const title = state.kind === "ready" ? state.program.title : state.title;
   return (
     <div className="share-program-page">
-      <Link className="back-link no-print" href={`/cronograma/${id}/ver`}>
+      <Link className="back-link no-print" href="/cronograma">
         <ChevronLeft size={18} aria-hidden="true" />
         Reuniones
       </Link>

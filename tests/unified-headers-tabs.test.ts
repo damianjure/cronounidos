@@ -67,6 +67,14 @@ describe("back links name their destination", () => {
   });
 });
 
+describe("the share screen back link", () => {
+  it("goes to the meetings list it names", () => {
+    expect(src(`${app}/cronograma/[id]/compartir/page.tsx`)).toContain(
+      '<Link className="back-link no-print" href="/cronograma">',
+    );
+  });
+});
+
 describe("parallel programs", () => {
   it("are rows with an arrow, not status pills", () => {
     const html = renderToStaticMarkup(
