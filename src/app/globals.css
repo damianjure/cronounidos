@@ -3973,30 +3973,8 @@ main p > a:only-child {
 .coverage-state {
   font-weight: var(--weight-strong);
 }
-.position-list {
-  list-style: none;
-  display: grid;
-  gap: var(--space-4);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-}
-.position-card {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.position-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
 
-/* Confirmaciones: pestañas por reunión y una tarjeta por persona. */
+/* Confirmaciones: pestañas por reunión. */
 .meeting-tabs {
   display: flex;
   gap: var(--space-3);
@@ -4017,60 +3995,9 @@ main p > a:only-child {
   background: var(--wash);
   border-color: var(--accent);
 }
-.confirmation-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.position-head h3,
-.position-holder {
-  margin: 0;
-}
-.position-holder {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-.position-head .pill[data-state="pending"],
-.position-holder .pill[data-state="pending"] {
-  background: var(--coverage-yellow-bg);
-  color: var(--coverage-yellow-fg);
-}
-.position-head .pill[data-state="unavailable"],
-.position-holder .pill[data-state="unavailable"],
-.position-holder .pill[data-state="vacant"] {
-  background: var(--coverage-red-bg);
-  color: var(--coverage-red-fg);
-}
-.position-card details > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-  margin-block: var(--space-4);
-}
-.person-card {
-  margin-bottom: var(--space-2);
-}
-.main > .person-card + .person-card {
-  margin-top: 0;
-}
 /* Confirmaciones (06/12/2026): 16 under the heading, as the Estándar says. */
 .page-heading:has(+ .meeting-tabs) {
   margin-bottom: var(--space-4);
-}
-.person-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.person-head h3,
-.person-head p {
-  margin: 0;
 }
 .person-actions {
   display: flex;
@@ -5334,14 +5261,9 @@ section:not(.panel) > .empty-state .empty-icon {
 .live-control-panel > :not(button), .live-control-offer > p { flex-basis:100%; margin:0; }
 .live-handover { flex-direction:column; align-items:stretch; max-width:28rem; }
 
-/* Priority is importance, not confirmation: neutral shapes, labelled states. */
-.position-head .pill[data-priority] { background:var(--panel); color:var(--text); border:1px solid var(--control); }
-.position-head .pill[data-priority="critical"] { font-weight:var(--weight-bold); border-width:2px; }
-.position-head .pill[data-priority="required"] { border-style:dashed; }
 .position-actions { display:flex; align-items:center; gap:var(--space-2); }
 .position-actions > button { flex:1; }
 .position-actions .overflow-menu > summary { margin:0; }
-.position-card:has(.position-actions) { padding:var(--space-4); gap:var(--space-2); }
 
 .live-awake { display:inline-flex; vertical-align:middle; margin-inline-start:var(--space-1); }
 
@@ -5608,11 +5530,6 @@ h3:has(> .pill) {
   text-overflow: ellipsis;
 }
 
-/* Confirmaciones: pregunta plegable, resumen con filtros y lista, a un ritmo parejo. */
-.confirmation-summary { margin-block: var(--space-3) var(--space-4); }
-.main > details:has(+ .confirmation-summary),
-.main details:has(+ .confirmation-summary) { margin-top: var(--space-2); }
-
 .coverage-overview { display: grid; gap: var(--space-4); margin-block: var(--space-4); }
 .coverage-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); margin: 0; }
 .coverage-stats > div { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); }
@@ -5719,9 +5636,7 @@ h3:has(> .pill) {
 }
 /* Fine, informative only: green outline, no fill. Inset shadow keeps 24 px. */
 .pill[data-tone="success"],
-.st[data-tone="ok"],
-.position-head .pill[data-state="confirmed"],
-.position-holder .pill[data-state="confirmed"] {
+.st[data-tone="ok"] {
   background: transparent;
   color: var(--coverage-green-fg);
   box-shadow: inset 0 0 0 1px currentColor;
@@ -6880,60 +6795,13 @@ a.directory-person-link,
 .reunion-sub a {
   gap: var(--space-2);
 }
-/* 3.2 · caras con punto de estado */
-.team-faces {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-block: var(--space-2);
-}
-.faces,
-.faces-key {
+.faces {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.face {
-  position: relative;
-  display: inline-flex;
-}
-.face-dot {
-  display: inline-block;
-  flex: none;
-  width: var(--dot-size);
-  height: var(--dot-size);
-  border-radius: var(--radius-pill);
-  box-sizing: border-box;
-  background: var(--status-gray);
-}
-.face .face-dot {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: 0;
-  border: 2px solid var(--panel);
-}
-.face-dot[data-tone="ok"] {
-  background: var(--status-green);
-}
-.face-dot[data-tone="warn"] {
-  background: var(--status-yellow);
-}
-.face-dot[data-tone="bad"] {
-  background: var(--status-red);
-}
-.faces-key {
-  flex-basis: 100%;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-.faces-key li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
 }
 /* 4.2 · encabezado de Crono */
 .icon-button-round {
@@ -8050,45 +7918,6 @@ details > form .button {
 .main.estandar .meeting-heading { flex-wrap: nowrap; }
 .meeting-heading-actions { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 
-/* E5 · option 7: coverage ring in the team tone, faces and one hole per open place. */
-.coverage-row { align-items: flex-start; }
-.coverage-ring {
-  --ring: 0%;
-  --ring-color: var(--muted);
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-pill);
-  background: conic-gradient(var(--ring-color) var(--ring), var(--line) 0);
-}
-.coverage-ring > span[aria-hidden] { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: var(--radius-pill); background: var(--panel); font-size: var(--text-sm); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
-.coverage-ring[data-team="0"] { --ring-color: var(--team-0); }
-.coverage-ring[data-team="1"] { --ring-color: var(--team-1); }
-.coverage-ring[data-team="2"] { --ring-color: var(--team-2); }
-.coverage-ring[data-team="3"] { --ring-color: var(--team-3); }
-.coverage-ring[data-team="4"] { --ring-color: var(--team-4); }
-.coverage-ring[data-team="5"] { --ring-color: var(--team-5); }
-.coverage-body { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: var(--space-1); }
-.coverage-name { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
-.coverage-line { font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--muted); }
-.coverage-row[data-state="green"] .coverage-line { color: var(--status-green); }
-.coverage-row[data-state="yellow"] .coverage-line { color: var(--status-yellow); }
-.coverage-row[data-state="red"] .coverage-line { color: var(--status-red); }
-.coverage-faces { display: flex; flex-wrap: wrap; align-items: center; margin-top: var(--space-1); }
-.coverage-faces > * + * { margin-inline-start: var(--space-1); }
-.coverage-hole { display: inline-block; flex: none; width: 36px; height: 36px; box-sizing: border-box; border-radius: var(--radius-pill); border: 2px dashed var(--muted); background: var(--panel); }
-.coverage-faces > .coverage-hole { border: 2px dashed var(--muted); }
-.coverage-more { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding-inline: var(--space-1); box-sizing: border-box; border-radius: var(--radius-pill); background: var(--wash); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-strong); }
-.team-tone-dot { display: inline-block; flex: none; width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); background: var(--muted); }
-.team-accordion > summary > .team-tone-dot + h2 { margin-inline-end: auto; }
-.team-tone-dot[data-team="0"] { background: var(--team-0); }
-.team-tone-dot[data-team="1"] { background: var(--team-1); }
-.team-tone-dot[data-team="2"] { background: var(--team-2); }
-.team-tone-dot[data-team="3"] { background: var(--team-3); }
-.team-tone-dot[data-team="4"] { background: var(--team-4); }
-.team-tone-dot[data-team="5"] { background: var(--team-5); }
 /* E6 · option 5: informative notices cut by day, hour at the right, unread in bold. */
 .notice-day { margin-block: var(--space-3) var(--space-2); font-size: var(--text-md); font-weight: var(--weight-strong); color: var(--muted); }
 .notice-day-group .tap-list { margin-bottom: 0; }
@@ -8301,9 +8130,6 @@ details > form .button {
 /* Personas review 08/12/2026 (owner): one list of teams. The folded row is the
    team's coverage with its name as a pill in the team tone (option C); team
    tones never use the red, yellow or green of a status. */
-.vista-personas-reunion .team-accordion > summary.team-head { align-items: flex-start; }
-.team-head .coverage-row { display: flex; flex: 1; min-width: 0; gap: var(--space-3); }
-.team-head .coverage-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .team-tone-pill { display: inline-block; margin: 0; max-width: 100%; overflow-wrap: anywhere; padding: var(--space-compact) var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: var(--text-xl); background: var(--status-neutral-bg); color: var(--text); }
 .team-tone-pill[data-team="0"] { background: var(--team-0-bg); color: var(--team-0); }
 .team-tone-pill[data-team="1"] { background: var(--team-1-bg); color: var(--team-1); }
@@ -8311,15 +8137,11 @@ details > form .button {
 .team-tone-pill[data-team="3"] { background: var(--team-3-bg); color: var(--team-3); }
 .team-tone-pill[data-team="4"] { background: var(--team-4-bg); color: var(--team-4); }
 .team-tone-pill[data-team="5"] { background: var(--team-5-bg); color: var(--team-5); }
-/* «Crítico» and «Requerido» are labels, not buttons: 24 px, no border. */
-.position-head .pill[data-priority] { border: 0; background: var(--status-neutral-bg); line-height: 16px; padding-block: var(--space-1); }
-.position-head .pill[data-priority="required"] { font-weight: var(--weight-strong); }
 /* Folded rows: the title takes the line and the state pill drops below it
    instead of squeezing the title into three lines; titles are 700. */
 .vista-personas-reunion .team-accordion > summary { flex-wrap: wrap; }
 .vista-personas-reunion .team-accordion > summary h2 { font-weight: var(--weight-bold); flex: 1 1 12em; }
-.vista-personas-reunion .team-accordion > summary.team-head h2 { flex: none; }
-.vista-personas-reunion .fold-block > h2 { font-weight: var(--weight-bold); }
+.main .vista-personas-reunion .fold-block > h2 { font-size: var(--text-section); font-weight: var(--weight-heavy); }
 /* Review 08/12/2026: an empty state inside a Personas fold keeps the 800 title. */
 .vista-personas-reunion .empty-state > h2 { font-weight: var(--weight-heavy); }
 /* Participantes, owner 08/12/2026 («la variante 2»): one row per participant
@@ -9674,3 +9496,62 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .detail-sheet-body > section { margin-block: var(--space-group); }
 .detail-sheet-body > section > .detail-list { margin-block: 0; }
 .detail-sheet-body > section > h3 + p.muted { margin-block: var(--space-2) 0; }
+
+/* Reunión › Personas (22/12/2026, propietario): lo que falta, quién no respondió y los equipos, un
+   renglón por cada uno. Las tres listas comparten la fila: nombre 16/600, detalle 14 y a la derecha el
+   estado o el botón. Tocar el nombre abre la hoja de esa persona. */
+.vista-personas-reunion .people-total { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.people-total-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.vista-personas-reunion h2.reunion-kicker:has(> small) { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.vista-personas-reunion h2.reunion-kicker > small { flex: none; font-weight: var(--weight-regular); color: var(--muted); }
+.main .vista-personas-reunion .fold-list { margin-top: 0; padding-inline: var(--space-3); }
+.place-rows { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.main .vista-personas-reunion .fold-list.place-rows { padding-inline: var(--space-3); }
+.place-rows > li { display: flex; align-items: center; gap: var(--space-2); min-height: 60px; scroll-margin-top: calc(var(--space-7) + var(--space-5)); }
+.place-rows > li + li, .place-more { border-top: 1px solid var(--line); }
+.place-text { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.place-text > strong { font-size: var(--text-md); }
+.place-text > small { color: var(--muted); }
+.place-rows .button, .place-rows .pill, .place-rows .st { flex: none; white-space: nowrap; }
+.place-open { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 0; min-height: 60px; padding: var(--space-2) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.place-open::after, .sheet-row::after { content: ""; flex: none; width: 8px; height: 8px; margin-inline: var(--space-1); border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
+/* Beside «Reemplazar» the name still opens the person, without a second arrow. */
+.place-open:not(:last-child)::after { content: none; }
+.place-more > summary { justify-content: center; min-height: 44px; color: var(--accent); font-weight: var(--weight-strong); cursor: pointer; }
+.main .place-more > summary::after { margin-left: 0; }
+.place-more[open] > summary { display: none; }
+.main .vista-personas-reunion .fold-row > summary { row-gap: 0; min-height: 60px; }
+.main .team-fold > summary { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 60px; }
+.main .team-fold > summary::after { grid-column: 3; grid-row: 1; }
+.vista-personas-reunion .team-fold > summary .pill { white-space: nowrap; }
+.team-fold .team-tone-pill { justify-self: start; margin-inline-start: calc(-1 * var(--space-compact)); padding: 0 var(--space-3); font-size: var(--text-md); line-height: var(--leading-pill); }
+.team-fold .place-text { gap: var(--space-compact); }
+.main .vista-personas-reunion .fold-row > .fold-body { grid-template-columns: minmax(0, 1fr); }
+.vista-personas-reunion .fold-row :is(.button, select) { max-width: 100%; min-width: 0; }
+.team-fold :is(.request-posts, .team-lead) .button { white-space: normal; overflow-wrap: anywhere; }
+.main .team-fold > .fold-body { gap: 0; }
+.main .team-fold > .fold-body > :is(p, .coordination-note, .request-posts) { margin-bottom: var(--space-2); }
+.main .team-fold > .fold-body p { margin: 0; }
+.main .team-fold > .fold-body :is(details, .team-lead > p) { margin: 0; }
+.main .team-fold > .fold-body > :is(details, .team-lead) { border-top: 1px solid var(--line); }
+.main .team-fold > .fold-body > .team-lead > :is(p, details > summary) { display: flex; align-items: center; min-height: 60px; }
+.main .team-fold > .fold-body > details > summary { min-height: 44px; font-weight: var(--weight-strong); cursor: pointer; }
+.team-empty { margin: 0; padding-block: var(--space-3); }
+.fold-row + .team-empty, .team-empty + .fold-row { border-top: 1px solid var(--line); }
+/* The person's sheet: one block per place, each with its own state and answer. */
+.person-sheet, .place-list, .place-list > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.place-list { list-style: none; margin: 0; padding: 0; gap: var(--space-3); }
+.place-list > li { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.place-list h3, .place-list p, .place-list form { margin: 0; }
+.place-list h3 { font-size: var(--text-md); font-weight: var(--weight-strong); }
+.place-list .muted { font-size: var(--text-sm); }
+.place-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.place-head > div { min-width: 0; overflow-wrap: anywhere; }
+.place-head > .pill { flex: none; }
+.place-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.person-sheet .button { width: 100%; min-height: 44px; }
+.sheet-row, .place-list details > summary { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--text-md); text-align: start; cursor: pointer; }
+.sheet-row::after { margin-left: auto; }
+.place-list details { margin: 0; }
+.team-fold .team-lead { justify-items: stretch; }
+.main .team-fold .coordination-note { margin-top: 0; }

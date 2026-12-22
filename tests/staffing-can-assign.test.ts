@@ -61,6 +61,7 @@ const render = (canAssign?: boolean) =>
       board: board(canAssign),
       teamId,
       back: "personas",
+      head: "Música",
       coordination: { responsible: "Carla Domínguez", canAsk: true },
     }),
   );

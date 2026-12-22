@@ -1,56 +1,43 @@
-import Link from "next/link";
-import { wasAsked } from "@/lib/staffing/asks";
-import { PositionActions } from "@/components/editor/position-actions";
-import { ActionForm } from "@/components/action-form";
-import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { SubmitButton } from "@/components/submit-button";
-import type { TeamCoordination } from "@/lib/staffing/coordination";
-import {
-  RequiredLabel,
-  RequiredLegend,
-  RequiredMark,
-} from "@/components/ui/required";
-import { confirmationLabels } from "@/lib/confirmations/model";
+import { ActionForm } from "@/components/action-form";
+import { OverflowMenu } from "@/components/overflow-menu";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import { wasAsked } from "@/lib/staffing/asks";
 import { meetingDayLabel } from "@/lib/staffing/assign-list";
 import type { PositionsBoard } from "@/lib/staffing/board";
-import { inTally, type TallyKey } from "@/lib/staffing/positions-summary";
+import type { TeamCoordination } from "@/lib/staffing/coordination";
+import { postLabel, type Post } from "@/lib/staffing/people-places";
 import {
-  adjustPosition,
   askTeam,
   configurePosition,
   requestPosition,
   setParticipationLead,
 } from "@/lib/staffing-actions";
-import { teamTone } from "@/lib/team-tone";
+import { PlacePill, adjustKey, assignKey } from "./person-sheet";
 import { BackField, type Back } from "./personas-back";
-import { PositionAssign } from "./positions-assign";
-import { TeamFaces } from "./team-faces";
+import { SheetButton } from "./sheet-host";
 
-const labels = confirmationLabels;
-const priorityLabels = {
-  critical: "Crítico",
-  required: "Requerido",
-  optional: "Opcional",
-};
+/** What needs somebody first, then who has to answer, then what is settled. */
+const RANK = { vacant: 0, unavailable: 1, pending: 2, unsure: 2, confirmed: 3 };
+const rank = (post: Post) =>
+  (post.priority === "optional" && !post.assignment ? 10 : 0) +
+  RANK[post.assignment?.status ?? "vacant"];
 
 /**
- * One team's posts: who holds each, assign and replace in the same row, add or
- * adjust posts, and the participation lead. `only` keeps the posts of one
- * answer state (the numbers of the summary filter the list).
+ * One team of the list: the folded row is its coverage (`head`); opening it
+ * shows its posts as rows, what is missing first, and at the end the rare
+ * things: who leads and adding posts.
  */
 export function PositionsTeam({
   id,
   board,
   teamId,
   back,
-  only,
   asking,
-  style,
-  expanded,
+  open,
   head,
-  published,
+  content,
   coordination,
-  assigning,
 }: {
   id: string;
   board: PositionsBoard;
@@ -58,38 +45,26 @@ export function PositionsTeam({
   back?: Back;
   /** How each pending post stands with «Preguntar». */
   asking?: Map<string, string>;
-  only?: TallyKey | null;
-  style?: React.CSSProperties;
-  /** Personas screen: whether this team's row starts open (default: yes). */
-  expanded?: boolean;
-  /** Personas screen (08/12/2026): the folded row is the team's coverage. */
-  head?: React.ReactNode;
-  /** A published meeting notifies the person as soon as they are assigned. */
-  published?: boolean;
+  open?: boolean;
+  head: React.ReactNode;
+  /** «Con canciones · Material pendiente», for whoever may see it. */
+  content?: string | null;
   /** Set for whoever coordinates this team from outside (see loadCoordination). */
   coordination?: TeamCoordination;
-  /** The assignment a notice points at: its post opens ready to replace. */
-  assigning?: string;
 }) {
   const { view, leadByTeam, nobodyAsked, day } = board;
   const team = view.teams.find((t) => t.id === teamId);
   if (!team) return null;
   const lead = leadByTeam.get(team.id);
-  const positions = only
-    ? team.positions.filter((p) => inTally(p, only))
-    : team.positions;
-  // Same count as the coverage bar: optional posts are left out.
-  const required = team.positions.filter((p) => p.priority !== "optional");
-  const confirmed = required.filter(
-    (p) => p.assignment?.status === "confirmed",
-  ).length;
-  // Collapsed once a team is fully confirmed, unless a filter is active.
-  const open =
-    back !== "personas" ||
-    Boolean(only) ||
-    expanded !== false ||
-    (assigning !== undefined &&
-      team.positions.some((p) => p.assignment?.id === assigning));
+  const posts = [...team.positions].sort((a, b) => rank(a) - rank(b));
+  const leadText = (
+    <span className="place-text">
+      <strong>Quién lidera hoy</strong>
+      <small>
+        {lead?.chosen ? (lead.personName ?? "Ya elegido") : "Falta elegir"}
+      </small>
+    </span>
+  );
   const vacancies = team.positions.filter(
     (p) => p.priority !== "optional" && !p.assignment,
   ).length;
@@ -111,37 +86,13 @@ export function PositionsTeam({
     day ? ` para el ${meetingDayLabel(day)}` : ""
   }.`;
   return (
-    <section className="panel" id={`equipo-${team.id}`} style={style}>
-      <details className="team-accordion" open={open}>
-        {head ? (
-          <summary className="team-head">{head}</summary>
-        ) : (
-          <summary>
-            {back === "personas" && (
-              <span
-                className="team-tone-dot"
-                data-team={teamTone(team.id)}
-                aria-hidden="true"
-              />
-            )}
-            <h2>{team.name}</h2>
-            {required.length > 0 && (
-              <span className="muted">
-                {confirmed} de {required.length} confirmados
-              </span>
-            )}
-          </summary>
-        )}
-        {back !== "personas" && required.length > 0 && (
-          <p className="muted">
-            {confirmed} de {required.length} puestos requeridos confirmados
-          </p>
-        )}
-        {/* The faces belong to the unified Personas screen; the old Puestos route
-          (which does not pass `back`) is on its way out and stays as it was. */}
-        {back === "personas" && !head && (
-          <TeamFaces positions={team.positions} />
-        )}
+    <details
+      className="fold-row team-fold"
+      id={`equipo-${team.id}`}
+      open={open}
+    >
+      <summary>{head}</summary>
+      <div className="fold-body">
         {coordination && !view.closed && (
           <div className="coordination-note">
             {coordination.responsible === null ? (
@@ -173,24 +124,35 @@ export function PositionsTeam({
             )}
           </div>
         )}
+        {content && <p className="muted">{content}</p>}
+        {!team.positions.length && (
+          <p className="muted">Sin puestos definidos.</p>
+        )}
+        <ul className="place-rows">
+          {posts.map((p) => (
+            // Mi equipo » Puestos links here with #puesto-<id>.
+            <li key={p.id} id={`puesto-${p.id}`}>
+              <PostRow
+                post={p}
+                label={postLabel(team, p)}
+                asking={asking}
+                canAssign={!view.closed && team.canAssign !== false}
+                canAdjust={!view.closed && team.configure}
+              />
+            </li>
+          ))}
+        </ul>
         {lead && (lead.chosen || !view.closed) && (
           <div
             role="group"
             aria-label={`Quién lidera hoy en ${team.name}`}
             className="team-lead"
           >
-            {lead.chosen ? (
-              <p>
-                Lidera hoy <strong>{lead.personName ?? "ya elegido"}</strong>
-              </p>
+            {!lead.canSet || view.closed ? (
+              <p>{leadText}</p>
             ) : (
-              <p>
-                <span className="pill">Falta quién lidere</span>
-              </p>
-            )}
-            {lead.canSet && !view.closed && (
               <details>
-                <summary>{lead.chosen ? "Cambiar" : "Elegir"}</summary>
+                <summary>{leadText}</summary>
                 {lead.candidates.length === 0 ? (
                   <p className="muted">Nadie dijo «puedo» todavía.</p>
                 ) : (
@@ -263,7 +225,9 @@ export function PositionsTeam({
         {team.configure && !view.closed && (
           <details>
             <summary>
-              {coordination?.responsible ? "Más opciones" : "Agregar puestos"}
+              {coordination?.responsible
+                ? "Agregar puestos (excepción)"
+                : "Agregar puestos"}
             </summary>
             <form action={configurePosition} className="auth-form">
               <RequiredLegend />
@@ -309,165 +273,80 @@ export function PositionsTeam({
             </form>
           </details>
         )}
-        {!team.positions.length && (
-          <p className="muted">Sin puestos definidos.</p>
-        )}
-        {only && team.positions.length > 0 && !positions.length && (
-          <p className="muted">Ningún puesto de este equipo en ese estado.</p>
-        )}
-        <ul className="position-list">
-          {positions.map((p) => (
-            // Mi equipo » Puestos links here with #puesto-<id>.
-            <li key={p.id} id={`puesto-${p.id}`}>
-              <article
-                className="position-card"
-                aria-label={`${p.role} #${p.index}`}
-              >
-                <div className="position-head">
-                  <h3>
-                    {p.role} #{p.index}
-                  </h3>
-                  <span className="pill" data-priority={p.priority}>
-                    <span aria-hidden="true">
-                      {p.priority === "critical"
-                        ? "◆"
-                        : p.priority === "required"
-                          ? "●"
-                          : "○"}
-                    </span>{" "}
-                    {priorityLabels[p.priority]}
-                  </span>
-                </div>
-                <p className="position-holder">
-                  {p.assignment?.personName}
-                  <span
-                    className="pill"
-                    data-state={p.assignment?.status ?? "vacant"}
-                  >
-                    {p.assignment?.status === "confirmed" && (
-                      <span aria-hidden="true">✓ </span>
-                    )}
-                    {p.assignment
-                      ? (asking?.get(p.assignment.id) ??
-                        labels[p.assignment.status])
-                      : "Vacante"}
-                  </span>
-                </p>
-                {p.assignment?.note && (
-                  <p className="muted">Nota: {p.assignment.note}</p>
-                )}
-                {p.assignment && !view.closed && (
-                  <AssignmentNoteForm
-                    meetingId={id}
-                    assignmentId={p.assignment.id}
-                    note={p.assignment.note}
-                    back={back ?? "personas"}
-                  />
-                )}
-                {/* A new key mounts the post again, so a link from this same
-                  screen also opens its sheet. */}
-                <PositionActions
-                  key={
-                    assigning && p.assignment?.id === assigning
-                      ? "linked"
-                      : "idle"
-                  }
-                  open={Boolean(assigning) && p.assignment?.id === assigning}
-                  title={`${p.role} #${p.index}`}
-                  assignLabel={p.assignment ? "Reemplazar" : "Asignar"}
-                  vacant={!p.assignment}
-                  assignSubtitle={
-                    day ? `${team.name} · ${meetingDayLabel(day)}` : team.name
-                  }
-                  adjust={
-                    team.configure && !view.closed ? (
-                      <form action={adjustPosition} className="auth-form">
-                        <input name="meetingId" type="hidden" value={id} />
-                        <BackField back={back} />
-                        <input name="positionId" type="hidden" value={p.id} />
-                        <input
-                          name="version"
-                          type="hidden"
-                          value={view.version}
-                        />
-                        <label className="field">
-                          Prioridad
-                          <select name="priority" defaultValue={p.priority}>
-                            <option value="critical">Crítico</option>
-                            <option value="required">Requerido</option>
-                            <option value="optional">Opcional</option>
-                          </select>
-                        </label>
-                        <label>
-                          <input
-                            type="checkbox"
-                            name="ack"
-                            value="yes"
-                            required
-                          />{" "}
-                          Confirmo el cambio operativo.
-                          <RequiredMark />
-                        </label>
-                        <SubmitButton name="operation" value="priority">
-                          Cambiar prioridad
-                        </SubmitButton>
-                        {!p.history.length && (
-                          <SubmitButton
-                            name="operation"
-                            value="remove"
-                            variant="outline"
-                          >
-                            Eliminar puesto sin historial
-                          </SubmitButton>
-                        )}
-                      </form>
-                    ) : undefined
-                  }
-                  assign={
-                    !view.closed && team.canAssign !== false ? (
-                      <PositionAssign
-                        id={id}
-                        board={board}
-                        team={team}
-                        position={p}
-                        back={back}
-                        published={published}
-                        coordination={coordination}
-                      />
-                    ) : undefined
-                  }
-                  history={
-                    p.history.length ? (
-                      <ul>
-                        {p.history.map((h, i) => (
-                          <li key={i}>
-                            {h.personName} · {labels[h.status]}
-                            {h.replaced ? " · Reemplazado" : ""}
-                            {h.replaced && h.replacementName && (
-                              <>
-                                {" por "}
-                                {h.replacementPersonId ? (
-                                  <Link
-                                    href={`/personas/${h.replacementPersonId}`}
-                                  >
-                                    {h.replacementName}
-                                  </Link>
-                                ) : (
-                                  h.replacementName
-                                )}
-                              </>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : undefined
-                  }
-                />
-              </article>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </section>
+      </div>
+    </details>
+  );
+}
+
+const PRIORITY = { critical: "Crítico", required: null, optional: "Opcional" };
+
+function PostRow({
+  post,
+  label,
+  asking,
+  canAssign,
+  canAdjust,
+}: {
+  post: Post;
+  label: string;
+  asking?: Map<string, string>;
+  canAssign: boolean;
+  canAdjust: boolean;
+}) {
+  const { assignment } = post;
+  const refused = assignment?.status === "unavailable";
+  const text = (
+    <span className="place-text">
+      <strong>{label}</strong>
+      <small>
+        {[
+          !assignment
+            ? "Sin asignar"
+            : refused
+              ? `${assignment.personName} no puede`
+              : assignment.personName,
+          PRIORITY[post.priority],
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </small>
+    </span>
+  );
+  return (
+    <>
+      {assignment ? (
+        <SheetButton
+          to={`persona:${assignment.personId}`}
+          className="place-open"
+        >
+          {text}
+          {!refused && (
+            <PlacePill
+              status={assignment.status}
+              ask={asking?.get(assignment.id)}
+            />
+          )}
+        </SheetButton>
+      ) : (
+        text
+      )}
+      {canAssign && (!assignment || refused) && (
+        <SheetButton to={assignKey(post)} className="button button-outline">
+          {assignment ? "Reemplazar" : "Asignar"}
+        </SheetButton>
+      )}
+      {!assignment && (canAdjust || post.history.length > 0) && (
+        <OverflowMenu label={`Más opciones de ${label}`} bare>
+          {canAdjust && (
+            <SheetButton to={adjustKey(post)}>Ajustar puesto</SheetButton>
+          )}
+          {post.history.length > 0 && (
+            <SheetButton to={`historial:${post.id}`}>
+              Historial de personas
+            </SheetButton>
+          )}
+        </OverflowMenu>
+      )}
+    </>
   );
 }

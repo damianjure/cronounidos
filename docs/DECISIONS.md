@@ -1588,3 +1588,12 @@ Decididas por el propietario una por una, con cada caso revisado antes en el có
 - **Cambio de fecha de un ensayo («Sí, hacelo así»):** la invitación aceptada por el Responsable de otro equipo vuelve a «pendiente» y se le avisa con la fecha nueva; mientras no contesta, sigue viendo el ensayo. Los programas paralelos se mueven con la reunión principal y sus confirmados vuelven a «pendiente». Si cambia solo la hora, no se vuelve a preguntar. Al construirlo (22/12/2026): el aviso es la invitación, que reaparece en Inicio y en Bandeja con las dos fechas, sin correo, igual que la primera; «No podemos» tiene el mismo efecto que «Retirar equipo»; le avisa además al Responsable del equipo que organiza; una respuesta vale solo para la fecha que la persona estaba viendo y no se acepta si el ensayo ya pasó; si el ensayo vuelve al día aceptado, no se pregunta; un programa paralelo que ya estaba en otro día no se mueve.
 - **Quitar de un equipo («Sí, dejalo así»):** la regla no cambia (se van también las facultades y la propuesta de ser Responsable). Todas las pantallas dicen lo mismo antes de confirmar: «Pierde el acceso y los permisos que tenía en este equipo, y se quitan sus asignaciones futuras. Conserva su cuenta y sus otros equipos.», y si hay una propuesta pendiente, «También se cancela la propuesta de ser Responsable.» A quien no tiene cuenta se le sigue diciendo solo lo que le toca.
 - **Recordatorio de letras («Sí, uno solo»):** un solo aviso, 48 horas antes. Se revisa con el uso de los testers.
+
+### Reunión › Personas, sin anillo ni caras (22/12/2026)
+
+**Aprobado por el propietario** («construilo como en el boceto»), tras la revisión de flujo y el boceto. Reemplaza la lista de equipos con anillo y caras del 08/12/2026.
+
+- La pantalla responde tres preguntas en orden: a quién le falta puesto o reemplazo, quién no respondió y cómo está cada equipo. Un solo total.
+- Se quitan el anillo, las caras, los filtros por número y las listas «Responsables de actividades» y «Equipos completos»: repetían a la misma persona con estados que parecían contradecirse.
+- Todo lo de una persona (puestos y actividades) se resuelve en una sola hoja.
+- Agregado al construir, fuera del boceto: «Ya respondieron» dentro de «Más», porque sin esa fila no había cómo llegar a quien ya contestó en una actividad sin puesto. El equipo se abre en el lugar, no en otra vista.

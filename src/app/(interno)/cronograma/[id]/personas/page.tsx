@@ -19,17 +19,28 @@ import { RetryNotice } from "@/components/retry-notice";
 import { BackField } from "@/components/meeting/personas-back";
 import { FoldPanel } from "@/components/meeting/fold-panel";
 import { PeopleFree } from "@/components/meeting/people-free";
-import { PersonasConfirmations } from "@/components/meeting/personas-confirmations";
+import {
+  AnsweredPeople,
+  MissingList,
+  ReplacementProposals,
+  WaitingList,
+} from "@/components/meeting/personas-lists";
 import { PersonasParticipants } from "@/components/meeting/personas-participants";
 import {
   PersonasSummary,
   TeamCoverageHead,
+  contentLabel,
 } from "@/components/meeting/personas-summary";
 import { teamTone, teamTones } from "@/lib/team-tone";
-import { PositionsLeaders } from "@/components/meeting/positions-leaders";
+import { assignKey } from "@/components/meeting/person-sheet";
+import {
+  personasSheets,
+  replaceKey,
+} from "@/components/meeting/personas-sheets";
 import { PositionsOverlaps } from "@/components/meeting/positions-overlaps";
 import { PositionsReplacements } from "@/components/meeting/positions-replacements";
 import { PositionsTeam } from "@/components/meeting/positions-team";
+import { SheetHost } from "@/components/meeting/sheet-host";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
 import { withLoadPermission } from "@/lib/load-outcome";
@@ -60,14 +71,16 @@ import {
   criticalOpen,
   parseTally,
   optionalPositions,
+  positionState,
   positionTally,
-  positionsSummary,
-  isTeamComplete,
   teamCoverage,
-  type TallyKey,
 } from "@/lib/staffing/positions-summary";
 import { loadReplacementProposals } from "@/lib/staffing/proposals";
-import { replaceLinks } from "@/lib/staffing/replace-links";
+import {
+  missingPlaces,
+  peoplePlaces,
+  waitingPeople,
+} from "@/lib/staffing/people-places";
 import { countsState, countStatuses } from "@/lib/program/participants";
 import { loadTeamReady } from "@/lib/team-ready";
 import { StatusNotice } from "@/components/status-notice";
@@ -115,7 +128,7 @@ type Query = {
 /** The teams chosen for the meeting first; with none, one list as before. */
 function teamGroups<T extends { id: string }>(rows: T[], chosen: Set<string>) {
   const mine = rows.filter((row) => chosen.has(row.id));
-  if (!mine.length) return [{ title: "Equipos", rows }];
+  if (!mine.length) return rows.length ? [{ title: "Equipos", rows }] : [];
   const others = rows.filter((row) => !chosen.has(row.id));
   return [
     { title: "Equipos de esta reunión", rows: mine },
@@ -287,20 +300,38 @@ export default async function Personas({
     query.ok && z.uuid().safeParse(query.guardada).success
       ? query.guardada
       : undefined;
-  const base = `/cronograma/${id}/personas`;
-  const href = (estado: TallyKey | null, ver = showAll) => {
-    const params = new URLSearchParams();
-    if (volver) params.set("volver", volver);
-    if (estado) params.set("estado", estado);
-    if (ver) params.set("ver", "todos");
-    const text = params.toString();
-    return `${base}${text ? `?${text}` : ""}`;
-  };
-  // An assigned responsible is a participant too: same people, same count.
-  const participantsState = countStatuses([
-    ...(participants?.rows ?? []).map((r) => r.status),
-    ...(board?.blockPeople ?? []).map((a) => a.status),
-  ]);
+  const places = peoplePlaces(
+    board,
+    confirmations?.manages ? (confirmations.snapshot?.assignments ?? []) : [],
+  );
+  const waiting = waitingPeople(places);
+  const answered = places.filter((person) => !waiting.includes(person));
+  const missing = missingPlaces(board, places);
+  const sheets = personasSheets({
+    id,
+    board,
+    people: places,
+    asking,
+    published: nav.published,
+    coordination,
+  });
+  // A notice or a link arrives with its post or person already open.
+  const linkedPost = query.asignar
+    ? board?.view.teams
+        .flatMap((team) => team.positions)
+        .find((p) => p.assignment?.id === query.asignar)
+    : undefined;
+  const linkedPerson =
+    linkedPost?.assignment?.personId ??
+    board?.blockPeople.find((a) => a.id === query.actividad)?.personId ??
+    savedPerson;
+  const initial = [
+    linkedPost && assignKey(linkedPost),
+    linkedPerson && `persona:${linkedPerson}`,
+  ].find((key) => key && sheets[key]);
+  const participantsState = countStatuses(
+    (participants?.rows ?? []).map((r) => r.status),
+  );
   const error = personasError(query.error);
   const success = query.ok && !savedPerson ? personasSuccess(query.ok) : null;
   const clash =
@@ -309,231 +340,248 @@ export default async function Personas({
       : null;
   const tally = board ? positionTally(board.view) : null;
   const unlinked = board?.unlinkedAvailability ?? 0;
-  // Accordion: only the first team with unconfirmed required posts starts open.
-  const firstOpenTeamId = board?.view.teams.find((t) =>
-    t.positions.some(
-      (p) => p.priority !== "optional" && p.assignment?.status !== "confirmed",
-    ),
-  )?.id;
+  const openReplacements = (board?.replacements ?? []).some(
+    (r) => r.status !== "accepted",
+  );
+  const groups = board
+    ? teamGroups(teamCoverage(board.view, id, !nav.canPlan), chosen)
+    : [];
+  // «?estado=» arrives from Inicio with the anchor of a post: its team opens.
+  const linkedTeams = new Set(
+    board?.view.teams
+      .filter((team) =>
+        team.positions.some(
+          (p) =>
+            p === linkedPost || (selected && positionState(p) === selected),
+        ),
+      )
+      .map((team) => team.id),
+  );
+  const onlyTeam = groups.length === 1 && groups[0].rows.length === 1;
   return (
     <div className="vista-personas-reunion">
-      <MeetingBack id={id} volver={volver} date={nav.date} />
-      <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
-      <MeetingNav
-        id={id}
-        moment="preparar"
-        sub="personas"
-        volver={volver}
-        bare
-      />
-      {rehearsal && rehearsalInvites && (
-        <EnsayoInvitations
-          meetingId={id}
-          ownerTeamName={rehearsalInvites.ownerTeamName}
-          invitations={rehearsalInvites.invitations}
-          teams={rehearsalInvites.teams}
-          manages={rehearsal.manages}
-          closed={rehearsal.closed}
-          result={query.ensayo}
-        />
-      )}
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      {failed.length > 0 && (
-        <p role="alert" className="error">
-          No se pudo cargar {failed.join(", ")}. Reintentá.
-        </p>
-      )}
-      {success && <StatusNotice>{clash ?? success}</StatusNotice>}
-      {removed > 0 && <p role="status">{removedText(removed)}</p>}
-      {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
-      {board?.view.closed && (
-        <p className="notice">
-          <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
-          asignaciones finales; ya no admiten cambios.
-        </p>
-      )}
-      {board && tally && (
-        <>
-          {/* Totals come from the teams this person sees: with no post among
-            them, someone who does not plan would read «none» of the meeting. */}
-          {(nav.canPlan ||
-            board.view.teams.some((team) => team.positions.length > 0)) && (
-            <PersonasSummary
-              summary={positionsSummary(board.view)}
-              critical={criticalOpen(board.view)}
-              tally={tally}
-              optional={optionalPositions(board.view)}
-              selected={selected}
-              hrefs={{
-                confirmed: href(selected === "confirmed" ? null : "confirmed"),
-                pending: href(selected === "pending" ? null : "pending"),
-                unavailable: href(
-                  selected === "unavailable" ? null : "unavailable",
-                ),
-                vacant: href(selected === "vacant" ? null : "vacant"),
-              }}
-            />
-          )}
-          {asksRead === null && (
-            <RetryNotice text="No pudimos cargar a quién falta preguntarle." />
-          )}
-          {askable > 0 && <AskPeople meetingId={id} count={askable} />}
-          {loaded > 0 && !board.view.closed && (
-            <AutoLoadedCard meetingId={id} count={loaded} />
-          )}
-          {unlinked > 0 && !board.view.closed && (
-            <div className="notice" role="status">
-              <p>
-                Hay {unlinked} respuesta{unlinked === 1 ? "" : "s"} de
-                disponibilidad de este día sin cargar en la reunión. Podés
-                seguir trabajando; al publicar se te va a advertir.
-              </p>
-              <form action={retryAvailabilityLink}>
-                <input name="meetingId" type="hidden" value={id} />
-                <BackField back={back} />
-                <SubmitButton>Reintentar carga</SubmitButton>
-              </form>
-            </div>
-          )}
-          {/* 08/12/2026 (owner): one list of teams. Each folded row is the
-            team's coverage; opening it shows its posts. */}
-          {teamGroups(teamCoverage(board.view, id, !nav.canPlan), chosen).map(
-            (group, index) => (
-              <Fragment key={group.title}>
-                <h2
-                  id={index === 0 ? "puestos" : undefined}
-                  className="reunion-kicker"
-                >
-                  {group.title}
-                </h2>
-                {(() => {
-                  const drawTeam = (row: (typeof group.rows)[number]) =>
-                    row.waitingPosts ? (
-                      <p key={row.id} className="panel">
-                        <strong>{row.name}</strong> · Sin puestos en esta
-                        reunión. Los carga Coordinación.
-                      </p>
-                    ) : (
-                      <PositionsTeam
-                        key={row.id}
-                        id={id}
-                        published={nav.published}
-                        coordination={coordination.get(row.id)}
-                        assigning={query.asignar}
-                        asking={asking}
-                        board={board}
-                        teamId={row.id}
-                        back={back}
-                        only={selected}
-                        expanded={row.id === firstOpenTeamId}
-                        head={
-                          <TeamCoverageHead
-                            team={row}
-                            tone={tones?.get(row.id) ?? teamTone(row.id)}
-                            ready={readyByTeam.get(row.id)}
-                            content={contentByTeam.get(row.id)}
-                          />
-                        }
-                      />
-                    );
-                  const done = group.rows.filter((row) =>
-                    isTeamComplete(row, readyByTeam.get(row.id)),
-                  );
-                  const open = group.rows.filter((row) => !done.includes(row));
-                  // Teams that need nothing fold into one row; with all of
-                  // them complete there is nothing to tuck away.
-                  if (done.length === 0 || open.length === 0)
-                    return group.rows.map(drawTeam);
-                  return (
-                    <>
-                      {open.map(drawTeam)}
-                      <details className="panel">
-                        <summary>Equipos completos ({done.length})</summary>
-                        {done.map(drawTeam)}
-                      </details>
-                    </>
-                  );
-                })()}
-              </Fragment>
-            ),
-          )}
-          <PositionsReplacements
-            id={id}
-            board={board}
-            back={back}
-            open={query.reemplazos === "1"}
-            folded
-          />
-          <div className="fold-list">
-            <PositionsLeaders
-              id={id}
-              board={board}
-              back={back}
-              activityId={query.actividad}
-              asking={asking}
-              folded
-              row
-            />
-            <PositionsOverlaps
-              id={id}
-              board={board}
-              back={back}
-              programHref={programaHref(id, nav)}
-              folded
-              row
-            />
-          </div>
-          <details className="page-help">
-            <summary>Cómo funciona</summary>
-            <p>
-              Los puestos y su cobertura son operativos: se actualizan
-              inmediatamente. No modifican las actividades publicadas. Cada
-              reemplazo comienza pendiente y conserva el historial anterior.
-            </p>
-          </details>
-        </>
-      )}
-      {confirmations?.snapshot && confirmations.manages && (
-        <PersonasConfirmations
+      <SheetHost
+        sheets={sheets}
+        initial={initial}
+        result={
+          error
+            ? { kind: "error", text: error }
+            : savedPerson
+              ? { kind: "saved" }
+              : success
+                ? { kind: "ok", text: clash ?? success }
+                : undefined
+        }
+      >
+        <MeetingBack id={id} volver={volver} date={nav.date} />
+        <MeetingHeading nav={nav} actions={<MeetingMore id={id} nav={nav} />} />
+        <MeetingNav
           id={id}
-          snapshot={confirmations.snapshot}
-          proposals={proposals}
-          showAll={showAll}
-          savedPerson={savedPerson}
-          replace={replaceLinks(id, board)}
-          hrefs={{
-            pending: `${href(selected, false)}#respuestas`,
-            all: `${href(selected, true)}#respuestas`,
-          }}
+          moment="preparar"
+          sub="personas"
+          volver={volver}
+          bare
         />
-      )}
-      {nothingToSee && (
-        <p className="notice">
-          Los puestos y las respuestas de esta reunión los ven Coordinación y
-          los Responsables de equipo.
-        </p>
-      )}
-      {participants && (
-        <FoldPanel
-          id="reunion-participantes"
-          title="Participantes"
-          tone={
-            !participantsState.total
-              ? "neutral"
-              : participantsState.confirmed < participantsState.total
-                ? "pending"
-                : "success"
-          }
-          state={countsState(participantsState, "ninguno todavía")}
-        >
-          <PersonasParticipants id={id} board={participants} back={back} />
-        </FoldPanel>
-      )}
-      {free && <PeopleFree people={free} />}
+        {rehearsal && rehearsalInvites && (
+          <EnsayoInvitations
+            meetingId={id}
+            ownerTeamName={rehearsalInvites.ownerTeamName}
+            invitations={rehearsalInvites.invitations}
+            teams={rehearsalInvites.teams}
+            manages={rehearsal.manages}
+            closed={rehearsal.closed}
+            result={query.ensayo}
+          />
+        )}
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        {failed.length > 0 && (
+          <p role="alert" className="error">
+            No se pudo cargar {failed.join(", ")}. Reintentá.
+          </p>
+        )}
+        {success && <StatusNotice>{clash ?? success}</StatusNotice>}
+        {removed > 0 && <p role="status">{removedText(removed)}</p>}
+        {query.disp === "ok" && (
+          <p role="status">Disponibilidad actualizada.</p>
+        )}
+        {board?.view.closed && (
+          <p className="notice">
+            <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
+            asignaciones finales; ya no admiten cambios.
+          </p>
+        )}
+        {board && tally && (
+          <>
+            {/* Totals come from the teams this person sees: with no post among
+            them, someone who does not plan would read «none» of the meeting. */}
+            {(nav.canPlan ||
+              board.view.teams.some((team) => team.positions.length > 0)) && (
+              <PersonasSummary
+                confirmed={tally.confirmed}
+                total={
+                  tally.confirmed +
+                  tally.pending +
+                  tally.unavailable +
+                  tally.vacant
+                }
+                critical={criticalOpen(board.view)}
+                optional={optionalPositions(board.view)}
+              />
+            )}
+            {asksRead === null && (
+              <RetryNotice text="No pudimos cargar a quién falta preguntarle." />
+            )}
+            {askable > 0 && <AskPeople meetingId={id} count={askable} />}
+            {loaded > 0 && !board.view.closed && (
+              <AutoLoadedCard meetingId={id} count={loaded} />
+            )}
+            {unlinked > 0 && !board.view.closed && (
+              <div className="notice" role="status">
+                <p>
+                  Hay {unlinked} respuesta{unlinked === 1 ? "" : "s"} de
+                  disponibilidad de este día sin cargar en la reunión. Podés
+                  seguir trabajando; al publicar se te va a advertir.
+                </p>
+                <form action={retryAvailabilityLink}>
+                  <input name="meetingId" type="hidden" value={id} />
+                  <BackField back={back} />
+                  <SubmitButton>Reintentar carga</SubmitButton>
+                </form>
+              </div>
+            )}
+            {(openReplacements || query.reemplazos === "1") && (
+              <PositionsReplacements
+                id={id}
+                board={board}
+                back={back}
+                open={query.reemplazos === "1"}
+                folded
+              />
+            )}
+          </>
+        )}
+        <ReplacementProposals id={id} proposals={proposals} />
+        <MissingList
+          missing={missing}
+          assign={(place) => replaceKey(board, place)}
+        />
+        <WaitingList people={waiting} asking={asking} showAll={showAll} />
+        {places.length > 0 && missing.length === 0 && waiting.length === 0 && (
+          <p className="panel">
+            Todo confirmado. No queda nadie por responder.
+          </p>
+        )}
+        {board &&
+          groups.map((group, index) => (
+            <Fragment key={group.title}>
+              <h2
+                id={index === 0 ? "puestos" : undefined}
+                className="reunion-kicker"
+              >
+                {group.title}
+              </h2>
+              <div className="fold-list">
+                {group.rows.map((row) =>
+                  row.waitingPosts ? (
+                    <p key={row.id} className="team-empty">
+                      <strong>{row.name}</strong> · Sin puestos en esta reunión.
+                      Los carga Coordinación.
+                    </p>
+                  ) : (
+                    <PositionsTeam
+                      key={row.id}
+                      id={id}
+                      coordination={coordination.get(row.id)}
+                      asking={asking}
+                      board={board}
+                      teamId={row.id}
+                      back={back}
+                      open={onlyTeam || linkedTeams.has(row.id)}
+                      content={contentLabel(contentByTeam.get(row.id))}
+                      head={
+                        <TeamCoverageHead
+                          team={row}
+                          tone={tones?.get(row.id) ?? teamTone(row.id)}
+                          ready={readyByTeam.get(row.id)}
+                        />
+                      }
+                    />
+                  ),
+                )}
+              </div>
+            </Fragment>
+          ))}
+        {nothingToSee && (
+          <p className="notice">
+            Los puestos y las respuestas de esta reunión los ven Coordinación y
+            los Responsables de equipo.
+          </p>
+        )}
+        {(board || participants || free || answered.length > 0) && (
+          <>
+            <h2 className="reunion-kicker">Más</h2>
+            <div className="fold-list">
+              {answered.length > 0 && (
+                <FoldPanel
+                  row
+                  id="ya-respondieron"
+                  title="Ya respondieron"
+                  tone="neutral"
+                  state={`${answered.length} ${answered.length === 1 ? "persona" : "personas"}`}
+                  open={showAll}
+                >
+                  <AnsweredPeople people={answered} />
+                </FoldPanel>
+              )}
+              {board && (
+                <PositionsOverlaps
+                  id={id}
+                  board={board}
+                  back={back}
+                  programHref={programaHref(id, nav)}
+                  folded
+                  row
+                />
+              )}
+              {participants && (
+                <FoldPanel
+                  row
+                  id="reunion-participantes"
+                  title="Participantes y grupos"
+                  tone="neutral"
+                  state={countsState(participantsState, "Ninguno todavía")}
+                >
+                  <PersonasParticipants
+                    id={id}
+                    board={participants}
+                    back={back}
+                  />
+                </FoldPanel>
+              )}
+              {free && <PeopleFree people={free} />}
+              {board && (
+                <FoldPanel
+                  row
+                  title="Cómo funciona"
+                  tone="neutral"
+                  state="Qué cambia al instante y qué no"
+                >
+                  <p>
+                    Los puestos y su cobertura son operativos: se actualizan
+                    inmediatamente. No modifican las actividades publicadas.
+                    Cada reemplazo comienza pendiente y conserva el historial
+                    anterior.
+                  </p>
+                </FoldPanel>
+              )}
+            </div>
+          </>
+        )}
+      </SheetHost>
     </div>
   );
 }
