@@ -294,10 +294,7 @@ export function AgendaDetails({
                         {team.people.length > 0 && (
                           <small>
                             {team.people.length}{" "}
-                            {team.people.length === 1
-                              ? "asignado visible"
-                              : "asignados visibles"}{" "}
-                            a esta actividad
+                            {team.people.length === 1 ? "persona" : "personas"}
                           </small>
                         )}
                       </span>

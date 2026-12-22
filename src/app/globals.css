@@ -9486,7 +9486,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
    in Inicio and Bandeja. */
 .main .rehearsal-invite { padding: var(--space-3); }
 .main .rehearsal-invite-rows { margin-top: var(--space-2); }
-.main .rehearsal-invite-rows > h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: var(--weight-strong); }
 .main :is(.rehearsal-invite, .rehearsal-invite-rows) form.answer-stack { margin-top: var(--space-2); }
 .main :is(.rehearsal-invite, .rehearsal-invite-rows) .member-list > li:first-child { padding-top: 0; }
 .main :is(.rehearsal-invite, .rehearsal-invite-rows) .member-list > li:last-child { padding-bottom: 0; }

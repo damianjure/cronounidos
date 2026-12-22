@@ -1,7 +1,13 @@
 import { AskButton } from "@/components/confirmations/answer-button";
-import { dateLabel } from "@/lib/date-label";
+import { shortDayLabel } from "@/lib/home-emphasis";
 import type { RehearsalInvite } from "@/lib/my-invitations";
 import { respondRehearsalInvitation } from "@/lib/rehearsal-actions";
+
+/** «mar 29/12», to use inside a sentence. */
+const day = (iso: string) => {
+  const label = shortDayLabel(iso);
+  return label.charAt(0).toLowerCase() + label.slice(1);
+};
 
 export function RehearsalInvites({
   invites,
@@ -20,7 +26,12 @@ export function RehearsalInvites({
       className={inCard ? "rehearsal-invite-rows" : "panel rehearsal-invite"}
       aria-labelledby="rehearsal-inv-title"
     >
-      <Title id="rehearsal-inv-title">Invitación a ensayo</Title>
+      <Title
+        id="rehearsal-inv-title"
+        className={inCard ? "visually-hidden" : undefined}
+      >
+        Invitación a ensayo
+      </Title>
       <ul className="member-list">
         {invites.map((i) => (
           <li key={i.invitation_id}>
@@ -30,11 +41,11 @@ export function RehearsalInvites({
                 : `${i.owner_team_name} invita a ${i.team_name}`}
             </strong>
             <div className="muted">
-              {i.title} · {dateLabel(i.date)} · {i.start_local_time.slice(0, 5)}
+              {i.title} · {day(i.date)} · {i.start_local_time.slice(0, 5)}
             </div>
             <p className="muted">
               {i.previous_date
-                ? `Antes era el ${dateLabel(i.previous_date)}. Mientras no respondas, ${i.team_name} sigue en el ensayo.`
+                ? `Antes era el ${day(i.previous_date)}. Si no respondés, ${i.team_name} sigue en el ensayo.`
                 : `Si aceptás, ${i.team_name} verá este ensayo y podrás asignar personas.`}
             </p>
             <form action={respondRehearsalInvitation} className="answer-stack">
@@ -46,7 +57,7 @@ export function RehearsalInvites({
                 value="si"
                 question={
                   i.previous_date
-                    ? `¿${i.team_name} va al ensayo el ${dateLabel(i.date)}?`
+                    ? `¿${i.team_name} va al ensayo el ${day(i.date)}?`
                     : `¿Aceptás la invitación al ensayo «${i.title}»?`
                 }
               >
@@ -58,7 +69,7 @@ export function RehearsalInvites({
                 value="no"
                 question={
                   i.previous_date
-                    ? `¿${i.team_name} deja el ensayo? Se avisa a sus personas asignadas.`
+                    ? `¿${i.team_name} deja el ensayo? Pierde sus puestos y tareas, y se avisa a sus personas.`
                     : `¿Rechazás la invitación al ensayo «${i.title}»?`
                 }
               >

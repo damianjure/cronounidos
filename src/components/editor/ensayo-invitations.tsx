@@ -101,11 +101,8 @@ export function EnsayoInvitations({
                       <input type="hidden" name="meeting" value={meetingId} />
                       <input type="hidden" name="invitation" value={row.id} />
                       <p>
-                        {row.teamName} deja de ver el ensayo, sus asignaciones y
-                        tareas de este ensayo dejan de contar, y se avisa a su
-                        Responsable y a las personas asignadas. Queda registrado
-                        quién lo retiró y cuándo; para volver a sumarlo hay que
-                        invitarlo y que acepte de nuevo.
+                        Deja de ver el ensayo y pierde sus puestos y tareas. Se
+                        avisa a sus personas.
                       </p>
                       <label>
                         <input
@@ -114,7 +111,7 @@ export function EnsayoInvitations({
                           value="yes"
                           required
                         />{" "}
-                        Entiendo y quiero retirar al equipo
+                        Entiendo que para volver hay que invitarlo de nuevo
                       </label>
                       <SubmitButton variant="danger">
                         Retirar equipo
@@ -149,8 +146,7 @@ export function EnsayoInvitations({
         </form>
       ) : null}
       <p className="muted">
-        Es privado: lo ven {ownerTeamName} y los equipos que acepten. Responde
-        el Responsable del equipo invitado.
+        Lo ven solo {ownerTeamName} y los equipos que acepten.
       </p>
     </section>
   );
