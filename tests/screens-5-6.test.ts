@@ -111,7 +111,8 @@ it("the 404 points to the link and to administration", () => {
   expect(html).toContain("No encontramos esta página");
   for (const reason of ["Revisá el enlace", "pedile acceso a Admin."])
     expect(html).toContain(reason);
-  expect(html).toContain('href="/"');
+  // 22/12/2026: a member lands on Inicio, a guest on the public agenda.
+  expect(html).toContain('href="/?ir=inicio"');
 });
 
 // V2 E13 · S6: no mute selectors, no timezone control (acta L1768).

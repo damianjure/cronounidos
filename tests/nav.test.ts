@@ -77,8 +77,14 @@ const withPastor = (context: NavContext) => ({
 
 const leadMore = [cronoMenu, servicio.slice(0, 2), personas, historial];
 const programMemberMore = [servicio.slice(0, 2), personas];
-const coordinatorMore = [servicio.slice(0, 2), personas, historial];
-const adminMore = [personas, historial, administracion];
+// 22/12/2026: Admin and Coordinación get «Equipo» in «Más».
+const coordinatorMore = [
+  equipo.slice(0, 2),
+  servicio.slice(0, 2),
+  personas,
+  historial,
+];
+const adminMore = [equipo.slice(0, 2), personas, historial, administracion];
 
 const roles = [
   {
@@ -155,14 +161,14 @@ const roles = [
     name: "Pastor + Admin + Responsable",
     context: withPastor({ ...admin, areas: lead.areas }),
     third: crono,
-    more: [equipo.slice(0, 2), servicio.slice(0, 2), ...adminMore],
+    more: [equipo.slice(0, 2), servicio.slice(0, 2), ...adminMore.slice(1)],
     coverage: true,
   },
   {
     name: "Coordinador + Responsable",
     context: { ...coordinator, areas: [...coordinator.areas, ...lead.areas] },
     third: crono,
-    more: [equipo.slice(0, 2), ...coordinatorMore],
+    more: coordinatorMore,
     coverage: true,
   },
   {

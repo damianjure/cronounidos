@@ -11,7 +11,8 @@ it("uses a generic message for any unknown address", () => {
   const page = html(NotFound);
   expect(page).toContain("No encontramos esta página");
   expect(page).not.toContain("reunión");
-  expect(page).toContain('href="/"');
+  // «Inicio» for who has an account, the public agenda for the rest.
+  expect(page).toContain('href="/?ir=inicio"');
 });
 it("keeps the meeting message on the public meeting page", () => {
   const page = html(MeetingNotFound);

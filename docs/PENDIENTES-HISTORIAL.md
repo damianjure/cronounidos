@@ -1809,3 +1809,7 @@ Decidido por el propietario: **Crono Us** en todos lados (ver DECISIONS).
 - [x] ~~Mostrar los títulos de las canciones dentro de la actividad al abrir la reunión, a quien solo sirve. Necesita una lectura propia en la base: `get_worship_view` solo reconoce la actividad creada desde el Setlist. Decidido, ver DECISIONS › «Cinco decisiones antes de los testers». (Pasada por el cronograma, 12/12/2026)~~ Hecho el 22/12/2026 (migraciones `20270218124000` y `20270218124100`).
 - [x] ~~«Ficha de persona › Equipos»: quien solo tiene «Asignar puestos», al quitar a alguien, también le quita facultades y la propuesta pendiente de Responsable: confirmar. (Prueba de funcionamiento por rol, 04/12/2026)~~ Decidido el 22/12/2026: la regla queda igual y el mensaje lo dice en todas las pantallas.
 - [x] ~~Recordatorio de letras: decidir si se repite (hoy avisa una sola vez, a quien guardó el repertorio; migración `20261222100200`). (Estándar de pantalla · tanda 3, 02/12/2026)~~ Decidido el 22/12/2026: un solo aviso.
+
+## Movido el 22/12/2026 desde PENDIENTES.md (cortes de recorrido)
+
+- [x] ~~«Equipo (`/mi-area/equipo`)»: Admin no tiene ningún enlace a Equipo (decidir si se agrega).~~ Hecho el 22/12/2026: Admin y Coordinación tienen «Equipo» en «Más» (aprobado por el propietario en la auditoría general). (Prueba de funcionamiento por rol, 04/12/2026)

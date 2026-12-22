@@ -35,7 +35,7 @@ it("prefija rutas nativas y exige configuración canónica", () => {
   ).toBe("https://example.invalid/crono/inicio");
   expect(manifest()).toMatchObject({
     id: "/crono/",
-    start_url: "/crono/",
+    start_url: "/crono/?ir=inicio",
     scope: "/crono/",
   });
   expect(
