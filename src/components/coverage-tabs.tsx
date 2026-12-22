@@ -16,7 +16,7 @@ export function CoverageTabs({
   return (
     <LinkTabs
       label="Vistas de cobertura"
-      className="coverage-tabs"
+      className="view-tabs"
       current={current}
       tabs={[
         {

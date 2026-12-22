@@ -20,7 +20,7 @@ export function AdminTabs({ current }: { current: AdminSection }) {
   return (
     <LinkTabs
       label="Secciones de administración"
-      className="admin-tabs"
+      className="section-tabs section-tabs-compact"
       current={current}
       tabs={sections}
       accessory={<ScrollCurrentIntoView />}

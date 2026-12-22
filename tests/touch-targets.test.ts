@@ -60,7 +60,6 @@ it("raises loose links, pills and forward links to 44px on phones", () => {
   const block = css.slice(css.lastIndexOf("/* Phones: loose text links"));
   expect(block).toMatch(/@media\s*\(max-width:\s*700px\)/);
   for (const selector of [
-    ".page-links a",
     ".forward-link",
     ".directory-summary-pending",
     "main p > a:only-child",

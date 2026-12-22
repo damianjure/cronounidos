@@ -355,7 +355,7 @@ export function DetailPanel({
           </p>
           <nav
             hidden={activeLean}
-            className="detail-section-nav"
+            className="section-tabs detail-section-nav"
             aria-label="Secciones de la actividad"
           >
             {DETAIL_TABS.map(([tab, label]) => (

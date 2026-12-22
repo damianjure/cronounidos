@@ -20,7 +20,7 @@ export function TeamPanels({
       {management}
       {mobile && (
         <div
-          className="directory-tabs"
+          className="section-tabs"
           role="tablist"
           aria-label="Detalle del equipo"
         >

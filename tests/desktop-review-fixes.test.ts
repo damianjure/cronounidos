@@ -27,7 +27,7 @@ it("a person row is one full-width link with hover feedback", () => {
 });
 
 it("team pills wrap instead of being cut", () => {
-  rule(String.raw`\.directory-pills`, "flex-wrap: wrap;");
+  rule(String.raw`\.filter-pills`, "flex-wrap: wrap;");
 });
 
 it("«no contact» is only claimed to whoever can read every contact", () => {

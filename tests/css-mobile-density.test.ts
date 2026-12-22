@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { cssValue } from "./helpers/css-rules";
 
@@ -66,7 +67,9 @@ it("the header row wraps instead of cutting «Publicar» at large text", () => {
   expect(cssValue(".editor-mobile-actions", "flex-wrap")).toBe("wrap");
 });
 it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
-  expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");
+  expect(readFileSync("src/app/globals.css", "utf8")).toMatch(
+    /\.filter-pills\) > :is\(a, button\) \{[^}]*white-space: nowrap/,
+  );
 });
 
 // T4-5: a ghost button gets a thin border and the same height as its siblings,

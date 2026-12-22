@@ -452,7 +452,7 @@ export default async function Catalogos({
           <h1>Ajustes de reuniones</h1>
         </div>
       </div>
-      <nav className="admin-tabs" aria-label="Ajustes de reuniones">
+      <nav className="section-tabs" aria-label="Ajustes de reuniones">
         <Link
           href={`/cronograma/catalogos${fromNew ? "?volver=nueva" : ""}`}
           aria-current={view === "reuniones" ? "page" : undefined}

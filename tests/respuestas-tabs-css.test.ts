@@ -7,9 +7,7 @@ import { expect, it } from "vitest";
 // con dos cifras.
 const css = readFileSync("src/app/globals.css", "utf8");
 it("las pestañas de Respuestas se compactan para entrar en un celular", () => {
-  expect(css).toMatch(
-    /\.admin-tabs,[^{}]*\.detail-section-nav\s*\{\s*gap:\s*0;/,
-  );
+  expect(css).toMatch(/\.view-tabs \{\s*gap:\s*0;/);
   expect(css).toMatch(
     /\.main \.respuestas-tabs a\s*\{\s*padding-inline:\s*var\(--space-2\);/,
   );

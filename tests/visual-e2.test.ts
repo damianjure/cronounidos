@@ -119,7 +119,7 @@ describe("Mi servicio: an empty «Próximas» says what to do next", () => {
   });
   it("the first heading under the tabs sits 16 below them, not 32", () => {
     expect(
-      rule(".main > .admin-tabs + section > .section-heading:first-child"),
+      rule(".main > .section-tabs + section > .section-heading:first-child"),
     ).toMatch(/margin-top:\s*var\(--space-4\)/);
   });
   it("the page wires the action to the availability tab", () => {

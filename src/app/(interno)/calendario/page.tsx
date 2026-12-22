@@ -230,7 +230,7 @@ export default async function Calendar({
           <CalendarLegend ownTeam={coverageScope === "team"} />
         )}
         {canCreate === true && (
-          <nav aria-label="Filtrar reuniones" className="calendar-filter">
+          <nav aria-label="Filtrar reuniones" className="filter-pills">
             {filters.map(([value, label]) => (
               <Link
                 key={value}

@@ -30,7 +30,7 @@ export function FichaTabs({
   const current = asked ? fichaTab({ ficha: asked }) : initial;
   return (
     <>
-      <nav className="enlaces-tabs" aria-label={label}>
+      <nav className="section-tabs" aria-label={label}>
         {tabs.map(({ name, href }) => (
           <a
             key={name}

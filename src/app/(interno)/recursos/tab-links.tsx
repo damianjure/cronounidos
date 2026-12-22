@@ -21,7 +21,7 @@ export function RecursosTabs({
   return (
     <LinkTabs
       label="Recursos"
-      className="enlaces-tabs"
+      className="section-tabs"
       current={current}
       tabs={recursosTabs(canCoordinate).map((tab) => ({
         key: tab,

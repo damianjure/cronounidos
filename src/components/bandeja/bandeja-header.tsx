@@ -45,7 +45,7 @@ export function BandejaHeader({
         </div>
         {action}
       </div>
-      <nav className="admin-tabs respuestas-tabs" aria-label="Bandeja">
+      <nav className="view-tabs respuestas-tabs" aria-label="Bandeja">
         {BANDEJA_TABS.map((tab) => {
           const count = tab === "enviado" ? null : counts[tab];
           return (

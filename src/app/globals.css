@@ -210,12 +210,12 @@ p {
 :where(a, button, summary, [role="button"], label) {
   -webkit-tap-highlight-color: transparent;
 }
-.admin-tabs a,
+:is(.section-tabs, .view-tabs, .filter-pills) > a,
 .segmented label,
 .fold-form > summary {
   transition: scale var(--duration-press) var(--ease-out);
 }
-.admin-tabs a:active,
+:is(.section-tabs, .view-tabs, .filter-pills) > a:active,
 .segmented label:active,
 .fold-form > summary:active {
   scale: var(--scale-press);
@@ -224,7 +224,7 @@ p {
   .button:active:not(:disabled),
   .icon-button:active:not(:disabled),
   .more-links a:active,
-  .admin-tabs a:active,
+  :is(.section-tabs, .view-tabs, .filter-pills) > a:active,
   .segmented label:active,
   .fold-form > summary:active {
     scale: none;
@@ -484,28 +484,6 @@ p {
 }
 .retry-notice p {
   margin-top: 0;
-}
-/* Secondary navigation under a page title: quiet pills, not loose text. */
-.page-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block: var(--space-2) var(--space-5);
-}
-.page-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding-inline: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  background: var(--panel);
-}
-.page-links a:hover,
-.page-links a[aria-current="page"] {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 /* Long forms inside list rows stay folded until asked for. */
 .fold-form > summary {
@@ -1650,34 +1628,8 @@ h1 {
   display: none;
 }
 /* Detail tabs: one row on every width; the inactive groups are hidden, not unmounted. */
-.detail-section-nav {
-  display: flex;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--line);
-}
 .detail-section-nav[hidden] {
   display: none;
-}
-.detail-section-nav button {
-  flex: 1 1 0;
-  min-height: 44px;
-  border: 0;
-  padding: var(--space-2) var(--space-3);
-  background: transparent;
-  color: var(--accent);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-.detail-section-nav button:hover {
-  background: var(--wash);
-}
-.detail-section-nav button[aria-current="true"] {
-  background: var(--wash);
-  color: var(--text);
-  font-weight: var(--weight-strong);
-  box-shadow: inset 0 -2px 0 var(--accent);
 }
 .block-name-line {
   display: flex;
@@ -1899,28 +1851,6 @@ h1 {
 }
 .directory-summary-pending {
   color: var(--coverage-yellow-fg);
-  font-weight: var(--weight-bold);
-}
-.directory-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: var(--space-2);
-}
-.directory-tabs a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-}
-.directory-tabs a[aria-current="page"] {
-  background: var(--wash);
-  color: var(--accent);
   font-weight: var(--weight-bold);
 }
 .directory-toolbar {
@@ -2371,19 +2301,6 @@ p.detail-link {
   padding: 0 var(--space-3);
   text-align: left;
 }
-.directory-tabs button {
-  min-height: 44px;
-  padding: var(--space-3) var(--space-4);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  cursor: pointer;
-}
-.directory-tabs button[aria-selected="true"] {
-  border-color: var(--accent);
-  font-weight: var(--weight-bold);
-}
 .directory-person-link {
   text-align: left;
   background: none;
@@ -2494,16 +2411,11 @@ h3 {
 .schedule-filters .field {
   flex: 1 1 180px;
 }
-.schedule-periods,
 .schedule-pagination {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-}
-.schedule-periods a[aria-current="page"] {
-  background: var(--wash);
-  border-color: var(--accent);
 }
 .schedule-pagination {
   justify-content: space-between;
@@ -3586,42 +3498,6 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Editor tabs: fixed sections of the meeting, each a 44px touch target. */
-.editor-tabs {
-  display: flex;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-  overflow-x: auto;
-}
-.editor-tabs a {
-  flex: 1 1 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--panel);
-  color: var(--accent);
-  font-weight: var(--weight-strong);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.editor-tabs a[aria-current="page"] {
-  background: var(--wash);
-  border-color: var(--accent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .editor-tabs a:hover {
-    background: var(--wash);
-  }
-}
-@media (min-width: 1024px) {
-  .shell:not([data-preview="mobile"]) .editor-tabs a {
-    flex: 0 0 auto;
-  }
-}
 .editor-save-state {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -3934,31 +3810,6 @@ main p > a:only-child {
   font-weight: var(--weight-strong);
 }
 
-/* Confirmaciones: pestañas por reunión. */
-.meeting-tabs {
-  display: flex;
-  gap: var(--space-3);
-  overflow-x: auto;
-  margin-block: var(--space-4);
-}
-.meeting-tabs a {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-}
-.meeting-tabs a[aria-current="page"] {
-  background: var(--wash);
-  border-color: var(--accent);
-}
-/* Confirmaciones (06/12/2026): 16 under the heading, as the Estándar says. */
-.page-heading:has(+ .meeting-tabs) {
-  margin-bottom: var(--space-4);
-}
 .person-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4002,29 +3853,6 @@ main p > a:only-child {
 .live-timer[data-state="over"],
 .live-stage-timer[data-state="over"] {
   color: var(--live-over-tag);
-}
-.admin-tabs {
-  margin-bottom: var(--space-4);
-}
-.admin-tabs a {
-  flex: 1 1 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--panel);
-  color: var(--accent);
-  font-weight: var(--weight-strong);
-  text-decoration: none;
-  white-space: nowrap;
-  font-size: var(--text-sm);
-}
-.admin-tabs a[aria-current="page"] {
-  background: var(--wash);
-  border-color: var(--accent);
 }
 /* Accesos by task: only on phones; desktop keeps every section visible. */
 .admin-views { display: none; }
@@ -4223,56 +4051,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   font-size: var(--text-md);
   letter-spacing: 0;
 }
-/* One tab style: border --control, selected wash + 2px accent + bold. */
-.detail-section-nav,
-.directory-tabs,
-.schedule-periods,
-.editor-tabs,
-.meeting-tabs,
-.admin-tabs {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--space-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-.detail-section-nav button,
-.directory-tabs a,
-.directory-tabs button,
-.schedule-periods a,
-.editor-tabs a,
-.meeting-tabs a,
-.admin-tabs a {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
-  white-space: nowrap;
-  text-decoration: none;
-  box-shadow: none;
-  touch-action: manipulation;
-}
-.detail-section-nav button {
-  flex: 1 1 auto;
-}
-.detail-section-nav button[aria-current="true"],
-.directory-tabs a[aria-current="page"],
-.directory-tabs button[aria-selected="true"],
-.schedule-periods a[aria-current="page"],
-.editor-tabs a[aria-current="page"],
-.meeting-tabs a[aria-current="page"],
-.admin-tabs a[aria-current="page"],
 .main span.button[aria-current="page"] {
   background: var(--wash);
   border: 2px solid var(--accent);
@@ -4434,11 +4212,6 @@ section:not(.panel) > .empty-state .empty-icon {
   position: sticky;
   top: 0;
   z-index: 1;
-  margin-inline: calc(var(--space-4) * -1);
-  padding: 0 var(--space-4) var(--space-3);
-  border-bottom: 1px solid var(--line);
-  margin-bottom: var(--space-4);
-  background: var(--panel);
 }
 
 /* ---- Wireframes: live console ---- */
@@ -4894,9 +4667,6 @@ section:not(.panel) > .empty-state .empty-icon {
   .editor-mobile-heading {
     margin-bottom: var(--space-2);
   }
-  .editor-mobile-heading + .editor-tabs {
-    margin-bottom: var(--space-2);
-  }
   .shell:has(.editor-mobile-heading) .timeline-panel > .section-title h2 {
     position: absolute;
     width: 1px;
@@ -5137,22 +4907,6 @@ section:not(.panel) > .empty-state .empty-icon {
 }
 
 
-/* Admin sections: one scrollable row on phones (the current pill is scrolled
-   into view by AdminTabs); a compact row on desktop. */
-.admin-tabs {
-  display: flex;
-  overflow-x: auto;
-  scroll-padding-inline: var(--space-4);
-}
-@media (min-width: 720px) {
-  .admin-tabs {
-    display: grid;
-    overflow-x: visible;
-    grid-template-columns: repeat(5, auto);
-    /* Compact pills on the left instead of stretched across a wide page. */
-    justify-content: start;
-  }
-}
 
 /* Reportes: the two date fields share the row without overlapping. */
 .report-range {
@@ -5238,7 +4992,6 @@ section:not(.panel) > .empty-state .empty-icon {
 
 /* Phones: loose text links and secondary pills reach the 44px touch minimum. */
 @media (max-width: 700px) {
-  .page-links a,
   .forward-link,
   .directory-summary-pending,
   main li > a:first-child,
@@ -5884,28 +5637,6 @@ a.directory-person-link,
   color: var(--panel);
 }
 
-/* E19 · calendar filter: main meetings vs team meetings. */
-.calendar-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-2) 0;
-}
-.calendar-filter a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  text-decoration: none;
-}
-.calendar-filter a[aria-current="page"] {
-  background: var(--wash);
-  border-color: var(--accent);
-  font-weight: var(--weight-strong);
-}
 
 /* ConfirmForm wraps its controls in a fieldset to disable them before
    hydration; the box itself must not show. */
@@ -5949,9 +5680,6 @@ a.directory-person-link,
 .lyrics-diff del::before { content: "− "; }
 
 /* Cobertura: pestañas y navegación del mes (una sola pantalla). */
-.coverage-tabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--wash); border-radius: var(--radius); margin-block: var(--space-3); }
-.coverage-tabs a { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
-.coverage-tabs a[aria-current="page"] { background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
 .coverage-month-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block: var(--space-3); }
 .coverage-month-nav .coverage-month { margin: 0; flex: 1; text-align: center; }
 .coverage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
@@ -5976,43 +5704,6 @@ a.directory-person-link,
   margin-bottom: var(--space-3);
 }
 
-/* Tabs: the filled one is the current one (13/12/2026), with no line under the
-   strip (21/12/2026). 12 at each side of the text, so the fill never touches it,
-   and no gap: the padding already separates them (22/12/2026).
-   Pills stay for things you press or for labels. */
-.meeting-tabs,
-.admin-tabs,
-.directory-tabs,
-.schedule-periods,
-.editor-tabs,
-.detail-section-nav {
-  gap: 0;
-  border-bottom: 0;
-}
-.detail-section-nav button,
-.directory-tabs a,
-.directory-tabs button,
-.schedule-periods a,
-.editor-tabs a,
-.meeting-tabs a,
-.admin-tabs a {
-  padding-inline: var(--space-3);
-  border: 0;
-  border-radius: 0;
-  color: var(--muted);
-}
-.detail-section-nav button[aria-current="true"],
-.directory-tabs a[aria-current="page"],
-.directory-tabs button[aria-selected="true"],
-.schedule-periods a[aria-current="page"],
-.editor-tabs a[aria-current="page"],
-.meeting-tabs a[aria-current="page"],
-.admin-tabs a[aria-current="page"] {
-  background: var(--selection-bg);
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--selection-fg);
-}
 
 /* Inicio: only the next meeting gets a box; the rest of the screen is flat
    sections separated by a line, so the eye has one place to start. */
@@ -6043,26 +5734,6 @@ a.directory-person-link,
 }
 /* The hidden kicker is out of flow, so the title must not inherit its gap. */
 .home-next > .home-next-kicker + * { margin-top: 0; }
-.meeting-tabs a,
-.admin-tabs a,
-.directory-tabs a,
-.directory-tabs button,
-.schedule-periods a,
-.editor-tabs a,
-.detail-section-nav button {
-  transition-property: color, border-color;
-  transition-duration: var(--duration-press);
-  transition-timing-function: var(--ease-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  .meeting-tabs a,
-  .admin-tabs a,
-  .directory-tabs a,
-  .directory-tabs button,
-  .schedule-periods a,
-  .editor-tabs a,
-  .detail-section-nav button { transition: none; }
-}
 
 /* Emphasis card: one solid button. A ghost action (Cancelar) stays quiet, the
    "No puedo" is a button like «Confirmar». */
@@ -6171,7 +5842,7 @@ a.directory-person-link,
   font-weight: var(--weight-heavy);
 }
 /* Right under the screen tabs the first heading keeps the tabs' 16, not 32. */
-.main > .admin-tabs + section > .section-heading:first-child {
+.main > .section-tabs + section > .section-heading:first-child {
   margin-top: var(--space-4);
 }
 /* An action that closes a list sits 16px under it. */
@@ -6298,9 +5969,6 @@ a.directory-person-link,
 
 
 /* Enlaces y Contenidos (paso 6): pestañas, filtro y renglones por reunión. */
-.enlaces-tabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--wash); border-radius: var(--radius); margin-block: var(--space-3); }
-.enlaces-tabs a { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
-.enlaces-tabs a[aria-current="page"] { background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
 .enlaces-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2); }
 .enlaces-filter a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text); text-decoration: none; }
 .enlaces-filter a[aria-current="true"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: var(--weight-strong); }
@@ -6328,9 +5996,6 @@ a.directory-person-link,
 .reunion-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
 .reunion-date { margin: 0; }
 .reunion-share { margin-left: auto; }
-.reunion-tabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--wash); border-radius: var(--radius); overflow-x: auto; }
-.reunion-tabs a { flex: 1 1 auto; min-width: 0; padding-inline: var(--space-1); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
-.reunion-tabs a[aria-current="page"] { background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
 /* E4 · filters inside a screen are chips, not buttons or a second row of tabs. */
 .filter-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2); }
 .filter-chips a,
@@ -6357,9 +6022,6 @@ a.directory-person-link,
 .agenda-node[data-tone="forum"] { --tone: var(--coverage-stripe-green); }
 .agenda-node[data-tone="rest"] { --tone: var(--coverage-stripe-gray); }
 .agenda-node[data-tone] { border-color: var(--tone); color: var(--tone); }
-/* E4 · one row of tabs: tabs keep their width and the row scrolls if it must. */
-.reunion-tabs a { flex: 1 0 auto; }
-.reunion-tabs:has(> a:nth-child(5)) a { font-size: var(--text-sm); }
 .reunion-sub { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .reunion-sub a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text); text-decoration: none; }
 .reunion-sub a[aria-current="page"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: var(--weight-strong); }
@@ -6517,11 +6179,6 @@ a.directory-person-link,
 .directory-bar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
 .directory-bar .directory-search { flex: 1; min-width: 0; margin: 0; }
 .directory-bar .directory-add { flex: none; }
-.directory-pills { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: var(--space-2); margin-bottom: var(--space-2); scrollbar-width: none; }
-.directory-pill { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); cursor: pointer; }
-.directory-pill > span { color: var(--muted); font-weight: var(--weight-bold); }
-.directory-pill[aria-pressed="true"] { background: var(--primary-bg); color: var(--primary-text); border-color: transparent; font-weight: var(--weight-bold); }
-.directory-pill[aria-pressed="true"] > span { color: inherit; }
 .directory-filters { margin-bottom: var(--space-2); }
 .directory-list.tap-list { margin-top: var(--space-3); }
 .directory-list > li.tap-row { padding: 0; border-bottom: 0; }
@@ -6530,7 +6187,6 @@ a.directory-person-link,
 .directory-flag { color: var(--coverage-yellow-fg); font-weight: var(--weight-strong); }
 .directory-person.tap-row > .editor-fields { padding-bottom: var(--space-2); }
 .directory, .directory > .panel { min-width: 0; }
-.directory-pills { max-width: 100%; }
 .directory-person .tap-row-text { overflow-wrap: anywhere; }
 /* Equipo abierto (pantalla 6): volver, responsables aparte, fila que abre la hoja del integrante. */
 .directory-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; color: var(--accent); text-decoration: none; font-weight: var(--weight-strong); }
@@ -6544,9 +6200,6 @@ a.directory-person-link,
 .account-sheet .settings-row { margin-block: var(--space-3); }
 
 /* Entre equipos (pantallas 10 y 11): carpetas en pastillas, notas con borde, pedidos con ficha de fecha. */
-.folder-pills { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin-block: var(--space-3); max-width: 100%; }
-.folder-pills a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; }
-.folder-pills a[aria-current="page"] { background: var(--primary-bg); color: var(--primary-text); border-color: transparent; font-weight: var(--weight-bold); }
 .note-cards, .request-cards { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
 .page-heading.page-heading-row, .shell[data-preview="mobile"] .page-heading.page-heading-row { flex-direction: row; align-items: center; gap: var(--space-3); }
 .page-heading-row > .button, .page-heading-row > button { flex: none; }
@@ -6568,8 +6221,8 @@ a.directory-person-link,
 .song-filters + .add-song + .song-list, .song-filters + .song-list { margin-top: var(--space-4); }
 .song-list + .attention-more, .attention-more + .editor-toolbar { margin-top: var(--space-4); }
 .song-filters > summary { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; list-style: none; min-height: 44px; }
-.song-filters .folder-pills { margin-block: var(--space-2) 0; }
-.song-filters .folder-pills a { justify-content: center; }
+.song-filters .filter-pills { margin-block: var(--space-2) 0; }
+.song-filters .filter-pills a { justify-content: center; }
 .song-filter-label { margin: var(--space-4) 0 0; font-size: var(--text-sm); }
 .song-filters > summary + .song-filter-label { margin-top: var(--space-2); }
 .song-filter-artist { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
@@ -6615,8 +6268,6 @@ a.directory-person-link,
 .song-count-row ~ .song-list { margin-top: var(--space-2); }
 .song-row-text .song-bpm, .song-nowrap { white-space: nowrap; }
 .song-add-target { line-height: var(--leading-snug); }
-/* The last row of links in a card needs no extra air below it. */
-.panel > .page-links:last-child { margin-bottom: 0; }
 
 /* Contenidos (pantalla 13): ficha de fecha, estado y lista de lo que hay y lo que falta. */
 .content-head { display: flex; align-items: center; gap: var(--space-3); }
@@ -6629,8 +6280,8 @@ a.directory-person-link,
 .content-check [aria-hidden] { display: inline-block; width: 1.2em; }
 
 /* Historial (Fase 5c, pantalla 14): filas con quién y cuándo, agrupadas por día. */
-.history-filters { display: grid; gap: var(--space-2); margin-block: var(--space-3); }
-.history-filters .folder-pills { margin-block: 0; }
+.history-filters { display: grid; gap: var(--space-2); margin-block: var(--space-4); }
+.history-filters .filter-pills { margin-block: 0; }
 .history-dates { justify-self: start; gap: var(--space-2); }
 .history-count { font-size: var(--text-sm); margin-bottom: var(--space-2); }
 .history-day { margin-bottom: var(--space-4); }
@@ -6652,7 +6303,6 @@ a.directory-person-link,
 
 /* Avisos (Fase 6, pantalla 1): lo que pide decisión arriba, lo demás en filas. */
 .notice-filters { display: flex; align-items: center; gap: var(--space-2); margin-block: var(--space-3); }
-.notice-filters .folder-pills { flex: 1; margin-block: 0; min-width: 0; }
 .notice-group { margin-bottom: var(--space-4); }
 .notice-group > h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); font-weight: var(--weight-strong); margin-bottom: var(--space-2); }
 .notice-group > h2 > span { font-weight: var(--weight-regular); }
@@ -7455,11 +7105,11 @@ a.directory-person-link,
   margin-top: var(--space-2);
 }
 
-.main.estandar > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters) {
-  margin-block: var(--space-4) 0;
+.main.estandar > :is(.section-tabs, .view-tabs, .filter-pills, .notice-filters) {
+  margin-block: var(--space-4);
 }
 
-.main.estandar > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters)
+.main.estandar > :is(.section-tabs, .view-tabs, .filter-pills, .notice-filters)
   + :is(.panel, .empty, .empty-state, .directory, .tap-list) {
   margin-top: var(--space-4);
 }
@@ -7487,7 +7137,7 @@ a.directory-person-link,
   padding-inline: var(--space-3);
 }
 
-.main.estandar > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters)
+.main.estandar > :is(.section-tabs, .view-tabs, .filter-pills, .notice-filters)
   + .notice-group {
   margin-top: var(--space-4);
 }
@@ -7512,7 +7162,7 @@ a.directory-person-link,
 }
 
 /* Count inside a filter chip («Mis reuniones 2», «Todas 5»). */
-.folder-pills .folder-pill-count {
+.filter-pills .folder-pill-count {
   margin-inline-start: var(--space-2);
   font-weight: var(--weight-strong);
 }
@@ -7534,12 +7184,8 @@ a.directory-person-link,
 
 /* Tanda 2: the same rhythm for the other tab strips and the blocks that follow
    a heading or a strip (16), measured with scripts/medir-estandar.mjs. */
-.main.estandar > :is(.coverage-tabs, .enlaces-tabs) {
-  margin-block: var(--space-4) 0;
-}
-
 .main.estandar
-  > :is(.admin-tabs, .directory-tabs, .folder-pills, .notice-filters, .coverage-tabs, .enlaces-tabs)
+  > :is(.section-tabs, .view-tabs, .filter-pills, .notice-filters)
   + :is(.editor-toolbar, .history-filters, .coverage-month-nav, .notice, .panel, .page-heading, .page-action, h2, .note-cards, .request-cards) {
   margin-top: var(--space-4);
 }
@@ -7548,12 +7194,8 @@ a.directory-person-link,
   margin-top: 0;
 }
 
-.main.estandar > .page-heading + :is(.coverage-tabs, .enlaces-tabs) {
-  margin-top: 0;
-}
-
 /* An empty links bar leaves only its margin: it must not push the next block. */
-.main.estandar > nav.auth-links:not(:has(*)) {
+.main.estandar > .filter-pills:not(:has(*)) {
   display: none;
 }
 
@@ -7745,25 +7387,6 @@ details > form .button {
   margin: var(--space-4) 0;
   padding: 0;
 }
-.main.estandar .team-pills li > a,
-.team-pills li > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-pill);
-  background: var(--panel);
-  color: var(--text);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-.main.estandar .team-pills li > a[aria-current],
-.team-pills li > a[aria-current] {
-  border-color: var(--accent);
-  background: var(--wash);
-  font-weight: var(--weight-bold);
-}
 .sheet-menu-trigger {
   width: 100%;
   margin-top: var(--space-4);
@@ -7831,7 +7454,6 @@ details > form .button {
 .main.estandar > .page-heading + .field-grid { margin-top: 0; }
 /* «Nueva reunión»: the title already leaves 12 px; the form adds none. */
 .auth-form.new-meeting form { margin-top: 0; }
-.main > .folder-pills + .auth-form.new-meeting { margin-top: var(--space-4); }
 .main > .page-heading + .reunion-moments,
 .vista-personas-reunion > .page-heading + .reunion-moments { margin-block: var(--space-4); }
 /* Phone editor (22/12/2026): the same 16 px around the tabs under its own heading. */
@@ -7960,7 +7582,7 @@ details > form .button {
     margin-right: var(--space-6);
     pointer-events: none;
   }
-  .shell:not([data-preview="mobile"]) .directory-pills {
+  .shell:not([data-preview="mobile"]) .filter-pills {
     flex-wrap: wrap;
     overflow-x: visible;
   }
@@ -8417,9 +8039,9 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .main.estandar > .schedule-bar { margin-block: var(--space-3) 0; }
 .schedule-bar[hidden] { display: none; }
 /* One row: the tabs scroll if they must; the calendar stays at the right end. */
-.schedule-views { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); }
-.main.estandar .schedule-views > .folder-pills { flex: 1; min-width: 0; margin-block: 0; gap: var(--space-1); }
-.schedule-views > .folder-pills a { padding-inline: var(--space-3); }
+.schedule-views { display: flex; align-items: center; gap: var(--space-1); margin-block: var(--space-4); }
+.main.estandar .schedule-views > .filter-pills { flex: 1; min-width: 0; margin-block: 0; gap: var(--space-1); }
+.schedule-views > .filter-pills a { padding-inline: var(--space-3); }
 .schedule-calendar { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--accent); }
 /* The search button, «Crear» and «⋯» share the title line at 360 px. */
 .main.estandar .schedule-actions { gap: var(--space-1); margin-inline-start: auto; }
@@ -8474,7 +8096,6 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .schedule-meta .team-bar { flex-basis: 100%; }
 .schedule-chevron { flex: none; align-self: center; color: var(--muted); }
 /* Calendario / Lista: 12 bajo la cabecera, como pide el Estándar (medir-aire). */
-.main.estandar > .page-heading + .coverage-tabs[aria-label="Vista de reuniones"] { margin-top: var(--space-3); }
 
 /* Foto con el color de la persona (11/12/2026): con foto, un aro del tono de la
    persona; sin foto, todo el círculo del tono con sus iniciales. */
@@ -9048,7 +8669,6 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .detail-sheet .song-open { padding: 0; }
 .detail-sheet .song-open > .muted { font-size: var(--text-sm); }
 .detail-sheet .song-open > .notice { margin: 0 0 var(--space-2); }
-.detail-sheet .song-open .enlaces-tabs { position: sticky; top: 0; z-index: 1; margin-top: 0; }
 .detail-sheet-header .song-add-form { position: static; }
 /* Title and data wrap: cut text hides what the song is. */
 .detail-sheet:has(.song-open) .detail-sheet-title :is(h2, p) { white-space: normal; }
@@ -9062,19 +8682,25 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .song-loading { display: grid; gap: var(--space-2); }
 .song-loading-tabs { height: 52px; margin-bottom: var(--space-4); }
 .detail-sheet .lyrics-text { border-left: 0; padding-left: 0; }
-.detail-sheet .song-open .enlaces-tabs a { border: 1px solid transparent; }
-.detail-sheet .song-open .enlaces-tabs a[aria-current="page"] { border-color: var(--accent); }
 /* Instant on press, slow on release: a quick tap is still seen. */
-.song-summary, .song-play, .song-add-plus, .detail-sheet .song-open .enlaces-tabs a, .detail-sheet .song-open summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
-.song-summary:active, .song-play:active, .detail-sheet .song-add-plus:active, .song-add-plus:active, .detail-sheet .song-open .enlaces-tabs a:active, .detail-sheet .song-open summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
+.song-summary,
+.song-play,
+.song-add-plus,
+.detail-sheet .song-open summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
+.song-summary:active,
+.song-play:active,
+.detail-sheet .song-add-plus:active,
+.song-add-plus:active,
+.detail-sheet .song-open summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
 .detail-sheet .song-open .button:active:not(:disabled) { filter: brightness(0.92); }
 @media (prefers-reduced-motion: reduce) {
   .detail-sheet:has(.song-open)[open], .detail-sheet:has(.song-open)::backdrop { animation: none; }
-  .song-summary:active, .song-play:active, .song-add-plus:active, .detail-sheet .song-open .enlaces-tabs a:active, .detail-sheet .song-open summary:active { scale: none; }
+  .song-summary:active,
+  .song-play:active,
+  .song-add-plus:active,
+  .detail-sheet .song-open summary:active { scale: none; }
 }
 /* The Recursos row above gets the same box, so the three rows of tabs read alike. */
-.main .enlaces-tabs a { border: 1px solid transparent; }
-.main .enlaces-tabs a[aria-current="page"] { border-color: var(--accent); }
 /* Contenidos in one selector (15/12/2026): the add button shares its row. */
 .main .catalog-view { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .main .catalog-picker { flex: 1; min-width: 0; min-height: 44px; }
@@ -9085,9 +8711,11 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 /* Catalog rows: each title sits with its detail, and the rows apart from each other. */
 .main .catalog-panel .fold-row > summary { padding-block: var(--space-3); line-height: var(--leading-snug); }
 .main .catalog-panel .fold-row > summary, .main .catalog-add > summary { transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
-.main .catalog-panel .fold-row > summary:active, .main .catalog-add > summary:active, .main .enlaces-tabs a:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
+.main .catalog-panel .fold-row > summary:active,
+.main .catalog-add > summary:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
 @media (prefers-reduced-motion: reduce) {
-  .main .catalog-panel .fold-row > summary:active, .main .catalog-add > summary:active, .main .enlaces-tabs a:active { scale: none; }
+  .main .catalog-panel .fold-row > summary:active,
+  .main .catalog-add > summary:active { scale: none; }
 }
 .main .catalog-view { margin-top: var(--space-4); }
 /* «Próximas · Con faltantes · Pasadas»: boxed in the accent like the other tabs. */
@@ -9136,15 +8764,9 @@ h2:has(+ .obs-help) { margin-bottom: 0; }
 .account-sheet .photo-field > .muted { font-size: var(--text-sm); text-align: center; }
 /* Tanda 1 de fluidez (15/12/2026). A: the grey switchers mark the chosen one with the
    accent line of 1 px, like Recursos. B: what spans the width dims, it does not shrink. */
-.coverage-tabs a, .reunion-tabs a { border: 1px solid transparent; transition: background-color var(--duration-sheet) var(--ease-out), scale var(--duration-press) var(--ease-out); }
-.coverage-tabs a[aria-current="page"], .reunion-tabs a[aria-current="page"] { border-color: var(--accent); }
-.coverage-tabs a:active, .reunion-tabs a:active { background-color: var(--wash); scale: var(--scale-press); transition-duration: 0s; }
 .main .answer-stack .button:active:not(:disabled), .calendar-selected-day > .button:active:not(:disabled), .more-signout-button:active:not(:disabled), .song-filters > .button:active:not(:disabled), .team-ready-form button:active:not(:disabled), .account-sheet form > button[type="submit"]:active:not(:disabled), .button.live-stage-open:active:not(:disabled) { scale: none; filter: brightness(var(--press-dim)); }
 .tap-row > a, .tap-row > button { transition: background-color var(--duration-sheet) var(--ease-out); }
 .tap-row > a:active, .tap-row > button:active, .fold-form > summary:active { scale: none; background-color: var(--wash); transition-duration: 0s; }
-@media (prefers-reduced-motion: reduce) {
-  .coverage-tabs a:active, .reunion-tabs a:active { scale: none; }
-}
 
 /* Tanda 3 de fluidez (15/12/2026). The screen arrival already fades (RouteArrival, 160 ms), so
    only what opens inside a screen is added: fold contents fade in (opacity only, 150 ms, once);
@@ -9476,7 +9098,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .stack.enlaces-list { gap: var(--space-2); }
 .enlaces-meeting > .muted { margin-block: var(--space-2) 0; }
 .main .enlaces-month { margin-top: var(--space-group); }
-.main .folder-pills + div > .enlaces-month { margin-top: 0; }
 
 /* Equipos invitados of a rehearsal (22/12/2026): a card title, 8 between its
    parts, and the team picker under its label at full width. */
@@ -9564,3 +9185,26 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .place-list details { margin: 0; }
 .team-fold .team-lead { justify-items: stretch; }
 .main .team-fold .coordination-note { margin-top: 0; }
+
+/* Tabs and filters: three looks (DESIGN.md › Estándar de pantalla, rule 3).
+   .section-tabs replaces everything below, .view-tabs changes the view of one
+   list, .filter-pills narrows it. A link to another page is a list row. */
+:is(.section-tabs, .view-tabs, .filter-pills) { display: flex; gap: var(--space-1); max-width: 100%; overflow-x: auto; scrollbar-width: none; margin-block: var(--space-4); }
+.section-tabs { padding: var(--space-1); background: var(--wash); border-radius: var(--radius); }
+.view-tabs { gap: 0; }
+.filter-pills { gap: var(--space-2); }
+:is(.section-tabs, .view-tabs, .filter-pills) > :is(a, button) { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--size-touch); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: inherit; font-weight: var(--weight-strong); white-space: nowrap; text-decoration: none; cursor: pointer; touch-action: manipulation; transition-property: color, background-color, scale; transition-duration: var(--duration-press); transition-timing-function: var(--ease-out); }
+.section-tabs > :is(a, button) { flex: 1 0 auto; }
+.section-tabs:has(> :nth-child(5)) > :is(a, button) { font-size: var(--text-sm); }
+.filter-pills > :is(a, button) { padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.filter-pills > :is(a, button) > :is(span, strong) { font-weight: var(--weight-strong); }
+:is(.section-tabs, .view-tabs, .filter-pills) > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) { border-color: transparent; background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }
+.filter-pills-wrap { flex-wrap: wrap; }
+@media (min-width: 720px) {
+  .section-tabs-compact { width: fit-content; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.section-tabs, .view-tabs, .filter-pills) > :is(a, button) { transition: none; }
+}
+/* Rows with an arrow inside a card: lines, never a card within a card. */
+.card-links > .tap-list { margin: var(--space-2) 0 0; padding: 0; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; }

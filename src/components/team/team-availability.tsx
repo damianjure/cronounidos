@@ -325,22 +325,21 @@ export async function TeamAvailability({
         {usableBases.length > 0 && (
           <nav aria-label="Fechas de">
             <p className="muted">¿Para qué reunión?</p>
-            <ul className="team-pills">
+            <div className="filter-pills filter-pills-wrap">
               {sources.map((x) => (
-                <li key={x.id ?? "domingos"}>
-                  <Link
-                    aria-current={x.id === base?.id ? "true" : undefined}
-                    href={
-                      x.id
-                        ? `${href(team.teamId)}&desde=${x.id}`
-                        : href(team.teamId)
-                    }
-                  >
-                    {x.label}
-                  </Link>
-                </li>
+                <Link
+                  key={x.id ?? "domingos"}
+                  aria-current={x.id === base?.id ? "true" : undefined}
+                  href={
+                    x.id
+                      ? `${href(team.teamId)}&desde=${x.id}`
+                      : href(team.teamId)
+                  }
+                >
+                  {x.label}
+                </Link>
               ))}
-            </ul>
+            </div>
           </nav>
         )}
         {base && <p className="muted">Consultar no crea la reunión.</p>}
@@ -651,19 +650,16 @@ export async function TeamAvailability({
     <>
       {!titled && <h2>Disponibilidad de {team.name}</h2>}
       {managed.length > 1 && (
-        <nav aria-label="Equipos">
-          <ul className="team-pills">
-            {managed.map((t) => (
-              <li key={t.teamId}>
-                <Link
-                  aria-current={t.teamId === team.teamId ? "page" : undefined}
-                  href={href(t.teamId)}
-                >
-                  {t.teamId === programTeamId ? "Coordinación" : t.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav className="filter-pills filter-pills-wrap" aria-label="Equipos">
+          {managed.map((t) => (
+            <Link
+              key={t.teamId}
+              aria-current={t.teamId === team.teamId ? "page" : undefined}
+              href={href(t.teamId)}
+            >
+              {t.teamId === programTeamId ? "Coordinación" : t.name}
+            </Link>
+          ))}
         </nav>
       )}
       {!aboutDays && answer}

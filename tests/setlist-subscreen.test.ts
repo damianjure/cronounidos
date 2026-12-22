@@ -53,7 +53,7 @@ describe("cabecera de subpantalla del Setlist", () => {
     expect(html).toContain("Todavía sin compartir");
   });
   it("no trae las pestañas de la reunión ni «← Materiales»", () => {
-    expect(html).not.toContain("reunion-tabs");
+    expect(html).not.toContain("section-tabs");
     expect(html).not.toContain("Programa</a>");
     expect(html).not.toContain("En vivo");
     expect(html).not.toContain("Materiales");

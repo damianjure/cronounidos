@@ -176,7 +176,7 @@ export default async function NewMeeting({
     </div>
   );
   const choice = both && (
-    <nav className="folder-pills" aria-label="Qué reunión crear">
+    <nav className="section-tabs" aria-label="Qué reunión crear">
       <Link
         href={hrefFor("general")}
         aria-current={forTeam ? undefined : "page"}
