@@ -111,3 +111,16 @@ describe("the measuring scripts follow the current rules", () => {
     expect(script).toContain("opensWithTabs(b)");
   });
 });
+
+describe("the state pill reaches the browser without server code", () => {
+  it("lives in a file with no imports, and the editor takes it from there", () => {
+    const pill = readFileSync(
+      "src/components/meeting/meeting-state-pill.tsx",
+      "utf8",
+    );
+    expect(pill).not.toMatch(/^import /m);
+    expect(
+      readFileSync("src/components/editor/meeting-editor.tsx", "utf8"),
+    ).not.toContain("@/components/meeting/meeting-heading");
+  });
+});

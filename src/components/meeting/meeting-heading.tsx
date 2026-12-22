@@ -4,6 +4,9 @@ import { shortDayLabel } from "@/lib/home-emphasis";
 import { minutesLabel } from "@/lib/live/model";
 import { canShareProgram, type MeetingNav } from "@/lib/meeting-nav";
 import { OverflowMenu } from "@/components/overflow-menu";
+import { MeetingStatePill } from "@/components/meeting/meeting-state-pill";
+
+export { MeetingStatePill };
 
 type Tone = "ok" | "neutral" | "bad";
 
@@ -20,21 +23,6 @@ export function meetingState(nav: Heading): { label: string; tone: Tone } {
   if (!nav.published) return { label: "Borrador", tone: "neutral" };
   if (nav.liveRunning) return { label: "En curso", tone: "ok" };
   return { label: "Publicada", tone: "ok" };
-}
-
-/** «Publicada» and its exceptions look the same on every screen of a meeting. */
-export function MeetingStatePill({
-  tone,
-  label,
-}: {
-  tone: Tone | "warn";
-  label: string;
-}) {
-  return (
-    <span className="st" data-tone={tone}>
-      {label}
-    </span>
-  );
 }
 
 /**

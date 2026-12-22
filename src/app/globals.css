@@ -8826,6 +8826,8 @@ details[open]:not(.overflow-menu, .live-more, .block-menu, .schedule-more-filter
 .section-tabs > :is(a, button) { flex: 1 0 auto; }
 /* The dot takes the label colour, so it shows on the selected tab too. */
 .section-tabs .notice-dot { background: currentColor; }
+/* The one-line subtitle that follows a tab strip keeps 8 px to the content. */
+.main > .section-tabs + .muted { margin-bottom: var(--space-2); }
 .filter-pills > :is(a, button) { padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 .filter-pills > :is(a, button) > :is(span, strong) { font-weight: var(--weight-strong); }
 :is(.section-tabs, .view-tabs, .filter-pills) > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) { border-color: transparent; background: var(--selection-bg); color: var(--selection-fg); font-weight: var(--weight-strong); }

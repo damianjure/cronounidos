@@ -109,7 +109,7 @@ import {
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
 import { SheetDialog } from "@/components/account-sheet";
-import { MeetingStatePill } from "@/components/meeting/meeting-heading";
+import { MeetingStatePill } from "@/components/meeting/meeting-state-pill";
 import {
   AgendaDetails,
   type AgendaFrame,
